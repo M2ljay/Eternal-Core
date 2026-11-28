@@ -71,6 +71,20 @@ Event; the rest of the title picks the theme ("Christmas", "Doomsday", …), mat
 - Massive events: an event soundtrack plays softly on Home through Awesome Mix (e.g. the Avengers theme in Doomsday
   week, the new album on Uzi day); the boot screen gets its own music cue. Stops the instant a game starts; off switch.
 
+## Holiday list (US, agreed 2026-11-28)
+
+**Canon Events:** Christmas season (Dec 1 – Dec 26; Christmas Eve and Day always win), Halloween (Oct 1 – Oct 31).
+
+**Core Events:** New Year's Eve and Day (Dec 31 – Jan 1), Thanksgiving (the day plus the night before), the owner's
+birthday, Angel's birthday, Valentine's Day, Juneteenth, Lunar New Year, Fourth of July (fireworks starfield),
+Spider-Man Day (Aug 1), The Game Awards (the night it airs in December).
+
+**Events:** MLK Day, Presidents' Day, St Patrick's Day, Easter, May the 4th, Mother's Day, Father's Day, Memorial Day,
+Labor Day, Veterans Day, Steam Summer Sale and Steam Winter Sale ("sale's on" accent).
+
+Birthdays come from the Variants calendar (dates are not stored in code). Other faith or cultural holidays are added on
+the owner's request.
+
 ## Related agreed items
 
 - Club tab shows a variable number of picks (December has five: the Christmas special is its own card).
