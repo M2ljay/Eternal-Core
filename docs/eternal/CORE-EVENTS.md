@@ -77,7 +77,10 @@ Event; the rest of the title picks the theme ("Christmas", "Doomsday", …), mat
 
 **Core Events:** New Year's Eve and Day (Dec 31 – Jan 1), Thanksgiving (the day plus the night before), the owner's
 birthday, Angel's birthday, Valentine's Day, Juneteenth, Lunar New Year, Fourth of July (fireworks starfield),
-Spider-Man Day (Aug 1), The Game Awards (the night it airs in December).
+Spider-Man Day (Aug 1), The Game Awards (the night it airs in December), and the four turns of the season: spring
+equinox, summer solstice, autumn equinox, winter solstice. Their dates are computed each year (about Mar 20, Jun 21,
+Sep 22, Dec 21). On each one the look moves to the new season's palette. The winter solstice falls inside the
+Christmas season, so it blends into the Canon Event rather than replacing it.
 
 **Events:** MLK Day, Presidents' Day, St Patrick's Day, Easter, May the 4th, Mother's Day, Father's Day, Memorial Day,
 Labor Day, Veterans Day, Steam Summer Sale and Steam Winter Sale ("sale's on" accent).
