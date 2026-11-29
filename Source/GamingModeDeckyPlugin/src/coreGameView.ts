@@ -1,0 +1,208 @@
+// Eternal Core 3.3.12 (second pass): the game view's structure, Steam games and The Collector's ROMs alike
+// (docs/eternal/CORE-UI.md, "3.3.12: the game view, second pass"; the approved board_game_steam / board_game_rom).
+// Pure: the React glue is coreGamePage.tsx.
+//
+// Screen two reads the same on both pages: Activity, Your Stuff, Community, Game Info, Mods. Steam's own tabs already
+// carry the first four names (Steam's words, in Steam's language); Mods is Forge's tab. Core adds the How long to beat
+// card to Activity and to Game Info, and the Favorite star to the play bar. A ROM page is The Collector's own panel: its
+// tabs map onto the same five (ROM_TAB_PLAN), which The Collector has to adopt (CORE-UI.md lists the change); Core adds
+// its How long to beat card through The Collector's game page registry (window.__eternalGamePage).
+
+export const GAME_VIEW_TABS = ["Activity", "Your Stuff", "Community", "Game Info", "Mods"] as const;
+export type GameViewTab = typeof GAME_VIEW_TABS[number];
+
+// Where each part of a ROM page goes on the five tabs. Nothing is dropped: every part The Collector shows today has a
+// place. `from` is The Collector's tab (or pane) today.
+export const ROM_TAB_PLAN: Array<{ part: string; from: string; to: GameViewTab }> = [
+  { part: "Overview cards: RetroAchievements, Save sync, registered cards (Forge's Mods card, Core's How long to beat)", from: "Overview", to: "Activity" },
+  { part: "Play history (last played, play time) and recent RetroAchievements unlocks", from: "Overview / Achievements", to: "Activity" },
+  { part: "RetroAchievements list (all achievements, progress)", from: "Achievements", to: "Activity" },
+  { part: "Save slots, save sync status and conflicts, savestates", from: "Saves", to: "Your Stuff" },
+  { part: "Screenshots, videos and other media", from: "Media", to: "Your Stuff" },
+  { part: "Installed content (game content section)", from: "Overview", to: "Your Stuff" },
+  { part: "Play Retro Games Club and RetroAchievements leaderboards", from: "(Home's Club tab; RA leaderboards not shown yet)", to: "Community" },
+  { part: "Details (genres, release, developer, region, file, versions), How long to beat", from: "Details", to: "Game Info" },
+  { part: "BIOS status and files, emulator and core", from: "BIOS", to: "Game Info" },
+  { part: "Mods (Forge's tab through window.__eternalGamePage)", from: "Mods (Forge)", to: "Mods" },
+];
+
+// The Collector's built-in tab ids onto the five.
+export const ROM_TAB_ID_MAP: Record<string, GameViewTab> = {
+  info: "Activity", achievements: "Activity", saves: "Your Stuff", media: "Your Stuff", details: "Game Info", bios: "Game Info",
+  "ext:forge.mods": "Mods",
+};
+
+// The app a game page shows, from Steam's route ("/library/app/<id>", with or without "/routes").
+export function appIdFromPath(path: unknown): number {
+  const match = /\/library\/app\/(\d+)(?:\/|$|\?)/.exec(String(path ?? ""));
+  const id = match ? Number(match[1]) : 0;
+  return id > 0 ? id : 0;
+}
+
+// The app id an element tree is drawn for: the first `overview.appid` (or `appid` next to an overview or details)
+// found in props, a few levels deep. Never follows more than `budget` objects.
+export function overviewAppId(node: any, depth = 5, budget = { left: 400 }): number {
+  if (!node || typeof node !== "object" || depth < 0 || budget.left-- <= 0) return 0;
+  try {
+    const props = node.props ?? node;
+    const fromOverview = Number(props?.overview?.appid);
+    if (fromOverview > 0) return fromOverview;
+    if ((props?.overview || props?.details) && Number(props?.appid) > 0) return Number(props.appid);
+    for (const key of ["children", "content", "overview"]) {
+      const child = props?.[key];
+      const list = Array.isArray(child) ? child.slice(0, 20) : [child];
+      for (const item of list) { const id = overviewAppId(item, depth - 1, budget); if (id) return id; }
+    }
+  } catch { /* A hostile prop: nothing here. */ }
+  return 0;
+}
+
+export type SteamTab = { id?: string; key?: string; title?: unknown; content?: unknown; [key: string]: unknown };
+
+const tabText = (tab: SteamTab) => `${String(tab?.id ?? tab?.key ?? "")} ${typeof tab?.title === "string" ? tab.title : ""}`;
+export const isModsTab = (tab: SteamTab) => /forge|\bmods?\b/i.test(tabText(tab));
+
+// Whether a tabbed page's tabs are a game page's (screen two): at least three tabs, and the tab contents are drawn for
+// an app (overview / details props) or the route is a game page.
+export function isGameTabs(tabs: unknown, routeAppId: number): tabs is SteamTab[] {
+  if (!Array.isArray(tabs) || tabs.length < 3 || tabs.length > 12) return false;
+  if (!tabs.every(tab => tab && typeof tab === "object" && "content" in tab)) return false;
+  return routeAppId > 0 || tabs.some(tab => overviewAppId((tab as SteamTab).content) > 0);
+}
+
+// Game Info: Steam's tab named for info (its id or English title), else the last of Steam's own tabs (Mods excluded).
+export function gameInfoTabIndex(tabs: SteamTab[]): number {
+  const named = tabs.findIndex(tab => !isModsTab(tab) && /info|details/i.test(tabText(tab)));
+  if (named >= 0) return named;
+  for (let i = tabs.length - 1; i >= 0; i--) if (!isModsTab(tabs[i])) return i;
+  return -1;
+}
+
+// The tabs with Core's cards in: `activity` goes first in the first tab (Activity), `info` last in Game Info. A tab that
+// already holds Core's card (its key) is left as it is. Undefined when nothing changes.
+export function planGameTabs(tabs: SteamTab[], wrap: { activity?: (content: unknown) => unknown; info?: (content: unknown) => unknown }): SteamTab[] | undefined {
+  if (!Array.isArray(tabs) || !tabs.length) return undefined;
+  const out = tabs.slice();
+  let changed = false;
+  const first = tabs.findIndex(tab => !isModsTab(tab));
+  if (first >= 0 && wrap.activity) { out[first] = { ...out[first], content: wrap.activity(out[first].content) }; changed = true; }
+  const info = gameInfoTabIndex(tabs);
+  if (info >= 0 && info !== first && wrap.info) { out[info] = { ...out[info], content: wrap.info(out[info].content) }; changed = true; }
+  return changed ? out : undefined;
+}
+
+// ---- The play bar: Steam's component that draws the AppButtons row ----
+
+// A function's source, or "" (a hostile toString).
+export function sourceOf(fn: unknown): string {
+  try { return typeof fn === "function" ? Function.prototype.toString.call(fn) : ""; } catch { return ""; }
+}
+
+const MEMO = Symbol.for("react.memo");
+export function isMemo(value: any): boolean {
+  try { return !!value && typeof value === "object" && value.$$typeof === MEMO && typeof value.type === "function"; } catch { return false; }
+}
+
+// Steam's play section component reads its class map by key, so its minified source names "AppButtons" (the row of
+// icon buttons) and the play section's own keys.
+export function isPlayBarSource(src: string): boolean {
+  return src.includes("AppButtons") && (src.includes("ActionRow") || src.includes("ActionButtonAndStatusPanel") || src.includes("PlaySection"));
+}
+
+// Core's wrapper marker: its value is the component it wraps (so a reload wraps the original, not Core's old wrapper).
+export const CORE_WRAPPED = Symbol.for("core.gameView.original");
+
+// Swaps a memo's inner component for build(original), once per load. Another plugin's wrapper (Forge's tabbed page)
+// stays inside: Core wraps whatever is there, unless it is Core's own.
+export function wrapMemo(memo: any, build: (original: (...args: any[]) => any) => (...args: any[]) => any): boolean {
+  if (!isMemo(memo)) return false;
+  try {
+    const current = memo.type;
+    const original = current[CORE_WRAPPED] ?? current;
+    const wrapped: any = build(original);
+    wrapped[CORE_WRAPPED] = original;
+    for (const key of ["displayName", "defaultProps", "propTypes"]) if (original[key] !== undefined) wrapped[key] = original[key];
+    memo.type = wrapped;
+    return memo.type === wrapped;
+  } catch { return false; }
+}
+
+// Undo: only while Core's wrapper is still the memo's type (another plugin may have wrapped it since: then Core's
+// wrapper stays and passes everything through once Core has unloaded).
+export function unwrapMemo(memo: any): boolean {
+  try {
+    const original = memo?.type?.[CORE_WRAPPED];
+    if (typeof original !== "function") return false;
+    memo.type = original;
+    return true;
+  } catch { return false; }
+}
+
+// Whether an element's className holds one of `names` as a whole class.
+export function hasClassName(node: any, names: string[]): boolean {
+  const value = node?.props?.className;
+  if (typeof value !== "string" || !value) return false;
+  const tokens = value.split(/\s+/);
+  return names.some(name => tokens.includes(name));
+}
+
+// The first element below `tree` (props.children only, depth first) that `match` accepts.
+export function findElement(tree: any, match: (node: any) => boolean, budget = { left: 3000 }): any {
+  if (!tree || typeof tree !== "object" || budget.left-- <= 0) return undefined;
+  if (Array.isArray(tree)) {
+    for (const item of tree) { const hit = findElement(item, match, budget); if (hit) return hit; }
+    return undefined;
+  }
+  try { if (match(tree)) return tree; } catch { /* Not this one. */ }
+  return findElement(tree.props?.children, match, budget);
+}
+
+// Appends `element` to the AppButtons row in a rendered play section (in place: the tree is this render's own). False
+// when the row is not in this render or already holds an element with that key.
+export function appendToRow(tree: any, classNames: string[], element: any): boolean {
+  if (!classNames.length || !element) return false;
+  const row = findElement(tree, node => hasClassName(node, classNames));
+  if (!row?.props) return false;
+  const children = row.props.children;
+  const list = Array.isArray(children) ? children : children === undefined || children === null ? [] : [children];
+  if (list.some((child: any) => child?.key != null && child.key === element.key)) return false;
+  try { row.props.children = [...list, element]; return true; } catch { return false; }
+}
+
+// ---- Steam's Favorites ----
+
+function appsIn(collection: any): any[] {
+  for (const key of ["allApps", "visibleApps", "apps", "m_rgApps"]) {
+    try {
+      const value = collection?.[key];
+      if (Array.isArray(value)) return value;
+      if (value && typeof value.values === "function") return Array.from(value.values());
+    } catch { /* Next shape. */ }
+  }
+  return [];
+}
+
+export function isFavoriteApp(collection: any, appid: number): boolean {
+  if (!collection || !(appid > 0)) return false;
+  try { if (typeof collection.apps?.has === "function" && collection.apps.has(appid)) return true; } catch { /* The list below. */ }
+  return appsIn(collection).some(app => Number(typeof app === "number" ? app : app?.appid) === appid);
+}
+
+// Adds or removes the app from Steam's Favorites: the collection's own drag-and-drop interface (the one The Collector
+// writes its collections with), else the store's favourite setter where the client has one. False when neither worked.
+export function setFavoriteApp(store: any, collection: any, overview: any, favorite: boolean): boolean {
+  const appid = Number(overview?.appid);
+  if (!(appid > 0)) return false;
+  try {
+    const drag = collection?.AsDragDropCollection?.();
+    const call = favorite ? drag?.AddApps : drag?.RemoveApps;
+    if (typeof call === "function") { call.call(drag, [overview]); return true; }
+  } catch { /* The setter below. */ }
+  for (const name of ["SetAppsAsFavorite", "SetAppFavorite"]) {
+    try {
+      const fn = store?.[name];
+      if (typeof fn === "function") { name === "SetAppsAsFavorite" ? fn.call(store, [appid], favorite) : fn.call(store, appid, favorite); return true; }
+    } catch { /* Next. */ }
+  }
+  return false;
+}

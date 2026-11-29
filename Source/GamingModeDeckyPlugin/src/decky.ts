@@ -1,7 +1,7 @@
 // Ponte verso le librerie che Decky mette a disposizione a tempo di
 // esecuzione. Stessa forma usata da Launch Curtain: si importa da qui, non
 // direttamente dai pacchetti, cosi' il punto di aggancio e' uno solo.
-import { routerHook, definePlugin, toaster } from "@decky/api";
+import { routerHook, definePlugin, toaster, fetchNoCors } from "@decky/api";
 import * as DeckyUI from "@decky/ui";
 import * as SP_REACT from "react";
 import * as SP_JSX from "react/jsx-runtime";
@@ -13,4 +13,4 @@ import { withModuleFallbacks } from "./steamModules";
 // would shadow it.
 const CompatUI = withModuleFallbacks(DeckyUI);
 
-export { SP_REACT, SP_JSX, CompatUI as DFL, routerHook, definePlugin, toaster };
+export { SP_REACT, SP_JSX, CompatUI as DFL, routerHook, definePlugin, toaster, fetchNoCors };

@@ -2,7 +2,7 @@ import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbDownload, TbChevronRight } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbDownload, TbChevronRight, TbMicrophone, TbHome, TbPhoto } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -72,6 +72,11 @@ function update(next: ControlPreferences, locale: string) {
     toaster.toast({ title: "Core", body: controlLocale(locale).saveError });
   });
 }
+// 3.3.12 (second pass, the QAMCore board as approved): Quick holds Display, Sound and Power (Sleep, Restart, Shut down and
+// Core's Steam updates); Performance moved into "Display & performance" as Performance profile. The sections, in order:
+// Sound, Display & performance (Performance profile, the display, Frame timing, This game's graphics, NVIDIA or AMD,
+// whichever the PC has, Lossless Scaling), Controller (with the menu back buttons and trackpads), Voice, Home Assistant,
+// Downloads (only while a store download runs), Look, System. CORE-UI.md lists where every control went.
 // 3.3.11 (the approved QAMCore board): Quick Access > Core is one scrolling list. No inner icon row and no gear:
 // a Quick block that is always open (Display, Sound, Performance, Power; each opens its picker or actions under it), then
 // sections that open and close with A and keep their state (expandedSections): Sound, Display & graphics, Controller,
@@ -97,6 +102,7 @@ const css = `
 .ph-quick-panel{padding:6px 4px 10px 14px}
 .ph-power-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.ph-power-updates{margin-top:8px}
 .ph-controls .ph-power-actions .DialogButton.gpfocus{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
 .ph-control-section{width:100%;min-width:0;margin:0;border:0!important}
 .ph-controls .ph-control-section-title{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;min-height:48px!important;padding:10px 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:8px;border:0!important;
@@ -132,7 +138,7 @@ function MenuInputToggle({ label, hint }: { label: string; hint: string }) {
   return <ToggleField bottomSeparator="none" label={label} description={hint} checked={on} onChange={(value: boolean) => menuInputSetting.set(value)} />;
 }
 
-type QuickId = "display" | "sound" | "performance" | "power";
+type QuickId = "display" | "sound" | "power";
 
 function QuickRow({ id, icon, title, value, open, onToggle, onboarding }: {
   id: QuickId; icon: React.ReactNode; title: string; value?: string; open: boolean; onToggle: (id: QuickId) => void; onboarding?: string;
@@ -145,8 +151,10 @@ function QuickRow({ id, icon, title, value, open, onToggle, onboarding }: {
 // The group ids each old tab showed (the onboarding tour still names tabs; it is pointed at their groups).
 const groupFor = (tab: ControlTab): CoreGroup | undefined => TAB_GROUP[tab];
 
-export function ControlCenter({ locale, origin, session, store, controller, settings, downloads, gameAppId = 0, frameTiming, gamingMode = false }: {
+export function ControlCenter({ locale, origin, session, store, controller, settings, downloads, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates }: {
   locale: string; origin: "qam" | "decky"; session: React.ReactNode; store: React.ReactNode; controller: React.ReactNode; settings: React.ReactNode; downloads?: React.ReactNode; homeTitle?: string; gameAppId?: number; frameTiming?: React.ReactNode; gamingMode?: boolean;
+  // 3.3.12 (second pass): the parts that have their own place now (they were inside `session`).
+  voice?: React.ReactNode; homeAssistant?: React.ReactNode; steamUpdates?: React.ReactNode;
 }) {
   const state = React.useSyncExternalStore(subscribe, () => prefs);
   const onboardingRoot = React.useRef<HTMLDivElement>(null);
@@ -213,37 +221,46 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             {quick === "display" && <div className="ph-quick-panel">{parts.quick.display}</div>}
             <QuickRow id="sound" icon={<TbVolume />} title={text.sound} value={parts.quick.soundLabel} open={quick === "sound"} onToggle={toggleQuick} />
             {quick === "sound" && <div className="ph-quick-panel">{parts.quick.sound}</div>}
-            <QuickRow id="performance" icon={<TbBolt />} title={text.performance} open={quick === "performance"} onToggle={toggleQuick} />
-            {quick === "performance" && <div className="ph-quick-panel"><div className="qsCardBody">{parts.quick.power}</div></div>}
-            <QuickRow id="power" icon={<TbPower />} title={text.power} value={`${text.sleep} · ${text.restart} · ${text.shutDown}`} open={quick === "power"} onToggle={toggleQuick} />
-            {quick === "power" && <Focusable className="ph-quick-panel ph-power-actions" flow-children="row">
-              <DialogButton onClick={powerAction("SuspendPC")}>{text.sleep}</DialogButton>
-              <DialogButton onClick={powerAction("RestartPC")}>{text.restart}</DialogButton>
-              <DialogButton onClick={powerAction("ShutdownPC")}>{text.shutDown}</DialogButton>
-            </Focusable>}
+            <QuickRow id="power" icon={<TbPower />} title={text.power} value={`${text.sleep} · ${text.restart} · ${text.steamUpdates}`} open={quick === "power"} onToggle={toggleQuick} />
+            {quick === "power" && <div className="ph-quick-panel">
+              <Focusable className="ph-power-actions" flow-children="row">
+                <DialogButton onClick={powerAction("SuspendPC")}>{text.sleep}</DialogButton>
+                <DialogButton onClick={powerAction("RestartPC")}>{text.restart}</DialogButton>
+                <DialogButton onClick={powerAction("ShutdownPC")}>{text.shutDown}</DialogButton>
+              </Focusable>
+              {steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
+            </div>}
           </Focusable>
           {group("group/sound", text.sound, <TbVolume />, <>{parts.sections.mixer}{parts.sections.devices}</>, "performance")}
-          {group("group/display", text.displayGraphics, <TbDeviceTv />, <>
+          {group("group/display", text.displayPerformance, <TbDeviceTv />, <>
+            <ControlSection id="performance-profile" title={text.performanceProfile} icon={<TbBolt />} locale={locale}
+              collapsed={!expanded.includes("performance-profile")} onToggle={toggleSection}><div className="qsCardBody">{parts.quick.power}</div></ControlSection>
             {parts.sections.display}
             {frameTiming && <ControlSection id="measurement" title={quickSettingsGroups(locale).measurement} icon={<TbGauge />} locale={locale}
               collapsed={!expanded.includes("measurement")} onToggle={toggleSection}>{frameTiming}</ControlSection>}
-            {parts.sections.shaders}
+            {parts.sections.shaders && <ControlSection id="game-graphics" title={text.gameGraphics} icon={<TbPhoto />} locale={locale}
+              collapsed={!expanded.includes("game-graphics")} onToggle={toggleSection}>{parts.sections.shaders}</ControlSection>}
+            {/* NVIDIA's controls hide themselves without an NVIDIA GPU; AMD's show only with a Radeon (the RX 9070 XT). */}
             {parts.sections.nvidia}
             {parts.sections.radeon}
             {parts.sections.lossless}
           </>, "audio")}
-          {group("group/controller", text.controller, <TbDeviceGamepad2 />, controller, "controller")}
+          {group("group/controller", text.controller, <TbDeviceGamepad2 />, <>
+            {controller}
+            <MenuInputToggle label={text.menuInput} hint={text.menuInputHint} />
+          </>, "controller")}
+          {voice && group("group/voice", text.voice, <TbMicrophone />, voice)}
+          {homeAssistant && group("group/home-assistant", text.homeAssistant, <TbHome />, homeAssistant)}
           {downloadsRunning && group("group/downloads", text.downloads, <TbDownload />, downloads)}
           {group("group/look", text.look, <TbEye />, <>
             <CoreUiSection locale={locale} />
-            <MenuInputToggle label={text.menuInput} hint={text.menuInputHint} />
             <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />
             <ControlSection id="topbar-date" title={topbarDateCopy(locale).title} locale={locale} icon={<TbSettings/>} collapsed={!expanded.includes('topbar-date')} onToggle={toggleSection}>
               <TopbarDateSettings state={state} update={update} locale={locale} /></ControlSection>
           </>)}
           {group("group/system", text.system, <TbSettings />, <>
             {!showcasing && <ControlSection id="device" title={copy.device} locale={locale} icon={<TbDeviceGamepad2/>} collapsed={!expanded.includes('device')} onToggle={toggleSection}>
-              <DeviceSettings locale={locale} openVideo={() => openGroup("group/display")} openPerformance={() => { openGroup("group/display"); setQuick("performance"); }}
+              <DeviceSettings locale={locale} openVideo={() => openGroup("group/display")} openPerformance={() => { openGroup("group/display"); if (!expanded.includes("performance-profile")) toggleSection("performance-profile"); }}
                 detailsOpen={expanded.includes("device/details")} onDetailsToggle={() => toggleSection("device/details")} />
               <MsiChargeLimit locale={locale} />
             </ControlSection>}

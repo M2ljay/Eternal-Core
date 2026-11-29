@@ -64,6 +64,8 @@ import { JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JARVIS_ROUTE, setJ
 import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_ID } from "./jarvisPresence";
 import { jarvisRelease } from "./jarvisCombos";
 import { installCoreUi, steamUiDocuments } from "./coreUi";
+import { installCoreGamePage } from "./coreGamePage";
+import { humanToastBody } from "./coreToasts";
 import { CORE_UI_STYLE_ID } from "./coreUiStyles";
 import { createSnapshotProbe, setCoreUiSnapshotControl } from "./coreUiSnapshot";
 import { createLegacyThemeGuard, cssLoaderName } from "./coreCssLoader";
@@ -969,7 +971,7 @@ function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
     } catch (error) {
       toaster.toast({
         title,
-        body: error instanceof Error ? error.message : local.notConnected,
+        body: humanToastBody(error, local.notConnected),
       });
     } finally {
       setBusy(false);
@@ -1004,17 +1006,18 @@ function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
   const gameAppId = steamAppId((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID);
   return (
     <><ControlCenter locale={locale} origin={origin} homeTitle={local.controlCentre} gameAppId={gameAppId} gamingMode={status?.currentMode === "Gaming"} downloads={<StoreDownloadsQam locale={locale} />}
-      frameTiming={origin === "qam" && status && gameAppId !== 0 ? <GameFrameTiming key={gameAppId} appId={gameAppId} locale={locale} /> : null} session={<>
-      {status && <VoiceSection locale={locale} />}
-      {status && origin !== "qam" && <JarvisSection locale={locale} />}
+      frameTiming={origin === "qam" && status && gameAppId !== 0 ? <GameFrameTiming key={gameAppId} appId={gameAppId} locale={locale} /> : null}
+      // 3.3.12 (second pass, the QAMCore board): Voice and Home Assistant are sections of their own, Steam updates sit
+      // under Quick > Power; Core UI's switch is in Look only (it was also here).
+      voice={status ? <>{<VoiceSection locale={locale} />}{status && origin !== "qam" && <JarvisSection locale={locale} />}</> : null}
+      homeAssistant={status ? <AutomationsSection locale={locale} /> : null}
+      steamUpdates={status ? <SteamUpdateCard locale={locale} /> : null}
+      session={<>
       {status && <StreamSection locale={locale} />}
-      {status && <AutomationsSection locale={locale} />}
       {status && <SwipeTypingSection locale={locale} />}
       {status && <UpdateNightCard locale={locale} />}
-      {status && <SteamUpdateCard locale={locale} />}
       {status && <ControlsSection locale={locale} />}
       {status && <HealthSection locale={locale} />}
-      <CoreUiSection locale={locale} />
       {!status && <PanelSection><PanelSectionRow>
         <div role="status" style={{ margin: "8px 0 16px", padding: "16px", borderRadius: 10,
           background: CORE.gunmetal, border: `1px solid ${CORE.gunmetalRaised}`, borderLeft: `3px solid ${CORE.warning}` }}>
@@ -1249,6 +1252,8 @@ export default definePlugin(() => {
     return () => { stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
   });
   const stopStoreLibraryUi = installOptionalHook("Store game actions", () => installStoreLibrarySteamUi(() => currentLocale));
+  // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
+  const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
   const stopUpdateNotice = installOptionalHook("Update notice", () => installPlayhubUpdateNotice({
     main: () => {
       const steam = (window as any).SteamUIStore;
@@ -1475,7 +1480,7 @@ export default definePlugin(() => {
       title: <div style={{ paddingInline: 16, boxSizing: "border-box" }}>Jarvis</div> }] });
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
-    (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: String(error) })); }),
+    (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }),
     // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
     () => (coreUiSetting.get() ? coreQamCopy(currentLocale).sleep : undefined),
   ));
@@ -1511,7 +1516,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
-        stopStoreDigitalPortal, stopStoreLibraryUi, stopStoreLibrary,
+        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopStoreLibrary,
         stopUpdateNotice,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,

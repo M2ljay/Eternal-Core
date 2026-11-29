@@ -950,6 +950,7 @@ A cooperating plugin can have its own black page take the Core Starfield, as Hom
   page, `{ id: "collector-rom-page", selector: ".romm-core-page", page: true, minArea: 0 }`.
 - 3.3.11: Awesome Mix's page is a page host too, `{ id: "awesome-mix-page", selector: ".awesome-mix-core-page", page: true, minArea: 0 }`,
   so it gets the starfield the same way.
+- 3.3.12: the Discord plugin's (Eternal-Assemble) page, `{ id: "assemble-page", selector: ".assemble-core-page", page: true, minArea: 0 }`.
 - **Attribute.** While Core UI is on, Core sets `data-core-ui-host="1"` on that element and puts its canvas
   (`canvas[data-core-ui-stars="collector-rom-page"]`) first inside it, behind the content. Core UI off (or the page
   closing) removes both. A plugin keys off the attribute: The Collector shows its still fallback field only under
@@ -1500,6 +1501,136 @@ confirmed:** which part of the overview was missing for the Favorites tile (the 
 Consoles tiles failed the same way (the menu did not open there, with no crash page); if a tile still opens nothing,
 its log line says why.
 
+## 3.3.12: the game view, second pass
+
+The approved boards (`board_game_steam` / `board_game_rom`, QAMCore, Notifications in `core-vision/gen.py`) for the game
+view, Quick Access > Core and notifications. Code: `coreGameView.ts` (pure), `coreGamePage.tsx` (React glue),
+`coreHltb.ts`, `coreToasts.ts`, the rules `game-actions`, `game-playbar`, `game-cloud`, `game-no-badges`, `game-hltb`,
+`notifications`, `toasts` in `coreUiStyles.ts`; tests `tests/core3312b.test.mjs`.
+
+### The game view, Steam and ROM alike
+
+- **Play bar.** Play / Install crimson, square, at least a quarter of the screen wide (`CORE_PLAY_MIN_WIDTH`,
+  `clamp(200px, 24vw, 470px)`), no white ring or shadow: focus is a lift (`translateY(-2px)`), also over The
+  Collector's own white ring. The icon buttons (cloud, controller, cog, Steam's own and The Collector's) are plain
+  transparent glyphs, no black box; focus gives the gunmetal fill and the lift, no outline. They stay right after the
+  stats (3.3.11's placement); the board draws them at the far right.
+- **No badges, no chips.** Steam's floating "VR required" badge over the art lives in the header's `Features` box
+  (`appheader.Features`, read at runtime) and is hidden inside `TopCapsule` only; Steam's Game Info keeps "Hardware: VR".
+  The Collector's platform chip on screen two (`.romm-core-chips`) is hidden. Not confirmed on the TV: that the VR badge
+  is in `Features` (TV check).
+- **Favorite star** (`CoreFavoriteButton`). Appended to Steam's `AppButtons` row: the play section's component is a
+  memo whose minified source names `AppButtons` (and `ActionRow` / `PlaySection`); Core wraps its inner component once
+  at load (`wrapMemo`, marker `Symbol.for("core.gameView.original")`, another plugin's wrapper kept inside) and adds
+  the star to the row it renders, found by Core's resolved `appdetails.AppButtons` classes (every duplicate). A toggles
+  Steam's Favorites (`collectionStore`'s `favorite` collection: `AsDragDropCollection().AddApps/RemoveApps` with the
+  app's overview, the store's `SetAppsAsFavorite` where a client has no drag-and-drop); filled and crimson-text when on.
+  If Steam's play section is not a memo on a build, there is no star and the log says `[Core] game view: Steam's play
+  section component not found`. A page already open when Core loads gets the star on its next open.
+- **How long to beat** (`CoreHltbCard`): Main story, Main + extras, Completionist, and the progress from Steam's
+  playtime ("About 40% through the main story"; "Past the main story's usual length"). Gunmetal card, float radius,
+  hint label, the main time large in white, crimson-text progress. Hidden while it looks up and when there is no data:
+  it never holds the page up. Steam pages: first in Steam's first tab (Activity) and last in Game Info, through Steam's
+  tabbed page component (a memo; every copy plus @decky/ui's `Tabs`, wrapped once; changed only while the route is
+  `/library/app/<id>` and the tabs are drawn for an app; Game Info found by its id or title, else Steam's last tab before
+  Mods). ROM pages: an Overview card (`core.hltb`, order 50, after RetroAchievements 10 and Save sync 30) through The
+  Collector's registry `window.__eternalGamePage` (registered again on `eternal_game_page_ready`).
+- **For other plugins.** `window[Symbol.for("core.ui.classMaps")]()` answers a copy of Core's resolved class maps (map
+  name, key, classes; duplicates `|`-separated, the form Forge's `resolveClassUnion` reads). `window[Symbol.for(
+  "core.gameView")]` holds `{ version: 1, tabs, romTabs, romPlan, HowLongToBeat, FavoriteButton, lookup }`, so The
+  Collector can draw Core's card and star in its own panel.
+
+#### How long to beat: the route
+
+Researched: the HLTB for Deck plugin (SDH-Stewardship/hltb-for-deck, last change November 2024) asks HowLongToBeat from
+the Decky frontend with `fetchNoCors` (`/api/search/<key>` found in the `_app` chunk, then the Next.js game page data).
+HowLongToBeat has changed its search since; HowLongToBeat-PythonAPI (October 2026) is the closest-maintained client:
+find the POST search call in the site's `_next/static/chunks` scripts (`/api/s` if none is found), `GET <path>/init?t=`
+for a token, then `POST <path>` with `x-auth-token`, `x-hp-key`, `x-hp-val` and the key/value in the body; the rows
+carry `comp_main`, `comp_plus`, `comp_100` in seconds. RomM 4.x can store HLTB times, but only with `HLTB_API_ENABLED` on
+the server, The Collector does not pass them on, and Core has no RomM credentials. So Core does what the Python client
+does, through Decky's `fetchNoCors` (`coreHltb.ts`). Matching: `profile_steam` equal to the Steam app id, else the exact
+name (or an alias), else the closest name within a third of its length. Limits: one lookup at a time, at most one
+request every 1.5 s, the token reused for 10 minutes, a 429 / 403 / 5xx pauses all lookups for 30 minutes, any failure
+answers "no data". Cache: `localStorage` `core.hltb.v1:app:<appid>` (Steam) or `name:<normalised name>` (ROMs and
+shortcuts), 7 days for a hit, 1 day for "no data". When HowLongToBeat changes again, the log says `[Core] How long to
+beat: no answer for "<name>"` (or `paused`).
+
+#### Tabs: what is feasible, and the gap
+
+Screen two reads Activity, Your Stuff, Community, Game Info, Mods. Steam's own four tabs already carry those names (in
+Steam's language) and Forge adds Mods; Core does not rename or reorder Steam's tabs. Steam's Activity has Steam's own
+achievements and cloud parts as Steam draws them, not the board's four equal cards: Core only adds its How long to beat
+card (Achievements, Mods and Cloud saves stay Steam's sections and Forge's card). A ROM page is The Collector's own panel
+(Overview, Achievements, Saves, Media, Details, BIOS, Forge's Mods): Core cannot restructure it from outside. The plan
+it needs (`ROM_TAB_PLAN`, `ROM_TAB_ID_MAP`, also published in `core.gameView`):
+
+| ROM part today | Tab |
+| --- | --- |
+| Overview cards (RetroAchievements, Save sync, Forge's Mods card, Core's How long to beat); play history; RetroAchievements list and recent unlocks | Activity |
+| Saves (slots, sync status, conflicts), savestates, Media (screenshots, video), installed content | Your Stuff |
+| Play Retro Games Club (today on Home), RetroAchievements leaderboards (not shown yet) | Community |
+| Details (genres, release, region, file, versions), BIOS, emulator and core, How long to beat | Game Info |
+| Forge's Mods tab (`window.__eternalGamePage`) | Mods |
+
+**The Collector must change** (a later Collector build): `PanelTabBar` to the five tabs above (its content moved, not
+dropped; Forge's tab keeps its id `ext:forge.mods`, so Forge's anchor is unchanged); the platform chip removed (Core
+hides it meanwhile); the play bar's focus ring removed (Core overrides it meanwhile); Core's star in its play bar from
+`core.gameView.FavoriteButton`; Core's How long to beat also in Details / Game Info (its registry has Overview cards and
+tabs only), or a `gameInfoCard` extension kind; RomM's HLTB times, when the server has them, could be handed to Core's
+card. **Forge** needs nothing: its tab and card are kept, its tabbed page wrapper stays inside Core's (and Core's inside
+Forge's, whichever loads first), and it can now read `core.ui.classMaps` (its `coreClassMaps`).
+
+### Quick Access > Core (the QAMCore board)
+
+Quick, always open: **Display**, **Sound**, **Power** ("Sleep · Restart · Steam updates": Sleep, Restart, Shut down, then
+Core's Steam update card). Then, opening and closing with A: Sound, Display & performance, Controller, Voice, Home
+Assistant, Downloads (only while a store download runs), Look, System. NVIDIA's controls hide themselves without an
+NVIDIA GPU; AMD's show only with a Radeon (the living room's RX 9070 XT), so the PC's own vendor shows. Where every
+control went (3.3.11 place -> 3.3.12 place):
+
+| Control | 3.3.11 | 3.3.12 |
+| --- | --- | --- |
+| Display output picker | Quick > Display | Quick > Display |
+| Sound output picker | Quick > Sound | Quick > Sound |
+| Power limits, power profile, handheld power mode, MSI / Lenovo / ASUS / OneX controls, processor boost | Quick > Performance | Display & performance > Performance profile |
+| Sleep, Restart, Shut down | Quick > Power | Quick > Power |
+| Steam updates (Core's safe update card) | System (old Core page) | Quick > Power |
+| Mixer, devices (output, spatial audio, microphone) | Sound | Sound |
+| Display (brightness, resolution, refresh, HDR, Steam performance settings, download power) | Display & graphics | Display & performance |
+| Frame timing (while a game runs) | Display & graphics | Display & performance |
+| Shaders (this game's shader cache) | Display & graphics | Display & performance > This game's graphics |
+| NVIDIA, AMD Radeon, Lossless Scaling | Display & graphics | Display & performance |
+| Controller (translation, haptics and intensity) | Controller | Controller |
+| Back buttons and trackpads in menus | Look | Controller |
+| Voice (microphone, Xbox party, Discord row, calls mic); Jarvis section (Decky page only) | System (old Core page) | Voice |
+| Automations and the Home Assistant bridge | System (old Core page) | Home Assistant |
+| Store downloads | Downloads | Downloads |
+| Core UI switch (also drawn a second time in System) | Look and System | Look (once) |
+| Full-height Steam menu and Quick Access, the top bar date and clock | Look | Look |
+| Device and details, MSI charge limit, the agent and diagnostics | System | System |
+| Stream mode, swipe typing, update night, Controls (hotkeys, Exit), Health, Core Dashboard, mode switch and default startup | System (old Core page) | System |
+| Stores (Digital stores, Plugin Store), Quick Access shortcuts, replay the introduction | System | System |
+
+New section ids `performance-profile`, `game-graphics`, `group/voice`, `group/home-assistant` (saved open state like the
+others). The board's Display row value (TV · 4K HDR) and Sound row value are Core's current output labels.
+
+### Notifications and toasts (the Notifications board)
+
+Steam's notification templates module (new map `toasttemplates`, found by the keys Decky Loader's own toasts use:
+`ShortTemplate`, `StandardTemplate` / `StandardTemplateContainer`, `Header`, `Title`, `Body`, `Timestamp`,
+`StandardNotificationDescription`, `NewIndicator`, `StandardLogoDimensions`; not yet read live, so TV check):
+
+- Quick Access > Notifications rows (Steam's and Decky's): gunmetal cards, no dividers, 10 px apart; title white and
+  bold, time hint grey, detail steel, the logo tile black; unread is the crimson dot (`NewIndicator`); focus is the
+  raised card, the square crimson bar and the lift. The panel is already black with the stars (the Quick Access host).
+- Toasts (`ShortTemplate`): gunmetal, float radius, the crimson edge, the small header in crimson text, the title white,
+  the line steel; no drop shadow (Core draws no glow).
+- Core's toasts never show a raw error (`coreToasts.ts`, `humanToastBody`): the mode switch from the power menu and the
+  Core page's commands fall back to a short line when the error reads as code.
+- Gaps: the board's counter chips (inventory, support) and the New / Earlier headings are Steam's own parts with no class
+  map Core knows; where a toast appears and for how long are Steam's settings; Y to clear all is Steam's.
+
 ### TV checklist (3.3.12)
 
 1. Steam menu open: the footer's hints (Menu, Select, Back) stay readable below it; the same with Quick Access open,
@@ -1520,3 +1651,21 @@ its log line says why.
 8. Favorites: Start (Options) on a tile opens Steam's game menu, or nothing; never the "error occurred" page. The same on
    a Consoles recently-played tile, a Home row tile, a club pick and an Achievements row. If a tile opens nothing, Core's
    log has `[Core] Steam's game menu not opened for <appid>: <reason>`: note the reason.
+9. Steam game page, screen one: crimson Play about a quarter of the screen wide, no white ring when focused (it lifts);
+   cloud, controller, cog and the star are plain icons with no black box (gunmetal fill and lift on focus); no "VR
+   required" badge over the art (try a VR game; Game Info still says Hardware: VR). If the badge stays, save a snapshot.
+10. The star: A adds the game to Favorites (filled, crimson), A again removes it; Home's Favorites tab follows. No star:
+    look for `[Core] game view: ... play section component(s) wrapped` and the "not found" line in Core's log.
+11. Screen two: Activity starts with the How long to beat card (Main story, Main + extras, Completionist, "About N%
+    through ..." once played); Game Info ends with it. A game HowLongToBeat does not know shows no card. Note how long the
+    first card takes; Core's log names a failure (`no answer` or `paused`). Forge's Mods tab and card still there.
+12. ROM page: the How long to beat card among the Overview cards (by name); no platform chip; Play without the white
+    ring; icons plain.
+13. Quick Access > Core: Quick is Display, Sound, Power; Power holds Sleep, Restart, Shut down and the Steam update card.
+    Display & performance: Performance profile, display, Frame timing (in a game), This game's graphics, AMD Radeon (no
+    NVIDIA on this PC), Lossless Scaling. Controller has the back buttons and trackpads switch. Voice and Home Assistant
+    are their own sections. Look has one Core UI switch.
+14. Notifications tab: gunmetal cards, no lines between them, crimson dot on new ones, raised with the crimson bar on
+    focus. A toast (an achievement, a download): gunmetal with the crimson edge, rounded. If Steam's look is unchanged,
+    save a snapshot (`toasttemplates` in its map routes).
+15. Discord's page: stars behind it, like Awesome Mix's.

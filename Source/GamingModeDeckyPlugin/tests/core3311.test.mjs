@@ -131,7 +131,8 @@ test("the game view: one set of rules for Steam's page and The Collector's (Stea
   assert.match(rule("game-actions"), /_AbPlay[^{]*_AbGreen[^{]*\{background-color:#D7263D[^}]*color:#FFFFFF[^}]*border-radius:0/, "Play crimson, white, square, the green state too");
   assert.match(rule("game-actions"), /\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\)/, "The Collector's Play / Install");
   assert.match(rule("game-actions"), /_AdRow\._AdRow:not\(#core-ui-boost\)\{display:flex[^}]*justify-content:flex-start/, "icon buttons follow the stats");
-  assert.match(rule("game-actions"), /_PsMenu[^{]*\{width:48px[^}]*background-color:#000000[^}]*border-radius:0/, "square black icon buttons");
+  // 3.3.12 (second pass): the icon buttons are plain glyphs (no black box); square, 48px.
+  assert.match(rule("game-actions"), /_PsMenu[^{]*\{width:48px[^}]*background-color:transparent[^}]*border-radius:0/, "square plain icon buttons");
   assert.match(rule("game-still-art"), /_AhTop[^{]* video\{display:none/, "still art only");
   assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab\.romm-tab-active\{color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #D7263D/);
   assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab::before,[^{]*::after\{content:none/, "no focus box");

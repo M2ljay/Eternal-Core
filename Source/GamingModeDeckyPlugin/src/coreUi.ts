@@ -866,6 +866,19 @@ export function installCoreUi(options: {
     pinPrompts: () => pinControllerPrompts(host, promptsMemory(storage()), message => console.info(message)),
   });
   try { host[Symbol.for("core.ui.diagnostics")] = runtime.diagnostics; } catch { /* Diagnostics are optional. */ }
+  // 3.3.12: Core's resolved class maps for cooperating plugins (Forge reads them for screen two): each key holds every
+  // duplicate module's class, "|"-separated (mergeMaps). A function, so a reader always gets the current build's maps.
+  try { host[CORE_UI_CLASS_MAPS_KEY] = () => publicClassMaps(runtime.sheet()?.maps); } catch { /* Optional. */ }
   try { options.onRuntime?.(runtime); } catch { /* Diagnostics are optional. */ }
-  return () => runtime.dispose();
+  return () => { try { delete host[CORE_UI_CLASS_MAPS_KEY]; } catch { /* Gone. */ } runtime.dispose(); };
+}
+
+// 3.3.12: window[Symbol.for("core.ui.classMaps")]: a copy of the maps Core found (map name -> key -> classes), or undefined
+// before Core found any. A copy, so a reader cannot change Core's own.
+export const CORE_UI_CLASS_MAPS_KEY = Symbol.for("core.ui.classMaps");
+export function publicClassMaps(maps: Record<string, Record<string, string> | undefined> | undefined): Record<string, Record<string, string>> | undefined {
+  if (!maps || typeof maps !== "object") return undefined;
+  const out: Record<string, Record<string, string>> = {};
+  for (const [name, map] of Object.entries(maps)) if (map && typeof map === "object") out[name] = { ...map };
+  return Object.keys(out).length ? out : undefined;
 }

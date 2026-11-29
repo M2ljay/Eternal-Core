@@ -147,19 +147,21 @@ function checkSheet(sheet) {
   // Full height: the menu's and Quick Access's stars reach the screen edges through the canvas only.
   assert.match(css, /canvas\[data-core-ui-stars\]\{[^}]*top:calc\(var\(--core-ui-scroll, 0px\) - var\(--core-ui-extend-top, 0px\)\)[^}]*background-color:#000000/);
   const hosts = JSON.parse(JSON.stringify(sheet.hosts));
-  assert.deepEqual(hosts.map(host => host.id), ["menu", "qam-container", "qam-panel", "qam", "menu-footer", "qam-footer", "qam-footer-shadow", "footer-opaque", "home", "library", "game-page", "power-menu", "collector-rom-page", "awesome-mix-page"]);
-  assert.deepEqual(hosts.filter(host => host.page).map(host => host.id), ["home", "library", "game-page", "collector-rom-page", "awesome-mix-page"]);
+  assert.deepEqual(hosts.map(host => host.id), ["menu", "qam-container", "qam-panel", "qam", "menu-footer", "qam-footer", "qam-footer-shadow", "footer-opaque", "home", "library", "game-page", "power-menu", "collector-rom-page", "awesome-mix-page", "assemble-page"]);
+  assert.deepEqual(hosts.filter(host => host.page).map(host => host.id), ["home", "library", "game-page", "collector-rom-page", "awesome-mix-page", "assemble-page"]);
   const game = hosts.find(host => host.id === "game-page");
   assert.equal(game.viewport, true); assert.equal(game.exclude, ".romm-core-page"); assert.equal(game.below, "._AdPlay");
   assert.deepEqual(hosts.filter(host => host.fullHeight).map(host => host.id), ["menu", "qam-container", "qam-panel", "qam"]);
   assert.deepEqual(hosts.filter(host => host.panel).map(host => host.id), ["menu", "qam-container", "qam-panel", "qam"]);
-  assert.deepEqual(hosts.filter(host => host.source === "plugin").map(host => host.id), ["collector-rom-page", "awesome-mix-page"]);
+  assert.deepEqual(hosts.filter(host => host.source === "plugin").map(host => host.id), ["collector-rom-page", "awesome-mix-page", "assemble-page"]);
   // 3.3.9's surfaces (the game page, Settings, Downloads...) are not in these fake maps; tests/coreUiMatchers.test.mjs
   // builds them from the live key lists.
   const later = new Set(["game-hero", "game-playbar", "game-cloud", "game-screen-two", "game-sections", "settings-pages", "toggles", "downloads-page",
     "download-bar", "ingame-menu", "overlay-configurator", "search-pages", "settings-text",
     // 3.3.11's game view (built in tests/coreUiMatchers.test.mjs from the live key lists).
-    "game-view-clear", "game-info-cards", "game-actions", "game-still-art", "rom-screen-two", "panels-full-height"]);
+    "game-view-clear", "game-info-cards", "game-actions", "game-still-art", "rom-screen-two", "panels-full-height",
+    // 3.3.12 (second pass): the header's badges and Steam's notification templates are not in these fake maps either.
+    "game-no-badges", "notifications", "toasts"]);
   assert.deepEqual(JSON.parse(JSON.stringify(sheet.skipped)).filter(id => !later.has(id)), []);
 }
 
@@ -241,7 +243,8 @@ test("Steam menu: Awesome Mix replaces Digital stores, only while the plugin is 
   assert.match(section, /Navigate\?\.\(STORE_DIGITAL_ROUTE\)/, "Digital stores opens from Quick Access > Core");
   const index = readFileSync(new URL("../src/index.tsx", import.meta.url), "utf8");
   assert.match(index, /<DigitalStoresEntry locale=\{locale\} \/>/);
-  assert.match(index, /<CoreUiSection locale=\{locale\} \/>/);
+  // 3.3.12 (second pass): Core UI's switch lives in Quick Access > Core > Look only.
+  assert.match(readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8"), /<CoreUiSection locale=\{locale\} \/>/);
 });
 
 test("the Core UI setting: on by default, stored, and listeners hear changes once", () => {
@@ -516,7 +519,7 @@ test("plugin hosts: The Collector's page is a page host by its fixed selector, n
     fullHeight: false, panel: false, page: true, source: "plugin", viewport: true });
   // Its canvas: behind the content, the visible height only, in the shared host rules.
   assert.match(sheet.css, /html\[data-core-ui\] \.romm-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\][,{]/);
-  assert.match(sheet.css, /html\[data-core-ui\] \.romm-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\],html\[data-core-ui\] \.awesome-mix-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\]\{height:var\(--core-ui-page-height, 0px\) !important;max-height:100% !important\}/);
+  assert.match(sheet.css, /html\[data-core-ui\] \.romm-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\],html\[data-core-ui\] \.awesome-mix-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\],html\[data-core-ui\] \.assemble-core-page\[data-core-ui-host\] > canvas\[data-core-ui-stars\]\{height:var\(--core-ui-page-height, 0px\) !important;max-height:100% !important\}/);
   // 3.3.8: a canvas without data-core-ui-live (its surface off screen, or no live surface) is never drawn.
   assert.match(sheet.css, /html\[data-core-ui\] canvas\[data-core-ui-stars\]:not\(\[data-core-ui-live\]\)\{display:none !important\}/);
   assert.match(sheet.css, /\.romm-core-page\.romm-core-page:not\(#core-ui-boost\)\[data-core-ui-host="nested"\]/);

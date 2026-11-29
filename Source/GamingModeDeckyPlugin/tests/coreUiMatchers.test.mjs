@@ -183,9 +183,11 @@ test("3.3.9: with the live key lists every new surface's rule applies, in the Co
   const bar = part("game-playbar");
   assert.match(bar, /height:120px !important;min-height:120px !important;padding-bottom:40px/);
   assert.match(bar, /background-color:#D7263D !important;background-image:none !important;color:#FFFFFF/, "crimson Play");
-  assert.match(bar, /outline:3px solid #FFFFFF/, "white focus ring on Play");
-  assert.match(bar, /min-width:48px !important;height:48px !important;background-color:#000000/, "square black icon buttons");
-  assert.match(bar, /outline:2px solid #D7263D/, "crimson focus edge");
+  // 3.3.12 (second pass): focus is a lift with no ring; the icon buttons are plain glyphs (no black box).
+  assert.match(bar, /:focus\)\{outline:none !important;outline-offset:0 !important;box-shadow:none !important;filter:none !important;animation:none !important;transform:translateY\(-2px\)/, "Play lifts on focus, no ring");
+  assert.doesNotMatch(bar, /solid #FFFFFF/, "no white ring");
+  assert.match(bar, /min-width:48px !important;height:48px !important;background-color:transparent/, "square plain icon buttons");
+  assert.match(bar, /\{background-color:#1A1D21 !important;color:#FFFFFF !important;outline:none !important;box-shadow:none !important;filter:none !important;transform:translateY\(-2px\)/, "focus: gunmetal fill and the lift");
   assert.match(part("game-sections"), /background-color:#1A1D21 !important;background-image:none !important;border-radius:var\(--core-radius-float, 10px\)/);
   assert.ok(part("game-screen-two").includes(":has") === false && part("game-screen-two").includes(live.appdetails.AppDetailsContainer));
   assert.match(part("settings-pages"), /inset 3px 0 0 #D7263D/);

@@ -71,7 +71,9 @@ export type CoreUiMapName = "mainmenu" | "quickaccess" | "controls" | "footer" |
   // 3.3.10: the in-game Steam menu's own module (it was matched as mainmenu), Settings' text styles.
   | "settingstext"
   // 3.3.11: the game page's outer view (its overview panel and the "Glassy" panel Steam tints) and the Play button.
-  | "appview" | "actionbutton";
+  | "appview" | "actionbutton"
+  // 3.3.12 (second pass): Steam's notification templates (Quick Access's Notifications rows and the pop-up toasts).
+  | "toasttemplates";
 export type CoreUiMaps = Partial<Record<CoreUiMapName, Record<string, string>>>;
 
 // How each class map is recognised (3.3.8): a signature of keys, never one key. `all` must all be present (kept to keys
@@ -128,6 +130,11 @@ export const CORE_UI_MAP_SIGNATURES: Record<CoreUiMapName, CoreUiMapSignature> =
   // description and behind screen two) and the Play / Install button (green PlayButton, its container).
   appview: { all: ["HeaderLoaded", "InnerContainer"], any: [["AppDetailsOverviewPanel", "ScrollContainer", "Glassy", "ShowPlayBar"]] },
   actionbutton: { all: ["PlayButtonContainer", "PlayButton"], any: [["Green", "ButtonText", "ShowStreaming", "ButtonChild"]] },
+  // 3.3.12 (second pass): the notification templates module, by the keys Decky Loader's own toasts read from it
+  // (decky-loader frontend/src/components/Toast.tsx: findClassModule(m => m.ShortTemplate), then StandardTemplate,
+  // StandardTemplateContainer, Header, Title, Body, Timestamp, NewIndicator...). Not yet read live: TV check.
+  toasttemplates: { all: ["ShortTemplate"], any: [["StandardTemplate", "StandardTemplateContainer"], ["Title", "Body", "Header"]],
+    prefer: ["StandardTemplateContainer", "StandardNotificationDescription", "NewIndicator"] },
   // Settings (the paged settings dialog; an older module has the keys without the PagedSettingsDialog_ prefix).
   // 3.3.10: Settings stayed Steam's: the signature also matches an older module (PageListColumn / PageListItem without
   // the prefix) that is not the one on screen; the prefixed module is preferred.
@@ -384,6 +391,13 @@ export const CORE_UI_TARGETS: Record<string, string[]> = {
   gameSection: ["{appsection.AppDetailsSectionContainer}", "{appsection.AppDetailsSection}"],
   // Hosts from other plugins (3.3.7): The Collector's ROM game page (CORE_UI_HOSTS, "collector-rom-page").
   collectorRomPage: [".romm-core-page"],
+  // 3.3.12 (second pass): the Discord plugin's page; Steam's notification rows and toasts; Core's game view parts.
+  assemblePage: [".assemble-core-page"],
+  notificationRow: ["{toasttemplates.StandardTemplateContainer}", "{toasttemplates.StandardTemplate}"],
+  toast: ["{toasttemplates.ShortTemplate}"],
+  gameBadges: ["{appheader.TopCapsule} {appheader.Features}"],
+  gameHltb: [".core-hltb-card"],
+  gameFavorite: [".core-favorite-btn"],
 };
 
 const TOKEN = /\{([a-z]+)\.([A-Za-z0-9_]+)\}/g;
@@ -422,6 +436,51 @@ const CLEAR = { "background-color": "transparent", "background-image": "none", "
 const SOLID_BLACK = { "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", filter: "none", opacity: "1" };
 // 3.3.12: the footer has no edge (the thin white line where it starts).
 const FOOTER_NO_EDGE = { "border-top": "0", "border-bottom": "0", "border-image": "none", outline: "none", "box-shadow": "none" };
+
+// 3.3.12 (second pass): focus is a lift with no outline ring; icon buttons are plain glyphs over whatever is behind them.
+const LIFT = { outline: "none", "outline-offset": "0", "box-shadow": "none", filter: "none", animation: "none", transform: "translateY(-2px)" };
+const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", outline: "none", border: "0" };
+const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "none", "box-shadow": "none", filter: "none", transform: "translateY(-2px)" };
+// Play / Install: about a quarter of the screen wide on the TV (the board's 470 of 1920), never under 200px.
+export const CORE_PLAY_MIN_WIDTH = "clamp(200px, 24vw, 470px)";
+
+// Quick Access > Notifications (Steam's rows and Decky's): gunmetal cards with no dividers, the tag-and-time line in
+// hint grey, a bold white title, one steel line of detail, a black icon tile; unread is the crimson dot; focus is the
+// raised card and the square crimson bar.
+function notificationsCss(s: (map: CoreUiMapName, key: string) => string): string {
+  const t = (key: string) => s("toasttemplates", key);
+  const row = [t("StandardTemplateContainer"), t("StandardTemplate")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
+  const container = t("StandardTemplateContainer") ? `${ROOT} ${t("StandardTemplateContainer")}` : row[0];
+  const inside = (key: string) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
+  const detail = [inside("StandardNotificationDescription"), inside("Body"), inside("StandardNotificationSubText")].filter(Boolean).join(",");
+  return `${row.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", color: C.steel })}}` +
+    `${container}{${imp({ margin: "0 0 10px", position: "relative", transition: "transform 120ms ease-out" })}}` +
+    `${row.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "border-top": "0", "border-bottom": "0", "background-image": "none" })}}` +
+    `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 4px 0 0 ${C.crimson}`, outline: "none", filter: "none", transform: "translateY(-2px)" })}}` +
+    (t("StandardTemplate") && t("StandardTemplateContainer") ? `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible) ${t("StandardTemplate")}{${imp({ "background-color": "transparent" })}}` : "") +
+    (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600" })}}` : "") +
+    (inside("Timestamp") ? `${inside("Timestamp")}{${imp({ color: C.hint })}}` : "") +
+    (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.steel })}}` : "") +
+    (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "background-color": C.black, "border-radius": SQUARE })}}` : "") +
+    (detail ? `${detail}{${imp({ color: C.steel })}}` : "") +
+    (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "");
+}
+
+// The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
+// the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
+function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
+  const t = (key: string) => s("toasttemplates", key);
+  const toast = `${ROOT} ${t("ShortTemplate")}`;
+  const inside = (key: string) => t(key) ? `${toast} ${t(key)}` : "";
+  const detail = [inside("Body"), inside("StandardNotificationDescription")].filter(Boolean).join(",");
+  return `${toast}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": `inset 4px 0 0 ${C.crimson}`,
+      border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
+    (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
+    (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
+    (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.white })}}` : "") +
+    (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "border-radius": "6px", "background-color": C.black })}}` : "") +
+    (detail ? `${detail}{${imp({ color: C.steel })}}` : "");
+}
 
 function rules(mark: string | undefined): Rule[] {
   // Rule-local helper: one ROOT-prefixed list for a target.
@@ -812,9 +871,9 @@ function rules(mark: string | undefined): Rule[] {
         (s("appdetails", "AppDetailsRoot") ? `${ROOT} ${s("appdetails", "AppDetailsRoot")}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` : "") +
         (play ? `${play}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
           `${play} *{${imp({ color: C.white })}}` +
-          `${play}:is(.gpfocus,:focus-visible,:focus){${imp({ outline: `3px solid ${C.white}`, "outline-offset": "0", "box-shadow": "none", filter: "none", animation: "none" })}}` : "") +
-        (square.length ? `${square.join(",")}{${imp({ "min-width": `${g.button}px`, height: `${g.button}px`, "background-color": C.black, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-          `${square.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}` : "");
+          `${play}:is(.gpfocus,:focus-visible,:focus){${imp(LIFT)}}` : "") +
+        (square.length ? `${square.join(",")}{${imp({ "min-width": `${g.button}px`, height: `${g.button}px`, ...PLAIN_ICON })}}` +
+          `${square.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(ICON_FOCUS)}}` : "");
     } },
     // The cloud as a button (Clean Gameview's "cloud as a button"): the status text hidden, its holder a 48px square.
     { id: "game-cloud", needs: [["playsection", "CloudStatusLabel"]], css: s => {
@@ -822,9 +881,9 @@ function rules(mark: string | undefined): Rule[] {
       const holder = `${ROOT} :has(> ${label})`;
       return `${ROOT} ${label}{${imp({ display: "none" })}}` +
         `${holder}{${imp({ width: `${CORE_GAME_VIEW.button}px`, height: `${CORE_GAME_VIEW.button}px`, "box-sizing": "border-box", display: "flex", "align-items": "center",
-          "justify-content": "center", "background-color": C.black, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none" })}}` +
+          "justify-content": "center", ...PLAIN_ICON })}}` +
         `${holder}::before,${holder}::after{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-        `${holder}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, outline: `2px solid ${C.crimson}`, "outline-offset": "0" })}}`;
+        `${holder}:is(.gpfocus,:focus-visible){${imp(ICON_FOCUS)}}`;
     } },
     // Screen two: Steam's sections and tabs over black and the Starfield ("game-page" host, stars only below the play
     // bar). The container itself stays clear, so the art behind the play bar is never covered.
@@ -877,20 +936,25 @@ function rules(mark: string | undefined): Rule[] {
       const stats = [p("StatusAndStats"), p("GameStatsSection")].filter(Boolean);
       const label = [p("PlayBarDetailLabel"), p("PlayBarLabel")].filter(Boolean);
       const icons = [buttons ? `${buttons} > *` : "", buttons ? `${buttons} .DialogButton` : "", p("MenuButton"), p("GameInfoButton"), p("FavoriteButton"), p("ControllerConfigButton"),
-        `${ROOT} .romm-game-view .romm-core-playbar .romm-native-menu-btn`].filter(Boolean);
+        `${ROOT} .romm-game-view .romm-core-playbar .romm-native-menu-btn`, `${ROOT} .core-favorite-btn.core-favorite-btn`].filter(Boolean);
       const side = [buttons, p("RightControls"), p("AppButtonsContainer")].filter(Boolean);
       return `${row}{${imp({ display: "flex", "align-items": "center", "justify-content": "flex-start", gap: "28px" })}}` +
         `${row} > *{${imp({ "flex-grow": "0" })}}` +
         `${[...play, ...green].join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none",
-          filter: "none", height: `${g.button}px`, "min-height": `${g.button}px`, "min-width": "200px", "font-size": "18px", "font-weight": "600" })}}` +
+          outline: "none", filter: "none", height: `${g.button}px`, "min-height": `${g.button}px`, "min-width": CORE_PLAY_MIN_WIDTH, "font-size": "18px", "font-weight": "600",
+          transition: "transform 120ms ease-out" })}}` +
         `${play.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white })}}` +
-        `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ outline: `3px solid ${C.white}`, "outline-offset": "0", "box-shadow": "none", filter: "none", animation: "none" })}}` +
+        // 3.3.12 (second pass): focus is a lift, never a ring (no white outline or box-shadow; The Collector's own ring too).
+        `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp(LIFT)}}` +
         (stats.length ? `${stats.join(",")}{${imp({ display: "flex", "align-items": "center", gap: "32px", "background-color": "transparent", "background-image": "none", color: C.steel, "font-size": "16px" })}}` : "") +
         (label.length ? `${label.join(",")}{${imp({ color: C.hint, "font-size": "11px", "font-weight": "600", "letter-spacing": "0.12em", "text-transform": "uppercase" })}}` : "") +
         (side.length ? `${side.join(",")}{${imp({ "margin-left": "0", flex: "0 0 auto", display: "flex", gap: "8px", "justify-content": "flex-start" })}}` : "") +
-        `${icons.join(",")}{${imp({ width: `${g.button}px`, "min-width": `${g.button}px`, height: `${g.button}px`, padding: "0", "background-color": C.black, "background-image": "none",
-          color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-        `${icons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}`;
+        // 3.3.12 (second pass, board_game_steam / board_game_rom): plain transparent icons, no black box behind the cloud,
+        // the controller or the cog; focus gives the gunmetal fill and the lift.
+        `${icons.join(",")}{${imp({ width: `${g.button}px`, "min-width": `${g.button}px`, height: `${g.button}px`, padding: "0", ...PLAIN_ICON })}}` +
+        `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ width: "26px", height: "26px", color: "inherit" })}}` +
+        `${icons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(ICON_FOCUS)}}` +
+        `${ROOT} .core-favorite-btn.core-favorite-btn[data-core-favorite="on"]{${imp({ color: C.crimsonText })}}`;
     } },
     // The logo locked bottom-left on both pages, and still art only (no header video).
     { id: "game-still-art", needs: [["appheader", "TopCapsule"]], css: s => {
@@ -912,6 +976,34 @@ function rules(mark: string | undefined): Rule[] {
         `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none" })}}` +
         `${view} .romm-core-card:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}`;
     } },
+    // ---- 3.3.12 (second pass): the game view per board_game_steam / board_game_rom (CORE-UI.md, "3.3.12: the game view,
+    // second pass"). No floating badges over the art (Steam's "VR required" sits in the header's Features box; Game Info
+    // keeps "Hardware: VR"), no chips on The Collector's screen two.
+    { id: "game-no-badges", needs: [["appheader", "TopCapsule"], ["appheader", "Features"]], css: s =>
+      `${ROOT} ${s("appheader", "TopCapsule")} ${s("appheader", "Features")}{${imp({ display: "none" })}}` +
+      `${ROOT} .romm-game-view .romm-core-chips{${imp({ display: "none" })}}` },
+    // Core's How long to beat card (coreGamePage.tsx): gunmetal, the float radius, hint label, a big white number, steel
+    // rows and the crimson-text progress line; focus is the raised fill and the lift. In Steam's Activity it sits above
+    // Steam's sections, in Game Info below them, on a ROM page among The Collector's Overview cards.
+    { id: "game-hltb", needs: [["appdetails", "AppDetailsContainer"]], css: () => {
+      const card = `${ROOT} .core-hltb-card.core-hltb-card`;
+      return `${card}{${imp({ display: "flex", "flex-direction": "column", gap: "6px", "box-sizing": "border-box", padding: "22px 24px", "background-color": C.gunmetal,
+          "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", outline: "none", color: C.steel, "font-size": "16px", transition: "transform 120ms ease-out" })}}` +
+        `${card}.core-hltb-activity,${card}.core-hltb-info{${imp({ width: "min(440px, 100%)", margin: "0 0 16px" })}}` +
+        `${card}.core-hltb-info{${imp({ margin: "16px 0 0" })}}` +
+        `${card}:is(.gpfocus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, transform: "translateY(-2px)", outline: "none", "box-shadow": "none" })}}` +
+        `${card} .core-hltb-label{${imp({ color: C.hint, "font-size": "13px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` +
+        `${card} .core-hltb-big{${imp({ color: C.white, "font-size": "30px", "font-weight": "600" })}}` +
+        `${card} .core-hltb-row{${imp({ display: "flex", "justify-content": "space-between", gap: "16px" })}}` +
+        `${card} .core-hltb-progress{${imp({ color: C.crimsonText })}}` +
+        // On a ROM page The Collector's card slot is the card already: Core's fills it without a second box.
+        `${ROOT} .romm-ext-card ${card.slice(ROOT.length + 1)}{${imp({ "background-color": "transparent", padding: "0", width: "100%", margin: "0" })}}`;
+    } },
+    // ---- 3.3.12 (second pass): notifications and toasts per the Notifications board. Steam's notification templates
+    // (the module Decky's own toasts use: ShortTemplate for the pop-up toast, StandardTemplateContainer / StandardTemplate
+    // for the rows in Quick Access's Notifications tab).
+    { id: "notifications", needs: [["toasttemplates", "StandardTemplate"]], css: s => notificationsCss(s) },
+    { id: "toasts", needs: [["toasttemplates", "ShortTemplate"]], css: s => toastCss(s) },
 
     // ---- 3.3.9: the surfaces still in Steam's blue (CORE-UI.md, "Steam's other pages"): black pages, gunmetal rows,
     // the square crimson focus bar, steel text.
@@ -1238,6 +1330,8 @@ export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   { id: "power-menu", map: "contextmenu", key: "contextMenuContents", minArea: 0, when: POWER_MENU_HAS, alone: true },
   { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
   { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
+  // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
+  { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true },
 ];
 
 // A plugin host's selector: one or more plain class names, nothing else (no combinators, attributes or ids).
