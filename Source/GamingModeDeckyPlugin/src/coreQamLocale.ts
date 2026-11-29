@@ -4,14 +4,15 @@
 export type CoreQamCopy = {
   quick: string; alwaysOpen: string; display: string; sound: string; performance: string; power: string;
   sleep: string; restart: string; shutDown: string; displayGraphics: string; controller: string; downloads: string;
-  look: string; system: string; stores: string; shortcuts: string; menuInput: string; menuInputHint: string;
+  look: string; system: string; stores: string; shortcuts: string; menuInput: string; menuInputHint: string; fullPanels: string; fullPanelsHint: string;
 };
 
 const en: CoreQamCopy = {
   quick: "Quick", alwaysOpen: "always open", display: "Display", sound: "Sound", performance: "Performance", power: "Power",
   sleep: "Sleep", restart: "Restart", shutDown: "Shut down", displayGraphics: "Display & graphics", controller: "Controller",
   downloads: "Downloads", look: "Look", system: "System", stores: "Stores", shortcuts: "Shortcuts",
-  menuInput: "Back buttons and trackpads in menus", menuInputHint: "Outside games, L4 is A, R4 is B and the trackpads move the pointer. Games keep their own controls.",
+  fullPanels: "Full-height Steam menu and Quick Access", fullPanelsHint: "Experimental: the two panels cover the top bar and the footer. Turn off if a panel looks wrong.",
+  menuInput: "Back buttons and trackpads in menus", menuInputHint: "Experimental. Outside games, L4 is A, R4 is B and the trackpads move the pointer. Games keep their own controls.",
 };
 
 const copies: Record<string, Partial<CoreQamCopy>> = {

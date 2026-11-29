@@ -34,3 +34,24 @@ function defaultStorage(): Storage | undefined {
 }
 
 export const coreUiSetting: CoreUiSetting = createCoreUiSetting(defaultStorage());
+
+// 3.3.12: "Full-height Steam menu and Quick Access" (coreUiStyles.ts, panels-full-height), off by default: on only when
+// core.ui.fullPanels is "1".
+export const FULL_PANELS_SETTING_KEY = "core.ui.fullPanels";
+export function createFlagSetting(key: string, storage?: Storage): CoreUiSetting {
+  const read = () => { try { return storage?.getItem(key) === "1"; } catch { return false; } };
+  let value = read();
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set(on: boolean) {
+      const next = on === true;
+      try { storage?.setItem(key, next ? "1" : "0"); } catch { /* Kept for this session only. */ }
+      if (next === value) return;
+      value = next;
+      for (const listener of [...listeners]) { try { listener(); } catch { /* One listener cannot stop the others. */ } }
+    },
+    subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  };
+}
+export const fullPanelsSetting: CoreUiSetting = createFlagSetting(FULL_PANELS_SETTING_KEY, defaultStorage());

@@ -13,13 +13,13 @@
 
 import {
   CORE_UI_LIVE_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
-  CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE,
+  CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   type CoreUiHost, type CoreUiSheet,
 } from "./coreUiStyles";
 import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield";
-import { coreUiSetting, type CoreUiSetting } from "./coreUiSetting";
+import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
 import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./onboardingAnchors";
 import { installQamRail, measureQamVisible } from "./coreQamRail";
@@ -672,6 +672,11 @@ export function createCoreUi(deps: CoreUiDeps) {
         // only when a stylesheet actually follows it.
         if (laterStylesheet(style)) { doc.head.appendChild(style); diagnostics.restyled++; }
         if (doc.documentElement.getAttribute(CORE_UI_ATTRIBUTE) !== "1") doc.documentElement.setAttribute(CORE_UI_ATTRIBUTE, "1");
+        // 3.3.12: the full-height Steam menu and Quick Access only while their own switch is on.
+        const fullPanels = fullPanelsSetting.get();
+        const fullNow = doc.documentElement.getAttribute(CORE_FULL_PANELS_ATTRIBUTE) === "1";
+        if (fullPanels && !fullNow) doc.documentElement.setAttribute(CORE_FULL_PANELS_ATTRIBUTE, "1");
+        if (!fullPanels && fullNow) doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
         attach(doc, current.hosts, screenWidth);
         observe(doc);
         watchGameView(doc, current.dom ?? {});
@@ -730,6 +735,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       try { deps.undecorate?.(doc); } catch {}
       try {
         doc.documentElement.removeAttribute(CORE_UI_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
         for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE]) {
           for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         }

@@ -1360,3 +1360,29 @@ Awesome Mix's page (`.awesome-mix-core-page`) is a Starfield page host (above). 
     click clicks; the pointer hides again after a few seconds. Start a game: the pads and back buttons do what the
     game's layout says, Core sends nothing. Turn the setting off: nothing happens outside games either.
 12. Save Core UI snapshot twice: two files with timestamps; the path shows under the button.
+
+## 3.3.12
+
+After installing 3.3.11 the living room stuck on the Core logo. The agent log shows one cause behind every symptom:
+
+- Each Gaming start logged `No executable found for PluginLoader/PluginLoader_noconsole.`: neither Decky loader was at
+  `C:\Users\M2lJa\homebrew\services` (nor at the configured `DeckyPath` or the other fallbacks), so Decky never
+  started. 3.3.10 found it at the same step (`Reusing Decky listener on port 1337`).
+- Without Decky, Core's plugin never loads, so the startup curtain's readiness gate never answers; on a shell boot the
+  curtain waits its full timeout (`TimedOut; surface proof: none`, about two minutes), and the agent starts its HTTP
+  listener only after the curtain (in 3.3.10's shell boots "Agent listening" also comes after the curtain). Meanwhile
+  the screen stays on the Core logo and the app reports Gaming Mode as not responding.
+- The 3.3.10 → 3.3.11 diff touches no installer, payload list, Decky host, Decky path, port or agent startup code: the
+  only agent change is one more route on the existing listener (`/input/pointer`), which does nothing until called.
+  What removed the loader files is not in the logs; Windows Security's protection history is the first place to look.
+
+3.3.12:
+
+- The agent logs every path it checked when the Decky loader is missing, and whether each folder exists.
+- *Back buttons and trackpads in menus* is off by default (new key `core.menuInput.v2`, so 3.3.11's default does not
+  carry over).
+- The full-height Steam menu and Quick Access (`panels-full-height`) has its own switch, *Full-height Steam menu and
+  Quick Access* (Look), off by default (`core.ui.fullPanels`; the rule applies under `html[data-core-full-panels]`).
+
+To recover now: Core app > Decky > Install / Update (it puts both loaders and Core's Decky host back), then start
+Gaming Mode.

@@ -576,9 +576,11 @@ function rules(mark: string | undefined): Rule[] {
       // takes exactly that: the rail sits at the right edge of what the user sees.
       `${ROOT} ${s("quickaccess", "Menu")}[${CORE_QAM_VISIBLE_ATTRIBUTE}]{${imp({ width: `var(${CORE_QAM_VISIBLE_VAR})`, "max-width": `var(${CORE_QAM_VISIBLE_VAR})`, "min-width": "0", "box-sizing": "border-box", overflow: "hidden" })}}` },
     { id: "panels-full-height", needs: [], needsAny: [["quickaccess", "ViewPlaceholder"], ["mainmenu", "ViewPlaceholder"]], css: s => {
-      const holders = [s("quickaccess", "ViewPlaceholder"), s("mainmenu", "ViewPlaceholder")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
+      // 3.3.12: only with "Full-height Steam menu and Quick Access" on (coreUi.ts sets CORE_FULL_PANELS_ATTRIBUTE).
+      const on = `html[${CORE_UI_ATTRIBUTE}][${CORE_FULL_PANELS_ATTRIBUTE}]`;
+      const holders = [s("quickaccess", "ViewPlaceholder"), s("mainmenu", "ViewPlaceholder")].filter(Boolean).map(sel => `${on} ${sel}`);
       return `${holders.join(",")}{${imp({ top: "0", bottom: "0", "max-height": "none" })}}` +
-        (s("quickaccess", "Menu") ? `${ROOT} ${s("quickaccess", "Menu")}[${CORE_QAM_FULL_ATTRIBUTE}]{${imp({ "padding-top": `${CORE_PANEL_SAFE_TOP}px`, "box-sizing": "border-box" })}}` : "");
+        (s("quickaccess", "Menu") ? `${on} ${s("quickaccess", "Menu")}[${CORE_QAM_FULL_ATTRIBUTE}]{${imp({ "padding-top": `${CORE_PANEL_SAFE_TOP}px`, "box-sizing": "border-box" })}}` : "");
     } },
     // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
     // selector table (qamTabSelected).
@@ -1013,6 +1015,8 @@ export const CORE_QAM_VISIBLE_VAR = "--core-qam-visible";
 // gets CORE_PANEL_SAFE_TOP of room at its top.
 export const CORE_QAM_FULL_ATTRIBUTE = "data-core-qam-full";
 export const CORE_PANEL_SAFE_TOP = 40;
+// 3.3.12: the full-height rule is a switch of its own, off by default (coreUiSetting.ts, fullPanelsSetting).
+export const CORE_FULL_PANELS_ATTRIBUTE = "data-core-full-panels";
 // 3.3.9: Home after Art Hero with the user's options: the art fades out over its last 12%, the carousel 50vh down in a
 // 70vh row (carousel height 5), the focused game's name 4em above its capsule (font height -4) at 22px (larger).
 // 3.3.10: carouselHeight is gone: the row is out of the flow at carouselTop and sized by Steam (its box ran past screen

@@ -8,7 +8,7 @@
 //   The right pad's lower half as a right click was left out: Steam reports one click bit per pad, so the half would be
 //   read from the touch position at the moment of the click, which misfires on a pad touched near its middle.
 // - Only outside games: the moment a game runs (the overlay over it included), nothing is read or sent, so per-game Steam
-//   Input layouts stay in charge. Off with the setting "Back buttons and trackpads in menus" (on by default).
+//   Input layouts stay in charge. On with the setting "Back buttons and trackpads in menus" (3.3.12: off by default).
 // Bit positions follow jarvisCombos.ts (ulButtons; ulUpperButtons holds the back grips L4/R4).
 
 export const MENU_INPUT = {
@@ -22,7 +22,7 @@ export const MENU_INPUT = {
   BASE_PX: 520, ACCEL: 0.9, MAX_GAIN: 3.2, SEND_MS: 16,
 } as const;
 
-export const MENU_INPUT_SETTING_KEY = "core.menuInput.enabled";
+export const MENU_INPUT_SETTING_KEY = "core.menuInput.v2";
 
 export type PadState = { lower: number; upper: number; lx: number; ly: number; rx: number; ry: number };
 export type NavButton = { button: number; down: boolean };
@@ -137,12 +137,13 @@ export function installMenuInput(deps: MenuInputDeps): () => void {
   };
 }
 
-// The setting, stored like Core UI's own (coreUiSetting.ts): on unless set to "0".
+// The setting, stored like Core UI's own (coreUiSetting.ts). 3.3.12: off unless set to "1" (it was on by default in
+// 3.3.11; the key changed so that choice does not carry over).
 type Listener = () => void;
 const listeners = new Set<Listener>();
 const storage = (): Storage | undefined => { try { return (globalThis as any).localStorage; } catch { return undefined; } };
 export const menuInputSetting = {
-  get(): boolean { try { return storage()?.getItem(MENU_INPUT_SETTING_KEY) !== "0"; } catch { return true; } },
+  get(): boolean { try { return storage()?.getItem(MENU_INPUT_SETTING_KEY) === "1"; } catch { return false; } },
   set(on: boolean) { try { storage()?.setItem(MENU_INPUT_SETTING_KEY, on ? "1" : "0"); } catch { /* Kept for this session only. */ } listeners.forEach(listener => listener()); },
   subscribe(listener: Listener): () => void { listeners.add(listener); return () => { listeners.delete(listener); }; },
 };

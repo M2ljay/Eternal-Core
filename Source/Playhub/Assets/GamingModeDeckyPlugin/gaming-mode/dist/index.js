@@ -6306,6 +6306,40 @@ function defaultStorage() {
     }
 }
 const coreUiSetting = createCoreUiSetting(defaultStorage());
+// 3.3.12: "Full-height Steam menu and Quick Access" (coreUiStyles.ts, panels-full-height), off by default: on only when
+// core.ui.fullPanels is "1".
+const FULL_PANELS_SETTING_KEY = "core.ui.fullPanels";
+function createFlagSetting(key, storage) {
+    const read = () => { try {
+        return storage?.getItem(key) === "1";
+    }
+    catch {
+        return false;
+    } };
+    let value = read();
+    const listeners = new Set();
+    return {
+        get: () => value,
+        set(on) {
+            const next = on === true;
+            try {
+                storage?.setItem(key, next ? "1" : "0");
+            }
+            catch { /* Kept for this session only. */ }
+            if (next === value)
+                return;
+            value = next;
+            for (const listener of [...listeners]) {
+                try {
+                    listener();
+                }
+                catch { /* One listener cannot stop the others. */ }
+            }
+        },
+        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    };
+}
+const fullPanelsSetting = createFlagSetting(FULL_PANELS_SETTING_KEY, defaultStorage());
 
 // Eternal Core: the Awesome Mix entry shows Core's awesome-mix mark (corePluginLogos.ts), single colour like Steam's own
 // menu icons; Steam's music note only if the mark is missing.
@@ -57517,7 +57551,8 @@ const en$8 = {
     quick: "Quick", alwaysOpen: "always open", display: "Display", sound: "Sound", performance: "Performance", power: "Power",
     sleep: "Sleep", restart: "Restart", shutDown: "Shut down", displayGraphics: "Display & graphics", controller: "Controller",
     downloads: "Downloads", look: "Look", system: "System", stores: "Stores", shortcuts: "Shortcuts",
-    menuInput: "Back buttons and trackpads in menus", menuInputHint: "Outside games, L4 is A, R4 is B and the trackpads move the pointer. Games keep their own controls.",
+    fullPanels: "Full-height Steam menu and Quick Access", fullPanelsHint: "Experimental: the two panels cover the top bar and the footer. Turn off if a panel looks wrong.",
+    menuInput: "Back buttons and trackpads in menus", menuInputHint: "Experimental. Outside games, L4 is A, R4 is B and the trackpads move the pointer. Games keep their own controls.",
 };
 const copies = {
     it: { quick: "Rapide", alwaysOpen: "sempre aperto", display: "Schermo", sound: "Audio", performance: "Prestazioni", power: "Alimentazione",
@@ -57551,7 +57586,7 @@ function coreQamCopy(locale) {
 //   The right pad's lower half as a right click was left out: Steam reports one click bit per pad, so the half would be
 //   read from the touch position at the moment of the click, which misfires on a pad touched near its middle.
 // - Only outside games: the moment a game runs (the overlay over it included), nothing is read or sent, so per-game Steam
-//   Input layouts stay in charge. Off with the setting "Back buttons and trackpads in menus" (on by default).
+//   Input layouts stay in charge. On with the setting "Back buttons and trackpads in menus" (3.3.12: off by default).
 // Bit positions follow jarvisCombos.ts (ulButtons; ulUpperButtons holds the back grips L4/R4).
 const MENU_INPUT = {
     // ulUpperButtons bits.
@@ -57563,7 +57598,7 @@ const MENU_INPUT = {
     // Pointer: pixels for a full pad width at rest, the acceleration and its cap, how often a batch may go.
     BASE_PX: 520, ACCEL: 0.9, MAX_GAIN: 3.2, SEND_MS: 16,
 };
-const MENU_INPUT_SETTING_KEY = "core.menuInput.enabled";
+const MENU_INPUT_SETTING_KEY = "core.menuInput.v2";
 // L4/R4 edges since the last packet: A or B, down on press and up on release.
 function backButtonEdges(prior, upper) {
     const out = [];
@@ -57718,10 +57753,10 @@ catch {
 } };
 const menuInputSetting = {
     get() { try {
-        return storage$1()?.getItem(MENU_INPUT_SETTING_KEY) !== "0";
+        return storage$1()?.getItem(MENU_INPUT_SETTING_KEY) === "1";
     }
     catch {
-        return true;
+        return false;
     } },
     set(on) { try {
         storage$1()?.setItem(MENU_INPUT_SETTING_KEY, on ? "1" : "0");
@@ -58309,9 +58344,11 @@ function rules(mark) {
                 // takes exactly that: the rail sits at the right edge of what the user sees.
                 `${ROOT} ${s("quickaccess", "Menu")}[${CORE_QAM_VISIBLE_ATTRIBUTE}]{${imp({ width: `var(${CORE_QAM_VISIBLE_VAR})`, "max-width": `var(${CORE_QAM_VISIBLE_VAR})`, "min-width": "0", "box-sizing": "border-box", overflow: "hidden" })}}` },
         { id: "panels-full-height", needs: [], needsAny: [["quickaccess", "ViewPlaceholder"], ["mainmenu", "ViewPlaceholder"]], css: s => {
-                const holders = [s("quickaccess", "ViewPlaceholder"), s("mainmenu", "ViewPlaceholder")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
+                // 3.3.12: only with "Full-height Steam menu and Quick Access" on (coreUi.ts sets CORE_FULL_PANELS_ATTRIBUTE).
+                const on = `html[${CORE_UI_ATTRIBUTE}][${CORE_FULL_PANELS_ATTRIBUTE}]`;
+                const holders = [s("quickaccess", "ViewPlaceholder"), s("mainmenu", "ViewPlaceholder")].filter(Boolean).map(sel => `${on} ${sel}`);
                 return `${holders.join(",")}{${imp({ top: "0", bottom: "0", "max-height": "none" })}}` +
-                    (s("quickaccess", "Menu") ? `${ROOT} ${s("quickaccess", "Menu")}[${CORE_QAM_FULL_ATTRIBUTE}]{${imp({ "padding-top": `${CORE_PANEL_SAFE_TOP}px`, "box-sizing": "border-box" })}}` : "");
+                    (s("quickaccess", "Menu") ? `${on} ${s("quickaccess", "Menu")}[${CORE_QAM_FULL_ATTRIBUTE}]{${imp({ "padding-top": `${CORE_PANEL_SAFE_TOP}px`, "box-sizing": "border-box" })}}` : "");
             } },
         // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
         // selector table (qamTabSelected).
@@ -58732,6 +58769,8 @@ const CORE_QAM_VISIBLE_VAR = "--core-qam-visible";
 // gets CORE_PANEL_SAFE_TOP of room at its top.
 const CORE_QAM_FULL_ATTRIBUTE = "data-core-qam-full";
 const CORE_PANEL_SAFE_TOP = 40;
+// 3.3.12: the full-height rule is a switch of its own, off by default (coreUiSetting.ts, fullPanelsSetting).
+const CORE_FULL_PANELS_ATTRIBUTE = "data-core-full-panels";
 // 3.3.9: Home after Art Hero with the user's options: the art fades out over its last 12%, the carousel 50vh down in a
 // 70vh row (carousel height 5), the focused game's name 4em above its capsule (font height -4) at 22px (larger).
 // 3.3.10: carouselHeight is gone: the row is out of the flow at carouselTop and sized by Steam (its box ran past screen
@@ -59799,6 +59838,11 @@ const powerAction = (name) => () => { try {
     steamSystem()?.[name]?.();
 }
 catch { /* Steam keeps running. */ } };
+// 3.3.12: a switch for one experimental Core UI piece (coreUiSetting.ts).
+function SettingToggle({ setting, label, hint }) {
+    const on = _global_SP_REACT.useSyncExternalStore(setting.subscribe, setting.get, setting.get);
+    return SP_JSX.jsx(ToggleField$5, { bottomSeparator: "none", label: label, description: hint, checked: on, onChange: (value) => setting.set(value) });
+}
 // 3.3.11: L4/R4 as A/B and the trackpads as a mouse outside games (coreMenuInput.ts).
 function MenuInputToggle({ label, hint }) {
     const on = _global_SP_REACT.useSyncExternalStore(menuInputSetting.subscribe, menuInputSetting.get, menuInputSetting.get);
@@ -59861,7 +59905,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, d
         toggleSection(group); };
     const toggleQuick = (id) => setQuick(current => current === id ? undefined : id);
     const group = (id, title, icon, children, onboarding) => SP_JSX.jsx("div", { className: "ph-core-group", "data-core-group": id, "data-playhub-onboarding": origin === "qam" ? onboarding : undefined, children: SP_JSX.jsx(ControlSection, { id: id, title: title, icon: icon, locale: locale, collapsed: !isOpen(id), onToggle: toggleSection, children: SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" && onboarding ? onboarding : undefined, children: children }) }) });
-    return SP_JSX.jsxs(Focusable$8, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css) ?? css) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$8, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, SP_JSX.jsxs("div", { className: "ph-quick-label", children: [text.quick, " \u00B7 ", text.alwaysOpen] }), SP_JSX.jsxs(Focusable$8, { className: "ph-quick", "flow-children": "column", children: [SP_JSX.jsx(QuickRow, { id: "display", icon: SP_JSX.jsx(TbDeviceTv, {}), title: text.display, value: parts.quick.displayLabel, open: quick === "display", onToggle: toggleQuick }), quick === "display" && SP_JSX.jsx("div", { className: "ph-quick-panel", children: parts.quick.display }), SP_JSX.jsx(QuickRow, { id: "sound", icon: SP_JSX.jsx(TbVolume, {}), title: text.sound, value: parts.quick.soundLabel, open: quick === "sound", onToggle: toggleQuick }), quick === "sound" && SP_JSX.jsx("div", { className: "ph-quick-panel", children: parts.quick.sound }), SP_JSX.jsx(QuickRow, { id: "performance", icon: SP_JSX.jsx(TbBolt, {}), title: text.performance, open: quick === "performance", onToggle: toggleQuick }), quick === "performance" && SP_JSX.jsx("div", { className: "ph-quick-panel", children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), SP_JSX.jsx(QuickRow, { id: "power", icon: SP_JSX.jsx(TbPower, {}), title: text.power, value: `${text.sleep} · ${text.restart} · ${text.shutDown}`, open: quick === "power", onToggle: toggleQuick }), quick === "power" && SP_JSX.jsxs(Focusable$8, { className: "ph-quick-panel ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] })] }), group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayGraphics, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders, parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), controller, "controller"), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale }), SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); setQuick("performance"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$3, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }), "home")] }) }) }) })] })] });
+    return SP_JSX.jsxs(Focusable$8, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css) ?? css) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$8, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, SP_JSX.jsxs("div", { className: "ph-quick-label", children: [text.quick, " \u00B7 ", text.alwaysOpen] }), SP_JSX.jsxs(Focusable$8, { className: "ph-quick", "flow-children": "column", children: [SP_JSX.jsx(QuickRow, { id: "display", icon: SP_JSX.jsx(TbDeviceTv, {}), title: text.display, value: parts.quick.displayLabel, open: quick === "display", onToggle: toggleQuick }), quick === "display" && SP_JSX.jsx("div", { className: "ph-quick-panel", children: parts.quick.display }), SP_JSX.jsx(QuickRow, { id: "sound", icon: SP_JSX.jsx(TbVolume, {}), title: text.sound, value: parts.quick.soundLabel, open: quick === "sound", onToggle: toggleQuick }), quick === "sound" && SP_JSX.jsx("div", { className: "ph-quick-panel", children: parts.quick.sound }), SP_JSX.jsx(QuickRow, { id: "performance", icon: SP_JSX.jsx(TbBolt, {}), title: text.performance, open: quick === "performance", onToggle: toggleQuick }), quick === "performance" && SP_JSX.jsx("div", { className: "ph-quick-panel", children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), SP_JSX.jsx(QuickRow, { id: "power", icon: SP_JSX.jsx(TbPower, {}), title: text.power, value: `${text.sleep} · ${text.restart} · ${text.shutDown}`, open: quick === "power", onToggle: toggleQuick }), quick === "power" && SP_JSX.jsxs(Focusable$8, { className: "ph-quick-panel ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] })] }), group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayGraphics, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders, parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), controller, "controller"), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale }), SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); setQuick("performance"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$3, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }), "home")] }) }) }) })] })] });
 }
 
 function validSample(raw) {
@@ -69325,6 +69369,13 @@ function createCoreUi(deps) {
                 }
                 if (doc.documentElement.getAttribute(CORE_UI_ATTRIBUTE) !== "1")
                     doc.documentElement.setAttribute(CORE_UI_ATTRIBUTE, "1");
+                // 3.3.12: the full-height Steam menu and Quick Access only while their own switch is on.
+                const fullPanels = fullPanelsSetting.get();
+                const fullNow = doc.documentElement.getAttribute(CORE_FULL_PANELS_ATTRIBUTE) === "1";
+                if (fullPanels && !fullNow)
+                    doc.documentElement.setAttribute(CORE_FULL_PANELS_ATTRIBUTE, "1");
+                if (!fullPanels && fullNow)
+                    doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
                 attach(doc, current.hosts, screenWidth);
                 observe(doc);
                 watchGameView(doc, current.dom ?? {});
@@ -69454,6 +69505,7 @@ function createCoreUi(deps) {
             catch { }
             try {
                 doc.documentElement.removeAttribute(CORE_UI_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
                 for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE]) {
                     for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`)))
                         element.removeAttribute(attribute);

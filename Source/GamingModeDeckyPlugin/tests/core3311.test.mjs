@@ -158,8 +158,14 @@ test("Steam menu: Friends & Chat is left out by its route or key, never its labe
 test("the Steam menu and Quick Access fill the screen: their placeholders lose the top bar's and the footer's inset", () => {
   const sheet = styles.buildCoreUiCss({ quickaccess: { Menu: "_QM", Tab: "_QT", ViewPlaceholder: "_QVP", Tabs: "_QTs" }, mainmenu: { Menu: "_MM", Item: "_MI", ViewPlaceholder: "_MVP" } }, {});
   const rule = sheet.css.split("\n").find(line => line.startsWith("/* panels-full-height */")) ?? "";
-  assert.match(rule, /_QVP\._QVP:not\(#core-ui-boost\),html\[data-core-ui\] \._MVP\._MVP:not\(#core-ui-boost\)\{top:0 !important;bottom:0 !important/);
-  assert.match(rule, /_QM\._QM:not\(#core-ui-boost\)\[data-core-qam-full\]\{padding-top:40px/, "a top safe area only once the window is full height");
+  // 3.3.12: only while its own switch is on (the html attribute coreUi.ts sets from fullPanelsSetting, off by default).
+  assert.match(rule, /^\/\* panels-full-height \*\/html\[data-core-ui\]\[data-core-full-panels\] \._QVP\._QVP:not\(#core-ui-boost\),html\[data-core-ui\]\[data-core-full-panels\] \._MVP\._MVP:not\(#core-ui-boost\)\{top:0 !important;bottom:0 !important/);
+  assert.match(rule, /\[data-core-full-panels\] \._QM\._QM:not\(#core-ui-boost\)\[data-core-qam-full\]\{padding-top:40px/, "a top safe area only once the window is full height");
+  const setting = load("coreUiSetting.ts");
+  const store = new Map();
+  const flag = setting.createFlagSetting("k", { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) });
+  assert.equal(flag.get(), false, "off by default");
+  flag.set(true); assert.equal(store.get("k"), "1");
 });
 
 test("menu input: L4 is A and R4 is B, down on press and up on release; L5/R5 are left to Jarvis", () => {
@@ -186,6 +192,13 @@ test("menu input: the pads move the pointer only while touched, with more reach 
   assert.ok(slow.x > 0 && slow.x < 2, "slow is precise");
   assert.ok(fast.x / 6000 > slow.x / 200, "a quick swipe is accelerated");
   assert.ok(fast.x / 6000 <= input.MENU_INPUT.BASE_PX / 65536 * input.MENU_INPUT.MAX_GAIN + 1e-9, "capped");
+});
+
+test("3.3.12: menu input is off by default and the 3.3.11 key does not carry over", () => {
+  const input = load("coreMenuInput.ts");
+  assert.equal(input.MENU_INPUT_SETTING_KEY, "core.menuInput.v2");
+  assert.equal(input.menuInputSetting.get(), false);
+  assert.match(source("ControlCenter.tsx"), /<SettingToggle setting=\{fullPanelsSetting\}/);
 });
 
 test("menu input: only outside games and with the setting on; a game starting releases the click and sends nothing", async () => {

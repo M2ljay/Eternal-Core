@@ -135,6 +135,15 @@ public sealed class ProcessTools
 		if (text == null)
 		{
 			_logger.Info("No executable found for " + string.Join("/", processNames) + ".");
+			// 3.3.12: say where it looked, so a missing Decky loader can be told from a moved one.
+			if (decky)
+			{
+				foreach (string candidate in new string[1] { configuredPath ?? "" }.Concat(fallbackPaths).Where(path => !string.IsNullOrWhiteSpace(path)))
+				{
+					string? folder = Path.GetDirectoryName(candidate);
+					_logger.Info($"Decky loader not at {candidate} (folder {(folder is not null && Directory.Exists(folder) ? "exists" : "missing")}).");
+				}
+			}
 			return false;
 		}
 		try
