@@ -466,6 +466,7 @@ const flush = async () => {for (let i = 0; i < 8; i++) await Promise.resolve();}
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the code under test returns 'Windows only.' when os.name != 'nt'")
     def test_win32_preview_does_not_persist_and_checks_readback(self):
         runtime = self.module._runtime
         def mode(width, height, hz):
@@ -483,6 +484,7 @@ const flush = async () => {for (let i = 0; i < 8; i++) await Promise.resolve();}
         self.assertEqual(calls[1].args[3], 0)
         self.assertTrue(all(call.args[0] == 'test-display' for call in calls))
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the code under test returns 'Windows only.' when os.name != 'nt'")
     def test_win32_success_code_without_matching_mode_is_failure(self):
         runtime = self.module._runtime
         mode = runtime._DEVMODE()
@@ -497,6 +499,7 @@ const flush = async () => {for (let i = 0; i < 8; i++) await Promise.resolve();}
         self.assertFalse(result['ok'])
         self.assertFalse(result['verified'])
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the code under test returns 'Windows only.' when os.name != 'nt'")
     def test_win32_persistence_requires_registry_readback(self):
         runtime = self.module._runtime
         mode = runtime._DEVMODE()

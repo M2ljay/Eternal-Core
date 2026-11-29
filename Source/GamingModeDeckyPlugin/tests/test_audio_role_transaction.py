@@ -1,4 +1,5 @@
 """Compile the shipped C# helper but invoke only its delegate-based transaction."""
+import sys
 import ast
 import json
 import os
@@ -13,6 +14,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+@unittest.skipUnless(sys.platform == "win32", "Windows only: compiles the C# helper with Add-Type in Windows PowerShell")
 class AudioRoleTransactionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -122,6 +124,7 @@ class CpuPackagingTests(unittest.TestCase):
         script = (ROOT / "build-plugin.bat").read_text(encoding="utf-8")
         self.assertNotIn('"cpu_power', script)
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: runs build-plugin.bat's no-npm fallback in Windows PowerShell")
     def test_no_npm_fallback_checks_actual_helper_not_just_bundle_timestamp(self):
         batch = (ROOT / "build-plugin.bat").read_text(encoding="utf-8")
         fallback = batch.split('\n:no_npm\n', 1)[1]

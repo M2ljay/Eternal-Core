@@ -1,4 +1,5 @@
 """Lossless control CAS/recovery with native, network and process boundaries blocked."""
+import sys
 import asyncio
 import threading
 import unittest
@@ -161,6 +162,7 @@ class LosslessControlRecoveryTests(unittest.TestCase):
             self.assertFalse(thread.is_alive())
             write.assert_called_once()
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the code under test returns 'Windows only.' when os.name != 'nt'")
     def test_pending_foreground_worker_uses_latest_settings_without_restarting_deadline(self):
         r = self.r
         workers = []

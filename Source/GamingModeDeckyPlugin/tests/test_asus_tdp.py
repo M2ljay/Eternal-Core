@@ -1,3 +1,4 @@
+import sys
 import base64
 import importlib.util
 import json
@@ -214,6 +215,7 @@ $r=Operate
 @{result=$r;writes=@($script:writes);limits=$script:limits}|ConvertTo-Json -Compress -Depth 8
 '''
 
+@unittest.skipUnless(sys.platform == "win32", "Windows only: runs the real script in Windows PowerShell")
 class ActualPowerShellTransaction(unittest.TestCase):
     def run_case(self,scenario="ok",initial=None,**extra):
         request={"action":"apply","confirmed":True,"token":TOKEN,"expected":dict(BASE),"externalPower":True,"watts":17,**extra}
@@ -312,6 +314,7 @@ function Get-CimInstance {
 }
 '''
 
+@unittest.skipUnless(sys.platform == "win32", "Windows only: runs the real script in Windows PowerShell")
 class ActualOemGate(unittest.TestCase):
     def run_case(self,action,scenario="oem-running"):
         request={"action":action,"confirmed":True,"token":TOKEN,"expected":dict(BASE),

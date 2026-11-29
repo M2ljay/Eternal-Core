@@ -1,4 +1,5 @@
 """Run the real foreground helper against injected WinAPI fakes; no native UI."""
+import sys
 import ast
 import ctypes
 from ctypes import wintypes
@@ -124,6 +125,7 @@ class User:
             self.foreground = hwnd
 
 
+@unittest.skipUnless(sys.platform == "win32", "Windows only: binds user32/kernel32 through ctypes WINFUNCTYPE/WinDLL")
 class WindowsUpdateForegroundTests(unittest.TestCase):
     def setUp(self):
         path = Path(__file__).resolve().parents[1] / "main.py"

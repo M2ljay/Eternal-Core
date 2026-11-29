@@ -1,3 +1,4 @@
+import sys
 import base64
 import importlib.util
 import json
@@ -62,6 +63,7 @@ class Checks(unittest.TestCase):
             self.assertEqual(result["status"], "unsupported")
             self.assertFalse(result["available"])
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: runs the real script in Windows PowerShell")
     def test_detected_only_after_existing_constructor_enumeration(self):
         scripts = []
         def capture(argv, timeout):
