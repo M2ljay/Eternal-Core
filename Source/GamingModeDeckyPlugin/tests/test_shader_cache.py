@@ -66,9 +66,10 @@ class CacheTests(unittest.TestCase):
   run=Mock(return_value=(0,json.dumps({"available":False,"status":"unavailable"}),""))
   result=cache._nvapi.invoke(run,lambda:"safe-powershell",STATE,True,4096)
   self.assertEqual(result["status"],"unavailable")
-  args=run.call_args.args[0];self.assertEqual(args[:4],["safe-powershell","-NoProfile","-NonInteractive","-EncodedCommand"])
+  args=run.call_args.args[0];self.assertEqual(args[:7],["safe-powershell","-NoLogo","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File"])
+  self.assertTrue(args[7].endswith(".ps1"));self.assertNotIn("-EncodedCommand",args)
   self.assertEqual(run.call_args.kwargs["timeout"],12)
-  self.assertLess(len(args[-1]),30000)
+  self.assertFalse(os.path.exists(args[7]),"the temporary script is removed after the run")
 
  @unittest.skipUnless(os.name=="nt","Windows C# fixture")
  def test_native_transaction_code_with_owned_fake_driver(self):

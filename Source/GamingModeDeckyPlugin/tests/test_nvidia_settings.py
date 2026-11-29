@@ -29,12 +29,15 @@ class Checks(unittest.TestCase):
                 result = m.invoke(forbidden, lambda: "powershell", token, feature, value)
                 self.assertEqual(result["status"], "invalid")
 
-    def test_exact_encoded_contract_and_loader_guards(self):
+    def test_exact_file_contract_and_loader_guards(self):
         scripts = []
         def run(argv, timeout):
             self.assertEqual(timeout, 12)
-            self.assertEqual(argv[1:4], ["-NoProfile", "-NonInteractive", "-EncodedCommand"])
-            scripts.append(base64.b64decode(argv[4]).decode("utf-16-le"))
+            self.assertEqual(argv[1:8], ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", argv[7]])
+            self.assertTrue(argv[7].endswith(".ps1"))
+            self.assertNotIn("-EncodedCommand", argv)
+            with open(argv[7], encoding="utf-8-sig") as handle:
+                scripts.append(handle.read())
             return 0, json.dumps({"available": False, "status": "busy", "global": True, "settings": []}), ""
         for value in ("default", 0, 20, 1000):
             result = m.invoke(run, lambda: "powershell", "a" * 64, "frame_limit", value, driver_probe=lambda: True)

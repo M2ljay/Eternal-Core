@@ -9,6 +9,7 @@ import ctypes
 import json
 import os
 import re
+import tempfile
 import threading
 
 FEATURES = ("frame_limit", "vsync", "power")
@@ -269,10 +270,26 @@ try {
 }catch{$failure=$_.Exception;while($failure.InnerException){$failure=$failure.InnerException};$status='unavailable';if($failure.GetType().Name -eq 'NvidiaApiError'){$status=[NvidiaGlobalTransaction]::Failure($failure)};@{available=$false;ok=$false;global=$true;detected=$detected;status=$status;settings=@()}|ConvertTo-Json -Compress}
 finally{if($driver){$driver.Dispose()};if($pin){$pin.Dispose()};if($held){$mutex.ReleaseMutex()};if($mutex){$mutex.Dispose()}}
 '''
-    encoded = base64.b64encode(script.replace("PAYLOAD", payload).encode("utf-16-le")).decode("ascii")
-    code, output, _ = run_cmd([powershell(), "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded], timeout=12)
+    code, output, _ = _run_script_file(run_cmd, powershell, script.replace("PAYLOAD", payload), 12)
     try:
         result = json.loads(output.lstrip("\ufeff")) if code == 0 else None
     except (ValueError, TypeError):
         result = None
     return result if isinstance(result, dict) else {"available": False, "ok": False, "global": True, "status": "unavailable", "settings": []}
+
+
+def _run_script_file(run_cmd, powershell, script, timeout):
+    # PowerShell runs from a temporary .ps1 file with -File, never with
+    # -EncodedCommand: base64 PowerShell is a strong antivirus heuristic trigger
+    # (see tests/test_no_encoded_powershell.py and cpu_power/pawnio.py).
+    handle, script_path = tempfile.mkstemp(prefix="playhub-nvapi-", suffix=".ps1")
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8-sig", newline="\r\n") as file:
+            file.write(script)
+        return run_cmd([powershell(), "-NoLogo", "-NoProfile", "-NonInteractive",
+                        "-ExecutionPolicy", "Bypass", "-File", script_path], timeout=timeout)
+    finally:
+        try:
+            os.unlink(script_path)
+        except OSError:
+            pass
