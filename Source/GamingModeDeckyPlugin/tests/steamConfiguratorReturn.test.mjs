@@ -156,8 +156,10 @@ test("real mirror coordinator initially delivers Preparing scope0 to cleanup-onl
   await route.guide("main");assert.equal(admissions,1);assert.equal(route.shown,true);
   assert.equal(await f.direct(),true);assert.deepEqual(f.calls,[false]);
 });
-test("installed Valve activation pairs true/false and explains removal or mode-switch skipped cleanup",()=>{
-  const steam=fs.readFileSync("C:/Program Files (x86)/Steam/steamui/sp.js","utf8");
+// Reads the installed Steam client (steamui/sp.js, proprietary, not vendored); skipped without it.
+const installedSteamSource=[process.env.PLAYHUB_STEAM_UI_SOURCE,"C:/Program Files (x86)/Steam/steamui/sp.js","C:/Program Files/Steam/steamui/sp.js"].find(file=>typeof file==="string"&&fs.existsSync(file));
+test("installed Valve activation pairs true/false and explains removal or mode-switch skipped cleanup",{skip:installedSteamSource?false:"needs the installed Steam client source (steamui/sp.js); set PLAYHUB_STEAM_UI_SOURCE to run"},()=>{
+  const steam=fs.readFileSync(installedSteamSource,"utf8");
   const expression=steam.match(/Ai\.IsGamepadUIOverlayWindow\(\)&&this\.m_mainInstanceUIMode!=r\.\$l2&&SteamClient\.Input\.ForceConfiguratorFocus\(lr\)/)?.[0];assert.ok(expression);
   const original=Function("Ai","r","SteamClient","lr",`return (${expression})`);const calls=[],client={Input:{ForceConfiguratorFocus:v=>calls.push(v)}};
   const gamepad=Symbol("Gamepad"),desktop=Symbol("Desktop"),receiver={m_mainInstanceUIMode:desktop};
