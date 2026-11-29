@@ -36,6 +36,67 @@ internal static class CoreText
 	// Order: it, en, es, fr, de, pt, uk, zh, ja, ko, hi, ru.
 	private static readonly Dictionary<string, string[]> Table = new(StringComparer.Ordinal)
 	{
+		// 3.3.12: the startup curtain steps aside and says why (StartupStall.cs).
+		["startup.deckyLoaderMissing"] = new[]
+		{
+			"Gaming Mode non è partita: manca il loader di Decky in homebrew\\services. Forse l'ha rimosso Sicurezza di Windows. Per sistemare: sul desktop apri Core > Decky > Installa / Aggiorna, poi aggiungi in Sicurezza di Windows un'esclusione per la cartella homebrew.",
+			"Gaming Mode didn't start: Decky's loader is missing from homebrew\\services. Windows Security may have removed it. To fix it: on the desktop open Core > Decky > Install / Update, then add an exclusion for the homebrew folder in Windows Security.",
+			"Gaming Mode no se inició: falta el cargador de Decky en homebrew\\services. Puede que Seguridad de Windows lo haya quitado. Para arreglarlo: en el escritorio abre Core > Decky > Instalar / Actualizar y añade una exclusión para la carpeta homebrew en Seguridad de Windows.",
+			"Le Gaming Mode n'a pas démarré : le chargeur de Decky manque dans homebrew\\services. La Sécurité Windows l'a peut-être supprimé. Pour réparer : sur le bureau, ouvre Core > Decky > Installer / Mettre à jour, puis ajoute une exclusion pour le dossier homebrew dans la Sécurité Windows.",
+			"Der Gaming Mode ist nicht gestartet: Deckys Loader fehlt in homebrew\\services. Möglicherweise hat Windows-Sicherheit ihn entfernt. So behebst du es: Öffne auf dem Desktop Core > Decky > Installieren / Aktualisieren und füge in Windows-Sicherheit eine Ausnahme für den Ordner homebrew hinzu.",
+			"O Gaming Mode não iniciou: o carregador do Decky está faltando em homebrew\\services. A Segurança do Windows pode tê-lo removido. Para corrigir: na área de trabalho abra Core > Decky > Instalar / Atualizar e adicione uma exclusão para a pasta homebrew na Segurança do Windows.",
+			"Gaming Mode не запустився: у homebrew\\services немає завантажувача Decky. Можливо, його видалила Безпека Windows. Щоб виправити: на робочому столі відкрийте Core > Decky > Установити / Оновити, а потім додайте в Безпеці Windows виняток для папки homebrew.",
+			"Gaming Mode 未能启动：homebrew\\services 中缺少 Decky 加载器，可能已被 Windows 安全中心删除。修复方法：在桌面打开 Core > Decky > 安装 / 更新，然后在 Windows 安全中心为 homebrew 文件夹添加排除项。",
+			"Gaming Mode を開始できませんでした: homebrew\\services に Decky のローダーがありません。Windows セキュリティが削除した可能性があります。直すには、デスクトップで Core > Decky > インストール / 更新 を開き、Windows セキュリティで homebrew フォルダーを除外に追加してください。",
+			"Gaming Mode가 시작되지 않았습니다: homebrew\\services에 Decky 로더가 없습니다. Windows 보안이 제거했을 수 있습니다. 해결하려면 데스크톱에서 Core > Decky > 설치 / 업데이트를 연 다음 Windows 보안에서 homebrew 폴더를 제외 항목에 추가하세요.",
+			"Gaming Mode शुरू नहीं हुआ: homebrew\\services में Decky का लोडर नहीं है। हो सकता है Windows सुरक्षा ने उसे हटा दिया हो। ठीक करने के लिए: डेस्कटॉप पर Core > Decky > इंस्टॉल / अपडेट खोलें, फिर Windows सुरक्षा में homebrew फ़ोल्डर के लिए एक अपवाद जोड़ें।",
+			"Gaming Mode не запустился: в homebrew\\services нет загрузчика Decky. Возможно, его удалила Безопасность Windows. Чтобы исправить: на рабочем столе откройте Core > Decky > Установить / Обновить, затем добавьте в Безопасности Windows исключение для папки homebrew.",
+		},
+		["startup.deckyNotRunning"] = new[]
+		{
+			"Il loader di Decky è installato ma non è partito, quindi i plugin non ci sono. Steam funziona normalmente. Per sistemare apri Core Repair nella tua libreria.",
+			"Decky's loader is installed but didn't start, so plugins are missing. Steam works normally. To fix it, open Core Repair in your library.",
+			"El cargador de Decky está instalado pero no se inició, así que faltan los plugins. Steam funciona con normalidad. Para arreglarlo, abre Core Repair en tu biblioteca.",
+			"Le chargeur de Decky est installé mais n'a pas démarré : les plugins manquent. Steam fonctionne normalement. Pour réparer, ouvre Core Repair dans ta bibliothèque.",
+			"Deckys Loader ist installiert, aber nicht gestartet, deshalb fehlen die Plugins. Steam funktioniert normal. Zum Reparieren öffne Core Repair in deiner Bibliothek.",
+			"O carregador do Decky está instalado mas não iniciou, então os plugins estão faltando. O Steam funciona normalmente. Para corrigir, abra o Core Repair na sua biblioteca.",
+			"Завантажувач Decky встановлено, але він не запустився, тож плагінів немає. Steam працює як завжди. Щоб виправити, відкрийте Core Repair у бібліотеці.",
+			"Decky 加载器已安装但没有启动，因此插件不可用。Steam 正常运行。要修复，请在库中打开 Core Repair。",
+			"Decky のローダーはインストールされていますが起動しなかったため、プラグインがありません。Steam は通常どおり動作します。直すにはライブラリで Core Repair を開いてください。",
+			"Decky 로더가 설치되어 있지만 시작되지 않아 플러그인이 없습니다. Steam은 정상입니다. 고치려면 라이브러리에서 Core Repair를 여세요.",
+			"Decky का लोडर इंस्टॉल है पर शुरू नहीं हुआ, इसलिए प्लगइन नहीं हैं। Steam सामान्य रूप से चल रहा है। ठीक करने के लिए अपनी लाइब्रेरी में Core Repair खोलें।",
+			"Загрузчик Decky установлен, но не запустился, поэтому плагинов нет. Steam работает как обычно. Чтобы исправить, откройте Core Repair в библиотеке.",
+		},
+		["startup.steamNotRunning"] = new[]
+		{
+			"Steam non è partito, quindi Gaming Mode non può aprirsi. Riavvia il PC; se succede ancora, passa alla modalità Desktop e apri Steam a mano.",
+			"Steam didn't start, so Gaming Mode can't open. Restart the PC; if it happens again, switch to Desktop Mode and open Steam yourself.",
+			"Steam no se inició, así que Gaming Mode no puede abrirse. Reinicia el PC; si vuelve a pasar, cambia al modo Escritorio y abre Steam a mano.",
+			"Steam n'a pas démarré : le Gaming Mode ne peut pas s'ouvrir. Redémarre le PC ; si cela recommence, passe en mode Bureau et ouvre Steam toi-même.",
+			"Steam ist nicht gestartet, deshalb kann sich der Gaming Mode nicht öffnen. Starte den PC neu; passiert es wieder, wechsle in den Desktop-Modus und öffne Steam selbst.",
+			"O Steam não iniciou, então o Gaming Mode não pode abrir. Reinicie o PC; se acontecer de novo, mude para o modo Área de trabalho e abra o Steam você mesmo.",
+			"Steam не запустився, тож Gaming Mode не може відкритися. Перезавантажте ПК; якщо це повториться, перейдіть у режим робочого столу й відкрийте Steam самі.",
+			"Steam 没有启动，因此无法打开 Gaming Mode。请重启电脑；如果再次出现，请切换到桌面模式并手动打开 Steam。",
+			"Steam が起動しなかったため、Gaming Mode を開けません。PC を再起動してください。繰り返す場合はデスクトップモードに切り替えて Steam を手動で開いてください。",
+			"Steam이 시작되지 않아 Gaming Mode를 열 수 없습니다. PC를 다시 시작하세요. 다시 발생하면 데스크톱 모드로 전환해 Steam을 직접 여세요.",
+			"Steam शुरू नहीं हुआ, इसलिए Gaming Mode नहीं खुल सकता। PC रीस्टार्ट करें; अगर फिर से हो, तो Desktop मोड पर जाएँ और Steam खुद खोलें।",
+			"Steam не запустился, поэтому Gaming Mode не может открыться. Перезагрузите ПК; если это повторится, перейдите в режим рабочего стола и откройте Steam вручную.",
+		},
+		["startup.bigPictureNotUp"] = new[]
+		{
+			"Steam è partito ma Big Picture non è comparso. Premi il tasto Steam o Guida sul controller per aprirlo; se non si apre, apri Core Repair dalla tua libreria sul desktop.",
+			"Steam started but Big Picture didn't appear. Press the Steam or Guide button on your controller to open it; if it doesn't open, use Core Repair from your library on the desktop.",
+			"Steam se inició pero Big Picture no apareció. Pulsa el botón Steam o Guía del mando para abrirlo; si no se abre, usa Core Repair desde tu biblioteca en el escritorio.",
+			"Steam a démarré mais Big Picture n'est pas apparu. Appuie sur le bouton Steam ou Guide de la manette pour l'ouvrir ; s'il ne s'ouvre pas, utilise Core Repair depuis ta bibliothèque sur le bureau.",
+			"Steam ist gestartet, aber Big Picture ist nicht erschienen. Drücke die Steam- oder Guide-Taste am Controller, um es zu öffnen; öffnet es sich nicht, nutze Core Repair aus deiner Bibliothek auf dem Desktop.",
+			"O Steam iniciou mas o Big Picture não apareceu. Pressione o botão Steam ou Guia no controle para abri-lo; se não abrir, use o Core Repair da sua biblioteca na área de trabalho.",
+			"Steam запустився, але Big Picture не з’явився. Натисніть кнопку Steam або Guide на контролері, щоб відкрити його; якщо не відкривається, скористайтеся Core Repair з бібліотеки на робочому столі.",
+			"Steam 已启动，但大屏幕模式没有出现。按控制器上的 Steam 或 Guide 按钮打开它；如果打不开，请在桌面上从库中使用 Core Repair。",
+			"Steam は起動しましたが Big Picture が表示されません。コントローラーの Steam ボタンまたはガイドボタンを押して開いてください。開かない場合はデスクトップでライブラリから Core Repair を使ってください。",
+			"Steam은 시작했지만 Big Picture가 나타나지 않았습니다. 컨트롤러의 Steam 또는 가이드 버튼을 눌러 여세요. 열리지 않으면 데스크톱에서 라이브러리의 Core Repair를 사용하세요.",
+			"Steam शुरू हुआ पर Big Picture नहीं दिखा। उसे खोलने के लिए कंट्रोलर पर Steam या Guide बटन दबाएँ; अगर न खुले, तो डेस्कटॉप पर अपनी लाइब्रेरी से Core Repair इस्तेमाल करें।",
+			"Steam запустился, но Big Picture не появился. Нажмите кнопку Steam или Guide на контроллере, чтобы открыть его; если не открывается, используйте Core Repair из библиотеки на рабочем столе.",
+		},
 		["notice.plugins"] = new[]
 		{
 			"I plugin si prendono una breve pausa. Tutto il resto funziona normalmente. Per sistemarli apri Core Repair nella tua libreria.",

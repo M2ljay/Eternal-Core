@@ -145,6 +145,23 @@ public static class AgentHost
 				splashScreen.Show(modeConfig.Gaming.Splash, maxSplashVisibleMs, tvAtBoot);
 			}
 			ProcessTools processTools = new ProcessTools(logger);
+			// 3.3.12 (StartupStall.cs): 30 s into the boot, a curtain still up steps aside when Steam, Big Picture or Decky is
+			// missing, and says what is wrong; the agent then goes on starting (its HTTP listener comes after the curtain).
+			themedStartup?.WatchForStall(() =>
+			{
+				GamingSettings gaming = store.LoadConfig().Gaming;
+				IReadOnlyList<string> loaders = StartupStallPolicy.LoaderCandidates(gaming.DeckyPath, processTools.GetDeckyFallbackPaths());
+				return new StartupStallProbe(processTools.GetState("steam").Running, false, gaming.DeckyRequired,
+					StartupStallPolicy.LoaderPresent(loaders, File.Exists), processTools.GetState("PluginLoader", "PluginLoader_noconsole").Running);
+			}, (reason, probe) =>
+			{
+				GamingSettings gaming = store.LoadConfig().Gaming;
+				logger.Info("Startup curtain stepped aside: " + StartupStallPolicy.Describe(reason, probe,
+					StartupStallPolicy.LoaderCandidates(gaming.DeckyPath, processTools.GetDeckyFallbackPaths())));
+				string? key = StartupStallPolicy.NoticeKey(reason);
+				if (key is not null)
+					CoreNoticeOverlay.Show(CoreText.Get(store.LoadConfig().Language ?? "auto", key), StartupStallPolicy.NoticeFor, () => true, logger);
+			});
 			ShellTools shellTools = new ShellTools(logger);
 			CursorAutoHideService cursorAutoHide = new CursorAutoHideService(logger);
 			try

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace GamingMode.Services;
 
-internal enum SteamThemeStartupResult { Waiting, Ready, UserLeft, TimedOut, SteamExited, ContextReplaced, Cancelled }
+internal enum SteamThemeStartupResult { Waiting, Ready, UserLeft, TimedOut, SteamExited, ContextReplaced, Cancelled, SteppedAside }
 
 // A readiness receipt describes the current document's resolved styles, not a
 // screenshot or a frame that Windows has already presented behind the curtain.

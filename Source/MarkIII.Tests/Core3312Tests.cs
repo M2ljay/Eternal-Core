@@ -9,6 +9,36 @@ static class Core3312Tests
 		await Task.CompletedTask;
 		WindowsKey(Check);
 		Taskbar(Check);
+		StartupStall(Check);
+	}
+
+	static void StartupStall(Action<bool, string> Check)
+	{
+		StartupStallProbe Up(bool steam = true, bool bp = true, bool expected = true, bool loader = true, bool decky = true) => new(steam, bp, expected, loader, decky);
+		TimeSpan S(int seconds) => TimeSpan.FromSeconds(seconds);
+		var missing = Up(loader: false, decky: false, bp: false);
+		Check(StartupStallPolicy.Decide(S(29), missing) == StartupStallReason.None, "curtain: nothing decided before 30 s");
+		Check(StartupStallPolicy.Decide(S(30), missing) == StartupStallReason.DeckyLoaderMissing, "curtain: Decky's loader gone (2026-11-28): steps aside at 30 s and says so");
+		Check(StartupStallPolicy.NoticeKey(StartupStallReason.DeckyLoaderMissing) == "startup.deckyLoaderMissing", "curtain: the loader notice has its own text");
+		Check(StartupStallPolicy.Decide(S(31), Up(steam: false, loader: false)) == StartupStallReason.SteamNotRunning, "curtain: Steam not running comes first");
+		Check(StartupStallPolicy.Decide(S(31), Up(decky: false)) == StartupStallReason.DeckyNotRunning, "curtain: loader installed but not running");
+		Check(StartupStallPolicy.Decide(S(31), Up(bp: false)) == StartupStallReason.BigPictureNotUp, "curtain: Steam up, Big Picture not on screen");
+		Check(StartupStallPolicy.Decide(S(31), Up(expected: false, loader: false, decky: false)) == StartupStallReason.None, "curtain: Decky off in Core's settings is not a fault");
+		Check(StartupStallPolicy.Decide(S(40), Up()) == StartupStallReason.None && StartupStallPolicy.Decide(S(45), Up()) == StartupStallReason.CorePluginSilent,
+			"curtain: everything up but no receipt: waits to 45 s, then steps aside");
+		Check(StartupStallPolicy.NoticeKey(StartupStallReason.CorePluginSilent) is null, "curtain: that step aside is quiet (the Decky health check speaks later)");
+		foreach (StartupStallReason reason in Enum.GetValues<StartupStallReason>())
+			if (StartupStallPolicy.NoticeKey(reason) is string key)
+				Check(CoreText.Entries.ContainsKey(key) && CoreText.Get("en", key) != key && CoreText.Get("it", key) != CoreText.Get("en", key), $"curtain: notice {key} exists in English and Italian");
+		Check(CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Windows Security") && CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Core > Decky > Install / Update")
+			&& CoreText.Get("en", "startup.deckyLoaderMissing").Contains("exclusion") && !CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Playhub"),
+			"curtain: the loader notice names Windows Security, the fix and the exclusion, and says Core");
+		var candidates = StartupStallPolicy.LoaderCandidates(@"C:\Users\v\homebrew\services\PluginLoader_noconsole.exe", new[] { @"C:\Users\v\homebrew\services\PluginLoader_noconsole.exe", @"C:\Users\v\homebrew\services\PluginLoader.exe", "" });
+		Check(candidates.Count == 2, "curtain: loader candidates: configured first, duplicates and blanks dropped");
+		Check(!StartupStallPolicy.LoaderPresent(candidates, _ => false) && StartupStallPolicy.LoaderPresent(candidates, path => path.EndsWith("PluginLoader.exe")),
+			"curtain: the loader is present when either executable exists");
+		Check(!StartupStallPolicy.LoaderPresent(new[] { @"C:\x\notepad.exe" }, _ => true), "curtain: only PluginLoader executables count");
+		Check(StartupStallPolicy.Describe(StartupStallReason.DeckyLoaderMissing, missing, candidates).Contains("quarantined"), "curtain: the log line says where it looked and why");
 	}
 
 	static void Taskbar(Action<bool, string> Check)
