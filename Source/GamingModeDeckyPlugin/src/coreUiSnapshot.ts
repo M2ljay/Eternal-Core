@@ -19,8 +19,9 @@
 
 import { targetSelectors, resolvedTargetTable, type CoreUiMaps } from "./coreUiStyles";
 
-export const SNAPSHOT_DEPTH = 6;
-export const SNAPSHOT_NODES = 400;
+// 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
+export const SNAPSHOT_DEPTH = 10;
+export const SNAPSHOT_NODES = 600;
 export const SNAPSHOT_MAX_BYTES = 2 * 1024 * 1024;
 export const SNAPSHOT_LABEL = 30;
 export const SNAPSHOT_COVER_SHARE = 0.3;
@@ -68,6 +69,9 @@ export type SnapshotView = { innerWidth?: number; innerHeight?: number; devicePi
 export type SnapshotNode = {
   t: string; c?: string[]; d?: string[]; r: [number, number, number, number];
   s?: Record<string, string>; m?: string[]; cover?: 1; l?: string; k?: SnapshotNode[]; more?: number;
+  // 3.3.14: `x` = text styles of an element that has its own text; `tx` = that text's length (the text itself only as
+  // `l`, where labels are allowed); `f` = the element has gamepad or keyboard focus.
+  x?: Record<string, string>; tx?: number; f?: 1;
 };
 
 const STYLE_KEYS: Array<[string, string, string[]]> = [
@@ -86,7 +90,43 @@ const STYLE_KEYS: Array<[string, string, string[]]> = [
   ["ol", "outlineStyle", ["none"]],
   ["bs", "boxShadow", ["none"]],
   ["bd", "borderTopStyle", ["none"]],
+  // 3.3.14: how focus lifts (transform, filter) and the border colour, so a lift and a ring can be told apart.
+  ["tf", "transform", ["none"]],
+  ["fl", "filter", ["none"]],
+  ["bc", "borderTopColor", ["rgba(0, 0, 0, 0)", "transparent"]],
 ];
+// 3.3.14: text styles, recorded only on elements with their own text (the UI review needs fonts, sizes and colours).
+const TEXT_KEYS: Array<[string, string]> = [
+  ["fc", "color"], ["ff", "fontFamily"], ["fs", "fontSize"], ["fw", "fontWeight"], ["ls", "letterSpacing"],
+  ["lh", "lineHeight"], ["tt", "textTransform"], ["ta", "textAlign"], ["to", "textOverflow"], ["ws", "whiteSpace"],
+];
+const TEXT_DEFAULTS: Record<string, string[]> = { ls: ["normal"], tt: ["none"], ta: ["start"], to: ["clip"], ws: ["normal"] };
+export function ownTextLength(element: any): number {
+  try {
+    let own = "";
+    for (const node of Array.from(element.childNodes ?? []) as any[]) if (node?.nodeType === 3) own += node.textContent ?? "";
+    return own.replace(/\s+/g, " ").trim().length;
+  } catch { return 0; }
+}
+export function textStylesOf(view: SnapshotView, element: any): Record<string, string> | undefined {
+  let computed: any;
+  try { computed = view.getComputedStyle?.(element); } catch { computed = undefined; }
+  if (!computed) return undefined;
+  const out: Record<string, string> = {};
+  for (const [key, prop] of TEXT_KEYS) {
+    const value = String(computed[prop] ?? computed[prop.replace(/[A-Z]/g, c => "-" + c.toLowerCase())] ?? "");
+    if (value && !(TEXT_DEFAULTS[key] ?? []).includes(value)) out[key] = clip(value, key === "ff" ? 48 : 40);
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+export function isFocused(element: any): boolean {
+  try {
+    const list = element.classList;
+    if (typeof list?.contains === "function" ? list.contains("gpfocus") : Array.from(list ?? []).includes("gpfocus")) return true;
+    const active = element.ownerDocument?.activeElement;
+    return !!active && active === element && active !== element.ownerDocument?.body;
+  } catch { return false; }
+}
 // 3.3.13: for the focused element, the same ring properties of its ::before and ::after (Steam draws focus rings there).
 const RING_KEYS: Array<[string, string]> = [["ol", "outlineStyle"], ["bs", "boxShadow"], ["bd", "borderTopStyle"], ["br", "borderRadius"], ["bg", "backgroundColor"]];
 function ringOf(view: SnapshotView, element: any, pseudo: string): string | undefined {
@@ -202,6 +242,9 @@ export function captureTree(root: any, view: SnapshotView, options: CaptureOptio
     if (opaque && node.r[2] * node.r[3] > area * SNAPSHOT_COVER_SHARE) node.cover = 1;
     const m = matchedRules(element, rules); if (m) node.m = m;
     if (options.labels) { const l = shortLabel(element); if (l) node.l = l; }
+    const tx = ownTextLength(element);
+    if (tx) { node.tx = tx; const x = textStylesOf(view, element); if (x) node.x = x; }
+    if (isFocused(element)) node.f = 1;
     return node;
   };
   const tree = make(root);

@@ -351,3 +351,19 @@ test("CSS Loader: the legacy Core themes go off through CSS Loader's own call, e
   assert.deepEqual([...on.restored], ["Core"]); assert.deepEqual(actions, ["disable", "restore"]);
   assert.deepEqual(calls.slice(-1)[0].slice(0, 5), ["loader/call_plugin_method", "CSS Loader", "set_theme_state", "Core", true]);
 });
+
+test("3.3.14: text styles, text length and focus are recorded without the text where labels are off", () => {
+  const title = el("div", { text: "Persona 3 Reload", style: { color: "rgb(201, 209, 217)", fontFamily: "\"Motiva Sans\", Arial", fontSize: "26px", fontWeight: "700", letterSpacing: "normal", lineHeight: "32px", textTransform: "none" } });
+  const button = el("button", { cls: ["gpfocus"], style: { transform: "matrix(1, 0, 0, 1, 0, -2)", outlineStyle: "none" } });
+  const box = el("div", { style: { backgroundColor: "rgb(26, 29, 33)" }, children: [title, button] });
+  const { tree } = snap.captureTree(box, view, { labels: false });
+  const [t, b] = tree.k;
+  assert.equal(t.tx, 16);
+  assert.equal(t.l, undefined, "no text where labels are off");
+  assert.equal(t.x.fc, "rgb(201, 209, 217)"); assert.equal(t.x.fs, "26px"); assert.equal(t.x.fw, "700"); assert.equal(t.x.lh, "32px");
+  assert.equal(t.x.ls, undefined, "defaults are left out"); assert.equal(t.x.tt, undefined);
+  assert.ok(t.x.ff.startsWith("\"Motiva Sans\""));
+  assert.equal(b.f, 1); assert.equal(b.s.tf, "matrix(1, 0, 0, 1, 0, -2)");
+  assert.equal(b.tx, undefined); assert.equal(b.x, undefined, "no text styles on an element without its own text");
+  assert.equal(snap.SNAPSHOT_DEPTH, 10); assert.equal(snap.SNAPSHOT_NODES, 600);
+});
