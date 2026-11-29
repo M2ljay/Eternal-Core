@@ -14,6 +14,7 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/ControllerHapticsService.cs" Link="ControllerHapticsService.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/ControllerHapticPatterns.cs" Link="ControllerHapticPatterns.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SystemVolumeKeyService.cs" Link="SystemVolumeKeyService.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/WindowsKeyMenu.cs" Link="WindowsKeyMenu.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/FileLogger.cs" Link="FileLogger.cs" />
   </ItemGroup>
 </Project>
