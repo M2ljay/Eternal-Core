@@ -17,8 +17,8 @@ import { coreNote } from "./coreNotes";
 import { favoritesCollection } from "./coreHomeTabs";
 import { createHltbClient, formatHours, hltbProgress, type HltbClient, type HltbTimes } from "./coreHltb";
 import {
-  appIdFromPath, placeInRow, isFavoriteApp, isGameTabs, isMemo, isPlayBarSource, overviewAppId, planGameTabs, setFavoriteApp,
-  innermost, sourceOf, unwrapMemo, walkthroughUrl, wrapMemo, CORE_PLAY_BAR, CORE_PLAYBAR_LAYOUT, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN,
+  appIdFromPath, placeInRow, isFavoriteApp, isGameTabs, isMemo, isPlayBarSource, overviewAppId, planGameTabs, setFavoriteApp, drawFunction, isForwardRef, wrapForwardRef, unwrapForwardRef,
+  innermost, sourceOf, unwrapMemo, walkthroughUrl, wrapMemo, CORE_PLAY_BAR, CORE_PLAYBAR_LAYOUT, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN, CORE_GAME_VIEW_STYLE,
 } from "./coreGameView";
 
 const { Focusable, DialogButton } = DFL as any;
@@ -70,7 +70,8 @@ export function hltbClient(): HltbClient {
   client ??= createHltbClient({
     fetch: typeof fetchNoCors === "function" ? (url, init) => fetchNoCors(url, init as any) as any : undefined,
     storage: (() => { try { return typeof localStorage === "undefined" ? undefined : localStorage; } catch { return undefined; } })(),
-    log: line => console.info(line),
+    // 3.3.15 (G6): every step that fails is in the snapshot's notes (one note per kind of answer).
+    log: line => { try { coreNote(`hltb:${line.replace(/"[^"]*"/g, "").slice(0, 60)}`, line); } catch { console.info(line); } },
   });
   return client;
 }
@@ -189,7 +190,8 @@ function playBarWrapper(original: (...args: any[]) => any) {
       if (appId > 0) {
         const classes = appButtonsClasses();
         const result = placeInRow(out, classes, <CoreFavoriteButton key="core-favorite" appId={appId} />);
-        if (result === "missing") coreNote("game-view:star", `[Core] game view: the Favorite star found no AppButtons row (${classes.length} class name(s) known)`);
+        // 3.3.15: each outcome noted once, so a TV snapshot says whether the star was placed.
+        coreNote(`game-view:star:${result}`, `[Core] game view: the Favorite star ${result === "missing" ? "found no AppButtons row" : result} (${classes.length} class name(s) known)`);
       }
     } catch (error) { logOnce("playbar", `[Core] game view: no Favorite star (${String(error)})`); }
     return out;
@@ -204,13 +206,14 @@ function steamModules(): any[] {
   return out;
 }
 
+// 3.3.15: memos, forwardRefs and memos of forwardRefs (Steam's play section may be any of them).
 function memoExports(module: any): any[] {
   const out: any[] = [];
   for (const candidate of [module, module?.default]) {
     if (!candidate || typeof candidate !== "object") continue;
     let keys: string[] = [];
     try { keys = Object.keys(candidate); } catch { continue; }
-    for (const key of keys.slice(0, 200)) { try { const value = candidate[key]; if (isMemo(value)) out.push(value); } catch { /* Skip. */ } }
+    for (const key of keys.slice(0, 200)) { try { const value = candidate[key]; if (isMemo(value) || drawFunction(value)) out.push(value); } catch { /* Skip. */ } }
   }
   return out;
 }
@@ -221,23 +224,30 @@ export function installCoreGamePage(): () => void {
   try {
     const memos = new Set<any>();
     try { if (isMemo((DFL as any).Tabs)) memos.add((DFL as any).Tabs); } catch { /* No Tabs export. */ }
-    let playBars = 0;
+    let playBars = 0, named = 0, sections = 0;
     for (const module of steamModules()) {
       for (const memo of memoExports(module)) {
-        const src = sourceOf(innermost(memo.type));
-        if (src.includes("TabRowTabs") && src.includes("activeTab")) memos.add(memo);
-        else if (isPlayBarSource(src) && wrapMemo(memo, playBarWrapper)) { wrapped.add(memo); playBars++; }
+        const src = sourceOf(innermost(drawFunction(memo)));
+        if (src.includes("AppButtons")) named++;
+        if (src.includes("PlaySection")) sections++;
+        if (isMemo(memo) && src.includes("TabRowTabs") && src.includes("activeTab")) memos.add(memo);
+        else if (isPlayBarSource(src)) {
+          const done = isMemo(memo) ? wrapMemo(memo, playBarWrapper) : isForwardRef(memo) || drawFunction(memo) ? wrapForwardRef(memo, playBarWrapper) : false;
+          if (done) { wrapped.add(memo); playBars++; }
+        }
       }
     }
     for (const memo of memos) if (wrapMemo(memo, tabbedWrapper)) wrapped.add(memo);
-    console.info(`[Core] game view: ${memos.size} tabbed page component(s), ${playBars} play section component(s) wrapped`);
+    // 3.3.15 (G2): in the snapshot's notes, not only the console (which no file keeps): how many components were found.
+    coreNote("game-view:install", `[Core] game view: ${memos.size} tabbed page component(s), ${playBars} play section component(s) wrapped; ` +
+      `${named} component(s) name AppButtons, ${sections} name PlaySection`);
     if (!playBars) logOnce("no-playbar", "[Core] game view: Steam's play section component not found; no Favorite star on Steam pages");
   } catch (error) { console.warn("[Core] game view: Steam's page left as it is", error); }
   const stopRom = registerRomCard();
   publishGameView();
   return () => {
     unloaded = true;
-    for (const memo of wrapped) unwrapMemo(memo);
+    for (const memo of wrapped) { if (!unwrapMemo(memo)) unwrapForwardRef(memo); }
     wrapped.clear();
     stopRom();
     try { delete host()[Symbol.for("core.gameView")]; } catch { /* Gone. */ }
@@ -285,7 +295,9 @@ export function openWalkthrough(title: string, platform?: string): boolean {
 function publishGameView() {
   try {
     host()[Symbol.for("core.gameView")] = Object.freeze({
-      version: 1, tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,
+      // 3.3.15: version 2 adds `style` (CORE_GAME_VIEW_STYLE, the whole look); every version 1 field stays.
+      version: 2, style: CORE_GAME_VIEW_STYLE,
+      tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,
       HowLongToBeat: CoreHltbCard, FavoriteButton: CoreFavoriteButton,
       lookup: (game: { name: string; appId?: number; rom?: boolean }) => hltbClient().lookup(game),
       // 3.3.13 (item 24): a YouTube walkthrough search in Steam's browser; The Collector passes the ROM's platform.

@@ -105,8 +105,49 @@ export function isMemo(value: any): boolean {
 
 // Steam's play section component reads its class map by key, so its minified source names "AppButtons" (the row of
 // icon buttons) and the play section's own keys.
+// 3.3.15 (game pages review G2: no star on Steam pages, and no note: the hook never ran on this Steam build): the play
+// section's component may name only its own container (PlaySection) and hand the row of icon buttons to a child, or
+// name the row and the stats (GameStatsSection, StatusAndStats) without the container. Any of these is the play bar.
 export function isPlayBarSource(src: string): boolean {
-  return src.includes("AppButtons") && (src.includes("ActionRow") || src.includes("ActionButtonAndStatusPanel") || src.includes("PlaySection"));
+  const row = src.includes("AppButtons"), section = src.includes("PlaySection");
+  return (row && (src.includes("ActionRow") || src.includes("ActionButtonAndStatusPanel") || section || src.includes("GameStatsSection") || src.includes("StatusAndStats")))
+    || (section && (src.includes("ActionRow") || src.includes("ActionButtonAndStatusPanel") || src.includes("StatusAndStats")));
+}
+
+// 3.3.15: React's forwardRef objects (Steam wraps some components in one, alone or inside a memo).
+const FORWARD_REF = Symbol.for("react.forward_ref");
+export function isForwardRef(value: any): boolean {
+  try { return !!value && typeof value === "object" && value.$$typeof === FORWARD_REF && typeof value.render === "function"; } catch { return false; }
+}
+// The function that draws a memo or a forwardRef (a memo of a forwardRef included), or undefined.
+export function drawFunction(value: any): any {
+  if (isMemo(value)) return value.type;
+  if (isForwardRef(value)) return value.render;
+  try { if (value && value.$$typeof === MEMO && isForwardRef(value.type)) return value.type.render; } catch { /* Not readable. */ }
+  return undefined;
+}
+// Swaps the drawing function of a forwardRef (or a memo of one) for build(original), once per load.
+export function wrapForwardRef(value: any, build: (original: (...args: any[]) => any) => (...args: any[]) => any): boolean {
+  let holder: any;
+  try { holder = isForwardRef(value) ? value : value?.$$typeof === MEMO && isForwardRef(value.type) ? value.type : undefined; } catch { holder = undefined; }
+  if (!holder) return false;
+  try {
+    const current = holder.render;
+    const original = current[CORE_WRAPPED] ?? current;
+    const wrapped: any = build(original);
+    wrapped[CORE_WRAPPED] = original;
+    holder.render = wrapped;
+    return holder.render === wrapped;
+  } catch { return false; }
+}
+export function unwrapForwardRef(value: any): boolean {
+  try {
+    const holder = isForwardRef(value) ? value : value?.$$typeof === MEMO && isForwardRef(value.type) ? value.type : undefined;
+    const original = holder?.render?.[CORE_WRAPPED];
+    if (typeof original !== "function") return false;
+    holder.render = original;
+    return true;
+  } catch { return false; }
 }
 
 // Core's wrapper marker: its value is the component it wraps (so a reload wraps the original, not Core's old wrapper).
@@ -295,6 +336,39 @@ export function walkthroughUrl(title: unknown, platform?: unknown): string | und
   const words = [name, clean(platform), "walkthrough"].filter(Boolean).join(" ");
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(words)}`;
 }
+
+// 3.3.15 (game pages review: "no visible difference between Steam games and ROMs"): the game view's look as one
+// contract, so The Collector's ROM page matches Steam's page as Core draws it, measure for measure
+// (window[Symbol.for("core.gameView")].style; docs/eternal/CORE-UI.md, "The game view contract"). Px at the TV's
+// 1348 x 758. Steam's stacked stats (a small label over its value) are the standard for both pages (the user's
+// decision, G16): `stats.layout` "stacked" supersedes playBar.statSeparator.
+export const CORE_GAME_VIEW_STYLE = Object.freeze({
+  version: 2,
+  colors: Object.freeze({ black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", crimson: "#D7263D", crimsonText: "#EA5A68", steel: "#C9D1D9", hint: "#9AA4AE", white: "#FFFFFF" }),
+  // Core's three text sizes; one secondary grey (hint).
+  text: Object.freeze({ large: 16, medium: 13.6, small: 12 }),
+  page: Object.freeze({ marginXPx: 38, logoLeftPx: 38, logoMaxHeightPx: 120, logoAlign: "left bottom" }),
+  tabs: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 24, color: "#C9D1D9", activeColor: "#FFFFFF",
+    // The open tab changes colour and gains the marker only (never its weight or size: no width jitter).
+    marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#D7263D", radiusPx: 0 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
+  stats: Object.freeze({ layout: "stacked", gapPx: 24, separator: "",
+    label: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 22, color: "#9AA4AE" }),
+    value: Object.freeze({ fontPx: 16, fontWeight: 500, lineHeightPx: 20, color: "#C9D1D9" }) }),
+  heading: Object.freeze({ fontPx: 12, fontWeight: 600, textTransform: "uppercase", letterSpacingEm: 0.14, color: "#C9D1D9", marginBottomPx: 10 }),
+  // A section or large panel (Activity's feed, Game Info): gunmetal, square, no shadow; focused raised with the 3 px
+  // crimson bar on its left edge (it is too tall to lift).
+  panel: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#2A2F36", insetBarPx: 3, barColor: "#D7263D", liftPx: 0 }) }),
+  // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, square, no shadow; focused raised, lifted 7 px,
+  // with a 4 px crimson bar along its bottom edge. Never an outline ring.
+  card: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#2A2F36", liftPx: 7, bottomBarPx: 4, barColor: "#D7263D", outline: "none" }) }),
+  // Progress (achievements): a gunmetal-on-raised track with a crimson fill, square.
+  progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#D7263D", radiusPx: 0 }),
+  // A tag or chip: raised, square, small text.
+  chip: Object.freeze({ background: "#2A2F36", color: "#C9D1D9", fontPx: 12, heightPx: 22, paddingXPx: 8, radiusPx: 0 }),
+  // Core's How long to beat card: first in Activity, last in Game Info, on both pages; nothing drawn (no empty card)
+  // until there is data.
+  hltb: Object.freeze({ activity: "first", info: "last", hideWhenEmpty: true }),
+});
 
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.
 export const CORE_PLAY_BAR = Object.freeze({

@@ -2289,3 +2289,80 @@ Y (Open in Library) and A (Play) act on the focused pick and are named in the fo
    them); L1 / R1 Core keys fully on screen; the open tab white over its crimson bar, console tones kept; the hints, the
    first tiles and the tab row on one left edge; no hard edge under the tab row's black band; the search field gunmetal.
 10. Search: the same gunmetal field on Home and the Library; focused, a short crimson underline only.
+
+### Game pages (Core's share of the game pages review)
+
+The goal, in the user's words: no visible difference between a Steam game's page and a ROM's. Steam's stacked stats (a
+small label over its value) are the standard for both (G16). Evidence: snapshots 2026-11-29 18:10 to 18:11 (Steam page
+2161700, ROM page 2656731421). The Collector's and Forge's items (G1, G3 to G5, G7, G9 to G12, G17, G19, G20) are theirs;
+the contract below says what they should match.
+
+- **The Favorite star on Steam pages (G2).** No note at all was written: the play-section hook never ran, and its only
+  report went to the console, which no file keeps. Recognition is wider now: the play section is a component whose
+  source names `AppButtons` with its row's or stats' keys (`ActionRow`, `ActionButtonAndStatusPanel`, `PlaySection`,
+  `GameStatsSection`, `StatusAndStats`), or names its container `PlaySection` with them (the row drawn by a child), as a
+  memo, a forwardRef or a memo of a forwardRef. The count goes to the snapshot's notes
+  (`[Core] game view: n tabbed page component(s), n play section component(s) wrapped; n component(s) name AppButtons,
+  n name PlaySection`), and every outcome of placing the star once (`placed`, `deferred`, `present`, `found no
+  AppButtons row`). TV check: a snapshot on a Steam page names which.
+- **How long to beat (G6).** Nothing for any game, Persona 3 Reload included. Traced in code (the site cannot be reached
+  from the build machine): the search call in the site's scripts carries its headers in a nested object before
+  `method: "POST"`, which the 3.3.12 pattern could not cross, so no script ever matched; the fallback path was the old
+  `/api/s` (the site's search is `/api/search` now, its token call `/api/search/init?t=<ms>`); its `init` failed, the
+  search went without a token and was refused, and the first 403 paused every lookup for 30 minutes without a retry. Now:
+  the search call is found past nested options (never the init, user or error calls), all of the site's chunks are read,
+  `/api/search` then `/api/s` are tried, a 403 on the search is retried once with a fresh token before anything pauses,
+  a 403 on `init` only means "no token", and every failing step is in the snapshot's notes (`[Core] How long to beat:
+  ...`). Confidence: medium; the notes name the step if it still fails.
+- **Steam's own palette in the sections (G8, G14, G15).** Your stuff's achievement bar (Steam's blue fill on a rounded
+  near-black track), the Community cards (Steam grey, shadow, 6 px corners) and the Activity feed (blue names and
+  status, greys, a 10% white text box, radial gradients) come from hashed classes no class map names. Core reads the
+  computed style of each element under a Steam game page's screen two (never The Collector's page, never images, Core's
+  or The Collector's or Forge's own parts; each element once, at most 300 a pass) and marks it (`data-core-pal`
+  accent / panel / track, `data-core-flat`, `data-core-ink` steel / hint); `game-palette` paints the marks: Steam's
+  blue fill crimson, its panels gunmetal (focused raised with the crimson bar), a thin track raised, no gradient, shadow
+  or corner, blue text steel, its greys the one hint grey.
+- **Square (G13).** Core's `game-sections` and `game-info-cards` are square; a focused section is raised with the 3 px
+  crimson bar (was a 2 px crimson outline ring).
+- **The logo (G18).** Left-aligned at the page's 38 px margin on Steam's page (Steam centred it in its box, x 262):
+  `CORE_GAME_VIEW.logoLeftPx` 38, Steam's header box inset 26 (`headerInsetPx`). The Collector: `style.page.logoLeftPx`.
+
+### The game view contract
+
+`window[Symbol.for("core.gameView")]` is version 2 (every version 1 field stays, for The Collector win.38). New:
+`style` (`CORE_GAME_VIEW_STYLE`, coreGameView.ts), the whole look of Steam's page as Core draws it, which The Collector
+follows on the ROM page (px at the TV's 1348 x 758; colours are Core's palette):
+
+| Part | Rule |
+| --- | --- |
+| `colors` | black `#000000`, gunmetal `#1A1D21`, raised `#2A2F36` (on a focused card `#3A4048`), crimson `#D7263D`, crimson text `#EA5A68`, steel `#C9D1D9`, hint `#9AA4AE`, white |
+| `text` | three sizes: 16, 13.6, 12 px; one secondary grey (hint) |
+| `page` | 38 px left and right margin; the logo left-aligned at 38 px, at most 120 px tall, `left bottom` |
+| `tabs` | 12 px, 700, uppercase, 0.5 px letter spacing, line 24 px, steel, 16 px padding, centred, edge to edge; the open tab white with a 28 x 3 px square crimson marker 8 px below; never a weight or size change (no width jitter); LB / RB switch tabs |
+| `stats` | stacked, 24 px apart, no separator: label 12 px, 700, uppercase, 0.5 px, line 22 px, hint; value 16 px, 500, line 20 px, steel |
+| `heading` | 12 px, 600, uppercase, 0.14 em, steel, 10 px below |
+| `panel` | a section or large panel: gunmetal, square, no shadow, 16 px padding; focused raised with a 3 px crimson bar on its left edge, no lift |
+| `card` | a card or tile: gunmetal, square, no shadow, 20 px apart; focused raised, lifted 7 px, a 4 px crimson bar along its bottom edge; never an outline |
+| `progress` | 6 px, raised track, crimson fill, square |
+| `chip` | raised, steel, 12 px, 22 px tall, 8 px padding, square |
+| `hltb` | Core's How long to beat card: first in Activity, last in Game Info, on both pages; nothing drawn until there is data (no empty card) |
+
+The play bar keeps `playbar` / `playBar` (version 1): Play 140 to 170 x 48 px crimson, the stats, the icons at the end
+(star first). `playBar.statSeparator` is superseded by `style.stats.layout` "stacked": The Collector draws its stats as
+Steam's blocks (label over value) instead of one line with "·".
+
+**For The Collector (win.39):** read `style` when `version >= 2`; tab lettering, stats, cards, panels, progress, chips
+and headings from it; the logo at `style.page.logoLeftPx`; Core's How long to beat card first in Activity (not fourth)
+and hidden while it draws nothing (G6: the empty fourth card); focus as `style.card.focus` (G7: not the 2 px crimson
+outline).
+
+### TV checklist (game pages)
+
+1. A Steam game page: the star first in the icon row; save a snapshot and read `game view: ... play section
+   component(s) wrapped` and `the Favorite star placed|deferred|...`.
+2. Activity on a Steam game (Persona 3 Reload): the How long to beat card first. If not, the `How long to beat:` notes
+   name the step that failed.
+3. Your stuff: the achievement bar crimson on a raised square track; the tiles and header gunmetal. Community cards and
+   the Activity feed: gunmetal, square, no shadows or gradients, steel and grey text, no Steam blue.
+4. Screen two's sections square; a focused section raised with the crimson bar, no ring.
+5. The logo starts at the left margin (above Play), on Steam's page and, with The Collector win.39, on a ROM's.

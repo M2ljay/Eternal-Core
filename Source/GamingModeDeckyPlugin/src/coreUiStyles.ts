@@ -1006,7 +1006,11 @@ function rules(mark: string | undefined): Rule[] {
         (s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")}{${imp({ height: "100vh" })}}` : "") +
         `${ROOT} ${s("appheader", "ImgSrc")}{${imp({ "object-fit": "cover", "object-position": "center", filter: `brightness(${g.brightness})` })}}` +
         (s("appheader", "TopGradient") ? `${ROOT} ${s("appheader", "TopGradient")}{${imp({ "background-color": "transparent", "background-image": "none", background: "transparent" })}}` : "") +
-        (s("appheader", "BoxSizer") ? `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ top: `calc(100vh - ${g.logo}px * 1.3 - ${g.playbar + g.footer}px)`, "max-height": `${g.logo}px`, "z-index": "2" })}}` : "") +
+        (s("appheader", "BoxSizer") ? `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ top: `calc(100vh - ${g.logo}px * 1.3 - ${g.playbar + g.footer}px)`, "max-height": `${g.logo}px`, "z-index": "2" })}}` +
+          // 3.3.15 (game pages review G18): the logo starts at the page's left margin (CORE_GAME_VIEW.logoLeftPx, where
+          // the tabs and sections start), on Steam's page as on The Collector's; Steam centred it in its box (x 262).
+          `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ left: `${g.logoLeftPx - g.headerInsetPx}px`, right: "auto", "margin-left": "0" })}}` +
+          `${ROOT} ${s("appheader", "BoxSizer")} img{${imp({ left: "0", right: "auto", "margin-left": "0", "object-position": "left bottom" })}}` : "") +
         `@media (prefers-reduced-motion: reduce){${cap}{${imp({ transition: "none" })}}}`;
     } },
     { id: "game-playbar", needs: [["appdetails", "PlaySection"]], css: s => {
@@ -1043,8 +1047,9 @@ function rules(mark: string | undefined): Rule[] {
     } },
     { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
       const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
-      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", color: C.steel })}}` +
-        `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}`;
+      // 3.3.15 (game pages review G13): square, and focus raised with the crimson bar (was a 2 px crimson outline ring).
+      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
+        `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none" })}}`;
     } },
 
     // ---- 3.3.11: the game view, one look for Steam's page and The Collector's ROM page (CORE-UI.md, "The game view
@@ -1068,7 +1073,19 @@ function rules(mark: string | undefined): Rule[] {
     // Screen two's cards on Steam's page: gunmetal, the crimson focus bar (the sections' own cards are in game-sections).
     { id: "game-info-cards", needs: [["appdetails", "GameInfoContainer"]], css: s => {
       const cards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].filter(key => s("appdetails", key)).map(key => `${ROOT} ${s("appdetails", key)}`);
-      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", color: C.steel })}}`;
+      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}`;
+    } },
+    // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
+    // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
+    // gradient, shadow or corner, blue text steel, Steam's greys hint grey. Focused panels raised with the crimson bar.
+    { id: "game-palette", needs: [], css: () => {
+      const at = (attribute: string, value?: string) => `${ROOT} [${attribute}${value ? `="${value}"` : ""}]`;
+      return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "panel")}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none" })}}` +
+        `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
+        `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}`;
     } },
     // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
     // row style (hint label over a steel value); the icon buttons square black right after the stats, never pushed to
@@ -1433,7 +1450,7 @@ function rules(mark: string | undefined): Rule[] {
 }
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
+const ALWAYS_ON = new Set(["game-palette", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
 
 // ---- Builders (pure; tests call them directly) ----
 
@@ -1546,7 +1563,13 @@ export function headerHidden(scrollTop: number, viewportHeight: number, headerHe
 export const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
 // 3.3.9: the clean game view's measures (Clean Gameview v1.8 Lz's defaults, as The Collector's GAME_VIEW): an 80px play bar
 // over the 40px footer, the logo at most 120px, the art at 60% brightness, 48px square buttons, a 600ms fullscreen enter.
-export const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600 } as const;
+// 3.3.15: logoLeftPx, the page's left margin (the tabs, the sections, the play bar start there; 38 px on the TV);
+// headerInsetPx, the inset of Steam's header box that holds the logo (26 px on the TV, 3.3.14 snapshot).
+export const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600, logoLeftPx: 38, headerInsetPx: 26 } as const;
+// 3.3.15: equal to coreUiDom.ts's CORE_PALETTE_ATTRIBUTE / CORE_FLAT_ATTRIBUTE / CORE_INK_ATTRIBUTE (a test keeps them equal).
+export const CORE_PAL_ATTRIBUTE = "data-core-pal";
+export const CORE_FLAT_ATTR = "data-core-flat";
+export const CORE_INK_ATTR = "data-core-ink";
 export const CORE_LIBRARY_CAPSULE_SCALE = 0.84;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).

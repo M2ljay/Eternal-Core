@@ -162,3 +162,72 @@ export function keepBelowLogo(menu: any, itemSelector: string | undefined, band:
   else edits.set(container, "margin-top", `${px(computed?.marginTop) + missing}px`);
   return container;
 }
+
+// 3.3.15 (game pages review G8, G14, G15): Steam's game-page sections (Your stuff, Community, the Activity feed) draw
+// their own palette from hashed classes no class map names: Steam's blue progress fill rgb(26, 159, 255) on a near-black
+// rounded track, grey panels (rgb(35, 38, 46), rgb(61, 68, 80)), radial and linear gradients, shadows, 2 to 10 px
+// corners, blue and grey text. Core reads the computed style of each element under the sections and marks what it is
+// (CORE_PALETTE_ATTRIBUTE: accent, panel, track; CORE_FLAT_ATTRIBUTE: gradient, shadow or corners to drop;
+// CORE_INK_ATTRIBUTE: text to recolour); coreUiStyles.ts ("game-palette") paints the marks in Core's palette. Images,
+// avatars (50%) and Core's own parts are left alone; each element is read once (the marks stay).
+export const CORE_PALETTE_ATTRIBUTE = "data-core-pal";
+export const CORE_FLAT_ATTRIBUTE = "data-core-flat";
+export const CORE_INK_ATTRIBUTE = "data-core-ink";
+const SEEN_PALETTE = "data-core-pal-seen";
+export type PaletteMarks = { pal?: "accent" | "panel" | "track"; flat?: boolean; ink?: "steel" | "hint" };
+const steamBlue = (c: { r: number; g: number; b: number }) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
+const greyish = (c: { r: number; g: number; b: number }) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
+const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "215,38,61"]);
+export function paletteMarks(computed: any): PaletteMarks {
+  const out: PaletteMarks = {};
+  if (!computed) return out;
+  const bg = parseColor(computed.backgroundColor ?? computed["background-color"]);
+  const image = String(computed.backgroundImage ?? computed["background-image"] ?? "none");
+  const radius = String(computed.borderTopLeftRadius ?? computed.borderRadius ?? "0px");
+  const shadow = String(computed.boxShadow ?? "none");
+  const height = parseFloat(String(computed.height ?? "0")) || 0;
+  if (bg && bg.a > 0.02 && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
+    if (steamBlue(bg)) out.pal = "accent";
+    else if (greyish(bg) || bg.b >= bg.r) out.pal = height > 0 && height <= 12 ? "track" : "panel";
+  }
+  if (/gradient/i.test(image) && !/url\(/i.test(image)) out.flat = true;
+  if (shadow !== "none" && shadow !== "") out.flat = true;
+  if (radius !== "0px" && radius !== "" && !radius.includes("%")) out.flat = true;
+  const ink = parseColor(computed.color);
+  if (ink && ink.a > 0.2) {
+    if (steamBlue(ink) || (ink.b > ink.r + 30 && ink.b >= 180)) out.ink = "steel";
+    else if (greyish(ink) && ink.r >= 100 && ink.r <= 160) out.ink = "hint";
+  }
+  return out;
+}
+// Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts and
+// anything already read. Answers how many were marked.
+export function markGamePalette(root: any, view: View, limit = 400): number {
+  if (!root) return 0;
+  let looked = 0, marked = 0;
+  const queue: any[] = [];
+  try { queue.push(...Array.from(root.children ?? [])); } catch { return 0; }
+  while (queue.length && looked < limit) {
+    const element = queue.shift();
+    const tag = String(element?.tagName ?? "").toUpperCase();
+    let classes = "";
+    try { classes = String(element.className?.baseVal ?? element.className ?? ""); } catch { classes = ""; }
+    if (tag === "IMG" || tag === "SVG" || tag === "CANVAS" || tag === "VIDEO" || /\b(core-|romm-|forge-)/.test(classes)) continue;
+    let seen = false;
+    try { seen = element.hasAttribute?.(SEEN_PALETTE) === true; } catch { seen = false; }
+    if (!seen) {
+      looked++;
+      const marks = paletteMarks(style(view, element));
+      try {
+        element.setAttribute(SEEN_PALETTE, "");
+        if (marks.pal) element.setAttribute(CORE_PALETTE_ATTRIBUTE, marks.pal);
+        if (marks.flat) element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
+        if (marks.ink) element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
+        if (marks.pal || marks.flat || marks.ink) marked++;
+      } catch { /* Left as it is. */ }
+    }
+    try { queue.push(...Array.from(element.children ?? [])); } catch { /* No children. */ }
+  }
+  return marked;
+}
+export const PALETTE_SEEN_ATTRIBUTE = SEEN_PALETTE;

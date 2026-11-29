@@ -252,7 +252,9 @@ test("game view: installCoreGamePage wraps Steam's tabbed page and play section,
     assert.equal(bar.props.children.props.children[0].key, "core-favorite");
     assert.equal(bar.props.children.props.children[0].props.appId, 42);
     const published = sandboxWindow[Symbol.for("core.gameView")];
-    assert.equal(published.version, 1);
+    // 3.3.15: version 2 adds the style contract; version 1's fields stay.
+    assert.equal(published.version, 2);
+    assert.equal(published.style.version, 2);
     assert.equal(typeof published.FavoriteButton, "function"); assert.equal(typeof published.HowLongToBeat, "function");
     sandboxWindow.SteamUIStore.WindowStore.GamepadUIMainWindowInstance.m_history.location.pathname = "/library/home";
     const library = tabbed.type({ tabs: [{ content: "x" }, { content: "y" }, { content: "z" }] });

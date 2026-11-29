@@ -17,7 +17,7 @@ import {
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
-import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, type View } from "./coreUiDom";
+import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield";
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
@@ -112,6 +112,9 @@ export function libraryEdge(rects: Array<{ left: number; width: number; height: 
   const lefts = rects.filter(rect => rect && rect.width > 0 && rect.height > 0 && Number.isFinite(rect.left) && rect.left >= 0).map(rect => rect!.left);
   return lefts.length ? Math.round(Math.min(...lefts)) : undefined;
 }
+
+// 3.3.15: how many of a Steam game page's elements Core reads for its palette marks per pass (new ones only).
+export const GAME_PALETTE_PER_PASS = 300;
 
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 export const HOME_BACKED_AFTER_PX = 4;
@@ -295,6 +298,18 @@ export function createCoreUi(deps: CoreUiDeps) {
     const scroller = tiles.length ? scrollParent(tiles[0], doc) : undefined;
     for (const old of [...libraryScrollers]) if (old !== scroller && (old as any).ownerDocument === doc) { try { old.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); } catch {} libraryScrollers.delete(old); }
     if (scroller && !scroller.hasAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE)) { try { scroller.setAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE, ""); libraryScrollers.add(scroller); } catch { /* Steam's padding stays. */ } }
+  }
+
+  // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
+  // screen two of a Steam game page (never The Collector's ROM page), at most GAME_PALETTE_PER_PASS elements read a pass.
+  function markGamePage(doc: Document, dom: CoreUiSheet["dom"], route: string) {
+    if (route !== "library" || !dom.appContainer || !dom.tabbedPage) return;
+    try {
+      for (const page of Array.from(doc.querySelectorAll(`${dom.appContainer} ${dom.tabbedPage}`)).slice(0, 2)) {
+        if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page")) continue;
+        markGamePalette(page, doc.defaultView as any, GAME_PALETTE_PER_PASS);
+      }
+    } catch { /* Steam's colours stay. */ }
   }
 
   // Settings guard notes: the largest finding of this pass (pages/controls/hidden rows), noted only when it changes.
@@ -990,6 +1005,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         alignHomeTabs(doc, dom);
         markWide(doc, dom, screenWidth);
         markLibrary(doc, dom, route);
+        markGamePage(doc, dom, route);
         fallbackLook(doc, route, screenWidth);
         watchQamRail(doc);
         watchWrap(doc);
@@ -1061,7 +1077,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         doc.documentElement.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
         for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`))) element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
         try { doc.documentElement.style?.removeProperty?.(CORE_HOME_CUT_VAR); doc.documentElement.style?.removeProperty?.(CORE_EDGE_VAR); } catch { /* No inline style. */ }
-        for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE]) {
+        for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE,
+          CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE]) {
           for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         }
       } catch {}

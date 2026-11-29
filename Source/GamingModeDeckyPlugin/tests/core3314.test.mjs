@@ -191,7 +191,7 @@ test("3. the Favorite star is the first child of the AppButtons row, in the tree
   assert.equal(classes.props.children[0].type, Steam);
   assert.doesNotMatch(fullSheet(gameMaps).css, /core-favorite-btn[^{]*\{order:-1/, "no CSS reordering: drawn where it is reached");
   assert.match(source("coreGamePage.tsx"), /placeInRow\(out, classes, <CoreFavoriteButton key="core-favorite" appId=\{appId\} \/>\)/);
-  assert.match(source("coreGamePage.tsx"), /coreNote\("game-view:star"/, "a missing row is noted for the snapshot");
+  assert.match(source("coreGamePage.tsx"), /coreNote\(`game-view:star:\$\{result\}`/, "a missing row is noted for the snapshot (3.3.15: every outcome, once)");
 });
 
 // ---- 4. Steam's game menu on Home ----

@@ -327,3 +327,116 @@ test("notes: the Settings guard is noted once per change; the side menu's store 
   assert.equal(ui.settingsGuardSummary(["1/10/0/route", "2/30/2/map"]), ui.settingsGuardSummary(["2/30/2/map", "1/10/0/route"]), "the same whatever the order: one note per change");
   assert.match(source("coreUi.ts"), /diagnostics\.sideMenu = \{ store:/);
 });
+
+// ---- Game pages (review G2, G6, G8, G13-G15, G18, the contract) ----
+
+test("G8/G14/G15: Steam's own palette on a game page's sections is read and marked; Core paints the marks", () => {
+  const dom = load("coreUiDom.ts");
+  const m = value => JSON.parse(JSON.stringify(dom.paletteMarks(value)));
+  assert.deepEqual(m({ backgroundColor: "rgb(26, 159, 255)", height: "10px" }), { pal: "accent" }, "Steam's blue fill: crimson");
+  assert.deepEqual(m({ backgroundColor: "rgb(6, 10, 14)", height: "10px", borderTopLeftRadius: "8px" }), { pal: "track", flat: true }, "the rounded near-black track");
+  assert.deepEqual(m({ backgroundColor: "rgb(35, 38, 46)", height: "43px" }), { pal: "panel" });
+  assert.deepEqual(m({ backgroundColor: "rgb(61, 68, 80)", height: "20px", borderTopLeftRadius: "2px" }), { pal: "panel", flat: true });
+  assert.deepEqual(m({ backgroundImage: "radial-gradient(circle, red, blue)", boxShadow: "rgba(0, 0, 0, 0.5) 0px 4px 8px 0px" }), { flat: true });
+  assert.deepEqual(m({ backgroundColor: "rgb(26, 29, 33)", borderTopLeftRadius: "50%" }), {}, "Core's gunmetal and a round avatar stay");
+  assert.deepEqual(m({ backgroundImage: "url(x.jpg)" }), {}, "a picture stays");
+  assert.deepEqual(m({ color: "rgb(179, 223, 255)" }), { ink: "steel" }, "Steam's light blue text");
+  assert.deepEqual(m({ color: "rgb(138, 138, 138)" }), { ink: "hint" }, "Steam's greys: the one secondary grey");
+  // The sweep: breadth first, images and Core's or The Collector's parts skipped, each element read once.
+  const el = (tag, styleOf, children = [], className = "") => { const attrs = new Map(); return { tagName: tag, className, children, style: styleOf, attrs,
+    setAttribute: (k, v) => attrs.set(k, v), hasAttribute: k => attrs.has(k), getAttribute: k => attrs.get(k) ?? null }; };
+  const fill = el("DIV", { backgroundColor: "rgb(26, 159, 255)", height: "10px" });
+  const img = el("IMG", { backgroundColor: "rgb(26, 159, 255)" });
+  const core = el("DIV", { backgroundColor: "rgb(26, 159, 255)" }, [], "core-hltb-card");
+  const track = el("DIV", { backgroundColor: "rgb(6, 10, 14)", height: "10px", borderTopLeftRadius: "8px" }, [fill]);
+  const root = el("DIV", {}, [track, img, core]);
+  const view = { getComputedStyle: element => element.style };
+  assert.equal(dom.markGamePalette(root, view), 2);
+  assert.equal(fill.attrs.get(dom.CORE_PALETTE_ATTRIBUTE), "accent"); assert.equal(track.attrs.get(dom.CORE_PALETTE_ATTRIBUTE), "track");
+  assert.ok(track.attrs.has(dom.CORE_FLAT_ATTRIBUTE)); assert.equal(img.attrs.size, 0); assert.equal(core.attrs.size, 0);
+  assert.equal(dom.markGamePalette(root, view), 0, "read once");
+  assert.deepEqual([dom.CORE_PALETTE_ATTRIBUTE, dom.CORE_FLAT_ATTRIBUTE, dom.CORE_INK_ATTRIBUTE], [styles.CORE_PAL_ATTRIBUTE, styles.CORE_FLAT_ATTR, styles.CORE_INK_ATTR]);
+  const css = part(sheet({ header, mainmenu: { Menu: "_MM" } }).css, "game-palette");
+  assert.match(css, /\[data-core-pal="accent"\]\{background-color:#D7263D/);
+  assert.match(css, /\[data-core-pal="panel"\]\{background-color:#1A1D21/);
+  assert.match(css, /\[data-core-pal="track"\]\{background-color:#2A2F36/);
+  assert.match(css, /\[data-core-flat\]\{background-image:none !important;box-shadow:none !important;border-radius:0/);
+  assert.match(css, /\[data-core-ink="hint"\]\{color:#9AA4AE/);
+  const ui = source("coreUi.ts");
+  assert.match(ui, /if \(page\.closest\?\.\("\.romm-core-page"\) \|\| page\.querySelector\?\.\("\.romm-core-page"\)\) continue;/, "never The Collector's ROM page");
+  assert.match(ui, /markGamePalette\(page, doc\.defaultView as any, GAME_PALETTE_PER_PASS\)/);
+});
+
+test("G13/G18: Core's sections and info cards square, focus without a ring; the logo at the page's left margin", () => {
+  const css = sheet({ header, appsection: { AppDetailsSectionContainer: "_AS" }, appdetails: { GameInfoContainer: "_GI" }, appheader: { TopCapsule: "_TC", ImgSrc: "_IS", BoxSizer: "_BS" }, mainmenu: { Menu: "_MM" } }).css;
+  assert.match(part(css, "game-sections"), /border-radius:0 !important;[^}]*\}[^{]*:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#2A2F36 !important;outline:none !important;box-shadow:inset 3px 0 0 #D7263D/);
+  assert.match(part(css, "game-info-cards"), /border-radius:0 !important/);
+  assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\)\{left:12px !important;right:auto/);
+  assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\) img\{left:0 !important;right:auto !important;margin-left:0 !important;object-position:left bottom/);
+  assert.equal(styles.CORE_GAME_VIEW.logoLeftPx - styles.CORE_GAME_VIEW.headerInsetPx, 12);
+});
+
+test("G2: the play section is recognised by its container or its row, as a memo, a forwardRef or a memo of one; every outcome noted", () => {
+  const view = load("coreGameView.ts");
+  assert.equal(view.isPlayBarSource("x.AppButtons y.ActionRow"), true);
+  assert.equal(view.isPlayBarSource("className:l.PlaySection,children:[(0,n.jsx)(q,{className:l.StatusAndStats})]"), true, "the container naming its stats, the row drawn by a child");
+  assert.equal(view.isPlayBarSource("x.AppButtons y.GameStatsSection"), true);
+  assert.equal(view.isPlayBarSource("x.AppButtons"), false, "a row alone is not the play section");
+  const render = function PlaySection(props, ref) { return { props, ref }; };
+  const forward = { $$typeof: Symbol.for("react.forward_ref"), render };
+  const memoOfForward = { $$typeof: Symbol.for("react.memo"), type: forward };
+  assert.equal(view.drawFunction(forward), render); assert.equal(view.drawFunction(memoOfForward), render);
+  assert.equal(view.wrapForwardRef(memoOfForward, original => function Wrapped(props, ref) { return original(props, ref); }), true);
+  assert.notEqual(forward.render, render);
+  assert.equal(view.unwrapForwardRef(memoOfForward), true); assert.equal(forward.render, render);
+  const page = source("coreGamePage.tsx");
+  assert.match(page, /coreNote\("game-view:install", `\[Core\] game view: \$\{memos\.size\} tabbed page component\(s\), \$\{playBars\} play section component\(s\) wrapped; /);
+  assert.match(page, /coreNote\(`game-view:star:\$\{result\}`/);
+});
+
+test("G6: How long to beat finds the search call past nested options, tries /api/search, and retries a 403 with a fresh token", async () => {
+  const hltb = load("coreHltb.ts");
+  const script = 'a=async()=>{let e=await fetch("/api/search/init?t=".concat(Date.now()));};b=fetch("/api/search",{headers:{"content-type":"application/json","x-auth-token":t},method:"POST",body:JSON.stringify(q)})';
+  assert.equal(hltb.searchPathFromScript(script), "/api/search", "headers: { } before method: \"POST\"");
+  assert.equal(hltb.searchPathFromScript('fetch("/api/user",{method:"POST"})'), undefined, "never the user call");
+  assert.equal(hltb.HLTB_FALLBACK_SEARCH, "/api/search");
+  // The site's page has no usable script: /api/search is tried; its first answer is a 403 (a stale token), the retry
+  // with a fresh token answers rows.
+  const calls = [];
+  let searches = 0;
+  const fetch = async (url, init) => {
+    calls.push(`${init?.method ?? "GET"} ${url.replace(hltb.HLTB_BASE, "")}`);
+    if (url === hltb.HLTB_BASE + "/") return { status: 200, text: async () => "<html></html>" };
+    if (/\/init\?t=/.test(url)) return { status: 200, text: async () => JSON.stringify({ token: `t${calls.length}` }) };
+    if (url === hltb.HLTB_BASE + "/api/search") {
+      searches++;
+      if (searches === 1) return { status: 403, text: async () => "{\"error\":\"Session expired\"}" };
+      return { status: 200, text: async () => JSON.stringify({ data: [{ game_id: 1, game_name: "Persona 3 Reload", comp_main: 36000, comp_plus: 72000, comp_100: 108000, profile_steam: 2161700 }] }) };
+    }
+    return { status: 404, text: async () => "" };
+  };
+  const store = new Map();
+  const notes = [];
+  const client = hltb.createHltbClient({ fetch, storage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, wait: async () => {}, log: line => notes.push(line) });
+  const times = await client.lookup({ name: "Persona 3 Reload", appId: 2161700 });
+  assert.equal(times?.main, 10);
+  assert.deepEqual(calls.filter(c => c.includes("/api/")), ["GET /api/search/init?t=" + calls.find(c => c.includes("init")).split("init?t=")[1], "POST /api/search", calls[3], "POST /api/search"].map(c => c),
+    "init, search (403), a fresh init, search again");
+  assert.ok(notes.some(n => /\/api\/search failed \(HTTP 403\)/.test(n)), "each failing step is noted");
+  assert.match(source("coreGamePage.tsx"), /log: line => \{ try \{ coreNote\(`hltb:/, "the notes reach the snapshot");
+});
+
+test("the game view contract (version 2): one look for Steam's page and The Collector's", () => {
+  const view = load("coreGameView.ts");
+  const S = JSON.parse(JSON.stringify(view.CORE_GAME_VIEW_STYLE));
+  assert.equal(S.version, 2);
+  assert.deepEqual(S.tabs.fontPx + "/" + S.tabs.fontWeight + "/" + S.tabs.textTransform + "/" + S.tabs.letterSpacingPx + "/" + S.tabs.color, "12/700/uppercase/0.5/#C9D1D9");
+  assert.deepEqual([S.stats.layout, S.stats.label.fontPx, S.stats.label.color, S.stats.value.fontPx, S.stats.value.color], ["stacked", 12, "#9AA4AE", 16, "#C9D1D9"]);
+  assert.deepEqual([S.page.marginXPx, S.page.logoLeftPx], [38, styles.CORE_GAME_VIEW.logoLeftPx]);
+  assert.deepEqual([S.card.radiusPx, S.card.focus.liftPx, S.card.focus.bottomBarPx, S.panel.radiusPx, S.panel.focus.insetBarPx], [0, 7, 4, 0, 3]);
+  assert.deepEqual([S.progress.track, S.progress.fill, S.progress.radiusPx], ["#2A2F36", "#D7263D", 0]);
+  assert.deepEqual([S.hltb.activity, S.hltb.info, S.hltb.hideWhenEmpty], ["first", "last", true]);
+  assert.deepEqual([S.text.large, S.text.medium, S.text.small], [16, 13.6, 12]);
+  assert.match(source("coreGamePage.tsx"), /version: 2, style: CORE_GAME_VIEW_STYLE,\s*tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,/,
+    "version 1's fields stay for The Collector win.38");
+});

@@ -59603,7 +59603,11 @@ function rules(mark) {
                     (s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")}{${imp({ height: "100vh" })}}` : "") +
                     `${ROOT} ${s("appheader", "ImgSrc")}{${imp({ "object-fit": "cover", "object-position": "center", filter: `brightness(${g.brightness})` })}}` +
                     (s("appheader", "TopGradient") ? `${ROOT} ${s("appheader", "TopGradient")}{${imp({ "background-color": "transparent", "background-image": "none", background: "transparent" })}}` : "") +
-                    (s("appheader", "BoxSizer") ? `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ top: `calc(100vh - ${g.logo}px * 1.3 - ${g.playbar + g.footer}px)`, "max-height": `${g.logo}px`, "z-index": "2" })}}` : "") +
+                    (s("appheader", "BoxSizer") ? `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ top: `calc(100vh - ${g.logo}px * 1.3 - ${g.playbar + g.footer}px)`, "max-height": `${g.logo}px`, "z-index": "2" })}}` +
+                        // 3.3.15 (game pages review G18): the logo starts at the page's left margin (CORE_GAME_VIEW.logoLeftPx, where
+                        // the tabs and sections start), on Steam's page as on The Collector's; Steam centred it in its box (x 262).
+                        `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ left: `${g.logoLeftPx - g.headerInsetPx}px`, right: "auto", "margin-left": "0" })}}` +
+                        `${ROOT} ${s("appheader", "BoxSizer")} img{${imp({ left: "0", right: "auto", "margin-left": "0", "object-position": "left bottom" })}}` : "") +
                     `@media (prefers-reduced-motion: reduce){${cap}{${imp({ transition: "none" })}}}`;
             } },
         { id: "game-playbar", needs: [["appdetails", "PlaySection"]], css: s => {
@@ -59640,8 +59644,9 @@ function rules(mark) {
             } },
         { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
                 const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
-                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", color: C.steel })}}` +
-                    `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}`;
+                // 3.3.15 (game pages review G13): square, and focus raised with the crimson bar (was a 2 px crimson outline ring).
+                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
+                    `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none" })}}`;
             } },
         // ---- 3.3.11: the game view, one look for Steam's page and The Collector's ROM page (CORE-UI.md, "The game view
         // in 3.3.11"). The Collector draws its play bar with Steam's own classes (ActionRow, ActionButtonAndStatusPanel,
@@ -59664,7 +59669,19 @@ function rules(mark) {
         // Screen two's cards on Steam's page: gunmetal, the crimson focus bar (the sections' own cards are in game-sections).
         { id: "game-info-cards", needs: [["appdetails", "GameInfoContainer"]], css: s => {
                 const cards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].filter(key => s("appdetails", key)).map(key => `${ROOT} ${s("appdetails", key)}`);
-                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", color: C.steel })}}`;
+                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}`;
+            } },
+        // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
+        // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
+        // gradient, shadow or corner, blue text steel, Steam's greys hint grey. Focused panels raised with the crimson bar.
+        { id: "game-palette", needs: [], css: () => {
+                const at = (attribute, value) => `${ROOT} [${attribute}${value ? `="${value}"` : ""}]`;
+                return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none" })}}` +
+                    `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
+                    `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}`;
             } },
         // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
         // row style (hint label over a steel value); the icon buttons square black right after the stats, never pushed to
@@ -60026,7 +60043,7 @@ function rules(mark) {
     return list;
 }
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
+const ALWAYS_ON = new Set(["game-palette", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
 const HEADER_BATTERY_KEY = /^(Controller|Battery)/i;
 // 3.3.15 (Home review F5): the hide no longer waits for the pip. 3.3.14 hid Steam's indicator only under
 // data-core-battery-known, which was never set (the pip read the controller list, which carries no battery level), so
@@ -60136,7 +60153,13 @@ function headerHidden(scrollTop, viewportHeight, headerHeight, wasHidden) {
 const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
 // 3.3.9: the clean game view's measures (Clean Gameview v1.8 Lz's defaults, as The Collector's GAME_VIEW): an 80px play bar
 // over the 40px footer, the logo at most 120px, the art at 60% brightness, 48px square buttons, a 600ms fullscreen enter.
-const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600 };
+// 3.3.15: logoLeftPx, the page's left margin (the tabs, the sections, the play bar start there; 38 px on the TV);
+// headerInsetPx, the inset of Steam's header box that holds the logo (26 px on the TV, 3.3.14 snapshot).
+const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600, logoLeftPx: 38, headerInsetPx: 26 };
+// 3.3.15: equal to coreUiDom.ts's CORE_PALETTE_ATTRIBUTE / CORE_FLAT_ATTRIBUTE / CORE_INK_ATTRIBUTE (a test keeps them equal).
+const CORE_PAL_ATTRIBUTE = "data-core-pal";
+const CORE_FLAT_ATTR = "data-core-flat";
+const CORE_INK_ATTR = "data-core-ink";
 const CORE_LIBRARY_CAPSULE_SCALE = 0.84;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
@@ -69715,6 +69738,106 @@ function keepBelowLogo(menu, itemSelector, band, view, edits) {
         edits.set(container, "margin-top", `${px$1(computed?.marginTop) + missing}px`);
     return container;
 }
+// 3.3.15 (game pages review G8, G14, G15): Steam's game-page sections (Your stuff, Community, the Activity feed) draw
+// their own palette from hashed classes no class map names: Steam's blue progress fill rgb(26, 159, 255) on a near-black
+// rounded track, grey panels (rgb(35, 38, 46), rgb(61, 68, 80)), radial and linear gradients, shadows, 2 to 10 px
+// corners, blue and grey text. Core reads the computed style of each element under the sections and marks what it is
+// (CORE_PALETTE_ATTRIBUTE: accent, panel, track; CORE_FLAT_ATTRIBUTE: gradient, shadow or corners to drop;
+// CORE_INK_ATTRIBUTE: text to recolour); coreUiStyles.ts ("game-palette") paints the marks in Core's palette. Images,
+// avatars (50%) and Core's own parts are left alone; each element is read once (the marks stay).
+const CORE_PALETTE_ATTRIBUTE = "data-core-pal";
+const CORE_FLAT_ATTRIBUTE = "data-core-flat";
+const CORE_INK_ATTRIBUTE = "data-core-ink";
+const SEEN_PALETTE = "data-core-pal-seen";
+const steamBlue = (c) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
+const greyish = (c) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
+const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "215,38,61"]);
+function paletteMarks(computed) {
+    const out = {};
+    if (!computed)
+        return out;
+    const bg = parseColor(computed.backgroundColor ?? computed["background-color"]);
+    const image = String(computed.backgroundImage ?? computed["background-image"] ?? "none");
+    const radius = String(computed.borderTopLeftRadius ?? computed.borderRadius ?? "0px");
+    const shadow = String(computed.boxShadow ?? "none");
+    const height = parseFloat(String(computed.height ?? "0")) || 0;
+    if (bg && bg.a > 0.02 && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
+        if (steamBlue(bg))
+            out.pal = "accent";
+        else if (greyish(bg) || bg.b >= bg.r)
+            out.pal = height > 0 && height <= 12 ? "track" : "panel";
+    }
+    if (/gradient/i.test(image) && !/url\(/i.test(image))
+        out.flat = true;
+    if (shadow !== "none" && shadow !== "")
+        out.flat = true;
+    if (radius !== "0px" && radius !== "" && !radius.includes("%"))
+        out.flat = true;
+    const ink = parseColor(computed.color);
+    if (ink && ink.a > 0.2) {
+        if (steamBlue(ink) || (ink.b > ink.r + 30 && ink.b >= 180))
+            out.ink = "steel";
+        else if (greyish(ink) && ink.r >= 100 && ink.r <= 160)
+            out.ink = "hint";
+    }
+    return out;
+}
+// Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts and
+// anything already read. Answers how many were marked.
+function markGamePalette(root, view, limit = 400) {
+    if (!root)
+        return 0;
+    let looked = 0, marked = 0;
+    const queue = [];
+    try {
+        queue.push(...Array.from(root.children ?? []));
+    }
+    catch {
+        return 0;
+    }
+    while (queue.length && looked < limit) {
+        const element = queue.shift();
+        const tag = String(element?.tagName ?? "").toUpperCase();
+        let classes = "";
+        try {
+            classes = String(element.className?.baseVal ?? element.className ?? "");
+        }
+        catch {
+            classes = "";
+        }
+        if (tag === "IMG" || tag === "SVG" || tag === "CANVAS" || tag === "VIDEO" || /\b(core-|romm-|forge-)/.test(classes))
+            continue;
+        let seen = false;
+        try {
+            seen = element.hasAttribute?.(SEEN_PALETTE) === true;
+        }
+        catch {
+            seen = false;
+        }
+        if (!seen) {
+            looked++;
+            const marks = paletteMarks(style(view, element));
+            try {
+                element.setAttribute(SEEN_PALETTE, "");
+                if (marks.pal)
+                    element.setAttribute(CORE_PALETTE_ATTRIBUTE, marks.pal);
+                if (marks.flat)
+                    element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
+                if (marks.ink)
+                    element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
+                if (marks.pal || marks.flat || marks.ink)
+                    marked++;
+            }
+            catch { /* Left as it is. */ }
+        }
+        try {
+            queue.push(...Array.from(element.children ?? []));
+        }
+        catch { /* No children. */ }
+    }
+    return marked;
+}
+const PALETTE_SEEN_ATTRIBUTE = SEEN_PALETTE;
 
 // Eternal Core: the Steam menu and Quick Access from the top edge of the screen to the bottom one (Core UI,
 // docs/eternal/CORE-UI.md, "Full height").
@@ -70774,6 +70897,8 @@ function libraryEdge(rects) {
     const lefts = rects.filter(rect => rect && rect.width > 0 && rect.height > 0 && Number.isFinite(rect.left) && rect.left >= 0).map(rect => rect.left);
     return lefts.length ? Math.round(Math.min(...lefts)) : undefined;
 }
+// 3.3.15: how many of a Steam game page's elements Core reads for its palette marks per pass (new ones only).
+const GAME_PALETTE_PER_PASS = 300;
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 const HOME_BACKED_AFTER_PX = 4;
 function headerState(hidden, backed) {
@@ -71057,6 +71182,20 @@ function createCoreUi(deps) {
             }
             catch { /* Steam's padding stays. */ }
         }
+    }
+    // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
+    // screen two of a Steam game page (never The Collector's ROM page), at most GAME_PALETTE_PER_PASS elements read a pass.
+    function markGamePage(doc, dom, route) {
+        if (route !== "library" || !dom.appContainer || !dom.tabbedPage)
+            return;
+        try {
+            for (const page of Array.from(doc.querySelectorAll(`${dom.appContainer} ${dom.tabbedPage}`)).slice(0, 2)) {
+                if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page"))
+                    continue;
+                markGamePalette(page, doc.defaultView, GAME_PALETTE_PER_PASS);
+            }
+        }
+        catch { /* Steam's colours stay. */ }
     }
     // Settings guard notes: the largest finding of this pass (pages/controls/hidden rows), noted only when it changes.
     function noteSettingsGuard(seen) {
@@ -72132,6 +72271,7 @@ function createCoreUi(deps) {
                 alignHomeTabs(doc, dom);
                 markWide(doc, dom, screenWidth);
                 markLibrary(doc, dom, route);
+                markGamePage(doc, dom, route);
                 fallbackLook(doc, route, screenWidth);
                 watchQamRail(doc);
                 watchWrap(doc);
@@ -72290,7 +72430,8 @@ function createCoreUi(deps) {
                     doc.documentElement.style?.removeProperty?.(CORE_EDGE_VAR);
                 }
                 catch { /* No inline style. */ }
-                for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE]) {
+                for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE,
+                    CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE]) {
                     for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`)))
                         element.removeAttribute(attribute);
                 }
@@ -72542,7 +72683,11 @@ const HLTB_MISS_TTL_MS = 24 * 3600 * 1000;
 const HLTB_GAP_MS = 1500;
 const HLTB_TOKEN_TTL_MS = 10 * 60 * 1000;
 const HLTB_PAUSE_MS = 30 * 60 * 1000;
-const HLTB_FALLBACK_SEARCH = "/api/s";
+const HLTB_FALLBACK_SEARCH = "/api/search";
+// 3.3.15 (game pages review G6: nothing for any game, Persona 3 Reload included): the paths tried after the one the site's
+// scripts name, in order. The site's search moved from "/api/s" to "/api/search" (its init call is
+// "/api/search/init?t=<ms>"); 3.3.12 fell back to "/api/s" alone.
+const HLTB_SEARCH_PATHS = ["/api/search", "/api/s"];
 // Names as HowLongToBeat writes them: trademark signs and edition noise dropped, spaces folded, lower case.
 function normalizeGameName(name) {
     return String(name ?? "")
@@ -72558,11 +72703,23 @@ function hltbCacheKey(game) {
     const id = Number(game.appId);
     return HLTB_CACHE_PREFIX + (!game.rom && id > 0 && id < 0x80000000 ? `app:${id}` : `name:${normalizeGameName(game.name)}`);
 }
-// Step 1: the search call's path in one of the site's scripts ("/api/s", "/api/search/abc", "/api/finder/v2"...).
+// Step 1: the search call's path in one of the site's scripts ("/api/search", "/api/s/abc", "/api/finder/v2"...).
+// 3.3.15 (G6): the call's options hold nested objects (headers: { ... }) before method: "POST", which the 3.3.12 pattern
+// ([^}]* up to the method) could never cross, so no script ever matched and the stale "/api/s" was used. Now: any
+// fetch("/api/<path>"...) with "POST" in the next SEARCH_CALL_SPAN characters, never the init, user or error calls.
+const SEARCH_CALL_SPAN = 600;
 function searchPathFromScript(script) {
-    // The path may be built on the spot ("/api/s/".concat(key)): one concat() after the string is allowed.
-    const match = /fetch\s*\(\s*["'`]\/api\/([a-zA-Z0-9_/]+)[^"'`]*["'`]\s*(?:\.concat\([^()]*\)\s*)?,\s*{[^}]*method:\s*["']POST["'][^}]*}/i.exec(String(script ?? ""));
-    return match ? `/api/${match[1].replace(/\/+$/, "")}` : undefined;
+    const text = String(script ?? "");
+    const call = /fetch\s*\(\s*["'`]\/api\/([a-zA-Z0-9_/]+)["'`]/gi;
+    let match;
+    while ((match = call.exec(text))) {
+        const path = match[1].replace(/\/+$/, "");
+        if (/(^|\/)(init|user|logout|error|game)(\/|$)/i.test(path))
+            continue;
+        if (/method\s*:\s*["']POST["']/i.test(text.slice(match.index, match.index + SEARCH_CALL_SPAN)))
+            return `/api/${path}`;
+    }
+    return undefined;
 }
 // The site's Next.js chunk scripts, in page order.
 function chunkScripts(html) {
@@ -72732,7 +72889,7 @@ function createHltbClient(deps) {
             return searchPath;
         try {
             const html = await request(HLTB_BASE + "/");
-            for (const script of chunkScripts(html).slice(0, 12)) {
+            for (const script of chunkScripts(html).slice(0, 40)) {
                 let text = "";
                 try {
                     text = await request(script);
@@ -72743,13 +72900,17 @@ function createHltbClient(deps) {
                     continue;
                 }
                 const found = searchPathFromScript(text);
-                if (found)
+                if (found) {
+                    log(`[Core] How long to beat: search path ${found} (from the site's scripts)`);
                     return (searchPath = found);
+                }
             }
+            log("[Core] How long to beat: no search call in the site's scripts; trying the known paths");
         }
         catch (error) {
             if (error instanceof Refused)
                 throw error;
+            log(`[Core] How long to beat: the site's page could not be read (${error.message})`);
         }
         return (searchPath = HLTB_FALLBACK_SEARCH);
     }
@@ -72762,29 +72923,45 @@ function createHltbClient(deps) {
             tokenAt = now();
         }
         catch (error) {
-            if (error instanceof Refused)
+            // 3.3.15: a 403 here is a path without an init call (or a refused one): the search is tried without a token.
+            if (error instanceof Refused && !/HTTP 403/.test(error.message))
                 throw error;
+            log(`[Core] How long to beat: no token from ${path}/init (${error.message})`);
             token = undefined;
         }
         return token;
     }
+    // 3.3.15 (G6): the discovered path, then the known ones; per path once with the current token and once with a fresh
+    // one. A 403 on the search itself is first taken as a stale token ("Session expired") and retried, and only a 403
+    // that a fresh token does not cure pauses the lookups (3.3.12 paused on the first 403, before any retry).
     async function search(name) {
-        const path = await discover();
-        for (const fresh of [false, true]) {
-            const auth = await authToken(path, fresh);
-            try {
-                const text = await request(HLTB_BASE + path, { method: "POST", headers: searchHeaders(auth), body: searchBody(name, auth) });
-                const rows = searchRows(JSON.parse(text));
-                if (rows)
-                    return rows;
+        const first = await discover();
+        const paths = [first, ...HLTB_SEARCH_PATHS.filter(path => path !== first)];
+        let refused;
+        for (const path of paths) {
+            for (const fresh of [false, true]) {
+                const auth = await authToken(path, fresh);
+                try {
+                    const text = await request(HLTB_BASE + path, { method: "POST", headers: searchHeaders(auth), body: searchBody(name, auth) });
+                    const rows = searchRows(JSON.parse(text));
+                    if (rows) {
+                        searchPath = path;
+                        return rows;
+                    }
+                    log(`[Core] How long to beat: ${path} answered without rows`);
+                }
+                catch (error) {
+                    if (error instanceof Refused && !/HTTP 403/.test(error.message))
+                        throw error;
+                    if (error instanceof Refused)
+                        refused = error;
+                    log(`[Core] How long to beat: ${path} ${fresh ? "with a fresh token " : ""}failed (${error.message})`);
+                }
             }
-            catch (error) {
-                if (error instanceof Refused)
-                    throw error;
-            }
-            // A stale token or path: once more with a new token, then the search path is looked up again next time.
         }
         searchPath = undefined;
+        if (refused)
+            throw refused;
         return undefined;
     }
     async function run(game, key) {
@@ -72956,8 +73133,72 @@ function isMemo(value) {
 }
 // Steam's play section component reads its class map by key, so its minified source names "AppButtons" (the row of
 // icon buttons) and the play section's own keys.
+// 3.3.15 (game pages review G2: no star on Steam pages, and no note: the hook never ran on this Steam build): the play
+// section's component may name only its own container (PlaySection) and hand the row of icon buttons to a child, or
+// name the row and the stats (GameStatsSection, StatusAndStats) without the container. Any of these is the play bar.
 function isPlayBarSource(src) {
-    return src.includes("AppButtons") && (src.includes("ActionRow") || src.includes("ActionButtonAndStatusPanel") || src.includes("PlaySection"));
+    const row = src.includes("AppButtons"), section = src.includes("PlaySection");
+    return (row && (src.includes("ActionRow") || src.includes("ActionButtonAndStatusPanel") || section || src.includes("GameStatsSection") || src.includes("StatusAndStats")))
+        || (section && (src.includes("ActionRow") || src.includes("ActionButtonAndStatusPanel") || src.includes("StatusAndStats")));
+}
+// 3.3.15: React's forwardRef objects (Steam wraps some components in one, alone or inside a memo).
+const FORWARD_REF = Symbol.for("react.forward_ref");
+function isForwardRef(value) {
+    try {
+        return !!value && typeof value === "object" && value.$$typeof === FORWARD_REF && typeof value.render === "function";
+    }
+    catch {
+        return false;
+    }
+}
+// The function that draws a memo or a forwardRef (a memo of a forwardRef included), or undefined.
+function drawFunction(value) {
+    if (isMemo(value))
+        return value.type;
+    if (isForwardRef(value))
+        return value.render;
+    try {
+        if (value && value.$$typeof === MEMO && isForwardRef(value.type))
+            return value.type.render;
+    }
+    catch { /* Not readable. */ }
+    return undefined;
+}
+// Swaps the drawing function of a forwardRef (or a memo of one) for build(original), once per load.
+function wrapForwardRef(value, build) {
+    let holder;
+    try {
+        holder = isForwardRef(value) ? value : value?.$$typeof === MEMO && isForwardRef(value.type) ? value.type : undefined;
+    }
+    catch {
+        holder = undefined;
+    }
+    if (!holder)
+        return false;
+    try {
+        const current = holder.render;
+        const original = current[CORE_WRAPPED] ?? current;
+        const wrapped = build(original);
+        wrapped[CORE_WRAPPED] = original;
+        holder.render = wrapped;
+        return holder.render === wrapped;
+    }
+    catch {
+        return false;
+    }
+}
+function unwrapForwardRef(value) {
+    try {
+        const holder = isForwardRef(value) ? value : value?.$$typeof === MEMO && isForwardRef(value.type) ? value.type : undefined;
+        const original = holder?.render?.[CORE_WRAPPED];
+        if (typeof original !== "function")
+            return false;
+        holder.render = original;
+        return true;
+    }
+    catch {
+        return false;
+    }
 }
 // Core's wrapper marker: its value is the component it wraps (so a reload wraps the original, not Core's old wrapper).
 const CORE_WRAPPED = Symbol.for("core.gameView.original");
@@ -73205,6 +73446,38 @@ function walkthroughUrl(title, platform) {
     const words = [name, clean(platform), "walkthrough"].filter(Boolean).join(" ");
     return `https://www.youtube.com/results?search_query=${encodeURIComponent(words)}`;
 }
+// 3.3.15 (game pages review: "no visible difference between Steam games and ROMs"): the game view's look as one
+// contract, so The Collector's ROM page matches Steam's page as Core draws it, measure for measure
+// (window[Symbol.for("core.gameView")].style; docs/eternal/CORE-UI.md, "The game view contract"). Px at the TV's
+// 1348 x 758. Steam's stacked stats (a small label over its value) are the standard for both pages (the user's
+// decision, G16): `stats.layout` "stacked" supersedes playBar.statSeparator.
+const CORE_GAME_VIEW_STYLE = Object.freeze({
+    version: 2,
+    colors: Object.freeze({ black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", crimson: "#D7263D", crimsonText: "#EA5A68", steel: "#C9D1D9", hint: "#9AA4AE", white: "#FFFFFF" }),
+    // Core's three text sizes; one secondary grey (hint).
+    text: Object.freeze({ large: 16, medium: 13.6, small: 12 }),
+    page: Object.freeze({ marginXPx: 38, logoLeftPx: 38, logoMaxHeightPx: 120, logoAlign: "left bottom" }),
+    tabs: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 24, color: "#C9D1D9", activeColor: "#FFFFFF",
+        // The open tab changes colour and gains the marker only (never its weight or size: no width jitter).
+        marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#D7263D", radiusPx: 0 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
+    stats: Object.freeze({ layout: "stacked", gapPx: 24, separator: "",
+        label: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 22, color: "#9AA4AE" }),
+        value: Object.freeze({ fontPx: 16, fontWeight: 500, lineHeightPx: 20, color: "#C9D1D9" }) }),
+    heading: Object.freeze({ fontPx: 12, fontWeight: 600, textTransform: "uppercase", letterSpacingEm: 0.14, color: "#C9D1D9", marginBottomPx: 10 }),
+    // A section or large panel (Activity's feed, Game Info): gunmetal, square, no shadow; focused raised with the 3 px
+    // crimson bar on its left edge (it is too tall to lift).
+    panel: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#2A2F36", insetBarPx: 3, barColor: "#D7263D", liftPx: 0 }) }),
+    // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, square, no shadow; focused raised, lifted 7 px,
+    // with a 4 px crimson bar along its bottom edge. Never an outline ring.
+    card: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#2A2F36", liftPx: 7, bottomBarPx: 4, barColor: "#D7263D", outline: "none" }) }),
+    // Progress (achievements): a gunmetal-on-raised track with a crimson fill, square.
+    progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#D7263D", radiusPx: 0 }),
+    // A tag or chip: raised, square, small text.
+    chip: Object.freeze({ background: "#2A2F36", color: "#C9D1D9", fontPx: 12, heightPx: 22, paddingXPx: 8, radiusPx: 0 }),
+    // Core's How long to beat card: first in Activity, last in Game Info, on both pages; nothing drawn (no empty card)
+    // until there is data.
+    hltb: Object.freeze({ activity: "first", info: "last", hideWhenEmpty: true }),
+});
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.
 const CORE_PLAY_BAR = Object.freeze({
     playMinWidth: CORE_PLAYBAR_LAYOUT.play.minWidthPx, playMaxWidth: CORE_PLAYBAR_LAYOUT.play.maxWidthPx, playHeight: CORE_PLAYBAR_LAYOUT.play.heightPx,
@@ -73258,7 +73531,13 @@ function hltbClient() {
         catch {
             return undefined;
         } })(),
-        log: line => console.info(line),
+        // 3.3.15 (G6): every step that fails is in the snapshot's notes (one note per kind of answer).
+        log: line => { try {
+            coreNote(`hltb:${line.replace(/"[^"]*"/g, "").slice(0, 60)}`, line);
+        }
+        catch {
+            console.info(line);
+        } },
     }));
     return client;
 }
@@ -73381,8 +73660,8 @@ function playBarWrapper(original) {
             if (appId > 0) {
                 const classes = appButtonsClasses();
                 const result = placeInRow(out, classes, SP_JSX.jsx(CoreFavoriteButton, { appId: appId }, "core-favorite"));
-                if (result === "missing")
-                    coreNote("game-view:star", `[Core] game view: the Favorite star found no AppButtons row (${classes.length} class name(s) known)`);
+                // 3.3.15: each outcome noted once, so a TV snapshot says whether the star was placed.
+                coreNote(`game-view:star:${result}`, `[Core] game view: the Favorite star ${result === "missing" ? "found no AppButtons row" : result} (${classes.length} class name(s) known)`);
             }
         }
         catch (error) {
@@ -73402,6 +73681,7 @@ function steamModules() {
     catch { /* Keep what was found. */ }
     return out;
 }
+// 3.3.15: memos, forwardRefs and memos of forwardRefs (Steam's play section may be any of them).
 function memoExports(module) {
     const out = [];
     for (const candidate of [module, module?.default]) {
@@ -73417,7 +73697,7 @@ function memoExports(module) {
         for (const key of keys.slice(0, 200)) {
             try {
                 const value = candidate[key];
-                if (isMemo(value))
+                if (isMemo(value) || drawFunction(value))
                     out.push(value);
             }
             catch { /* Skip. */ }
@@ -73435,22 +73715,31 @@ function installCoreGamePage() {
                 memos.add(CompatUI.Tabs);
         }
         catch { /* No Tabs export. */ }
-        let playBars = 0;
+        let playBars = 0, named = 0, sections = 0;
         for (const module of steamModules()) {
             for (const memo of memoExports(module)) {
-                const src = sourceOf(innermost(memo.type));
-                if (src.includes("TabRowTabs") && src.includes("activeTab"))
+                const src = sourceOf(innermost(drawFunction(memo)));
+                if (src.includes("AppButtons"))
+                    named++;
+                if (src.includes("PlaySection"))
+                    sections++;
+                if (isMemo(memo) && src.includes("TabRowTabs") && src.includes("activeTab"))
                     memos.add(memo);
-                else if (isPlayBarSource(src) && wrapMemo(memo, playBarWrapper)) {
-                    wrapped.add(memo);
-                    playBars++;
+                else if (isPlayBarSource(src)) {
+                    const done = isMemo(memo) ? wrapMemo(memo, playBarWrapper) : isForwardRef(memo) || drawFunction(memo) ? wrapForwardRef(memo, playBarWrapper) : false;
+                    if (done) {
+                        wrapped.add(memo);
+                        playBars++;
+                    }
                 }
             }
         }
         for (const memo of memos)
             if (wrapMemo(memo, tabbedWrapper))
                 wrapped.add(memo);
-        console.info(`[Core] game view: ${memos.size} tabbed page component(s), ${playBars} play section component(s) wrapped`);
+        // 3.3.15 (G2): in the snapshot's notes, not only the console (which no file keeps): how many components were found.
+        coreNote("game-view:install", `[Core] game view: ${memos.size} tabbed page component(s), ${playBars} play section component(s) wrapped; ` +
+            `${named} component(s) name AppButtons, ${sections} name PlaySection`);
         if (!playBars)
             logOnce("no-playbar", "[Core] game view: Steam's play section component not found; no Favorite star on Steam pages");
     }
@@ -73461,8 +73750,10 @@ function installCoreGamePage() {
     publishGameView();
     return () => {
         unloaded = true;
-        for (const memo of wrapped)
-            unwrapMemo(memo);
+        for (const memo of wrapped) {
+            if (!unwrapMemo(memo))
+                unwrapForwardRef(memo);
+        }
         wrapped.clear();
         stopRom();
         try {
@@ -73529,7 +73820,9 @@ function openWalkthrough(title, platform) {
 function publishGameView() {
     try {
         host$1()[Symbol.for("core.gameView")] = Object.freeze({
-            version: 1, tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,
+            // 3.3.15: version 2 adds `style` (CORE_GAME_VIEW_STYLE, the whole look); every version 1 field stays.
+            version: 2, style: CORE_GAME_VIEW_STYLE,
+            tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,
             HowLongToBeat: CoreHltbCard, FavoriteButton: CoreFavoriteButton,
             lookup: (game) => hltbClient().lookup(game),
             // 3.3.13 (item 24): a YouTube walkthrough search in Steam's browser; The Collector passes the ROM's platform.

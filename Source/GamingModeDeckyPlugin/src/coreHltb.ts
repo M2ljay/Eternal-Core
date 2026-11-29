@@ -42,7 +42,11 @@ export const HLTB_MISS_TTL_MS = 24 * 3600 * 1000;
 export const HLTB_GAP_MS = 1500;
 export const HLTB_TOKEN_TTL_MS = 10 * 60 * 1000;
 export const HLTB_PAUSE_MS = 30 * 60 * 1000;
-export const HLTB_FALLBACK_SEARCH = "/api/s";
+export const HLTB_FALLBACK_SEARCH = "/api/search";
+// 3.3.15 (game pages review G6: nothing for any game, Persona 3 Reload included): the paths tried after the one the site's
+// scripts name, in order. The site's search moved from "/api/s" to "/api/search" (its init call is
+// "/api/search/init?t=<ms>"); 3.3.12 fell back to "/api/s" alone.
+export const HLTB_SEARCH_PATHS = ["/api/search", "/api/s"] as const;
 
 // Names as HowLongToBeat writes them: trademark signs and edition noise dropped, spaces folded, lower case.
 export function normalizeGameName(name: string): string {
@@ -61,11 +65,21 @@ export function hltbCacheKey(game: HltbGame): string {
   return HLTB_CACHE_PREFIX + (!game.rom && id > 0 && id < 0x80000000 ? `app:${id}` : `name:${normalizeGameName(game.name)}`);
 }
 
-// Step 1: the search call's path in one of the site's scripts ("/api/s", "/api/search/abc", "/api/finder/v2"...).
+// Step 1: the search call's path in one of the site's scripts ("/api/search", "/api/s/abc", "/api/finder/v2"...).
+// 3.3.15 (G6): the call's options hold nested objects (headers: { ... }) before method: "POST", which the 3.3.12 pattern
+// ([^}]* up to the method) could never cross, so no script ever matched and the stale "/api/s" was used. Now: any
+// fetch("/api/<path>"...) with "POST" in the next SEARCH_CALL_SPAN characters, never the init, user or error calls.
+const SEARCH_CALL_SPAN = 600;
 export function searchPathFromScript(script: string): string | undefined {
-  // The path may be built on the spot ("/api/s/".concat(key)): one concat() after the string is allowed.
-  const match = /fetch\s*\(\s*["'`]\/api\/([a-zA-Z0-9_/]+)[^"'`]*["'`]\s*(?:\.concat\([^()]*\)\s*)?,\s*{[^}]*method:\s*["']POST["'][^}]*}/i.exec(String(script ?? ""));
-  return match ? `/api/${match[1].replace(/\/+$/, "")}` : undefined;
+  const text = String(script ?? "");
+  const call = /fetch\s*\(\s*["'`]\/api\/([a-zA-Z0-9_/]+)["'`]/gi;
+  let match: RegExpExecArray | null;
+  while ((match = call.exec(text))) {
+    const path = match[1].replace(/\/+$/, "");
+    if (/(^|\/)(init|user|logout|error|game)(\/|$)/i.test(path)) continue;
+    if (/method\s*:\s*["']POST["']/i.test(text.slice(match.index, match.index + SEARCH_CALL_SPAN))) return `/api/${path}`;
+  }
+  return undefined;
 }
 
 // The site's Next.js chunk scripts, in page order.
@@ -231,13 +245,14 @@ export function createHltbClient(deps: { fetch: HltbFetch | undefined; storage?:
     if (searchPath) return searchPath;
     try {
       const html = await request(HLTB_BASE + "/");
-      for (const script of chunkScripts(html).slice(0, 12)) {
+      for (const script of chunkScripts(html).slice(0, 40)) {
         let text = "";
         try { text = await request(script); } catch (error) { if (error instanceof Refused) throw error; continue; }
         const found = searchPathFromScript(text);
-        if (found) return (searchPath = found);
+        if (found) { log(`[Core] How long to beat: search path ${found} (from the site's scripts)`); return (searchPath = found); }
       }
-    } catch (error) { if (error instanceof Refused) throw error; }
+      log("[Core] How long to beat: no search call in the site's scripts; trying the known paths");
+    } catch (error) { if (error instanceof Refused) throw error; log(`[Core] How long to beat: the site's page could not be read (${(error as Error).message})`); }
     return (searchPath = HLTB_FALLBACK_SEARCH);
   }
 
@@ -246,24 +261,39 @@ export function createHltbClient(deps: { fetch: HltbFetch | undefined; storage?:
     try {
       const text = await request(`${HLTB_BASE}${path}/init?t=${Math.floor(now())}`);
       token = tokenFromJson(JSON.parse(text)); tokenAt = now();
-    } catch (error) { if (error instanceof Refused) throw error; token = undefined; }
+    } catch (error) {
+      // 3.3.15: a 403 here is a path without an init call (or a refused one): the search is tried without a token.
+      if (error instanceof Refused && !/HTTP 403/.test(error.message)) throw error;
+      log(`[Core] How long to beat: no token from ${path}/init (${(error as Error).message})`);
+      token = undefined;
+    }
     return token;
   }
 
+  // 3.3.15 (G6): the discovered path, then the known ones; per path once with the current token and once with a fresh
+  // one. A 403 on the search itself is first taken as a stale token ("Session expired") and retried, and only a 403
+  // that a fresh token does not cure pauses the lookups (3.3.12 paused on the first 403, before any retry).
   async function search(name: string): Promise<HltbRow[] | undefined> {
-    const path = await discover();
-    for (const fresh of [false, true]) {
-      const auth = await authToken(path, fresh);
-      try {
-        const text = await request(HLTB_BASE + path, { method: "POST", headers: searchHeaders(auth), body: searchBody(name, auth) });
-        const rows = searchRows(JSON.parse(text));
-        if (rows) return rows;
-      } catch (error) {
-        if (error instanceof Refused) throw error;
+    const first = await discover();
+    const paths = [first, ...HLTB_SEARCH_PATHS.filter(path => path !== first)];
+    let refused: Refused | undefined;
+    for (const path of paths) {
+      for (const fresh of [false, true]) {
+        const auth = await authToken(path, fresh);
+        try {
+          const text = await request(HLTB_BASE + path, { method: "POST", headers: searchHeaders(auth), body: searchBody(name, auth) });
+          const rows = searchRows(JSON.parse(text));
+          if (rows) { searchPath = path; return rows; }
+          log(`[Core] How long to beat: ${path} answered without rows`);
+        } catch (error) {
+          if (error instanceof Refused && !/HTTP 403/.test(error.message)) throw error;
+          if (error instanceof Refused) refused = error;
+          log(`[Core] How long to beat: ${path} ${fresh ? "with a fresh token " : ""}failed (${(error as Error).message})`);
+        }
       }
-      // A stale token or path: once more with a new token, then the search path is looked up again next time.
     }
     searchPath = undefined;
+    if (refused) throw refused;
     return undefined;
   }
 

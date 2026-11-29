@@ -190,7 +190,8 @@ test("3.3.9: with the live key lists every new surface's rule applies, in the Co
   assert.doesNotMatch(bar, /solid #FFFFFF/, "no white ring");
   assert.match(bar, /min-width:48px !important;height:48px !important;background-color:transparent/, "square plain icon buttons");
   assert.match(bar, /\{background-color:#1A1D21 !important;color:#FFFFFF !important;outline:none !important;box-shadow:none !important;filter:none !important;transform:translateY\(-2px\)/, "focus: gunmetal fill and the lift");
-  assert.match(part("game-sections"), /background-color:#1A1D21 !important;background-image:none !important;border-radius:var\(--core-radius-float, 10px\)/);
+  // 3.3.15 (game pages review G13): square.
+  assert.match(part("game-sections"), /background-color:#1A1D21 !important;background-image:none !important;border-radius:0 !important/);
   assert.ok(part("game-screen-two").includes(":has") === false && part("game-screen-two").includes(live.appdetails.AppDetailsContainer));
   assert.match(part("settings-pages"), /inset 3px 0 0 #D7263D/);
   assert.ok(part("settings-pages").includes(live.settings.Active));

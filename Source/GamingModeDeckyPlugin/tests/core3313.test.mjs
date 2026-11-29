@@ -362,7 +362,8 @@ test("20. a Steam tabbed page Forge wrapped before Core is still found by its ow
   assert.equal(view.innermost(SteamTabs), SteamTabs);
   const src = view.sourceOf(view.innermost(ForgeTabs));
   assert.ok(src.includes("TabRowTabs") && src.includes("activeTab"));
-  assert.match(source("coreGamePage.tsx"), /const src = sourceOf\(innermost\(memo\.type\)\);/);
+  // 3.3.15: the same, through drawFunction (a memo's type or a forwardRef's render).
+  assert.match(source("coreGamePage.tsx"), /const src = sourceOf\(innermost\(drawFunction\(memo\)\)\);/);
 });
 
 // ---- 21 and 22. In a game: Quick Access and the Steam menu in the overlay ----
