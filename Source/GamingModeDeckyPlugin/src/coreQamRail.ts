@@ -107,3 +107,29 @@ export function measureQamVisible(input: { placeholderLeft?: number; hostWidth?:
   }
   return undefined;
 }
+
+// 3.3.13 (TV: since the rail moved right, Quick Access felt cut off): Quick Access is CORE_QAM_EXTRA_PX wider. Its
+// window is placed by Steam from the main window's placeholder (the same way the full-height switch moves it), so the
+// placeholder is widened towards the left: wider first, and when that grew it to the right (it is left-anchored), moved
+// left by the same amount. When the placeholder does not end up exactly that much wider on the left, every change is
+// undone and Steam's width stays. Writes go through `edits` (InlineEdits), so Core UI off restores Steam's values.
+export const CORE_QAM_EXTRA_PX = 32;
+type Box = { left: number; right: number; width: number };
+type Edits = { set(element: any, property: string, value: string): void; has(element: any): boolean; restore(element: any): void };
+export function widenQamPlaceholder(holder: any, edits: Edits, extra = CORE_QAM_EXTRA_PX): "widened" | "kept" | "refused" {
+  const box = (): Box | undefined => { try { const r = holder.getBoundingClientRect(); return r && r.width > 0 ? { left: r.left, right: r.right, width: r.width } : undefined; } catch { return undefined; } };
+  if (!holder || extra <= 0) return "refused";
+  if (edits.has(holder)) return "kept";
+  const before = box();
+  if (!before) return "refused";
+  const goal = before.left - extra;
+  edits.set(holder, "width", `${Math.round(before.width + extra)}px`);
+  edits.set(holder, "max-width", "none");
+  let after = box();
+  if (after && Math.abs(after.left - goal) > 2 && Math.abs(after.left - before.left) <= 2) {
+    edits.set(holder, "margin-left", `${-extra}px`);
+    after = box();
+  }
+  if (!after || Math.abs(after.left - goal) > 2 || Math.abs(after.right - before.right) > 2) { edits.restore(holder); return "refused"; }
+  return "widened";
+}

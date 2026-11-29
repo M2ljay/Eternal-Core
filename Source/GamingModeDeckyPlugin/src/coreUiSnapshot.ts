@@ -52,6 +52,13 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   { id: "game-section", targets: ["gameSection"], labels: false },
   // 3.3.7, a host from another plugin: The Collector's ROM game page (no labels: game names).
   { id: "collector-rom-page", targets: ["collectorRomPage"], labels: false },
+  // 3.3.13 (TV: Settings still Steam's blue and no snapshot showed it): Steam's Settings page, by its class map and, when
+  // that finds nothing, by the route (settingsRoute).
+  { id: "settings", targets: ["settingsPage", "settingsRoute"], labels: true },
+  // 3.3.13 (item 17): Steam's controller configurator (opened from a game page's controller icon).
+  { id: "controller-configurator", targets: ["configurator"], labels: true },
+  // 3.3.13 (item 23): any Steam page Core gives only its fallback look (its route is in "documents" and the notes).
+  { id: "unrecognised-page", targets: ["fallbackPage"], labels: true },
 ];
 
 export type SnapshotView = { innerWidth?: number; innerHeight?: number; devicePixelRatio?: number; getComputedStyle?: (element: any) => any; screen?: any };
@@ -75,7 +82,20 @@ const STYLE_KEYS: Array<[string, string, string[]]> = [
   ["ov", "overflow", ["visible"]],
   ["z", "zIndex", ["auto"]],
   ["br", "borderRadius", ["0px"]],
+  // 3.3.13 (TV: a square focus outline around rounded tiles): what draws a ring, so a snapshot can name it.
+  ["ol", "outlineStyle", ["none"]],
+  ["bs", "boxShadow", ["none"]],
+  ["bd", "borderTopStyle", ["none"]],
 ];
+// 3.3.13: for the focused element, the same ring properties of its ::before and ::after (Steam draws focus rings there).
+const RING_KEYS: Array<[string, string]> = [["ol", "outlineStyle"], ["bs", "boxShadow"], ["bd", "borderTopStyle"], ["br", "borderRadius"], ["bg", "backgroundColor"]];
+function ringOf(view: SnapshotView, element: any, pseudo: string): string | undefined {
+  let computed: any;
+  try { computed = (view.getComputedStyle as any)?.(element, pseudo); } catch { computed = undefined; }
+  if (!computed || String(computed.content ?? "none") === "none") return undefined;
+  const parts = RING_KEYS.map(([key, prop]) => [key, String(computed[prop] ?? "")]).filter(([, value]) => value && !["none", "0px", "rgba(0, 0, 0, 0)"].includes(value));
+  return parts.length ? parts.map(([key, value]) => `${key}=${value}`).join(";").slice(0, 160) : undefined;
+}
 
 // "url(...)" -> "url", "linear-gradient(...)" -> "linear-gradient": the type only, never the address.
 export function imageType(value: unknown): string {
@@ -141,6 +161,13 @@ function stylesOf(view: SnapshotView, element: any): { s?: Record<string, string
     if (key === "img") value = imageType(value);
     if (value && !defaults.includes(value)) out[key] = clip(value, 60);
   }
+  try {
+    if (element.classList?.contains?.("gpfocus")) {
+      const before = ringOf(view, element, "::before"), after = ringOf(view, element, "::after");
+      if (before) out.pb = before;
+      if (after) out.pa = after;
+    }
+  } catch { /* Diagnostics only. */ }
   const alpha = parseAlpha(String(computed.backgroundColor ?? ""));
   const image = imageType(computed.backgroundImage);
   const opacity = Number.parseFloat(String(computed.opacity ?? "1"));

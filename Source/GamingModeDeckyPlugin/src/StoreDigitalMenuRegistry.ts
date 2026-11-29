@@ -4,13 +4,14 @@
 import {SP_REACT} from "./decky";
 const {createElement,useSyncExternalStore}=SP_REACT;
 import { findInReactTree, getReactRoot } from "@decky/ui";
+import { coreNote } from "./coreNotes";
 
 // `hide` (Eternal Core 3.3.11): an entry that adds no item but leaves out native items it matches (Friends & Chat).
 // 3.3.12 (TV: a blank row after Library, and Friends & Chat still there): a hiding entry is kept in `hiders`, never in
 // the shared `entries` map. Discord's copy of this registry (Eternal-Assemble, implementation "decky-patch-v1") does not
 // know `hide`: when it owned the menu it drew the hiding entry as an item with no label and no icon (the blank row at
 // position 3, right after Library) and left Friends & Chat in. Older implementations only ever read `entries`.
-type Entry = { id: string; label: string; route: string; icon: any; order: number; onSecondary?: () => void; hide?: (item: any) => boolean };
+type Entry = { id: string; label: string; route: string; icon: any; order: number; onSecondary?: () => void; hide?: (item: any, items?: any[]) => boolean };
 type State = { entries: Map<string, Entry>; dispose?: () => void; timer?: any; revision?: number;
   implementation?: number | string; current?: () => boolean; sequence?: number; listeners?: Set<() => void>; unobserveEntries?: () => void;
   hiders?: Map<string, Entry> };
@@ -60,24 +61,70 @@ function replace(tree: any, predicate: (item: any) => boolean, change: (item: an
   return tree;
 }
 
+// 3.3.13 (TV: the controller cursor sometimes lost): Core's wrappers are made once per Steam component and reused by
+// every later install. Each claim used to build new `wrapper` / `renderMenu` / menu functions, so a re-install (Core
+// taking the menu back from another plugin's copy, or a moment where Steam's menu was not found) changed the element
+// types React sees and React unmounted and remounted the whole Steam menu, focus included. With the same functions a
+// re-install changes nothing React can see.
+type Wrappers = { original: Function; nativeType: Function; renderNative: Function; wrapper: Function };
+const wrappersByOwner = new WeakMap<object, Wrappers>();
+const menusByNative = new WeakMap<Function, Function>();
+// What Core's copy saw in the menu's item list the last time it drew it (Core UI snapshot, "steamMenuItems"), so a TV
+// snapshot shows how Steam describes each item (key, route, label, handler names) and which ones a hider matched.
+export const STEAM_MENU_ITEMS_KEY = Symbol.for("core.ui.steamMenuItems");
+// A native item another plugin may hide: any element in the list with props, other than a plugin's own entry. Steam's
+// Friends & Chat need not carry a route (it opens the friends window) or even a label of its own (a wrapper component
+// that draws Steam's item with an unread count), so `isItem` (label + focus handler + route) is not required.
+const hidable = (item: any) => !!item && typeof item === "object" && !!item.props && !ownedItem(item);
+const fnName = (value: any) => typeof value === "function" ? String(value.displayName || value.name || "fn") : typeof value?.type === "function" ? String(value.type.displayName || value.type.name || "memo") : typeof value;
+function describeItems(items: any[], hiddenItems: Set<any>) {
+  try {
+    (window as any)[STEAM_MENU_ITEMS_KEY] = items.slice(0, 24).map((item: any) => ({
+      key: String(item?.key ?? ""), route: typeof item?.props?.route === "string" ? item.props.route : undefined,
+      label: typeof item?.props?.label === "string" ? item.props.label : undefined, type: fnName(item?.type),
+      handlers: item?.props ? Object.keys(item.props).filter(name => /^on[A-Z]/.test(name) && typeof item.props[name] === "function") : [],
+      item: !!isItem(item), hidden: hiddenItems.has(item),
+    }));
+  } catch { /* Diagnostics only. */ }
+}
+// The items every hider leaves out. A hider that would take more than one item is ignored (a wrong match must never
+// empty the menu).
+export function hiddenMenuItems(items: any[], hiders: Entry[]): Set<any> {
+  const out = new Set<any>();
+  for (const entry of hiders) {
+    const matched = items.filter(item => { try { return hidable(item) && !!entry.hide!(item, items); } catch { return false; } });
+    if (matched.length === 1) out.add(matched[0]);
+  }
+  return out;
+}
+
 function install(s: State): boolean {
   const found = surface();
   if (!found) return false;
   const { parent, memo, owner } = found;
-  const nativeType = parent.elementType, renderNative = parent.type, original = owner.type;
-  const menus = new WeakMap<Function, Function>();
-  const subscribe = (listener: () => void) => { s.listeners!.add(listener); return () => { s.listeners!.delete(listener); }; };
-  const snapshot = () => s.sequence || 0;
+  const nativeType = parent.elementType, renderNative = parent.type;
+  const kept = wrappersByOwner.get(owner);
+  // Core's wrapper may still be on the owner (dispose found no live surface): its original is the real one.
+  const original = kept && owner.type === kept.wrapper ? kept.original : owner.type;
+  const reuse = kept && kept.original === original && kept.nativeType === nativeType && kept.renderNative === renderNative ? kept : undefined;
+  const menus = menusByNative;
+  // Read through state() (one shared object), so a reused wrapper never holds an older registry.
+  const subscribe = (listener: () => void) => { const live = state(); (live.listeners ||= new Set()).add(listener); return () => { live.listeners?.delete(listener); }; };
+  const snapshot = () => state().sequence || 0;
   const menuWrapper = (native: Function) => {
     let wrapped = menus.get(native);
     if (wrapped) return wrapped;
     wrapped = function(this: any, ...args: any[]) {
       useSyncExternalStore(subscribe, snapshot, snapshot);
       const result = native.apply(this, args);
+      const s = state();
       return replace(result, value => Array.isArray(value) && value.some(isItem), items => {
         const all = [...s.entries.values()];
         const hiders = [...all, ...(s.hiders?.values() ?? [])].filter(entry => typeof entry.hide === "function");
-        const hidden = (item: any) => hiders.some(entry => { try { return isItem(item) && entry.hide!(item); } catch { return false; } });
+        const hiddenItems = hiddenMenuItems(items, hiders);
+        const hidden = (item: any) => hiddenItems.has(item);
+        describeItems(items, hiddenItems);
+        if (hiders.length && !hiddenItems.size) try { coreNote("steam-menu-hide", `[Core] Steam menu: nothing hidden; items: ${items.filter(hidable).map((item: any) => `${String(item.key ?? "")}|${String(item.props?.route ?? "")}|${fnName(item.type)}`).join(", ")}`); } catch { /* Diagnostics only. */ }
         const clean = items.filter((item: any) => !ownedItem(item) && !hidden(item));
         const template = clean.find(isItem);
         if (!template) return items;
@@ -99,20 +146,27 @@ function install(s: State): boolean {
     menus.set(native, wrapped);
     return wrapped;
   };
-  const renderMenu = function(this: any, ...args: any[]) {
-    const output = renderNative.apply(this, args);
-    const element = output?.props?.children?.props?.children?.[0];
-    if (typeof element?.type !== "function") return output;
-    return replace(output, item => item === element, item => ({ ...item, type: menuWrapper(element.type) }));
-  };
-  const wrapper = function(this: any, ...args: any[]) {
-    const output = original.apply(this, args);
-    return replace(output, item => item?.type === nativeType, item => ({ ...item, type: renderMenu }));
-  };
+  let wrapper: Function;
+  if (reuse) wrapper = reuse.wrapper;
+  else {
+    const renderMenu = function(this: any, ...args: any[]) {
+      const output = renderNative.apply(this, args);
+      const element = output?.props?.children?.props?.children?.[0];
+      if (typeof element?.type !== "function") return output;
+      return replace(output, item => item === element, item => ({ ...item, type: menuWrapper(element.type) }));
+    };
+    wrapper = function(this: any, ...args: any[]) {
+      const output = original.apply(this, args);
+      return replace(output, item => item?.type === nativeType, item => ({ ...item, type: renderMenu }));
+    };
+    wrappersByOwner.set(owner, { original, nativeType, renderNative, wrapper });
+  }
   owner.type = wrapper;
   if (memo.type === original) memo.type = wrapper;
   if (memo.alternate?.type === original) memo.alternate.type = wrapper;
-  s.current = () => { const active = surface(); return active?.owner === owner && owner.type === wrapper; };
+  // 3.3.13: no walk of Steam's whole React tree here (Core's 5 s refresh asks this): the owner is Steam's one menu
+  // component, so Core's wrapper on it is the answer.
+  s.current = () => owner.type === wrapper;
   s.dispose = () => {
     const active = surface();
     if (active && active.owner === owner) {

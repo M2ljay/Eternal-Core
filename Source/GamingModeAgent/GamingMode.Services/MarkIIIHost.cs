@@ -319,12 +319,21 @@ internal sealed partial class MarkIIIHost : IDisposable
 		Notice(_decky.AfterSteamUpdate(version) ? "notice.pluginsAfterUpdate" : "notice.plugins", extra: failing);
 	}
 
+	// 3.3.13: raised once, on Core's plugin's first heartbeat.
+	internal event Action? PluginAnswered;
+
 	private void Heartbeat()
 	{
 		bool first = _decky.LastHeartbeat is null;
 		string? version = SteamVersion();
 		_decky.Heartbeat(DateTimeOffset.Now, version);
-		if (first) { _logger.Info($"Decky heartbeat received: Core's Big Picture plugin is loaded (Steam client {version ?? "unknown"})."); SaveHealth(); }
+		if (first)
+		{
+			_logger.Info($"Decky heartbeat received: Core's Big Picture plugin is loaded (Steam client {version ?? "unknown"}).");
+			SaveHealth();
+			// 3.3.13: the startup curtain lifts on this (AgentHost.cs, SteamThemeStartupCover.PluginAnswered).
+			try { PluginAnswered?.Invoke(); } catch (Exception error) { _logger.Error("Startup curtain: the plugin's answer could not be passed on.", error); }
+		}
 	}
 
 	private async Task<bool> WaitForHeartbeatAsync(DateTimeOffset since, TimeSpan timeout, CancellationToken cancellation)

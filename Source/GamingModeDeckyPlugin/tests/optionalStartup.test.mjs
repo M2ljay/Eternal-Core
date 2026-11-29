@@ -89,6 +89,8 @@ function fixture(failing, runtime = {}) {
     './steamFocusEvents':steamFocusEvents,
     './steamModeCommands':steamModeCommands,
     './steamConfiguratorReturn':steamConfiguratorReturn,
+    // 3.3.13: back from Steam's controller configurator (coreConfiguratorReturn.ts).
+    './coreConfiguratorReturn':{installConfiguratorReturn:()=>install('configurator return')()},
     './steamOwnedLaunchDispatcher':steamOwnedLaunch,
     './api':{readSettings:()=>Promise.resolve({}),writeSettings:()=>Promise.resolve(),
       acknowledgeSteamModeCommand:runtime.acknowledgeSteamModeCommand??(async()=>true),
@@ -101,8 +103,8 @@ function fixture(failing, runtime = {}) {
   vm.runInNewContext(compiled,{exports:{},require:name=>modules[name]??{}, window,document:{documentElement:{lang:'en'}},navigator:{language:'en'},console:{warn:(...items)=>warnings.push(items),log:noop,debug:noop},Promise,Set,performance,Date:{now:runtime.now??Date.now}});
   return {factory,calls,disposed,warnings,tick:()=>tick()};
 }
-const integrations = ['menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch'];
-for (const name of ['menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','haptics','virtual controller name','power menu','game exit watch']) {
+const integrations = ['menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch','configurator return'];
+for (const name of ['menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','haptics','virtual controller name','power menu','game exit watch','configurator return']) {
   test(`Unavailable ${name} hook does not prevent the real plugin and QAM from loading`, async () => {
     const f = fixture(name);
     const plugin = f.factory();

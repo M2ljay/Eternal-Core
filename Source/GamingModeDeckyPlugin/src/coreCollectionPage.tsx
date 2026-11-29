@@ -1,0 +1,74 @@
+// Eternal Core 3.3.13: Core's own page for one Steam collection (a console's games), opened from Home's Consoles row
+// while TabMaster replaces Steam's Library tabs (coreConsoles.ts, collectionDestination). Black with the Starfield, the
+// collection's name, its games as portrait tiles (the same art and Options menu as Home's row); A opens the game page,
+// B goes back (Steam's own Back). Square tiles' edges follow their 6 px radius; focus is a lift, no ring.
+
+import { SP_REACT as React, DFL } from "./decky";
+import { favoriteArt, favoriteLayers } from "./coreFavoriteArt";
+import { gameMenuProps } from "./coreGameMenu";
+import { collectionGames } from "./coreConsoles";
+import { CoreStars } from "./CoreStars";
+
+const { Focusable, Navigation } = DFL as any;
+const host = (): any => window as any;
+
+const css = `
+.core-collection{position:relative;min-height:100vh;box-sizing:border-box;padding:72px 3.33vw 96px;background:#000;color:#C9D1D9;overflow:hidden}
+.core-collection>canvas{position:absolute;inset:0;z-index:0}
+.core-collection-head{position:relative;z-index:1;margin:0 0 20px;font-size:28px;font-weight:700;color:#FFFFFF}
+.core-collection-count{position:relative;z-index:1;margin:-12px 0 20px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
+.core-collection-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.core-collection .core-ctile{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);outline:none;box-shadow:none;transition:translate .15s ease-out}
+.core-collection .core-ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.core-collection .core-ctile .core-ctile-logo{inset:auto 10% 12% 10%;width:80%;height:auto;object-fit:contain}
+.core-collection .core-ctile .core-ctile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:14px;font-weight:700;color:#FFFFFF}
+.core-collection .core-ctile.gpfocus,.core-collection .core-ctile:focus-visible{translate:0 -7px;outline:none;box-shadow:none}
+.core-collection .core-ctile::before,.core-collection .core-ctile::after{display:none}
+.core-collection-empty{position:relative;z-index:1;font-size:16px;color:#9AA4AE}
+@media (prefers-reduced-motion: reduce){.core-collection .core-ctile{transition:none}}
+`;
+
+const openGame = (appid: number) => { try { Navigation?.Navigate?.(`/library/app/${appid}`); } catch { /* Stay here. */ } };
+
+function Tile({ appid, name, autoFocus }: { appid: number; name: string; autoFocus?: boolean }) {
+  const art = React.useMemo(() => favoriteArt(appid, host().appStore), [appid]);
+  const [failed, setFailed] = React.useState({ portrait: 0, hero: 0, logo: 0 });
+  const layers = favoriteLayers(art, failed);
+  const fail = (kind: "portrait" | "hero" | "logo") => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
+  return <Focusable className="core-ctile" focusable={true} noFocusRing={true} aria-label={name} autoFocus={autoFocus}
+    onActivate={() => openGame(appid)} onClick={() => openGame(appid)} {...gameMenuProps(appid)}>
+    {layers.kind === "portrait"
+      ? <img key={layers.src} alt="" loading="lazy" src={layers.src} onError={fail("portrait")} />
+      : layers.hero || layers.logo
+        ? <>{layers.hero && <img key={layers.hero} alt="" src={layers.hero} onError={fail("hero")} />}
+          {layers.logo && <img key={layers.logo} className="core-ctile-logo" alt="" src={layers.logo} onError={fail("logo")} />}</>
+        : <span className="core-ctile-name">{name}</span>}
+  </Focusable>;
+}
+
+function collectionId(props: any): string {
+  const fromMatch = props?.match?.params?.id;
+  if (fromMatch) return decodeURIComponent(String(fromMatch));
+  try {
+    const path = String(host().location?.pathname ?? "");
+    const at = path.indexOf("/core/collection/");
+    return at >= 0 ? decodeURIComponent(path.slice(at + "/core/collection/".length).split("/")[0]) : "";
+  } catch { return ""; }
+}
+
+export function CoreCollectionPage(props: any) {
+  const id = collectionId(props);
+  const data = React.useMemo(() => collectionGames(host().collectionStore, id), [id]);
+  const games = data?.games ?? [];
+  return <div className="core-collection" data-core-collection={id}>
+    <style>{css}</style>
+    <CoreStars />
+    <div className="core-collection-head">{data?.name || id}</div>
+    <div className="core-collection-count">{games.length}</div>
+    {games.length
+      ? <Focusable className="core-collection-grid" flow-children="grid">
+        {games.map((game, index) => <Tile key={game.appid} appid={game.appid} name={game.name} autoFocus={index === 0} />)}
+      </Focusable>
+      : <div className="core-collection-empty">—</div>}
+  </div>;
+}

@@ -280,7 +280,8 @@ test("styles: plain transparent icon buttons, Play without a ring (focus is a li
   assert.doesNotMatch(actions, /background-color:#000000/, "no black boxes behind the icons");
   assert.doesNotMatch(actions, /solid #FFFFFF/, "no white ring on Play");
   assert.match(actions, /\.gpfocus,:focus-visible,:focus\)\{outline:none !important;outline-offset:0 !important;box-shadow:none !important;filter:none !important;animation:none !important;transform:translateY\(-2px\) !important\}/);
-  assert.match(actions, /min-width:clamp\(200px, 24vw, 470px\) !important/);
+  // 3.3.13: Play is compact (140 to 180 px), no longer a quarter of the screen (core3313.test.mjs).
+  assert.match(actions, /min-width:140px !important;width:auto !important;max-width:180px !important/);
   assert.match(actions, /\.core-favorite-btn\.core-favorite-btn/, "Core's star is one of the icons");
   assert.doesNotMatch(part(sheet.css, "game-playbar"), /#000000|solid #FFFFFF/);
   assert.doesNotMatch(part(sheet.css, "game-cloud"), /#000000/);
@@ -337,12 +338,10 @@ test("Core's class maps for Forge: a copy, every duplicate class kept", () => {
 test("Quick Access > Core: Quick is Display, Sound and Power (Sleep, Restart, Steam updates); the sections in the board's order", () => {
   const center = source("ControlCenter.tsx");
   const order = (list) => list.map(text => { const at = center.indexOf(text); assert.ok(at > 0, text); return at; });
-  const quick = order(['<QuickRow id="display"', '<QuickRow id="sound"', '<QuickRow id="power"']);
-  assert.deepEqual(quick, [...quick].sort((a, b) => a - b));
-  assert.doesNotMatch(center, /<QuickRow id="performance"/, "Performance moved into Display & performance");
-  assert.match(center, /value=\{`\$\{text\.sleep\} · \$\{text\.restart\} · \$\{text\.steamUpdates\}`\}/);
+  // 3.3.13: no Quick block (the user's choice); Power is its own section after Display & performance (core3313.test.mjs).
+  assert.doesNotMatch(center, /<QuickRow /);
   assert.match(center, /\{steamUpdates && <div className="ph-power-updates"/);
-  const groups = order(['group("group/sound"', 'group("group/display", text.displayPerformance', 'group("group/controller"', 'group("group/voice"', 'group("group/home-assistant"',
+  const groups = order(['group("group/sound"', 'group("group/display", text.displayPerformance', 'group("group/power"', 'group("group/controller"', 'group("group/voice"', 'group("group/home-assistant"',
     'group("group/downloads"', 'group("group/look"', 'group("group/system"']);
   assert.deepEqual(groups, [...groups].sort((a, b) => a - b));
   const display = order(['id="performance-profile"', "{parts.sections.display}", 'id="measurement"', 'id="game-graphics"', "{parts.sections.nvidia}", "{parts.sections.radeon}", "{parts.sections.lossless}"]);
@@ -356,7 +355,8 @@ test("Quick Access > Core: Quick is Display, Sound and Power (Sleep, Restart, St
 
 test("Quick Access > Core: nothing lost; every control of the old list has a place", () => {
   const center = source("ControlCenter.tsx"), index = source("index.tsx");
-  for (const piece of ["parts.quick.display", "parts.quick.sound", "parts.quick.power", "parts.sections.mixer", "parts.sections.devices", "parts.sections.display",
+  // 3.3.13: parts.quick.display / .sound are the same controls the Display & performance and Sound sections hold.
+  for (const piece of ["parts.quick.power", "parts.sections.mixer", "parts.sections.devices", "parts.sections.display",
     "parts.sections.shaders", "parts.sections.nvidia", "parts.sections.radeon", "parts.sections.lossless", "parts.sections.agent", "parts.status", "frameTiming",
     "SuspendPC", "RestartPC", "ShutdownPC", "<CoreUiSection", "<MenuInputToggle", "setting={fullPanelsSetting}", "<TopbarDateSettings", "<DeviceSettings", "<MsiChargeLimit",
     "{session}", "{store}", "<QamSettings", "replayPlayhubOnboarding", "{controller}", "downloads)", "text.voice, <TbMicrophone />, voice)", "homeAssistant)", "{steamUpdates}"])

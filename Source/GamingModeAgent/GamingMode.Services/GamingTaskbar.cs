@@ -49,6 +49,18 @@ internal static class GamingTaskbarPolicy
 		return input.TaskbarVisible ? TaskbarAction.Hide : TaskbarAction.Leave;
 	}
 
+	// 3.3.13 (TV, 14:46:19: "Taskbar shown again" 6 s after a Windows key tap): why the taskbar is shown, for the log.
+	// A tap never shows it (WindowsKeyMenu.cs: TapToMenu raises only the menu request); a hold of the key for two
+	// seconds does (the escape hatch), and so does Core's state saying the PC is not in Gaming Mode.
+	internal static string ShowReason(TaskbarInputs input)
+	{
+		if (input.Stopping) return "the agent is stopping";
+		if (!input.Enabled) return "hiding it is turned off in settings";
+		if (!input.GamingMode) return "Core's saved mode is not Gaming";
+		if (input.ShowUntil != 0 && input.Now < input.ShowUntil) return "the Windows key was held for Windows (shown for 2 minutes)";
+		return "unknown";
+	}
+
 	// The marker: written when Core hides the taskbar, removed once it is shown again.
 	internal static bool MarkerExists(string configDirectory) => File.Exists(Path.Combine(configDirectory, MarkerFileName));
 

@@ -141,6 +141,43 @@ export function collectionRouteFrom(builders: Array<(id: string) => unknown>, id
   return answers.find(route => route.startsWith("/library/")) ?? answers[0];
 }
 export const collectionRoute = (id: string) => collectionRouteFrom(routeBuilders, id) ?? COLLECTION_ROUTE_FALLBACK(id);
+
+// 3.3.13 (TV: a console tile opened the Library on All Games): Steam's collection route belongs to the Library's
+// Collections tab. TabMaster replaces Steam's Library tabs, and on this PC its Collections tab is hidden (position -1 in
+// TabMaster's log), so Steam falls back to the first tab. While TabMaster is loaded a console opens Core's own collection
+// page (CORE_COLLECTION_ROUTE, coreCollectionPage.tsx: the collection's games, from Steam's collectionStore by the
+// collection's Steam id); without TabMaster, Steam's own collection page as before.
+export const CORE_COLLECTION_ROUTE = "/core/collection/:id";
+export const coreCollectionPath = (id: string) => `/core/collection/${encodeURIComponent(String(id ?? ""))}`;
+export const TAB_MASTER_PLUGIN = "tabmaster";
+type PluginLike = string | { name?: unknown } | null | undefined;
+export function tabMasterLoaded(state: { plugins?: PluginLike[] } | null | undefined): boolean {
+  try {
+    return Array.isArray(state?.plugins) && state!.plugins!.some(plugin =>
+      String(typeof plugin === "string" ? plugin : plugin?.name ?? "").replace(/[^a-z]/gi, "").toLowerCase() === TAB_MASTER_PLUGIN);
+  } catch { return false; }
+}
+export function collectionDestination(id: string, tabMaster: boolean): { route: string; via: "core" | "steam" } | undefined {
+  if (!String(id ?? "")) return undefined;
+  return tabMaster ? { route: coreCollectionPath(id), via: "core" } : { route: collectionRoute(id), via: "steam" };
+}
+// The games of one Steam collection (by its id), most recently played first: what Core's collection page lists.
+export function collectionGames(store: any, id: string): { name: string; games: Array<{ appid: number; name: string; lastPlayed: number }> } | undefined {
+  let collection: any;
+  try { collection = store?.GetCollection?.(id); } catch { collection = undefined; }
+  if (!collection) {
+    let list: any[] = [];
+    try { const value = store?.userCollections; list = Array.isArray(value) ? value : value && typeof value.values === "function" ? Array.from(value.values()) : []; } catch { list = []; }
+    collection = list.find(item => { try { return String(item?.id ?? item?.strId ?? "") === String(id); } catch { return false; } });
+  }
+  if (!collection) return undefined;
+  let raw = "";
+  try { raw = String(collection.displayName ?? collection.strName ?? collection.name ?? ""); } catch { raw = ""; }
+  const seen = new Set<number>();
+  const games = appsIn(collection).slice(0, 5000).map(gameOf).filter((game): game is NonNullable<typeof game> => !!game && !seen.has(game.appid) && !!seen.add(game.appid))
+    .sort((a, b) => b.lastPlayed - a.lastPlayed || a.name.localeCompare(b.name));
+  return { name: plainCollectionName(raw) || raw, games };
+}
 // Whether a function looks like one of Steam's route builders for a collection: short, one argument, its source
 // building a path with "collection" in it. Only such functions are ever called.
 export function looksLikeCollectionRoute(fn: unknown): fn is (id: string) => unknown {

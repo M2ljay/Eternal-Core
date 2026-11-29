@@ -206,3 +206,29 @@ export function setFavoriteApp(store: any, collection: any, overview: any, favor
   }
   return false;
 }
+
+// 3.3.13: the play bar's layout, for The Collector's ROM play bar to follow exactly (window[Symbol.for("core.gameView")]
+// .playbar). Steam's bar gets the same from coreUiStyles.ts (CORE_PLAYBAR; a test keeps the numbers equal). Order, left to
+// right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
+export const CORE_PLAYBAR_LAYOUT = Object.freeze({
+  version: 1,
+  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 180, paddingXPx: 24, heightPx: 48, background: "#D7263D", color: "#FFFFFF", radiusPx: 0, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
+  stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), boxes: false, dividers: false }),
+  icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#C9D1D9", focus: "gunmetal #1A1D21 fill and the lift, no outline" }),
+  gapPx: 28,
+});
+
+// 3.3.13 (item 20, from Forge .79): a component another plugin wrapped first. Core's marker and Forge's
+// (Symbol.for("forge.tabbedPage.original")) are unwrapped in turn until neither is present, so a Steam tabbed page Forge
+// wrapped before Core loaded is still recognised by its own source (TabRowTabs / activeTab).
+export const WRAPPER_MARKERS = [Symbol.for("core.gameView.original"), Symbol.for("forge.tabbedPage.original")];
+export function innermost(fn: any): any {
+  let current = fn;
+  for (let step = 0; step < 8 && current; step++) {
+    let next: any;
+    for (const marker of WRAPPER_MARKERS) { try { if (typeof current[marker] === "function") { next = current[marker]; break; } } catch { /* Not readable. */ } }
+    if (!next || next === current) break;
+    current = next;
+  }
+  return current;
+}

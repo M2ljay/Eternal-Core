@@ -1,4 +1,5 @@
 import { DFL, SP_REACT as React } from "./decky";
+import { coreNote } from "./coreNotes";
 
 type Labels = { gaming: string; desktop: string };
 type RestartMode = "gaming" | "desktop";
@@ -146,21 +147,24 @@ function addRestartActions(node: any, labels: Labels, restart: (mode: RestartMod
   ));
 }
 
-// ---- 3.3.12: the power menu, trimmed (CORE-UI.md, "3.3.12") ----
+// ---- 3.3.12: the power menu, trimmed (CORE-UI.md, "3.3.12"); 3.3.13: only what is positively identified goes ----
 // While Core UI is on the power menu shows Sleep (Steam's Suspend, renamed), Restart System, Turn Off System and Core's
-// Switch to Desktop Mode. Change Account, Sign Out, Minimize Steam, Exit Big Picture Mode, Exit Steam, Cancel and Core's
-// own Switch to Gaming Mode (Gaming Mode is where the menu is open) are left out. Steam's items are told by their
-// localization token (strDisplayNameLocToken, the same in every language), never by their text; Core's by their keys.
-// The tokens for Restart are known (RESTART_TOKENS); those for Suspend and Turn Off are matched by name (suspend or
-// sleep; shut down, power off or turn off), so a token Steam renames is caught when it keeps its meaning. When Restart or
-// Turn Off is not found the menu is left exactly as Steam (and Core) drew it, and the tokens seen are logged once.
-export type PowerItemKind = "sleep" | "restart" | "shutdown";
+// Switch to Desktop Mode. 3.3.12 kept only what it recognised, so Steam's Suspend, whose token it did not match, vanished
+// (TV, 3.3.12: no Sleep). 3.3.13 turns the rule round: an item is left out only when it is positively identified as one
+// of Steam's own client items (Change Account, Sign Out, Minimize Steam, Exit Big Picture Mode, Exit Steam, Restart
+// Steam: STEAM_ITEM) or as Core's Switch to Gaming Mode (Gaming Mode is where the menu is open). Anything not recognised
+// stays, in Steam's order. Steam's items are told by their localization token (strDisplayNameLocToken, the same in every
+// language), never by their text; Suspend also by what it does (its handler calls Steam's SuspendPC / sleep), so a
+// token Steam renames still finds it. Every set of tokens seen is noted once (coreNotes.ts, the snapshot's "notes").
+export type PowerItemKind = "sleep" | "restart" | "shutdown" | "steam";
 export const POWER_MENU_MARKER = "data-core-power-menu";
-const NOT_SYSTEM = /restart_?steam|steam_?(restart|exit|quit|shut_?down)|quit_?steam|client|big_?picture|bpm|account|user|sign_?out|log_?out|minimi[sz]e|exit|cancel/i;
+const STEAM_ITEM = /restart_?steam|steam_?(restart|exit|quit|shut_?down)|quit_?steam|exit_?steam|big_?picture|bpm|gamepad_?ui|account|switch_?user|change_?user|sign_?out|log_?out|logoff|minimi[sz]e|exit/i;
+const SLEEP_ACTION = /SuspendPC|Suspend\(|\.Suspend\b|SleepPC|EnterSleep|#\w*Suspend|#\w*Sleep/;
 export function powerItemKind(token: unknown): PowerItemKind | undefined {
   if (typeof token !== "string" || !token) return undefined;
   if (RESTART_TOKENS.has(token)) return "restart";
-  if (NOT_SYSTEM.test(token)) return undefined;
+  if (/cancel/i.test(token)) return undefined;
+  if (STEAM_ITEM.test(token)) return "steam";
   if (/suspend|sleep/i.test(token)) return "sleep";
   if (/shut_?down|power_?off|turn_?off/i.test(token)) return "shutdown";
   if (/restart|reboot/i.test(token)) return "restart";
@@ -168,6 +172,18 @@ export function powerItemKind(token: unknown): PowerItemKind | undefined {
 }
 
 const tokenOf = (node: any) => node?.props?.strDisplayNameLocToken;
+const sourceOf = (value: unknown) => { try { return typeof value === "function" ? Function.prototype.toString.call(value) : ""; } catch { return ""; } };
+const actionOf = (node: any) => typeof node?.props?.onSelected === "function" ? node.props.onSelected : typeof node?.props?.onClick === "function" ? node.props.onClick : undefined;
+// An item's kind: its token first; without one, a handler (or its own component) that suspends the PC is Sleep.
+export function powerNodeKind(node: any): PowerItemKind | undefined {
+  const byToken = powerItemKind(tokenOf(node));
+  if (byToken) return byToken;
+  if (tokenOf(node)) return undefined;
+  const type = node?.type;
+  const component = typeof type === "function" ? type : typeof type?.type === "function" ? type.type : undefined;
+  if (SLEEP_ACTION.test(sourceOf(actionOf(node))) || SLEEP_ACTION.test(sourceOf(node?.props?.onActivate)) || SLEEP_ACTION.test(sourceOf(component))) return "sleep";
+  return undefined;
+}
 const FRAGMENT = (React as any).Fragment;
 // The menu's items in order: arrays and fragments flattened.
 function flatItems(node: any, out: any[] = []): any[] {
@@ -177,37 +193,37 @@ function flatItems(node: any, out: any[] = []): any[] {
   return out;
 }
 function holdsPowerItems(children: any): boolean {
-  return flatItems(children).some(child => powerItemKind(tokenOf(child)) !== undefined);
+  return flatItems(children).some(child => { const kind = powerItemKind(tokenOf(child)); return kind !== undefined && kind !== "steam"; });
 }
-const loggedTokens = new Set<string>();
+const isSeparator = (item: any) => !!item && typeof item === "object" && !tokenOf(item) && !item.props?.onSelected && !item.props?.onClick && !item.props?.children
+  && !String(item.key ?? "").startsWith("playhub-restart-");
+let noteLine: (key: string, line: string) => void = (_key, line) => { try { console.info(line); } catch { /* No console. */ } };
+export function setPowerMenuNotes(write: (key: string, line: string) => void) { noteLine = write; }
 
 // One list of the menu's items, trimmed. `sleepLabel` names Steam's Suspend item; `separator` builds a separator when
-// the menu had none to reuse. Answers the list unchanged when Restart or Turn Off is missing.
+// the menu had none to reuse.
 export function trimPowerItems(children: any, sleepLabel: string, menuItem?: any, separator?: () => any): any {
   const items = flatItems(children);
-  const kinds = new Map<PowerItemKind, any>();
-  let desktop: any, firstSeparator: any;
-  for (const item of items) {
-    const kind = powerItemKind(tokenOf(item));
-    if (kind && !kinds.has(kind)) kinds.set(kind, item);
-    else if (item?.key === "playhub-restart-desktop") desktop = item;
-    else if (!firstSeparator && item && typeof item === "object" && !tokenOf(item) && !item.props?.onSelected && !item.props?.onClick && !item.props?.children) firstSeparator = item;
-  }
-  if (!kinds.has("restart") || !kinds.has("shutdown")) {
-    const seen = items.map(tokenOf).filter((token: unknown) => typeof token === "string").join(", ");
-    if (!loggedTokens.has(seen)) { loggedTokens.add(seen); console.warn(`[Core] power menu left as Steam's: Restart or Turn Off not found (tokens: ${seen || "none"})`); }
-    return children;
-  }
+  const seen = items.map(item => `${tokenOf(item) || String(item?.key ?? "?")}=${powerNodeKind(item) ?? (isSeparator(item) ? "separator" : "kept")}`).join(", ");
+  noteLine("power-menu", `[Core] power menu tokens: ${seen || "none"}`);
+  let desktop: any, firstSeparator: any, sleepDone = false;
   const out: any[] = [];
-  const sleep = kinds.get("sleep");
-  if (sleep) {
-    const action = typeof sleep.props?.onSelected === "function" ? sleep.props.onSelected : typeof sleep.props?.onClick === "function" ? sleep.props.onClick : undefined;
-    // Renamed through DFL's MenuItem with Steam's own action; without an action Steam's item stays as it is.
-    out.push(action && menuItem && sleepLabel
-      ? React.createElement(menuItem, { key: "core-power-sleep", onSelected: action, children: sleepLabel })
-      : sleep);
+  for (const item of items) {
+    const key = String(item?.key ?? "");
+    if (key === "playhub-restart-desktop") { desktop = item; continue; }
+    if (key === "playhub-restart-gaming" || key === "playhub-restart-separator") continue;
+    if (isSeparator(item)) { firstSeparator ??= item; continue; }
+    const kind = powerNodeKind(item);
+    if (kind === "steam") continue;
+    if (kind === "sleep" && !sleepDone) {
+      sleepDone = true;
+      const action = actionOf(item);
+      // Renamed through DFL's MenuItem with Steam's own action; without an action Steam's item stays as it is.
+      out.push(action && menuItem && sleepLabel ? React.createElement(menuItem, { key: "core-power-sleep", onSelected: action, children: sleepLabel }) : item);
+      continue;
+    }
+    out.push(item);
   }
-  out.push(kinds.get("restart"), kinds.get("shutdown"));
   if (desktop) {
     const divider = firstSeparator ? React.cloneElement(firstSeparator, { key: "core-power-separator" }) : separator?.();
     if (divider) out.push(divider);
@@ -246,6 +262,7 @@ export function installPowerMenuPatch(
   type Subscriber = { labels: () => Labels; restart: (mode: RestartMode) => void; trimmed: (tree: any) => any };
   type SharedPatch = { patch: any; subscribers: Map<symbol, Subscriber> };
 
+  try { setPowerMenuNotes((key, line) => coreNote(key, line)); } catch { /* Console only. */ }
   const owner = Symbol("playhub-power-menu-owner");
   const observers = new Map<Document, MutationObserver>();
   const sharedPatches = new Set<SharedPatch>();

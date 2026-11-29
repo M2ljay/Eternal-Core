@@ -57,7 +57,11 @@ export const HOME_ROW = {
 export const HOME_SCREEN_CUT_PX = Math.round(HOME_ROW.footerPx / 2 + HOME_ROW.tabsPx / 2);
 // The row's bottom inside screen one (whose bottom is HOME_SCREEN_CUT_PX above the screen's): the footer and the 2.6% gap,
 // from the bottom of the screen.
-export const HOME_ROW_BOTTOM_CSS = `calc(${HOME_ROW.footerPx - HOME_SCREEN_CUT_PX}px + ${HOME_ROW.aboveFooterVh}vh)`;
+// 3.3.13: the cut is a CSS variable (HOME_CUT_CSS) that Core UI measures on the TV (coreChromeState.ts, homeCutFor), so
+// the tab names sit on the footer's hint line; HOME_SCREEN_CUT_PX is its starting value. The row's distance from the
+// screen's bottom does not depend on the cut.
+export const HOME_CUT_CSS = `var(--core-home-cut, ${HOME_SCREEN_CUT_PX}px)`;
+export const HOME_ROW_BOTTOM_CSS = `calc(${HOME_ROW.footerPx}px - ${HOME_CUT_CSS} + ${HOME_ROW.aboveFooterVh}vh)`;
 
 // Px at a viewport, for the docs and tests (the CSS uses the vh/vw values directly).
 export function rowSizes(width: number, height: number) {

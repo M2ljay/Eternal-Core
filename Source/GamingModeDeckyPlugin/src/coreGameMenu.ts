@@ -15,6 +15,7 @@
 //   never reaching Steam's root (the "error occurred while rendering" page).
 
 import { SP_REACT as React, DFL } from "./decky";
+import { coreNote } from "./coreNotes";
 
 type Finder = (filter: (exported: any) => boolean) => any;
 let menuComponent: any, looked = false;
@@ -34,24 +35,37 @@ export function steamGameMenu(find: Finder | undefined = (DFL as any)?.findModul
 
 const read = (run: () => any) => { try { return run(); } catch { return undefined; } };
 
-// 3.3.12: whether Steam's game menu can be rendered for this overview. Steam's menu reads display_status from the app's
-// per-client record (Manage's submenu); an overview without one (no per_client_data entry, or a selected/local record
-// that resolves to nothing) is what threw. Answers the reason when not ready ("" when ready).
+// 3.3.12 checked display_status on every per-client record and refused the menu otherwise. 3.3.13 (TV: Options did
+// nothing on every Steam game, only ROMs opened it): a Steam game's per-client records are Steam's own objects (their
+// fields can sit behind getters, be unset until Steam fills them, or differ for an app inside another, like Call of
+// Duty HQ's games), so that check refused real games. Now only what Steam's menu cannot do without is required: an
+// overview from Steam's store with an app id. Anything else is a note (gameMenuNotes), never a refusal: the menu always
+// renders inside GameMenuBoundary, so a throw in Steam's menu closes the menu and is logged instead of breaking the UI
+// (the 3.3.12 crash). Answers the reason when the menu cannot open ("" when it can).
 export function gameMenuReady(overview: any): string {
   if (!overview || typeof overview !== "object") return "no-overview";
-  if (!(Number(overview.appid) > 0)) return "no-appid";
-  if ("per_client_data" in overview) {
-    const clients = read(() => overview.per_client_data);
-    if (!Array.isArray(clients) || !clients.length) return "no-client-data";
-    if (clients.some((client: any) => !client || typeof client !== "object" || client.display_status === undefined)) return "client-without-status";
-  }
-  for (const key of ["selected_per_client_data", "local_per_client_data"]) {
-    if (!(key in overview)) continue;
-    const client = read(() => overview[key]);
-    if (!client || typeof client !== "object" || client.display_status === undefined) return `no-${key.replace(/_/g, "-")}`;
-  }
-  if ("display_status" in overview && read(() => overview.display_status) === undefined) return "no-display-status";
+  if (!(Number(read(() => overview.appid)) > 0)) return "no-appid";
   return "";
+}
+
+// What Core noticed about an overview Steam's menu will read (for the snapshot's notes; never blocks the menu).
+export function gameMenuNotes(overview: any): string[] {
+  const notes: string[] = [];
+  if (!overview || typeof overview !== "object") return notes;
+  const clients = read(() => overview.per_client_data);
+  if (clients !== undefined && (!Array.isArray(clients) || !clients.length)) notes.push("no-client-data");
+  for (const key of ["selected_per_client_data", "local_per_client_data"]) {
+    const client = read(() => overview[key]);
+    if (client === undefined || client === null) notes.push(`no-${key.replace(/_/g, "-")}`);
+  }
+  return notes;
+}
+
+// The overview Steam's own Library hands its menu: the live one in Steam's store (by app id, else by game id).
+export function steamOverview(appid: number, store: any = read(() => (window as any).appStore)): any {
+  const id = Number(appid);
+  if (!(id > 0) || !store) return undefined;
+  return read(() => store.GetAppOverviewByAppID?.(id)) ?? read(() => store.GetAppOverviewByGameID?.(String(id))) ?? undefined;
 }
 
 // 3.3.12: Steam's menu inside an error boundary. A throw while rendering it (Steam's BuildManageSubmenu, a plugin's
@@ -76,12 +90,8 @@ export function gameMenuBoundary(onError: (error: unknown) => void): any {
 
 let Boundary: any;
 let hideOpen: (() => void) | undefined;
-const logged = new Set<string>();
-function logOnce(key: string, ...line: unknown[]) {
-  if (logged.has(key)) return;
-  logged.add(key);
-  console.warn(...line);
-}
+// 3.3.13: every line also goes to the snapshot's notes (coreNotes.ts), so a TV snapshot says why a menu did not open.
+function note(key: string, line: string) { try { coreNote(`game-menu:${key}`, line); } catch { console.warn(line); } }
 
 // The element Steam's menu is shown with: its overview (what the Library hands it), for one app, inside the boundary.
 export function gameMenuElement(menu: any, overview: any, boundary: any = undefined): any {
@@ -92,13 +102,14 @@ export function gameMenuElement(menu: any, overview: any, boundary: any = undefi
 
 export function openGameMenu(appid: number | undefined, event?: any): boolean {
   if (!(Number(appid) > 0)) return false;
-  let overview: any;
-  try { overview = (window as any).appStore?.GetAppOverviewByAppID?.(Number(appid)); } catch { overview = undefined; }
+  const overview = steamOverview(Number(appid));
   const menu = steamGameMenu();
   const reason = menu ? gameMenuReady(overview) : "no-menu";
-  if (reason) { logOnce(`skip:${reason}`, `[Core] Steam's game menu not opened for ${Number(appid)}: ${reason}`); return false; }
+  if (reason) { note(`skip:${Number(appid)}`, `[Core] Steam's game menu not opened for ${Number(appid)}: ${reason}`); return false; }
+  const notes = gameMenuNotes(overview);
+  if (notes.length) note(`notes:${Number(appid)}`, `[Core] Steam's game menu for ${Number(appid)} (${notes.join(", ")}); opened inside Core's guard`);
   Boundary ??= gameMenuBoundary(error => {
-    console.warn("[Core] Steam's game menu failed to render and was closed", error);
+    note("render", `[Core] Steam's game menu failed to render and was closed (${String((error as any)?.message ?? error).slice(0, 160)})`);
     const hide = hideOpen; hideOpen = undefined;
     try { hide?.(); } catch { /* Already closed. */ }
   });

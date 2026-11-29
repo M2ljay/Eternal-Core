@@ -88,7 +88,7 @@ internal sealed class GamingTaskbarService : IDisposable
 					foreach (nint bar in bars) ShowWindow(bar, 8); // SW_SHOWNA: never steals focus
 					GamingTaskbarPolicy.DeleteMarker(_configDirectory);
 					_hiddenByCore = false;
-					_logger.Info(_stopping ? "Taskbar shown again: the agent is stopping." : "Taskbar shown again.");
+					_logger.Info($"Taskbar shown again: {GamingTaskbarPolicy.ShowReason(input)}.");
 					break;
 			}
 		}

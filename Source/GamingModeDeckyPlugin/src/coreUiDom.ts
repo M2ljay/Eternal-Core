@@ -76,10 +76,12 @@ export const CLEAR_ATTRIBUTE = "data-core-ui-clear";
 // Tags every descendant of `host` that covers at least `share` of the host's area and paints an opaque or
 // translucent colour (no picture) so the stylesheet makes it clear. Buttons, inputs, sliders and pictures are never
 // touched. Bounded: at most `limit` elements are looked at, `depth` levels down. Answers how many were tagged.
-export function clearOpaqueLayers(host: any, view: View, options: { share?: number; limit?: number; depth?: number } = {}): number {
+export function clearOpaqueLayers(host: any, view: View, options: { share?: number; limit?: number; depth?: number; attribute?: string } = {}): number {
   const hostRect = rectOf(host);
   if (!hostRect || hostRect.width <= 0 || hostRect.height <= 0) return 0;
   const share = options.share ?? 0.3, limit = options.limit ?? 600, maxDepth = options.depth ?? 10;
+  // 3.3.13: the fallback look (coreChromeState.ts) marks the same layers with its own attribute.
+  const mark = options.attribute ?? CLEAR_ATTRIBUTE;
   const area = hostRect.width * hostRect.height;
   let looked = 0, tagged = 0;
   const queue: Array<[any, number]> = [];
@@ -93,7 +95,7 @@ export function clearOpaqueLayers(host: any, view: View, options: { share?: numb
     try { role = String(element.getAttribute?.("role") ?? "").toLowerCase(); classes = String(element.className?.baseVal ?? element.className ?? ""); } catch { /* Plain element. */ }
     if (INTERACTIVE_ROLES.has(role) || /\bDialogButton\b/.test(classes)) continue;
     let already = false;
-    try { already = element.hasAttribute?.(CLEAR_ATTRIBUTE) === true || element.getAttribute?.(CLEAR_ATTRIBUTE) != null; } catch { already = false; }
+    try { already = element.hasAttribute?.(mark) === true || element.getAttribute?.(mark) != null; } catch { already = false; }
     const rect = rectOf(element);
     if (rect && rect.width * rect.height >= area * share && !already) {
       const computed = style(view, element);
@@ -101,7 +103,7 @@ export function clearOpaqueLayers(host: any, view: View, options: { share?: numb
       const image = String(computed?.backgroundImage ?? computed?.["background-image"] ?? "none");
       const picture = /url\(/i.test(image);
       if (!picture && ((colour && colour.a > 0.02) || /gradient/i.test(image))) {
-        try { element.setAttribute(CLEAR_ATTRIBUTE, "1"); tagged++; } catch { /* Left as it is. */ }
+        try { element.setAttribute(mark, "1"); tagged++; } catch { /* Left as it is. */ }
       }
     }
     if (depth < maxDepth) { try { for (const child of Array.from(element.children ?? []) as any[]) queue.push([child, depth + 1]); } catch { /* No children. */ } }

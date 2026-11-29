@@ -54,7 +54,8 @@ test("A opens the console's collection; board 1's measures", () => {
   // 3.3.10: the Consoles page (coreHomeScreen.tsx): A on a console opens its collection.
   const source = readFileSync(new URL("../src/coreHomeScreen.tsx", import.meta.url), "utf8");
   assert.match(source, /const open = \(\) => openCollection\(card\.id\);/);
-  assert.match(source, /const openCollection = \(id: string\) => \{ lookUpCollectionRoutes\(\); try \{ Navigation\?\.Navigate\?\.\(collectionRoute\(id\)\)/);
+  // 3.3.13: Core's own collection page while TabMaster replaces the Library's tabs (core3313.test.mjs).
+  assert.match(source, /const target = collectionDestination\(id, tabMasterLoaded\(state\)\);/);
   for (const file of ["coreHomeScreen.tsx", "coreHome.tsx", "coreConsolePack.ts", "coreConsoles.ts"]) {
     assert.doesNotMatch(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8"), /colorgrade[^"]*\.png/i, `${file}: no pack file is named in the source`);
   }

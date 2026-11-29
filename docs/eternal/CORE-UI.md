@@ -1578,7 +1578,8 @@ dropped; Forge's tab keeps its id `ext:forge.mods`, so Forge's anchor is unchang
 hides it meanwhile); the play bar's focus ring removed (Core overrides it meanwhile); Core's star in its play bar from
 `core.gameView.FavoriteButton`; Core's How long to beat also in Details / Game Info (its registry has Overview cards and
 tabs only), or a `gameInfoCard` extension kind; RomM's HLTB times, when the server has them, could be handed to Core's
-card. **Forge** needs nothing: its tab and card are kept, its tabbed page wrapper stays inside Core's (and Core's inside
+card. **Forge** needed a fix after all (Forge .79: it now unwraps Core's marker too; Core 3.3.13 unwraps Forge's,
+see "3.3.13", item 20): its tab and card are kept, its tabbed page wrapper stays inside Core's (and Core's inside
 Forge's, whichever loads first), and it can now read `core.ui.classMaps` (its `coreClassMaps`).
 
 ### Quick Access > Core (the QAMCore board)
@@ -1669,3 +1670,247 @@ Steam's notification templates module (new map `toasttemplates`, found by the ke
     focus. A toast (an achievement, a download): gunmetal with the crimson edge, rounded. If Steam's look is unchanged,
     save a snapshot (`toasttemplates` in its map routes).
 15. Discord's page: stars behind it, like Awesome Mix's.
+
+## 3.3.13
+
+The TV test of 3.3.12 (photos of Quick Access, the Steam menu in Big Picture and in a game, the in-game Achievements
+page; snapshots 2026-11-29 14:19 to 15:09; agent.log of a cold boot). Tests: `tests/core3313.test.mjs` (plugin),
+`Source/MarkIII.Tests/Core3313Tests.cs` (agent). Core's console lines now also go into the snapshot (`notes`,
+`coreNotes.ts`), with the Steam menu's item list as Core's copy saw it (`steamMenuItems`): the TV can tell us what Core
+saw without a debugger.
+
+### 1. The lost controller cursor
+
+Not reproduced on a second try, so intermittent. What 3.3.12 added that can drop or steal focus, and what changed:
+
+- **Steam menu reclaim (5 s).** Each claim of the shared menu registry built new wrapper functions, so a re-install
+  (Core taking the menu back from Discord's copy, or a moment Steam's menu was not found) changed the element types
+  React saw: React unmounted and remounted the whole Steam menu, focus included. The wrappers are now made once per
+  Steam component and reused (`wrappersByOwner`, `menusByNative`), and the 5 s check no longer walks Steam's whole React
+  tree (`s.current = () => owner.type === wrapper`). Confidence: high that this removes a remount; medium that it was
+  the cause.
+- **Quick Access re-rendered every 5 s, sections emptied by one slow read.** The agent status poll delivered every
+  answer (a re-render of all of Core's Quick Access) and one failed read (4 s timeout) removed Voice, Home Assistant,
+  Steam updates and System's rows, taking the focus with them. Now an unchanged answer is not delivered and a known
+  status survives two failures in a row (`statusPoll.ts`, `KEEP_THROUGH_FAILURES`). Confidence: high for focus loss
+  inside Quick Access.
+- **The reproduction (ROM page > controller icon > back): the configurator kept the controller.** Moving the mouse
+  brought the cursor back, so the focus itself was intact: Steam had not handed the controller back to Big Picture.
+  The Collector opens the configurator with `SteamClient.Apps.ShowControllerConfigurator(appId)`, which pairs it with
+  `SteamClient.Input.ForceConfiguratorFocus(true)`; its deactivation can lose the `false` (upstream
+  `steamConfiguratorReturn.ts` releases it only after a game exits). `coreConfiguratorReturn.ts` now watches the route
+  (every 400 ms, nothing done while it does not change): leaving `/app/<id>/controllerconfigurator/...` with no game
+  running, it calls `ForceConfiguratorFocus(false)`, focuses Big Picture's window and sets the navigation source again,
+  and notes `[Core] back from the controller configurator: ...`. Confidence: medium (intermittent; the note will say).
+- Looked at and not a cause: the game view's hooks (wrapped once at load; the star is keyed), the Windows-key menu
+  poll (only on a tap; the agent log shows taps only when pressed), the power-menu patch (one forceUpdate per menu),
+  the notification restyle (CSS only). The agent's focus services are unchanged since 3.3.11.
+- **For The Collector:** open the configurator the way Steam's own game page does, by route
+  (`Navigation.Navigate("/app/<appId>/controllerconfigurator/main")`, the path Core's `controllerNative.ts` uses),
+  not `SteamClient.Apps.ShowControllerConfigurator`. That is also the likely reason the Steam menu and Quick Access do
+  not open while a ROM's configurator is open (they do for a Steam game's): the client call holds the configurator
+  focus, which takes the Guide and Quick Access buttons too. Core's own code has no path keyed on ROM pages for those
+  buttons. The play bar's icon group should also keep stable element identity (no remount while focused).
+
+### 2. Quick Access > Core
+
+The Quick block is gone (its Display and Sound rows repeated the sections: the same output, resolution, refresh, HDR
+and sound output elements are in Display & performance and Sound). **Power** is its own section, after Display &
+performance: Sleep, Restart, Shut down and Core's Steam update card (`group/power`). Text wraps anywhere (a long
+snapshot path no longer runs under the rail). Quick Access is `CORE_QAM_EXTRA_PX` = 32 px wider: Steam places its window
+from the main window's placeholder (as the full-height switch moves it), so the placeholder is widened to the left
+(`widenQamPlaceholder`; undone when it does not end up exactly 32 px wider on the left: TV check). Switches are crimson
+when on through either toggle map's `On` class (Steam's blue in the photo; the `rgb(76,180,255)` in the snapshot is the
+top bar's online dot, not a switch).
+
+| Control | 3.3.12 | 3.3.13 |
+| --- | --- | --- |
+| Display output picker (resolution, refresh, HDR) | Quick > Display (and Display & performance) | Display & performance |
+| Sound output picker | Quick > Sound (and Sound) | Sound |
+| Sleep, Restart, Shut down | Quick > Power | Power |
+| Steam updates (Core's safe update card) | Quick > Power | Power |
+| Everything else | as in 3.3.12 | as in 3.3.12 |
+
+Section order: Sound, Display & performance, Power, Controller, Voice, Home Assistant, Downloads (while a store download
+runs), Look, System.
+
+### 3. The crimson line in the Steam menu
+
+Steam's `mainmenu.ActiveDot` is drawn inside the focused row with inline `top` / `bottom` offsets Steam computes for its
+own layout; with Core's logo band and the full-height panel they stretched it to 379 px (snapshot: `top:157.7px;
+bottom:221.8px`), and `menu-active` painted it crimson. It is not drawn any more (`display:none`); the focused row's
+square crimson bar marks a row. Also in a game (item 22).
+
+### 4. Friends & Chat
+
+With Discord 1.0.5 too it stayed, so Core's own match failed: 3.3.11 matched only a route or React key naming friends or
+chat, on items with a route; Steam's Friends & Chat opens the friends window instead. `isFriendsMenuItem` now tells it
+by its route or key, by what it does (an activation handler that opens the friends list or chat), by its own component
+(when it is not the component the other items share), or by Steam's localized label (`LocalizationManager`, English as
+the last resort). The registry hands every hider every element with props (no route needed) and ignores a hider that
+matches more than one item. Not confirmed on the TV: which test matches; the snapshot's `steamMenuItems` lists each
+item's key, route, label, component and handler names, and a note says when nothing was hidden.
+
+**For Discord (Assemble) 1.0.5:** its copy calls a hider only on items with a route (`isItem`); it should call it on
+every element with props that is not a plugin entry, and pass the item list as the second argument
+(`entry.hide(item, items)`), like Core's `hiddenMenuItems`. While Core's copy owns the menu (1.0.5 defers to
+implementation 6) this does not matter.
+
+### 5. Home's tab names on the footer's line
+
+Measured on the TV: the tab names sat at 707 px, the footer's hint text at 738 px. Screen one's cut is now the CSS
+variable `--core-home-cut` (starting at 50 px), set by Core UI from the footer's and the tab row's live rects so their
+middles match (`homeCutFor`, `alignHomeTabs`; only while screen one shows, written only when it changes). The row's
+distance from the bottom does not depend on it.
+
+### 6. Full height, hints hidden
+
+The Steam menu and Quick Access reach the top and the bottom edge again (`panels-full-height`: `top:0; bottom:0`, with
+the switch on). While either is open (`data-core-side-open`, from Steam's MenuStore every 150 ms, written only when it
+changes) the footer's button hints are hidden; they come back when the panel closes.
+
+### 7. The power menu
+
+The rule is turned round: only positively identified items go (Steam's own client items by token: Change Account,
+Sign Out, Minimize, Exit Big Picture, Exit Steam, Restart Steam; Core's Switch to Gaming Mode); anything not recognised
+stays, in Steam's order. Suspend is found by its token or by what it does (`SuspendPC` in its handler or component) and
+renamed Sleep. Every set of tokens is noted (`[Core] power menu tokens: ...=kind`), so the next snapshot names Suspend's
+token.
+
+### 8. A console opens its own collection
+
+Core already navigated to Steam's collection route (`/library/collection/<id>`, by Steam's route builder); that route
+belongs to the Library's Collections tab, and TabMaster (its log: Collections at position -1, hidden) replaces Steam's
+tabs, so Steam fell back to All Games. While TabMaster is loaded a console now opens Core's own collection page
+(`/core/collection/<id>`, `coreCollectionPage.tsx`: the collection's games from `collectionStore` by the Steam
+collection id, most recently played first, the Home tiles' art and Options menu, the Starfield); without TabMaster,
+Steam's page as before.
+
+### 9. The startup curtain and the agent's listener (agent)
+
+Cold boot 14:44:57: the curtain stepped aside at 14:45:43 ("Core's plugin has not answered"), "Agent listening" at
+14:45:43.2, the plugin's first heartbeat at 14:45:44.7. The plugin answers through the agent's HTTP listener, which
+started only after the curtain's wait. Now: boot mode, the listener (`app.StartAsync()`), the curtain's wait, then the
+post-startup services (lower priority, the Dashboard shortcut, resuming Gaming Mode services) (`AgentStartupOrder`).
+The plugin's first heartbeat lifts the curtain once Big Picture is on screen and the curtain's minimum time has passed
+(`MarkIIIHost.PluginAnswered` -> `SteamThemeStartupCover.PluginAnswered`, `StartupCurtainLift`); the 30 s / 45 s
+fallbacks stay. Risk: the HTTP API answers during the curtain (requests that switch modes could arrive while the boot
+finishes; the boot mode itself is applied before the listener starts, as before). Not compiled on Linux (Windows SDK);
+the order and the lift rule are tested in MarkIII.Tests.
+
+"Taskbar shown again" 6 s after a Windows key tap: a tap never shows the taskbar (`TapToMenu` raises only the menu
+request); a hold of two seconds does (the escape hatch), and so does Core's saved mode not being Gaming. Neither was
+logged. Now the hold is logged and the line names the reason (`Taskbar shown again: <reason>.`). The uploaded
+`state.json` reads `currentMode: Desktop` from 2026-11-28: if the next log says "Core's saved mode is not Gaming", that
+is the cause.
+
+### 10. No focus ring
+
+`focus-no-ring` (always on with Core UI): every focused element (`.gpfocus`, `:focus-visible`) has no outline; a ring
+in `::before` / `::after` follows the element's own radius and, on tiles, capsules, buttons and images, is not drawn;
+Steam's focus-ring element is hidden where this client has one (`focusring` map, signature `FocusRing`, not read live).
+The snapshot now records `outlineStyle`, `boxShadow` and `borderTopStyle` (`ol`, `bs`, `bd`) and, for the focused
+element, its `::before` / `::after` ring (`pb`, `pa`): if a ring stays, one snapshot names its source.
+
+### 12. Settings
+
+No snapshot recorded Settings (no Settings surface existed). Core now marks every Steam document with the route's head
+(`data-core-route`), searches Settings' controls by the route when the class map finds no page, reads beta pickers by
+their options' data (`publicbeta`, `steamdeck_publicbeta`...), notes what it found (`[Core] Settings guard: N page(s),
+N control(s), N updater row(s) hidden`), and the snapshot records `settings` (by class map, else by route). While the
+route is Settings, Steam's unhashed dialog layers are black and its buttons gunmetal (`settings-route`), and the
+fallback look (item 23) marks its large opaque layers black.
+
+### 14. Steam's game menu on Home
+
+3.3.12 opened the menu only when every per-client record carried `display_status`; on real Steam games those are
+Steam's own objects (getters, unset until filled, none for a Call of Duty HQ game), so every Steam game was refused.
+Now only an overview with an app id is required (`appStore.GetAppOverviewByAppID`, else `GetAppOverviewByGameID`); the
+rest is a note, and the menu always renders inside `GameMenuBoundary` (a throw closes the menu, never the UI). Refusals
+and notes go to the snapshot.
+
+### 16. The play bar
+
+Play is compact: icon and label, 24 px each side, 140 to 180 px, crimson, square, 48 px tall, focus a lift. Right after
+it the stats as one quiet line in hint grey, 14 px, 24 px apart, no boxes or dividers (Steam's own playtime, last played
+and achievements). The icon group (Favorite star first, then cloud, controller, settings) sits at the far right, plain
+48 px icons 8 px apart. **Contract for The Collector:** `window[Symbol.for("core.gameView")].playbar`
+(`CORE_PLAYBAR_LAYOUT`, version 1):
+
+| Part | Rule |
+| --- | --- |
+| `play` | `minWidthPx` 140, `maxWidthPx` 180, `paddingXPx` 24, `heightPx` 48, `background` #D7263D, `color` #FFFFFF, `radiusPx` 0, `fontPx` 18, `fontWeight` 600, focus: translateY(-2px), no outline or ring |
+| `stats` | `color` #9AA4AE, `fontPx` 14, `gapPx` 24, items playtime / lastPlayed / achievements, no boxes, no dividers |
+| `icons` | `align` end (pushed to the far right), `sizePx` 48, `glyphPx` 26, `gapPx` 8, order favorite, cloud, controller, settings, `color` #C9D1D9, focus: gunmetal fill and the lift |
+| `gapPx` | 28 between Play, the stats and the icons |
+
+### 17, 18. The controller configurator
+
+Recorded in the snapshot (`controller-configurator`); styled by `overlay-configurator` where its maps are found. For a
+ROM the configurator opened through the client call may not be in a document Core sees; the route-based opening (item
+1) keeps it in Big Picture's window. Item 18 (no Steam menu or Quick Access while a ROM's configurator is open): see item
+1; it is the client call's configurator focus, not Core.
+
+### 19. Plugin icons in the Steam menu
+
+Awesome Mix's icon was a 1em span (16 px box, Steam's are 24). Every icon wrapper in a menu row now takes Steam's 24 px
+box, its svg or image filling it with its aspect kept.
+
+### 20. Forge's tabbed page
+
+`installCoreGamePage` unwraps Core's and Forge's markers in turn (`innermost`), so a tabbed page Forge wrapped first is
+still found and How long to beat is shown.
+
+### 21, 22. In a game
+
+The overlay draws Quick Access and the Steam menu inside its full-screen window, where their `Menu` / `Container` can be
+a full-screen wrapper: Core painted it black and reversed its row (Quick Access over the whole screen). Wrappers wider
+than 75% of the screen are now marked `data-core-wide` and left as Steam draws them (`isWideWrapper`); Big Picture's own
+popups (240 and 855 of 1348 px) are not wide. The 32 px widening is not applied in the overlay (no placeholder there).
+In a game's collapsed Steam menu the icon column keeps Steam's geometry (no row inset, icons and the logo centred: the
+game's panel no longer covers half of every icon), the columns' edges are gunmetal, and Steam's ActiveDot is gone (item 3).
+
+### 23. Steam's pages without a rule of their own
+
+Steam's game-menu pages (a game's sub-pages: Achievements, Guides, Notes, Game Recording, details, the controller
+configurator) and Settings get Core's base look (`needsFallback`): on Big Picture's window and a game's overlay their
+large opaque layers (8% of the page or more; buttons, inputs and pictures never) are marked `data-core-fallback-layer`
+and painted black; Steam's unhashed buttons, inputs and dropdowns gunmetal with the crimson bar on focus; switches crimson
+(toggles). The snapshot records such a page as `unrecognised-page` and notes its route. Covered with a rule of its own:
+Settings (class map, plus the fallback), Downloads, the configurator (where its maps are found). Fallback only:
+Achievements, Guides, Notes, Game Recording, game details. Plugin pages are never touched.
+
+### TV checklist (3.3.13)
+
+1. Use the controller for a while on Home, the Library, a game page and Quick Access: the cursor never disappears. On a
+   ROM page, controller icon > edit > back: the cursor is there at once (Core's notes: `back from the controller
+   configurator`). If it is lost, save a snapshot and note what moving the mouse does.
+2. Quick Access > Core: no Quick rows; Sound, Display & performance, Power (Sleep, Restart, Shut down, the Steam update
+   card), Controller, Voice, Home Assistant, Look, System. Quick Access a little wider (about 380 of 1348 px); the
+   snapshot path wraps; switches crimson when on.
+3. Steam menu: no long crimson line; only the focused row's bar.
+4. Steam menu: no Friends & Chat (with Discord 1.0.5). If it shows, save a snapshot with the menu open
+   (`steamMenuItems`, notes).
+5. Home: Favorites / Achievements / Club on the same line as the footer's Menu / Select / Back text.
+6. Full-height switch on: the Steam menu and Quick Access top to bottom; the footer's hints hidden while either is
+   open, back when closed.
+7. Power: Sleep (sleeps), Restart System, Turn Off System, Switch to Desktop Mode, plus anything Steam shows that Core
+   does not recognise. Note the `power menu tokens` line in the snapshot's notes.
+8. Home > Consoles: A on a console opens that console's games (Core's page with TabMaster); A on a game opens it; B
+   goes back.
+9. Cold boot: the curtain lifts a few seconds after Big Picture shows (log: `Startup curtain: Core's plugin answered`),
+   not at 45 s. A Windows key tap opens the menu and leaves the taskbar hidden; the log names any `Taskbar shown again`
+   reason.
+10. Focus on Library capsules, Consoles tiles, other Home tiles and buttons: a lift, no square ring. If a ring shows,
+    save a snapshot with it focused (`pb` / `pa` / `bs` on the focused element).
+12. Settings: black, no Steam blue; System has no client beta picker or Check For Updates. Save a snapshot on Settings
+    either way (`settings` surface, `Settings guard` note).
+14. Home: Options on a Steam game (Call of Duty, Beat Saber, any) and on a ROM opens Steam's game menu.
+16. Steam game page: Play compact; the stats one grey line; star, cloud, controller and cog at the far right.
+17. Controller configurator: save a snapshot while it is open (`controller-configurator`).
+19. Steam menu: Awesome Mix's icon the same size as the others.
+20. A Steam game page with Forge loaded: How long to beat in Activity and Game Info.
+21. In a game: Quick Access docked at the right at its normal width; the Steam menu docked left.
+22. In a game, Steam menu: icons whole beside the game's panel, no light edges, no crimson line.
+23. In a game: Achievements and Guides black with gunmetal rows, no Steam blue; save a snapshot there
+    (`unrecognised-page`).

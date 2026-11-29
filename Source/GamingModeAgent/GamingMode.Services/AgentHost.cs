@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Playhub.Shared;
 
 namespace GamingMode.Services;
@@ -146,7 +147,7 @@ public static class AgentHost
 			}
 			ProcessTools processTools = new ProcessTools(logger);
 			// 3.3.12 (StartupStall.cs): 30 s into the boot, a curtain still up steps aside when Steam, Big Picture or Decky is
-			// missing, and says what is wrong; the agent then goes on starting (its HTTP listener comes after the curtain).
+			// missing, and says what is wrong; the agent then goes on starting (3.3.13: its HTTP listener is already up then).
 			themedStartup?.WatchForStall(() =>
 			{
 				GamingSettings gaming = store.LoadConfig().Gaming;
@@ -204,6 +205,8 @@ public static class AgentHost
 				using GamingTaskbarService gamingTaskbar = new(store, paths.ConfigDirectory, logger);
 				manager.ModeTransitionStarted += gamingTaskbar.ModeChanging;
 				manager.ModeTransitionCompleted += gamingTaskbar.ModeCompleted;
+				// 3.3.13: the hold is logged, so a "Taskbar shown again" after it is not taken for a tap's doing.
+				volumeKeys.WindowsKeyHeld += () => logger.Info("Windows key held: left to Windows (taskbar shown for a while).");
 				volumeKeys.WindowsKeyHeld += gamingTaskbar.ShowForEscapeHatch;
 				using WindowsQamFocusAdapter qamWindows = new(windowFocus, modeConfig.Gaming.SteamPath);
 				using ControlledQamFocusService qamFocus = new(qamWindows, store.LoadState().CurrentMode == ModeKind.Gaming);
@@ -220,6 +223,11 @@ public static class AgentHost
 					logger);
 				string value = (modeConfig.Safety.AllowRemoteApi ? "0.0.0.0" : "127.0.0.1");
 				string url = $"http://{value}:{modeConfig.Safety.ApiPort}";
+				// 3.3.13 (TV cold boot held the curtain ~46 s): the curtain waits for Core's plugin, and the plugin answers
+				// through this agent's HTTP listener (POST /decky/heartbeat). The listener used to start only after the
+				// curtain, so the plugin could never answer and every boot waited for the 45 s fallback. Now the curtain's
+				// wait comes after the listener starts (AgentStartupOrder, StartupStall.cs); the 30 s / 45 s fallbacks stay.
+				bool curtainPending = false;
 				if (bootRequested)
 				{
 					bool waitForSteamFullscreen = false;
@@ -242,7 +250,7 @@ public static class AgentHost
 						{
 							bool steamRunning = waitForSteamFullscreen && manager.GetStatus().Steam.Running;
 							if (steamRunning && themedStartup is not null)
-								await themedStartup.WaitAsync();
+								curtainPending = true;
 							else
 								splashScreen.CancelImmediately();
 						}
@@ -252,21 +260,28 @@ public static class AgentHost
 				{
 					processTools.CleanupDeckyOrphanedForks();
 				}
-				try
+				// 3.3.13: what used to run here (lower priority, the Dashboard shortcut, resuming Gaming Mode services) runs
+				// once the listener is up and the curtain is done (afterStartup, below), in the same order as before.
+				void afterStartup()
 				{
-					using System.Diagnostics.Process currentProcess = System.Diagnostics.Process.GetCurrentProcess();
-					currentProcess.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
-					logger.Info("Agent process priority lowered to BelowNormal after startup.");
+					try
+					{
+						using System.Diagnostics.Process currentProcess = System.Diagnostics.Process.GetCurrentProcess();
+						currentProcess.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
+						logger.Info("Agent process priority lowered to BelowNormal after startup.");
+					}
+					catch { }
+					dashboard.Start();
+					// Se il PC e' gia' in Gaming Mode ma l'agente e' appena ripartito (e
+					// succede a ogni installa/aggiorna), i servizi vanno riaccesi:
+					// altrimenti il borderless resta spento senza che nulla lo dica.
+					if (manager.GetStatus().CurrentMode == ModeKind.Gaming)
+					{
+						manager.ResumeGamingServices();
+					}
 				}
-				catch { }
-				dashboard.Start();
-				// Se il PC e' gia' in Gaming Mode ma l'agente e' appena ripartito (e
-				// succede a ogni installa/aggiorna), i servizi vanno riaccesi:
-				// altrimenti il borderless resta spento senza che nulla lo dica.
-				if (manager.GetStatus().CurrentMode == ModeKind.Gaming)
-				{
-					manager.ResumeGamingServices();
-				}
+				// 3.3.13: the plugin's first heartbeat lifts the curtain (SteamThemeStartupCover.PluginAnswered).
+				if (themedStartup is not null) markIII.PluginAnswered += themedStartup.PluginAnswered;
 				WebApplicationBuilder webApplicationBuilder = WebApplication.CreateBuilder(new WebApplicationOptions
 				{
 					Args = args,
@@ -1068,8 +1083,14 @@ public static class AgentHost
 				// Do not enumerate applications on every Windows login.
 				try
 				{
+					await app.StartAsync();
 					logger.Info("Agent listening on " + url + ".");
-					await app.RunAsync();
+					foreach (AgentStartupStep step in AgentStartupOrder.AfterListener)
+					{
+						if (step == AgentStartupStep.Curtain && curtainPending && themedStartup is not null) await themedStartup.WaitAsync();
+						else if (step == AgentStartupStep.Services) afterStartup();
+					}
+					await app.WaitForShutdownAsync();
 				}
 				catch (Exception exception2)
 				{

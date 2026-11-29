@@ -75,3 +75,37 @@ internal static class StartupStallPolicy
 	// Windows paths, also when the tests run on Linux.
 	private static string FileName(string path) => path[(path.LastIndexOfAny(new[] { '\\', '/' }) + 1)..];
 }
+
+// 3.3.13 (TV cold boot, 2026-11-29 14:44:57: the curtain stepped aside at 14:45:43 for "Core's plugin has not
+// answered", then "Agent listening" at 14:45:43.2 and the plugin's first heartbeat at 14:45:44.7): the plugin answers
+// through the agent's HTTP listener, which started only after the curtain's wait, so it could never answer in time.
+// The agent's startup is now, in this order: the boot mode (Steam started), the listener, the curtain's wait (lifted by
+// the plugin's first heartbeat, or the 30 s / 45 s fallbacks), then the post-startup services (lower priority, the
+// Dashboard shortcut, resuming Gaming Mode services after a restart). AgentHost.cs walks AfterListener.
+internal enum AgentStartupStep { BootMode, Listener, Curtain, Services }
+
+internal static class AgentStartupOrder
+{
+	internal static readonly AgentStartupStep[] Steps = { AgentStartupStep.BootMode, AgentStartupStep.Listener, AgentStartupStep.Curtain, AgentStartupStep.Services };
+	internal static readonly AgentStartupStep[] AfterListener = { AgentStartupStep.Curtain, AgentStartupStep.Services };
+
+	// Whether the plugin can lift the curtain in this order: the listener comes before the curtain's wait.
+	internal static bool PluginCanAnswer(IReadOnlyList<AgentStartupStep> steps)
+	{
+		int listener = -1, curtain = -1;
+		for (int i = 0; i < steps.Count; i++)
+		{
+			if (steps[i] == AgentStartupStep.Listener && listener < 0) listener = i;
+			if (steps[i] == AgentStartupStep.Curtain && curtain < 0) curtain = i;
+		}
+		return listener >= 0 && curtain >= 0 && listener < curtain;
+	}
+}
+
+// When Core's plugin lifts the startup curtain: it has answered (first heartbeat), Big Picture is on screen, and the
+// curtain's minimum time (gaming.splash.minVisibleMs) has passed. Pure.
+internal static class StartupCurtainLift
+{
+	internal static bool ShouldLift(bool pluginAnswered, bool bigPictureUp, TimeSpan elapsed, TimeSpan minimum) =>
+		pluginAnswered && bigPictureUp && elapsed >= minimum;
+}

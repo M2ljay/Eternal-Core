@@ -1,0 +1,58 @@
+// Eternal Core 3.3.13: small pieces of state Core UI writes on Steam's documents, kept pure for the tests.
+//
+// - data-core-route: the first part of Steam's route ("settings" for /routes/settings/...), on every Steam document, so
+//   a rule or the snapshot can find a page by its route when its class map does not (Settings, TV 3.3.12).
+// - data-core-side-open: "menu" or "qam" while the Steam menu or Quick Access is open (Steam's MenuStore), so the
+//   footer's button hints hide under the full-height panels and come back when they close.
+// - --core-home-cut: how far above the screen's bottom Home's screen one ends, measured so screen two's tab names sit
+//   on the same line as the footer's button-hint text (TV 3.3.12: the names sat 31 px too high).
+
+export const CORE_ROUTE_ATTRIBUTE = "data-core-route";
+export const CORE_SIDE_OPEN_ATTRIBUTE = "data-core-side-open";
+export const CORE_HOME_CUT_VAR = "--core-home-cut";
+
+// "/routes/settings/system" -> "settings"; "/library/home" -> "library"; anything else -> "".
+export function routeHead(path: unknown): string {
+  const parts = String(path ?? "").split(/[?#]/)[0].split("/").filter(Boolean);
+  const head = parts[0] === "routes" ? parts[1] : parts[0];
+  return head && /^[a-z0-9_-]{1,32}$/i.test(head) ? head.toLowerCase() : "";
+}
+
+// Steam's side menu numbers (MenuStore.GetOpenSideMenu): 1 the Steam menu, 2 Quick Access; anything else none.
+export function sideMenuName(value: unknown): "menu" | "qam" | "" {
+  const number = Number(value);
+  return number === 1 ? "menu" : number === 2 ? "qam" : "";
+}
+
+type Rect = { top: number; height: number } | undefined;
+const middle = (rect: Rect) => rect && Number.isFinite(rect.top) && Number.isFinite(rect.height) && rect.height > 0 ? rect.top + rect.height / 2 : undefined;
+
+// The new cut (px above the bottom where screen one ends) that puts the middle of Home's tab row on the middle of the
+// footer (where Steam centres its hint text: on the TV the footer is 717-758 and its labels 727-749, both centred at
+// 738). Answers undefined when nothing needs to change (within a pixel) or the geometry is not readable. Clamped to
+// 0..160 px so a bad reading can never hide the row.
+export function homeCutFor(current: number, footer: Rect, tabRow: Rect): number | undefined {
+  const target = middle(footer), now = middle(tabRow);
+  if (target === undefined || now === undefined || !Number.isFinite(current)) return undefined;
+  const delta = target - now;
+  if (Math.abs(delta) < 1) return undefined;
+  const next = Math.round(Math.max(0, Math.min(160, current - delta)));
+  return next === Math.round(current) ? undefined : next;
+}
+
+// 3.3.13 (item 23, TV: the in-game Achievements page and Guides in Steam's blue): pages Core has no rule of its own for
+// get the base look as a fallback. Steam's game-menu pages (a game's sub-pages: Achievements, Guides, Notes, Game
+// Recording, details, the controller configurator) and Settings are named here; on them coreUi.ts marks the page's large
+// opaque layers (data-core-fallback-layer: black, no picture touched, buttons and inputs never) and the snapshot records
+// the page ("unrecognised-page"). Plugin pages are never touched: only Steam's own route heads count.
+export const CORE_FALLBACK_ATTRIBUTE = "data-core-fallback";
+export const FALLBACK_LAYER_ATTRIBUTE = "data-core-fallback-layer";
+const GAME_SUB_PAGE = /\/app\/\d+\/(?!tab(\/|$))[a-z]/i;
+const STEAM_PAGE_HEADS = new Set(["achievements", "guides", "notes", "gamerecording", "recordings", "recording", "media", "friends", "chat", "overlay", "settings", "controllerconfigurator"]);
+export function routeName(path: unknown): string {
+  return String(path ?? "").split(/[?#]/)[0].replace(/^\/routes/, "").replace(/\d{3,}/g, "<id>").replace(/[^\w/<>-]/g, "").slice(0, 120);
+}
+export function needsFallback(path: unknown): boolean {
+  const text = String(path ?? "").split(/[?#]/)[0];
+  return GAME_SUB_PAGE.test(text) || STEAM_PAGE_HEADS.has(routeHead(text));
+}

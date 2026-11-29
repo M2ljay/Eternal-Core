@@ -15,10 +15,11 @@ import { coreUiSetting } from "./coreUiSetting";
 import { coreHomeCopy } from "./coreHomeLocale";
 import { favoriteArt, favoriteLayers } from "./coreFavoriteArt";
 import {
-  HERO_DELAY_MS, HERO_FADE_MS, HOME_ROW, HOME_ROW_BOTTOM_CSS, HOME_SCREEN_CUT_PX, consolePicks, homeGames, homeIconSet, homePage, neighbours, pageForButton, setFocusedConsole, setHomePage,
+  HERO_DELAY_MS, HERO_FADE_MS, HOME_CUT_CSS, HOME_ROW, HOME_ROW_BOTTOM_CSS, HOME_SCREEN_CUT_PX, consolePicks, homeGames, homeIconSet, homePage, neighbours, pageForButton, setFocusedConsole, setHomePage,
   subscribeHomePage, focusedConsoleId, type ConsolePick, type HomePage,
 } from "./coreHomePages";
-import { collectionRoute, consoleCards, looksLikeCollectionRoute, setCollectionRoutes, type ConsoleCard } from "./coreConsoles";
+import { collectionDestination, collectionRoute, consoleCards, looksLikeCollectionRoute, setCollectionRoutes, tabMasterLoaded, type ConsoleCard } from "./coreConsoles";
+import { coreNote } from "./coreNotes";
 import { collectionIcon, matchCollection } from "./coreLibraryIcons";
 import { CoreStars } from "./CoreStars";
 import { gameMenuProps } from "./coreGameMenu";
@@ -63,7 +64,16 @@ export function lookUpCollectionRoutes(find: ((filter: (mod: any) => any) => any
   else console.info("[Core Home] Steam's collection route builder was not found; using /library/collection/<id>");
   return found.length;
 }
-const openCollection = (id: string) => { lookUpCollectionRoutes(); try { Navigation?.Navigate?.(collectionRoute(id)); } catch { /* Stay on Home. */ } };
+// 3.3.13: with TabMaster loaded (its Collections tab hidden) Core's own collection page, else Steam's (coreConsoles.ts).
+const openCollection = (id: string) => {
+  lookUpCollectionRoutes();
+  let state: any;
+  try { state = (window as any).DeckyPluginLoader?.deckyState?.publicState?.(); } catch { state = undefined; }
+  const target = collectionDestination(id, tabMasterLoaded(state));
+  if (!target) return;
+  try { coreNote("console-route", `[Core Home] a console opens ${target.via === "core" ? "Core's collection page (TabMaster replaces Steam's Library tabs)" : "Steam's collection page"}: ${target.route.replace(encodeURIComponent(id), "<id>")}`); } catch { /* Diagnostics only. */ }
+  try { Navigation?.Navigate?.(target.route); } catch { /* Stay on Home. */ }
+};
 export function userCollections(): any[] {
   try { const list = steamWindow().collectionStore?.userCollections; return Array.isArray(list) ? list : list && typeof list.values === "function" ? Array.from(list.values()) : []; } catch { return []; }
 }
@@ -72,7 +82,7 @@ const openGame = (appid: number) => { try { Navigation?.Navigate?.(`/library/app
 
 const R = HOME_ROW;
 export const homeScreenCss = `
-.core-screen{position:relative;width:100%;height:calc(100vh - ${HOME_SCREEN_CUT_PX}px);min-height:calc(100vh - ${HOME_SCREEN_CUT_PX}px);overflow:visible;isolation:isolate;background:#000000}
+.core-screen{position:relative;width:100%;height:calc(100vh - ${HOME_CUT_CSS});min-height:calc(100vh - ${HOME_CUT_CSS});overflow:visible;isolation:isolate;background:#000000}
 .core-screen-hero{position:absolute;left:0;right:0;top:0;height:100vh;z-index:0;overflow:hidden;background:#000000;isolation:isolate}
 .core-screen-layer{position:absolute;inset:0}
 .core-screen-layer.core-fade-in{animation:core-hero-in ${HERO_FADE_MS}ms ease-out both}

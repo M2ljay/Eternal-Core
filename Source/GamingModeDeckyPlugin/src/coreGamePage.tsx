@@ -17,7 +17,7 @@ import { favoritesCollection } from "./coreHomeTabs";
 import { createHltbClient, formatHours, hltbProgress, type HltbClient, type HltbTimes } from "./coreHltb";
 import {
   appIdFromPath, appendToRow, isFavoriteApp, isGameTabs, isMemo, isPlayBarSource, overviewAppId, planGameTabs, setFavoriteApp,
-  sourceOf, unwrapMemo, wrapMemo, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN,
+  innermost, sourceOf, unwrapMemo, wrapMemo, CORE_PLAYBAR_LAYOUT, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN,
 } from "./coreGameView";
 
 const { Focusable, DialogButton } = DFL as any;
@@ -217,7 +217,7 @@ export function installCoreGamePage(): () => void {
     let playBars = 0;
     for (const module of steamModules()) {
       for (const memo of memoExports(module)) {
-        const src = sourceOf(memo.type?.[Symbol.for("core.gameView.original")] ?? memo.type);
+        const src = sourceOf(innermost(memo.type));
         if (src.includes("TabRowTabs") && src.includes("activeTab")) memos.add(memo);
         else if (isPlayBarSource(src) && wrapMemo(memo, playBarWrapper)) { wrapped.add(memo); playBars++; }
       }
@@ -271,7 +271,7 @@ function registerRomCard(): () => void {
 function publishGameView() {
   try {
     host()[Symbol.for("core.gameView")] = Object.freeze({
-      version: 1, tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN,
+      version: 1, tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT,
       HowLongToBeat: CoreHltbCard, FavoriteButton: CoreFavoriteButton,
       lookup: (game: { name: string; appId?: number; rom?: boolean }) => hltbClient().lookup(game),
     });

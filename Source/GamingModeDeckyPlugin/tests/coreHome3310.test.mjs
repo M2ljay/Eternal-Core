@@ -233,7 +233,7 @@ test("Quick Access's rail on the right: the row reversed, the D-pad true to the 
   assert.equal(rail.railMove(9, { inRail: true, rightOfFocus: false, takesSides: false }), "steam", "up and down are Steam's");
   const maps = { quickaccess: { Menu: "_QaMenu", Tabs: "_QaTabs", Tab: "_QaTab", Selected: "_QaSel" } };
   const sheet = styles.buildCoreUiCss(maps);
-  assert.match(sheet.css, /\/\* qam-rail-right \*\/html\[data-core-ui\] \._QaMenu\._QaMenu:not\(#core-ui-boost\)\{display:flex !important;flex-direction:row-reverse !important\}/);
+  assert.match(sheet.css, /\/\* qam-rail-right \*\/html\[data-core-ui\] \._QaMenu\._QaMenu:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{display:flex !important;flex-direction:row-reverse !important\}/);
   assert.match(sheet.css, /\._QaTabs\._QaTabs:not\(#core-ui-boost\)\{[^}]*box-shadow:inset 1px 0 0 #1A1D21/, "the divider on the rail's left edge");
   assert.equal(sheet.dom.qamMenu, "._QaMenu"); assert.equal(sheet.dom.qamRail, "._QaTabs"); assert.equal(sheet.dom.qamTabSelected, "._QaTab._QaSel");
 

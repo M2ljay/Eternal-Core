@@ -20,7 +20,7 @@ function load(file, stubs = {}, globals = {}) {
     if (name in stubs) return stubs[name];
     const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreStarfield": "coreStarfield.ts",
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
-      "./coreFullHeight": "coreFullHeight.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts" }[name];
+      "./coreFullHeight": "coreFullHeight.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts" }[name];
     if (local) return load(local);
     return {};
   };
@@ -122,7 +122,8 @@ function checkSheet(sheet) {
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) for (const part of value.replace(" !important", "").split(",")) assert.doesNotMatch(part.trim(), /^inset \S+ \S+ [1-9]/, `no blur: ${value}`);
   assert.match(css, /inset 3px 0 0 #D7263D/, "focused Steam menu row: crimson left bar");
   assert.match(css, /_23IDiIFxX\._23IDiIFxX \._2w9TpItem\._2w9TpItem:is\(\.gpfocus/, "focus targets the menu's rows");
-  assert.match(css, /_1uLVHdot\._1uLVHdot\{[^}]*background-color:#D7263D/, "Home's active marker is crimson");
+  // 3.3.13: Steam's ActiveDot is not drawn (it stretched into a long crimson line); the focused row's bar marks a row.
+  assert.match(css, /_1uLVHdot\._1uLVHdot\{[^}]*display:none/, "Steam's active dot is not drawn");
   assert.match(css, /_3IconQ\._3IconQ\{[^}]*flex:0 0 32px/, "fixed-width icon cells");
   assert.match(css, /_2w9TpItem\._2w9TpItem\{[^}]*padding-left:24px[^}]*transform:none/, "one left inset, no drift");
   assert.match(css, /_FbsMain\._FbsMain\{[^}]*background-color:#000000/, "the MENU footer is black");

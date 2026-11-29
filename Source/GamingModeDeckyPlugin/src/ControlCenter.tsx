@@ -2,7 +2,7 @@ import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbDownload, TbChevronRight, TbMicrophone, TbHome, TbPhoto } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbDownload, TbMicrophone, TbHome, TbPhoto } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -72,7 +72,11 @@ function update(next: ControlPreferences, locale: string) {
     toaster.toast({ title: "Core", body: controlLocale(locale).saveError });
   });
 }
-// 3.3.12 (second pass, the QAMCore board as approved): Quick holds Display, Sound and Power (Sleep, Restart, Shut down and
+// 3.3.13 (the user's choice after the TV test): no Quick block. Its Display and Sound rows repeated the sections (the
+// same output, resolution, refresh, HDR and sound output controls are in Display & performance and Sound), and Power is
+// a section of its own after Display & performance: Sleep, Restart, Shut down and Core's Steam update card. Text wraps
+// anywhere (a long snapshot path never runs under the rail).
+// 3.3.12 (second pass, the QAMCore board as approved): Quick held Display, Sound and Power (Sleep, Restart, Shut down and
 // Core's Steam updates); Performance moved into "Display & performance" as Performance profile. The sections, in order:
 // Sound, Display & performance (Performance profile, the display, Frame timing, This game's graphics, NVIDIA or AMD,
 // whichever the PC has, Lossless Scaling), Controller (with the menu back buttons and trackpads), Voice, Home Assistant,
@@ -85,7 +89,7 @@ function update(next: ControlPreferences, locale: string) {
 // so are News and Club (Club lives on Home). Everything else the old tabs held is here.
 const css = `
 .ph-controls{width:100%;min-width:0;color:inherit;letter-spacing:0;padding:0 12px 24px}
-.ph-controls *{box-sizing:border-box;letter-spacing:0}
+.ph-controls *{box-sizing:border-box;letter-spacing:0;overflow-wrap:anywhere;min-width:0}
 .ph-controls [class*="PanelSection"]::after,.ph-controls [class*="Field"]::after,.ph-controls [class*="Field"]::before{display:none!important}
 .ph-controls [class*="PanelSection"],.ph-controls [class*="Field"]{border-top:0!important;border-bottom:0!important}
 .ph-controls hr,.ph-controls [role="separator"],.ph-controls [class*="FieldSeparator"],.ph-controls [class*="PanelSectionSeparator"],.ph-controls [class*="Divider"]:empty,.ph-controls [class*="divider"]:empty{display:none!important}
@@ -138,16 +142,6 @@ function MenuInputToggle({ label, hint }: { label: string; hint: string }) {
   return <ToggleField bottomSeparator="none" label={label} description={hint} checked={on} onChange={(value: boolean) => menuInputSetting.set(value)} />;
 }
 
-type QuickId = "display" | "sound" | "power";
-
-function QuickRow({ id, icon, title, value, open, onToggle, onboarding }: {
-  id: QuickId; icon: React.ReactNode; title: string; value?: string; open: boolean; onToggle: (id: QuickId) => void; onboarding?: string;
-}) {
-  return <DialogButton className="ph-quick-row" aria-expanded={open} onClick={() => onToggle(id)} data-playhub-onboarding={onboarding}>
-    {icon}<span>{title}</span><span className="ph-quick-value">{value ? <span>{value}</span> : null}<TbChevronRight /></span>
-  </DialogButton>;
-}
-
 // The group ids each old tab showed (the onboarding tour still names tabs; it is pointed at their groups).
 const groupFor = (tab: ControlTab): CoreGroup | undefined => TAB_GROUP[tab];
 
@@ -167,7 +161,6 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
     }
   }, [origin]);
   const [ready, setReady] = React.useState(loaded);
-  const [quick, setQuick] = React.useState<QuickId | undefined>();
   const copy = controlLocale(locale);
   const text = coreQamCopy(locale);
   const deckyHost = React.useSyncExternalStore(subscribeDeckyHost, getDeckyHostSnapshot);
@@ -194,7 +187,6 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
   const shown = showcasing ? (customizing ? "group/system" : groupFor(active)) : undefined;
   const isOpen = (group: CoreGroup) => group === shown || expanded.includes(group);
   const openGroup = (group: CoreGroup) => { if (!expanded.includes(group)) toggleSection(group); };
-  const toggleQuick = (id: QuickId) => setQuick(current => current === id ? undefined : id);
   const group = (id: CoreGroup, title: string, icon: React.ReactNode, children: React.ReactNode, onboarding?: string) =>
     <div className="ph-core-group" data-core-group={id} data-playhub-onboarding={origin === "qam" ? onboarding : undefined}>
       <ControlSection id={id} title={title} icon={icon} locale={locale} collapsed={!isOpen(id)} onToggle={toggleSection}>
@@ -215,22 +207,6 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
       <QuickSettingsContent page="core" locale={locale} expanded={expanded} onToggle={toggleSection} gameAppId={gameAppId} gamingMode={gamingMode}
         layout={parts => <>
           {parts.status}
-          <div className="ph-quick-label">{text.quick} · {text.alwaysOpen}</div>
-          <Focusable className="ph-quick" flow-children="column">
-            <QuickRow id="display" icon={<TbDeviceTv />} title={text.display} value={parts.quick.displayLabel} open={quick === "display"} onToggle={toggleQuick} />
-            {quick === "display" && <div className="ph-quick-panel">{parts.quick.display}</div>}
-            <QuickRow id="sound" icon={<TbVolume />} title={text.sound} value={parts.quick.soundLabel} open={quick === "sound"} onToggle={toggleQuick} />
-            {quick === "sound" && <div className="ph-quick-panel">{parts.quick.sound}</div>}
-            <QuickRow id="power" icon={<TbPower />} title={text.power} value={`${text.sleep} · ${text.restart} · ${text.steamUpdates}`} open={quick === "power"} onToggle={toggleQuick} />
-            {quick === "power" && <div className="ph-quick-panel">
-              <Focusable className="ph-power-actions" flow-children="row">
-                <DialogButton onClick={powerAction("SuspendPC")}>{text.sleep}</DialogButton>
-                <DialogButton onClick={powerAction("RestartPC")}>{text.restart}</DialogButton>
-                <DialogButton onClick={powerAction("ShutdownPC")}>{text.shutDown}</DialogButton>
-              </Focusable>
-              {steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
-            </div>}
-          </Focusable>
           {group("group/sound", text.sound, <TbVolume />, <>{parts.sections.mixer}{parts.sections.devices}</>, "performance")}
           {group("group/display", text.displayPerformance, <TbDeviceTv />, <>
             <ControlSection id="performance-profile" title={text.performanceProfile} icon={<TbBolt />} locale={locale}
@@ -245,6 +221,16 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             {parts.sections.radeon}
             {parts.sections.lossless}
           </>, "audio")}
+          {/* 3.3.13: Power is a section of its own (it was the Quick block's third row): Steam's Sleep, Restart and Shut
+              down, then Core's Steam update card. */}
+          {group("group/power", text.power, <TbPower />, <>
+            <Focusable className="ph-power-actions" flow-children="row">
+              <DialogButton onClick={powerAction("SuspendPC")}>{text.sleep}</DialogButton>
+              <DialogButton onClick={powerAction("RestartPC")}>{text.restart}</DialogButton>
+              <DialogButton onClick={powerAction("ShutdownPC")}>{text.shutDown}</DialogButton>
+            </Focusable>
+            {steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
+          </>)}
           {group("group/controller", text.controller, <TbDeviceGamepad2 />, <>
             {controller}
             <MenuInputToggle label={text.menuInput} hint={text.menuInputHint} />

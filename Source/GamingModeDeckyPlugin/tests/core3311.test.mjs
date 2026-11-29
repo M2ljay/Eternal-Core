@@ -161,8 +161,8 @@ test("the Steam menu and Quick Access reach the top edge: their placeholders los
   const rule = sheet.css.split("\n").find(line => line.startsWith("/* panels-full-height */")) ?? "";
   // 3.3.12: only while its own switch is on (the html attribute coreUi.ts sets from fullPanelsSetting, off by default).
   // 3.3.12: the top edge only; the footer band below stays free (Steam's own bottom inset is kept).
-  assert.match(rule, /^\/\* panels-full-height \*\/html\[data-core-ui\]\[data-core-full-panels\] \._QVP\._QVP:not\(#core-ui-boost\),html\[data-core-ui\]\[data-core-full-panels\] \._MVP\._MVP:not\(#core-ui-boost\)\{top:0 !important;max-height:none !important\}/);
-  assert.doesNotMatch(rule, /bottom:0/);
+  assert.match(rule, /^\/\* panels-full-height \*\/html\[data-core-ui\]\[data-core-full-panels\] \._QVP\._QVP:not\(#core-ui-boost\),html\[data-core-ui\]\[data-core-full-panels\] \._MVP\._MVP:not\(#core-ui-boost\)\{top:0 !important;bottom:0 !important;max-height:none !important\}/);
+  // 3.3.13: top to bottom again (the user's choice); the footer's hints hide while a panel is open (core3313.test.mjs).
   assert.match(rule, /\[data-core-full-panels\] \._QM\._QM:not\(#core-ui-boost\)\[data-core-qam-full\]\{padding-top:40px/, "a top safe area only once the window is full height");
   const setting = load("coreUiSetting.ts");
   const store = new Map();

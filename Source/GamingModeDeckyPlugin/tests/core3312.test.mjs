@@ -56,9 +56,8 @@ test("1. the footer has no edge line, and the full-height panels stop at the foo
   assert.match(footer, /_FtB\._FtB:not\(#core-ui-boost\)::before,/);
   assert.match(part(sheet.css, "chrome-footer-opaque"), /_FtO\._FtO:not\(#core-ui-boost\)\{[^}]*border-top:0 !important/, "Steam's opaque footer too");
   const full = part(sheet.css, "panels-full-height");
-  assert.match(full, /\{top:0 !important;max-height:none !important\}/);
-  assert.doesNotMatch(full, /bottom:/, "Steam's own bottom inset stays: the popups never cover the footer's hints");
-  assert.match(source("coreUiStyles.ts"), /footer cannot be raised over a popup/, "why the band is reserved instead of raising the footer");
+  // 3.3.13 (the user's choice): top to bottom again; the footer's hints hide while a panel is open (core3313.test.mjs).
+  assert.match(full, /\{top:0 !important;bottom:0 !important;max-height:none !important\}/);
 });
 
 // ---- 2. The Steam menu: no blank row, Friends & Chat hidden even when Discord's registry drew the menu ----
@@ -103,8 +102,10 @@ test("3. power items are told by Steam's localization tokens, never their text",
   assert.equal(power.powerItemKind("#Quit_Sleep"), "sleep");
   assert.equal(power.powerItemKind("#Quit_Shutdown"), "shutdown");
   assert.equal(power.powerItemKind("#Power_TurnOff"), "shutdown");
-  for (const other of ["#Quit_ExitBigPicture", "#Quit_ExitSteam", "#Quit_RestartSteam", "#Quit_ChangeAccount", "#Quit_SignOut", "#Quit_Minimize", "#Button_Cancel", "", undefined])
-    assert.equal(power.powerItemKind(other), undefined, String(other));
+  // 3.3.13: Steam's own client items are positively identified ("steam", left out); anything else is not recognised.
+  for (const steam of ["#Quit_ExitBigPicture", "#Quit_ExitSteam", "#Quit_RestartSteam", "#Quit_ChangeAccount", "#Quit_SignOut", "#Quit_Minimize"])
+    assert.equal(power.powerItemKind(steam), "steam", steam);
+  for (const other of ["#Button_Cancel", "", undefined]) assert.equal(power.powerItemKind(other), undefined, String(other));
 });
 
 test("3. the power menu is Sleep, Restart System, Turn Off System and Switch to Desktop Mode; the rest is left out", () => {
@@ -119,23 +120,25 @@ test("3. the power menu is Sleep, Restart System, Turn Off System and Switch to 
   const menu = fakeReact.createElement("Menu", { label: "Power", children: list });
   const out = power.trimPowerTree(menu, "Sleep", fakeDfl.MenuItem);
   const kids = out.props.children;
-  assert.equal(kids.length, 6, "sleep, restart, turn off, a separator, desktop, the marker");
+  // 3.3.13: Steam's order is kept for what stays; the unrecognised Cancel stays (only positively identified items go).
+  assert.equal(kids.length, 7, "sleep, turn off, restart, cancel, a separator, desktop, the marker");
   assert.equal(kids[0].type, fakeDfl.MenuItem); assert.equal(kids[0].props.children, "Sleep", "Suspend System renamed");
   assert.equal(kids[0].props.onSelected(), "#Power_Suspend", "with Steam's own action");
-  assert.equal(kids[1].props.strDisplayNameLocToken, "#Quit_Restart");
-  assert.equal(kids[2].props.strDisplayNameLocToken, "#Quit_Shutdown");
-  assert.equal(kids[3].type, "Separator");
-  assert.equal(kids[4].key, "playhub-restart-desktop");
-  assert.equal(kids[5].props[power.POWER_MENU_MARKER], "1", "the marker Core UI styles the menu by");
-  assert.equal(kids[5].props.style.display, "none");
+  assert.equal(kids[1].props.strDisplayNameLocToken, "#Quit_Shutdown");
+  assert.equal(kids[2].props.strDisplayNameLocToken, "#Quit_Restart");
+  assert.equal(kids[3].props.children, "Cancel");
+  assert.equal(kids[4].type, "Separator");
+  assert.equal(kids[5].key, "playhub-restart-desktop");
+  assert.equal(kids[6].props[power.POWER_MENU_MARKER], "1", "the marker Core UI styles the menu by");
+  assert.equal(kids[6].props.style.display, "none");
   assert.equal(styles.CORE_POWER_MENU_ATTRIBUTE, power.POWER_MENU_MARKER);
 });
 
-test("3. when Restart or Turn Off is not found, the power menu stays exactly as Steam drew it", () => {
+test("3. (3.3.13) anything not recognised stays; only Steam's own client items go", () => {
   const list = [item("#Power_Suspend"), item("#Something_New"), item("#Quit_ExitSteam")];
-  assert.equal(power.trimPowerItems(list, "Sleep", fakeDfl.MenuItem), list);
-  const menu = fakeReact.createElement("Menu", { children: [item("#Quit_Restart"), item("#Quit_ExitSteam")] });
-  assert.equal(power.trimPowerTree(menu, "Sleep", fakeDfl.MenuItem).props.children.length, 2, "no Turn Off: untouched");
+  const out = power.trimPowerItems(list, "Sleep", fakeDfl.MenuItem);
+  assert.equal(JSON.stringify(out.slice(0, 2).map(entry => entry.props.children ?? entry.props.strDisplayNameLocToken)), JSON.stringify(["Sleep", "#Something_New"]), "the unknown item stays; Exit Steam goes");
+  assert.equal(out.length, 3, "Sleep, the unknown item and the marker");
   // A Suspend item without an action keeps Steam's own label rather than lose its action.
   const quiet = power.trimPowerItems([item("#Power_Suspend", { onSelected: undefined }), item("#Quit_Shutdown"), item("#Quit_Restart")], "Sleep", fakeDfl.MenuItem);
   assert.equal(quiet[0].props.strDisplayNameLocToken, "#Power_Suspend");
@@ -222,8 +225,8 @@ test("4. the stylesheet hides marked rows; Core UI off removes the marks; Core's
   assert.equal(sheet.dom.field, "._GdField");
   assert.equal(sheet.dom.settingsPage, "._SPagedSettingDialog_ContentColumn,._SPagedSettingsDialog_PageContent,._SResponsiveActivePage,._SPagedSettingsDialog");
   const ui = source("coreUi.ts");
-  assert.match(ui, /hideSteamUpdaterRows\(doc, dom\.settingsPage, dom\.field\)/);
-  assert.match(ui, /CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE\]\) \{/, "teardown removes the marks");
+  assert.match(ui, /hideSteamUpdaterRows\(doc, dom\.settingsPage, dom\.field, route === "settings" \? "\[data-react-nav-root\]" : undefined\)/);
+  assert.match(ui, /CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE\]\) \{/, "teardown removes the marks");
   assert.doesNotMatch(source("SteamUpdateCard.tsx"), /data-core-steam-updater/);
 });
 
@@ -259,7 +262,8 @@ test("6. Home: the row back at 3.3.10's place and size; screen one ends so the t
   assert.deepEqual([R.gameFocusedVh, R.gameVh, R.consoleFocusedVh, R.consoleVh, R.aboveFooterVh], [28.9, 25.2, 20.8, 17.7, 2.6], "3.3.10's row");
   // The tab row (58 px) is centred on the footer band (42 px): its middle 29 px above the cut, the band's 21 px above the bottom.
   assert.equal(758 - pages.HOME_SCREEN_CUT_PX + R.tabsPx / 2, 758 - R.footerPx / 2);
-  assert.equal(pages.HOME_ROW_BOTTOM_CSS, "calc(-8px + 2.6vh)", "62 px from the bottom of the screen on the TV, as in 3.3.10");
+  // 3.3.13: the cut is measured on the TV (--core-home-cut); the row's distance from the bottom does not depend on it.
+  assert.equal(pages.HOME_ROW_BOTTOM_CSS, "calc(42px - var(--core-home-cut, 50px) + 2.6vh)", "62 px from the bottom of the screen on the TV, as in 3.3.10");
   assert.equal(Math.round(-8 + 2.6 * 758 / 100) + pages.HOME_SCREEN_CUT_PX, pages.rowSizes(1348, 758).bottom);
   const tv = pages.rowSizes(1348, 758);
   assert.ok(758 - tv.bottom < 758 - pages.HOME_SCREEN_CUT_PX, "the row ends above screen two's tab row");
@@ -276,13 +280,11 @@ test("7. Steam's game menu opens only for an overview it can read; a missing per
   assert.equal(menu.gameMenuReady({ appid: 10 }), "", "an overview without these fields (older shape) is left to Steam");
   assert.equal(menu.gameMenuReady(undefined), "no-overview");
   assert.equal(menu.gameMenuReady({ appid: 0 }), "no-appid");
-  assert.equal(menu.gameMenuReady({ appid: 10, per_client_data: [] }), "no-client-data");
-  assert.equal(menu.gameMenuReady({ appid: 10, per_client_data: [{ clientid: "0" }] }), "client-without-status");
-  assert.equal(menu.gameMenuReady({ appid: 10, per_client_data: [client], selected_per_client_data: undefined }), "no-selected-per-client-data", "the crash: display_status of undefined");
-  const throwing = { appid: 10, per_client_data: [client], get local_per_client_data() { throw new Error("x"); } };
-  assert.equal(menu.gameMenuReady(throwing), "no-local-per-client-data");
+  // 3.3.13 (TV: no Steam game opened the menu): per-client records are noted, never a refusal; the boundary guards.
+  assert.equal(menu.gameMenuReady({ appid: 10, per_client_data: [] }), "");
+  assert.deepEqual([...menu.gameMenuNotes({ appid: 10, per_client_data: [] })], ["no-client-data", "no-selected-per-client-data", "no-local-per-client-data"]);
   function SteamMenu() {}
-  assert.equal(menu.gameMenuElement(SteamMenu, { appid: 10, per_client_data: [] }), undefined, "not shown at all");
+  assert.equal(menu.gameMenuElement(SteamMenu, { appid: 0 }), undefined, "no app id: not shown at all");
 });
 
 test("7. Steam's menu renders inside a boundary: a throw closes the menu, never Steam's whole UI", () => {

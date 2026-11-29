@@ -4,7 +4,8 @@ export type ControlTab = typeof CONTROL_TABS[number];
 // 3.3.11: Quick Access > Core is one list. Its collapsible groups (CORE_GROUPS) are sections too, so their open state is
 // kept the same way; "news" and "daily-history" stay valid ids (old settings load) though the list no longer shows them.
 // 3.3.12 (second pass): Voice and Home Assistant are groups of their own; the order is the list's (ControlCenter.tsx).
-export const CORE_GROUPS = ["group/sound", "group/display", "group/controller", "group/voice", "group/home-assistant", "group/downloads", "group/look", "group/system"] as const;
+// 3.3.13: Power is a group of its own (after Display & performance), replacing the Quick block.
+export const CORE_GROUPS = ["group/sound", "group/display", "group/power", "group/controller", "group/voice", "group/home-assistant", "group/downloads", "group/look", "group/system"] as const;
 export type CoreGroup = typeof CORE_GROUPS[number];
 export const CONTROL_SECTION_IDS = ["topbar-date", "device", "device/details", "news", "daily-history", "measurement", "display", "mixer", "devices", "power", "game", "shaders", "nvidia", "radeon", "lossless", "agent",
   // 3.3.12 (second pass): Display & performance's Performance profile and This game's graphics.

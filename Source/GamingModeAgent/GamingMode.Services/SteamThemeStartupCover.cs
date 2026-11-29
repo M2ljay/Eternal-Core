@@ -40,6 +40,11 @@ internal sealed class SteamThemeStartupCover : IDisposable
     // something is missing it closes the curtain and hands the reason to onStall (Core's notice). It never touches Steam.
     private readonly long _created = Environment.TickCount64;
     private int _stallDone;
+    // 3.3.13: Core's plugin answered (its first heartbeat reached the agent): the curtain lifts as soon as Big Picture is
+    // on screen and the curtain's minimum time has passed (StartupCurtainLift), instead of waiting for the 45 s fallback.
+    private int _pluginAnswered;
+    private readonly int _minimumMs;
+    internal void PluginAnswered() => Interlocked.Exchange(ref _pluginAnswered, 1);
     internal void WatchForStall(Func<StartupStallProbe> probe, Action<StartupStallReason, StartupStallProbe> onStall)
     {
         _ = Task.Run(async () =>
@@ -77,6 +82,7 @@ internal sealed class SteamThemeStartupCover : IDisposable
         _allowColdBootDesktop = coldBoot;
         _desktopShell = settlingDeliveredExit || coldBoot ? CaptureDesktopShell() : null;
         _policy = new(Environment.TickCount64, minimumMs, timeoutMs, configuredBoot: coldBoot);
+        _minimumMs = Math.Max(0, minimumMs);
         BindClient();
         var existing = FindMain();
         _monitor = MonitorFromWindow(existing?.Window ?? _originHandle, 2);
@@ -121,6 +127,12 @@ internal sealed class SteamThemeStartupCover : IDisposable
                 lock (_sync)
                     result = _policy.Observe(Environment.TickCount64, IsOriginForeground(), allowed, exact && _main == main && _main is not null,
                         clientCurrent, !_contextChanged, fullscreen, receipt);
+                if (result == SteamThemeStartupResult.Waiting && StartupCurtainLift.ShouldLift(Volatile.Read(ref _pluginAnswered) != 0,
+                        main is not null && fullscreen, TimeSpan.FromMilliseconds(Environment.TickCount64 - _created), TimeSpan.FromMilliseconds(_minimumMs)))
+                {
+                    result = SteamThemeStartupResult.Ready;
+                    _logger.Info("Startup curtain: Core's plugin answered and Big Picture is up.");
+                }
                 if (result != SteamThemeStartupResult.Waiting)
                 {
                     Interlocked.Exchange(ref _stallDone, 1);

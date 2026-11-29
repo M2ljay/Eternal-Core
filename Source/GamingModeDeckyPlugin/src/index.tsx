@@ -66,6 +66,11 @@ import { toggleCoreMenu } from "./coreMenuKey";
 import { jarvisRelease } from "./jarvisCombos";
 import { installCoreUi, steamUiDocuments } from "./coreUi";
 import { installCoreGamePage } from "./coreGamePage";
+import { CoreCollectionPage } from "./coreCollectionPage";
+import { CORE_COLLECTION_ROUTE } from "./coreConsoles";
+import { coreNote, coreNotes } from "./coreNotes";
+import { installConfiguratorReturn } from "./coreConfiguratorReturn";
+import { STEAM_MENU_ITEMS_KEY } from "./StoreDigitalMenuRegistry";
 import { humanToastBody } from "./coreToasts";
 import { CORE_UI_STYLE_ID } from "./coreUiStyles";
 import { createSnapshotProbe, setCoreUiSnapshotControl } from "./coreUiSnapshot";
@@ -1236,6 +1241,9 @@ export default definePlugin(() => {
         cssLoader: { loaded: !!cssLoaderName((window as any).DeckyPluginLoader?.deckyState?.publicState?.()), legacy: legacyThemes.report(),
           styleTags: steamUiDocuments(window, (DFL as any).Router).map(doc => { try { return doc.head.querySelectorAll("style").length; } catch { return 0; } }) },
         settings: { coreUi: coreUiSetting.get() },
+        // 3.3.13: what Core noted (power menu tokens, game menu refusals, the Settings guard) and the Steam menu's items.
+        notes: coreNotes(),
+        steamMenuItems: (window as any)[STEAM_MENU_ITEMS_KEY],
       }),
       write: json => controlCall<[string], any>("save_core_ui_snapshot", json),
       log: message => console.info(message),
@@ -1259,6 +1267,8 @@ export default definePlugin(() => {
   const stopStoreLibraryUi = installOptionalHook("Store game actions", () => installStoreLibrarySteamUi(() => currentLocale));
   // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
   const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
+  // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
+  const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
   const stopUpdateNotice = installOptionalHook("Update notice", () => installPlayhubUpdateNotice({
     main: () => {
       const steam = (window as any).SteamUIStore;
@@ -1508,6 +1518,12 @@ export default definePlugin(() => {
   } catch (error) {
     console.warn("Playhub Plugin Store: rotta non aggiunta", error);
   }
+  // 3.3.13: Core's own collection page (Home's Consoles row while TabMaster replaces Steam's Library tabs).
+  try {
+    routerHook?.addRoute?.(CORE_COLLECTION_ROUTE, (props: any) => <CoreCollectionPage {...props} />, { exact: true });
+  } catch (error) {
+    console.warn("Core collection page: route not added", error);
+  }
   try {
     routerHook?.addRoute?.(JARVIS_ROUTE, () => <JarvisPage locale={() => currentLocale} />, { exact: true });
   } catch (error) {
@@ -1521,7 +1537,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
-        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopStoreLibrary,
+        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopStoreLibrary,
         stopUpdateNotice,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
@@ -1551,6 +1567,7 @@ export default definePlugin(() => {
       } catch (error) {
         console.warn("Core Jarvis: route not removed", error);
       }
+      try { routerHook?.removeRoute?.(CORE_COLLECTION_ROUTE); } catch { /* Gone. */ }
     },
   };
 });

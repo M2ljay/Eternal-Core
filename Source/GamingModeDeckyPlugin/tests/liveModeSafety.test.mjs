@@ -27,7 +27,8 @@ test("both login entry points cover Gaming startup before launching helpers", ()
   assert.ok(boot.indexOf("splashScreen.Show(") < boot.indexOf("manager.ApplyBootModeAsync("));
   const finish = boot.slice(boot.indexOf("finally"));
   assert.match(finish, /StartupForegroundGuard = null/);
-  assert.match(finish, /steamRunning && themedStartup is not null\)[\s\S]*await themedStartup.WaitAsync\(\);\s*else\s*splashScreen.CancelImmediately\(\);/);
+  // 3.3.13: the curtain is awaited after the HTTP listener starts (curtainPending; MarkIII.Tests Core3313Tests).
+  assert.match(finish, /steamRunning && themedStartup is not null\)[\s\S]*curtainPending = true;\s*else\s*splashScreen.CancelImmediately\(\);/);
   assert.doesNotMatch(finish, /TryFocusSteamWindow|SetForegroundWindow/);
 });
 

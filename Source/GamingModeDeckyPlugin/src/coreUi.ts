@@ -14,7 +14,7 @@
 import {
   CORE_UI_LIVE_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
-  CORE_STEAM_UPDATER_ATTRIBUTE, type CoreUiHost, type CoreUiSheet,
+  CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
 } from "./coreUiStyles";
 import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
@@ -22,10 +22,15 @@ import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield"
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
 import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./onboardingAnchors";
-import { installQamRail, measureQamVisible } from "./coreQamRail";
+import { installQamRail, measureQamVisible, widenQamPlaceholder } from "./coreQamRail";
 import { backToScreenOne } from "./coreHomePages";
 import { relabelContextMenus } from "./coreLabels";
-import { hideSteamUpdaterRows } from "./coreSteamSettingsGuard";
+import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
+import { coreNote } from "./coreNotes";
+import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, sideMenuName } from "./coreChromeState";
+import { jarvisMenuStore } from "./jarvisPresence";
+
+const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 
 function storage(): Storage | undefined {
   try { return typeof localStorage === "undefined" ? undefined : localStorage; } catch { return undefined; }
@@ -56,6 +61,9 @@ export type CoreUiDeps = {
   undecorate?: (doc: Document) => void;
   // 3.3.4: the snapshot's scheduler (coreUiSnapshot.ts), told about Steam's documents once a second.
   probe?: { tick(docs: Document[]): void };
+  // 3.3.13: Steam's route (the SharedJSContext's path) and which side menu is open (MenuStore: 1 menu, 2 Quick Access).
+  route?: () => string;
+  sideMenu?: () => unknown;
 };
 
 // What the Starfield is doing, for the TV checklist (window[Symbol.for("core.ui.diagnostics")]).
@@ -386,6 +394,7 @@ export function createCoreUi(deps: CoreUiDeps) {
   // 3.3.11: the Quick Access Menu takes the width of the part of its window that is on screen, so the rail (the
   // reversed row's last item) sits at the visible right edge (coreQamRail.ts, measureQamVisible).
   const qamSized = new Set<HTMLElement>();
+  let qamWidenTried = new WeakSet<object>();
   function sizeQam(docs: Document[], dom: CoreUiSheet["dom"]) {
     if (!dom.qamMenu) return;
     const menus: Array<{ doc: Document; element: HTMLElement }> = [];
@@ -399,6 +408,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         try {
           const width = Number(doc.defaultView?.innerWidth) || 0;
           const holder = doc.querySelector(dom.qamPlaceholder);
+          // 3.3.13: Quick Access a little wider (coreQamRail.ts, widenQamPlaceholder); a failed attempt is not retried.
+          if (holder && !qamWidenTried.has(holder)) { qamWidenTried.add(holder); try { widenQamPlaceholder(holder, edits); } catch { /* Steam's width. */ } }
           const rect = holder?.getBoundingClientRect();
           if (rect && rect.width > 0 && width > rect.left) { placeholderLeft = rect.left; hostWidth = width; hostHeight = Number(doc.defaultView?.innerHeight) || undefined; break; }
         } catch { /* Next document. */ }
@@ -643,6 +654,76 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const menu of menus) { try { keepBelowLogo(menu, dom.menuItem, CORE_MENU_LOGO_BAND, view, edits); } catch { /* Left as it is. */ } }
   }
 
+  // 3.3.13: Home's screen two tab names on the footer's hint line (coreChromeState.ts, homeCutFor). Measured only while
+  // screen one shows (the tab row in the lower part of the screen); written only when it changes.
+  function alignHomeTabs(doc: Document, dom: CoreUiSheet["dom"]) {
+    try {
+      const one = doc.querySelector("[data-core-home-one]");
+      if (!one || !dom.footer || !dom.tabRow) return;
+      const page = doc.querySelector("[data-core-home-tab]")?.closest(dom.tabbedPage || "[data-core-home-tab]");
+      const row = page?.querySelector(dom.tabRow);
+      const footer = doc.querySelector(dom.footer);
+      const height = Number(doc.defaultView?.innerHeight) || 0;
+      if (!row || !footer || !height) return;
+      const rowRect = row.getBoundingClientRect(), footerRect = footer.getBoundingClientRect();
+      if (rowRect.top < height * 0.6 || rowRect.top > height) return;
+      const style = doc.documentElement.style;
+      const current = Number.parseFloat(style.getPropertyValue(CORE_HOME_CUT_VAR)) || CORE_HOME_SCREEN_CUT_PX;
+      const next = homeCutFor(current, { top: footerRect.top, height: footerRect.height }, { top: rowRect.top, height: rowRect.height });
+      if (next !== undefined) style.setProperty(CORE_HOME_CUT_VAR, `${next}px`);
+    } catch { /* Home keeps its place. */ }
+  }
+
+  // 3.3.13 (item 23): Steam's pages Core has no rule for get the base look (coreChromeState.ts, needsFallback): on the
+  // full-screen documents (Big Picture's window, a game's overlay), the page's large opaque layers are marked and the
+  // stylesheet paints them black. Leaving such a page removes every mark.
+  function fallbackLook(doc: Document, route: string, screenWidth: number) {
+    try {
+      const path = String(read(() => deps.route?.()) ?? "");
+      const on = !!route && needsFallback(path);
+      const root = doc.documentElement;
+      if (!on) {
+        if (root.hasAttribute(CORE_FALLBACK_ATTRIBUTE)) {
+          root.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
+          for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`))) element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
+        }
+        return;
+      }
+      const width = Number(doc.defaultView?.innerWidth) || 0;
+      if (!screenWidth || width < screenWidth * 0.9) return;
+      if (root.getAttribute(CORE_FALLBACK_ATTRIBUTE) !== "1") { root.setAttribute(CORE_FALLBACK_ATTRIBUTE, "1"); coreNote("fallback-page", `[Core] Steam page with Core's base look only: ${routeName(path)}`); }
+      const view = doc.defaultView as any;
+      for (const page of Array.from(doc.querySelectorAll("[data-react-nav-root]")).slice(0, 2)) clearOpaqueLayers(page, view, { share: 0.08, limit: 400, depth: 9, attribute: FALLBACK_LAYER_ATTRIBUTE });
+    } catch { /* Steam's look stays. */ }
+  }
+
+  // 3.3.13 (item 21): the panels' wrappers that span the window (a game's overlay) are marked and left as Steam draws them.
+  function markWide(doc: Document, dom: CoreUiSheet["dom"], width: number) {
+    if (!dom.panelWrappers) return;
+    try {
+      for (const element of Array.from(doc.querySelectorAll(dom.panelWrappers)).slice(0, 8)) {
+        const wide = isWideWrapper(element.getBoundingClientRect().width, width);
+        if (wide && element.getAttribute(CORE_WIDE_ATTRIBUTE) !== "1") element.setAttribute(CORE_WIDE_ATTRIBUTE, "1");
+        else if (!wide && element.hasAttribute(CORE_WIDE_ATTRIBUTE)) element.removeAttribute(CORE_WIDE_ATTRIBUTE);
+      }
+    } catch { /* Left as it is. */ }
+  }
+
+  // 3.3.13: data-core-side-open while the Steam menu or Quick Access is open, on every Steam document (the footer's
+  // hints hide under the full-height panels). Every 150 ms; nothing is written unless it changed.
+  let sideOpen = "";
+  function watchSideMenu() {
+    if (disposed || !deps.setting.get()) return;
+    const now = sideMenuName(read(() => deps.sideMenu?.()));
+    if (now === sideOpen) return;
+    sideOpen = now;
+    let docs: Document[] = [];
+    try { docs = deps.documents(); } catch { docs = []; }
+    for (const doc of docs) {
+      try { if (now) doc.documentElement.setAttribute(CORE_SIDE_OPEN_ATTRIBUTE, now); else doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE); } catch { /* Next document. */ }
+    }
+  }
+
   function sync() {
     if (disposed) return;
     if (!deps.setting.get()) { teardown(); return; }
@@ -674,6 +755,13 @@ export function createCoreUi(deps: CoreUiDeps) {
         // only when a stylesheet actually follows it.
         if (laterStylesheet(style)) { doc.head.appendChild(style); diagnostics.restyled++; }
         if (doc.documentElement.getAttribute(CORE_UI_ATTRIBUTE) !== "1") doc.documentElement.setAttribute(CORE_UI_ATTRIBUTE, "1");
+        // 3.3.13: Steam's route on every document (coreChromeState.ts), for Settings' rules and the snapshot.
+        let route = "";
+        try {
+          route = routeHead(read(() => deps.route?.()));
+          if (route) { if (doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) !== route) doc.documentElement.setAttribute(CORE_ROUTE_ATTRIBUTE, route); }
+          else if (doc.documentElement.hasAttribute(CORE_ROUTE_ATTRIBUTE)) doc.documentElement.removeAttribute(CORE_ROUTE_ATTRIBUTE);
+        } catch { route = ""; }
         // 3.3.12: the full-height Steam menu and Quick Access only while their own switch is on.
         const fullPanels = fullPanelsSetting.get();
         const fullNow = doc.documentElement.getAttribute(CORE_FULL_PANELS_ATTRIBUTE) === "1";
@@ -686,10 +774,17 @@ export function createCoreUi(deps: CoreUiDeps) {
         lastDom = dom;
         relabelContextMenus(doc, dom.contextMenu);
         // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
-        try { hideSteamUpdaterRows(doc, dom.settingsPage, dom.field); } catch { /* Settings stays as Steam draws it. */ }
+        // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
+        try {
+          const marked = hideSteamUpdaterRows(doc, dom.settingsPage, dom.field, route === "settings" ? "[data-react-nav-root]" : undefined);
+          if (route === "settings") { const scan = lastUpdaterScan(); coreNote("settings-guard", `[Core] Settings guard: ${scan.roots} page(s), ${scan.controls} control(s), ${marked} updater row(s) hidden; page by ${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "class map" : "route"}`); }
+        } catch { /* Settings stays as Steam draws it. */ }
         tagChrome(doc, dom);
         watchScroll(doc, dom);
         watchHomeScreens(doc, dom);
+        alignHomeTabs(doc, dom);
+        markWide(doc, dom, screenWidth);
+        fallbackLook(doc, route, screenWidth);
         watchQamRail(doc);
         reserveLogo(doc, dom);
         try { deps.decorate?.(doc, dom); } catch { /* The Library keeps Steam's look. */ }
@@ -732,6 +827,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     try { fullHeight.releaseAll(); } catch {}
     for (const element of [...qamSized]) unsizeQam(element);
     edits.restoreAll();
+    qamWidenTried = new WeakSet<object>();
+    sideOpen = "";
     for (const element of chromes) { try { element.removeAttribute(CORE_UI_CHROME_ATTRIBUTE); element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE); } catch {} }
     chromes.clear();
     for (const [doc, style] of styles) {
@@ -740,7 +837,12 @@ export function createCoreUi(deps: CoreUiDeps) {
       try {
         doc.documentElement.removeAttribute(CORE_UI_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
-        for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE]) {
+        doc.documentElement.removeAttribute(CORE_ROUTE_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
+        for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`))) element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
+        try { doc.documentElement.style?.removeProperty?.(CORE_HOME_CUT_VAR); } catch { /* No inline style. */ }
+        for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE]) {
           for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         }
       } catch {}
@@ -752,6 +854,7 @@ export function createCoreUi(deps: CoreUiDeps) {
 
   const unsubscribe = deps.setting.subscribe(sync);
   timer = deps.every.start(sync, 1000);
+  const sideTimer = deps.every.start(watchSideMenu, 150);
   sync();
   return {
     sync,
@@ -764,6 +867,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       unsubscribe();
       unsubscribeOrb();
       try { deps.every.stop(timer); } catch {}
+      try { deps.every.stop(sideTimer); } catch {}
       teardown();
       disposed = true;
     },
@@ -864,6 +968,11 @@ export function installCoreUi(options: {
     log: message => console.info(message),
     orb: options.orb,
     pinPrompts: () => pinControllerPrompts(host, promptsMemory(storage()), message => console.info(message)),
+    route: () => String(host.location?.pathname ?? ""),
+    sideMenu: () => {
+      const running = Number(host.SteamUIStore?.MainRunningAppID ?? options.ui?.Router?.MainRunningAppID ?? 0) > 0;
+      return jarvisMenuStore(host.SteamUIStore?.WindowStore ?? options.ui?.Router?.WindowStore, running ? 1 : 0)?.GetOpenSideMenu?.();
+    },
   });
   try { host[Symbol.for("core.ui.diagnostics")] = runtime.diagnostics; } catch { /* Diagnostics are optional. */ }
   // 3.3.12: Core's resolved class maps for cooperating plugins (Forge reads them for screen two): each key holds every
