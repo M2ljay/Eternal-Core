@@ -72,7 +72,7 @@ test("invalid apps and unavailable navigation cannot change the return backstack
 const installedSteamSource = [process.env.PLAYHUB_STEAM_UI_SOURCE,
   "C:/Program Files (x86)/Steam/steamui/sp.js", "C:/Program Files/Steam/steamui/sp.js"]
   .find(path => typeof path === "string" && fs.existsSync(path));
-test("installed Steam Navigate applies the same production return policy without losing Back", { skip: !installedSteamSource }, () => {
+test("installed Steam Navigate applies the same production return policy without losing Back", { skip: !installedSteamSource && "needs the installed Steam client source (steamui/sp.js); set PLAYHUB_STEAM_UI_SOURCE to run" }, () => {
   const steam = fs.readFileSync(installedSteamSource, "utf8");
   // Execute only this small local Valve method against inert history objects;
   // never evaluate the Steam bundle or interact with a Steam browser/process.

@@ -113,7 +113,7 @@ test("disconnect and same-model reconnect release only the existing menu lease",
 
 const steamSourcePath = process.env.PLAYHUB_STEAM_UI_SOURCE ?? "C:/Program Files (x86)/Steam/steamui/sp.js";
 test("the installed Steam controller getters expose typed connected objects, not translated display names",
-  { skip: !fs.existsSync(steamSourcePath) }, () => {
+  { skip: !fs.existsSync(steamSourcePath) && "needs the installed Steam client source (steamui/sp.js); set PLAYHUB_STEAM_UI_SOURCE to run" }, () => {
     const native = fs.readFileSync(steamSourcePath, "utf8");
     const typeGetter = native.match(/GetControllerTypeString\(([\w$]+)\)\{return O\[\1\]\?\?O\[a\.([\w$]+)\]\}/)?.[0];
     const connectedGetter = native.match(/GetControllers\(\)\{return this\.m_controllerList\}/)?.[0];

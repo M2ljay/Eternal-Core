@@ -44,7 +44,7 @@ test("Audio and Video section names stay separate for twelve locales and Steam a
   assert.match(source, /\[local.audio\]: \["performance", "audio"\], \[local.display\]: \["audio", "display"\]/);
 });
 
-test("hash-only native Controller structure retains full width, native padding and label alignment", { skip: process.env.PLAYHUB_BROWSER_QA !== "1" }, async () => {
+test("hash-only native Controller structure retains full width, native padding and label alignment", { skip: process.env.PLAYHUB_BROWSER_QA !== "1" && "Set PLAYHUB_BROWSER_QA=1 for isolated Chromium geometry" }, async () => {
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch({ executablePath: process.env.PLAYHUB_CHROMIUM_PATH, headless: true });
   const css = source.match(/<style>\{`([\s\S]*?)`\}<\/style>/)[1];

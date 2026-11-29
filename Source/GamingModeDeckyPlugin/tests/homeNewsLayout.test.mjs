@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const source=fs.readFileSync(new URL('../src/HomeNews.tsx',import.meta.url),'utf8');
 const css=source.match(/const css = `([\s\S]*?)`;/)[1];
-test('news titles keep four whole lines and equal cards with broken artwork', {skip:process.env.PLAYHUB_BROWSER_QA!=='1'},async()=>{
+test('news titles keep four whole lines and equal cards with broken artwork', {skip:process.env.PLAYHUB_BROWSER_QA!=='1'&&'Set PLAYHUB_BROWSER_QA=1 with Playwright available for offline geometry QA'},async()=>{
  const {chromium}=require('playwright');
  const browser=await chromium.launch({executablePath:process.env.PLAYHUB_CHROMIUM_PATH,headless:true});
  try{

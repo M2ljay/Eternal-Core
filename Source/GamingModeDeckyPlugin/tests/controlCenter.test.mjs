@@ -89,7 +89,7 @@ test("panel copy covers all Playhub languages including Steam aliases", () => {
   }
   assert.equal(controlLocale("italian").customize, controlLocale("it").customize);
 });
-test("helper packaging executes its allowlist without copying caches or arbitrary drivers", { skip: process.platform !== "win32" }, () => {
+test("helper packaging executes its allowlist without copying caches or arbitrary drivers", { skip: process.platform !== "win32" && "Windows only: runs build-plugin.bat's helper allowlist in Windows PowerShell" }, () => {
   const build = fs.readFileSync(new URL("../build-plugin.bat", import.meta.url), "utf8");
   const block = build.split("rem ---------- helper payload allowlist ----------")[1].split("rem ---------- end helper payload allowlist ----------")[0];
   const command = block.split(/\r?\n/).filter(line => /^  "/.test(line)).map(line => line.slice(3, line.indexOf('"', 3))).join(" ");
