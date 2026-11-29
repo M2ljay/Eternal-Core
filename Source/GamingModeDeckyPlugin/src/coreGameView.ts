@@ -169,6 +169,59 @@ export function appendToRow(tree: any, classNames: string[], element: any): bool
   try { row.props.children = [...list, element]; return true; } catch { return false; }
 }
 
+// 3.3.14 (TV: the Favorite star could not be reached with the controller; on Steam's page it was not drawn at all in
+// the snapshot): the star goes FIRST in the AppButtons row (Steam's gamepad navigation follows the tree's order, not
+// CSS order, so 3.3.13's "order: -1" drew it first but reached it last), and the row is looked for below the play
+// section's own output too: on this client the row is drawn by a child component, so appendToRow never found it.
+// Answers "placed", "present" (already there), "deferred" (handed to a child component that draws the row) or "missing".
+const rowSlot: { classNames: string[]; element: any } = { classNames: [], element: undefined };
+const childWrappers = new WeakMap<any, any>();
+export const CORE_ROW_CHILD = Symbol.for("core.gameView.rowChild");
+export function prependToRow(tree: any, classNames: string[], element: any): "placed" | "present" | "missing" {
+  if (!classNames.length || !element) return "missing";
+  const row = findElement(tree, node => hasClassName(node, classNames));
+  if (!row?.props) return "missing";
+  const children = row.props.children;
+  const list = Array.isArray(children) ? children : children === undefined || children === null ? [] : [children];
+  if (list.some((child: any) => child?.key != null && child.key === element.key)) return "present";
+  try { row.props.children = [element, ...list]; return "placed"; } catch { return "missing"; }
+}
+function childWrapper(original: (...args: any[]) => any): any {
+  let wrapper = childWrappers.get(original);
+  if (wrapper) return wrapper;
+  wrapper = function CoreRowChild(this: any, props: any, ...rest: any[]) {
+    const out = original.call(this, props, ...rest);
+    try { if (rowSlot.element) prependToRow(out, rowSlot.classNames, rowSlot.element); } catch { /* Steam's row as it is. */ }
+    return out;
+  };
+  wrapper[CORE_ROW_CHILD] = original;
+  for (const key of ["displayName", "defaultProps"]) { try { if (original[key as keyof typeof original] !== undefined) wrapper[key] = (original as any)[key]; } catch { /* Not copied. */ } }
+  childWrappers.set(original, wrapper);
+  return wrapper;
+}
+export function placeInRow(tree: any, classNames: string[], element: any): "placed" | "present" | "deferred" | "missing" {
+  const direct = prependToRow(tree, classNames, element);
+  if (direct !== "missing") return direct;
+  rowSlot.classNames = classNames; rowSlot.element = element;
+  // Function components in this render's output (never class components): each is drawn through one wrapper per
+  // component (the same wrapper every render, so React keeps the subtree), which places the star in its own output.
+  let deferred = false;
+  const budget = { left: 400 };
+  const visit = (node: any) => {
+    if (!node || typeof node !== "object" || budget.left-- <= 0) return;
+    if (Array.isArray(node)) { node.forEach(visit); return; }
+    const type = node.type;
+    if (typeof type === "function" && !type.prototype?.isReactComponent) {
+      try { node.type = type[CORE_ROW_CHILD] ? type : childWrapper(type); deferred = true; } catch { /* Left alone. */ }
+    } else if (isMemo(type) && !type.type[CORE_ROW_CHILD] && !type.type.prototype?.isReactComponent) {
+      try { type.type = childWrapper(type.type); deferred = true; } catch { /* Left alone. */ }
+    } else if (isMemo(type)) deferred = true;
+    visit(node.props?.children);
+  };
+  visit(tree);
+  return deferred ? "deferred" : "missing";
+}
+
 // ---- Steam's Favorites ----
 
 function appsIn(collection: any): any[] {

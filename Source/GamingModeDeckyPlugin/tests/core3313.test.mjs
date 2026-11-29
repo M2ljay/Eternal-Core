@@ -215,7 +215,8 @@ test("6. the panels reach the bottom edge; the footer's hints hide while the Ste
   const css = part(styles.buildCoreUiCss({ footer: { BasicFooter: "_FtB", Opaque: "_FtO" }, quickaccess: { Menu: "_QM", Tab: "_QT", ViewPlaceholder: "_QVP", Tabs: "_QTs" },
     mainmenu: { Menu: "_MM", Item: "_MI", ViewPlaceholder: "_MVP" } }, {}).css, "panels-full-height");
   assert.match(css, /\{top:0 !important;bottom:0 !important;max-height:none !important\}/);
-  assert.match(css, /html\[data-core-ui\]\[data-core-full-panels\]\[data-core-side-open\] \._FtB\._FtB:not\(#core-ui-boost\)\{opacity:0 !important;pointer-events:none !important/);
+  // 3.3.14: the hints only (the footer's children), never the footer band (core3314.test.mjs).
+  assert.match(css, /html\[data-core-ui\]\[data-core-full-panels\]\[data-core-side-open\] \._FtB\._FtB:not\(#core-ui-boost\) > :not\(canvas\)\{opacity:0 !important;pointer-events:none !important/);
   const chrome = load("coreChromeState.ts");
   assert.equal(chrome.CORE_SIDE_OPEN_ATTRIBUTE, styles.CORE_SIDE_OPEN_ATTRIBUTE);
   assert.deepEqual([1, 2, 0, undefined, "x"].map(chrome.sideMenuName), ["menu", "qam", "", "", ""]);
@@ -321,9 +322,11 @@ test("16. the play bar: compact Play, a quiet stats line, the icons at the far r
   const css = part(styles.buildCoreUiCss({ appdetails: { AppDetailsContainer: "_AC", PlaySection: "_PS", ActionRow: "_AR", AppButtons: "_AB", ActionButtonAndStatusPanel: "_P" },
     playsection: { StatusAndStats: "_SS", CloudStatusLabel: "_CL" }, actionbutton: { PlayButtonContainer: "_PBC", PlayButton: "_PB" } }, {}).css, "game-actions");
   assert.match(css, /min-width:140px !important;width:auto !important;max-width:170px !important;padding-left:24px !important;padding-right:24px !important;flex:0 0 auto/);
-  assert.match(css, /_SS\._SS:not\(#core-ui-boost\)\{display:flex !important;align-items:center !important;gap:24px !important;[^}]*color:#9AA4AE !important;font-size:14px/);
+  // 3.3.14: Steam's own typography in the stats, Core's colours only (core3314.test.mjs).
+  assert.match(css, /_SS\._SS:not\(#core-ui-boost\)\{display:flex !important;align-items:center !important;gap:24px !important;[^}]*color:#C9D1D9 !important\}/);
   assert.match(css, /_AB\._AB:not\(#core-ui-boost\)[^{]*\{margin-left:auto !important;flex:0 0 auto !important;display:flex !important;gap:8px !important;justify-content:flex-end/);
-  assert.match(css, /\.core-favorite-btn\.core-favorite-btn\{order:-1 !important\}/, "the star leads the icon group");
+  // 3.3.14: the star leads the icon group in the tree (placeInRow), not by CSS order (core3314.test.mjs).
+  assert.doesNotMatch(css, /\.core-favorite-btn\.core-favorite-btn\{order:-1 !important\}/, "the star leads the icon group by the tree");
   assert.doesNotMatch(css, /24vw/);
   const view = load("coreGameView.ts");
   const L = view.CORE_PLAYBAR_LAYOUT, P = styles.CORE_PLAYBAR;
@@ -332,7 +335,9 @@ test("16. the play bar: compact Play, a quiet stats line, the icons at the far r
   assert.equal(L.icons.order.join(","), "favorite,cloud,controller,settings");
   assert.match(source("coreGamePage.tsx"), /playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,/);
   assert.equal(JSON.stringify(view.CORE_PLAY_BAR), JSON.stringify({ playMinWidth: 140, playMaxWidth: 170, playHeight: 48, statSeparator: "\u00B7", iconsAtEnd: true }), "the names The Collector win.38 reads");
-  assert.match(css, /_SS\._SS:not\(#core-ui-boost\) > \* \+ \*::before[^{]*\{content:"\\00B7" !important;color:#9AA4AE/, "one line: playtime · last played · achievements");
+  // 3.3.14: no "·" inside Steam's stat blocks (Steam's label over value); The Collector's own one-line stats keep the
+  // separator it reads from CORE_PLAY_BAR.
+  assert.doesNotMatch(css, /_SS\._SS:not\(#core-ui-boost\) > \* \+ \*::before/, "Steam's stat blocks as Steam draws them");
 });
 
 // ---- 19. Plugin icons in the Steam menu ----
@@ -370,7 +375,8 @@ test("21. a panel wrapper spanning the overlay is left as Steam draws it; Big Pi
     mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", Container: "_MC", mainMenuCloseDurationMS: "1" } }, {}).css;
   assert.match(part(css, "qam-panel"), /_QM\._QM:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{background-color:#000000/);
   assert.match(part(css, "qam-rail-right"), /_QM\._QM:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{display:flex !important;flex-direction:row-reverse/);
-  assert.match(part(css, "menu-panel"), /_MC\._MC:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{background-color:#000000/);
+  // 3.3.14: and never in Big Picture's main window (core3314.test.mjs, item 10).
+  assert.match(part(css, "menu-panel"), /_MC\._MC:not\(#core-ui-boost\):not\(\[data-core-wide\]\):not\(\[data-core-main-window\] \*\)\{background-color:#000000/);
   assert.match(source("coreUi.ts"), /markWide\(doc, dom, screenWidth\);/);
 });
 
@@ -459,7 +465,8 @@ test("11. the avatar's ring: the download arc, Jarvis's glow, the event hook and
   stop();
   assert.equal(root.hasAttribute("data-core-dl"), false); assert.equal(root.hasAttribute("data-core-battery-low"), false);
   const css = part(styles.buildCoreUiCss({ header: { Header: "_H", HeaderOpaque: "_HO" } }, {}).css, "avatar-ring");
-  assert.match(css, /_H\._H:not\(#core-ui-boost\) \.avatarHolder\{position:relative !important;border-radius:50% !important;outline:2px solid var\(--core-event-ring, #1A1D21\) !important/);
+  // 3.3.14: a fixed 32 px circle, the ring 2 px out (core3314.test.mjs, item 11).
+  assert.match(css, /_H\._H:not\(#core-ui-boost\) \.avatarHolder\{position:relative !important;width:32px !important;[^}]*border-radius:50% !important;[^}]*outline:2px solid var\(--core-event-ring, #1A1D21\) !important;outline-offset:2px/);
   assert.match(css, /:where\(\[data-core-dl\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\) \[data-core-avatar-arc\]\{display:block/);
   assert.doesNotMatch(css, /gradient/, "no gradients in Core's sheet");
   assert.equal(ring.arcDash(37.4), "37 100"); assert.equal(ring.arcDash(undefined), undefined);

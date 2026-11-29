@@ -13,8 +13,9 @@ const { Focusable, Navigation } = DFL as any;
 const host = (): any => window as any;
 
 const css = `
-.core-collection{position:relative;min-height:100vh;box-sizing:border-box;padding:72px 3.33vw 96px;background:#000;color:#C9D1D9;overflow:hidden}
+.core-collection{position:relative;height:100vh;box-sizing:border-box;background:#000;color:#C9D1D9;overflow:hidden}
 .core-collection>canvas{position:absolute;inset:0;z-index:0}
+.core-collection-scroll{position:absolute;inset:0;z-index:1;overflow-x:hidden;overflow-y:auto;box-sizing:border-box;padding:72px 3.33vw 96px;scroll-padding:72px 0 96px}
 .core-collection-head{position:relative;z-index:1;margin:0 0 20px;font-size:28px;font-weight:700;color:#FFFFFF}
 .core-collection-count{position:relative;z-index:1;margin:-12px 0 20px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-collection-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
@@ -60,9 +61,14 @@ export function CoreCollectionPage(props: any) {
   const id = collectionId(props);
   const data = React.useMemo(() => collectionGames(host().collectionStore, id), [id]);
   const games = data?.games ?? [];
+  // 3.3.14 (TV: after scrolling down a console's page, it could not be scrolled all the way back up): the page is its own
+  // scroll container (one screen tall, the stars fixed behind it), so Steam scrolls it and Core's first / last row
+  // reveal its top and bottom (coreUi.ts, CORE_SCROLL_AREAS). It used to grow past the screen inside Steam's clipped
+  // page, where only a focused tile's scroll-into-view moved it and the header above the first row never came back.
   return <div className="core-collection" data-core-collection={id}>
     <style>{css}</style>
     <CoreStars />
+    <div className="core-collection-scroll">
     <div className="core-collection-head">{data?.name || id}</div>
     <div className="core-collection-count">{games.length}</div>
     {games.length
@@ -70,5 +76,6 @@ export function CoreCollectionPage(props: any) {
         {games.map((game, index) => <Tile key={game.appid} appid={game.appid} name={game.name} autoFocus={index === 0} />)}
       </Focusable>
       : <div className="core-collection-empty">—</div>}
+    </div>
   </div>;
 }

@@ -73,7 +73,8 @@ test("additions: art after a 150 ms rest with a 250 ms crossfade, two neighbours
   assert.equal(pages.backToScreenOne(2, { inTwo: false, inTopRow: false }), false, "B on screen one stays Steam's");
   const runtime = source("coreUi.ts");
   assert.match(runtime, /doc\.addEventListener\("vgp_onbuttondown", back, true\)/);
-  assert.match(runtime, /if \(nowInOne\) \{ inOne = true; smoothScroll\(scroller, 0\); return; \}/, "the same scroll as going down");
+  // 3.3.14: the same scroll as going down, now settled after Steam's own scroll (core3314.test.mjs).
+  assert.match(runtime, /if \(nowInOne\) \{\s*inOne = true; smoothScroll\(scroller, 0\);\s*settleScroll\(scroller, 0,/, "the same scroll as going down");
 });
 
 test("the club's owned Game of the Week and Game of the Month lead the Consoles row, at most two, nothing when neither is owned", () => {

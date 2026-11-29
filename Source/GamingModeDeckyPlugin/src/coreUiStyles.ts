@@ -400,7 +400,8 @@ export const CORE_UI_TARGETS: Record<string, string[]> = {
   // 3.3.13 (item 17): Steam's controller configurator, for the snapshot (overlay-configurator styles it when its maps are found).
   configurator: ["{configurator.ControllerConfiguratorMain}", "{overlay.ControllerConfiguratorWrapper}", "{configsummary.ControllerConfiguratorSummary}"],
   // 3.3.13 (item 23): a Steam page Core styles only with the fallback look, for the snapshot.
-  fallbackPage: ["html[data-core-fallback] [data-react-nav-root]"],
+  // 3.3.14: the page itself, not Home's nav root (it stays mounted under Settings and was recorded instead in 161749).
+  fallbackPage: ["html[data-core-fallback] [data-react-nav-root]:not({gamepadui.BasicHome})", "html[data-core-fallback] [data-react-nav-root]"],
   settingsRoute: ['html[data-core-route="settings"] [data-react-nav-root]', 'html[data-core-route="settings"] body'],
   // 3.3.12 (second pass): the Discord plugin's page; Steam's notification rows and toasts; Core's game view parts.
   assemblePage: [".assemble-core-page"],
@@ -454,6 +455,26 @@ const SOLID_BLACK = { "background-color": C.black, "background-image": "none", "
 export const CORE_WIDE_ATTRIBUTE = "data-core-wide";
 const NOT_WIDE = `:not([${CORE_WIDE_ATTRIBUTE}])`;
 export const WIDE_SHARE = 0.75;
+// 3.3.14: on the document of Big Picture's main window (as wide as the screen), set by coreUi.ts.
+export const CORE_MAIN_WINDOW_ATTRIBUTE = "data-core-main-window";
+export const MAIN_WINDOW_SHARE = 0.9;
+export function isMainWindow(width: number, screenWidth: number): boolean { return screenWidth > 0 && width >= screenWidth * MAIN_WINDOW_SHARE; }
+// 3.3.14 (item 8): a document whose title is Steam's Quick Access window (QuickAccess, QuickAccess_uid2...): Steam gives
+// it a header only while a game runs. The top bar's date leaves that header on exactly this test (main.py,
+// _topbar_date_script: /^QuickAccess(?:_|$)/ on document.title); the weather reading follows it (rule "weather-in-game").
+export const CORE_IN_GAME_HEADER_ATTRIBUTE = "data-core-in-game-header";
+export const IN_GAME_HEADER_TITLE = /^QuickAccess(?:_|$)/;
+// Weather-Project's top-bar reading: its badge (the id the date script places itself before), else the element that
+// holds its icon and temperature (its own classes). Never matched by its text.
+export const WEATHER_BADGE_SELECTORS = ["#decky-weather-topbar-badge", ":has(> .decky-weather-topbar-temp)", ":has(> .decky-weather-topbar-icon)"];
+// 3.3.14 (item 5): Decky's own settings (coreChromeState.ts routePage; equal to its CORE_PAGE_ATTRIBUTE, a test keeps them
+// equal).
+export const CORE_PAGE_ATTRIBUTE = "data-core-page";
+// 3.3.14 (item 11): the avatar's geometry: a 32 px circle, a 2 px ring 2 px out from it (centred on the same point),
+// Core's arc drawn 4 px outside the circle (coreAvatarRing.ts), the battery pip 7 px below.
+// 3.3.14 (item 7): in a game's Steam menu the icon column is drawn above the game's column.
+export const INGAME_LAYERS = { nav: 3, app: 1 } as const;
+export const AVATAR_RING = { sizePx: 32, widthPx: 2, gapPx: 2, arcInsetPx: 4, pipBelowPx: 7 } as const;
 export function isWideWrapper(width: number, screenWidth: number): boolean { return screenWidth > 0 && width > screenWidth * WIDE_SHARE; }
 // 3.3.13: equal to coreChromeState.ts CORE_SIDE_OPEN_ATTRIBUTE (a test keeps them equal; this module has one import).
 export const CORE_SIDE_OPEN_ATTRIBUTE = "data-core-side-open";
@@ -464,6 +485,14 @@ const FOCUS_RING_TILES = ".core-tile,.core-ctile,.core-favorite,.core-hltb-card,
 const FOOTER_NO_EDGE = { "border-top": "0", "border-bottom": "0", "border-image": "none", outline: "none", "box-shadow": "none" };
 
 // 3.3.12 (second pass): focus is a lift with no outline ring; icon buttons are plain glyphs over whatever is behind them.
+// 3.3.14 (the user: the long white line under the top bar's search must go; with focus a short crimson underline under
+// the field only): a 2 px crimson strip, at most SEARCH_UNDERLINE_PX long, from the field's left edge.
+export const SEARCH_UNDERLINE_PX = 240;
+function searchUnderline(focused: string[], field: string): string {
+  return `${field}{${imp({ position: "relative" })}}${field}::after{${imp({ content: '""', position: "absolute", left: "0", bottom: "0", width: `min(${SEARCH_UNDERLINE_PX}px, 100%)`,
+      height: "2px", "background-color": C.crimson, "pointer-events": "none", display: "none" })}}` +
+    `${focused.map(sel => `${sel}::after`).join(",")}{${imp({ display: "block" })}}`;
+}
 const LIFT = { outline: "none", "outline-offset": "0", "box-shadow": "none", filter: "none", animation: "none", transform: "translateY(-2px)" };
 const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", outline: "none", border: "0" };
 const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "none", "box-shadow": "none", filter: "none", transform: "translateY(-2px)" };
@@ -560,11 +589,17 @@ function rules(mark: string | undefined): Rule[] {
     { id: "search-field", needs: [["header", "Header"]], css: s => {
       const header = `${ROOT} ${s("header", "Header")}`;
       const field = `${header} div:has(> input)`;
-      return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": `inset 0 -1px 0 ${C.steel}`, border: "0", outline: "none", filter: "none", "backdrop-filter": "none" })}}` +
+      // 3.3.14 (TV photo, Decky's settings: a long light line along the top bar's bottom edge): no line at rest. The
+      // field's holder spans the bar's middle (969 of 1348 px on the TV), so its 1px steel underline read as a line
+      // under the whole top bar. The crimson underline while the field has focus stays.
+      return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none" })}}` +
         `${field} > input{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none", "caret-color": C.crimson })}}` +
         `${field} > input::placeholder{${imp({ color: C.hint, opacity: "1" })}}` +
         `${field} > svg,${field} > svg *{${imp({ color: C.steel, fill: C.steel })}}` +
-        `${field}:focus-within,${field}:has(> input:focus),${field}.gpfocuswithin{${imp({ "background-color": "transparent", "box-shadow": `inset 0 -2px 0 ${C.crimson}`, outline: "none", filter: "none" })}}`;
+        // 3.3.14: with focus, a short crimson underline under the field's start only (SEARCH_UNDERLINE), never the
+        // holder's full width.
+        `${field}:focus-within,${field}:has(> input:focus),${field}.gpfocuswithin{${imp({ "background-color": "transparent", "box-shadow": "none", outline: "none", filter: "none" })}}` +
+        searchUnderline([`${field}:focus-within`, `${field}:has(> input:focus)`, `${field}.gpfocuswithin`], field);
     } },
     // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
     // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
@@ -584,7 +619,10 @@ function rules(mark: string | undefined): Rule[] {
     { id: "menu-panel", needs: [["mainmenu", "Menu"]], css: s => {
       const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
       // 3.3.10: the menu window's outer box (Container, around Menu) is black too, never Steam's blue around the rows.
-      const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}`);
+      // 3.3.14 (TV video: a large dark panel stayed over the left of Home after the menu closed, then went): only in the
+      // menu's own window. In Big Picture's main window (data-core-main-window) Steam's menu wrapper spans much of the
+      // screen and plays the close animation; painted black it lingered as an empty dark panel. Steam draws it there.
+      const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)`);
       return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
         `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
         (mark ? `${menu}::before{${imp({ content: '""', display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
@@ -689,7 +727,9 @@ function rules(mark: string | undefined): Rule[] {
       // menu or Quick Access is open (coreUi.ts sets data-core-side-open from Steam's MenuStore), back when they close.
       const footer = s("footer", "BasicFooter");
       return `${holders.join(",")}{${imp({ top: "0", bottom: "0", "max-height": "none" })}}` +
-        (footer ? `${on}[${CORE_SIDE_OPEN_ATTRIBUTE}] ${footer}{${imp({ opacity: "0", "pointer-events": "none", transition: "opacity 120ms ease-out" })}}` : "") +
+        // 3.3.14: the hints only (the footer's children other than a Starfield canvas), never the footer itself: the
+        // footer band keeps its look and its place, so nothing shows through where it should be.
+        (footer ? `${on}[${CORE_SIDE_OPEN_ATTRIBUTE}] ${footer} > :not(canvas){${imp({ opacity: "0", "pointer-events": "none", transition: "opacity 120ms ease-out" })}}` : "") +
         (s("quickaccess", "Menu") ? `${on} ${s("quickaccess", "Menu")}[${CORE_QAM_FULL_ATTRIBUTE}]{${imp({ "padding-top": `${CORE_PANEL_SAFE_TOP}px`, "box-sizing": "border-box" })}}` : "");
     } },
     // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
@@ -972,7 +1012,11 @@ function rules(mark: string | undefined): Rule[] {
       const p = (key: string) => s("playsection", key) ? `${ROOT} ${s("playsection", key)}` : "";
       const a = (key: string) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
       const row = d("ActionRow"), panel = d("ActionButtonAndStatusPanel"), buttons = d("AppButtons");
-      const play = [a("PlayButton"), a("PlayButtonContainer"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+      // 3.3.14 (TV: Play's focus did not look like Core's): the container (PlayButtonContainer) is only a holder,
+      // clear and unpadded; the button inside it is the crimson part and lifts on focus. 3.3.13 painted both, so the
+      // focused button lifted inside a crimson frame 24 px wider than itself.
+      const holder = [a("PlayButtonContainer")].filter(Boolean);
+      const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
         `${ROOT} .romm-game-view :is(.romm-native-play,.romm-btn-play)`].filter(Boolean);
       const green = s("actionbutton", "Green") ? play.map(sel => `${sel}${s("actionbutton", "Green")}`) : [];
       const stats = [p("StatusAndStats"), p("GameStatsSection")].filter(Boolean);
@@ -980,9 +1024,10 @@ function rules(mark: string | undefined): Rule[] {
       const icons = [buttons ? `${buttons} > *` : "", buttons ? `${buttons} .DialogButton` : "", p("MenuButton"), p("GameInfoButton"), p("FavoriteButton"), p("ControllerConfigButton"),
         `${ROOT} .romm-game-view .romm-core-playbar .romm-native-menu-btn`, `${ROOT} .core-favorite-btn.core-favorite-btn`].filter(Boolean);
       const side = [buttons, p("RightControls"), p("AppButtonsContainer")].filter(Boolean);
-      const quiet = stats.map(sel => `${sel} *`);
       return `${row}{${imp({ display: "flex", "align-items": "center", "justify-content": "flex-start", gap: `${CORE_PLAYBAR.barGapPx}px`, width: "100%", "box-sizing": "border-box" })}}` +
         `${row} > *{${imp({ "flex-grow": "0" })}}` +
+        (holder.length ? `${holder.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", padding: "0", "min-width": "0", width: "auto",
+          "max-width": "none", outline: "none", filter: "none", transform: "none", "border-radius": SQUARE })}}` : "") +
         `${[...play, ...green].join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none",
           outline: "none", filter: "none", height: `${g.button}px`, "min-height": `${g.button}px`, "min-width": CORE_PLAY_MIN_WIDTH, width: "auto", "max-width": `${CORE_PLAYBAR.playMaxPx}px`,
           "padding-left": `${CORE_PLAYBAR.playPadPx}px`, "padding-right": `${CORE_PLAYBAR.playPadPx}px`, flex: "0 0 auto", "font-size": "18px", "font-weight": "600",
@@ -990,13 +1035,14 @@ function rules(mark: string | undefined): Rule[] {
         `${play.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white })}}` +
         // 3.3.12 (second pass): focus is a lift, never a ring (no white outline or box-shadow; The Collector's own ring too).
         `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp(LIFT)}}` +
-        (stats.length ? `${stats.join(",")}{${imp({ display: "flex", "align-items": "center", gap: `${CORE_PLAYBAR.statsGapPx}px`, flex: "0 1 auto", "min-width": "0", "background-color": "transparent", "background-image": "none", color: C.hint, "font-size": `${CORE_PLAYBAR.statsFontPx}px` })}}` +
-          // The stats' parts read as one line: "playtime · last played · achievements".
-          `${stats.map(sel => `${sel} > * + *::before`).join(",")}{${imp({ content: '"\\00B7"', color: C.hint, "margin-right": `${CORE_PLAYBAR.statsGapPx}px` })}}` +
-          `${quiet.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", "border-radius": SQUARE, color: C.hint, "font-size": `${CORE_PLAYBAR.statsFontPx}px`, "text-transform": "none", "letter-spacing": "0" })}}` : "") +
-        (label.length ? `${label.join(",")}{${imp({ color: C.hint, "font-size": "11px", "font-weight": "600", "letter-spacing": "0.12em", "text-transform": "uppercase" })}}` : "") +
+        // 3.3.14 (TV: "the text looks bad"): Steam's own typography in the stats (its sizes, weights, letter-spacing,
+        // capitals and line height), Core's colours only: the values steel, the labels hint grey. 3.3.13 set 14 px hint
+        // grey, no capitals and no letter-spacing on every element inside them and put a "·" inside each stat block
+        // (GameStatsSection sits inside StatusAndStats), which flattened Steam's label over value into one grey line.
+        (stats.length ? `${stats.join(",")}{${imp({ display: "flex", "align-items": "center", gap: `${CORE_PLAYBAR.statsGapPx}px`, flex: "0 1 auto", "min-width": "0", "background-color": "transparent", "background-image": "none", color: C.steel })}}` +
+          `${stats.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", "border-radius": SQUARE })}}` : "") +
+        (label.length ? `${label.join(",")}{${imp({ color: C.hint })}}` : "") +
         (side.length ? `${side.join(",")}{${imp({ "margin-left": "auto", flex: "0 0 auto", display: "flex", gap: `${CORE_PLAYBAR.iconGapPx}px`, "justify-content": "flex-end" })}}` : "") +
-        `${ROOT} .core-favorite-btn.core-favorite-btn{${imp({ order: "-1" })}}` +
         // 3.3.12 (second pass, board_game_steam / board_game_rom): plain transparent icons, no black box behind the cloud,
         // the controller or the cog; focus gives the gunmetal fill and the lift.
         `${icons.join(",")}{${imp({ width: `${g.button}px`, "min-width": `${g.button}px`, height: `${g.button}px`, padding: "0", ...PLAIN_ICON })}}` +
@@ -1089,14 +1135,54 @@ function rules(mark: string | undefined): Rule[] {
         `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
         `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}`;
     } },
+    // 3.3.14 (item 8): the weather reading (Weather-Project's badge) leaves the top bar while a game runs, on the same
+    // signal as Core's date (Steam's Quick Access header, which exists only then); it comes back when the game ends.
+    { id: "weather-in-game", needs: [], css: () =>
+      `${WEATHER_BADGE_SELECTORS.map(sel => `${ROOT} ${sel}:is([${CORE_IN_GAME_HEADER_ATTRIBUTE}] *)`).join(",")}{${imp({ display: "none" })}}` },
+    // 3.3.14 (item 5, TV photo of Decky's General page: light blue-grey rows): Decky's own settings (General, Plugins,
+    // Developer, Testing) are Steam's unhashed dialog parts (DialogBody, DialogControlsSection, Field) inside Steam's
+    // settings sidebar, under /decky/settings (data-core-page="decky-settings"): neither Settings' route rule nor the
+    // fallback reached them. Black page (the Starfield shows through: the settings hosts), gunmetal square rows, the
+    // focused row raised with the square crimson bar, section headers steel small caps; buttons and dropdowns raised;
+    // switches stay crimson (toggles).
+    { id: "decky-settings", needs: [], css: s => {
+      // The page condition sits on the target (":is([data-core-page] *)"): every selector starts with the root, and it
+      // out-ranks Steam's own two-class rules for these parts.
+      const on = (sel: string) => `${ROOT} ${sel}:is([${CORE_PAGE_ATTRIBUTE}="decky-settings"] *)`;
+      const clear = [".DialogBody", ".DialogContent", ".DialogContent_InnerWidth", ".DialogContentTransition", ".DialogControlsSection", ".PagedSettingsDialog_PageContent"].map(on);
+      // Rows: Steam's dialog field (its class map), else the unhashed Field class.
+      const rows = [s("gamepaddialog", "Field"), ".Field"].filter(Boolean).map(sel => on(`.DialogBody ${sel}`));
+      const controls = [".DialogButton", ".DialogDropDown", ".DialogInput"].map(on);
+      return `${clear.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", "backdrop-filter": "none" })}}` +
+        `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
+        `${rows.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0" })}}` +
+        `${rows.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none", animation: "none" })}}` +
+        `${on(".DialogControlsSectionHeader")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase", "background-color": "transparent", "border-color": C.gunmetal })}}` +
+        `${controls.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
+        `${controls.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none" })}}`;
+    } },
     // 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring (the Core logo's), with the download
     // arc, Jarvis's listening glow, the Canon Events colour hook and the low-battery pip (coreAvatarRing.ts). Steam's
     // online dot is steel, never Steam's blue.
     { id: "avatar-ring", needs: [["header", "Header"]], css: s => {
       const avatar = `${s("header", "Header")} .avatarHolder`;
       const when = (attribute: string, tail = "") => `${ROOT} :where([${attribute}] ${avatar})${tail}`;
+      // 3.3.14 (TV photo: the avatar in a light rectangular box, its square picture showing behind a dark ring that sat
+      // off centre): every top-bar element holding the avatar (Steam's account button and its wrappers) has no fill,
+      // frame or focus box; the picture fills the 32 px holder and is clipped to a circle on the picture itself (the
+      // holder does not clip, so Core's arc and the battery pip outside it stay whole); the ring is centred on that
+      // circle. Focus: the avatar lifts and its ring turns steel (no box).
+      const holders = `${ROOT} ${s("header", "Header")} :is(.Panel,.Focusable,button,div):has(.avatarHolder)`;
+      const picture = `${ROOT} ${avatar} :is(img,picture,video)`;
       // The ring is an outline (Core's sheet draws no outer shadows or glows): gunmetal, or the event colour.
-      return `${ROOT} ${avatar}{${imp({ position: "relative", "border-radius": "50%", outline: `2px solid var(--core-event-ring, ${C.gunmetal})`, "outline-offset": "1px" })}}` +
+      return `${holders},${holders}::before,${holders}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", border: "0", filter: "none" })}}` +
+        `${ROOT} ${avatar}{${imp({ position: "relative", width: `${AVATAR_RING.sizePx}px`, height: `${AVATAR_RING.sizePx}px`, "min-width": `${AVATAR_RING.sizePx}px`, "box-sizing": "border-box",
+          "border-radius": "50%", "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", padding: "0", margin: "0",
+          outline: `${AVATAR_RING.widthPx}px solid var(--core-event-ring, ${C.gunmetal})`, "outline-offset": `${AVATAR_RING.gapPx}px`, transition: "translate 120ms ease-out" })}}` +
+        `${ROOT} ${avatar} :not(svg):not(svg *):not(img):not(picture):not(video){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", "border-radius": "50%" })}}` +
+        `${picture}{${imp({ position: "absolute", inset: "0", width: "100%", height: "100%", "max-width": "100%", "max-height": "100%", margin: "0", padding: "0", border: "0",
+          "box-shadow": "none", "border-radius": "50%", "object-fit": "cover", transform: "none", "clip-path": "circle(50% at 50% 50%)" })}}` +
+        `${ROOT} ${s("header", "Header")} :is(.gpfocus,:focus-visible):has(.avatarHolder) .avatarHolder,${ROOT} ${s("header", "Header")} .avatarHolder:is(.gpfocus,:focus-visible){${imp({ translate: "0 -2px", "outline-color": C.steel })}}` +
         // The download arc is Core's own svg inside the avatar (coreAvatarRing.ts draws its length), shown only while
         // something downloads.
         `${ROOT} ${avatar} [data-core-avatar-arc]{${imp({ position: "absolute", inset: "-4px", width: "calc(100% + 8px)", height: "calc(100% + 8px)", "pointer-events": "none", display: "none", overflow: "visible" })}}` +
@@ -1206,12 +1292,21 @@ function rules(mark: string | undefined): Rule[] {
       // game's panel covered half of every icon. Inside the navigation column the rows keep Steam's geometry: no inset,
       // the icon centred, Core's logo centred too. The columns' edges are gunmetal, never a light line.
       const nav = [m("NavigationColumn"), m("NavigationBox")].filter(Boolean);
+      // The game's column by its own keys only (FocusedColumn marks whichever column has focus, the icon column too).
+      const app = [m("AppColumn"), m("AppColumnContent")].filter(Boolean);
       const item = s("mainmenu", "Item"), icon = s("mainmenu", "ItemIcon"), menu = s("mainmenu", "Menu");
       const inNav = (tail: string) => nav.map(column => `${column} ${tail}`).join(",");
       return (black.length ? `${black.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", "border-color": C.gunmetal, "outline-color": C.gunmetal })}}` : "") +
         (nav.length && item ? `${inNav(item)}{${imp({ "padding-left": "0", "padding-right": "0", "justify-content": "center" })}}` : "") +
         (nav.length && icon ? `${inNav(icon)}{${imp({ margin: "0" })}}` : "") +
         (nav.length && menu ? `${inNav(`${menu}::before`)}{${imp({ "background-position": "center center" })}}` : "") +
+        // 3.3.14 (TV: with a row of the game's panel focused, the panel covered half of every icon again): Steam lets the
+        // game's column (AppColumn, and its focused state) run under the collapsed icon column's right edge behind a
+        // soft edge; Core paints that column opaque black, so it hid the icons. The icon column is layered above the
+        // game's column in every state, and nothing in it moves or widens on focus or hover.
+        (nav.length ? `${nav.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.nav), overflow: "visible" })}}` : "") +
+        (app.length ? `${app.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.app) })}}` : "") +
+        (nav.length && item ? `${nav.flatMap(column => [`${column} ${item}`, `${column} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within,:hover)`]).join(",")}{${imp({ transform: "none", translate: "none", scale: "none", "margin-left": "0", "margin-right": "0" })}}` : "") +
         (m("CurrentGameBackground") ? `${m("CurrentGameBackground")}{${imp({ opacity: "0.35", filter: "none" })}}` : "") +
         (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
           `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
@@ -1232,8 +1327,9 @@ function rules(mark: string | undefined): Rule[] {
       const k = (map: CoreUiMapName, key: string) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
       const field = k("searchbar", "SearchFieldBackground");
       const results = [k("searchresults", "ResultTemplate"), k("suggestions", "Suggestion")].filter(Boolean);
-      return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": `inset 0 -1px 0 ${C.steel}`, border: "0", "backdrop-filter": "none" })}}` +
-          `${field}:focus-within{${imp({ "box-shadow": `inset 0 -2px 0 ${C.crimson}` })}}` : "") +
+      // 3.3.14: no resting underline here either (search-field); crimson only while the field has focus.
+      return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
+          `${field}:focus-within{${imp({ "box-shadow": "none" })}}` + searchUnderline([`${field}:focus-within`], field) : "") +
         (k("searchbar", "SearchBox") ? `${k("searchbar", "SearchBox")}{${imp({ color: C.steel, "background-color": "transparent", "caret-color": C.crimson })}}` : "") +
         [k("searchbar", "SearchIconLeft"), k("searchbar", "SearchIconRight")].filter(Boolean).map(sel => `${sel},${sel} *{${imp({ color: C.steel, fill: C.steel })}}`).join("") +
         ([k("searchresults", "GamepadSearch"), k("suggestions", "Suggestions")].filter(Boolean).map(sel => `${sel}{${imp(SOLID_BLACK)}}`).join("")) +
@@ -1261,9 +1357,26 @@ function rules(mark: string | undefined): Rule[] {
 }
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages"]);
+const ALWAYS_ON = new Set(["corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
 
 // ---- Builders (pure; tests call them directly) ----
+
+// 3.3.14 (item 12): Steam's controller battery indicator in the top bar is hidden while Core's avatar pip reads the
+// controllers' battery (coreAvatarRing.ts sets data-core-battery-known when at least one connected controller reports a
+// level). Unknown: Steam's indicator stays, so the level is never lost. Found by the header class map's own keys (any key
+// named Controller... or Battery...), never by position or text; the button hidden is the smallest focusable element in
+// the top bar holding such an element (never the avatar's, never the search field's). No such key: nothing hidden.
+export const AVATAR_BATTERY_KNOWN_ATTRIBUTE = "data-core-battery-known";
+export const HEADER_BATTERY_KEY = /^(Controller|Battery)/i;
+export function headerBatteryCss(maps: CoreUiMaps): { css: string; keys: string[] } | undefined {
+  const header = plainSelector(maps.header, "Header");
+  if (!header) return undefined;
+  const keys = Object.keys(maps.header ?? {}).filter(key => HEADER_BATTERY_KEY.test(key)).sort();
+  const parts = keys.map(key => plainSelector(maps.header, key)).filter((sel): sel is string => !!sel);
+  if (!parts.length) return undefined;
+  const button = parts.map(sel => `${ROOT} ${header} .Focusable:has(${sel}):not(:has(.Focusable)):not(:has(.avatarHolder)):not(:has(input)):is([${AVATAR_BATTERY_KNOWN_ATTRIBUTE}] *)`);
+  return { css: `/* header-battery */${button.join(",")}{${imp({ display: "none" })}}`, keys };
+}
 
 // 3.3.10: 24px, the size of Steam's own rail icons (were 30, which sat off-centre in the 48 x 64 tab).
 export const CORE_RAIL_ICON_PX = 24;
@@ -1545,6 +1658,12 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
   if (hosts.length) {
     const all = hosts.map(host => `${ROOT} ${host.selector}`);
     const strong = hosts.map(host => `${ROOT} ${host.strong}`);
+    // 3.3.14 (TV: stars took over the bottom of the screen): every Starfield canvas is out of the flow and inside its
+    // parent's box, whatever its parent is now. A canvas whose parent stopped matching its host (the footer without
+    // Opaque) used to sit in the flow at its drawn size, the footer grew around it and pushed its hints off screen.
+    // The host rules below are more specific and place a live host's canvas as before.
+    parts.push(`/* starfield-base */${ROOT} canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ position: "absolute", left: "0", top: "0", width: "100%", height: "100%",
+      "z-index": "-1", "pointer-events": "none", margin: "0", padding: "0", border: "0" })}}`);
     parts.push(`/* starfield-hosts */${all.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}]`).join(",")}{${imp({ isolation: "isolate" })}}` +
       `${all.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]`).join(",")}{${imp({ position: "absolute", left: "0", right: "auto", bottom: "auto", width: "100%",
         // The canvas follows the surface's scroll position and, for full-height surfaces, reaches the screen's edges.
@@ -1561,6 +1680,9 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
       `${strong.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}="nested"]`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none" })}}`);
   }
   if (applied.length) parts.push(collectionTileCss());
+  // 3.3.14 (item 12): Steam's controller / battery indicator in the top bar, while Core's avatar pip knows the level.
+  const battery = applied.length ? headerBatteryCss(maps) : undefined;
+  if (battery) { parts.push(battery.css); applied.push("header-battery"); }
   const clock = plainSelector(maps.header, "Clock");
   if (clock) parts.push(orbCss());
   const dom: CoreUiSheet["dom"] = {

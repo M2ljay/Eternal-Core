@@ -13,10 +13,11 @@
 import { SP_REACT as React, DFL, fetchNoCors } from "./decky";
 import { TbStar, TbStarFilled } from "react-icons/tb";
 import { coreUiSetting } from "./coreUiSetting";
+import { coreNote } from "./coreNotes";
 import { favoritesCollection } from "./coreHomeTabs";
 import { createHltbClient, formatHours, hltbProgress, type HltbClient, type HltbTimes } from "./coreHltb";
 import {
-  appIdFromPath, appendToRow, isFavoriteApp, isGameTabs, isMemo, isPlayBarSource, overviewAppId, planGameTabs, setFavoriteApp,
+  appIdFromPath, placeInRow, isFavoriteApp, isGameTabs, isMemo, isPlayBarSource, overviewAppId, planGameTabs, setFavoriteApp,
   innermost, sourceOf, unwrapMemo, walkthroughUrl, wrapMemo, CORE_PLAY_BAR, CORE_PLAYBAR_LAYOUT, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN,
 } from "./coreGameView";
 
@@ -183,7 +184,13 @@ function playBarWrapper(original: (...args: any[]) => any) {
     if (!active()) return out;
     try {
       const appId = Number(props?.overview?.appid ?? props?.appid ?? props?.details?.unAppID) || routeAppId();
-      if (appId > 0) appendToRow(out, appButtonsClasses(), <CoreFavoriteButton key="core-favorite" appId={appId} />);
+      // 3.3.14: first in the row (the controller reaches it first, as it is drawn), found below the play section's
+      // own output too (placeInRow); where it could not be placed the snapshot's notes say so.
+      if (appId > 0) {
+        const classes = appButtonsClasses();
+        const result = placeInRow(out, classes, <CoreFavoriteButton key="core-favorite" appId={appId} />);
+        if (result === "missing") coreNote("game-view:star", `[Core] game view: the Favorite star found no AppButtons row (${classes.length} class name(s) known)`);
+      }
     } catch (error) { logOnce("playbar", `[Core] game view: no Favorite star (${String(error)})`); }
     return out;
   };

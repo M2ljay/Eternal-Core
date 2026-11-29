@@ -12,6 +12,9 @@ export const AVATAR_DL_ATTRIBUTE = "data-core-dl";
 export const AVATAR_DL_VAR = "--core-dl";
 export const AVATAR_LISTENING_ATTRIBUTE = "data-core-listening";
 export const AVATAR_BATTERY_ATTRIBUTE = "data-core-battery-low";
+// 3.3.14 (item 12): at least one connected controller reports its level (equal to coreUiStyles.ts
+// AVATAR_BATTERY_KNOWN_ATTRIBUTE): Steam's own battery indicator in the top bar steps aside for the pip.
+export const AVATAR_BATTERY_KNOWN_ATTRIBUTE = "data-core-battery-known";
 export const EVENT_RING_VAR = "--core-event-ring";
 export const BATTERY_LOW_PERCENT = 20;
 
@@ -36,6 +39,12 @@ export function batteryPercent(controller: any): number | undefined {
     return value <= 1 && key.startsWith("fl") ? value * 100 : value;
   }
   return undefined;
+}
+
+// Whether any connected controller reports a level at all (3.3.14).
+export function batteryKnown(controllers: unknown): boolean {
+  const list = Array.isArray(controllers) ? controllers : controllers && typeof (controllers as any).values === "function" ? Array.from((controllers as any).values()) : [];
+  return list.some(controller => batteryPercent(controller) !== undefined);
 }
 
 // Whether any connected controller with a known level is low. Unknown everywhere: false (the pip stays hidden).
@@ -76,13 +85,14 @@ const flag = (root: HTMLElement, name: string, on: boolean) => { if (on) { if (r
 
 // Wires the three states to Steam's documents. Each write happens only when its value changes.
 export function installAvatarRing(host: any, docs: Docs, listening: () => boolean, subscribeListening?: (listener: () => void) => () => void): () => void {
-  let progress: number | undefined, lastWrite = 0, low = false, heard = false;
+  let progress: number | undefined, lastWrite = 0, low = false, known = false, heard = false;
   const paint = () => each(docs, root => {
     flag(root, AVATAR_DL_ATTRIBUTE, progress !== undefined);
     drawArc(root, progress);
     if (progress !== undefined) root.style.setProperty(AVATAR_DL_VAR, String(progress)); else root.style.removeProperty(AVATAR_DL_VAR);
     flag(root, AVATAR_LISTENING_ATTRIBUTE, heard);
     flag(root, AVATAR_BATTERY_ATTRIBUTE, low);
+    flag(root, AVATAR_BATTERY_KNOWN_ATTRIBUTE, known);
   });
   const stops: Array<() => void> = [];
   try {
@@ -96,8 +106,8 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
   } catch { /* No download progress on this client. */ }
   try {
     const handle = host?.SteamClient?.Input?.RegisterForControllerListChanges?.((controllers: unknown) => {
-      const next = batteryLow(controllers);
-      if (next !== low) { low = next; paint(); }
+      const next = batteryLow(controllers), nextKnown = batteryKnown(controllers);
+      if (next !== low || nextKnown !== known) { low = next; known = nextKnown; paint(); }
     });
     if (handle?.unregister) stops.push(() => handle.unregister());
   } catch { /* No controller list on this client. */ }
@@ -108,6 +118,6 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
   return () => {
     for (const stop of stops) { try { stop(); } catch { /* Gone. */ } }
     try { host.clearInterval?.(timer); } catch { /* Gone. */ }
-    progress = undefined; heard = false; low = false; paint();
+    progress = undefined; heard = false; low = false; known = false; paint();
   };
 }

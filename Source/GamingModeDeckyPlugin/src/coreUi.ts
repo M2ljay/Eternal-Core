@@ -15,6 +15,7 @@ import {
   CORE_UI_LIVE_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
+  CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, IN_GAME_HEADER_TITLE, headerBatteryCss,
 } from "./coreUiStyles";
 import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
@@ -27,7 +28,7 @@ import { backToScreenOne } from "./coreHomePages";
 import { relabelContextMenus } from "./coreLabels";
 import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
 import { coreNote } from "./coreNotes";
-import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, sideMenuName } from "./coreChromeState";
+import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
 import { jarvisMenuStore } from "./jarvisPresence";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
@@ -95,6 +96,50 @@ function smoothScroll(scroller: any, top: number) {
   const target = Math.max(0, Math.round(top));
   try { if (typeof scroller.scrollTo === "function") { scroller.scrollTo({ top: target, behavior: "smooth" }); return; } } catch { /* Plain set below. */ }
   scroller.scrollTop = target;
+}
+
+// 3.3.14: whether an element still matches its host's selector (a surface whose element lost the class that made it a
+// host, like the footer without Opaque on a game page, is released with its canvas). A selector this engine cannot
+// read keeps the surface (as before).
+export function stillHost(element: any, selector: string): boolean {
+  try { return typeof element?.matches !== "function" || !selector || element.matches(selector) === true; } catch { return true; }
+}
+
+// 3.3.14 (TV: on Home's Consoles page and in Quick Access > Core the page could not be scrolled all the way back up):
+// Steam scrolls the focused element into view itself, after Core's smooth scroll started, and any later scroll call
+// cancels a smooth scroll halfway. Core's scroll is checked again after Steam's (SETTLE_MS) and finished at once when
+// it was cut short, as long as `still()` says the intent holds (focus is still where it was sent).
+export const SETTLE_MS = [450, 900];
+export function settleScroll(scroller: any, top: number | (() => number), still: () => boolean, timer: (run: () => void, ms: number) => any = (run, ms) => setTimeout(run, ms)): void {
+  const target = () => Math.max(0, Math.round(typeof top === "function" ? top() : top));
+  for (const ms of SETTLE_MS) {
+    timer(() => {
+      try {
+        if (!still()) return;
+        const want = target();
+        if (Math.abs(Number(scroller.scrollTop) - want) > 2) scroller.scrollTop = want;
+      } catch { /* Left where it is. */ }
+    }, ms);
+  }
+}
+
+// 3.3.14: in Core's own scroll areas (Quick Access > Core, Core's collection page, Home's screen two) the first focusable
+// element reveals the top of its scroller and the last one the bottom: Steam only scrolls a focused element into view,
+// so a section title above the first row (or a note below the last) could never be reached again. "first" / "last" /
+// "" for the index of the focused element among the scroller's focusable elements.
+export const CORE_SCROLL_AREAS = ".ph-controls,[data-core-collection],[data-core-home-two]";
+// The focusable elements on screen inside `root` that hold no other one (a Panel holding rows is not a row), in document
+// order: what the controller can land on.
+export function leafFocusables(root: any, max = 400): any[] {
+  let all: any[] = [];
+  try { all = Array.from(root.querySelectorAll(".Focusable,button,[tabindex]")).slice(0, max); } catch { return []; }
+  const shown = all.filter(node => { try { const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch { return false; } });
+  return shown.filter(node => !shown.some(other => other !== node && node.contains?.(other)));
+}
+export function scrollEdge(index: number, count: number): "first" | "last" | "" {
+  if (count < 1 || index < 0 || index >= count) return "";
+  if (index === 0) return "first";
+  return index === count - 1 ? "last" : "";
 }
 // A panel candidate wider than this share of the screen is a full-screen wrapper, never the panel (3.3.9: 0.7, so
 // Quick Access's own 855 px window on a 1348 px screen counts).
@@ -170,6 +215,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     } catch { next = undefined; }
     if (next && (!sheet || next.applied.length >= sheet.applied.length)) sheet = next;
     if (sheet && (sheet.skipped.length === 0 || builds >= MAX_BUILDS)) {
+      // 3.3.14 (item 12): which of the top bar's class keys hide Steam's battery indicator (none: it stays).
+      try { const battery = sheet.maps ? headerBatteryCss(sheet.maps) : undefined; coreNote("header-battery", `[Core] top bar battery keys: ${battery?.keys.join(", ") || "none (Steam's indicator stays)"}`); } catch { /* Diagnostics only. */ }
       for (const id of sheet.skipped) logOnce(`skip:${id}`, `[Core UI] ${id}: Steam class map not found on this client; that part keeps Steam's look`);
       // 3.3.10: two modules matched one signature (the Steam menu matched the in-game menu's module first).
       for (const [map, seen] of Object.entries(sheet.ambiguous ?? {})) {
@@ -237,7 +284,10 @@ export function createCoreUi(deps: CoreUiDeps) {
   // that belongs to no live surface is removed; a surface off screen has its canvas hidden.
   function sweep(docs?: Document[]) {
     for (const surface of [...surfaces.values()]) {
-      if (!surface.element.isConnected || surface.canvas.parentElement !== surface.element || (docs && !docs.includes(surface.doc))) { release(surface); continue; }
+      // 3.3.14 (TV: stars took over the bottom of the screen): an element that no longer matches its host's selector
+      // (Steam drops the footer's Opaque class on game pages) is no longer that surface; its canvas goes with it.
+      if (!surface.element.isConnected || surface.canvas.parentElement !== surface.element || (docs && !docs.includes(surface.doc))
+        || !stillHost(surface.element, surface.host.selector)) { release(surface); continue; }
       if (!shown(surface)) { setLive(surface, false); surface.still = false; }
     }
     const known = new Set<any>([...surfaces.values()].map(surface => surface.canvas));
@@ -367,12 +417,20 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (nowInOne === inOne) return;
         const scroller = scrollParent(one, doc);
         if (!scroller) { inOne = nowInOne; return; }
-        if (nowInOne) { inOne = true; smoothScroll(scroller, 0); return; }
+        // 3.3.14: each scroll is settled after Steam's own scroll-into-view (settleScroll), so it is never left halfway.
+        const timer = (run: () => void, ms: number) => (doc.defaultView as any)?.setTimeout?.(run, ms);
+        if (nowInOne) {
+          inOne = true; smoothScroll(scroller, 0);
+          settleScroll(scroller, 0, () => inOne && one.isConnected && one.contains((doc as any).activeElement), timer);
+          return;
+        }
         const two = screenTwoOf(target, dom).two;
-        if (!two || !scroller.contains(two)) return;
+        if (!two || !scroller.contains(two)) { inOne = nowInOne; return; }
         inOne = false;
         const offset = two.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-        smoothScroll(scroller, scroller.scrollTop + offset);
+        const goal = scroller.scrollTop + offset;
+        smoothScroll(scroller, goal);
+        settleScroll(scroller, goal, () => !inOne && two.isConnected && two.contains((doc as any).activeElement), timer);
       } catch { /* Steam's own scrolling stands. */ }
     };
     try {
@@ -380,6 +438,28 @@ export function createCoreUi(deps: CoreUiDeps) {
       doc.addEventListener("vgp_onbuttondown", back, true);
       homeWatch.set(doc, () => { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", back, true); });
     } catch { /* Steam's own scrolling stands. */ }
+  }
+  // 3.3.14: Core's own scroll areas reach their top and bottom again (CORE_SCROLL_AREAS, scrollEdge, settleScroll).
+  const edgeWatch = new Map<Document, () => void>();
+  function watchScrollEdges(doc: Document) {
+    if (edgeWatch.has(doc)) return;
+    const handler = (event: any) => {
+      try {
+        const target = event?.target as any;
+        const area = target?.closest?.(CORE_SCROLL_AREAS);
+        if (!area) return;
+        const scroller = scrollParent(target, doc);
+        if (!scroller || !scroller.contains(area) && !area.contains(scroller)) return;
+        const items = leafFocusables(scroller);
+        const index = items.findIndex(node => node === target || node.contains(target));
+        const edge = scrollEdge(index, items.length);
+        if (!edge) return;
+        const goal = () => edge === "first" ? 0 : Math.max(0, Number(scroller.scrollHeight) - Number(scroller.clientHeight));
+        settleScroll(scroller, goal, () => (doc as any).activeElement === target || target.contains?.((doc as any).activeElement),
+          (run, ms) => (doc.defaultView as any)?.setTimeout?.(run, ms));
+      } catch { /* Steam's own scrolling stands. */ }
+    };
+    try { doc.addEventListener("focusin", handler, true); edgeWatch.set(doc, () => doc.removeEventListener("focusin", handler, true)); } catch { edgeWatch.set(doc, () => {}); }
   }
   // 3.3.13 (item 26): wrap-around up / down on Quick Access's rail and in the Steam menu (coreQamRail.ts, installWrapNav).
   const wrapWatch = new Map<Document, () => void>();
@@ -677,6 +757,10 @@ export function createCoreUi(deps: CoreUiDeps) {
       const footer = doc.querySelector(dom.footer);
       const height = Number(doc.defaultView?.innerHeight) || 0;
       if (!row || !footer || !height) return;
+      // 3.3.14: measured only with the page at its top. Mid-scroll the row passes the footer's line and the cut was
+      // changed under a moving page (screen one's height changing while Steam and Core scroll it).
+      const scroller = scrollParent(one, doc);
+      if (scroller && Number(scroller.scrollTop) > 1) return;
       const rowRect = row.getBoundingClientRect(), footerRect = footer.getBoundingClientRect();
       if (rowRect.top < height * 0.6 || rowRect.top > height) return;
       const style = doc.documentElement.style;
@@ -732,7 +816,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     let docs: Document[] = [];
     try { docs = deps.documents(); } catch { docs = []; }
     for (const doc of docs) {
-      try { if (now) doc.documentElement.setAttribute(CORE_SIDE_OPEN_ATTRIBUTE, now); else doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE); } catch { /* Next document. */ }
+      try { syncSideOpen(doc.documentElement, now); } catch { /* Next document. */ }
     }
   }
 
@@ -754,6 +838,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const [doc, stop] of railWatch) if (!docs.includes(doc)) { stop(); railWatch.delete(doc); }
     for (const [doc, stop] of wrapWatch) if (!docs.includes(doc)) { stop(); wrapWatch.delete(doc); }
     for (const [doc, stop] of homeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} homeWatch.delete(doc); }
+    for (const [doc, stop] of edgeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} edgeWatch.delete(doc); }
     for (const doc of docs) {
       try {
         let style = styles.get(doc);
@@ -774,6 +859,18 @@ export function createCoreUi(deps: CoreUiDeps) {
           route = routeHead(read(() => deps.route?.()));
           if (route) { if (doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) !== route) doc.documentElement.setAttribute(CORE_ROUTE_ATTRIBUTE, route); }
           else if (doc.documentElement.hasAttribute(CORE_ROUTE_ATTRIBUTE)) doc.documentElement.removeAttribute(CORE_ROUTE_ATTRIBUTE);
+          // 3.3.14: every document follows the side menu's state on each pass, so no window (one opened while a panel
+          // was open, or missed by the 150 ms watch) keeps the footer's hints hidden after the panel closed.
+          syncSideOpen(doc.documentElement, sideOpen);
+          const main = isMainWindow(Number(doc.defaultView?.innerWidth) || 0, screenWidth);
+          if (main !== doc.documentElement.hasAttribute(CORE_MAIN_WINDOW_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_MAIN_WINDOW_ATTRIBUTE, main);
+          // 3.3.14 (item 8): Steam's Quick Access header exists only while a game runs (the same signal the top bar's
+          // date uses to leave that header); there the weather reading leaves it too, and comes back with the game's end.
+          const inGameHeader = IN_GAME_HEADER_TITLE.test(String(doc.title ?? ""));
+          if (inGameHeader !== doc.documentElement.hasAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE, inGameHeader);
+          const page = routePage(read(() => deps.route?.()));
+          if (page) { if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== page) doc.documentElement.setAttribute(CORE_PAGE_ATTRIBUTE, page); }
+          else if (doc.documentElement.hasAttribute(CORE_PAGE_ATTRIBUTE)) doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
         } catch { route = ""; }
         // 3.3.12: the full-height Steam menu and Quick Access only while their own switch is on.
         const fullPanels = fullPanelsSetting.get();
@@ -790,11 +887,12 @@ export function createCoreUi(deps: CoreUiDeps) {
         // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
         try {
           const marked = hideSteamUpdaterRows(doc, dom.settingsPage, dom.field, route === "settings" ? "[data-react-nav-root]" : undefined);
-          if (route === "settings") { const scan = lastUpdaterScan(); coreNote("settings-guard", `[Core] Settings guard: ${scan.roots} page(s), ${scan.controls} control(s), ${marked} updater row(s) hidden; page by ${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "class map" : "route"}`); }
+          if (route === "settings") { const scan = lastUpdaterScan(); /* 3.3.14: one key per document (four documents alternated one key every second, 60 notes in 13 s). */ coreNote(`settings-guard:${docs.indexOf(doc)}`, `[Core] Settings guard: ${scan.roots} page(s), ${scan.controls} control(s), ${marked} updater row(s) hidden; page by ${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "class map" : "route"}`); }
         } catch { /* Settings stays as Steam draws it. */ }
         tagChrome(doc, dom);
         watchScroll(doc, dom);
         watchHomeScreens(doc, dom);
+        watchScrollEdges(doc);
         alignHomeTabs(doc, dom);
         markWide(doc, dom, screenWidth);
         fallbackLook(doc, route, screenWidth);
@@ -840,6 +938,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     wrapWatch.clear();
     for (const stop of homeWatch.values()) { try { stop(); } catch {} }
     homeWatch.clear();
+    for (const stop of edgeWatch.values()) { try { stop(); } catch {} }
+    edgeWatch.clear();
     try { fullHeight.releaseAll(); } catch {}
     for (const element of [...qamSized]) unsizeQam(element);
     edits.restoreAll();
@@ -854,6 +954,9 @@ export function createCoreUi(deps: CoreUiDeps) {
         doc.documentElement.removeAttribute(CORE_UI_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_ROUTE_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_MAIN_WINDOW_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
         for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`))) element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);

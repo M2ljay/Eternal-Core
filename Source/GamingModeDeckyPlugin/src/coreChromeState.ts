@@ -18,6 +18,26 @@ export function routeHead(path: unknown): string {
   return head && /^[a-z0-9_-]{1,32}$/i.test(head) ? head.toLowerCase() : "";
 }
 
+// 3.3.14: data-core-page names a page Core styles by its route where the route's head is too broad: Decky's own
+// settings ("/routes/decky/settings/general", Plugins, Developer, Testing) are "decky-settings"; Decky's store and
+// every plugin's page under /decky are not. Anything else "".
+export const CORE_PAGE_ATTRIBUTE = "data-core-page";
+export function routePage(path: unknown): string {
+  const text = String(path ?? "").split(/[?#]/)[0].replace(/^\/routes/, "");
+  return /^\/decky\/settings(\/|$)/i.test(text) ? "decky-settings" : "";
+}
+
+// 3.3.14: writes data-core-side-open on one document only when it differs ("" removes it). Answers whether it wrote.
+export function syncSideOpen(root: any, value: string): boolean {
+  try {
+    const now = root.getAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
+    if (value) { if (now === value) return false; root.setAttribute(CORE_SIDE_OPEN_ATTRIBUTE, value); return true; }
+    if (now === null || now === undefined) return false;
+    root.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
+    return true;
+  } catch { return false; }
+}
+
 // Steam's side menu numbers (MenuStore.GetOpenSideMenu): 1 the Steam menu, 2 Quick Access; anything else none.
 export function sideMenuName(value: unknown): "menu" | "qam" | "" {
   const number = Number(value);

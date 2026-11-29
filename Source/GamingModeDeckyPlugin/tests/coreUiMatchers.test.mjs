@@ -149,10 +149,12 @@ test("the top bar's search: found through the header map and structure, transpar
   const part = sheet.css.split("\n").find(line => line.startsWith("/* search-field */"));
   assert.ok(part.includes("._HdHeader") && part.includes("div:has(> input)"));
   assert.ok(!part.includes("_2a1-sPpExCp24Q8dfImB0a"), "no hashed class written");
-  assert.match(part, /background-color:transparent !important;[^}]*border-radius:0 !important;box-shadow:inset 0 -1px 0 #C9D1D9/);
+  // 3.3.14: no resting underline (it read as a light line under the whole top bar); crimson only with focus.
+  assert.match(part, /background-color:transparent !important;[^}]*border-radius:0 !important;box-shadow:none !important/);
   assert.doesNotMatch(part, /#1A1D21/, "no gunmetal field");
   assert.match(part, /::placeholder\{color:#9AA4AE !important/);
-  assert.match(part, /box-shadow:inset 0 -2px 0 #D7263D !important/);
+  // 3.3.14: a short crimson underline under the field's start with focus, never the holder's width.
+  assert.match(part, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:2px !important;background-color:#D7263D/);
   assert.doesNotMatch(part, /#1a9fff|blur|drop-shadow/i);
 });
 

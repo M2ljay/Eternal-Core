@@ -1977,3 +1977,151 @@ records it as `unrecognised-page`); The Collector can use the helper on its ROM 
 27. Quick Access rail: Core's mark has a crimson arc and centre; down on the last tab goes to the first, up on the first
     to the last; the same in the Steam menu (in a game too). Tab arrangement: square gunmetal rows, plain icon buttons.
 28. A game's Guides page: save a snapshot there (for the walkthrough button).
+
+## 3.3.14
+
+The TV test of 3.3.13 (snapshots 2026-11-29 16:10 to 16:23, the agent log, photos of Decky's General page, the in-game
+Steam menu and the avatar, a video frame of the Steam menu closing). Tests: `tests/core3314.test.mjs`. Startup is
+unchanged (the curtain lifted in about 17 s).
+
+### 1. Stars over the bottom of the screen (the footer)
+
+Cause, from the footer surface across the snapshots: on Home and Settings Steam gives the footer its `Opaque` class, so
+it is a Starfield host (`footer-opaque`) and gets a canvas. On a game or ROM page Steam drops `Opaque` and the footer
+stays the same element: the surface kept its canvas, but the host rule (`.Opaque[data-core-ui-host] > canvas`) no longer
+matched it, so the canvas sat in the footer's flow at its drawn size. The footer grew around it (top 593 px at 16:21:38,
+571 px at 16:23:35, the canvas 1348 x 165 then 187 at x 23) and its hints were pushed off screen (x 1371, width 0).
+
+- A surface whose element no longer matches its host's selector is released with its canvas (`stillHost`, the sweep).
+- Every Starfield canvas is `position: absolute` inside its parent, behind it (`starfield-base`), whatever its parent is
+  now; host rules still place a live host's canvas.
+- With the full-height switch on, an open Steam menu or Quick Access fades the footer's hints only (its children), never
+  the footer itself; every document follows the menu state on each pass (`syncSideOpen`), so no window keeps the hints
+  hidden after the panel closed. The two manual snapshots with `opacity: 0` were taken from Quick Access (expected).
+
+### 2 and 9. Scrolling back to the top (Home's Consoles page, Core's collection page, Quick Access > Core)
+
+What was found: a console opened Core's collection page (`/core/collection/<id>`, noted at 16:18:20). That page grew past
+the screen inside Steam's clipped page with no scroll container of its own: only a focused tile's scroll-into-view moved
+it, and nothing above the first row (the name, the count) could be reached again. Home's screen scroll was a smooth
+scroll that Steam's own scroll-into-view cuts short halfway; the screen state could go stale (focus leaving screen one to
+anything not recognised as screen two kept "in screen one", so going back up never scrolled to the top); and the
+measured Home cut (3.3.13 item 5) was re-measured while the page moved. No snapshot recorded Quick Access > Core open, so
+for Quick Access the cause is inferred (Steam brings the focused row into view, never the section title above it).
+
+- Core's collection page is one screen tall with its own scroller (`.core-collection-scroll`), the stars fixed behind.
+- Core's scrolls are settled after Steam's (`settleScroll`, 450 and 900 ms, only while the focus is still where it was
+  sent); the screen state follows the focus every time; the Home cut is measured only with the page at its top.
+- In Core's own scroll areas (`.ph-controls`, `[data-core-collection]`, `[data-core-home-two]`) the first focusable row
+  reveals the top of its scroller and the last one the bottom (`leafFocusables`, `scrollEdge`).
+- Not a cause: the wrap-around navigation (it acts only with the focus in the rail or the Steam menu), the status poll.
+
+### 3. The game view
+
+- Text: 3.3.13 set 14 px hint grey, no capitals and no letter-spacing on every element inside Steam's stats
+  (`StatusAndStats`, `GameStatsSection` inside it) and drew a "·" inside each stat block, which flattened Steam's label
+  over value into one grey line. Now Steam's typography stays; Core sets colours only (values steel, labels hint grey).
+  Title, tabs and cards had no 3.3.13 change (the snapshots record no font properties; the rules were compared).
+- Play: 3.3.13 painted both the container (`PlayButtonContainer`, 170 px) and the button inside it (140 px, 24 px in)
+  crimson, so on focus the button lifted inside a crimson frame. The container is clear and unpadded now; the button is
+  the crimson part and lifts (translateY -2px, no ring), the same rule for The Collector's `.romm-native-play`.
+- The Favorite star: on Steam's page it was not drawn at all in 162336 (the AppButtons row holds Steam's two buttons
+  only): Steam draws that row in a child component, outside the play section's own output. On the ROM page it was drawn
+  last in the group and moved first with CSS `order: -1`, while Steam's navigation follows the tree. Now the star is
+  prepended to the row (`placeInRow`: in the output, else through one cached wrapper per child component, never a class
+  component), no CSS order, and a missing row is noted (`game-view:star`).
+
+**For The Collector:** render `<CoreFavoriteStar>` as the first child of the play bar's icon `Focusable` (before the
+cloud, controller and cog buttons), and drop any `order` on `.core-favorite-btn`. In `corePageStyles.ts`, take the
+play container out of the crimson rule (`${view} ${playContainer}` in `play`): only `.romm-native-play` /
+`.romm-btn-play` are crimson; their focus is `transform: translateY(-2px)`, no outline, no box-shadow, no background
+change. Core's own rule already enforces this on ROM pages (`PlayButtonContainer` clear, the button lifts); the change
+keeps the two from fighting. `CoreGameViewParts.tsx` itself needs no change (the star is Core's `DialogButton`, focusable).
+
+### 4. Options on Home for Steam games
+
+No refusal and no render failure was noted between 16:17:47 and 16:23:36 (no note was lost: 60 of 80). Steam's game menu
+reads the app's details from `appDetailsStore`; The Collector loads them for every ROM shortcut
+(`RegisterForAppDetails`), Steam's Library tile has them, but nothing had asked for a Steam game's details on Home, so its
+menu had nothing to draw. Now Options asks first (`ensureAppDetails`: at most 1.2 s, the registration held 60 s), then
+opens the menu; the menu export is the one naming both `createElement` and `navigator:` (as HLTB's and SteamGridDB's
+patches find it); every open is noted (`[Core] Steam's game menu for <appid>: shown|not shown (details loaded|waited|
+timeout|unavailable, menu found|not found)`). Confidence: medium; the note names the outcome. The Settings guard noted
+one key from four documents every second (60 notes in 13 s): one key per document now.
+
+### 5 and 6. Decky's settings, the line under the top bar, the routes
+
+- Decky's own settings (`/decky/settings/general`, Plugins, Developer, Testing) are Steam's unhashed dialog parts in
+  Steam's settings sidebar; their route head is `decky`, so neither Settings' rule nor the fallback reached the rows.
+  `data-core-page="decky-settings"` (`routePage`), rule `decky-settings`: black page (Starfield), gunmetal square rows,
+  raised with the square crimson bar on focus, steel small-caps section headers, raised buttons and dropdowns.
+- The long light line along the top bar's bottom edge was Core's own: the search field's resting 1 px steel underline,
+  drawn on the field's holder, which spans 969 of 1348 px (`search-field`, `search-pages`). No line at rest now; with
+  focus a 2 px crimson underline under the field's start only (at most 240 px).
+- Routes: 161554 "opened: settings" was Decky's settings (`/routes/decky/settings/developer`, the settings class map);
+  161749 "opened: unrecognised-page" was Steam's Settings (`/routes/settings`). Its tree was Home's nav root, which
+  stays mounted under Settings: the snapshot now takes a nav root that is not Home's. Also noted: `/media/grid`
+  (Steam's Media page), base look only.
+- Guides: no snapshot contains a Guides page, so the walkthrough button (3.3.13 item 24) is still not built.
+
+### 7. In a game: the icon column under the game's panel
+
+Steam lets the game's column (`AppColumn`) run under the collapsed icon column's right edge behind a soft edge; Core
+paints that column opaque black, so with a row of it focused it covered half of every icon. The icon column
+(`NavigationColumn`, `NavigationBox`) is layered above the game's column (`INGAME_LAYERS`, 3 over 1) in every state,
+and its rows never move or widen on focus or hover. `FocusedColumn` is not layered (it marks whichever column has focus).
+
+### 8. The weather while a game runs
+
+Core's date leaves the top bar in Steam's Quick Access header, which Steam creates only while a game runs (main.py's date
+script: `/^QuickAccess(?:_|$)/` on the document's title). Core UI marks such documents (`data-core-in-game-header`) on
+the same test and hides Weather-Project's reading there (`#decky-weather-topbar-badge`, else the element holding
+`.decky-weather-topbar-temp` / `-icon`), never by its text; it comes back with the game's end.
+
+### 10. The panel left behind when the Steam menu closes
+
+The Steam menu is its own 240 px window; the panel that lingered covered most of the screen, so it was in Big Picture's
+main window: Steam's menu wrapper there (`mainmenu.Container` / `MainMenuEmbedded`), narrower than the 75% "wide" limit,
+was painted black and played Steam's close animation as an empty dark panel. The wrappers are black only in the menu's
+own window now (`data-core-main-window`, set on a document as wide as the screen). Not confirmed by a snapshot of the
+closing menu (TV check).
+
+### 11. The avatar ring
+
+The light box was Steam's account button's own fill and focus box; the square picture was not clipped (the holder had a
+radius but its picture did not); the ring sat 1 px out from a holder Steam sizes. Now every top-bar element holding the
+avatar has no fill, frame or focus box; the holder is a fixed 32 px circle; the picture fills it and is clipped to the
+circle on the picture itself (the holder does not clip, so Core's arc and the battery pip stay whole); the ring is 2 px,
+2 px out, on the same centre (`AVATAR_RING`). Focus: the avatar lifts and its ring turns steel. Jarvis, downloads and the
+event colour still draw on the ring.
+
+### 12. Steam's battery indicator
+
+While Core's pip can read a controller's level (`data-core-battery-known`), Steam's controller battery indicator in the
+top bar is hidden: the smallest focusable top-bar element holding a class of the header map's `Controller...` /
+`Battery...` keys (`headerBatteryCss`; never the avatar's or the search field's). No such key, or no level known: Steam's
+indicator stays. The keys found are noted (`[Core] top bar battery keys: ...`); the snapshots did not record the header
+map's key names, so which key matches is a TV check.
+
+### TV checklist (3.3.14)
+
+1. A Steam game page, a ROM page, then Home: the footer's hints stay on one line at the bottom, no stars band growing
+   over the bottom. Open and close the Steam menu and Quick Access (full-height switch on): the hints fade while open and
+   are back when closed; the footer band itself never disappears.
+2. Home > Consoles: down to screen two and back up: screen one fully back (hero at the top). A on a console, scroll down
+   the collection page, then back up: the name and count show again.
+3. Quick Access > Core: scroll to the last row of a long section and back to the first: the section title shows again.
+4. Steam game page: the stats in Steam's own lettering (labels small capitals, values larger), grey labels; Play lifts
+   on focus with no frame around it; the star is the first icon and is reached first (left from the cloud). Same on a
+   ROM page once The Collector puts the star first.
+5. Home: Options (Start) on a Steam game opens Steam's game menu. If not, save a snapshot: the note `Steam's game menu
+   for <appid>: ...` says why.
+6. Decky > settings (General, Plugins, Developer, Testing): black page with stars, gunmetal rows, the crimson bar on the
+   focused row; no light line under the top bar anywhere; with the search field focused a short crimson underline.
+7. In a game, Steam menu: focus Resume game and the rows below it: the icons on the left stay whole.
+8. In a game, Quick Access's header: no weather reading (and no date); after the game, both are back.
+9. Close the Steam menu on Home: nothing dark is left over Home.
+10. The avatar: a clean circle, no box around it, a thin ring on the same centre; focused it lifts. With a controller on,
+    Steam's battery glyph is gone from the top bar (the pip shows when low); save a snapshot for the
+    `top bar battery keys` note.
+11. A game's Guides page: save a snapshot there (the walkthrough button is still waiting for its tree).

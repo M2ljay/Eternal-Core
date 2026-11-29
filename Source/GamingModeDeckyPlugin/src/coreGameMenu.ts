@@ -28,7 +28,13 @@ export function steamGameMenu(find: Finder | undefined = (DFL as any)?.findModul
   if (typeof find !== "function") return undefined;
   try {
     const module = find((exported: any) => { try { return !!exported?.toString && String(exported.toString()).includes("().LibraryContextMenu"); } catch { return false; } });
-    menuComponent = Object.values(module ?? {}).find((value: any) => { try { return typeof value === "function" && String(value.toString()).includes("navigator:"); } catch { return false; } });
+    // 3.3.14: the export that renders Steam's menu with the navigator (its source names both createElement and
+    // "navigator:", as SteamGridDB's and HLTB's patches find it); a sibling that only names "navigator:" is the last
+    // resort. 3.3.13 took the first sibling naming "navigator:", which need not be the Library's game menu.
+    const values = Object.values(module ?? {}).filter((value: any) => typeof value === "function");
+    const source = (value: any) => { try { return String(value.toString()); } catch { return ""; } };
+    menuComponent = values.find((value: any) => source(value).includes("navigator:") && source(value).includes("createElement"))
+      ?? values.find((value: any) => source(value).includes("navigator:"));
   } catch { menuComponent = undefined; }
   return menuComponent;
 }
@@ -127,8 +133,52 @@ export function openGameMenu(appid: number | undefined, event?: any): boolean {
   }
 }
 
+// 3.3.14 (TV: Options still did nothing on Steam games, ROMs opened it; no refusal and no render failure was noted):
+// Steam's game menu reads the app's details from appDetailsStore. The Collector loads them for every ROM shortcut
+// (RegisterForAppDetails), Steam's own Library tile has them by the time its menu opens, but nothing had asked Steam for
+// a Steam game's details on Home, so its menu had nothing to draw. Core asks first and opens the menu once they are in
+// (or after DETAILS_WAIT_MS, as before), and keeps the registration a while so Steam does not drop them under the menu.
+export const DETAILS_WAIT_MS = 1200;
+export const DETAILS_HOLD_MS = 60000;
+export function hasAppDetails(appid: number, store: any = read(() => (window as any).appDetailsStore)): boolean {
+  const id = Number(appid);
+  if (!(id > 0) || !store) return false;
+  const data = read(() => store.GetAppData?.(id));
+  if (data && typeof data === "object" && data.details) return true;
+  return !!read(() => store.GetAppDetails?.(id));
+}
+export type DetailsAnswer = "loaded" | "waited" | "timeout" | "unavailable";
+export function ensureAppDetails(appid: number, deps: { store?: any; apps?: any; wait?: (ms: number) => Promise<void>; later?: (run: () => void, ms: number) => void } = {}): Promise<DetailsAnswer> {
+  const store = deps.store ?? read(() => (window as any).appDetailsStore);
+  const apps = deps.apps ?? read(() => (window as any).SteamClient?.Apps);
+  const later = deps.later ?? ((run: () => void, ms: number) => { setTimeout(run, ms); });
+  if (hasAppDetails(appid, store)) return Promise.resolve("loaded");
+  if (typeof apps?.RegisterForAppDetails !== "function") return Promise.resolve("unavailable");
+  return new Promise<DetailsAnswer>(resolve => {
+    let done = false, registration: any;
+    const finish = (answer: DetailsAnswer) => { if (done) return; done = true; resolve(answer); };
+    try {
+      registration = apps.RegisterForAppDetails(Number(appid), () => { later(() => finish("waited"), 0); });
+    } catch { finish("unavailable"); return; }
+    later(() => finish(hasAppDetails(appid, store) ? "waited" : "timeout"), DETAILS_WAIT_MS);
+    later(() => { try { registration?.unregister?.(); } catch { /* Already gone. */ } }, DETAILS_HOLD_MS);
+  });
+}
+
+// Opens the menu once the app's details are in. The target is taken before waiting (the event is Steam's, reused).
+export async function openGameMenuWhenReady(appid: number | undefined, event?: any): Promise<boolean> {
+  if (!(Number(appid) > 0)) return false;
+  const target = event?.currentTarget ?? event?.target ?? undefined;
+  try { event?.preventDefault?.(); event?.stopPropagation?.(); } catch { /* Steam's event as it is. */ }
+  let details: DetailsAnswer = "unavailable";
+  try { details = await ensureAppDetails(Number(appid)); } catch { details = "unavailable"; }
+  const opened = openGameMenu(appid, target ? { currentTarget: target } : undefined);
+  note(`open:${Number(appid)}`, `[Core] Steam's game menu for ${Number(appid)}: ${opened ? "shown" : "not shown"} (details ${details}, menu ${steamGameMenu() ? "found" : "not found"})`);
+  return opened;
+}
+
 // The props a Core game tile spreads on its Focusable: Options opens the menu.
 export function gameMenuProps(appid: number | undefined): Record<string, unknown> {
   if (!(Number(appid) > 0)) return {};
-  return { onMenuButton: (event: any) => { openGameMenu(appid, event); }, onMenuActionDescription: "Options" };
+  return { onMenuButton: (event: any) => { void openGameMenuWhenReady(appid, event); }, onMenuActionDescription: "Options" };
 }
