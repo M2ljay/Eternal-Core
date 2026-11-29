@@ -272,21 +272,24 @@ test('native identity index blocks blank hydration and late callbacks after disp
  const f=fixture({nativeDefaults:true});f.store.allApps=f.existing;const index=f.nativeImports.createNativeImportIndex(f.Apps,f.store);index.observe();assert.equal(index.ready(),false);const identity=nativeIdentity();const args=f.nativeImports.nativeUwpArguments(identity);assert.deepEqual(JSON.parse(JSON.stringify(f.nativeImports.windowsArguments(args))),['--uwp',identity.nativeApplicationId,identity.manifestExecutable,'']);assert.equal(f.nativeImports.windowsArguments('--uwp "unterminated'),null);index.close();assert.equal(index.ready(),false);
 });
 
+// Since "Preserve Steam imports until an explicit Digital Stores uninstall" (9e16c33) only the persisted
+// explicit-uninstall receipt (unavailableReason 'uninstalled', installPath null) is removal authority.
+const uninstalledRow=()=>{const r=row();return{...r,game:{...r.game,unavailableReason:'uninstalled',installPath:null}};};
 test('uninstall removes only its exact current owned shortcut and forgets ownership after native absence',async()=>{
- const r=row(),f=fixture({rpc(method){if(method==='steam-owned')return[r];}});f.setPlan(r);f.existing.set(appId,{appid:appId,display_name:'Fixture'});const removals=[];f.Apps.RemoveShortcut=id=>{removals.push(id);f.existing.delete(id);};
+ const r=uninstalledRow(),f=fixture({rpc(method){if(method==='steam-owned')return[r];}});f.setPlan(r);f.existing.set(appId,{appid:appId,display_name:'Fixture'});const removals=[];f.Apps.RemoveShortcut=id=>{removals.push(id);f.existing.delete(id);};
  await f.api.__removeUninstalled([r],()=>true);assert.deepEqual(removals,[appId]);assert.equal(f.calls.filter(call=>call.method==='steam-forget-uninstalled').length,1);assert.equal(f.calls.at(-1).args.appId,appId);assert.equal(f.adds,0);
 });
 
 test('manual edits, reinstallation, account/context changes and unknown states never remove a native shortcut',async()=>{
- for(const scenario of ['edited','reinstalled','disconnected','unknown','running-job','context']){const r=row();let current=true;const f=fixture({rpc(method){if(method==='steam-owned'){if(scenario==='context')current=false;return[{...r,game:{...r.game,isInstalled:scenario==='reinstalled'}}];}}});f.setPlan(r);f.existing.set(appId,{appid:appId});const removals=[];f.Apps.RemoveShortcut=id=>removals.push(id);
+ for(const scenario of ['edited','reinstalled','disconnected','unknown','running-job','context','inventory-miss']){const r=uninstalledRow();let current=true;const f=fixture({rpc(method){if(method==='steam-owned'){if(scenario==='context')current=false;return[{...r,game:{...r.game,isInstalled:scenario==='reinstalled'}}];}}});f.setPlan(r);f.existing.set(appId,{appid:appId});const removals=[];f.Apps.RemoveShortcut=id=>removals.push(id);
   if(scenario==='edited')f.Apps.RegisterForAppDetails=(id,cb)=>{cb({...details(r,id),strShortcutLaunchOptions:'--user-edited'});return{unregister(){}};};
-  const candidate=scenario==='disconnected'?{...r,accountCurrent:false}:scenario==='unknown'?{...r,game:null}:scenario==='running-job'?{...r,job:{state:'downloading'}}:r;
+  const candidate=scenario==='disconnected'?{...r,accountCurrent:false}:scenario==='unknown'?{...r,game:null}:scenario==='running-job'?{...r,job:{state:'downloading'}}:scenario==='inventory-miss'?row():r;
   await f.api.__removeUninstalled([candidate],()=>current);assert.equal(removals.length,0,scenario);assert.equal(f.calls.some(call=>call.method==='steam-forget-uninstalled'),false,scenario);
  }
 });
 
 test('a missing owned native shortcut is forgotten only for a confirmed uninstalled game',async()=>{
- const r=row(),f=fixture();f.Apps.RemoveShortcut=()=>assert.fail('no native removal for absent ID');await f.api.__removeUninstalled([r],()=>true);assert.equal(f.calls.at(-1).method,'steam-forget-uninstalled');assert.equal(f.calls.at(-1).args.appId,appId);
+ const r=uninstalledRow(),f=fixture();f.Apps.RemoveShortcut=()=>assert.fail('no native removal for absent ID');await f.api.__removeUninstalled([r],()=>true);assert.equal(f.calls.at(-1).method,'steam-forget-uninstalled');assert.equal(f.calls.at(-1).args.appId,appId);
 });
 
 test('fresh repair of a missing installed link retires only the expected old AppID and waits for normal sync',async()=>{
@@ -334,7 +337,8 @@ test('a pending migration refresh longer than the Host activity lifetime keeps t
   await drain();assert.equal(f.calls.filter(call=>call.method==='refresh').length,1);
   // Host ActivityLifetime is 15 seconds. Advance 20 seconds while the actual
   // refresh promise remains unresolved; no real clock, network or Steam input.
-  for(let i=1;i<=10;i++){f.setNow(100000+i*2000);f.intervals[0]();await drain();}
+  // Since 1332c56 the Steam heartbeat has its own 2 s interval beside the library tick; fire both, as time would.
+  for(let i=1;i<=10;i++){f.setNow(100000+i*2000);for(const interval of f.intervals)interval();await drain();}
   const activity=f.calls.filter(call=>call.method==='steam-activity');
   assert.ok(activity.length>=11,'pending metadata IO must not retain the runtime busy lock');
   assert.ok(Date.parse(activity.at(-1).args.observedAt)-Date.parse(activity[0].args.observedAt)>15000);
