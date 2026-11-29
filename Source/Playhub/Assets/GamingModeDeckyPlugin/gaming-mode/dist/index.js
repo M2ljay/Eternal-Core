@@ -60216,8 +60216,9 @@ function railGlyphHtml(svg) {
 //   20 kept), at most SNAPSHOT_MAX_BYTES each.
 //
 // Pure apart from what it is handed (documents, a view, the stylesheet's facts): tests drive it with fake DOMs.
-const SNAPSHOT_DEPTH = 6;
-const SNAPSHOT_NODES = 400;
+// 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
+const SNAPSHOT_DEPTH = 10;
+const SNAPSHOT_NODES = 600;
 const SNAPSHOT_MAX_BYTES = 2 * 1024 * 1024;
 const SNAPSHOT_LABEL = 30;
 const SNAPSHOT_COVER_SHARE = 0.3;
@@ -60269,7 +60270,59 @@ const STYLE_KEYS = [
     ["ol", "outlineStyle", ["none"]],
     ["bs", "boxShadow", ["none"]],
     ["bd", "borderTopStyle", ["none"]],
+    // 3.3.14: how focus lifts (transform, filter) and the border colour, so a lift and a ring can be told apart.
+    ["tf", "transform", ["none"]],
+    ["fl", "filter", ["none"]],
+    ["bc", "borderTopColor", ["rgba(0, 0, 0, 0)", "transparent"]],
 ];
+// 3.3.14: text styles, recorded only on elements with their own text (the UI review needs fonts, sizes and colours).
+const TEXT_KEYS = [
+    ["fc", "color"], ["ff", "fontFamily"], ["fs", "fontSize"], ["fw", "fontWeight"], ["ls", "letterSpacing"],
+    ["lh", "lineHeight"], ["tt", "textTransform"], ["ta", "textAlign"], ["to", "textOverflow"], ["ws", "whiteSpace"],
+];
+const TEXT_DEFAULTS = { ls: ["normal"], tt: ["none"], ta: ["start"], to: ["clip"], ws: ["normal"] };
+function ownTextLength(element) {
+    try {
+        let own = "";
+        for (const node of Array.from(element.childNodes ?? []))
+            if (node?.nodeType === 3)
+                own += node.textContent ?? "";
+        return own.replace(/\s+/g, " ").trim().length;
+    }
+    catch {
+        return 0;
+    }
+}
+function textStylesOf(view, element) {
+    let computed;
+    try {
+        computed = view.getComputedStyle?.(element);
+    }
+    catch {
+        computed = undefined;
+    }
+    if (!computed)
+        return undefined;
+    const out = {};
+    for (const [key, prop] of TEXT_KEYS) {
+        const value = String(computed[prop] ?? computed[prop.replace(/[A-Z]/g, c => "-" + c.toLowerCase())] ?? "");
+        if (value && !(TEXT_DEFAULTS[key] ?? []).includes(value))
+            out[key] = clip(value, key === "ff" ? 48 : 40);
+    }
+    return Object.keys(out).length ? out : undefined;
+}
+function isFocused(element) {
+    try {
+        const list = element.classList;
+        if (typeof list?.contains === "function" ? list.contains("gpfocus") : Array.from(list ?? []).includes("gpfocus"))
+            return true;
+        const active = element.ownerDocument?.activeElement;
+        return !!active && active === element && active !== element.ownerDocument?.body;
+    }
+    catch {
+        return false;
+    }
+}
 // 3.3.13: for the focused element, the same ring properties of its ::before and ::after (Steam draws focus rings there).
 const RING_KEYS = [["ol", "outlineStyle"], ["bs", "boxShadow"], ["bd", "borderTopStyle"], ["br", "borderRadius"], ["bg", "backgroundColor"]];
 function ringOf(view, element, pseudo) {
@@ -60438,6 +60491,15 @@ function captureTree(root, view, options = {}) {
             if (l)
                 node.l = l;
         }
+        const tx = ownTextLength(element);
+        if (tx) {
+            node.tx = tx;
+            const x = textStylesOf(view, element);
+            if (x)
+                node.x = x;
+        }
+        if (isFocused(element))
+            node.f = 1;
         return node;
     };
     const tree = make(root);
