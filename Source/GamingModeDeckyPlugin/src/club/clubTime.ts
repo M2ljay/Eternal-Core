@@ -31,8 +31,28 @@ export function formatAgo(locale: string, ago: Ago): string {
   catch { return `${-ago.value} ${ago.unit}${ago.value === -1 ? "" : "s"} ago`; }
 }
 
+// 3.3.15 (Home review P6, board HomeClubV2): the top bar's form, "11/30 · 7:00 PM" (numeric month and day, then the
+// time without a leading zero), in the user's language; was "Nov 30, 07:00 PM".
 export function formatClubDate(locale: string, seconds: number | null | undefined): string {
   if (typeof seconds !== "number" || !Number.isFinite(seconds)) return "";
-  try { return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(seconds * 1000)); }
-  catch { return new Date(seconds * 1000).toUTCString(); }
+  const when = new Date(seconds * 1000);
+  try {
+    const day = new Intl.DateTimeFormat(locale, { month: "numeric", day: "numeric" }).format(when);
+    const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).format(when);
+    return `${day} \u00B7 ${time}`;
+  } catch { return when.toUTCString(); }
+}
+
+// 3.3.15 (P6): a nomination group's name without its period said twice. The feed's label is "<event> · <period>" and
+// its period the same "<month> <year>" ("Game of the Month · December 2026", "December 2026"), which the tab drew as
+// "December 2026 Game of the Month · December 2026". Now "December Game of the Month": the period's month (its year
+// dropped when it is a month and a year) before the event; a label without the period is kept as it is.
+export function nominationTitle(group: { label?: string; period?: string }): string {
+  const label = String(group.label ?? "").trim(), period = String(group.period ?? "").trim();
+  if (!period) return label;
+  const escaped = period.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const event = label.replace(new RegExp(`\\s*[\u00B7\\-|,:]?\\s*${escaped}\\s*[\u00B7\\-|,:]?\\s*`, "g"), " ").replace(/\s+/g, " ").trim();
+  const month = /^(\S+)\s+\d{4}$/.exec(period)?.[1] ?? period;
+  if (!event) return period;
+  return event.toLowerCase().includes(month.toLowerCase()) ? event : `${month} ${event}`;
 }

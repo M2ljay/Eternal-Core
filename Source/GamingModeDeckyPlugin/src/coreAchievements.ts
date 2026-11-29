@@ -17,8 +17,11 @@ export type AchievementSource = "steam" | "ra";
 export type Unlock = { source: AchievementSource; name: string; game: string; appId?: number; icon?: string; at: number; rarity?: number; hardcore?: boolean };
 export type NearlyDone = { source: AchievementSource; game: string; appId?: number; unlocked: number; total: number };
 
-export const RECENT_LIMIT = 5;
-export const CLOSEST_LIMIT = 4;
+// 3.3.15 (board HomeAchievementsV2): five games closest to 100% (the hero row), a strip of six recent unlocks.
+export const RECENT_LIMIT = 6;
+export const CLOSEST_LIMIT = 5;
+// RetroAchievements unlocks asked for: enough to count this month's (the strip shows RECENT_LIMIT of them).
+export const RA_RECENT_ASK = 50;
 // A Steam achievement fewer than this share of players hold shows its rarity ("6.1% of players").
 export const RARE_PERCENT = 10;
 
@@ -125,6 +128,19 @@ export function mergeClosest(lists: NearlyDone[][], limit = CLOSEST_LIMIT): Near
 
 export const percentOf = (entry: NearlyDone) => Math.floor(entry.unlocked / entry.total * 100);
 
+// 3.3.15: "This month: N unlocked": unlocks dated in the current calendar month (local time), from everything read
+// (Steam's recently played games and RetroAchievements' last RA_RECENT_ASK unlocks), each counted once.
+export function monthUnlocks(unlocks: Unlock[], nowMs: number): number {
+  const now = new Date(nowMs);
+  const start = Math.floor(new Date(now.getFullYear(), now.getMonth(), 1).getTime() / 1000);
+  const seen = new Set<string>();
+  for (const unlock of unlocks) {
+    if (!(unlock.at >= start) || unlock.at > nowMs / 1000 + 60) continue;
+    seen.add(`${unlock.source}|${unlock.appId ?? unlock.game}|${unlock.name}`);
+  }
+  return seen.size;
+}
+
 // The crimson note beside an unlock: Hardcore for an RA unlock earned in hardcore, "6.1% of players" for a rare Steam one.
 export function unlockNote(unlock: Unlock, words: { hardcore: string; players: string }): string {
   if (unlock.source === "ra") return unlock.hardcore ? words.hardcore : "";
@@ -213,7 +229,7 @@ export function withRarity(unlock: Unlock, cache: RarityCache): Unlock {
 }
 
 // The last model shown, as stored: bounded and re-validated on read.
-export function storedModel(raw: unknown): { recent: Unlock[]; closest: NearlyDone[] } | undefined {
+export function storedModel(raw: unknown): { recent: Unlock[]; closest: NearlyDone[]; month?: number } | undefined {
   const value = raw as any;
   if (!value || !Array.isArray(value.recent) || !Array.isArray(value.closest)) return undefined;
   const recent = value.recent.slice(0, RECENT_LIMIT).map((item: any) => {
@@ -226,5 +242,6 @@ export function storedModel(raw: unknown): { recent: Unlock[]; closest: NearlyDo
     const entry = raNearlyDone(item);
     return entry ? { ...entry, source: item?.source === "ra" ? "ra" : "steam" } as NearlyDone : undefined;
   }).filter(Boolean) as NearlyDone[];
-  return { recent, closest };
+  const month = number(value.month);
+  return { recent, closest, ...(month !== undefined && month >= 0 && month <= 100000 ? { month: Math.floor(month) } : {}) };
 }

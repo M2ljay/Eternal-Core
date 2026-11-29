@@ -6,7 +6,8 @@
 // - data-core-listening: a soft crimson glow while Jarvis listens or answers (Core's own orb state);
 // - --core-event-ring: the colour hook for Canon Events (docs/eternal/CORE-EVENTS.md); gunmetal unless an event sets it.
 // And data-core-battery-low: a small crimson pip under the avatar when a controller's battery is low (Steam's controller
-// list; hidden when the level is unknown). No outline ring; the avatar's focus stays the top bar's (a lift).
+// battery messages since 3.3.15; hidden when the level is unknown). No outline ring; focus turns the ring crimson
+// (3.3.15, coreUiStyles.ts avatar-ring).
 
 export const AVATAR_DL_ATTRIBUTE = "data-core-dl";
 export const AVATAR_DL_VAR = "--core-dl";
@@ -40,6 +41,38 @@ export function batteryPercent(controller: any): number | undefined {
   }
   return undefined;
 }
+
+// 3.3.15 (Home review F5, why the pip never started): Steam's controller list (RegisterForControllerListChanges,
+// ControllerInfo) carries no battery field at all (name, type, indexes, LED, haptics...), so batteryKnown was always
+// false: the pip never showed and Steam's own indicator, hidden only while the level was known, always stayed. Levels
+// come from SteamClient.Input.RegisterForControllerBatteryChanges (one message per controller, or a list), whose shape
+// @decky/ui leaves untyped: it is read whatever it names the controller and the level, and the keys of the first
+// message are kept for the snapshot's notes (avatarBatteryReport) so a TV snapshot shows what this client sends.
+// A level 0..1 is a fraction; anything over 100 (millivolts) or negative is not a level.
+const LEVEL_KEYS = ["nBatteryLevel", "flBatteryLevel", "nBatteryPercent", "flBatteryPercent", "batteryLevel", "battery_level", "nLevel", "flLevel", "level", "percent", "nPercent", "unBatteryLevel", "eBatteryLevel"];
+const INDEX_KEYS = ["nControllerIndex", "unControllerIndex", "controllerIndex", "nIndex", "index", "unUniqueID"];
+export function batteryUpdates(message: unknown): Array<{ index: string; level: number }> {
+  const list = Array.isArray(message) ? message : message && typeof message === "object" && Array.isArray((message as any).controllers) ? (message as any).controllers : [message];
+  const out: Array<{ index: string; level: number }> = [];
+  for (const item of list.slice(0, 16)) {
+    if (!item || typeof item !== "object") continue;
+    let level: number | undefined;
+    for (const key of LEVEL_KEYS) {
+      const value = num((item as any)[key]);
+      if (value === undefined || value < 0) continue;
+      const scaled = value <= 1 && (key.startsWith("fl") || !Number.isInteger(value)) ? value * 100 : value;
+      if (scaled <= 100) { level = scaled; break; }
+    }
+    if (level === undefined) continue;
+    let index = "0";
+    for (const key of INDEX_KEYS) { const value = (item as any)[key]; if (value !== undefined && value !== null && String(value) !== "") { index = String(value); break; } }
+    out.push({ index, level: Math.round(level) });
+  }
+  return out;
+}
+// What the pip has seen, for the snapshot's notes (coreUi.ts notes it with the top bar's battery keys).
+const report = { source: "none" as "none" | "battery-changes" | "controller-list", firstKeys: [] as string[], levels: 0, low: false, registered: false };
+export function avatarBatteryReport() { return { ...report, firstKeys: report.firstKeys.slice() }; }
 
 // Whether any connected controller reports a level at all (3.3.14).
 export function batteryKnown(controllers: unknown): boolean {
@@ -104,10 +137,41 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
     });
     if (handle?.unregister) stops.push(() => handle.unregister());
   } catch { /* No download progress on this client. */ }
+  // 3.3.15: levels per controller from either source; the controller list also says which controllers are gone.
+  const levels = new Map<string, number>();
+  const settle = () => {
+    const values = [...levels.values()];
+    const nextKnown = values.length > 0, next = values.some(level => level <= BATTERY_LOW_PERCENT);
+    report.levels = values.length; report.low = next;
+    if (next !== low || nextKnown !== known) { low = next; known = nextKnown; paint(); }
+  };
+  try {
+    const handle = host?.SteamClient?.Input?.RegisterForControllerBatteryChanges?.((message: unknown) => {
+      if (!report.firstKeys.length && message && typeof message === "object") {
+        const first = Array.isArray(message) ? message[0] : message;
+        try { report.firstKeys = Object.keys(first ?? {}).slice(0, 16).sort(); } catch { report.firstKeys = []; }
+      }
+      const found = batteryUpdates(message);
+      if (!found.length) return;
+      report.source = "battery-changes";
+      for (const { index, level } of found) levels.set(index, level);
+      settle();
+    });
+    if (handle?.unregister) { report.registered = true; stops.push(() => handle.unregister()); }
+  } catch { /* No battery messages on this client. */ }
   try {
     const handle = host?.SteamClient?.Input?.RegisterForControllerListChanges?.((controllers: unknown) => {
-      const next = batteryLow(controllers), nextKnown = batteryKnown(controllers);
-      if (next !== low || nextKnown !== known) { low = next; known = nextKnown; paint(); }
+      const list: any[] = Array.isArray(controllers) ? controllers : controllers && typeof (controllers as any).values === "function" ? Array.from((controllers as any).values()) : [];
+      const present = new Set(list.map(controller => String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "")).filter(Boolean));
+      if (present.size) for (const index of [...levels.keys()]) if (!present.has(index)) levels.delete(index);
+      // A client whose list does carry a level (none known today) still works.
+      for (const controller of list) {
+        const level = batteryPercent(controller);
+        if (level === undefined) continue;
+        report.source = report.source === "none" ? "controller-list" : report.source;
+        levels.set(String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "0"), level);
+      }
+      settle();
     });
     if (handle?.unregister) stops.push(() => handle.unregister());
   } catch { /* No controller list on this client. */ }
@@ -118,6 +182,6 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
   return () => {
     for (const stop of stops) { try { stop(); } catch { /* Gone. */ } }
     try { host.clearInterval?.(timer); } catch { /* Gone. */ }
-    progress = undefined; heard = false; low = false; known = false; paint();
+    progress = undefined; heard = false; low = false; known = false; levels.clear(); report.registered = false; paint();
   };
 }

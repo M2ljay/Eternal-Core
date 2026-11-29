@@ -150,8 +150,8 @@ test("the top bar's search: found through the header map and structure, transpar
   assert.ok(part.includes("._HdHeader") && part.includes("div:has(> input)"));
   assert.ok(!part.includes("_2a1-sPpExCp24Q8dfImB0a"), "no hashed class written");
   // 3.3.14: no resting underline (it read as a light line under the whole top bar); crimson only with focus.
-  assert.match(part, /background-color:transparent !important;[^}]*border-radius:0 !important;box-shadow:none !important/);
-  assert.doesNotMatch(part, /#1A1D21/, "no gunmetal field");
+  // 3.3.15 (decision: one search on every page): a gunmetal field at rest, at most 320 px wide, steel text.
+  assert.match(part, /background-color:#1A1D21 !important;[^}]*border-radius:0 !important;box-shadow:none !important;[^}]*max-width:320px !important;color:#C9D1D9/);
   assert.match(part, /::placeholder\{color:#9AA4AE !important/);
   // 3.3.14: a short crimson underline under the field's start with focus, never the holder's width.
   assert.match(part, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:2px !important;background-color:#D7263D/);
@@ -319,7 +319,9 @@ test("3.3.10 Home: the tabbed page is its own row after screen one; the tab row 
 test("3.3.10: no focus ring on any capsule, Core's or Steam's; Home keeps its overflow scale", () => {
   const sheet = styles.buildCoreUiCss({ ...others });
   const part = sheet.css.split("\n").find(line => line.startsWith("/* capsule-focus */"));
-  assert.doesNotMatch(part, /outline:\d|solid|translate:0 -6px|#D7263D/);
+  assert.doesNotMatch(part, /outline:\d|solid|translate:0 -6px/);
+  // 3.3.15 (Library review LP1): the one crimson is the Library tile's focus bar (a box under the tile, never a ring).
+  assert.deepEqual([...part.matchAll(/#D7263D/g)].length, 1);
   assert.match(part, /outline:none !important/);
   assert.match(part, new RegExp(`scale:${styles.CORE_HOME_CAPSULE_SCALE} !important`));
   const source = readFileSync(new URL("../src/coreHome.tsx", import.meta.url), "utf8");

@@ -465,14 +465,14 @@ test("11. the avatar's ring: the download arc, Jarvis's glow, the event hook and
   stop();
   assert.equal(root.hasAttribute("data-core-dl"), false); assert.equal(root.hasAttribute("data-core-battery-low"), false);
   const css = part(styles.buildCoreUiCss({ header: { Header: "_H", HeaderOpaque: "_HO" } }, {}).css, "avatar-ring");
-  // 3.3.14: a fixed 32 px circle, the ring 2 px out (core3314.test.mjs, item 11).
-  assert.match(css, /_H\._H:not\(#core-ui-boost\) \.avatarHolder\{position:relative !important;width:32px !important;[^}]*border-radius:50% !important;[^}]*outline:2px solid var\(--core-event-ring, #1A1D21\) !important;outline-offset:2px/);
+  // 3.3.14: a fixed 32 px circle. 3.3.15 (Home review F3): the ring is the box's own 2 px border (core3315 tests).
+  assert.match(css, /_H\._H:not\(#core-ui-boost\) \.avatarHolder\{position:relative !important;width:32px !important;[^}]*border-radius:50% !important;[^}]*border:2px solid var\(--core-event-ring, #1A1D21\) !important;outline:none/);
   assert.match(css, /:where\(\[data-core-dl\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\) \[data-core-avatar-arc\]\{display:block/);
   assert.doesNotMatch(css, /gradient/, "no gradients in Core's sheet");
   assert.equal(ring.arcDash(37.4), "37 100"); assert.equal(ring.arcDash(undefined), undefined);
   assert.match(css, /:where\(\[data-core-listening\] \._H/);
   assert.match(css, /:where\(\[data-core-battery-low\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\)::before\{display:block/);
-  assert.match(css, /:where\(\[data-core-listening\] [^{]*\{outline-color:#D7263D !important;outline-width:3px/, "Jarvis listening: the ring turns crimson");
+  assert.match(css, /:where\(\[data-core-listening\] [^{]*\{border-color:#D7263D !important/, "Jarvis listening: the ring turns crimson");
 });
 
 // ---- 15. The top bar's date ----

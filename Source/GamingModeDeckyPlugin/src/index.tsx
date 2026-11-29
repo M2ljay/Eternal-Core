@@ -84,6 +84,8 @@ import { corePluginGlyph } from "./corePluginLogos";
 import { setQamPluginIconFallback } from "./qamLayoutRuntime";
 import { setCoreHomeIcons } from "./coreHome";
 import { setAchievementProgressSource } from "./CoreAchievementsTab";
+import { setGameMenuDocuments, setGameMenuWords } from "./coreGameMenu";
+import { coreHomeCopy } from "./coreHomeLocale";
 import { CoreRailIcon, CoreUiSection, DigitalStoresEntry } from "./CoreUiSection";
 import { createJarvisRuntime, type ListenMode } from "./jarvisRuntime";
 import { installJarvisCombos, type ComboKind } from "./jarvisCombos";
@@ -1263,6 +1265,9 @@ export default definePlugin(() => {
     setCoreHomeIcons(coreIcons.get);
     // 3.3.10: the Achievements tab on Home reads Steam's achievement progress cache (closest to 100%).
     setAchievementProgressSource(() => steamStore("appAchievementProgressCache", value => !!value.m_achievementProgress));
+    // 3.3.15 (Home review F1): where Options looks for the game menu it opened, and the words of Core's own menu.
+    setGameMenuDocuments(() => steamUiDocuments(window, (DFL as any).Router));
+    setGameMenuWords(appid => { const text = coreHomeCopy(currentLocale); let title = ""; try { title = String((window as any).appStore?.GetAppOverviewByAppID?.(appid)?.display_name ?? ""); } catch { title = ""; } return { title, play: text.play, openGame: text.openGame }; });
     const stopRailIcons = coreUiSetting.subscribe(() => { setQamPluginIconFallback(railIcon); void coreIcons.refresh(true); });
     return () => { stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
   });

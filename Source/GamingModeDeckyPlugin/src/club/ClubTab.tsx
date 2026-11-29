@@ -2,17 +2,16 @@ import { SP_REACT as React, DFL } from "../decky";
 import { CORE, coreAlpha } from "../corePalette";
 import { CoreStars } from "../CoreStars";
 import { clubCopy, daysLeftText, fill, type ClubCopy } from "./clubLocale";
-import { formatClubDate, timeLeft } from "./clubTime";
+import { formatClubDate, nominationTitle, timeLeft } from "./clubTime";
 import { matchPick, type LibraryEntry, type Match } from "./clubMatch";
 import { openGamePage, playApp, readLibrary, steamArtFor } from "./clubLibrary";
 import { clubState, loadClub, subscribeClub, type ClubMember, type ClubNomination, type ClubPick, type ClubRow, type ClubScheduleItem } from "./clubStore";
-import { CORE_FAMILY_TONES } from "../coreLibraryIcons";
 import { CLUB_COMPLETION_COMMAND, assembleBridge, assembleEventFor, openClubCompletion, subscribeAssemble } from "./clubAssemble";
 
 // Eternal Core: the Club tab on Core's Home: Play Retro Games Club's current picks (matched to the Steam library, A plays),
 // Log completion (X: with Eternal-Assemble loaded, the pick's Discord thread opens with /completed ready) and Open in
 // Library (Y), the user's standing with the top three, what is coming up, and nominations.
-// Core palette: black with the Starfield, gunmetal cards (10 px radius), focus lifts, steel text.
+// Core palette: black with the Starfield, square gunmetal cards, focus lifts with the crimson bar, steel text.
 
 const { Focusable, DialogButton, Navigation } = DFL as any;
 
@@ -29,57 +28,60 @@ export function clubArtUrl(pick: { image?: string; cover?: string }): string {
   return CLUB_ART.test(path) ? path : "";
 }
 
-// 3.3.10 (the approved board, HomeClub): four tall full-width pick cards (box art filling each card, the details over a
-// bottom fade: the event tag in the pick's colour, title, platform and length, days left and beaten count, the library
-// chip), then Log completion (X) and Open in Library (Y) acting on the focused pick, then three equal boxes: Your
-// standing, Coming up, Nominations. No refresh button and no "saved data" line: it refreshes itself hourly. Focus starts
-// on the first pick; left and right move across the picks and across the boxes; down goes picks, buttons, boxes. Every
-// box is focusable. Focus lifts; no outline.
-const PICK_TONE: Record<string, string> = { gotw: CORE_FAMILY_TONES.retro, gotm: CORE_FAMILY_TONES.nintendo, rhotm: CORE_FAMILY_TONES.sega, gots: CORE_FAMILY_TONES.playstation };
-export const pickTone = (pick: { kind?: string; event?: string }) => PICK_TONE[assembleEventFor(pick) ?? ""] ?? CORE.crimsonText;
-// Board sizes (1920 px) scaled to the view: cards 560 px tall (about 393 at the TV's 758 px), boxes 250 (about 176).
-export const CLUB_LAYOUT = { cardVh: 51.9, boxVh: 23.1, gapVw: 1.04 } as const;
+// 3.3.10 (the approved board, HomeClub). 3.3.15: redrawn as the board HomeClubV2 (CORE-UI.md, "Next build: Home
+// review"). One square card per pick, whatever their number (four, five in December): the whole cover (never cropped:
+// contained over a dimmed copy of itself), a small crimson square before the category in hint-grey capitals (the same for
+// every category), the title, "SNES · 3.1 h", "6 days left · 11 beaten" (crimson only at one day or less), a quiet
+// gunmetal "In your library" / "Not in your library" tag. Then three boxes fully above the footer: Your standing, Coming
+// up ("11/30 · 7:00 PM" and what), Nominations ("December Game of the Month · 36 nominations"). No inline buttons: X (Log
+// completion), Y (Open in Library) and A (Play) act on the focused pick and are named in the footer. Focus starts on
+// the first pick; it lifts the card and draws the 4 px crimson bar along its bottom edge. Every box is focusable.
+// Board measures (1920 x 1080) in viewport units; its 26 / 18 / 14 px text on Core's 16 / 13.6 / 12 px.
+export const CLUB_LAYOUT = { cardVh: 50, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6 } as const;
+// Every category draws the same accent (the board: one accent for all; was a colour per category).
+export const pickTone = (_pick: { kind?: string; event?: string }) => CORE.crimson;
+// Days left in crimson only at one day or less (was two).
+export const CLUB_SOON_DAYS = 1;
 
 const css = `
-.ph-club{position:relative;isolation:isolate;min-height:100%;padding:54px 2px 40px;color:${CORE.text};box-sizing:border-box}
-.ph-club h3{margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
-.ph-club-lift{outline:none;transition:translate .15s ease-out,box-shadow .15s ease-out}
-.ph-club-lift.gpfocus,.ph-club-lift:focus-visible{translate:0 -7px;outline:none}
-.ph-club-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:${CLUB_LAYOUT.gapVw}vw;margin:6px 0 22px}
-.ph-club-card{position:relative;height:${CLUB_LAYOUT.cardVh}vh;min-height:260px;border-radius:10px;overflow:hidden;background:${CORE.gunmetalRaised};box-shadow:0 10px 24px ${coreAlpha(CORE.black, 0.6)}}
-.ph-club-card.gpfocus,.ph-club-card:focus-visible{box-shadow:0 14px 30px ${coreAlpha(CORE.black, 0.75)}}
-.ph-club-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ph-club-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;letter-spacing:.04em;color:${CORE.steel}}
-.ph-club-tone{position:absolute;left:0;top:0;width:100%;height:4px}
-.ph-club-fade{position:absolute;inset:0;background:linear-gradient(180deg,${coreAlpha(CORE.black, 0)} 35%,${coreAlpha(CORE.black, 0.92)} 78%)}
-.ph-club-details{position:absolute;left:18px;right:18px;bottom:18px}
-.ph-club-tag{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
-.ph-club-title{font-size:21px;font-weight:600;color:${CORE.white};margin-top:6px;line-height:1.15}
-.ph-club-meta{font-size:13px;color:${CORE.steel};margin-top:6px}
-.ph-club-left{font-size:13px;color:${CORE.hint};margin-top:4px}
+.ph-club{position:relative;isolation:isolate;min-height:100%;padding:8px 2px 56px;color:${CORE.text};box-sizing:border-box}
+.ph-club h3{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
+.ph-club-lift{position:relative;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
+.ph-club-lift.gpfocus,.ph-club-lift:focus-visible{translate:0 -${CLUB_LAYOUT.liftPx}px;outline:none;background:${CORE.gunmetalRaised}}
+.ph-club-lift::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${CLUB_LAYOUT.barPx}px;background:${CORE.crimson};opacity:0;pointer-events:none}
+.ph-club-lift.gpfocus::after,.ph-club-lift:focus-visible::after{opacity:1}
+.ph-club-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:${CLUB_LAYOUT.gapVw}vw;margin:0 0 ${CLUB_LAYOUT.rowGapVh}vh}
+.ph-club-card{height:${CLUB_LAYOUT.cardVh}vh;border-radius:0;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
+.ph-club-card.gpfocus,.ph-club-card:focus-visible{box-shadow:0 10px 21px ${coreAlpha(CORE.black, 0.75)}}
+.ph-club-art{position:relative;height:${CLUB_LAYOUT.artShare}%;overflow:hidden;background:${CORE.black}}
+.ph-club-art-fill{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:cover;filter:blur(10px) brightness(.45);transform:scale(1.05)}
+.ph-club-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.ph-club-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;letter-spacing:.04em;color:${CORE.steel}}
+.ph-club-details{padding:14px 15px 0}
+.ph-club-tag{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-club-tag::before{content:"";flex:none;width:6px;height:6px;background:${CORE.crimson}}
+.ph-club-title{font-size:16px;font-weight:600;color:${CORE.white};margin-top:7px;line-height:1.2;height:2.4em;overflow:hidden}
+.ph-club-meta{font-size:13.6px;color:${CORE.steel};margin-top:4px}
+.ph-club-left{font-size:13.6px;color:${CORE.hint};margin-top:3px}
 .ph-club-left.soon{color:${CORE.crimsonText}}
-.ph-club-chip{display:inline-flex;align-items:center;height:31px;padding:0 13px;margin-top:13px;font-size:13px;font-weight:600;border-radius:10px;background:${CORE.gunmetal};color:${CORE.steel}}
-.ph-club-chip.owned{background:${CORE.ok};color:${CORE.onStatus}}
-.ph-club-actions{display:flex;gap:10px;align-items:center;margin:0 0 22px}
-.ph-club-action{display:inline-flex;align-items:center;gap:8px;height:37px;padding:0 14px;background:${CORE.gunmetal};color:${CORE.steel};font-size:13px;font-weight:600;border-radius:0}
-.ph-club-action.gpfocus,.ph-club-action:focus-visible{background:${CORE.gunmetalRaised};color:${CORE.white};box-shadow:inset 3px 0 0 ${CORE.crimson}}
-.ph-club-action[aria-disabled="true"]{color:${CORE.hint}}
-.ph-club-key{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border:1.5px solid ${CORE.steel};border-radius:50%;font-size:11px;font-weight:700}
-.ph-club-status{font-size:12px;color:${CORE.hint}}
-.ph-club-status.error{color:${CORE.warning}}
-.ph-club-boxes{display:grid;grid-template-columns:586fr 640fr 526fr;gap:${CLUB_LAYOUT.gapVw}vw}
-.ph-club-box{height:${CLUB_LAYOUT.boxVh}vh;min-height:150px;box-sizing:border-box;padding:17px 20px;background:${CORE.gunmetal};border-radius:10px;overflow:hidden}
-.ph-club-box.gpfocus,.ph-club-box:focus-visible{background:${CORE.gunmetalRaised}}
-.ph-club-big{font-size:28px;font-weight:600;color:${CORE.white};margin-top:4px}
-.ph-club-note{font-size:12px;color:${CORE.hint};margin:6px 0 0}
-.ph-club-line{font-size:12px;color:${CORE.steel};margin-top:11px}
-.ph-club-dates{display:grid;grid-template-columns:84px 1fr;row-gap:10px;font-size:13px}
-.ph-club-dates b{color:${CORE.crimsonText};font-weight:600}
-.ph-club-dates span{color:${CORE.steel}}
-.ph-club-noms{display:flex;flex-direction:column;gap:8px;font-size:13px;color:${CORE.steel}}
+.ph-club-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;margin-top:10px;font-size:12px;border-radius:0;background:${CORE.gunmetalRaised};color:${CORE.hint}}
+.ph-club-chip.owned{color:${CORE.steel}}
+.ph-club-card.gpfocus .ph-club-chip,.ph-club-card:focus-visible .ph-club-chip{background:${CORE.gunmetal}}
+.ph-club-status{font-size:12px;color:${CORE.hint};margin:-${CLUB_LAYOUT.rowGapVh / 2}vh 0 ${CLUB_LAYOUT.rowGapVh / 2}vh}
+.ph-club-status.error{color:${CORE.crimsonText}}
+.ph-club-boxes{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:${CLUB_LAYOUT.gapVw}vw}
+.ph-club-box{height:${CLUB_LAYOUT.boxVh}vh;box-sizing:border-box;padding:17px 20px;background:${CORE.gunmetal};border-radius:0;overflow:hidden}
+.ph-club-big{font-size:16px;font-weight:600;color:${CORE.white}}
+.ph-club-note{font-size:13.6px;color:${CORE.steel};margin:0}
+.ph-club-line{font-size:13.6px;color:${CORE.hint};margin-top:7px}
+.ph-club-dates{display:grid;grid-template-columns:auto 1fr;column-gap:20px;row-gap:8px;font-size:13.6px}
+.ph-club-dates b{color:${CORE.steel};font-weight:400;white-space:nowrap}
+.ph-club-dates span{color:${CORE.hint}}
+.ph-club-noms{display:flex;flex-direction:column;gap:8px;font-size:13.6px}
 .ph-club-noms div{display:flex;justify-content:space-between;gap:12px}
-.ph-club-noms b{color:${CORE.white}}
-.ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:15px;text-align:left;outline:none}
+.ph-club-noms span{color:${CORE.steel}}
+.ph-club-noms b{color:${CORE.hint};font-weight:400;white-space:nowrap}
+.ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:13.6px;text-align:left;outline:none}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;
 
@@ -92,7 +94,7 @@ function useClub() {
 function leftTextFor(pick: ClubPick, copy: ClubCopy, locale: string, now: number): { text: string; soon: boolean } {
   const left = timeLeft(pick.ends_at, now);
   const text = left.state === "days" ? daysLeftText(locale, left.days) : left.state === "last" ? copy.lastDay : left.state === "ended" ? copy.ended : copy.noDate;
-  return { text, soon: left.state === "last" || (left.state === "days" && left.days <= 2) };
+  return { text, soon: left.state === "last" || (left.state === "days" && left.days <= CLUB_SOON_DAYS) };
 }
 
 function hoursText(hours: number | null | undefined): string {
@@ -106,7 +108,6 @@ function PickCard({ pick, match, copy, locale, now, first, onFocus, onLog, onOpe
   const [failed, setFailed] = React.useState("");
   const image = candidate && failed !== candidate ? candidate : "";
   const left = leftTextFor(pick, copy, locale, now);
-  const tone = pickTone(pick);
   const platform = pick.platform ? (pick.romhack ? `${pick.platform} romhack` : pick.platform) : "";
   const meta = [platform, hoursText(pick.hours)].filter(Boolean).join(" · ");
   const beaten = typeof pick.beaten === "number" ? fill(copy.beatenCount, { n: pick.beaten }) : "";
@@ -118,12 +119,13 @@ function PickCard({ pick, match, copy, locale, now, first, onFocus, onLog, onOpe
     onSecondaryButton={(event: any) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }} onSecondaryActionDescription={copy.logButton}
     onOptionsButton={match ? (event: any) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined}
     onOptionsActionDescription={match ? copy.openInLibrary : undefined}>
-    {image ? <img className="ph-club-card-art" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(image)} />
-      : <span className="ph-club-badge">{pick.platform || "?"}</span>}
-    <span className="ph-club-tone" style={{ background: tone }} />
-    <span className="ph-club-fade" />
+    <div className="ph-club-art">
+      {image ? <><img className="ph-club-art-fill" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" />
+        <img className="ph-club-card-art" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(image)} /></>
+        : <span className="ph-club-badge">{pick.platform || "?"}</span>}
+    </div>
     <div className="ph-club-details">
-      <div className="ph-club-tag" style={{ color: tone }}>{pick.label}</div>
+      <div className="ph-club-tag">{pick.label}</div>
       <div className="ph-club-title">{pick.title}</div>
       {meta && <div className="ph-club-meta">{meta}</div>}
       <div className={`ph-club-left${left.soon ? " soon" : ""}`}>{[left.text, beaten].filter(Boolean).join(" · ")}</div>
@@ -139,7 +141,7 @@ function Standing({ member, name, top, copy }: { member: ClubMember | null; name
       : !member ? <p className="ph-club-note">{fill(copy.notFound, { name })}</p>
         : <>
           <div className="ph-club-big">{[member.rank ? `#${member.rank}` : "", member.beaten !== null ? fill(copy.beatenCount, { n: member.beaten }) : ""].filter(Boolean).join(" · ") || "—"}</div>
-          {member.rank && member.of ? <p className="ph-club-note">{fill(copy.rankOf, { rank: member.rank, of: member.of })}</p> : null}
+          {member.rank && member.of ? <p className="ph-club-line">{fill(copy.rankOf, { rank: member.rank, of: member.of })}</p> : null}
         </>}
     {leaders && <div className="ph-club-line">{copy.topLine}: {leaders}</div>}
   </>;
@@ -151,9 +153,9 @@ function ComingUp({ items, locale }: { items: ClubScheduleItem[]; locale: string
   </React.Fragment>)}</div>;
 }
 
-function Nominations({ groups }: { groups: ClubNomination[] }) {
+function Nominations({ groups, copy }: { groups: ClubNomination[]; copy: ClubCopy }) {
   return <div className="ph-club-noms">{groups.slice(0, 3).map((group, index) => <div key={index}>
-    <span>{[group.period, group.label].filter(Boolean).join(" ") || group.label}</span><b>{group.count ?? group.items.length}</b>
+    <span>{nominationTitle(group)}</span><b>{fill(copy.nominationsCount, { n: group.count ?? group.items.length })}</b>
   </div>)}</div>;
 }
 
@@ -200,12 +202,10 @@ export function ClubTab({ locale, getLocale }: { locale?: string; getLocale?: ()
     return () => { window.clearInterval(poll); window.clearInterval(clock); window.clearInterval(libraryTimer); };
   }, []);
   const feed = state.feed, snapshot = feed?.snapshot ?? null;
-  const picks = (snapshot?.picks ?? []).slice(0, 4);
+  const picks = (snapshot?.picks ?? []).slice(0, CLUB_LAYOUT.maxPicks);
   const matches = React.useMemo(() => new Map(picks.map(pick => [pick, matchPick({ title: pick.title, platform: pick.platform }, library)])), [snapshot, library]);
-  const { can, log, status, busy } = useLog(copy, now);
+  const { log, status } = useLog(copy, now);
   const name = feed?.display_name ?? state.settings?.display_name ?? "";
-  const pick = picks[Math.min(focused, Math.max(0, picks.length - 1))];
-  const match = pick ? matches.get(pick) ?? null : null;
   const open = (target: Match | null) => { if (target) openGamePage(target.appId, (path: string) => Navigation?.Navigate?.(path)); };
   return <Focusable className="ph-club" flow-children="column">
     <style>{css}</style>
@@ -215,17 +215,7 @@ export function ClubTab({ locale, getLocale }: { locale?: string; getLocale?: ()
         {picks.map((item, index) => <PickCard key={`${item.kind}-${item.slug}`} pick={item} match={matches.get(item) ?? null} copy={copy} locale={resolved} now={now}
           first={index === 0} onFocus={() => setFocused(index)} onLog={() => void log(item)} onOpen={() => open(matches.get(item) ?? null)} />)}
       </Focusable>
-      <Focusable className="ph-club-actions" flow-children="row">
-        <Focusable className="ph-club-action" focusable={true} role="button" aria-disabled={!can(pick) || busy ? "true" : "false"}
-          onActivate={() => void log(pick)} onClick={() => void log(pick)}>
-          <span className="ph-club-key" aria-hidden="true">X</span>{copy.logButton}
-        </Focusable>
-        <Focusable className="ph-club-action" focusable={true} role="button" aria-disabled={match ? "false" : "true"}
-          onActivate={() => open(match)} onClick={() => open(match)}>
-          <span className="ph-club-key" aria-hidden="true">Y</span>{copy.openInLibrary}
-        </Focusable>
-        {status && <span className={`ph-club-status${status.error ? " error" : ""}`} role="status">{status.text}</span>}
-      </Focusable>
+      {status && <div className={`ph-club-status${status.error ? " error" : ""}`} role="status">{status.text}</div>}
       <Focusable className="ph-club-boxes" flow-children="row">
         <Focusable className="ph-club-box ph-club-lift" focusable={true} role="group" aria-label={copy.standing} onActivate={() => {}}>
           <h3>{copy.standing}</h3>
@@ -237,7 +227,7 @@ export function ClubTab({ locale, getLocale }: { locale?: string; getLocale?: ()
         </Focusable>
         <Focusable className="ph-club-box ph-club-lift" focusable={true} role="group" aria-label={copy.nominations} onActivate={() => {}}>
           <h3>{copy.nominations}</h3>
-          <Nominations groups={snapshot.nominations} />
+          <Nominations groups={snapshot.nominations} copy={copy} />
         </Focusable>
       </Focusable>
     </>}

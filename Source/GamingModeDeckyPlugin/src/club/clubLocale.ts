@@ -12,7 +12,7 @@ export type ClubCopy = {
   saved: string; refresh: string; loading: string; noData: string; setting: string; settingHint: string;
   nameLabel: string; nameSave: string; saveFailed: string; logAssemble: string; logButton: string; logOpening: string;
   logOpened: string; logFailed: string;
-} & ClubCopy3310;
+} & ClubCopy3310 & ClubCopy3315;
 
 // 3.3.10: the Club tab as approved (full-width pick cards, two actions on the focused pick, three boxes).
 export type ClubCopy3310 = { unreachable: string; inLibrary: string; openInLibrary: string; comingUp: string; beatenCount: string; topLine: string; logUnavailable: string };
@@ -31,7 +31,16 @@ const extra: Record<string, ClubCopy3310> = {
   hi: { unreachable: "क्लब से संपर्क नहीं हो सका। एक घंटे के भीतर फिर कोशिश होगी।", inLibrary: "आपकी लाइब्रेरी में", openInLibrary: "लाइब्रेरी में खोलें", comingUp: "आगे क्या है", beatenCount: "{n} ने पूरा किया", topLine: "शीर्ष", logUnavailable: "यहाँ से पूरा करना दर्ज करने के लिए Assemble लोड करें" },
 };
 
-const en: Omit<ClubCopy, keyof ClubCopy3310> = {
+// 3.3.15 (board HomeClubV2): a nomination group's count.
+export type ClubCopy3315 = { nominationsCount: string };
+const extra3315: Record<string, ClubCopy3315> = {
+  en: { nominationsCount: "{n} nominations" }, it: { nominationsCount: "{n} candidature" }, es: { nominationsCount: "{n} nominaciones" },
+  fr: { nominationsCount: "{n} nominations" }, de: { nominationsCount: "{n} Nominierungen" }, pt: { nominationsCount: "{n} indicações" },
+  uk: { nominationsCount: "номінацій: {n}" }, ru: { nominationsCount: "номинаций: {n}" }, zh: { nominationsCount: "{n} 个提名" },
+  ja: { nominationsCount: "{n} 件のノミネート" }, ko: { nominationsCount: "후보 {n}개" }, hi: { nominationsCount: "{n} नामांकन" },
+};
+
+const en: Omit<ClubCopy, keyof ClubCopy3310 | keyof ClubCopy3315> = {
   tab: "Club", title: "Play Retro Games Club", playing: "Playing now",
   daysLeft: { one: "{n} day left", other: "{n} days left" }, lastDay: "Last day", ended: "Ended", noDate: "Dates on the club site",
   notInLibrary: "Not in your library", play: "Play", details: "Game page", standing: "Your standing", beaten: "games beaten",
@@ -49,7 +58,7 @@ const en: Omit<ClubCopy, keyof ClubCopy3310> = {
   logOpened: "Opened in Assemble: choose the options and send it there.", logFailed: "Assemble could not open the thread.",
 };
 
-const copy: Record<string, Omit<ClubCopy, keyof ClubCopy3310>> = {
+const copy: Record<string, Omit<ClubCopy, keyof ClubCopy3310 | keyof ClubCopy3315>> = {
   en,
   it: { ...en, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
     notInLibrary: "Non è nella tua libreria", play: "Gioca", details: "Pagina del gioco", standing: "La tua posizione", beaten: "giochi completati", streak: "serie", rank: "posizione",
@@ -193,7 +202,7 @@ export function clubLanguage(locale: string): string {
 
 export function clubCopy(locale: string): ClubCopy {
   const language = clubLanguage(locale);
-  return { ...extra.en, ...(extra[language] ?? {}), ...copy[language] } as ClubCopy;
+  return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy[language] } as ClubCopy;
 }
 
 export function fill(template: string, values: Record<string, string | number>): string {

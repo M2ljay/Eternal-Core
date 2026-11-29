@@ -67,7 +67,10 @@ test("selector table: templates resolve through the class maps; a missing map dr
   assert.equal(styles.resolveTemplate(maps, "{quickaccess.Tab}{quickaccess.Selected}"), "._QaTab._QaTab:not(#core-ui-boost)._QaSel._QaSel:not(#core-ui-boost)");
   assert.equal(styles.resolveTemplate(maps, "{appgrid.AppGrid}"), undefined, "missing map: strategy dropped");
   assert.deepEqual([...styles.targetSelectors(maps, "qamTabSelected", true)], ["._QaTab._QaSel", '._QaTab[aria-selected="true"]', "._QaTab.Selected", "._QaTab.Active"]);
-  assert.deepEqual([...styles.targetSelectors(maps, "libraryGrid", true)], ["._LbLib"], "falls back to the next strategy");
+  // 3.3.15: the grid is also found as the element holding the tiles (before the Library root, the last resort).
+  const grid = [...styles.targetSelectors(maps, "libraryGrid", true)];
+  assert.equal(grid.at(-1), "._LbLib", "falls back to the next strategy");
+  assert.ok(grid.slice(0, -1).every(sel => sel.startsWith("._LbLib :has(> ")), "the tiles' holder first, when the portrait map resolves");
   const table = styles.resolvedTargetTable(maps);
   assert.ok(table.qamRail.some(row => row.selector === "._QaTabs"));
   assert.ok(table.libraryGrid.some(row => row.selector === undefined), "unresolved strategies are listed too");

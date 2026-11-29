@@ -82,6 +82,9 @@ function fixture(failing, runtime = {}) {
     './coreHome':{setCoreHomeIcons:noop},
     // 3.3.10: Home's Achievements tab reads Steam's progress cache, handed in inside the same hook.
     './CoreAchievementsTab':{setAchievementProgressSource:noop},
+    // 3.3.15: where Options looks for Steam's game menu, and the words of Core's own menu (coreGameMenu.ts).
+    './coreGameMenu':{setGameMenuDocuments:noop,setGameMenuWords:noop},
+    './coreHomeLocale':{coreHomeCopy:()=>({play:'Play',openGame:'Open game page'})},
     // Core UI 3.3.4: the snapshot and the legacy CSS Loader theme guard are set up inside the same hook.
     './coreUiSnapshot':{createSnapshotProbe:()=>({tick:noop,saveNow:async()=>({ok:true})}),setCoreUiSnapshotControl:noop},
     './coreCssLoader':{createLegacyThemeGuard:()=>({disable:async()=>({}),restore:async()=>({}),report:()=>({})}),cssLoaderName:()=>undefined},

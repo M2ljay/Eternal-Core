@@ -171,8 +171,9 @@ test("achievements: Steam's unlocks and progress, The Collector's bridge read de
   assert.equal(ach.collectorBridge({ __eternalCollectorAchievements: { version: 2 } }), undefined, "an unknown version is not read");
   const tab = source("CoreAchievementsTab.tsx");
   assert.match(tab, /window\.addEventListener\(COLLECTOR_ACHIEVEMENTS_READY, ready\)/, "a bridge that registers later is read");
-  assert.match(tab, /\.core-ach-tag\.ra\{background:#C98B4A;color:#000000\}/, "RetroAchievements amber with black text");
-  assert.match(tab, /\.core-ach-bar i\{display:block;height:6px;background:#D7263D\}/, "crimson progress");
+  // 3.3.15 (HomeAchievementsV2): the source named in full on the cover, a gunmetal track with a crimson fill.
+  assert.match(tab, /export const sourceName = \(source: string\) => source === "ra" \? "RetroAchievements" : "Steam"/, "the source in full");
+  assert.match(tab, /\.core-ach-track i\{display:block;height:\$\{L\.trackPx\}px;background:#D7263D !important\}/, "crimson progress");
   assert.deepEqual([...source("coreAchievements.ts").matchAll(/export const (\w+_KEY) = "([^"]+)"/g)].map(m => m[2]), ["core.home.achievementRarity.v1", "core.home.achievements.v1"],
     "the only storage: the rarity cache and the last model");
 });
@@ -272,10 +273,11 @@ test("Quick Access's rail on the right: the row reversed, the D-pad true to the 
   stop(); assert.equal(listeners.length, 0);
 });
 
-test("Home's own rules: the clock back right and no search on Home; nothing left for The Collector's old shelf", () => {
+test("Home's own rules: the clock back right and (3.3.15) the search as everywhere; nothing left for The Collector's old shelf", () => {
   const sheet = styles.buildCoreUiCss({ header: { Header: "_HdHeader", HeaderOpaque: "_HdOpaque" } });
   const part = sheet.css.split("\n").find(line => line.startsWith("/* home-pages */"));
   assert.match(part, /html\[data-core-ui\] body:has\(\[data-core-home-one\]\) \._HdHeader\._HdHeader:not\(#core-ui-boost\) \[data-playhub-clock-left\]\{order:0 !important\}/);
   assert.doesNotMatch(sheet.css, /data-collector-shelf/, "The Collector no longer patches Home (win.36)");
-  assert.match(part, /div:has\(> input\)\{display:none !important\}/);
+  // 3.3.15 (decision): the search field is the same on every page, Home included.
+  assert.doesNotMatch(part, /div:has\(> input\)\{display:none/);
 });

@@ -2125,3 +2125,167 @@ map's key names, so which key matches is a TV check.
     Steam's battery glyph is gone from the top bar (the pip shows when low); save a snapshot for the
     `top bar battery keys` note.
 11. A game's Guides page: save a snapshot there (the walkthrough button is still waiting for its tree).
+
+## Next build: Home review
+
+The UI review of the 3.3.14 build (Home snapshots 2026-11-29 17:18 to 17:26, Library snapshots 17:44 to 17:45, TV photos,
+the findings lists `findings-home.md` and `findings-library.md`), plus the two redrawn Home tabs (boards
+HomeAchievementsV2 and HomeClubV2). No version change: the next build takes its number then. Tests:
+`tests/coreHome3315.test.mjs`. Every manual snapshot so far was taken from Quick Access > Core, with Quick Access open:
+the footer's hints were hidden on purpose then (3.3.13 item 6), which is not a bug (Home F2, Library L1/L2).
+
+### The top bar
+
+- **The avatar (F3, F4, P4, salmon nitpick).** The ring was an outline 2 px outside a 32 px circle in a 40 px bar that
+  Steam's GamepadMode layer clips, and focus lifted it 2 px: its top was cut off. Now the ring is the holder's own 2 px
+  border around a 28 px picture, inside the box (`AVATAR_RING`); the download arc lies on the ring; the low-battery pip
+  ends on the bar's bottom edge. Focus: the ring turns crimson and the picture brightens (`brightness(1.12)`), no lift,
+  never a white outline. Steam's online-status strip (`.avatarStatus`, a 3 x 32 px blue bar) is hidden. The account
+  button's inherited salmon (`#EF806C`, its persona colour) is steel. No item in the top bar lifts on focus; it brightens.
+- **Jarvis's orb (F6, the user's call).** Hidden while Jarvis is idle (the avatar's ring already turns crimson while
+  Jarvis listens); shown only busy or with an answer ready.
+- **Steam's controller indicator (F5).** 3.3.14 hid it only under `data-core-battery-known`, which was never set: the
+  pip read Steam's controller list (`RegisterForControllerListChanges`), and its `ControllerInfo` has no battery field
+  at all. The hide no longer waits for the pip: the top-bar button holding one of the header map's
+  `Controller...` / `Battery...` keys is hidden whenever Core UI is on. The pip now reads
+  `SteamClient.Input.RegisterForControllerBatteryChanges` (untyped in @decky/ui: read whatever it calls the controller
+  and the level; a fraction is scaled, millivolts are ignored) and forgets a level when its controller leaves the list.
+  Each pass notes the resolved classes, whether Steam's indicator was found, and the pip's state, including the keys of
+  the first battery message (`[Core] top bar: battery keys ... ; pip battery messages registered|no battery messages,
+  source ..., n level(s), first message keys ...`); every key of the header map is noted once per build
+  (`[Core] top bar class keys: ...`). Noted again when anything changes, so a Steam restart shows up.
+- **The globe (P10).** Hidden only while it shows Steam's ordinary connected state: a button holding a header key named
+  `Network...`, `Wifi...`, `Ethernet...`, `Connection...` and so on, never one holding a problem key (offline,
+  disconnected, limited, error, warning), and only while the browser reports it is online (`data-core-net-ok`). No
+  such key in the header map: the globe stays; the noted key list says which one to use.
+- **The black band (P1, Library L8).** While Home's page is scrolled the top bar is marked `backed`: a black band behind
+  it, solid under the bar and fading out 32 px below it (`chrome-backing`, a black box with the sheet's one allowed mask,
+  never a painted gradient). The Library keeps hiding its top bar past the first screen (correct, kept); its tab row's
+  black band ends in a 16 px fade instead of a hard edge.
+- **Steel (I4, L9, L11).** The clock and the weather reading are steel; the date keeps its hint grey.
+- **Search (decision).** The same field on every page, Home included (Home hid it): gunmetal at rest, at most 320 px
+  wide, steel text, the short crimson underline only with focus, no long line.
+
+### The footer and the tab rows
+
+- **Hints (I3, I5, N1, N2, nitpick).** The footer, its labels and their glyph boxes are steel (labels were white beside
+  steel tab names); the hint buttons are square; every glyph at one size (the Options glyph was 1.125 times larger).
+- **One left edge (N4, L7).** The hints start at Home's inset (3.33vw, where the row and the page names start); on the
+  Library, at its first tiles' left edge, measured while the Library shows (`--core-edge`), and so does its tab row.
+- **Tabs (I2, P3, L3, L6/LP6, nitpick).** Shared by Home's and the Library's tab rows (their designs otherwise stay
+  separate; the Library's console tones and its Xbox and VR tabs stay): the open tab's name is white over its crimson
+  bar; Steam's L1 / R1 pictures (white pills, one under the tabs and one at the top right on Home, the L1 cut off at the
+  Library's left edge) are hidden and Core's outlined L1 / R1 keys sit beside the tab names, the same keys as Home's
+  page names (`CORE_PAGE_KEY`); the tabs sit edge to edge (Steam left 1 to 3 px between them). Home's page names are
+  12 px (were 13). No game counts (decision).
+- **Footer hints while a panel is open (F2, L2).** Unchanged by design: hidden while the Steam menu or Quick Access is
+  open, back when it closes. One snapshot (172316) recorded the Steam menu open with the hints showing; the snapshot's
+  diagnostics now carry Steam's MenuStore value (`diagnostics.sideMenu`) to say what the store held. Panel geometry
+  cannot decide it: open, Quick Access read x 1000 in the main window; closed, x 0 in its own.
+
+### Home
+
+- **Screen two (P2, I6).** Favorites with two rows was shorter than a screen, so Steam stopped the scroll early: the
+  bottom of screen one's row stayed under the top bar and the page could rest mid-way. Home's tabbed page and the
+  Consoles page's screen two are at least a screen tall now, so the scroll reaches screen two's top.
+- **The row's focus (P9).** The focused tile lifts and draws a 4 px crimson bar along its bottom edge (the boards' focus;
+  also the Library's tiles, the Achievements cards and strip, the Club's cards and boxes).
+- **Consoles' recently played (P7).** One tile size (34% of the screen's height, 2:3, the cover filling it). The space
+  below stays: screen two must be a screen tall to scroll to.
+- **Stars over the footer on screen one (I1).** The footer's own Starfield is not drawn while Home's screen one is on
+  screen (the page at its top): the hero's fade into black runs to the bottom edge. On screen two the footer is black
+  with its stars again.
+- **Date and weather appearing late (N5)**, **N3's 2 px line**: not changed. N5: the date and the weather are written by
+  the backend's date script and Weather-Project once Steam's top bar exists, outside Core UI. N3: a Steam element known
+  only by a hashed class (Core never writes those); it now sits under the black band.
+
+### Options on Steam games (F1)
+
+What was found: at 22:26:04.3 Core noted "shown (details loaded, menu found)" for 2161700 (Persona 3 Reload); 1.2 s
+later the snapshot held no context menu in any Steam document, while a ROM's menu opened the same way 1.4 s earlier was
+on screen and photographed. "Shown" only meant that `showContextMenu` did not throw; no render failure was noted, so
+Steam's menu either rendered nothing for the Steam game or was closed before 1.2 s. The data cannot tell which (no
+console log reaches a file). Now Options checks what is on screen at 300 ms and 1.2 s: context-menu rows
+(`.contextMenuItem`) per Steam document (by title) and whether focus is inside one; when Steam's menu never appears,
+Core's own small menu for the game opens at the first check (Play, Open game page), so Options always answers; the
+note says which (`[Core] Steam's game menu for <appid>: shown (...); at 300 ms: <rows in which window, focus inside or
+elsewhere>|no menu on screen[; Core's own menu shown instead]; at 1.2 s: ...|closed`). A TV snapshot after Options on a
+Steam game names the cause.
+
+### The context menu (P8)
+
+- The panel is gunmetal in the sheet (`context-panel`); the photos' blue is the phone's night mode (3.3.12 note). The
+  row indents drift only with the photo's perspective (the panel's edge drifts the same).
+- TrailerHero is not on Core Health's stale list (it flags copies, older fork folders and the upstream plugins a fork
+  replaces), so it is only reported here: it still adds its row to the game menu.
+- The power menu (I7, N6): the panel is as tall as its rows (48 px stood empty under Cancel); every row steel, the
+  focused one raised with the crimson bar (a menu row brightens, it cannot lift: the panel clips).
+
+### The Achievements tab (board HomeAchievementsV2)
+
+"Closest to 100%" is the hero: five square gunmetal cards, Steam's games and RetroAchievements' together, ordered by
+share complete. Steam's progress comes from Steam's own `appAchievementProgressCache` (the store the Library's capsules
+read their achievement progress from), RetroAchievements' from The Collector's bridge (`getClosestToComplete`). Each
+card: the cover (Steam's portrait art for the app or the ROM's shortcut, else gunmetal), the source named in full on it
+("Steam" / "RetroAchievements"), the name, a gunmetal track with a crimson fill (the track was read as Steam's blue on
+the TV: it is forced gunmetal, `#3A4048` on a focused card), "68 left · 10%". "This month: N unlocked" beside the
+heading (unlocks dated this month, from Steam's recently played games and RetroAchievements' last 50). "Recent unlocks"
+is a strip of six, newest first (icon, name, game · when); none: one quiet line. Text on Core's three sizes.
+
+### The Club tab (board HomeClubV2)
+
+One square card per pick, whatever their number (four, five in December): the whole cover, never cropped (contained
+over a dimmed copy of itself), a small crimson square before the category in hint-grey capitals (one accent for every
+category; were purple, pink, blue and teal), the title, "SNES · 3.1 h", "6 days left · 11 beaten" (crimson only at one
+day or less), a quiet gunmetal "In your library" / "Not in your library" tag (was a mint pill). Then Your standing,
+Coming up ("11/30 · 7:00 PM", the top bar's form; was "Nov 30, 07:00 PM") and Nominations ("December Game of the Month
+· 36 nominations"; the period was written twice) fully above the footer. No inline X / Y buttons: X (Log completion),
+Y (Open in Library) and A (Play) act on the focused pick and are named in the footer. Square corners everywhere.
+
+### The Library
+
+- **Focus (LP1).** A focused tile showed nothing at all: it now lifts 7 px and draws the 4 px crimson bar.
+- **One tile box (IMPROVE 1, LP2).** Every tile is one 2:3 box with the cover letterboxed in black; covers that carry
+  their own bars (Scarface's) stay as drawn.
+- **The footer (L4, LP5).** A black band behind the hints, fading out 48 px above them, and the grid's scroller (found
+  as the nearest scroller of the tiles, `data-core-library-scroller`) keeps 72 px clear at the bottom.
+- **"tiles total 0".** That count is the Collections view's tiles (links into `/library/collection/<id>`), which
+  TabMaster hides: nothing to decorate, not a miss. Core does style the Library's game tiles (`library-capsules`,
+  `capsule-focus` through `portrait.LibraryItemBox`, which resolves). What found nothing was the snapshot's grid surface:
+  neither `appgrid.AppGrid` nor `LibraryAppGrid` matches an element on this client, so it fell back to the whole Library
+  and spent its node budget on the tab row. The grid is now also found as the tiles' holder, and the tiles have a
+  snapshot surface of their own.
+
+### The snapshot
+
+- **Save Core UI snapshot** closes Quick Access, waits 1.5 s and captures the screen underneath; a toast says where it
+  went (Quick Access, and its row, is gone by then).
+- Styles record `visibility` (`vis`) and `display` (`dsp`, when not block).
+- `library-tile:0` .. `library-tile:11` and `library-tile:focused`: the Library's first twelve tiles and the focused one,
+  never labels.
+- The Settings guard writes one note per change (was one per document per second: 71 of 80 notes).
+
+### TV checklist (next build)
+
+1. Top bar: the avatar a clean circle with a thin ring fully inside the bar; focused, the ring crimson and the picture a
+   little brighter, nothing moves up or gets cut off; no blue strip to its right; no hollow circle beside the weather
+   while Jarvis is idle (it appears while Jarvis listens or thinks); no controller/battery icon; the globe gone unless
+   the PC is offline. Clock and temperature steel, the date grey.
+2. Save a snapshot (Quick Access closes, a toast says where), then read its notes: `top bar: battery keys ...` (Steam's
+   indicator found, the pip registered, the first message's keys) and `top bar class keys` (which key is the globe).
+   Let a controller run low: the crimson pip under the avatar.
+3. Home: down to Favorites, Achievements, Club and back: screen two starts at the top with nothing of the row peeking
+   under the top bar; a black band behind the clock while scrolled. L1 / R1 the same outlined keys on both screens, beside
+   the names; the open tab's name white. Footer hints steel, square, starting where the row starts.
+4. Home row: the focused tile lifts with a crimson bar under it. Consoles: recently played tiles all one size.
+5. Options (Start) on a Steam game on Home: Steam's menu, or Core's small menu (Play, Open game page). Save a snapshot
+   right after: the `Steam's game menu for <appid>` note says which, where and whether focus was in it.
+6. Achievements: five square cards (Steam and RetroAchievements mixed), the source in full on each cover, gunmetal
+   tracks with crimson fill, "This month: N unlocked"; the strip of six recent unlocks or one quiet line.
+7. Club: square cards with whole covers, the crimson square before each category, "1 day left" in crimson only at a day
+   or less, gunmetal library tags, the three boxes fully above the footer, dates like "11/30 · 7:00 PM", no inline X / Y.
+8. Power menu: no empty space under Cancel; every row steel.
+9. Library: the focused tile lifts with the crimson bar; tiles one size; the last row clears the hints (black band behind
+   them); L1 / R1 Core keys fully on screen; the open tab white over its crimson bar, console tones kept; the hints, the
+   first tiles and the tab row on one left edge; no hard edge under the tab row's black band; the search field gunmetal.
+10. Search: the same gunmetal field on Home and the Library; focused, a short crimson underline only.

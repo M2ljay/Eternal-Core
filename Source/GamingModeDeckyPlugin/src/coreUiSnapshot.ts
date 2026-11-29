@@ -32,7 +32,9 @@ export const SNAPSHOT_MIN_GAP_MS = 3000;
 
 // The surfaces, each found through the selector table (coreUiStyles.ts, CORE_UI_TARGETS). `labels`: whether short
 // labels are recorded (menus and tabs: yes; the grid and Home: never). `perTab`: one capture per Quick Access tab.
-export type SnapshotSurface = { id: string; targets: string[]; labels: boolean; perTab?: boolean };
+// 3.3.15 `multi`: one record per element (keys "<id>:0".."<id>:<max-1>", plus "<id>:focused" for the one holding focus),
+// for the Library's tiles, where the grid's own tree spends its node budget on the tab row before reaching a tile.
+export type SnapshotSurface = { id: string; targets: string[]; labels: boolean; perTab?: boolean; multi?: number };
 export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   { id: "steam-menu", targets: ["menu"], labels: true },
   { id: "qam", targets: ["qamPanel", "qamMenu"], labels: true },
@@ -43,6 +45,8 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   { id: "library-tabs", targets: ["libraryTabRow"], labels: true },
   { id: "library-collection-tile", targets: ["collectionTile"], labels: true },
   { id: "library-grid", targets: ["libraryGrid"], labels: false },
+  // 3.3.15: the Library's game tiles themselves (the first 12 and the focused one; never labels).
+  { id: "library-tile", targets: ["libraryCapsule"], labels: false, multi: 12 },
   { id: "home", targets: ["home"], labels: false },
   { id: "footer", targets: ["footer"], labels: true },
   { id: "top-bar", targets: ["header"], labels: false },
@@ -94,6 +98,9 @@ const STYLE_KEYS: Array<[string, string, string[]]> = [
   ["tf", "transform", ["none"]],
   ["fl", "filter", ["none"]],
   ["bc", "borderTopColor", ["rgba(0, 0, 0, 0)", "transparent"]],
+  // 3.3.15: whether an element is drawn at all (a hidden indicator, a hint faded out).
+  ["vis", "visibility", ["visible"]],
+  ["dsp", "display", ["block"]],
 ];
 // 3.3.14: text styles, recorded only on elements with their own text (the UI review needs fonts, sizes and colours).
 const TEXT_KEYS: Array<[string, string]> = [
@@ -293,6 +300,7 @@ export type FoundSurface = { id: string; key: string; surface: SnapshotSurface; 
 export function findSurfaces(docs: any[], maps: CoreUiMaps, surfaces: SnapshotSurface[] = SNAPSHOT_SURFACES): FoundSurface[] {
   const found: FoundSurface[] = [];
   for (const surface of surfaces) {
+    if (surface.multi) { found.push(...findMany(docs, maps, surface)); continue; }
     let hit: FoundSurface | undefined;
     for (const target of surface.targets) {
       for (const selector of targetSelectors(maps, target, true)) {
@@ -311,6 +319,26 @@ export function findSurfaces(docs: any[], maps: CoreUiMaps, surfaces: SnapshotSu
     found.push(hit);
   }
   return found;
+}
+
+// 3.3.15: up to `multi` visible elements of the first selector that finds any, plus the focused one.
+export const FOCUSED_TILE = ".gpfocus,.gpfocuswithin,:focus-within";
+function findMany(docs: any[], maps: CoreUiMaps, surface: SnapshotSurface): FoundSurface[] {
+  for (const target of surface.targets) {
+    for (const selector of targetSelectors(maps, target, true)) {
+      for (let index = 0; index < docs.length; index++) {
+        let list: any[] = [];
+        try { list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 400).filter(visible); } catch { list = []; }
+        if (!list.length) continue;
+        const via = `${target}: ${selector}`;
+        const out: FoundSurface[] = list.slice(0, surface.multi).map((element, i) => ({ id: surface.id, key: `${surface.id}:${i}`, surface, element, doc: docs[index], docIndex: index, via }));
+        const focused = list.find(element => { try { return element.matches?.(FOCUSED_TILE) === true; } catch { return false; } });
+        if (focused) out.push({ id: surface.id, key: `${surface.id}:focused`, surface, element: focused, doc: docs[index], docIndex: index, via });
+        return out;
+      }
+    }
+  }
+  return [];
 }
 
 // The open Quick Access tab, as "<index>:<label>" (label at most 30 characters; index alone when it has none).

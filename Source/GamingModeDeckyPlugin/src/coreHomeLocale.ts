@@ -8,7 +8,7 @@ export type HomeCopy = {
   morning: string; afternoon: string; evening: string; night: string;
   lastPlayed: string; nothingYet: string; talk: string;
   mods: string; modsOne: string; updates: string; empty: string; vr: string; retro: string;
-} & HomeCopy3310;
+} & HomeCopy3310 & HomeCopy3315;
 
 // 3.3.10: Home's two pages (Home, Consoles) and the Achievements tab. "Steam" and "RetroAchievements" are names.
 export type HomeCopy3310 = {
@@ -54,7 +54,25 @@ const extra: Record<string, HomeCopy3310> = {
     consolesEmpty: "अपने कंसोल यहाँ देखने के लिए The Collector में अपनी RomM लाइब्रेरी सिंक करें" },
 };
 
-const en: Omit<HomeCopy, keyof HomeCopy3310> = {
+// 3.3.15: the Achievements tab as redrawn (board HomeAchievementsV2) and Core's own game menu (coreGameMenu.ts, when
+// Steam's does not appear).
+export type HomeCopy3315 = { thisMonth: string; noUnlocks: string; leftPct: string; play: string; openGame: string };
+const extra3315: Record<string, HomeCopy3315> = {
+  en: { thisMonth: "This month: {n} unlocked", noUnlocks: "No unlocks yet. Your next one, Steam or RetroAchievements, shows up here.", leftPct: "{n} left · {pct}%", play: "Play", openGame: "Open game page" },
+  it: { thisMonth: "Questo mese: {n} sbloccati", noUnlocks: "Ancora nessuno sblocco. Il prossimo, Steam o RetroAchievements, comparirà qui.", leftPct: "ne mancano {n} · {pct}%", play: "Gioca", openGame: "Apri la pagina del gioco" },
+  es: { thisMonth: "Este mes: {n} desbloqueados", noUnlocks: "Aún no hay desbloqueos. El próximo, de Steam o RetroAchievements, aparecerá aquí.", leftPct: "faltan {n} · {pct} %", play: "Jugar", openGame: "Abrir la página del juego" },
+  fr: { thisMonth: "Ce mois-ci : {n} débloqués", noUnlocks: "Aucun succès débloqué pour l'instant. Le prochain, Steam ou RetroAchievements, apparaîtra ici.", leftPct: "encore {n} · {pct} %", play: "Jouer", openGame: "Ouvrir la page du jeu" },
+  de: { thisMonth: "Diesen Monat: {n} freigeschaltet", noUnlocks: "Noch nichts freigeschaltet. Der nächste Erfolg, Steam oder RetroAchievements, erscheint hier.", leftPct: "noch {n} · {pct} %", play: "Spielen", openGame: "Spielseite öffnen" },
+  pt: { thisMonth: "Este mês: {n} desbloqueadas", noUnlocks: "Nenhuma conquista ainda. A próxima, da Steam ou do RetroAchievements, aparecerá aqui.", leftPct: "faltam {n} · {pct}%", play: "Jogar", openGame: "Abrir a página do jogo" },
+  uk: { thisMonth: "Цього місяця: здобуто {n}", noUnlocks: "Ще нічого не здобуто. Наступне досягнення, Steam чи RetroAchievements, з'явиться тут.", leftPct: "лишилось {n} · {pct}%", play: "Грати", openGame: "Відкрити сторінку гри" },
+  ru: { thisMonth: "В этом месяце: получено {n}", noUnlocks: "Пока ничего не получено. Следующее достижение, Steam или RetroAchievements, появится здесь.", leftPct: "осталось {n} · {pct}%", play: "Играть", openGame: "Открыть страницу игры" },
+  zh: { thisMonth: "本月：已解锁 {n} 个", noUnlocks: "还没有解锁。下一个成就（Steam 或 RetroAchievements）会显示在这里。", leftPct: "剩余 {n} · {pct}%", play: "开始游戏", openGame: "打开游戏页面" },
+  ja: { thisMonth: "今月：{n} 件解除", noUnlocks: "まだ解除した実績はありません。次の実績（Steam または RetroAchievements）がここに表示されます。", leftPct: "残り {n} · {pct}%", play: "プレイ", openGame: "ゲームページを開く" },
+  ko: { thisMonth: "이번 달: {n}개 달성", noUnlocks: "아직 달성한 도전 과제가 없습니다. 다음 도전 과제(Steam 또는 RetroAchievements)가 여기에 표시됩니다.", leftPct: "{n}개 남음 · {pct}%", play: "플레이", openGame: "게임 페이지 열기" },
+  hi: { thisMonth: "इस महीने: {n} अनलॉक", noUnlocks: "अभी कोई अनलॉक नहीं। अगला, Steam या RetroAchievements, यहाँ दिखेगा।", leftPct: "{n} बाकी · {pct}%", play: "खेलें", openGame: "गेम पेज खोलें" },
+};
+
+const en: Omit<HomeCopy, keyof HomeCopy3310 | keyof HomeCopy3315> = {
   brief: "Today", consoles: "Consoles", favorites: "Favorites", favoritesEmpty: "Star a game to add it here",
   morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening", night: "Up late",
   lastPlayed: "You were last playing {game}.", nothingYet: "Nothing on the go yet. Pick something and I'll keep track.",
@@ -62,7 +80,7 @@ const en: Omit<HomeCopy, keyof HomeCopy3310> = {
   updates: "News and updates for your games", empty: "No games in this collection yet", vr: "VR", retro: "Retro",
 };
 
-const copy: Record<string, Omit<HomeCopy, keyof HomeCopy3310>> = {
+const copy: Record<string, Omit<HomeCopy, keyof HomeCopy3310 | keyof HomeCopy3315>> = {
   en,
   it: { brief: "Oggi", consoles: "Console", favorites: "Preferiti", favoritesEmpty: "Aggiungi una stella a un gioco per vederlo qui", morning: "Buongiorno", afternoon: "Buon pomeriggio", evening: "Buonasera", night: "Ancora sveglio",
     lastPlayed: "L'ultima volta giocavi a {game}.", nothingYet: "Ancora niente in corso. Scegli un gioco e ne terrò traccia.", talk: "Parla con Jarvis",
@@ -104,7 +122,7 @@ export const coreHomeLanguages = Object.keys(copy);
 export function coreHomeCopy(locale: string): HomeCopy {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
   const key = language === "ua" ? "uk" : language;
-  return { ...extra.en, ...(copy[key] ? extra[key] ?? {} : {}), ...(copy[key] ?? en) } as HomeCopy;
+  return { ...extra.en, ...extra3315.en, ...(copy[key] ? extra[key] ?? {} : {}), ...(copy[key] ? extra3315[key] ?? {} : {}), ...(copy[key] ?? en) } as HomeCopy;
 }
 
 // The greeting for the hour (local time): night 0-4, morning 5-11, afternoon 12-17, evening 18-23. The household

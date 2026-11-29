@@ -158,17 +158,19 @@ test("every language has every string, and the setting is on by default in the b
   assert.match(backend, /return \{"enabled": True, "display_name": ""\}/);
 });
 
-test("the tab follows the Core palette and the approved board (3.3.10): lift without outline, 10 px cards, the club's box art, no refresh", () => {
+test("the tab follows the Core palette and the approved board (3.3.15, HomeClubV2): lift without outline, square cards, the club's box art, no refresh", () => {
   const source = readFileSync(new URL("../src/club/ClubTab.tsx", import.meta.url), "utf8");
-  assert.match(source, /\.ph-club-lift\.gpfocus,\.ph-club-lift:focus-visible\{translate:0 -7px;outline:none\}/, "focus lifts, no outline");
-  assert.match(source, /\.ph-club-card\{position:relative;height:\$\{CLUB_LAYOUT\.cardVh\}vh;[^}]*border-radius:10px/, "tall full-width cards");
-  assert.match(source, /\.ph-club-picks\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/, "four across");
+  assert.match(source, /\.ph-club-lift\.gpfocus,\.ph-club-lift:focus-visible\{translate:0 -\$\{CLUB_LAYOUT\.liftPx\}px;outline:none;/, "focus lifts, no outline");
+  assert.match(source, /\.ph-club-card\{height:\$\{CLUB_LAYOUT\.cardVh\}vh;border-radius:0;/, "square cards");
+  assert.match(source, /\.ph-club-picks\{display:grid;grid-auto-flow:column;grid-auto-columns:minmax\(0,1fr\)/, "one column per pick, however many");
   assert.doesNotMatch(source, /copy\.refresh|copy\.saved|loadClub\(true\)/, "no refresh button and no saved-data line");
-  // Focus: the first pick first; picks, then the two actions, then the three boxes, each row left to right.
+  // Focus: the first pick first; picks, then the three boxes, each row left to right. 3.3.15: no inline buttons (the
+  // footer names X, Y and A).
   assert.match(source, /<PickCard [^>]*first=\{index === 0\}/);
   assert.match(source, /autoFocus=\{first\}/);
-  const order = ["ph-club-picks", "ph-club-actions", "ph-club-boxes"].map(name => source.indexOf(`<Focusable className="${name}" flow-children="row"`));
-  assert.ok(order.every(at => at > 0) && order[0] < order[1] && order[1] < order[2], "picks, actions, boxes; each a row");
+  const order = ["ph-club-picks", "ph-club-boxes"].map(name => source.indexOf(`<Focusable className="${name}" flow-children="row"`));
+  assert.ok(order.every(at => at > 0) && order[0] < order[1], "picks, boxes; each a row");
+  assert.doesNotMatch(source, /ph-club-actions|ph-club-key/, "no inline X / Y buttons");
   assert.equal((source.match(/className="ph-club-box ph-club-lift" focusable=\{true\}/g) ?? []).length, 3, "every box is focusable");
   assert.match(source, /onSecondaryButton=\{[^}]*onLog\(\)/, "X logs the focused pick");
   assert.match(source, /onOptionsButton=\{match \? [^}]*onOpen\(\)/, "Y opens it in the Library");

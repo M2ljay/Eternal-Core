@@ -165,15 +165,82 @@ export function ensureAppDetails(appid: number, deps: { store?: any; apps?: any;
   });
 }
 
+// 3.3.15 (Home review F1: Options on a Steam game noted "shown (details loaded, menu found)" at 22:26:04.3, yet the
+// snapshot 1.2 s later held no context menu in any of Steam's documents, while a ROM's menu, opened the same way 1.4 s
+// earlier, was on screen). "Shown" only meant that showContextMenu did not throw. Now Core checks what is really on
+// screen after MENU_CHECKS_MS: how many context-menu rows each Steam document holds, which document (its title), and
+// whether the controller's focus is inside one. A menu that never appears is replaced at the first check by Core's own
+// small menu for the game (Play, the game's page), so Options always answers; a menu that appeared and was gone by the
+// second check is noted as closed (and by whom it cannot say: Steam closes a context menu on its own when its window
+// loses focus or its owner element leaves the page).
+export const MENU_CHECKS_MS = [300, 1200] as const;
+// Steam's context-menu rows carry the unhashed class contextMenuItem (the 3.3.14 snapshot of the power menu).
+export const MENU_ROW = ".contextMenuItem";
+let menuDocuments: () => Document[] = () => { try { return [document]; } catch { return []; } };
+export function setGameMenuDocuments(source: () => Document[]) { menuDocuments = source; }
+export type MenuSeen = { rows: number; where: string[]; focused: boolean };
+// What is on screen now: rows per document (by title), and whether focus is in a row.
+export function menusOnScreen(docs: Array<{ title?: string; querySelectorAll?: (s: string) => ArrayLike<any>; activeElement?: any }>): MenuSeen {
+  const seen: MenuSeen = { rows: 0, where: [], focused: false };
+  for (const doc of docs.slice(0, 24)) {
+    let rows: any[] = [];
+    try { rows = Array.from(doc.querySelectorAll?.(MENU_ROW) ?? []); } catch { rows = []; }
+    const visible = rows.filter(row => { try { const r = row.getBoundingClientRect?.(); return !r || (r.width > 0 && r.height > 0); } catch { return true; } });
+    if (!visible.length) continue;
+    seen.rows += visible.length;
+    seen.where.push(`${String(doc.title || "untitled").slice(0, 40)} (${visible.length})`);
+    try { if (doc.activeElement?.closest?.(MENU_ROW)) seen.focused = true; } catch { /* Focus unknown. */ }
+  }
+  return seen;
+}
+export function describeSeen(seen: MenuSeen): string {
+  return seen.rows ? `${seen.rows} row(s) in ${seen.where.join(", ")}${seen.focused ? ", focus inside" : ", focus elsewhere"}` : "no menu on screen";
+}
+
+// Core's own small menu for a game: Play and the game's page (DFL's Menu, the same panel Steam's menus use).
+export function coreGameMenuElement(appid: number, words: { title: string; play: string; openGame: string }, actions: { play: () => void; open: () => void }): any {
+  const { Menu, MenuItem } = (DFL as any) ?? {};
+  if (!Menu || !MenuItem) return undefined;
+  return React.createElement(Menu, { label: words.title || String(appid) },
+    React.createElement(MenuItem, { key: "play", onSelected: actions.play }, words.play),
+    React.createElement(MenuItem, { key: "open", onSelected: actions.open }, words.openGame));
+}
+let fallbackWords: (appid: number) => { title: string; play: string; openGame: string } = appid => ({ title: String(steamOverview(appid)?.display_name ?? ""), play: "Play", openGame: "Open game page" });
+export function setGameMenuWords(source: (appid: number) => { title: string; play: string; openGame: string }) { fallbackWords = source; }
+function showCoreMenu(appid: number, target: any): boolean {
+  const show = (DFL as any)?.showContextMenu;
+  const element = coreGameMenuElement(appid, fallbackWords(appid), {
+    play: () => { try { (window as any).SteamClient?.Apps?.RunGame?.(String(appid), "", -1, 100); } catch { /* Not started. */ } },
+    open: () => { try { (DFL as any)?.Navigation?.Navigate?.(`/library/app/${appid}`); } catch { /* Stay. */ } },
+  });
+  if (!element || typeof show !== "function") return false;
+  try { show(element, target ?? window); return true; } catch { return false; }
+}
+
 // Opens the menu once the app's details are in. The target is taken before waiting (the event is Steam's, reused).
-export async function openGameMenuWhenReady(appid: number | undefined, event?: any): Promise<boolean> {
+export async function openGameMenuWhenReady(appid: number | undefined, event?: any, timer: (run: () => void, ms: number) => void = (run, ms) => { setTimeout(run, ms); }): Promise<boolean> {
   if (!(Number(appid) > 0)) return false;
+  const id = Number(appid);
   const target = event?.currentTarget ?? event?.target ?? undefined;
   try { event?.preventDefault?.(); event?.stopPropagation?.(); } catch { /* Steam's event as it is. */ }
   let details: DetailsAnswer = "unavailable";
-  try { details = await ensureAppDetails(Number(appid)); } catch { details = "unavailable"; }
+  try { details = await ensureAppDetails(id); } catch { details = "unavailable"; }
+  const docs = () => { try { const list = menuDocuments(); const own = target?.ownerDocument; return own && !list.includes(own) ? [own, ...list] : list; } catch { return []; } };
   const opened = openGameMenu(appid, target ? { currentTarget: target } : undefined);
-  note(`open:${Number(appid)}`, `[Core] Steam's game menu for ${Number(appid)}: ${opened ? "shown" : "not shown"} (details ${details}, menu ${steamGameMenu() ? "found" : "not found"})`);
+  const head = `[Core] Steam's game menu for ${id}: ${opened ? "shown" : "not shown"} (details ${details}, menu ${steamGameMenu() ? "found" : "not found"})`;
+  note(`open:${id}`, head);
+  if (!opened) return false;
+  let first: MenuSeen | undefined, fallback = false;
+  timer(() => {
+    first = menusOnScreen(docs());
+    if (!first.rows) fallback = showCoreMenu(id, target);
+  }, MENU_CHECKS_MS[0]);
+  timer(() => {
+    const second = menusOnScreen(docs());
+    const at = (ms: number) => `${ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`}`;
+    note(`seen:${id}`, `${head}; at ${at(MENU_CHECKS_MS[0])}: ${first ? describeSeen(first) : "not checked"}${fallback ? "; Core's own menu shown instead" : ""}; ` +
+      `at ${at(MENU_CHECKS_MS[1])}: ${first?.rows && !second.rows ? "closed" : describeSeen(second)}`);
+  }, MENU_CHECKS_MS[1]);
   return opened;
 }
 

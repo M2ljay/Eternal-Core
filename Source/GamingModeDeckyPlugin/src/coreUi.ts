@@ -15,7 +15,7 @@ import {
   CORE_UI_LIVE_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
-  CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, IN_GAME_HEADER_TITLE, headerBatteryCss,
+  CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
 import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
@@ -30,6 +30,7 @@ import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard"
 import { coreNote } from "./coreNotes";
 import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
 import { jarvisMenuStore } from "./jarvisPresence";
+import { avatarBatteryReport } from "./coreAvatarRing";
 
 const read = (run: () => unknown): unknown => { try { return run(); } catch { return undefined; } };
 
@@ -72,7 +73,9 @@ export type CoreUiDiagnostics = { surfaces: number; shown: number; state: "off" 
   // 3.3.4: how often Core UI's stylesheet was moved back to the end of <head> (after CSS Loader's or another's).
   restyled: number;
   // 3.3.7: per host id, how many elements carry its Starfield right now (Steam's hosts and other plugins' alike).
-  hosts: Record<string, number> };
+  hosts: Record<string, number>;
+  // 3.3.15: Steam's MenuStore value and the side menu Core read from it (the footer's hints hide while it is open).
+  sideMenu?: { store: string; open: string } };
 
 type Surface = { element: HTMLElement; canvas: HTMLCanvasElement; host: CoreUiHost; doc: Document; position?: string; still: boolean; top: number; bottom: number; scroll: number; pageHeight: number };
 
@@ -90,6 +93,30 @@ export function scrollParent(element: Element, doc: Document): any {
     } catch { /* Next ancestor. */ }
   }
   return undefined;
+}
+
+// 3.3.15: one line for every document's Settings guard finding ("roots/controls/hidden/how"): the one with the most
+// rows hidden (then the most controls), as "<roots> page(s), <controls> control(s), <hidden> updater row(s) hidden; page by
+// class map|route". Stable while nothing changes, so the note is written once per change.
+export function settingsGuardSummary(seen: string[]): string {
+  const parsed = seen.map(item => item.split("/")).filter(parts => parts.length === 4).map(([roots, controls, hidden, how]) => ({ roots: Number(roots) || 0, controls: Number(controls) || 0, hidden: Number(hidden) || 0, how }));
+  if (!parsed.length) return "";
+  parsed.sort((a, b) => b.hidden - a.hidden || b.controls - a.controls || b.roots - a.roots);
+  const top = parsed[0];
+  return `${top.roots} page(s), ${top.controls} control(s), ${top.hidden} updater row(s) hidden; page by ${top.how === "map" ? "class map" : "route"}`;
+}
+
+// 3.3.15 (Library review L7): the left edge of the Library's first tiles (the smallest left of the boxes given, which are
+// drawn 16% smaller inside their slots), whole pixels; undefined when none is on screen.
+export function libraryEdge(rects: Array<{ left: number; width: number; height: number } | undefined>): number | undefined {
+  const lefts = rects.filter(rect => rect && rect.width > 0 && rect.height > 0 && Number.isFinite(rect.left) && rect.left >= 0).map(rect => rect!.left);
+  return lefts.length ? Math.round(Math.min(...lefts)) : undefined;
+}
+
+// 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
+export const HOME_BACKED_AFTER_PX = 4;
+export function headerState(hidden: boolean, backed: boolean): "hidden" | "backed" | "" {
+  return hidden ? "hidden" : backed ? "backed" : "";
 }
 
 function smoothScroll(scroller: any, top: number) {
@@ -161,7 +188,7 @@ export function createCoreUi(deps: CoreUiDeps) {
   let lastDom: CoreUiSheet["dom"] = {};
   const focusWatch = new Map<Document, (event: any) => void>();
   // 3.3.10: per document, the scroll listener and the page scroller it last saw (the top bar hides past screen one).
-  const scrollWatch = new Map<Document, { handler: (event: any) => void; scroller?: Element; hidden: boolean }>();
+  const scrollWatch = new Map<Document, { handler: (event: any) => void; scroller?: Element; hidden: boolean; home?: Element }>();
   // 3.3.10: per document, Quick Access's flipped rail (coreQamRail.ts) and Home's screen jumps.
   const railWatch = new Map<Document, () => void>();
   const homeWatch = new Map<Document, () => void>();
@@ -215,8 +242,9 @@ export function createCoreUi(deps: CoreUiDeps) {
     } catch { next = undefined; }
     if (next && (!sheet || next.applied.length >= sheet.applied.length)) sheet = next;
     if (sheet && (sheet.skipped.length === 0 || builds >= MAX_BUILDS)) {
-      // 3.3.14 (item 12): which of the top bar's class keys hide Steam's battery indicator (none: it stays).
-      try { const battery = sheet.maps ? headerBatteryCss(sheet.maps) : undefined; coreNote("header-battery", `[Core] top bar battery keys: ${battery?.keys.join(", ") || "none (Steam's indicator stays)"}`); } catch { /* Diagnostics only. */ }
+      // 3.3.15 (Home review F5): every key of the top bar's class map, once per build (the TV check for which key is
+      // Steam's battery and network indicator); what each matched on screen is noted per pass (noteTopBar).
+      try { coreNote("header-keys", `[Core] top bar class keys: ${Object.keys(sheet.maps?.header ?? {}).sort().join(", ") || "none"}`); } catch { /* Diagnostics only. */ }
       for (const id of sheet.skipped) logOnce(`skip:${id}`, `[Core UI] ${id}: Steam class map not found on this client; that part keeps Steam's look`);
       // 3.3.10: two modules matched one signature (the Steam menu matched the in-game menu's module first).
       for (const [map, seen] of Object.entries(sheet.ambiguous ?? {})) {
@@ -227,6 +255,53 @@ export function createCoreUi(deps: CoreUiDeps) {
       }
     }
     return sheet;
+  }
+
+  // 3.3.15 (Home review F5, P10): what the top bar's battery and network rules resolve to on this document, and the
+  // avatar pip's state. Re-checked on every pass, noted only when the text changes (coreNotes.ts), so a Steam restart
+  // (new documents, a rebuilt top bar) is noted again.
+  function noteTopBar(doc: Document, maps: CoreUiSheet["maps"]) {
+    if (!maps) return;
+    try {
+      const view: any = doc.defaultView;
+      const online = view?.navigator?.onLine === true;
+      if (online !== doc.documentElement.hasAttribute(CORE_NET_OK_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_NET_OK_ATTRIBUTE, online);
+      const battery = headerBatteryParts(maps);
+      if (!battery || !doc.querySelector(battery.header)) return;
+      const has = (list: string[]) => { for (const sel of list) { try { if (doc.querySelector(sel)) return true; } catch { /* Next. */ } } return false; };
+      const network = headerNetworkCss(maps);
+      const pip = (() => { try { return avatarBatteryReport?.(); } catch { return undefined; } })();
+      coreNote("header-battery", `[Core] top bar: battery keys ${battery.keys.join(", ")} = ${battery.selectors.join(" ")}; Steam's indicator ${has(headerButtonSelector(battery.header, battery.selectors)) ? "found (hidden)" : "not found"}; ` +
+        `network keys ${network ? `${network.keys.join(", ")}${network.problems.length ? ` (problem keys ${network.problems.join(", ")})` : ""}` : "none (the icon stays)"}, online ${online}; ` +
+        `pip ${pip ? `${pip.registered ? "battery messages registered" : "no battery messages"}, source ${pip.source}, ${pip.levels} level(s)${pip.low ? ", low" : ""}${pip.firstKeys.length ? `, first message keys ${pip.firstKeys.join(", ")}` : ""}` : "unknown"}`);
+    } catch { /* Diagnostics only. */ }
+  }
+
+  // 3.3.15 (Library review L7, L4/LP5): while the Library shows, its first tiles' left edge becomes the page's edge
+  // (--core-edge: the footer's hints and the tab row start there) and the element scrolling its grid is marked, so its
+  // bottom padding keeps the last row clear of the hints. Elsewhere both are removed (Home keeps its own inset).
+  const libraryScrollers = new Set<Element>();
+  function markLibrary(doc: Document, dom: CoreUiSheet["dom"], route: string) {
+    try { markLibraryIn(doc, dom, route); } catch { /* Steam's edges and padding stay. */ }
+  }
+  function markLibraryIn(doc: Document, dom: CoreUiSheet["dom"], route: string) {
+    const root = doc.documentElement;
+    if (!root?.style) return;
+    let tiles: Element[] = [];
+    try { tiles = route === "library" && dom.library && dom.capsule ? Array.from(doc.querySelectorAll(`${dom.library} ${dom.capsule}`)).slice(0, 8) : []; } catch { tiles = []; }
+    const edge = libraryEdge(tiles.map(tile => { try { return tile.getBoundingClientRect() as any; } catch { return undefined; } }));
+    if (edge !== undefined) { if (root.style.getPropertyValue(CORE_EDGE_VAR) !== `${edge}px`) root.style.setProperty(CORE_EDGE_VAR, `${edge}px`); }
+    else if (root.style.getPropertyValue(CORE_EDGE_VAR)) root.style.removeProperty(CORE_EDGE_VAR);
+    const scroller = tiles.length ? scrollParent(tiles[0], doc) : undefined;
+    for (const old of [...libraryScrollers]) if (old !== scroller && (old as any).ownerDocument === doc) { try { old.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); } catch {} libraryScrollers.delete(old); }
+    if (scroller && !scroller.hasAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE)) { try { scroller.setAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE, ""); libraryScrollers.add(scroller); } catch { /* Steam's padding stays. */ } }
+  }
+
+  // Settings guard notes: the largest finding of this pass (pages/controls/hidden rows), noted only when it changes.
+  function noteSettingsGuard(seen: string[]) {
+    if (!seen.length) return;
+    const best = settingsGuardSummary(seen);
+    if (best) coreNote("settings-guard", `[Core] Settings guard: ${best}`);
   }
 
   function reduced(doc: Document): boolean {
@@ -337,13 +412,16 @@ export function createCoreUi(deps: CoreUiDeps) {
       return !!element && element.nodeType === 1 && element.clientHeight >= height * 0.6 && element.scrollHeight > element.clientHeight + 1;
     } catch { return false; }
   }
-  function applyHeader(doc: Document, dom: CoreUiSheet["dom"], hidden: boolean) {
+  // 3.3.15 (Home review P1): "hidden", "backed" (a black band fading down behind the bar, while Home's page is scrolled:
+  // the scrolled-up row and the tiles no longer show under the clock), or nothing.
+  function applyHeader(doc: Document, dom: CoreUiSheet["dom"], hidden: boolean, backed = false) {
     if (!dom.header) return;
     let found: Element[] = [];
     try { found = Array.from(doc.querySelectorAll(dom.header)).slice(0, 4); } catch { found = []; }
+    const state = headerState(hidden, backed);
     for (const element of found) {
       try {
-        if (hidden) { if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== "hidden") element.setAttribute(CORE_UI_HEADER_ATTRIBUTE, "hidden"); }
+        if (state) { if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== state) element.setAttribute(CORE_UI_HEADER_ATTRIBUTE, state); }
         else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null) element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
         chromes.add(element);
       } catch { /* The bar stays as it is. */ }
@@ -362,7 +440,16 @@ export function createCoreUi(deps: CoreUiDeps) {
       hidden = headerHidden(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
     } else watch.scroller = undefined;
     watch.hidden = hidden;
-    applyHeader(doc, dom, hidden);
+    applyHeader(doc, dom, hidden, !hidden && homeScrolled(doc, watch));
+  }
+  // Whether Home's page (screen one: data-core-home-one, either Home page) has moved down from its top.
+  function homeScrolled(doc: Document, watch: { home?: Element }): boolean {
+    try {
+      const one = doc.querySelector("[data-core-home-one]");
+      if (!one) { watch.home = undefined; return false; }
+      if (!watch.home || !(watch.home as any).isConnected || !watch.home.contains(one)) watch.home = scrollParent(one, doc);
+      return Number((watch.home as any)?.scrollTop) > HOME_BACKED_AFTER_PX;
+    } catch { return false; }
   }
   function watchScroll(doc: Document, dom: CoreUiSheet["dom"]) {
     if (!dom.header) return;
@@ -370,8 +457,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     const handler = (event: any) => {
       try {
         const target = event?.target;
-        if (!pageScroller(target, doc)) return;
-        updateHeader(doc, sheet?.dom ?? dom, target);
+        // 3.3.15: Home's own scroller may be shorter than a page scroller; any scroll re-checks the backing.
+        updateHeader(doc, sheet?.dom ?? dom, pageScroller(target, doc) ? target : undefined);
       } catch { /* The bar stays as it is. */ }
     };
     try { doc.addEventListener("scroll", handler, true); scrollWatch.set(doc, { handler, hidden: false }); } catch { /* The bar stays visible. */ }
@@ -810,7 +897,11 @@ export function createCoreUi(deps: CoreUiDeps) {
   let sideOpen = "";
   function watchSideMenu() {
     if (disposed || !deps.setting.get()) return;
-    const now = sideMenuName(read(() => deps.sideMenu?.()));
+    const raw = read(() => deps.sideMenu?.());
+    const now = sideMenuName(raw);
+    // 3.3.15 (Home review F2): what Steam's MenuStore said last, for the snapshot (diagnostics.sideMenu), so a snapshot
+    // with a panel open and the hints showing (172316: the Steam menu open, hints visible) says what the store held.
+    diagnostics.sideMenu = { store: raw === undefined || raw === null ? "none" : String(raw).slice(0, 12), open: now };
     if (now === sideOpen) return;
     sideOpen = now;
     let docs: Document[] = [];
@@ -839,6 +930,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const [doc, stop] of wrapWatch) if (!docs.includes(doc)) { stop(); wrapWatch.delete(doc); }
     for (const [doc, stop] of homeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} homeWatch.delete(doc); }
     for (const [doc, stop] of edgeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} edgeWatch.delete(doc); }
+    const guardSeen: string[] = [];
     for (const doc of docs) {
       try {
         let style = styles.get(doc);
@@ -887,7 +979,9 @@ export function createCoreUi(deps: CoreUiDeps) {
         // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
         try {
           const marked = hideSteamUpdaterRows(doc, dom.settingsPage, dom.field, route === "settings" ? "[data-react-nav-root]" : undefined);
-          if (route === "settings") { const scan = lastUpdaterScan(); /* 3.3.14: one key per document (four documents alternated one key every second, 60 notes in 13 s). */ coreNote(`settings-guard:${docs.indexOf(doc)}`, `[Core] Settings guard: ${scan.roots} page(s), ${scan.controls} control(s), ${marked} updater row(s) hidden; page by ${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "class map" : "route"}`); }
+          // 3.3.15 (Library review: 71 of 80 notes were the guard's): what each document found is gathered and noted once
+          // per pass under one key, only when the whole changes (noteSettingsGuard).
+          if (route === "settings") { const scan = lastUpdaterScan(); guardSeen.push(`${scan.roots}/${scan.controls}/${marked}/${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "map" : "route"}`); }
         } catch { /* Settings stays as Steam draws it. */ }
         tagChrome(doc, dom);
         watchScroll(doc, dom);
@@ -895,14 +989,17 @@ export function createCoreUi(deps: CoreUiDeps) {
         watchScrollEdges(doc);
         alignHomeTabs(doc, dom);
         markWide(doc, dom, screenWidth);
+        markLibrary(doc, dom, route);
         fallbackLook(doc, route, screenWidth);
         watchQamRail(doc);
         watchWrap(doc);
         reserveLogo(doc, dom);
         try { deps.decorate?.(doc, dom); } catch { /* The Library keeps Steam's look. */ }
         placeOrb(doc, current.clock);
+        noteTopBar(doc, current.maps);
       } catch { /* A Steam popup may close while it is being styled. */ }
     }
+    noteSettingsGuard(guardSeen);
     try { sizeQam(docs, current.dom ?? {}); } catch { /* Quick Access keeps Steam's width. */ }
     sweep(docs);
     const counts: Record<string, number> = {};
@@ -946,6 +1043,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     qamWidenTried = new WeakSet<object>();
     sideOpen = "";
     for (const element of chromes) { try { element.removeAttribute(CORE_UI_CHROME_ATTRIBUTE); element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE); } catch {} }
+    for (const element of libraryScrollers) { try { element.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); } catch {} }
+    libraryScrollers.clear();
     chromes.clear();
     for (const [doc, style] of styles) {
       try { style.remove(); } catch {}
@@ -957,10 +1056,11 @@ export function createCoreUi(deps: CoreUiDeps) {
         doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_MAIN_WINDOW_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_NET_OK_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
         for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`))) element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
-        try { doc.documentElement.style?.removeProperty?.(CORE_HOME_CUT_VAR); } catch { /* No inline style. */ }
+        try { doc.documentElement.style?.removeProperty?.(CORE_HOME_CUT_VAR); doc.documentElement.style?.removeProperty?.(CORE_EDGE_VAR); } catch { /* No inline style. */ }
         for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE]) {
           for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         }

@@ -225,11 +225,14 @@ test("4. Options on a Steam game: the app's details are asked for first, then St
   const props = menu.gameMenuProps(570);
   assert.deepEqual(Object.keys(props), ["onMenuButton", "onMenuActionDescription"]);
   assert.match(source("coreGameMenu.ts"), /onMenuButton: \(event: any\) => \{ void openGameMenuWhenReady\(appid, event\); \}/);
-  assert.match(source("coreGameMenu.ts"), /note\(`open:\$\{Number\(appid\)\}`, `\[Core\] Steam's game menu for \$\{Number\(appid\)\}: \$\{opened \? "shown" : "not shown"\} \(details \$\{details\}/);
+  // 3.3.15: the same line, then what was really on screen (core3315 tests).
+  assert.match(source("coreGameMenu.ts"), /const head = `\[Core\] Steam's game menu for \$\{id\}: \$\{opened \? "shown" : "not shown"\} \(details \$\{details\}/);
+  assert.match(source("coreGameMenu.ts"), /note\(`open:\$\{id\}`, head\)/);
 });
 
 test("4. the Settings guard no longer floods the snapshot's notes: one key per document", () => {
-  assert.match(source("coreUi.ts"), /coreNote\(`settings-guard:\$\{docs\.indexOf\(doc\)\}`/);
+  // 3.3.15: one key for all documents, written only when the pass's finding changes (core3315 tests).
+  assert.match(source("coreUi.ts"), /coreNote\("settings-guard", `\[Core\] Settings guard: \$\{best\}`\)/);
   notes.clearCoreNotes();
   for (let second = 0; second < 30; second++) for (const doc of [0, 1, 2, 3]) notes.coreNote(`settings-guard:${doc}`, `[Core] Settings guard: doc ${doc}`);
   assert.equal(notes.coreNotes().length, 4, "four documents, four notes, however long Settings stays open");
@@ -344,23 +347,20 @@ test("11. the avatar: a 32 px circle clipped on the picture, no box around it, t
   assert.match(css, /:is\(\.Panel,\.Focusable,button,div\):has\(\.avatarHolder\)[^{]*\{background-color:transparent !important;background-image:none !important;box-shadow:none !important;outline:none !important;border:0 !important/, "no light box, frame or focus box");
   assert.match(css, /\.avatarHolder :is\(img,picture,video\)\{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;[^}]*border-radius:50% !important;object-fit:cover !important;[^}]*clip-path:circle\(50% at 50% 50%\)/, "the picture clipped to the circle");
   assert.doesNotMatch(css, /\.avatarHolder\{[^}]*overflow:hidden/, "the holder does not clip: the arc and the pip stay whole");
-  // Geometry: the ring, the picture and the arc share one centre.
-  const centre = { x: R.sizePx / 2, y: R.sizePx / 2 };
-  const ring = { inner: R.sizePx / 2 + R.gapPx, outer: R.sizePx / 2 + R.gapPx + R.widthPx };
-  const arc = { radius: (R.sizePx + 2 * R.arcInsetPx) / 2 * (17 / 18) };
-  assert.deepEqual(centre, { x: 16, y: 16 });
-  assert.ok(ring.inner > R.sizePx / 2, "a gap between picture and ring");
-  assert.ok(arc.radius > R.sizePx / 2, "the arc outside the picture");
-  assert.match(css, new RegExp(`outline:${R.widthPx}px solid var\\(--core-event-ring, #1A1D21\\) !important;outline-offset:${R.gapPx}px`));
-  assert.match(css, /\[data-core-avatar-arc\]\{position:absolute !important;inset:-4px/);
-  assert.match(css, /\.avatarHolder::before\{[^}]*bottom:-7px/, "the pip below");
-  assert.match(css, /:where\(\[data-core-listening\] [\s\S]*?\.avatarHolder\)\{outline-color:#D7263D !important/, "Jarvis: the same ring, crimson");
-  assert.match(css, /:is\(\.gpfocus,:focus-visible\):has\(\.avatarHolder\) \.avatarHolder[^{]*\{translate:0 -2px !important;outline-color:#C9D1D9/, "focus: a lift, the ring steel");
+  // 3.3.15 (Home review F3/F4): everything inside the 32 px box: a 2 px border ring around a 28 px picture, the arc on
+  // the ring, the pip ending on the 40 px bar's bottom edge; focus turns the ring crimson, no lift.
+  assert.equal(R.sizePx - 2 * R.widthPx, R.pictureVisiblePx);
+  assert.ok(4 + R.widthPx + R.pictureVisiblePx + R.pipBelowPx <= 40, "the pip ends inside the bar");
+  assert.match(css, new RegExp(`border:${R.widthPx}px solid var\\(--core-event-ring, #1A1D21\\) !important;outline:none`));
+  assert.match(css, /\[data-core-avatar-arc\]\{position:absolute !important;inset:-2px/);
+  assert.match(css, /\.avatarHolder::before\{[^}]*bottom:-6px/, "the pip below");
+  assert.match(css, /:where\(\[data-core-listening\] [\s\S]*?\.avatarHolder\)\{border-color:#D7263D !important/, "Jarvis: the same ring, crimson");
+  assert.match(css, /:is\(\.gpfocus,:focus-visible\):has\(\.avatarHolder\) \.avatarHolder[^{]*\{translate:none !important;transform:none !important;outline:none !important;border-color:#D7263D/, "focus: no lift, the ring crimson");
 });
 
 // ---- 12. Steam's battery indicator ----
 
-test("12. Steam's controller battery indicator hides only while Core's pip reads a level; unknown keeps it", () => {
+test("12. Steam's controller battery indicator (3.3.15: hidden whenever Core UI is on) and the pip's level", () => {
   const ring = load("coreAvatarRing.ts");
   assert.equal(ring.AVATAR_BATTERY_KNOWN_ATTRIBUTE, styles.AVATAR_BATTERY_KNOWN_ATTRIBUTE);
   assert.equal(ring.batteryKnown([{ nBatteryLevel: 80 }]), true);
@@ -368,7 +368,9 @@ test("12. Steam's controller battery indicator hides only while Core's pip reads
   assert.equal(ring.batteryKnown([]), false, "no controller: stays");
   const built = styles.headerBatteryCss({ header: { Header: "_H", ControllerBattery: "_CB", BatteryIcon: "_BI", Clock: "_C" } });
   assert.equal(JSON.stringify(built.keys), JSON.stringify(["BatteryIcon", "ControllerBattery"]), "by the header map's own keys");
-  assert.match(built.css, /\._H \.Focusable:has\(\._BI\):not\(:has\(\.Focusable\)\):not\(:has\(\.avatarHolder\)\):not\(:has\(input\)\):is\(\[data-core-battery-known\] \*\)/);
+  // 3.3.15 (Home review F5): no longer gated on the pip (whose level never arrived): hidden whenever Core UI is on.
+  assert.match(built.css, /\._H \.Focusable:has\(\._BI\):not\(:has\(\.Focusable\)\):not\(:has\(\.avatarHolder\)\):not\(:has\(input\)\)[,{]/);
+  assert.doesNotMatch(built.css, /data-core-battery-known/);
   assert.doesNotMatch(built.css, /_C\b/, "the clock is never matched");
   assert.equal(styles.headerBatteryCss({ header: { Header: "_H", Clock: "_C" } }), undefined, "no such key: nothing hidden");
   // Both branches through the controller list.
@@ -378,10 +380,11 @@ test("12. Steam's controller battery indicator hides only while Core's pip reads
   let listener;
   const host = { SteamClient: { Input: { RegisterForControllerListChanges: cb => { listener = cb; return { unregister() {} }; } } }, setInterval: () => 1, clearInterval() {} };
   const stop = ring.installAvatarRing(host, () => [{ documentElement: root }], () => false);
-  listener([{ nBatteryLevel: 55 }]);
-  assert.equal(attrs.get(ring.AVATAR_BATTERY_KNOWN_ATTRIBUTE), "1", "known: Steam's indicator steps aside");
-  listener([{}]);
-  assert.equal(attrs.has(ring.AVATAR_BATTERY_KNOWN_ATTRIBUTE), false, "unknown again: Steam's indicator is back");
+  listener([{ nControllerIndex: 0, nBatteryLevel: 55 }]);
+  assert.equal(attrs.get(ring.AVATAR_BATTERY_KNOWN_ATTRIBUTE), "1", "known");
+  // 3.3.15: a level is forgotten when its controller leaves the list (the list carries no level of its own on Steam).
+  listener([{ nControllerIndex: 1 }]);
+  assert.equal(attrs.has(ring.AVATAR_BATTERY_KNOWN_ATTRIBUTE), false, "its controller gone: unknown again");
   stop();
   const sheet = fullSheet({ header: { Header: "_H", ControllerBattery: "_CB" }, mainmenu: { Menu: "_MM" } });
   assert.ok(sheet.applied.includes("header-battery"));

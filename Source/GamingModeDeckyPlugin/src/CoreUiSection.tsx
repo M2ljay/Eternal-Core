@@ -1,4 +1,4 @@
-import { DFL, SP_REACT as React } from "./decky";
+import { DFL, SP_REACT as React, toaster } from "./decky";
 import { coreUiSetting } from "./coreUiSetting";
 import { coreUiCopy, coreUiPackCopy } from "./coreUiLocale";
 import { loadConsolePack } from "./coreConsolePack";
@@ -56,23 +56,34 @@ function IconPackRow({ locale }: { locale: string }) {
   );
 }
 
-// "Save Core UI snapshot": writes the diagnostic snapshot now (coreUiSnapshot.ts); the line under it says where.
+// "Save Core UI snapshot": writes the diagnostic snapshot (coreUiSnapshot.ts). 3.3.15 (every review snapshot so far was
+// taken with Quick Access open, so the footer's hints were always hidden and Quick Access covered the screen): the
+// button closes Quick Access, waits SNAPSHOT_AFTER_CLOSE_MS for the screen underneath to settle, captures, and says where
+// it went in a toast (Quick Access, and this row with it, is gone by then).
+export const SNAPSHOT_AFTER_CLOSE_MS = 1500;
+export async function snapshotAfterClose(deps: { close: () => void; wait: (ms: number) => Promise<void>; save: () => Promise<{ ok?: boolean; path?: string } | undefined>;
+  toast: (body: string) => void; words: { saved: string; failed: string } }): Promise<boolean> {
+  try { deps.close(); } catch { /* Captured as it is. */ }
+  await deps.wait(SNAPSHOT_AFTER_CLOSE_MS);
+  let answer: { ok?: boolean; path?: string } | undefined;
+  try { answer = await deps.save(); } catch { answer = undefined; }
+  const ok = answer?.ok === true;
+  try { deps.toast(ok ? `${deps.words.saved}${answer?.path ? ` ${answer.path}` : ""}` : deps.words.failed); } catch { /* No toast. */ }
+  return ok;
+}
 function SnapshotRow({ locale }: { locale: string }) {
   const text = coreUiCopy(locale);
-  const [state, setState] = React.useState<"idle" | "busy" | "saved" | "failed">("idle");
-  const [path, setPath] = React.useState("");
   if (!coreUiSnapshotControl.available()) return null;
-  const press = async () => {
-    setState("busy");
-    try {
-      const answer = await coreUiSnapshotControl.saveNow();
-      setPath(answer?.path ?? ""); setState(answer?.ok ? "saved" : "failed");
-    } catch { setState("failed"); }
-  };
-  const description = state === "saved" ? `${text.snapshotSaved}${path ? ` ${path}` : ""}` : state === "failed" ? text.snapshotFailed : text.snapshotHint;
+  const press = () => void snapshotAfterClose({
+    close: () => Navigation?.CloseSideMenus?.(),
+    wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
+    save: () => coreUiSnapshotControl.saveNow(),
+    toast: body => toaster?.toast?.({ title: "Core", body }),
+    words: { saved: text.snapshotSaved, failed: text.snapshotFailed },
+  });
   return (
     <PanelSectionRow>
-      <ButtonItem bottomSeparator="none" layout="below" description={description} disabled={state === "busy"} onClick={press}>{text.snapshot}</ButtonItem>
+      <ButtonItem bottomSeparator="none" layout="below" description={text.snapshotHint} onClick={press}>{text.snapshot}</ButtonItem>
     </PanelSectionRow>
   );
 }

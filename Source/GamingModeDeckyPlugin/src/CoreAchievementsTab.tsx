@@ -1,16 +1,20 @@
-// Eternal Core 3.3.10: Home's Achievements tab (docs/eternal/CORE-UI.md, "Home in 3.3.10"; board HomeAchievements).
-// "Recent unlocks" on the left (icon, name, game, when, a source tag: Steam raised grey, RetroAchievements amber with
-// black text; rarity or Hardcore in crimson text), "Closest to 100%" on the right (crimson bars). Data rules are in
-// coreAchievements.ts. Read when the tab opens and every ten minutes while it is open; nothing is ever written.
+// Eternal Core 3.3.10: Home's Achievements tab (docs/eternal/CORE-UI.md, "Home in 3.3.10"). 3.3.15: redrawn as the board
+// HomeAchievementsV2 (CORE-UI.md, "Next build: Home review"): "Closest to 100%" is the hero, five square gunmetal cards
+// (Steam's games and RetroAchievements' together, ordered by share complete; the cover with the source named in full on
+// it, the name, a gunmetal track with a crimson fill, "68 left · 10%"), "This month: N unlocked" beside its heading, and
+// "Recent unlocks" a strip of six (icon, name, game · when), one quiet line when there are none. Focus lifts a card and
+// draws the 4 px crimson bar along its bottom edge. Data rules are in coreAchievements.ts. Read when the tab opens and
+// every ten minutes while it is open; nothing is ever written.
 
 import { SP_REACT as React, DFL } from "./decky";
 import { coreHomeCopy } from "./coreHomeLocale";
 import { gameMenuProps } from "./coreGameMenu";
 import {
-  CLOSEST_LIMIT, COLLECTOR_ACHIEVEMENTS_READY, MODEL_KEY, RARITY_KEY, RECENT_LIMIT, collectorBridge, fromBridge, mergeClosest, mergeUnlocks, percentOf, raNearlyDone, raUnlock,
-  rarityCache, rarityStale, ratesFrom, readJson, steamClosest, steamUnlocks, storeRates, storedModel, unlockNote, whenText, withRarity, writeJson,
+  CLOSEST_LIMIT, COLLECTOR_ACHIEVEMENTS_READY, MODEL_KEY, RARITY_KEY, RA_RECENT_ASK, collectorBridge, fromBridge, mergeClosest, mergeUnlocks, monthUnlocks, percentOf, raNearlyDone, raUnlock,
+  rarityCache, rarityStale, ratesFrom, readJson, steamClosest, steamUnlocks, storeRates, storedModel, whenText, withRarity, writeJson,
   type NearlyDone, type RarityCache, type Unlock,
 } from "./coreAchievements";
+import { favoriteArt } from "./coreFavoriteArt";
 
 const { Focusable, Navigation } = DFL as any;
 
@@ -23,26 +27,39 @@ const TIMEOUT_MS = 5000;
 const REFRESH_MS = 10 * 60_000;
 const SHORTCUT_BASE = 0x80000000; // non-Steam shortcuts have no Steam achievements
 
+// 3.3.15: the board's 1920 x 1080 measures in viewport units (CORE_ACH_LAYOUT), its 26 / 18 / 14 px text on Core's
+// three sizes (16 / 13.6 / 12 px).
+export const CORE_ACH_LAYOUT = { cardVh: 46.3, artShare: 68, gapVw: 1.04, stripVh: 10.4, iconVh: 6.67, stripGapVw: 0.94, liftPx: 7, barPx: 4, trackPx: 6 } as const;
+const L = CORE_ACH_LAYOUT;
 const css = `
-.core-ach{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;padding:50px 2px 24px;color:#C9D1D9}
-.core-ach h3{margin:0 0 14px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#C9D1D9}
-.core-ach-list{display:flex;flex-direction:column;gap:10px}
-.core-ach-row{display:flex;align-items:center;gap:14px;min-height:64px;box-sizing:border-box;padding:0 15px;background:#1A1D21;border-radius:var(--core-radius-float,10px);transition:translate .15s ease-out;outline:none}
-.core-ach-row.gpfocus,.core-ach-row:focus-visible{background:#2A2F36;translate:0 -4px;outline:none}
-.core-ach-icon{width:42px;height:42px;flex:none;background:linear-gradient(135deg,#2A2F36,#1A1D21);object-fit:cover}
+.core-ach{display:flex;flex-direction:column;gap:22px;padding:28px 2px 24px;color:#C9D1D9}
+.core-ach h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#C9D1D9}
+.core-ach-head-row{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px}
+.core-ach-month{font-size:13.6px;color:#9AA4AE}
+.core-ach-month b{font-weight:500;color:#C9D1D9}
+.core-ach-cards{display:grid;grid-template-columns:repeat(${CLOSEST_LIMIT},minmax(0,1fr));gap:${L.gapVw}vw}
+.core-ach-card{position:relative;height:${L.cardVh}vh;box-sizing:border-box;background:#1A1D21;border-radius:0;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
+.core-ach-card.gpfocus,.core-ach-card:focus-visible{background:#2A2F36;translate:0 -${L.liftPx}px;box-shadow:0 10px 21px rgba(0,0,0,.75);outline:none}
+.core-ach-card::after,.core-ach-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${L.barPx}px;background:#D7263D;opacity:0;pointer-events:none}
+.core-ach-card.gpfocus::after,.core-ach-card:focus-visible::after,.core-ach-row.gpfocus::after,.core-ach-row:focus-visible::after{opacity:1}
+.core-ach-art{position:relative;height:${L.artShare}%;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#14171B 100%)}
+.core-ach-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.core-ach-source{position:absolute;left:8px;top:8px;z-index:1;padding:3px 7px;font-size:12px;font-weight:500;line-height:1.3;color:#C9D1D9;background:rgba(0,0,0,.82)}
+.core-ach-body{padding:14px 15px 0}
+.core-ach-name{font-size:16px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-ach-track{margin-top:12px;height:${L.trackPx}px;background:#2A2F36 !important;background-image:none !important}
+.core-ach-card.gpfocus .core-ach-track,.core-ach-card:focus-visible .core-ach-track{background:#3A4048 !important}
+.core-ach-track i{display:block;height:${L.trackPx}px;background:#D7263D !important}
+.core-ach-left{margin-top:9px;font-size:13.6px;color:#9AA4AE}
+.core-ach-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:${L.stripGapVw}vw}
+.core-ach-row{position:relative;display:flex;align-items:center;gap:11px;height:${L.stripVh}vh;box-sizing:border-box;padding:0 ${L.stripGapVw}vw;min-width:0;background:#1A1D21;border-radius:0;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
+.core-ach-row.gpfocus,.core-ach-row:focus-visible{background:#2A2F36;translate:0 -${L.liftPx}px;outline:none}
+.core-ach-icon{width:${L.iconVh}vh;height:${L.iconVh}vh;flex:none;background:linear-gradient(135deg,#2A2F36,#14171B);object-fit:cover}
 .core-ach-text{flex:1;min-width:0}
-.core-ach-name{font-size:15px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.core-ach-sub{font-size:12px;color:#9AA4AE;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.core-ach-note{font-size:11px;color:#EA5A68;white-space:nowrap}
-.core-ach-tag{height:18px;padding:0 7px;display:inline-flex;align-items:center;font-size:9px;font-weight:600;white-space:nowrap;background:#2A2F36;color:#C9D1D9}
-.core-ach-tag.ra{background:#C98B4A;color:#000000}
-.core-ach-card{box-sizing:border-box;padding:13px 15px;background:#1A1D21;border-radius:var(--core-radius-float,10px);transition:translate .15s ease-out;outline:none}
-.core-ach-card.gpfocus,.core-ach-card:focus-visible{background:#2A2F36;translate:0 -4px;outline:none}
-.core-ach-head{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;color:#FFFFFF}
-.core-ach-bar{margin-top:10px;height:6px;background:#2A2F36}
-.core-ach-bar i{display:block;height:6px;background:#D7263D}
-.core-ach-left{margin-top:7px;font-size:11px;color:#9AA4AE}
-.core-ach-empty{font-size:15px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
+.core-ach-unlock{font-size:13.6px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-ach-sub{font-size:12px;color:#9AA4AE;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-ach-quiet{font-size:13.6px;color:#9AA4AE;margin:0}
+.core-ach-empty{font-size:13.6px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
 @media (prefers-reduced-motion: reduce){.core-ach-row,.core-ach-card{transition:none}}
 `;
 
@@ -80,7 +97,7 @@ function keepRates(appId: number, rates: Record<string, number>) {
 const subscribeRarity = (listener: () => void) => { rarityListeners.add(listener); return () => { rarityListeners.delete(listener); }; };
 
 // Read in the background; each game's rarity is kept as its answer arrives (only when its cached rates are stale).
-export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: NearlyDone[] }> {
+export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: NearlyDone[]; month: number }> {
   const apps = (window as any).SteamClient?.Apps;
   const steam = await Promise.all(recentSteamGames().map(async game => {
     if (typeof apps?.GetMyAchievementsForApp !== "function") return [];
@@ -92,18 +109,30 @@ export async function loadAchievements(): Promise<{ recent: Unlock[]; closest: N
   try { cache = progressSource()?.m_achievementProgress?.mapCache; } catch { cache = undefined; }
   const bridge = collectorBridge(window);
   const [raRecent, raClosest] = await Promise.all([
-    withTimeout(fromBridge(bridge, "getRecentUnlocks", RECENT_LIMIT, raUnlock), TIMEOUT_MS),
+    withTimeout(fromBridge(bridge, "getRecentUnlocks", RA_RECENT_ASK, raUnlock), TIMEOUT_MS),
     withTimeout(fromBridge(bridge, "getClosestToComplete", CLOSEST_LIMIT, raNearlyDone), TIMEOUT_MS),
   ]);
-  return { recent: mergeUnlocks([...steam, raRecent ?? []]), closest: mergeClosest([steamClosest(cache, nameOf), raClosest ?? []]) };
+  const all = [...steam.flat(), ...(raRecent ?? [])];
+  return { recent: mergeUnlocks([all]), closest: mergeClosest([steamClosest(cache, nameOf), raClosest ?? []]), month: monthUnlocks(all, Date.now()) };
 }
 
 const openAchievements = (appId?: number) => { if (appId) { try { Navigation?.Navigate?.(`/library/app/${appId}/achievements`); } catch { /* Stay on Home. */ } } };
 
+// One image from a list of sources, the next on each failure; the gunmetal gradient when all fail.
+function Cover({ sources }: { sources: string[] }) {
+  const [failed, setFailed] = React.useState(0);
+  React.useEffect(() => setFailed(0), [sources.join("|")]);
+  const src = sources[failed];
+  return src ? <img key={src} alt="" loading="lazy" src={src} onError={() => setFailed(n => n + 1)} /> : null;
+}
+const coverOf = (appId?: number) => { if (!appId) return []; try { const art = favoriteArt(appId, (window as any).appStore); return [...art.portrait, ...art.hero]; } catch { return []; } };
+export const sourceName = (source: string) => source === "ra" ? "RetroAchievements" : "Steam";
+
+type Model = { recent: Unlock[]; closest: NearlyDone[]; month?: number };
 export function CoreAchievementsTab({ locale }: { locale: string }) {
   const text = coreHomeCopy(locale);
   // Drawn at once from the last model shown (never waiting on the network), then refreshed in the background.
-  const [data, setData] = React.useState<{ recent: Unlock[]; closest: NearlyDone[] } | null>(() => storedModel(readJson(storage(), MODEL_KEY)) ?? null);
+  const [data, setData] = React.useState<Model | null>(() => storedModel(readJson(storage(), MODEL_KEY)) ?? null);
   React.useSyncExternalStore(subscribeRarity, () => rarityRevision, () => rarityRevision);
   React.useEffect(() => {
     let alive = true;
@@ -118,38 +147,38 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
   }, []);
   const now = Date.now();
   const recent = (data?.recent ?? []).map(unlock => withRarity(unlock, rarity)), closest = data?.closest ?? [];
-  // 3.3.10: nothing to show (once read): one line of hint text where the lists would start.
+  // Nothing to show at all (once read): one line of hint text where the lists would start.
   if (data && !recent.length && !closest.length) return <div className="core-home"><style>{css}</style>
     <Focusable className="core-ach-empty" focusable={true}>{text.achievementsEmpty}</Focusable></div>;
   return <div className="core-home"><style>{css}</style>
-    <Focusable className="core-ach" flow-children="row">
-      <Focusable className="core-ach-col" flow-children="column">
-        <h3>{text.recentUnlocks}</h3>
-        {recent.length ? <div className="core-ach-list">{recent.map((unlock, i) => {
-          const note = unlockNote(unlock, { hardcore: text.hardcore, players: text.players });
-          return <Focusable key={`${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`} className="core-ach-row" focusable={true}
-            aria-label={`${unlock.name}, ${unlock.game}`} onActivate={() => openAchievements(unlock.appId)} onClick={() => openAchievements(unlock.appId)} {...gameMenuProps(unlock.appId)}>
-            {unlock.icon ? <img className="core-ach-icon" alt="" src={unlock.icon} /> : <span className="core-ach-icon" />}
-            <div className="core-ach-text"><div className="core-ach-name">{unlock.name}</div>
-              <div className="core-ach-sub">{[unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ")}</div></div>
-            {note && <span className="core-ach-note">{note}</span>}
-            <span className={`core-ach-tag${unlock.source === "ra" ? " ra" : ""}`}>{unlock.source === "ra" ? "RetroAchievements" : "Steam"}</span>
-          </Focusable>;
-        })}</div> : <Focusable className="core-ach-row" focusable={true}><span className="core-ach-empty">{data ? text.achievementsEmpty : "…"}</span></Focusable>}
-      </Focusable>
-      <Focusable className="core-ach-col" flow-children="column">
-        <h3>{text.closest}</h3>
-        <div className="core-ach-list">{closest.map((entry, i) => {
+    <Focusable className="core-ach" flow-children="column">
+      <div>
+        <div className="core-ach-head-row"><h3>{text.closest}</h3>
+          {typeof data?.month === "number" ? <span className="core-ach-month">{text.thisMonth.split("{n}")[0]}<b>{text.thisMonth.includes("{n}") ? data.month : ""}</b>{text.thisMonth.split("{n}").slice(1).join("{n}")}</span> : null}</div>
+        {!closest.length ? <p className="core-ach-quiet">{data ? text.achievementsEmpty : "…"}</p> : <Focusable className="core-ach-cards" flow-children="row">{closest.map((entry, i) => {
           const pct = percentOf(entry);
-          const left = text.left.replace("{n}", String(entry.total - entry.unlocked));
           return <Focusable key={`${entry.source}-${entry.appId ?? entry.game}-${i}`} className="core-ach-card" focusable={true} aria-label={`${entry.game}, ${pct}%`}
             onActivate={() => openAchievements(entry.appId)} onClick={() => openAchievements(entry.appId)} {...gameMenuProps(entry.appId)}>
-            <div className="core-ach-head"><span>{entry.game}</span><span>{pct}%</span></div>
-            <div className="core-ach-bar"><i style={{ width: `${pct}%` }} /></div>
-            <div className="core-ach-left">{entry.source === "ra" ? `RA · ${left}` : left}</div>
+            <div className="core-ach-art"><Cover sources={coverOf(entry.appId)} /><span className="core-ach-source">{sourceName(entry.source)}</span></div>
+            <div className="core-ach-body">
+              <div className="core-ach-name">{entry.game}</div>
+              <div className="core-ach-track"><i style={{ width: `${pct}%` }} /></div>
+              <div className="core-ach-left">{text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))}</div>
+            </div>
           </Focusable>;
-        })}</div>
-      </Focusable>
+        })}</Focusable>}
+      </div>
+      <div>
+        <div className="core-ach-head-row"><h3>{text.recentUnlocks}</h3></div>
+        {recent.length ? <Focusable className="core-ach-strip" flow-children="row">{recent.map((unlock, i) =>
+          <Focusable key={`${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`} className="core-ach-row" focusable={true}
+            aria-label={`${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`} onActivate={() => openAchievements(unlock.appId)} onClick={() => openAchievements(unlock.appId)} {...gameMenuProps(unlock.appId)}>
+            {unlock.icon ? <img className="core-ach-icon" alt="" src={unlock.icon} /> : <span className="core-ach-icon" />}
+            <div className="core-ach-text"><div className="core-ach-unlock">{unlock.name}</div>
+              <div className="core-ach-sub">{[unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ")}</div></div>
+          </Focusable>)}</Focusable>
+          : <p className="core-ach-quiet">{data ? text.noUnlocks : "…"}</p>}
+      </div>
     </Focusable>
   </div>;
 }
