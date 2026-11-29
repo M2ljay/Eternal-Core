@@ -128,6 +128,9 @@ space and Favorites tiles never empty; the top bar slides away past the first sc
 Consoles pages with L1/R1, Favorites, Achievements with RetroAchievements through The Collector, the Club as tall cards;
 Quick Access's rail on the right): [CORE-UI.md](CORE-UI.md#3310-tv-fixes-after-339),
 [Home in 3.3.10](CORE-UI.md#home-in-3310-the-approved-design).
+3.3.12 (after Windows Security quarantined Decky's loader and the boot stuck on the Core logo): see
+[3.3.12](#3312-the-windows-key-the-taskbar-a-curtain-that-steps-aside) below; Core Health's stale or duplicate plugins:
+[CORE-HEALTH.md](CORE-HEALTH.md#stale-or-duplicate-plugins-3312).
 Design and fail-safe notes: [ARCHITECTURE-NOTES.md §7](ARCHITECTURE-NOTES.md#7-mark-iii).
 
 | Feature | What it does | If it fails |
@@ -149,6 +152,49 @@ Tests that run on Linux and in CI: `Source/MarkIII.Tests` (TV protocol and a fak
 health, boot decisions, agent text) and `GamingModeDeckyPlugin/tests/coreHealth.test.mjs`; `LocalizationResource.Tests`
 checks the new app strings in all 12 languages.
 
+## 3.3.12: the Windows key, the taskbar, a curtain that steps aside
+
+Gaming Mode stays a layer over Windows: Explorer keeps running (anti-cheat, Windows Security prompts, recovery). These
+make it feel less like the desktop without taking any of that away.
+
+- **Windows key.** In Gaming Mode a tap opens Core's menu (the Steam menu in Core's look; over a game, in Steam's overlay)
+  instead of Start, and a second tap closes it. Holding it about 2 s still goes to Windows (Start, the desktop), and also
+  shows the taskbar for two minutes. Every Win+key combination (Win+G, Win+Alt+R, Win+Shift+S, Win+D, Win+L) is Windows'
+  own: the key-down always reaches Windows and no Windows key press is ever injected; only a tap's key-up is replayed
+  behind an unassigned key (0xE8) so Start stays closed. It rides on the volume keys' low-level hook, so it exists only in
+  Gaming Mode and is removed with that hook whenever anti-cheat safe mode engages (feature `volume`). Code:
+  `WindowsKeyMenu.cs`, `SystemVolumeKeyService.cs`; the plugin collects the request on its existing
+  `/dash/open-requested` poll (`openMenu`, `src/coreMenuKey.ts`).
+- **Taskbar.** Hidden while Gaming Mode is on, shown again in Desktop Mode, when the agent exits and when it starts after a
+  crash (marker `%APPDATA%\GamingMode\taskbar-hidden.json`). Only `ShowWindow` on Explorer's taskbar windows: no auto-hide
+  setting, no registry value, so restarting Explorer or signing out always brings it back. A taskbar Core did not hide is
+  never touched. Code: `GamingTaskbar.cs`, `GamingTaskbar.Windows.cs` (beside `SteamTaskbarFullscreenService`, which only
+  declares Big Picture fullscreen and never changes the taskbar).
+- **Startup curtain.** 30 s into a boot the curtain asks what is missing. Steam not running, Decky's loader missing from
+  `homebrew\services`, Decky not running, or Big Picture not on screen: the curtain steps aside at once and a Core notice
+  says so in plain words. For the loader: *it may have been removed by Windows Security; on the desktop open Core > Decky
+  > Install / Update, then add an exclusion for the homebrew folder*. With everything up but no styling receipt it steps
+  aside quietly at 45 s. The agent goes on starting instead of waiting out the two-minute time box. Code: `StartupStall.cs`,
+  `SteamThemeStartupCover.WatchForStall`.
+- **Diagnostics.** *Save Core UI snapshot* (pressed by hand) also writes `core-logs-<same stamp>.zip` next to the snapshot
+  in `%APPDATA%\GamingMode\diagnostics`, newest 20 kept: Core's `agent.log` and `playhub-safety.log`, `*.log` at the top of
+  `homebrew\services`, and each plugin's two newest logs under `homebrew\logs`. Allow-list only: `homebrew\settings` and
+  Core's token, pairing and secret files are never opened; each file is its newest 2 MB (plugins 512 KB), 24 MB in all;
+  values that look like tokens, keys, passwords, cookies or authorization headers are masked. Code: `main.py`
+  (`_bundle_core_logs`).
+- **Core Health** flags stale or duplicate plugins and moves them out of the way after you confirm:
+  [CORE-HEALTH.md](CORE-HEALTH.md#stale-or-duplicate-plugins-3312).
+
+New settings (config-only, in the `gaming` section of `%APPDATA%\GamingMode\config.json`; the app keeps them):
+`windowsKeyOpensCoreMenu` and `hideTaskbarInGamingMode`, both on by default.
+
+Tests: `Source/MarkIII.Tests` (Windows key, taskbar, curtain), `Source/CoreHealth.Tests` (plugin tidy with real folders),
+`tests/coreMenuKey.test.mjs`, `tests/coreHealthSection.test.mjs`, `tests/test_core_ui_snapshot.py`.
+
+What only the TV can show: the Windows key (tap, hold, combinations; over a game too), the hidden taskbar across a mode
+switch, an Explorer restart and an agent crash, the curtain stepping aside with Decky's loader renamed away, and a
+plugin move while Decky runs.
+
 ## Mark II (3.2.0)
 
 ### Anti-cheat safe mode (upstream #25)
@@ -158,7 +204,7 @@ Gaming Mode does not stop services or kill Explorer, but four of its Gaming-only
 
 | Feature (config key)                    | What it does to the game or the system                                     |
 | --------------------------------------- | -------------------------------------------------------------------------- |
-| volume-key hook (`volume`)              | a global low-level keyboard hook (`WH_KEYBOARD_LL`) for the volume keys     |
+| volume-key hook (`volume`)              | a global low-level keyboard hook (`WH_KEYBOARD_LL`) for the volume keys and, from 3.3.12, the Windows key |
 | borderless/foreground handling (`window`) | restyles game windows to borderless, forces them to the foreground, and watches the game process to bring Big Picture back afterwards |
 | cursor auto-hide (`cursor`)             | replaces the system cursors with a blank one                               |
 | game power QoS (`qos`)                  | opens a handle on the game process to set its power throttling            |
