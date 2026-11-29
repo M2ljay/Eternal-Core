@@ -152,7 +152,7 @@ internal sealed class MemoryPairing : ITvPairingStore
 internal sealed class FakeTv : IAsyncDisposable
 {
 	internal const string Key = "0123456789abcdef0123456789abcdef";
-	private readonly HttpListener _listener = new();
+	private HttpListener _listener = new();
 	private readonly CancellationTokenSource _stop = new();
 	private readonly Task _loop;
 	internal int Port { get; }
@@ -167,10 +167,11 @@ internal sealed class FakeTv : IAsyncDisposable
 		for (int attempt = 0; ; attempt++)
 		{
 			int port = Random.Shared.Next(20000, 60000);
-			_listener.Prefixes.Clear();
+			// A failed Start disposes the listener on Windows, so each attempt gets a fresh one.
+			if (attempt > 0) _listener = new HttpListener();
 			_listener.Prefixes.Add($"http://127.0.0.1:{port}/");
 			try { _listener.Start(); Port = port; break; }
-			catch (HttpListenerException) when (attempt < 20) { }
+			catch (HttpListenerException) when (attempt < 20) { try { _listener.Close(); } catch { } }
 		}
 		_loop = Task.Run(LoopAsync);
 	}
