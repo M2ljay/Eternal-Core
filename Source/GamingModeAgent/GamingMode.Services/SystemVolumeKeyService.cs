@@ -345,6 +345,9 @@ public sealed class SystemVolumeKeyService : IDisposable
 
 	internal event Action? WindowsKeyTapped;
 
+	// The Windows key was held for Windows (the escape hatch): the hidden taskbar shows again for a while.
+	internal event Action? WindowsKeyHeld;
+
 	// Anti-cheat safe mode removes only the global keyboard hook. Start/Stop keep
 	// recording what Gaming Mode wants, so the hook comes back when the protected
 	// game exits, and only if Gaming Mode still wants it.
@@ -616,6 +619,12 @@ public sealed class SystemVolumeKeyService : IDisposable
 				&& (KeyHeld(0x10) || KeyHeld(0x11) || KeyHeld(0x12));
 			WindowsKeyVerdict verdict;
 			lock (_windowsKey) verdict = _windowsKey.Observe((int)key.VirtualKeyCode, down, Environment.TickCount64, modifiers, ours);
+			if (verdict == WindowsKeyVerdict.HeldToWindows)
+			{
+				Action? held = WindowsKeyHeld;
+				if (held is not null) ThreadPool.QueueUserWorkItem(_ => { try { held(); } catch (Exception error) { _logger.Error("Windows key: the hold could not be handled.", error); } });
+				return false;
+			}
 			if (verdict != WindowsKeyVerdict.TapToMenu) return false;
 			if (!SendMaskedWindowsKeyUp((ushort)key.VirtualKeyCode))
 			{

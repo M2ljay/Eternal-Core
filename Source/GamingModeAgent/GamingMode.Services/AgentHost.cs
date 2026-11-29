@@ -183,6 +183,11 @@ public static class AgentHost
 				using SteamTaskbarFullscreenService steamTaskbar = new(logger, modeConfig.Gaming.SteamPath);
 				manager.ModeTransitionStarted += steamTaskbar.ModeChanging;
 				manager.ModeTransitionCompleted += steamTaskbar.ModeCompleted;
+				// 3.3.12: the Windows taskbar hidden in Gaming Mode, shown in Desktop Mode, on exit and after a crash (GamingTaskbar.cs).
+				using GamingTaskbarService gamingTaskbar = new(store, paths.ConfigDirectory, logger);
+				manager.ModeTransitionStarted += gamingTaskbar.ModeChanging;
+				manager.ModeTransitionCompleted += gamingTaskbar.ModeCompleted;
+				volumeKeys.WindowsKeyHeld += gamingTaskbar.ShowForEscapeHatch;
 				using WindowsQamFocusAdapter qamWindows = new(windowFocus, modeConfig.Gaming.SteamPath);
 				using ControlledQamFocusService qamFocus = new(qamWindows, store.LoadState().CurrentMode == ModeKind.Gaming);
 				qamWindows.Changed += qamFocus.WindowChanged;

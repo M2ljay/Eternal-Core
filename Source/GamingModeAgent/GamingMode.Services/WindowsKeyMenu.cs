@@ -19,6 +19,7 @@ internal enum WindowsKeyVerdict
 {
 	Pass,          // hand the event on unchanged
 	TapToMenu,     // swallow this key-up, replay it behind the mask key, and open Core's menu
+	HeldToWindows, // pass it on unchanged: the user held the key for Windows (the taskbar shows again for a while)
 }
 
 internal sealed class WindowsKeyTapPolicy
@@ -62,10 +63,11 @@ internal sealed class WindowsKeyTapPolicy
 			return WindowsKeyVerdict.Pass;
 		}
 		if (!windowsKey || virtualKey != _down) return WindowsKeyVerdict.Pass;
-		bool tap = !_combined && now - _downAt < (long)HoldToWindows.TotalMilliseconds && now >= _downAt;
+		bool alone = !_combined;
+		bool tap = alone && now - _downAt < (long)HoldToWindows.TotalMilliseconds && now >= _downAt;
 		_down = 0;
 		_combined = false;
-		return tap ? WindowsKeyVerdict.TapToMenu : WindowsKeyVerdict.Pass;
+		return tap ? WindowsKeyVerdict.TapToMenu : alone ? WindowsKeyVerdict.HeldToWindows : WindowsKeyVerdict.Pass;
 	}
 
 	// The hook went away (anti-cheat pause, Desktop Mode): forget a half-seen press.

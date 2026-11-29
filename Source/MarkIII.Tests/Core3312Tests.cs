@@ -8,6 +8,36 @@ static class Core3312Tests
 	{
 		await Task.CompletedTask;
 		WindowsKey(Check);
+		Taskbar(Check);
+	}
+
+	static void Taskbar(Action<bool, string> Check)
+	{
+		TaskbarInputs I(bool enabled = true, bool gaming = true, bool changing = false, bool stopping = false, bool hidden = false, bool present = true, bool visible = true, long now = 1000, long showUntil = 0) =>
+			new(enabled, gaming, changing, stopping, hidden, present, visible, now, showUntil);
+		Check(GamingTaskbarPolicy.Decide(I()) == TaskbarAction.Hide, "taskbar: hidden in Gaming Mode");
+		Check(GamingTaskbarPolicy.Decide(I(hidden: true, visible: true)) == TaskbarAction.Hide, "taskbar: Explorer showing it again is hidden again");
+		Check(GamingTaskbarPolicy.Decide(I(hidden: true, visible: false)) == TaskbarAction.Leave, "taskbar: already hidden, nothing to do");
+		Check(GamingTaskbarPolicy.Decide(I(gaming: false, hidden: true, visible: false)) == TaskbarAction.Show, "taskbar: shown again in Desktop Mode");
+		Check(GamingTaskbarPolicy.Decide(I(gaming: false)) == TaskbarAction.Leave, "taskbar: Desktop Mode leaves a taskbar Core did not hide alone");
+		Check(GamingTaskbarPolicy.Decide(I(stopping: true, hidden: true, visible: false)) == TaskbarAction.Show, "taskbar: shown again when the agent stops");
+		Check(GamingTaskbarPolicy.Decide(I(enabled: false, hidden: true, visible: false)) == TaskbarAction.Show, "taskbar: the switch turned off shows it again");
+		Check(GamingTaskbarPolicy.Decide(I(enabled: false)) == TaskbarAction.Leave, "taskbar: switched off, never hidden");
+		Check(GamingTaskbarPolicy.Decide(I(changing: true)) == TaskbarAction.Leave, "taskbar: not touched mid-switch");
+		Check(GamingTaskbarPolicy.Decide(I(changing: true, gaming: false, hidden: true)) == TaskbarAction.Show, "taskbar: a switch towards Desktop never keeps it hidden");
+		Check(GamingTaskbarPolicy.Decide(I(present: false)) == TaskbarAction.Leave, "taskbar: no Explorer taskbar (Explorer-free trial), nothing to hide");
+		Check(GamingTaskbarPolicy.Decide(I(hidden: true, visible: false, now: 1000, showUntil: 5000)) == TaskbarAction.Show, "taskbar: the Windows key held for Windows shows it");
+		Check(GamingTaskbarPolicy.Decide(I(now: 6000, showUntil: 5000)) == TaskbarAction.Hide, "taskbar: hidden again after the escape hatch time");
+		string folder = Path.Combine(Path.GetTempPath(), "core3312-taskbar-" + Guid.NewGuid().ToString("N"));
+		try
+		{
+			Check(!GamingTaskbarPolicy.MarkerExists(folder), "taskbar marker: none at first");
+			GamingTaskbarPolicy.WriteMarker(folder, DateTimeOffset.Now);
+			Check(GamingTaskbarPolicy.MarkerExists(folder), "taskbar marker: written when Core hides it (a crash leaves it for the next start)");
+			GamingTaskbarPolicy.DeleteMarker(folder); GamingTaskbarPolicy.DeleteMarker(folder);
+			Check(!GamingTaskbarPolicy.MarkerExists(folder), "taskbar marker: removed once shown, twice is harmless");
+		}
+		finally { try { Directory.Delete(folder, true); } catch { } }
 	}
 
 	static void WindowsKey(Action<bool, string> Check)
@@ -22,9 +52,9 @@ static class Core3312Tests
 		Check(p.Observe(Win, false, 2900) == WindowsKeyVerdict.TapToMenu, "Windows key: keyboard repeats while held under 2 s are still a tap");
 
 		p.Observe(Win, true, 3000);
-		Check(p.Observe(Win, false, 5000) == WindowsKeyVerdict.Pass, "Windows key: held 2 s goes to Windows (Start, the desktop)");
+		Check(p.Observe(Win, false, 5000) == WindowsKeyVerdict.HeldToWindows, "Windows key: held 2 s goes to Windows (Start, the desktop)");
 		p.Observe(Win, true, 6000);
-		Check(p.Observe(Win, false, 9000) == WindowsKeyVerdict.Pass, "Windows key: held longer also goes to Windows");
+		Check(p.Observe(Win, false, 9000) == WindowsKeyVerdict.HeldToWindows, "Windows key: held longer also goes to Windows");
 
 		foreach ((string name, int[] keys) in new[] { ("Win+G", new[] { 0x47 }), ("Win+D", new[] { 0x44 }), ("Win+Alt+R", new[] { 0x12, 0x52 }), ("Win+Shift+S", new[] { 0x10, 0x53 }) })
 		{
