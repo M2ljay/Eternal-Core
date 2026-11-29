@@ -212,8 +212,8 @@ export function setFavoriteApp(store: any, collection: any, overview: any, favor
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 export const CORE_PLAYBAR_LAYOUT = Object.freeze({
   version: 1,
-  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 180, paddingXPx: 24, heightPx: 48, background: "#D7263D", color: "#FFFFFF", radiusPx: 0, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
-  stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), boxes: false, dividers: false }),
+  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#D7263D", color: "#FFFFFF", radiusPx: 0, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
+  stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
   icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#C9D1D9", focus: "gunmetal #1A1D21 fill and the lift, no outline" }),
   gapPx: 28,
 });
@@ -232,3 +232,19 @@ export function innermost(fn: any): any {
   }
   return current;
 }
+
+// 3.3.13 (item 24): a YouTube walkthrough search for a game, opened in Steam's own browser (the overlay's in a game).
+// Only the game's title (and, for a ROM, its platform) goes into the URL: never anything about the user.
+export function walkthroughUrl(title: unknown, platform?: unknown): string | undefined {
+  const clean = (value: unknown) => String(value ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  const name = clean(title);
+  if (!name) return undefined;
+  const words = [name, clean(platform), "walkthrough"].filter(Boolean).join(" ");
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(words)}`;
+}
+
+// 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.
+export const CORE_PLAY_BAR = Object.freeze({
+  playMinWidth: CORE_PLAYBAR_LAYOUT.play.minWidthPx, playMaxWidth: CORE_PLAYBAR_LAYOUT.play.maxWidthPx, playHeight: CORE_PLAYBAR_LAYOUT.play.heightPx,
+  statSeparator: CORE_PLAYBAR_LAYOUT.stats.separator, iconsAtEnd: CORE_PLAYBAR_LAYOUT.icons.align === "end",
+});

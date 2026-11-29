@@ -133,3 +133,40 @@ export function widenQamPlaceholder(holder: any, edits: Edits, extra = CORE_QAM_
   if (!after || Math.abs(after.left - goal) > 2 || Math.abs(after.right - before.right) > 2) { edits.restore(holder); return "refused"; }
   return "widened";
 }
+
+// 3.3.13 (item 26): wrap-around up and down on Quick Access's rail and in the Steam menu (Big Picture's and a game's
+// collapsed one): down on the last item goes to the first, up on the first to the last. Everywhere else Steam's own
+// navigation stands. A move is a DOM focus() on Steam's own Focusable after preventDefault / stopPropagation, the same
+// as the rail's left and right above (Steam follows DOM focus), so nothing is remounted and focus never leaves the list.
+export const DIR_UP = 9;
+export const DIR_DOWN = 10;
+export function wrapIndex(index: number, count: number, button: unknown): number | undefined {
+  if (count < 2 || index < 0 || index >= count) return undefined;
+  if (button === DIR_DOWN && index === count - 1) return 0;
+  if (button === DIR_UP && index === 0) return count - 1;
+  return undefined;
+}
+export type WrapList = { list?: string; item?: string };
+export function installWrapNav(doc: Document, lists: () => WrapList[]): () => void {
+  const handler = (event: any) => {
+    try {
+      const button = event?.detail?.button;
+      if (button !== DIR_UP && button !== DIR_DOWN) return;
+      const focused: any = (doc as any).activeElement ?? event.target;
+      for (const { list, item } of lists()) {
+        if (!list || !item) continue;
+        const container = focused?.closest?.(list);
+        if (!container) continue;
+        const items = (Array.from(container.querySelectorAll(item)) as any[]).filter(node => visible(rectOf(node)));
+        const index = items.findIndex(node => node === focused || node.contains?.(focused));
+        const next = wrapIndex(index, items.length, button);
+        if (next === undefined) return;
+        event.preventDefault?.(); event.stopPropagation?.();
+        items[next]?.focus?.();
+        return;
+      }
+    } catch { /* Steam's own navigation stands. */ }
+  };
+  try { doc.addEventListener("vgp_onbuttondown", handler, true); } catch { return () => {}; }
+  return () => { try { doc.removeEventListener("vgp_onbuttondown", handler, true); } catch { /* Gone with its window. */ } };
+}

@@ -406,7 +406,9 @@ internal static class SteamUpdateJob
 	internal static readonly TimeSpan UpdateWindow = SmokeTestPolicy.Limit;
 	internal static readonly TimeSpan RecheckWindow = TimeSpan.FromMinutes(2);
 
-	internal static async Task<SteamUpdateResult> RunAsync(ISteamUpdateHost host, CancellationToken cancellation)
+	// 3.3.13: afterBackup runs once the client is backed up and before Steam starts (the client beta switch writes
+	// Steam's channel file there); false stops the job and Steam starts again as it was.
+	internal static async Task<SteamUpdateResult> RunAsync(ISteamUpdateHost host, CancellationToken cancellation, Func<bool>? afterBackup = null)
 	{
 		host.Stage(SteamUpdateStage.Checking);
 		if (host.GameRunning()) return new(SteamUpdateOutcome.NotWhilePlaying, SmokeResult.Passed);
@@ -420,6 +422,11 @@ internal static class SteamUpdateJob
 		host.Stage(SteamUpdateStage.BackingUp);
 		// Never update without a way back.
 		if (!await host.BackupClientAsync(cancellation).ConfigureAwait(false))
+		{
+			await host.StartSteamAsync(cancellation).ConfigureAwait(false);
+			return new(SteamUpdateOutcome.BackupFailed, SmokeResult.Passed);
+		}
+		if (afterBackup is not null && !afterBackup())
 		{
 			await host.StartSteamAsync(cancellation).ConfigureAwait(false);
 			return new(SteamUpdateOutcome.BackupFailed, SmokeResult.Passed);

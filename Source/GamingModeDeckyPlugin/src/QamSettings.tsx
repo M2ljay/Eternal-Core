@@ -17,6 +17,12 @@ const text:Record<string,string[]>={
  zh:['一般','自訂快速存取選單中的 Steam 分頁與外掛捷徑。','順序與顯示','外掛捷徑','圖示','預設','上移','下移','儲存失敗，請重試。','重試','QAM 正在等待移轉或開啟選單。'],
  hi:['सामान्य','त्वरित पहुँच मेनू में Steam टैब और प्लगइन शॉर्टकट अनुकूलित करें।','क्रम और दृश्यता','प्लगइन शॉर्टकट','चिह्न','डिफ़ॉल्ट','ऊपर ले जाएँ','नीचे ले जाएँ','सहेजा नहीं जा सका। फिर कोशिश करें।','फिर कोशिश करें','QAM स्थानांतरण या मेनू खुलने की प्रतीक्षा कर रहा है।'],
 };
+// 3.3.13 (item 27, TV photo): the tab arrangement rows are square gunmetal rows, not rounded light cards; their name
+// and icon buttons (up, down, hide, delete) plain glyphs; focus is the raised row, the square crimson bar and the lift.
+export const QAM_ARRANGE_CSS=`.ph-qam-settings .core-arrange-card{border-radius:0!important;background:#1A1D21!important;box-shadow:none!important}
+.ph-qam-settings .core-arrange-card .DialogButton{background:transparent!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#C9D1D9!important;transition:transform 120ms ease-out}
+.ph-qam-settings .core-arrange-card .DialogButton:is(.gpfocus,:focus-visible){background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #D7263D!important;transform:translateY(-2px)}
+.ph-qam-settings .core-arrange-card .DialogButton:disabled{opacity:.35!important}`;
 export const qamSettingsCopy=(locale:string)=>text[locale.split(/[-_]/)[0]]??text.en;
 let hydration:Promise<void>|undefined;
 let saving=Promise.resolve();
@@ -62,7 +68,7 @@ export function QamSettings({locale,children}:{locale:string;children?:React.Rea
   remove:(name:string)=>{if(name==='Playhub')return;const p=getQamLayoutPreferences();save({...p,selected:p.selected.filter(n=>n!==name)});},
   setIcon:(name:string,id:string)=>{const p=getQamLayoutPreferences(),icons={...p.icons};if(id==='original')delete icons[name];else icons[name]=id;save({...p,icons});}
  }),[]);
- return <Focusable className="ph-qam-settings" flow-children="column" style={{width:"calc(100% + 32px)",maxWidth:"none",marginInline:-16,minWidth:0}}><div style={{paddingInline:16}}>{children}</div>
+ return <Focusable className="ph-qam-settings" flow-children="column" style={{width:"calc(100% + 32px)",maxWidth:"none",marginInline:-16,minWidth:0}}><style>{QAM_ARRANGE_CSS}</style><div style={{paddingInline:16}}>{children}</div>
   {!snapshot.active&&<p role="status">{copy[10]}</p>}
   {failed&&<DialogButton onClick={()=>{void initializeQamPreferences().then(()=>{setReady(true);save(getQamLayoutPreferences());}).catch(()=>setFailed(true));}}>{copy[8]} {copy[9]}</DialogButton>}
   {ready&&<QamShortcutsView runtime={adapter} locale={locale}/>}

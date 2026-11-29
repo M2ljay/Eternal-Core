@@ -23,6 +23,7 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/WindowsKeyMenu.cs" Link="WindowsKeyMenu.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/GamingTaskbar.cs" Link="GamingTaskbar.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/StartupStall.cs" Link="StartupStall.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/SteamChannel.cs" Link="SteamChannel.cs" />
     <Compile Include="../Shared/CouchHardening.cs" Link="CouchHardening.cs" />
     <Compile Include="../Shared/SteamStartupMovie.cs" Link="SteamStartupMovie.cs" />
     <Compile Include="../Shared/DeckySteamPairing.cs" Link="DeckySteamPairing.cs" />

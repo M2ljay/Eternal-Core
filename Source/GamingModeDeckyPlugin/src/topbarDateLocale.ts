@@ -33,7 +33,10 @@ export function topbarDateCopy(locale: string) {
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
 // iniziale maiuscola per giorno e mese.
 const FORMATS: Array<[string, Intl.DateTimeFormatOptions | null]> = [
-  ["auto", { weekday: "short", day: "numeric", month: "short" }],
+  // 3.3.13 (item 15): automatic is the short numeric month and day in the locale's own order ("11/29" in en-US);
+  // a format someone chose stays theirs.
+  ["auto", { month: "numeric", day: "numeric" }],
+  ["short_numeric", { month: "numeric", day: "numeric" }],
   ["dd_mm_yyyy", { day: "2-digit", month: "2-digit", year: "numeric" }],
   ["dd_mm_yy", { day: "2-digit", month: "2-digit", year: "2-digit" }],
   ["yyyy_mm_dd", { year: "numeric", month: "2-digit", day: "2-digit" }],

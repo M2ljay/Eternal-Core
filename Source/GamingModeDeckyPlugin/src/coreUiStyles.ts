@@ -468,12 +468,12 @@ const LIFT = { outline: "none", "outline-offset": "0", "box-shadow": "none", fil
 const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", outline: "none", border: "0" };
 const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "none", "box-shadow": "none", filter: "none", transform: "translateY(-2px)" };
 // 3.3.13 (TV: Play was 324 of the bar's 1348 px, then the stats, the icons and empty space): one clean line. Play sized
-// to its content (icon and label, 24 px each side, 140 to 180 px), crimson, square, the same 48 px height, focus a lift;
+// to its content (icon and label, 24 px each side, 140 to 170 px), crimson, square, the same 48 px height, focus a lift;
 // right after it the stats as one quiet line in hint grey (Steam's own playtime, last played and achievements, no boxes
 // or dividers); the icon group (Favorite star, cloud, controller, settings) at the far right, plain glyphs evenly spaced.
 // The same rule is published for The Collector's ROM play bar (coreGameView.ts, CORE_PLAYBAR_LAYOUT; a test keeps the
 // numbers equal).
-export const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 180, playPadPx: 24, heightPx: 48, statsGapPx: 24, statsFontPx: 14, iconPx: 48, glyphPx: 26, iconGapPx: 8, barGapPx: 28 } as const;
+export const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 170, playPadPx: 24, heightPx: 48, statsGapPx: 24, statsFontPx: 14, iconPx: 48, glyphPx: 26, iconGapPx: 8, barGapPx: 28 } as const;
 export const CORE_PLAY_MIN_WIDTH = `${CORE_PLAYBAR.playMinPx}px`;
 
 // Quick Access > Notifications (Steam's rows and Decky's): gunmetal cards with no dividers, the tag-and-time line in
@@ -991,6 +991,8 @@ function rules(mark: string | undefined): Rule[] {
         // 3.3.12 (second pass): focus is a lift, never a ring (no white outline or box-shadow; The Collector's own ring too).
         `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp(LIFT)}}` +
         (stats.length ? `${stats.join(",")}{${imp({ display: "flex", "align-items": "center", gap: `${CORE_PLAYBAR.statsGapPx}px`, flex: "0 1 auto", "min-width": "0", "background-color": "transparent", "background-image": "none", color: C.hint, "font-size": `${CORE_PLAYBAR.statsFontPx}px` })}}` +
+          // The stats' parts read as one line: "playtime · last played · achievements".
+          `${stats.map(sel => `${sel} > * + *::before`).join(",")}{${imp({ content: '"\\00B7"', color: C.hint, "margin-right": `${CORE_PLAYBAR.statsGapPx}px` })}}` +
           `${quiet.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", "border-radius": SQUARE, color: C.hint, "font-size": `${CORE_PLAYBAR.statsFontPx}px`, "text-transform": "none", "letter-spacing": "0" })}}` : "") +
         (label.length ? `${label.join(",")}{${imp({ color: C.hint, "font-size": "11px", "font-weight": "600", "letter-spacing": "0.12em", "text-transform": "uppercase" })}}` : "") +
         (side.length ? `${side.join(",")}{${imp({ "margin-left": "auto", flex: "0 0 auto", display: "flex", gap: `${CORE_PLAYBAR.iconGapPx}px`, "justify-content": "flex-end" })}}` : "") +
@@ -1086,6 +1088,25 @@ function rules(mark: string | undefined): Rule[] {
       return `${layers.map(on).join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` +
         `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
         `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}`;
+    } },
+    // 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring (the Core logo's), with the download
+    // arc, Jarvis's listening glow, the Canon Events colour hook and the low-battery pip (coreAvatarRing.ts). Steam's
+    // online dot is steel, never Steam's blue.
+    { id: "avatar-ring", needs: [["header", "Header"]], css: s => {
+      const avatar = `${s("header", "Header")} .avatarHolder`;
+      const when = (attribute: string, tail = "") => `${ROOT} :where([${attribute}] ${avatar})${tail}`;
+      // The ring is an outline (Core's sheet draws no outer shadows or glows): gunmetal, or the event colour.
+      return `${ROOT} ${avatar}{${imp({ position: "relative", "border-radius": "50%", outline: `2px solid var(--core-event-ring, ${C.gunmetal})`, "outline-offset": "1px" })}}` +
+        // The download arc is Core's own svg inside the avatar (coreAvatarRing.ts draws its length), shown only while
+        // something downloads.
+        `${ROOT} ${avatar} [data-core-avatar-arc]{${imp({ position: "absolute", inset: "-4px", width: "calc(100% + 8px)", height: "calc(100% + 8px)", "pointer-events": "none", display: "none", overflow: "visible" })}}` +
+        `${when("data-core-dl", " [data-core-avatar-arc]")}{${imp({ display: "block" })}}` +
+        // Jarvis listening: the ring turns crimson, a touch wider (Core's sheet draws no blurred glow; Jarvis's own orb
+        // in the top bar already pulses).
+        `${when("data-core-listening")}{${imp({ "outline-color": C.crimson, "outline-width": "3px" })}}` +
+        `${ROOT} ${avatar}::before{${imp({ content: '""', position: "absolute", left: "50%", bottom: "-7px", width: "10px", height: "3px", translate: "-50% 0", "background-color": C.crimson, "border-radius": "2px", display: "none", "pointer-events": "none" })}}` +
+        `${when("data-core-battery-low", "::before")}{${imp({ display: "block" })}}` +
+        `${ROOT} ${s("header", "Header")} .avatarStatus{${imp({ "background-color": C.steel })}}`;
     } },
     // 3.3.13 (item 23): the base look for Steam's pages without a rule of their own (coreChromeState.ts, needsFallback):
     // the layers coreUi.ts marks are black; Steam's unhashed buttons, inputs and dropdowns gunmetal, raised with the

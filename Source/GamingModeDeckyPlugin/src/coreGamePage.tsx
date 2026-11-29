@@ -17,7 +17,7 @@ import { favoritesCollection } from "./coreHomeTabs";
 import { createHltbClient, formatHours, hltbProgress, type HltbClient, type HltbTimes } from "./coreHltb";
 import {
   appIdFromPath, appendToRow, isFavoriteApp, isGameTabs, isMemo, isPlayBarSource, overviewAppId, planGameTabs, setFavoriteApp,
-  innermost, sourceOf, unwrapMemo, wrapMemo, CORE_PLAYBAR_LAYOUT, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN,
+  innermost, sourceOf, unwrapMemo, walkthroughUrl, wrapMemo, CORE_PLAY_BAR, CORE_PLAYBAR_LAYOUT, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN,
 } from "./coreGameView";
 
 const { Focusable, DialogButton } = DFL as any;
@@ -266,14 +266,23 @@ function registerRomCard(): () => void {
   };
 }
 
+// 3.3.13 (item 24): opens the walkthrough search in Steam's own browser (Big Picture's, or the overlay's in a game).
+export function openWalkthrough(title: string, platform?: string): boolean {
+  const url = walkthroughUrl(title, platform);
+  if (!url) return false;
+  try { (DFL as any).Navigation?.NavigateToExternalWeb?.(url); return true; } catch { return false; }
+}
+
 // What another plugin (The Collector) can use to draw the same game view: the five tab names, where each ROM part goes,
 // Core's How long to beat card and Favorite star (React components; same React as Steam's), and the lookup itself.
 function publishGameView() {
   try {
     host()[Symbol.for("core.gameView")] = Object.freeze({
-      version: 1, tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT,
+      version: 1, tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,
       HowLongToBeat: CoreHltbCard, FavoriteButton: CoreFavoriteButton,
       lookup: (game: { name: string; appId?: number; rom?: boolean }) => hltbClient().lookup(game),
+      // 3.3.13 (item 24): a YouTube walkthrough search in Steam's browser; The Collector passes the ROM's platform.
+      openWalkthrough,
     });
   } catch { /* Optional. */ }
 }

@@ -536,6 +536,24 @@ internal sealed partial class MarkIIIHost : IDisposable
 		return (SteamManualPolicy.Decide(gate, confirmations), gate);
 	}
 
+	// 3.3.13: the channel the next "switch-steam-channel" job writes.
+	private SteamChannel? _channelTarget;
+
+	private object ChannelState()
+	{
+		string? beta = SteamUpdateHoldPolicy.ReadBetaName(SteamRoot());
+		SteamChannel current = SteamChannelPolicy.Channel(beta);
+		bool busy; string? action;
+		lock (_sync) { busy = _jobState.Busy; action = _jobState.Action; }
+		return new
+		{
+			current = SteamChannelPolicy.Id(current),
+			branch = current == SteamChannel.Other ? beta : null,
+			options = SteamChannelPolicy.Options(current).Select(option => new { id = option.Id, current = option.Current, recommended = option.Recommended, reason = option.Reason }).ToArray(),
+			busy = busy && action == "switch-steam-channel",
+		};
+	}
+
 	private async Task<IResult> UpdateSteamNowAsync(HttpContext context)
 	{
 		int confirmations = int.TryParse(context.Request.Query["confirm"].ToString(), out int count) ? Math.Clamp(count, 0, 2) : 0;
@@ -548,7 +566,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 
 	// Runs inside the job: the update (automatic on update night, or "Update Steam now") or the check of
 	// an update that happened by itself; the outcome goes into the hold state and a Core notice.
-	private async Task<(string Key, string? Detail)> SteamUpdateJobAsync(bool verifyOnly, bool automatic, CancellationToken cancellation)
+	private async Task<(string Key, string? Detail)> SteamUpdateJobAsync(bool verifyOnly, bool automatic, CancellationToken cancellation, Func<bool>? afterBackup = null)
 	{
 		SteamHoldState before = SteamUpdateHoldPolicy.Load(_holdPath);
 		string fingerprint = Fingerprint(before);
@@ -559,7 +577,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 			using (_manager.BeginSteamMaintenance())
 				result = verifyOnly
 					? await SteamUpdateJob.VerifyAsync(_steamHost, Expectations(null), cancellation).ConfigureAwait(false)
-					: await SteamUpdateJob.RunAsync(_steamHost, cancellation).ConfigureAwait(false);
+					: await SteamUpdateJob.RunAsync(_steamHost, cancellation, afterBackup).ConfigureAwait(false);
 		}
 		finally { _coreUpdatingSteam = false; }
 		string? version = SteamVersion();
@@ -586,7 +604,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 	// ---------- Core Repair actions (one at a time) ----------
 
 	// "verify-steam" is internal (an update that happened by itself); the endpoint does not accept it.
-	private static readonly string[] Actions = { "restart-plugins", "reenable-access", "update-decky", "rollback-steam", "update-steam", "verify-steam", "continue" };
+	private static readonly string[] Actions = { "restart-plugins", "reenable-access", "update-decky", "rollback-steam", "update-steam", "verify-steam", "continue", "switch-steam-channel" };
 	private static readonly string[] RequestableActions = { "restart-plugins", "reenable-access", "update-decky", "rollback-steam", "update-steam", "continue" };
 
 	private bool TryRunJob(string action, bool automatic = false)
@@ -705,6 +723,17 @@ internal sealed partial class MarkIIIHost : IDisposable
 					Notice("notice.steamUpdating");
 				}
 				return await SteamUpdateJobAsync(action == "verify-steam", automatic, cancellation).ConfigureAwait(false);
+			}
+			case "switch-steam-channel":
+			{
+				// 3.3.13: the client beta switch (SteamChannel.cs): the same job as an update, the channel file written after the backup.
+				await WaitForNoGameAsync(TimeSpan.FromSeconds(15)).ConfigureAwait(false);
+				if (GameRunning()) return ("repair.notWhilePlaying", null);
+				SteamChannel target;
+				lock (_sync) target = _channelTarget ?? SteamChannel.Stable;
+				string? root = SteamRoot();
+				_logger.Info($"Steam channel: switching to {SteamChannelPolicy.Id(target)} (backup first, then the smoke test).");
+				return await SteamUpdateJobAsync(false, false, cancellation, () => SteamChannelPolicy.Write(root, target)).ConfigureAwait(false);
 			}
 			case "continue":
 			{
@@ -1018,6 +1047,19 @@ internal sealed partial class MarkIIIHost : IDisposable
 		}));
 		app.MapGet("/core/repair/state", (Func<HttpContext, IResult>)(context => Local(context) ? Results.Json(RepairState()) : Results.StatusCode(403)));
 		app.MapGet("/steam/update/state", (Func<HttpContext, IResult>)(context => Local(context) ? Results.Json(RepairState()) : Results.StatusCode(403)));
+		// 3.3.13 (item 13): Steam's client channel, with Core's recommendation; switching goes through the update job.
+		app.MapGet("/steam/channel/state", (Func<HttpContext, IResult>)(context => Local(context) ? Results.Json(ChannelState()) : Results.StatusCode(403)));
+		app.MapPost("/steam/channel/set", (Func<HttpContext, IResult>)(context =>
+		{
+			if (!Local(context)) return Results.StatusCode(403);
+			int confirmations = int.TryParse(context.Request.Query["confirm"].ToString(), out int count) ? Math.Clamp(count, 0, 2) : 0;
+			SteamChannel current = SteamChannelPolicy.Channel(SteamUpdateHoldPolicy.ReadBetaName(SteamRoot()));
+			SteamChannel? target = SteamChannelPolicy.Parse(context.Request.Query["target"].ToString());
+			SteamChannelAnswer answer = SteamChannelPolicy.Decide(current, target, confirmations);
+			if (answer != SteamChannelAnswer.Go) return Results.Json(new { ok = answer == SteamChannelAnswer.AlreadyThere, confirm = SteamChannelPolicy.Code(answer) });
+			lock (_sync) _channelTarget = target;
+			return TryRunJob("switch-steam-channel") ? Results.Json(new { ok = true }, statusCode: 202) : Results.Json(new { ok = false, busy = true }, statusCode: 409);
+		}));
 		app.MapPost("/steam/update/now", (Func<HttpContext, Task<IResult>>)(async context =>
 			Local(context) ? await UpdateSteamNowAsync(context).ConfigureAwait(false) : Results.StatusCode(403)));
 

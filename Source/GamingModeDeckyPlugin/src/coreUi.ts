@@ -22,7 +22,7 @@ import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield"
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
 import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./onboardingAnchors";
-import { installQamRail, measureQamVisible, widenQamPlaceholder } from "./coreQamRail";
+import { installQamRail, installWrapNav, measureQamVisible, widenQamPlaceholder } from "./coreQamRail";
 import { backToScreenOne } from "./coreHomePages";
 import { relabelContextMenus } from "./coreLabels";
 import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
@@ -381,6 +381,18 @@ export function createCoreUi(deps: CoreUiDeps) {
       homeWatch.set(doc, () => { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", back, true); });
     } catch { /* Steam's own scrolling stands. */ }
   }
+  // 3.3.13 (item 26): wrap-around up / down on Quick Access's rail and in the Steam menu (coreQamRail.ts, installWrapNav).
+  const wrapWatch = new Map<Document, () => void>();
+  function watchWrap(doc: Document) {
+    if (wrapWatch.has(doc)) return;
+    try {
+      wrapWatch.set(doc, installWrapNav(doc, () => {
+        const dom = sheet?.dom ?? {};
+        return [{ list: dom.qamRail, item: dom.qamTab }, { list: dom.menu, item: dom.menuItem }];
+      }));
+    } catch { wrapWatch.set(doc, () => {}); }
+  }
+
   function watchQamRail(doc: Document) {
     if (railWatch.has(doc)) return;
     try {
@@ -740,6 +752,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     for (const [doc, handler] of focusWatch) if (!docs.includes(doc)) { try { doc.removeEventListener("focusin", handler, true); } catch {} focusWatch.delete(doc); }
     for (const [doc, watch] of scrollWatch) if (!docs.includes(doc)) { try { doc.removeEventListener("scroll", watch.handler, true); } catch {} scrollWatch.delete(doc); }
     for (const [doc, stop] of railWatch) if (!docs.includes(doc)) { stop(); railWatch.delete(doc); }
+    for (const [doc, stop] of wrapWatch) if (!docs.includes(doc)) { stop(); wrapWatch.delete(doc); }
     for (const [doc, stop] of homeWatch) if (!docs.includes(doc)) { try { stop(); } catch {} homeWatch.delete(doc); }
     for (const doc of docs) {
       try {
@@ -786,6 +799,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         markWide(doc, dom, screenWidth);
         fallbackLook(doc, route, screenWidth);
         watchQamRail(doc);
+        watchWrap(doc);
         reserveLogo(doc, dom);
         try { deps.decorate?.(doc, dom); } catch { /* The Library keeps Steam's look. */ }
         placeOrb(doc, current.clock);
@@ -822,6 +836,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     scrollWatch.clear();
     for (const stop of railWatch.values()) stop();
     railWatch.clear();
+    for (const stop of wrapWatch.values()) stop();
+    wrapWatch.clear();
     for (const stop of homeWatch.values()) { try { stop(); } catch {} }
     homeWatch.clear();
     try { fullHeight.releaseAll(); } catch {}

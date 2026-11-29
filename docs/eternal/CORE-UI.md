@@ -1831,18 +1831,22 @@ and notes go to the snapshot.
 
 ### 16. The play bar
 
-Play is compact: icon and label, 24 px each side, 140 to 180 px, crimson, square, 48 px tall, focus a lift. Right after
-it the stats as one quiet line in hint grey, 14 px, 24 px apart, no boxes or dividers (Steam's own playtime, last played
-and achievements). The icon group (Favorite star first, then cloud, controller, settings) sits at the far right, plain
+Play is compact: icon and label, 24 px each side, 140 to 170 px, crimson, square, 48 px tall, focus a lift. Right after
+it the stats as one quiet line in hint grey, 14 px, 24 px apart, joined by a "·", no boxes (Steam's own playtime, last
+played and achievements). The icon group (Favorite star first, then cloud, controller, settings) sits at the far right, plain
 48 px icons 8 px apart. **Contract for The Collector:** `window[Symbol.for("core.gameView")].playbar`
 (`CORE_PLAYBAR_LAYOUT`, version 1):
 
 | Part | Rule |
 | --- | --- |
-| `play` | `minWidthPx` 140, `maxWidthPx` 180, `paddingXPx` 24, `heightPx` 48, `background` #D7263D, `color` #FFFFFF, `radiusPx` 0, `fontPx` 18, `fontWeight` 600, focus: translateY(-2px), no outline or ring |
-| `stats` | `color` #9AA4AE, `fontPx` 14, `gapPx` 24, items playtime / lastPlayed / achievements, no boxes, no dividers |
+| `play` | `minWidthPx` 140, `maxWidthPx` 170, `paddingXPx` 24, `heightPx` 48, `background` #D7263D, `color` #FFFFFF, `radiusPx` 0, `fontPx` 18, `fontWeight` 600, focus: translateY(-2px), no outline or ring |
+| `stats` | `color` #9AA4AE, `fontPx` 14, `gapPx` 24, items playtime / lastPlayed / achievements, `separator` "·", no boxes |
 | `icons` | `align` end (pushed to the far right), `sizePx` 48, `glyphPx` 26, `gapPx` 8, order favorite, cloud, controller, settings, `color` #C9D1D9, focus: gunmetal fill and the lift |
 | `gapPx` | 28 between Play, the stats and the icons |
+
+The same rule under the names The Collector win.38 reads: `playBar` = `{ playMinWidth: 140, playMaxWidth: 170,
+playHeight: 48, statSeparator: "·", iconsAtEnd: true }` (`CORE_PLAY_BAR`). Core never renames Steam's tab labels
+("Your stuff" stays Steam's wording).
 
 ### 17, 18. The controller configurator
 
@@ -1880,6 +1884,56 @@ and painted black; Steam's unhashed buttons, inputs and dropdowns gunmetal with 
 Settings (class map, plus the fallback), Downloads, the configurator (where its maps are found). Fallback only:
 Achievements, Guides, Notes, Game Recording, game details. Plugin pages are never touched.
 
+### 11. The avatar ring
+
+The Steam avatar in the top bar sits in a 2 px gunmetal ring (an outline: Core's sheet draws no outer shadows), the
+Canon Events hook being `--core-event-ring` (gunmetal unless an event sets it; no event logic yet). While Steam
+downloads, a crimson arc around it fills with the active download's progress (Core's own svg in the avatar holder,
+`SteamClient.Downloads.RegisterForDownloadOverview`, at most one write a second, gone when nothing downloads). While
+Jarvis listens or answers the ring turns crimson and a touch wider (a blurred glow is against Core's sheet rules; the
+orb beside the clock pulses). A small crimson pip under the avatar shows when a controller's battery is 20% or less
+(`SteamClient.Input.RegisterForControllerListChanges`; hidden when Steam gives no level). Steam's online dot is steel
+(it was Steam's blue, `rgb(76,180,255)` in the snapshot). `coreAvatarRing.ts`, rule `avatar-ring`. Not confirmed: the
+download overview's and controller list's field names on this client (the code reads several; TV check).
+
+### 13. Steam's client channel in Quick Access
+
+Power holds, under Core's Steam update card, **Steam channel**: the current channel (Stable, Beta or another branch,
+from `Steam\package\beta`) and one button per option with Core's recommendation: Stable "Recommended"; Beta "Not
+recommended: Core has not checked this beta with Decky" (Core's gate checks Decky's compatibility for the stable
+client's pending version only, so it has no evidence a beta is safe). Switching asks for one confirmation, two for a
+channel that is not recommended, and runs the same job as "Update Steam now" (agent `SteamChannel.cs`, job
+`switch-steam-channel`, `/steam/channel/state`, `/steam/channel/set`): Steam closed, the client backed up (the backup
+includes `package\beta`, so a rollback restores the old channel), the channel file written, Steam started and updated,
+the smoke test, a rollback on failure. Steam's own picker in Settings stays hidden. Plugin: `SteamChannelCard.tsx`,
+backend `core_steam_channel` / `core_steam_channel_set` (main.py, mirrored). Not compiled on Linux (agent); the policy is
+tested in MarkIII.Tests.
+
+### 15. The top bar's date
+
+Automatic (and new users) shows the short numeric month and day in the locale's order ("11/29" in en-US,
+`Intl.DateTimeFormat` with `{ month: "numeric", day: "numeric" }`), a little smaller than the clock (0.85em), in hint
+grey, after a thin "·"; weather and music follow as before. A new explicit option `short_numeric` has the same format;
+anyone who chose another format keeps it. Also fixed: Quick Access > Core's open sections were not saved for
+Performance profile, This game's graphics, Voice and Home Assistant (the backend's list lacked them); Power is in it.
+
+### 24. Walkthroughs
+
+`window[Symbol.for("core.gameView")].openWalkthrough(title, platform?)` opens
+`https://www.youtube.com/results?search_query=<title> [platform] walkthrough` in Steam's own browser
+(`Navigation.NavigateToExternalWeb`; the overlay's in a game). Only the title (and a ROM's platform) is in the URL.
+The button in Steam's Guides header is not in this build: the Guides page's tree is not known yet (the snapshot now
+records it as `unrecognised-page`); The Collector can use the helper on its ROM Guides page now.
+
+### 25, 26, 27. Quick Access's rail and arrangement
+
+- Core's rail mark has one crimson arc of its ring and a crimson centre, like the Core logo in the Steam menu.
+- Up and down wrap on Quick Access's rail and in the Steam menu (Big Picture's and a game's collapsed one): down on the
+  last item goes to the first, up on the first to the last (`installWrapNav`; a DOM focus on Steam's own Focusable,
+  Steam's move stopped; elsewhere Steam's navigation). The arrangement list's own up / down handling is unchanged.
+- The tab arrangement screen's rows are square gunmetal rows; their name and icon buttons (up, down, hide, delete)
+  plain; focus is the raised row, the square crimson bar and the lift (`QAM_ARRANGE_CSS`).
+
 ### TV checklist (3.3.13)
 
 1. Use the controller for a while on Home, the Library, a game page and Quick Access: the cursor never disappears. On a
@@ -1914,3 +1968,12 @@ Achievements, Guides, Notes, Game Recording, game details. Plugin pages are neve
 22. In a game, Steam menu: icons whole beside the game's panel, no light edges, no crimson line.
 23. In a game: Achievements and Guides black with gunmetal rows, no Steam blue; save a snapshot there
     (`unrecognised-page`).
+24. The avatar: a thin gunmetal ring; while a Steam download runs, a crimson arc fills with it; while Jarvis listens the
+    ring is crimson; with a controller's battery low, a small crimson pip under it.
+25. Quick Access > Core > Power > Steam channel: Stable (Current · Recommended) and Beta (Not recommended ...).
+    Switching to Beta asks twice, then Core backs up, switches, checks and rolls back on failure; Settings has no beta
+    picker.
+26. Top bar: the date reads 11/29, smaller and grey after a "·", before the weather.
+27. Quick Access rail: Core's mark has a crimson arc and centre; down on the last tab goes to the first, up on the first
+    to the last; the same in the Steam menu (in a game too). Tab arrangement: square gunmetal rows, plain icon buttons.
+28. A game's Guides page: save a snapshot there (for the walkthrough button).

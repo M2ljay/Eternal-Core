@@ -6671,7 +6671,7 @@ function deviceInfoLocale(locale) {
         profile: profile[0], auto: profile[1], pc: profile[2], handheld: profile[3], experimental: profile[4], profileHint: profile[5], battery: profile[6], ac: profile[7], primaryDisplay: profile[8], video: profile[9], power: profile[10], details: profile[11], saveError: profile[12], retry: profile[13], batteryHealth: batteryHealth[language] ?? batteryHealth.en };
 }
 
-const copy$j = {
+const copy$k = {
     "en": {
         "StoreLibrary.WindowsManaged": "Installation managed by Microsoft Store",
         "StoreLibrary.Stores": "Digital stores",
@@ -7753,9 +7753,9 @@ const copy$j = {
         "StoreLibrary.ConfirmCancelDownload": "Вы действительно хотите отменить загрузку?"
     }
 };
-function storeLibraryLocale(locale) { return copy$j[deviceLanguage(locale)] ?? copy$j.en; }
+function storeLibraryLocale(locale) { return copy$k[deviceLanguage(locale)] ?? copy$k.en; }
 
-const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$d, DropdownItem: DropdownItem$4, ConfirmModal: ConfirmModal$3, showModal: showModal$3 } = CompatUI;
+const { PanelSection: PanelSection$d, PanelSectionRow: PanelSectionRow$e, DropdownItem: DropdownItem$4, ConfirmModal: ConfirmModal$3, showModal: showModal$3 } = CompatUI;
 const danger = `.ph-store-download-cancel:is(:hover,:focus-visible,:focus-within,.gpfocus,.gpfocuswithin,[aria-selected=true]) {
 background:${CORE.crimson}!important;color:${CORE.white}!important}
 .ph-store-download-cancel:is(:hover,:focus-visible,:focus-within,.gpfocus,.gpfocuswithin,[aria-selected=true]) * {color:inherit!important}`;
@@ -7826,7 +7826,7 @@ function StoreDownloadsQam({ locale }) {
     const c = storeLibraryLocale(locale);
     if (!jobs.length)
         return null;
-    return SP_JSX.jsx(PanelSection$c, { title: c["StoreLibrary.Downloads"], children: jobs.map(job => SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsxs("div", { style: { width: "100%", minWidth: 0, paddingBottom: 10 }, children: [SP_JSX.jsx(StoreDownloadMenu, { job: job, locale: locale }), SP_JSX.jsx(StoreDownloadProgress, { job: job, locale: locale })] }) }, job.jobId)) });
+    return SP_JSX.jsx(PanelSection$d, { title: c["StoreLibrary.Downloads"], children: jobs.map(job => SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsxs("div", { style: { width: "100%", minWidth: 0, paddingBottom: 10 }, children: [SP_JSX.jsx(StoreDownloadMenu, { job: job, locale: locale }), SP_JSX.jsx(StoreDownloadProgress, { job: job, locale: locale })] }) }, job.jobId)) });
 }
 
 const { DialogButton: DialogButton$9 } = CompatUI;
@@ -8217,7 +8217,7 @@ function translationController(store) {
     }
 }
 
-const { PanelSectionRow: PanelSectionRow$c, ToggleField: ToggleField$8 } = CompatUI;
+const { PanelSectionRow: PanelSectionRow$d, ToggleField: ToggleField$8 } = CompatUI;
 const descriptions$1 = {
     en: "Makes the Steam Controller appear as an Xbox controller.",
     it: "Fa riconoscere lo Steam Controller come un pad Xbox.",
@@ -8266,7 +8266,7 @@ function TranslationControllerToggle({ locale }) {
     }, []);
     if (!connected || enabled === null)
         return null;
-    return SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
+    return SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
                 if (typeof value !== "boolean" || writing.current || !available || !mounted.current || !translationController(window.ControllerStore))
                     return;
                 writing.current = true;
@@ -8344,7 +8344,7 @@ function pollStatus(read, update) {
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
 }
 
-const copy$i = {
+const copy$j = {
     "en": {
         "Title": "Gaming Mode optional",
         "Description": "Start in Big Picture, switch to the desktop and open the Core Dashboard with a controller.",
@@ -8514,7 +8514,7 @@ const copy$i = {
         "Ready": "Gaming Mode तैयार है।"
     }
 };
-function optionalAgentCopy(locale) { return copy$i[locale] ?? copy$i.en; }
+function optionalAgentCopy(locale) { return copy$j[locale] ?? copy$j.en; }
 
 // Backend client for Quick Settings.
 //   * call(...)  -> Decky Python backend (main.py)
@@ -8677,7 +8677,7 @@ function gameSettingsLabel(_language) {
     return "Core Game Settings";
 }
 
-const copy$h = {
+const copy$i = {
     en: ["Session", "Audio", "Display", "Performance", "Graphics", "Controller", "System", "Settings", "Customize your panel", "Show tabs", "Move up", "Move down", "Restore defaults", "Back", "Hide a tab without changing its settings or disabling its features.", "Expand", "Collapse", "Switch tab", "Settings could not be saved. Try again."],
     it: ["Sessione", "Audio", "Schermo", "Prestazioni", "Grafica", "Controller", "Sistema", "Impostazioni", "Personalizza il pannello", "Mostra le schede", "Sposta su", "Sposta giù", "Ripristina predefiniti", "Indietro", "Nascondere una scheda non modifica le impostazioni e non disattiva le sue funzioni.", "Espandi", "Comprimi", "Cambia scheda", "Impossibile salvare le impostazioni. Riprova."],
     de: ["Sitzung", "Audio", "Bildschirm", "Leistung", "Grafik", "Controller", "System", "Einstellungen", "Panel anpassen", "Tabs anzeigen", "Nach oben", "Nach unten", "Standard wiederherstellen", "Zurück", "Das Ausblenden eines Tabs ändert keine Einstellungen und deaktiviert keine Funktionen.", "Ausklappen", "Einklappen", "Tab wechseln", "Einstellungen konnten nicht gespeichert werden. Erneut versuchen."],
@@ -8694,7 +8694,7 @@ const copy$h = {
 function controlLocale(locale) {
     const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", japanese: "ja", koreana: "ko", schinese: "zh", tchinese: "zh", hindi: "hi" };
     const key = aliases[locale] ?? locale.split(/[-_]/)[0];
-    const row = copy$h[key] ?? copy$h.en;
+    const row = copy$i[key] ?? copy$i.en;
     const tabs = tabCopy[key] ?? tabCopy.en;
     const video = { en: "Video", it: "Video", de: "Video", es: "Vídeo", fr: "Vidéo", pt: "Vídeo", ru: "Видео", uk: "Відео", ja: "映像", ko: "비디오", zh: "视频", hi: "वीडियो" };
     return { home: row[0], audio: video[key] ?? video.en, display: row[2], performance: row[1], graphics: row[3], controller: row[5], tools: row[6], store: 'Plugin Store', decky: 'Decky', settings: row[7], customize: tabs[1], show: tabs[4], up: tabs[2], down: tabs[3], reset: row[12], back: row[13], hint: row[14], expand: row[15], collapse: row[16], switchTab: row[17], saveError: row[18], device: tabs[5], unavailable: tabs[6], loading: tabs[7], retry: tabs[8] };
@@ -11013,7 +11013,7 @@ function bounded$1(operation) {
         operation.then(value => { window.clearTimeout(timer); resolve(value); }, error => { window.clearTimeout(timer); reject(error); });
     });
 }
-const copy$g = {
+const copy$h = {
     en: ["Check shader support", "Graphics requirements met", "Requirements unmet", "Needs verification", "Listed by Intel · cache unverified", "Graphics adapter unavailable"],
     it: ["Verifica supporto shader", "Requisiti grafici soddisfatti", "Fuori requisiti", "Da verificare", "Nel catalogo Intel · cache da verificare", "Scheda grafica da rilevare"],
     de: ["Shader-Unterstützung prüfen", "Grafikanforderungen erfüllt", "Nicht unterstützt", "Nicht geprüft", "Bei Intel gelistet · Cache nicht geprüft", "Keine Grafikkarte erkannt"],
@@ -11052,7 +11052,7 @@ function ShaderCompatibility({ appId, locale, renderSection }) {
         return () => { mounted.current = false; ++epoch.current; window.removeEventListener("focus", onFocus); };
     }, [appId]);
     const text = shaderCacheCopy(locale);
-    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$g[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$g.en;
+    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$h[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$h.en;
     const labels = { eligible, unsupported, unverified: unknown };
     const current = (generation) => mounted.current && epoch.current === generation;
     function accept(next, generation) {
@@ -12551,7 +12551,7 @@ function createSteamDownloadPower(read, send) {
     };
 }
 
-const copy$f = {
+const copy$g = {
     en: ["Finish Steam download", "Stop keeping awake", "On AC power, Windows can turn off the display while Steam finishes the current download.", "PC stays awake for this download.", "Could not start download power mode."],
     it: ["Completa il download Steam", "Termina modalità download", "Con l’alimentazione collegata, Windows può spegnere lo schermo mentre Steam completa il download.", "Il PC resta sveglio per questo download.", "Impossibile avviare la modalità download."],
     de: ["Steam-Download abschließen", "Wachhalten beenden", "Am Netz kann Windows den Bildschirm ausschalten, während Steam den Download beendet.", "Der PC bleibt für diesen Download wach.", "Downloadmodus konnte nicht gestartet werden."],
@@ -12619,7 +12619,7 @@ function SteamDownloadPower({ locale }) {
     }, []);
     if (!state.available && !state.active)
         return null;
-    const [start, stop, detail, active, failed] = copy$f[locale.split(/[-_]/)[0]] ?? copy$f.en;
+    const [start, stop, detail, active, failed] = copy$g[locale.split(/[-_]/)[0]] ?? copy$g.en;
     return SP_JSX.jsxs("div", { className: "qsCardBody", "aria-busy": state.busy, children: [SP_JSX.jsx(CompatUI.DialogButton, { disabled: state.busy, onClick: () => void (state.active ? downloadPower.stop() : downloadPower.start()), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: state.active ? stop : start }) }), SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: state.failed ? failed : state.active ? active : detail })] });
 }
 
@@ -21548,13 +21548,15 @@ function ActiveTabCard({ entry, index, total, runtime, onChooseIcon }) {
         });
     }
     return h(CompatUI.PanelSectionRow, { key: entry.key }, h("div", {
+        // 3.3.13 (item 27): a square gunmetal row (not a floating card); its buttons plain, Core's focus (QamSettings.tsx).
+        className: "core-arrange-card",
         style: {
             width: "100%",
             maxWidth: "100%",
             minWidth: 0,
-            marginBottom: 12,
+            marginBottom: 4,
             padding: 10,
-            borderRadius: 9,
+            borderRadius: 0,
             background: CORE.gunmetal,
             boxSizing: "border-box",
             overflow: "hidden"
@@ -21916,6 +21918,12 @@ const text$4 = {
     zh: ['一般', '自訂快速存取選單中的 Steam 分頁與外掛捷徑。', '順序與顯示', '外掛捷徑', '圖示', '預設', '上移', '下移', '儲存失敗，請重試。', '重試', 'QAM 正在等待移轉或開啟選單。'],
     hi: ['सामान्य', 'त्वरित पहुँच मेनू में Steam टैब और प्लगइन शॉर्टकट अनुकूलित करें।', 'क्रम और दृश्यता', 'प्लगइन शॉर्टकट', 'चिह्न', 'डिफ़ॉल्ट', 'ऊपर ले जाएँ', 'नीचे ले जाएँ', 'सहेजा नहीं जा सका। फिर कोशिश करें।', 'फिर कोशिश करें', 'QAM स्थानांतरण या मेनू खुलने की प्रतीक्षा कर रहा है।'],
 };
+// 3.3.13 (item 27, TV photo): the tab arrangement rows are square gunmetal rows, not rounded light cards; their name
+// and icon buttons (up, down, hide, delete) plain glyphs; focus is the raised row, the square crimson bar and the lift.
+const QAM_ARRANGE_CSS = `.ph-qam-settings .core-arrange-card{border-radius:0!important;background:#1A1D21!important;box-shadow:none!important}
+.ph-qam-settings .core-arrange-card .DialogButton{background:transparent!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#C9D1D9!important;transition:transform 120ms ease-out}
+.ph-qam-settings .core-arrange-card .DialogButton:is(.gpfocus,:focus-visible){background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #D7263D!important;transform:translateY(-2px)}
+.ph-qam-settings .core-arrange-card .DialogButton:disabled{opacity:.35!important}`;
 const qamSettingsCopy = (locale) => text$4[locale.split(/[-_]/)[0]] ?? text$4.en;
 let hydration;
 let saving = Promise.resolve();
@@ -21984,7 +21992,7 @@ function QamSettings({ locale, children }) {
         else
             icons[name] = id; save({ ...p, icons }); }
     }), []);
-    return SP_JSX.jsxs(Focusable, { className: "ph-qam-settings", "flow-children": "column", style: { width: "calc(100% + 32px)", maxWidth: "none", marginInline: -16, minWidth: 0 }, children: [SP_JSX.jsx("div", { style: { paddingInline: 16 }, children: children }), !snapshot.active && SP_JSX.jsx("p", { role: "status", children: copy[10] }), failed && SP_JSX.jsxs(DialogButton, { onClick: () => { void initializeQamPreferences().then(() => { setReady(true); save(getQamLayoutPreferences()); }).catch(() => setFailed(true)); }, children: [copy[8], " ", copy[9]] }), ready && SP_JSX.jsx(QamShortcutsView, { runtime: adapter, locale: locale })] });
+    return SP_JSX.jsxs(Focusable, { className: "ph-qam-settings", "flow-children": "column", style: { width: "calc(100% + 32px)", maxWidth: "none", marginInline: -16, minWidth: 0 }, children: [SP_JSX.jsx("style", { children: QAM_ARRANGE_CSS }), SP_JSX.jsx("div", { style: { paddingInline: 16 }, children: children }), !snapshot.active && SP_JSX.jsx("p", { role: "status", children: copy[10] }), failed && SP_JSX.jsxs(DialogButton, { onClick: () => { void initializeQamPreferences().then(() => { setReady(true); save(getQamLayoutPreferences()); }).catch(() => setFailed(true)); }, children: [copy[8], " ", copy[9]] }), ready && SP_JSX.jsx(QamShortcutsView, { runtime: adapter, locale: locale })] });
 }
 
 function componentSource(value) {
@@ -22391,7 +22399,7 @@ const en$b = {
     talk: "Talk to Jarvis", mods: "{count} mods have updates in Forge", modsOne: "1 mod has an update in Forge",
     updates: "News and updates for your games", empty: "No games in this collection yet", vr: "VR", retro: "Retro",
 };
-const copy$e = {
+const copy$f = {
     en: en$b,
     it: { brief: "Oggi", consoles: "Console", favorites: "Preferiti", favoritesEmpty: "Aggiungi una stella a un gioco per vederlo qui", morning: "Buongiorno", afternoon: "Buon pomeriggio", evening: "Buonasera", night: "Ancora sveglio",
         lastPlayed: "L'ultima volta giocavi a {game}.", nothingYet: "Ancora niente in corso. Scegli un gioco e ne terrò traccia.", talk: "Parla con Jarvis",
@@ -22430,7 +22438,7 @@ const copy$e = {
 function coreHomeCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const key = language === "ua" ? "uk" : language;
-    return { ...extra$1.en, ...(copy$e[key] ? extra$1[key] ?? {} : {}), ...(copy$e[key] ?? en$b) };
+    return { ...extra$1.en, ...(copy$f[key] ? extra$1[key] ?? {} : {}), ...(copy$f[key] ?? en$b) };
 }
 
 // Eternal Core: Core Home's bottom tabs (docs/eternal/CORE-UI.md, "Phase 2: Home"). Pure: tests drive it with fake
@@ -24992,7 +25000,7 @@ const en$a = {
     logAssemble: "Assemble opens the game's thread on the club's Discord with /completed ready. Choose the options there and send it yourself.", logButton: "Log completion", logOpening: "Opening Assemble…",
     logOpened: "Opened in Assemble: choose the options and send it there.", logFailed: "Assemble could not open the thread.",
 };
-const copy$d = {
+const copy$e = {
     en: en$a,
     it: { ...en$a, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
         notInLibrary: "Non è nella tua libreria", play: "Gioca", details: "Pagina del gioco", standing: "La tua posizione", beaten: "giochi completati", streak: "serie", rank: "posizione",
@@ -25128,18 +25136,18 @@ const copy$d = {
 };
 function clubLanguage(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return language === "ua" ? "uk" : language in copy$d ? language : "en";
+    return language === "ua" ? "uk" : language in copy$e ? language : "en";
 }
 function clubCopy(locale) {
     const language = clubLanguage(locale);
-    return { ...extra.en, ...(extra[language] ?? {}), ...copy$d[language] };
+    return { ...extra.en, ...(extra[language] ?? {}), ...copy$e[language] };
 }
 function fill$5(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 }
 function daysLeftText(locale, days) {
     const language = clubLanguage(locale);
-    const forms = copy$d[language].daysLeft;
+    const forms = copy$e[language].daysLeft;
     let category = "other";
     try {
         category = new Intl.PluralRules(language).select(days);
@@ -55230,9 +55238,10 @@ function PluginStorePage() {
 
 // The Core mark (docs/eternal/brand/core-logo-mark.svg) in one colour: ring, dial ticks
 // and core. It inherits Steam's normal, focused and theme colours through currentColor.
+const CORE_MARK_CRIMSON = "#D7263D";
 function PlayhubIcon() {
     const ticks = [0, 45, 90, 135, 180, 225, 270, 315];
-    return (SP_JSX.jsxs("svg", { viewBox: "-80 -80 160 160", width: "1em", height: "1em", fill: "currentColor", "aria-hidden": "true", focusable: "false", children: [SP_JSX.jsx("circle", { r: "66", fill: "none", stroke: "currentColor", strokeWidth: "11" }), SP_JSX.jsx("g", { stroke: "currentColor", strokeWidth: "7", strokeLinecap: "round", children: ticks.map((angle) => SP_JSX.jsx("line", { x1: "0", y1: "-49", x2: "0", y2: "-38", transform: `rotate(${angle})` }, angle)) }), SP_JSX.jsx("path", { fillRule: "evenodd", d: "M0 -24A24 24 0 1 1 0 24A24 24 0 1 1 0 -24ZM0 -9A9 9 0 1 0 0 9A9 9 0 1 0 0 -9Z" })] }));
+    return (SP_JSX.jsxs("svg", { viewBox: "-80 -80 160 160", width: "1em", height: "1em", fill: "currentColor", "aria-hidden": "true", focusable: "false", children: [SP_JSX.jsx("circle", { r: "66", fill: "none", stroke: "currentColor", strokeWidth: "11" }), SP_JSX.jsx("g", { stroke: "currentColor", strokeWidth: "7", strokeLinecap: "round", children: ticks.map((angle) => SP_JSX.jsx("line", { x1: "0", y1: "-49", x2: "0", y2: "-38", transform: `rotate(${angle})` }, angle)) }), SP_JSX.jsx("path", { fillRule: "evenodd", d: "M0 -24A24 24 0 1 1 0 24A24 24 0 1 1 0 -24ZM0 -9A9 9 0 1 0 0 9A9 9 0 1 0 0 -9Z" }), SP_JSX.jsx("path", { d: "M-46.67 -46.67A66 66 0 0 1 66 0", fill: "none", stroke: CORE_MARK_CRIMSON, strokeWidth: "11", "data-core-mark-accent": "arc" }), SP_JSX.jsx("circle", { r: "9", fill: CORE_MARK_CRIMSON, "data-core-mark-accent": "dot" })] }));
 }
 
 var playhubWordmark$1 = 'http://127.0.0.1:1337/plugins/Playhub/assets/playhub-wordmark-5e388308.png';
@@ -55299,7 +55308,7 @@ function normalizeControlPreferences(value) {
     if (order.every(id => !eligible(id) || hidden.includes(id)))
         hidden.splice(hidden.indexOf("home"), 1);
     const active = valid(value?.active) && eligible(value.active) && !hidden.includes(value.active) ? value.active : order.find(id => eligible(id) && !hidden.includes(id));
-    const dateFormats = ["auto", "dd_mm_yyyy", "dd_mm_yy", "yyyy_mm_dd", "dd_month_yyyy", "weekday_dd_month", "weekday_short_dd_month", "month_dd_yyyy", "month_short_dd_yyyy", "iso"];
+    const dateFormats = ["auto", "dd_mm_yyyy", "dd_mm_yy", "yyyy_mm_dd", "dd_month_yyyy", "weekday_dd_month", "weekday_short_dd_month", "month_dd_yyyy", "month_short_dd_yyyy", "iso", "short_numeric"];
     const topbarDateFormat = dateFormats.includes(value?.topbarDateFormat) ? value.topbarDateFormat : "auto";
     return { order, hidden, active, deckyHostEnabled, topbarDateEnabled: value?.topbarDateEnabled !== false, topbarDateFormat, topbarClockLeft: value?.topbarClockLeft === true, expandedSections: migrateToOneList(value, normalizeExpandedSections(value?.expandedSections)), layout: ONE_LIST_LAYOUT, collapsed: [...new Set((Array.isArray(value?.collapsed) ? value.collapsed : []).filter((id) => typeof id === "string" && id.length < 80))] };
 }
@@ -55307,7 +55316,7 @@ function normalizeControlPreferences(value) {
 // Testi della sezione "Barra superiore" nelle impostazioni del plugin.
 // Ordine: titolo, data accanto all'ora, descrizione, sposta a sinistra,
 // descrizione, formato della data, automatico.
-const copy$c = {
+const copy$d = {
     en: ["Top bar", "Date next to the time", "Shows the date in Steam's top bar, before the weather and the current track.", "Move time and date to the left", "Moves the clock group, together with weather and music when shown.", "Date format", "Automatic"],
     it: ["Barra superiore", "Data accanto all'ora", "Mostra la data nella barra superiore di Steam, prima di meteo e brano corrente.", "Sposta ora e data a sinistra", "Sposta il gruppo dell’orologio, insieme a meteo e musica se presenti.", "Formato della data", "Automatico"],
     de: ["Obere Leiste", "Datum neben der Uhrzeit", "Zeigt das Datum in der oberen Leiste von Steam, vor Wetter und aktuellem Titel.", "Uhrzeit und Datum nach links", "Verschiebt die Uhrgruppe, zusammen mit Wetter und Musik, falls vorhanden.", "Datumsformat", "Automatisch"],
@@ -55326,16 +55335,19 @@ const tags = { en: "en-US", it: "it-IT", de: "de-DE", es: "es-ES", fr: "fr-FR", 
 function key(locale) {
     const lower = String(locale || "").toLowerCase();
     const k = aliases[lower] ?? lower.split(/[-_]/)[0];
-    return copy$c[k] ? k : "en";
+    return copy$d[k] ? k : "en";
 }
 function topbarDateCopy(locale) {
-    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$c[key(locale)];
+    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$d[key(locale)];
     return { title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic };
 }
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
 // iniziale maiuscola per giorno e mese.
 const FORMATS = [
-    ["auto", { weekday: "short", day: "numeric", month: "short" }],
+    // 3.3.13 (item 15): automatic is the short numeric month and day in the locale's own order ("11/29" in en-US);
+    // a format someone chose stays theirs.
+    ["auto", { month: "numeric", day: "numeric" }],
+    ["short_numeric", { month: "numeric", day: "numeric" }],
     ["dd_mm_yyyy", { day: "2-digit", month: "2-digit", year: "numeric" }],
     ["dd_mm_yy", { day: "2-digit", month: "2-digit", year: "2-digit" }],
     ["yyyy_mm_dd", { year: "numeric", month: "2-digit", day: "2-digit" }],
@@ -55362,7 +55374,7 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
             }
         }
         if (data === "auto")
-            label = `${copy$c[k][6]} (${label})`;
+            label = `${copy$d[k][6]} (${label})`;
         return { data, label };
     });
 }
@@ -55801,7 +55813,7 @@ function initDeckyHost(readPreferences) {
     return stop;
 }
 
-const copy$b = {
+const copy$c = {
     en: ["Discover the new Core experience", "Open Quick Access to discover Core.", "Everything is here: your Core, in Quick Access.", "Decky is available here. You can restore its Quick Access tab in Core settings.", "Decky integration is optional. You can enable it in Core settings and restore its Quick Access tab at any time.", "Continue", "Pause guide", "Finish"],
     it: ["Scopri la nuova esperienza Core", "Apri l'accesso rapido per scoprire Core.", "Trovi tutto qui: il tuo Core, nell'accesso rapido.", "Decky è accessibile qui. Puoi ripristinare la sua scheda nell'accesso rapido dalle impostazioni di Core.", "L'integrazione di Decky è facoltativa. Puoi attivarla nelle impostazioni di Core e ripristinare la sua scheda nell'accesso rapido in qualsiasi momento.", "Continua", "Sospendi la guida", "Concludi"],
     es: ["Descubre la nueva experiencia Core", "Abre el acceso rápido para descubrir Core.", "Todo está aquí: tu Core, en el acceso rápido.", "Decky está disponible aquí. Puedes restaurar su pestaña de acceso rápido en los ajustes de Core.", "La integración de Decky es opcional. Puedes activarla en los ajustes de Core y restaurar su pestaña de acceso rápido cuando quieras.", "Continuar", "Pausar la guía", "Finalizar"],
@@ -55816,7 +55828,7 @@ const copy$b = {
     ru: ["Откройте новый Core", "Откройте быстрый доступ, чтобы познакомиться с Core.", "Всё здесь: ваш Core в быстром доступе.", "Decky доступен здесь. Его вкладку быстрого доступа можно восстановить в настройках Core.", "Интеграция Decky необязательна. Её можно включить в настройках Core и в любой момент восстановить вкладку быстрого доступа.", "Продолжить", "Приостановить руководство", "Завершить"],
 };
 function getOnboardingCopy(locale) {
-    const [, open, , decky, , next, pause, finish] = copy$b[normalizeStoreLocale(locale)];
+    const [, open, , decky, , next, pause, finish] = copy$c[normalizeStoreLocale(locale)];
     nativeDeckyCopy[normalizeStoreLocale(locale)];
     const [title] = welcome[normalizeStoreLocale(locale)];
     const text = presentation[normalizeStoreLocale(locale)];
@@ -58354,7 +58366,7 @@ const en$8 = {
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
     screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus Core's and Decky's logs in a zip beside it. Never passwords or tokens.", snapshotSaved: "Saved to", snapshotFailed: "Could not save the snapshot.",
 };
-const copy$a = {
+const copy$b = {
     en: en$8,
     it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e di Decky. Mai password o token.", snapshotSaved: "Salvata in", snapshotFailed: "Impossibile salvare l'istantanea." },
     es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y Decky. Nunca contraseñas ni tokens.", snapshotSaved: "Guardada en", snapshotFailed: "No se pudo guardar la instantánea." },
@@ -58370,7 +58382,7 @@ const copy$a = {
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$a[language === "ua" ? "uk" : language] ?? en$8;
+    return copy$b[language === "ua" ? "uk" : language] ?? en$8;
 }
 const packCopy = {
     en: { pack: "Re-import icon pack", packHint: "Reads colorgrade-icons-heroes-logos.zip from Downloads again for the Consoles tab.", packDone: "Imported: {count} consoles.", packMissing: "colorgrade-icons-heroes-logos.zip is not in Downloads.", packFailed: "The icon pack could not be imported." },
@@ -58822,12 +58834,12 @@ const LIFT = { outline: "none", "outline-offset": "0", "box-shadow": "none", fil
 const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", outline: "none", border: "0" };
 const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "none", "box-shadow": "none", filter: "none", transform: "translateY(-2px)" };
 // 3.3.13 (TV: Play was 324 of the bar's 1348 px, then the stats, the icons and empty space): one clean line. Play sized
-// to its content (icon and label, 24 px each side, 140 to 180 px), crimson, square, the same 48 px height, focus a lift;
+// to its content (icon and label, 24 px each side, 140 to 170 px), crimson, square, the same 48 px height, focus a lift;
 // right after it the stats as one quiet line in hint grey (Steam's own playtime, last played and achievements, no boxes
 // or dividers); the icon group (Favorite star, cloud, controller, settings) at the far right, plain glyphs evenly spaced.
 // The same rule is published for The Collector's ROM play bar (coreGameView.ts, CORE_PLAYBAR_LAYOUT; a test keeps the
 // numbers equal).
-const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 180, playPadPx: 24, statsGapPx: 24, statsFontPx: 14, glyphPx: 26, iconGapPx: 8, barGapPx: 28 };
+const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 170, playPadPx: 24, statsGapPx: 24, statsFontPx: 14, glyphPx: 26, iconGapPx: 8, barGapPx: 28 };
 const CORE_PLAY_MIN_WIDTH = `${CORE_PLAYBAR.playMinPx}px`;
 // Quick Access > Notifications (Steam's rows and Decky's): gunmetal cards with no dividers, the tag-and-time line in
 // hint grey, a bold white title, one steel line of detail, a black icon tile; unread is the crimson dot; focus is the
@@ -59322,6 +59334,8 @@ function rules(mark) {
                     // 3.3.12 (second pass): focus is a lift, never a ring (no white outline or box-shadow; The Collector's own ring too).
                     `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp(LIFT)}}` +
                     (stats.length ? `${stats.join(",")}{${imp({ display: "flex", "align-items": "center", gap: `${CORE_PLAYBAR.statsGapPx}px`, flex: "0 1 auto", "min-width": "0", "background-color": "transparent", "background-image": "none", color: C.hint, "font-size": `${CORE_PLAYBAR.statsFontPx}px` })}}` +
+                        // The stats' parts read as one line: "playtime · last played · achievements".
+                        `${stats.map(sel => `${sel} > * + *::before`).join(",")}{${imp({ content: '"\\00B7"', color: C.hint, "margin-right": `${CORE_PLAYBAR.statsGapPx}px` })}}` +
                         `${quiet.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", "border-radius": SQUARE, color: C.hint, "font-size": `${CORE_PLAYBAR.statsFontPx}px`, "text-transform": "none", "letter-spacing": "0" })}}` : "") +
                     (label.length ? `${label.join(",")}{${imp({ color: C.hint, "font-size": "11px", "font-weight": "600", "letter-spacing": "0.12em", "text-transform": "uppercase" })}}` : "") +
                     (side.length ? `${side.join(",")}{${imp({ "margin-left": "auto", flex: "0 0 auto", display: "flex", gap: `${CORE_PLAYBAR.iconGapPx}px`, "justify-content": "flex-end" })}}` : "") +
@@ -59415,6 +59429,25 @@ function rules(mark) {
                 return `${layers.map(on).join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` +
                     `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
                     `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}`;
+            } },
+        // 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring (the Core logo's), with the download
+        // arc, Jarvis's listening glow, the Canon Events colour hook and the low-battery pip (coreAvatarRing.ts). Steam's
+        // online dot is steel, never Steam's blue.
+        { id: "avatar-ring", needs: [["header", "Header"]], css: s => {
+                const avatar = `${s("header", "Header")} .avatarHolder`;
+                const when = (attribute, tail = "") => `${ROOT} :where([${attribute}] ${avatar})${tail}`;
+                // The ring is an outline (Core's sheet draws no outer shadows or glows): gunmetal, or the event colour.
+                return `${ROOT} ${avatar}{${imp({ position: "relative", "border-radius": "50%", outline: `2px solid var(--core-event-ring, ${C.gunmetal})`, "outline-offset": "1px" })}}` +
+                    // The download arc is Core's own svg inside the avatar (coreAvatarRing.ts draws its length), shown only while
+                    // something downloads.
+                    `${ROOT} ${avatar} [data-core-avatar-arc]{${imp({ position: "absolute", inset: "-4px", width: "calc(100% + 8px)", height: "calc(100% + 8px)", "pointer-events": "none", display: "none", overflow: "visible" })}}` +
+                    `${when("data-core-dl", " [data-core-avatar-arc]")}{${imp({ display: "block" })}}` +
+                    // Jarvis listening: the ring turns crimson, a touch wider (Core's sheet draws no blurred glow; Jarvis's own orb
+                    // in the top bar already pulses).
+                    `${when("data-core-listening")}{${imp({ "outline-color": C.crimson, "outline-width": "3px" })}}` +
+                    `${ROOT} ${avatar}::before{${imp({ content: '""', position: "absolute", left: "50%", bottom: "-7px", width: "10px", height: "3px", translate: "-50% 0", "background-color": C.crimson, "border-radius": "2px", display: "none", "pointer-events": "none" })}}` +
+                    `${when("data-core-battery-low", "::before")}{${imp({ display: "block" })}}` +
+                    `${ROOT} ${s("header", "Header")} .avatarStatus{${imp({ "background-color": C.steel })}}`;
             } },
         // 3.3.13 (item 23): the base look for Steam's pages without a rule of their own (coreChromeState.ts, needsFallback):
         // the layers coreUi.ts marks are black; Steam's unhashed buttons, inputs and dropdowns gunmetal, raised with the
@@ -60555,11 +60588,11 @@ const coreUiSnapshotControl = {
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
 // - DigitalStoresEntry: Digital stores now opens from here (the Steam menu entry became Awesome Mix).
-const { PanelSection: PanelSection$b, PanelSectionRow: PanelSectionRow$b, ToggleField: ToggleField$6, ButtonItem: ButtonItem$7, Navigation: Navigation$4 } = CompatUI;
+const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, ToggleField: ToggleField$6, ButtonItem: ButtonItem$8, Navigation: Navigation$4 } = CompatUI;
 function CoreUiSection({ locale }) {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsxs(PanelSection$b, { title: text.section, children: [SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
+    return (SP_JSX.jsxs(PanelSection$c, { title: text.section, children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
 }
 // 3.3.4: a rail icon at Steam's own size while Core UI is on (coreRailIcons.ts), 1em off.
 function CoreRailIcon({ children, glyph }) {
@@ -60581,7 +60614,7 @@ function IconPackRow({ locale }) {
             : result?.reason === "zip_missing" ? text.packMissing : text.packFailed;
         setState({ busy: false, line });
     };
-    return (SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$7, { bottomSeparator: "none", layout: "below", description: state.line ?? text.packHint, disabled: state.busy, onClick: () => void press(), children: text.pack }) }));
+    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: state.line ?? text.packHint, disabled: state.busy, onClick: () => void press(), children: text.pack }) }));
 }
 // "Save Core UI snapshot": writes the diagnostic snapshot now (coreUiSnapshot.ts); the line under it says where.
 function SnapshotRow({ locale }) {
@@ -60602,7 +60635,7 @@ function SnapshotRow({ locale }) {
         }
     };
     const description = state === "saved" ? `${text.snapshotSaved}${path ? ` ${path}` : ""}` : state === "failed" ? text.snapshotFailed : text.snapshotHint;
-    return (SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$7, { bottomSeparator: "none", layout: "below", description: description, disabled: state === "busy", onClick: press, children: text.snapshot }) }));
+    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: description, disabled: state === "busy", onClick: press, children: text.snapshot }) }));
 }
 // "Use Core Starfield as screensaver": selects Core Starfield in Steam's screensaver list, or goes back to Steam's
 // slideshow. Shown only once Steam's settings store is found.
@@ -60613,7 +60646,7 @@ function ScreensaverRow({ locale }) {
     if (!coreScreensaverControl.available())
         return null;
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.screensaver, description: text.screensaverHint, checked: coreScreensaverControl.get(), onChange: (value) => { coreScreensaverControl.set(value); } }) }));
+    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.screensaver, description: text.screensaverHint, checked: coreScreensaverControl.get(), onChange: (value) => { coreScreensaverControl.set(value); } }) }));
 }
 function openDigitalStores() {
     try {
@@ -60626,7 +60659,7 @@ function openDigitalStores() {
 }
 function DigitalStoresEntry({ locale }) {
     const text = storeDigitalCopy(locale);
-    return (SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$7, { bottomSeparator: "none", layout: "below", description: text.subtitle, onClick: openDigitalStores, children: SP_JSX.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: "10px" }, children: [SP_JSX.jsx("span", { style: { display: "inline-flex", width: "1em", height: "1em" }, children: SP_JSX.jsx(StoreDigitalStoreIcon, {}) }), SP_JSX.jsx("span", { children: text.title })] }) }) }));
+    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: text.subtitle, onClick: openDigitalStores, children: SP_JSX.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: "10px" }, children: [SP_JSX.jsx("span", { style: { display: "inline-flex", width: "1em", height: "1em" }, children: SP_JSX.jsx(StoreDigitalStoreIcon, {}) }), SP_JSX.jsx("span", { children: text.title })] }) }) }));
 }
 
 const { Focusable: Focusable$a, DialogButton: DialogButton$4, ToggleField: ToggleField$5, DropdownItem: DropdownItem$2, ScrollPanel} = CompatUI;
@@ -60848,8 +60881,8 @@ function createGameFrameComparison() {
 }
 const gameFrameComparison = createGameFrameComparison();
 
-const { ButtonItem: ButtonItem$6, PanelSection: PanelSection$a, PanelSectionRow: PanelSectionRow$a } = CompatUI;
-const copy$9 = {
+const { ButtonItem: ButtonItem$7, PanelSection: PanelSection$b, PanelSectionRow: PanelSectionRow$b } = CompatUI;
+const copy$a = {
     en: ["Frame timing", "Measure FPS", "Measuring…", "Four-second sample of the current game.", "Presented FPS", "Frame time", "No game frames captured. Try during play.", "Frame measurement is unavailable.", "Windows denied access to frame data."],
     it: ["Tempi dei fotogrammi", "Misura FPS", "Misurazione…", "Campione di quattro secondi del gioco in corso.", "FPS presentati", "Tempo per fotogramma", "Nessun fotogramma rilevato. Riprova durante il gioco.", "Misurazione dei fotogrammi non disponibile.", "Windows ha negato l’accesso ai dati dei fotogrammi."],
     de: ["Framezeiten", "FPS messen", "Messung läuft…", "Vier Sekunden aus dem laufenden Spiel.", "Ausgegebene FPS", "Framezeit", "Keine Frames erfasst. Versuche es im Spiel erneut.", "Frame-Messung nicht verfügbar.", "Windows hat den Zugriff auf Frame-Daten verweigert."],
@@ -60879,7 +60912,7 @@ const comparisonCopy = {
 };
 function GameFrameTiming({ appId, locale }) {
     const language = locale.split(/[-_]/)[0];
-    const [title, , measuring, , fps, frame, empty, unavailable, denied] = copy$9[language] ?? copy$9.en;
+    const [title, , measuring, , fps, frame, empty, unavailable, denied] = copy$a[language] ?? copy$a.en;
     const [measureFirst, measureSecond, repeat, clear, hint, prepare, firstLabel, secondLabel, change, returnToGame] = comparisonCopy[language] ?? comparisonCopy.en;
     const [result, setResult] = _global_SP_REACT.useState(() => gameFrameComparison.read(appId));
     _global_SP_REACT.useEffect(() => {
@@ -60900,7 +60933,7 @@ function GameFrameTiming({ appId, locale }) {
         { label: frame, before: first.medianFrameTimeMs, after: second?.medianFrameTimeMs, unit: " ms" },
         { label: "P95", before: first.p95FrameTimeMs, after: second?.p95FrameTimeMs, unit: " ms" },
     ] : [];
-    return SP_JSX.jsxs(PanelSection$a, { title: title, children: [SP_JSX.jsx(PanelSectionRow$a, { children: SP_JSX.jsx(ButtonItem$6, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => void gameFrameComparison.capture(appId, id => call("measure_game_frames", id, true)), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: busy ? measuring : measure }) }) }), SP_JSX.jsxs("div", { role: "status", style: { padding: "4px 16px 12px", fontSize: 13, lineHeight: 1.5, overflowWrap: "anywhere" }, children: [SP_JSX.jsx("div", { children: message }), !busy && !error && SP_JSX.jsx("div", { style: { opacity: .74 }, children: prepare }), first && SP_JSX.jsx("dl", { style: { display: "grid", gap: 8, margin: "12px 0 0" }, children: rows.map(({ label, before, after, unit }) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { style: { fontWeight: 650 }, children: label }), SP_JSX.jsxs("dd", { style: { margin: 0, display: "flex", flexWrap: "wrap", columnGap: 12 }, children: [SP_JSX.jsxs("span", { children: [firstLabel, " \u00B7 ", format(before), unit] }), after !== undefined && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("span", { children: [secondLabel, " \u00B7 ", format(after), unit] }), SP_JSX.jsxs("span", { children: [change, " \u00B7 ", format(Number((after - before).toFixed(2)), true), unit] })] })] })] }, label)) })] }), first && SP_JSX.jsx(PanelSectionRow$a, { children: SP_JSX.jsx(ButtonItem$6, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => gameFrameComparison.reset(appId), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: clear }) }) })] });
+    return SP_JSX.jsxs(PanelSection$b, { title: title, children: [SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => void gameFrameComparison.capture(appId, id => call("measure_game_frames", id, true)), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: busy ? measuring : measure }) }) }), SP_JSX.jsxs("div", { role: "status", style: { padding: "4px 16px 12px", fontSize: 13, lineHeight: 1.5, overflowWrap: "anywhere" }, children: [SP_JSX.jsx("div", { children: message }), !busy && !error && SP_JSX.jsx("div", { style: { opacity: .74 }, children: prepare }), first && SP_JSX.jsx("dl", { style: { display: "grid", gap: 8, margin: "12px 0 0" }, children: rows.map(({ label, before, after, unit }) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { style: { fontWeight: 650 }, children: label }), SP_JSX.jsxs("dd", { style: { margin: 0, display: "flex", flexWrap: "wrap", columnGap: 12 }, children: [SP_JSX.jsxs("span", { children: [firstLabel, " \u00B7 ", format(before), unit] }), after !== undefined && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("span", { children: [secondLabel, " \u00B7 ", format(after), unit] }), SP_JSX.jsxs("span", { children: [change, " \u00B7 ", format(Number((after - before).toFixed(2)), true), unit] })] })] })] }, label)) })] }), first && SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => gameFrameComparison.reset(appId), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: clear }) }) })] });
 }
 
 const style$8 = `
@@ -64662,8 +64695,8 @@ function installAutoCompleted(deps) {
 // while someone is signed in, so when Windows has a restart pending (or a month has
 // passed) this card offers to restart at 5:00. The agent does the restart, never during a
 // game (GamingMode.Services/UpdateNight.cs). Shown only when there is something to say.
-const { PanelSection: PanelSection$9, PanelSectionRow: PanelSectionRow$9, ButtonItem: ButtonItem$5 } = CompatUI;
-const copy$8 = {
+const { PanelSection: PanelSection$a, PanelSectionRow: PanelSectionRow$a, ButtonItem: ButtonItem$6 } = CompatUI;
+const copy$9 = {
     en: { title: "Windows updates", offer: "Windows has updates waiting. Restart tonight at {time}?", restart: "Restart at {time}", scheduled: "Core will restart at {time} for Windows updates, unless a game is running.", cancel: "Cancel" },
     it: { title: "Aggiornamenti di Windows", offer: "Windows ha degli aggiornamenti in attesa. Riavviare stanotte alle {time}?", restart: "Riavvia alle {time}", scheduled: "Core si riavvierà alle {time} per gli aggiornamenti di Windows, a meno che un gioco sia aperto.", cancel: "Annulla" },
     es: { title: "Actualizaciones de Windows", offer: "Windows tiene actualizaciones pendientes. ¿Reiniciar esta noche a las {time}?", restart: "Reiniciar a las {time}", scheduled: "Core se reiniciará a las {time} para las actualizaciones de Windows, salvo que haya un juego abierto.", cancel: "Cancelar" },
@@ -64695,7 +64728,7 @@ function nightTime(locale, state, now = new Date()) {
 function UpdateNightCard({ locale }) {
     const [state, setState] = _global_SP_REACT.useState();
     const [busy, setBusy] = _global_SP_REACT.useState(false);
-    const text = copy$8[locale] ?? copy$8.en;
+    const text = copy$9[locale] ?? copy$9.en;
     _global_SP_REACT.useEffect(() => {
         let alive = true;
         const load = () => { call("core_update_night").then(value => { if (alive)
@@ -64717,7 +64750,7 @@ function UpdateNightCard({ locale }) {
             setBusy(false);
         }
     };
-    return (SP_JSX.jsxs(PanelSection$9, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${CORE.warning}` }, children: (state.scheduledFor ? text.scheduled : text.offer).replace("{time}", time) }) }), SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx(ButtonItem$5, { layout: "below", disabled: busy, onClick: () => act(state.scheduledFor ? "core_update_night_cancel" : "core_update_night_schedule"), children: state.scheduledFor ? text.cancel : text.restart.replace("{time}", time) }) })] }));
+    return (SP_JSX.jsxs(PanelSection$a, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$a, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${CORE.warning}` }, children: (state.scheduledFor ? text.scheduled : text.offer).replace("{time}", time) }) }), SP_JSX.jsx(PanelSectionRow$a, { children: SP_JSX.jsx(ButtonItem$6, { layout: "below", disabled: busy, onClick: () => act(state.scheduledFor ? "core_update_night_cancel" : "core_update_night_schedule"), children: state.scheduledFor ? text.cancel : text.restart.replace("{time}", time) }) })] }));
 }
 
 // Eternal Core: Core Health in Quick Access. Turns the agent's GET /health answer
@@ -64740,7 +64773,7 @@ const en$7 = {
     r_stream: "Streaming", sIdle: "Idle", sTo: "Streaming to {device}", sVia: "Streaming · {source}", sKept: "TV kept out by you", tHeld: "Left alone (Stream mode)", sThrough: "Through {source}", sVd: "Apollo's virtual display is active",
     r_steam: "Steam update", stPostponed: "Postponed: {reason}", stUnsupported: "the new Steam doesn't work with the installed Decky", stUnknown: "Core can't tell yet if the new Steam works with Decky", stCantCheck: "Core can't check compatibility with Decky", stFailed: "the last try failed its check and was undone", stPending: "Waiting version: {version}",
 };
-const copy$7 = {
+const copy$8 = {
     en: en$7,
     it: {
         title: "Salute", allGood: "Tutto a posto", attention: "Da controllare: {n}", checking: "Controllo…", agentDown: "Il servizio di Core non risponde.", dismiss: "Ignora l'avviso",
@@ -65271,7 +65304,7 @@ const consoleCopy = {
     },
 };
 for (const [language, table] of Object.entries(consoleCopy))
-    Object.assign(copy$7[language] ?? {}, table);
+    Object.assign(copy$8[language] ?? {}, table);
 // Batch 1 (BATCH-1.md): the save backup before update night and Decky with the plugins that report errors.
 const batchCopy = {
     en: {
@@ -65312,7 +65345,7 @@ const batchCopy = {
     },
 };
 for (const [language, table] of Object.entries(batchCopy))
-    Object.assign(copy$7[language] ?? {}, table);
+    Object.assign(copy$8[language] ?? {}, table);
 // Batch 2 (BATCH-2.md): sleep after streaming, Wake-on-LAN readiness and the Home Assistant bridge.
 const batchTwoCopy$1 = {
     en: {
@@ -65353,7 +65386,7 @@ const batchTwoCopy$1 = {
     },
 };
 for (const [language, table] of Object.entries(batchTwoCopy$1))
-    Object.assign(copy$7[language] ?? {}, table);
+    Object.assign(copy$8[language] ?? {}, table);
 // Jarvis (JARVIS.md): connected, not set up, Home Assistant unreachable, and how it answers.
 const jarvisCopy$1 = {
     en: { r_jarvis: "Jarvis", jvOff: "Off", jvNotSetUp: "Not set up", jvConnected: "Connected", jvReady: "Ready", jvHaDown: "Home Assistant unreachable", jvClaudeDown: "Claude API unreachable", jvToken: "Token refused", jvKey: "Key refused", jvAgent: "Agent not found", jvViaHa: "Through Home Assistant · {host}", jvViaClaude: "Through the Claude API", jvNoHelper: "Screen helper: needs the Anthropic key" },
@@ -65370,7 +65403,7 @@ const jarvisCopy$1 = {
     ru: { r_jarvis: "Jarvis", jvOff: "Выключено", jvNotSetUp: "Не настроено", jvConnected: "Подключено", jvReady: "Готово", jvHaDown: "Home Assistant недоступен", jvClaudeDown: "API Claude недоступен", jvToken: "Токен отклонён", jvKey: "Ключ отклонён", jvAgent: "Агент не найден", jvViaHa: "Через Home Assistant · {host}", jvViaClaude: "Через API Claude", jvNoHelper: "Помощь с экраном: нужен ключ Anthropic" },
 };
 for (const [language, table] of Object.entries(jarvisCopy$1))
-    Object.assign(copy$7[language] ?? {}, table);
+    Object.assign(copy$8[language] ?? {}, table);
 // 3.3.5 (CONSOLE-GUARDS.md "Exiting games", "Back paddles", "Emulators"; EMULATOR-UPDATES.md): exiting games, the back
 // paddles, emulator updates, one row per emulator and one hotkeys row per emulator. Emulator rows are titled with the
 // emulator's own name.
@@ -65545,7 +65578,7 @@ const emuCopy = {
     },
 };
 for (const [language, table] of Object.entries(emuCopy))
-    Object.assign(copy$7[language] ?? {}, table);
+    Object.assign(copy$8[language] ?? {}, table);
 // 3.3.5: the Launcher pop-ups row also counts the store launchers Core closed after a game.
 const launcherClosedCopy = {
     en: "Closed after games today: {n} (last: {name})",
@@ -65562,8 +65595,8 @@ const launcherClosedCopy = {
     hi: "आज गेम के बाद बंद किए: {n} (आख़िरी: {name})",
 };
 for (const [language, value] of Object.entries(launcherClosedCopy))
-    if (copy$7[language])
-        copy$7[language].lfClosed = value;
+    if (copy$8[language])
+        copy$8[language].lfClosed = value;
 // 3.3.12: stale or duplicate plugins in homebrew\plugins (agent PluginTidy.cs), and the confirmation before moving them.
 const tidyCopy = {
     en: { r_tidy: "Plugin folders", tdNone: "No stale or duplicate plugins", tdFound: "Stale or duplicate: {n}", tdCopy: "{folder}: a copy of {kept}", tdOlder: "{folder}: an older folder of {kept}", tdReplaced: "{folder}: replaced by {kept}", aTidy: "Move stale plugins away", tdConfirmTitle: "Move stale plugins?", tdConfirm: "These folders move to homebrew\\plugins-removed. Nothing is deleted: you can move them back. Restart Gaming Mode afterwards.", tdMove: "Move", tdCancel: "Cancel" },
@@ -65580,10 +65613,10 @@ const tidyCopy = {
     hi: { r_tidy: "प्लगइन फ़ोल्डर", tdNone: "कोई पुराना या दोहरा प्लगइन नहीं", tdFound: "पुराने या दोहरे: {n}", tdCopy: "{folder}: {kept} की कॉपी", tdOlder: "{folder}: {kept} का पुराना फ़ोल्डर", tdReplaced: "{folder}: {kept} ने बदला", aTidy: "पुराने प्लगइन हटाकर रखें", tdConfirmTitle: "पुराने प्लगइन हटाकर रखें?", tdConfirm: "ये फ़ोल्डर homebrew\\plugins-removed में चले जाएँगे। कुछ भी मिटाया नहीं जाता: आप इन्हें वापस ला सकते हैं। इसके बाद Gaming Mode रीस्टार्ट करें।", tdMove: "हटाएँ", tdCancel: "रद्द करें" },
 };
 for (const [language, table] of Object.entries(tidyCopy))
-    Object.assign(copy$7[language] ?? {}, table);
+    Object.assign(copy$8[language] ?? {}, table);
 function healthCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const table = copy$7[language === "ua" ? "uk" : language] ?? en$7;
+    const table = copy$8[language === "ua" ? "uk" : language] ?? en$7;
     return new Proxy(table, { get: (target, key) => target[key] ?? en$7[key] ?? key });
 }
 function fill$4(template, values) {
@@ -66218,8 +66251,8 @@ function healthLines(answer, locale, now = new Date()) {
 // failed try) and "Update Steam now": the same backup, smoke test and rollback as the automatic update. The
 // agent's gate may ask for confirmation first: once when it cannot tell whether the new Steam works with Decky,
 // twice when it knows it does not. Each confirmation is another press of the same button.
-const { PanelSection: PanelSection$8, PanelSectionRow: PanelSectionRow$8, ButtonItem: ButtonItem$4 } = CompatUI;
-const copy$6 = {
+const { PanelSection: PanelSection$9, PanelSectionRow: PanelSectionRow$9, ButtonItem: ButtonItem$5 } = CompatUI;
+const copy$7 = {
     en: { title: "Steam updates", current: "Steam is up to date.", soaking: "A new Steam version is waiting: Core installs it in {n} days, at night, if it works with Decky.", due: "Core updates Steam on the next update night, when you're not playing.", waiting: "The last Steam update failed its check and was undone. Core tries again when a fix arrives.", off: "Steam updates itself, as usual.", now: "Update Steam now", again: "Update anyway", started: "Updating Steam: Core saves a copy first and is back in a few minutes.", busy: "An update is already running.", confirmCantTell: "Core can't tell whether the new Steam works with Decky. Press again to update anyway: Core saves a copy first and rolls back if something goes wrong.", confirmIncompatible: "The new Steam doesn't work with the installed Decky: plugins will stop loading. Press again if you want to update anyway.", confirmAgain: "Last confirmation: press once more to update Steam knowing that plugins won't work." },
     it: { title: "Aggiornamenti di Steam", current: "Steam è aggiornato.", soaking: "C'è una nuova versione di Steam: Core la installa tra {n} giorni, di notte, se funziona con Decky.", due: "Core aggiorna Steam la prossima notte degli aggiornamenti, quando non giochi.", waiting: "L'ultimo aggiornamento di Steam non ha superato il controllo ed è stato annullato. Core riprova quando arriva una correzione.", off: "Steam si aggiorna da solo, come al solito.", now: "Aggiorna Steam ora", again: "Aggiorna comunque", started: "Aggiornamento di Steam in corso: Core salva prima una copia e torna tra qualche minuto.", busy: "Un aggiornamento è già in corso.", confirmCantTell: "Core non sa se il nuovo Steam funziona con Decky. Premi di nuovo per aggiornare comunque: Core salva prima una copia e torna indietro se qualcosa non va.", confirmIncompatible: "Il nuovo Steam non funziona con il Decky installato: i plugin smetteranno di caricarsi. Premi di nuovo se vuoi aggiornare lo stesso.", confirmAgain: "Ultima conferma: premi ancora una volta per aggiornare Steam sapendo che i plugin non funzioneranno." },
     es: { title: "Actualizaciones de Steam", current: "Steam está actualizado.", soaking: "Hay una nueva versión de Steam: Core la instalará dentro de {n} días, de noche, si funciona con Decky.", due: "Core actualizará Steam la próxima noche de actualizaciones, cuando no estés jugando.", waiting: "La última actualización de Steam no pasó la comprobación y se deshizo. Core lo volverá a intentar cuando llegue una corrección.", off: "Steam se actualiza solo, como siempre.", now: "Actualizar Steam ahora", again: "Actualizar igualmente", started: "Actualizando Steam: Core guarda antes una copia y vuelve en unos minutos.", busy: "Ya hay una actualización en curso.", confirmCantTell: "Core no sabe si el nuevo Steam funciona con Decky. Pulsa de nuevo para actualizar igualmente: Core guarda antes una copia y vuelve atrás si algo falla.", confirmIncompatible: "El nuevo Steam no funciona con el Decky instalado: los plugins dejarán de cargarse. Pulsa de nuevo si quieres actualizar igualmente.", confirmAgain: "Última confirmación: pulsa una vez más para actualizar Steam sabiendo que los plugins no funcionarán." },
@@ -66235,7 +66268,7 @@ const copy$6 = {
 };
 function steamUpdateCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$6[language === "ua" ? "uk" : language] ?? copy$6.en;
+    return copy$7[language === "ua" ? "uk" : language] ?? copy$7.en;
 }
 // The status line for the agent's /steam/update/state answer.
 function steamUpdateLine(state, locale) {
@@ -66298,7 +66331,85 @@ function SteamUpdateCard({ locale }) {
         }
     };
     const running = state.busy === true && (state.action === "update-steam" || state.action === "verify-steam");
-    return (SP_JSX.jsxs(PanelSection$8, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${state.holdPhase === "Postponed" || state.holdPhase === "WaitingForChange" ? CORE.warning : CORE.gunmetalRaised}` }, children: message ?? steamUpdateLine(state, locale) }) }), SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx(ButtonItem$4, { layout: "below", disabled: busy || running, onClick: press, children: confirmations > 0 ? text.again : text.now }) })] }));
+    return (SP_JSX.jsxs(PanelSection$9, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${state.holdPhase === "Postponed" || state.holdPhase === "WaitingForChange" ? CORE.warning : CORE.gunmetalRaised}` }, children: message ?? steamUpdateLine(state, locale) }) }), SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx(ButtonItem$5, { layout: "below", disabled: busy || running, onClick: press, children: confirmations > 0 ? text.again : text.now }) })] }));
+}
+
+// Eternal Core 3.3.13 (item 13): Steam's client channel in Quick Access > Core > Power, beside Core's Steam update card
+// (agent SteamChannel.cs). The current channel (Stable, Beta or another branch) and, per option, Core's
+// recommendation: Stable unless Core has evidence a beta works with Decky (it has none yet, so Beta is "Not
+// recommended"). Switching asks for one confirmation, two for a channel that is not recommended, and runs the same job
+// as "Update Steam now": a backup first, Steam updated on the new channel, Core's check, a rollback if it fails.
+// Steam's own picker in Settings stays hidden (coreSteamSettingsGuard.ts).
+const { PanelSection: PanelSection$8, PanelSectionRow: PanelSectionRow$8, ButtonItem: ButtonItem$4 } = CompatUI;
+const copy$6 = {
+    en: { title: "Steam channel", stable: "Stable", beta: "Beta", other: "Other", current: "Current", recommended: "Recommended", notRecommended: "Not recommended: Core has not checked this beta with Decky", switchTo: "Switch to {c}", confirm: "Press again to switch: Core saves a copy of Steam first and rolls back if its check fails.", confirmNot: "Not recommended: Core has not checked this beta with Decky. Press again to switch anyway; Core saves a copy first.", again: "Last confirmation: press once more to switch.", started: "Switching: Core saves a copy, updates Steam and checks it. Back in a few minutes.", busy: "A Steam job is already running." },
+    it: { title: "Canale di Steam", stable: "Stabile", beta: "Beta", other: "Altro", current: "Attuale", recommended: "Consigliato", notRecommended: "Sconsigliato: Core non ha verificato questa beta con Decky", switchTo: "Passa a {c}", confirm: "Premi di nuovo per cambiare: Core salva prima una copia di Steam e torna indietro se il controllo fallisce.", confirmNot: "Sconsigliato: Core non ha verificato questa beta con Decky. Premi di nuovo per cambiare comunque; Core salva prima una copia.", again: "Ultima conferma: premi ancora una volta per cambiare.", started: "Cambio in corso: Core salva una copia, aggiorna Steam e lo controlla. Torna tra qualche minuto.", busy: "C'è già un'operazione su Steam in corso." },
+    es: { title: "Canal de Steam", stable: "Estable", beta: "Beta", other: "Otro", current: "Actual", recommended: "Recomendado", notRecommended: "No recomendado: Core no ha comprobado esta beta con Decky", switchTo: "Cambiar a {c}", confirm: "Pulsa de nuevo para cambiar: Core guarda antes una copia de Steam y vuelve atrás si la comprobación falla.", confirmNot: "No recomendado: Core no ha comprobado esta beta con Decky. Pulsa de nuevo para cambiar igualmente; Core guarda antes una copia.", again: "Última confirmación: pulsa una vez más para cambiar.", started: "Cambiando: Core guarda una copia, actualiza Steam y lo comprueba. Vuelve en unos minutos.", busy: "Ya hay una tarea de Steam en curso." },
+    fr: { title: "Canal de Steam", stable: "Stable", beta: "Bêta", other: "Autre", current: "Actuel", recommended: "Recommandé", notRecommended: "Déconseillé : Core n'a pas vérifié cette bêta avec Decky", switchTo: "Passer à {c}", confirm: "Appuie de nouveau pour changer : Core fait d'abord une copie de Steam et revient en arrière si la vérification échoue.", confirmNot: "Déconseillé : Core n'a pas vérifié cette bêta avec Decky. Appuie de nouveau pour changer quand même ; Core fait d'abord une copie.", again: "Dernière confirmation : appuie encore une fois pour changer.", started: "Changement : Core fait une copie, met Steam à jour et le vérifie. Retour dans quelques minutes.", busy: "Une tâche Steam est déjà en cours." },
+    de: { title: "Steam-Kanal", stable: "Stabil", beta: "Beta", other: "Anderer", current: "Aktuell", recommended: "Empfohlen", notRecommended: "Nicht empfohlen: Core hat diese Beta nicht mit Decky geprüft", switchTo: "Zu {c} wechseln", confirm: "Drücke erneut zum Wechseln: Core sichert Steam vorher und setzt zurück, wenn die Prüfung fehlschlägt.", confirmNot: "Nicht empfohlen: Core hat diese Beta nicht mit Decky geprüft. Drücke erneut, um trotzdem zu wechseln; Core sichert vorher.", again: "Letzte Bestätigung: Drücke noch einmal zum Wechseln.", started: "Wechsel läuft: Core sichert, aktualisiert Steam und prüft es. In ein paar Minuten zurück.", busy: "Eine Steam-Aufgabe läuft bereits." },
+    pt: { title: "Canal do Steam", stable: "Estável", beta: "Beta", other: "Outro", current: "Atual", recommended: "Recomendado", notRecommended: "Não recomendado: o Core não verificou esta beta com o Decky", switchTo: "Mudar para {c}", confirm: "Pressione de novo para mudar: o Core salva uma cópia do Steam antes e volta atrás se a verificação falhar.", confirmNot: "Não recomendado: o Core não verificou esta beta com o Decky. Pressione de novo para mudar mesmo assim; o Core salva uma cópia antes.", again: "Última confirmação: pressione mais uma vez para mudar.", started: "Mudando: o Core salva uma cópia, atualiza o Steam e o verifica. Volta em alguns minutos.", busy: "Já há uma tarefa do Steam em andamento." },
+    uk: { title: "Канал Steam", stable: "Стабільний", beta: "Бета", other: "Інший", current: "Поточний", recommended: "Рекомендовано", notRecommended: "Не рекомендовано: Core не перевіряв цю бету з Decky", switchTo: "Перейти на {c}", confirm: "Натисніть ще раз, щоб перейти: Core спершу збереже копію Steam і поверне її, якщо перевірка не пройде.", confirmNot: "Не рекомендовано: Core не перевіряв цю бету з Decky. Натисніть ще раз, щоб усе одно перейти; Core спершу збереже копію.", again: "Останнє підтвердження: натисніть ще раз, щоб перейти.", started: "Перехід: Core зберігає копію, оновлює Steam і перевіряє його. За кілька хвилин.", busy: "Завдання Steam уже виконується." },
+    zh: { title: "Steam 通道", stable: "稳定版", beta: "测试版", other: "其他", current: "当前", recommended: "推荐", notRecommended: "不推荐：Core 尚未用 Decky 检查此测试版", switchTo: "切换到{c}", confirm: "再按一次即切换：Core 会先备份 Steam，检查失败时自动回退。", confirmNot: "不推荐：Core 尚未用 Decky 检查此测试版。再按一次仍然切换；Core 会先备份。", again: "最后确认：再按一次即切换。", started: "正在切换：Core 先备份，更新 Steam 并检查，几分钟后回来。", busy: "已有 Steam 任务在进行。" },
+    ja: { title: "Steam のチャンネル", stable: "安定版", beta: "ベータ", other: "その他", current: "現在", recommended: "おすすめ", notRecommended: "非推奨：Core はこのベータを Decky で確認していません", switchTo: "{c}に切り替え", confirm: "もう一度押すと切り替えます。Core は先に Steam のコピーを保存し、チェックに失敗したら元に戻します。", confirmNot: "非推奨：Core はこのベータを Decky で確認していません。それでも切り替えるにはもう一度押してください。Core は先にコピーを保存します。", again: "最終確認：もう一度押すと切り替えます。", started: "切り替え中：Core はコピーを保存し、Steam を更新して確認します。数分で戻ります。", busy: "Steam の処理がすでに実行中です。" },
+    ko: { title: "Steam 채널", stable: "안정", beta: "베타", other: "기타", current: "현재", recommended: "권장", notRecommended: "권장하지 않음: Core가 이 베타를 Decky와 확인하지 않았습니다", switchTo: "{c}(으)로 전환", confirm: "전환하려면 다시 누르세요. Core가 먼저 Steam 사본을 저장하고 확인에 실패하면 되돌립니다.", confirmNot: "권장하지 않음: Core가 이 베타를 Decky와 확인하지 않았습니다. 그래도 전환하려면 다시 누르세요. Core가 먼저 사본을 저장합니다.", again: "마지막 확인: 전환하려면 한 번 더 누르세요.", started: "전환 중: Core가 사본을 저장하고 Steam을 업데이트한 뒤 확인합니다. 몇 분 뒤 돌아옵니다.", busy: "이미 Steam 작업이 진행 중입니다." },
+    hi: { title: "Steam चैनल", stable: "स्थिर", beta: "बीटा", other: "अन्य", current: "मौजूदा", recommended: "अनुशंसित", notRecommended: "अनुशंसित नहीं: Core ने इस बीटा को Decky के साथ नहीं जाँचा है", switchTo: "{c} पर जाएँ", confirm: "बदलने के लिए दोबारा दबाएँ: Core पहले Steam की कॉपी सहेजता है और जाँच विफल हो तो वापस लौटता है।", confirmNot: "अनुशंसित नहीं: Core ने इस बीटा को Decky के साथ नहीं जाँचा है। फिर भी बदलने के लिए दोबारा दबाएँ; Core पहले कॉपी सहेजता है।", again: "आख़िरी पुष्टि: बदलने के लिए एक बार और दबाएँ।", started: "बदल रहा है: Core कॉपी सहेजता है, Steam अपडेट करता है और जाँचता है। कुछ मिनट में लौटेगा।", busy: "एक Steam काम पहले से चल रहा है।" },
+    ru: { title: "Канал Steam", stable: "Стабильный", beta: "Бета", other: "Другой", current: "Текущий", recommended: "Рекомендуется", notRecommended: "Не рекомендуется: Core не проверял эту бету с Decky", switchTo: "Перейти на {c}", confirm: "Нажмите ещё раз, чтобы перейти: Core сначала сохранит копию Steam и вернёт её, если проверка не пройдёт.", confirmNot: "Не рекомендуется: Core не проверял эту бету с Decky. Нажмите ещё раз, чтобы всё равно перейти; Core сначала сохранит копию.", again: "Последнее подтверждение: нажмите ещё раз, чтобы перейти.", started: "Переход: Core сохраняет копию, обновляет Steam и проверяет его. Через несколько минут.", busy: "Задача Steam уже выполняется." },
+};
+function steamChannelCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return copy$6[language === "ua" ? "uk" : language] ?? copy$6.en;
+}
+// What an option's line says: its name, "Current", and Core's recommendation.
+function channelOptionLine(option, locale) {
+    const text = steamChannelCopy(locale);
+    return [text[option.id], option.current ? text.current : "", option.recommended ? text.recommended : text.notRecommended].filter(Boolean).join(" · ");
+}
+// The message for the agent's answer to a switch: a confirmation to ask for, the job started, or busy.
+function channelAnswer(answer, locale) {
+    const text = steamChannelCopy(locale);
+    switch (answer?.confirm) {
+        case "confirm": return { message: text.confirm, confirm: true };
+        case "not-recommended": return { message: text.confirmNot, confirm: true };
+        case "not-recommended-again": return { message: text.again, confirm: true };
+        case "already": return { message: "", confirm: false };
+    }
+    if (answer?.ok === true)
+        return { message: text.started, confirm: false };
+    return { message: text.busy, confirm: false };
+}
+function SteamChannelCard({ locale }) {
+    const [state, setState] = _global_SP_REACT.useState();
+    const [pending, setPending] = _global_SP_REACT.useState();
+    const [message, setMessage] = _global_SP_REACT.useState();
+    const [busy, setBusy] = _global_SP_REACT.useState(false);
+    const text = steamChannelCopy(locale);
+    _global_SP_REACT.useEffect(() => {
+        let alive = true;
+        const load = () => { call("core_steam_channel").then(value => { if (alive)
+            setState(value); }).catch(() => undefined); };
+        load();
+        const timer = window.setInterval(load, 60000);
+        return () => { alive = false; window.clearInterval(timer); };
+    }, []);
+    if (!state?.current || !Array.isArray(state.options))
+        return null;
+    const press = async (target) => {
+        const confirmations = pending?.target === target ? pending.confirmations : 0;
+        setBusy(true);
+        try {
+            const result = channelAnswer(await call("core_steam_channel_set", target, confirmations), locale);
+            setMessage(result.message || undefined);
+            setPending(result.confirm ? { target, confirmations: Math.min(confirmations + 1, 2) } : undefined);
+        }
+        catch {
+            setMessage(text.busy);
+        }
+        finally {
+            setBusy(false);
+        }
+    };
+    const currentName = state.current === "other" ? `${text.other}${state.branch ? ` (${state.branch})` : ""}` : text[state.current];
+    return (SP_JSX.jsxs(PanelSection$8, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx("div", { className: "ph-channel-line", style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${CORE.gunmetalRaised}` }, children: message ?? `${text.current}: ${currentName}` }) }), state.options.map(option => (SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx(ButtonItem$4, { layout: "below", disabled: busy || state.busy === true || option.current, onClick: () => press(option.id), description: channelOptionLine(option, locale), children: option.current ? text[option.id] : text.switchTo.replace("{c}", text[option.id]) }) }, option.id)))] }));
 }
 
 // Eternal Core: the Health section of Quick Access > Core. One line for the whole setup, then a
@@ -69404,6 +69515,58 @@ function widenQamPlaceholder(holder, edits, extra = CORE_QAM_EXTRA_PX) {
     }
     return "widened";
 }
+// 3.3.13 (item 26): wrap-around up and down on Quick Access's rail and in the Steam menu (Big Picture's and a game's
+// collapsed one): down on the last item goes to the first, up on the first to the last. Everywhere else Steam's own
+// navigation stands. A move is a DOM focus() on Steam's own Focusable after preventDefault / stopPropagation, the same
+// as the rail's left and right above (Steam follows DOM focus), so nothing is remounted and focus never leaves the list.
+const DIR_UP = 9;
+const DIR_DOWN = 10;
+function wrapIndex(index, count, button) {
+    if (count < 2 || index < 0 || index >= count)
+        return undefined;
+    if (button === DIR_DOWN && index === count - 1)
+        return 0;
+    if (button === DIR_UP && index === 0)
+        return count - 1;
+    return undefined;
+}
+function installWrapNav(doc, lists) {
+    const handler = (event) => {
+        try {
+            const button = event?.detail?.button;
+            if (button !== DIR_UP && button !== DIR_DOWN)
+                return;
+            const focused = doc.activeElement ?? event.target;
+            for (const { list, item } of lists()) {
+                if (!list || !item)
+                    continue;
+                const container = focused?.closest?.(list);
+                if (!container)
+                    continue;
+                const items = Array.from(container.querySelectorAll(item)).filter(node => visible(rectOf(node)));
+                const index = items.findIndex(node => node === focused || node.contains?.(focused));
+                const next = wrapIndex(index, items.length, button);
+                if (next === undefined)
+                    return;
+                event.preventDefault?.();
+                event.stopPropagation?.();
+                items[next]?.focus?.();
+                return;
+            }
+        }
+        catch { /* Steam's own navigation stands. */ }
+    };
+    try {
+        doc.addEventListener("vgp_onbuttondown", handler, true);
+    }
+    catch {
+        return () => { };
+    }
+    return () => { try {
+        doc.removeEventListener("vgp_onbuttondown", handler, true);
+    }
+    catch { /* Gone with its window. */ } };
+}
 
 // Eternal Core 3.3.12: Steam's own updater controls are hidden from Settings > System while Core UI is on (CORE-UI.md,
 // "3.3.12"). Steam's "Check For Updates" button and its client beta / channel picker start Steam's updater directly,
@@ -70086,6 +70249,21 @@ function createCoreUi(deps) {
         }
         catch { /* Steam's own scrolling stands. */ }
     }
+    // 3.3.13 (item 26): wrap-around up / down on Quick Access's rail and in the Steam menu (coreQamRail.ts, installWrapNav).
+    const wrapWatch = new Map();
+    function watchWrap(doc) {
+        if (wrapWatch.has(doc))
+            return;
+        try {
+            wrapWatch.set(doc, installWrapNav(doc, () => {
+                const dom = sheet?.dom ?? {};
+                return [{ list: dom.qamRail, item: dom.qamTab }, { list: dom.menu, item: dom.menuItem }];
+            }));
+        }
+        catch {
+            wrapWatch.set(doc, () => { });
+        }
+    }
     function watchQamRail(doc) {
         if (railWatch.has(doc))
             return;
@@ -70666,6 +70844,11 @@ function createCoreUi(deps) {
                 stop();
                 railWatch.delete(doc);
             }
+        for (const [doc, stop] of wrapWatch)
+            if (!docs.includes(doc)) {
+                stop();
+                wrapWatch.delete(doc);
+            }
         for (const [doc, stop] of homeWatch)
             if (!docs.includes(doc)) {
                 try {
@@ -70737,6 +70920,7 @@ function createCoreUi(deps) {
                 markWide(doc, dom, screenWidth);
                 fallbackLook(doc, route, screenWidth);
                 watchQamRail(doc);
+                watchWrap(doc);
                 reserveLogo(doc, dom);
                 try {
                     deps.decorate?.(doc, dom);
@@ -70823,6 +71007,9 @@ function createCoreUi(deps) {
         for (const stop of railWatch.values())
             stop();
         railWatch.clear();
+        for (const stop of wrapWatch.values())
+            stop();
+        wrapWatch.clear();
         for (const stop of homeWatch.values()) {
             try {
                 stop();
@@ -71676,8 +71863,8 @@ function setFavoriteApp(store, collection, overview, favorite) {
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 const CORE_PLAYBAR_LAYOUT = Object.freeze({
     version: 1,
-    play: Object.freeze({ minWidthPx: 140, maxWidthPx: 180, paddingXPx: 24, heightPx: 48, background: "#D7263D", color: "#FFFFFF", radiusPx: 0, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
-    stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), boxes: false, dividers: false }),
+    play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#D7263D", color: "#FFFFFF", radiusPx: 0, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
+    stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
     icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#C9D1D9", focus: "gunmetal #1A1D21 fill and the lift, no outline" }),
     gapPx: 28,
 });
@@ -71704,6 +71891,21 @@ function innermost(fn) {
     }
     return current;
 }
+// 3.3.13 (item 24): a YouTube walkthrough search for a game, opened in Steam's own browser (the overlay's in a game).
+// Only the game's title (and, for a ROM, its platform) goes into the URL: never anything about the user.
+function walkthroughUrl(title, platform) {
+    const clean = (value) => String(value ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+    const name = clean(title);
+    if (!name)
+        return undefined;
+    const words = [name, clean(platform), "walkthrough"].filter(Boolean).join(" ");
+    return `https://www.youtube.com/results?search_query=${encodeURIComponent(words)}`;
+}
+// 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.
+const CORE_PLAY_BAR = Object.freeze({
+    playMinWidth: CORE_PLAYBAR_LAYOUT.play.minWidthPx, playMaxWidth: CORE_PLAYBAR_LAYOUT.play.maxWidthPx, playHeight: CORE_PLAYBAR_LAYOUT.play.heightPx,
+    statSeparator: CORE_PLAYBAR_LAYOUT.stats.separator, iconsAtEnd: CORE_PLAYBAR_LAYOUT.icons.align === "end",
+});
 
 const { Focusable: Focusable$2, DialogButton: DialogButton$1 } = CompatUI;
 const host$1 = () => (typeof window === "undefined" ? {} : window);
@@ -71999,14 +72201,29 @@ function registerRomCard() {
         unregister = undefined;
     };
 }
+// 3.3.13 (item 24): opens the walkthrough search in Steam's own browser (Big Picture's, or the overlay's in a game).
+function openWalkthrough(title, platform) {
+    const url = walkthroughUrl(title, platform);
+    if (!url)
+        return false;
+    try {
+        CompatUI.Navigation?.NavigateToExternalWeb?.(url);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
 // What another plugin (The Collector) can use to draw the same game view: the five tab names, where each ROM part goes,
 // Core's How long to beat card and Favorite star (React components; same React as Steam's), and the lookup itself.
 function publishGameView() {
     try {
         host$1()[Symbol.for("core.gameView")] = Object.freeze({
-            version: 1, tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT,
+            version: 1, tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,
             HowLongToBeat: CoreHltbCard, FavoriteButton: CoreFavoriteButton,
             lookup: (game) => hltbClient().lookup(game),
+            // 3.3.13 (item 24): a YouTube walkthrough search in Steam's browser; The Collector passes the ROM's platform.
+            openWalkthrough,
         });
     }
     catch { /* Optional. */ }
@@ -72151,6 +72368,173 @@ function installConfiguratorReturn(host, note, every = 400) {
         }, 250);
     }, every);
     return () => host.clearInterval(timer);
+}
+
+// Eternal Core 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring, like the Core logo's.
+// The ring says three things, all on Steam's documents' <html> (the stylesheet draws them, coreUiStyles.ts
+// "avatar-ring"):
+// - data-core-dl + --core-dl (0..100): a crimson arc that fills with the active Steam download's progress, only while
+//   something downloads (SteamClient.Downloads.RegisterForDownloadOverview, at most one write a second);
+// - data-core-listening: a soft crimson glow while Jarvis listens or answers (Core's own orb state);
+// - --core-event-ring: the colour hook for Canon Events (docs/eternal/CORE-EVENTS.md); gunmetal unless an event sets it.
+// And data-core-battery-low: a small crimson pip under the avatar when a controller's battery is low (Steam's controller
+// list; hidden when the level is unknown). No outline ring; the avatar's focus stays the top bar's (a lift).
+const AVATAR_DL_ATTRIBUTE = "data-core-dl";
+const AVATAR_DL_VAR = "--core-dl";
+const AVATAR_LISTENING_ATTRIBUTE = "data-core-listening";
+const AVATAR_BATTERY_ATTRIBUTE = "data-core-battery-low";
+const BATTERY_LOW_PERCENT = 20;
+const num = (value) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
+// The active download's progress (0..100), or undefined when nothing downloads (paused, done, or no total).
+function downloadProgress(overview) {
+    if (!overview || overview.paused === true || overview.update_is_paused === true)
+        return undefined;
+    const done = num(overview.update_bytes_downloaded ?? overview.bytes_downloaded);
+    const total = num(overview.update_bytes_to_download ?? overview.bytes_to_download);
+    const app = num(overview.update_appid ?? overview.appid);
+    if (!app || !total || total <= 0 || done === undefined)
+        return undefined;
+    const percent = Math.max(0, Math.min(100, Math.floor((done / total) * 100)));
+    return percent >= 100 ? undefined : percent;
+}
+// A controller's battery level as a percentage, or undefined when Steam does not say.
+function batteryPercent(controller) {
+    for (const key of ["nBatteryLevel", "batteryLevel", "battery_level", "flBatteryLevel", "nBatteryPercent"]) {
+        const value = num(controller?.[key]);
+        if (value === undefined || value < 0)
+            continue;
+        return value <= 1 && key.startsWith("fl") ? value * 100 : value;
+    }
+    return undefined;
+}
+// Whether any connected controller with a known level is low. Unknown everywhere: false (the pip stays hidden).
+function batteryLow(controllers) {
+    const list = Array.isArray(controllers) ? controllers : controllers && typeof controllers.values === "function" ? Array.from(controllers.values()) : [];
+    return list.some(controller => { const level = batteryPercent(controller); return level !== undefined && level <= BATTERY_LOW_PERCENT; });
+}
+// The download arc: Core's own svg inside Steam's avatar holder (not focusable, never in Steam's navigation), a crimson
+// circle stroke whose length is the progress. Removed when nothing downloads.
+const AVATAR_ARC_ATTRIBUTE = "data-core-avatar-arc";
+function arcDash(progress) {
+    return progress === undefined ? undefined : `${Math.max(0, Math.min(100, Math.round(progress)))} 100`;
+}
+function drawArc(root, progress) {
+    const holder = root?.ownerDocument?.querySelector?.(".avatarHolder") ?? root?.querySelector?.(".avatarHolder");
+    if (!holder)
+        return;
+    let svg = holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`);
+    const dash = arcDash(progress);
+    if (!dash) {
+        svg?.remove?.();
+        return;
+    }
+    if (!svg) {
+        const doc = holder.ownerDocument;
+        svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute(AVATAR_ARC_ATTRIBUTE, "1");
+        svg.setAttribute("viewBox", "0 0 36 36");
+        svg.setAttribute("aria-hidden", "true");
+        const circle = doc.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", "18");
+        circle.setAttribute("cy", "18");
+        circle.setAttribute("r", "17");
+        circle.setAttribute("fill", "none");
+        circle.setAttribute("stroke", "#D7263D");
+        circle.setAttribute("stroke-width", "2");
+        circle.setAttribute("pathLength", "100");
+        circle.setAttribute("transform", "rotate(-90 18 18)");
+        svg.appendChild(circle);
+        holder.appendChild(svg);
+    }
+    const circle = svg.firstChild;
+    if (circle?.getAttribute?.("stroke-dasharray") !== dash)
+        circle?.setAttribute?.("stroke-dasharray", dash);
+}
+const each = (docs, run) => { let list = []; try {
+    list = docs();
+}
+catch {
+    list = [];
+} for (const doc of list) {
+    try {
+        run(doc.documentElement);
+    }
+    catch { /* Next document. */ }
+} };
+const flag = (root, name, on) => { if (on) {
+    if (root.getAttribute(name) !== "1")
+        root.setAttribute(name, "1");
+}
+else if (root.hasAttribute(name))
+    root.removeAttribute(name); };
+// Wires the three states to Steam's documents. Each write happens only when its value changes.
+function installAvatarRing(host, docs, listening, subscribeListening) {
+    let progress, lastWrite = 0, low = false, heard = false;
+    const paint = () => each(docs, root => {
+        flag(root, AVATAR_DL_ATTRIBUTE, progress !== undefined);
+        drawArc(root, progress);
+        if (progress !== undefined)
+            root.style.setProperty(AVATAR_DL_VAR, String(progress));
+        else
+            root.style.removeProperty(AVATAR_DL_VAR);
+        flag(root, AVATAR_LISTENING_ATTRIBUTE, heard);
+        flag(root, AVATAR_BATTERY_ATTRIBUTE, low);
+    });
+    const stops = [];
+    try {
+        const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview) => {
+            const next = downloadProgress(overview);
+            const now = Date.now();
+            if (next === progress || (next !== undefined && progress !== undefined && now - lastWrite < 1000))
+                return;
+            progress = next;
+            lastWrite = now;
+            paint();
+        });
+        if (handle?.unregister)
+            stops.push(() => handle.unregister());
+    }
+    catch { /* No download progress on this client. */ }
+    try {
+        const handle = host?.SteamClient?.Input?.RegisterForControllerListChanges?.((controllers) => {
+            const next = batteryLow(controllers);
+            if (next !== low) {
+                low = next;
+                paint();
+            }
+        });
+        if (handle?.unregister)
+            stops.push(() => handle.unregister());
+    }
+    catch { /* No controller list on this client. */ }
+    const hear = () => { let next = false; try {
+        next = listening();
+    }
+    catch {
+        next = false;
+    } if (next !== heard) {
+        heard = next;
+        paint();
+    } };
+    const timer = host.setInterval?.(hear, 1000);
+    hear();
+    paint();
+    return () => {
+        for (const stop of stops) {
+            try {
+                stop();
+            }
+            catch { /* Gone. */ }
+        }
+        try {
+            host.clearInterval?.(timer);
+        }
+        catch { /* Gone. */ }
+        progress = undefined;
+        heard = false;
+        low = false;
+        paint();
+    };
 }
 
 // Eternal Core 3.3.12 (second pass, the Notifications board): a toast never shows a raw error, only a short human line.
@@ -73377,7 +73761,7 @@ function Content({ origin = "decky" }) {
     return (SP_JSX.jsx(SP_JSX.Fragment, { children: SP_JSX.jsx(ControlCenter, { locale: locale, origin: origin, homeTitle: local.controlCentre, gameAppId: gameAppId, gamingMode: status?.currentMode === "Gaming", downloads: SP_JSX.jsx(StoreDownloadsQam, { locale: locale }), frameTiming: origin === "qam" && status && gameAppId !== 0 ? SP_JSX.jsx(GameFrameTiming, { appId: gameAppId, locale: locale }, gameAppId) : null, 
             // 3.3.12 (second pass, the QAMCore board): Voice and Home Assistant are sections of their own, Steam updates sit
             // under Quick > Power; Core UI's switch is in Look only (it was also here).
-            voice: status ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(VoiceSection, { locale: locale }), status && origin !== "qam" && SP_JSX.jsx(JarvisSection, { locale: locale })] }) : null, homeAssistant: status ? SP_JSX.jsx(AutomationsSection, { locale: locale }) : null, steamUpdates: status ? SP_JSX.jsx(SteamUpdateCard, { locale: locale }) : null, session: SP_JSX.jsxs(SP_JSX.Fragment, { children: [status && SP_JSX.jsx(StreamSection, { locale: locale }), status && SP_JSX.jsx(SwipeTypingSection, { locale: locale }), status && SP_JSX.jsx(UpdateNightCard, { locale: locale }), status && SP_JSX.jsx(ControlsSection, { locale: locale }), status && SP_JSX.jsx(HealthSection, { locale: locale }), !status && SP_JSX.jsx(PanelSection, { children: SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsxs("div", { role: "status", style: { margin: "8px 0 16px", padding: "16px", borderRadius: 10,
+            voice: status ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(VoiceSection, { locale: locale }), status && origin !== "qam" && SP_JSX.jsx(JarvisSection, { locale: locale })] }) : null, homeAssistant: status ? SP_JSX.jsx(AutomationsSection, { locale: locale }) : null, steamUpdates: status ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SteamUpdateCard, { locale: locale }), SP_JSX.jsx(SteamChannelCard, { locale: locale })] }) : null, session: SP_JSX.jsxs(SP_JSX.Fragment, { children: [status && SP_JSX.jsx(StreamSection, { locale: locale }), status && SP_JSX.jsx(SwipeTypingSection, { locale: locale }), status && SP_JSX.jsx(UpdateNightCard, { locale: locale }), status && SP_JSX.jsx(ControlsSection, { locale: locale }), status && SP_JSX.jsx(HealthSection, { locale: locale }), !status && SP_JSX.jsx(PanelSection, { children: SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsxs("div", { role: "status", style: { margin: "8px 0 16px", padding: "16px", borderRadius: 10,
                                     background: CORE.gunmetal, border: `1px solid ${CORE.gunmetalRaised}`, borderLeft: `3px solid ${CORE.warning}` }, children: [SP_JSX.jsx("div", { style: { fontSize: 16, fontWeight: 650, marginBottom: 8 }, children: optional.Title }), SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, opacity: .8 }, children: optional.AgentRequired })] }) }) }), SP_JSX.jsxs(PanelSection, { children: [SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsx(ButtonItem, { disabled: !dashboardEnabled || !status, bottomSeparator: "none", layout: "below", onClick: () => openDashboard(), children: "Core Dashboard" }) }), SP_JSX.jsxs(PanelSectionRow, { children: [SP_JSX.jsx("style", { children: `
             @keyframes phShortcutPulse { 0%,100% { opacity:.62; transform:scale(.96); } 50% { opacity:1; transform:scale(1); } }
             @keyframes phShortcutTravel { 0%,100% { transform:translateX(-3px); opacity:.35; } 50% { transform:translateX(3px); opacity:1; } }
@@ -73542,6 +73926,8 @@ var index = definePlugin(() => {
     const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
     // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
     const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
+    // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
+    const stopAvatarRing = installOptionalHook("Avatar ring", () => installAvatarRing(window, () => steamUiDocuments(window, CompatUI.Router), () => !!jarvisLive?.snapshot()?.listening || jarvisLive?.snapshot()?.working === true));
     const stopUpdateNotice = installOptionalHook("Update notice", () => installPlayhubUpdateNotice({
         main: () => {
             const steam = window.SteamUIStore;
@@ -73832,7 +74218,7 @@ var index = definePlugin(() => {
         icon: SP_JSX.jsx(PlayhubIcon, {}),
         onDismount() {
             const cleanups = [
-                stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopStoreLibrary,
+                stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary,
                 stopUpdateNotice,
                 stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery,

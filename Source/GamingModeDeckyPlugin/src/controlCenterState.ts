@@ -67,7 +67,7 @@ export function normalizeControlPreferences(value: any): ControlPreferences {
   const eligible = (id: ControlTab) => valid(id);
   if (order.every(id => !eligible(id) || hidden.includes(id))) hidden.splice(hidden.indexOf("home"), 1);
   const active = valid(value?.active) && eligible(value.active) && !hidden.includes(value.active) ? value.active : order.find(id => eligible(id) && !hidden.includes(id))!;
-  const dateFormats = ["auto", "dd_mm_yyyy", "dd_mm_yy", "yyyy_mm_dd", "dd_month_yyyy", "weekday_dd_month", "weekday_short_dd_month", "month_dd_yyyy", "month_short_dd_yyyy", "iso"];
+  const dateFormats = ["auto", "dd_mm_yyyy", "dd_mm_yy", "yyyy_mm_dd", "dd_month_yyyy", "weekday_dd_month", "weekday_short_dd_month", "month_dd_yyyy", "month_short_dd_yyyy", "iso", "short_numeric"];
   const topbarDateFormat = dateFormats.includes(value?.topbarDateFormat) ? value.topbarDateFormat : "auto";
   return { order, hidden, active, deckyHostEnabled, topbarDateEnabled: value?.topbarDateEnabled !== false, topbarDateFormat, topbarClockLeft: value?.topbarClockLeft === true, expandedSections: migrateToOneList(value, normalizeExpandedSections(value?.expandedSections)), layout: ONE_LIST_LAYOUT, collapsed: [...new Set<string>((Array.isArray(value?.collapsed) ? value.collapsed : []).filter((id: unknown) => typeof id === "string" && id.length < 80))] };
 }

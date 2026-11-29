@@ -320,7 +320,7 @@ test("14. Steam's game menu opens for a Steam game, a shortcut and a Call of Dut
 test("16. the play bar: compact Play, a quiet stats line, the icons at the far right; the rule is published for The Collector", () => {
   const css = part(styles.buildCoreUiCss({ appdetails: { AppDetailsContainer: "_AC", PlaySection: "_PS", ActionRow: "_AR", AppButtons: "_AB", ActionButtonAndStatusPanel: "_P" },
     playsection: { StatusAndStats: "_SS", CloudStatusLabel: "_CL" }, actionbutton: { PlayButtonContainer: "_PBC", PlayButton: "_PB" } }, {}).css, "game-actions");
-  assert.match(css, /min-width:140px !important;width:auto !important;max-width:180px !important;padding-left:24px !important;padding-right:24px !important;flex:0 0 auto/);
+  assert.match(css, /min-width:140px !important;width:auto !important;max-width:170px !important;padding-left:24px !important;padding-right:24px !important;flex:0 0 auto/);
   assert.match(css, /_SS\._SS:not\(#core-ui-boost\)\{display:flex !important;align-items:center !important;gap:24px !important;[^}]*color:#9AA4AE !important;font-size:14px/);
   assert.match(css, /_AB\._AB:not\(#core-ui-boost\)[^{]*\{margin-left:auto !important;flex:0 0 auto !important;display:flex !important;gap:8px !important;justify-content:flex-end/);
   assert.match(css, /\.core-favorite-btn\.core-favorite-btn\{order:-1 !important\}/, "the star leads the icon group");
@@ -330,7 +330,9 @@ test("16. the play bar: compact Play, a quiet stats line, the icons at the far r
   assert.deepEqual([L.play.minWidthPx, L.play.maxWidthPx, L.play.paddingXPx, L.play.heightPx, L.stats.gapPx, L.stats.fontPx, L.icons.sizePx, L.icons.glyphPx, L.icons.gapPx, L.gapPx],
     [P.playMinPx, P.playMaxPx, P.playPadPx, P.heightPx, P.statsGapPx, P.statsFontPx, P.iconPx, P.glyphPx, P.iconGapPx, P.barGapPx], "Steam's bar and The Collector's follow one rule");
   assert.equal(L.icons.order.join(","), "favorite,cloud,controller,settings");
-  assert.match(source("coreGamePage.tsx"), /playbar: CORE_PLAYBAR_LAYOUT,/);
+  assert.match(source("coreGamePage.tsx"), /playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,/);
+  assert.equal(JSON.stringify(view.CORE_PLAY_BAR), JSON.stringify({ playMinWidth: 140, playMaxWidth: 170, playHeight: 48, statSeparator: "\u00B7", iconsAtEnd: true }), "the names The Collector win.38 reads");
+  assert.match(css, /_SS\._SS:not\(#core-ui-boost\) > \* \+ \*::before[^{]*\{content:"\\00B7" !important;color:#9AA4AE/, "one line: playtime · last played · achievements");
 });
 
 // ---- 19. Plugin icons in the Steam menu ----
@@ -407,4 +409,126 @@ test("23. Steam's game-menu pages and Settings get the base look; plugin pages n
   assert.equal(dom.clearOpaqueLayers(host, view, { share: 0.08, attribute: "data-core-fallback-layer" }), 1);
   assert.equal(panel.getAttribute("data-core-fallback-layer"), "1");
   assert.equal(button.getAttribute("data-core-fallback-layer"), null);
+});
+
+// ---- 13. Steam's client channel in Quick Access ----
+
+test("13. Steam's channel beside the update card: Stable recommended, a beta not without evidence, switching through Core's gate", () => {
+  const card = load("SteamChannelCard.tsx");
+  assert.equal(card.steamChannelLanguages.length, 12);
+  for (const language of card.steamChannelLanguages) for (const key of Object.keys(card.steamChannelCopy("en"))) assert.ok(card.steamChannelCopy(language)[key], `${language}.${key}`);
+  assert.equal(card.channelOptionLine({ id: "stable", current: true, recommended: true }, "en"), "Stable · Current · Recommended");
+  assert.equal(card.channelOptionLine({ id: "beta", current: false, recommended: false }, "en"), "Beta · Not recommended: Core has not checked this beta with Decky");
+  assert.equal(card.channelAnswer({ ok: false, confirm: "not-recommended" }, "en").confirm, true);
+  assert.equal(card.channelAnswer({ ok: false, confirm: "not-recommended-again" }, "en").message, "Last confirmation: press once more to switch.");
+  assert.match(card.channelAnswer({ ok: true }, "en").message, /^Switching: Core saves a copy/);
+  assert.equal(card.channelAnswer({ ok: false, busy: true }, "en").message, "A Steam job is already running.");
+  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
+  assert.match(main, /async def core_steam_channel\(self\):/);
+  assert.match(main, /if target not in \("stable", "beta"\)/, "only the two channels reach the agent");
+  assert.equal(main, readFileSync(new URL("../../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/main.py", import.meta.url), "utf8"), "main.py mirrored");
+  assert.match(source("SteamChannelCard.tsx"), /call<\[string, number\], any>\("core_steam_channel_set", target, confirmations\)/);
+  assert.match(source("index.tsx"), /<SteamChannelCard locale=\{locale\} \/>/);
+  assert.match(part(styles.buildCoreUiCss({ footer: { BasicFooter: "_F", Opaque: "_O" } }, {}).css, "steam-updater-hidden"), /\[data-core-steam-updater\]\{display:none/, "Steam's own picker stays hidden");
+});
+
+// ---- 11. The avatar ring ----
+
+test("11. the avatar's ring: the download arc, Jarvis's glow, the event hook and the low-battery pip", () => {
+  const ring = load("coreAvatarRing.ts");
+  assert.equal(ring.downloadProgress({ update_appid: 620, update_bytes_downloaded: 250, update_bytes_to_download: 1000 }), 25);
+  assert.equal(ring.downloadProgress({ update_appid: 620, update_bytes_downloaded: 250, update_bytes_to_download: 1000, paused: true }), undefined, "paused: no arc");
+  assert.equal(ring.downloadProgress({ update_appid: 0 }), undefined, "nothing downloading");
+  assert.equal(ring.downloadProgress({ update_appid: 620, update_bytes_downloaded: 1000, update_bytes_to_download: 1000 }), undefined, "done");
+  assert.equal(ring.batteryLow([{ nBatteryLevel: 80 }, { nBatteryLevel: 15 }]), true);
+  assert.equal(ring.batteryLow([{ flBatteryLevel: 0.1 }]), true);
+  assert.equal(ring.batteryLow([{ nBatteryLevel: 50 }]), false);
+  assert.equal(ring.batteryLow([{ eControllerType: 2 }]), false, "unknown level: no pip");
+  // The installer writes only on change, and only these attributes.
+  const root = { attrs: new Map(), style: new Map(), getAttribute(n) { return this.attrs.get(n) ?? null; }, setAttribute(n, v) { this.attrs.set(n, v); }, hasAttribute(n) { return this.attrs.has(n); },
+    removeAttribute(n) { this.attrs.delete(n); } };
+  root.style = { values: new Map(), setProperty(k, v) { this.values.set(k, v); }, removeProperty(k) { this.values.delete(k); } };
+  let overview, list, listening = false;
+  const host = { setInterval: () => 1, clearInterval: () => {}, SteamClient: { Downloads: { RegisterForDownloadOverview: cb => { overview = cb; return { unregister() {} }; } },
+    Input: { RegisterForControllerListChanges: cb => { list = cb; return { unregister() {} }; } } } };
+  const stop = ring.installAvatarRing(host, () => [{ documentElement: root }], () => listening);
+  overview({ update_appid: 620, update_bytes_downloaded: 1, update_bytes_to_download: 2 });
+  assert.equal(root.getAttribute("data-core-dl"), "1"); assert.equal(root.style.values.get("--core-dl"), "50");
+  list([{ nBatteryLevel: 5 }]);
+  assert.equal(root.getAttribute("data-core-battery-low"), "1");
+  stop();
+  assert.equal(root.hasAttribute("data-core-dl"), false); assert.equal(root.hasAttribute("data-core-battery-low"), false);
+  const css = part(styles.buildCoreUiCss({ header: { Header: "_H", HeaderOpaque: "_HO" } }, {}).css, "avatar-ring");
+  assert.match(css, /_H\._H:not\(#core-ui-boost\) \.avatarHolder\{position:relative !important;border-radius:50% !important;outline:2px solid var\(--core-event-ring, #1A1D21\) !important/);
+  assert.match(css, /:where\(\[data-core-dl\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\) \[data-core-avatar-arc\]\{display:block/);
+  assert.doesNotMatch(css, /gradient/, "no gradients in Core's sheet");
+  assert.equal(ring.arcDash(37.4), "37 100"); assert.equal(ring.arcDash(undefined), undefined);
+  assert.match(css, /:where\(\[data-core-listening\] \._H/);
+  assert.match(css, /:where\(\[data-core-battery-low\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\)::before\{display:block/);
+  assert.match(css, /:where\(\[data-core-listening\] [^{]*\{outline-color:#D7263D !important;outline-width:3px/, "Jarvis listening: the ring turns crimson");
+});
+
+// ---- 15. The top bar's date ----
+
+test("15. the date is the short numeric month and day in the locale's order, smaller and grey after a thin dot", () => {
+  const date = load("topbarDateLocale.ts");
+  const options = date.topbarDateOptions("en", new Date(2026, 10, 29));
+  assert.equal(options[0].data, "auto");
+  assert.match(options[0].label, /\(11\/29\)$/, "automatic: 11/29 in en-US");
+  assert.equal(options.find(option => option.data === "short_numeric").label, "11/29");
+  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
+  assert.match(main, /short_numeric: \{month:'numeric',day:'numeric'\}, auto: \{month:'numeric',day:'numeric'\}/);
+  assert.match(main, /"iso", "short_numeric"\)/);
+  assert.match(main, /font-size:\.85em;line-height:inherit;color:#9AA4AE;/);
+  assert.match(main, /::before\{content:"\\\\00B7";margin-right:\.4em;\}/);
+  assert.match(main, /"group\/voice", "group\/home-assistant", "group\/power"\)/, "the groups' open state is saved");
+  assert.ok(load("controlCenterState.ts").normalizeControlPreferences({ topbarDateFormat: "short_numeric" }).topbarDateFormat === "short_numeric");
+  assert.equal(load("controlCenterState.ts").normalizeControlPreferences({ topbarDateFormat: "dd_mm_yyyy" }).topbarDateFormat, "dd_mm_yyyy", "an explicit choice stays");
+});
+
+// ---- 24, 25, 26, 27 ----
+
+test("24. the walkthrough search carries only the game's title (and a ROM's platform)", () => {
+  const view = load("coreGameView.ts");
+  assert.equal(view.walkthroughUrl("Persona 3 Reload"), "https://www.youtube.com/results?search_query=Persona%203%20Reload%20walkthrough");
+  assert.equal(view.walkthroughUrl("Michael Jackson: The Experience", "Wii"), "https://www.youtube.com/results?search_query=Michael%20Jackson%3A%20The%20Experience%20Wii%20walkthrough");
+  assert.equal(view.walkthroughUrl("  "), undefined);
+  assert.match(source("coreGamePage.tsx"), /openWalkthrough,/, "published in core.gameView for The Collector");
+});
+
+test("25. Core's rail mark has a crimson arc and centre, white elsewhere", () => {
+  const icon = source("PlayhubIcon.tsx");
+  assert.match(icon, /data-core-mark-accent="arc"/); assert.match(icon, /data-core-mark-accent="dot"/);
+  assert.match(icon, /CORE_MARK_CRIMSON = "#D7263D"/);
+});
+
+test("26. up and down wrap on Quick Access's rail and in the Steam menu", () => {
+  const rail = load("coreQamRail.ts");
+  assert.equal(rail.wrapIndex(5, 6, rail.DIR_DOWN), 0);
+  assert.equal(rail.wrapIndex(0, 6, rail.DIR_UP), 5);
+  assert.equal(rail.wrapIndex(2, 6, rail.DIR_DOWN), undefined, "inside the list: Steam's own move");
+  assert.equal(rail.wrapIndex(0, 1, rail.DIR_UP), undefined);
+  assert.equal(rail.wrapIndex(-1, 6, rail.DIR_UP), undefined, "focus not in the list");
+  // The listener: down on the last item focuses the first, and Steam's own move is stopped.
+  const listeners = [];
+  const node = name => ({ name, focused: 0, focus() { this.focused++; }, contains(other) { return other === this; }, getBoundingClientRect: () => ({ left: 0, right: 10, top: 0, bottom: 10, width: 10, height: 10 }) });
+  const items = [node("a"), node("b"), node("c")];
+  const container = { querySelectorAll: () => items };
+  for (const item of items) item.closest = sel => (sel === "._list" ? container : null);
+  const doc = { activeElement: items[2], addEventListener: (type, fn) => listeners.push(fn), removeEventListener() {} };
+  rail.installWrapNav(doc, () => [{ list: "._list", item: "._item" }]);
+  let stopped = 0;
+  listeners[0]({ detail: { button: rail.DIR_DOWN }, preventDefault() { stopped++; }, stopPropagation() {} });
+  assert.equal(items[0].focused, 1); assert.equal(stopped, 1);
+  doc.activeElement = items[1];
+  listeners[0]({ detail: { button: rail.DIR_DOWN }, preventDefault() { stopped++; }, stopPropagation() {} });
+  assert.equal(stopped, 1, "the middle: Steam moves");
+  assert.match(source("coreUi.ts"), /\[\{ list: dom\.qamRail, item: dom\.qamTab \}, \{ list: dom\.menu, item: dom\.menuItem \}\]/);
+});
+
+test("27. the tab arrangement rows are square gunmetal rows with plain buttons and Core's focus", () => {
+  const css = load("QamSettings.tsx").QAM_ARRANGE_CSS;
+  assert.match(css, /\.core-arrange-card\{border-radius:0!important;background:#1A1D21!important/);
+  assert.match(css, /\.core-arrange-card \.DialogButton:is\(\.gpfocus,:focus-visible\)\{background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #D7263D!important;transform:translateY\(-2px\)\}/);
+  assert.match(source("QamShortcutsView.tsx"), /className: "core-arrange-card"/);
 });

@@ -281,7 +281,7 @@ test("styles: plain transparent icon buttons, Play without a ring (focus is a li
   assert.doesNotMatch(actions, /solid #FFFFFF/, "no white ring on Play");
   assert.match(actions, /\.gpfocus,:focus-visible,:focus\)\{outline:none !important;outline-offset:0 !important;box-shadow:none !important;filter:none !important;animation:none !important;transform:translateY\(-2px\) !important\}/);
   // 3.3.13: Play is compact (140 to 180 px), no longer a quarter of the screen (core3313.test.mjs).
-  assert.match(actions, /min-width:140px !important;width:auto !important;max-width:180px !important/);
+  assert.match(actions, /min-width:140px !important;width:auto !important;max-width:170px !important/);
   assert.match(actions, /\.core-favorite-btn\.core-favorite-btn/, "Core's star is one of the icons");
   assert.doesNotMatch(part(sheet.css, "game-playbar"), /#000000|solid #FFFFFF/);
   assert.doesNotMatch(part(sheet.css, "game-cloud"), /#000000/);
@@ -366,7 +366,7 @@ test("Quick Access > Core: nothing lost; every control of the old list has a pla
     assert.ok(index.includes(piece), piece);
   assert.match(index, /voice=\{status \? <>\{<VoiceSection/);
   assert.match(index, /homeAssistant=\{status \? <AutomationsSection/);
-  assert.match(index, /steamUpdates=\{status \? <SteamUpdateCard/);
+  assert.match(index, /steamUpdates=\{status \? <><SteamUpdateCard locale=\{locale\} \/><SteamChannelCard/, "3.3.13: Steam's channel beside the update card");
   const state = load("controlCenterState.ts");
   for (const id of ["performance-profile", "game-graphics", "group/voice", "group/home-assistant"]) assert.ok(state.CONTROL_SECTION_IDS.includes(id), id);
 });

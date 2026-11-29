@@ -1390,13 +1390,15 @@ function ActiveTabCard({ entry, index, total, runtime, onChooseIcon }) {
         h(
             "div",
             {
+                // 3.3.13 (item 27): a square gunmetal row (not a floating card); its buttons plain, Core's focus (QamSettings.tsx).
+                className: "core-arrange-card",
                 style: {
                     width: "100%",
                     maxWidth: "100%",
                     minWidth: 0,
-                    marginBottom: 12,
+                    marginBottom: 4,
                     padding: 10,
-                    borderRadius: 9,
+                    borderRadius: 0,
                     background: CORE.gunmetal,
                     boxSizing: "border-box",
                     overflow: "hidden"

@@ -10,6 +10,7 @@ static class Core3313Tests
 		StartupOrder(Check);
 		CurtainLift(Check);
 		TaskbarReason(Check);
+		SteamChannelChoice(Check);
 	}
 
 	static void StartupOrder(Action<bool, string> Check)
@@ -53,5 +54,35 @@ static class Core3313Tests
 		var policy = new WindowsKeyTapPolicy();
 		policy.Observe(WindowsKeyTapPolicy.VkLeftWindows, true, 100);
 		Check(policy.Observe(WindowsKeyTapPolicy.VkLeftWindows, false, 300) == WindowsKeyVerdict.TapToMenu, "taskbar: a tap is TapToMenu, never the hold that shows the taskbar");
+	}
+
+	static void SteamChannelChoice(Action<bool, string> Check)
+	{
+		Check(SteamChannelPolicy.Channel(null) == SteamChannel.Stable && SteamChannelPolicy.Channel("  ") == SteamChannel.Stable, "channel: no package\\beta file is Stable");
+		Check(SteamChannelPolicy.Channel("publicbeta") == SteamChannel.Beta && SteamChannelPolicy.Channel("some_branch") == SteamChannel.Other, "channel: publicbeta is Beta, another branch Other");
+		var options = SteamChannelPolicy.Options(SteamChannel.Stable);
+		Check(options[0].Id == "stable" && options[0].Recommended && options[0].Current, "channel: Stable recommended (the default)");
+		Check(options[1].Id == "beta" && !options[1].Recommended && options[1].Reason == "beta-unchecked", "channel: Beta not recommended without evidence");
+		Check(SteamChannelPolicy.Decide(SteamChannel.Stable, SteamChannel.Stable, 0) == SteamChannelAnswer.AlreadyThere, "switch: already there");
+		Check(SteamChannelPolicy.Decide(SteamChannel.Stable, SteamChannel.Beta, 0) == SteamChannelAnswer.ConfirmNotRecommended
+			&& SteamChannelPolicy.Decide(SteamChannel.Stable, SteamChannel.Beta, 1) == SteamChannelAnswer.ConfirmNotRecommendedAgain
+			&& SteamChannelPolicy.Decide(SteamChannel.Stable, SteamChannel.Beta, 2) == SteamChannelAnswer.Go, "switch: to Beta takes two confirmations");
+		Check(SteamChannelPolicy.Decide(SteamChannel.Beta, SteamChannel.Stable, 0) == SteamChannelAnswer.Confirm
+			&& SteamChannelPolicy.Decide(SteamChannel.Beta, SteamChannel.Stable, 1) == SteamChannelAnswer.Go, "switch: back to Stable takes one");
+		Check(SteamChannelPolicy.Decide(SteamChannel.Stable, SteamChannel.Beta, 1, betaChecked: true) == SteamChannelAnswer.Go, "switch: a checked beta takes one");
+		Check(SteamChannelPolicy.Decide(SteamChannel.Stable, SteamChannelPolicy.Parse("nightly"), 2) == SteamChannelAnswer.Unknown, "switch: only stable or beta");
+		Check(SteamChannelPolicy.FileContent(SteamChannel.Beta) == "publicbeta" && SteamChannelPolicy.FileContent(SteamChannel.Stable) is null, "switch: the channel file's content");
+		string root = Path.Combine(Path.GetTempPath(), "core3313-steam-" + Guid.NewGuid().ToString("N"));
+		try
+		{
+			Check(SteamChannelPolicy.Write(root, SteamChannel.Beta) && File.ReadAllText(Path.Combine(root, "package", "beta")) == "publicbeta", "switch: Beta writes package\\beta");
+			Check(SteamChannelPolicy.Write(root, SteamChannel.Stable) && !File.Exists(Path.Combine(root, "package", "beta")), "switch: Stable removes it");
+			Check(!SteamChannelPolicy.Write(root, SteamChannel.Other), "switch: never another branch");
+		}
+		finally { try { Directory.Delete(root, true); } catch { } }
+		// The backup keeps package\beta (only these folders are left out), so a rollback restores the old channel.
+		Check(!SteamClientBackup.ExcludedFolders.Contains("package"), "switch: the client backup includes the channel file");
+		string host = File.ReadAllText(Path.Combine("..", "GamingModeAgent", "GamingMode.Services", "MarkIIIHost.cs"));
+		Check(host.Contains("SteamUpdateJobAsync(false, false, cancellation, () => SteamChannelPolicy.Write(root, target))"), "switch: through the update job (backup, smoke test, rollback)");
 	}
 }

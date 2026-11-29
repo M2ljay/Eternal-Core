@@ -49,6 +49,7 @@ import { installAutoCompleted, isComplete, progressFrom, recentGames, settingsFr
 import { findModule, findExport, findClassModule, steamClientKind } from "./steamModules";
 import { UpdateNightCard } from "./UpdateNightCard";
 import { SteamUpdateCard } from "./SteamUpdateCard";
+import { SteamChannelCard } from "./SteamChannelCard";
 import { HealthSection } from "./HealthSection";
 import { VoiceSection } from "./VoiceSection";
 import { StreamSection } from "./StreamSection";
@@ -70,6 +71,7 @@ import { CoreCollectionPage } from "./coreCollectionPage";
 import { CORE_COLLECTION_ROUTE } from "./coreConsoles";
 import { coreNote, coreNotes } from "./coreNotes";
 import { installConfiguratorReturn } from "./coreConfiguratorReturn";
+import { installAvatarRing } from "./coreAvatarRing";
 import { STEAM_MENU_ITEMS_KEY } from "./StoreDigitalMenuRegistry";
 import { humanToastBody } from "./coreToasts";
 import { CORE_UI_STYLE_ID } from "./coreUiStyles";
@@ -1021,7 +1023,7 @@ function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
       // under Quick > Power; Core UI's switch is in Look only (it was also here).
       voice={status ? <>{<VoiceSection locale={locale} />}{status && origin !== "qam" && <JarvisSection locale={locale} />}</> : null}
       homeAssistant={status ? <AutomationsSection locale={locale} /> : null}
-      steamUpdates={status ? <SteamUpdateCard locale={locale} /> : null}
+      steamUpdates={status ? <><SteamUpdateCard locale={locale} /><SteamChannelCard locale={locale} /></> : null}
       session={<>
       {status && <StreamSection locale={locale} />}
       {status && <SwipeTypingSection locale={locale} />}
@@ -1269,6 +1271,8 @@ export default definePlugin(() => {
   const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
   // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
   const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
+  // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
+  const stopAvatarRing = installOptionalHook("Avatar ring", () => installAvatarRing(window, () => steamUiDocuments(window, (DFL as any).Router), () => !!jarvisLive?.snapshot()?.listening || jarvisLive?.snapshot()?.working === true));
   const stopUpdateNotice = installOptionalHook("Update notice", () => installPlayhubUpdateNotice({
     main: () => {
       const steam = (window as any).SteamUIStore;
@@ -1537,7 +1541,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
-        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopStoreLibrary,
+        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary,
         stopUpdateNotice,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,

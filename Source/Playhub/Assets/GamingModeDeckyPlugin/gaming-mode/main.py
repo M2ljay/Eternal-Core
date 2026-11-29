@@ -762,6 +762,16 @@ class Plugin(QuickSettingsPlugin):
             return {}
         return await asyncio.to_thread(self._agent_local, "POST", "/steam/update/now?confirm=" + str(confirm), timeout=20, maximum=4096)
 
+    # 3.3.13: Steam's client channel (src/SteamChannelCard.tsx, agent SteamChannel.cs): the channel and Core's
+    # recommendation; switching runs the same backup, smoke test and rollback as "Update Steam now".
+    async def core_steam_channel(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/steam/channel/state", timeout=4, maximum=4096)
+
+    async def core_steam_channel_set(self, target="", confirm=0):
+        if target not in ("stable", "beta") or isinstance(confirm, bool) or not isinstance(confirm, int) or confirm < 0 or confirm > 2:
+            return {}
+        return await asyncio.to_thread(self._agent_local, "POST", "/steam/channel/set?target=" + target + "&confirm=" + str(confirm), timeout=20, maximum=4096)
+
     # Core Health (src/HealthSection.tsx, agent MarkIIIHost.Health.cs). The agent may wait up to
     # 4 s for the home server's share, so these calls get a longer time box and a larger answer.
     async def core_health(self):
@@ -2823,13 +2833,15 @@ $result | ConvertTo-Json -Compress
         section_ids = ("topbar-date", "device", "device/details", "news", "daily-history", "measurement",
                        "display", "mixer", "devices", "power", "game", "shaders", "nvidia", "radeon", "lossless", "agent",
                        # 3.3.11: Quick Access > Core's groups (controlCenterState.ts, CORE_GROUPS).
-                       "group/sound", "group/display", "group/controller", "group/downloads", "group/look", "group/system")
+                       "group/sound", "group/display", "group/controller", "group/downloads", "group/look", "group/system",
+                       # 3.3.12's sections and groups (they were not saved), and 3.3.13's Power group.
+                       "performance-profile", "game-graphics", "group/voice", "group/home-assistant", "group/power")
         requested_sections = preferences.get("expandedSections", [])
         expanded_sections = set(x for x in requested_sections[:64] if isinstance(x, str)) if isinstance(requested_sections, list) else set()
         expanded_sections = [x for x in section_ids if x in expanded_sections]
         date_formats = ("auto", "dd_mm_yyyy", "dd_mm_yy", "yyyy_mm_dd", "dd_month_yyyy",
                         "weekday_dd_month", "weekday_short_dd_month", "month_dd_yyyy",
-                        "month_short_dd_yyyy", "iso")
+                        "month_short_dd_yyyy", "iso", "short_numeric")
         date_format = preferences.get("topbarDateFormat", "auto")
         if date_format not in date_formats:
             date_format = "auto"
@@ -2870,9 +2882,10 @@ function text() {
     dd_mm_yyyy: {day:'2-digit',month:'2-digit',year:'numeric'}, dd_mm_yy: {day:'2-digit',month:'2-digit',year:'2-digit'},
     yyyy_mm_dd: {year:'numeric',month:'2-digit',day:'2-digit'}, dd_month_yyyy: {day:'numeric',month:'long',year:'numeric'},
     weekday_dd_month: {weekday:'long',day:'numeric',month:'long'}, weekday_short_dd_month: {weekday:'short',day:'numeric',month:'short'},
+    short_numeric: {month:'numeric',day:'numeric'}, auto: {month:'numeric',day:'numeric'},
     month_dd_yyyy: {month:'long',day:'numeric',year:'numeric'}, month_short_dd_yyyy: {month:'short',day:'numeric',year:'numeric'}
   };
-  try { return new Intl.DateTimeFormat(navigator.language || undefined, formats[config.format] || formats.weekday_short_dd_month).formatToParts(d).map(p => p.type === 'weekday' || p.type === 'month' ? p.value.charAt(0).toLocaleUpperCase(navigator.language)+p.value.slice(1) : p.value).join(''); }
+  try { return new Intl.DateTimeFormat(navigator.language || undefined, formats[config.format] || formats.short_numeric).formatToParts(d).map(p => p.type === 'weekday' || p.type === 'month' ? p.value.charAt(0).toLocaleUpperCase(navigator.language)+p.value.slice(1) : p.value).join(''); }
   catch { return d.toLocaleDateString(); }
 }
 function ensure() {
@@ -2889,7 +2902,7 @@ function ensure() {
   let style = document.getElementById(config.style);
   if (!style) {
     style = document.createElement('style'); style.id = config.style;
-    style.textContent = '[data-playhub-clock-left]{order:-2!important;}#'+config.badge+'{display:inline-flex;align-items:baseline;margin-left:.55em;opacity:.9;white-space:nowrap;font:inherit;line-height:inherit;color:inherit;pointer-events:none;vertical-align:baseline;align-self:baseline;}#'+config.badge+':has(+#decky-weather-topbar-badge){margin-right:.34em;}';
+    style.textContent = '[data-playhub-clock-left]{order:-2!important;}#'+config.badge+'{display:inline-flex;align-items:baseline;margin-left:.4em;opacity:1;white-space:nowrap;font:inherit;font-size:.85em;line-height:inherit;color:#9AA4AE;pointer-events:none;vertical-align:baseline;align-self:baseline;}#'+config.badge+'::before{content:"\\00B7";margin-right:.4em;}#'+config.badge+':has(+#decky-weather-topbar-badge){margin-right:.34em;}';
     document.head.appendChild(style);
   }
   // Steam creates the QuickAccess BrowserView header only on AppRunning.
