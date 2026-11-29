@@ -43,15 +43,21 @@ export function pageForButton(current: HomePage, button: unknown): HomePage | un
 // proportions: the focused tile 29% of the height (about 219 px on the TV), the others 25%, sitting 2.6% above the
 // footer (28 px on the board). Games are portrait (2:3), consoles landscape (16:9). The focused tile lifts 10 px on the
 // board (7 px on the TV); the others are dimmed to 82%.
-// 3.3.11 (TV: screen two's tab names were cut off by the footer): screen one ends `tabsPx` above the footer, so on
-// screen one exactly screen two's tab names show, right above the footer. The row sits 1.6% above the tab names and is
-// slightly smaller (focused 27%, others 23.5%).
+// 3.3.11 (TV: screen two's tab names were cut off by the footer) ended screen one 100 px above the bottom and measured
+// the row from there, which put the row 212 px above the bottom on the TV (it was meant to be 112): too high.
+// 3.3.12: the row is back where 3.3.10 had it, at 3.3.10's size (2.6% above the 42 px footer, measured from the bottom of
+// the screen), and screen one ends only HOME_SCREEN_CUT_PX above the bottom: screen two's 58 px tab row then sits with its
+// middle on the footer band's middle, so the Favorites / Achievements / Club names show inside the footer band instead
+// of being cut off.
 export const HOME_ROW = {
-  gameFocusedVh: 27, gameVh: 23.5, consoleFocusedVh: 19.5, consoleVh: 16.5,
-  gapVw: 1.15, insetVw: 3.33, aboveFooterVh: 1.6, footerPx: 42, tabsPx: 58, liftPx: 7, dim: 0.82,
+  gameFocusedVh: 28.9, gameVh: 25.2, consoleFocusedVh: 20.8, consoleVh: 17.7,
+  gapVw: 1.15, insetVw: 3.33, aboveFooterVh: 2.6, footerPx: 42, tabsPx: 58, liftPx: 7, dim: 0.82,
 } as const;
-// Screen one's height is the screen less this (the footer and screen two's tab names).
-export const HOME_SCREEN_CUT_PX = HOME_ROW.footerPx + HOME_ROW.tabsPx;
+// Screen one's height is the screen less this: half the footer band and half screen two's tab row (50 px on the TV).
+export const HOME_SCREEN_CUT_PX = Math.round(HOME_ROW.footerPx / 2 + HOME_ROW.tabsPx / 2);
+// The row's bottom inside screen one (whose bottom is HOME_SCREEN_CUT_PX above the screen's): the footer and the 2.6% gap,
+// from the bottom of the screen.
+export const HOME_ROW_BOTTOM_CSS = `calc(${HOME_ROW.footerPx - HOME_SCREEN_CUT_PX}px + ${HOME_ROW.aboveFooterVh}vh)`;
 
 // Px at a viewport, for the docs and tests (the CSS uses the vh/vw values directly).
 export function rowSizes(width: number, height: number) {
@@ -61,7 +67,7 @@ export function rowSizes(width: number, height: number) {
   return {
     game: portrait(vh(HOME_ROW.gameVh)), gameFocused: portrait(vh(HOME_ROW.gameFocusedVh)),
     console: landscape(vh(HOME_ROW.consoleVh)), consoleFocused: landscape(vh(HOME_ROW.consoleFocusedVh)),
-    gap: vw(HOME_ROW.gapVw), inset: vw(HOME_ROW.insetVw), bottom: HOME_SCREEN_CUT_PX + vh(HOME_ROW.aboveFooterVh),
+    gap: vw(HOME_ROW.gapVw), inset: vw(HOME_ROW.insetVw), bottom: HOME_ROW.footerPx + vh(HOME_ROW.aboveFooterVh),
   };
 }
 

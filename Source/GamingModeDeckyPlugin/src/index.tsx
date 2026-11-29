@@ -68,6 +68,7 @@ import { CORE_UI_STYLE_ID } from "./coreUiStyles";
 import { createSnapshotProbe, setCoreUiSnapshotControl } from "./coreUiSnapshot";
 import { createLegacyThemeGuard, cssLoaderName } from "./coreCssLoader";
 import { coreUiSetting } from "./coreUiSetting";
+import { coreQamCopy } from "./coreQamLocale";
 import { createIconStore, createLibraryDecorator } from "./coreLibraryIcons";
 import { corePluginGlyph } from "./corePluginLogos";
 import { setQamPluginIconFallback } from "./qamLayoutRuntime";
@@ -1474,7 +1475,9 @@ export default definePlugin(() => {
       title: <div style={{ paddingInline: 16, boxSizing: "border-box" }}>Jarvis</div> }] });
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
-    (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: String(error) })); })
+    (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: String(error) })); }),
+    // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
+    () => (coreUiSetting.get() ? coreQamCopy(currentLocale).sleep : undefined),
   ));
 
   const hapticRevision = getNavigationHapticsRevision();

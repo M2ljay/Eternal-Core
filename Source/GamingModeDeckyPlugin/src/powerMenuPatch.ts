@@ -146,11 +146,104 @@ function addRestartActions(node: any, labels: Labels, restart: (mode: RestartMod
   ));
 }
 
+// ---- 3.3.12: the power menu, trimmed (CORE-UI.md, "3.3.12") ----
+// While Core UI is on the power menu shows Sleep (Steam's Suspend, renamed), Restart System, Turn Off System and Core's
+// Switch to Desktop Mode. Change Account, Sign Out, Minimize Steam, Exit Big Picture Mode, Exit Steam, Cancel and Core's
+// own Switch to Gaming Mode (Gaming Mode is where the menu is open) are left out. Steam's items are told by their
+// localization token (strDisplayNameLocToken, the same in every language), never by their text; Core's by their keys.
+// The tokens for Restart are known (RESTART_TOKENS); those for Suspend and Turn Off are matched by name (suspend or
+// sleep; shut down, power off or turn off), so a token Steam renames is caught when it keeps its meaning. When Restart or
+// Turn Off is not found the menu is left exactly as Steam (and Core) drew it, and the tokens seen are logged once.
+export type PowerItemKind = "sleep" | "restart" | "shutdown";
+export const POWER_MENU_MARKER = "data-core-power-menu";
+const NOT_SYSTEM = /restart_?steam|steam_?(restart|exit|quit|shut_?down)|quit_?steam|client|big_?picture|bpm|account|user|sign_?out|log_?out|minimi[sz]e|exit|cancel/i;
+export function powerItemKind(token: unknown): PowerItemKind | undefined {
+  if (typeof token !== "string" || !token) return undefined;
+  if (RESTART_TOKENS.has(token)) return "restart";
+  if (NOT_SYSTEM.test(token)) return undefined;
+  if (/suspend|sleep/i.test(token)) return "sleep";
+  if (/shut_?down|power_?off|turn_?off/i.test(token)) return "shutdown";
+  if (/restart|reboot/i.test(token)) return "restart";
+  return undefined;
+}
+
+const tokenOf = (node: any) => node?.props?.strDisplayNameLocToken;
+const FRAGMENT = (React as any).Fragment;
+// The menu's items in order: arrays and fragments flattened.
+function flatItems(node: any, out: any[] = []): any[] {
+  if (Array.isArray(node)) { for (const child of node) flatItems(child, out); return out; }
+  if (node && typeof node === "object" && FRAGMENT && node.type === FRAGMENT) return flatItems(node.props?.children, out);
+  if (node !== null && node !== undefined && node !== false && node !== true && node !== "") out.push(node);
+  return out;
+}
+function holdsPowerItems(children: any): boolean {
+  return flatItems(children).some(child => powerItemKind(tokenOf(child)) !== undefined);
+}
+const loggedTokens = new Set<string>();
+
+// One list of the menu's items, trimmed. `sleepLabel` names Steam's Suspend item; `separator` builds a separator when
+// the menu had none to reuse. Answers the list unchanged when Restart or Turn Off is missing.
+export function trimPowerItems(children: any, sleepLabel: string, menuItem?: any, separator?: () => any): any {
+  const items = flatItems(children);
+  const kinds = new Map<PowerItemKind, any>();
+  let desktop: any, firstSeparator: any;
+  for (const item of items) {
+    const kind = powerItemKind(tokenOf(item));
+    if (kind && !kinds.has(kind)) kinds.set(kind, item);
+    else if (item?.key === "playhub-restart-desktop") desktop = item;
+    else if (!firstSeparator && item && typeof item === "object" && !tokenOf(item) && !item.props?.onSelected && !item.props?.onClick && !item.props?.children) firstSeparator = item;
+  }
+  if (!kinds.has("restart") || !kinds.has("shutdown")) {
+    const seen = items.map(tokenOf).filter((token: unknown) => typeof token === "string").join(", ");
+    if (!loggedTokens.has(seen)) { loggedTokens.add(seen); console.warn(`[Core] power menu left as Steam's: Restart or Turn Off not found (tokens: ${seen || "none"})`); }
+    return children;
+  }
+  const out: any[] = [];
+  const sleep = kinds.get("sleep");
+  if (sleep) {
+    const action = typeof sleep.props?.onSelected === "function" ? sleep.props.onSelected : typeof sleep.props?.onClick === "function" ? sleep.props.onClick : undefined;
+    // Renamed through DFL's MenuItem with Steam's own action; without an action Steam's item stays as it is.
+    out.push(action && menuItem && sleepLabel
+      ? React.createElement(menuItem, { key: "core-power-sleep", onSelected: action, children: sleepLabel })
+      : sleep);
+  }
+  out.push(kinds.get("restart"), kinds.get("shutdown"));
+  if (desktop) {
+    const divider = firstSeparator ? React.cloneElement(firstSeparator, { key: "core-power-separator" }) : separator?.();
+    if (divider) out.push(divider);
+    out.push(desktop);
+  }
+  // Core UI styles this menu by the marker (a context menu holding it: black, the Starfield, Core's rows).
+  out.push(React.createElement("div", { key: "core-power-marker", [POWER_MENU_MARKER]: "1", "aria-hidden": "true", style: { display: "none" } }));
+  return out;
+}
+
+// The tree with its power items trimmed: the element whose children hold Steam's power items gets the trimmed list.
+export function trimPowerTree(node: any, sleepLabel: string, menuItem?: any, separator?: () => any, depth = 0): any {
+  if (depth > 12 || !node || typeof node !== "object") return node;
+  if (Array.isArray(node)) {
+    if (holdsPowerItems(node)) return trimPowerItems(node, sleepLabel, menuItem, separator);
+    let changed = false;
+    const out = node.map(child => { const next = trimPowerTree(child, sleepLabel, menuItem, separator, depth + 1); if (next !== child) changed = true; return next; });
+    return changed ? out : node;
+  }
+  if (!React.isValidElement(node)) return node;
+  const children = (node as any).props?.children;
+  if (children === undefined) return node;
+  if (holdsPowerItems(children) && !flatItems(children).some(child => holdsPowerItems(child?.props?.children))) {
+    return React.cloneElement(node as any, undefined, trimPowerItems(children, sleepLabel, menuItem, separator));
+  }
+  const next = trimPowerTree(children, sleepLabel, menuItem, separator, depth + 1);
+  return next === children ? node : React.cloneElement(node as any, undefined, next);
+}
+
 export function installPowerMenuPatch(
   labels: () => Labels,
   restart: (mode: RestartMode) => void,
+  // 3.3.12: the Sleep label while Core UI trims the menu; undefined leaves the menu as Steam draws it (Core UI off).
+  trim: () => string | undefined = () => undefined,
 ): () => void {
-  type Subscriber = { labels: () => Labels; restart: (mode: RestartMode) => void };
+  type Subscriber = { labels: () => Labels; restart: (mode: RestartMode) => void; trimmed: (tree: any) => any };
   type SharedPatch = { patch: any; subscribers: Map<symbol, Subscriber> };
 
   const owner = Symbol("playhub-power-menu-owner");
@@ -161,6 +254,18 @@ export function installPowerMenuPatch(
   let disposed = false;
   const managerPatches = new Map<any, any>();
   let menuRegistry: any;
+  const trimmed = (tree: any) => {
+    let sleep: string | undefined;
+    try { sleep = trim(); } catch { sleep = undefined; }
+    if (!sleep) return tree;
+    try {
+      const MenuSeparator = (DFL as any).MenuSeparator;
+      return trimPowerTree(tree, sleep, (DFL as any).MenuItem, MenuSeparator ? () => React.createElement(MenuSeparator, { key: "core-power-separator" }) : undefined);
+    } catch (error) {
+      console.warn("[Core] power menu left as Steam's", error);
+      return tree;
+    }
+  };
 
   const bindNativeMenuManager = (win: Window) => {
     try {
@@ -181,7 +286,7 @@ export function installPowerMenuPatch(
         const PowerMenuRoot = (props: any) => {
           const result = component(props);
           return !disposed && containsRestart(result)
-            ? addRestartActions(result, labels(), restart) : result;
+            ? trimmed(addRestartActions(result, labels(), restart)) : result;
         };
         args[0] = React.createElement(PowerMenuRoot, { ...(element.props as any), key: element.key });
       });
@@ -206,7 +311,8 @@ export function installPowerMenuPatch(
             const subscriber = subscribers[subscribers.length - 1];
             if (!subscriber || !containsRestart(this?.props?.children)) return result;
             try {
-              return addRestartActions(result, subscriber.labels(), subscriber.restart);
+              const restarted = addRestartActions(result, subscriber.labels(), subscriber.restart);
+              return typeof subscriber.trimmed === "function" ? subscriber.trimmed(restarted) : restarted;
             } catch {
               return result;
             }
@@ -220,7 +326,7 @@ export function installPowerMenuPatch(
       }
     }
     shared.subscribers.delete(owner);
-    shared.subscribers.set(owner, { labels, restart });
+    shared.subscribers.set(owner, { labels, restart, trimmed });
     sharedPatches.add(shared);
     return shared;
   };

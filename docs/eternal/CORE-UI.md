@@ -1386,3 +1386,137 @@ After installing 3.3.11 the living room stuck on the Core logo. The agent log sh
 
 To recover now: Core app > Decky > Install / Update (it puts both loaders and Core's Decky host back), then start
 Gaming Mode.
+
+## 3.3.12: the TV pass after 3.3.11
+
+Seven items from the TV (photos of the Steam menu, Quick Access's Decky list, the Favorites crash and the power menu)
+and the 3.3.11 snapshots. A note on the photos first: they were taken in the dark with the phone's night mode, which
+lifts Core's gunmetal `#1A1D21` and raised `#2A2F36` to a light blue-grey. The 3.3.11 snapshot records Decky's title
+buttons at `rgb(26, 29, 33)` (gunmetal), and the crimson focus bars in the photos are Core's, so the "blue" rows in the
+Steam menu, Decky's list and the power menu were Core's gunmetal, not Steam's blue. Judge colours on the TV itself.
+
+### 1. The footer's hints stay visible; no line where the footer starts
+
+- **Why the hints were covered.** The Steam menu and Quick Access are popup windows of their own (3.3.9), and Steam
+  draws every popup window above the main window, which holds the footer. No z-index can raise the footer over another
+  window, so the footer band is kept free instead: *Full-height Steam menu and Quick Access* (`panels-full-height`, off
+  by default since 3.3.12) now takes the panels to the top edge only and leaves Steam's own bottom inset (the footer
+  band) as it is. With the switch off, Steam's placement already leaves the band free.
+- **The thin white line.** `chrome-footer` and `chrome-footer-opaque` remove every edge from the footer, its `::before` /
+  `::after` and its inner row (`border-top`, `border-bottom`, `border-image`, `outline`, `box-shadow`;
+  `FOOTER_NO_EDGE`). The snapshot records no borders, so which of these drew the line is not known: TV check.
+
+### 2. The Steam menu: the blank row and Friends & Chat
+
+Root cause: the Steam menu's item list is drawn by whichever plugin's copy of the shared menu registry
+(`window.__necroSteamMenuV1`) owns it, and the last plugin to register takes it. Discord (Eternal-Assemble) carries its
+own copy (implementation `"decky-patch-v1"`), which does not know 3.3.11's hiding entries: it drew Core's
+`core-hide-friends` entry as an item with no label and no icon (the blank row, at position 3, right after Library) and
+did not hide Friends & Chat.
+
+- Hiding entries now live in the registry's `hiders` map, never in the shared `entries` map, so no implementation can
+  draw them (`StoreDigitalMenuRegistry.ts`, implementation 6).
+- While Core hides an item, Core's implementation draws the menu: `reclaimSteamMenu()` (called by Core's 5 s menu
+  refresh in `StoreDigitalPortal.tsx`) disposes another copy through the contract's own `dispose` and installs Core's,
+  which draws every plugin's entries (Discord's included) the same way. When Discord reloads it takes the menu back;
+  Core's next refresh (at most 5 s later) reclaims it.
+- Discord's copy still lacks `hide`; giving Eternal-Assemble the same change would end the hand-over (a later
+  Assemble build).
+
+### 3. The power menu
+
+`powerMenuPatch.ts` (which already added Core's *Switch to Gaming Mode* / *Switch to Desktop Mode* after Steam's
+Restart) now trims the menu while Core UI is on: **Sleep** (Steam's Suspend System, renamed), **Restart System**,
+**Turn Off System**, a separator and **Switch to Desktop Mode**. Change Account, Sign Out, Minimize Steam, Exit Big
+Picture Mode, Exit Steam, Cancel and Core's Switch to Gaming Mode are left out.
+
+- Steam's items are told by their localization token (`strDisplayNameLocToken`, the same in every language), never by
+  their text (`powerItemKind`): Restart by the known tokens (`#Quit_Restart`, `#RestartDevice`, `#Restart`), Suspend and
+  Turn Off by name (suspend or sleep; shut down, power off or turn off), excluding tokens that name Steam itself
+  (restart Steam, exit, minimize, Big Picture, account, sign out, cancel). Core's own items by their React keys.
+  **Not confirmed on the TV:** the exact Suspend and Turn Off tokens (only Restart's are known). When Restart or Turn Off
+  is not found, the menu is left exactly as Steam drew it and the tokens seen are logged once
+  (`[Core] power menu left as Steam's: ... (tokens: ...)`): that line names the tokens to add.
+- Sleep is DFL's `MenuItem` with Steam's own action (the item's `onSelected`, else `onClick`) and Core's label
+  (`coreQamCopy(...).sleep`, 12 languages); an item without either keeps Steam's label.
+- The look: the trimmed list carries a hidden marker (`data-core-power-menu`); the context menu holding it is black with
+  the Starfield (`CORE_UI_HOSTS` `power-menu`, `when: :has([data-core-power-menu])`, `alone`: never marked nested inside a
+  page host), a 1px gunmetal edge and the float radius; rows steel (no danger red), the focused row raised gunmetal
+  with the square crimson bar and white text (`power-menu` rule).
+
+### 4. Steam's updater in Settings > System
+
+Steam's own *Check For Updates* button and its client beta (channel) picker start Steam's updater directly, which
+bypasses Core's SteamUpdateHold gate. They are hidden while Core UI is on (`coreSteamSettingsGuard.ts`): each control in
+Settings' page (`settingsPageSelector`) is read through React's fiber, and a control whose handler (`onClick`,
+`onChange`, `onSelected`... on the control or up to six components above it) calls Steam's update check
+(`CheckForUpdates`...) or sets the client beta (`ClientBeta`, `SelectBeta`, `SetClientBranch`...) gets its dialog field
+row marked `data-core-steam-updater`, which the always-on `steam-updater-hidden` rule hides. Text is never read; a row
+that stops matching loses the mark; Core UI off removes every mark. Core's own Steam update card (Quick Access) is not
+in Settings and is never looked at. **Not confirmed on the TV:** the handler names Steam uses on this build; if a row
+still shows, its handler names go into `STEAM_UPDATE_CHECK` / `STEAM_CLIENT_BETA`.
+
+### 5. The Starfield in Settings; Downloads and Decky's list in Core's look
+
+- **Settings**: the dialog and its two columns are Starfield hosts, outermost first (`settings`, `settings-list`,
+  `settings-content`: an inner one inside the dialog is marked nested and goes clear), painted black; the layers between
+  (page content, the responsive page list and active page, the page lists) are clear, so the stars show behind the list
+  and the page.
+- **Downloads**: the page is a Starfield host (`downloads`, the visible part only); every layer between it and the items
+  is clear; items gunmetal with the crimson bar on focus; Steam's focus animations (`ItemFocusAnim-*`) off; the page's
+  buttons (pause, remove, patch notes, throttle...) gunmetal, raised with the bar on focus; titles white, names steel,
+  counts and statuses hint grey, rules gunmetal, progress crimson.
+- **Decky's list in Quick Access**: already gunmetal rows with the crimson bar (3.3.4 `qam-controls`; the 3.3.11
+  snapshot shows `rgb(26, 29, 33)`); the blue in the photo is the night-mode exposure above. No change.
+
+### 6. Home's row and tab names
+
+3.3.11 ended screen one 100 px above the bottom and then measured the row from screen one's bottom, so the row sat
+212 px above the bottom of the screen (meant to be 112). 3.3.12: the row is back at 3.3.10's place and size (focused
+28.9% tall, others 25.2%; consoles 20.8% / 17.7%; 2.6% above the 42 px footer, measured from the bottom of the screen:
+62 px on the TV; `HOME_ROW_BOTTOM_CSS`), and screen one ends only `HOME_SCREEN_CUT_PX` = 50 px above the bottom (half
+the footer band plus half screen two's 58 px tab row), so the tab row's middle sits on the footer band's middle and the
+Favorites / Achievements / Club names show inside the footer band. Steam's fallback row (`home-hero`,
+`CORE_HOME_SCREEN_CUT_PX`) follows.
+
+### 7. The Favorites crash (Start on a tile)
+
+Decky's page read "error likely occurred in Playhub Metadata": `Cannot read properties of undefined (reading
+'display_status')` in Steam's `BuildManageSubmenu`. The throw is in Steam's own game menu, while it renders, reading
+the per-client record (`display_status` lives on each `per_client_data` entry and on the selected/local record) of the
+app it was handed. Playhub Metadata (bundled as `Source/Playhub/Plugins/Metadata/Playhub-Metadata_1.8.13_Installer.zip`,
+upstream, unchanged) is only on the stack: its `contextMenuPatch` wraps the menu's `render` and calls Steam's render
+outside its own `try`, so Decky blames it. The cause is Core's tile handing Steam's menu an overview it could not resolve
+a client record for, and showing the menu with nothing between it and Steam's root. `coreGameMenu.ts` now:
+
+- opens the menu only for an overview Steam's menu can read (`gameMenuReady`: an app id, a non-empty
+  `per_client_data` whose entries carry `display_status`, and a selected / local record when the overview has those);
+  otherwise Options does nothing and the reason is logged once (`[Core] Steam's game menu not opened for <appid>: <reason>`);
+- renders the menu inside `GameMenuBoundary`: any throw in Steam's menu (or a plugin's patch of it) closes the menu
+  (`Hide()` on the instance `showContextMenu` returned) and is logged; it never reaches Steam's root.
+
+The Consoles tab's recently played tiles use the same opener (`GameTile`), so the same guard covers them. **Not
+confirmed:** which part of the overview was missing for the Favorites tile (the log line now names it), and whether the
+Consoles tiles failed the same way (the menu did not open there, with no crash page); if a tile still opens nothing,
+its log line says why.
+
+### TV checklist (3.3.12)
+
+1. Steam menu open: the footer's hints (Menu, Select, Back) stay readable below it; the same with Quick Access open,
+   and with *Full-height Steam menu and Quick Access* on (the panels reach the top edge, not the footer band).
+2. No thin white line along the top of the footer on Home, the Library, Settings, with or without a panel open.
+3. Steam menu: Home, Library, Discord, Awesome Mix, Store, Media, Downloads, Settings, Power: no blank row after
+   Library, no Friends & Chat; still so a minute after Discord reloads (Decky > reload Discord).
+4. Power: Sleep, Restart System, Turn Off System, then Switch to Desktop Mode; nothing else. Black panel with stars,
+   rounded, steel rows, the focused one raised with the crimson bar. Sleep sleeps. With Steam in another language the
+   same four rows. If the menu shows Steam's full list, Core's log has `[Core] power menu left as Steam's` with the
+   tokens: note them.
+5. Settings > System: no *Check For Updates* button and no client beta / channel picker; the rest of System is there.
+   Quick Access > Core's Steam update card still works. Core UI off: Steam's rows come back.
+6. Settings and Downloads: stars drift behind the page list and the page; no Steam blue; Downloads' items gunmetal with
+   the crimson bar on focus.
+7. Home: the row sits low again, as in 3.3.10 (focused tile about 146 x 219, its bottom about 62 px above the screen's);
+   the Favorites / Achievements / Club names show in full inside the footer band, nothing else of screen two.
+8. Favorites: Start (Options) on a tile opens Steam's game menu, or nothing; never the "error occurred" page. The same on
+   a Consoles recently-played tile, a Home row tile, a club pick and an Achievements row. If a tile opens nothing, Core's
+   log has `[Core] Steam's game menu not opened for <appid>: <reason>`: note the reason.

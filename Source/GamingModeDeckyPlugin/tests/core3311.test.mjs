@@ -155,11 +155,13 @@ test("Steam menu: Friends & Chat is left out by its route or key, never its labe
   assert.match(source("StoreDigitalPortal.tsx"), /coreSteamMenuEntries\(state,coreUi\)/);
 });
 
-test("the Steam menu and Quick Access fill the screen: their placeholders lose the top bar's and the footer's inset", () => {
+test("the Steam menu and Quick Access reach the top edge: their placeholders lose the top bar's inset, never the footer band (3.3.12)", () => {
   const sheet = styles.buildCoreUiCss({ quickaccess: { Menu: "_QM", Tab: "_QT", ViewPlaceholder: "_QVP", Tabs: "_QTs" }, mainmenu: { Menu: "_MM", Item: "_MI", ViewPlaceholder: "_MVP" } }, {});
   const rule = sheet.css.split("\n").find(line => line.startsWith("/* panels-full-height */")) ?? "";
   // 3.3.12: only while its own switch is on (the html attribute coreUi.ts sets from fullPanelsSetting, off by default).
-  assert.match(rule, /^\/\* panels-full-height \*\/html\[data-core-ui\]\[data-core-full-panels\] \._QVP\._QVP:not\(#core-ui-boost\),html\[data-core-ui\]\[data-core-full-panels\] \._MVP\._MVP:not\(#core-ui-boost\)\{top:0 !important;bottom:0 !important/);
+  // 3.3.12: the top edge only; the footer band below stays free (Steam's own bottom inset is kept).
+  assert.match(rule, /^\/\* panels-full-height \*\/html\[data-core-ui\]\[data-core-full-panels\] \._QVP\._QVP:not\(#core-ui-boost\),html\[data-core-ui\]\[data-core-full-panels\] \._MVP\._MVP:not\(#core-ui-boost\)\{top:0 !important;max-height:none !important\}/);
+  assert.doesNotMatch(rule, /bottom:0/);
   assert.match(rule, /\[data-core-full-panels\] \._QM\._QM:not\(#core-ui-boost\)\[data-core-qam-full\]\{padding-top:40px/, "a top safe area only once the window is full height");
   const setting = load("coreUiSetting.ts");
   const store = new Map();

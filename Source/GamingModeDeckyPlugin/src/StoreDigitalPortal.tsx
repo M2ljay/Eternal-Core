@@ -2,7 +2,7 @@
 import {SP_REACT as React,routerHook} from "./decky";
 import {StoreDigitalPage,StoreDigitalStoreIcon} from "./StoreDigitalPage";
 import {StoreDigitalController,storeDigitalApi} from "./StoreDigitalState";
-import {registerSteamMenu} from "./StoreDigitalMenuRegistry";
+import {registerSteamMenu,reclaimSteamMenu} from "./StoreDigitalMenuRegistry";
 import {STORE_DIGITAL_ROUTE,installStoreDigitalIntentPump} from "./StoreDigitalNavigation";
 import {getSteamLocale,subscribeSteamLocale,startSteamLocaleObservation} from "./StoreDigitalSteamLocale";
 import {TbMusic} from "react-icons/tb";
@@ -28,7 +28,9 @@ export function installStoreDigitalPortal(locale:()=>string=()=>navigator.langua
  const controller=new StoreDigitalController(),stopLocale=startSteamLocaleObservation();
  const menu=new Map<string,MenuRegistration>();
  const register=(entry:CoreMenuEntry)=>registerSteamMenu({...entry,icon:entry.hide?null:<AwesomeMixMenuIcon/>});
- const refresh=()=>{let state:any,coreUi=false;try{state=(window as any).DeckyPluginLoader?.deckyState?.publicState?.();}catch{state=undefined;}try{coreUi=coreUiSetting.get();}catch{coreUi=false;}syncCoreSteamMenu(menu,coreSteamMenuEntries(state,coreUi),register);};
+ const refresh=()=>{let state:any,coreUi=false;try{state=(window as any).DeckyPluginLoader?.deckyState?.publicState?.();}catch{state=undefined;}try{coreUi=coreUiSetting.get();}catch{coreUi=false;}syncCoreSteamMenu(menu,coreSteamMenuEntries(state,coreUi),register);
+  // 3.3.12: Discord's copy of the menu registry cannot hide Friends & Chat; while Core hides it, Core draws the menu.
+  try{reclaimSteamMenu();}catch{}};
  refresh();
  const bus=(window as any).DeckyPluginLoader?.deckyState?.eventBus;
  try{bus?.addEventListener?.("update",refresh);}catch{}

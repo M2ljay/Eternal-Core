@@ -6,11 +6,16 @@ const {createElement,useSyncExternalStore}=SP_REACT;
 import { findInReactTree, getReactRoot } from "@decky/ui";
 
 // `hide` (Eternal Core 3.3.11): an entry that adds no item but leaves out native items it matches (Friends & Chat).
+// 3.3.12 (TV: a blank row after Library, and Friends & Chat still there): a hiding entry is kept in `hiders`, never in
+// the shared `entries` map. Discord's copy of this registry (Eternal-Assemble, implementation "decky-patch-v1") does not
+// know `hide`: when it owned the menu it drew the hiding entry as an item with no label and no icon (the blank row at
+// position 3, right after Library) and left Friends & Chat in. Older implementations only ever read `entries`.
 type Entry = { id: string; label: string; route: string; icon: any; order: number; onSecondary?: () => void; hide?: (item: any) => boolean };
 type State = { entries: Map<string, Entry>; dispose?: () => void; timer?: any; revision?: number;
-  implementation?: number; current?: () => boolean; sequence?: number; listeners?: Set<() => void>; unobserveEntries?: () => void };
+  implementation?: number | string; current?: () => boolean; sequence?: number; listeners?: Set<() => void>; unobserveEntries?: () => void;
+  hiders?: Map<string, Entry> };
 const REVISION = 3; // Registry/cleanup ABI remains compatible with installed Discord v3.
-const IMPLEMENTATION = 5; // 5: entries that hide native items.
+const IMPLEMENTATION = 6; // 5: entries that hide native items. 6: hiders kept apart; Core takes the menu back to apply them.
 const KEY = "__necroSteamMenuV1";
 const state = (): State => ((window as any)[KEY] ||= { entries: new Map() });
 const ownedItem = (item: any) => String(item?.key || "").startsWith("necro-menu:")
@@ -71,7 +76,7 @@ function install(s: State): boolean {
       const result = native.apply(this, args);
       return replace(result, value => Array.isArray(value) && value.some(isItem), items => {
         const all = [...s.entries.values()];
-        const hiders = all.filter(entry => typeof entry.hide === "function");
+        const hiders = [...all, ...(s.hiders?.values() ?? [])].filter(entry => typeof entry.hide === "function");
         const hidden = (item: any) => hiders.some(entry => { try { return isItem(item) && entry.hide!(item); } catch { return false; } });
         const clean = items.filter((item: any) => !ownedItem(item) && !hidden(item));
         const template = clean.find(isItem);
@@ -118,7 +123,7 @@ function install(s: State): boolean {
     if (memo.type === wrapper) memo.type = original;
     if (memo.alternate?.type === wrapper) memo.alternate.type = original;
     s.current = undefined;
-    if(!s.entries.size)s.unobserveEntries?.();
+    if(!s.entries.size&&!s.hiders?.size)s.unobserveEntries?.();
   };
   return true;
 }
@@ -140,16 +145,14 @@ function observeEntries(s: State) {
     s.unobserveEntries=undefined;
   };
 }
-export function registerSteamMenu(entry: Entry): () => void {
-  const s = state();
-  s.listeners ||= new Set();
-  observeEntries(s);
+// This implementation owns the Steam menu (another plugin's copy, or an older one, is disposed through the contract's
+// own `dispose`); then it is installed, retrying while Steam's menu is not mounted yet.
+function claim(s: State) {
   if (s.revision !== REVISION || s.implementation !== IMPLEMENTATION || s.current?.() === false) {
     clearInterval(s.timer); s.timer = undefined;
-    s.dispose?.(); s.dispose = undefined;
+    try { s.dispose?.(); } catch {} s.dispose = undefined;
     s.revision = REVISION; s.implementation = IMPLEMENTATION;
   }
-  s.entries.set(entry.id, entry);
   if (!s.dispose && !s.timer) {
     let attempts = 0;
     const attempt = () => {
@@ -159,12 +162,39 @@ export function registerSteamMenu(entry: Entry): () => void {
     };
     s.timer = setInterval(attempt, 2000); attempt();
   }
+}
+export function registerSteamMenu(entry: Entry): () => void {
+  const s = state();
+  s.listeners ||= new Set();
+  s.hiders ||= new Map();
+  observeEntries(s);
+  claim(s);
+  const hider = typeof entry.hide === "function";
+  if (hider) { s.hiders.set(entry.id, entry); changed(s); }
+  else s.entries.set(entry.id, entry);
   return () => {
-    if (s.entries.get(entry.id) !== entry) return;
-    s.entries.delete(entry.id);
-    if (s.entries.size) return;
+    if (hider) {
+      if (s.hiders?.get(entry.id) !== entry) return;
+      s.hiders.delete(entry.id); changed(s);
+    } else {
+      if (s.entries.get(entry.id) !== entry) return;
+      s.entries.delete(entry.id);
+    }
+    if (s.entries.size || s.hiders?.size) return;
     clearInterval(s.timer); s.timer = undefined;
     s.dispose?.(); s.dispose = undefined;
     s.unobserveEntries?.();
   };
+}
+
+// 3.3.12: while Core hides a native item, Core's implementation must be the one drawing the menu. Discord re-registers
+// (and takes the menu with its own copy) whenever it reloads; Core's periodic refresh calls this to take it back. The
+// entries other plugins registered are kept and drawn the same way. Answers whether a takeover was needed.
+export function reclaimSteamMenu(): boolean {
+  const s = state();
+  if (!s.hiders?.size) return false;
+  const foreign = s.implementation !== IMPLEMENTATION || s.revision !== REVISION || s.current?.() === false;
+  if (!foreign) return false;
+  claim(s);
+  return true;
 }

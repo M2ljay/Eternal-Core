@@ -1240,7 +1240,7 @@ let current = null, request$1 = 0, users = 0, observation = 0;
 let timer;
 const getSteamLocale = () => current ?? detect();
 const subscribeSteamLocale = (listener) => { listeners$g.add(listener); return () => { listeners$g.delete(listener); }; };
-async function read() {
+async function read$1() {
     const win = typeof window !== "undefined" ? window : {};
     const settings = win.SteamClient?.Settings;
     if (typeof settings?.GetCurrentLanguage !== "function")
@@ -1259,7 +1259,7 @@ async function read() {
     }
 }
 async function refreshSteamLocale() {
-    const held = ++request$1, value = await read();
+    const held = ++request$1, value = await read$1();
     if (held !== request$1)
         return getSteamLocale();
     const old = getSteamLocale();
@@ -5844,7 +5844,7 @@ class StoreDigitalController {
 const { createElement, useSyncExternalStore } = _global_SP_REACT;
 
 const REVISION = 3; // Registry/cleanup ABI remains compatible with installed Discord v3.
-const IMPLEMENTATION = 5; // 5: entries that hide native items.
+const IMPLEMENTATION = 6; // 5: entries that hide native items. 6: hiders kept apart; Core takes the menu back to apply them.
 const KEY = "__necroSteamMenuV1";
 const state$2 = () => { var _a; return ((_a = window)[KEY] || (_a[KEY] = { entries: new Map() })); };
 const ownedItem = (item) => String(item?.key || "").startsWith("necro-menu:")
@@ -5908,7 +5908,7 @@ function install(s) {
             const result = native.apply(this, args);
             return replace(result, value => Array.isArray(value) && value.some(isItem), items => {
                 const all = [...s.entries.values()];
-                const hiders = all.filter(entry => typeof entry.hide === "function");
+                const hiders = [...all, ...(s.hiders?.values() ?? [])].filter(entry => typeof entry.hide === "function");
                 const hidden = (item) => hiders.some(entry => { try {
                     return isItem(item) && entry.hide(item);
                 }
@@ -5973,7 +5973,7 @@ function install(s) {
         if (memo.alternate?.type === wrapper)
             memo.alternate.type = original;
         s.current = undefined;
-        if (!s.entries.size)
+        if (!s.entries.size && !s.hiders?.size)
             s.unobserveEntries?.();
     };
     return true;
@@ -6013,19 +6013,20 @@ function observeEntries(s) {
         s.unobserveEntries = undefined;
     };
 }
-function registerSteamMenu(entry) {
-    const s = state$2();
-    s.listeners || (s.listeners = new Set());
-    observeEntries(s);
+// This implementation owns the Steam menu (another plugin's copy, or an older one, is disposed through the contract's
+// own `dispose`); then it is installed, retrying while Steam's menu is not mounted yet.
+function claim(s) {
     if (s.revision !== REVISION || s.implementation !== IMPLEMENTATION || s.current?.() === false) {
         clearInterval(s.timer);
         s.timer = undefined;
-        s.dispose?.();
+        try {
+            s.dispose?.();
+        }
+        catch { }
         s.dispose = undefined;
         s.revision = REVISION;
         s.implementation = IMPLEMENTATION;
     }
-    s.entries.set(entry.id, entry);
     if (!s.dispose && !s.timer) {
         let attempts = 0;
         const attempt = () => {
@@ -6047,11 +6048,33 @@ function registerSteamMenu(entry) {
         s.timer = setInterval(attempt, 2000);
         attempt();
     }
+}
+function registerSteamMenu(entry) {
+    const s = state$2();
+    s.listeners || (s.listeners = new Set());
+    s.hiders || (s.hiders = new Map());
+    observeEntries(s);
+    claim(s);
+    const hider = typeof entry.hide === "function";
+    if (hider) {
+        s.hiders.set(entry.id, entry);
+        changed(s);
+    }
+    else
+        s.entries.set(entry.id, entry);
     return () => {
-        if (s.entries.get(entry.id) !== entry)
-            return;
-        s.entries.delete(entry.id);
-        if (s.entries.size)
+        if (hider) {
+            if (s.hiders?.get(entry.id) !== entry)
+                return;
+            s.hiders.delete(entry.id);
+            changed(s);
+        }
+        else {
+            if (s.entries.get(entry.id) !== entry)
+                return;
+            s.entries.delete(entry.id);
+        }
+        if (s.entries.size || s.hiders?.size)
             return;
         clearInterval(s.timer);
         s.timer = undefined;
@@ -6059,6 +6082,19 @@ function registerSteamMenu(entry) {
         s.dispose = undefined;
         s.unobserveEntries?.();
     };
+}
+// 3.3.12: while Core hides a native item, Core's implementation must be the one drawing the menu. Discord re-registers
+// (and takes the menu with its own copy) whenever it reloads; Core's periodic refresh calls this to take it back. The
+// entries other plugins registered are kept and drawn the same way. Answers whether a takeover was needed.
+function reclaimSteamMenu() {
+    const s = state$2();
+    if (!s.hiders?.size)
+        return false;
+    const foreign = s.implementation !== IMPLEMENTATION || s.revision !== REVISION || s.current?.() === false;
+    if (!foreign)
+        return false;
+    claim(s);
+    return true;
 }
 
 // THIS FILE IS AUTO GENERATED
@@ -6375,17 +6411,27 @@ function installStoreDigitalPortal(locale = () => navigator.language) {
     const controller = new StoreDigitalController(), stopLocale = startSteamLocaleObservation();
     const menu = new Map();
     const register = (entry) => registerSteamMenu({ ...entry, icon: entry.hide ? null : SP_JSX.jsx(AwesomeMixMenuIcon, {}) });
-    const refresh = () => { let state, coreUi = false; try {
-        state = window.DeckyPluginLoader?.deckyState?.publicState?.();
-    }
-    catch {
-        state = undefined;
-    } try {
-        coreUi = coreUiSetting.get();
-    }
-    catch {
-        coreUi = false;
-    } syncCoreSteamMenu(menu, coreSteamMenuEntries(state, coreUi), register); };
+    const refresh = () => {
+        let state, coreUi = false;
+        try {
+            state = window.DeckyPluginLoader?.deckyState?.publicState?.();
+        }
+        catch {
+            state = undefined;
+        }
+        try {
+            coreUi = coreUiSetting.get();
+        }
+        catch {
+            coreUi = false;
+        }
+        syncCoreSteamMenu(menu, coreSteamMenuEntries(state, coreUi), register);
+        // 3.3.12: Discord's copy of the menu registry cannot hide Friends & Chat; while Core hides it, Core draws the menu.
+        try {
+            reclaimSteamMenu();
+        }
+        catch { }
+    };
     refresh();
     const bus = window.DeckyPluginLoader?.deckyState?.eventBus;
     try {
@@ -22368,6 +22414,16 @@ function homeApp(app) {
 // is found the way losslessProfiles.tsx finds it to add its entry (the module that names "().LibraryContextMenu"; the
 // export in it that hands Steam's navigator to the menu), and shown with DFL's showContextMenu for the app's overview.
 // Nothing found (another Steam build), no overview: Options does nothing, as before.
+//
+// 3.3.12 (TV: Start on a Favorites tile broke the whole UI; Decky named Playhub Metadata, "Cannot read properties of
+// undefined (reading 'display_status')" in BuildManageSubmenu): the throw is Steam's own menu, in its render, reading the
+// per-client record (display_status lives on each per_client_data entry) of the app it was handed. Playhub Metadata only
+// shows on the stack because it wraps that render (its patch calls Steam's render outside its own try), so Decky blames
+// it. Core handed the menu an overview Steam could not resolve a client record for. Now:
+// - the menu opens only for an overview Steam's menu can read (gameMenuReady: a live overview with its per-client record,
+//   the one the menu reads, present); otherwise Options does nothing and the reason is logged once;
+// - the menu is rendered inside GameMenuBoundary, so any other throw in Steam's menu closes the menu and is logged,
+//   never reaching Steam's root (the "error occurred while rendering" page).
 let menuComponent, looked = false;
 // The menu component, looked up once. `find` and `values` are handed in by the tests.
 function steamGameMenu(find = CompatUI?.findModuleByExport, refresh = false) {
@@ -22396,11 +22452,80 @@ function steamGameMenu(find = CompatUI?.findModuleByExport, refresh = false) {
     }
     return menuComponent;
 }
-// The element Steam's menu is shown with: its overview (what the Library hands it), for one app.
-function gameMenuElement(menu, overview) {
-    if (!menu || !overview || !(Number(overview.appid) > 0))
+const read = (run) => { try {
+    return run();
+}
+catch {
+    return undefined;
+} };
+// 3.3.12: whether Steam's game menu can be rendered for this overview. Steam's menu reads display_status from the app's
+// per-client record (Manage's submenu); an overview without one (no per_client_data entry, or a selected/local record
+// that resolves to nothing) is what threw. Answers the reason when not ready ("" when ready).
+function gameMenuReady(overview) {
+    if (!overview || typeof overview !== "object")
+        return "no-overview";
+    if (!(Number(overview.appid) > 0))
+        return "no-appid";
+    if ("per_client_data" in overview) {
+        const clients = read(() => overview.per_client_data);
+        if (!Array.isArray(clients) || !clients.length)
+            return "no-client-data";
+        if (clients.some((client) => !client || typeof client !== "object" || client.display_status === undefined))
+            return "client-without-status";
+    }
+    for (const key of ["selected_per_client_data", "local_per_client_data"]) {
+        if (!(key in overview))
+            continue;
+        const client = read(() => overview[key]);
+        if (!client || typeof client !== "object" || client.display_status === undefined)
+            return `no-${key.replace(/_/g, "-")}`;
+    }
+    if ("display_status" in overview && read(() => overview.display_status) === undefined)
+        return "no-display-status";
+    return "";
+}
+// 3.3.12: Steam's menu inside an error boundary. A throw while rendering it (Steam's BuildManageSubmenu, a plugin's
+// patch) hides the menu and is logged; it never reaches Steam's root. The props Steam's context menu hands its child are
+// passed on to Steam's menu unchanged.
+function gameMenuBoundary(onError) {
+    const Component = _global_SP_REACT?.Component;
+    if (typeof Component !== "function")
         return undefined;
-    return _global_SP_REACT.createElement(menu, { overview, appid: overview.appid });
+    class GameMenuBoundary extends Component {
+        constructor() {
+            super(...arguments);
+            this.state = { failed: false };
+        }
+        static getDerivedStateFromError() { return { failed: true }; }
+        componentDidCatch(error) { try {
+            onError(error);
+        }
+        catch { /* Logged where possible. */ } }
+        render() {
+            const self = this;
+            if (self.state.failed)
+                return null;
+            const { menu, menuProps, ...passed } = self.props ?? {};
+            return _global_SP_REACT.createElement(menu, { ...passed, ...menuProps });
+        }
+    }
+    return GameMenuBoundary;
+}
+let Boundary;
+let hideOpen;
+const logged = new Set();
+function logOnce(key, ...line) {
+    if (logged.has(key))
+        return;
+    logged.add(key);
+    console.warn(...line);
+}
+// The element Steam's menu is shown with: its overview (what the Library hands it), for one app, inside the boundary.
+function gameMenuElement(menu, overview, boundary = undefined) {
+    if (!menu || gameMenuReady(overview))
+        return undefined;
+    const props = { overview, appid: overview.appid };
+    return boundary ? _global_SP_REACT.createElement(boundary, { menu, menuProps: props }) : _global_SP_REACT.createElement(menu, props);
 }
 function openGameMenu(appid, event) {
     if (!(Number(appid) > 0))
@@ -22412,14 +22537,30 @@ function openGameMenu(appid, event) {
     catch {
         overview = undefined;
     }
-    const element = gameMenuElement(steamGameMenu(), overview);
+    const menu = steamGameMenu();
+    const reason = menu ? gameMenuReady(overview) : "no-menu";
+    if (reason) {
+        logOnce(`skip:${reason}`, `[Core] Steam's game menu not opened for ${Number(appid)}: ${reason}`);
+        return false;
+    }
+    Boundary ?? (Boundary = gameMenuBoundary(error => {
+        console.warn("[Core] Steam's game menu failed to render and was closed", error);
+        const hide = hideOpen;
+        hideOpen = undefined;
+        try {
+            hide?.();
+        }
+        catch { /* Already closed. */ }
+    }));
+    const element = gameMenuElement(menu, overview, Boundary);
     const show = CompatUI?.showContextMenu;
     if (!element || typeof show !== "function")
         return false;
     try {
         event?.preventDefault?.();
         event?.stopPropagation?.();
-        show(element, event?.currentTarget ?? event?.target ?? window);
+        const instance = show(element, event?.currentTarget ?? event?.target ?? window);
+        hideOpen = typeof instance?.Hide === "function" ? () => instance.Hide() : undefined;
         return true;
     }
     catch (error) {
@@ -22949,15 +23090,21 @@ function pageForButton(current, button) {
 // proportions: the focused tile 29% of the height (about 219 px on the TV), the others 25%, sitting 2.6% above the
 // footer (28 px on the board). Games are portrait (2:3), consoles landscape (16:9). The focused tile lifts 10 px on the
 // board (7 px on the TV); the others are dimmed to 82%.
-// 3.3.11 (TV: screen two's tab names were cut off by the footer): screen one ends `tabsPx` above the footer, so on
-// screen one exactly screen two's tab names show, right above the footer. The row sits 1.6% above the tab names and is
-// slightly smaller (focused 27%, others 23.5%).
+// 3.3.11 (TV: screen two's tab names were cut off by the footer) ended screen one 100 px above the bottom and measured
+// the row from there, which put the row 212 px above the bottom on the TV (it was meant to be 112): too high.
+// 3.3.12: the row is back where 3.3.10 had it, at 3.3.10's size (2.6% above the 42 px footer, measured from the bottom of
+// the screen), and screen one ends only HOME_SCREEN_CUT_PX above the bottom: screen two's 58 px tab row then sits with its
+// middle on the footer band's middle, so the Favorites / Achievements / Club names show inside the footer band instead
+// of being cut off.
 const HOME_ROW = {
-    gameFocusedVh: 27, gameVh: 23.5, consoleFocusedVh: 19.5, consoleVh: 16.5,
-    gapVw: 1.15, insetVw: 3.33, aboveFooterVh: 1.6, footerPx: 42, tabsPx: 58, liftPx: 7, dim: 0.82,
+    gameFocusedVh: 28.9, gameVh: 25.2, consoleFocusedVh: 20.8, consoleVh: 17.7,
+    gapVw: 1.15, insetVw: 3.33, aboveFooterVh: 2.6, footerPx: 42, tabsPx: 58, liftPx: 7, dim: 0.82,
 };
-// Screen one's height is the screen less this (the footer and screen two's tab names).
-const HOME_SCREEN_CUT_PX = HOME_ROW.footerPx + HOME_ROW.tabsPx;
+// Screen one's height is the screen less this: half the footer band and half screen two's tab row (50 px on the TV).
+const HOME_SCREEN_CUT_PX = Math.round(HOME_ROW.footerPx / 2 + HOME_ROW.tabsPx / 2);
+// The row's bottom inside screen one (whose bottom is HOME_SCREEN_CUT_PX above the screen's): the footer and the 2.6% gap,
+// from the bottom of the screen.
+const HOME_ROW_BOTTOM_CSS = `calc(${HOME_ROW.footerPx - HOME_SCREEN_CUT_PX}px + ${HOME_ROW.aboveFooterVh}vh)`;
 // The recent games Steam hands its Home row: the `games` list of the carousel in the recents section's output (or its
 // own props), as app ids. Steam's sentinel 0 and anything not a positive integer are dropped; duplicates once. Undefined
 // when no such list is found (then Steam's own row stays).
@@ -24317,7 +24464,7 @@ const homeScreenCss = `
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
 .core-pages .core-page.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#D7263D}
-.core-row{position:absolute;left:0;right:0;bottom:calc(${HOME_SCREEN_CUT_PX}px + ${R.aboveFooterVh}vh);z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:12px ${R.insetVw}vw 0;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
+.core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:12px ${R.insetVw}vw 0;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
 .core-row::-webkit-scrollbar{display:none}
 .core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:6px;overflow:hidden;opacity:${R.dim};outline:none;
   background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);box-shadow:0 10px 24px rgba(0,0,0,.6);transition:height .15s ease-out,translate .15s ease-out,opacity .15s ease-out}
@@ -28808,12 +28955,12 @@ function steamWindows() {
     }
     return Array.from(roots);
 }
-function fiberOf(node) {
+function fiberOf$1(node) {
     const key = Object.keys(node).find((name) => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
     return key ? node[key] : null;
 }
 function powerMenuInstance(row) {
-    let fiber = fiberOf(row);
+    let fiber = fiberOf$1(row);
     for (let step = 0; fiber && step < 48; step += 1, fiber = fiber.return) {
         const instance = fiber.stateNode;
         if (typeof instance?.forceUpdate === "function"
@@ -28866,7 +29013,111 @@ function addRestartActions(node, labels, restart) {
     const children = element.props.children;
     return _global_SP_REACT.cloneElement(element, undefined, addRestartActions(RESTART_TOKENS.has(children?.props?.strDisplayNameLocToken) ? [children] : children, labels, restart));
 }
-function installPowerMenuPatch(labels, restart) {
+const POWER_MENU_MARKER = "data-core-power-menu";
+const NOT_SYSTEM = /restart_?steam|steam_?(restart|exit|quit|shut_?down)|quit_?steam|client|big_?picture|bpm|account|user|sign_?out|log_?out|minimi[sz]e|exit|cancel/i;
+function powerItemKind(token) {
+    if (typeof token !== "string" || !token)
+        return undefined;
+    if (RESTART_TOKENS.has(token))
+        return "restart";
+    if (NOT_SYSTEM.test(token))
+        return undefined;
+    if (/suspend|sleep/i.test(token))
+        return "sleep";
+    if (/shut_?down|power_?off|turn_?off/i.test(token))
+        return "shutdown";
+    if (/restart|reboot/i.test(token))
+        return "restart";
+    return undefined;
+}
+const tokenOf = (node) => node?.props?.strDisplayNameLocToken;
+const FRAGMENT = _global_SP_REACT.Fragment;
+// The menu's items in order: arrays and fragments flattened.
+function flatItems(node, out = []) {
+    if (Array.isArray(node)) {
+        for (const child of node)
+            flatItems(child, out);
+        return out;
+    }
+    if (node && typeof node === "object" && FRAGMENT && node.type === FRAGMENT)
+        return flatItems(node.props?.children, out);
+    if (node !== null && node !== undefined && node !== false && node !== true && node !== "")
+        out.push(node);
+    return out;
+}
+function holdsPowerItems(children) {
+    return flatItems(children).some(child => powerItemKind(tokenOf(child)) !== undefined);
+}
+const loggedTokens = new Set();
+// One list of the menu's items, trimmed. `sleepLabel` names Steam's Suspend item; `separator` builds a separator when
+// the menu had none to reuse. Answers the list unchanged when Restart or Turn Off is missing.
+function trimPowerItems(children, sleepLabel, menuItem, separator) {
+    const items = flatItems(children);
+    const kinds = new Map();
+    let desktop, firstSeparator;
+    for (const item of items) {
+        const kind = powerItemKind(tokenOf(item));
+        if (kind && !kinds.has(kind))
+            kinds.set(kind, item);
+        else if (item?.key === "playhub-restart-desktop")
+            desktop = item;
+        else if (!firstSeparator && item && typeof item === "object" && !tokenOf(item) && !item.props?.onSelected && !item.props?.onClick && !item.props?.children)
+            firstSeparator = item;
+    }
+    if (!kinds.has("restart") || !kinds.has("shutdown")) {
+        const seen = items.map(tokenOf).filter((token) => typeof token === "string").join(", ");
+        if (!loggedTokens.has(seen)) {
+            loggedTokens.add(seen);
+            console.warn(`[Core] power menu left as Steam's: Restart or Turn Off not found (tokens: ${seen || "none"})`);
+        }
+        return children;
+    }
+    const out = [];
+    const sleep = kinds.get("sleep");
+    if (sleep) {
+        const action = typeof sleep.props?.onSelected === "function" ? sleep.props.onSelected : typeof sleep.props?.onClick === "function" ? sleep.props.onClick : undefined;
+        // Renamed through DFL's MenuItem with Steam's own action; without an action Steam's item stays as it is.
+        out.push(action && menuItem && sleepLabel
+            ? _global_SP_REACT.createElement(menuItem, { key: "core-power-sleep", onSelected: action, children: sleepLabel })
+            : sleep);
+    }
+    out.push(kinds.get("restart"), kinds.get("shutdown"));
+    if (desktop) {
+        const divider = firstSeparator ? _global_SP_REACT.cloneElement(firstSeparator, { key: "core-power-separator" }) : separator?.();
+        if (divider)
+            out.push(divider);
+        out.push(desktop);
+    }
+    // Core UI styles this menu by the marker (a context menu holding it: black, the Starfield, Core's rows).
+    out.push(_global_SP_REACT.createElement("div", { key: "core-power-marker", [POWER_MENU_MARKER]: "1", "aria-hidden": "true", style: { display: "none" } }));
+    return out;
+}
+// The tree with its power items trimmed: the element whose children hold Steam's power items gets the trimmed list.
+function trimPowerTree(node, sleepLabel, menuItem, separator, depth = 0) {
+    if (depth > 12 || !node || typeof node !== "object")
+        return node;
+    if (Array.isArray(node)) {
+        if (holdsPowerItems(node))
+            return trimPowerItems(node, sleepLabel, menuItem, separator);
+        let changed = false;
+        const out = node.map(child => { const next = trimPowerTree(child, sleepLabel, menuItem, separator, depth + 1); if (next !== child)
+            changed = true; return next; });
+        return changed ? out : node;
+    }
+    if (!_global_SP_REACT.isValidElement(node))
+        return node;
+    const children = node.props?.children;
+    if (children === undefined)
+        return node;
+    if (holdsPowerItems(children) && !flatItems(children).some(child => holdsPowerItems(child?.props?.children))) {
+        return _global_SP_REACT.cloneElement(node, undefined, trimPowerItems(children, sleepLabel, menuItem, separator));
+    }
+    const next = trimPowerTree(children, sleepLabel, menuItem, separator, depth + 1);
+    return next === children ? node : _global_SP_REACT.cloneElement(node, undefined, next);
+}
+function installPowerMenuPatch(labels, restart, 
+// 3.3.12: the Sleep label while Core UI trims the menu; undefined leaves the menu as Steam draws it (Core UI off).
+trim = () => undefined) {
     const owner = Symbol("playhub-power-menu-owner");
     const observers = new Map();
     const sharedPatches = new Set();
@@ -28875,6 +29126,25 @@ function installPowerMenuPatch(labels, restart) {
     let disposed = false;
     const managerPatches = new Map();
     let menuRegistry;
+    const trimmed = (tree) => {
+        let sleep;
+        try {
+            sleep = trim();
+        }
+        catch {
+            sleep = undefined;
+        }
+        if (!sleep)
+            return tree;
+        try {
+            const MenuSeparator = CompatUI.MenuSeparator;
+            return trimPowerTree(tree, sleep, CompatUI.MenuItem, MenuSeparator ? () => _global_SP_REACT.createElement(MenuSeparator, { key: "core-power-separator" }) : undefined);
+        }
+        catch (error) {
+            console.warn("[Core] power menu left as Steam's", error);
+            return tree;
+        }
+    };
     const bindNativeMenuManager = (win) => {
         try {
             menuRegistry ?? (menuRegistry = CompatUI.findModuleExport?.((value) => typeof value?.GetContextMenuManager === "function"
@@ -28896,7 +29166,7 @@ function installPowerMenuPatch(labels, restart) {
                 const PowerMenuRoot = (props) => {
                     const result = component(props);
                     return !disposed && containsRestart(result)
-                        ? addRestartActions(result, labels(), restart) : result;
+                        ? trimmed(addRestartActions(result, labels(), restart)) : result;
                 };
                 args[0] = _global_SP_REACT.createElement(PowerMenuRoot, { ...element.props, key: element.key });
             });
@@ -28922,7 +29192,8 @@ function installPowerMenuPatch(labels, restart) {
                     if (!subscriber || !containsRestart(this?.props?.children))
                         return result;
                     try {
-                        return addRestartActions(result, subscriber.labels(), subscriber.restart);
+                        const restarted = addRestartActions(result, subscriber.labels(), subscriber.restart);
+                        return typeof subscriber.trimmed === "function" ? subscriber.trimmed(restarted) : restarted;
                     }
                     catch {
                         return result;
@@ -28940,7 +29211,7 @@ function installPowerMenuPatch(labels, restart) {
             }
         }
         shared.subscribers.delete(owner);
-        shared.subscribers.set(owner, { labels, restart });
+        shared.subscribers.set(owner, { labels, restart, trimmed });
         sharedPatches.add(shared);
         return shared;
     };
@@ -58197,6 +58468,8 @@ const imp = (block) => Object.entries(block).map(([key, value]) => `${key}:${val
 const CLEAR = { "background-color": "transparent", "background-image": "none", "box-shadow": "none" };
 // Pure black, opaque: no translucency, no tint, no blur behind, no gradient or shadow (item 6 of the TV list).
 const SOLID_BLACK = { "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", filter: "none", opacity: "1" };
+// 3.3.12: the footer has no edge (the thin white line where it starts).
+const FOOTER_NO_EDGE = { "border-top": "0", "border-bottom": "0", "border-image": "none", outline: "none", "box-shadow": "none" };
 function rules(mark) {
     // Rule-local helper: one ROOT-prefixed list for a target.
     const under = (list, tail = "") => list.map(sel => `${ROOT} ${sel}${tail}`).join(",");
@@ -58224,11 +58497,14 @@ function rules(mark) {
         { id: "chrome-footer", needs: [["footer", "BasicFooter"]], css: s => {
                 const footer = `${ROOT} ${s("footer", "BasicFooter")}`;
                 return `${footer},${footer}::before,${footer}::after{${imp({ ...CLEAR, "backdrop-filter": "none", filter: "none", "border-top-color": "transparent" })}}` +
-                    `${footer}[${CORE_UI_CHROME_ATTRIBUTE}="black"]{${imp(SOLID_BLACK)}}${footer}{${imp({ "border-radius": SQUARE })}}`;
+                    `${footer}[${CORE_UI_CHROME_ATTRIBUTE}="black"]{${imp(SOLID_BLACK)}}${footer}{${imp({ "border-radius": SQUARE })}}` +
+                    // 3.3.12 (TV: a thin white line where the footer starts): no edge of any kind on the footer, its pseudo-elements
+                    // or its inner rows (border, outline or a shadow drawn as a line); the hints' own pills keep their look.
+                    `${[footer, `${footer}::before`, `${footer}::after`, `${footer} > *`, `${footer} > *::before`, `${footer} > *::after`].join(",")}{${imp(FOOTER_NO_EDGE)}}`;
             } },
         { id: "chrome-footer-opaque", needs: [["footer", "Opaque"]], css: s => {
                 const opaque = `${ROOT} ${s("footer", "Opaque")}`;
-                return `${opaque}{${imp(SOLID_BLACK)}}${opaque}::before,${opaque}::after{${imp({ ...CLEAR, "backdrop-filter": "none" })}}`;
+                return `${opaque}{${imp({ ...SOLID_BLACK, ...FOOTER_NO_EDGE })}}${opaque}::before,${opaque}::after{${imp({ ...CLEAR, "backdrop-filter": "none", ...FOOTER_NO_EDGE })}}`;
             } },
         // The top bar's universal search (3.3.8, TV: "the search bar is ugly"). Found through the header's class map plus
         // structure only (the field is the header's element that holds the <input>), never a hashed class: a square
@@ -58347,7 +58623,11 @@ function rules(mark) {
                 // 3.3.12: only with "Full-height Steam menu and Quick Access" on (coreUi.ts sets CORE_FULL_PANELS_ATTRIBUTE).
                 const on = `html[${CORE_UI_ATTRIBUTE}][${CORE_FULL_PANELS_ATTRIBUTE}]`;
                 const holders = [s("quickaccess", "ViewPlaceholder"), s("mainmenu", "ViewPlaceholder")].filter(Boolean).map(sel => `${on} ${sel}`);
-                return `${holders.join(",")}{${imp({ top: "0", bottom: "0", "max-height": "none" })}}` +
+                // 3.3.12 (TV: the footer's button hints were covered while the Steam menu or Quick Access was open): the panels
+                // reach the top edge but stop at the footer band. The footer is the main window's, and every popup window is
+                // drawn above the main window, so the footer cannot be raised over a popup: the band is kept free instead (Steam's
+                // own bottom inset is left as it is).
+                return `${holders.join(",")}{${imp({ top: "0", "max-height": "none" })}}` +
                     (s("quickaccess", "Menu") ? `${on} ${s("quickaccess", "Menu")}[${CORE_QAM_FULL_ATTRIBUTE}]{${imp({ "padding-top": `${CORE_PANEL_SAFE_TOP}px`, "box-sizing": "border-box" })}}` : "");
             } },
         // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
@@ -58406,6 +58686,24 @@ function rules(mark) {
             } },
         // Danger items (Steam marks them Destructive: Uninstall, Remove...): crimson text, focused or not.
         { id: "context-danger", needs: [["contextmenu", "contextMenuItem"], ["contextmenu", "Destructive"]], css: s => `${ROOT} ${s("contextmenu", "contextMenuItem")}${s("contextmenu", "Destructive")}{${imp({ color: C.crimsonText })}}` },
+        // 3.3.12: Steam's power menu in Core's look (TV photo: Steam's blue-grey panel). powerMenuPatch.ts trims it to Sleep,
+        // Restart, Turn Off and Switch to Desktop Mode and leaves a marker in it ([data-core-power-menu]); the context menu
+        // holding the marker is black with the Starfield (CORE_UI_HOSTS "power-menu"), a 1px gunmetal edge and the float
+        // radius; its rows steel (no danger red here: every row is a power action), the focused one raised gunmetal with the
+        // square crimson bar and white text.
+        { id: "power-menu", needs: [["contextmenu", "contextMenuContents"], ["contextmenu", "contextMenuItem"]], css: s => {
+                const panel = `${ROOT} ${s("contextmenu", "contextMenuContents")}${POWER_MENU_HAS}`;
+                const item = `${panel} ${s("contextmenu", "contextMenuItem")}`;
+                const danger = s("contextmenu", "Destructive") ? `,${item}${s("contextmenu", "Destructive")}` : "";
+                const focused = s("contextmenu", "Focused") ? `,${item}${s("contextmenu", "Focused")}` : "";
+                const headers = ["BasicContextMenuHeader", "MenuSectionHeader"].filter(key => s("contextmenu", key)).map(key => `${panel} ${s("contextmenu", key)}`);
+                return `${panel}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", outline: `1px solid ${C.gunmetal}`, "outline-offset": "-1px",
+                    "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none" })}}` +
+                    `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+                    `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
+                        "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none", "border-radius": SQUARE })}}` +
+                    (headers.length ? `${headers.join(",")}{${imp({ color: C.steel })}}` : "");
+            } },
         // ---- Phase 2: Home (the Home board: more art, less chrome, black with stars behind the shelves). ----
         { id: "home-page", needs: [["gamepadui", "BasicHome"]], css: s => {
                 const home = `${ROOT} ${s("gamepadui", "BasicHome")}`;
@@ -58646,7 +58944,11 @@ function rules(mark) {
         { id: "settings-pages", needs: [], needsAny: [["settings", "PagedSettingsDialog_PageListColumn"], ["settings", "PageListColumn"]], css: s => {
                 const pick = (...keys) => keys.map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
                 // 3.3.10: the responsive variants (Steam swaps to them at the TV's width) are black too.
-                const black = pick("PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PageListColumn", "PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent", "ResponsivePageList", "ResponsiveActivePage", "PagedSettingsDialog_PageList", "PageList");
+                // 3.3.12 (TV: Settings had no stars): black means starfield. The dialog and its two columns are Starfield hosts
+                // (CORE_UI_HOSTS "settings*", outermost first; an inner one inside an outer host is marked nested and goes clear);
+                // every other layer of the page is clear, so the stars show behind the list and the page.
+                const black = pick(...SETTINGS_HOST_KEYS);
+                const clear = pick("PagedSettingsDialog_PageContent", "ResponsivePageList", "ResponsiveActivePage", "PagedSettingsDialog_PageList", "PageList", "PageListColumn");
                 const title = pick("PagedSettingsDialog_Title");
                 const separators = pick("PageListSeparator");
                 const disabled = pick("DisabledItem");
@@ -58654,6 +58956,7 @@ function rules(mark) {
                 const active = s("settings", "Active") ? items.map(item => `${item}${s("settings", "Active")}`) : [];
                 const focus = items.map(item => `${item}:is(.gpfocus,:focus-visible)`);
                 return (black.length ? `${black.join(",")}{${imp(SOLID_BLACK)}}` : "") +
+                    (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
                     (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
                         `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
                     (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}` : "") +
@@ -58683,6 +58986,11 @@ function rules(mark) {
                     `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
                     `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}`;
             } },
+        // 3.3.12: Steam's own updater controls in Settings > System (Check For Updates, the client beta / channel picker) are
+        // hidden: Steam's updater bypasses Core's SteamUpdateHold gate. coreSteamSettingsGuard.ts finds them by what they do
+        // (their handlers call Steam's update or beta functions), never by their text, and marks their rows. Core's own
+        // Steam update card (Quick Access) is not in Settings and is never marked.
+        { id: "steam-updater-hidden", needs: [], css: () => `${ROOT} [${CORE_STEAM_UPDATER_ATTRIBUTE}]{${imp({ display: "none" })}}` },
         // Toggles (gamepaddialog's copy with On, and the small toggle map): the rail gunmetal, crimson when on, a white knob.
         { id: "toggles", needs: [], needsAny: [["gamepaddialog", "ToggleRail"], ["toggle", "ToggleRail"]], css: s => {
                 const out = [];
@@ -58702,7 +59010,23 @@ function rules(mark) {
         { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
                 const d = (key) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
                 const item = d("SectionItem");
-                return `${d("DownloadsPage")}{${imp(SOLID_BLACK)}}` +
+                const page = d("DownloadsPage");
+                // 3.3.12 (TV: Downloads still in Steam's blue): the page is a Starfield host (CORE_UI_HOSTS "downloads"); every layer
+                // between it and the items is clear; the items gunmetal; Steam's focus animations off; the page's buttons (pause,
+                // remove, patch notes...) gunmetal with the crimson bar on focus; headers steel, counts hint grey, rules gunmetal.
+                const clear = ["TopSection", "ItemLists", "SectionList", "ItemListWrapper", "Section", "SectionItemWrapper", "SectionItemContent", "SectionItemCenter",
+                    "SectionItemColumn", "SectionItemButtons", "Empty", "EmptyQueue"].map(d).filter(Boolean);
+                const anims = ["ItemFocusAnim-darkerGrey", "ItemFocusAnim-darkGrey"].map(d).filter(Boolean);
+                const buttons = [`${page} .DialogButton:not([style*="background"])`, d("Button"), d("PauseResumeButton"), d("RemoveAllButton"), d("RemoveFromQueue"), d("AutoUpdateSettings"), d("PatchNotes"), d("Throttle")].filter(Boolean);
+                return `${page}{${imp(SOLID_BLACK)}}` +
+                    (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
+                    (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
+                    `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
+                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` +
+                    (d("Title") ? `${d("Title")}{${imp({ color: C.white })}}` : "") +
+                    [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
+                    [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
+                    (d("Rule") ? `${d("Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
                     (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
                         `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
                     (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
@@ -58756,7 +59080,7 @@ function rules(mark) {
     return list;
 }
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["corners", "steam-dialogs"]);
+const ALWAYS_ON = new Set(["corners", "steam-dialogs", "steam-updater-hidden"]);
 // ---- Builders (pure; tests call them directly) ----
 // 3.3.10: 24px, the size of Steam's own rail icons (were 30, which sat off-centre in the 48 x 64 tab).
 const CORE_RAIL_ICON_PX = 24;
@@ -58771,13 +59095,21 @@ const CORE_QAM_FULL_ATTRIBUTE = "data-core-qam-full";
 const CORE_PANEL_SAFE_TOP = 40;
 // 3.3.12: the full-height rule is a switch of its own, off by default (coreUiSetting.ts, fullPanelsSetting).
 const CORE_FULL_PANELS_ATTRIBUTE = "data-core-full-panels";
+// 3.3.12: the marker powerMenuPatch.ts (POWER_MENU_MARKER) leaves inside Steam's power menu; the context menu holding it
+// is the power menu.
+const CORE_POWER_MENU_ATTRIBUTE = "data-core-power-menu";
+const POWER_MENU_HAS = `:has([${CORE_POWER_MENU_ATTRIBUTE}])`;
+// 3.3.12: set by coreSteamSettingsGuard.ts on Steam's own updater rows in Settings (hidden while Core UI is on).
+const CORE_STEAM_UPDATER_ATTRIBUTE = "data-core-steam-updater";
+// 3.3.12: Settings' Starfield hosts, outermost first (CORE_UI_HOSTS); settings-pages paints these black.
+const SETTINGS_HOST_KEYS = ["PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PagedSettingDialog_ContentColumn"];
 // 3.3.9: Home after Art Hero with the user's options: the art fades out over its last 12%, the carousel 50vh down in a
 // 70vh row (carousel height 5), the focused game's name 4em above its capsule (font height -4) at 22px (larger).
 // 3.3.10: carouselHeight is gone: the row is out of the flow at carouselTop and sized by Steam (its box ran past screen
 // one). The row's position and size wait for the approved Home row design.
-// 3.3.11: screen one ends this far above the bottom (the 42 px footer and screen two's 58 px tab names); equal to
-// coreHomePages.ts HOME_SCREEN_CUT_PX (a test keeps them equal).
-const CORE_HOME_SCREEN_CUT_PX = 100;
+// 3.3.11: screen one ends this far above the bottom; equal to coreHomePages.ts HOME_SCREEN_CUT_PX (a test keeps them
+// equal). 3.3.12: 50 (half the footer band and half screen two's tab row: the tab names sit inside the footer band).
+const CORE_HOME_SCREEN_CUT_PX = 50;
 const CORE_HOME_ART = { fadeFrom: 88, carouselTop: 50};
 // 3.3.10: how long the top bar takes to slide out and back.
 const CORE_HEADER_HIDE_MS = 200;
@@ -58902,6 +59234,14 @@ const CORE_UI_HOSTS = [
     { id: "game-page", map: "appdetails", key: "AppDetailsContainer", minArea: 0, page: true, viewport: true, exclude: ".romm-core-page", below: "{appdetails.PlaySection}" },
     // Hosts from other plugins (3.3.7). The Collector's ROM game page (Eternal-Collector, corePageStyles.ts): the
     // wrapper in place of Steam's overview panel, below the hero art.
+    // 3.3.12: black means starfield. Settings (the dialog, else its list and content columns) and Downloads.
+    { id: "settings", map: "settings", key: "PagedSettingsDialog", minArea: 0, page: true },
+    { id: "settings-list", map: "settings", key: "PagedSettingsDialog_PageListColumn", minArea: 0, page: true },
+    { id: "settings-content", map: "settings", key: "PagedSettingDialog_ContentColumn", minArea: 0, page: true },
+    { id: "downloads", map: "downloads", key: "DownloadsPage", minArea: 0, page: true, viewport: true },
+    // 3.3.12: the power menu (a context menu holding powerMenuPatch.ts's marker). Never nested: it floats over whatever
+    // page is behind it, and inside a page host it would otherwise go clear.
+    { id: "power-menu", map: "contextmenu", key: "contextMenuContents", minArea: 0, when: POWER_MENU_HAS, alone: true },
     { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
     { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
 ];
@@ -58918,7 +59258,8 @@ function resolveHostSelector(maps, host) {
         return { plain, strong: plain + first + CORE_UI_BOOST };
     }
     const plain = plainSelector(maps[host.map], host.key), strong = classSelector(maps[host.map], host.key);
-    return plain && strong ? { plain, strong } : undefined;
+    const when = host.when ?? "";
+    return plain && strong ? { plain: plain + when, strong: strong + when } : undefined;
 }
 // Jarvis's presence orb in the top bar, next to Steam's clock (jarvisPresence.ts decides its state). Dim steel ring
 // when idle, a slow crimson pulse (opacity only, no glow) while listening or thinking, a crimson ring when an answer
@@ -58981,6 +59322,7 @@ function buildCoreUiCss(maps, options = {}) {
             fullHeight: !plugin && host.fullHeight === true, panel: !plugin && host.panel === true,
             page: host.page === true, source: plugin ? "plugin" : "steam", viewport: plugin || host.viewport === true,
             ...(!plugin && host.exclude ? { exclude: host.exclude } : {}),
+            ...(!plugin && host.alone ? { alone: true } : {}),
             ...(!plugin && host.below ? { below: resolveTemplate(maps, host.below, true) } : {}) });
     }
     // Black means starfield: every black surface above is a host. The runtime puts one canvas in each (the
@@ -59018,6 +59360,7 @@ function buildCoreUiCss(maps, options = {}) {
         qamPlaceholder: plainSelector(maps.quickaccess, "ViewPlaceholder") ?? plainSelector(maps.quickaccess, "Container"),
         qamMenu: plainSelector(maps.quickaccess, "Menu"), qamRail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
         qamTabSelected: plainSelector(maps.quickaccess, "Tab") && plainSelector(maps.quickaccess, "Selected") ? `${plainSelector(maps.quickaccess, "Tab")}${plainSelector(maps.quickaccess, "Selected")}` : undefined,
+        settingsPage: settingsPageSelector(maps), field: plainSelector(maps.gamepaddialog, "Field"),
     };
     const css = parts.join("\n");
     return { css, applied, skipped, hosts, clock, dom, maps, ruleTargets: ruleTargetsFromCss(css) };
@@ -59080,6 +59423,12 @@ function ruleTargetsFromCss(css) {
             out[head[1]] = [...found].join(",");
     }
     return out;
+}
+// 3.3.12: Settings' page (where Steam's updater rows are looked for): every content layer the settings map names.
+function settingsPageSelector(maps) {
+    const list = ["PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent", "ResponsiveActivePage", "PagedSettingsDialog"]
+        .map(key => plainSelector(maps.settings, key)).filter((value) => !!value);
+    return list.length ? list.join(",") : undefined;
 }
 // The same class without the specificity repeat, for querySelector.
 function plainSelector(map, key) {
@@ -68404,6 +68753,128 @@ function measureQamVisible(input) {
     return undefined;
 }
 
+// Eternal Core 3.3.12: Steam's own updater controls are hidden from Settings > System while Core UI is on (CORE-UI.md,
+// "3.3.12"). Steam's "Check For Updates" button and its client beta / channel picker start Steam's updater directly,
+// which bypasses Core's SteamUpdateHold gate (Core holds Steam's update until it is safe and offers it in its own Steam
+// update card, in Quick Access, which this never touches).
+//
+// The controls are told by what they do, not by their text (Steam runs in many languages): each interactive element in
+// the Settings page is read through React's fiber, and a row is Steam's updater when a handler on the control (or on
+// the few components just above it) calls Steam's update check or sets the client beta. Their row (Steam's dialog field)
+// gets data-core-steam-updater and the stylesheet hides it (coreUiStyles.ts, steam-updater-hidden). Text is never read.
+//
+// Pure apart from the DOM it is handed: tests run it on fake elements.
+// A handler's source that starts Steam's update check, or selects / opts into a client beta.
+const STEAM_UPDATE_CHECK = /CheckForUpdates|\.Updates\.Check|CheckForClientUpdate|StartClientUpdate/;
+const STEAM_CLIENT_BETA = /ClientBeta|SelectBeta|SetBeta\b|SetClientBranch|ClientBranch|BetaParticipation|SetSteamBeta|ClientUpdateChannel/;
+const HANDLERS = ["onClick", "onActivate", "onOKButton", "onSelected", "onChange", "onValueChanged", "onMenuButton"];
+const CONTROLS = ".DialogButton, button, [role='button'], [role='combobox'], [role='listbox'], select";
+const FIBER_STEPS = 6;
+function fiberOf(node) {
+    if (!node || typeof node !== "object")
+        return undefined;
+    try {
+        const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
+        return key ? node[key] : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function sourceOf(value) {
+    if (typeof value !== "function")
+        return "";
+    try {
+        return Function.prototype.toString.call(value);
+    }
+    catch {
+        return "";
+    }
+}
+// What a function prop starts: Steam's update check, a client beta change, or nothing.
+function updaterKindOfHandler(value) {
+    const source = sourceOf(value);
+    if (!source)
+        return undefined;
+    if (STEAM_UPDATE_CHECK.test(source))
+        return "check";
+    if (STEAM_CLIENT_BETA.test(source))
+        return "beta";
+    return undefined;
+}
+// A control's props (and those of the few components that wrap it) checked for an updater handler.
+function updaterKindOfElement(element) {
+    let fiber = fiberOf(element);
+    for (let step = 0; fiber && step < FIBER_STEPS; step++, fiber = fiber.return) {
+        const props = fiber.memoizedProps;
+        if (props && typeof props === "object") {
+            for (const name of HANDLERS) {
+                const kind = updaterKindOfHandler(props[name]);
+                if (kind)
+                    return kind;
+            }
+        }
+    }
+    return undefined;
+}
+// Marks Steam's updater rows inside the Settings page(s) `pages` selects; `row` selects Steam's dialog field row (the
+// whole row goes, label included). Answers how many rows are marked. Rows marked earlier that no longer match lose the
+// mark.
+function hideSteamUpdaterRows(doc, pages, row) {
+    if (!pages)
+        return 0;
+    let roots = [];
+    try {
+        roots = Array.from(doc.querySelectorAll(pages)).slice(0, 4);
+    }
+    catch {
+        roots = [];
+    }
+    const marked = new Set();
+    for (const root of roots) {
+        let controls = [];
+        try {
+            controls = Array.from(root.querySelectorAll(CONTROLS)).slice(0, 400);
+        }
+        catch {
+            controls = [];
+        }
+        for (const control of controls) {
+            const kind = updaterKindOfElement(control);
+            if (!kind)
+                continue;
+            let target = null;
+            try {
+                target = row ? control.closest(row) : null;
+            }
+            catch {
+                target = null;
+            }
+            // Never more than the control's own row: a row selector that reached the page itself is not used.
+            if (!target || target === root || target.contains(root))
+                target = control;
+            marked.add(target);
+            if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== kind)
+                target.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, kind);
+        }
+    }
+    let stale = [];
+    try {
+        stale = Array.from(doc.querySelectorAll(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`));
+    }
+    catch {
+        stale = [];
+    }
+    for (const element of stale)
+        if (!marked.has(element)) {
+            try {
+                element.removeAttribute(CORE_STEAM_UPDATER_ATTRIBUTE);
+            }
+            catch { }
+        }
+    return marked.size;
+}
+
 // Eternal Core: Core UI, phases 1 and 2 (docs/eternal/CORE-UI.md). Core's own look for Steam Big Picture, built into
 // Core's Decky plugin instead of a CSS Loader theme, so it keeps working when Steam moves to ES modules
 // (Decky 4): the global chrome, the Steam menu and Quick Access.
@@ -69146,8 +69617,9 @@ function createCoreUi(deps) {
                 // first, so an outer candidate is already marked when its inner ones are looked at. A panel candidate wider
                 // than 60% of the screen is a full-screen wrapper, never the panel: it stays clear too.
                 let nested = false;
+                // 3.3.12: a host that floats over pages (the power menu) is never nested.
                 try {
-                    nested = !!element.parentElement?.closest(any);
+                    nested = !host.alone && !!element.parentElement?.closest(any);
                 }
                 catch {
                     nested = false;
@@ -69382,6 +69854,11 @@ function createCoreUi(deps) {
                 const dom = current.dom ?? {};
                 lastDom = dom;
                 relabelContextMenus(doc, dom.contextMenu);
+                // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
+                try {
+                    hideSteamUpdaterRows(doc, dom.settingsPage, dom.field);
+                }
+                catch { /* Settings stays as Steam draws it. */ }
                 tagChrome(doc, dom);
                 watchScroll(doc, dom);
                 watchHomeScreens(doc, dom);
@@ -69506,7 +69983,7 @@ function createCoreUi(deps) {
             try {
                 doc.documentElement.removeAttribute(CORE_UI_ATTRIBUTE);
                 doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
-                for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE]) {
+                for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE]) {
                     for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`)))
                         element.removeAttribute(attribute);
                 }
@@ -71304,7 +71781,9 @@ var index = definePlugin(() => {
         // Core UI phase 1: Jarvis's own tab, right after Core's.
         extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: SP_JSX.jsx(JarvisTab, { locale: () => currentLocale }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(JarvisOrbIcon, {}) }),
                 title: SP_JSX.jsx("div", { style: { paddingInline: 16, boxSizing: "border-box" }, children: "Jarvis" }) }] });
-    const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(() => ({ gaming: t().switchGaming, desktop: t().switchDesktop }), (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: String(error) })); })));
+    const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(() => ({ gaming: t().switchGaming, desktop: t().switchDesktop }), (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: String(error) })); }), 
+    // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
+    () => (coreUiSetting.get() ? coreQamCopy(currentLocale).sleep : undefined)));
     const hapticRevision = getNavigationHapticsRevision();
     void hapticSettingsWrite.catch(() => { }).then(() => readSettings()).then((settings) => {
         if (settings && hapticRevision === getNavigationHapticsRevision())

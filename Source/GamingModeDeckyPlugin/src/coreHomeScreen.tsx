@@ -15,7 +15,7 @@ import { coreUiSetting } from "./coreUiSetting";
 import { coreHomeCopy } from "./coreHomeLocale";
 import { favoriteArt, favoriteLayers } from "./coreFavoriteArt";
 import {
-  HERO_DELAY_MS, HERO_FADE_MS, HOME_ROW, HOME_SCREEN_CUT_PX, consolePicks, homeGames, homeIconSet, homePage, neighbours, pageForButton, setFocusedConsole, setHomePage,
+  HERO_DELAY_MS, HERO_FADE_MS, HOME_ROW, HOME_ROW_BOTTOM_CSS, HOME_SCREEN_CUT_PX, consolePicks, homeGames, homeIconSet, homePage, neighbours, pageForButton, setFocusedConsole, setHomePage,
   subscribeHomePage, focusedConsoleId, type ConsolePick, type HomePage,
 } from "./coreHomePages";
 import { collectionRoute, consoleCards, looksLikeCollectionRoute, setCollectionRoutes, type ConsoleCard } from "./coreConsoles";
@@ -85,7 +85,7 @@ export const homeScreenCss = `
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
 .core-pages .core-page.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#D7263D}
-.core-row{position:absolute;left:0;right:0;bottom:calc(${HOME_SCREEN_CUT_PX}px + ${R.aboveFooterVh}vh);z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:12px ${R.insetVw}vw 0;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
+.core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:12px ${R.insetVw}vw 0;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
 .core-row::-webkit-scrollbar{display:none}
 .core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:6px;overflow:hidden;opacity:${R.dim};outline:none;
   background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);box-shadow:0 10px 24px rgba(0,0,0,.6);transition:height .15s ease-out,translate .15s ease-out,opacity .15s ease-out}

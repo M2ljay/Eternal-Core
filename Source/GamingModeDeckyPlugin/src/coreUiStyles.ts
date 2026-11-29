@@ -420,6 +420,8 @@ const imp = (block: Record<string, string>) => Object.entries(block).map(([key, 
 const CLEAR = { "background-color": "transparent", "background-image": "none", "box-shadow": "none" };
 // Pure black, opaque: no translucency, no tint, no blur behind, no gradient or shadow (item 6 of the TV list).
 const SOLID_BLACK = { "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", filter: "none", opacity: "1" };
+// 3.3.12: the footer has no edge (the thin white line where it starts).
+const FOOTER_NO_EDGE = { "border-top": "0", "border-bottom": "0", "border-image": "none", outline: "none", "box-shadow": "none" };
 
 function rules(mark: string | undefined): Rule[] {
   // Rule-local helper: one ROOT-prefixed list for a target.
@@ -449,11 +451,14 @@ function rules(mark: string | undefined): Rule[] {
     { id: "chrome-footer", needs: [["footer", "BasicFooter"]], css: s => {
       const footer = `${ROOT} ${s("footer", "BasicFooter")}`;
       return `${footer},${footer}::before,${footer}::after{${imp({ ...CLEAR, "backdrop-filter": "none", filter: "none", "border-top-color": "transparent" })}}` +
-        `${footer}[${CORE_UI_CHROME_ATTRIBUTE}="black"]{${imp(SOLID_BLACK)}}${footer}{${imp({ "border-radius": SQUARE })}}`;
+        `${footer}[${CORE_UI_CHROME_ATTRIBUTE}="black"]{${imp(SOLID_BLACK)}}${footer}{${imp({ "border-radius": SQUARE })}}` +
+        // 3.3.12 (TV: a thin white line where the footer starts): no edge of any kind on the footer, its pseudo-elements
+        // or its inner rows (border, outline or a shadow drawn as a line); the hints' own pills keep their look.
+        `${[footer, `${footer}::before`, `${footer}::after`, `${footer} > *`, `${footer} > *::before`, `${footer} > *::after`].join(",")}{${imp(FOOTER_NO_EDGE)}}`;
     } },
     { id: "chrome-footer-opaque", needs: [["footer", "Opaque"]], css: s => {
       const opaque = `${ROOT} ${s("footer", "Opaque")}`;
-      return `${opaque}{${imp(SOLID_BLACK)}}${opaque}::before,${opaque}::after{${imp({ ...CLEAR, "backdrop-filter": "none" })}}`;
+      return `${opaque}{${imp({ ...SOLID_BLACK, ...FOOTER_NO_EDGE })}}${opaque}::before,${opaque}::after{${imp({ ...CLEAR, "backdrop-filter": "none", ...FOOTER_NO_EDGE })}}`;
     } },
 
     // The top bar's universal search (3.3.8, TV: "the search bar is ugly"). Found through the header's class map plus
@@ -579,7 +584,11 @@ function rules(mark: string | undefined): Rule[] {
       // 3.3.12: only with "Full-height Steam menu and Quick Access" on (coreUi.ts sets CORE_FULL_PANELS_ATTRIBUTE).
       const on = `html[${CORE_UI_ATTRIBUTE}][${CORE_FULL_PANELS_ATTRIBUTE}]`;
       const holders = [s("quickaccess", "ViewPlaceholder"), s("mainmenu", "ViewPlaceholder")].filter(Boolean).map(sel => `${on} ${sel}`);
-      return `${holders.join(",")}{${imp({ top: "0", bottom: "0", "max-height": "none" })}}` +
+      // 3.3.12 (TV: the footer's button hints were covered while the Steam menu or Quick Access was open): the panels
+      // reach the top edge but stop at the footer band. The footer is the main window's, and every popup window is
+      // drawn above the main window, so the footer cannot be raised over a popup: the band is kept free instead (Steam's
+      // own bottom inset is left as it is).
+      return `${holders.join(",")}{${imp({ top: "0", "max-height": "none" })}}` +
         (s("quickaccess", "Menu") ? `${on} ${s("quickaccess", "Menu")}[${CORE_QAM_FULL_ATTRIBUTE}]{${imp({ "padding-top": `${CORE_PANEL_SAFE_TOP}px`, "box-sizing": "border-box" })}}` : "");
     } },
     // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
@@ -646,6 +655,24 @@ function rules(mark: string | undefined): Rule[] {
     // Danger items (Steam marks them Destructive: Uninstall, Remove...): crimson text, focused or not.
     { id: "context-danger", needs: [["contextmenu", "contextMenuItem"], ["contextmenu", "Destructive"]], css: s =>
       `${ROOT} ${s("contextmenu", "contextMenuItem")}${s("contextmenu", "Destructive")}{${imp({ color: C.crimsonText })}}` },
+    // 3.3.12: Steam's power menu in Core's look (TV photo: Steam's blue-grey panel). powerMenuPatch.ts trims it to Sleep,
+    // Restart, Turn Off and Switch to Desktop Mode and leaves a marker in it ([data-core-power-menu]); the context menu
+    // holding the marker is black with the Starfield (CORE_UI_HOSTS "power-menu"), a 1px gunmetal edge and the float
+    // radius; its rows steel (no danger red here: every row is a power action), the focused one raised gunmetal with the
+    // square crimson bar and white text.
+    { id: "power-menu", needs: [["contextmenu", "contextMenuContents"], ["contextmenu", "contextMenuItem"]], css: s => {
+      const panel = `${ROOT} ${s("contextmenu", "contextMenuContents")}${POWER_MENU_HAS}`;
+      const item = `${panel} ${s("contextmenu", "contextMenuItem")}`;
+      const danger = s("contextmenu", "Destructive") ? `,${item}${s("contextmenu", "Destructive")}` : "";
+      const focused = s("contextmenu", "Focused") ? `,${item}${s("contextmenu", "Focused")}` : "";
+      const headers = ["BasicContextMenuHeader", "MenuSectionHeader"].filter(key => s("contextmenu", key)).map(key => `${panel} ${s("contextmenu", key)}`);
+      return `${panel}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", outline: `1px solid ${C.gunmetal}`, "outline-offset": "-1px",
+          "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none" })}}` +
+        `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+        `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
+          "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none", "border-radius": SQUARE })}}` +
+        (headers.length ? `${headers.join(",")}{${imp({ color: C.steel })}}` : "");
+    } },
 
     // ---- Phase 2: Home (the Home board: more art, less chrome, black with stars behind the shelves). ----
     { id: "home-page", needs: [["gamepadui", "BasicHome"]], css: s => {
@@ -891,8 +918,11 @@ function rules(mark: string | undefined): Rule[] {
     { id: "settings-pages", needs: [], needsAny: [["settings", "PagedSettingsDialog_PageListColumn"], ["settings", "PageListColumn"]], css: s => {
       const pick = (...keys: string[]) => keys.map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
       // 3.3.10: the responsive variants (Steam swaps to them at the TV's width) are black too.
-      const black = pick("PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PageListColumn", "PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent",
-        "ResponsivePageList", "ResponsiveActivePage", "PagedSettingsDialog_PageList", "PageList");
+      // 3.3.12 (TV: Settings had no stars): black means starfield. The dialog and its two columns are Starfield hosts
+      // (CORE_UI_HOSTS "settings*", outermost first; an inner one inside an outer host is marked nested and goes clear);
+      // every other layer of the page is clear, so the stars show behind the list and the page.
+      const black = pick(...SETTINGS_HOST_KEYS);
+      const clear = pick("PagedSettingsDialog_PageContent", "ResponsivePageList", "ResponsiveActivePage", "PagedSettingsDialog_PageList", "PageList", "PageListColumn");
       const title = pick("PagedSettingsDialog_Title");
       const separators = pick("PageListSeparator");
       const disabled = pick("DisabledItem");
@@ -900,6 +930,7 @@ function rules(mark: string | undefined): Rule[] {
       const active = s("settings", "Active") ? items.map(item => `${item}${s("settings", "Active")}`) : [];
       const focus = items.map(item => `${item}:is(.gpfocus,:focus-visible)`);
       return (black.length ? `${black.join(",")}{${imp(SOLID_BLACK)}}` : "") +
+        (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
         (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
           `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
         (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}` : "") +
@@ -929,6 +960,12 @@ function rules(mark: string | undefined): Rule[] {
         `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
         `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}`;
     } },
+    // 3.3.12: Steam's own updater controls in Settings > System (Check For Updates, the client beta / channel picker) are
+    // hidden: Steam's updater bypasses Core's SteamUpdateHold gate. coreSteamSettingsGuard.ts finds them by what they do
+    // (their handlers call Steam's update or beta functions), never by their text, and marks their rows. Core's own
+    // Steam update card (Quick Access) is not in Settings and is never marked.
+    { id: "steam-updater-hidden", needs: [], css: () =>
+      `${ROOT} [${CORE_STEAM_UPDATER_ATTRIBUTE}]{${imp({ display: "none" })}}` },
     // Toggles (gamepaddialog's copy with On, and the small toggle map): the rail gunmetal, crimson when on, a white knob.
     { id: "toggles", needs: [], needsAny: [["gamepaddialog", "ToggleRail"], ["toggle", "ToggleRail"]], css: s => {
       const out: string[] = [];
@@ -945,7 +982,23 @@ function rules(mark: string | undefined): Rule[] {
     { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
       const d = (key: string) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
       const item = d("SectionItem");
-      return `${d("DownloadsPage")}{${imp(SOLID_BLACK)}}` +
+      const page = d("DownloadsPage");
+      // 3.3.12 (TV: Downloads still in Steam's blue): the page is a Starfield host (CORE_UI_HOSTS "downloads"); every layer
+      // between it and the items is clear; the items gunmetal; Steam's focus animations off; the page's buttons (pause,
+      // remove, patch notes...) gunmetal with the crimson bar on focus; headers steel, counts hint grey, rules gunmetal.
+      const clear = ["TopSection", "ItemLists", "SectionList", "ItemListWrapper", "Section", "SectionItemWrapper", "SectionItemContent", "SectionItemCenter",
+        "SectionItemColumn", "SectionItemButtons", "Empty", "EmptyQueue"].map(d).filter(Boolean);
+      const anims = ["ItemFocusAnim-darkerGrey", "ItemFocusAnim-darkGrey"].map(d).filter(Boolean);
+      const buttons = [`${page} .DialogButton:not([style*="background"])`, d("Button"), d("PauseResumeButton"), d("RemoveAllButton"), d("RemoveFromQueue"), d("AutoUpdateSettings"), d("PatchNotes"), d("Throttle")].filter(Boolean);
+      return `${page}{${imp(SOLID_BLACK)}}` +
+        (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
+        (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
+        `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
+        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` +
+        (d("Title") ? `${d("Title")}{${imp({ color: C.white })}}` : "") +
+        [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
+        [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
+        (d("Rule") ? `${d("Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
         (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
           `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
         (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
@@ -1000,7 +1053,7 @@ function rules(mark: string | undefined): Rule[] {
 }
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["corners", "steam-dialogs"]);
+const ALWAYS_ON = new Set(["corners", "steam-dialogs", "steam-updater-hidden"]);
 
 // ---- Builders (pure; tests call them directly) ----
 
@@ -1017,13 +1070,21 @@ export const CORE_QAM_FULL_ATTRIBUTE = "data-core-qam-full";
 export const CORE_PANEL_SAFE_TOP = 40;
 // 3.3.12: the full-height rule is a switch of its own, off by default (coreUiSetting.ts, fullPanelsSetting).
 export const CORE_FULL_PANELS_ATTRIBUTE = "data-core-full-panels";
+// 3.3.12: the marker powerMenuPatch.ts (POWER_MENU_MARKER) leaves inside Steam's power menu; the context menu holding it
+// is the power menu.
+export const CORE_POWER_MENU_ATTRIBUTE = "data-core-power-menu";
+const POWER_MENU_HAS = `:has([${CORE_POWER_MENU_ATTRIBUTE}])`;
+// 3.3.12: set by coreSteamSettingsGuard.ts on Steam's own updater rows in Settings (hidden while Core UI is on).
+export const CORE_STEAM_UPDATER_ATTRIBUTE = "data-core-steam-updater";
+// 3.3.12: Settings' Starfield hosts, outermost first (CORE_UI_HOSTS); settings-pages paints these black.
+const SETTINGS_HOST_KEYS = ["PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PagedSettingDialog_ContentColumn"];
 // 3.3.9: Home after Art Hero with the user's options: the art fades out over its last 12%, the carousel 50vh down in a
 // 70vh row (carousel height 5), the focused game's name 4em above its capsule (font height -4) at 22px (larger).
 // 3.3.10: carouselHeight is gone: the row is out of the flow at carouselTop and sized by Steam (its box ran past screen
 // one). The row's position and size wait for the approved Home row design.
-// 3.3.11: screen one ends this far above the bottom (the 42 px footer and screen two's 58 px tab names); equal to
-// coreHomePages.ts HOME_SCREEN_CUT_PX (a test keeps them equal).
-export const CORE_HOME_SCREEN_CUT_PX = 100;
+// 3.3.11: screen one ends this far above the bottom; equal to coreHomePages.ts HOME_SCREEN_CUT_PX (a test keeps them
+// equal). 3.3.12: 50 (half the footer band and half screen two's tab row: the tab names sit inside the footer band).
+export const CORE_HOME_SCREEN_CUT_PX = 50;
 export const CORE_HOME_ART = { fadeFrom: 88, carouselTop: 50, labelEm: 4, labelPx: 22 } as const;
 // 3.3.10: how long the top bar takes to slide out and back.
 export const CORE_HEADER_HIDE_MS = 200;
@@ -1143,8 +1204,10 @@ export function collectionTileCss(tiles: string[] = [""]): string {
 // 3.3.9: viewport (a Steam page that scrolls inside Steam's page, like a plugin's), exclude (a selector: an element
 // holding one is not this host, e.g. a ROM page The Collector draws itself) and below (a selector, map tokens allowed:
 // stars start under that child, so a transparent play bar over the art never gets any).
+// 3.3.12: when (a selector suffix, e.g. a :has() condition: only an element that also matches it is this host) and alone
+// (never marked nested inside another host: a floating menu over a page host).
 export type CoreUiMapHostSpec = { id: string; map: CoreUiMapName; key: string; minArea: number; fullHeight?: boolean; panel?: boolean; page?: boolean;
-  viewport?: boolean; exclude?: string; below?: string };
+  viewport?: boolean; exclude?: string; below?: string; when?: string; alone?: boolean };
 export type CoreUiSelectorHostSpec = { id: string; selector: string; minArea: number; page?: boolean };
 export type CoreUiHostSpec = CoreUiMapHostSpec | CoreUiSelectorHostSpec;
 export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
@@ -1165,6 +1228,14 @@ export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   { id: "game-page", map: "appdetails", key: "AppDetailsContainer", minArea: 0, page: true, viewport: true, exclude: ".romm-core-page", below: "{appdetails.PlaySection}" },
   // Hosts from other plugins (3.3.7). The Collector's ROM game page (Eternal-Collector, corePageStyles.ts): the
   // wrapper in place of Steam's overview panel, below the hero art.
+  // 3.3.12: black means starfield. Settings (the dialog, else its list and content columns) and Downloads.
+  { id: "settings", map: "settings", key: "PagedSettingsDialog", minArea: 0, page: true },
+  { id: "settings-list", map: "settings", key: "PagedSettingsDialog_PageListColumn", minArea: 0, page: true },
+  { id: "settings-content", map: "settings", key: "PagedSettingDialog_ContentColumn", minArea: 0, page: true },
+  { id: "downloads", map: "downloads", key: "DownloadsPage", minArea: 0, page: true, viewport: true },
+  // 3.3.12: the power menu (a context menu holding powerMenuPatch.ts's marker). Never nested: it floats over whatever
+  // page is behind it, and inside a page host it would otherwise go clear.
+  { id: "power-menu", map: "contextmenu", key: "contextMenuContents", minArea: 0, when: POWER_MENU_HAS, alone: true },
   { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
   { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
 ];
@@ -1182,13 +1253,14 @@ export function resolveHostSelector(maps: CoreUiMaps, host: CoreUiHostSpec): { p
     return { plain, strong: plain + first + CORE_UI_BOOST };
   }
   const plain = plainSelector(maps[host.map], host.key), strong = classSelector(maps[host.map], host.key);
-  return plain && strong ? { plain, strong } : undefined;
+  const when = host.when ?? "";
+  return plain && strong ? { plain: plain + when, strong: strong + when } : undefined;
 }
 
 // source: "steam" (a class map) or "plugin" (a fixed selector from a cooperating plugin). viewport: the canvas covers
 // only the part of the element on screen (a plugin page scrolls inside Steam's page, not inside itself).
 export type CoreUiHost = { id: string; selector: string; strong: string; minArea: number; fullHeight: boolean; panel: boolean; page: boolean; source: "steam" | "plugin"; viewport: boolean;
-  exclude?: string; below?: string };
+  exclude?: string; below?: string; alone?: boolean };
 export type CoreUiSheet = {
   css: string; applied: string[]; skipped: string[]; hosts: CoreUiHost[]; clock?: string;
   // 3.3.4, for the snapshot: the maps found, how each was found, and per rule the plain selectors it targets.
@@ -1202,7 +1274,9 @@ export type CoreUiSheet = {
     // 3.3.9: the game view's two screens (coreUi.ts, gameViewScroll).
     playSection?: string; appContainer?: string; tabRow?: string;
     // 3.3.10: Quick Access's row (rail on the right, coreQamRail.ts).
-    qamMenu?: string; qamRail?: string; qamTabSelected?: string };
+    qamMenu?: string; qamRail?: string; qamTabSelected?: string;
+    // 3.3.12: Settings' page and Steam's dialog field row (coreSteamSettingsGuard.ts).
+    settingsPage?: string; field?: string };
 };
 
 // Jarvis's presence orb in the top bar, next to Steam's clock (jarvisPresence.ts decides its state). Dim steel ring
@@ -1251,6 +1325,7 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
       fullHeight: !plugin && (host as CoreUiMapHostSpec).fullHeight === true, panel: !plugin && (host as CoreUiMapHostSpec).panel === true,
       page: host.page === true, source: plugin ? "plugin" : "steam", viewport: plugin || (host as CoreUiMapHostSpec).viewport === true,
       ...(!plugin && (host as CoreUiMapHostSpec).exclude ? { exclude: (host as CoreUiMapHostSpec).exclude } : {}),
+      ...(!plugin && (host as CoreUiMapHostSpec).alone ? { alone: true } : {}),
       ...(!plugin && (host as CoreUiMapHostSpec).below ? { below: resolveTemplate(maps, (host as CoreUiMapHostSpec).below!, true) } : {}) });
   }
   // Black means starfield: every black surface above is a host. The runtime puts one canvas in each (the
@@ -1286,6 +1361,7 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
     qamPlaceholder: plainSelector(maps.quickaccess, "ViewPlaceholder") ?? plainSelector(maps.quickaccess, "Container"),
     qamMenu: plainSelector(maps.quickaccess, "Menu"), qamRail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
     qamTabSelected: plainSelector(maps.quickaccess, "Tab") && plainSelector(maps.quickaccess, "Selected") ? `${plainSelector(maps.quickaccess, "Tab")}${plainSelector(maps.quickaccess, "Selected")}` : undefined,
+    settingsPage: settingsPageSelector(maps), field: plainSelector(maps.gamepaddialog, "Field"),
   };
   const css = parts.join("\n");
   return { css, applied, skipped, hosts, clock, dom, maps, ruleTargets: ruleTargetsFromCss(css) };
@@ -1334,6 +1410,13 @@ export function ruleTargetsFromCss(css: string): Record<string, string> {
     if (found.size) out[head[1]] = [...found].join(",");
   }
   return out;
+}
+
+// 3.3.12: Settings' page (where Steam's updater rows are looked for): every content layer the settings map names.
+export function settingsPageSelector(maps: CoreUiMaps): string | undefined {
+  const list = ["PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent", "ResponsiveActivePage", "PagedSettingsDialog"]
+    .map(key => plainSelector(maps.settings, key)).filter((value): value is string => !!value);
+  return list.length ? list.join(",") : undefined;
 }
 
 // The same class without the specificity repeat, for querySelector.

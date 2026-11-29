@@ -14,7 +14,7 @@
 import {
   CORE_UI_LIVE_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
-  type CoreUiHost, type CoreUiSheet,
+  CORE_STEAM_UPDATER_ATTRIBUTE, type CoreUiHost, type CoreUiSheet,
 } from "./coreUiStyles";
 import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
@@ -25,6 +25,7 @@ import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./o
 import { installQamRail, measureQamVisible } from "./coreQamRail";
 import { backToScreenOne } from "./coreHomePages";
 import { relabelContextMenus } from "./coreLabels";
+import { hideSteamUpdaterRows } from "./coreSteamSettingsGuard";
 
 function storage(): Storage | undefined {
   try { return typeof localStorage === "undefined" ? undefined : localStorage; } catch { return undefined; }
@@ -564,7 +565,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         // first, so an outer candidate is already marked when its inner ones are looked at. A panel candidate wider
         // than 60% of the screen is a full-screen wrapper, never the panel: it stays clear too.
         let nested = false;
-        try { nested = !!element.parentElement?.closest(any); } catch { nested = false; }
+        // 3.3.12: a host that floats over pages (the power menu) is never nested.
+        try { nested = !host.alone && !!element.parentElement?.closest(any); } catch { nested = false; }
         if (!nested && host.panel && width > 0) {
           try { nested = element.getBoundingClientRect().width > width * PANEL_SHARE; } catch { nested = false; }
         }
@@ -683,6 +685,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         const dom = current.dom ?? {};
         lastDom = dom;
         relabelContextMenus(doc, dom.contextMenu);
+        // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
+        try { hideSteamUpdaterRows(doc, dom.settingsPage, dom.field); } catch { /* Settings stays as Steam draws it. */ }
         tagChrome(doc, dom);
         watchScroll(doc, dom);
         watchHomeScreens(doc, dom);
@@ -736,7 +740,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       try {
         doc.documentElement.removeAttribute(CORE_UI_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
-        for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE]) {
+        for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE]) {
           for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         }
       } catch {}
