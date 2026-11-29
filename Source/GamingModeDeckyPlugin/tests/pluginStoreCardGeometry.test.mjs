@@ -8,8 +8,8 @@ import {pathToFileURL} from 'node:url';
 
 const source=readFileSync(new URL('../src/PluginStorePage.tsx',import.meta.url),'utf8');
 const css=source.match(/export const STORE_STYLE = `([\s\S]*?)`;/)[1];
-const browser=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
-test('actual Store CSS keeps square, portrait, panoramic and failed covers at one row height in Chromium',{skip:!browser},()=>{
+const browser=[process.env.PLAYHUB_TEST_BROWSER,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium','/usr/bin/google-chrome'].find(file=>typeof file==='string'&&existsSync(file));
+test('actual Store CSS keeps square, portrait, panoramic and failed covers at one row height in Chromium',{skip:!browser&&'needs Chrome, Edge or Chromium; set PLAYHUB_TEST_BROWSER'},()=>{
  const directory=mkdtempSync(path.join(os.tmpdir(),'Playhub-Store-Card-Geometry-'));
  try {
   const sizes=[[1200,630],[256,256],[200,1600],[1800,180],[1,1]];

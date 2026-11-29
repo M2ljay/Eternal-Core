@@ -93,6 +93,7 @@ class NativeTests(unittest.TestCase):
     def tearDown(self):
         # All operations in this test file are fake IRPs, never device requests.
         N._pending_operations().clear()
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_hidd_bindings_use_eight_bit_boolean_abi(self):
         class Dll:
             def __init__(self):self.f={}
@@ -101,17 +102,20 @@ class NativeTests(unittest.TestCase):
         with patch.object(N.C,'WinDLL',lambda name,**kwargs:dlls[name]):N._api()
         for name in ('HidD_GetAttributes','HidD_GetPreparsedData','HidD_FreePreparsedData','HidD_FlushQueue'):
             self.assertIs(dlls['hid'].f[name].restype,C.c_ubyte,name+' is BOOLEAN, not Win32 BOOL')
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_enumeration_retains_only_unique_exclusive_candidate(self):
         s,k,h,m,ident=session();setup=Setup([r'\\?\hid#vid_1c4f&pid_0002#internal'])
         owner=N.WindowsHid(api=(k,h,setup,m),identity=lambda:IDENTITY,clock=lambda:1.)
         retained=owner.open();self.assertTrue(retained.current());self.assertEqual(setup.destroyed,[60])
         self.assertEqual([(x[1],x[2],x[3]) for x in k.opened],[(0,3,0),(0xc0000000,0,0x40000000)])
         self.assertEqual(k.closed,[40]);retained.close();retained.close();self.assertEqual(k.closed,[40,80])
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_ambiguous_collection_never_opens_write_handle(self):
         s,k,h,m,ident=session();setup=Setup([r'\\?\hid#vid_1c4f&pid_0002#a',r'\\?\hid#vid_1c4f&pid_0002#b'])
         owner=N.WindowsHid(api=(k,h,setup,m),identity=lambda:IDENTITY,clock=lambda:1.)
         with self.assertRaisesRegex(N.HidUnavailable,'missing_or_ambiguous'):owner.open()
         self.assertEqual([x[1] for x in k.opened],[0,0]);self.assertEqual(setup.destroyed,[60])
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: asserts the Windows (LLP64) native struct layout")
     def test_native_layouts(self):
         self.assertEqual(C.sizeof(N.Caps),64)
         self.assertEqual(N.Caps.Reserved.offset,10)
@@ -134,13 +138,16 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(k.closed,[201]);k.count=64
         with self.assertRaisesRegex(N.HidUnavailable,'short_hid_report'):s._io(False,None,400)
         self.assertEqual(k.closed,[201,202])
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_pending_success_obtains_actual_count(self):
         s,k,h,m,ident=session();k.pending=True;k.results=[(True,0,65)]
         self.assertEqual(s._io(False,None,400),bytes(65));self.assertEqual(k.closed,[201])
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_timeout_completed_cancellation_safe_close(self):
         s,k,h,m,ident=session();k.pending=True;k.wait=258;k.results=[(False,995,0)]
         with self.assertRaisesRegex(N.HidUnavailable,'hid_io_timeout'):s._io(False,None,400)
         self.assertEqual(k.cancelled,[40]);self.assertEqual(k.closed,[201]);self.assertFalse(s._pending)
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_pending_drain_retains_and_later_closes_exact_buffers(self):
         s,k,h,m,ident=session();k.pending=True;k.wait=258;k.results=[(False,996,0),(False,995,0)]
         threads=[]
@@ -181,6 +188,7 @@ class BoundaryRepros(unittest.TestCase):
     def test_final_parent_getter_changes_identity(self):
         s,k,h,m,ident=session();m.after_id=lambda devinst:ident.__setitem__(0,('AYANEO','AYANEO 2')) if devinst==1 else None
         self.assertFalse(s.current(),'DMI changed in final parent getter, yet current() accepted it')
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_drain_unknown_keeps_memory_until_confirmed_abort(self):
         s,k,h,m,ident=session();k.pending=True;k.wait=258;k.results=[(False,996,0),(False,6,0)]
         threads=[]
@@ -192,6 +200,7 @@ class BoundaryRepros(unittest.TestCase):
         threads[0].target();self.assertTrue(N._pending_operations());self.assertEqual(k.closed,[])
         k.results=[(False,995,0)];threads[0].target()
         self.assertFalse(N._pending_operations());self.assertEqual(k.closed,[201,40])
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_thread_start_failure_strong_gc_lifetime(self):
         s,k,h,m,ident=session();k.pending=True;k.wait=258;k.results=[(False,996,0)]
         class T:
@@ -204,6 +213,7 @@ class BoundaryRepros(unittest.TestCase):
         self.assertIsNotNone(owner());self.assertIsNotNone(retained());self.assertIsNotNone(buffer())
         fresh=N.WindowsHid(api=(k,h,object(),m),identity=lambda:IDENTITY)
         with self.assertRaisesRegex(N.HidUnavailable,'prior_io_pending'):fresh.open()
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_thread_start_failure_must_not_release_pending_event(self):
         s,k,h,m,ident=session();k.pending=True;k.wait=258;k.results=[(False,996,0)]
         class T:

@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';
 import {digitalFixture,snapshot} from './storeDigitalFixture.mjs';
 test('Add to Steam is shown only for installed games with fresh proven absence and rechecks before repair',async()=>{
  for(const state of ['unknown','present','absent']){const data=snapshot(1,4),game=data.games[0];game.isInstalled=true;game.isLaunchable=true;game.installPath='F:\\Games\\Fixture';let link=state,calls=0;

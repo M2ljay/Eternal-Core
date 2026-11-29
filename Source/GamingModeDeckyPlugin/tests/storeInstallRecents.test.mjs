@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import test from 'node:test';
 import vm from 'node:vm';
 const require=createRequire(import.meta.url),ts=require('typescript');
-const React=require('C:/Users/Andrea/AppData/Local/Temp/Playhub-AllAccess-Mounted-Independent-20261114/node_modules/react');
+const React=require('react');
 const compile=s=>ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText;
 const moduleSource=fs.readFileSync(new URL('../src/storeInstallRecents.tsx',import.meta.url),'utf8');
 function fixture(){
@@ -62,15 +62,17 @@ test('ledger expires after seven days, bounds storage and fences malformed/futur
  now+=604801;assert.equal(ledger.prune(()=>true),true);assert.equal(ledger.read().length,0);
  assert.equal(ledger.remember(entry(1,now)),false,'same event never re-dated on repeated polling');
 });
+// The installed Steam client's own Home recents component (steamui/sp.js, proprietary, not vendored).
+const installedSteamSource=[process.env.PLAYHUB_STEAM_UI_SOURCE,'C:/Program Files (x86)/Steam/steamui/sp.js','C:/Program Files/Steam/steamui/sp.js'].find(file=>typeof file==='string'&&fs.existsSync(file));
 function actualNativeRecent(games){
- const source=fs.readFileSync('C:/Program Files (x86)/Steam/steamui/sp.js','utf8');
+ const source=fs.readFileSync(installedSteamSource,'utf8');
  const start=source.indexOf('const An=B.memo(function('),end=source.indexOf(';function yn()',start);assert.ok(start>0&&end>start);
  const context={B:{memo:fn=>React.memo(fn),useState:()=>[undefined,()=>{}],useMemo:fn=>fn(),useRef:()=>({current:null}),useCallback:fn=>fn},e:{jsx:(type,props)=>React.createElement(type,props),jsxs:(type,props)=>React.createElement(type,props)},b:{rP:()=>({IN_VR:false})},er:{A:class{}},yn:()=>({bHeaderVisible:true,setHeaderVisible(){}}),yr:()=>JSON.stringify(games),l:{q3:fn=>fn()},i:{oy:{MainRunningApp:null}},ve:{ak3:()=>false},A:{A:(...items)=>items.filter(Boolean).join(' ')},bt:()=>({}),g:{Z:'native-root'},Oi:'native-background',ur:{D:'native-header'},ee:{we:value=>value},Xr:'native-carousel',mn:'native-empty'};
  return vm.runInNewContext(source.slice(start+'const An='.length,end),context);
 }
 function render(node){if(!React.isValidElement(node))return node;let type=node.type;if(type?.$$typeof===Symbol.for('react.memo'))type=type.type;if(typeof type==='function')return render(type(node.props));return node;}
 function find(tree,type){if(Array.isArray(tree))return tree.flatMap(node=>find(node,type));if(!React.isValidElement(tree))return[];return[...(tree.type===type?[tree]:[]),...find(tree.props.children,type)];}
-test('installed native Home component receives one projected numeric list for carousel and background while Artwork flags/focus remain native',()=>{
+test('installed native Home component receives one projected numeric list for carousel and background while Artwork flags/focus remain native',{skip:installedSteamSource?false:'needs the installed Steam client source (steamui/sp.js); set PLAYHUB_STEAM_UI_SOURCE to run'},()=>{
  const f=fixture();f.seed(30,'amazon');const stop=f.api.installStoreInstallRecents(f.dependencies);f.probes.get(30).emit(true);
  const native=actualNativeRecent([1,0,2]);function NativeHomeBody(){return React.createElement('section',null,React.createElement(native,{autoFocus:true,showBackground:true}));}function Home(){return React.createElement(NativeHomeBody,{});}
  const element=React.createElement(Home,{});const originalType=element.type,originalNativeType=native.type;

@@ -1,4 +1,4 @@
-import test from 'node:test';
+import {test} from './storeDigitalFixture.mjs';
 import assert from 'node:assert/strict';
 import {digitalFixture,React,snapshot} from './storeDigitalFixture.mjs';
 const codes=['amazon_setup_runtime_missing','amazon_setup_unsupported','amazon_setup_publisher_unverified','amazon_setup_metadata_invalid','amazon_setup_file_unverified','amazon_setup_file_changed','amazon_setup_cabinet_invalid','amazon_setup_ownership_lost'];

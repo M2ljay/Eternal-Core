@@ -1,4 +1,5 @@
 """Driver/capture state transitions with every native boundary blocked."""
+import sys
 import asyncio
 import unittest
 from contextlib import nullcontext
@@ -127,6 +128,7 @@ class GlobalGraphicsAndLosslessTests(unittest.TestCase):
         self.assertFalse(r._LS_RUNTIME["active"])
         thread.assert_not_called()
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the code under test returns 'Windows only.' when os.name != 'nt'")
     def test_failed_native_stop_is_not_reported_as_successful_managed_stop(self):
         r = self.r
         self.capture()
@@ -159,6 +161,7 @@ class GlobalGraphicsAndLosslessTests(unittest.TestCase):
         self.assertTrue(result["pending"])
         self.assertFalse(result["resumed"])
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the code under test returns 'Windows only.' when os.name != 'nt'")
     def test_disable_cancels_queued_resume_even_after_menu_closes(self):
         r = self.r
         r._LS_SESSION_CONTROL.update(resume_requested=True, resume_app_id=42)
@@ -169,6 +172,7 @@ class GlobalGraphicsAndLosslessTests(unittest.TestCase):
         self.assertFalse(result["resumed"])
         gate.assert_not_called()
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the code under test returns 'Windows only.' when os.name != 'nt'")
     def test_status_separates_confirmed_capture_from_requested_or_suspended_capture(self):
         r = self.r
         self.capture()

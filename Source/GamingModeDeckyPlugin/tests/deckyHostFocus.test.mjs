@@ -36,7 +36,7 @@ test("focus rollback does not overwrite later foreign attribute ownership", () =
   assert.deepEqual(Object.fromEntries(tab.values), { tabindex: "2" });
 });
 const steamPath = "C:/Program Files (x86)/Steam/steamui/library.js";
-test("Steam FocusRing navigation consumes bottom escape only after internal geometry is exhausted", { skip: !existsSync(steamPath) }, (t) => {
+test("Steam FocusRing navigation consumes bottom escape only after internal geometry is exhausted", { skip: !existsSync(steamPath) && "needs the installed Steam client source (steamui/library.js)" }, (t) => {
   const steam = readFileSync(steamPath, "utf8");
   if (!["OnNavigationEvent(e){", "InternalFocusDescendant(", "GetFocusable(){", "BTakeFocus("].every(marker => steam.includes(marker))) {
     t.skip("Installed Steam minified FocusRing no longer matches the captured adapter; integration fixture needs recapture"); return;

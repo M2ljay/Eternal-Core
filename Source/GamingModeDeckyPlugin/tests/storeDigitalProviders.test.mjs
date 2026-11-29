@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {digitalFixture,React,snapshot} from './storeDigitalFixture.mjs';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';import {digitalFixture,React,snapshot} from './storeDigitalFixture.mjs';
 const providers=['ea','ubisoft','battlenet','microsoft'],names=['EA app','Ubisoft Connect','Battle.net','Xbox'];
 const catalog=()=>({revision:7,sourceRevision:'official-fixture',source:'official',market:'IT',language:'it-IT',platform:'pc',plan:'pc',validatedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+3600000).toISOString(),isStale:false,canRequestInstall:true,games:providers.map((installProvider,index)=>({productId:'9AAA0000000'+index,title:'Provider fixture '+index,installProvider,artworkUrl:null,isCurrentMember:true,pcAvailability:'desktop-confirmed',entitlementState:'not-checked',installedState:'not-checked',canOpenOfficialPage:true}))});
 

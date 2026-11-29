@@ -7,6 +7,9 @@ import { corePalette, isCorePalette } from "./corePaletteModule.mjs";
 const require = createRequire(new URL('../package.json', import.meta.url));
 const ts = require('typescript');
 const source = process.env.STORE_DOWNLOAD_MENU_SOURCE ?? new URL('../src/storeDownloadMenu.tsx', import.meta.url);
+const transpile = file => ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText;
+// The menu titles jobs through the real storeDigitalPresentation (shortcut display names); no owned shortcut here.
+function loadModule(name, modules) { const exports = {}; vm.runInNewContext(transpile(new URL(`../src/${name}.ts`, import.meta.url)), {exports,require:key=>modules[key]}); return exports; }
 function fixture() {
   const modals = [], commands = [], alerts = [];
   let jobs = [];
@@ -20,6 +23,7 @@ function fixture() {
     './corePalette': corePalette,
     './storeLibraryLocale': { storeLibraryLocale:()=>new Proxy({}, {get:(_o,key)=>String(key)}) },
   };
+  modules['./storeDigitalPresentation'] = loadModule('storeDigitalPresentation', { './storeLibraryRuntime': { ...modules['./storeLibraryRuntime'], readStoreLibrary:()=>new Map() }, './StoreDigitalModels': loadModule('StoreDigitalModels', {}) });
   vm.runInNewContext(ts.transpileModule(readFileSync(source,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.React}}).outputText,{exports,require:key=>modules[key]});
   return {exports,modals,commands,alerts,setJobs:value=>{jobs=value;}};
 }

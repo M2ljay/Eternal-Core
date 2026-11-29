@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';
 import {digitalFixture,GamepadButton,React,snapshot} from './storeDigitalFixture.mjs';
 const active=f=>[...f.container.querySelectorAll('.ph-sd-tab')].find(node=>node.classList.contains('is-active')).textContent.replace(/\d+$/,'');
 test('installed Steam shoulder mapping changes exactly one tab with both directions, wrapping and native legends',async()=>{

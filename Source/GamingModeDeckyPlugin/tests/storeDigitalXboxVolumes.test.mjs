@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {digitalFixture,snapshot} from './storeDigitalFixture.mjs';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';import {digitalFixture,snapshot} from './storeDigitalFixture.mjs';
 const volume=String.raw`\\?\Volume{11111111-2222-3333-4444-555555555555}`;
 const locations=[{volumeName:volume,rootPath:'F:\\',freeBytes:100000,isReady:true}];
 async function open(f){await f.settle(()=>f.container.querySelectorAll('.ph-sd-game')[2].click());await f.settle(()=>[...f.container.querySelectorAll('.ph-sd-detail button')].find(b=>b.textContent.includes('Install')).click());return f.modals.at(-1).container;}

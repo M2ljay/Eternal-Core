@@ -15,6 +15,7 @@ def rows(report):return {r["id"]:r for r in report["controls"]}
 class DeviceCapabilityTests(unittest.TestCase):
  def manager(self,p,identity,providers,timeout=.5):
   obj=cap.DeviceCapabilities(lambda:p,lambda:identity,providers,timeout);self.addCleanup(obj.close);return obj
+ @unittest.skipUnless((ROOT/"docs"/"HANDHELD-SUPPORT.md").is_file(),"docs/HANDHELD-SUPPORT.md was never published upstream")
  def test_all_selector_profiles_have_an_exact_documented_coverage_row(self):
   doc=cap.support_document(profiles._HANDHELDS)
   self.assertEqual((ROOT/"docs"/"HANDHELD-SUPPORT.md").read_text(),doc)

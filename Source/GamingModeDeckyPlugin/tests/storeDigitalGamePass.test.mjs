@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {digitalFixture,snapshot} from './storeDigitalFixture.mjs';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';import {digitalFixture,snapshot} from './storeDigitalFixture.mjs';
 const id='9AAA00000001',second='9AAA00000002';
 const catalog=(changes={})=>({revision:7,sourceRevision:'sigl',source:'official',market:'IT',language:'it-IT',platform:'pc',plan:'pc',validatedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+3600000).toISOString(),isStale:false,canRequestInstall:true,games:[id,second].map((productId,index)=>({productId,title:'Game Pass '+index,artworkUrl:'https://store-images.s-microsoft.com/image/'+index,isCurrentMember:true,pcAvailability:'desktop-confirmed',entitlementState:'not-checked',installedState:'not-checked',canOpenOfficialPage:true})),...changes});
 test('Game Pass is a separate library choice directly after Xbox; public PC catalog does not enter owned games',async()=>{

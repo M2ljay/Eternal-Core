@@ -9,7 +9,7 @@ import ts from "typescript";
 const bundlePath = process.env.PLAYHUB_SHORTCUTS_BUNDLE;
 const hookUrl = process.env.PLAYHUB_STEAM_HOOK_URL;
 test("installed Shortcuts renderer preserves ownership, refresh and detach with native Decky identity", {
-  skip: !bundlePath || !hookUrl,
+  skip: (!bundlePath || !hookUrl) && "Set PLAYHUB_SHORTCUTS_BUNDLE and PLAYHUB_STEAM_HOOK_URL to the installed Shortcuts bundle and Steam hook",
 }, async () => {
   const source = ts.createSourceFile("shortcuts.js", readFileSync(bundlePath, "utf8"), ts.ScriptTarget.Latest, true);
   const functions = source.statements.filter(ts.isFunctionDeclaration)

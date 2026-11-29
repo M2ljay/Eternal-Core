@@ -7,9 +7,11 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {loadDigitalSource} from './storeDigitalFixture.mjs';
 
-test('native search and dialog input focus survives late Steam outline resets at both TV resolutions', {timeout:30000}, async()=>{
- const executable='C:/Program Files/Google/Chrome/Application/chrome.exe';
- assert.ok(fs.existsSync(executable),'Chromium is required for the actual CSS cascade regression');
+// Chromium is required for the actual CSS cascade regression: CHROME_PATH, or a standard Windows/Linux/macOS install.
+const executable=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(file=>typeof file==='string'&&fs.existsSync(file));
+// --sd-accent-line: Playhub's yellow #FFCC00 became Core's crimson text #EA5A68 in the rebrand (docs/eternal/REBRAND.md).
+const ACCENT_LINE='rgb(234, 90, 104)';
+test('native search and dialog input focus survives late Steam outline resets at both TV resolutions', {timeout:30000,skip:executable?false:'needs Chrome or Chromium for the real CSS cascade; set CHROME_PATH'}, async()=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'Playhub-Digital-Input-Focus-'));
  const child=spawn(executable,['--headless=new','--disable-gpu','--disable-extensions','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+directory,'about:blank'],{windowsHide:true,stdio:'ignore'});
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));let socket;const pending=new Map();let serial=0;
@@ -33,13 +35,13 @@ test('native search and dialog input focus survives late Steam outline resets at
     const result=await call('Runtime.evaluate',{expression:`(()=>{const input=document.getElementById('native-input');${focus==='focus-visible'?'input.focus();':''}const s=getComputedStyle(input);return{style:s.outlineStyle,width:s.outlineWidth,color:s.outlineColor,offset:s.outlineOffset};})()`,returnByValue:true});
     const value=result.result.value;
     if(version==='baseline')assert.equal(value.style,'none',`${surface}/${focus} must reproduce the missing focus ring before the fix`);
-    else{assert.deepEqual(value,{style:'solid',width:'2px',color:'rgb(255, 204, 0)',offset:'4px'},`${surface}/${focus}`);metrics.push({width,height,surface,focus,...value});}
+    else{assert.deepEqual(value,{style:'solid',width:'2px',color:ACCENT_LINE,offset:'4px'},`${surface}/${focus}`);metrics.push({width,height,surface,focus,...value});}
    }
   }
   const rowFix='.ph-sd-download:is(.gpfocus,.ph-sd-focused,:focus-visible){outline:2px solid var(--sd-accent-line)!important;outline-offset:4px!important}';assert.ok(source.includes(rowFix));
   for(const [width,height]of [[1920,1080],[1280,720]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});for(const [version,css]of [['baseline',source.replace(rowFix,'')],['fixed',source]]){
    const html=`<html><head><style>${css}</style></head><body><div class="ph-sd-root"><div id="download-row" class="ph-sd-download gpfocus" style="outline-style:none">Static download status</div></div><style>div.gpfocus{outline:none}</style></body></html>`;const tree=await call('Page.getFrameTree');await call('Page.setDocumentContent',{frameId:tree.frameTree.frame.id,html});const result=await call('Runtime.evaluate',{expression:"(()=>{const s=getComputedStyle(document.getElementById('download-row'));return{style:s.outlineStyle,width:s.outlineWidth,color:s.outlineColor,offset:s.outlineOffset};})()",returnByValue:true});
-   if(version==='baseline')assert.equal(result.result.value.style,'none');else{assert.deepEqual(result.result.value,{style:'solid',width:'2px',color:'rgb(255, 204, 0)',offset:'4px'});metrics.push({width,height,surface:'download-row',focus:'gpfocus',...result.result.value});}
+   if(version==='baseline')assert.equal(result.result.value.style,'none');else{assert.deepEqual(result.result.value,{style:'solid',width:'2px',color:ACCENT_LINE,offset:'4px'});metrics.push({width,height,surface:'download-row',focus:'gpfocus',...result.result.value});}
   }}
   for(const [width,height]of [[1920,1080],[1280,720]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});for(const version of ['baseline','fixed']){
    const html=`<html><head><style>${source}</style></head><body><div class="ph-sd-root"><div class="ph-sd-tabs"><button id="tab" class="DialogButton ${version==='fixed'?'ph-sd-button ':''}ph-sd-tab is-active gpfocus" style="border-radius:3px;outline-style:none">Your games</button></div><button id="refresh" class="DialogButton ph-sd-button gpfocus" style="border-radius:3px;outline-style:none">Refresh</button></div><style>.DialogButton.gpfocus{outline:none}</style></body></html>`;

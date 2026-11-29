@@ -4,7 +4,9 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
+import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("lenovo_other", ROOT / "quick_settings/lenovo_other_tdp.py")
@@ -294,6 +296,9 @@ $capsClass.CimClassProperties['Step'].CimType='UInt32';$otherClass.CimClassMetho
 Check (!(ClassesValid $otherClass $capsClass $modeClass)) 'schema-method-id-mismatch'
 @{ok=$true;checks=$script:checks;nativeCalls=0}|ConvertTo-Json -Compress
 '''
+if sys.platform != "win32":
+    # The Python checks above have already run at import; only the PowerShell half needs Windows.
+    raise unittest.SkipTest("Windows only: the PowerShell checks run in Windows PowerShell (Python checks: %d passed)" % count)
 with tempfile.TemporaryDirectory(prefix="Playhub-Lenovo-Inert-") as temp:
     script = Path(temp) / "checks.ps1"
     script.write_text(m._SCRIPT + PS, encoding="utf-8-sig")

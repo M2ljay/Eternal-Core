@@ -34,14 +34,18 @@ class Checks(unittest.TestCase):
         k=Kernel();self.assertEqual(pipe(k).transfer(False,None,time.monotonic()+1),k.payload);self.assertEqual(k.calls,['event','read','result','close-event'])
     def test_immediate_write_uses_authoritative_completed_count(self):
         k=Kernel();self.assertEqual(pipe(k).transfer(True,b'write\n',time.monotonic()+1),6);self.assertEqual(k.calls,['event','write','result','close-event'])
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_pending_read_gets_completed_count_and_closes_event(self):
         k=Kernel(pending=True);self.assertEqual(pipe(k).transfer(False,None,time.monotonic()+1),k.payload);self.assertEqual(k.calls,['event','read','wait','result','close-event'])
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_pending_write_gets_completed_count_and_closes_event(self):
         k=Kernel(pending=True);self.assertEqual(pipe(k).transfer(True,b'abc',time.monotonic()+1),3);self.assertEqual(k.calls,['event','write','wait','result','close-event'])
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_timeout_cancels_exact_operation_drains_then_closes(self):
         k=Kernel(pending=True,timeout=True)
         with self.assertRaises(TimeoutError):pipe(k).transfer(False,None,time.monotonic()+.01)
         self.assertEqual(k.calls,['event','read','wait','cancel','drain','close-event'])
+    @unittest.skipUnless(sys.platform == "win32", "Windows only: the fake kernel uses ctypes Windows APIs (set_last_error, WinDLL, WINFUNCTYPE)")
     def test_nonpending_io_error_closes_event_without_cancellation(self):
         k=Kernel(failed=True)
         with self.assertRaisesRegex(RuntimeError,'store_pipe_failed'):pipe(k).transfer(False,None,time.monotonic()+1)
@@ -53,5 +57,6 @@ class Checks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'store_method_invalid'):m._rpc(method,{})
         for method in ['steam-sync-request','steam-sync-status','steam-sync-created','disconnect','directories','prepare-parent','ui-install-take','clear-canceled','remove-history','cancel-cleanup','windows-install-dismiss','steam-native-identities','steam-adopt-import','steam-forget-uninstalled','steam-repair-missing','steam-migration-pending','steam-migration-report','xbox-catalog','xbox-refresh','xbox-gamepass-install']:
             self.assertIn(method,m._ALLOWED)
-        self.assertEqual(ctypes.sizeof(m._Overlapped),32 if ctypes.sizeof(ctypes.c_void_p)==8 else 20)
+        # OVERLAPPED's layout is Windows' (LLP64: ULONG_PTR, DWORD); on LP64 Linux ctypes widens it.
+        if sys.platform == 'win32': self.assertEqual(ctypes.sizeof(m._Overlapped),32 if ctypes.sizeof(ctypes.c_void_p)==8 else 20)
 if __name__=='__main__':unittest.main()
