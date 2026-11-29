@@ -451,6 +451,8 @@ export function iconSource(base64: string): string {
 // due schede in ascolto non aprono la pagina due volte.
 export interface DashboardSignal {
   open: boolean;
+  // 3.3.12: a tap of the Windows key in Gaming Mode (agent WindowsKeyMenu.cs): open or close Core's menu.
+  openMenu: boolean;
   exitBigPicture: boolean;
   steamModeCommand?: SteamModeCommand;
   focusRecovery: number;
@@ -461,6 +463,7 @@ export async function consumeOpenRequest(): Promise<DashboardSignal> {
   const result = await request<DashboardSignal>("/dash/open-requested", undefined, 1500);
   return {
     open: result?.open === true,
+    openMenu: result?.openMenu === true,
     exitBigPicture: result?.exitBigPicture === true,
     steamModeCommand: steamModeCommand(result?.steamModeCommand),
     focusRecovery: Number(result?.focusRecovery) || 0,

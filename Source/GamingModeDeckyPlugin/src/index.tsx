@@ -62,6 +62,7 @@ import { installLocalInputWatch } from "./localInput";
 import { keyboardBase } from "./keyboardBase";
 import { JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JARVIS_ROUTE, setJarvisPresence, setJarvisRuntime } from "./JarvisSection";
 import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_ID } from "./jarvisPresence";
+import { toggleCoreMenu } from "./coreMenuKey";
 import { jarvisRelease } from "./jarvisCombos";
 import { installCoreUi, steamUiDocuments } from "./coreUi";
 import { CORE_UI_STYLE_ID } from "./coreUiStyles";
@@ -875,6 +876,10 @@ function startOpenRequestWatcher(configuratorReturn: SteamConfiguratorReturn): (
         focusRecovery.cancel(signal.focusRecovery);
         openDashboard();
         return;
+      }
+      if (signal.openMenu) {
+        const running = Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0) > 0;
+        toggleCoreMenu(jarvisMenuStore((window as any).SteamUIStore?.WindowStore ?? (DFL as any).Router?.WindowStore, running ? 1 : 0), line => console.warn(line));
       }
       await focusRecovery.observe(signal.focusRecovery, signal.steamForeground);
     } catch (error) {

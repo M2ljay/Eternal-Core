@@ -17,6 +17,7 @@ await SteamHoldTests.Run(Check);
 await DeckyTransitionTests.Run(Check);
 await DeckyTests.Run(Check);
 await CouchTests.Run(Check);
+await Core3312Tests.Run(Check);
 
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;
