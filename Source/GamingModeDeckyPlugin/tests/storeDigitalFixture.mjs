@@ -1,13 +1,22 @@
-import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import crypto from 'node:crypto';import {createRequire} from 'node:module';import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import crypto from 'node:crypto';import {createRequire} from 'node:module';import {fileURLToPath} from 'node:url';import nodeTest from 'node:test';
 import {GamepadButton} from '../node_modules/@decky/ui/dist/components/FooterLegend.js';
 export {GamepadButton};
-const require=createRequire(import.meta.url),tools=process.env.ALL_ACCESS_MOUNTED_TOOLS??'C:/Users/Andrea/AppData/Local/Temp/Playhub-AllAccess-Mounted-Independent-20261114/node_modules';
-const tool=name=>require(path.join(tools,name));
+// jsdom, react and react-dom are devDependencies; ALL_ACCESS_MOUNTED_TOOLS can still point at another node_modules.
+const require=createRequire(import.meta.url),tools=process.env.ALL_ACCESS_MOUNTED_TOOLS;
+const tool=name=>require(tools?path.join(tools,name):name);
 export const {JSDOM}=tool('jsdom');export const React=tool('react');export const {createRoot}=tool('react-dom/client');const jsx=tool('react/jsx-runtime');
-const steamFile=process.env.ALL_ACCESS_NATIVE_STEAM_JS??'C:/Program Files (x86)/Steam/steamui/sp.js';
+export const steamFile=process.env.ALL_ACCESS_NATIVE_STEAM_JS??'C:/Program Files (x86)/Steam/steamui/sp.js';
+// The native fixture runs Valve's own focus, navigation and gamepad modules extracted from the installed Steam client
+// (steamui/sp.js). That file is proprietary and cannot be vendored, so without an installed Steam (or
+// ALL_ACCESS_NATIVE_STEAM_JS) the tests that need it are skipped, not failed.
+export const steamClientSkip=fs.existsSync(steamFile)?false:'needs the installed Steam client source (steamui/sp.js); set ALL_ACCESS_NATIVE_STEAM_JS to run';
+export class SteamClientUnavailable extends Error{}
+// node:test wrapper: a test that reaches the native fixture without an installed Steam client is reported as skipped.
+export function test(name,options,fn){if(typeof options==='function'){fn=options;options={};}return nodeTest(name,options,async t=>{try{return await fn(t);}catch(error){if(error instanceof SteamClientUnavailable){t.skip(error.message);return;}throw error;}});}
 const ts=require('typescript'),SOURCE=fileURLToPath(new URL('../src/',import.meta.url));
 export const flush=()=>new Promise(resolve=>setImmediate(resolve));
 export function nativeSteam(dom){
+ if(steamClientSkip)throw new SteamClientUnavailable(steamClientSkip);
  const text=fs.readFileSync(steamFile,'utf8'),cache=new Map(),loaded=new Set();
  const extracted=[17900,20505,54654,93046,47428,38850,96485,74562,26756,92393,23569,81133,71141];
  const definitions=new Map();

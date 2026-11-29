@@ -1,4 +1,4 @@
-import test from 'node:test';
+import {test} from './storeDigitalFixture.mjs';
 import assert from 'node:assert/strict';
 import {digitalFixture,React,snapshot} from './storeDigitalFixture.mjs';
 

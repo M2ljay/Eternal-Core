@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {digitalFixture,React,snapshot,flush} from './storeDigitalFixture.mjs';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';import {digitalFixture,React,snapshot,flush} from './storeDigitalFixture.mjs';
 test('filter navigation follows four visual directions across wrapped stores, status, sorting and Close using installed Steam movement',async()=>{
  const f=await digitalFixture();try{
   await f.render(React.createElement(f.load('StoreDigitalPage').StoreDigitalFilterDialog,{c:f.load('StoreDigitalLocale').storeDigitalCopy('en'),value:{store:'all',installed:'all',sort:'title'},onChange(){},closeModal(){}}));

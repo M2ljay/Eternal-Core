@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import test from "node:test";
+import nodeTest from "node:test";
 import ts from "typescript";
 const root=new URL("../src/",import.meta.url);
 const path=process.env.PLAYHUB_RETURN_INDEX;
@@ -12,11 +12,19 @@ const compiled=ts.transpileModule([body("restoreSteamNavigationFocus"),body("sta
 function load(name){const out={};vm.runInNewContext(ts.transpileModule(fs.readFileSync(new URL(name+".ts",root),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:out,AbortController,performance});return out;}
 const navigation=load("steamNavigationReturn"),configurator=load("steamConfiguratorReturn");
 const app=2485417537,gamePid=42,gameBirth="134391000000000000";
-const steam=fs.readFileSync("C:/Program Files (x86)/Steam/steamui/sp.js","utf8");
+// Every test drives the installed Steam client's own Main.Navigate (steamui/sp.js, proprietary, not vendored);
+// without it (or PLAYHUB_STEAM_UI_SOURCE) the tests are skipped, as in steamNavigationReturn.test.mjs.
+const installedSteamSource=[process.env.PLAYHUB_STEAM_UI_SOURCE,"C:/Program Files (x86)/Steam/steamui/sp.js","C:/Program Files/Steam/steamui/sp.js"].find(file=>typeof file==="string"&&fs.existsSync(file));
+const skip=installedSteamSource?false:"needs the installed Steam client source (steamui/sp.js); set PLAYHUB_STEAM_UI_SOURCE to run";
+const test=(name,fn)=>nodeTest(name,{skip},fn);
+let nativeNavigate;
+if(installedSteamSource){
+const steam=fs.readFileSync(installedSteamSource,"utf8");
 const navigateMethods=[...steam.matchAll(/Navigate\(([^)]{0,100})\)\{(this\.BCanNavigate\(\)\&\&.{1,600}?this\.EnsureVROverlayVisible\(\)\))\}/g)];
 const nativeMethods=[...new Set(navigateMethods.map(m=>`function Navigate(${m[1]}){${m[2]}}`))];
 assert.equal(nativeMethods.length,1,"exact installed Steam Main.Navigate method required");
-const nativeNavigate=Function(`return (${nativeMethods[0]});`)();
+nativeNavigate=Function(`return (${nativeMethods[0]});`)();
+}
 function gate(){let resolve;const promise=new Promise(r=>resolve=r);return{promise,resolve};}
 function fixture({route=`/library/app/${app}`,focused=true,visible=true,claim=true}={}){
  const f={route,focused,visible,side:0,modals:[],running:0,version:1,time:0,proofs:0,navigations:[],focuses:0,keys:[],releases:[],logs:[],history:route==="/library/home"?[route]:["/library/home",route]};

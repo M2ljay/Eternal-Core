@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';
 import {digitalFixture,loadDigitalSource,snapshot,GamepadButton} from './storeDigitalFixture.mjs';
 const geometry=()=>({columns:6,height:320,gap:40});
 const direction=(node,button)=>node.dispatchEvent(new window.CustomEvent('vgp_onbuttondown',{detail:{button,source:0,is_repeat:false},bubbles:true,cancelable:true}));

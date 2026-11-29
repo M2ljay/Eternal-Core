@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';
 import {digitalFixture,GamepadButton,React,snapshot} from './storeDigitalFixture.mjs';
 const job=(index,state,flags={})=>({jobId:`10000000-0000-4000-8000-${String(index).padStart(12,'0')}`,key:{store:'epic',id:'1'},accountRevision:1,title:'Job '+index,state,revision:1,downloadedBytes:0,canPause:false,canResume:false,canCancel:false,installPath:'F:\\Games\\Fixture',...flags});
 const press=(f,button)=>f.native.focused().Element.dispatchEvent(new window.CustomEvent('vgp_onbuttondown',{detail:{button,source:0,is_repeat:false},bubbles:true,cancelable:true}));

@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';
 import {digitalFixture,React,snapshot} from './storeDigitalFixture.mjs';
 const history={jobId:'history',key:{store:'xbox',id:'BLINX'},accountRevision:9,title:'BLiNX',state:'completed',revision:18,downloadedBytes:100,totalBytes:100,canPause:false,canResume:false,canCancel:false,canRemove:true,removalKind:'history',installPath:'D:\\XboxGames\\BLiNX'};
 const current={...history,jobId:'active',key:{store:'xbox',id:'CRIMSON'},title:'Crimson',state:'downloading',canPause:true,canCancel:true,removalKind:'cleanup'};

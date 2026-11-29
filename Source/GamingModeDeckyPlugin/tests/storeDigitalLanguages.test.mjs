@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {digitalFixture,snapshot,loadDigitalSource} from './storeDigitalFixture.mjs';
+import {test} from './storeDigitalFixture.mjs';import assert from 'node:assert/strict';import {digitalFixture,snapshot,loadDigitalSource} from './storeDigitalFixture.mjs';
 test('language dropdown contains actual game choices and changed language gets a fresh size and confirmation',async()=>{
  const data=snapshot(1,4),key=data.games[0].key,path='F:\\Games\\Game';let installs=[];
  const f=await digitalFixture({data,method(name,args){if(name==='prepare')return{key,accountRevision:1,revision:args.language==='it-IT'?3:2,selectionNonce:args.absoluteDestination?'nonce-'+args.language:null,expiresAt:new Date(Date.now()+60000).toISOString(),requiredBytes:args.language==='it-IT'?2000:1000,suggestedPath:path,confirmedPath:args.absoluteDestination??null,locations:[{rootPath:'F:\\',displayName:'F:',freeBytes:100000,isReady:true}],installKind:'direct',languages:['en-US','it-IT'],language:args.language==='it-IT'?'it-IT':'en-US'};if(name==='enqueue'){installs.push(args);return{accepted:true,snapshot:data};}}});
