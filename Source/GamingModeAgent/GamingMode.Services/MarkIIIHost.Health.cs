@@ -155,6 +155,7 @@ internal sealed partial class MarkIIIHost
 			Guards = guards,
 			// Batch 1: the save backup before update night, and Decky with the plugins whose logs report errors.
 			SaveBackup = SaveBackupHealth(),
+			PluginTidy = PluginTidyRow(),
 			DeckyPlugins = new DeckyPluginInputs(_decky.Verdict.ToString(), DeckyLogs()),
 			BatchTwoRows = BatchTwoRows().Append(JarvisRow()).ToList(),
 			EmulatorRows = emulatorRows,
@@ -186,6 +187,26 @@ internal sealed partial class MarkIIIHost
 		a.Count == b.Count && a.All(pair => b.TryGetValue(pair.Key, out HealthAlertEntry? other) && other == pair.Value);
 
 	// ---------- HTTP ----------
+
+	// ---------- 3.3.12: stale or duplicate plugins (PluginTidy.cs) ----------
+
+	private static string DeckyPluginsFolder() =>
+		Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "homebrew", "plugins");
+
+	private HealthRow? PluginTidyRow()
+	{
+		try { return PluginTidyPolicy.Row(PluginTidyPolicy.Find(PluginTidyPolicy.Read(DeckyPluginsFolder(), PluginForkProtection.Forks), PluginForkProtection.Forks)); }
+		catch (Exception error) { _logger.Error("Core Health: the plugins folder could not be read; no plugin row this round.", error); return null; }
+	}
+
+	// Runs only from Quick Access after the user confirmed the list (HealthSection.tsx); the id carries its token.
+	private (bool Ok, string Result) RunPluginTidy(string id)
+	{
+		PluginTidyMove move = PluginTidyPolicy.Move(DeckyPluginsFolder(), id, PluginForkProtection.Forks, DateTimeOffset.Now);
+		_logger.Info($"Core Health: stale or duplicate plugins: {move.Result}; moved {(move.Moved.Count == 0 ? "nothing" : string.Join(", ", move.Moved))}"
+			+ (move.Destination is null ? "" : $" to {move.Destination}") + (move.Failed.Count == 0 ? "." : $"; could not move {string.Join(", ", move.Failed)} (in use? restart Decky and try again)."));
+		return (move.Result == "moved", move.Result);
+	}
 
 	private object HealthView(HealthReport report)
 	{

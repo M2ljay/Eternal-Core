@@ -172,6 +172,8 @@ _HEALTH_ACTIONS = ("display-restore", "display-save", "sound-restore", "sound-sa
 # 3.3.5: Core's Exit for a game Steam lost track of, Steam's controller layout, and the emulators' one-tap fixes,
 # hotkey re-apply and "Update now" (agent MarkIIIHost.Emulators.cs checks each id against its catalogue again).
 _EMULATOR_ACTION = r"game-exit-now|paddles-setup|emu-(?:fix|hotkeys|update)-[a-z0-9]{2,20}"
+# 3.3.12: move the stale or duplicate plugins the user confirmed (agent PluginTidy.cs checks the token against the disk).
+_PLUGIN_TIDY_ACTION = r"plugins-tidy-[0-9a-f]{8}"
 
 
 # Eternal Core: the user's own icon set for Core UI's Library tabs and collection tiles (docs/eternal/CORE-UI.md,
@@ -773,7 +775,7 @@ class Plugin(QuickSettingsPlugin):
     # Console guards (src/HealthSection.tsx, agent MarkIIIHost.Console.cs): the one-button fixes and the "save as
     # normal" actions. A display restore can take a few seconds while Windows re-applies the mode.
     async def core_health_action(self, action):
-        if action not in _HEALTH_ACTIONS and not (isinstance(action, str) and re.fullmatch(_EMULATOR_ACTION, action)):
+        if action not in _HEALTH_ACTIONS and not (isinstance(action, str) and (re.fullmatch(_EMULATOR_ACTION, action) or re.fullmatch(_PLUGIN_TIDY_ACTION, action))):
             return {}
         return await asyncio.to_thread(self._agent_local, "POST", "/health/action?id=" + action, timeout=20, maximum=131072)
 

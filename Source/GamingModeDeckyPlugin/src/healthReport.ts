@@ -10,7 +10,8 @@ export type HealthAnswer = { attention?: number; alertsEnabled?: boolean; rows?:
 // tone "crimson": shown in Core crimson (a muted microphone; a partly muted one also counts as attention).
 // actions: the console guards' buttons (POST /health/action). A fix shows under the list while the row needs it;
 // the others (save as normal, mark as expected, check now) only while the row is open.
-export type HealthAction = { id: string; label: string; fix: boolean };
+// confirm (3.3.12): the section asks before running it (moving plugin folders), with this title, text and list.
+export type HealthAction = { id: string; label: string; fix: boolean; confirm?: { title: string; text: string; items: string[]; ok: string; cancel: string } };
 export type HealthLine = { id: string; level: HealthLevel; title: string; value: string; details: string[]; alertId?: string; tone?: "crimson"; actions?: HealthAction[] };
 
 type Copy = Record<string, string>;
@@ -856,6 +857,23 @@ const launcherClosedCopy: Record<string, string> = {
 };
 for (const [language, value] of Object.entries(launcherClosedCopy)) if (copy[language]) copy[language].lfClosed = value;
 
+// 3.3.12: stale or duplicate plugins in homebrew\plugins (agent PluginTidy.cs), and the confirmation before moving them.
+const tidyCopy: Record<string, Copy> = {
+  en: { r_tidy: "Plugin folders", tdNone: "No stale or duplicate plugins", tdFound: "Stale or duplicate: {n}", tdCopy: "{folder}: a copy of {kept}", tdOlder: "{folder}: an older folder of {kept}", tdReplaced: "{folder}: replaced by {kept}", aTidy: "Move stale plugins away", tdConfirmTitle: "Move stale plugins?", tdConfirm: "These folders move to homebrew\\plugins-removed. Nothing is deleted: you can move them back. Restart Gaming Mode afterwards.", tdMove: "Move", tdCancel: "Cancel" },
+  it: { r_tidy: "Cartelle dei plugin", tdNone: "Nessun plugin vecchio o doppio", tdFound: "Vecchi o doppi: {n}", tdCopy: "{folder}: una copia di {kept}", tdOlder: "{folder}: una cartella vecchia di {kept}", tdReplaced: "{folder}: sostituito da {kept}", aTidy: "Sposta via i plugin vecchi", tdConfirmTitle: "Spostare i plugin vecchi?", tdConfirm: "Queste cartelle vanno in homebrew\\plugins-removed. Non si cancella niente: puoi rimetterle a posto. Dopo riavvia Gaming Mode.", tdMove: "Sposta", tdCancel: "Annulla" },
+  es: { r_tidy: "Carpetas de plugins", tdNone: "Ningún plugin antiguo o duplicado", tdFound: "Antiguos o duplicados: {n}", tdCopy: "{folder}: una copia de {kept}", tdOlder: "{folder}: una carpeta antigua de {kept}", tdReplaced: "{folder}: sustituido por {kept}", aTidy: "Apartar los plugins antiguos", tdConfirmTitle: "¿Apartar los plugins antiguos?", tdConfirm: "Estas carpetas se mueven a homebrew\\plugins-removed. No se borra nada: puedes devolverlas. Después reinicia Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar" },
+  fr: { r_tidy: "Dossiers des plugins", tdNone: "Aucun plugin ancien ou en double", tdFound: "Anciens ou en double : {n}", tdCopy: "{folder} : une copie de {kept}", tdOlder: "{folder} : un ancien dossier de {kept}", tdReplaced: "{folder} : remplacé par {kept}", aTidy: "Écarter les anciens plugins", tdConfirmTitle: "Écarter les anciens plugins ?", tdConfirm: "Ces dossiers vont dans homebrew\\plugins-removed. Rien n'est supprimé : tu peux les remettre. Redémarre ensuite le Gaming Mode.", tdMove: "Déplacer", tdCancel: "Annuler" },
+  de: { r_tidy: "Plugin-Ordner", tdNone: "Keine alten oder doppelten Plugins", tdFound: "Alt oder doppelt: {n}", tdCopy: "{folder}: eine Kopie von {kept}", tdOlder: "{folder}: ein älterer Ordner von {kept}", tdReplaced: "{folder}: ersetzt durch {kept}", aTidy: "Alte Plugins wegräumen", tdConfirmTitle: "Alte Plugins wegräumen?", tdConfirm: "Diese Ordner kommen nach homebrew\\plugins-removed. Nichts wird gelöscht: Du kannst sie zurückschieben. Starte danach den Gaming Mode neu.", tdMove: "Verschieben", tdCancel: "Abbrechen" },
+  pt: { r_tidy: "Pastas de plugins", tdNone: "Nenhum plugin antigo ou duplicado", tdFound: "Antigos ou duplicados: {n}", tdCopy: "{folder}: uma cópia de {kept}", tdOlder: "{folder}: uma pasta antiga de {kept}", tdReplaced: "{folder}: substituído por {kept}", aTidy: "Afastar os plugins antigos", tdConfirmTitle: "Afastar os plugins antigos?", tdConfirm: "Estas pastas vão para homebrew\\plugins-removed. Nada é apagado: você pode trazê-las de volta. Depois reinicie o Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar" },
+  uk: { r_tidy: "Папки плагінів", tdNone: "Немає старих чи дубльованих плагінів", tdFound: "Старі чи дублі: {n}", tdCopy: "{folder}: копія {kept}", tdOlder: "{folder}: стара папка {kept}", tdReplaced: "{folder}: замінено на {kept}", aTidy: "Прибрати старі плагіни", tdConfirmTitle: "Прибрати старі плагіни?", tdConfirm: "Ці папки буде перенесено в homebrew\\plugins-removed. Нічого не видаляється: їх можна повернути. Потім перезапустіть Gaming Mode.", tdMove: "Перенести", tdCancel: "Скасувати" },
+  ru: { r_tidy: "Папки плагинов", tdNone: "Нет старых или повторяющихся плагинов", tdFound: "Старые или дубли: {n}", tdCopy: "{folder}: копия {kept}", tdOlder: "{folder}: старая папка {kept}", tdReplaced: "{folder}: заменён на {kept}", aTidy: "Убрать старые плагины", tdConfirmTitle: "Убрать старые плагины?", tdConfirm: "Эти папки будут перемещены в homebrew\\plugins-removed. Ничего не удаляется: их можно вернуть. Затем перезапустите Gaming Mode.", tdMove: "Переместить", tdCancel: "Отмена" },
+  zh: { r_tidy: "插件文件夹", tdNone: "没有过时或重复的插件", tdFound: "过时或重复：{n}", tdCopy: "{folder}：{kept} 的副本", tdOlder: "{folder}：{kept} 的旧文件夹", tdReplaced: "{folder}：已被 {kept} 取代", aTidy: "移走过时的插件", tdConfirmTitle: "移走过时的插件？", tdConfirm: "这些文件夹将移到 homebrew\\plugins-removed。不会删除任何内容：你可以把它们移回来。之后请重启 Gaming Mode。", tdMove: "移动", tdCancel: "取消" },
+  ja: { r_tidy: "プラグインフォルダー", tdNone: "古いプラグインや重複はありません", tdFound: "古い・重複: {n}", tdCopy: "{folder}: {kept} のコピー", tdOlder: "{folder}: {kept} の古いフォルダー", tdReplaced: "{folder}: {kept} に置き換え済み", aTidy: "古いプラグインを移動", tdConfirmTitle: "古いプラグインを移動しますか？", tdConfirm: "これらのフォルダーは homebrew\\plugins-removed に移動します。何も削除されないので、元に戻せます。その後 Gaming Mode を再起動してください。", tdMove: "移動", tdCancel: "キャンセル" },
+  ko: { r_tidy: "플러그인 폴더", tdNone: "오래되거나 중복된 플러그인 없음", tdFound: "오래됨 또는 중복: {n}", tdCopy: "{folder}: {kept}의 복사본", tdOlder: "{folder}: {kept}의 이전 폴더", tdReplaced: "{folder}: {kept}(으)로 대체됨", aTidy: "오래된 플러그인 치우기", tdConfirmTitle: "오래된 플러그인을 치울까요?", tdConfirm: "이 폴더들은 homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으니 다시 옮길 수 있습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", tdMove: "옮기기", tdCancel: "취소" },
+  hi: { r_tidy: "प्लगइन फ़ोल्डर", tdNone: "कोई पुराना या दोहरा प्लगइन नहीं", tdFound: "पुराने या दोहरे: {n}", tdCopy: "{folder}: {kept} की कॉपी", tdOlder: "{folder}: {kept} का पुराना फ़ोल्डर", tdReplaced: "{folder}: {kept} ने बदला", aTidy: "पुराने प्लगइन हटाकर रखें", tdConfirmTitle: "पुराने प्लगइन हटाकर रखें?", tdConfirm: "ये फ़ोल्डर homebrew\\plugins-removed में चले जाएँगे। कुछ भी मिटाया नहीं जाता: आप इन्हें वापस ला सकते हैं। इसके बाद Gaming Mode रीस्टार्ट करें।", tdMove: "हटाएँ", tdCancel: "रद्द करें" },
+};
+for (const [language, table] of Object.entries(tidyCopy)) Object.assign(copy[language] ?? {}, table);
+
 export const healthLanguages = Object.keys(copy);
 
 export function healthCopy(locale: string): Copy {
@@ -898,7 +916,7 @@ function formatTime(value: unknown, locale: string, hour: unknown): string {
 
 const titles: Record<string, string> = {
   "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
+  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
   // Console guards (ConsoleGuards.cs).
   display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
   "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -1027,6 +1045,10 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
         return { value: names.length === 1 ? fill(text.dkErrOne, { name: names[0] }) : fill(text.dkErrMany, { names: names.join(", ") }), details };
       const states: Record<string, string> = { healthy: text.dkOk, waiting: text.dkWaiting, "not-applicable": text.dkNa, "not-loaded": text.dkNotLoaded };
       return { value: states[row.state] ?? text.unknown, details };
+    }
+    case "plugin-tidy": {
+      for (const line of tidyItems(data, text)) details.push(line);
+      return { value: row.state === "found" ? fill(text.tdFound, { n: tidyItems(data, text).length }) : text.tdNone, details };
     }
     case "stream-sleep": {
       // Batch 2 (B13): information only. The countdown names the time; the last sleep rides along.
@@ -1286,10 +1308,26 @@ function emulatorValue(row: HealthRowData, text: Copy, locale: string, now: Date
   return { value: fill(text.emCheck, { what: issues.join(", ") || "?" }), details };
 }
 
+// 3.3.12: "Now Playing: replaced by Awesome Mix", one line per folder the agent flagged (at most 12).
+function tidyItems(data: Record<string, unknown>, text: Copy): string[] {
+  const items = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+  const templates: Record<string, string> = { copy: text.tdCopy, "older-fork": text.tdOlder, replaced: text.tdReplaced };
+  return items.slice(0, 12).map(item => {
+    const folder = clean(item?.folder, 60), kept = clean(item?.kept, 60), template = templates[String(item?.kind)];
+    return folder && kept && template ? fill(template, { folder, kept }) : "";
+  }).filter(Boolean);
+}
+
 // A row's buttons: its fix (from data.fix) first, then the others it offers (data.actions).
 function rowActions(row: HealthRowData, text: Copy): HealthAction[] {
   const data = row.data ?? {};
   const actions: HealthAction[] = [];
+  if (row.id === "plugin-tidy") {
+    const items = tidyItems(data, text);
+    if (typeof data.fix === "string" && /^plugins-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
+      actions.push({ id: data.fix, label: text.aTidy, fix: true, confirm: { title: text.tdConfirmTitle, text: text.tdConfirm, items, ok: text.tdMove, cancel: text.tdCancel } });
+    return actions;
+  }
   const dynamic = typeof data.fix === "string" ? emulatorActionLabel(data.fix, data, text) : undefined;
   if (dynamic && typeof data.fix === "string") { actions.push({ id: data.fix, label: dynamic, fix: true }); }
   const fix = typeof data.fix === "string" && actionLabels[data.fix] ? data.fix : undefined;
