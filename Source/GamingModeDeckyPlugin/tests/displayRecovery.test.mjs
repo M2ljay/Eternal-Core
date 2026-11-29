@@ -264,15 +264,16 @@ test('audio polling started before a write cannot overwrite its readback', async
 test('real TS handlers/client and Python coordinator apply, read back, keep, rollback and recover lost RPCs', async t => {
   const child = spawn(process.env.PYTHON || 'python', ['-u', fileURLToPath(new URL('./display_audio_rpc_fixture.py', import.meta.url))], { stdio: ['pipe', 'pipe', 'pipe'] });
   const lines = createInterface({ input: child.stdout });
-  const pending = new Map(); let id = 0, errors = '', lostMethod;
+  const pending = new Map(), drained = []; let id = 0, errors = '', lostMethod;
   child.stderr.on('data', data => { errors += data; });
   lines.on('line', line => {
     const result = JSON.parse(line), request = pending.get(result.id);
     pending.delete(result.id);
     if (result.error) request.reject(new Error(result.error));
     else request.resolve(result.result);
+    if (pending.size === 0) for (const wake of drained.splice(0)) wake();
   });
-  child.on('exit', code => { for (const request of pending.values()) request.reject(new Error(`fixture exit ${code}: ${errors}`)); });
+  child.on('exit', code => { for (const request of pending.values()) request.reject(new Error(`fixture exit ${code}: ${errors}`)); pending.clear(); for (const wake of drained.splice(0)) wake(); });
   const rpc = async (method, ...args) => {
     if (child.exitCode !== null) throw new Error(`fixture already exited: ${errors}`);
     const requestId = ++id;
@@ -283,13 +284,22 @@ test('real TS handlers/client and Python coordinator apply, read back, keep, rol
     if (method === lostMethod) { lostMethod = undefined; throw new Error('response lost after execution'); }
     return result;
   };
+  // One round trip is not a barrier: a response can start a follow-up RPC (ensure_agent, then status reads) after
+  // the barrier request was already written, so the UI was sometimes checked before that readback arrived. Wait
+  // instead until no RPC is in flight and none is started by the continuations of the last responses.
+  const settle = async () => {
+    for (;;) {
+      await flush();
+      if (pending.size === 0) { await flush(); if (pending.size === 0) return; }
+      else await new Promise(resolve => drained.push(resolve));
+    }
+  };
   t.after(async () => {
     const exited = child.exitCode !== null ? Promise.resolve() : new Promise(resolve => child.once('exit', resolve));
     child.stdin.end(); await exited; lines.close();
   });
   let ui = renderer({}, rpc), handlers = await ui.mount();
-  // Crossing the process boundary flushes earlier bootstrap RPCs as well.
-  await rpc('_inspect');
+  await settle();
   for (const request of [{ kind: 'display', width: 1280, height: 720 }, { kind: 'display', hz: 120 }, { kind: 'hdr', enabled: false }]) {
     lostMethod = 'begin_display_change';
     await handlers.changeDisplay(request);
@@ -314,10 +324,10 @@ test('real TS handlers/client and Python coordinator apply, read back, keep, rol
   assert.equal((await rpc('_inspect')).pending, null, 'Failed readback rolls back before releasing the transaction');
   await handlers.changeDisplay({ kind: 'display', width: 1024, height: 768 });
   await ui.unmount();
-  ui = renderer({}, rpc); handlers = await ui.mount(); await rpc('_inspect');
-  await ui.poll(); await rpc('_inspect');
+  ui = renderer({}, rpc); handlers = await ui.mount(); await settle();
+  await ui.poll(); await settle();
   assert.equal(ui.modals.length, 1, 'Remount reconciles the real pending transaction');
-  await rpc('_expire'); await ui.poll(); await rpc('_inspect'); await flush();
+  await rpc('_expire'); await settle(); await ui.poll(); await settle();
   assert.deepEqual((await rpc('_inspect')).current, before.current);
   assert.equal(ui.render().display.current.width, before.current.width, 'Watchdog rollback updates dropdown readback');
   lostMethod = 'set_audio_output';
