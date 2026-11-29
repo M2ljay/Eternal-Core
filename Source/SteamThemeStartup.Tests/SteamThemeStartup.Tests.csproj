@@ -9,6 +9,7 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamTaskbarMainProof.cs" Link="SteamTaskbarMainProof.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamTaskbarFullscreenLease.cs" Link="SteamTaskbarFullscreenLease.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamThemeStartupCover.cs" Link="SteamThemeStartupCover.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/StartupStall.cs" Link="StartupStall.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamThemeForegroundTransition.cs" Link="SteamThemeForegroundTransition.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamInstallationPath.cs" Link="SteamInstallationPath.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/ValveImageTrust.cs" Link="ValveImageTrust.cs" />

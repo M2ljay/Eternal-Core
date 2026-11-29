@@ -172,6 +172,8 @@ _HEALTH_ACTIONS = ("display-restore", "display-save", "sound-restore", "sound-sa
 # 3.3.5: Core's Exit for a game Steam lost track of, Steam's controller layout, and the emulators' one-tap fixes,
 # hotkey re-apply and "Update now" (agent MarkIIIHost.Emulators.cs checks each id against its catalogue again).
 _EMULATOR_ACTION = r"game-exit-now|paddles-setup|emu-(?:fix|hotkeys|update)-[a-z0-9]{2,20}"
+# 3.3.12: move the stale or duplicate plugins the user confirmed (agent PluginTidy.cs checks the token against the disk).
+_PLUGIN_TIDY_ACTION = r"plugins-tidy-[0-9a-f]{8}"
 
 
 # Eternal Core: the user's own icon set for Core UI's Library tabs and collection tiles (docs/eternal/CORE-UI.md,
@@ -390,7 +392,7 @@ def _core_ui_legacy_record_path():
     return os.path.join(base, "GamingMode", "core-ui-css-themes.json") if base else ""
 
 
-def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None):
+def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None, logs_home=None):
     """Writes the frontend's snapshot (JSON text) with a backend section added. Answers where it went."""
     if not isinstance(text, str) or not text:
         return {"ok": False, "error": "empty"}
@@ -434,7 +436,16 @@ def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None):
         _prune_core_ui_snapshots(os.path.dirname(path))
     except OSError as error:
         return {"ok": False, "error": "write_failed", "detail": str(error)[:120]}
-    return {"ok": True, "path": target, "bytes": len(data.encode("utf-8"))}
+    answer = {"ok": True, "path": target, "bytes": len(data.encode("utf-8"))}
+    # 3.3.12: a snapshot saved by hand also bundles the logs (core-logs-<stamp>.zip). A failure there never fails the snapshot.
+    if snapshot.get("reason") == "manual":
+        try:
+            logs = _bundle_core_logs(target, appdata if appdata is not None else os.path.dirname(os.path.dirname(os.path.dirname(path))), home=logs_home, now=now)
+        except Exception as error:
+            logs = {"ok": False, "error": "logs_failed", "detail": str(error)[:120]}
+        answer["logs"] = logs.get("path") if logs.get("ok") else None
+        answer["logsError"] = None if logs.get("ok") else logs.get("error")
+    return answer
 
 
 _CORE_UI_SNAPSHOT_KEEP = 20
@@ -461,6 +472,168 @@ def _prune_core_ui_snapshots(folder, keep=None):
     def order(name):
         stem = name[len("core-ui-snapshot-"):-len(".json")]
         parts = stem.split("-")
+        return (parts[0], parts[1], int(parts[2]) if len(parts) > 2 else 1)
+    names.sort(key=order)
+    removed = []
+    for name in names[:-keep] if keep > 0 else names:
+        try:
+            os.remove(os.path.join(folder, name))
+            removed.append(name)
+        except OSError:
+            pass
+    return removed
+
+# Eternal Core 3.3.12: "Save Core UI snapshot" (pressed by hand, reason "manual") also bundles the logs that explain a
+# stuck boot into core-logs-<same stamp>.zip next to the snapshot, the newest _CORE_UI_SNAPSHOT_KEEP kept. An allow-list
+# only, never a folder walk: Core's agent log and Core's safety log (%APPDATA%\GamingMode), Decky's own logs (*.log at the
+# top of homebrew\services, its loader and Core's Decky host lifecycle log) and each plugin's newest logs (homebrew\logs\
+# <plugin>\*.log). Never homebrew\settings, never %APPDATA%\GamingMode's token or pairing files (xbox-shell-token,
+# tv-pairing.json, jarvis-secrets.json...): nothing outside the allow-list is opened. Each file is its tail, capped; the
+# whole bundle is capped; symbolic links and anything resolving outside its folder are skipped; lines that look like a
+# token, key, password, cookie or authorization header are masked.
+_CORE_LOGS_KEEP = 20
+_CORE_LOGS_NAME = re.compile(r"^core-logs-\d{8}-\d{6}(?:-\d{1,3})?\.zip$")
+_CORE_LOGS_FILE_MAX = 2 * 1024 * 1024
+_CORE_LOGS_PLUGIN_FILE_MAX = 512 * 1024
+_CORE_LOGS_TOTAL_MAX = 24 * 1024 * 1024
+_CORE_LOGS_PLUGINS_MAX = 60
+_CORE_LOGS_PER_PLUGIN = 2
+_CORE_LOGS_APPDATA_FILES = ("agent.log", "playhub-safety.log")
+_CORE_LOGS_SECRET = re.compile(
+    r"(?i)(authorization\s*[:=]\s*(?:bearer|basic)?\s*|bearer\s+|(?:access_?token|refresh_?token|token|api_?key|apikey|secret|password|passwd|pwd|cookie|client_?key|x-api-key)[\"']?\s*[:=]\s*[\"']?)([^\s\"'&,;}]{4,})")
+
+
+def _core_logs_mask(text):
+    return _CORE_LOGS_SECRET.sub(lambda match: match.group(1) + "***", text)
+
+
+def _core_logs_tail(path, limit):
+    with open(path, "rb") as handle:
+        handle.seek(0, os.SEEK_END)
+        size = handle.tell()
+        start = max(0, size - limit)
+        handle.seek(start)
+        data = handle.read(limit)
+    if start > 0:
+        cut = data.find(b"\n")
+        data = data[cut + 1:] if 0 <= cut < len(data) - 1 else data
+    return data, size
+
+
+def _core_logs_inside(folder, path):
+    """A regular file directly in or under folder, reached without a symbolic link."""
+    try:
+        if os.path.islink(path) or not os.path.isfile(path):
+            return False
+        real_folder = os.path.normcase(os.path.realpath(folder))
+        real = os.path.normcase(os.path.realpath(path))
+        return real.startswith(real_folder.rstrip("\\/") + os.sep)
+    except OSError:
+        return False
+
+
+def _core_logs_sources(appdata, home):
+    """(name in the zip, path, cap) for every allow-listed log that exists. Nothing else is ever opened."""
+    sources = []
+    gaming = os.path.join(appdata, "GamingMode") if appdata else ""
+    for name in _CORE_LOGS_APPDATA_FILES:
+        path = os.path.join(gaming, name)
+        if gaming and _core_logs_inside(gaming, path):
+            sources.append(("core/" + name, path, _CORE_LOGS_FILE_MAX))
+    if home:
+        services = os.path.join(home, "homebrew", "services")
+        try:
+            names = sorted(os.listdir(services)) if os.path.isdir(services) and not os.path.islink(services) else []
+        except OSError:
+            names = []
+        for name in names:
+            path = os.path.join(services, name)
+            if name.lower().endswith(".log") and _core_logs_inside(services, path):
+                sources.append(("decky/" + name, path, _CORE_LOGS_FILE_MAX))
+        logs = os.path.join(home, "homebrew", "logs")
+        try:
+            plugins = sorted(os.listdir(logs)) if os.path.isdir(logs) and not os.path.islink(logs) else []
+        except OSError:
+            plugins = []
+        for plugin in plugins[:_CORE_LOGS_PLUGINS_MAX]:
+            folder = os.path.join(logs, plugin)
+            if os.path.islink(folder) or not os.path.isdir(folder):
+                continue
+            try:
+                files = [os.path.join(folder, name) for name in os.listdir(folder) if name.lower().endswith(".log")]
+            except OSError:
+                continue
+            files = [path for path in files if _core_logs_inside(logs, path)]
+            files.sort(key=lambda path: os.path.getmtime(path), reverse=True)
+            for path in files[:_CORE_LOGS_PER_PLUGIN]:
+                sources.append(("plugins/%s/%s" % (re.sub(r"[^\w .()+-]", "_", plugin)[:60], os.path.basename(path)), path, _CORE_LOGS_PLUGIN_FILE_MAX))
+    return sources
+
+
+def _core_logs_home(appdata):
+    try:
+        import decky
+        home = getattr(decky, "DECKY_USER_HOME", None)
+        if home:
+            return home
+    except Exception:
+        pass
+    parts = os.path.normpath(appdata).split(os.sep) if appdata else []
+    if len(parts) > 2 and parts[-1].lower() == "roaming" and parts[-2].lower() == "appdata":
+        return os.sep.join(parts[:-2]) or os.sep
+    return os.environ.get("USERPROFILE") or os.path.expanduser("~")
+
+
+def _bundle_core_logs(snapshot_path, appdata, home=None, now=None):
+    """Writes core-logs-<stamp>.zip beside the snapshot (same stamp). Answers {ok, path, bytes, files, skipped}."""
+    import zipfile
+    folder = os.path.dirname(snapshot_path)
+    stem = os.path.basename(snapshot_path)[len("core-ui-snapshot-"):-len(".json")]
+    target = os.path.join(folder, "core-logs-%s.zip" % stem)
+    home = home if home is not None else _core_logs_home(appdata)
+    total, files, skipped, manifest = 0, 0, [], []
+    temp = target + ".tmp"
+    try:
+        with zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for name, path, cap in _core_logs_sources(appdata, home):
+                room = _CORE_LOGS_TOTAL_MAX - total
+                if room <= 0:
+                    skipped.append(name)
+                    continue
+                try:
+                    data, size = _core_logs_tail(path, min(cap, room))
+                except OSError:
+                    skipped.append(name)
+                    continue
+                text = _core_logs_mask(data.decode("utf-8", errors="replace"))
+                archive.writestr(name, text)
+                total += len(data)
+                files += 1
+                manifest.append({"name": name, "bytes": len(data), "fileBytes": size, "truncated": len(data) < size})
+            archive.writestr("README.txt", "Core diagnostics bundle (Save Core UI snapshot).\r\n"
+                             "Allow-listed logs only, each its newest part; lines that look like secrets are masked.\r\n"
+                             "Never included: homebrew\\settings, token or pairing files.\r\n")
+            archive.writestr("manifest.json", json.dumps({"files": manifest, "skipped": skipped, "capBytes": _CORE_LOGS_TOTAL_MAX,
+                                                          "createdAt": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now if now is not None else time.time()))}, indent=1))
+        os.replace(temp, target)
+    except OSError as error:
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        return {"ok": False, "error": "logs_failed", "detail": str(error)[:120]}
+    _prune_core_logs(folder)
+    return {"ok": True, "path": target, "bytes": os.path.getsize(target), "files": files, "skipped": len(skipped)}
+
+
+def _prune_core_logs(folder, keep=None):
+    keep = _CORE_LOGS_KEEP if keep is None else keep
+    try:
+        names = [name for name in os.listdir(folder) if _CORE_LOGS_NAME.match(name)]
+    except OSError:
+        return []
+    def order(name):
+        parts = name[len("core-logs-"):-len(".zip")].split("-")
         return (parts[0], parts[1], int(parts[2]) if len(parts) > 2 else 1)
     names.sort(key=order)
     removed = []
@@ -602,7 +775,7 @@ class Plugin(QuickSettingsPlugin):
     # Console guards (src/HealthSection.tsx, agent MarkIIIHost.Console.cs): the one-button fixes and the "save as
     # normal" actions. A display restore can take a few seconds while Windows re-applies the mode.
     async def core_health_action(self, action):
-        if action not in _HEALTH_ACTIONS and not (isinstance(action, str) and re.fullmatch(_EMULATOR_ACTION, action)):
+        if action not in _HEALTH_ACTIONS and not (isinstance(action, str) and (re.fullmatch(_EMULATOR_ACTION, action) or re.fullmatch(_PLUGIN_TIDY_ACTION, action))):
             return {}
         return await asyncio.to_thread(self._agent_local, "POST", "/health/action?id=" + action, timeout=20, maximum=131072)
 
@@ -1737,6 +1910,8 @@ class Plugin(QuickSettingsPlugin):
             answer = await asyncio.to_thread(_save_core_ui_snapshot, text)
             if answer.get("ok"):
                 logging.info("Core UI snapshot saved: %s (%s bytes)", answer.get("path"), answer.get("bytes"))
+                if "logs" in answer:
+                    logging.info("Core logs bundle: %s", answer.get("logs") or answer.get("logsError"))
             else:
                 logging.warning("Core UI snapshot not saved: %s", answer.get("error"))
             return answer

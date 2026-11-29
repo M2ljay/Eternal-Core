@@ -74,6 +74,11 @@
   <ItemGroup><EmbeddedResource Include="Assets/core-skip-startup.webm" LogicalName="GamingMode.SkipStartupMovie.webm" /></ItemGroup>
   <!-- Eternal Core: the Steam update gate's known-good file (docs/eternal/STEAM-UPDATES.md). -->
   <ItemGroup><EmbeddedResource Include="../Shared/SteamCompatibility.json" LogicalName="SteamCompatibility.json" /></ItemGroup>
+  <!-- Eternal Core 3.3.12: Core Health never flags or moves the user's own plugin forks (PluginTidy.cs). -->
+  <ItemGroup>
+    <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />
+    <EmbeddedResource Include="../Shared/ProtectedPluginForks.json" LogicalName="Playhub.ProtectedPluginForks.json" />
+  </ItemGroup>
   <!-- Private first-content cover is independent of HUD/menu/input and OFF without exact pins. -->
   <ItemGroup Condition="'$(PlayhubCurtainDisplaySha256)' != '' and '$(PlayhubCurtainCallbackSha256)' != ''">
     <CurtainDisplayAssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

@@ -109,3 +109,27 @@ folder. Check from any browser: `http://serverv3:8123/local/core-status.json` sh
 **Not included yet:** update checks for your own plugins (Awesome Mix, The Collector). Core does not read their
 `update.json` today, and adding a new network check to every Quick Access open was out of scope; each plugin still
 updates itself.
+
+## Stale or duplicate plugins (3.3.12)
+
+Two copies of one plugin both load in Decky and fight over the same routes, settings and hotkeys. The *Plugin folders*
+row reads `%USERPROFILE%\homebrew\plugins` (each folder's `plugin.json` name, and which of your own forks it is, from
+`Source/Shared/ProtectedPluginForks.json`) and flags:
+
+- **a copy**: a folder named like a copy (`Now Playing - Copy`, `Forge (2)`, `Discord.bak`) of a folder that is there,
+  or with the same plugin name as one;
+- **an older folder of a fork**: `Now Playing Plus` beside `Awesome Mix`, `romm-dock` (with the fork's `-win.` version)
+  beside `The Collector`;
+- **an upstream plugin a fork replaces**: `Now Playing` beside `Awesome Mix`, an upstream `RomM-Dock` beside `The Collector`.
+
+Never flagged or moved: a fork's current folder (the one named after the fork, or its only install, or the only one whose
+plugin name is the fork's name) and Core's own plugin. A fork with two folders and no clear current one is left alone.
+
+The row offers *Move stale plugins away*. Steam's confirmation dialog lists every folder first; only *Move* runs it. The
+agent then moves exactly that list (the button carries a token of it; if the folders changed since, nothing moves) to
+`%USERPROFILE%\homebrew\plugins-removed\<yyyyMMdd-HHmmss>\`. It is a rename on the same drive: nothing is deleted, and
+moving a folder back undoes it. A folder Decky still holds open stays where it is and the log says so; restart Gaming
+Mode and press again. Restart Gaming Mode after a move so Decky reloads its plugin list.
+
+Code: `GamingModeAgent/GamingMode.Services/PluginTidy.cs` (tested with real folders in `Source/CoreHealth.Tests`),
+`src/healthReport.ts` and `src/HealthSection.tsx` (`tests/coreHealthSection.test.mjs`).

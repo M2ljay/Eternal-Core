@@ -48,6 +48,96 @@ class CoreUiSnapshotBackendTests(unittest.TestCase):
     def snapshot(self, **extra):
         return json.dumps({"kind": "core-ui-snapshot", "format": 1, "surfaces": [], **extra})
 
+    # 3.3.12: a snapshot saved by hand bundles Core's and Decky's logs, allow-listed, capped and masked.
+    def logs_fixture(self):
+        gaming = self.appdata / "GamingMode"
+        gaming.mkdir(parents=True, exist_ok=True)
+        (gaming / "agent.log").write_text("boot\nNo executable found for PluginLoader/PluginLoader_noconsole.\n", encoding="utf-8")
+        (gaming / "xbox-shell-token").write_text("SECRET-TOKEN-FILE", encoding="utf-8")
+        (gaming / "tv-pairing.json").write_text('{"clientKey":"PAIRING-SECRET"}', encoding="utf-8")
+        (gaming / "jarvis-secrets.json").write_text('{"key":"JARVIS-SECRET"}', encoding="utf-8")
+        services = self.home / "homebrew" / "services"
+        services.mkdir(parents=True)
+        (services / "Playhub-Decky-lifecycle.log").write_text("started\n", encoding="utf-8")
+        (services / "PluginLoader_noconsole.exe").write_bytes(b"MZ")
+        settings = self.home / "homebrew" / "settings" / "Awesome Mix"
+        settings.mkdir(parents=True)
+        (settings / "settings.log").write_text("SETTINGS-SECRET", encoding="utf-8")
+        logs = self.home / "homebrew" / "logs"
+        for plugin in ("Awesome Mix", "gaming-mode"):
+            (logs / plugin).mkdir(parents=True)
+            for index in range(3):
+                path = logs / plugin / ("2026-11-2%d.log" % index)
+                path.write_text("[ERROR] %s run %d Authorization: Bearer abcdef123456 token=zzzz9999 password: hunter22\n" % (plugin, index), encoding="utf-8")
+                os.utime(path, (1_700_000_000 + index, 1_700_000_000 + index))
+        return logs
+
+    def test_manual_snapshot_bundles_allow_listed_logs(self):
+        import zipfile
+        self.logs_fixture()
+        stamp = time.mktime((2026, 11, 29, 9, 15, 0, 0, 0, -1))
+        answer = self.module._save_core_ui_snapshot(self.snapshot(reason="manual"), appdata=str(self.appdata), themes_dir=str(self.themes), now=stamp, logs_home=str(self.home))
+        self.assertTrue(answer["ok"], answer)
+        zip_path = self.appdata / "GamingMode" / "diagnostics" / "core-logs-20261129-091500.zip"
+        self.assertEqual(pathlib.Path(answer["logs"]), zip_path)
+        with zipfile.ZipFile(zip_path) as archive:
+            names = sorted(archive.namelist())
+            blob = "".join(archive.read(name).decode("utf-8") for name in names)
+        self.assertIn("core/agent.log", names)
+        self.assertIn("decky/Playhub-Decky-lifecycle.log", names)
+        self.assertIn("plugins/Awesome Mix/2026-11-22.log", names)
+        self.assertIn("plugins/gaming-mode/2026-11-21.log", names)
+        self.assertNotIn("plugins/Awesome Mix/2026-11-20.log", names)  # newest two per plugin
+        self.assertIn("No executable found for PluginLoader", blob)
+        for secret in ("SECRET-TOKEN-FILE", "PAIRING-SECRET", "JARVIS-SECRET", "SETTINGS-SECRET", "abcdef123456", "zzzz9999", "hunter22", "MZ\x00"):
+            self.assertNotIn(secret, blob)
+        self.assertFalse(any("settings" in name or "token" in name or "pairing" in name or name.endswith(".exe") for name in names), names)
+
+    def test_automatic_snapshots_bundle_nothing(self):
+        self.logs_fixture()
+        answer = self.module._save_core_ui_snapshot(self.snapshot(reason="start"), appdata=str(self.appdata), themes_dir=str(self.themes), logs_home=str(self.home))
+        self.assertTrue(answer["ok"], answer)
+        self.assertNotIn("logs", answer)
+        self.assertEqual(list((self.appdata / "GamingMode" / "diagnostics").glob("core-logs-*.zip")), [])
+
+    def test_log_bundles_capped_and_newest_twenty_kept(self):
+        import zipfile
+        self.logs_fixture()
+        (self.appdata / "GamingMode" / "agent.log").write_bytes(b"old line\n" * 400000 + b"newest line\n")
+        old_cap = self.module._CORE_LOGS_FILE_MAX
+        self.module._CORE_LOGS_FILE_MAX = 64 * 1024
+        try:
+            base = time.mktime((2026, 11, 29, 10, 0, 0, 0, 0, -1))
+            for index in range(22):
+                answer = self.module._save_core_ui_snapshot(self.snapshot(reason="manual"), appdata=str(self.appdata), themes_dir=str(self.themes), now=base + index * 60, logs_home=str(self.home))
+                self.assertTrue(answer["ok"] and answer["logs"], answer)
+        finally:
+            self.module._CORE_LOGS_FILE_MAX = old_cap
+        zips = sorted((self.appdata / "GamingMode" / "diagnostics").glob("core-logs-*.zip"))
+        self.assertEqual(len(zips), 20)
+        self.assertEqual(zips[0].name, "core-logs-20261129-100200.zip")
+        with zipfile.ZipFile(zips[-1]) as archive:
+            agent = archive.read("core/agent.log")
+            manifest = json.loads(archive.read("manifest.json"))
+        self.assertLessEqual(len(agent), 64 * 1024)
+        self.assertTrue(agent.endswith(b"newest line\n"))
+        self.assertTrue(next(item for item in manifest["files"] if item["name"] == "core/agent.log")["truncated"])
+
+    @unittest.skipIf(not hasattr(os, "symlink") or sys.platform == "win32", "symbolic links")
+    def test_log_bundle_skips_symbolic_links(self):
+        import zipfile
+        logs = self.logs_fixture()
+        outside = self.root / "outside.log"
+        outside.write_text("OUTSIDE-SECRET", encoding="utf-8")
+        os.symlink(outside, logs / "Awesome Mix" / "9999-link.log")
+        os.symlink(self.home / "homebrew" / "settings", logs / "linked-settings")
+        answer = self.module._save_core_ui_snapshot(self.snapshot(reason="manual"), appdata=str(self.appdata), themes_dir=str(self.themes), logs_home=str(self.home))
+        with zipfile.ZipFile(answer["logs"]) as archive:
+            blob = "".join(archive.read(name).decode("utf-8") for name in archive.namelist())
+        self.assertNotIn("OUTSIDE-SECRET", blob)
+        self.assertNotIn("SETTINGS-SECRET", blob)
+
+
     def test_snapshot_written_to_its_own_timestamped_file(self):
         self.theme("Core", True, installed=False)
         self.theme("CapyMenu (Context Menus)", True)

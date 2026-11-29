@@ -15,7 +15,7 @@ import { healthCopy, healthLines, healthSummary, type HealthAction, type HealthA
 // ("Restore display settings", "Switch sound back"...); an open row also offers its other actions
 // ("Save current display as normal"...). The agent runs them (POST /health/action) and answers with
 // the new rows.
-const { PanelSection, PanelSectionRow, ButtonItem, Focusable } = DFL as any;
+const { PanelSection, PanelSectionRow, ButtonItem, Focusable, ConfirmModal, showModal } = DFL as any;
 
 const { black: BLACK, crimson: CRIMSON, crimsonText: CRIMSON_TEXT, steel: STEEL, gunmetal: GUNMETAL, white: WHITE } = CORE;
 
@@ -74,6 +74,16 @@ export function HealthSection({ locale }: { locale: string }) {
     catch { /* The next poll shows the current state. */ }
     finally { setBusy(false); }
   };
+  // 3.3.12: an action with confirm (moving stale plugin folders) runs only after the user says yes in Steam's dialog.
+  const ask = (action: HealthAction) => {
+    const confirm = action.confirm;
+    if (!confirm) { void act(action); return; }
+    if (typeof showModal !== "function" || !ConfirmModal) return;
+    showModal(
+      <ConfirmModal strTitle={confirm.title} strOKButtonText={confirm.ok} strCancelButtonText={confirm.cancel} onOK={() => { void act(action); }}
+        strDescription={<div>{confirm.text}{confirm.items.map((item, index) => <div key={index}>{`• ${item}`}</div>)}</div>} />
+    );
+  };
   const act = async (action: HealthAction) => {
     setBusy(true);
     setResult(null);
@@ -108,7 +118,7 @@ export function HealthSection({ locale }: { locale: string }) {
       </PanelSectionRow>
       {buttons.map(({ line, action }) => (
         <PanelSectionRow key={`action-${line.id}-${action.id}`}>
-          <ButtonItem layout="below" disabled={busy} onClick={() => act(action)}>
+          <ButtonItem layout="below" disabled={busy} onClick={() => ask(action)}>
             {action.label}
           </ButtonItem>
         </PanelSectionRow>

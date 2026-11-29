@@ -59,6 +59,15 @@ public sealed class GamingSettings
 	// "window", "volume", "cursor". Null or empty pauses all four.
 	public List<string>? AntiCheatPausedFeatures { get; set; }
 
+	// Eternal Core 3.3.12, config-only (the app keeps unknown keys in GamingOptions.Extra):
+	// - a tap of the Windows key opens Core's menu instead of Start; holding it ~2 s still reaches Windows; Win+<key>
+	//   combinations are untouched (WindowsKeyMenu.cs). Gaming Mode only, paused with the anti-cheat "volume" hook.
+	// - the Windows taskbar is hidden in Gaming Mode and shown again in Desktop Mode, on agent exit and after a crash
+	//   (GamingTaskbar.cs).
+	public bool WindowsKeyOpensCoreMenu { get; set; } = true;
+
+	public bool HideTaskbarInGamingMode { get; set; } = true;
+
 	public List<GamingStartupApp> CustomStartupApps { get; set; } = new List<GamingStartupApp>();
 
 	// ---------- PLAYHUB DASHBOARD ----------

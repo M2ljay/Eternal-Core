@@ -332,6 +332,22 @@ public sealed class SystemVolumeKeyService : IDisposable
 		_logger = logger;
 	}
 
+	// Eternal Core 3.3.12: the Windows key (WindowsKeyMenu.cs) rides on this same hook, so it exists only in Gaming
+	// Mode and goes away with the hook whenever anti-cheat safe mode pauses it. ModeManager sets the switch
+	// (gaming.windowsKeyOpensCoreMenu) before each Start; the tap callback runs off the hook thread.
+	private readonly WindowsKeyTapPolicy _windowsKey = new WindowsKeyTapPolicy();
+
+	internal bool WindowsKeyOpensMenu
+	{
+		get { lock (_windowsKey) return _windowsKey.Enabled; }
+		set { lock (_windowsKey) { _windowsKey.Enabled = value; _windowsKey.Reset(); } }
+	}
+
+	internal event Action? WindowsKeyTapped;
+
+	// The Windows key was held for Windows (the escape hatch): the hidden taskbar shows again for a while.
+	internal event Action? WindowsKeyHeld;
+
 	// Anti-cheat safe mode removes only the global keyboard hook. Start/Stop keep
 	// recording what Gaming Mode wants, so the hook comes back when the protected
 	// game exits, and only if Gaming Mode still wants it.
@@ -413,6 +429,7 @@ public sealed class SystemVolumeKeyService : IDisposable
 
 	private void StopHook()
 	{
+		lock (_windowsKey) _windowsKey.Reset();
 		Thread thread;
 		uint threadId;
 		lock (_sync)
@@ -575,12 +592,113 @@ public sealed class SystemVolumeKeyService : IDisposable
 
 	private nint HookCallback(int nCode, nint wParam, nint lParam)
 	{
-		if (nCode >= 0 && (wParam == 256 || wParam == 260) && HandleVolumeKey((int)Marshal.PtrToStructure<KeyboardHookStruct>(lParam).VirtualKeyCode))
+		if (nCode >= 0)
 		{
-			return 1;
+			KeyboardHookStruct key = Marshal.PtrToStructure<KeyboardHookStruct>(lParam);
+			bool down = wParam == 256 || wParam == 260;
+			bool up = wParam == 257 || wParam == 261;
+			if (down && HandleVolumeKey((int)key.VirtualKeyCode))
+			{
+				return 1;
+			}
+			if ((down || up) && HandleWindowsKey(key, down))
+			{
+				return 1;
+			}
 		}
 		return CallNextHookEx(_hook, nCode, wParam, lParam);
 	}
+
+	// A tap's key-up is held back and replayed after the mask key (WindowsKeyMenu.cs); everything else passes.
+	private bool HandleWindowsKey(KeyboardHookStruct key, bool down)
+	{
+		try
+		{
+			bool ours = (key.Flags & 0x10) != 0 && key.ExtraInfo == (nint)WindowsKeyTapPolicy.InjectedMarker;
+			bool modifiers = down && (key.VirtualKeyCode is WindowsKeyTapPolicy.VkLeftWindows or WindowsKeyTapPolicy.VkRightWindows)
+				&& (KeyHeld(0x10) || KeyHeld(0x11) || KeyHeld(0x12));
+			WindowsKeyVerdict verdict;
+			lock (_windowsKey) verdict = _windowsKey.Observe((int)key.VirtualKeyCode, down, Environment.TickCount64, modifiers, ours);
+			if (verdict == WindowsKeyVerdict.HeldToWindows)
+			{
+				Action? held = WindowsKeyHeld;
+				if (held is not null) ThreadPool.QueueUserWorkItem(_ => { try { held(); } catch (Exception error) { _logger.Error("Windows key: the hold could not be handled.", error); } });
+				return false;
+			}
+			if (verdict != WindowsKeyVerdict.TapToMenu) return false;
+			if (!SendMaskedWindowsKeyUp((ushort)key.VirtualKeyCode))
+			{
+				// Nothing could be replayed: let the real key-up through, so Windows never keeps the key down.
+				return false;
+			}
+			Action? tapped = WindowsKeyTapped;
+			if (tapped is not null) ThreadPool.QueueUserWorkItem(_ => { try { tapped(); } catch (Exception error) { _logger.Error("Windows key: Core's menu request failed.", error); } });
+			return true;
+		}
+		catch (Exception exception)
+		{
+			if (DateTimeOffset.UtcNow - _lastErrorAt > TimeSpan.FromSeconds(10.0))
+			{
+				_lastErrorAt = DateTimeOffset.UtcNow;
+				_logger.Error("Windows key could not be handled; it was left to Windows.", exception);
+			}
+			return false;
+		}
+	}
+
+	// One batch, in order: mask key down, mask key up, the Windows key up. Windows then saw "Win, another key, Win up"
+	// and opens no Start menu. No Windows key-down is ever sent.
+	private static bool SendMaskedWindowsKeyUp(ushort windowsKey)
+	{
+		Input[] inputs =
+		{
+			KeyInput(WindowsKeyTapPolicy.MaskKey, 0),
+			KeyInput(WindowsKeyTapPolicy.MaskKey, 0x0002),
+			KeyInput(windowsKey, 0x0002 | 0x0001),
+		};
+		return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>()) == inputs.Length;
+	}
+
+	private static Input KeyInput(ushort virtualKey, uint flags) => new Input
+	{
+		Type = 1,
+		Keyboard = new KeyboardInput { VirtualKey = virtualKey, Flags = flags, ExtraInfo = (nint)WindowsKeyTapPolicy.InjectedMarker }
+	};
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct KeyboardInput
+	{
+		public ushort VirtualKey;
+		public ushort ScanCode;
+		public uint Flags;
+		public uint Time;
+		public nint ExtraInfo;
+	}
+
+	// INPUT with the union sized for MOUSEINPUT, the largest member, so Marshal.SizeOf matches Windows' cbSize.
+	[StructLayout(LayoutKind.Explicit)]
+	private struct Input
+	{
+		[FieldOffset(0)] public uint Type;
+		[FieldOffset(8)] public KeyboardInput Keyboard;
+		[FieldOffset(8)] public MouseInputPadding Padding;
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct MouseInputPadding
+	{
+		public int X, Y;
+		public uint Data, Flags, Time;
+		public nint ExtraInfo;
+	}
+
+	[DllImport("user32.dll", SetLastError = true)]
+	private static extern uint SendInput(uint count, Input[] inputs, int size);
+
+	[DllImport("user32.dll")]
+	private static extern short GetAsyncKeyState(int virtualKey);
+
+	private static bool KeyHeld(int virtualKey) => (GetAsyncKeyState(virtualKey) & 0x8000) != 0;
 
 	private bool HandleVolumeKey(int virtualKey)
 	{

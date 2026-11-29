@@ -35,6 +35,38 @@ internal sealed class SteamThemeStartupCover : IDisposable
     internal long DeadlineTick => _policy.DeadlineTick;
     internal void SetConfiguredBootGuard(Func<bool> allowed) { lock (_sync) _configuredBootGuard = allowed; }
 
+    // 3.3.12 (StartupStall.cs): a watchdog beside the curtain, independent of WaitAsync, so a boot that hangs before
+    // the readiness loop starts is covered too. From StartupStallPolicy.StepAsideAfter it probes once a second; when
+    // something is missing it closes the curtain and hands the reason to onStall (Core's notice). It never touches Steam.
+    private readonly long _created = Environment.TickCount64;
+    private int _stallDone;
+    internal void WatchForStall(Func<StartupStallProbe> probe, Action<StartupStallReason, StartupStallProbe> onStall)
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                long wait = (long)StartupStallPolicy.StepAsideAfter.TotalMilliseconds - (Environment.TickCount64 - _created);
+                if (wait > 0) await Task.Delay(TimeSpan.FromMilliseconds(wait), _cancel.Token).ConfigureAwait(false);
+                while (!_cancel.IsCancellationRequested && _splash.Running && Volatile.Read(ref _stallDone) == 0)
+                {
+                    StartupStallProbe seen = probe() with { BigPictureUp = FindMain(requireFullscreen: true) is not null };
+                    StartupStallReason reason = StartupStallPolicy.Decide(TimeSpan.FromMilliseconds(Environment.TickCount64 - _created), seen);
+                    if (reason != StartupStallReason.None)
+                    {
+                        if (Interlocked.Exchange(ref _stallDone, 1) != 0) return;
+                        _splash.CancelImmediately();
+                        onStall(reason, seen);
+                        return;
+                    }
+                    await Task.Delay(1000, _cancel.Token).ConfigureAwait(false);
+                }
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception error) { _logger.Error("Startup curtain watchdog failed; closing only the curtain.", error); _splash.CancelImmediately(); }
+        });
+    }
+
     internal SteamThemeStartupCover(SplashScreenService splash, FileLogger logger, string? steamPath,
         int minimumMs, int timeoutMs, bool settlingDeliveredExit = false, bool coldBoot = false)
     {
@@ -91,6 +123,7 @@ internal sealed class SteamThemeStartupCover : IDisposable
                         clientCurrent, !_contextChanged, fullscreen, receipt);
                 if (result != SteamThemeStartupResult.Waiting)
                 {
+                    Interlocked.Exchange(ref _stallDone, 1);
                     _logger.Info($"Steam themed startup curtain completed: {result}; surface proof: {receipt?.Proof ?? "none"}.");
                     if (result == SteamThemeStartupResult.Ready)
                     {
@@ -108,7 +141,7 @@ internal sealed class SteamThemeStartupCover : IDisposable
         catch (OperationCanceledException) { }
         catch (Exception error) { _logger.Error("Steam theme readiness could not be confirmed; closing only the startup curtain.", error); }
         _splash.CancelImmediately();
-        return SteamThemeStartupResult.Cancelled;
+        return Volatile.Read(ref _stallDone) != 0 ? SteamThemeStartupResult.SteppedAside : SteamThemeStartupResult.Cancelled;
     }
 
     private bool IsOriginForeground() => _originHandle == 0 ? GetForegroundWindow() == 0

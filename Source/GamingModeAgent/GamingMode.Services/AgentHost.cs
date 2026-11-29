@@ -145,6 +145,23 @@ public static class AgentHost
 				splashScreen.Show(modeConfig.Gaming.Splash, maxSplashVisibleMs, tvAtBoot);
 			}
 			ProcessTools processTools = new ProcessTools(logger);
+			// 3.3.12 (StartupStall.cs): 30 s into the boot, a curtain still up steps aside when Steam, Big Picture or Decky is
+			// missing, and says what is wrong; the agent then goes on starting (its HTTP listener comes after the curtain).
+			themedStartup?.WatchForStall(() =>
+			{
+				GamingSettings gaming = store.LoadConfig().Gaming;
+				IReadOnlyList<string> loaders = StartupStallPolicy.LoaderCandidates(gaming.DeckyPath, processTools.GetDeckyFallbackPaths());
+				return new StartupStallProbe(processTools.GetState("steam").Running, false, gaming.DeckyRequired,
+					StartupStallPolicy.LoaderPresent(loaders, File.Exists), processTools.GetState("PluginLoader", "PluginLoader_noconsole").Running);
+			}, (reason, probe) =>
+			{
+				GamingSettings gaming = store.LoadConfig().Gaming;
+				logger.Info("Startup curtain stepped aside: " + StartupStallPolicy.Describe(reason, probe,
+					StartupStallPolicy.LoaderCandidates(gaming.DeckyPath, processTools.GetDeckyFallbackPaths())));
+				string? key = StartupStallPolicy.NoticeKey(reason);
+				if (key is not null)
+					CoreNoticeOverlay.Show(CoreText.Get(store.LoadConfig().Language ?? "auto", key), StartupStallPolicy.NoticeFor, () => true, logger);
+			});
 			ShellTools shellTools = new ShellTools(logger);
 			CursorAutoHideService cursorAutoHide = new CursorAutoHideService(logger);
 			try
@@ -161,6 +178,9 @@ public static class AgentHost
 				// Do not create its watcher, even for an existing opt-in descriptor.
 				// Keep the descriptor and engine sources intact for a future release.
 				using SystemVolumeKeyService volumeKeys = new SystemVolumeKeyService(logger);
+				// 3.3.12: a tap of the Windows key in Gaming Mode asks Core's plugin to open Core's menu (WindowsKeyMenu.cs).
+				CoreMenuRequest coreMenu = new CoreMenuRequest();
+				volumeKeys.WindowsKeyTapped += () => { coreMenu.Request(Environment.TickCount64); logger.Info("Windows key tapped: Core's menu requested."); };
 				using OverlayQuickSettingsClient quickSettings = new OverlayQuickSettingsClient();
 				ModeManager manager = new ModeManager(paths, store, processTools, shellTools, cursorAutoHide, windowFocus, volumeKeys, logger);
 				// Anti-cheat safe mode (upstream #25): pause the features that touch games
@@ -171,7 +191,7 @@ public static class AgentHost
 				{
 					new AntiCheatPausable("qos", "game power QoS", () => stopGameQos?.Invoke().GetAwaiter().GetResult(), () => { }),
 					new AntiCheatPausable("window", "borderless/foreground handling", () => windowFocus.SetAntiCheatPaused(true), () => windowFocus.SetAntiCheatPaused(false)),
-					new AntiCheatPausable("volume", "volume-key hook", () => volumeKeys.SetAntiCheatPaused(true), () => volumeKeys.SetAntiCheatPaused(false)),
+					new AntiCheatPausable("volume", "volume and Windows key hook", () => volumeKeys.SetAntiCheatPaused(true), () => volumeKeys.SetAntiCheatPaused(false)),
 					new AntiCheatPausable("cursor", "cursor auto-hide", () => cursorAutoHide.SetAntiCheatPaused(true), () => cursorAutoHide.SetAntiCheatPaused(false)),
 				});
 				antiCheat.Start();
@@ -180,6 +200,11 @@ public static class AgentHost
 				using SteamTaskbarFullscreenService steamTaskbar = new(logger, modeConfig.Gaming.SteamPath);
 				manager.ModeTransitionStarted += steamTaskbar.ModeChanging;
 				manager.ModeTransitionCompleted += steamTaskbar.ModeCompleted;
+				// 3.3.12: the Windows taskbar hidden in Gaming Mode, shown in Desktop Mode, on exit and after a crash (GamingTaskbar.cs).
+				using GamingTaskbarService gamingTaskbar = new(store, paths.ConfigDirectory, logger);
+				manager.ModeTransitionStarted += gamingTaskbar.ModeChanging;
+				manager.ModeTransitionCompleted += gamingTaskbar.ModeCompleted;
+				volumeKeys.WindowsKeyHeld += gamingTaskbar.ShowForEscapeHatch;
 				using WindowsQamFocusAdapter qamWindows = new(windowFocus, modeConfig.Gaming.SteamPath);
 				using ControlledQamFocusService qamFocus = new(qamWindows, store.LoadState().CurrentMode == ModeKind.Gaming);
 				qamWindows.Changed += qamFocus.WindowChanged;
@@ -758,10 +783,12 @@ public static class AgentHost
 				app.MapGet("/dash/open-requested", (Func<IResult>)(() =>
 				{
 					bool open = dashboard.ConsumeOpenRequest();
+					bool openMenu = coreMenu.Consume(Environment.TickCount64);
 					if (open) logger.Info("Playhub Dashboard: il plugin ha raccolto la richiesta di apertura.");
 					return Results.Json(new
 					{
 						open,
+						openMenu,
 						exitBigPicture = false,
 						steamModeCommand = manager.ReadSteamModeCommand(),
 						focusRecovery = windowFocus.SteamFocusRecoveryVersion,

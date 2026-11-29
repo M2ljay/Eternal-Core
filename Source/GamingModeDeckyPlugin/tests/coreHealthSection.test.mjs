@@ -127,3 +127,36 @@ test("the section uses the Core palette and no glow", () => {
   assert.ok(!/blur\(|drop-shadow|box-shadow:(?!none)|text-shadow:(?!none)/.test(source), "no haze or glow");
   assert.match(source, /Focusable/);
 });
+
+test("3.3.12: stale or duplicate plugins, with a confirmed move", () => {
+  const items = [
+    { folder: "Now Playing", kind: "replaced", kept: "Awesome Mix" },
+    { folder: "Now Playing Plus", kind: "older-fork", kept: "Awesome Mix" },
+    { folder: "Now Playing - Copy", kind: "copy", kept: "Now Playing" },
+  ];
+  const [found] = healthLines({ attention: 1, rows: [{ id: "plugin-tidy", level: "attention", state: "found", data: { items, fix: "plugins-tidy-0a1b2c3d" } }] }, "en", now);
+  assert.equal(found.title, "Plugin folders");
+  assert.equal(found.value, "Stale or duplicate: 3");
+  assert.deepEqual([...found.details], ["Now Playing: replaced by Awesome Mix", "Now Playing Plus: an older folder of Awesome Mix", "Now Playing - Copy: a copy of Now Playing"]);
+  assert.equal(found.actions.length, 1);
+  const action = found.actions[0];
+  assert.equal(action.id, "plugins-tidy-0a1b2c3d");
+  assert.equal(action.fix, true);
+  assert.ok(action.confirm, "moving folders always asks first");
+  assert.match(action.confirm.text, /plugins-removed/);
+  assert.match(action.confirm.text, /Nothing is deleted/);
+  assert.equal(action.confirm.items.length, 3);
+  const [clean] = healthLines({ attention: 0, rows: [{ id: "plugin-tidy", level: "ok", state: "none", data: { items: [] } }] }, "en", now);
+  assert.equal(clean.value, "No stale or duplicate plugins");
+  assert.equal(clean.actions, undefined);
+  const [forged] = healthLines({ attention: 1, rows: [{ id: "plugin-tidy", level: "attention", state: "found", data: { items, fix: "display-restore" } }] }, "en", now);
+  assert.equal(forged.actions, undefined, "only a plugins-tidy id becomes the button");
+  for (const language of healthLanguages) {
+    const [line] = healthLines({ attention: 1, rows: [{ id: "plugin-tidy", level: "attention", state: "found", data: { items, fix: "plugins-tidy-0a1b2c3d" } }] }, language, now);
+    assert.ok(line.title && !/^r_/.test(line.title) && line.actions?.[0]?.confirm?.text && !/^td/.test(line.actions[0].confirm.text), language);
+    if (language !== "en") assert.notEqual(line.actions[0].confirm.text, action.confirm.text, `${language} is translated`);
+  }
+  const source = readFileSync(new URL("../src/HealthSection.tsx", import.meta.url), "utf8");
+  assert.match(source, /ConfirmModal/, "the section shows Steam's confirmation dialog");
+  assert.match(source, /onClick=\{\(\) => ask\(action\)\}/, "buttons go through the confirmation");
+});

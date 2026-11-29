@@ -137,6 +137,7 @@ public sealed class ModeManager
 			if (!ShellFreeOverlayTrialPolicy.MayRunWithoutExplorer(config.Gaming) && !_processTools.StartExplorer(background: true))
 				throw new InvalidOperationException("The desktop shell required by Gaming Mode overlays is unavailable.");
 			_logger.Info($"Resuming Gaming Mode services after agent restart; borderless={config.Gaming.BorderlessFullscreenWindowsInGamingMode}.");
+			_volumeKeys.WindowsKeyOpensMenu = config.Gaming.WindowsKeyOpensCoreMenu;
 			_volumeKeys.Start();
 			_windowFocus.Start(config.Gaming.BorderlessFullscreenWindowsInGamingMode);
 			if (config.Gaming.AutoHideMouseCursorInGamingMode)
@@ -545,6 +546,8 @@ public sealed class ModeManager
 		{
 			_processTools.EnsureSunshineCompatibilityServices();
 		}
+		// 3.3.12: a tap of the Windows key opens Core's menu (WindowsKeyMenu.cs), on the same hook as the volume keys.
+		_volumeKeys.WindowsKeyOpensMenu = config.Gaming.WindowsKeyOpensCoreMenu;
 		_volumeKeys.Start();
 		_windowFocus.Start(config.Gaming.BorderlessFullscreenWindowsInGamingMode);
 		if (config.Gaming.CloseExplorerInGamingMode && !shellFree)
