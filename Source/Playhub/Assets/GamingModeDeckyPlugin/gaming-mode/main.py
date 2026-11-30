@@ -151,6 +151,25 @@ _DISPLAY_RECOVERY_ATTEMPTS = 8
 _TOPBAR_CEF_PORT = 8080
 _TOPBAR_DATE_BADGE_ID = "playhub-topbar-date"
 _TOPBAR_DATE_STYLE_ID = "playhub-topbar-date-style"
+# 3.3.15 (top bar variant A): one line-icon set for the weather, inline SVG (never a font), 24-unit boxes drawn at 18 px,
+# stroked in currentColor (steel; a storm crimson).
+_TOPBAR_WEATHER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{}</svg>'
+_TOPBAR_WEATHER_ICONS = {
+    "sun": _TOPBAR_WEATHER_SVG.format('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+    "moon": _TOPBAR_WEATHER_SVG.format('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+    "cloud": _TOPBAR_WEATHER_SVG.format('<path d="M7 18.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 10.1 4.2 4.2 0 0 0 7 18.5z"/>'),
+    "rain": _TOPBAR_WEATHER_SVG.format('<path d="M7 14.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 6.1 4.2 4.2 0 0 0 7 14.5z"/><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/>'),
+    "snow": _TOPBAR_WEATHER_SVG.format('<path d="M7 14.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 6.1 4.2 4.2 0 0 0 7 14.5z"/><path d="M8.5 18v.01M12 20v.01M15.5 18v.01M10.2 21.5v.01M13.8 21.5v.01"/>'),
+    "storm": _TOPBAR_WEATHER_SVG.format('<path d="M7 14.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 6.1 4.2 4.2 0 0 0 7 14.5z"/><path d="M12.5 15.5l-2.5 3.5h3.5l-2 3.5"/>'),
+}
+
+
+# 3.3.15: the Canon Event hook for the top bar's date: an event's text colour (#RRGGBB) or nothing.
+def _topbar_event_color(value):
+    text = str(value or "")
+    return text if re.fullmatch(r"#[0-9A-Fa-f]{6}", text) else None
+
+
 _TOPBAR_CLOCK_SELECTORS = ["#header ._1HhLUvHH6BZLIOyOE80TVh", "._1HhLUvHH6BZLIOyOE80TVh", '#header [class*="Clock"]', "#header time"]
 # Core Voice: a small crimson "microphone muted" mark before the clock in Steam's top bar.
 _TOPBAR_MIC_BADGE_ID = "core-topbar-mic"
@@ -2983,10 +3002,16 @@ $result | ConvertTo-Json -Compress
             os.replace(temporary, self._panel_path)
         return data
 
-    def _topbar_date_script(self, enabled, date_format, move_left=False):
+    def _topbar_date_script(self, enabled, date_format, move_left=False, event_color=None):
+        # 3.3.15 (top bar variant A, approved): the time larger in Core's display face (--core-font-display) and steel,
+        # a thin divider, "Mon · Nov 30" in hint grey, a line weather icon in steel (storms crimson, as an alert), the
+        # temperature without its unit letter and, when the weather reading carries them, a small "H 51 L 38". While a
+        # game runs (and in Quick Access's in-game header) the time alone. event_color: the Canon Event hook (the date
+        # in the event's text colour on its days); None until Core Events supplies one.
         cfg = json.dumps({"enabled": bool(enabled), "format": date_format or "auto", "moveLeft": bool(move_left),
                           "badge": _TOPBAR_DATE_BADGE_ID, "style": _TOPBAR_DATE_STYLE_ID,
-                          "selectors": _TOPBAR_CLOCK_SELECTORS}, ensure_ascii=False)
+                          "selectors": _TOPBAR_CLOCK_SELECTORS, "eventColor": _topbar_event_color(event_color),
+                          "icons": _TOPBAR_WEATHER_ICONS}, ensure_ascii=False)
         return "(function(C){" + r"""
 const key = '__playhubTopbarDateRuntime';
 if (window[key]) { window[key].update(C); return; }
@@ -2998,19 +3023,70 @@ function findClock() {
   if (!header) return null;
   return Array.from(header.querySelectorAll('div,span,button,time')).find(node => /^\d{1,2}:\d{2}(?:\s|$)/.test(ownText(node))) || null;
 }
+function cap(value) { return value ? value.charAt(0).toLocaleUpperCase(navigator.language) + value.slice(1) : value; }
 function text() {
   const d = new Date(), pad = n => String(n).padStart(2, '0');
   if (config.format === 'iso') return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  if (config.format === 'auto') {
+    try {
+      const weekday = new Intl.DateTimeFormat(navigator.language || undefined, {weekday:'short'}).format(d).replace(/\.$/, '');
+      const day = new Intl.DateTimeFormat(navigator.language || undefined, {month:'short', day:'numeric'}).format(d);
+      return cap(weekday) + ' · ' + cap(day);
+    } catch { return d.toDateString(); }
+  }
   const formats = {
     dd_mm_yyyy: {day:'2-digit',month:'2-digit',year:'numeric'}, dd_mm_yy: {day:'2-digit',month:'2-digit',year:'2-digit'},
     yyyy_mm_dd: {year:'numeric',month:'2-digit',day:'2-digit'}, dd_month_yyyy: {day:'numeric',month:'long',year:'numeric'},
     weekday_dd_month: {weekday:'long',day:'numeric',month:'long'}, weekday_short_dd_month: {weekday:'short',day:'numeric',month:'short'},
-    short_numeric: {month:'numeric',day:'numeric'}, auto: {month:'numeric',day:'numeric'},
+    short_numeric: {month:'numeric',day:'numeric'},
     month_dd_yyyy: {month:'long',day:'numeric',year:'numeric'}, month_short_dd_yyyy: {month:'short',day:'numeric',year:'numeric'}
   };
-  try { return new Intl.DateTimeFormat(navigator.language || undefined, formats[config.format] || formats.short_numeric).formatToParts(d).map(p => p.type === 'weekday' || p.type === 'month' ? p.value.charAt(0).toLocaleUpperCase(navigator.language)+p.value.slice(1) : p.value).join(''); }
+  try { return new Intl.DateTimeFormat(navigator.language || undefined, formats[config.format] || formats.short_numeric).formatToParts(d).map(p => p.type === 'weekday' || p.type === 'month' ? cap(p.value) : p.value).join(''); }
   catch { return d.toLocaleDateString(); }
 }
+function gameRunning() {
+  if (/^QuickAccess(?:_|$)/.test(document.title || '')) return true;
+  try { const ui = window.SteamUIStore || (window.opener && window.opener.SteamUIStore); return Number(ui && ui.MainRunningAppID) > 0; } catch { return false; }
+}
+// The Decky weather plugin's top-bar reading ("☁️ 44°F"); a high and a low only when the reading carries them.
+function weather() {
+  const state = window.__deckyWeatherTopbarState;
+  if (!state || !state.enabled || !state.tempText) return null;
+  const icon = String(state.iconText || '');
+  const kind = /⛈|🌩/.test(icon) ? 'storm' : /❄|🌨/.test(icon) ? 'snow' : /🌧|🌦|☔/.test(icon) ? 'rain'
+    : /🌙/.test(icon) ? 'moon' : /☀|🌞/.test(icon) && !/🌤/.test(icon) ? 'sun' : 'cloud';
+  const temp = String(state.tempText).trim().replace(/°\s*[CF]$/i, '°');
+  const num = value => typeof value === 'number' && isFinite(value) ? Math.round(value) : null;
+  const high = num(state.high), low = num(state.low);
+  return { kind, temp, hl: high !== null && low !== null ? 'H ' + high + ' L ' + low : '' };
+}
+function part(cls, tag) { let node = badge.querySelector('.' + cls); if (!node) { node = document.createElement(tag || 'span'); node.className = cls; badge.appendChild(node); } return node; }
+function setText(node, value) { if (node.textContent !== value) node.textContent = value; }
+function render() {
+  const divider = part('core-clock-divider'); divider.setAttribute('aria-hidden', 'true');
+  const date = part('core-clock-date'); setText(date, text());
+  const color = config.eventColor || window.__coreTopbarEventColor || '';
+  if (date.style.color !== color) date.style.color = color;
+  const wx = weather(), box = part('core-clock-weather');
+  if (!wx) { box.hidden = true; return false; }
+  box.hidden = false;
+  if (box.getAttribute('data-kind') !== wx.kind) { box.setAttribute('data-kind', wx.kind); const icon = box.querySelector('.core-clock-icon') || box.insertBefore(document.createElement('span'), box.firstChild); icon.className = 'core-clock-icon'; icon.innerHTML = config.icons[wx.kind] || config.icons.cloud; }
+  let temp = box.querySelector('.core-clock-temp'); if (!temp) { temp = document.createElement('span'); temp.className = 'core-clock-temp'; box.appendChild(temp); } setText(temp, wx.temp);
+  let hl = box.querySelector('.core-clock-hl'); if (!hl) { hl = document.createElement('span'); hl.className = 'core-clock-hl'; box.appendChild(hl); } setText(hl, wx.hl); hl.hidden = !wx.hl;
+  return true;
+}
+const CSS = '[data-playhub-clock-left]{order:-2!important;}'
+  + '[data-core-clock]{display:inline-flex!important;align-items:center!important;white-space:nowrap!important;font-family:var(--core-font-display,inherit)!important;font-weight:600!important;font-size:20px!important;letter-spacing:.02em!important;color:#C9D1D9!important;}'
+  + '#'+config.badge+'{display:inline-flex;align-items:center;gap:10px;margin-left:12px;font-family:"Motiva Sans",Arial,Helvetica,sans-serif;font-weight:400;font-size:13px;letter-spacing:0;line-height:1;color:#9AA4AE;white-space:nowrap;pointer-events:none;}'
+  + '#'+config.badge+' .core-clock-divider{display:block;width:1px;height:18px;background:#3A4048;}'
+  + '#'+config.badge+' .core-clock-weather{display:inline-flex;align-items:center;gap:6px;margin-left:4px;}'
+  + '#'+config.badge+' .core-clock-weather[hidden],#'+config.badge+' .core-clock-hl[hidden]{display:none;}'
+  + '#'+config.badge+' .core-clock-icon{display:inline-flex;width:18px;height:18px;color:#C9D1D9;}'
+  + '#'+config.badge+' .core-clock-icon svg{width:18px;height:18px;}'
+  + '#'+config.badge+' .core-clock-weather[data-kind="storm"] .core-clock-icon{color:#D7263D;}'
+  + '#'+config.badge+' .core-clock-temp{color:#C9D1D9;font-size:13px;}'
+  + '#'+config.badge+' .core-clock-hl{font-size:10px;font-weight:600;letter-spacing:.1em;color:#9AA4AE;}'
+  + '[data-core-clock-weather] #decky-weather-topbar-badge,[data-core-clock-time-only] #decky-weather-topbar-badge{display:none!important;}';
 function ensure() {
   if (stopped) return;
   const clock = findClock();
@@ -3019,25 +3095,24 @@ function ensure() {
     if (previousClock && !previousClock.isConnected) previousClock = null;
     return;
   }
-  if (previousClock && previousClock !== clock) previousClock.removeAttribute('data-playhub-clock-left');
+  if (previousClock && previousClock !== clock) ['data-playhub-clock-left','data-core-clock','data-core-clock-weather','data-core-clock-time-only'].forEach(name => previousClock.removeAttribute(name));
   previousClock = clock;
   if (clock.hasAttribute('data-playhub-clock-left') !== config.moveLeft) clock.toggleAttribute('data-playhub-clock-left', config.moveLeft);
+  if (!clock.hasAttribute('data-core-clock')) clock.setAttribute('data-core-clock', '');
   let style = document.getElementById(config.style);
-  if (!style) {
-    style = document.createElement('style'); style.id = config.style;
-    style.textContent = '[data-playhub-clock-left]{order:-2!important;}#'+config.badge+'{display:inline-flex;align-items:baseline;margin-left:.4em;opacity:1;white-space:nowrap;font:inherit;font-size:.85em;line-height:inherit;color:#9AA4AE;pointer-events:none;vertical-align:baseline;align-self:baseline;}#'+config.badge+'::before{content:"\\00B7";margin-right:.4em;}#'+config.badge+':has(+#decky-weather-topbar-badge){margin-right:.34em;}';
-    document.head.appendChild(style);
-  }
-  // Steam creates the QuickAccess BrowserView header only on AppRunning.
-  // Its compact clock stays intact; the actual Steam overlay retains the date.
-  const inGameQamHeader = /^QuickAccess(?:_|$)/.test(document.title || '');
-  if (!config.enabled || inGameQamHeader) { (badge || document.getElementById(config.badge))?.remove(); return; }
+  if (!style) { style = document.createElement('style'); style.id = config.style; document.head.appendChild(style); }
+  if (style.textContent !== CSS) style.textContent = CSS;
+  // In a game (and in Quick Access's in-game header) the time alone: no date, no weather.
+  const timeOnly = gameRunning();
+  if (clock.hasAttribute('data-core-clock-time-only') !== timeOnly) clock.toggleAttribute('data-core-clock-time-only', timeOnly);
+  if (!config.enabled || timeOnly) { (badge || document.getElementById(config.badge))?.remove(); clock.removeAttribute('data-core-clock-weather'); return; }
   badge = badge || document.getElementById(config.badge) || document.createElement('span');
   if (!badge.id) { badge.id = config.badge; badge.setAttribute('aria-hidden','true'); }
-  const value = text(); if (badge.textContent !== value) badge.textContent = value;
-  // The weather badge follows the date; unchanged nodes are never removed/recreated.
-  const weather = clock.querySelector('#decky-weather-topbar-badge');
-  if (badge.parentNode !== clock || weather && badge.nextSibling !== weather) clock.insertBefore(badge, weather || null);
+  const hasWeather = render();
+  if (clock.hasAttribute('data-core-clock-weather') !== hasWeather) clock.toggleAttribute('data-core-clock-weather', hasWeather);
+  // Before the weather plugin's own badge (hidden while Core draws the weather), as in 3.3.14.
+  const weatherBadge = clock.querySelector('#decky-weather-topbar-badge');
+  if (badge.parentNode !== clock || weatherBadge && badge.nextSibling !== weatherBadge) clock.insertBefore(badge, weatherBadge || null);
 }
 function queue() { if (stopped || queued !== null) return; queued = window.setTimeout(() => { queued = null; ensure(); }, 60); }
 // React may replace the clock's children during a render. Mutation observers
@@ -3046,20 +3121,19 @@ function queue() { if (stopped || queued !== null) return; queued = window.setTi
 // makes no DOM changes once ownership, content and ordering already match.
 const observer = new MutationObserver(records => {
   if (stopped) return;
-  // Most Steam mutations belong to games, news or chat. Avoid clock searches
-  // and date formatting when none of our header ownership has changed.
   if (!previousClock) { queue(); return; }
-  const wanted = config.enabled && !/^QuickAccess(?:_|$)/.test(document.title || '');
+  const wanted = config.enabled && !gameRunning();
   if (!previousClock.isConnected || wanted !== Boolean(badge?.parentNode)
       || (wanted && badge.parentNode !== previousClock)
       || records.some(record => record.target === previousClock || record.target === badge)) ensure();
 });
-const interval = window.setInterval(ensure, 60000);
+// Every 15 s: the weather reading, a game starting or ending, the date at midnight.
+const interval = window.setInterval(ensure, 15000);
 function cleanup() {
   stopped = true; observer.disconnect(); window.clearInterval(interval); if (queued !== null) window.clearTimeout(queued);
   document.removeEventListener('visibilitychange', queue, true); window.removeEventListener('focus', queue, true);
   (badge || document.getElementById(config.badge))?.remove(); document.getElementById(config.style)?.remove();
-  previousClock?.removeAttribute('data-playhub-clock-left');
+  if (previousClock) ['data-playhub-clock-left','data-core-clock','data-core-clock-weather','data-core-clock-time-only'].forEach(name => previousClock.removeAttribute(name));
   delete window[key];
 }
 window[key] = { update(next) { config = next; if (!next.enabled && !next.moveLeft) cleanup(); else ensure(); }, cleanup };

@@ -2693,3 +2693,20 @@ Turn on Quick Access > Core > Look > Store theme (Core UI on).
    stay one row at the left edge, the grid starts under the tab row.
 4. Top bar: the date beside the clock at the left again (Home, the Library, Settings); in a game the clock alone.
 
+### Top bar variant A (approved)
+
+Board: `TopBarClock.png` (variant A). The date script (`main.py`, `_topbar_date_script`) draws the cluster in Steam's
+clock: the time in Core's display face (`--core-font-display`, Rajdhani SemiBold, OFL, subset and bundled in
+`coreFonts.ts`; licence `assets/fonts/Rajdhani-OFL.txt`, provenance `assets/fonts/rajdhani-provenance.json`), 20 px,
+steel; a 1 px divider; the date in hint grey ("Mon · Nov 30" when the format is automatic; a chosen format stays); a line
+weather icon (inline SVG: sun, moon, cloud, rain, snow, storm; steel, a storm crimson), the temperature without its unit
+letter, and "H 51 L 38" in hint grey. The weather comes from the Decky weather plugin's top-bar reading
+(`window.__deckyWeatherTopbarState`); its own badge is hidden while Core draws the weather. That reading carries no high
+or low today, so the H/L appears only once it does (`high` / `low`): it needs a data source (open question). While a
+game runs, and in Quick Access's in-game header, the time alone. The Canon Event hook: the date takes an event's text
+colour (`event_color`, `#RRGGBB` only; `window.__coreTopbarEventColor` in a page); none is active yet. On Home the
+cluster stays at the right (the left of Home's bar is the page switcher), elsewhere at the left with "Clock on the left".
+
+5. Top bar on the Library and Settings: the time larger in Rajdhani, a thin divider, "Mon · Nov 30" grey, the weather
+   icon and "44°"; a storm icon crimson; in a game the time alone; the weather plugin's own reading not shown twice.
+

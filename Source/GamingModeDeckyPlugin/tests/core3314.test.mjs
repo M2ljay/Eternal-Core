@@ -314,7 +314,8 @@ test("8. the weather reading leaves the top bar on the date's own signal (Steam'
   assert.equal(styles.IN_GAME_HEADER_TITLE.test("QuickAccessory"), false);
   // The date script's own test, in main.py: the two stay the same signal.
   const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
-  assert.ok(main.includes("const inGameQamHeader = /^QuickAccess(?:_|$)/.test(document.title || '');"));
+  // 3.3.15 (variant A): the same title test, now inside gameRunning() (the time alone in a game).
+  assert.ok(main.includes("if (/^QuickAccess(?:_|$)/.test(document.title || '')) return true;"));
   assert.equal(String(styles.IN_GAME_HEADER_TITLE), "/^QuickAccess(?:_|$)/");
   const css = part(fullSheet({ mainmenu: { Menu: "_MM" } }).css, "weather-in-game");
   assert.equal(css, "/* weather-in-game */html[data-core-ui] #decky-weather-topbar-badge:is([data-core-in-game-header] *),html[data-core-ui] :has(> .decky-weather-topbar-temp):is([data-core-in-game-header] *),html[data-core-ui] :has(> .decky-weather-topbar-icon):is([data-core-in-game-header] *){display:none !important}");

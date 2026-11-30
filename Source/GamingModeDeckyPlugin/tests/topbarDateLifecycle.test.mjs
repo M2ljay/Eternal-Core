@@ -2,19 +2,20 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
-const py=`import ast,json\np='main.py'\nt=ast.parse(open(p,encoding='utf-8-sig').read())\nf=next(n for c in t.body if isinstance(c,ast.ClassDef) for n in c.body if isinstance(n,ast.FunctionDef) and n.name=='_topbar_date_script')\nm=ast.Module(body=[f],type_ignores=[])\ng={'json':json,'_TOPBAR_DATE_BADGE_ID':'playhub-topbar-date','_TOPBAR_DATE_STYLE_ID':'playhub-topbar-date-style','_TOPBAR_CLOCK_SELECTORS':['clock']}\nexec(compile(m,p,'exec'),g)\nprint(g['_topbar_date_script'](None,True,'iso',False))`;
+const py=`import ast,json\np='main.py'\nt=ast.parse(open(p,encoding='utf-8-sig').read())\nf=next(n for c in t.body if isinstance(c,ast.ClassDef) for n in c.body if isinstance(n,ast.FunctionDef) and n.name=='_topbar_date_script')\nm=ast.Module(body=[f],type_ignores=[])\ng={'json':json,'_TOPBAR_DATE_BADGE_ID':'playhub-topbar-date','_TOPBAR_DATE_STYLE_ID':'playhub-topbar-date-style','_TOPBAR_CLOCK_SELECTORS':['clock'],'_TOPBAR_WEATHER_ICONS':{'cloud':'<svg></svg>'},'_topbar_event_color':lambda v:None}\nexec(compile(m,p,'exec'),g)\nprint(g['_topbar_date_script'](None,True,'iso',False))`;
 const script=execFileSync('python',['-c',py],{cwd:new URL('..',import.meta.url),encoding:'utf8'});
 function fixture(title='Steam Big Picture Mode'){
  let clock,queries=0;const nodes=[];const timers=new Map();let serial=0;const listeners=new Map();const observers=[];
  class Element{
-  constructor(){this.id='';this.childNodes=[];this.parentNode=null;this.attrs=new Set();this._text='';nodes.push(this)}
+  constructor(){this.id='';this.className='';this.style={color:''};this.values=new Map();this.childNodes=[];this.parentNode=null;this.attrs=new Set();this._text='';nodes.push(this)}
+  getAttribute(k){return this.attrs.has(k)?(this.values.get(k)??''):null}
   get textContent(){return this._text}set textContent(v){this._text=v;this.childNodes.forEach(c=>c.parentNode=null);this.childNodes=[]}
   get nextSibling(){const c=this.parentNode?.childNodes||[];return c[c.indexOf(this)+1]||null}
   get isConnected(){return Boolean(connected(this))}
   appendChild(n){this.insertBefore(n,null)}insertBefore(n,b){n.remove();n.parentNode=this;const i=this.childNodes.indexOf(b);this.childNodes.splice(i<0?this.childNodes.length:i,0,n)}
   remove(){if(this.parentNode)this.parentNode.childNodes=this.parentNode.childNodes.filter(n=>n!==this);this.parentNode=null}
-  setAttribute(k){this.attrs.add(k)}removeAttribute(k){this.attrs.delete(k)}hasAttribute(k){return this.attrs.has(k)}toggleAttribute(k,v){v?this.attrs.add(k):this.attrs.delete(k)}
-  querySelector(s){return this.childNodes.find(n=>'#'+n.id===s)||null}querySelectorAll(){return this.childNodes}
+  setAttribute(k,v){this.attrs.add(k);this.values.set(k,String(v))}removeAttribute(k){this.attrs.delete(k)}hasAttribute(k){return this.attrs.has(k)}toggleAttribute(k,v){v?this.attrs.add(k):this.attrs.delete(k)}
+  querySelector(s){return this.childNodes.find(n=>'#'+n.id===s||(s.startsWith('.')&&n.className===s.slice(1)))||null}querySelectorAll(){return this.childNodes}
  }
  const html=new Element(),head=new Element();html.appendChild(head);clock=new Element();html.appendChild(clock);
  const connected=n=>n===html||n.parentNode&&connected(n.parentNode);

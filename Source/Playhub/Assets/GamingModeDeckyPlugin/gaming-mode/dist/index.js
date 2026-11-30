@@ -55693,9 +55693,8 @@ function topbarDateCopy(locale) {
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
 // iniziale maiuscola per giorno e mese.
 const FORMATS = [
-    // 3.3.13 (item 15): automatic is the short numeric month and day in the locale's own order ("11/29" in en-US);
-    // a format someone chose stays theirs.
-    ["auto", { month: "numeric", day: "numeric" }],
+    // 3.3.13 (item 15): a format someone chose stays theirs. 3.3.15 (variant A): automatic is labelled by autoLabel.
+    ["auto", { month: "short", day: "numeric" }],
     ["short_numeric", { month: "numeric", day: "numeric" }],
     ["dd_mm_yyyy", { day: "2-digit", month: "2-digit", year: "numeric" }],
     ["dd_mm_yy", { day: "2-digit", month: "2-digit", year: "2-digit" }],
@@ -55707,6 +55706,16 @@ const FORMATS = [
     ["month_short_dd_yyyy", { month: "short", day: "numeric", year: "numeric" }],
     ["iso", null],
 ];
+function autoLabel(tag, sample) {
+    const cap = (value) => value ? value.charAt(0).toLocaleUpperCase(tag) + value.slice(1) : value;
+    try {
+        const weekday = new Intl.DateTimeFormat(tag, { weekday: "short" }).format(sample).replace(/\.$/, "");
+        return `${cap(weekday)} \u00B7 ${cap(new Intl.DateTimeFormat(tag, { month: "short", day: "numeric" }).format(sample))}`;
+    }
+    catch {
+        return sample.toDateString();
+    }
+}
 function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
     const k = key(locale);
     const tag = tags[k];
@@ -55722,8 +55731,10 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
                 label = sample.toLocaleDateString();
             }
         }
+        // 3.3.15 (top bar variant A): automatic is the short weekday, a middle dot, the short month and day ("Mon · Nov 30"),
+        // as main.py's date script writes it.
         if (data === "auto")
-            label = `${copy$d[k][6]} (${label})`;
+            label = `${copy$d[k][6]} (${autoLabel(tag, sample)})`;
         return { data, label };
     });
 }
