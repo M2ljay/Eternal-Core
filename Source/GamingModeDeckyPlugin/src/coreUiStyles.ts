@@ -1055,7 +1055,7 @@ function rules(mark: string | undefined): Rule[] {
       const wrapper = s("tabbedpage", "TabHeaderRowWrapper");
       return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
         (wrapper ? `${scopes.map(scope => `${scope} ${wrapper}`).join(",")}{${imp({ position: "relative", top: "auto", bottom: "auto", "z-index": "1" })}}` : "") +
-        tabRowExtrasCss(scopes, t);
+        tabRowExtrasCss(scopes, t, "");
     } },
     // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
     // (The Collector's family shelf, which also needed this, left Home in Collector win.36.)
@@ -1143,7 +1143,7 @@ function rules(mark: string | undefined): Rule[] {
       // outlined L1 / R1 keys sit beside the tab names, as on Home and the Library (tabRowExtrasCss).
       return `${box}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
         libraryTabCss({ scopes: [box], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
-        tabRowExtrasCss([box], t);
+        tabRowExtrasCss([box], t, s("tabbedpage", "GamepadTabbedPage") || undefined);
     } },
     { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
       const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
@@ -1830,7 +1830,12 @@ export function libraryTabCss(parts: { scopes: string[]; tab: string[]; selected
 // cut off at the left edge of the Library) are hidden and Core's L1 / R1 keys sit beside the tab names, the same outlined
 // keys as Home's page names (CORE_PAGE_KEY); the tabs sit edge to edge (Steam left 1 to 3 px between them); the row
 // starts at the page's left edge (EDGE).
-function tabRowExtrasCss(scopes: string[], t: (id: string) => string[]): string {
+// 3.3.15 (Vonn: the L1 / R1 keys only once you are at the tabs): `reveal` hides the keys beside the tab names until the
+// focus is in the tabbed page (Home's Favorites / Achievements / Club, a game page's tabs): at the top of the page, in
+// the hero or Home's row, they are not drawn; they fade in over KEYS_FADE_MS. "" is the scope itself; a selector is an
+// element inside it (a game page's tabbed page, inside the page that also holds the hero and the play bar).
+export const KEYS_FADE_MS = 120;
+function tabRowExtrasCss(scopes: string[], t: (id: string) => string[], reveal?: string): string {
   const each = (list: string[], tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
   const tabs = t("libraryTab"), titles = t("libraryTabTitle"), selected = t("libraryTabSelected"), rows = t("libraryTabRow");
   if (!scopes.length || !tabs.length) return "";
@@ -1844,7 +1849,13 @@ function tabRowExtrasCss(scopes: string[], t: (id: string) => string[]): string 
       `${each(rows)}{${imp({ "padding-left": EDGE, "padding-right": EDGE, "box-sizing": "border-box" })}}` : "") +
     `${each(tabs)}{${imp({ "margin-left": "0", "margin-right": "0" })}}` +
     `${each(groups)}{${imp({ display: "flex", "align-items": "center", gap: "0" })}}` +
-    `${each(groups, "::before")}{${key("L1")}}${each(groups, "::after")}{${key("R1")}}`;
+    `${each(groups, "::before")}{${key("L1")}}${each(groups, "::after")}{${key("R1")}}` +
+    (reveal === undefined ? "" :
+      `${each(groups, "::before")},${each(groups, "::after")}{${imp({ opacity: "0", transition: `opacity ${KEYS_FADE_MS}ms ease-out` })}}` +
+      `${scopes.flatMap(scope => groups.flatMap(group => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => {
+        const at = reveal ? `${scope} ${reveal}${state}` : `${scope}${state}`;
+        return [`${at} ${group}::before`, `${at} ${group}::after`];
+      }))).join(",")}{${imp({ opacity: "1" })}}`);
 }
 
 // Library capsules drawn smaller inside Steam's slots (about 16%), so the gutters are even and black.

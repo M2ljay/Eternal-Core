@@ -186,3 +186,14 @@ test("K3: the Downloads line clears the top bar", () => {
   const css = part(fullSheet({ downloads: { DownloadsPage: "_DP", SectionItem: "_SI", SectionTitle: "_ST", TopSection: "_TS" } }).css, "downloads-page");
   assert.match(css, /_TS\._TS:not\(#core-ui-boost\)\[data-core-downloads-idle\]\{[^}]*padding:56px 38px 12px/);
 });
+
+test("L1/R1 beside the tab names: hidden until the focus is in the tabs, faded in over 120 ms (Home's row and a game page)", () => {
+  assert.equal(styles.KEYS_FADE_MS, 120);
+  const maps = { appdetails: { AppDetailsContainer: "_ADC" }, tabbedpage: { GamepadTabbedPage: "_GTP", TabRow: "_TR", Tab: "_T", TabTitle: "_TT", Selected: "_S" } };
+  const game = part(fullSheet(maps).css, "game-screen-two");
+  assert.ok(game.includes('content:"L1"'), "the keys are drawn");
+  assert.match(game, /::before,[^{]*::after\{opacity:0 !important;transition:opacity 120ms ease-out !important\}/);
+  assert.match(game, /_ADC\._ADC:not\(#core-ui-boost\) \._GTP\._GTP:not\(#core-ui-boost\):is\(\.gpfocuswithin,:focus-within\) [^{]*::before[^{]*\{opacity:1 !important\}/, "a game page: the tabbed page's focus, not the hero's");
+  assert.match(source("coreUiStyles.ts"), /tabRowExtrasCss\(scopes, t, ""\);/, "Home's row: its own tabbed page");
+  assert.match(source("coreUiStyles.ts"), /tabRowExtrasCss\(\[box\], t, s\("tabbedpage", "GamepadTabbedPage"\) \|\| undefined\);/);
+});

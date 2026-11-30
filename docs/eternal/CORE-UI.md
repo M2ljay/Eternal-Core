@@ -2784,3 +2784,13 @@ the style; and the injector's state (switch, connection, store targets seen and 
 scripts installed, its last event or DevTools refusal). The backend log says when it connects and attaches. Selector
 fixes follow that data (v7's home is mostly hashed classes; the page and container rules match today's DOM).
 
+### L1 / R1 beside the tab names (Vonn)
+
+The outlined L1 / R1 keys beside Home's Favorites / Achievements / Club and beside a game page's tab names are not
+drawn while the focus is above the tabs (the hero, Home's row, the play bar); they fade in over 120 ms once the focus is
+in the tabbed page (`tabRowExtrasCss`, `reveal`; `KEYS_FADE_MS`). The Library's tab row keeps them (the tabs are the
+top of that page). Home's screen-one switcher (L1 HOME CONSOLES R1) is unchanged.
+
+14. Home: at the top no L1 / R1 beside Favorites; scroll down into the tabs: they fade in. A game page: none beside the
+    tab names until the focus reaches the tabs.
+
