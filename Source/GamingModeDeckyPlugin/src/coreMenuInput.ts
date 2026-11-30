@@ -24,7 +24,43 @@ export const MENU_INPUT = {
 
 export const MENU_INPUT_SETTING_KEY = "core.menuInput.v2";
 
-export type PadState = { lower: number; upper: number; lx: number; ly: number; rx: number; ry: number };
+// 3.3.15 (game pages review, item 6): the buttons and stick that drive Steam's gamepad navigation (ulButtons bits as
+// jarvisCombos.ts: R2 0, L2 1, R1 2, L1 3, Y 4, B 5, X 6, A 7, D-pad 8 to 11, View 12, Menu 14; L4/R4 in ulUpperButtons),
+// and how far the left stick must leave its centre to count (Steam's stick runs -32768..32767).
+export const NAV_LOWER_MASK = ((1 << 15) - 1) & ~(1 << 13);
+export const NAV_UPPER_MASK = MENU_INPUT.L4 | MENU_INPUT.R4;
+export const NAV_STICK_DEADZONE = 12000;
+
+export type PadState = { lower: number; upper: number; lx: number; ly: number; rx: number; ry: number; sx?: number; sy?: number };
+
+// Whether this packet starts a navigation input: a navigation button newly pressed, or the left stick leaving its
+// centre. A held button or a stick already out counts once, on its edge.
+export function navigationPress(prior: PadState | undefined, now: PadState): boolean {
+  const lowerWas = prior?.lower ?? 0, upperWas = prior?.upper ?? 0;
+  if (((now.lower & ~lowerWas) & NAV_LOWER_MASK) !== 0) return true;
+  if (((now.upper & ~upperWas) & NAV_UPPER_MASK) !== 0) return true;
+  const out = (state: PadState | undefined) => !!state && Math.max(Math.abs(state.sx ?? 0), Math.abs(state.sy ?? 0)) >= NAV_STICK_DEADZONE;
+  return out(now) && !out(prior);
+}
+
+// Pointer mode: on from the moment the pads move the pointer or click, off at the first navigation press, which is when
+// gamepad navigation must be handed back (restore: true, once). Pad movement and a navigation press in one packet keep
+// the pointer (the hand is still on the pad).
+export function pointerModeStep(pointer: boolean, packet: { pointerUsed: boolean; navPress: boolean }): { pointer: boolean; restore: boolean } {
+  if (packet.pointerUsed) return { pointer: true, restore: false };
+  if (pointer && packet.navPress) return { pointer: false, restore: true };
+  return { pointer, restore: false };
+}
+
+// Which element gets the gamepad focus back: the focusable element under the pointer, else the one that had the focus
+// when the pointer took over, else none (Steam keeps its own). Candidates are described, not touched (tests pass plain
+// objects): `usable` is connected, visible and inside Big Picture's page.
+export type RestoreCandidate = { usable: boolean } | undefined;
+export function restoreTarget(under: RestoreCandidate, last: RestoreCandidate): "under" | "last" | "none" {
+  if (under?.usable) return "under";
+  if (last?.usable) return "last";
+  return "none";
+}
 export type NavButton = { button: number; down: boolean };
 
 // L4/R4 edges since the last packet: A or B, down on press and up on release.
@@ -79,6 +115,10 @@ export type MenuInputDeps = {
   runningAppId: () => number;
   navController: () => any;
   send: (dx: number, dy: number, buttons: string[]) => Promise<unknown>;
+  // 3.3.15: told when the pads take the pointer (remember the focused element) and when gamepad navigation is handed
+  // back (coreNavRestore.ts).
+  pointerStarted?: () => void;
+  restoreNavigation?: () => void;
   now?: () => number;
   setTimer?: (fn: () => void, ms: number) => any;
 };
@@ -87,7 +127,7 @@ export function installMenuInput(deps: MenuInputDeps): () => void {
   const now = () => { try { return deps.now ? deps.now() : Date.now(); } catch { return Date.now(); } };
   const later = deps.setTimer ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
   const pads = new Map<number, { state: PadState; at: number }>();
-  let pendingX = 0, pendingY = 0, pendingButtons: string[] = [], inFlight = false, scheduled = false, leftDown = false;
+  let pendingX = 0, pendingY = 0, pendingButtons: string[] = [], inFlight = false, scheduled = false, leftDown = false, pointer = false;
   const nav = (button: number, down: boolean) => {
     try { deps.navController()?.OnButtonActionInternal?.(down, button, MENU_INPUT.SOURCE_GAMEPAD); } catch { /* Steam keeps its own input. */ }
   };
@@ -113,14 +153,20 @@ export function installMenuInput(deps: MenuInputDeps): () => void {
     for (const change of Array.isArray(changes) ? changes : []) {
       const index = Number(change?.unControllerIndex) || 0;
       const state: PadState = { lower: Number(change?.ulButtons) >>> 0, upper: Number(change?.ulUpperButtons) >>> 0,
-        lx: Number(change?.sLeftPadX) || 0, ly: Number(change?.sLeftPadY) || 0, rx: Number(change?.sRightPadX) || 0, ry: Number(change?.sRightPadY) || 0 };
+        lx: Number(change?.sLeftPadX) || 0, ly: Number(change?.sLeftPadY) || 0, rx: Number(change?.sRightPadX) || 0, ry: Number(change?.sRightPadY) || 0,
+        sx: Number(change?.sLeftStickX) || 0, sy: Number(change?.sLeftStickY) || 0 };
       const prior = pads.get(index);
       const at = now();
-      for (const edge of backButtonEdges(prior?.state.upper ?? 0, state.upper)) nav(edge.button, edge.down);
       const click = padClickEdge(prior?.state.lower ?? 0, state.lower);
+      const move = padMovement(prior?.state, state);
+      // 3.3.15: the first navigation press after pointer use hands navigation back before the press is acted on.
+      const step = pointerModeStep(pointer, { pointerUsed: !!(move.dx || move.dy || click === "left-down"), navPress: navigationPress(prior?.state, state) });
+      if (step.pointer && !pointer) { try { deps.pointerStarted?.(); } catch { /* Nothing remembered. */ } }
+      if (step.restore) { try { deps.restoreNavigation?.(); } catch { /* Steam keeps its own. */ } }
+      pointer = step.pointer;
+      for (const edge of backButtonEdges(prior?.state.upper ?? 0, state.upper)) nav(edge.button, edge.down);
       if (click === "left-down" && !leftDown) { leftDown = true; pendingButtons.push(click); }
       if (click === "left-up" && leftDown) { leftDown = false; pendingButtons.push(click); }
-      const move = padMovement(prior?.state, state);
       if (move.dx || move.dy) {
         const px = pointerPixels(move.dx, move.dy, at - (prior?.at ?? at));
         pendingX += px.x; pendingY += px.y;

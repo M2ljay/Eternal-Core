@@ -2327,6 +2327,50 @@ the contract below says what they should match.
 - **The logo (G18).** Left-aligned at the page's 38 px margin on Steam's page (Steam centred it in its box, x 262):
   `CORE_GAME_VIEW.logoLeftPx` 38, Steam's header box inset 26 (`headerInsetPx`). The Collector: `style.page.logoLeftPx`.
 
+### Game pages: the TV photos (3.3.14, QAM closed)
+
+Photos of Persona 3 Reload's page (Activity, Your stuff, Community, Game Info, Mods) beside a ROM's page, taken after
+the snapshots above. Matched against the snapshots 18:10 to 18:11.
+
+- **The white hue (item 1).** Steam draws a second copy of the art behind screen two (`appheader.ImgBlurBackdrop`: twice
+  the size, mirrored, 20% opacity, blurred by Steam's own filter, which Core's `brightness(0.6)` on `ImgSrc` replaced).
+  Once the page scrolls it spreads over all of screen two, over the sections: their gunmetal (`rgb(26, 29, 33)` in the
+  snapshot) read light blue-grey and the empty page showed the art's blobs, on the Steam page and the ROM page alike.
+  It is no longer drawn (`game-hero`; without the class key, the header's second `ImgSrc` image after the first), so
+  screen two is black with the Starfield. Contract: `style.backdrop` (`steamBlur: "hidden"`, `scrim: "rgba(0,0,0,0.72)"`
+  for any art or blurred background a page draws of its own, `page: "#000000"`, `starfield: true`).
+- **Steam's panels (item 2).** d4d0f1b's palette marks already cover the Activity feed, Post-Game Summary, the
+  Achievements panel (cyan fill crimson, track raised), Trading Cards, DLC, Media, My Review, Game Info and the
+  Community cards: the photos' light blue-grey was the backdrop above, not the panels. Added: Steam's buttons (a
+  `DialogButton`, a `button` or `role="button"` with a fill: Game Info's Store Page, DLC, Community Hub, Points Shop,
+  Discussions, Guides, Support; Manage my media; View all my reviews) are marked `button`: raised, square, steel; focused
+  `#3A4048` with a 3 px crimson bar along the bottom, white text, no ring or lift (`style.button`). White text (Steam's
+  headings and names) is steel; an SVG icon drawn white or blue (Game Info's feature list) is steel, its parts painted.
+  The sweep now starts at the app page's container (so the pill below is read) and never reads the tab row (the open
+  tab's white is Core's) or the play bar.
+- **Scroll to top (item 3).** A Steam-blue box positioned over the page (fixed, sticky or absolute, 12 to 56 px tall) is
+  a `button`, not an accent: raised, square, steel, the crimson bar with focus. A progress fill stays crimson.
+- **Focus rings (item 4).** The 3.3.14 crimson outline (My Review, Trading Cards' bottom edge) was `game-sections`' 2 px
+  ring, gone in d4d0f1b. Now also: a marked panel shows focus only for itself (`.gpfocus`, not `.gpfocuswithin`), so nested
+  panels draw one bar; any other element Core read that takes the focus gets the bar instead of Steam's ring, border or
+  pseudo-element ring.
+- **L1 / R1 (item 5).** The game page's tab row now gets the same `tabRowExtrasCss` as Home and the Library: Steam's white
+  pills hidden, Core's outlined L1 / R1 keys beside the tab names.
+- **Trackpads, then the D-pad (item 6).** Root cause, two parts. Steam leaves its pointer mode only in
+  `ChangeNavigationSource`, and only on a real change of source; Core's prompt pin (`coreInputPrompts.ts`) kept the stored
+  source a controller's while the trackpads moved the mouse, so the first D-pad press found "no change" and Steam's way
+  back never ran. And a pad click lands wherever the pointer is: on empty page it takes the DOM focus off the focused
+  element. The agent (`MenuPointerInput.cs`, `SendInput`) only moves and clicks; it is unchanged. Now `coreMenuInput.ts`
+  tracks pointer mode (pad movement or a pad click) and, on the first navigation press after it (A/B/X/Y, bumpers, D-pad,
+  View, Menu, L4/R4, or the left stick leaving a 12000 dead zone; `navigationPress`, `pointerModeStep`), before L4/R4 act,
+  calls `coreNavRestore.ts`: Big Picture's window focused if its document lost the focus; `resyncControllerSource`
+  writes the last raw mouse value through Steam's own `Set` (bypassing the pin) and calls
+  `ChangeNavigationSource(controller, index)`, which Steam now sees as the change it is (without that method the
+  controller value is set; the hints stay the controller's); then the focusable element under the pointer (from Big
+  Picture's own `mousemove`), else the element that had `.gpfocus` when the pointer took over, is focused. One note per
+  restore: `[Core] gamepad navigation back after the trackpads: <steps>`. Confidence: medium that Steam's method takes
+  `(source type, gamepad index)`; the note names the steps that ran. Tests: `tests/coreGamePages3315.test.mjs`.
+
 ### The game view contract
 
 `window[Symbol.for("core.gameView")]` is version 2 (every version 1 field stays, for The Collector win.38). New:
@@ -2346,6 +2390,8 @@ follows on the ROM page (px at the TV's 1348 x 758; colours are Core's palette):
 | `progress` | 6 px, raised track, crimson fill, square |
 | `chip` | raised, steel, 12 px, 22 px tall, 8 px padding, square |
 | `hltb` | Core's How long to beat card: first in Activity, last in Game Info, on both pages; nothing drawn until there is data (no empty card) |
+| `backdrop` | 3.3.15: screen two black with the Starfield; Steam's blurred art copy hidden; any art background of a page's own under a `rgba(0,0,0,0.72)` scrim |
+| `button` | 3.3.15: raised, steel, square, no shadow; focused `#3A4048`, white text, a 3 px crimson bar along the bottom; never a ring or a lift |
 
 The play bar keeps `playbar` / `playBar` (version 1): Play 140 to 170 x 48 px crimson, the stats, the icons at the end
 (star first). `playBar.statSeparator` is superseded by `style.stats.layout` "stacked": The Collector draws its stats as
@@ -2366,3 +2412,12 @@ outline).
    the Activity feed: gunmetal, square, no shadows or gradients, steel and grey text, no Steam blue.
 4. Screen two's sections square; a focused section raised with the crimson bar, no ring.
 5. The logo starts at the left margin (above Play), on Steam's page and, with The Collector win.39, on a ROM's.
+6. QAM closed, a Steam page scrolled to Your stuff and Game Info: no pale wash and no art blobs over or between the
+   sections; the page black with stars; the same on a ROM's page.
+7. Game Info's Store Page ... Support row, Manage my media, View all my reviews: raised square buttons, steel; focused,
+   brighter with a crimson bar along the bottom, no ring. Feature list icons steel. "Scroll to top" raised and steel.
+8. Focus a section, then a panel inside it: one crimson bar, no outline anywhere (My Review, Trading Cards).
+9. L1 / R1 on a Steam page: Core's outlined keys beside the tab names, no white pills at the corners.
+10. With *Back buttons and trackpads in menus* on: move the pointer with a trackpad (click empty page too), then press the
+    D-pad: the highlight comes back on the element under the pointer (or where it was) and the next press moves it.
+    Save a snapshot: the `gamepad navigation back after the trackpads` note lists the steps.

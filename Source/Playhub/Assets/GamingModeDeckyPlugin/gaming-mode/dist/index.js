@@ -1241,7 +1241,7 @@ let current = null, request$1 = 0, users = 0, observation = 0;
 let timer;
 const getSteamLocale = () => current ?? detect();
 const subscribeSteamLocale = (listener) => { listeners$g.add(listener); return () => { listeners$g.delete(listener); }; };
-async function read$3() {
+async function read$4() {
     const win = typeof window !== "undefined" ? window : {};
     const settings = win.SteamClient?.Settings;
     if (typeof settings?.GetCurrentLanguage !== "function")
@@ -1260,7 +1260,7 @@ async function read$3() {
     }
 }
 async function refreshSteamLocale() {
-    const held = ++request$1, value = await read$3();
+    const held = ++request$1, value = await read$4();
     if (held !== request$1)
         return getSteamLocale();
     const old = getSteamLocale();
@@ -22664,7 +22664,7 @@ function steamGameMenu(find = CompatUI?.findModuleByExport, refresh = false) {
     }
     return menuComponent;
 }
-const read$2 = (run) => { try {
+const read$3 = (run) => { try {
     return run();
 }
 catch {
@@ -22680,7 +22680,7 @@ catch {
 function gameMenuReady(overview) {
     if (!overview || typeof overview !== "object")
         return "no-overview";
-    if (!(Number(read$2(() => overview.appid)) > 0))
+    if (!(Number(read$3(() => overview.appid)) > 0))
         return "no-appid";
     return "";
 }
@@ -22689,22 +22689,22 @@ function gameMenuNotes(overview) {
     const notes = [];
     if (!overview || typeof overview !== "object")
         return notes;
-    const clients = read$2(() => overview.per_client_data);
+    const clients = read$3(() => overview.per_client_data);
     if (clients !== undefined && (!Array.isArray(clients) || !clients.length))
         notes.push("no-client-data");
     for (const key of ["selected_per_client_data", "local_per_client_data"]) {
-        const client = read$2(() => overview[key]);
+        const client = read$3(() => overview[key]);
         if (client === undefined || client === null)
             notes.push(`no-${key.replace(/_/g, "-")}`);
     }
     return notes;
 }
 // The overview Steam's own Library hands its menu: the live one in Steam's store (by app id, else by game id).
-function steamOverview(appid, store = read$2(() => window.appStore)) {
+function steamOverview(appid, store = read$3(() => window.appStore)) {
     const id = Number(appid);
     if (!(id > 0) || !store)
         return undefined;
-    return read$2(() => store.GetAppOverviewByAppID?.(id)) ?? read$2(() => store.GetAppOverviewByGameID?.(String(id))) ?? undefined;
+    return read$3(() => store.GetAppOverviewByAppID?.(id)) ?? read$3(() => store.GetAppOverviewByGameID?.(String(id))) ?? undefined;
 }
 // 3.3.12: Steam's menu inside an error boundary. A throw while rendering it (Steam's BuildManageSubmenu, a plugin's
 // patch) hides the menu and is logged; it never reaches Steam's root. The props Steam's context menu hands its child are
@@ -22794,18 +22794,18 @@ function openGameMenu(appid, event) {
 // (or after DETAILS_WAIT_MS, as before), and keeps the registration a while so Steam does not drop them under the menu.
 const DETAILS_WAIT_MS = 1200;
 const DETAILS_HOLD_MS = 60000;
-function hasAppDetails(appid, store = read$2(() => window.appDetailsStore)) {
+function hasAppDetails(appid, store = read$3(() => window.appDetailsStore)) {
     const id = Number(appid);
     if (!(id > 0) || !store)
         return false;
-    const data = read$2(() => store.GetAppData?.(id));
+    const data = read$3(() => store.GetAppData?.(id));
     if (data && typeof data === "object" && data.details)
         return true;
-    return !!read$2(() => store.GetAppDetails?.(id));
+    return !!read$3(() => store.GetAppDetails?.(id));
 }
 function ensureAppDetails(appid, deps = {}) {
-    const store = deps.store ?? read$2(() => window.appDetailsStore);
-    const apps = deps.apps ?? read$2(() => window.SteamClient?.Apps);
+    const store = deps.store ?? read$3(() => window.appDetailsStore);
+    const apps = deps.apps ?? read$3(() => window.SteamClient?.Apps);
     const later = deps.later ?? ((run, ms) => { setTimeout(run, ms); });
     if (hasAppDetails(appid, store))
         return Promise.resolve("loaded");
@@ -58446,6 +58446,40 @@ const MENU_INPUT = {
     BASE_PX: 520, ACCEL: 0.9, MAX_GAIN: 3.2, SEND_MS: 16,
 };
 const MENU_INPUT_SETTING_KEY = "core.menuInput.v2";
+// 3.3.15 (game pages review, item 6): the buttons and stick that drive Steam's gamepad navigation (ulButtons bits as
+// jarvisCombos.ts: R2 0, L2 1, R1 2, L1 3, Y 4, B 5, X 6, A 7, D-pad 8 to 11, View 12, Menu 14; L4/R4 in ulUpperButtons),
+// and how far the left stick must leave its centre to count (Steam's stick runs -32768..32767).
+const NAV_LOWER_MASK = ((1 << 15) - 1) & -8193;
+const NAV_UPPER_MASK = MENU_INPUT.L4 | MENU_INPUT.R4;
+const NAV_STICK_DEADZONE = 12000;
+// Whether this packet starts a navigation input: a navigation button newly pressed, or the left stick leaving its
+// centre. A held button or a stick already out counts once, on its edge.
+function navigationPress(prior, now) {
+    const lowerWas = prior?.lower ?? 0, upperWas = prior?.upper ?? 0;
+    if (((now.lower & ~lowerWas) & NAV_LOWER_MASK) !== 0)
+        return true;
+    if (((now.upper & ~upperWas) & NAV_UPPER_MASK) !== 0)
+        return true;
+    const out = (state) => !!state && Math.max(Math.abs(state.sx ?? 0), Math.abs(state.sy ?? 0)) >= NAV_STICK_DEADZONE;
+    return out(now) && !out(prior);
+}
+// Pointer mode: on from the moment the pads move the pointer or click, off at the first navigation press, which is when
+// gamepad navigation must be handed back (restore: true, once). Pad movement and a navigation press in one packet keep
+// the pointer (the hand is still on the pad).
+function pointerModeStep(pointer, packet) {
+    if (packet.pointerUsed)
+        return { pointer: true, restore: false };
+    if (pointer && packet.navPress)
+        return { pointer: false, restore: true };
+    return { pointer, restore: false };
+}
+function restoreTarget(under, last) {
+    if (under?.usable)
+        return "under";
+    if (last?.usable)
+        return "last";
+    return "none";
+}
 // L4/R4 edges since the last packet: A or B, down on press and up on release.
 function backButtonEdges(prior, upper) {
     const out = [];
@@ -58499,7 +58533,7 @@ function installMenuInput(deps) {
     } };
     const later = deps.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
     const pads = new Map();
-    let pendingX = 0, pendingY = 0, pendingButtons = [], inFlight = false, scheduled = false, leftDown = false;
+    let pendingX = 0, pendingY = 0, pendingButtons = [], inFlight = false, scheduled = false, leftDown = false, pointer = false;
     const nav = (button, down) => {
         try {
             deps.navController()?.OnButtonActionInternal?.(down, button, MENU_INPUT.SOURCE_GAMEPAD);
@@ -58551,12 +58585,29 @@ function installMenuInput(deps) {
         for (const change of Array.isArray(changes) ? changes : []) {
             const index = Number(change?.unControllerIndex) || 0;
             const state = { lower: Number(change?.ulButtons) >>> 0, upper: Number(change?.ulUpperButtons) >>> 0,
-                lx: Number(change?.sLeftPadX) || 0, ly: Number(change?.sLeftPadY) || 0, rx: Number(change?.sRightPadX) || 0, ry: Number(change?.sRightPadY) || 0 };
+                lx: Number(change?.sLeftPadX) || 0, ly: Number(change?.sLeftPadY) || 0, rx: Number(change?.sRightPadX) || 0, ry: Number(change?.sRightPadY) || 0,
+                sx: Number(change?.sLeftStickX) || 0, sy: Number(change?.sLeftStickY) || 0 };
             const prior = pads.get(index);
             const at = now();
+            const click = padClickEdge(prior?.state.lower ?? 0, state.lower);
+            const move = padMovement(prior?.state, state);
+            // 3.3.15: the first navigation press after pointer use hands navigation back before the press is acted on.
+            const step = pointerModeStep(pointer, { pointerUsed: !!(move.dx || move.dy || click === "left-down"), navPress: navigationPress(prior?.state, state) });
+            if (step.pointer && !pointer) {
+                try {
+                    deps.pointerStarted?.();
+                }
+                catch { /* Nothing remembered. */ }
+            }
+            if (step.restore) {
+                try {
+                    deps.restoreNavigation?.();
+                }
+                catch { /* Steam keeps its own. */ }
+            }
+            pointer = step.pointer;
             for (const edge of backButtonEdges(prior?.state.upper ?? 0, state.upper))
                 nav(edge.button, edge.down);
-            const click = padClickEdge(prior?.state.lower ?? 0, state.lower);
             if (click === "left-down" && !leftDown) {
                 leftDown = true;
                 pendingButtons.push(click);
@@ -58565,7 +58616,6 @@ function installMenuInput(deps) {
                 leftDown = false;
                 pendingButtons.push(click);
             }
-            const move = padMovement(prior?.state, state);
             if (move.dx || move.dy) {
                 const px = pointerPixels(move.dx, move.dy, at - (prior?.at ?? at));
                 pendingX += px.x;
@@ -58703,7 +58753,7 @@ const CORE_RADIUS_FLOAT = "10px";
 const FLOAT = `var(${CORE_RADIUS_FLOAT_VAR}, ${CORE_RADIUS_FLOAT})`;
 const SQUARE = "0";
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
-const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", steel: "#C9D1D9", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#D7263D", crimsonText: "#EA5A68" };
+const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#C9D1D9", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#D7263D", crimsonText: "#EA5A68" };
 // Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
 // VR and Completed are steel with no tone.
 const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
@@ -59591,6 +59641,8 @@ function rules(mark) {
         // the logo locked bottom-left at most 120px, an 80px transparent play bar. Measures: CORE_GAME_VIEW.
         { id: "game-hero", needs: [["appheader", "TopCapsule"], ["appheader", "ImgSrc"]], css: s => {
                 const g = CORE_GAME_VIEW, screen = `calc(100vh - ${g.playbar + g.footer}px)`;
+                const backdrop = s("appheader", "ImgBlurBackdrop") ? `${ROOT} ${s("appheader", "ImgBlurBackdrop")}`
+                    : s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")} > img${s("appheader", "ImgSrc")} ~ img${s("appheader", "ImgSrc")}` : "";
                 const cap = `${ROOT} ${s("appheader", "TopCapsule")}`;
                 const state = (key) => s("appheader", key) ? `${cap}${s("appheader", key)}` : "";
                 const full = ["FullscreenEnterActive", "FullscreenEnterDone", "FullscreenExitStart"].map(state).filter(Boolean);
@@ -59602,6 +59654,13 @@ function rules(mark) {
                     (back.length ? `${back.join(",")}{${imp({ height: screen })}}` : "") +
                     (s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")}{${imp({ height: "100vh" })}}` : "") +
                     `${ROOT} ${s("appheader", "ImgSrc")}{${imp({ "object-fit": "cover", "object-position": "center", filter: `brightness(${g.brightness})` })}}` +
+                    // 3.3.15 (game pages photos, the "white hue"): Steam's backdrop for screen two is a second copy of the art
+                    // (ImgBlurBackdrop: twice the size, mirrored, 20% opacity, blurred by Steam's own filter, which the brightness
+                    // above replaced) spread over the whole of screen two once the page scrolls, over the sections: their gunmetal read
+                    // light blue-grey and the empty page showed the art's blobs, on Steam's and The Collector's pages alike. It is
+                    // not drawn: screen two is black with Core's Starfield (CORE_GAME_VIEW_STYLE.backdrop). Without the class key,
+                    // the same image is the header's second ImgSrc image after the first.
+                    (backdrop ? `${backdrop}{${imp({ display: "none", opacity: "0" })}}` : "") +
                     (s("appheader", "TopGradient") ? `${ROOT} ${s("appheader", "TopGradient")}{${imp({ "background-color": "transparent", "background-image": "none", background: "transparent" })}}` : "") +
                     (s("appheader", "BoxSizer") ? `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ top: `calc(100vh - ${g.logo}px * 1.3 - ${g.playbar + g.footer}px)`, "max-height": `${g.logo}px`, "z-index": "2" })}}` +
                         // 3.3.15 (game pages review G18): the logo starts at the page's left margin (CORE_GAME_VIEW.logoLeftPx, where
@@ -59639,8 +59698,11 @@ function rules(mark) {
         // bar). The container itself stays clear, so the art behind the play bar is never covered.
         { id: "game-screen-two", needs: [["appdetails", "AppDetailsContainer"]], targets: ["libraryTab"], css: (s, t) => {
                 const box = `${ROOT} ${s("appdetails", "AppDetailsContainer")}`;
+                // 3.3.15 (game pages photos, item 5): Steam's white L1 / R1 pills at the page's corners are hidden and Core's
+                // outlined L1 / R1 keys sit beside the tab names, as on Home and the Library (tabRowExtrasCss).
                 return `${box}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-                    libraryTabCss({ scopes: [box], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" });
+                    libraryTabCss({ scopes: [box], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
+                    tabRowExtrasCss([box], t);
             } },
         { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
                 const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
@@ -59676,12 +59738,25 @@ function rules(mark) {
         // gradient, shadow or corner, blue text steel, Steam's greys hint grey. Focused panels raised with the crimson bar.
         { id: "game-palette", needs: [], css: () => {
                 const at = (attribute, value) => `${ROOT} [${attribute}${value ? `="${value}"` : ""}]`;
+                // 3.3.15 (items 2 to 4 of the game pages photos): Steam's buttons (Game Info's row, Manage my media, View all my
+                // reviews) and the floating "Scroll to top" pill raised and square with steel text; focused, the brighter raised
+                // fill and a 3 px crimson bar along the bottom, never a ring. A panel shows focus only for itself (.gpfocus), so
+                // nested panels draw one bar, not one each. Any other element Core read that takes the focus (a row, a link) loses
+                // Steam's ring and border colour for the crimson bar. Steel SVG icons are painted steel through their parts.
+                const focus = ":is(.gpfocus,:focus-visible)";
                 return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "panel")}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "button")} *{${imp({ color: C.steel })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", "border-color": "transparent" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ "background-color": C.raisedFocus, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", "border-color": "transparent", transform: "none", scale: "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
                     `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
-                    `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}`;
+                    `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-color": "transparent" })}}` +
+                    `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
+                    `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
+                    `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}`;
             } },
         // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
         // row style (hint label over a steel value); the icon buttons square black right after the stats, never pushed to
@@ -60160,6 +60235,8 @@ const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, bu
 const CORE_PAL_ATTRIBUTE = "data-core-pal";
 const CORE_FLAT_ATTR = "data-core-flat";
 const CORE_INK_ATTR = "data-core-ink";
+// 3.3.15: equal to coreUiDom.ts's PALETTE_SEEN_ATTRIBUTE (a test keeps them equal).
+const PALETTE_SEEN_ATTR = "data-core-pal-seen";
 const CORE_LIBRARY_CAPSULE_SCALE = 0.84;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
@@ -69751,22 +69828,41 @@ const CORE_INK_ATTRIBUTE = "data-core-ink";
 const SEEN_PALETTE = "data-core-pal-seen";
 const steamBlue = (c) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
-const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "215,38,61"]);
-function paletteMarks(computed) {
+const whiteish = (c) => Math.min(c.r, c.g, c.b) >= 235;
+const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "58,64,72", "215,38,61"]);
+const PILL_MAX_HEIGHT_PX = 56;
+function isButtonLike(hint) {
+    if (!hint)
+        return false;
+    const tag = String(hint.tag ?? "").toUpperCase();
+    return tag === "BUTTON" || hint.role === "button" || /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? ""));
+}
+function paletteMarks(computed, hint) {
     const out = {};
     if (!computed)
         return out;
+    const tag = String(hint?.tag ?? "").toUpperCase();
     const bg = parseColor(computed.backgroundColor ?? computed["background-color"]);
     const image = String(computed.backgroundImage ?? computed["background-image"] ?? "none");
     const radius = String(computed.borderTopLeftRadius ?? computed.borderRadius ?? "0px");
     const shadow = String(computed.boxShadow ?? "none");
     const height = parseFloat(String(computed.height ?? "0")) || 0;
+    const position = String(computed.position ?? "static");
+    const floating = position === "fixed" || position === "sticky" || position === "absolute";
+    if (tag === "SVG") {
+        const fill = parseColor(computed.fill), ink = parseColor(computed.color);
+        if ((fill && fill.a > 0.2 && (whiteish(fill) || steamBlue(fill))) || (ink && ink.a > 0.2 && (whiteish(ink) || steamBlue(ink)) && !fill))
+            out.ink = "steel";
+        return out;
+    }
     if (bg && bg.a > 0.02 && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
         if (steamBlue(bg))
-            out.pal = "accent";
+            out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
         else if (greyish(bg) || bg.b >= bg.r)
-            out.pal = height > 0 && height <= 12 ? "track" : "panel";
+            out.pal = isButtonLike(hint) ? "button" : height > 0 && height <= 12 ? "track" : "panel";
     }
+    else if (isButtonLike(hint) && /gradient/i.test(image) && !/url\(/i.test(image))
+        out.pal = "button";
     if (/gradient/i.test(image) && !/url\(/i.test(image))
         out.flat = true;
     if (shadow !== "none" && shadow !== "")
@@ -69777,14 +69873,17 @@ function paletteMarks(computed) {
     if (ink && ink.a > 0.2) {
         if (steamBlue(ink) || (ink.b > ink.r + 30 && ink.b >= 180))
             out.ink = "steel";
+        else if (whiteish(ink))
+            out.ink = "steel";
         else if (greyish(ink) && ink.r >= 100 && ink.r <= 160)
             out.ink = "hint";
     }
     return out;
 }
-// Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts and
-// anything already read. Answers how many were marked.
-function markGamePalette(root, view, limit = 400) {
+// Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts,
+// anything already read and (3.3.15) any subtree `skip` names (the tab row, the play bar: Core draws those). Answers how
+// many were marked.
+function markGamePalette(root, view, limit = 400, skip) {
     if (!root)
         return 0;
     let looked = 0, marked = 0;
@@ -69805,8 +69904,19 @@ function markGamePalette(root, view, limit = 400) {
         catch {
             classes = "";
         }
-        if (tag === "IMG" || tag === "SVG" || tag === "CANVAS" || tag === "VIDEO" || /\b(core-|romm-|forge-)/.test(classes))
+        if (tag === "IMG" || tag === "CANVAS" || tag === "VIDEO" || /\b(core-|romm-|forge-)/.test(classes))
             continue;
+        if (skip) {
+            let skipped = false;
+            try {
+                skipped = element.matches?.(skip) === true;
+            }
+            catch {
+                skipped = false;
+            }
+            if (skipped)
+                continue;
+        }
         let seen = false;
         try {
             seen = element.hasAttribute?.(SEEN_PALETTE) === true;
@@ -69816,7 +69926,14 @@ function markGamePalette(root, view, limit = 400) {
         }
         if (!seen) {
             looked++;
-            const marks = paletteMarks(style(view, element));
+            let role = null;
+            try {
+                role = element.getAttribute?.("role") ?? null;
+            }
+            catch {
+                role = null;
+            }
+            const marks = paletteMarks(style(view, element), { tag, classes, role });
             try {
                 element.setAttribute(SEEN_PALETTE, "");
                 if (marks.pal)
@@ -69830,6 +69947,9 @@ function markGamePalette(root, view, limit = 400) {
             }
             catch { /* Left as it is. */ }
         }
+        // An SVG's inside is the icon's own drawing: its paint follows the mark on the SVG.
+        if (tag === "SVG")
+            continue;
         try {
             queue.push(...Array.from(element.children ?? []));
         }
@@ -70033,7 +70153,7 @@ function pinControllerPrompts(host, memory, log = () => { }) {
             continue;
         const original = source.Set;
         const own = Object.getOwnPropertyDescriptor(source, "Set");
-        let type, lastIndex;
+        let type, lastIndex, lastRaw;
         try {
             const saved = memory?.read();
             if (Number.isInteger(saved))
@@ -70060,6 +70180,8 @@ function pinControllerPrompts(host, memory, log = () => { }) {
                 return Reflect.apply(original, this, [value]);
             try {
                 learn(value);
+                if (isSource(value) && !isController(value))
+                    lastRaw = value;
                 const pinned = pinnedSource(value, type, lastIndex);
                 if (pinned)
                     return Reflect.apply(original, this, [pinned]);
@@ -70067,6 +70189,8 @@ function pinControllerPrompts(host, memory, log = () => { }) {
             catch { /* Steam's own value goes through. */ }
             return Reflect.apply(original, this, [value]);
         };
+        const pin = { original, controller, raw: () => lastRaw, type: () => type, index: () => lastIndex };
+        wrapper[PIN_STATE] = pin;
         try {
             Object.defineProperty(source, "Set", { configurable: true, writable: true, enumerable: false, value: wrapper });
         }
@@ -70098,6 +70222,60 @@ function pinControllerPrompts(host, memory, log = () => { }) {
     log(`[Core UI] Button hints pinned to the controller (${undo.length} navigation source${undo.length > 1 ? "s" : ""})`);
     return () => { for (const step of undo.splice(0))
         step(); };
+}
+// 3.3.15 (game pages review, item 6: "after the trackpad mouse, the D-pad no longer moves the highlight"). Steam leaves
+// its pointer mode for gamepad navigation in ChangeNavigationSource, and only when the source actually changes: the
+// controller after a keyboard or mouse source. The pin above keeps the stored value a controller's while the mouse
+// moves, so the first D-pad press after the trackpads found "no change" and Steam's way back (the focus shown again,
+// the nav tree active) never ran. Core's trackpad input (coreMenuInput.ts) calls this on the first navigation press
+// after pointer use: the last raw keyboard/mouse value Steam set is written through Steam's own Set (bypassing the pin,
+// synchronously, so no hint is drawn from it), then ChangeNavigationSource is called with the controller, which Steam
+// now sees as the change it is. Without ChangeNavigationSource the controller value is set directly. Answers the steps
+// taken, for the note.
+const PIN_STATE = Symbol.for("core.inputPrompts.pin");
+function resyncControllerSource(host) {
+    const done = [];
+    for (const controller of navigationControllers(host)) {
+        let source;
+        try {
+            source = controller.m_navigationSource;
+        }
+        catch {
+            source = undefined;
+        }
+        const pin = source?.Set?.[PIN_STATE];
+        if (!source || !pin)
+            continue;
+        const type = pin.type(), raw = pin.raw();
+        if (type === undefined)
+            continue;
+        const index = pin.index() ?? (Number.isInteger(raw?.nLastActiveGamepadIndex) && raw.nLastActiveGamepadIndex >= 0 ? raw.nLastActiveGamepadIndex : 0);
+        try {
+            if (raw) {
+                Reflect.apply(pin.original, source, [raw]);
+                done.push("pointer source restored");
+            }
+            if (typeof controller.ChangeNavigationSource === "function") {
+                controller.ChangeNavigationSource(type, index);
+                done.push("ChangeNavigationSource(controller)");
+            }
+            else {
+                source.Set({ ...source.m_currentValue, eActivationSourceType: type, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index });
+                done.push("controller source set");
+            }
+        }
+        catch {
+            done.push("resync failed");
+        }
+        // Whatever Steam did with the call, the stored value ends as the controller's (the hints stay the controller's).
+        try {
+            const now = source.m_currentValue;
+            if (isSource(now) && !isController(now))
+                Reflect.apply(pin.original, source, [{ ...now, eActivationSourceType: type, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index }]);
+        }
+        catch { /* Next input. */ }
+    }
+    return done;
 }
 function promptsMemory(storage) {
     return {
@@ -70850,7 +71028,7 @@ function installAvatarRing(host, docs, listening, subscribeListening) {
 // - One setting, "Core UI" (coreUiSetting.ts), on by default. Off removes every style, attribute and canvas.
 //
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
-const read$1 = (run) => { try {
+const read$2 = (run) => { try {
     return run();
 }
 catch {
@@ -71185,14 +71363,20 @@ function createCoreUi(deps) {
     }
     // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
     // screen two of a Steam game page (never The Collector's ROM page), at most GAME_PALETTE_PER_PASS elements read a pass.
+    // 3.3.15 (items 2 and 3 of the game pages photos): read from the app page's container, not only its tabbed page, so
+    // Steam's floating "Scroll to top" pill (outside the tabs' content) is read too; the tab row and the play bar are
+    // never read (Core draws both; the open tab's white is Core's).
     function markGamePage(doc, dom, route) {
         if (route !== "library" || !dom.appContainer || !dom.tabbedPage)
             return;
+        const skip = [dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined;
         try {
-            for (const page of Array.from(doc.querySelectorAll(`${dom.appContainer} ${dom.tabbedPage}`)).slice(0, 2)) {
-                if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page"))
+            for (const page of Array.from(doc.querySelectorAll(dom.appContainer)).slice(0, 2)) {
+                if (!page.querySelector?.(dom.tabbedPage))
                     continue;
-                markGamePalette(page, doc.defaultView, GAME_PALETTE_PER_PASS);
+                if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page, .romm-game-view"))
+                    continue;
+                markGamePalette(page, doc.defaultView, GAME_PALETTE_PER_PASS, skip);
             }
         }
         catch { /* Steam's colours stay. */ }
@@ -72036,7 +72220,7 @@ function createCoreUi(deps) {
     // stylesheet paints them black. Leaving such a page removes every mark.
     function fallbackLook(doc, route, screenWidth) {
         try {
-            const path = String(read$1(() => deps.route?.()) ?? "");
+            const path = String(read$2(() => deps.route?.()) ?? "");
             const on = !!route && needsFallback(path);
             const root = doc.documentElement;
             if (!on) {
@@ -72081,7 +72265,7 @@ function createCoreUi(deps) {
     function watchSideMenu() {
         if (disposed || !deps.setting.get())
             return;
-        const raw = read$1(() => deps.sideMenu?.());
+        const raw = read$2(() => deps.sideMenu?.());
         const now = sideMenuName(raw);
         // 3.3.15 (Home review F2): what Steam's MenuStore said last, for the snapshot (diagnostics.sideMenu), so a snapshot
         // with a panel open and the hints showing (172316: the Steam menu open, hints visible) says what the store held.
@@ -72210,7 +72394,7 @@ function createCoreUi(deps) {
                 // 3.3.13: Steam's route on every document (coreChromeState.ts), for Settings' rules and the snapshot.
                 let route = "";
                 try {
-                    route = routeHead(read$1(() => deps.route?.()));
+                    route = routeHead(read$2(() => deps.route?.()));
                     if (route) {
                         if (doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) !== route)
                             doc.documentElement.setAttribute(CORE_ROUTE_ATTRIBUTE, route);
@@ -72228,7 +72412,7 @@ function createCoreUi(deps) {
                     const inGameHeader = IN_GAME_HEADER_TITLE.test(String(doc.title ?? ""));
                     if (inGameHeader !== doc.documentElement.hasAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE))
                         doc.documentElement.toggleAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE, inGameHeader);
-                    const page = routePage(read$1(() => deps.route?.()));
+                    const page = routePage(read$2(() => deps.route?.()));
                     if (page) {
                         if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== page)
                             doc.documentElement.setAttribute(CORE_PAGE_ATTRIBUTE, page);
@@ -73477,6 +73661,13 @@ const CORE_GAME_VIEW_STYLE = Object.freeze({
     // Core's How long to beat card: first in Activity, last in Game Info, on both pages; nothing drawn (no empty card)
     // until there is data.
     hltb: Object.freeze({ activity: "first", info: "last", hideWhenEmpty: true }),
+    // 3.3.15 (game pages photos, the "white hue"): screen two reads AMOLED black with Core's Starfield. Steam's blurred,
+    // mirrored copy of the art behind the tabs (ImgBlurBackdrop) is not drawn on either page (Core's sheet hides it); any
+    // blurred or art background a page draws of its own behind its tab content sits under this black scrim.
+    backdrop: Object.freeze({ steamBlur: "hidden", scrim: "rgba(0,0,0,0.72)", page: "#000000", starfield: true }),
+    // 3.3.15: a button on screen two (Store Page, DLC, ... ; "Scroll to top"): raised, square, steel; focused the brighter
+    // raised fill with a 3 px crimson bar along its bottom edge, never a ring or a lift.
+    button: Object.freeze({ background: "#2A2F36", color: "#C9D1D9", radiusPx: 0, shadow: "none", focus: Object.freeze({ background: "#3A4048", color: "#FFFFFF", bottomBarPx: 3, barColor: "#D7263D", outline: "none", liftPx: 0 }) }),
 });
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.
 const CORE_PLAY_BAR = Object.freeze({
@@ -73911,20 +74102,20 @@ const CONFIGURATOR_ROUTE = /\/controller-?configurator(\/|$)/i;
 function configuratorReturned(previous, next, gameRunning) {
     return !gameRunning && CONFIGURATOR_ROUTE.test(String(previous ?? "")) && !CONFIGURATOR_ROUTE.test(String(next ?? ""));
 }
-function read(run) { try {
+function read$1(run) { try {
     return run();
 }
 catch {
     return undefined;
 } }
 function mainPath(host) {
-    const main = read(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
-    return String(read(() => main?.m_history?.location?.pathname) ?? read(() => main?.BrowserWindow?.location?.pathname) ?? "");
+    const main = read$1(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
+    return String(read$1(() => main?.m_history?.location?.pathname) ?? read$1(() => main?.BrowserWindow?.location?.pathname) ?? "");
 }
 // The steps of a return, each guarded; answers which ones ran (for the note and the tests).
 function finishConfiguratorReturn(host) {
     const done = [];
-    const input = read(() => host?.SteamClient?.Input);
+    const input = read$1(() => host?.SteamClient?.Input);
     if (typeof input?.ForceConfiguratorFocus === "function") {
         try {
             input.ForceConfiguratorFocus(false);
@@ -73932,8 +74123,8 @@ function finishConfiguratorReturn(host) {
         }
         catch { /* Steam's own. */ }
     }
-    const main = read(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
-    const view = read(() => main?.BrowserWindow ?? main?.m_BrowserWindow);
+    const main = read$1(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
+    const view = read$1(() => main?.BrowserWindow ?? main?.m_BrowserWindow);
     if (typeof view?.focus === "function") {
         try {
             view.focus();
@@ -73941,9 +74132,9 @@ function finishConfiguratorReturn(host) {
         }
         catch { /* Not focusable. */ }
     }
-    const controller = read(() => host?.GamepadNavTree?.m_context?.m_controller ?? host?.FocusNavController);
-    const source = read(() => controller?.m_navigationSource);
-    const value = read(() => source?.m_currentValue);
+    const controller = read$1(() => host?.GamepadNavTree?.m_context?.m_controller ?? host?.FocusNavController);
+    const source = read$1(() => controller?.m_navigationSource);
+    const value = read$1(() => source?.m_currentValue);
     if (value && typeof source?.Set === "function" && Number.isInteger(value.nActiveGamepadIndex) && value.nActiveGamepadIndex < 0
         && Number.isInteger(value.nLastActiveGamepadIndex) && value.nLastActiveGamepadIndex >= 0) {
         // A keyboard or mouse source: Core's prompt pin (when installed) turns it into the last controller's.
@@ -73961,7 +74152,7 @@ function installConfiguratorReturn(host, note, every = 400) {
         const next = mainPath(host);
         if (next === previous)
             return;
-        const running = Number(read(() => host?.SteamUIStore?.MainRunningAppID) ?? 0) > 0;
+        const running = Number(read$1(() => host?.SteamUIStore?.MainRunningAppID) ?? 0) > 0;
         const returned = configuratorReturned(previous, next, running);
         previous = next;
         if (!returned)
@@ -74305,6 +74496,117 @@ function createJarvisRuntime(deps) {
         start, stop, screen,
         snapshot: () => snapshot,
         subscribe: listener => { listeners.add(listener); return () => listeners.delete(listener); },
+    };
+}
+
+// Eternal Core 3.3.15 (game pages review, item 6): the trackpads as a mouse no longer cost the gamepad its highlight.
+//
+// What happened (user report): after moving the pointer with the Steam Controller's trackpads (coreMenuInput.ts, the
+// agent's SendInput), the D-pad no longer moved the highlight. Two things go wrong together. Steam leaves its pointer
+// mode only through ChangeNavigationSource, and only on a real change of source; Core's controller-prompt pin
+// (coreInputPrompts.ts) keeps the stored source a controller's while the mouse moves, so the first D-pad press found no
+// change and Steam's way back never ran. And a pad click (a left click) lands wherever the pointer is: on empty page it
+// takes the DOM focus off the focused element, so there is nothing for the D-pad to move from.
+//
+// So, on the first navigation press after pointer use (coreMenuInput.ts decides when, pointerModeStep), Core:
+// 1. focuses Big Picture's window when its document has lost the focus (a click elsewhere, the desktop);
+// 2. hands navigation back to the controller as Steam's own source change (resyncControllerSource);
+// 3. focuses the focusable element under the pointer, else the element that had the gamepad focus when the pointer
+//    took over (restoreTarget); Steam's nav tree follows the DOM focus, as it does for a mouse click.
+// Each step is guarded; one note per restore says which ran ("[Core] gamepad navigation back after the trackpads: ...").
+const NAV_FOCUSABLE = ".Focusable, [tabindex]:not([tabindex='-1']), button, a[href]";
+function read(run) { try {
+    return run();
+}
+catch {
+    return undefined;
+} }
+function mainWindow(host) {
+    const main = read(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
+    return read(() => main?.BrowserWindow ?? main?.m_BrowserWindow);
+}
+// A focus target Core may use: still in Big Picture's page, not the page itself, and drawn.
+function usableTarget(element, doc) {
+    if (!element || !doc || element === doc.body || element === doc.documentElement)
+        return false;
+    if (element.isConnected === false)
+        return false;
+    try {
+        if (doc.contains && !doc.contains(element))
+            return false;
+    }
+    catch {
+        return false;
+    }
+    try {
+        const rect = element.getBoundingClientRect?.();
+        if (rect && !(rect.width > 0 && rect.height > 0))
+            return false;
+    }
+    catch { /* Unknown size: allowed. */ }
+    return true;
+}
+function installNavRestore(host, note = () => { }) {
+    let x, y, last;
+    let watched;
+    const onMove = (event) => { x = Number(event?.clientX); y = Number(event?.clientY); };
+    // The pointer's position in Big Picture's page, from its own mouse events (the agent moves the Windows pointer).
+    const watch = () => {
+        const view = mainWindow(host);
+        const doc = read(() => view?.document);
+        if (!doc || doc === watched)
+            return doc;
+        try {
+            watched?.removeEventListener?.("mousemove", onMove, true);
+        }
+        catch { /* Gone with its window. */ }
+        try {
+            doc.addEventListener("mousemove", onMove, true);
+            watched = doc;
+        }
+        catch { /* No position: the last focus is used. */ }
+        return doc;
+    };
+    watch();
+    return {
+        pointerStarted() {
+            const doc = watch();
+            last = read(() => doc?.querySelector?.(".gpfocus")) ?? read(() => doc?.activeElement);
+        },
+        restoreNavigation() {
+            const steps = [];
+            const view = mainWindow(host);
+            const doc = watch();
+            if (doc && read(() => doc.hasFocus?.()) === false && typeof view?.focus === "function") {
+                try {
+                    view.focus();
+                    steps.push("Big Picture focused");
+                }
+                catch { /* Not focusable. */ }
+            }
+            steps.push(...(read(() => resyncControllerSource(host)) ?? []));
+            const hit = doc && Number.isFinite(x) && Number.isFinite(y) ? read(() => doc.elementFromPoint?.(x, y)) : undefined;
+            const under = read(() => hit?.closest?.(NAV_FOCUSABLE));
+            const choice = restoreTarget({ usable: usableTarget(under, doc) }, { usable: usableTarget(last, doc) });
+            const target = choice === "under" ? under : choice === "last" ? last : undefined;
+            if (target) {
+                try {
+                    target.focus({ preventScroll: true });
+                    steps.push(choice === "under" ? "focus under the pointer" : "focus where it was");
+                }
+                catch { /* Steam keeps its own. */ }
+            }
+            last = undefined;
+            try {
+                note(`[Core] gamepad navigation back after the trackpads: ${steps.length ? steps.join(", ") : "nothing to do"}`);
+            }
+            catch { /* Diagnostics only. */ }
+            return steps;
+        },
+        stop() { try {
+            watched?.removeEventListener?.("mousemove", onMove, true);
+        }
+        catch { /* Gone. */ } },
     };
 }
 
@@ -75410,13 +75712,26 @@ var index = definePlugin(() => {
         return localInput.stop;
     });
     // 3.3.11: the back buttons and trackpads in Steam's menus (coreMenuInput.ts), only outside games.
-    const stopMenuInput = installOptionalHook("Menu input", () => installMenuInput({
-        input: () => window.SteamClient?.Input,
-        enabled: menuInputSetting.get,
-        runningAppId: () => Number(window.SteamUIStore?.MainRunningAppID ?? CompatUI.Router?.MainRunningAppID ?? 0),
-        navController: steamNavigationController,
-        send: (dx, dy, buttons) => call("core_pointer_input", dx, dy, buttons),
-    }));
+    // 3.3.15 (game pages review, item 6): the first navigation press after the trackpads hands navigation back (coreNavRestore.ts).
+    const stopMenuInput = installOptionalHook("Menu input", () => {
+        let navRestore;
+        try {
+            navRestore = installNavRestore(window, line => coreNote("nav-restore", line));
+        }
+        catch {
+            navRestore = undefined;
+        }
+        const stop = installMenuInput({
+            input: () => window.SteamClient?.Input,
+            enabled: menuInputSetting.get,
+            runningAppId: () => Number(window.SteamUIStore?.MainRunningAppID ?? CompatUI.Router?.MainRunningAppID ?? 0),
+            navController: steamNavigationController,
+            send: (dx, dy, buttons) => call("core_pointer_input", dx, dy, buttons),
+            pointerStarted: () => navRestore?.pointerStarted(),
+            restoreNavigation: () => { navRestore?.restoreNavigation(); },
+        });
+        return () => { stop(); navRestore?.stop(); };
+    });
     const stopCoreHeartbeat = installOptionalHook("Core heartbeat", () => installCoreHeartbeat({
         beat: () => {
             const ago = localInput?.secondsAgo();

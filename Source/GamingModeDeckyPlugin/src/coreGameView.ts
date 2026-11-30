@@ -368,6 +368,13 @@ export const CORE_GAME_VIEW_STYLE = Object.freeze({
   // Core's How long to beat card: first in Activity, last in Game Info, on both pages; nothing drawn (no empty card)
   // until there is data.
   hltb: Object.freeze({ activity: "first", info: "last", hideWhenEmpty: true }),
+  // 3.3.15 (game pages photos, the "white hue"): screen two reads AMOLED black with Core's Starfield. Steam's blurred,
+  // mirrored copy of the art behind the tabs (ImgBlurBackdrop) is not drawn on either page (Core's sheet hides it); any
+  // blurred or art background a page draws of its own behind its tab content sits under this black scrim.
+  backdrop: Object.freeze({ steamBlur: "hidden", scrim: "rgba(0,0,0,0.72)", page: "#000000", starfield: true }),
+  // 3.3.15: a button on screen two (Store Page, DLC, ... ; "Scroll to top"): raised, square, steel; focused the brighter
+  // raised fill with a 3 px crimson bar along its bottom edge, never a ring or a lift.
+  button: Object.freeze({ background: "#2A2F36", color: "#C9D1D9", radiusPx: 0, shadow: "none", focus: Object.freeze({ background: "#3A4048", color: "#FFFFFF", bottomBarPx: 3, barColor: "#D7263D", outline: "none", liftPx: 0 }) }),
 });
 
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.

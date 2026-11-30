@@ -64,6 +64,8 @@ function fixture(failing, runtime = {}) {
     './jarvisCombos':{installJarvisCombos:()=>({stop:install('jarvis combos')(),held:()=>[]}),jarvisRelease:()=>'release'},
     // 3.3.11: the back buttons and trackpads in menus are an optional integration like the others.
     './coreMenuInput':{installMenuInput:install('menu input'),menuInputSetting:{get:()=>true,set:noop,subscribe:()=>noop}},
+    // 3.3.15: gamepad navigation back after the trackpads (coreNavRestore.ts), part of the menu input hook.
+    './coreNavRestore':{installNavRestore:()=>({pointerStarted:noop,restoreNavigation:noop,stop:noop})},
     './jarvisRuntime':{createJarvisRuntime:()=>({press:noop,release:noop,cancel:async()=>{},subscribe:()=>noop,snapshot:()=>({listening:null,working:false})})},
     './JarvisSection':{JarvisSection:noop,JarvisPage:noop,JarvisTab:noop,JarvisOrbIcon:noop,setJarvisRuntime:noop,setJarvisPresence:noop,JARVIS_ROUTE:'/core-jarvis'},
     './jarvisPresence':jarvisPresence,

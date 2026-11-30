@@ -192,7 +192,11 @@ test("3.3.9: with the live key lists every new surface's rule applies, in the Co
   assert.match(bar, /\{background-color:#1A1D21 !important;color:#FFFFFF !important;outline:none !important;box-shadow:none !important;filter:none !important;transform:translateY\(-2px\)/, "focus: gunmetal fill and the lift");
   // 3.3.15 (game pages review G13): square.
   assert.match(part("game-sections"), /background-color:#1A1D21 !important;background-image:none !important;border-radius:0 !important/);
-  assert.ok(part("game-screen-two").includes(":has") === false && part("game-screen-two").includes(live.appdetails.AppDetailsContainer));
+  // 3.3.15 (game pages photos, item 5): the only :has are the tab row's L1 / R1 keys and Steam's pills (tabRowExtrasCss,
+  // as on Home and the Library); the container's own rule has none.
+  const screenTwo = part("game-screen-two");
+  assert.ok(screenTwo.split("}")[0].includes(":has") === false && screenTwo.includes(live.appdetails.AppDetailsContainer));
+  assert.ok(screenTwo.replace(/:has\(> [^{]*?\)(\)|(?=[{:]))/g, "").includes(":has") === false, "no other :has");
   assert.match(part("settings-pages"), /inset 3px 0 0 #D7263D/);
   assert.ok(part("settings-pages").includes(live.settings.Active));
   assert.ok(part("toggles").includes(real.gamepaddialog.On) && part("toggles").includes("#D7263D"));

@@ -363,8 +363,9 @@ test("G8/G14/G15: Steam's own palette on a game page's sections is read and mark
   assert.match(css, /\[data-core-flat\]\{background-image:none !important;box-shadow:none !important;border-radius:0/);
   assert.match(css, /\[data-core-ink="hint"\]\{color:#9AA4AE/);
   const ui = source("coreUi.ts");
-  assert.match(ui, /if \(page\.closest\?\.\("\.romm-core-page"\) \|\| page\.querySelector\?\.\("\.romm-core-page"\)\) continue;/, "never The Collector's ROM page");
-  assert.match(ui, /markGamePalette\(page, doc\.defaultView as any, GAME_PALETTE_PER_PASS\)/);
+  // 3.3.15 game pages photos: read from the app container (the tab row and the play bar skipped); coreGamePages3315.test.mjs.
+  assert.match(ui, /if \(page\.closest\?\.\("\.romm-core-page"\) \|\| page\.querySelector\?\.\("\.romm-core-page, \.romm-game-view"\)\) continue;/, "never The Collector's ROM page");
+  assert.match(ui, /markGamePalette\(page, doc\.defaultView as any, GAME_PALETTE_PER_PASS, skip\)/);
 });
 
 test("G13/G18: Core's sections and info cards square, focus without a ring; the logo at the page's left margin", () => {

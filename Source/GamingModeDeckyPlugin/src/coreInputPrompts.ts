@@ -52,7 +52,7 @@ export function pinControllerPrompts(host: any, memory?: Memory, log: (message: 
     if (!source || typeof source.Set !== "function" || !isSource(source.m_currentValue)) continue;
     const original = source.Set;
     const own = Object.getOwnPropertyDescriptor(source, "Set");
-    let type: number | undefined, lastIndex: number | undefined;
+    let type: number | undefined, lastIndex: number | undefined, lastRaw: NavigationSource | undefined;
     try { const saved = memory?.read(); if (Number.isInteger(saved)) type = saved; } catch { /* No memory. */ }
     const learn = (value: unknown) => {
       if (!isSource(value) || !isController(value)) return;
@@ -66,11 +66,14 @@ export function pinControllerPrompts(host: any, memory?: Memory, log: (message: 
       if (this !== target || !active) return Reflect.apply(original, this, [value]);
       try {
         learn(value);
+        if (isSource(value) && !isController(value)) lastRaw = value;
         const pinned = pinnedSource(value, type, lastIndex);
         if (pinned) return Reflect.apply(original, this, [pinned]);
       } catch { /* Steam's own value goes through. */ }
       return Reflect.apply(original, this, [value]);
     };
+    const pin: PinState = { original, controller, raw: () => lastRaw, type: () => type, index: () => lastIndex };
+    (wrapper as any)[PIN_STATE] = pin;
     try { Object.defineProperty(source, "Set", { configurable: true, writable: true, enumerable: false, value: wrapper }); }
     catch { continue; }
     // A keyboard or mouse source already in place is put back to the controller now.
@@ -86,6 +89,41 @@ export function pinControllerPrompts(host: any, memory?: Memory, log: (message: 
   if (!undo.length) return undefined;
   log(`[Core UI] Button hints pinned to the controller (${undo.length} navigation source${undo.length > 1 ? "s" : ""})`);
   return () => { for (const step of undo.splice(0)) step(); };
+}
+
+// 3.3.15 (game pages review, item 6: "after the trackpad mouse, the D-pad no longer moves the highlight"). Steam leaves
+// its pointer mode for gamepad navigation in ChangeNavigationSource, and only when the source actually changes: the
+// controller after a keyboard or mouse source. The pin above keeps the stored value a controller's while the mouse
+// moves, so the first D-pad press after the trackpads found "no change" and Steam's way back (the focus shown again,
+// the nav tree active) never ran. Core's trackpad input (coreMenuInput.ts) calls this on the first navigation press
+// after pointer use: the last raw keyboard/mouse value Steam set is written through Steam's own Set (bypassing the pin,
+// synchronously, so no hint is drawn from it), then ChangeNavigationSource is called with the controller, which Steam
+// now sees as the change it is. Without ChangeNavigationSource the controller value is set directly. Answers the steps
+// taken, for the note.
+const PIN_STATE = Symbol.for("core.inputPrompts.pin");
+type PinState = { original: (value: unknown) => void; controller: any; raw: () => NavigationSource | undefined; type: () => number | undefined; index: () => number | undefined };
+export function resyncControllerSource(host: any): string[] {
+  const done: string[] = [];
+  for (const controller of navigationControllers(host)) {
+    let source: Subscribable | undefined;
+    try { source = controller.m_navigationSource; } catch { source = undefined; }
+    const pin: PinState | undefined = (source?.Set as any)?.[PIN_STATE];
+    if (!source || !pin) continue;
+    const type = pin.type(), raw = pin.raw();
+    if (type === undefined) continue;
+    const index = pin.index() ?? (Number.isInteger(raw?.nLastActiveGamepadIndex) && (raw!.nLastActiveGamepadIndex as number) >= 0 ? raw!.nLastActiveGamepadIndex as number : 0);
+    try {
+      if (raw) { Reflect.apply(pin.original, source, [raw]); done.push("pointer source restored"); }
+      if (typeof controller.ChangeNavigationSource === "function") { controller.ChangeNavigationSource(type, index); done.push("ChangeNavigationSource(controller)"); }
+      else { source.Set!({ ...(source.m_currentValue as object), eActivationSourceType: type, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index }); done.push("controller source set"); }
+    } catch { done.push("resync failed"); }
+    // Whatever Steam did with the call, the stored value ends as the controller's (the hints stay the controller's).
+    try {
+      const now: any = source.m_currentValue;
+      if (isSource(now) && !isController(now)) Reflect.apply(pin.original, source, [{ ...now, eActivationSourceType: type, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index }]);
+    } catch { /* Next input. */ }
+  }
+  return done;
 }
 
 export function promptsMemory(storage: { getItem(key: string): string | null; setItem(key: string, value: string): void } | undefined): Memory {

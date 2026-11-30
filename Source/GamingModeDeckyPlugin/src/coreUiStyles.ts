@@ -50,7 +50,7 @@ const FLOAT = `var(${CORE_RADIUS_FLOAT_VAR}, ${CORE_RADIUS_FLOAT})`;
 const SQUARE = "0";
 
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
-const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", steel: "#C9D1D9", hint: "#9AA4AE", text: "#E6EAEE", white: "#FFFFFF", crimson: "#D7263D", crimsonText: "#EA5A68" } as const;
+const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#C9D1D9", hint: "#9AA4AE", text: "#E6EAEE", white: "#FFFFFF", crimson: "#D7263D", crimsonText: "#EA5A68" } as const;
 
 // Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
 // VR and Completed are steel with no tone.
@@ -994,6 +994,8 @@ function rules(mark: string | undefined): Rule[] {
     // the logo locked bottom-left at most 120px, an 80px transparent play bar. Measures: CORE_GAME_VIEW.
     { id: "game-hero", needs: [["appheader", "TopCapsule"], ["appheader", "ImgSrc"]], css: s => {
       const g = CORE_GAME_VIEW, screen = `calc(100vh - ${g.playbar + g.footer}px)`;
+      const backdrop = s("appheader", "ImgBlurBackdrop") ? `${ROOT} ${s("appheader", "ImgBlurBackdrop")}`
+        : s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")} > img${s("appheader", "ImgSrc")} ~ img${s("appheader", "ImgSrc")}` : "";
       const cap = `${ROOT} ${s("appheader", "TopCapsule")}`;
       const state = (key: string) => s("appheader", key) ? `${cap}${s("appheader", key)}` : "";
       const full = ["FullscreenEnterActive", "FullscreenEnterDone", "FullscreenExitStart"].map(state).filter(Boolean);
@@ -1005,6 +1007,13 @@ function rules(mark: string | undefined): Rule[] {
         (back.length ? `${back.join(",")}{${imp({ height: screen })}}` : "") +
         (s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")}{${imp({ height: "100vh" })}}` : "") +
         `${ROOT} ${s("appheader", "ImgSrc")}{${imp({ "object-fit": "cover", "object-position": "center", filter: `brightness(${g.brightness})` })}}` +
+        // 3.3.15 (game pages photos, the "white hue"): Steam's backdrop for screen two is a second copy of the art
+        // (ImgBlurBackdrop: twice the size, mirrored, 20% opacity, blurred by Steam's own filter, which the brightness
+        // above replaced) spread over the whole of screen two once the page scrolls, over the sections: their gunmetal read
+        // light blue-grey and the empty page showed the art's blobs, on Steam's and The Collector's pages alike. It is
+        // not drawn: screen two is black with Core's Starfield (CORE_GAME_VIEW_STYLE.backdrop). Without the class key,
+        // the same image is the header's second ImgSrc image after the first.
+        (backdrop ? `${backdrop}{${imp({ display: "none", opacity: "0" })}}` : "") +
         (s("appheader", "TopGradient") ? `${ROOT} ${s("appheader", "TopGradient")}{${imp({ "background-color": "transparent", "background-image": "none", background: "transparent" })}}` : "") +
         (s("appheader", "BoxSizer") ? `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ top: `calc(100vh - ${g.logo}px * 1.3 - ${g.playbar + g.footer}px)`, "max-height": `${g.logo}px`, "z-index": "2" })}}` +
           // 3.3.15 (game pages review G18): the logo starts at the page's left margin (CORE_GAME_VIEW.logoLeftPx, where
@@ -1042,8 +1051,11 @@ function rules(mark: string | undefined): Rule[] {
     // bar). The container itself stays clear, so the art behind the play bar is never covered.
     { id: "game-screen-two", needs: [["appdetails", "AppDetailsContainer"]], targets: ["libraryTab"], css: (s, t) => {
       const box = `${ROOT} ${s("appdetails", "AppDetailsContainer")}`;
+      // 3.3.15 (game pages photos, item 5): Steam's white L1 / R1 pills at the page's corners are hidden and Core's
+      // outlined L1 / R1 keys sit beside the tab names, as on Home and the Library (tabRowExtrasCss).
       return `${box}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-        libraryTabCss({ scopes: [box], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" });
+        libraryTabCss({ scopes: [box], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
+        tabRowExtrasCss([box], t);
     } },
     { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
       const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
@@ -1080,12 +1092,25 @@ function rules(mark: string | undefined): Rule[] {
     // gradient, shadow or corner, blue text steel, Steam's greys hint grey. Focused panels raised with the crimson bar.
     { id: "game-palette", needs: [], css: () => {
       const at = (attribute: string, value?: string) => `${ROOT} [${attribute}${value ? `="${value}"` : ""}]`;
+      // 3.3.15 (items 2 to 4 of the game pages photos): Steam's buttons (Game Info's row, Manage my media, View all my
+      // reviews) and the floating "Scroll to top" pill raised and square with steel text; focused, the brighter raised
+      // fill and a 3 px crimson bar along the bottom, never a ring. A panel shows focus only for itself (.gpfocus), so
+      // nested panels draw one bar, not one each. Any other element Core read that takes the focus (a row, a link) loses
+      // Steam's ring and border colour for the crimson bar. Steel SVG icons are painted steel through their parts.
+      const focus = ":is(.gpfocus,:focus-visible)";
       return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
-        `${at(CORE_PAL_ATTRIBUTE, "panel")}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "button")} *{${imp({ color: C.steel })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", "border-color": "transparent" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ "background-color": C.raisedFocus, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", "border-color": "transparent", transform: "none", scale: "none" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
         `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
-        `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}`;
+        `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-color": "transparent" })}}` +
+        `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
+        `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
+        `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}`;
     } },
     // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
     // row style (hint label over a steel value); the icon buttons square black right after the stats, never pushed to
@@ -1570,6 +1595,8 @@ export const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 
 export const CORE_PAL_ATTRIBUTE = "data-core-pal";
 export const CORE_FLAT_ATTR = "data-core-flat";
 export const CORE_INK_ATTR = "data-core-ink";
+// 3.3.15: equal to coreUiDom.ts's PALETTE_SEEN_ATTRIBUTE (a test keeps them equal).
+export const PALETTE_SEEN_ATTR = "data-core-pal-seen";
 export const CORE_LIBRARY_CAPSULE_SCALE = 0.84;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).

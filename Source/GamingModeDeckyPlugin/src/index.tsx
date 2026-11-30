@@ -90,6 +90,7 @@ import { CoreRailIcon, CoreUiSection, DigitalStoresEntry } from "./CoreUiSection
 import { createJarvisRuntime, type ListenMode } from "./jarvisRuntime";
 import { installJarvisCombos, type ComboKind } from "./jarvisCombos";
 import { installMenuInput, menuInputSetting } from "./coreMenuInput";
+import { installNavRestore } from "./coreNavRestore";
 
 const { useState, useEffect, useMemo } = React;
 let hapticSettingsWrite = Promise.resolve();
@@ -1306,13 +1307,21 @@ export default definePlugin(() => {
     return localInput.stop;
   });
   // 3.3.11: the back buttons and trackpads in Steam's menus (coreMenuInput.ts), only outside games.
-  const stopMenuInput = installOptionalHook("Menu input", () => installMenuInput({
-    input: () => (window as any).SteamClient?.Input,
-    enabled: menuInputSetting.get,
-    runningAppId: () => Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0),
-    navController: steamNavigationController,
-    send: (dx, dy, buttons) => controlCall<[number, number, string[]], unknown>("core_pointer_input", dx, dy, buttons),
-  }));
+  // 3.3.15 (game pages review, item 6): the first navigation press after the trackpads hands navigation back (coreNavRestore.ts).
+  const stopMenuInput = installOptionalHook("Menu input", () => {
+    let navRestore: ReturnType<typeof installNavRestore> | undefined;
+    try { navRestore = installNavRestore(window, line => coreNote("nav-restore", line)); } catch { navRestore = undefined; }
+    const stop = installMenuInput({
+      input: () => (window as any).SteamClient?.Input,
+      enabled: menuInputSetting.get,
+      runningAppId: () => Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0),
+      navController: steamNavigationController,
+      send: (dx, dy, buttons) => controlCall<[number, number, string[]], unknown>("core_pointer_input", dx, dy, buttons),
+      pointerStarted: () => navRestore?.pointerStarted(),
+      restoreNavigation: () => { navRestore?.restoreNavigation(); },
+    });
+    return () => { stop(); navRestore?.stop(); };
+  });
   const stopCoreHeartbeat = installOptionalHook("Core heartbeat", () => installCoreHeartbeat({
     beat: () => {
       const ago = localInput?.secondsAgo();

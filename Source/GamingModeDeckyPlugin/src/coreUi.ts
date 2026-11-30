@@ -302,12 +302,17 @@ export function createCoreUi(deps: CoreUiDeps) {
 
   // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
   // screen two of a Steam game page (never The Collector's ROM page), at most GAME_PALETTE_PER_PASS elements read a pass.
+  // 3.3.15 (items 2 and 3 of the game pages photos): read from the app page's container, not only its tabbed page, so
+  // Steam's floating "Scroll to top" pill (outside the tabs' content) is read too; the tab row and the play bar are
+  // never read (Core draws both; the open tab's white is Core's).
   function markGamePage(doc: Document, dom: CoreUiSheet["dom"], route: string) {
     if (route !== "library" || !dom.appContainer || !dom.tabbedPage) return;
+    const skip = [dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined;
     try {
-      for (const page of Array.from(doc.querySelectorAll(`${dom.appContainer} ${dom.tabbedPage}`)).slice(0, 2)) {
-        if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page")) continue;
-        markGamePalette(page, doc.defaultView as any, GAME_PALETTE_PER_PASS);
+      for (const page of Array.from(doc.querySelectorAll(dom.appContainer)).slice(0, 2)) {
+        if (!page.querySelector?.(dom.tabbedPage)) continue;
+        if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page, .romm-game-view")) continue;
+        markGamePalette(page, doc.defaultView as any, GAME_PALETTE_PER_PASS, skip);
       }
     } catch { /* Steam's colours stay. */ }
   }
