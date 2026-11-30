@@ -205,6 +205,8 @@ class StorePlanner:
         self.attaching = set()
         self._pending = {}
         self._next = 0
+        # The target types seen on the store host (a page Steam lists as anything but "page" is never attached).
+        self.page_types = set()
 
     def _command(self, method, params=None, session=None, kind=None, target=None):
         self._next += 1
@@ -286,6 +288,8 @@ class StorePlanner:
 
     def _on_target(self, info):
         target, url = info.get("targetId"), str(info.get("url") or "")
+        if target and is_store_host(url):
+            self.page_types.add(str(info.get("type") or "")[:20])
         if not target or info.get("type") != "page":
             return []
         previous = self.targets.get(target)
@@ -456,6 +460,8 @@ class StoreThemeInjector:
         self._thread = None
         self.connected = False
         self.planner = None
+        # 3.3.15 (N3): the last thing that happened, for the snapshot (never a URL or page text).
+        self.last = "off"
 
     def set_enabled(self, on):
         with self._lock:
@@ -467,7 +473,9 @@ class StoreThemeInjector:
 
     def state(self):
         planner = self.planner
-        return {"enabled": self._wanted, "connected": self.connected, "attached": len(planner.sessions) if planner else 0}
+        return {"enabled": self._wanted, "connected": self.connected, "attached": len(planner.sessions) if planner else 0,
+                "storeTargets": len(planner.targets) if planner else 0, "scripts": len(planner.scripts) if planner else 0,
+                "pageTypes": sorted(planner.page_types)[:8] if planner else [], "last": self.last}
 
     def stop(self):
         with self._lock:
@@ -489,9 +497,12 @@ class StoreThemeInjector:
                     raise OSError("no DevTools port")
                 socket_ = self._connect(url)
                 self.connected = True
+                self.last = "connected"
+                self._log("Core store theme: DevTools connected")
                 delay = 2.0
                 self._session(socket_)
             except Exception as error:
+                self.last = "error:" + type(error).__name__
                 self._log("Core store theme: DevTools connection unavailable: %s", type(error).__name__)
             finally:
                 self.connected = False
@@ -522,6 +533,12 @@ class StoreThemeInjector:
             message = socket_.receive(timeout=0.5)
             if message is None:
                 continue
+            if isinstance(message, dict) and message.get("method") == "Target.attachedToTarget":
+                self.last = "attached"
+                self._log("Core store theme: attached to a store page")
+            elif isinstance(message, dict) and "error" in message and "method" not in message:
+                self.last = "refused:" + str((message.get("error") or {}).get("message") or "")[:60]
+                self._log("Core store theme: DevTools refused a command: %s", self.last)
             for command in planner.on_message(message):
                 socket_.send(command)
 

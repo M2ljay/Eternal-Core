@@ -511,7 +511,8 @@ function node(e,depth){count++;var r=e.getBoundingClientRect(),o={t:e.tagName.to
 if(e.id)o.id=String(e.id).slice(0,40);
 if(depth<4&&count<300){var k=[],kids=Array.prototype.slice.call(e.children,0,16);for(var i=0;i<kids.length&&count<300;i++){if(SKIP[kids[i].tagName])continue;k.push(node(kids[i],depth+1));}if(k.length)o.k=k;}
 return o;}
-return JSON.stringify({title:String(d.title||'').slice(0,120),path:location.pathname,html:cls(root),gamepadMode:root.classList.contains('GamepadMode'),tree:d.body?node(d.body,0):null});
+var theme=window.__coreStoreTheme,state=null;try{state=theme&&theme.state?theme.state():null;}catch(e){state=null;}
+return JSON.stringify({title:String(d.title||'').slice(0,120),path:location.pathname,html:cls(root),gamepadMode:root.classList.contains('GamepadMode'),theme:{guard:!!theme,attribute:root.hasAttribute('data-core-store'),page:root.getAttribute('data-core-store-page'),style:!!d.getElementById('core-store-theme'),state:state},tree:d.body?node(d.body,0):null});
 })()"""
 
 
@@ -3239,7 +3240,13 @@ ensure();
                 pages.append(page)
             if len(pages) >= 4:
                 break
-        return {"pages": pages}
+        # 3.3.15 (N3): what the Store theme's injector holds (switch, connection, attached pages, its last event).
+        injector = getattr(self, "_store_theme_live", None)
+        try:
+            theme = injector.state() if injector is not None else {"enabled": False, "connected": False, "attached": 0}
+        except Exception:
+            theme = None
+        return {"pages": pages, "theme": theme}
 
     def _inject_topbar_date(self, enabled, date_format, move_left=False):
         script = self._topbar_date_script(enabled, date_format, move_left)

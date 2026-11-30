@@ -2773,3 +2773,14 @@ cluster stays at the right (the left of Home's bar is the page switcher), elsewh
 12. Power menu: Sleep, Restart, Turn off, a line, Switch to Desktop Mode.
 13. A console's page (PlayStation 2): the name with no number under it; the last row fades out above the hints.
 
+### N3 (Store theme on, the store still Valve's)
+
+The probe in 000620 shows the store's home in Big Picture (`html.GamepadMode`, `body.v7.v6`, `responsive_page_frame`,
+`responsive_page_content`, `responsive_page_template_content`: the guard's gate and the page rules' containers are
+there), so the theme should have drawn at least the black page. It did not, and nothing records why: no call to
+`store_theme_set` is in Steam's log window of that session and the injector only logged failures. The snapshot now
+records, per store page, whether the guard is in it (`theme.guard`), the `data-core-store` attribute, the page kind and
+the style; and the injector's state (switch, connection, store targets seen and their DevTools types, pages attached,
+scripts installed, its last event or DevTools refusal). The backend log says when it connects and attaches. Selector
+fixes follow that data (v7's home is mostly hashed classes; the page and container rules match today's DOM).
+
