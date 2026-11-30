@@ -316,7 +316,7 @@ test("styles: notifications and toasts per the Notifications board", () => {
 
 test("hosts: the Discord plugin's page takes the Starfield", () => {
   const host = styles.CORE_UI_HOSTS.find(entry => entry.id === "assemble-page");
-  assert.deepEqual(plain(host), { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true });
+  assert.deepEqual(plain(host), { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true, alone: true }, "3.3.15: never nested");
   const ids = styles.CORE_UI_HOSTS.map(entry => entry.id);
   assert.equal(ids.indexOf("assemble-page"), ids.indexOf("awesome-mix-page") + 1, "next to Awesome Mix's");
   const sheet = styles.buildCoreUiCss(gameMaps(), {});

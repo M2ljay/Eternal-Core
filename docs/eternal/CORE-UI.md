@@ -2371,6 +2371,60 @@ the snapshots above. Matched against the snapshots 18:10 to 18:11.
   restore: `[Core] gamepad navigation back after the trackpads: <steps>`. Confidence: medium that Steam's method takes
   `(source type, gamepad index)`; the note names the steps that ran. Tests: `tests/coreGamePages3315.test.mjs`.
 
+### Colours in photos (calibration)
+
+The TV and the phone camera lift Core's dark greys (`#1A1D21`, `#2A2F36`) into a light blue in photos; Vonn confirmed the
+TV itself shows them grey, and a framebuffer capture of Quick Access shows gunmetal where the photo shows light blue. The
+snapshots agree (Quick Access content `rgb(26, 29, 33)`; the Steam menu's focused row `rgb(26, 29, 33)` with the bar). So
+a colour is only changed where a snapshot shows Steam's own default (`rgb(35, 38, 46)` rows, Steam's blue, its rules),
+never because a photo looks blue. The purple lens-flare "star" in the photos sits at the same place in the camera frame
+whatever the screen shows (beside the photographer's reflection and the lamp): a reflection on the TV's glass. Core's
+Starfield draws dots only, never brighter than `STARFIELD_MAX_ALPHA`, and always behind panels and text.
+
+### The Steam menu and the power menu (TV photos, 3.3.14)
+
+- **The Steam menu.** The focused row is raised (`#2A2F36`) with the crimson bar (it was gunmetal; the snapshot shows
+  Core drawing it, the photo's blue is the camera). While the menu is open (`data-core-side-open="menu"`), the page
+  beside it is under the game pages' scrim (`CORE_PAGE_SCRIM`, `rgba(0,0,0,0.72)`, equal to `style.backdrop.scrim`),
+  drawn as the menu panel's own outline (no blur, never a glow).
+- **The power menu: why the trim did not apply.** Not another variant: the 3.3.14 snapshot notes show this same menu
+  trimmed through the context-menu manager on Home and on game pages (Switch to Gaming Mode gone, Switch to Desktop Mode
+  moved last). On this Steam build Suspend and Steam's client items carry no localization token, and 3.3.13 left out
+  only what it positively identified, so they stayed. Vonn's decision stands: Sleep, Restart, Turn off, Switch to
+  Desktop Mode, nothing else, Cancel included (B closes the menu). The trim is an allow-list again; an untokened item
+  before Steam's first tokened power action is Suspend (or found by its handler or its English text), one after them is
+  a Steam client item. Order: Sleep, Restart, Turn off, a separator, Switch to Desktop Mode. Each row a small steel icon
+  (moon, circular arrow, power, monitor); Restart and Turn off keep Steam's own words (its `LocalizationManager`) and
+  action. The note now names untokened items by their text (`?("Change Account")=steam`). The variant is pinned in
+  `tests/coreMenus3315.test.mjs`.
+- **The power menu's look.** A floating Core panel: gunmetal, the 10 px float radius, a gunmetal edge (never white), no
+  Starfield (the power-menu host is gone); rows steel, the focused row raised with the crimson bar; the "Power" title
+  white, bold, 16 px, left-aligned; Steam's Cancel (drawn after Core's rows) hidden.
+
+### Settings, the snapshot's screenshot, Assemble's page
+
+- **S1 (About's values one row down).** The 47 px rows (System Settings, About, Steam) are Steam's inline fields whose
+  control wraps under the label when the row is narrow, while the row keeps its 47 px, so a wrapped value lands on the
+  next row (the 24-hour clock's switch also sat below its text). On the Settings route their label and control stay on
+  one line: the label column shrinks, the control keeps its width at the right (at most 60%). Confidence: medium (the
+  snapshot stops at the row; a snapshot of Settings > System confirms).
+- **The screenshot.** *Save Core UI snapshot* also saves the screen as a PNG beside the JSON
+  (`core-ui-snapshot-<stamp>.png`): the backend asks the agent (`POST /diagnostics/screenshot?name=...`, token-checked;
+  `DiagnosticScreenshot.cs`) after writing the JSON; the agent accepts only the snapshot's own name form and writes only
+  to its own `%APPDATA%\GamingMode\diagnostics` (`DiagnosticScreenshotName.cs`, MarkIII tests). GDI capture of the
+  primary screen at its physical size; on an HDR desktop Windows hands GDI an SDR rendering (what a colour review needs);
+  Windows Graphics Capture was left out (WinRT interop the agent does not carry). The PNG is pruned with its JSON. The
+  toast still names the JSON; the PNG has the same name.
+- **Assemble's full page** (`.assemble-core-page`) is a Starfield host never marked nested (`alone`), so its full-page
+  view always gets the animated Starfield.
+- **M1/M2 ("Cannot read properties of undefined (reading 'RegisterForStateChanges')").** Not Core: no Core code reads
+  any `RegisterForStateChanges`. In Steam's client API that method lives on `SteamClient.System.Bluetooth`, `.Perf`,
+  `.Dock`, `.DisplayManager` and `.AudioDevice`, SteamOS namespaces that can be missing on Windows. The Media tile's
+  error carries a Steam error reference ("Shared Steam1_..."), so the throw happened in a component drawn inside Steam's
+  shared bundle; the installed plugins that are likely to read those namespaces are the Bluetooth plugin (its whole job
+  is `SteamClient.System.Bluetooth`) and, less likely, TabMaster or TrailerHero patching the Media page. No log names it;
+  their sources are not on this machine. Next step: disable the Bluetooth plugin and reopen Media.
+
 ### The game view contract
 
 `window[Symbol.for("core.gameView")]` is version 2 (every version 1 field stays, for The Collector win.38). New:
@@ -2421,3 +2475,9 @@ outline).
 10. With *Back buttons and trackpads in menus* on: move the pointer with a trackpad (click empty page too), then press the
     D-pad: the highlight comes back on the element under the pointer (or where it was) and the next press moves it.
     Save a snapshot: the `gamepad navigation back after the trackpads` note lists the steps.
+11. Steam menu open: the focused row raised gunmetal with the bar; the page beside the menu dark.
+12. Power menu (from the Steam menu, on Home and over a ROM's page): only Sleep, Restart, Turn off, a line, Switch to
+    Desktop Mode, each with a small steel icon; no Cancel; gunmetal floating panel; "Power" white and bold at the left.
+    Save a snapshot: the `power menu tokens` note lists each item and what became of it.
+13. Settings > System: About's values on their labels' rows; the 24-hour clock's switch on its row.
+14. Save a snapshot: a PNG with the same name beside the JSON in `%APPDATA%\GamingMode\diagnostics`.

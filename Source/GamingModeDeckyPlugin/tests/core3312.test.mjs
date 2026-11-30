@@ -120,26 +120,24 @@ test("3. the power menu is Sleep, Restart System, Turn Off System and Switch to 
   const menu = fakeReact.createElement("Menu", { label: "Power", children: list });
   const out = power.trimPowerTree(menu, "Sleep", fakeDfl.MenuItem);
   const kids = out.props.children;
-  // 3.3.13: Steam's order is kept for what stays; the unrecognised Cancel stays (only positively identified items go).
-  assert.equal(kids.length, 7, "sleep, turn off, restart, cancel, a separator, desktop, the marker");
-  assert.equal(kids[0].type, fakeDfl.MenuItem); assert.equal(kids[0].props.children, "Sleep", "Suspend System renamed");
+  // 3.3.15 (Vonn's decision restated): an allow-list; Cancel goes too (B closes the menu); Sleep, Restart, Turn off.
+  assert.equal(kids.length, 6, "sleep, restart, turn off, a separator, desktop, the marker");
+  assert.equal(kids[0].type, fakeDfl.MenuItem); assert.equal(kids[0].props.children[1].props.children, "Sleep", "Suspend System renamed");
   assert.equal(kids[0].props.onSelected(), "#Power_Suspend", "with Steam's own action");
-  assert.equal(kids[1].props.strDisplayNameLocToken, "#Quit_Shutdown");
-  assert.equal(kids[2].props.strDisplayNameLocToken, "#Quit_Restart");
-  assert.equal(kids[3].props.children, "Cancel");
-  assert.equal(kids[4].type, "Separator");
-  assert.equal(kids[5].key, "playhub-restart-desktop");
-  assert.equal(kids[6].props[power.POWER_MENU_MARKER], "1", "the marker Core UI styles the menu by");
-  assert.equal(kids[6].props.style.display, "none");
+  assert.equal(kids[1].props.strDisplayNameLocToken, "#Quit_Restart", "no localizer here: Steam's own row");
+  assert.equal(kids[2].props.strDisplayNameLocToken, "#Quit_Shutdown");
+  assert.equal(kids[3].type, "Separator");
+  assert.equal(kids[4].key, "playhub-restart-desktop");
+  assert.equal(kids[5].props[power.POWER_MENU_MARKER], "1", "the marker Core UI styles the menu by");
+  assert.equal(kids[5].props.style.display, "none");
   assert.equal(styles.CORE_POWER_MENU_ATTRIBUTE, power.POWER_MENU_MARKER);
 });
 
-test("3. (3.3.13) anything not recognised stays; only Steam's own client items go", () => {
+test("3. (3.3.15) an allow-list: unknown items go; a Suspend item without an action keeps Steam's own label", () => {
   const list = [item("#Power_Suspend"), item("#Something_New"), item("#Quit_ExitSteam")];
   const out = power.trimPowerItems(list, "Sleep", fakeDfl.MenuItem);
-  assert.equal(JSON.stringify(out.slice(0, 2).map(entry => entry.props.children ?? entry.props.strDisplayNameLocToken)), JSON.stringify(["Sleep", "#Something_New"]), "the unknown item stays; Exit Steam goes");
-  assert.equal(out.length, 3, "Sleep, the unknown item and the marker");
-  // A Suspend item without an action keeps Steam's own label rather than lose its action.
+  assert.equal(out.length, 2, "Sleep and the marker");
+  assert.equal(out[0].props.children[1].props.children, "Sleep");
   const quiet = power.trimPowerItems([item("#Power_Suspend", { onSelected: undefined }), item("#Quit_Shutdown"), item("#Quit_Restart")], "Sleep", fakeDfl.MenuItem);
   assert.equal(quiet[0].props.strDisplayNameLocToken, "#Power_Suspend");
 });
@@ -151,16 +149,16 @@ test("3. the trim follows Core UI (index.tsx) and both of Steam's render paths g
   assert.match(source("index.tsx"), /\(\) => \(coreUiSetting\.get\(\) \? coreQamCopy\(currentLocale\)\.sleep : undefined\)/);
 });
 
-test("3. the power menu's look: black with the Starfield, gunmetal edge, steel rows, raised focus with the crimson bar", () => {
-  const sheet = styles.buildCoreUiCss({ contextmenu: { contextMenuContents: "_CmC", contextMenuItem: "_CmI", BasicContextMenuHeader: "_CmH", Focused: "_CmF", Destructive: "_CmD" } }, {});
+test("3. the power menu's look (3.3.15): a floating gunmetal panel, gunmetal edge, steel rows and icons, raised focus with the crimson bar, Cancel hidden", () => {
+  const sheet = styles.buildCoreUiCss({ contextmenu: { contextMenuContents: "_CmC", contextMenuItem: "_CmI", BasicContextMenuHeader: "_CmH", Focused: "_CmF", Destructive: "_CmD", ContextMenuSeparator: "_CmS" } }, {});
   const rule = part(sheet.css, "power-menu");
-  assert.match(rule, /_CmC\._CmC:not\(#core-ui-boost\):has\(\[data-core-power-menu\]\)\{background-color:#000000 !important;[^}]*outline:1px solid #1A1D21 !important;outline-offset:-1px !important;border-radius:var\(--core-radius-float, 10px\)/);
+  assert.match(rule, /_CmC\._CmC:not\(#core-ui-boost\):has\(\[data-core-power-menu\]\)\{background-color:#1A1D21 !important;[^}]*border:1px solid #1A1D21 !important;outline:none !important;border-radius:var\(--core-radius-float, 10px\)/);
   assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\)\._CmD\._CmD:not\(#core-ui-boost\)\{color:#C9D1D9/, "no danger red in the power menu");
   assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\),[^{]*\{background-color:#2A2F36 !important;[^}]*color:#FFFFFF[^}]*box-shadow:inset 3px 0 0 #D7263D/);
-  const host = plain(sheet.hosts).find(entry => entry.id === "power-menu");
-  assert.equal(host.selector, "._CmC:has([data-core-power-menu])");
-  assert.equal(host.alone, true, "never nested inside a page host");
-  assert.match(source("coreUi.ts"), /nested = !host\.alone && !!element\.parentElement\?\.closest\(any\)/);
+  assert.match(rule, /\.core-power-icon\{flex:0 0 18px !important;[^}]*color:#C9D1D9/);
+  assert.match(rule, /\[data-core-power-menu\] ~ :is\([^)]*_CmI[^{]*\{display:none/, "Cancel, after Core's rows, hidden");
+  assert.match(rule, /_CmH\._CmH:not\(#core-ui-boost\)\{color:#FFFFFF !important;font-size:16px !important;font-weight:700 !important;text-align:left/, "the title in Core's title style");
+  assert.equal(plain(sheet.hosts).find(entry => entry.id === "power-menu"), undefined, "no Starfield host: the panel is gunmetal");
 });
 
 // ---- 4. Steam's updater rows in Settings ----

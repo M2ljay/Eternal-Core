@@ -1044,6 +1044,16 @@ public static class AgentHost
 					if (parsed is null) return Results.StatusCode(400);
 					return Results.Json(new { ok = MenuPointerInput.Send(parsed.Value.dx, parsed.Value.dy, parsed.Value.buttons) });
 				}));
+				// 3.3.15: the Core UI snapshot's screenshot (DiagnosticScreenshot.cs). Token-checked; the name is checked and
+				// the file goes only to the agent's own diagnostics folder.
+				app.MapPost("/diagnostics/screenshot", (Func<HttpContext, IResult>)(context =>
+				{
+					if (!xboxShell.IsAuthorized(context.Connection.RemoteIpAddress, context.Request.Headers["X-Playhub-Shell-Token"].ToString())) return Results.StatusCode(401);
+					string? path = DiagnosticScreenshot.TargetPath(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), context.Request.Query["name"]);
+					if (path is null) return Results.StatusCode(400);
+					var shot = DiagnosticScreenshot.Save(path);
+					return Results.Json(new { ok = shot.ok, path = shot.ok ? path : null, width = shot.width, height = shot.height, reason = shot.reason });
+				}));
 				app.MapPost("/cursor/autohide/start", (Func<IResult>)delegate
 				{
 					ModeConfig modeConfig2 = store.LoadConfig();

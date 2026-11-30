@@ -173,6 +173,23 @@ class CoreUiSnapshotBackendTests(unittest.TestCase):
         self.assertTrue((folder / "core-ui-snapshot.json").exists(), "the old single file is left alone")
         self.assertTrue((folder / "notes.txt").exists())
 
+    def test_screenshot_is_named_like_its_snapshot_and_pruned_with_it(self):
+        # 3.3.15: the agent's PNG sits beside the JSON under the same stamp, and goes when the JSON is pruned.
+        self.assertEqual(self.module._core_ui_screenshot_name("C:\\x\\core-ui-snapshot-20261129-192630.json"), "core-ui-snapshot-20261129-192630.png")
+        self.assertEqual(self.module._core_ui_screenshot_name("/x/core-ui-snapshot-20261129-192630-2.json"), "core-ui-snapshot-20261129-192630-2.png")
+        self.assertEqual(self.module._core_ui_screenshot_name(None), "")
+        folder = self.appdata / "GamingMode" / "diagnostics"
+        folder.mkdir(parents=True)
+        for minute in range(3):
+            stem = "core-ui-snapshot-20261129-1926%02d" % minute
+            (folder / (stem + ".json")).write_text("{}", encoding="utf-8")
+            (folder / (stem + ".png")).write_bytes(b"png")
+        removed = self.module._prune_core_ui_snapshots(str(folder), keep=1)
+        self.assertEqual(len(removed), 2)
+        self.assertEqual(sorted(os.listdir(folder)), ["core-ui-snapshot-20261129-192602.json", "core-ui-snapshot-20261129-192602.png"])
+        source = open(os.path.join(os.path.dirname(__file__), "..", "main.py"), encoding="utf-8").read()
+        self.assertIn('self._native_session_post, "/diagnostics/screenshot", {"name": name}', source)
+
     def test_snapshot_refuses_bad_input_and_paths_outside_appdata(self):
         ok = dict(appdata=str(self.appdata), themes_dir=str(self.themes))
         self.assertEqual(self.module._save_core_ui_snapshot("", **ok)["error"], "empty")

@@ -698,8 +698,13 @@ function rules(mark: string | undefined): Rule[] {
     { id: "menu-focus", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"]], css: s => {
       const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
       const item = s("mainmenu", "Item");
-      return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": C.gunmetal, "background-image": "none",
+      // 3.3.15 (TV photo of the Steam menu): the focused row raised (#2A2F36) with the crimson bar (was gunmetal, which
+      // the snapshot confirms it was drawing: the photo's light blue is the camera lifting dark greys), and while the menu
+      // is open the page behind it under the game pages' scrim (CORE_GAME_VIEW_STYLE.backdrop.scrim), drawn as the open
+      // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
+      return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, "background-image": "none",
           "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", animation: "none", filter: "none", "border-radius": SQUARE })}}` +
+        `${menu}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
         `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within) *{${imp({ color: C.white, "text-shadow": "none" })}}`;
     } },
     // The page you are on (Home's marker): crimson, not Steam's blue. 3.3.10: the item Steam marks Active (the page you
@@ -855,12 +860,24 @@ function rules(mark: string | undefined): Rule[] {
       // 3.3.15 (Home review I7): the panel is as tall as its rows (Steam sized it for its own taller rows, which left
       // 48 px empty under Cancel); N6: every row steel, Destructive ones included, the focused one raised with the bar
       // (a menu row brightens instead of lifting: the panel clips).
-      return `${panel}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", outline: `1px solid ${C.gunmetal}`, "outline-offset": "-1px",
+      // 3.3.15 (TV photo of the power menu, Vonn's 3.3.12 decision): a floating Core panel: gunmetal, the float radius (it
+      // floats), a gunmetal edge (never Steam's white), no Starfield; the "Power" title in Core's title style (white,
+      // bold, left-aligned); each row a small steel icon before its name. Steam's Cancel, which the menu draws after the
+      // items Core gives it, is not shown (B closes the menu): every row or separator after Core's marker, or after the
+      // box holding Core's rows. Only what comes after Core's list is hidden, never a row of it.
+      const separator = s("contextmenu", "ContextMenuSeparator");
+      const rows = [s("contextmenu", "contextMenuItem"), separator].filter(Boolean).join(",");
+      const marker = `[${CORE_POWER_MENU_ATTRIBUTE}]`;
+      const afterOurs = rows ? [`${panel} ${marker} ~ :is(${rows})`, `${panel} ${marker} ~ :is(${rows}) *`, `${panel} :has(> ${marker}) ~ :is(${rows})`, `${panel} :has(> ${marker}) ~ *`] : [];
+      return `${panel}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", border: `1px solid ${C.gunmetal}`, outline: "none",
           "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-bottom": "8px" })}}` +
         `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
         `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
           "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none", "border-radius": SQUARE })}}` +
-        (headers.length ? `${headers.join(",")}{${imp({ color: C.steel })}}` : "");
+        `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
+        `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
+        (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
+        (headers.length ? `${headers.join(",")}{${imp({ color: C.white, "font-size": "16px", "font-weight": "700", "text-align": "left", "justify-content": "flex-start", "text-transform": "none", "letter-spacing": "0", padding: "12px 22px 8px" })}}` : "");
     } },
 
     // ---- Phase 2: Home (the Home board: more art, less chrome, black with stars behind the shelves). ----
@@ -1239,8 +1256,17 @@ function rules(mark: string | undefined): Rule[] {
     // Core's bar, whatever the class map found. The snapshot now records the page ("settings" surface) to confirm.
     { id: "settings-route", needs: [], css: () => {
       const on = (sel: string) => `${ROOT} :where([data-core-route="settings"] ${sel})`;
+      // 3.3.15 (rest-of-pages review S1, TV photo of Settings > System: About's values one row below their labels, the
+      // 24-hour clock's switch below its text). The 47 px rows (the snapshot: System Settings, About, Steam) are Steam's
+      // inline fields whose control wraps under the label when the row is too narrow, and the row keeps its 47 px, so a
+      // wrapped value lands on the next row. Their label and control stay on one line: the label column shrinks (its
+      // text may wrap inside it), the control keeps its width at the right. Settings only.
+      const fieldRow = on(".DialogBody .DialogControlsSection > [class]:is(.Panel, .Focusable)");
       const layers = [".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".DialogContentTransition", ".ModalPosition_Content", ".PagedSettingsDialog", ".PagedSettingsDialog_PageListColumn", ".PagedSettingsDialog_PageContent"];
       return `${layers.map(on).join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` +
+        `${fieldRow}{${imp({ "flex-wrap": "nowrap", "align-items": "center" })}}` +
+        `${fieldRow} > :first-child:not(:last-child){${imp({ flex: "1 1 auto", "min-width": "0" })}}` +
+        `${fieldRow} > :last-child:not(:first-child){${imp({ flex: "0 0 auto", width: "auto", "max-width": "60%", "margin-left": "auto", "margin-top": "0" })}}` +
         `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
         `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}`;
     } },
@@ -1592,6 +1618,9 @@ export const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
 // headerInsetPx, the inset of Steam's header box that holds the logo (26 px on the TV, 3.3.14 snapshot).
 export const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600, logoLeftPx: 38, headerInsetPx: 26 } as const;
 // 3.3.15: equal to coreUiDom.ts's CORE_PALETTE_ATTRIBUTE / CORE_FLAT_ATTRIBUTE / CORE_INK_ATTRIBUTE (a test keeps them equal).
+// 3.3.15: the dark scrim over a page behind a floating panel or behind a game page's own art (equal to coreGameView.ts
+// CORE_GAME_VIEW_STYLE.backdrop.scrim; a test keeps them equal).
+export const CORE_PAGE_SCRIM = "rgba(0,0,0,0.72)";
 export const CORE_PAL_ATTRIBUTE = "data-core-pal";
 export const CORE_FLAT_ATTR = "data-core-flat";
 export const CORE_INK_ATTR = "data-core-ink";
@@ -1727,7 +1756,7 @@ export function collectionTileCss(tiles: string[] = [""]): string {
 // (never marked nested inside another host: a floating menu over a page host).
 export type CoreUiMapHostSpec = { id: string; map: CoreUiMapName; key: string; minArea: number; fullHeight?: boolean; panel?: boolean; page?: boolean;
   viewport?: boolean; exclude?: string; below?: string; when?: string; alone?: boolean };
-export type CoreUiSelectorHostSpec = { id: string; selector: string; minArea: number; page?: boolean };
+export type CoreUiSelectorHostSpec = { id: string; selector: string; minArea: number; page?: boolean; alone?: boolean };
 export type CoreUiHostSpec = CoreUiMapHostSpec | CoreUiSelectorHostSpec;
 export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   { id: "menu", map: "mainmenu", key: "Menu", minArea: 0, fullHeight: true, panel: true },
@@ -1754,11 +1783,12 @@ export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   { id: "downloads", map: "downloads", key: "DownloadsPage", minArea: 0, page: true, viewport: true },
   // 3.3.12: the power menu (a context menu holding powerMenuPatch.ts's marker). Never nested: it floats over whatever
   // page is behind it, and inside a page host it would otherwise go clear.
-  { id: "power-menu", map: "contextmenu", key: "contextMenuContents", minArea: 0, when: POWER_MENU_HAS, alone: true },
+  // 3.3.15: the power menu is a floating gunmetal panel now (no Starfield host).
   { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
   { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
   // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
-  { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true },
+  // 3.3.15 (Assemble's request): never marked nested, so its full-page view always gets Core's animated Starfield.
+  { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true, alone: true },
 ];
 
 // A plugin host's selector: one or more plain class names, nothing else (no combinators, attributes or ids).
@@ -1852,7 +1882,8 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
       fullHeight: !plugin && (host as CoreUiMapHostSpec).fullHeight === true, panel: !plugin && (host as CoreUiMapHostSpec).panel === true,
       page: host.page === true, source: plugin ? "plugin" : "steam", viewport: plugin || (host as CoreUiMapHostSpec).viewport === true,
       ...(!plugin && (host as CoreUiMapHostSpec).exclude ? { exclude: (host as CoreUiMapHostSpec).exclude } : {}),
-      ...(!plugin && (host as CoreUiMapHostSpec).alone ? { alone: true } : {}),
+      // 3.3.15: a plugin page may be alone too (Assemble's full page).
+      ...(host.alone ? { alone: true } : {}),
       ...(!plugin && (host as CoreUiMapHostSpec).below ? { below: resolveTemplate(maps, (host as CoreUiMapHostSpec).below!, true) } : {}) });
   }
   // Black means starfield: every black surface above is a host. The runtime puts one canvas in each (the

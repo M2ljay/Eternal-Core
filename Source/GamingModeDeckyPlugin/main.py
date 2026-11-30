@@ -481,7 +481,20 @@ def _prune_core_ui_snapshots(folder, keep=None):
             removed.append(name)
         except OSError:
             pass
+        # 3.3.15: the screenshot saved with it (the agent's core-ui-snapshot-<stamp>.png) goes with it.
+        try:
+            os.remove(os.path.join(folder, _core_ui_screenshot_name(name)))
+        except OSError:
+            pass
     return removed
+
+
+# 3.3.15: "Save Core UI snapshot" also keeps a real screenshot next to the JSON (the agent captures the screen:
+# POST /diagnostics/screenshot, DiagnosticScreenshot.cs), named like the JSON with .png. The agent checks the name and
+# writes only into its own %APPDATA%\GamingMode\diagnostics.
+def _core_ui_screenshot_name(snapshot_path):
+    base = re.split(r"[\\/]", str(snapshot_path or ""))[-1]
+    return base[:-len(".json")] + ".png" if base.endswith(".json") else ""
 
 # Eternal Core 3.3.12: "Save Core UI snapshot" (pressed by hand, reason "manual") also bundles the logs that explain a
 # stuck boot into core-logs-<same stamp>.zip next to the snapshot, the newest _CORE_UI_SNAPSHOT_KEEP kept. An allow-list
@@ -1922,6 +1935,14 @@ class Plugin(QuickSettingsPlugin):
                 logging.info("Core UI snapshot saved: %s (%s bytes)", answer.get("path"), answer.get("bytes"))
                 if "logs" in answer:
                     logging.info("Core logs bundle: %s", answer.get("logs") or answer.get("logsError"))
+                # 3.3.15: a snapshot saved by hand also gets the screen's own pixels (a PNG beside the JSON). A failure
+                # there never fails the snapshot.
+                if "logs" in answer:
+                    name = _core_ui_screenshot_name(answer.get("path"))
+                    shot = await asyncio.to_thread(self._native_session_post, "/diagnostics/screenshot", {"name": name}, None, timeout=8, maximum=4096) if name else {}
+                    answer["screenshot"] = shot.get("path") if isinstance(shot, dict) and shot.get("ok") else None
+                    answer["screenshotError"] = None if answer["screenshot"] else (shot.get("reason") if isinstance(shot, dict) else None) or "no_agent"
+                    logging.info("Core UI screenshot: %s", answer["screenshot"] or answer["screenshotError"])
             else:
                 logging.warning("Core UI snapshot not saved: %s", answer.get("error"))
             return answer

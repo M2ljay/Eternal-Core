@@ -236,12 +236,14 @@ test("7. only positively identified items go; Suspend is found by its handler an
     fakeReact.createElement("MenuItem", { key: "playhub-restart-gaming", onSelected: () => "gaming", children: "Switch to Gaming Mode" }),
     fakeReact.createElement("MenuItem", { key: "playhub-restart-desktop", onSelected: () => "desktop", children: "Switch to Desktop Mode" })];
   const out = power.trimPowerItems(list, "Sleep", fakeDfl.MenuItem, () => fakeReact.createElement("Separator", { key: "s" }));
-  const names = out.map(entry => entry.props.children ?? entry.props.strDisplayNameLocToken ?? entry.type);
-  assert.equal(JSON.stringify(names.slice(0, 4)), JSON.stringify(["Sleep", "#Quit_Restart", "#Quit_Shutdown", "#Something_New"]));
-  assert.equal(names[4], "Separator"); assert.equal(names[5], "Switch to Desktop Mode");
+  const label = entry => Array.isArray(entry.props.children) ? entry.props.children[1].props.children : entry.props.children;
+  const names = out.map(entry => label(entry) ?? entry.props.strDisplayNameLocToken ?? entry.type);
+  // 3.3.15: an allow-list (Vonn's decision): #Something_New goes too.
+  assert.equal(JSON.stringify(names.slice(0, 3)), JSON.stringify(["Sleep", "#Quit_Restart", "#Quit_Shutdown"]));
+  assert.equal(names[3], "Separator"); assert.equal(names[4], "Switch to Desktop Mode");
   assert.equal(out[0].props.onSelected.toString().includes("SuspendPC"), true, "Steam's own action");
   assert.equal(power.powerNodeKind(suspend), "sleep");
-  assert.match(lines[0], /^\[Core\] power menu tokens: .*#Quit_Restart=restart.*#Quit_RestartSteam=steam.*#Something_New=kept/);
+  assert.match(lines[0], /^\[Core\] power menu tokens: .*#Quit_Restart=restart.*#Quit_RestartSteam=steam.*#Something_New=left out/);
 });
 
 // ---- 8. A console's own page ----

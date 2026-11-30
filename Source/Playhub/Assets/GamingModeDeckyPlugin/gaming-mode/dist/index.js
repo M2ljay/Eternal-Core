@@ -29612,45 +29612,115 @@ let noteLine = (_key, line) => { try {
 }
 catch { /* No console. */ } };
 function setPowerMenuNotes(write) { noteLine = write; }
+// 3.3.15 (TV photo of the power menu over a ROM's page, 3.3.14): the menu still listed Suspend System, Change Account,
+// Sign Out, Minimize Steam, Exit Big Picture Mode and Cancel. It was not another variant: the snapshot notes of that
+// build show this same menu trimmed through the context-menu manager on Home and on game pages alike ("power menu
+// tokens: ?=kept, #Quit_Shutdown=shutdown, #Quit_Restart=restart, ..., ?=kept, ?=kept, ?=kept, ?=kept, #ExitSteam=steam";
+// Switch to Gaming Mode gone and Switch to Desktop Mode moved last, as the trim does). On this Steam build Suspend and
+// Steam's client items carry no localization token ("?"), and 3.3.13 left out only what it positively identified.
+// Vonn's decision (3.3.12, restated): the menu is Sleep, Restart, Turn off and Switch to Desktop Mode, nothing else,
+// Cancel included (B closes the menu). So the rule is an allow-list again, and an item without a token is placed by
+// where Steam puts it: Steam's power actions come first (Suspend, Turn Off, Restart), so an untokened item before the
+// first tokened power action is Suspend (also found by its handler or its English text), and one after them is one of
+// Steam's client items. Each kept row gets a small steel icon (core-power-icon), as the Steam menu's rows have.
+const POWER_ORDER = ["sleep", "restart", "shutdown"];
+const SLEEP_TEXT = /\b(suspend|sleep)\b/i;
+function textOf(node, depth = 0) {
+    if (depth > 6 || node === null || node === undefined || typeof node === "boolean")
+        return "";
+    if (typeof node === "string" || typeof node === "number")
+        return String(node);
+    if (Array.isArray(node))
+        return node.map(child => textOf(child, depth + 1)).join("");
+    return textOf(node?.props?.children, depth + 1);
+}
+// The icons: a moon, a circular arrow, the power symbol and a monitor (24 x 24, stroked in currentColor).
+const ICON_PATHS = {
+    sleep: ["M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"],
+    restart: ["M20 12a8 8 0 1 1-2.34-5.66", "M20 4v4h-4"],
+    shutdown: ["M12 3v8", "M6.3 6.3a8 8 0 1 0 11.4 0"],
+    desktop: ["M3 5h18v11H3z", "M9 20h6", "M12 16v4"],
+};
+function powerIcon(kind) {
+    const paths = ICON_PATHS[kind] ?? [];
+    return _global_SP_REACT.createElement("svg", { key: "icon", className: "core-power-icon", viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor",
+        strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, ...paths.map((d, index) => _global_SP_REACT.createElement("path", { key: String(index), d })));
+}
+function localized(token) {
+    if (typeof token !== "string" || !token)
+        return undefined;
+    try {
+        const manager = globalThis.LocalizationManager;
+        const text = manager?.LocalizeString?.(token);
+        return typeof text === "string" && text && text !== token ? text : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function powerRow(menuItem, key, kind, action, label) {
+    return _global_SP_REACT.createElement(menuItem, { key, onSelected: action, children: [powerIcon(kind), _global_SP_REACT.createElement("span", { key: "label", className: "core-power-label" }, label)] });
+}
 // One list of the menu's items, trimmed. `sleepLabel` names Steam's Suspend item; `separator` builds a separator when
 // the menu had none to reuse.
 function trimPowerItems(children, sleepLabel, menuItem, separator) {
     const items = flatItems(children);
-    const seen = items.map(item => `${tokenOf(item) || String(item?.key ?? "?")}=${powerNodeKind(item) ?? (isSeparator(item) ? "separator" : "kept")}`).join(", ");
+    const tokenedPower = (item) => { const kind = powerItemKind(tokenOf(item)); return kind === "sleep" || kind === "restart" || kind === "shutdown"; };
+    const firstPower = items.findIndex(tokenedPower);
+    const isCore = (item) => String(item?.key ?? "").startsWith("playhub-restart-");
+    // An item's kind on this menu: its token or handler first; without a token, its place (before Steam's power actions:
+    // Suspend; after them: Steam's client items) or its English text.
+    const kindOf = (item, index) => {
+        const known = powerNodeKind(item);
+        if (known || tokenOf(item) || isCore(item) || isSeparator(item))
+            return known;
+        if (SLEEP_TEXT.test(textOf(item)))
+            return "sleep";
+        if (firstPower >= 0 && index < firstPower && actionOf(item))
+            return "sleep";
+        return "steam";
+    };
+    const seen = items.map((item, index) => {
+        const name = tokenOf(item) || (isCore(item) ? String(item.key) : `?${textOf(item) ? `("${textOf(item).slice(0, 32)}")` : ""}`);
+        return `${name}=${kindOf(item, index) ?? (isSeparator(item) ? "separator" : isCore(item) ? "core" : "left out")}`;
+    }).join(", ");
     noteLine("power-menu", `[Core] power menu tokens: ${seen || "none"}`);
-    let desktop, firstSeparator, sleepDone = false;
-    const out = [];
-    for (const item of items) {
+    let desktop, firstSeparator;
+    const kept = new Map();
+    items.forEach((item, index) => {
         const key = String(item?.key ?? "");
         if (key === "playhub-restart-desktop") {
             desktop = item;
-            continue;
+            return;
         }
-        if (key === "playhub-restart-gaming" || key === "playhub-restart-separator")
-            continue;
+        if (isCore(item))
+            return;
         if (isSeparator(item)) {
             firstSeparator ?? (firstSeparator = item);
-            continue;
+            return;
         }
-        const kind = powerNodeKind(item);
-        if (kind === "steam")
-            continue;
-        if (kind === "sleep" && !sleepDone) {
-            sleepDone = true;
-            const action = actionOf(item);
+        const kind = kindOf(item, index);
+        if (!kind || kind === "steam" || kept.has(kind))
+            return;
+        const action = actionOf(item);
+        if (kind === "sleep") {
             // Renamed through DFL's MenuItem with Steam's own action; without an action Steam's item stays as it is.
-            out.push(action && menuItem && sleepLabel ? _global_SP_REACT.createElement(menuItem, { key: "core-power-sleep", onSelected: action, children: sleepLabel }) : item);
-            continue;
+            kept.set(kind, action && menuItem && sleepLabel ? powerRow(menuItem, "core-power-sleep", "sleep", action, sleepLabel) : item);
+            return;
         }
-        out.push(item);
-    }
+        const label = localized(tokenOf(item));
+        kept.set(kind, action && menuItem && label ? powerRow(menuItem, `core-power-${kind}`, kind, action, label) : item);
+    });
+    const out = POWER_ORDER.filter(kind => kept.has(kind)).map(kind => kept.get(kind));
     if (desktop) {
         const divider = firstSeparator ? _global_SP_REACT.cloneElement(firstSeparator, { key: "core-power-separator" }) : separator?.();
         if (divider)
             out.push(divider);
-        out.push(desktop);
+        const action = actionOf(desktop), label = textOf(desktop);
+        out.push(action && menuItem && label ? powerRow(menuItem, "playhub-restart-desktop", "desktop", action, label) : desktop);
     }
-    // Core UI styles this menu by the marker (a context menu holding it: black, the Starfield, Core's rows).
+    // Core UI styles this menu by the marker (a context menu holding it: Core's floating panel, Core's rows). Steam's
+    // Cancel, drawn by the menu itself after these items, is hidden by the same rule (coreUiStyles.ts, power-menu).
     out.push(_global_SP_REACT.createElement("div", { key: "core-power-marker", [POWER_MENU_MARKER]: "1", "aria-hidden": "true", style: { display: "none" } }));
     return out;
 }
@@ -59361,8 +59431,13 @@ function rules(mark) {
         { id: "menu-focus", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"]], css: s => {
                 const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
                 const item = s("mainmenu", "Item");
-                return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": C.gunmetal, "background-image": "none",
+                // 3.3.15 (TV photo of the Steam menu): the focused row raised (#2A2F36) with the crimson bar (was gunmetal, which
+                // the snapshot confirms it was drawing: the photo's light blue is the camera lifting dark greys), and while the menu
+                // is open the page behind it under the game pages' scrim (CORE_GAME_VIEW_STYLE.backdrop.scrim), drawn as the open
+                // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
+                return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, "background-image": "none",
                     "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", animation: "none", filter: "none", "border-radius": SQUARE })}}` +
+                    `${menu}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE$1}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
                     `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within) *{${imp({ color: C.white, "text-shadow": "none" })}}`;
             } },
         // The page you are on (Home's marker): crimson, not Steam's blue. 3.3.10: the item Steam marks Active (the page you
@@ -59505,12 +59580,24 @@ function rules(mark) {
                 // 3.3.15 (Home review I7): the panel is as tall as its rows (Steam sized it for its own taller rows, which left
                 // 48 px empty under Cancel); N6: every row steel, Destructive ones included, the focused one raised with the bar
                 // (a menu row brightens instead of lifting: the panel clips).
-                return `${panel}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", outline: `1px solid ${C.gunmetal}`, "outline-offset": "-1px",
+                // 3.3.15 (TV photo of the power menu, Vonn's 3.3.12 decision): a floating Core panel: gunmetal, the float radius (it
+                // floats), a gunmetal edge (never Steam's white), no Starfield; the "Power" title in Core's title style (white,
+                // bold, left-aligned); each row a small steel icon before its name. Steam's Cancel, which the menu draws after the
+                // items Core gives it, is not shown (B closes the menu): every row or separator after Core's marker, or after the
+                // box holding Core's rows. Only what comes after Core's list is hidden, never a row of it.
+                const separator = s("contextmenu", "ContextMenuSeparator");
+                const rows = [s("contextmenu", "contextMenuItem"), separator].filter(Boolean).join(",");
+                const marker = `[${CORE_POWER_MENU_ATTRIBUTE}]`;
+                const afterOurs = rows ? [`${panel} ${marker} ~ :is(${rows})`, `${panel} ${marker} ~ :is(${rows}) *`, `${panel} :has(> ${marker}) ~ :is(${rows})`, `${panel} :has(> ${marker}) ~ *`] : [];
+                return `${panel}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", border: `1px solid ${C.gunmetal}`, outline: "none",
                     "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-bottom": "8px" })}}` +
                     `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
                     `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
                         "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none", "border-radius": SQUARE })}}` +
-                    (headers.length ? `${headers.join(",")}{${imp({ color: C.steel })}}` : "");
+                    `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
+                    `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
+                    (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
+                    (headers.length ? `${headers.join(",")}{${imp({ color: C.white, "font-size": "16px", "font-weight": "700", "text-align": "left", "justify-content": "flex-start", "text-transform": "none", "letter-spacing": "0", padding: "12px 22px 8px" })}}` : "");
             } },
         // ---- Phase 2: Home (the Home board: more art, less chrome, black with stars behind the shelves). ----
         { id: "home-page", needs: [["gamepadui", "BasicHome"]], css: s => {
@@ -59883,8 +59970,17 @@ function rules(mark) {
         // Core's bar, whatever the class map found. The snapshot now records the page ("settings" surface) to confirm.
         { id: "settings-route", needs: [], css: () => {
                 const on = (sel) => `${ROOT} :where([data-core-route="settings"] ${sel})`;
+                // 3.3.15 (rest-of-pages review S1, TV photo of Settings > System: About's values one row below their labels, the
+                // 24-hour clock's switch below its text). The 47 px rows (the snapshot: System Settings, About, Steam) are Steam's
+                // inline fields whose control wraps under the label when the row is too narrow, and the row keeps its 47 px, so a
+                // wrapped value lands on the next row. Their label and control stay on one line: the label column shrinks (its
+                // text may wrap inside it), the control keeps its width at the right. Settings only.
+                const fieldRow = on(".DialogBody .DialogControlsSection > [class]:is(.Panel, .Focusable)");
                 const layers = [".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".DialogContentTransition", ".ModalPosition_Content", ".PagedSettingsDialog", ".PagedSettingsDialog_PageListColumn", ".PagedSettingsDialog_PageContent"];
                 return `${layers.map(on).join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` +
+                    `${fieldRow}{${imp({ "flex-wrap": "nowrap", "align-items": "center" })}}` +
+                    `${fieldRow} > :first-child:not(:last-child){${imp({ flex: "1 1 auto", "min-width": "0" })}}` +
+                    `${fieldRow} > :last-child:not(:first-child){${imp({ flex: "0 0 auto", width: "auto", "max-width": "60%", "margin-left": "auto", "margin-top": "0" })}}` +
                     `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
                     `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}`;
             } },
@@ -60232,6 +60328,9 @@ const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
 // headerInsetPx, the inset of Steam's header box that holds the logo (26 px on the TV, 3.3.14 snapshot).
 const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600, logoLeftPx: 38, headerInsetPx: 26 };
 // 3.3.15: equal to coreUiDom.ts's CORE_PALETTE_ATTRIBUTE / CORE_FLAT_ATTRIBUTE / CORE_INK_ATTRIBUTE (a test keeps them equal).
+// 3.3.15: the dark scrim over a page behind a floating panel or behind a game page's own art (equal to coreGameView.ts
+// CORE_GAME_VIEW_STYLE.backdrop.scrim; a test keeps them equal).
+const CORE_PAGE_SCRIM = "rgba(0,0,0,0.72)";
 const CORE_PAL_ATTRIBUTE = "data-core-pal";
 const CORE_FLAT_ATTR = "data-core-flat";
 const CORE_INK_ATTR = "data-core-ink";
@@ -60372,11 +60471,12 @@ const CORE_UI_HOSTS = [
     { id: "downloads", map: "downloads", key: "DownloadsPage", minArea: 0, page: true, viewport: true },
     // 3.3.12: the power menu (a context menu holding powerMenuPatch.ts's marker). Never nested: it floats over whatever
     // page is behind it, and inside a page host it would otherwise go clear.
-    { id: "power-menu", map: "contextmenu", key: "contextMenuContents", minArea: 0, when: POWER_MENU_HAS, alone: true },
+    // 3.3.15: the power menu is a floating gunmetal panel now (no Starfield host).
     { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
     { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
     // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
-    { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true },
+    // 3.3.15 (Assemble's request): never marked nested, so its full-page view always gets Core's animated Starfield.
+    { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true, alone: true },
 ];
 // A plugin host's selector: one or more plain class names, nothing else (no combinators, attributes or ids).
 const PLUGIN_HOST_SELECTOR = /^(\.[A-Za-z_][\w-]*)+$/;
@@ -60457,7 +60557,8 @@ function buildCoreUiCss(maps, options = {}) {
             fullHeight: !plugin && host.fullHeight === true, panel: !plugin && host.panel === true,
             page: host.page === true, source: plugin ? "plugin" : "steam", viewport: plugin || host.viewport === true,
             ...(!plugin && host.exclude ? { exclude: host.exclude } : {}),
-            ...(!plugin && host.alone ? { alone: true } : {}),
+            // 3.3.15: a plugin page may be alone too (Assemble's full page).
+            ...(host.alone ? { alone: true } : {}),
             ...(!plugin && host.below ? { below: resolveTemplate(maps, host.below, true) } : {}) });
     }
     // Black means starfield: every black surface above is a host. The runtime puts one canvas in each (the

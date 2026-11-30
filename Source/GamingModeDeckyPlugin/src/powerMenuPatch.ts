@@ -200,36 +200,97 @@ const isSeparator = (item: any) => !!item && typeof item === "object" && !tokenO
 let noteLine: (key: string, line: string) => void = (_key, line) => { try { console.info(line); } catch { /* No console. */ } };
 export function setPowerMenuNotes(write: (key: string, line: string) => void) { noteLine = write; }
 
+// 3.3.15 (TV photo of the power menu over a ROM's page, 3.3.14): the menu still listed Suspend System, Change Account,
+// Sign Out, Minimize Steam, Exit Big Picture Mode and Cancel. It was not another variant: the snapshot notes of that
+// build show this same menu trimmed through the context-menu manager on Home and on game pages alike ("power menu
+// tokens: ?=kept, #Quit_Shutdown=shutdown, #Quit_Restart=restart, ..., ?=kept, ?=kept, ?=kept, ?=kept, #ExitSteam=steam";
+// Switch to Gaming Mode gone and Switch to Desktop Mode moved last, as the trim does). On this Steam build Suspend and
+// Steam's client items carry no localization token ("?"), and 3.3.13 left out only what it positively identified.
+// Vonn's decision (3.3.12, restated): the menu is Sleep, Restart, Turn off and Switch to Desktop Mode, nothing else,
+// Cancel included (B closes the menu). So the rule is an allow-list again, and an item without a token is placed by
+// where Steam puts it: Steam's power actions come first (Suspend, Turn Off, Restart), so an untokened item before the
+// first tokened power action is Suspend (also found by its handler or its English text), and one after them is one of
+// Steam's client items. Each kept row gets a small steel icon (core-power-icon), as the Steam menu's rows have.
+export const POWER_ORDER: PowerItemKind[] = ["sleep", "restart", "shutdown"];
+const SLEEP_TEXT = /\b(suspend|sleep)\b/i;
+export function textOf(node: any, depth = 0): string {
+  if (depth > 6 || node === null || node === undefined || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(child => textOf(child, depth + 1)).join("");
+  return textOf(node?.props?.children, depth + 1);
+}
+// The icons: a moon, a circular arrow, the power symbol and a monitor (24 x 24, stroked in currentColor).
+const ICON_PATHS: Record<string, string[]> = {
+  sleep: ["M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"],
+  restart: ["M20 12a8 8 0 1 1-2.34-5.66", "M20 4v4h-4"],
+  shutdown: ["M12 3v8", "M6.3 6.3a8 8 0 1 0 11.4 0"],
+  desktop: ["M3 5h18v11H3z", "M9 20h6", "M12 16v4"],
+};
+export function powerIcon(kind: string): any {
+  const paths = ICON_PATHS[kind] ?? [];
+  return React.createElement("svg", { key: "icon", className: "core-power-icon", viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor",
+    strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, ...paths.map((d, index) => React.createElement("path", { key: String(index), d })));
+}
+function localized(token: unknown): string | undefined {
+  if (typeof token !== "string" || !token) return undefined;
+  try {
+    const manager = (globalThis as any).LocalizationManager;
+    const text = manager?.LocalizeString?.(token);
+    return typeof text === "string" && text && text !== token ? text : undefined;
+  } catch { return undefined; }
+}
+function powerRow(menuItem: any, key: string, kind: string, action: any, label: string): any {
+  return React.createElement(menuItem, { key, onSelected: action, children: [powerIcon(kind), React.createElement("span", { key: "label", className: "core-power-label" }, label)] });
+}
+
 // One list of the menu's items, trimmed. `sleepLabel` names Steam's Suspend item; `separator` builds a separator when
 // the menu had none to reuse.
 export function trimPowerItems(children: any, sleepLabel: string, menuItem?: any, separator?: () => any): any {
   const items = flatItems(children);
-  const seen = items.map(item => `${tokenOf(item) || String(item?.key ?? "?")}=${powerNodeKind(item) ?? (isSeparator(item) ? "separator" : "kept")}`).join(", ");
+  const tokenedPower = (item: any) => { const kind = powerItemKind(tokenOf(item)); return kind === "sleep" || kind === "restart" || kind === "shutdown"; };
+  const firstPower = items.findIndex(tokenedPower);
+  const isCore = (item: any) => String(item?.key ?? "").startsWith("playhub-restart-");
+  // An item's kind on this menu: its token or handler first; without a token, its place (before Steam's power actions:
+  // Suspend; after them: Steam's client items) or its English text.
+  const kindOf = (item: any, index: number): PowerItemKind | undefined => {
+    const known = powerNodeKind(item);
+    if (known || tokenOf(item) || isCore(item) || isSeparator(item)) return known;
+    if (SLEEP_TEXT.test(textOf(item))) return "sleep";
+    if (firstPower >= 0 && index < firstPower && actionOf(item)) return "sleep";
+    return "steam";
+  };
+  const seen = items.map((item, index) => {
+    const name = tokenOf(item) || (isCore(item) ? String(item.key) : `?${textOf(item) ? `("${textOf(item).slice(0, 32)}")` : ""}`);
+    return `${name}=${kindOf(item, index) ?? (isSeparator(item) ? "separator" : isCore(item) ? "core" : "left out")}`;
+  }).join(", ");
   noteLine("power-menu", `[Core] power menu tokens: ${seen || "none"}`);
-  let desktop: any, firstSeparator: any, sleepDone = false;
-  const out: any[] = [];
-  for (const item of items) {
+  let desktop: any, firstSeparator: any;
+  const kept = new Map<PowerItemKind, any>();
+  items.forEach((item, index) => {
     const key = String(item?.key ?? "");
-    if (key === "playhub-restart-desktop") { desktop = item; continue; }
-    if (key === "playhub-restart-gaming" || key === "playhub-restart-separator") continue;
-    if (isSeparator(item)) { firstSeparator ??= item; continue; }
-    const kind = powerNodeKind(item);
-    if (kind === "steam") continue;
-    if (kind === "sleep" && !sleepDone) {
-      sleepDone = true;
-      const action = actionOf(item);
+    if (key === "playhub-restart-desktop") { desktop = item; return; }
+    if (isCore(item)) return;
+    if (isSeparator(item)) { firstSeparator ??= item; return; }
+    const kind = kindOf(item, index);
+    if (!kind || kind === "steam" || kept.has(kind)) return;
+    const action = actionOf(item);
+    if (kind === "sleep") {
       // Renamed through DFL's MenuItem with Steam's own action; without an action Steam's item stays as it is.
-      out.push(action && menuItem && sleepLabel ? React.createElement(menuItem, { key: "core-power-sleep", onSelected: action, children: sleepLabel }) : item);
-      continue;
+      kept.set(kind, action && menuItem && sleepLabel ? powerRow(menuItem, "core-power-sleep", "sleep", action, sleepLabel) : item);
+      return;
     }
-    out.push(item);
-  }
+    const label = localized(tokenOf(item));
+    kept.set(kind, action && menuItem && label ? powerRow(menuItem, `core-power-${kind}`, kind, action, label) : item);
+  });
+  const out: any[] = POWER_ORDER.filter(kind => kept.has(kind)).map(kind => kept.get(kind));
   if (desktop) {
     const divider = firstSeparator ? React.cloneElement(firstSeparator, { key: "core-power-separator" }) : separator?.();
     if (divider) out.push(divider);
-    out.push(desktop);
+    const action = actionOf(desktop), label = textOf(desktop);
+    out.push(action && menuItem && label ? powerRow(menuItem, "playhub-restart-desktop", "desktop", action, label) : desktop);
   }
-  // Core UI styles this menu by the marker (a context menu holding it: black, the Starfield, Core's rows).
+  // Core UI styles this menu by the marker (a context menu holding it: Core's floating panel, Core's rows). Steam's
+  // Cancel, drawn by the menu itself after these items, is hidden by the same rule (coreUiStyles.ts, power-menu).
   out.push(React.createElement("div", { key: "core-power-marker", [POWER_MENU_MARKER]: "1", "aria-hidden": "true", style: { display: "none" } }));
   return out;
 }
