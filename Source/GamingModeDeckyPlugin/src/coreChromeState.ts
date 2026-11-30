@@ -27,6 +27,12 @@ export function routePage(path: unknown): string {
   if (/^\/decky\/settings(\/|$)/i.test(text)) return "decky-settings";
   // 3.3.15 (rest-of-pages review M3 to M5, D1 to D3): Steam's Media page (screenshots and recordings) and Downloads.
   if (/^\/(media|gamerecording|recordings?)(\/|$)/i.test(text)) return "media";
+  // 3.3.15 (in-game review I4, I5, I9): a game's Guides and Achievements pages, and Steam's account page.
+  if (/\/app\/\d+\/guides(\/|$)|^\/guides(\/|$)/i.test(text)) return "guides";
+  if (/\/app\/\d+\/achievements(\/|$)|^\/achievements(\/|$)/i.test(text)) return "achievements";
+  if (/^\/account(\/|$)/i.test(text)) return "account";
+  if (/^\/decky\/store(\/|$)/i.test(text)) return "decky-store";
+  if (/^\/nexus-mods(\/|$)/i.test(text)) return "forge";
   if (/^\/downloads(\/|$)/i.test(text)) return "downloads";
   return "";
 }

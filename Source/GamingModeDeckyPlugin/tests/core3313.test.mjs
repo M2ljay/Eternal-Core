@@ -386,7 +386,9 @@ test("21. a panel wrapper spanning the overlay is left as Steam draws it; Big Pi
 test("22. in a game the Steam menu's icon column keeps Steam's geometry; edges gunmetal; no stretched dot", () => {
   const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", ActiveDot: "_AD", NavigationColumn: "_NC", AppColumn: "_APC", mainMenuCloseDurationMS: "1" } }, {}).css;
   const ingame = part(css, "ingame-menu");
-  assert.match(ingame, /_NC\._NC:not\(#core-ui-boost\) \._MI\._MI:not\(#core-ui-boost\)\{padding-left:0 !important;padding-right:0 !important;justify-content:center/);
+  // 3.3.15 (I2): at Steam's own inset at the row's left (centred, the icon sat past the collapsed strip).
+  assert.match(ingame, /_NC\._NC:not\(#core-ui-boost\) \._MI\._MI:not\(#core-ui-boost\)\{padding-left:20px !important;padding-right:0 !important;justify-content:flex-start/);
+  assert.match(ingame, /_APC\._APC:not\(#core-ui-boost\)\{position:relative !important;z-index:\d+ !important;overflow:hidden/, "the game's column clips a focused row");
   assert.match(ingame, /_NC\._NC:not\(#core-ui-boost\) \._MIc\._MIc:not\(#core-ui-boost\)\{margin:0 !important\}/);
   assert.match(ingame, /border-color:#1A1D21 !important;outline-color:#1A1D21/);
   assert.match(part(css, "menu-active"), /display:none/);

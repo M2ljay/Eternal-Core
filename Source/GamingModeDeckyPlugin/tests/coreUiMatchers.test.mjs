@@ -154,7 +154,7 @@ test("the top bar's search: found through the header map and structure, transpar
   assert.match(part, /background-color:#1A1D21 !important;[^}]*border-radius:0 !important;box-shadow:none !important;[^}]*max-width:320px !important;color:#C9D1D9/);
   assert.match(part, /::placeholder\{color:#9AA4AE !important/);
   // 3.3.14: a short crimson underline under the field's start with focus, never the holder's width.
-  assert.match(part, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:2px !important;background-color:#D7263D/);
+  assert.match(part, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#D7263D/);
   assert.doesNotMatch(part, /#1a9fff|blur|drop-shadow/i);
 });
 

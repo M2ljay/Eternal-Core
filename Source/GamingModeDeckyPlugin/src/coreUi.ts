@@ -15,7 +15,7 @@ import {
   CORE_UI_LIVE_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
-  CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
+  CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
 import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
@@ -116,6 +116,8 @@ export function libraryEdge(rects: Array<{ left: number; width: number; height: 
 
 // 3.3.15: how many of a Steam game page's elements Core reads for its palette marks per pass (new ones only).
 export const GAME_PALETTE_PER_PASS = 300;
+// 3.3.15: the Steam pages without a class map that the palette reader repaints by their route (coreChromeState.ts routePage).
+export const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge"]);
 
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 export const HOME_BACKED_AFTER_PX = 4;
@@ -322,8 +324,10 @@ export function createCoreUi(deps: CoreUiDeps) {
   // frames, the cyan REC badge and duration) are read like a game page's sections (markGamePalette) while the page is
   // Media (data-core-page="media"): frames gunmetal, the badge crimson, the duration steel. The top bar and the footer
   // are never read.
+  // 3.3.15 (in-game review I4, I5, I9): Guides, Achievements and the account page are read the same way (Steam's panels
+  // gunmetal, its blue fills crimson, switches' blue rails crimson, its greys hint grey, rounded corners square).
   function markMediaPage(doc: Document, dom: CoreUiSheet["dom"]) {
-    if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== "media") return;
+    if (!READER_PAGES.has(String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE)))) return;
     try {
       const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
       markGamePalette(root, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.header, dom.footer].filter(Boolean).join(",") || undefined);
@@ -796,6 +800,10 @@ export function createCoreUi(deps: CoreUiDeps) {
     // 3.3.9: measured against the screen (the widest Steam window), not the document: Quick Access and the Steam menu
     // are windows of their own (855 and 240 px wide on the TV), and the panel fills its window.
     const width = Math.max(Number(doc.defaultView?.innerWidth) || 0, screenWidth);
+    // 3.3.15 (in-game review I3): while a game runs, the Quick Access panel is Steam's Menu alone (qamOverlayCss).
+    let running = false;
+    try { running = deps.running(); } catch { running = false; }
+    const qamMenu = running ? hosts.find(host => host.id === "qam")?.selector : undefined;
     for (const host of hosts) {
       let found: HTMLElement[] = [];
       try { found = Array.from(doc.querySelectorAll<HTMLElement>(host.selector)).slice(0, 8); } catch { found = []; }
@@ -808,6 +816,12 @@ export function createCoreUi(deps: CoreUiDeps) {
         try { nested = !host.alone && !!element.parentElement?.closest(any); } catch { nested = false; }
         if (!nested && host.panel && width > 0) {
           try { nested = element.getBoundingClientRect().width > width * PANEL_SHARE; } catch { nested = false; }
+        }
+        if (!nested && qamMenu && QAM_OVERLAY_HOSTS.includes(host.id)) {
+          try {
+            const menu = element.querySelector(qamMenu);
+            nested = !!menu && isQamOverlayWrapper(element.getBoundingClientRect().width, menu.getBoundingClientRect().width);
+          } catch { nested = false; }
         }
         if (nested) {
           const prior = surfaces.get(element);
@@ -1009,6 +1023,9 @@ export function createCoreUi(deps: CoreUiDeps) {
           // date uses to leave that header); there the weather reading leaves it too, and comes back with the game's end.
           const inGameHeader = IN_GAME_HEADER_TITLE.test(String(doc.title ?? ""));
           if (inGameHeader !== doc.documentElement.hasAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE, inGameHeader);
+          let gameRunning = false;
+          try { gameRunning = deps.running(); } catch { gameRunning = false; }
+          if (gameRunning !== doc.documentElement.hasAttribute(CORE_GAME_RUNNING_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_GAME_RUNNING_ATTRIBUTE, gameRunning);
           const page = routePage(read(() => deps.route?.()));
           if (page) { if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== page) doc.documentElement.setAttribute(CORE_PAGE_ATTRIBUTE, page); }
           else if (doc.documentElement.hasAttribute(CORE_PAGE_ATTRIBUTE)) doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
@@ -1111,6 +1128,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_MAIN_WINDOW_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_GAME_RUNNING_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_NET_OK_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_FALLBACK_ATTRIBUTE);

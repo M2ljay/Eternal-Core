@@ -243,7 +243,8 @@ test("4. the Settings guard no longer floods the snapshot's notes: one key per d
 test("5. Decky's own settings: black page, gunmetal square rows, raised with the crimson bar on focus, steel headers", () => {
   assert.equal(chrome.routePage("/routes/decky/settings/general"), "decky-settings");
   assert.equal(chrome.routePage("/decky/settings/plugins"), "decky-settings");
-  assert.equal(chrome.routePage("/routes/decky/store"), "", "Decky's store is not its settings");
+  // 3.3.15 (in-game review I9): Decky's store is a page of its own (a reader page), never its settings.
+  assert.equal(chrome.routePage("/routes/decky/store"), "decky-store", "Decky's store is not its settings");
   assert.equal(chrome.routePage("/routes/settings/system"), "", "Steam's Settings keep their own rules");
   assert.equal(chrome.CORE_PAGE_ATTRIBUTE, styles.CORE_PAGE_ATTRIBUTE);
   const sheet = fullSheet({ gamepaddialog: { Field: "_GF" }, mainmenu: { Menu: "_MM" } });
@@ -263,7 +264,7 @@ test("5. no light line under the top bar at rest: the search field's underline s
     const css = part(sheet.css, id);
     assert.ok(css, id);
     assert.doesNotMatch(css, /inset 0 -1px 0 #C9D1D9/, `${id}: no resting steel line`);
-    assert.match(css, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:2px !important;background-color:#D7263D !important;pointer-events:none !important;display:none !important\}/, `${id}: no line at rest`);
+    assert.match(css, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#D7263D !important;pointer-events:none !important;display:none !important\}/, `${id}: no line at rest`);
     assert.match(css, /:focus-within::after[^{]*\{display:block !important\}/, `${id}: a short crimson underline with focus`);
     assert.doesNotMatch(css, /inset 0 -2px 0 #D7263D/, `${id}: never the full width`);
   }

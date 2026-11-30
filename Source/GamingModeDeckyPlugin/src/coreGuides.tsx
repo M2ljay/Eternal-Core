@@ -1,0 +1,63 @@
+import { DFL, SP_REACT as React, routerHook } from "./decky";
+import { openWalkthrough } from "./coreGamePage";
+
+// Eternal Core 3.3.15 (in-game review I4; 3.3.13 item 24, owed): a "Walkthrough on YouTube" button on a game's Guides
+// page. Steam's Guides page is patched through its route (Decky's routerHook.addPatch); the page itself is left as it
+// is and the button floats at its top right, in Core's look, as a gamepad-focusable Focusable. The route path differs
+// between Steam builds and was never captured in a snapshot, so each known form is patched (a path Steam does not use
+// is never rendered). The game is the route's own app id, else the game running (Guides from the in-game menu); its
+// title comes from Steam's app store; only the title goes into the URL (walkthroughUrl, coreGameView.ts).
+const { Focusable, DialogButton } = DFL as any;
+
+export const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
+export const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
+
+const WORDS: Record<string, string> = {
+  en: "Walkthrough on YouTube", it: "Guida su YouTube", es: "Guía en YouTube", fr: "Soluce sur YouTube", de: "Komplettlösung auf YouTube",
+  pt: "Detonado no YouTube", ru: "Прохождение на YouTube", uk: "Проходження на YouTube", zh: "YouTube 攻略", ja: "YouTube で攻略",
+  ko: "YouTube 공략", hi: "YouTube पर वॉकथ्रू",
+};
+export function walkthroughLabel(locale: string): string {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return WORDS[language === "ua" ? "uk" : language] ?? WORDS.en;
+}
+
+// The game a Guides page is for: the route's app id, else the running game.
+export function guidesAppId(params: any, running: unknown): number | undefined {
+  const fromRoute = Number(params?.appid);
+  if (Number.isInteger(fromRoute) && fromRoute > 0) return fromRoute;
+  const live = Number(running);
+  return Number.isInteger(live) && live > 0 ? live : undefined;
+}
+
+function appTitle(appId: number | undefined): string {
+  if (!appId) return "";
+  try { return String((globalThis as any).appStore?.GetAppOverviewByAppID?.(appId)?.display_name ?? "").trim(); } catch { return ""; }
+}
+
+function WalkthroughButton({ locale }: { locale: () => string }) {
+  let params: any;
+  try { params = (DFL as any).useParams?.(); } catch { params = undefined; }
+  const running = (globalThis as any).SteamUIStore?.MainRunningAppID;
+  const title = appTitle(guidesAppId(params, running));
+  if (!title) return null;
+  return (
+    <Focusable className={GUIDES_BUTTON_CLASS} style={{ position: "absolute", top: 12, right: 38, zIndex: 20 }}>
+      <DialogButton onClick={() => openWalkthrough(title)} style={{ minWidth: 0, width: "auto", padding: "0 16px" }}>{walkthroughLabel(locale())}</DialogButton>
+    </Focusable>
+  );
+}
+
+export function installGuidesWalkthrough(locale: () => string): () => void {
+  const patches: Array<[string, any]> = [];
+  for (const path of GUIDES_ROUTES) {
+    try {
+      const patch = routerHook?.addPatch?.(path, (props: any) => ({
+        ...props,
+        children: <>{props.children}<WalkthroughButton locale={locale} /></>,
+      }));
+      if (patch) patches.push([path, patch]);
+    } catch { /* That route form is not patched. */ }
+  }
+  return () => { for (const [path, patch] of patches.splice(0)) { try { routerHook?.removePatch?.(path, patch); } catch { /* Gone. */ } } };
+}

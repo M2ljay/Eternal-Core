@@ -69,6 +69,7 @@ function fixture(failing, runtime = {}) {
     // 3.3.15: the Settings update line and the toast filter.
     './coreSteamSettingsGuard':{setCoreUpdateLine:noop},
     './coreToastFilter':{installToastFilter:()=>noop},
+    './coreGuides':{installGuidesWalkthrough:()=>noop},
     './jarvisRuntime':{createJarvisRuntime:()=>({press:noop,release:noop,cancel:async()=>{},subscribe:()=>noop,snapshot:()=>({listening:null,working:false})})},
     './JarvisSection':{JarvisSection:noop,JarvisPage:noop,JarvisTab:noop,JarvisOrbIcon:noop,setJarvisRuntime:noop,setJarvisPresence:noop,JARVIS_ROUTE:'/core-jarvis'},
     './jarvisPresence':jarvisPresence,

@@ -2483,6 +2483,37 @@ default is repainted.
   (depth 4, at most 300 nodes, no text, no form elements, no images). `snapshot.store.pages`.
 - **Snapshot surfaces.** `toggle`, `settings-row` (Settings' rows, inside), `downloads`, `media`.
 
+### In-game review (approved)
+
+Evidence: snapshots 2026-11-29 22:50 to 22:55 (a game running: the SP Overlay and the `_uid8` windows). The
+Collector's items (C1 to C4) are theirs.
+
+- **I1 (Quick Access title).** Steam's title strip is sticky (z-index 5) and was clear, so a plugin page scrolled under
+  it and its text sat over the plugin's name. It is black now, the panel's own black.
+- **I2 (in-game Steam menu icons).** Steam collapses the icon column by showing only the left strip of its full-width
+  rows; Core centred the icons in the full width, past the strip, where the game's column covered them. The icons sit at
+  the row's left, 20 px in (`INGAME_ICON_INSET_PX`), and the game's column clips its own rows.
+- **I3 (Quick Access over a game).** While a game runs (`data-core-game-running` on every Steam document, from
+  `MainRunningAppID`), Quick Access is an overlay: only the panel (Steam's Menu) is black with the Starfield; the
+  window's wrappers around it (Container, QuickAccessMenu), when wider than the panel by more than 24 px, are marked
+  nested and the outermost dims the game behind at `rgba(0,0,0,0.5)`. Outside a game Quick Access is as before.
+- **I4 (Guides).** Guide rows are read like a game page's sections; an embedded player stays inside its row (clipped,
+  never wider than it). A "Walkthrough on YouTube" button (Core's look, gamepad-focusable) floats at the page's top right:
+  the route's game, else the game running; only its title goes into the YouTube search. Steam's Guides route was never
+  captured, so each known form is patched (`coreGuides.tsx`, `GUIDES_ROUTES`).
+- **I5, I9 (Achievements, account, Decky's store, Forge's pages).** Read like Media (`READER_PAGES`): Steam's panels
+  gunmetal, its switches and accents Core's.
+- **I6 (controller layout).** The layout's label chips gunmetal, "Controller settings" raised, focused brighter with the
+  crimson bar.
+- **I7 (search).** A result without art is a gunmetal tile with its title in steel; the category row in Core's tab style,
+  without its counts (approved, the same as the Library's tabs).
+- **Search field focus (approved).** The top bar's search (Home, the Library) and the search page's field: idle gunmetal
+  with no line; focused (the `<input>` takes the gamepad's focus) raised `#3A4048`, white text, and the 3 px crimson
+  underline under the field's start. Focused never looks like idle.
+- **I8 (on-screen keyboard).** Steam's layout kept; the board black, keys gunmetal, square, steel; a focused or pressed
+  key raised with a 3 px crimson bar along its bottom.
+- **M1/M2.** No live Media error: the screenshot was an old one. Nothing changed.
+
 ### The game view contract
 
 `window[Symbol.for("core.gameView")]` is version 2 (every version 1 field stays, for The Collector win.38). New:
@@ -2552,3 +2583,13 @@ outline).
 21. Media: a focused tile lifts with the crimson bar, no white ring; REC badges raised with steel durations; the last row
     fades out above the hints.
 22. Save a snapshot with the store open on a game's page: `store.pages` names it, `gamepadMode` true.
+23. In a game, open Quick Access: the game visible and dimmed beside the black panel with its stars; the panel's width
+    as at Home. Close the game: Quick Access as before.
+24. Quick Access > Forge or The Collector, scrolled: the page passes behind a black title strip.
+25. In-game Steam menu: every icon whole in the collapsed column, with a row of the game's panel focused too.
+26. A game's Guides: guide rows gunmetal, embedded players inside their rows; "Walkthrough on YouTube" at the top right
+    opens a YouTube search for the game.
+27. Achievements, the account page, Decky's store, Forge's pages: no Steam blue panels; switches crimson.
+28. Search: art-less results gunmetal with the title; the category row without counts. The search field on Home, the
+    Library and the search page: idle gunmetal; focused clearly brighter with the crimson underline.
+29. On-screen keyboard: square gunmetal keys; the focused key brighter with a crimson bar.
