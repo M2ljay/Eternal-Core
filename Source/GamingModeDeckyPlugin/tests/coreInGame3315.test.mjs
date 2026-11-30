@@ -173,3 +173,16 @@ test("K2: Quick Access never takes more width than is on screen", () => {
   assert.equal(rail.qamVisibleOrDefault(undefined, 855), 348);
   assert.equal(rail.measureQamVisible({ placeholderLeft: 968, hostWidth: 1348, screenX: 1000, screenWidth: 1348, full: 855 }), 348);
 });
+
+test("N2: a console's collection page shows no count and fades its last row into the footer's band", () => {
+  const page = source("coreCollectionPage.tsx");
+  assert.doesNotMatch(page, /core-collection-count/);
+  assert.match(page, /<div className="core-collection-fade" aria-hidden="true" \/>/);
+  assert.match(page, /COLLECTION_FADE = \{ footerPx: 41, fadePx: 48 \}/);
+  assert.equal(styles.CORE_BACKING.footerPx, 41); assert.equal(styles.CORE_BACKING.footerFadePx, 48);
+});
+
+test("K3: the Downloads line clears the top bar", () => {
+  const css = part(fullSheet({ downloads: { DownloadsPage: "_DP", SectionItem: "_SI", SectionTitle: "_ST", TopSection: "_TS" } }).css, "downloads-page");
+  assert.match(css, /_TS\._TS:not\(#core-ui-boost\)\[data-core-downloads-idle\]\{[^}]*padding:56px 38px 12px/);
+});

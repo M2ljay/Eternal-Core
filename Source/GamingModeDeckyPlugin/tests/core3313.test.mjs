@@ -246,6 +246,18 @@ test("7. only positively identified items go; Suspend is found by its handler an
   assert.match(lines[0], /^\[Core\] power menu tokens: .*#Quit_Restart=restart.*#Quit_RestartSteam=steam.*#Something_New=left out/);
 });
 
+test("7b (3.3.15, K6). the rows say Sleep, Restart and Turn off (Core's words, not Restart System / Turn Off System)", () => {
+  const power = load("powerMenuPatch.ts");
+  const item = (token) => fakeReact.createElement("PowerItem", { strDisplayNameLocToken: token, onSelected: () => token });
+  const suspend = fakeReact.createElement("PowerItem", { onSelected: function () { return SteamClient.System.SuspendPC(); } });
+  const out = power.trimPowerItems([suspend, item("#Quit_Restart"), item("#Quit_Shutdown")], { sleep: "Sleep", restart: "Restart", shutdown: "Turn off" }, fakeDfl.MenuItem);
+  const label = entry => Array.isArray(entry.props.children) ? entry.props.children[1].props.children : entry.props.children;
+  assert.equal(JSON.stringify(out.slice(0, 3).map(label)), JSON.stringify(["Sleep", "Restart", "Turn off"]));
+  assert.equal(out[2].props.onSelected(), "#Quit_Shutdown", "Steam's own action");
+  assert.match(source("index.tsx"), /restart: coreQamCopy\(currentLocale\)\.restart, shutdown: coreQamCopy\(currentLocale\)\.turnOff/);
+  assert.equal(load("coreQamLocale.ts").coreQamCopy("en").turnOff, "Turn off");
+});
+
 // ---- 8. A console's own page ----
 
 test("8. a console opens Core's collection page while TabMaster replaces the Library's tabs, else Steam's", () => {

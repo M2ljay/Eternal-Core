@@ -29676,9 +29676,8 @@ function localized(token) {
 function powerRow(menuItem, key, kind, action, label) {
     return _global_SP_REACT.createElement(menuItem, { key, onSelected: action, children: [powerIcon(kind), _global_SP_REACT.createElement("span", { key: "label", className: "core-power-label" }, label)] });
 }
-// One list of the menu's items, trimmed. `sleepLabel` names Steam's Suspend item; `separator` builds a separator when
-// the menu had none to reuse.
 function trimPowerItems(children, sleepLabel, menuItem, separator) {
+    const names = typeof sleepLabel === "string" ? { sleep: sleepLabel } : sleepLabel;
     const items = flatItems(children);
     const tokenedPower = (item) => { const kind = powerItemKind(tokenOf(item)); return kind === "sleep" || kind === "restart" || kind === "shutdown"; };
     const firstPower = items.findIndex(tokenedPower);
@@ -29720,10 +29719,10 @@ function trimPowerItems(children, sleepLabel, menuItem, separator) {
         const action = actionOf(item);
         if (kind === "sleep") {
             // Renamed through DFL's MenuItem with Steam's own action; without an action Steam's item stays as it is.
-            kept.set(kind, action && menuItem && sleepLabel ? powerRow(menuItem, "core-power-sleep", "sleep", action, sleepLabel) : item);
+            kept.set(kind, action && menuItem && names.sleep ? powerRow(menuItem, "core-power-sleep", "sleep", action, names.sleep) : item);
             return;
         }
-        const label = localized(tokenOf(item));
+        const label = (kind === "restart" ? names.restart : names.shutdown) || localized(tokenOf(item));
         kept.set(kind, action && menuItem && label ? powerRow(menuItem, `core-power-${kind}`, kind, action, label) : item);
     });
     const out = POWER_ORDER.filter(kind => kept.has(kind)).map(kind => kept.get(kind));
@@ -58512,7 +58511,7 @@ function MsiChargeLimit({ locale }) {
 // English.
 const en$9 = {
     quick: "Quick", alwaysOpen: "always open", display: "Display", sound: "Sound", performance: "Performance", power: "Power",
-    sleep: "Sleep", restart: "Restart", shutDown: "Shut down", displayGraphics: "Display & graphics", controller: "Controller",
+    sleep: "Sleep", restart: "Restart", shutDown: "Shut down", turnOff: "Turn off", displayGraphics: "Display & graphics", controller: "Controller",
     downloads: "Downloads", look: "Look", system: "System", stores: "Stores", shortcuts: "Shortcuts",
     fullPanels: "Full-height Steam menu and Quick Access", fullPanelsHint: "Experimental: the two panels cover the top bar and the footer. Turn off if a panel looks wrong.",
     storeTheme: "Store theme", storeThemeHint: "Experimental: Core's colours on Steam store pages (home, games, search, wishlist, sales). Cart, checkout, sign-in and account pages always stay Valve's.",
@@ -58521,19 +58520,19 @@ const en$9 = {
     menuInput: "Back buttons and trackpads in menus", menuInputHint: "Experimental. Outside games, L4 is A, R4 is B and the trackpads move the pointer. Games keep their own controls.",
 };
 const copies$1 = {
-    it: { storeTheme: "Tema dello store", storeThemeHint: "Sperimentale: i colori di Core nelle pagine dello store di Steam (home, giochi, ricerca, lista dei desideri, saldi). Carrello, pagamento, accesso e account restano sempre di Valve.", displayPerformance: "Schermo e prestazioni", performanceProfile: "Profilo prestazioni", gameGraphics: "Grafica di questo gioco", voice: "Voce", homeAssistant: "Home Assistant", steamUpdates: "Aggiornamenti di Steam", quick: "Rapide", alwaysOpen: "sempre aperto", display: "Schermo", sound: "Audio", performance: "Prestazioni", power: "Alimentazione",
+    it: { turnOff: "Spegni", storeTheme: "Tema dello store", storeThemeHint: "Sperimentale: i colori di Core nelle pagine dello store di Steam (home, giochi, ricerca, lista dei desideri, saldi). Carrello, pagamento, accesso e account restano sempre di Valve.", displayPerformance: "Schermo e prestazioni", performanceProfile: "Profilo prestazioni", gameGraphics: "Grafica di questo gioco", voice: "Voce", homeAssistant: "Home Assistant", steamUpdates: "Aggiornamenti di Steam", quick: "Rapide", alwaysOpen: "sempre aperto", display: "Schermo", sound: "Audio", performance: "Prestazioni", power: "Alimentazione",
         sleep: "Sospendi", restart: "Riavvia", shutDown: "Spegni", displayGraphics: "Schermo e grafica", controller: "Controller",
         downloads: "Download", look: "Aspetto", system: "Sistema", stores: "Store", shortcuts: "Scorciatoie", menuInput: "Tasti posteriori e trackpad nei menu", menuInputHint: "Fuori dai giochi L4 è A, R4 è B e i trackpad muovono il puntatore. I giochi mantengono i propri comandi." },
-    es: { storeTheme: "Tema de la tienda", storeThemeHint: "Experimental: los colores de Core en la tienda de Steam (inicio, juegos, búsqueda, lista de deseados, ofertas). Carrito, pago, inicio de sesión y cuenta siguen siendo de Valve.", displayPerformance: "Pantalla y rendimiento", performanceProfile: "Perfil de rendimiento", gameGraphics: "Gráficos de este juego", voice: "Voz", homeAssistant: "Home Assistant", steamUpdates: "Actualizaciones de Steam", quick: "Rápido", alwaysOpen: "siempre abierto", display: "Pantalla", sound: "Sonido", performance: "Rendimiento", power: "Energía",
+    es: { turnOff: "Apagar", storeTheme: "Tema de la tienda", storeThemeHint: "Experimental: los colores de Core en la tienda de Steam (inicio, juegos, búsqueda, lista de deseados, ofertas). Carrito, pago, inicio de sesión y cuenta siguen siendo de Valve.", displayPerformance: "Pantalla y rendimiento", performanceProfile: "Perfil de rendimiento", gameGraphics: "Gráficos de este juego", voice: "Voz", homeAssistant: "Home Assistant", steamUpdates: "Actualizaciones de Steam", quick: "Rápido", alwaysOpen: "siempre abierto", display: "Pantalla", sound: "Sonido", performance: "Rendimiento", power: "Energía",
         sleep: "Suspender", restart: "Reiniciar", shutDown: "Apagar", displayGraphics: "Pantalla y gráficos", controller: "Mando",
         downloads: "Descargas", look: "Aspecto", system: "Sistema", stores: "Tiendas", shortcuts: "Atajos", menuInput: "Botones traseros y paneles táctiles en los menús", menuInputHint: "Fuera de los juegos, L4 es A, R4 es B y los paneles mueven el puntero. Los juegos conservan sus controles." },
-    fr: { storeTheme: "Thème de la boutique", storeThemeHint: "Expérimental : les couleurs de Core sur la boutique Steam (accueil, jeux, recherche, liste de souhaits, soldes). Panier, paiement, connexion et compte restent ceux de Valve.", displayPerformance: "Affichage et performances", performanceProfile: "Profil de performances", gameGraphics: "Graphismes de ce jeu", voice: "Voix", homeAssistant: "Home Assistant", steamUpdates: "Mises à jour de Steam", quick: "Rapide", alwaysOpen: "toujours ouvert", display: "Affichage", sound: "Son", performance: "Performances", power: "Alimentation",
+    fr: { turnOff: "Éteindre", storeTheme: "Thème de la boutique", storeThemeHint: "Expérimental : les couleurs de Core sur la boutique Steam (accueil, jeux, recherche, liste de souhaits, soldes). Panier, paiement, connexion et compte restent ceux de Valve.", displayPerformance: "Affichage et performances", performanceProfile: "Profil de performances", gameGraphics: "Graphismes de ce jeu", voice: "Voix", homeAssistant: "Home Assistant", steamUpdates: "Mises à jour de Steam", quick: "Rapide", alwaysOpen: "toujours ouvert", display: "Affichage", sound: "Son", performance: "Performances", power: "Alimentation",
         sleep: "Veille", restart: "Redémarrer", shutDown: "Éteindre", displayGraphics: "Affichage et graphismes", controller: "Manette",
         downloads: "Téléchargements", look: "Apparence", system: "Système", stores: "Boutiques", shortcuts: "Raccourcis", menuInput: "Boutons arrière et pavés tactiles dans les menus", menuInputHint: "Hors des jeux, L4 est A, R4 est B et les pavés déplacent le pointeur. Les jeux gardent leurs commandes." },
-    de: { storeTheme: "Store-Design", storeThemeHint: "Experimentell: Cores Farben im Steam-Shop (Start, Spiele, Suche, Wunschliste, Angebote). Warenkorb, Kasse, Anmeldung und Konto bleiben immer von Valve.", displayPerformance: "Anzeige und Leistung", performanceProfile: "Leistungsprofil", gameGraphics: "Grafik dieses Spiels", voice: "Sprache", homeAssistant: "Home Assistant", steamUpdates: "Steam-Updates", quick: "Schnell", alwaysOpen: "immer offen", display: "Anzeige", sound: "Ton", performance: "Leistung", power: "Energie",
+    de: { turnOff: "Ausschalten", storeTheme: "Store-Design", storeThemeHint: "Experimentell: Cores Farben im Steam-Shop (Start, Spiele, Suche, Wunschliste, Angebote). Warenkorb, Kasse, Anmeldung und Konto bleiben immer von Valve.", displayPerformance: "Anzeige und Leistung", performanceProfile: "Leistungsprofil", gameGraphics: "Grafik dieses Spiels", voice: "Sprache", homeAssistant: "Home Assistant", steamUpdates: "Steam-Updates", quick: "Schnell", alwaysOpen: "immer offen", display: "Anzeige", sound: "Ton", performance: "Leistung", power: "Energie",
         sleep: "Ruhezustand", restart: "Neu starten", shutDown: "Herunterfahren", displayGraphics: "Anzeige und Grafik", controller: "Controller",
         downloads: "Downloads", look: "Aussehen", system: "System", stores: "Stores", shortcuts: "Kurzbefehle", menuInput: "Rücktasten und Trackpads in Menüs", menuInputHint: "Außerhalb von Spielen ist L4 A, R4 B und die Trackpads bewegen den Zeiger. Spiele behalten ihre Steuerung." },
-    pt: { storeTheme: "Tema da loja", storeThemeHint: "Experimental: as cores do Core na loja Steam (início, jogos, busca, lista de desejos, promoções). Carrinho, pagamento, login e conta continuam da Valve.", displayPerformance: "Tela e desempenho", performanceProfile: "Perfil de desempenho", gameGraphics: "Gráficos deste jogo", voice: "Voz", homeAssistant: "Home Assistant", steamUpdates: "Atualizações do Steam", quick: "Rápido", alwaysOpen: "sempre aberto", display: "Tela", sound: "Som", performance: "Desempenho", power: "Energia",
+    pt: { turnOff: "Desligar", storeTheme: "Tema da loja", storeThemeHint: "Experimental: as cores do Core na loja Steam (início, jogos, busca, lista de desejos, promoções). Carrinho, pagamento, login e conta continuam da Valve.", displayPerformance: "Tela e desempenho", performanceProfile: "Perfil de desempenho", gameGraphics: "Gráficos deste jogo", voice: "Voz", homeAssistant: "Home Assistant", steamUpdates: "Atualizações do Steam", quick: "Rápido", alwaysOpen: "sempre aberto", display: "Tela", sound: "Som", performance: "Desempenho", power: "Energia",
         sleep: "Suspender", restart: "Reiniciar", shutDown: "Desligar", displayGraphics: "Tela e gráficos", controller: "Controle",
         downloads: "Downloads", look: "Aparência", system: "Sistema", stores: "Lojas", shortcuts: "Atalhos", menuInput: "Botões traseiros e trackpads nos menus", menuInputHint: "Fora dos jogos, L4 é A, R4 é B e os trackpads movem o ponteiro. Os jogos mantêm seus controles." },
 };
@@ -59201,6 +59200,8 @@ const CORE_UI_TARGETS = {
     settingsRow: ['html[data-core-route="settings"] .DialogControlsSection > [class]'],
     downloadsPage: ["{downloads.DownloadsPage}"],
     mediaPage: ['html[data-core-page="media"] [data-react-nav-root]'],
+    // 3.3.15 (K5): Media's tiles, one by one (the page's own tree runs out of nodes before the grid).
+    mediaTile: ['html[data-core-page="media"] .Focusable:has(img)'],
     settingsPage: ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}", "{settings.PagedSettingsDialog_PageListColumn}"],
     // 3.3.13 (item 17): Steam's controller configurator, for the snapshot (overlay-configurator styles it when its maps are found).
     configurator: ["{configurator.ControllerConfiguratorMain}", "{overlay.ControllerConfiguratorWrapper}", "{configsummary.ControllerConfiguratorSummary}"],
@@ -60258,7 +60259,9 @@ function rules(mark) {
                     // line (coreDownloads.ts); D2 a queued or scheduled row on one line (name and size, then the date and its icon at
                     // the right, the size on Core's small text, not Steam's tiny one); D3 "Auto-updates enabled" clear of the
                     // divider and of the right edge (its own black ground over the rule, the page's 38 px margin, never cut).
-                    (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: "16px 38px 8px" })}}` +
+                    // 3.3.15 (K3, TV 000121: the line sat at the very top left, under the top bar): the page starts at the screen's
+                    // top, so the line clears the bar (CORE_BACKING.barPx) before its own 16 px.
+                    (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: `${CORE_BACKING.barPx + 16}px 38px 12px` })}}` +
                         `${d("TopSection")}[data-core-downloads-idle] > :not(.core-downloads-line){${imp({ display: "none" })}}` +
                         `${d("TopSection")} .core-downloads-line{${imp({ display: "block", color: C.steel, "font-size": "16px", "line-height": "24px" })}}` : "") +
                     (d("SectionItemContent") ? `${d("SectionItemContent")}{${imp({ display: "flex", "flex-wrap": "nowrap", "align-items": "center" })}}` : "") +
@@ -61004,6 +61007,8 @@ const SNAPSHOT_SURFACES = [
     { id: "settings-row", targets: ["settingsRow"], labels: true, multi: 12 },
     { id: "downloads", targets: ["downloadsPage"], labels: true },
     { id: "media", targets: ["mediaPage"], labels: false },
+    // 3.3.15 (K5: Media's tiles still Steam's grey frames and blue REC badges): the tiles themselves, with their ancestors.
+    { id: "media-tile", targets: ["mediaTile"], labels: false, multi: 4 },
     // 3.3.15 (N1): a pop-up toast with its ancestors (which window, which corner, what places it), recorded when it shows.
     { id: "toast", targets: ["toast"], labels: true },
 ];
@@ -74864,12 +74869,16 @@ function publicClassMaps(maps) {
 
 const { Focusable: Focusable$1, Navigation: Navigation$1 } = CompatUI;
 const host = () => window;
+// 3.3.15 (N2, TV 000455 / 000505): no game count under the name (Vonn's choice, as the Library's tabs); the bottom row
+// fades into a black band behind the footer's hints, the Library's band (coreUiStyles.ts CORE_BACKING: 41 px footer, a
+// 48 px fade above it), instead of running under the hints.
+const COLLECTION_FADE = { footerPx: 41, fadePx: 48 };
 const css = `
 .core-collection{position:relative;height:100vh;box-sizing:border-box;background:#000;color:#C9D1D9;overflow:hidden}
 .core-collection>canvas{position:absolute;inset:0;z-index:0}
 .core-collection-scroll{position:absolute;inset:0;z-index:1;overflow-x:hidden;overflow-y:auto;box-sizing:border-box;padding:72px 3.33vw 96px;scroll-padding:72px 0 96px}
 .core-collection-head{position:relative;z-index:1;margin:0 0 20px;font-size:28px;font-weight:700;color:#FFFFFF}
-.core-collection-count{position:relative;z-index:1;margin:-12px 0 20px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
+.core-collection-fade{position:absolute;left:0;right:0;bottom:0;height:${COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx}px;z-index:2;pointer-events:none;background:#000;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 ${Math.round(COLLECTION_FADE.fadePx / (COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx) * 100)}%);mask-image:linear-gradient(180deg,transparent 0%,#000 ${Math.round(COLLECTION_FADE.fadePx / (COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx) * 100)}%)}
 .core-collection-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
 .core-collection .core-ctile{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);outline:none;box-shadow:none;transition:translate .15s ease-out}
 .core-collection .core-ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -74916,9 +74925,9 @@ function CoreCollectionPage(props) {
     // scroll container (one screen tall, the stars fixed behind it), so Steam scrolls it and Core's first / last row
     // reveal its top and bottom (coreUi.ts, CORE_SCROLL_AREAS). It used to grow past the screen inside Steam's clipped
     // page, where only a focused tile's scroll-into-view moved it and the header above the first row never came back.
-    return SP_JSX.jsxs("div", { className: "core-collection", "data-core-collection": id, children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("div", { className: "core-collection-scroll", children: [SP_JSX.jsx("div", { className: "core-collection-head", children: data?.name || id }), SP_JSX.jsx("div", { className: "core-collection-count", children: games.length }), games.length
+    return SP_JSX.jsxs("div", { className: "core-collection", "data-core-collection": id, children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("div", { className: "core-collection-scroll", children: [SP_JSX.jsx("div", { className: "core-collection-head", children: data?.name || id }), games.length
                         ? SP_JSX.jsx(Focusable$1, { className: "core-collection-grid", "flow-children": "grid", children: games.map((game, index) => SP_JSX.jsx(Tile, { appid: game.appid, name: game.name, autoFocus: index === 0 }, game.appid)) })
-                        : SP_JSX.jsx("div", { className: "core-collection-empty", children: "\u2014" })] })] });
+                        : SP_JSX.jsx("div", { className: "core-collection-empty", children: "\u2014" })] }), SP_JSX.jsx("div", { className: "core-collection-fade", "aria-hidden": "true" })] });
 }
 
 // Eternal Core 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again.
@@ -76840,7 +76849,8 @@ var index = definePlugin(() => {
                 title: SP_JSX.jsx("div", { style: { paddingInline: 16, boxSizing: "border-box", fontSize: 22, fontWeight: 700, textAlign: "left" }, children: "Jarvis" }) }] });
     const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(() => ({ gaming: t().switchGaming, desktop: t().switchDesktop }), (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }), 
     // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
-    () => (coreUiSetting.get() ? coreQamCopy(currentLocale).sleep : undefined)));
+    // 3.3.15 (K6): Restart and Turn off, Core's approved words.
+    () => (coreUiSetting.get() ? { sleep: coreQamCopy(currentLocale).sleep, restart: coreQamCopy(currentLocale).restart, shutdown: coreQamCopy(currentLocale).turnOff } : undefined)));
     const hapticRevision = getNavigationHapticsRevision();
     void hapticSettingsWrite.catch(() => { }).then(() => readSettings()).then((settings) => {
         if (settings && hapticRevision === getNavigationHapticsRevision())

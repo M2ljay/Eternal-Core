@@ -2756,3 +2756,20 @@ cluster stays at the right (the left of Home's bar is the page switcher), elsewh
 10. Home > Achievements: covers clean; "RA" or the Steam glyph in a small chip before "68 left · 10%" and before each
     recent unlock's game.
 
+### K3, K5, K6, N2
+
+- **K3 (Downloads line under the top bar).** The page starts at the screen's top (snapshot 000121: its top area at
+  y 0, the line at y 16), so the idle line's area now clears the bar: 56 px above it (40 + 16).
+- **K5 (Media tiles still grey with blue REC badges).** The palette reader ran on Media (its elements are marked read)
+  but the tiles kept Steam's colours; the snapshot's Media tree runs out of nodes before the grid, so what paints the
+  frames is not known yet. The snapshot now records up to four Media tiles with their ancestors (`media-tile`); the fix
+  follows that data.
+- **K6 (power menu words).** Sleep, Restart, Turn off (Core's approved words, every language Core has), Steam's actions
+  kept; it said "Restart System" and "Turn Off System".
+- **N2 (a console's collection page).** No game count under the name; the last row fades into the black band behind
+  the footer's hints (41 px footer, 48 px fade, the Library's band).
+
+11. Downloads with nothing running: the line below the top bar, above UP NEXT.
+12. Power menu: Sleep, Restart, Turn off, a line, Switch to Desktop Mode.
+13. A console's page (PlayStation 2): the name with no number under it; the last row fades out above the hints.
+

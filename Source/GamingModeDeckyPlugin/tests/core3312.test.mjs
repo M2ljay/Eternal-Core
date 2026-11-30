@@ -146,7 +146,8 @@ test("3. the trim follows Core UI (index.tsx) and both of Steam's render paths g
   const code = source("powerMenuPatch.ts");
   assert.match(code, /trimmed\(addRestartActions\(result, labels\(\), restart\)\)/, "the menu manager path");
   assert.match(code, /typeof subscriber\.trimmed === "function" \? subscriber\.trimmed\(restarted\) : restarted/, "the class render path");
-  assert.match(source("index.tsx"), /\(\) => \(coreUiSetting\.get\(\) \? coreQamCopy\(currentLocale\)\.sleep : undefined\)/);
+  // 3.3.15 (K6): Sleep, Restart and Turn off, Core's words, while Core UI is on.
+  assert.match(source("index.tsx"), /\(\) => \(coreUiSetting\.get\(\) \? \{ sleep: coreQamCopy\(currentLocale\)\.sleep, restart: [^}]*\} : undefined\)/);
 });
 
 test("3. the power menu's look (3.3.15): a floating gunmetal panel, gunmetal edge, steel rows and icons, raised focus with the crimson bar, Cancel hidden", () => {

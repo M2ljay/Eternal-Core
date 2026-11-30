@@ -245,7 +245,11 @@ function powerRow(menuItem: any, key: string, kind: string, action: any, label: 
 
 // One list of the menu's items, trimmed. `sleepLabel` names Steam's Suspend item; `separator` builds a separator when
 // the menu had none to reuse.
-export function trimPowerItems(children: any, sleepLabel: string, menuItem?: any, separator?: () => any): any {
+// 3.3.15 (K6, approved naming): the rows say Sleep, Restart and Turn off, Core's words (Steam's were "Restart System" and
+// "Turn Off System"); a label left out keeps Steam's localized one.
+export type PowerLabels = { sleep: string; restart?: string; shutdown?: string };
+export function trimPowerItems(children: any, sleepLabel: string | PowerLabels, menuItem?: any, separator?: () => any): any {
+  const names: PowerLabels = typeof sleepLabel === "string" ? { sleep: sleepLabel } : sleepLabel;
   const items = flatItems(children);
   const tokenedPower = (item: any) => { const kind = powerItemKind(tokenOf(item)); return kind === "sleep" || kind === "restart" || kind === "shutdown"; };
   const firstPower = items.findIndex(tokenedPower);
@@ -276,10 +280,10 @@ export function trimPowerItems(children: any, sleepLabel: string, menuItem?: any
     const action = actionOf(item);
     if (kind === "sleep") {
       // Renamed through DFL's MenuItem with Steam's own action; without an action Steam's item stays as it is.
-      kept.set(kind, action && menuItem && sleepLabel ? powerRow(menuItem, "core-power-sleep", "sleep", action, sleepLabel) : item);
+      kept.set(kind, action && menuItem && names.sleep ? powerRow(menuItem, "core-power-sleep", "sleep", action, names.sleep) : item);
       return;
     }
-    const label = localized(tokenOf(item));
+    const label = (kind === "restart" ? names.restart : names.shutdown) || localized(tokenOf(item));
     kept.set(kind, action && menuItem && label ? powerRow(menuItem, `core-power-${kind}`, kind, action, label) : item);
   });
   const out: any[] = POWER_ORDER.filter(kind => kept.has(kind)).map(kind => kept.get(kind));
@@ -296,7 +300,7 @@ export function trimPowerItems(children: any, sleepLabel: string, menuItem?: any
 }
 
 // The tree with its power items trimmed: the element whose children hold Steam's power items gets the trimmed list.
-export function trimPowerTree(node: any, sleepLabel: string, menuItem?: any, separator?: () => any, depth = 0): any {
+export function trimPowerTree(node: any, sleepLabel: string | PowerLabels, menuItem?: any, separator?: () => any, depth = 0): any {
   if (depth > 12 || !node || typeof node !== "object") return node;
   if (Array.isArray(node)) {
     if (holdsPowerItems(node)) return trimPowerItems(node, sleepLabel, menuItem, separator);
@@ -318,7 +322,7 @@ export function installPowerMenuPatch(
   labels: () => Labels,
   restart: (mode: RestartMode) => void,
   // 3.3.12: the Sleep label while Core UI trims the menu; undefined leaves the menu as Steam draws it (Core UI off).
-  trim: () => string | undefined = () => undefined,
+  trim: () => string | PowerLabels | undefined = () => undefined,
 ): () => void {
   type Subscriber = { labels: () => Labels; restart: (mode: RestartMode) => void; trimmed: (tree: any) => any };
   type SharedPatch = { patch: any; subscribers: Map<symbol, Subscriber> };
@@ -333,7 +337,7 @@ export function installPowerMenuPatch(
   const managerPatches = new Map<any, any>();
   let menuRegistry: any;
   const trimmed = (tree: any) => {
-    let sleep: string | undefined;
+    let sleep: string | PowerLabels | undefined;
     try { sleep = trim(); } catch { sleep = undefined; }
     if (!sleep) return tree;
     try {

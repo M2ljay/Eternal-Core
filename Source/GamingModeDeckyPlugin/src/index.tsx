@@ -1538,7 +1538,8 @@ export default definePlugin(() => {
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
     (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }),
     // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
-    () => (coreUiSetting.get() ? coreQamCopy(currentLocale).sleep : undefined),
+    // 3.3.15 (K6): Restart and Turn off, Core's approved words.
+    () => (coreUiSetting.get() ? { sleep: coreQamCopy(currentLocale).sleep, restart: coreQamCopy(currentLocale).restart, shutdown: coreQamCopy(currentLocale).turnOff } : undefined),
   ));
 
   const hapticRevision = getNavigationHapticsRevision();

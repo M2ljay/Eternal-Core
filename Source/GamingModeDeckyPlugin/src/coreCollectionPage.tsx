@@ -12,12 +12,16 @@ import { CoreStars } from "./CoreStars";
 const { Focusable, Navigation } = DFL as any;
 const host = (): any => window as any;
 
+// 3.3.15 (N2, TV 000455 / 000505): no game count under the name (Vonn's choice, as the Library's tabs); the bottom row
+// fades into a black band behind the footer's hints, the Library's band (coreUiStyles.ts CORE_BACKING: 41 px footer, a
+// 48 px fade above it), instead of running under the hints.
+export const COLLECTION_FADE = { footerPx: 41, fadePx: 48 } as const;
 const css = `
 .core-collection{position:relative;height:100vh;box-sizing:border-box;background:#000;color:#C9D1D9;overflow:hidden}
 .core-collection>canvas{position:absolute;inset:0;z-index:0}
 .core-collection-scroll{position:absolute;inset:0;z-index:1;overflow-x:hidden;overflow-y:auto;box-sizing:border-box;padding:72px 3.33vw 96px;scroll-padding:72px 0 96px}
 .core-collection-head{position:relative;z-index:1;margin:0 0 20px;font-size:28px;font-weight:700;color:#FFFFFF}
-.core-collection-count{position:relative;z-index:1;margin:-12px 0 20px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
+.core-collection-fade{position:absolute;left:0;right:0;bottom:0;height:${COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx}px;z-index:2;pointer-events:none;background:#000;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 ${Math.round(COLLECTION_FADE.fadePx / (COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx) * 100)}%);mask-image:linear-gradient(180deg,transparent 0%,#000 ${Math.round(COLLECTION_FADE.fadePx / (COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx) * 100)}%)}
 .core-collection-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
 .core-collection .core-ctile{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);outline:none;box-shadow:none;transition:translate .15s ease-out}
 .core-collection .core-ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -70,12 +74,12 @@ export function CoreCollectionPage(props: any) {
     <CoreStars />
     <div className="core-collection-scroll">
     <div className="core-collection-head">{data?.name || id}</div>
-    <div className="core-collection-count">{games.length}</div>
     {games.length
       ? <Focusable className="core-collection-grid" flow-children="grid">
         {games.map((game, index) => <Tile key={game.appid} appid={game.appid} name={game.name} autoFocus={index === 0} />)}
       </Focusable>
       : <div className="core-collection-empty">—</div>}
     </div>
+    <div className="core-collection-fade" aria-hidden="true" />
   </div>;
 }

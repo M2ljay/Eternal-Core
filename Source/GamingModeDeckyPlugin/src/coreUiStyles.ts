@@ -407,6 +407,8 @@ export const CORE_UI_TARGETS: Record<string, string[]> = {
   settingsRow: ['html[data-core-route="settings"] .DialogControlsSection > [class]'],
   downloadsPage: ["{downloads.DownloadsPage}"],
   mediaPage: ['html[data-core-page="media"] [data-react-nav-root]'],
+  // 3.3.15 (K5): Media's tiles, one by one (the page's own tree runs out of nodes before the grid).
+  mediaTile: ['html[data-core-page="media"] .Focusable:has(img)'],
   settingsPage: ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}", "{settings.PagedSettingsDialog_PageListColumn}"],
   // 3.3.13 (item 17): Steam's controller configurator, for the snapshot (overlay-configurator styles it when its maps are found).
   configurator: ["{configurator.ControllerConfiguratorMain}", "{overlay.ControllerConfiguratorWrapper}", "{configsummary.ControllerConfiguratorSummary}"],
@@ -1497,7 +1499,9 @@ function rules(mark: string | undefined): Rule[] {
         // line (coreDownloads.ts); D2 a queued or scheduled row on one line (name and size, then the date and its icon at
         // the right, the size on Core's small text, not Steam's tiny one); D3 "Auto-updates enabled" clear of the
         // divider and of the right edge (its own black ground over the rule, the page's 38 px margin, never cut).
-        (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: "16px 38px 8px" })}}` +
+        // 3.3.15 (K3, TV 000121: the line sat at the very top left, under the top bar): the page starts at the screen's
+      // top, so the line clears the bar (CORE_BACKING.barPx) before its own 16 px.
+      (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: `${CORE_BACKING.barPx + 16}px 38px 12px` })}}` +
           `${d("TopSection")}[data-core-downloads-idle] > :not(.core-downloads-line){${imp({ display: "none" })}}` +
           `${d("TopSection")} .core-downloads-line{${imp({ display: "block", color: C.steel, "font-size": "16px", "line-height": "24px" })}}` : "") +
         (d("SectionItemContent") ? `${d("SectionItemContent")}{${imp({ display: "flex", "flex-wrap": "nowrap", "align-items": "center" })}}` : "") +

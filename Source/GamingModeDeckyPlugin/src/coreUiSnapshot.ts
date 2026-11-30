@@ -69,6 +69,8 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   { id: "settings-row", targets: ["settingsRow"], labels: true, multi: 12 },
   { id: "downloads", targets: ["downloadsPage"], labels: true },
   { id: "media", targets: ["mediaPage"], labels: false },
+  // 3.3.15 (K5: Media's tiles still Steam's grey frames and blue REC badges): the tiles themselves, with their ancestors.
+  { id: "media-tile", targets: ["mediaTile"], labels: false, multi: 4 },
   // 3.3.15 (N1): a pop-up toast with its ancestors (which window, which corner, what places it), recorded when it shows.
   { id: "toast", targets: ["toast"], labels: true },
 ];
