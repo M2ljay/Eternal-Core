@@ -2710,3 +2710,29 @@ cluster stays at the right (the left of Home's bar is the page switcher), elsewh
 5. Top bar on the Library and Settings: the time larger in Rajdhani, a thin divider, "Mon · Nov 30" grey, the weather
    icon and "44°"; a storm icon crimson; in a game the time alone; the weather plugin's own reading not shown twice.
 
+### In-game screenshots (001454 to 001553) and K2
+
+- **K2 (Quick Access > Core cut at the left).** The 4K screenshot shows 348 px of the 855 px Quick Access window on screen
+  (the panel from x 1000), while the content took 806 px: the visible width was not measured (the main window's
+  placeholder unread, the window's own `screenX` reading as wide as the window). The narrower of the two readings counts
+  now, and when neither gives one, the panel is Steam's own 348 px (300 px content and the 48 px rail), never the whole
+  window (`qamVisibleOrDefault`).
+- **I3 (second pass).** In a game, Quick Access and the Steam menu are drawn in the overlay document
+  (`SP Overlay: <pid>/...`, full screen over the game), whose root is the same element as Home's: Core painted it black
+  with the Starfield, so the game vanished. In the overlay document (`data-core-overlay`) no page host is painted and the
+  root stays clear; the panel keeps its own black.
+- **I4/I5 (overlay).** The overlay's Guides and Achievements pages are now read from the overlay document's own route
+  (it was the main window's), so they get the same reader treatment as in Big Picture. The "Walkthrough on YouTube"
+  button is still Big Picture only: it is added through Decky's router patch, which reaches Big Picture's router, not
+  the overlay's (open question: a DOM-placed button would not be reachable with the D-pad).
+- **I2 (second pass).** The collapsed icon column was clipped at the screen's left edge with 3.3.15's left inset, and
+  covered by the game's column with 3.3.13's centring. Core no longer sets anything of the icon column's geometry: the
+  Steam menu's row rules stop at the navigation column (Steam knows where its collapsed strip shows an icon); only the
+  colours and the layer above the game's column stay.
+
+6. In a game, open Quick Access: the game visible behind, no Starfield over it; Core's tab fully readable from its first
+   letter.
+7. In a game, open the Steam menu, then the game's submenu and the controller layout: every icon in the collapsed column
+   whole, not cut at the left nor covered by the game's column.
+8. In a game, Achievements and Guides from the game's menu: Core's colours (gunmetal panels, crimson switches).
+

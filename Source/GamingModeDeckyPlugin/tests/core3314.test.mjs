@@ -255,7 +255,8 @@ test("5. Decky's own settings: black page, gunmetal square rows, raised with the
   assert.match(css, /:is\(\[data-core-page="decky-settings"\] \*\):is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #D7263D/);
   assert.match(css, /\.DialogControlsSectionHeader:is\(\[data-core-page="decky-settings"\] \*\)\{color:#C9D1D9 !important;letter-spacing:0\.1em !important;text-transform:uppercase/);
   assert.doesNotMatch(css, /outline:\s*[1-9]/, "no ring");
-  assert.match(source("coreUi.ts"), /const page = routePage\(read\(\(\) => deps\.route\?\.\(\)\)\);/);
+  // 3.3.15 (in-game I4, I5): a game's overlay document reads its own route; every other document Steam's main route.
+  assert.match(source("coreUi.ts"), /const page = routePage\(overlayDoc \? read\(\(\) => String\(doc\.location\?\.pathname \?\? ""\)[^;]*: read\(\(\) => deps\.route\?\.\(\)\)\);/);
 });
 
 test("5. no light line under the top bar at rest: the search field's underline shows only with focus", () => {
@@ -301,7 +302,8 @@ test("7. in a game the icon column is drawn above the game's column in every sta
     const top = layout.columns.filter(c => layout.icon.x >= c.from && layout.icon.x < c.to).sort((a, b) => b.z - a.z)[0];
     assert.equal(top.id, "nav", `${state}: the icons are whole`);
   }
-  assert.match(css, /_NC\._NC:not\(#core-ui-boost\) \._MI\._MI:not\(#core-ui-boost\):is\(\.gpfocus,:focus,:focus-visible,:focus-within,:hover\)[^{]*\{transform:none !important;translate:none !important;scale:none !important;margin-left:0 !important;margin-right:0 !important\}/);
+  // 3.3.15 (I2, second pass): Steam moves its own rows; Core sets no transform or margin in the icon column.
+  assert.doesNotMatch(css, /_NC\._NC:not\(#core-ui-boost\) \._MI\._MI:not\(#core-ui-boost\)[^{]*\{[^}]*(transform|margin-left)/);
   assert.match(css, /_NC\._NC:not\(#core-ui-boost\),html\[data-core-ui\] \._NB\._NB:not\(#core-ui-boost\)\{position:relative !important;z-index:3 !important;overflow:visible !important\}/);
 });
 

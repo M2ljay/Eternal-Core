@@ -22,7 +22,7 @@ const fakeReact = {
 const sandboxWindow = {};
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts", "./coreGuides": "coreGuides.tsx" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts", "./coreGuides": "coreGuides.tsx", "./coreQamRail": "coreQamRail.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
   if (cache.has(file)) return cache.get(file);
@@ -147,4 +147,29 @@ test("I8. the on-screen keyboard: gunmetal square keys, raised with the crimson 
   assert.match(css, /_KB[^{]*\{background-color:#000000 !important/);
   assert.match(css, /_KK[^{]*\{background-color:#1A1D21 !important;background-image:none !important;color:#C9D1D9 !important;border-radius:0 !important/);
   assert.match(css, /:is\(\.gpfocus,:focus-visible,:hover,:active\)\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #D7263D/);
+});
+
+// ---- TV screenshots 001512 to 001553 (Persona 3 Reload running) ----
+
+test("I3 (second pass): a game's overlay document paints no page host; its root stays clear over the game", () => {
+  assert.equal(styles.OVERLAY_TITLE.test("SP Overlay: 21396/524295/0"), true);
+  assert.equal(styles.OVERLAY_TITLE.test("Steam Big Picture Mode"), false);
+  const css = part(fullSheet({ gamepadui: { BasicHome: "_BH" } }).css, "home-page");
+  assert.match(css, /_BH\._BH:not\(#core-ui-boost\):is\(html\[data-core-overlay\] \*\)\{background-color:transparent !important;background-image:none !important\}/);
+  const ui = source("coreUi.ts");
+  assert.match(ui, /if \(overlay && host\.page\) excluded = true;/, "no Starfield canvas in the overlay's page hosts");
+  assert.match(ui, /toggleAttribute\(CORE_OVERLAY_ATTRIBUTE, overlayDoc\)/);
+  assert.match(ui, /removeAttribute\(CORE_OVERLAY_ATTRIBUTE\)/);
+});
+
+test("I4/I5 (overlay): Guides and Achievements over a game are read from the overlay's own route", () => {
+  assert.equal(chrome.routePage("/library/app/2161700/guides"), "guides");
+  assert.equal(chrome.routePage("/library/app/2161700/achievements/my/individual"), "achievements");
+  assert.match(source("coreUi.ts"), /String\(doc\.location\?\.pathname \?\? ""\)\.replace\(\/\^\\\/routes\(\?=\\\/\)\/, ""\)/);
+});
+
+test("K2: Quick Access never takes more width than is on screen", () => {
+  const rail = load("coreQamRail.ts");
+  assert.equal(rail.qamVisibleOrDefault(undefined, 855), 348);
+  assert.equal(rail.measureQamVisible({ placeholderLeft: 968, hostWidth: 1348, screenX: 1000, screenWidth: 1348, full: 855 }), 348);
 });

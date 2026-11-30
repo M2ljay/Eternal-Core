@@ -475,6 +475,10 @@ export function isMainWindow(width: number, screenWidth: number): boolean { retu
 // _topbar_date_script: /^QuickAccess(?:_|$)/ on document.title); the weather reading follows it (rule "weather-in-game").
 export const CORE_IN_GAME_HEADER_ATTRIBUTE = "data-core-in-game-header";
 export const IN_GAME_HEADER_TITLE = /^QuickAccess(?:_|$)/;
+// 3.3.15 (in-game I3, I4, I5): a game's overlay document ("SP Overlay: <pid>/..."), full screen over the game. Its page
+// hosts are never painted (the game shows through), and its own route decides its page (Guides, Achievements).
+export const CORE_OVERLAY_ATTRIBUTE = "data-core-overlay";
+export const OVERLAY_TITLE = /^SP Overlay(?::|$)/;
 // Weather-Project's top-bar reading: its badge (the id the date script places itself before), else the element that
 // holds its icon and temperature (its own classes). Never matched by its text.
 export const WEATHER_BADGE_SELECTORS = ["#decky-weather-topbar-badge", ":has(> .decky-weather-topbar-temp)", ":has(> .decky-weather-topbar-icon)"];
@@ -719,21 +723,27 @@ function rules(mark: string | undefined): Rule[] {
     // rows must not drift sideways.
     { id: "menu-rows", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"], ["mainmenu", "ItemIcon"], ["mainmenu", "ItemLabel"]], css: s => {
       const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
-      const outer = s("mainmenu", "ItemOuter") === "" ? "" : `${menu} ${s("mainmenu", "ItemOuter")}{${imp({ "margin-left": "0", "padding-left": "0", transform: "none", left: "auto" })}}`;
+      // 3.3.15 (in-game I2, TV screenshots 001527/001544/001553: the collapsed icon column clipped at the screen's left
+      // edge; 3.3.14: covered by the game's column): in a game's Steam menu the icon column keeps Steam's own geometry,
+      // all of it. Core's row inset, icon cell and label rules stop at the navigation column (Steam knows where its
+      // collapsed strip shows an icon; every inset Core tried there was wrong for one state or the other).
+      const navKeys = ["NavigationColumn", "NavigationBox"].map(key => s("mainmenu", key)).filter(Boolean);
+      const x = navKeys.length ? `:not(:is(${navKeys.join(",")}) *)` : "";
+      const outer = s("mainmenu", "ItemOuter") === "" ? "" : `${menu} ${s("mainmenu", "ItemOuter")}${x}{${imp({ "margin-left": "0", "padding-left": "0", transform: "none", left: "auto" })}}`;
       return outer +
-        `${menu} ${s("mainmenu", "Item")}{${imp({ display: "flex", "align-items": "center", "box-sizing": "border-box", "min-height": "48px", "margin-left": "0",
+        `${menu} ${s("mainmenu", "Item")}${x}{${imp({ display: "flex", "align-items": "center", "box-sizing": "border-box", "min-height": "48px", "margin-left": "0",
           "padding-left": "24px", "padding-right": "16px", transform: "none", left: "auto", "background-color": "transparent", "background-image": "none",
           "box-shadow": "none", "border-radius": "0", outline: "none", animation: "none" })}}` +
-        `${menu} ${s("mainmenu", "Item")}::before,${menu} ${s("mainmenu", "Item")}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
-        `${menu} ${s("mainmenu", "ItemIcon")}{${imp({ flex: "0 0 32px", width: "32px", "min-width": "32px", "max-width": "32px", margin: "0 16px 0 0", padding: "0",
+        `${menu} ${s("mainmenu", "Item")}${x}::before,${menu} ${s("mainmenu", "Item")}${x}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
+        `${menu} ${s("mainmenu", "ItemIcon")}${x}{${imp({ flex: "0 0 32px", width: "32px", "min-width": "32px", "max-width": "32px", margin: "0 16px 0 0", padding: "0",
           display: "flex", "align-items": "center", "justify-content": "center", transform: "none", position: "static" })}}` +
-        `${menu} ${s("mainmenu", "ItemIcon")} :is(svg,img){${imp({ width: "24px", height: "24px", "max-width": "24px", "max-height": "24px" })}}` +
+        `${menu} ${s("mainmenu", "ItemIcon")}${x} :is(svg,img){${imp({ width: "24px", height: "24px", "max-width": "24px", "max-height": "24px" })}}` +
         // 3.3.13 (TV photo: Awesome Mix's icon smaller than the rest; snapshot 16 px against Steam's 24): a plugin's icon
         // wrapper (a 1em span or div) takes Steam's 24 px box too, its svg or image filling it, aspect kept, centred.
-        `${menu} ${s("mainmenu", "ItemIcon")} > :is(span,div){${imp({ width: "24px", height: "24px", "min-width": "24px", "min-height": "24px", "max-width": "24px", "max-height": "24px",
+        `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div){${imp({ width: "24px", height: "24px", "min-width": "24px", "min-height": "24px", "max-width": "24px", "max-height": "24px",
           display: "flex", "align-items": "center", "justify-content": "center", "font-size": "24px", "line-height": "1", margin: "0", padding: "0" })}}` +
-        `${menu} ${s("mainmenu", "ItemIcon")} > :is(span,div) :is(svg,img){${imp({ width: "100%", height: "100%", "object-fit": "contain" })}}` +
-        `${menu} ${s("mainmenu", "ItemLabel")}{${imp({ margin: "0", padding: "0", "text-align": "left", transform: "none", color: C.steel, "font-size": "16px" })}}`;
+        `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div) :is(svg,img){${imp({ width: "100%", height: "100%", "object-fit": "contain" })}}` +
+        `${menu} ${s("mainmenu", "ItemLabel")}${x}{${imp({ margin: "0", padding: "0", "text-align": "left", transform: "none", color: C.steel, "font-size": "16px" })}}`;
     } },
     // Focused row: gunmetal with a 3px crimson bar on its left edge. No glow, no underline.
     { id: "menu-focus", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"]], css: s => {
@@ -938,6 +948,9 @@ function rules(mark: string | undefined): Rule[] {
     { id: "home-page", needs: [["gamepadui", "BasicHome"]], css: s => {
       const home = `${ROOT} ${s("gamepadui", "BasicHome")}`;
       return `${home}{${imp({ "background-color": C.black, "background-image": "none", color: C.steel })}}` +
+        // 3.3.15 (in-game I3, snapshot 001512): a game's overlay document (SP Overlay) has the same root; painted black
+        // with the Starfield it hid the game behind Quick Access and the Steam menu. There it stays clear.
+        `${home}:is(html[${CORE_OVERLAY_ATTRIBUTE}] *){${imp({ "background-color": "transparent", "background-image": "none" })}}` +
         (s("home", "TabbedContent") ? `${ROOT} ${s("home", "TabbedContent")}{${imp(CLEAR)}}` : "");
     } },
     // Home is first about the art (3.3.9, TV: "more inspiration from the Art Hero theme", with the user's Art Hero options:
@@ -1532,22 +1545,17 @@ function rules(mark: string | undefined): Rule[] {
       const item = s("mainmenu", "Item"), icon = s("mainmenu", "ItemIcon"), menu = s("mainmenu", "Menu");
       const inNav = (tail: string) => nav.map(column => `${column} ${tail}`).join(",");
       return (black.length ? `${black.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", "border-color": C.gunmetal, "outline-color": C.gunmetal })}}` : "") +
-        // 3.3.15 (in-game review I2, TV photo of 3.3.14: the game's column still covered half of every icon). Steam
-        // collapses the icon column by showing only its left strip of the full-width rows; centring the icon in its row
-        // (3.3.13) put it in the middle of that full width, past the strip's right edge, where the game's column lies over
-        // it whatever the layers say. The icon sits at the row's left, inside the strip, at Steam's own inset.
-        (nav.length && item ? `${inNav(item)}{${imp({ "padding-left": `${INGAME_ICON_INSET_PX}px`, "padding-right": "0", "justify-content": "flex-start" })}}` : "") +
-        (nav.length && icon ? `${inNav(icon)}{${imp({ margin: "0" })}}` : "") +
+        // 3.3.15 (in-game I2): the icon column's rows keep Steam's own geometry (menu-rows stops at this column; the
+        // 3.3.13 centring and the 3.3.15 left inset each clipped the collapsed strip's icons in one state or another).
         (nav.length && menu ? `${inNav(`${menu}::before`)}{${imp({ "background-position": "center center" })}}` : "") +
         // 3.3.14 (TV: with a row of the game's panel focused, the panel covered half of every icon again): Steam lets the
         // game's column (AppColumn, and its focused state) run under the collapsed icon column's right edge behind a
         // soft edge; Core paints that column opaque black, so it hid the icons. The icon column is layered above the
-        // game's column in every state, and nothing in it moves or widens on focus or hover.
+        // game's column in every state. 3.3.15 (I2): Steam moves its rows itself (no Core transform or margin there).
         (nav.length ? `${nav.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.nav), overflow: "visible" })}}` : "") +
         // 3.3.15 (I2): the game's column clips what it holds, so a focused row's fill ends at its edge (it ran past it).
         (app.length ? `${app.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.app), overflow: "hidden", "box-sizing": "border-box" })}}` +
           (rows.length ? `${app.flatMap(column => rows.map(row => `${column} ${row}`)).join(",")}{${imp({ "box-sizing": "border-box", "max-width": "100%" })}}` : "") : "") +
-        (nav.length && item ? `${nav.flatMap(column => [`${column} ${item}`, `${column} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within,:hover)`]).join(",")}{${imp({ transform: "none", translate: "none", scale: "none", "margin-left": "0", "margin-right": "0" })}}` : "") +
         (m("CurrentGameBackground") ? `${m("CurrentGameBackground")}{${imp({ opacity: "0.35", filter: "none" })}}` : "") +
         (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
           `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +

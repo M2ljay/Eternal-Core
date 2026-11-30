@@ -38,6 +38,12 @@ test("Quick Access: the visible width from the main window's placeholder, else t
   assert.equal(rail.measureQamVisible({ placeholderLeft: 1300, hostWidth: 1348, screenX: 1000, screenWidth: 1348, full: 855 }), 348, "a sliver is not trusted");
   assert.equal(rail.measureQamVisible({ screenX: 0, screenWidth: 1, full: 855 }), undefined, "Steam's 1 px screen is not trusted");
   assert.equal(rail.measureQamVisible({ full: 855 }), undefined);
+  // 3.3.15 (K2): both readings: the narrower is what is on screen; neither narrower than the window: Steam's own 348 px.
+  assert.equal(rail.measureQamVisible({ placeholderLeft: 968, hostWidth: 1348, screenX: 1000, screenWidth: 1348, full: 855 }), 348);
+  assert.equal(rail.qamVisibleOrDefault(undefined, 855), 348, "the TV's 855 px window: the panel, not the window");
+  assert.equal(rail.qamVisibleOrDefault(855, 855), 348, "a reading as wide as the window is no reading");
+  assert.equal(rail.qamVisibleOrDefault(380, 855), 380);
+  assert.equal(rail.qamVisibleOrDefault(undefined, 400), undefined, "a window about panel-wide is the panel");
   assert.equal(styles.CORE_QAM_VISIBLE_VAR, "--core-qam-visible");
   const css = source("coreUiStyles.ts");
   assert.match(css, /\[\$\{CORE_QAM_VISIBLE_ATTRIBUTE\}\]\{\$\{imp\(\{ width: `var\(\$\{CORE_QAM_VISIBLE_VAR\}\)`/, "the Menu takes the measured width");

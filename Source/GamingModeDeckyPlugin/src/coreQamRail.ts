@@ -98,14 +98,27 @@ export function measureQamVisible(input: { placeholderLeft?: number; hostWidth?:
   if (full < QAM_MIN_VISIBLE) return undefined;
   const sane = (value: number) => Number.isFinite(value) && value >= QAM_MIN_VISIBLE ? Math.round(Math.min(value, full)) : undefined;
   const { placeholderLeft, hostWidth, screenX, screenWidth } = input;
+  let fromPlaceholder: number | undefined, fromScreen: number | undefined;
   if (Number.isFinite(placeholderLeft) && Number.isFinite(hostWidth) && (hostWidth as number) > (placeholderLeft as number) && (placeholderLeft as number) >= 0) {
-    const fromPlaceholder = sane((hostWidth as number) - (placeholderLeft as number));
-    if (fromPlaceholder) return fromPlaceholder;
+    fromPlaceholder = sane((hostWidth as number) - (placeholderLeft as number));
   }
   if (Number.isFinite(screenX) && Number.isFinite(screenWidth) && (screenWidth as number) > 1 && (screenX as number) >= 0 && (screenX as number) < (screenWidth as number)) {
-    return sane((screenWidth as number) - (screenX as number));
+    fromScreen = sane((screenWidth as number) - (screenX as number));
   }
-  return undefined;
+  // 3.3.15 (K2, TV: the first letters of Quick Access > Core cut off): the placeholder can be wider than the window Steam
+  // actually shows (widened by CORE_QAM_EXTRA_PX on the left while the window stayed put), so the panel took more width
+  // than was on screen and its left edge ran off. When both readings exist the narrower one is what is visible.
+  if (fromPlaceholder && fromScreen) return Math.min(fromPlaceholder, fromScreen);
+  return fromPlaceholder ?? fromScreen;
+}
+
+// 3.3.15 (K2, TV screenshots: the first letters of Quick Access > Core cut off, the content 806 px wide in a window of
+// which 348 px are on screen): when neither reading gives a width narrower than the window, the panel is Steam's own,
+// 300 px of content and the 48 px rail, never the whole window.
+export const QAM_DEFAULT_VISIBLE = 348;
+export function qamVisibleOrDefault(measured: number | undefined, full: number): number | undefined {
+  if (measured && measured < full) return measured;
+  return full > QAM_DEFAULT_VISIBLE + QAM_MIN_VISIBLE ? QAM_DEFAULT_VISIBLE : undefined;
 }
 
 // 3.3.13 (TV: since the rail moved right, Quick Access felt cut off): Quick Access is CORE_QAM_EXTRA_PX wider. Its

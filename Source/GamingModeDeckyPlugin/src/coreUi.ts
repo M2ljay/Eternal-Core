@@ -15,7 +15,7 @@ import {
   CORE_UI_LIVE_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
-  CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
+  CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
 import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
@@ -25,7 +25,7 @@ import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield"
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
 import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./onboardingAnchors";
-import { installQamRail, installWrapNav, measureQamVisible, widenQamPlaceholder } from "./coreQamRail";
+import { installQamRail, installWrapNav, measureQamVisible, qamVisibleOrDefault, widenQamPlaceholder } from "./coreQamRail";
 import { backToScreenOne } from "./coreHomePages";
 import { relabelContextMenus, relabelQuickAccess } from "./coreLabels";
 import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
@@ -660,7 +660,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       try {
         const view = doc.defaultView as any;
         const full = Number(view?.innerWidth) || 0;
-        const visible = measureQamVisible({ placeholderLeft, hostWidth, screenX: Number(view?.screenX), screenWidth: Number(view?.screen?.width), full });
+        const visible = qamVisibleOrDefault(measureQamVisible({ placeholderLeft, hostWidth, screenX: Number(view?.screenX), screenWidth: Number(view?.screen?.width), full }), full);
         if (visible && visible < full) {
           if (element.style.getPropertyValue(CORE_QAM_VISIBLE_VAR) !== `${visible}px`) element.style.setProperty(CORE_QAM_VISIBLE_VAR, `${visible}px`);
           if (element.getAttribute(CORE_QAM_VISIBLE_ATTRIBUTE) !== "1") element.setAttribute(CORE_QAM_VISIBLE_ATTRIBUTE, "1");
@@ -813,6 +813,9 @@ export function createCoreUi(deps: CoreUiDeps) {
     let running = false;
     try { running = deps.running(); } catch { running = false; }
     const qamMenu = running ? hosts.find(host => host.id === "qam")?.selector : undefined;
+    // 3.3.15 (in-game I3): a game's overlay document never paints a page host (black with stars over the game).
+    let overlay = false;
+    try { overlay = OVERLAY_TITLE.test(String(doc.title ?? "")); } catch { overlay = false; }
     for (const host of hosts) {
       let found: HTMLElement[] = [];
       try { found = Array.from(doc.querySelectorAll<HTMLElement>(host.selector)).slice(0, 8); } catch { found = []; }
@@ -842,6 +845,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         // 3.3.9: an element holding the host's exclusion (a ROM page The Collector draws) is not this host.
         let excluded = false;
         if (host.exclude) { try { excluded = !!element.querySelector(host.exclude); } catch { excluded = false; } }
+        if (overlay && host.page) excluded = true;
         if (excluded) {
           if (surface) release(surface);
           if (element.getAttribute(CORE_UI_HOST_ATTRIBUTE) !== null) element.removeAttribute(CORE_UI_HOST_ATTRIBUTE);
@@ -1042,7 +1046,10 @@ export function createCoreUi(deps: CoreUiDeps) {
           let gameRunning = false;
           try { gameRunning = deps.running(); } catch { gameRunning = false; }
           if (gameRunning !== doc.documentElement.hasAttribute(CORE_GAME_RUNNING_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_GAME_RUNNING_ATTRIBUTE, gameRunning);
-          const page = routePage(read(() => deps.route?.()));
+          // 3.3.15 (in-game I4, I5): a game's overlay document shows its own route (Guides, Achievements over the game).
+          const overlayDoc = OVERLAY_TITLE.test(String(doc.title ?? ""));
+          if (overlayDoc !== doc.documentElement.hasAttribute(CORE_OVERLAY_ATTRIBUTE)) doc.documentElement.toggleAttribute(CORE_OVERLAY_ATTRIBUTE, overlayDoc);
+          const page = routePage(overlayDoc ? read(() => String(doc.location?.pathname ?? "").replace(/^\/routes(?=\/)/, "")) : read(() => deps.route?.()));
           if (page) { if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== page) doc.documentElement.setAttribute(CORE_PAGE_ATTRIBUTE, page); }
           else if (doc.documentElement.hasAttribute(CORE_PAGE_ATTRIBUTE)) doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
         } catch { route = ""; }
@@ -1145,6 +1152,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         doc.documentElement.removeAttribute(CORE_MAIN_WINDOW_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_GAME_RUNNING_ATTRIBUTE);
+        doc.documentElement.removeAttribute(CORE_OVERLAY_ATTRIBUTE);
         try { doc.getElementById(CORE_FONTS_STYLE_ID)?.remove(); } catch {}
         doc.documentElement.removeAttribute(CORE_NET_OK_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
