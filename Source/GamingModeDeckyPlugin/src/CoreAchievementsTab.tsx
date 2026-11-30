@@ -1,7 +1,6 @@
 // Eternal Core 3.3.10: Home's Achievements tab (docs/eternal/CORE-UI.md, "Home in 3.3.10"). 3.3.15: redrawn as the board
 // HomeAchievementsV2 (CORE-UI.md, "Next build: Home review"): "Closest to 100%" is the hero, five square gunmetal cards
-// (Steam's games and RetroAchievements' together, ordered by share complete; the cover with the source named in full on
-// it, the name, a gunmetal track with a crimson fill, "68 left · 10%"), "This month: N unlocked" beside its heading, and
+// (Steam's games and RetroAchievements' together, ordered by share complete; the cover (nothing laid over it), the name, a gunmetal track with a crimson fill, "68 left · 10%"), "This month: N unlocked" beside its heading, and
 // "Recent unlocks" a strip of six (icon, name, game · when), one quiet line when there are none. Focus lifts a card and
 // draws the 4 px crimson bar along its bottom edge. Data rules are in coreAchievements.ts. Read when the tab opens and
 // every ten minutes while it is open; nothing is ever written.
@@ -9,6 +8,7 @@
 import { SP_REACT as React, DFL } from "./decky";
 import { coreHomeCopy } from "./coreHomeLocale";
 import { gameMenuProps } from "./coreGameMenu";
+import { SiSteam } from "react-icons/si";
 import {
   CLOSEST_LIMIT, COLLECTOR_ACHIEVEMENTS_READY, MODEL_KEY, RARITY_KEY, RA_RECENT_ASK, collectorBridge, fromBridge, mergeClosest, mergeUnlocks, monthUnlocks, percentOf, raNearlyDone, raUnlock,
   rarityCache, rarityStale, ratesFrom, readJson, steamClosest, steamUnlocks, storeRates, storedModel, whenText, withRarity, writeJson,
@@ -44,7 +44,8 @@ const css = `
 .core-ach-card.gpfocus::after,.core-ach-card:focus-visible::after,.core-ach-row.gpfocus::after,.core-ach-row:focus-visible::after{opacity:1}
 .core-ach-art{position:relative;height:${L.artShare}%;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#14171B 100%)}
 .core-ach-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.core-ach-source{position:absolute;left:8px;top:8px;z-index:1;padding:3px 7px;font-size:12px;font-weight:500;line-height:1.3;color:#C9D1D9;background:rgba(0,0,0,.82)}
+.core-ach-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-width:18px;box-sizing:border-box;padding:0 6px;margin-right:8px;vertical-align:middle;background:#2A2F36;color:#C9D1D9;font-size:12px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-radius:0}
+.core-ach-chip svg{width:12px;height:12px;fill:currentColor;display:block}
 .core-ach-body{padding:14px 15px 0}
 .core-ach-name{font-size:16px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .core-ach-track{margin-top:12px;height:${L.trackPx}px;background:#2A2F36 !important;background-image:none !important}
@@ -127,6 +128,16 @@ function Cover({ sources }: { sources: string[] }) {
 }
 const coverOf = (appId?: number) => { if (!appId) return []; try { const art = favoriteArt(appId, (window as any).appStore); return [...art.portrait, ...art.hero]; } catch { return []; } };
 export const sourceName = (source: string) => source === "ra" ? "RetroAchievements" : "Steam";
+// 3.3.15 (Vonn's review of the Achievements tab: the source's dark box over the art, missing on one cover, a stray dot on
+// another): nothing is laid over a cover. The source is a small chip at the start of the stats line instead: "RA" for
+// RetroAchievements, Steam's glyph for Steam (12 px, uppercase, raised gunmetal, steel). The full name stays for screen
+// readers (aria-label).
+// Steam's glyph: Simple Icons' "steam" through react-icons (already bundled for the dashboard).
+export function SourceChip({ source }: { source: string }) {
+  return source === "ra"
+    ? <span className="core-ach-chip" aria-label={sourceName(source)} data-source="ra">RA</span>
+    : <span className="core-ach-chip" aria-label={sourceName(source)} data-source="steam"><SiSteam aria-hidden="true" /></span>;
+}
 
 type Model = { recent: Unlock[]; closest: NearlyDone[]; month?: number };
 export function CoreAchievementsTab({ locale }: { locale: string }) {
@@ -159,11 +170,11 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
           const pct = percentOf(entry);
           return <Focusable key={`${entry.source}-${entry.appId ?? entry.game}-${i}`} className="core-ach-card" focusable={true} aria-label={`${entry.game}, ${pct}%`}
             onActivate={() => openAchievements(entry.appId)} onClick={() => openAchievements(entry.appId)} {...gameMenuProps(entry.appId)}>
-            <div className="core-ach-art"><Cover sources={coverOf(entry.appId)} /><span className="core-ach-source">{sourceName(entry.source)}</span></div>
+            <div className="core-ach-art"><Cover sources={coverOf(entry.appId)} /></div>
             <div className="core-ach-body">
               <div className="core-ach-name">{entry.game}</div>
               <div className="core-ach-track"><i style={{ width: `${pct}%` }} /></div>
-              <div className="core-ach-left">{text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))}</div>
+              <div className="core-ach-left"><SourceChip source={entry.source} />{text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))}</div>
             </div>
           </Focusable>;
         })}</Focusable>}
@@ -175,7 +186,7 @@ export function CoreAchievementsTab({ locale }: { locale: string }) {
             aria-label={`${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`} onActivate={() => openAchievements(unlock.appId)} onClick={() => openAchievements(unlock.appId)} {...gameMenuProps(unlock.appId)}>
             {unlock.icon ? <img className="core-ach-icon" alt="" src={unlock.icon} /> : <span className="core-ach-icon" />}
             <div className="core-ach-text"><div className="core-ach-unlock">{unlock.name}</div>
-              <div className="core-ach-sub">{[unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ")}</div></div>
+              <div className="core-ach-sub"><SourceChip source={unlock.source} />{[unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ")}</div></div>
           </Focusable>)}</Focusable>
           : <p className="core-ach-quiet">{data ? text.noUnlocks : "…"}</p>}
       </div>

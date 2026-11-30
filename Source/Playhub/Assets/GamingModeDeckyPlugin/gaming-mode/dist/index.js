@@ -4916,7 +4916,7 @@ function formatStoreInstallLanguage(language, locale) {
     }
 }
 
-const { ModalRoot: ModalRoot$3, TextField: TextField$4, showModal: showModal$6, ConfirmModal: ConfirmModal$4, DropdownItem: DropdownItem$5 } = CompatUI;
+const { ModalRoot: ModalRoot$3, TextField: TextField$4, showModal: showModal$7, ConfirmModal: ConfirmModal$5, DropdownItem: DropdownItem$5 } = CompatUI;
 function StoreDigitalDirectoryPicker({ controller, c, initialPath, onSelect, closeModal }) {
     useDigitalModalGuard();
     const [listing, setListing] = _global_SP_REACT.useState(null), [loading, setLoading] = _global_SP_REACT.useState(true), [error, setError] = _global_SP_REACT.useState(false);
@@ -4945,7 +4945,7 @@ function StoreDigitalDirectoryPicker({ controller, c, initialPath, onSelect, clo
                                         closeModal();
                                     } }, children: c.useFolder })] })] })] }) });
 }
-function openStoreDigitalDirectory(controller, c, initialPath, onSelect) { let modal; modal = showModal$6(SP_JSX.jsx(StoreDigitalDirectoryPicker, { controller: controller, c: c, initialPath: initialPath, onSelect: onSelect, closeModal: () => modal.Close() }), undefined, { bNeverPopOut: true }); }
+function openStoreDigitalDirectory(controller, c, initialPath, onSelect) { let modal; modal = showModal$7(SP_JSX.jsx(StoreDigitalDirectoryPicker, { controller: controller, c: c, initialPath: initialPath, onSelect: onSelect, closeModal: () => modal.Close() }), undefined, { bNeverPopOut: true }); }
 function StoreDigitalInstallDialog({ controller, gameKey, c, onInstalled, closeModal }) {
     useDigitalModalGuard();
     const view = _global_SP_REACT.useSyncExternalStore(controller.subscribe, controller.state), [preparation, setPreparation] = _global_SP_REACT.useState(null), [review, setReview] = _global_SP_REACT.useState(false), [path, setPath] = _global_SP_REACT.useState("");
@@ -4980,7 +4980,7 @@ function StoreDigitalInstallDialog({ controller, gameKey, c, onInstalled, closeM
     return SP_JSX.jsx(ModalRoot$3, { className: "ph-sd-modal-frame", onCancel: close, closeModal: close, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); close(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: game?.title ?? c.install }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [view.busy && SP_JSX.jsx("div", { role: "status", children: c.loading }), view.error && SP_JSX.jsx("div", { className: "ph-sd-banner", role: "alert", children: storeDigitalError(view.error, c) }), hasStoreInstallLanguageChoice(preparation?.languages) && SP_JSX.jsx(DropdownItem$5, { label: c.gameLanguage, layout: "below", bottomSeparator: "none", selectedOption: preparation?.language, disabled: view.busy, rgOptions: preparation.languages.map(data => ({ data, label: storeInstallLanguageName(data) })), onChange: (option) => { if (preparation?.languages?.includes(option.data))
                                 void prepare(path || undefined, false, option.data); } }), review && preparation ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("strong", { children: c.review }), SP_JSX.jsxs("dl", { className: "ph-sd-facts", children: [SP_JSX.jsx("dt", { children: c.folder }), SP_JSX.jsx("dd", { children: preparation.confirmedPath }), SP_JSX.jsx("dt", { children: c.required }), SP_JSX.jsx("dd", { children: storeBytes(preparation.requiredBytes) }), SP_JSX.jsx("dt", { children: c.free }), SP_JSX.jsx("dd", { children: storeBytes(free) })] })] }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(TextField$4, { label: c.folder, value: path, disabled: view.busy, onChange: (event) => { controller.discardPreparation(); setPath(event?.target?.value ?? ""); setReview(false); } }), SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", disabled: view.busy, onClick: browse, children: c.chooseFolder }), preparation && SP_JSX.jsxs("div", { className: "ph-sd-muted", children: [c.required, ": ", storeBytes(preparation.requiredBytes)] })] }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(DigitalButton, { ref: cancel.ref, navRef: cancel.navRef, className: "ph-sd-button", disabled: view.busy, onClick: close, children: c.cancel }), SP_JSX.jsx(DigitalButton, { ref: landing.ref, navRef: landing.navRef, className: "ph-sd-button ph-sd-primary", disabled: view.busy || !path.trim(), onClick: () => void (review ? install() : prepare(path)), children: review ? c.confirmInstall : c.continue })] })] })] }) });
 }
-function openStoreDigitalInstall(controller, key, c, onInstalled) { let modal; modal = showModal$6(SP_JSX.jsx(StoreDigitalInstallDialog, { controller: controller, gameKey: key, c: c, onInstalled: onInstalled, closeModal: () => modal.Close() }), undefined, { bNeverPopOut: true }); }
+function openStoreDigitalInstall(controller, key, c, onInstalled) { let modal; modal = showModal$7(SP_JSX.jsx(StoreDigitalInstallDialog, { controller: controller, gameKey: key, c: c, onInstalled: onInstalled, closeModal: () => modal.Close() }), undefined, { bNeverPopOut: true }); }
 function storeInstallLanguageName(language) { return formatStoreInstallLanguage(language, getSteamLocale()); }
 function StoreDigitalXboxInstallDialog({ controller, game, c, onInstalled, closeModal }) {
     useDigitalModalGuard();
@@ -5006,14 +5006,14 @@ function StoreDigitalXboxInstallDialog({ controller, game, c, onInstalled, close
     const close = () => { closeModal(); };
     return SP_JSX.jsx(ModalRoot$3, { className: "ph-sd-modal-frame", onCancel: close, closeModal: close, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); close(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: game.title }), SP_JSX.jsx(StoreDigitalGameStoreBadge, { game: game }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [SP_JSX.jsx("div", { className: "ph-sd-field-label", children: c.drive }), loading ? SP_JSX.jsx("div", { role: "status", children: c.loading }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-folder-grid", "flow-children": "grid", noFocusRing: true, children: volumes?.locations.map((volume, index) => SP_JSX.jsxs(DigitalButton, { ref: index === 0 ? first.ref : undefined, navRef: index === 0 ? first.navRef : undefined, className: `ph-sd-button ph-sd-folder ${selected === volume.volumeName ? "ph-sd-primary" : ""}`, disabled: view.busy || accountChanged || required != null && volume.freeBytes < required, onClick: () => setSelected(volume.volumeName), children: [SP_JSX.jsx(FaHdd, {}), SP_JSX.jsxs("span", { children: [volume.rootPath, SP_JSX.jsxs("small", { children: [storeBytes(volume.freeBytes), " ", c.free.toLowerCase()] })] })] }, volume.volumeName)) }), current && SP_JSX.jsxs("dl", { className: "ph-sd-facts", children: [SP_JSX.jsx("dt", { children: c.selectedDestination }), SP_JSX.jsx("dd", { children: current.rootPath }), SP_JSX.jsx("dt", { children: c.required }), SP_JSX.jsx("dd", { children: storeBytes(required) }), SP_JSX.jsx("dt", { children: c.free }), SP_JSX.jsx("dd", { children: storeBytes(current.freeBytes) })] }), (error || accountChanged) && SP_JSX.jsxs("div", { className: "ph-sd-banner", role: "alert", children: [SP_JSX.jsx("span", { children: accountChanged ? c.errorChanged : storeDigitalError(view.error ?? (volumes ? "command" : "windows_store_destination_unavailable"), c) }), SP_JSX.jsx(DigitalButton, { ref: retry.ref, navRef: retry.navRef, className: "ph-sd-button", disabled: view.busy, onClick: () => void load(), children: c.retry })] })] }), view.busy && SP_JSX.jsx("div", { role: "status", children: c.loading }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", onClick: close, children: view.busy ? c.close : c.cancel }), SP_JSX.jsx(DigitalButton, { className: "ph-sd-button ph-sd-primary", disabled: loading || view.busy || accountChanged || !current, onClick: () => void install(), children: c.confirmInstall })] })] })] }) });
 }
-function openStoreDigitalXboxInstall(controller, game, c, onInstalled, onClosed) { let modal; modal = showModal$6(SP_JSX.jsx(StoreDigitalXboxInstallDialog, { controller: controller, game: game, c: c, onInstalled: onInstalled, closeModal: () => { modal.Close(); queueMicrotask(() => onClosed?.()); } }), undefined, { bNeverPopOut: true }); }
-function StoreDigitalConfirm(props) { useDigitalModalGuard(); return SP_JSX.jsx(ConfirmModal$4, { ...props }); }
+function openStoreDigitalXboxInstall(controller, game, c, onInstalled, onClosed) { let modal; modal = showModal$7(SP_JSX.jsx(StoreDigitalXboxInstallDialog, { controller: controller, game: game, c: c, onInstalled: onInstalled, closeModal: () => { modal.Close(); queueMicrotask(() => onClosed?.()); } }), undefined, { bNeverPopOut: true }); }
+function StoreDigitalConfirm(props) { useDigitalModalGuard(); return SP_JSX.jsx(ConfirmModal$5, { ...props }); }
 function confirmStoreDigital(title, description, confirm, c) { return new Promise(resolve => { let done = false; const finish = (value) => { if (!done) {
     done = true;
     resolve(value);
-} }; showModal$6(SP_JSX.jsx(StoreDigitalConfirm, { strTitle: title, strDescription: description, strOKButtonText: confirm, strCancelButtonText: c.cancel, bOKDisabled: false, focusButton: "secondary", onOK: () => finish(true), onCancel: () => finish(false), onEscKeypress: () => finish(false) }), undefined, { bNeverPopOut: true }); }); }
+} }; showModal$7(SP_JSX.jsx(StoreDigitalConfirm, { strTitle: title, strDescription: description, strOKButtonText: confirm, strCancelButtonText: c.cancel, bOKDisabled: false, focusButton: "secondary", onOK: () => finish(true), onCancel: () => finish(false), onEscKeypress: () => finish(false) }), undefined, { bNeverPopOut: true }); }); }
 
-const { ModalRoot: ModalRoot$2, showModal: showModal$5 } = CompatUI;
+const { ModalRoot: ModalRoot$2, showModal: showModal$6 } = CompatUI;
 const orderStoreDigitalDownloads = (jobs) => [...jobs.filter(job => job.state === "downloading"), ...jobs.filter(job => job.state !== "downloading")];
 function StoreDigitalDownloadOptions({ controller, c, job: opened, onClosed, closeModal }) {
     useDigitalModalGuard();
@@ -5087,7 +5087,7 @@ function StoreDigitalDownloads({ controller, c, onEmptyFocus }) {
         return; const document = list.current?.ownerDocument ?? clear.ref.current?.ownerDocument, focused = document?.querySelector(".gpfocus"); if (focused?.isConnected && !focused.matches(":disabled,[aria-disabled=true]"))
         return; restore(); }, [view.snapshot?.jobs, view.busy, view.unknown]);
     const open = (job) => { if (!alive.current || opening.current || digitalModalOpen())
-        return; opening.current = true; memory.current = { jobId: job.jobId, index: latest.current.findIndex(row => row.jobId === job.jobId) }; modal.current = showModal$5(SP_JSX.jsx(StoreDigitalDownloadOptions, { controller: controller, c: c, job: job, closeModal: () => modal.current?.Close?.(), onClosed: () => { modal.current = null; opening.current = false; queueMicrotask(restore); } }), undefined, { bNeverPopOut: true }); };
+        return; opening.current = true; memory.current = { jobId: job.jobId, index: latest.current.findIndex(row => row.jobId === job.jobId) }; modal.current = showModal$6(SP_JSX.jsx(StoreDigitalDownloadOptions, { controller: controller, c: c, job: job, closeModal: () => modal.current?.Close?.(), onClosed: () => { modal.current = null; opening.current = false; queueMicrotask(restore); } }), undefined, { bNeverPopOut: true }); };
     const navigate = (event) => { const buttons = CompatUI.GamepadButton; if (!buttons || event.defaultPrevented || digitalModalOpen())
         return; const row = event.target?.closest("[data-store-job]"), id = row?.getAttribute("data-store-job"); if (!id || !list.current?.contains(row))
         return; const index = jobs.findIndex(job => job.jobId === id), button = event.detail?.button; if (index < 0 || ![buttons.DIR_UP, buttons.DIR_DOWN, buttons.DIR_LEFT, buttons.DIR_RIGHT].includes(button))
@@ -5225,7 +5225,7 @@ function readDigitalGridMetrics(grid) {
     return { columns, rowHeight: rect.height, gap };
 }
 
-const { TextField: TextField$3, ModalRoot: ModalRoot$1, showModal: showModal$4, GamepadButton: GamepadButton$2 } = CompatUI;
+const { TextField: TextField$3, ModalRoot: ModalRoot$1, showModal: showModal$5, GamepadButton: GamepadButton$2 } = CompatUI;
 const logos = { epic, gog, xbox, amazon };
 function storeDigitalFilterStorageKey() {
     let account;
@@ -5418,7 +5418,7 @@ function StoreDigitalPage({ controller, locale }) {
     else
         exitStoreDigitalToHome(); };
     const showFilters = () => { if (tab !== "library" || selected)
-        return; let modal; const heldRoot = root.current, prior = root.current?.querySelector(".gpfocus"), id = prior?.getAttribute("data-game-key"); modal = showModal$4(SP_JSX.jsx(StoreDigitalFiltersModal, { c: c, value: filters, onChange: setFilters, closeModal: () => { modal.Close(); queueMicrotask(() => { if (!heldRoot?.isConnected || root.current !== heldRoot || digitalModalOpen())
+        return; let modal; const heldRoot = root.current, prior = root.current?.querySelector(".gpfocus"), id = prior?.getAttribute("data-game-key"); modal = showModal$5(SP_JSX.jsx(StoreDigitalFiltersModal, { c: c, value: filters, onChange: setFilters, closeModal: () => { modal.Close(); queueMicrotask(() => { if (!heldRoot?.isConnected || root.current !== heldRoot || digitalModalOpen())
             return; if (id) {
             const target = cards.current.get(id);
             if (digitalTakeFocus(target?.element, target?.nav))
@@ -7759,7 +7759,7 @@ const copy$k = {
 };
 function storeLibraryLocale(locale) { return copy$k[deviceLanguage(locale)] ?? copy$k.en; }
 
-const { PanelSection: PanelSection$d, PanelSectionRow: PanelSectionRow$e, DropdownItem: DropdownItem$4, ConfirmModal: ConfirmModal$3, showModal: showModal$3 } = CompatUI;
+const { PanelSection: PanelSection$d, PanelSectionRow: PanelSectionRow$e, DropdownItem: DropdownItem$4, ConfirmModal: ConfirmModal$4, showModal: showModal$4 } = CompatUI;
 const danger = `.ph-store-download-cancel:is(:hover,:focus-visible,:focus-within,.gpfocus,.gpfocuswithin,[aria-selected=true]) {
 background:${CORE.crimson}!important;color:${CORE.white}!important}
 .ph-store-download-cancel:is(:hover,:focus-visible,:focus-within,.gpfocus,.gpfocuswithin,[aria-selected=true]) * {color:inherit!important}`;
@@ -7789,7 +7789,7 @@ function StoreDownloadProgress({ job, locale }) {
 }
 function confirmStoreDownloadCancel(job, locale, action) {
     const c = storeLibraryLocale(locale);
-    showModal$3(SP_JSX.jsx(ConfirmModal$3, { bDestructiveWarning: true, focusButton: "secondary", strTitle: c["StoreLibrary.ConfirmCancelDownload"], strDescription: storeDigitalDisplayTitle(job), strOKButtonText: c["StoreLibrary.Yes"], strCancelButtonText: c["StoreLibrary.No"], onOK: action, onCancel: () => { } }), undefined, { bNeverPopOut: true });
+    showModal$4(SP_JSX.jsx(ConfirmModal$4, { bDestructiveWarning: true, focusButton: "secondary", strTitle: c["StoreLibrary.ConfirmCancelDownload"], strDescription: storeDigitalDisplayTitle(job), strOKButtonText: c["StoreLibrary.Yes"], strCancelButtonText: c["StoreLibrary.No"], onOK: action, onCancel: () => { } }), undefined, { bNeverPopOut: true });
 }
 function StoreDownloadMenu({ job, locale }) {
     const c = storeLibraryLocale(locale), [busy, setBusy] = _global_SP_REACT.useState(false);
@@ -22967,6 +22967,11 @@ function gameMenuProps(appid) {
     return { onMenuButton: (event) => { void openGameMenuWhenReady(appid, event); }, onMenuActionDescription: "Options" };
 }
 
+// THIS FILE IS AUTO GENERATED
+function SiSteam (props) {
+  return GenIcon({"attr":{"role":"img","viewBox":"0 0 24 24"},"child":[{"tag":"path","attr":{"d":"M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"},"child":[]}]})(props);
+}
+
 // Eternal Core 3.3.10: the Achievements tab on Home (docs/eternal/CORE-UI.md, "Home in 3.3.10"). Recent unlocks and
 // the games closest to 100%, Steam's and RetroAchievements' together. Pure: tests hand it fake answers.
 //
@@ -23316,7 +23321,8 @@ const css$7 = `
 .core-ach-card.gpfocus::after,.core-ach-card:focus-visible::after,.core-ach-row.gpfocus::after,.core-ach-row:focus-visible::after{opacity:1}
 .core-ach-art{position:relative;height:${L.artShare}%;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#14171B 100%)}
 .core-ach-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.core-ach-source{position:absolute;left:8px;top:8px;z-index:1;padding:3px 7px;font-size:12px;font-weight:500;line-height:1.3;color:#C9D1D9;background:rgba(0,0,0,.82)}
+.core-ach-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-width:18px;box-sizing:border-box;padding:0 6px;margin-right:8px;vertical-align:middle;background:#2A2F36;color:#C9D1D9;font-size:12px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-radius:0}
+.core-ach-chip svg{width:12px;height:12px;fill:currentColor;display:block}
 .core-ach-body{padding:14px 15px 0}
 .core-ach-name{font-size:16px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .core-ach-track{margin-top:12px;height:${L.trackPx}px;background:#2A2F36 !important;background-image:none !important}
@@ -23431,6 +23437,16 @@ catch {
     return [];
 } };
 const sourceName = (source) => source === "ra" ? "RetroAchievements" : "Steam";
+// 3.3.15 (Vonn's review of the Achievements tab: the source's dark box over the art, missing on one cover, a stray dot on
+// another): nothing is laid over a cover. The source is a small chip at the start of the stats line instead: "RA" for
+// RetroAchievements, Steam's glyph for Steam (12 px, uppercase, raised gunmetal, steel). The full name stays for screen
+// readers (aria-label).
+// Steam's glyph: Simple Icons' "steam" through react-icons (already bundled for the dashboard).
+function SourceChip({ source }) {
+    return source === "ra"
+        ? SP_JSX.jsx("span", { className: "core-ach-chip", "aria-label": sourceName(source), "data-source": "ra", children: "RA" })
+        : SP_JSX.jsx("span", { className: "core-ach-chip", "aria-label": sourceName(source), "data-source": "steam", children: SP_JSX.jsx(SiSteam, { "aria-hidden": "true" }) });
+}
 function CoreAchievementsTab({ locale }) {
     const text = coreHomeCopy(locale);
     // Drawn at once from the last model shown (never waiting on the network), then refreshed in the background.
@@ -23464,8 +23480,8 @@ function CoreAchievementsTab({ locale }) {
         return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsx(Focusable$k, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
     return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs(Focusable$k, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), typeof data?.month === "number" ? SP_JSX.jsxs("span", { className: "core-ach-month", children: [text.thisMonth.split("{n}")[0], SP_JSX.jsx("b", { children: text.thisMonth.includes("{n}") ? data.month : "" }), text.thisMonth.split("{n}").slice(1).join("{n}")] }) : null] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$k, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
                                     const pct = percentOf(entry);
-                                    return SP_JSX.jsxs(Focusable$k, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsxs("div", { className: "core-ach-art", children: [SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }), SP_JSX.jsx("span", { className: "core-ach-source", children: sourceName(entry.source) })] }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsx("div", { className: "core-ach-left", children: text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct)) })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
-                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$k, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$k, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), children: [unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: unlock.name }), SP_JSX.jsx("div", { className: "core-ach-sub", children: [unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ") })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
+                                    return SP_JSX.jsxs(Focusable$k, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
+                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$k, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$k, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), children: [unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: unlock.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
                                 : SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? text.noUnlocks : "…" })] })] })] });
 }
 
@@ -26637,11 +26653,6 @@ function FiSearch (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"rect","attr":{"x":"3","y":"3","width":"7","height":"7"},"child":[]},{"tag":"rect","attr":{"x":"14","y":"3","width":"7","height":"7"},"child":[]},{"tag":"rect","attr":{"x":"14","y":"14","width":"7","height":"7"},"child":[]},{"tag":"rect","attr":{"x":"3","y":"14","width":"7","height":"7"},"child":[]}]})(props);
 }function FiCpu (props) {
   return GenIcon({"attr":{"viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","strokeWidth":"2","strokeLinecap":"round","strokeLinejoin":"round"},"child":[{"tag":"rect","attr":{"x":"4","y":"4","width":"16","height":"16","rx":"2","ry":"2"},"child":[]},{"tag":"rect","attr":{"x":"9","y":"9","width":"6","height":"6"},"child":[]},{"tag":"line","attr":{"x1":"9","y1":"1","x2":"9","y2":"4"},"child":[]},{"tag":"line","attr":{"x1":"15","y1":"1","x2":"15","y2":"4"},"child":[]},{"tag":"line","attr":{"x1":"9","y1":"20","x2":"9","y2":"23"},"child":[]},{"tag":"line","attr":{"x1":"15","y1":"20","x2":"15","y2":"23"},"child":[]},{"tag":"line","attr":{"x1":"20","y1":"9","x2":"23","y2":"9"},"child":[]},{"tag":"line","attr":{"x1":"20","y1":"14","x2":"23","y2":"14"},"child":[]},{"tag":"line","attr":{"x1":"1","y1":"9","x2":"4","y2":"9"},"child":[]},{"tag":"line","attr":{"x1":"1","y1":"14","x2":"4","y2":"14"},"child":[]}]})(props);
-}
-
-// THIS FILE IS AUTO GENERATED
-function SiSteam (props) {
-  return GenIcon({"attr":{"role":"img","viewBox":"0 0 24 24"},"child":[{"tag":"path","attr":{"d":"M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"},"child":[]}]})(props);
 }
 
 const { useCallback: useCallback$1, useEffect: useEffect$2, useLayoutEffect, useMemo: useMemo$2, useRef: useRef$1, useState: useState$2 } = _global_SP_REACT;
@@ -54811,7 +54822,7 @@ function subscribePluginProgress(listener) {
 }
 
 const { useCallback, useEffect: useEffect$1, useMemo: useMemo$1, useRef, useState: useState$1 } = _global_SP_REACT;
-const { DialogButton: DialogButton$8, ConfirmModal: ConfirmModal$2, Focusable: Focusable$e, GamepadButton, ModalRoot, Navigation: Navigation$5, SteamSpinner, Tabs, TextField: TextField$1, showModal: showModal$2, } = CompatUI;
+const { DialogButton: DialogButton$8, ConfirmModal: ConfirmModal$3, Focusable: Focusable$e, GamepadButton, ModalRoot, Navigation: Navigation$5, SteamSpinner, Tabs, TextField: TextField$1, showModal: showModal$3, } = CompatUI;
 const PLUGIN_STORE_ROUTE = "/playhub/plugin-store";
 const STORE_STYLE = `
   .ph-store-page { box-sizing:border-box; width:100%; height:100%; min-width:0; color:${CORE.text}; background:${CORE.black}; }
@@ -55125,7 +55136,7 @@ function openStoreMedia(item, copy) {
         openHistoryImage(item.url, item.alt || copy.media, document.documentElement.lang || navigator.language, window);
         return;
     }
-    showModal$2(SP_JSX.jsx(MediaViewer, { item: item, copy: copy }), window, { bNeverPopOut: true });
+    showModal$3(SP_JSX.jsx(MediaViewer, { item: item, copy: copy }), window, { bNeverPopOut: true });
 }
 function SafeMedia({ item, copy }) {
     const [visible, setVisible] = useState$1(true);
@@ -55150,7 +55161,7 @@ function PluginImage({ plugin, className = "ph-store-image", fallbackSources, on
 }
 function confirmStoreOperation(title, description, action, copy) {
     return new Promise((resolve) => {
-        showModal$2(SP_JSX.jsx(ConfirmModal$2, { strTitle: title, strDescription: description, strOKButtonText: action, strCancelButtonText: copy.back, onOK: () => resolve(true), onCancel: () => resolve(false), onEscKeypress: () => resolve(false) }), window, { bNeverPopOut: true });
+        showModal$3(SP_JSX.jsx(ConfirmModal$3, { strTitle: title, strDescription: description, strOKButtonText: action, strCancelButtonText: copy.back, onOK: () => resolve(true), onCancel: () => resolve(false), onEscKeypress: () => resolve(false) }), window, { bNeverPopOut: true });
     });
 }
 async function installOrUpdatePlugin(plugin, shared) {
@@ -55272,7 +55283,7 @@ function SortPickerModal({ value, copy, onChange, closeModal }) {
 function openSortPicker(value, copy, onChange) {
     let modal;
     const close = () => modal?.Close?.();
-    modal = showModal$2(SP_JSX.jsx(SortPickerModal, { value: value, copy: copy, onChange: onChange, closeModal: close }), window, { bNeverPopOut: true });
+    modal = showModal$3(SP_JSX.jsx(SortPickerModal, { value: value, copy: copy, onChange: onChange, closeModal: close }), window, { bNeverPopOut: true });
 }
 function ListHeader({ title, sort, copy }) {
     return (SP_JSX.jsxs("div", { className: "ph-store-page-header", "data-layout": "title-left-sort-right", children: [SP_JSX.jsx("h1", { className: "ph-store-page-title", children: title }), SP_JSX.jsxs("div", { className: "ph-store-sort-label", children: [SP_JSX.jsx(TbArrowsSort, {}), SP_JSX.jsx("span", { children: sortLabel(sort, copy) })] })] }));
@@ -55351,7 +55362,7 @@ function PluginDetail({ plugin, shared, onBack }) {
                             stopEvent(event);
                             if (activeCover)
                                 openStoreMedia({ kind: "image", url: activeCover, alt: plugin.name }, shared.copy);
-                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$e, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$8, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$2(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$e, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
+                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$e, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$8, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$3(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$e, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
                         ? SP_JSX.jsx(MarkdownBlocks, { markdown: releaseNotes })
                         : SP_JSX.jsx("p", { children: shared.copy.releaseNotesUnavailable })] }))] }));
 }
@@ -58775,21 +58786,21 @@ const menuInputSetting = {
 const en$8 = {
     section: "Look", label: "Core UI",
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
-    screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus Core's and Decky's logs in a zip beside it. Never passwords or tokens.", snapshotSaved: "Saved to", snapshotFailed: "Could not save the snapshot.",
+    screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus Core's and Decky's logs in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
 };
 const copy$b = {
     en: en$8,
-    it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e di Decky. Mai password o token.", snapshotSaved: "Salvata in", snapshotFailed: "Impossibile salvare l'istantanea." },
-    es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y Decky. Nunca contraseñas ni tokens.", snapshotSaved: "Guardada en", snapshotFailed: "No se pudo guardar la instantánea." },
-    fr: { section: "Apparence", label: "Core UI", hint: "L'apparence de Core en noir, gris acier et cramoisi, avec le champ d'étoiles, sur le menu Steam, l'Accès rapide et les barres du haut et du bas. Désactivé, Steam reprend la sienne.", screensaver: "Utiliser Core Starfield comme économiseur d'écran", screensaverHint: "L'économiseur d'écran de Steam devient le champ d'étoiles de Core. Désactivé, Steam reprend son diaporama.", snapshot: "Enregistrer un instantané de Core UI", snapshotHint: "Écrit dans un fichier la structure actuelle des écrans de Steam, pour le diagnostic, et à côté un zip avec les journaux de Core et de Decky. Jamais de mots de passe ni de jetons.", snapshotSaved: "Enregistré dans", snapshotFailed: "Impossible d'enregistrer l'instantané." },
-    de: { section: "Aussehen", label: "Core UI", hint: "Der Look von Core in Schwarz, Gunmetal und Karmesin mit dem Sternenfeld im Steam-Menü, im Schnellzugriff und in der oberen und unteren Leiste. Aus gibt sie an Steam zurück.", screensaver: "Core Starfield als Bildschirmschoner", screensaverHint: "Steams Bildschirmschoner wird das Sternenfeld von Core. Aus kehrt zu Steams Diashow zurück.", snapshot: "Core-UI-Momentaufnahme speichern", snapshotHint: "Schreibt zur Diagnose in eine Datei, wie Steams Bildschirme gerade aufgebaut sind, und daneben ein Zip mit den Logs von Core und Decky. Nie Passwörter oder Tokens.", snapshotSaved: "Gespeichert unter", snapshotFailed: "Die Momentaufnahme konnte nicht gespeichert werden." },
-    pt: { section: "Aparência", label: "Core UI", hint: "O visual do Core em preto, cinza-chumbo e carmesim, com o campo estelar, no menu Steam, no Acesso rápido e nas barras superior e inferior. Desligado devolve tudo ao Steam.", screensaver: "Usar Core Starfield como protetor de tela", screensaverHint: "O protetor de tela do Steam passa a ser o campo estelar do Core. Desligado volta à apresentação do Steam.", snapshot: "Salvar instantâneo do Core UI", snapshotHint: "Grava num arquivo como as telas do Steam estão montadas agora, para diagnóstico, e ao lado um zip com os logs do Core e do Decky. Nunca senhas ou tokens.", snapshotSaved: "Salvo em", snapshotFailed: "Não foi possível salvar o instantâneo." },
-    uk: { section: "Вигляд", label: "Core UI", hint: "Вигляд Core у чорному, сталевому й багряному кольорах із зоряним полем у меню Steam, швидкому доступі та на верхній і нижній панелях. Вимкнення повертає вигляд Steam.", screensaver: "Core Starfield як заставка", screensaverHint: "Заставкою Steam стає зоряне поле Core. Вимкнення повертає слайд-шоу Steam.", snapshot: "Зберегти знімок Core UI", snapshotHint: "Записує у файл, як зараз побудовані екрани Steam, для діагностики, а поруч zip із журналами Core і Decky. Ніколи паролі чи токени.", snapshotSaved: "Збережено в", snapshotFailed: "Не вдалося зберегти знімок." },
-    ru: { section: "Внешний вид", label: "Core UI", hint: "Оформление Core в чёрном, стальном и багровом цветах со звёздным полем в меню Steam, быстром доступе и на верхней и нижней панелях. Если выключить, вернётся оформление Steam.", screensaver: "Core Starfield как заставка", screensaverHint: "Заставкой Steam станет звёздное поле Core. Если выключить, вернётся слайд-шоу Steam.", snapshot: "Сохранить снимок Core UI", snapshotHint: "Записывает в файл, как сейчас устроены экраны Steam, для диагностики, а рядом zip с журналами Core и Decky. Никогда пароли или токены.", snapshotSaved: "Сохранено в", snapshotFailed: "Не удалось сохранить снимок." },
-    zh: { section: "外观", label: "Core UI", hint: "在 Steam 菜单、快速访问以及顶部和底部栏使用 Core 的黑色、炮铜色和深红色外观，并显示星空。关闭后恢复 Steam 的外观。", screensaver: "使用 Core Starfield 作为屏幕保护程序", screensaverHint: "Steam 的屏幕保护程序改为 Core 星空。关闭后恢复 Steam 的幻灯片。", snapshot: "保存 Core UI 快照", snapshotHint: "将 Steam 各界面当前的结构写入文件用于诊断，并在旁边保存包含 Core 和 Decky 日志的 zip。绝不包含密码或令牌。", snapshotSaved: "已保存到", snapshotFailed: "无法保存快照。" },
-    ja: { section: "外観", label: "Core UI", hint: "Steam メニュー、クイックアクセス、上下のバーに、星空と黒・ガンメタル・クリムゾンの Core の外観を使います。オフにすると Steam の外観に戻ります。", screensaver: "Core Starfield をスクリーンセーバーにする", screensaverHint: "Steam のスクリーンセーバーを Core の星空にします。オフにすると Steam のスライドショーに戻ります。", snapshot: "Core UI のスナップショットを保存", snapshotHint: "診断用に、Steam の各画面の現在の構造をファイルに書き出し、隣に Core と Decky のログの zip を保存します。パスワードやトークンは含みません。", snapshotSaved: "保存先:", snapshotFailed: "スナップショットを保存できませんでした。" },
-    ko: { section: "모양", label: "Core UI", hint: "Steam 메뉴, 빠른 실행, 위아래 막대에 별빛 배경과 검정·건메탈·진홍색의 Core 모양을 적용합니다. 끄면 Steam 모양으로 돌아갑니다.", screensaver: "Core Starfield를 화면 보호기로 사용", screensaverHint: "Steam 화면 보호기가 Core 별빛으로 바뀝니다. 끄면 Steam 슬라이드쇼로 돌아갑니다.", snapshot: "Core UI 스냅샷 저장", snapshotHint: "진단을 위해 Steam 화면의 현재 구조를 파일로 저장하고, 옆에 Core와 Decky 로그 zip을 둡니다. 비밀번호나 토큰은 절대 포함되지 않습니다.", snapshotSaved: "저장 위치:", snapshotFailed: "스냅샷을 저장할 수 없습니다." },
-    hi: { section: "रूप", label: "Core UI", hint: "Steam मेनू, क्विक एक्सेस और ऊपर-नीचे की पट्टियों पर तारों भरी पृष्ठभूमि के साथ Core का काला, गनमेटल और क्रिमसन रूप। बंद करने पर Steam का रूप लौट आता है।", screensaver: "Core Starfield को स्क्रीनसेवर बनाएँ", screensaverHint: "Steam का स्क्रीनसेवर Core का तारामंडल बन जाता है। बंद करने पर Steam का स्लाइडशो लौट आता है।", snapshot: "Core UI स्नैपशॉट सहेजें", snapshotHint: "जाँच के लिए Steam की स्क्रीनों की मौजूदा बनावट एक फ़ाइल में लिखता है, और साथ में Core व Decky के लॉग की zip। पासवर्ड या टोकन कभी नहीं।", snapshotSaved: "यहाँ सहेजा गया:", snapshotFailed: "स्नैपशॉट सहेजा नहीं जा सका।" },
+    it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e di Decky. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
+    es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y Decky. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
+    fr: { section: "Apparence", label: "Core UI", hint: "L'apparence de Core en noir, gris acier et cramoisi, avec le champ d'étoiles, sur le menu Steam, l'Accès rapide et les barres du haut et du bas. Désactivé, Steam reprend la sienne.", screensaver: "Utiliser Core Starfield comme économiseur d'écran", screensaverHint: "L'économiseur d'écran de Steam devient le champ d'étoiles de Core. Désactivé, Steam reprend son diaporama.", snapshot: "Enregistrer un instantané de Core UI", snapshotHint: "Écrit dans un fichier la structure actuelle des écrans de Steam, pour le diagnostic, et à côté un zip avec les journaux de Core et de Decky. Jamais de mots de passe ni de jetons.", snapshotSaved: "Instantané enregistré", snapshotFailed: "Impossible d'enregistrer l'instantané." },
+    de: { section: "Aussehen", label: "Core UI", hint: "Der Look von Core in Schwarz, Gunmetal und Karmesin mit dem Sternenfeld im Steam-Menü, im Schnellzugriff und in der oberen und unteren Leiste. Aus gibt sie an Steam zurück.", screensaver: "Core Starfield als Bildschirmschoner", screensaverHint: "Steams Bildschirmschoner wird das Sternenfeld von Core. Aus kehrt zu Steams Diashow zurück.", snapshot: "Core-UI-Momentaufnahme speichern", snapshotHint: "Schreibt zur Diagnose in eine Datei, wie Steams Bildschirme gerade aufgebaut sind, und daneben ein Zip mit den Logs von Core und Decky. Nie Passwörter oder Tokens.", snapshotSaved: "Momentaufnahme gespeichert", snapshotFailed: "Die Momentaufnahme konnte nicht gespeichert werden." },
+    pt: { section: "Aparência", label: "Core UI", hint: "O visual do Core em preto, cinza-chumbo e carmesim, com o campo estelar, no menu Steam, no Acesso rápido e nas barras superior e inferior. Desligado devolve tudo ao Steam.", screensaver: "Usar Core Starfield como protetor de tela", screensaverHint: "O protetor de tela do Steam passa a ser o campo estelar do Core. Desligado volta à apresentação do Steam.", snapshot: "Salvar instantâneo do Core UI", snapshotHint: "Grava num arquivo como as telas do Steam estão montadas agora, para diagnóstico, e ao lado um zip com os logs do Core e do Decky. Nunca senhas ou tokens.", snapshotSaved: "Instantâneo salvo", snapshotFailed: "Não foi possível salvar o instantâneo." },
+    uk: { section: "Вигляд", label: "Core UI", hint: "Вигляд Core у чорному, сталевому й багряному кольорах із зоряним полем у меню Steam, швидкому доступі та на верхній і нижній панелях. Вимкнення повертає вигляд Steam.", screensaver: "Core Starfield як заставка", screensaverHint: "Заставкою Steam стає зоряне поле Core. Вимкнення повертає слайд-шоу Steam.", snapshot: "Зберегти знімок Core UI", snapshotHint: "Записує у файл, як зараз побудовані екрани Steam, для діагностики, а поруч zip із журналами Core і Decky. Ніколи паролі чи токени.", snapshotSaved: "Знімок збережено", snapshotFailed: "Не вдалося зберегти знімок." },
+    ru: { section: "Внешний вид", label: "Core UI", hint: "Оформление Core в чёрном, стальном и багровом цветах со звёздным полем в меню Steam, быстром доступе и на верхней и нижней панелях. Если выключить, вернётся оформление Steam.", screensaver: "Core Starfield как заставка", screensaverHint: "Заставкой Steam станет звёздное поле Core. Если выключить, вернётся слайд-шоу Steam.", snapshot: "Сохранить снимок Core UI", snapshotHint: "Записывает в файл, как сейчас устроены экраны Steam, для диагностики, а рядом zip с журналами Core и Decky. Никогда пароли или токены.", snapshotSaved: "Снимок сохранён", snapshotFailed: "Не удалось сохранить снимок." },
+    zh: { section: "外观", label: "Core UI", hint: "在 Steam 菜单、快速访问以及顶部和底部栏使用 Core 的黑色、炮铜色和深红色外观，并显示星空。关闭后恢复 Steam 的外观。", screensaver: "使用 Core Starfield 作为屏幕保护程序", screensaverHint: "Steam 的屏幕保护程序改为 Core 星空。关闭后恢复 Steam 的幻灯片。", snapshot: "保存 Core UI 快照", snapshotHint: "将 Steam 各界面当前的结构写入文件用于诊断，并在旁边保存包含 Core 和 Decky 日志的 zip。绝不包含密码或令牌。", snapshotSaved: "快照已保存", snapshotFailed: "无法保存快照。" },
+    ja: { section: "外観", label: "Core UI", hint: "Steam メニュー、クイックアクセス、上下のバーに、星空と黒・ガンメタル・クリムゾンの Core の外観を使います。オフにすると Steam の外観に戻ります。", screensaver: "Core Starfield をスクリーンセーバーにする", screensaverHint: "Steam のスクリーンセーバーを Core の星空にします。オフにすると Steam のスライドショーに戻ります。", snapshot: "Core UI のスナップショットを保存", snapshotHint: "診断用に、Steam の各画面の現在の構造をファイルに書き出し、隣に Core と Decky のログの zip を保存します。パスワードやトークンは含みません。", snapshotSaved: "スナップショットを保存しました", snapshotFailed: "スナップショットを保存できませんでした。" },
+    ko: { section: "모양", label: "Core UI", hint: "Steam 메뉴, 빠른 실행, 위아래 막대에 별빛 배경과 검정·건메탈·진홍색의 Core 모양을 적용합니다. 끄면 Steam 모양으로 돌아갑니다.", screensaver: "Core Starfield를 화면 보호기로 사용", screensaverHint: "Steam 화면 보호기가 Core 별빛으로 바뀝니다. 끄면 Steam 슬라이드쇼로 돌아갑니다.", snapshot: "Core UI 스냅샷 저장", snapshotHint: "진단을 위해 Steam 화면의 현재 구조를 파일로 저장하고, 옆에 Core와 Decky 로그 zip을 둡니다. 비밀번호나 토큰은 절대 포함되지 않습니다.", snapshotSaved: "스냅샷을 저장했습니다", snapshotFailed: "스냅샷을 저장할 수 없습니다." },
+    hi: { section: "रूप", label: "Core UI", hint: "Steam मेनू, क्विक एक्सेस और ऊपर-नीचे की पट्टियों पर तारों भरी पृष्ठभूमि के साथ Core का काला, गनमेटल और क्रिमसन रूप। बंद करने पर Steam का रूप लौट आता है।", screensaver: "Core Starfield को स्क्रीनसेवर बनाएँ", screensaverHint: "Steam का स्क्रीनसेवर Core का तारामंडल बन जाता है। बंद करने पर Steam का स्लाइडशो लौट आता है।", snapshot: "Core UI स्नैपशॉट सहेजें", snapshotHint: "जाँच के लिए Steam की स्क्रीनों की मौजूदा बनावट एक फ़ाइल में लिखता है, और साथ में Core व Decky के लॉग की zip। पासवर्ड या टोकन कभी नहीं।", snapshotSaved: "स्नैपशॉट सहेजा गया", snapshotFailed: "स्नैपशॉट सहेजा नहीं जा सका।" },
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
@@ -59349,7 +59360,9 @@ function toastCss(s) {
         border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
         (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
         (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
-        (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.white })}}` : "") +
+        // 3.3.15 (N1, TV 000029: a lone (i) stayed on screen after the text faded): no icon in a toast, so nothing of it
+        // outlives its text; the toast is the card, its crimson edge and its words.
+        (inside("Icon") ? `${inside("Icon")}{${imp({ display: "none" })}}` : "") +
         (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "border-radius": "6px", "background-color": C.black })}}` : "") +
         (detail ? `${detail}{${imp({ color: C.steel })}}` : "");
 }
@@ -60991,6 +61004,8 @@ const SNAPSHOT_SURFACES = [
     { id: "settings-row", targets: ["settingsRow"], labels: true, multi: 12 },
     { id: "downloads", targets: ["downloadsPage"], labels: true },
     { id: "media", targets: ["mediaPage"], labels: false },
+    // 3.3.15 (N1): a pop-up toast with its ancestors (which window, which corner, what places it), recorded when it shows.
+    { id: "toast", targets: ["toast"], labels: true },
 ];
 const STYLE_KEYS = [
     // [short key, computed property, defaults left out]
@@ -61620,7 +61635,7 @@ const coreUiSnapshotControl = {
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
 // - DigitalStoresEntry: Digital stores now opens from here (the Steam menu entry became Awesome Mix).
-const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, ToggleField: ToggleField$6, ButtonItem: ButtonItem$8, Navigation: Navigation$4 } = CompatUI;
+const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, ToggleField: ToggleField$6, ButtonItem: ButtonItem$8, Navigation: Navigation$4, showModal: showModal$2, ConfirmModal: ConfirmModal$2 } = CompatUI;
 // 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
 function CoreUiSection({ locale, bare }) {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
@@ -61654,12 +61669,24 @@ function IconPackRow({ locale }) {
 // button closes Quick Access, waits SNAPSHOT_AFTER_CLOSE_MS for the screen underneath to settle, captures, and says where
 // it went in a toast (Quick Access, and this row with it, is gone by then).
 const SNAPSHOT_AFTER_CLOSE_MS = 1500;
+// 3.3.15 (N1, K4, TV screenshots 000015 to 000029: the previous snapshot's toast, with its full path, was in the next
+// screenshot): a snapshot taken within SNAPSHOT_TOAST_CLEAR_MS of the last one waits for that toast to be gone first;
+// the toast comes only after the capture (the PNG included) and says "Snapshot saved", the path behind Details.
+const SNAPSHOT_TOAST_CLEAR_MS = 6000;
+let lastSnapshotToast = 0;
 async function snapshotAfterClose(deps) {
+    const now = () => { try {
+        return deps.now ? deps.now() : Date.now();
+    }
+    catch {
+        return Date.now();
+    } };
     try {
         deps.close();
     }
     catch { /* Captured as it is. */ }
-    await deps.wait(SNAPSHOT_AFTER_CLOSE_MS);
+    const sinceToast = now() - lastSnapshotToast;
+    await deps.wait(Math.max(SNAPSHOT_AFTER_CLOSE_MS, lastSnapshotToast ? SNAPSHOT_TOAST_CLEAR_MS - sinceToast : 0));
     let answer;
     try {
         answer = await deps.save();
@@ -61669,7 +61696,8 @@ async function snapshotAfterClose(deps) {
     }
     const ok = answer?.ok === true;
     try {
-        deps.toast(ok ? `${deps.words.saved}${answer?.path ? ` ${answer.path}` : ""}` : deps.words.failed);
+        deps.toast(ok ? deps.words.saved : deps.words.failed, ok && answer?.path ? answer.path : undefined);
+        lastSnapshotToast = now();
     }
     catch { /* No toast. */ }
     return ok;
@@ -61682,7 +61710,11 @@ function SnapshotRow({ locale }) {
         close: () => Navigation$4?.CloseSideMenus?.(),
         wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
         save: () => coreUiSnapshotControl.saveNow(),
-        toast: body => toaster?.toast?.({ title: "Core", body }),
+        toast: (body, details) => toaster?.toast?.({ title: "Core", body,
+            onClick: details && typeof showModal$2 === "function" && ConfirmModal$2 ? () => { try {
+                showModal$2(SP_JSX.jsx(ConfirmModal$2, { strTitle: body, strDescription: details, bAlertDialog: true }));
+            }
+            catch { /* The toast said it. */ } } : undefined }),
         words: { saved: text.snapshotSaved, failed: text.snapshotFailed },
     });
     return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: text.snapshotHint, onClick: press, children: text.snapshot }) }));

@@ -262,7 +262,14 @@ test("Achievements v2: five closest (Steam and RetroAchievements), six recent, t
   assert.match(tab, /\.core-ach-cards\{display:grid;grid-template-columns:repeat\(\$\{CLOSEST_LIMIT\},minmax\(0,1fr\)\)/);
   assert.match(tab, /\.core-ach-card\{position:relative;height:\$\{L\.cardVh\}vh;box-sizing:border-box;background:#1A1D21;border-radius:0;/, "square gunmetal cards");
   assert.match(tab, /\.core-ach-track\{margin-top:12px;height:\$\{L\.trackPx\}px;background:#2A2F36 !important;background-image:none !important\}/, "gunmetal track, never Steam's blue");
-  assert.match(tab, /className="core-ach-source">\{sourceName\(entry\.source\)\}/, "the source in full on the cover");
+  // 3.3.15 (Vonn's review): nothing over a cover; the source is a chip at the start of the stats line (cards and rows).
+  assert.doesNotMatch(tab, /core-ach-source/);
+  assert.match(tab, /<div className="core-ach-art"><Cover sources=\{coverOf\(entry\.appId\)\} \/><\/div>/);
+  assert.match(tab, /<div className="core-ach-left"><SourceChip source=\{entry\.source\} \/>/);
+  assert.match(tab, /<div className="core-ach-sub"><SourceChip source=\{unlock\.source\} \/>/);
+  assert.match(tab, /\.core-ach-chip\{[^}]*height:18px;[^}]*background:#2A2F36;color:#C9D1D9;font-size:12px;[^}]*text-transform:uppercase;border-radius:0\}/);
+  assert.match(tab, /source === "ra"\s*\? <span className="core-ach-chip" aria-label=\{sourceName\(source\)\} data-source="ra">RA<\/span>/);
+  assert.match(tab, /data-source="steam"><SiSteam aria-hidden="true" \/><\/span>/);
   assert.match(tab, /text\.leftPct\.replace\("\{n\}", String\(entry\.total - entry\.unlocked\)\)\.replace\("\{pct\}", String\(pct\)\)/, "68 left · 10%");
   assert.match(tab, /<p className="core-ach-quiet">\{data \? text\.noUnlocks : "…"\}<\/p>/, "no unlocks: one quiet line");
   assert.match(tab, /withTimeout\(fromBridge\(bridge, "getRecentUnlocks", RA_RECENT_ASK, raUnlock\), TIMEOUT_MS\)/);
@@ -310,9 +317,15 @@ test("snapshot: the button closes Quick Access first and says where it went in a
   const section = load("CoreUiSection.tsx");
   const steps = [];
   const ok = await section.snapshotAfterClose({ close: () => steps.push("close"), wait: async ms => { steps.push(`wait ${ms}`); }, save: async () => { steps.push("save"); return { ok: true, path: "C:\\d\\s.json" }; },
-    toast: body => steps.push(`toast ${body}`), words: { saved: "Saved to", failed: "Could not save" } });
+    toast: (body, details) => steps.push(`toast ${body} | ${details}`), words: { saved: "Snapshot saved", failed: "Could not save" }, now: () => 1000 });
   assert.equal(ok, true);
-  assert.deepEqual(steps, ["close", `wait ${section.SNAPSHOT_AFTER_CLOSE_MS}`, "save", "toast Saved to C:\\d\\s.json"]);
+  // 3.3.15 (N1, K4): "Snapshot saved", the path behind Details (the toast's click).
+  assert.deepEqual(steps, ["close", `wait ${section.SNAPSHOT_AFTER_CLOSE_MS}`, "save", "toast Snapshot saved | C:\\d\\s.json"]);
+  // A second snapshot two seconds later waits for the first toast to be gone, so it is never in the screenshot.
+  const again = [];
+  await section.snapshotAfterClose({ close: () => {}, wait: async ms => { again.push(ms); }, save: async () => ({ ok: true }), toast: () => {}, words: { saved: "s", failed: "f" }, now: () => 3000 });
+  assert.deepEqual(again, [section.SNAPSHOT_TOAST_CLEAR_MS - 2000]);
+  section.resetSnapshotToastClock();
   assert.equal(section.SNAPSHOT_AFTER_CLOSE_MS, 1500);
   const snap = load("coreUiSnapshot.ts");
   const box = (left, focus = false) => ({ getBoundingClientRect: () => ({ left, width: 150, height: 225 }), matches: () => focus });

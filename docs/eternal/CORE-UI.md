@@ -2736,3 +2736,23 @@ cluster stays at the right (the left of Home's bar is the page switcher), elsewh
    whole, not cut at the left nor covered by the game's column.
 8. In a game, Achievements and Guides from the game's menu: Core's colours (gunmetal panels, crimson switches).
 
+### Toasts (N1, K4) and the Achievements tab's source chip
+
+- **Snapshot toast.** It comes only after the capture (the PNG included), says "Snapshot saved" (the full path behind
+  the toast's click, in a dialog), and a snapshot taken within 6 s of the last one waits for that toast to be gone, so
+  no screenshot holds the previous toast (`SNAPSHOT_TOAST_CLEAR_MS`).
+- **One toast style.** Steam's, Decky's and Core's pop-up toasts are one template (`toasttemplates.ShortTemplate`):
+  the gunmetal card with its crimson edge, the header in crimson text, the title white. The icon is gone (TV 000029: a
+  lone (i) stayed after the text faded).
+- **Where toasts land.** Steam places the toast window: bottom right over a game, lower middle in Big Picture's main
+  window, beside Quick Access while it is open. The snapshot now records a toast with its ancestors (surface `toast`),
+  so the next snapshot taken while one shows says what places it; one corner for every toast waits for that.
+- **Achievements tab.** Nothing is laid over a cover any more (the dark "RetroAchievements" box, missing on one cover,
+  and its stray dot). The source is a chip at the start of the stats line: "RA" or Steam's glyph, 12 px, uppercase,
+  raised gunmetal, steel ("RA · 68 left · 10%"); the Recent unlocks rows the same.
+
+9. Save two snapshots a few seconds apart: neither PNG shows a toast; the toast reads "Snapshot saved" and its click
+   shows the path. No (i) left behind after a toast fades.
+10. Home > Achievements: covers clean; "RA" or the Steam glyph in a small chip before "68 left · 10%" and before each
+    recent unlock's game.
+

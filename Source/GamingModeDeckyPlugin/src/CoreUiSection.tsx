@@ -12,7 +12,7 @@ import { coreUiSnapshotControl } from "./coreUiSnapshot";
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
 // - DigitalStoresEntry: Digital stores now opens from here (the Steam menu entry became Awesome Mix).
-const { PanelSection, PanelSectionRow, ToggleField, ButtonItem, Navigation } = DFL as any;
+const { PanelSection, PanelSectionRow, ToggleField, ButtonItem, Navigation, showModal, ConfirmModal } = DFL as any;
 
 // 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
 export function CoreUiSection({ locale, bare }: { locale: string; bare?: boolean }) {
@@ -62,16 +62,24 @@ function IconPackRow({ locale }: { locale: string }) {
 // button closes Quick Access, waits SNAPSHOT_AFTER_CLOSE_MS for the screen underneath to settle, captures, and says where
 // it went in a toast (Quick Access, and this row with it, is gone by then).
 export const SNAPSHOT_AFTER_CLOSE_MS = 1500;
+// 3.3.15 (N1, K4, TV screenshots 000015 to 000029: the previous snapshot's toast, with its full path, was in the next
+// screenshot): a snapshot taken within SNAPSHOT_TOAST_CLEAR_MS of the last one waits for that toast to be gone first;
+// the toast comes only after the capture (the PNG included) and says "Snapshot saved", the path behind Details.
+export const SNAPSHOT_TOAST_CLEAR_MS = 6000;
+let lastSnapshotToast = 0;
 export async function snapshotAfterClose(deps: { close: () => void; wait: (ms: number) => Promise<void>; save: () => Promise<{ ok?: boolean; path?: string } | undefined>;
-  toast: (body: string) => void; words: { saved: string; failed: string } }): Promise<boolean> {
+  toast: (body: string, details?: string) => void; words: { saved: string; failed: string }; now?: () => number }): Promise<boolean> {
+  const now = () => { try { return deps.now ? deps.now() : Date.now(); } catch { return Date.now(); } };
   try { deps.close(); } catch { /* Captured as it is. */ }
-  await deps.wait(SNAPSHOT_AFTER_CLOSE_MS);
+  const sinceToast = now() - lastSnapshotToast;
+  await deps.wait(Math.max(SNAPSHOT_AFTER_CLOSE_MS, lastSnapshotToast ? SNAPSHOT_TOAST_CLEAR_MS - sinceToast : 0));
   let answer: { ok?: boolean; path?: string } | undefined;
   try { answer = await deps.save(); } catch { answer = undefined; }
   const ok = answer?.ok === true;
-  try { deps.toast(ok ? `${deps.words.saved}${answer?.path ? ` ${answer.path}` : ""}` : deps.words.failed); } catch { /* No toast. */ }
+  try { deps.toast(ok ? deps.words.saved : deps.words.failed, ok && answer?.path ? answer.path : undefined); lastSnapshotToast = now(); } catch { /* No toast. */ }
   return ok;
 }
+export function resetSnapshotToastClock() { lastSnapshotToast = 0; }
 function SnapshotRow({ locale }: { locale: string }) {
   const text = coreUiCopy(locale);
   if (!coreUiSnapshotControl.available()) return null;
@@ -79,7 +87,8 @@ function SnapshotRow({ locale }: { locale: string }) {
     close: () => Navigation?.CloseSideMenus?.(),
     wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
     save: () => coreUiSnapshotControl.saveNow(),
-    toast: body => toaster?.toast?.({ title: "Core", body }),
+    toast: (body, details) => toaster?.toast?.({ title: "Core", body,
+      onClick: details && typeof showModal === "function" && ConfirmModal ? () => { try { showModal(<ConfirmModal strTitle={body} strDescription={details} bAlertDialog={true} />); } catch { /* The toast said it. */ } } : undefined }),
     words: { saved: text.snapshotSaved, failed: text.snapshotFailed },
   });
   return (

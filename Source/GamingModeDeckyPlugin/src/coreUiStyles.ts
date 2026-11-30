@@ -576,7 +576,9 @@ function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
       border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
     (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
     (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
-    (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.white })}}` : "") +
+    // 3.3.15 (N1, TV 000029: a lone (i) stayed on screen after the text faded): no icon in a toast, so nothing of it
+    // outlives its text; the toast is the card, its crimson edge and its words.
+    (inside("Icon") ? `${inside("Icon")}{${imp({ display: "none" })}}` : "") +
     (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "border-radius": "6px", "background-color": C.black })}}` : "") +
     (detail ? `${detail}{${imp({ color: C.steel })}}` : "");
 }
