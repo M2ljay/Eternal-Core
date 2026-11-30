@@ -70,6 +70,7 @@ function fixture(failing, runtime = {}) {
     './coreSteamSettingsGuard':{setCoreUpdateLine:noop},
     './coreToastFilter':{installToastFilter:()=>noop},
     './coreGuides':{installGuidesWalkthrough:()=>noop},
+    './coreStoreTheme':{installStoreThemeSync:()=>noop},
     './jarvisRuntime':{createJarvisRuntime:()=>({press:noop,release:noop,cancel:async()=>{},subscribe:()=>noop,snapshot:()=>({listening:null,working:false})})},
     './JarvisSection':{JarvisSection:noop,JarvisPage:noop,JarvisTab:noop,JarvisOrbIcon:noop,setJarvisRuntime:noop,setJarvisPresence:noop,JARVIS_ROUTE:'/core-jarvis'},
     './jarvisPresence':jarvisPresence,
@@ -81,7 +82,7 @@ function fixture(failing, runtime = {}) {
     // 3.3.12 (second pass): Core's parts of the game view are an optional integration like the others.
     './coreGamePage':{installCoreGamePage:install('game view')},
     // Core UI 3.3.3: the Library icons, plugin logos and Core Home's icons are set up inside the same hook.
-    './coreUiSetting':{coreUiSetting:{get:()=>true,set:noop,subscribe:()=>noop}},
+    './coreUiSetting':{coreUiSetting:{get:()=>true,set:noop,subscribe:()=>noop},storeThemeSetting:{get:()=>false,set:noop,subscribe:()=>noop}},
     './coreLibraryIcons':{createIconStore:()=>({get:()=>undefined,refresh:async()=>{}}),createLibraryDecorator:()=>({decorate:noop,undecorate:noop})},
     './corePluginLogos':{corePluginGlyph:()=>undefined},
     './qamLayoutRuntime':{setQamPluginIconFallback:noop},

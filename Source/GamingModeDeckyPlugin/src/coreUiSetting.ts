@@ -55,3 +55,7 @@ export function createFlagSetting(key: string, storage?: Storage): CoreUiSetting
   };
 }
 export const fullPanelsSetting: CoreUiSetting = createFlagSetting(FULL_PANELS_SETTING_KEY, defaultStorage());
+// 3.3.15: "Store theme" (main.py store_theme_set, quick_settings/store_theme.py), off by default until the TV checklist
+// passes: on only when core.ui.storeTheme is "1".
+export const STORE_THEME_SETTING_KEY = "core.ui.storeTheme";
+export const storeThemeSetting: CoreUiSetting = createFlagSetting(STORE_THEME_SETTING_KEY, defaultStorage());

@@ -21,7 +21,7 @@ import { MsiChargeLimit } from "./quickSettings/MsiChargeLimit";
 import { QamSettings } from "./QamSettings";
 import { coreQamCopy } from "./coreQamLocale";
 import { menuInputSetting } from "./coreMenuInput";
-import { fullPanelsSetting } from "./coreUiSetting";
+import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { CoreUiSection } from "./CoreUiSection";
 import { useStoreDownloadsRunning } from "./storeDownloadMenu";
 
@@ -252,6 +252,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
           {group("group/look", text.look, <TbEye />, <>
             <CoreUiSection locale={locale} bare={true} />
             <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />
+            {/* 3.3.15: off by default until the TV checklist passes (CORE-UI.md, "Store theme"). */}
+            <SettingToggle setting={storeThemeSetting} label={text.storeTheme} hint={text.storeThemeHint} />
             <ControlSection id="topbar-date" title={topbarDateCopy(locale).title} locale={locale} icon={<TbSettings/>} collapsed={!expanded.includes('topbar-date')} onToggle={toggleSection}>
               <TopbarDateSettings state={state} update={update} locale={locale} /></ControlSection>
           </>)}

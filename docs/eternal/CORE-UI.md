@@ -2593,3 +2593,68 @@ outline).
 28. Search: art-less results gunmetal with the title; the category row without counts. The search field on Home, the
     Library and the search page: idle gunmetal; focused clearly brighter with the crimson underline.
 29. On-screen keyboard: square gunmetal keys; the focused key brighter with a crimson bar.
+
+### Store theme (approved; off by default)
+
+Steam's store in Big Picture is a page of its own on the DevTools port (`127.0.0.1:8080`), out of reach of Core's
+frontend. Core styles it with its own injector, not a CSS Loader theme (research: `work/store-theme/PLAN.md`).
+
+- **Switch.** Quick Access > Core > Look > **Store theme**, off by default until the checklist below passes
+  (`core.ui.storeTheme` in localStorage). The theme runs only while Store theme and Core UI are both on; the frontend
+  sends the combined state to the backend (`store_theme_set`, `coreStoreTheme.ts`) at startup and on each change, and the
+  backend keeps it (`store-theme.json` in the plugin's settings folder) for the next start. On and off are live, no
+  reload.
+- **Injector** (`quick_settings/store_theme.py`, standard library only). While on, one browser-level DevTools connection
+  (`/json/version`, `Target.setDiscoverTargets`, `Target.attachToTarget` with `flatten`); while off, no connection at
+  all. It attaches only to `page` targets on exactly `store.steampowered.com` (https, no port, no user info) and installs
+  the guard with `Page.addScriptToEvaluateOnNewDocument`, so a new store document has it before its first paint; on an
+  allowlisted page already open it also runs it once. Off: the guard's `disable()` (only on an allowlisted page), the
+  script removed, the target detached. A dropped connection is retried with backoff (2 to 30 s); a page that loses it
+  stays as it is until it navigates, and a new page without it is simply Valve's.
+- **Allowlist, three layers, each failing closed.** One list (`ALLOWLIST`, anchored regular expressions on the
+  lower-cased path) is read by the backend and serialised into the guard, with a refusal list read first (`NEVER`:
+  cart, checkout, login, join, account, steamaccount, wallet, gift, digitalgiftcards, twofactor, bundle, sub, widget,
+  purchase, redeem, email, agecheck) and paths with `//`, `..`, `%2f`, `%5c` or a backslash refused.
+  1. Backend: attaches on the exact host only; evaluates only while the target's current URL is allowlisted.
+  2. Page: the guard checks top frame, `https:`, the exact host, no port or user info, `html.GamepadMode` (Big Picture,
+     never desktop Steam) and the path on every route change (Navigation API, popstate, a 1 s href check). On a page off
+     the allowlist it returns before doing anything: no global, no listener, no style.
+  3. CSS: every rule starts with `html.GamepadMode[data-core-store]`.
+- **v1 pages.** Home, app pages, search, wishlist, sales (`/sale/<name>`, `/specials`), categories (`/category`,
+  `/genre`, `/tags/<lang>`). Everything else stays Valve's.
+- **CSS** (Valve's published classes; no store probe data yet, so each rule fails safe: a renamed class stays Valve's).
+  Page and containers black; Valve's `--gp*` colours redefined on content containers only (never `:root`, so the cart
+  modal and dialogs keep Valve's look); menu pills gunmetal, the active one and focus with the crimson underline; tiles
+  gunmetal, focused raised with a 6 px lift and the crimson bar; art capsules lift and bar only; prices crimson, the
+  discount badge crimson; app-page panels and the purchase box panel gunmetal; search field raised; sale pages black
+  behind the art. Never: a purchase button (`btn_addtocart`, `btn_green*`), an element or universal selector, display,
+  visibility, pointer-events, position, z-index or content; inside the purchase box only colour, background, border and
+  radius. Valve's focus ring is hidden only while focus is on an element the theme gives its own focus.
+- **Tests.** `tests/test_store_theme.py` (URL guard both ways, the guard carries the same lists, the CSS's forbidden
+  selectors and properties, every attach/detach decision, no connection while off, a local socket only, persistence),
+  `tests/coreStoreTheme.test.mjs` (the guard in a fake page: allowlisted pages styled, nothing installed on refused
+  pages, disable and re-enable; the switch's sync).
+
+### TV checklist (Store theme)
+
+Turn on Quick Access > Core > Look > Store theme (Core UI on).
+
+1. Home: black page, no blue gradient under the menu; pills gunmetal, the active one underlined in crimson, focus raised
+   and underlined, no white pill; featured capsules and tab tiles lift with a crimson bar, no blue ring; prices and
+   discount badges crimson.
+2. App page: panels gunmetal, tags square; the purchase box a gunmetal panel with crimson prices, and the green Add to
+   Cart button, the edition dropdown and Valve's focus ring on them unchanged. Press Add to Cart: the cart modal exactly
+   as Valve's (compare with the switch off). Cancel.
+3. Purchase flow: cart, checkout (stop before paying), wallet / add funds, account details, a gift page, sign-in: every
+   page Valve's, blue, no Core colours. Repeat with Back, Forward and reload on each.
+4. Search: the field raised; result rows gunmetal, lifting with the bar; scrolling and paging smooth.
+5. Wishlist: black page, crimson prices, rows readable; change the sorting: the theme stays.
+6. The current sale and one category page: art intact, the page behind it black, prices crimson, nothing unreadable.
+7. Home, an app, Back, search, wishlist in quick succession, then from an app page to the cart: the theme off on the
+   cart at once.
+8. Store theme off while on Home: Valve's look back at once, no reload; on again: Core's back. Turn Core UI off: the
+   store theme goes too.
+9. Restart Steam, then Decky: the theme back on the first store page with no blue flash.
+10. Desktop Steam's store and the in-game overlay store: unchanged unless `GamepadMode` is set; note which applies.
+11. Hold the D-pad across a long carousel and the search results: no stutter compared with the switch off.
+12. Save a Core UI snapshot on each page above (the store probe records the allowlisted pages).

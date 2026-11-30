@@ -1915,6 +1915,36 @@ class Plugin(QuickSettingsPlugin):
         if self._club_feed is None: return {"enabled": False, "snapshot": None, "error": "unavailable"}
         return await asyncio.to_thread(self._club_feed.get, force is True)
 
+    # 3.3.15: Core's Store theme (quick_settings/store_theme.py). The frontend sends "Store theme" AND "Core UI".
+    def _store_theme_path(self):
+        try:
+            import decky
+            folder = str(getattr(decky, "DECKY_PLUGIN_SETTINGS_DIR", "") or "")
+        except Exception:
+            folder = ""
+        return os.path.join(folder or os.path.dirname(__file__), "store-theme.json")
+
+    def _store_theme_injector(self):
+        injector = getattr(self, "_store_theme_live", None)
+        if injector is None:
+            spec = importlib.util.spec_from_file_location("playhub_store_theme", os.path.join(os.path.dirname(__file__), "quick_settings", "store_theme.py"))
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            self._store_theme = module
+            injector = self._store_theme_live = module.StoreThemeInjector(port=_TOPBAR_CEF_PORT, log=logging.getLogger(__name__).info)
+        return injector
+
+    async def store_theme_set(self, enabled=False):
+        on = enabled is True
+        injector = self._store_theme_injector()
+        await asyncio.to_thread(self._store_theme.save_enabled, self._store_theme_path(), on)
+        injector.set_enabled(on)
+        return injector.state()
+
+    async def store_theme_state(self):
+        injector = getattr(self, "_store_theme_live", None)
+        return injector.state() if injector is not None else {"enabled": False, "connected": False, "attached": 0}
+
     async def get_home_news_settings(self):
         if self._home_news is None:
             raise RuntimeError("News unavailable; see Playhub log")
@@ -2386,6 +2416,13 @@ class Plugin(QuickSettingsPlugin):
         self._topbar_date_stopping = False
         self._topbar_date_task = asyncio.create_task(self._topbar_date_loop())
         self._topbar_mic_task = asyncio.create_task(self._topbar_mic_loop())
+        # 3.3.15: the Store theme keeps its last state (off by default) until the frontend sends the current one.
+        try:
+            injector = self._store_theme_injector()
+            if injector is not None and await asyncio.to_thread(self._store_theme.load_enabled, self._store_theme_path()):
+                injector.set_enabled(True)
+        except Exception:
+            logging.exception("Core store theme start failed")
         await super()._main()
 
     def _install_circles_screensaver(self):
@@ -2485,6 +2522,9 @@ class Plugin(QuickSettingsPlugin):
             self._topbar_mic_task.cancel()
             self._topbar_mic_task = None
         await asyncio.to_thread(self._inject_topbar_mic, False)
+        injector = getattr(self, "_store_theme_live", None)
+        if injector is not None:
+            injector.stop()
         await super()._unload()
         logging.getLogger(__name__).info("Playhub backend unloaded pid=%s", os.getpid())
 

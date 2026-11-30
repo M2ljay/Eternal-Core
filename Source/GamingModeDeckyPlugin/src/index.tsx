@@ -80,7 +80,8 @@ import { humanToastBody } from "./coreToasts";
 import { CORE_UI_STYLE_ID } from "./coreUiStyles";
 import { createSnapshotProbe, setCoreUiSnapshotControl } from "./coreUiSnapshot";
 import { createLegacyThemeGuard, cssLoaderName } from "./coreCssLoader";
-import { coreUiSetting } from "./coreUiSetting";
+import { coreUiSetting, storeThemeSetting } from "./coreUiSetting";
+import { installStoreThemeSync } from "./coreStoreTheme";
 import { coreQamCopy } from "./coreQamLocale";
 import { createIconStore, createLibraryDecorator } from "./coreLibraryIcons";
 import { corePluginGlyph } from "./corePluginLogos";
@@ -1312,6 +1313,8 @@ export default definePlugin(() => {
   // 3.3.11: the back buttons and trackpads in Steam's menus (coreMenuInput.ts), only outside games.
   // 3.3.15 (in-game review I4): a walkthrough button on Steam's Guides page (coreGuides.tsx).
   const stopGuidesWalkthrough = installOptionalHook("Guides walkthrough", () => installGuidesWalkthrough(() => currentLocale));
+  // 3.3.15: the Store theme follows "Store theme" AND "Core UI" (coreStoreTheme.ts, main.py store_theme_set).
+  const stopStoreTheme = installOptionalHook("Store theme", () => installStoreThemeSync(storeThemeSetting, coreUiSetting, on => controlCall<[boolean], unknown>("store_theme_set", on)));
   // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
   // not kept (coreToastFilter.ts).
   const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })()) ?? (() => {}));
@@ -1577,7 +1580,7 @@ export default definePlugin(() => {
       const cleanups = [
         stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary,
         stopUpdateNotice,
-        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopGuidesWalkthrough, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopGuidesWalkthrough, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
         uninstallCircles, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
