@@ -328,7 +328,7 @@ test("8. the weather reading leaves the top bar on the date's own signal (Steam'
 
 test("10. the Steam menu's outer wrapper is black only in the menu's own window, never in Big Picture's main window", () => {
   const css = part(fullSheet({ mainmenu: { Menu: "_MM", Container: "_MC", MainMenuEmbedded: "_MME" } }).css, "menu-panel");
-  assert.match(css, /_MC\._MC:not\(#core-ui-boost\):not\(\[data-core-wide\]\):not\(\[data-core-main-window\] \*\),[^{]*_MME\._MME:not\(#core-ui-boost\):not\(\[data-core-wide\]\):not\(\[data-core-main-window\] \*\)\{background-color:#000000/);
+  assert.match(css, /_MC\._MC:not\(#core-ui-boost\):not\(\[data-core-wide\]\):not\(\[data-core-main-window\] \*\):has\(\._MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\)\),[^{]*_MME\._MME:not\(#core-ui-boost\):not\(\[data-core-wide\]\):not\(\[data-core-main-window\] \*\):has\(\._MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\)\)\{background-color:#000000/);
   // The close sequence: open (popup 240 px over the main window), closing (Steam slides the wrapper out), closed. The main
   // window's wrapper is never painted, so nothing of Core's is left behind while Steam animates it away.
   const screen = 1348;

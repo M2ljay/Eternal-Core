@@ -2658,3 +2658,25 @@ Turn on Quick Access > Core > Look > Store theme (Core UI on).
 10. Desktop Steam's store and the in-game overlay store: unchanged unless `GamepadMode` is set; note which applies.
 11. Hold the D-pad across a long carousel and the search results: no stutter compared with the switch off.
 12. Save a Core UI snapshot on each page above (the store probe records the allowlisted pages).
+
+### 3.3.15 TV screenshots: fixes (next build)
+
+- **B2 (search field always grey).** The focused state did apply (snapshot 000407: the holder `rgb(58, 64, 72)`, the
+  crimson underline in the screenshot), but on Media and Core's collection pages the idle field showed `rgb(50, 54, 61)`
+  on the TV while its own colour read `#1A1D21`: a layer over it (Steam's hover tint or a `::before`), close enough to
+  the focused fill that both read grey. Idle is now gunmetal under the pointer and with nothing in `::before`; focus adds
+  Core's 3 px crimson bar along the whole bottom edge and a white magnifier to the raised fill. The focused `<input>` is
+  no longer brightened by the top bar's focus rule.
+- **The lingering Steam menu.** Steam closes the menu by sliding its Menu out of the menu's own window (the closed
+  snapshots: `transform: translateX(-240px)`) and leaves the window up. Core painted the wrapper around the Menu black, so
+  an empty black panel stayed at the left. The wrapper is now black only while the Menu holds the focus
+  (`MENU_OPEN`, `:is(.gpfocuswithin)`), and the 72% scrim needs the same, so both end with the close itself instead of
+  with the 150 ms side-menu watch; the Menu (black, with its stars) slides out in Steam's own motion.
+
+### TV checklist delta (3.3.15 screenshots)
+
+1. Search field on Home, the Library, Media and a console's collection page: idle dark gunmetal; focused clearly
+   brighter with a crimson bar along its whole bottom and a white magnifier, also with the pointer over it.
+2. Open and close the Steam menu (B, then the Steam button) on Home and over a game page: nothing stays at the left after
+   it slides out; the page beside it is dark only while it is open.
+

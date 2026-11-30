@@ -128,11 +128,16 @@ test("search focus: the focused field is raised and white over the crimson under
   const sheet = fullSheet({ header: { Header: "_HdH" }, searchbar: { SearchFieldBackground: "_SFB" } });
   for (const id of ["search-field", "search-pages"]) {
     const css = part(sheet.css, id);
-    assert.match(css, /\.gpfocuswithin[^{]*:has\(input\.gpfocus\)\{background-color:#3A4048 !important;color:#FFFFFF !important/, `${id}: raised with gamepad focus`);
+    assert.match(css, /:is\(\.gpfocuswithin\)[^{]*:has\(input:is\(\.gpfocus\)\)\{background-color:#3A4048 !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #D7263D/, `${id}: raised with gamepad focus`);
     assert.match(css, /height:3px !important;background-color:#D7263D !important;pointer-events:none !important;display:none !important\}/, `${id}: no underline at rest`);
-    assert.match(css, /:has\(input\.gpfocus\)::after[^{]*\{display:block !important\}/, `${id}: the underline with gamepad focus`);
+    assert.match(css, /:has\(input:is\(\.gpfocus\)\)::after[^{]*\{display:block !important\}/, `${id}: the underline with gamepad focus`);
   }
   assert.match(part(sheet.css, "search-field"), /div:has\(> input\)\{background-color:#1A1D21 !important/, "idle stays gunmetal");
+  // 3.3.15 (B2): idle stays gunmetal under the pointer and with nothing in ::before; the hover rule comes before focus.
+  const field = part(sheet.css, "search-field");
+  assert.match(field, /div:has\(> input\):hover\{background-color:#1A1D21 !important/);
+  assert.match(field, /div:has\(> input\)::before\{background-color:transparent !important[^}]*opacity:0/);
+  assert.ok(field.indexOf(":hover{") < field.indexOf("background-color:#3A4048"), "a focused field under the pointer keeps its focus");
 });
 
 // ---- I8: the on-screen keyboard ----

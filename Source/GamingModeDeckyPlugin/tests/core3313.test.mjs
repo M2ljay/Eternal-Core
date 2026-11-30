@@ -379,7 +379,7 @@ test("21. a panel wrapper spanning the overlay is left as Steam draws it; Big Pi
   assert.match(part(css, "qam-panel"), /_QM\._QM:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{background-color:#000000/);
   assert.match(part(css, "qam-rail-right"), /_QM\._QM:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{display:flex !important;flex-direction:row-reverse/);
   // 3.3.14: and never in Big Picture's main window (core3314.test.mjs, item 10).
-  assert.match(part(css, "menu-panel"), /_MC\._MC:not\(#core-ui-boost\):not\(\[data-core-wide\]\):not\(\[data-core-main-window\] \*\)\{background-color:#000000/);
+  assert.match(part(css, "menu-panel"), /_MC\._MC:not\(#core-ui-boost\):not\(\[data-core-wide\]\):not\(\[data-core-main-window\] \*\):has\(\._MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\)\)\{background-color:#000000/);
   assert.match(source("coreUi.ts"), /markWide\(doc, dom, screenWidth\);/);
 });
 

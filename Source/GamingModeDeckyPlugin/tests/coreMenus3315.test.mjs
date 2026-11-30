@@ -78,7 +78,7 @@ test("power menu: with Steam's localizer, Restart and Turn off are Core rows (ic
 test("Steam menu: the focused row raised with the crimson bar; the page behind the open menu under the scrim", () => {
   const css = part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" } }, {}).css, "menu-focus");
   assert.match(css, /_MI\._MI:not\(#core-ui-boost\):is\(\.gpfocus,:focus,:focus-visible,:focus-within\)\{background-color:#2A2F36 !important;background-image:none !important;box-shadow:inset 3px 0 0 #D7263D/);
-  assert.match(css, /_MM\._MM:not\(#core-ui-boost\):is\(html\[data-core-side-open="menu"\] \*\)\{outline:100vmax solid rgba\(0,0,0,0\.72\) !important;outline-offset:0/);
+  assert.match(css, /_MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\):is\(html\[data-core-side-open="menu"\] \*\)\{outline:100vmax solid rgba\(0,0,0,0\.72\) !important;outline-offset:0/);
   assert.equal(styles.CORE_PAGE_SCRIM, load("coreGameView.ts").CORE_GAME_VIEW_STYLE.backdrop.scrim);
 });
 
@@ -89,4 +89,23 @@ test("Assemble's full page is a Starfield host never marked nested; Settings row
   const route = part(sheet.css, "settings-route");
   assert.match(route, /\.DialogControlsSection > \[class\]:is\(\.Panel, \.Focusable\)\)\{flex-wrap:nowrap !important;align-items:center/);
   assert.match(route, /> :last-child:not\(:first-child\)\{flex:0 0 auto !important;width:auto !important;max-width:60%/);
+});
+
+test("the Steam menu's close path: the wrapper, the panel and the scrim end with the close itself (3.3.15, the lingering menu)", () => {
+  const css = part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI", Container: "_MC" } }, {}).css, "menu-panel") +
+    part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" } }, {}).css, "menu-focus");
+  assert.equal(styles.MENU_OPEN, ":is(.gpfocuswithin)", "open while the Menu holds the focus (the open snapshots), closed at -240 px without it");
+  // The wrapper's black follows the open Menu, never a closed one sliding out (the empty black panel that lingered).
+  assert.match(css, /_MC\._MC:not\(#core-ui-boost\)[^{]*:has\(\._MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\)\)\{background-color:#000000/);
+  assert.doesNotMatch(css, /_MC\._MC:not\(#core-ui-boost\):not\(\[data-core-wide\]\):not\(\[data-core-main-window\] \*\)\{/, "no wrapper rule without the open test");
+  // The scrim needs the open Menu too: it does not wait for the 150 ms side-menu watch.
+  assert.doesNotMatch(css, /_MM\._MM:not\(#core-ui-boost\):is\(html\[data-core-side-open="menu"\] \*\)\{outline/);
+  // Nothing of Core's animates the close: no transition or animation on the panel or its wrapper.
+  assert.doesNotMatch(css, /transition:(?!none)|animation:(?!none)/);
+  // In a fake close sequence the open test flips with the focus, in the same frame as Steam's own close.
+  const matches = (el, sel) => sel.split(":is(").slice(1).every(piece => el.classes.includes(piece.replace(/[.)]/g, "")));
+  const menu = { classes: ["gpfocuswithin"] };
+  assert.equal(matches(menu, styles.MENU_OPEN), true, "open");
+  menu.classes = [];
+  assert.equal(matches(menu, styles.MENU_OPEN), false, "closed: no black wrapper, no scrim");
 });

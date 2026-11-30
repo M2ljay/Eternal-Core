@@ -54,7 +54,7 @@ test("F3/F4/P4: the avatar's ring lies inside its box, focus turns it crimson an
   assert.match(css, /\.avatarHolder:is\(\.gpfocus,:focus-visible\)\{translate:none !important;transform:none !important;outline:none !important;border-color:#D7263D/, "focus: crimson ring");
   assert.match(css, /:is\(img,picture,video\)\{filter:brightness\(1\.12\) !important\}/, "focus: brighter picture");
   assert.match(css, /\.avatarStatus\{display:none !important\}/, "Steam's online strip");
-  assert.match(css, /\.Focusable:is\(\.gpfocus,:focus-visible\):not\(:has\(input\)\):not\(:has\(\.avatarHolder\)\)\{translate:none !important;transform:none !important;filter:brightness\(1\.12\)/,
+  assert.match(css, /\.Focusable:is\(\.gpfocus,:focus-visible\):not\(input\):not\(:has\(input\)\):not\(:has\(\.avatarHolder\)\)\{translate:none !important;transform:none !important;filter:brightness\(1\.12\)/,
     "every top-bar item brightens instead of lifting (a lift leaves the clipped bar)");
   assert.match(css, /:has\(\.avatarHolder\)[^{]*\{[^}]*color:#C9D1D9 !important\}/, "no salmon persona colour on the account button");
 });

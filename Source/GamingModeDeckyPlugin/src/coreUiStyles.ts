@@ -488,6 +488,10 @@ export const CORE_PAGE_ATTRIBUTE = "data-core-page";
 export const INGAME_LAYERS = { nav: 3, app: 1 } as const;
 export const AVATAR_RING = { sizePx: 32, widthPx: 2, pictureVisiblePx: 28, pipBelowPx: 6, focusBrightness: 1.12 } as const;
 export function isWideWrapper(width: number, screenWidth: number): boolean { return screenWidth > 0 && width > screenWidth * WIDE_SHARE; }
+// 3.3.15: the Steam menu is open while its Menu holds the gamepad focus (gpfocuswithin in the open snapshots, gone in the
+// closed ones, where the Menu sits at -240 px); this follows the close at once, unlike data-core-side-open (a 150 ms watch).
+export const MENU_OPEN = ":is(.gpfocuswithin)";
+const MENU_OPEN_HAS = (menu: string) => menu ? `:has(${menu}${MENU_OPEN})` : "";
 // 3.3.13: equal to coreChromeState.ts CORE_SIDE_OPEN_ATTRIBUTE (a test keeps them equal; this module has one import).
 export const CORE_SIDE_OPEN_ATTRIBUTE = "data-core-side-open";
 // 3.3.13: elements whose focus is a lift (Core's tiles, Steam's library capsules and buttons): no ring in their
@@ -503,8 +507,21 @@ export const SEARCH_UNDERLINE_PX = 240;
 // 3.3.15 (approved): 3 px, the height of Core's crimson focus bar on buttons (was 2).
 export const SEARCH_UNDERLINE_HEIGHT_PX = 3;
 // 3.3.15 (approved): the search field with focus (the top bar's on Home and the Library, the search page's own).
-const SEARCH_FOCUS = { "background-color": C.raisedFocus, color: C.white, "box-shadow": "none", outline: "none", filter: "none" };
-const SEARCH_FOCUSED = (field: string) => [`${field}:focus-within`, `${field}.gpfocuswithin`, `${field}:has(input:focus)`, `${field}:has(input.gpfocus)`];
+// 3.3.15 (B2, TV screenshots): the raised fill alone was too close to the idle field as the TV showed it (Media and Core's
+// collection pages drew the idle field at rgb(50, 54, 61), focused rgb(58, 64, 72)): focus also draws Core's 3 px crimson
+// bar along the field's whole bottom edge, and the magnifier turns white.
+const SEARCH_FOCUS = { "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" };
+// Idle is gunmetal whatever Steam layers over it: no hover tint, nothing drawn in ::before.
+const SEARCH_IDLE = { "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none" };
+// Written before the focus rules (same weight), so a focused field under the pointer still shows its focus.
+function searchIdleCss(field: string, fill: string = C.gunmetal): string {
+  return `${field}:hover{${imp({ ...SEARCH_IDLE, "background-color": fill })}}` +
+    `${field}::before{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}`;
+}
+function searchFocusIconCss(field: string): string {
+  return `${SEARCH_FOCUSED(field).map(sel => `${sel} svg,${sel} svg *`).join(",")}{${imp({ color: C.white, fill: C.white })}}`;
+}
+const SEARCH_FOCUSED = (field: string) => [`${field}:focus-within`, `${field}:is(.gpfocuswithin)`, `${field}:has(input:focus)`, `${field}:has(input:is(.gpfocus))`];
 function searchUnderline(focused: string[], field: string): string {
   return `${field}{${imp({ position: "relative" })}}${field}::after{${imp({ content: '""', position: "absolute", left: "0", bottom: "0", width: `min(${SEARCH_UNDERLINE_PX}px, 100%)`,
       height: `${SEARCH_UNDERLINE_HEIGHT_PX}px`, "background-color": C.crimson, "pointer-events": "none", display: "none" })}}` +
@@ -662,9 +679,9 @@ function rules(mark: string | undefined): Rule[] {
         // 3.3.15 (approved: the focused field looked like the idle one): with focus, Core's raised fill and white text,
         // over the crimson underline (idle has none), so focus is never ambiguous. The input itself takes the gamepad's
         // focus (gpfocus on the <input>, gpfocuswithin on the holder, in the snapshots).
-        `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
+        searchIdleCss(field) + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
         `${SEARCH_FOCUSED(field).map(sel => `${sel} > input`).join(",")}{${imp({ color: C.white })}}` +
-        searchUnderline(SEARCH_FOCUSED(field), field);
+        searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field);
     } },
     // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
     // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
@@ -687,7 +704,11 @@ function rules(mark: string | undefined): Rule[] {
       // 3.3.14 (TV video: a large dark panel stayed over the left of Home after the menu closed, then went): only in the
       // menu's own window. In Big Picture's main window (data-core-main-window) Steam's menu wrapper spans much of the
       // screen and plays the close animation; painted black it lingered as an empty dark panel. Steam draws it there.
-      const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)`);
+      // 3.3.15 (TV, the menu still lingered after closing): Steam closes the menu by sliding the Menu out of its window
+      // (transform -240 px in the closed snapshots) and leaves the window up; the wrapper around it, painted black, stayed
+      // as an empty black panel. The wrapper is black only while the Menu holds the focus (open), so it goes with the
+      // close itself, and the Menu (black, with its stars) slides out in Steam's own motion.
+      const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)${MENU_OPEN_HAS(s("mainmenu", "Menu"))}`);
       return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
         `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
         (mark ? `${menu}::before{${imp({ content: '""', display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
@@ -724,7 +745,9 @@ function rules(mark: string | undefined): Rule[] {
       // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
       return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, "background-image": "none",
           "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", animation: "none", filter: "none", "border-radius": SQUARE })}}` +
-        `${menu}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
+        // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
+        // side-menu watch (up to 150 ms later).
+        `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
         `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within) *{${imp({ color: C.white, "text-shadow": "none" })}}`;
     } },
     // The page you are on (Home's marker): crimson, not Steam's blue. 3.3.10: the item Steam marks Active (the page you
@@ -1372,7 +1395,7 @@ function rules(mark: string | undefined): Rule[] {
         // 3.3.15 (Home review P4): Steam's online-status strip beside the avatar (a 3 x 32 px blue bar) is hidden.
         `${ROOT} ${s("header", "Header")} .avatarStatus{${imp({ display: "none" })}}` +
         // 3.3.15 (F3): nothing in the top bar lifts on focus (a lift pushes it out of the clipped bar); it brightens.
-        `${ROOT} ${s("header", "Header")} .Focusable:is(.gpfocus,:focus-visible):not(:has(input)):not(:has(.avatarHolder)){${imp({ translate: "none", transform: "none", filter: `brightness(${AVATAR_RING.focusBrightness})` })}}`;
+        `${ROOT} ${s("header", "Header")} .Focusable:is(.gpfocus,:focus-visible):not(input):not(:has(input)):not(:has(.avatarHolder)){${imp({ translate: "none", transform: "none", filter: `brightness(${AVATAR_RING.focusBrightness})` })}}`;
     } },
     // 3.3.13 (item 23): the base look for Steam's pages without a rule of their own (coreChromeState.ts, needsFallback):
     // the layers coreUi.ts marks are black; Steam's unhashed buttons, inputs and dropdowns gunmetal, raised with the
@@ -1551,8 +1574,8 @@ function rules(mark: string | undefined): Rule[] {
       const results = [k("searchresults", "ResultTemplate"), k("suggestions", "Suggestion")].filter(Boolean);
       // 3.3.14: no resting underline here either (search-field); crimson only while the field has focus.
       return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
-          `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
-          `${SEARCH_FOCUSED(field).map(sel => `${sel} input`).join(",")}{${imp({ color: C.white })}}` + searchUnderline(SEARCH_FOCUSED(field), field) : "") +
+          searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
+          `${SEARCH_FOCUSED(field).map(sel => `${sel} input`).join(",")}{${imp({ color: C.white })}}` + searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field) : "") +
         (k("searchbar", "SearchBox") ? `${k("searchbar", "SearchBox")}{${imp({ color: C.steel, "background-color": "transparent", "caret-color": C.crimson })}}` : "") +
         [k("searchbar", "SearchIconLeft"), k("searchbar", "SearchIconRight")].filter(Boolean).map(sel => `${sel},${sel} *{${imp({ color: C.steel, fill: C.steel })}}`).join("") +
         ([k("searchresults", "GamepadSearch"), k("suggestions", "Suggestions")].filter(Boolean).map(sel => `${sel}{${imp(SOLID_BLACK)}}`).join("")) +
