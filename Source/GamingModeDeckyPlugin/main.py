@@ -452,11 +452,19 @@ def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None, logs_h
     return answer
 
 
-# 3.3.15: a debug-port target that is one of Steam's own UI pages (https://steamloopback.host/...), never a web page
-# (the store, checkout, login, community).
+# 3.3.15: a debug-port target that is one of Steam's own UI pages, never a web page (the store, checkout, login,
+# community). On Windows Big Picture's own windows (the main window, the Steam menu, Quick Access, the overlay) are
+# listed as about:blank?createflags=... (CSS Loader's target test reads them the same way); the rest of Steam's UI is
+# https://steamloopback.host/.... A BrowserView popup (about:blank?browserviewpopup=1) can hold a web page and is never
+# one. 3.3.15 (TV: the top bar's date was gone) the first version of this test knew only steamloopback.host, so the
+# date and mic scripts reached no Big Picture window at all.
 def _is_steam_ui_page(url):
+    text = str(url or "")
+    if text.startswith("about:blank?createflags="):
+        return True
     try:
-        return (urllib.parse.urlparse(str(url or "")).hostname or "").lower() == "steamloopback.host"
+        parsed = urllib.parse.urlparse(text)
+        return parsed.scheme in ("https", "http") and (parsed.hostname or "").lower() == "steamloopback.host" and parsed.port is None
     except (ValueError, TypeError):
         return False
 

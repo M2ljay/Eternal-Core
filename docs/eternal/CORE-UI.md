@@ -2679,4 +2679,17 @@ Turn on Quick Access > Core > Look > Store theme (Core UI on).
    brighter with a crimson bar along its whole bottom and a white magnifier, also with the pointer over it.
 2. Open and close the Steam menu (B, then the Steam button) on Home and over a game page: nothing stays at the left after
    it slides out; the page beside it is dark only while it is open.
+- **B1 (Library after RB to All Games).** Reproduced (snapshots 002401, 002408): the Library's left edge, measured from
+  its first tiles, read 595 px on All Games (the first tile sat off screen at -220 px during Steam's tab slide, the
+  next at 595). That edge is the footer hints' margin on both sides and the tab row's start, so the hints collapsed into
+  a column and the tab row slid off screen. Only tiles wholly on screen count now, an edge past 15% of the screen is
+  refused (Home's inset stands), and the CSS caps the edge at 15vw whatever is measured.
+- **The top bar's date.** The 3.3.15 store safety limited the date and mic scripts to `steamloopback.host`, but on
+  Windows Big Picture's own windows are listed on the debug port as `about:blank?createflags=...` (CSS Loader reads
+  them the same way), so the scripts reached no window: the date was gone and the clock fell back to Steam's place.
+  Those windows count as Steam's own pages again; BrowserView popups (`about:blank?browserviewpopup=1`), a bare
+  `about:blank` and every web host still never do.
+3. Library: from a TabMaster tab press RB until it wraps to All Games, and back with LB: the tab row stays, the hints
+   stay one row at the left edge, the grid starts under the tab row.
+4. Top bar: the date beside the clock at the left again (Home, the Library, Settings); in a game the clock alone.
 

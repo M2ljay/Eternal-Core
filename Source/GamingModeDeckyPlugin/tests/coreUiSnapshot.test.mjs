@@ -9,7 +9,7 @@ import ts from "typescript";
 // guard that switches CSS Loader's legacy Core themes off while Core UI is on.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts",
   "./coreHomeLocale": "coreHomeLocale.ts", "./coreBriefLocale": "coreBriefLocale.ts" };
 const cache = new Map();

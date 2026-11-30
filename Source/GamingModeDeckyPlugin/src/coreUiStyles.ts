@@ -1720,7 +1720,8 @@ export const CORE_HOME_INSET_VW = 3.33;
 // 3.3.15: the top bar's search field is at most this wide.
 export const CORE_SEARCH_MAX_PX = 320;
 export const CORE_PAGE_KEY = { heightPx: 17, padPx: 5, gapPx: 12, borderPx: 1.5, fontPx: 9 } as const;
-const EDGE = `var(${"--core-edge"}, ${CORE_HOME_INSET_VW}vw)`;
+// 3.3.15 (B1): never past 15% of the screen, whatever was measured (coreUi.ts LIBRARY_EDGE_MAX_SHARE).
+const EDGE = `min(var(${"--core-edge"}, ${CORE_HOME_INSET_VW}vw), 15vw)`;
 // 3.3.10: whether the top bar is hidden for a page scrolled this far. Hidden once the page's first screen has scrolled
 // under the bar (the content below the fold would reach it: the viewport less two bar heights, at least 80px); shown
 // again once back above that line by more than HYSTERESIS, so a small scroll at the line does not flicker it.

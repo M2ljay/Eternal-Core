@@ -134,7 +134,7 @@ test("I3/I4/I5/N1/N2/N4/L7: steel text, square hints, one glyph size, one left e
   const css = sheet({ header, footer: { BasicFooter: "_F" }, gamepadui: { BasicHome: "_BH" }, mainmenu: { Menu: "_MM" } }).css;
   const footer = part(css, "chrome-footer");
   assert.match(footer, /\._F\._F:not\(#core-ui-boost\)\{color:#C9D1D9 !important;padding-left:0/);
-  assert.match(footer, /> :not\(canvas\)\{margin-left:var\(--core-edge, 3\.33vw\) !important;margin-right:var\(--core-edge, 3\.33vw\)/);
+  assert.match(footer, /> :not\(canvas\)\{margin-left:min\(var\(--core-edge, 3\.33vw\), 15vw\) !important;margin-right:min\(var\(--core-edge, 3\.33vw\), 15vw\)/);
   assert.match(footer, /> :not\(canvas\) > div::after\{border-radius:0/);
   assert.match(footer, /> div > div:first-child \*\{transform:none !important;scale:none/);
   assert.match(part(css, "chrome-header"), /\._C\._C:not\(#core-ui-boost\)\{color:#C9D1D9/);
@@ -146,6 +146,13 @@ test("I3/I4/I5/N1/N2/N4/L7: steel text, square hints, one glyph size, one left e
   const ui = load("coreUi.ts");
   assert.equal(ui.libraryEdge([{ left: 52.4, width: 150, height: 225 }, { left: 260, width: 150, height: 225 }, undefined, { left: 0, width: 0, height: 0 }]), 52);
   assert.equal(ui.libraryEdge([]), undefined);
+  // 3.3.15 (B1, snapshots 002401/002408: RB wrapped to All Games): a tile off screen during Steam's tab slide (-220 px)
+  // and the next at 595 px made 595 the edge, so the footer's hints (margins on both sides) collapsed into a column and
+  // the tab row slid off screen. Only tiles wholly on screen count, and an edge past 15% of the screen is refused.
+  assert.equal(ui.libraryEdge([{ left: -220, width: 172, height: 258 }, { left: 595, width: 172, height: 258 }], 1348), undefined);
+  assert.equal(ui.libraryEdge([{ left: 1300, width: 172, height: 258 }, { left: 94, width: 172, height: 258 }], 1348), 94, "a tile past the right edge does not count");
+  assert.equal(ui.LIBRARY_EDGE_MAX_SHARE, 0.15);
+  assert.match(source("coreUi.ts"), /\} \}\), Number\(doc\.defaultView\?\.innerWidth\) \|\| 0\);/);
 });
 
 test("I2/P3/N4, L3/L6: both tab rows: the open name white, Core's L1 / R1 keys beside the names, Steam's pills hidden", () => {

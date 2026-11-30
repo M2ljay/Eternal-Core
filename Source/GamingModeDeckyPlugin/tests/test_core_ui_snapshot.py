@@ -309,6 +309,11 @@ class StoreSafetyTests(CoreUiSnapshotBackendTests):
             {"type": "page", "url": "https://checkout.steampowered.com/checkout/", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/checkout"},
             {"type": "page", "url": "https://login.steampowered.com/", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/login"},
             {"type": "page", "url": "https://steamloopback.host.evil.example/", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/evil"},
+            # 3.3.15 (TV: the date was gone): Big Picture's own windows are listed as about:blank?createflags=... on Windows.
+            {"type": "page", "url": "about:blank?createflags=274&minwidth=1&minheight=1", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/bpm"},
+            {"type": "page", "url": "about:blank?browserviewpopup=1", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/popup"},
+            {"type": "page", "url": "about:blank", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/blank"},
+            {"type": "page", "url": "https://steamloopback.host:444/", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/port"},
         ]
 
         class Response:
@@ -317,7 +322,7 @@ class StoreSafetyTests(CoreUiSnapshotBackendTests):
             def read(self): return json.dumps(listing).encode("utf-8")
         plugin = self.module.Plugin.__new__(self.module.Plugin)
         with mock.patch.object(self.module.urllib.request, "urlopen", return_value=Response()):
-            self.assertEqual(plugin._steam_browser_targets_for_date(), ["ws://127.0.0.1:8080/devtools/page/ui"])
+            self.assertEqual(plugin._steam_browser_targets_for_date(), ["ws://127.0.0.1:8080/devtools/page/ui", "ws://127.0.0.1:8080/devtools/page/bpm"])
         self.assertFalse(self.module._is_steam_ui_page(None))
 
     def test_store_probe_allowlist(self):

@@ -20,7 +20,7 @@ function load(file, stubs = {}, globals = {}) {
     if (name in stubs) return stubs[name];
     const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreStarfield": "coreStarfield.ts",
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
-      "./coreFullHeight": "coreFullHeight.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts" }[name];
+      "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts" }[name];
     if (local) return load(local);
     return {};
   };
@@ -354,7 +354,9 @@ test("Core UI on: one stylesheet, the root attribute, one Starfield canvas per b
 
   f.runtime.sync();
   assert.equal(doc.querySelectorAll("[data-core-ui-stars]").length, 2, "sync is idempotent");
-  assert.equal(doc.head.children.filter(child => child.tagName === "style").length, 1);
+  // 3.3.15: Core's stylesheet and its fonts (coreFonts.ts, --core-font-display): two, never more.
+  assert.equal(doc.head.children.filter(child => child.tagName === "style").length, 2);
+  assert.ok(doc.getElementById("core-ui-fonts")?.textContent.includes("--core-font-display"), "the display font's variable");
 
   // One shared field: both visible surfaces drawn in one frame.
   f.step(0); f.step(40);
@@ -362,6 +364,7 @@ test("Core UI on: one stylesheet, the root attribute, one Starfield canvas per b
 
   f.setting.set(false);
   assert.equal(doc.getElementById("core-ui-style"), null, "stylesheet removed");
+  assert.equal(doc.getElementById("core-ui-fonts"), null, "fonts removed");
   assert.equal(doc.documentElement.getAttribute("data-core-ui"), null);
   assert.equal(doc.querySelectorAll("[data-core-ui-stars]").length, 0, "canvases removed");
   assert.equal(doc.querySelectorAll("[data-core-ui-host]").length, 0);

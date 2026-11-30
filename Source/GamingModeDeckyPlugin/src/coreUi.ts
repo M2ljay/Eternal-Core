@@ -19,6 +19,7 @@ import {
 } from "./coreUiStyles";
 import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
+import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, coreDownloadsWords } from "./coreDownloads";
 import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield";
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
@@ -109,9 +110,17 @@ export function settingsGuardSummary(seen: string[]): string {
 
 // 3.3.15 (Library review L7): the left edge of the Library's first tiles (the smallest left of the boxes given, which are
 // drawn 16% smaller inside their slots), whole pixels; undefined when none is on screen.
-export function libraryEdge(rects: Array<{ left: number; width: number; height: number } | undefined>): number | undefined {
-  const lefts = rects.filter(rect => rect && rect.width > 0 && rect.height > 0 && Number.isFinite(rect.left) && rect.left >= 0).map(rect => rect!.left);
-  return lefts.length ? Math.round(Math.min(...lefts)) : undefined;
+// 3.3.15 (B1, TV: after RB wrapped from TabMaster's tabs to Steam's All Games, the tab row was pushed off screen and the
+// footer's hints collapsed into a column): the first tiles read on All Games sat off screen (-220 px, Steam's tab slide)
+// and the next one at 595 px, which became the edge of the hints and the tab row. Only a tile wholly on screen counts,
+// and an edge past LIBRARY_EDGE_MAX_SHARE of the screen is no Library's left edge: Home's inset then stands.
+export const LIBRARY_EDGE_MAX_SHARE = 0.15;
+export function libraryEdge(rects: Array<{ left: number; width: number; height: number } | undefined>, viewportWidth = 0): number | undefined {
+  const onScreen = (rect: { left: number; width: number }) => rect.left >= 0 && (!(viewportWidth > 0) || rect.left + rect.width <= viewportWidth);
+  const lefts = rects.filter(rect => rect && rect.width > 0 && rect.height > 0 && Number.isFinite(rect.left) && onScreen(rect)).map(rect => rect!.left);
+  if (!lefts.length) return undefined;
+  const edge = Math.round(Math.min(...lefts));
+  return viewportWidth > 0 && edge > viewportWidth * LIBRARY_EDGE_MAX_SHARE ? undefined : edge;
 }
 
 // 3.3.15: how many of a Steam game page's elements Core reads for its palette marks per pass (new ones only).
@@ -295,7 +304,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     if (!root?.style) return;
     let tiles: Element[] = [];
     try { tiles = route === "library" && dom.library && dom.capsule ? Array.from(doc.querySelectorAll(`${dom.library} ${dom.capsule}`)).slice(0, 8) : []; } catch { tiles = []; }
-    const edge = libraryEdge(tiles.map(tile => { try { return tile.getBoundingClientRect() as any; } catch { return undefined; } }));
+    const edge = libraryEdge(tiles.map(tile => { try { return tile.getBoundingClientRect() as any; } catch { return undefined; } }), Number(doc.defaultView?.innerWidth) || 0);
     if (edge !== undefined) { if (root.style.getPropertyValue(CORE_EDGE_VAR) !== `${edge}px`) root.style.setProperty(CORE_EDGE_VAR, `${edge}px`); }
     else if (root.style.getPropertyValue(CORE_EDGE_VAR)) root.style.removeProperty(CORE_EDGE_VAR);
     const scroller = tiles.length ? scrollParent(tiles[0], doc) : undefined;
@@ -1004,6 +1013,13 @@ export function createCoreUi(deps: CoreUiDeps) {
           styles.set(doc, style);
         }
         if (style.textContent !== current.css) style.textContent = current.css;
+        // 3.3.15 (top bar variant A): Core's display face and --core-font-display (coreFonts.ts), once per document.
+        if (!doc.getElementById(CORE_FONTS_STYLE_ID)) {
+          const fonts = doc.createElement("style");
+          fonts.id = CORE_FONTS_STYLE_ID;
+          fonts.textContent = coreFontsCss();
+          doc.head.insertBefore(fonts, style);
+        }
         // Last in <head>: a stylesheet CSS Loader (or anything else) adds later would otherwise win ties. Moved back
         // only when a stylesheet actually follows it.
         if (laterStylesheet(style)) { doc.head.appendChild(style); diagnostics.restyled++; }
@@ -1129,6 +1145,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         doc.documentElement.removeAttribute(CORE_MAIN_WINDOW_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_GAME_RUNNING_ATTRIBUTE);
+        try { doc.getElementById(CORE_FONTS_STYLE_ID)?.remove(); } catch {}
         doc.documentElement.removeAttribute(CORE_NET_OK_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
         doc.documentElement.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
