@@ -245,7 +245,7 @@ test("Steam menu: Awesome Mix replaces Digital stores, only while the plugin is 
   const index = readFileSync(new URL("../src/index.tsx", import.meta.url), "utf8");
   assert.match(index, /<DigitalStoresEntry locale=\{locale\} \/>/);
   // 3.3.12 (second pass): Core UI's switch lives in Quick Access > Core > Look only.
-  assert.match(readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8"), /<CoreUiSection locale=\{locale\} \/>/);
+  assert.match(readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8"), /<CoreUiSection locale=\{locale\}(?: bare=\{true\})? \/>/);
 });
 
 test("the Core UI setting: on by default, stored, and listeners hear changes once", () => {

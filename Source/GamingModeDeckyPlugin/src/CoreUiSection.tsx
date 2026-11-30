@@ -14,11 +14,12 @@ import { coreUiSnapshotControl } from "./coreUiSnapshot";
 // - DigitalStoresEntry: Digital stores now opens from here (the Steam menu entry became Awesome Mix).
 const { PanelSection, PanelSectionRow, ToggleField, ButtonItem, Navigation } = DFL as any;
 
-export function CoreUiSection({ locale }: { locale: string }) {
+// 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
+export function CoreUiSection({ locale, bare }: { locale: string; bare?: boolean }) {
   const on = React.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
   const text = coreUiCopy(locale);
   return (
-    <PanelSection title={text.section}>
+    <PanelSection title={bare ? undefined : text.section}>
       <PanelSectionRow>
         <ToggleField bottomSeparator="none" label={text.label} description={text.hint} checked={on} onChange={(value: boolean) => coreUiSetting.set(value)} />
       </PanelSectionRow>

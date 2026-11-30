@@ -104,9 +104,57 @@ export function hideSteamUpdaterRows(doc: Document, pages: string | undefined, r
       if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== kind) target.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, kind);
     }
   }
+  // 3.3.15 (rest-of-pages review S2: the beta picker still showed, "0 updater rows hidden" on this client: its dropdown's
+  // handler and options name nothing the patterns know). Steam's System page puts Beta Participation right after the
+  // Updates section that holds the update check: the next section after a marked update check whose control is a
+  // dropdown is the client beta picker, and the whole section goes (heading and row). Never text.
+  for (const target of Array.from(marked)) {
+    if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== "check") continue;
+    const beta = betaSectionAfter(target);
+    if (beta) { marked.add(beta); if (beta.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== "beta") beta.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, "beta"); }
+    showCoreUpdateLine(target);
+  }
   let stale: Element[] = [];
   try { stale = Array.from(doc.querySelectorAll(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`)); } catch { stale = []; }
   for (const element of stale) if (!marked.has(element)) { try { element.removeAttribute(CORE_STEAM_UPDATER_ATTRIBUTE); } catch {} }
   if (roots.length) lastScan = { roots: roots.length, controls: seen, marked: marked.size };
   return marked.size;
+}
+
+// The section after the one holding `row` when it is a picker: one dropdown-like control and no button. Undefined otherwise.
+export const SETTINGS_SECTION = ".DialogControlsSection";
+const DROPDOWN = "[role='combobox'], [role='listbox'], select, .DialogDropDown, [class*='DropDown']";
+export function betaSectionAfter(row: Element): Element | undefined {
+  let section: Element | null = null;
+  try { section = row.closest(SETTINGS_SECTION); } catch { section = null; }
+  const next = section?.nextElementSibling;
+  if (!next) return undefined;
+  try {
+    if (!next.matches(SETTINGS_SECTION)) return undefined;
+    const pickers = next.querySelectorAll(DROPDOWN).length;
+    const buttons = Array.from(next.querySelectorAll(".DialogButton, button")).filter(button => !button.closest(DROPDOWN) && !button.matches(DROPDOWN)).length;
+    return pickers >= 1 && buttons === 0 ? next : undefined;
+  } catch { return undefined; }
+}
+
+// 3.3.15 (S2, approved): the Updates heading Steam leaves empty once its check is hidden says where Steam's updates stand
+// under Core's gate (the same line as Quick Access > Core's Steam update card; index.tsx keeps it current through
+// setCoreUpdateLine). Core's own element, added after the hidden row and kept there.
+export const CORE_UPDATE_LINE_CLASS = "core-settings-update-line";
+let updateLine = "";
+export function setCoreUpdateLine(text: string) { updateLine = String(text ?? "").slice(0, 240); }
+export function showCoreUpdateLine(row: Element): Element | undefined {
+  if (!updateLine) return undefined;
+  const parent = row.parentElement;
+  if (!parent) return undefined;
+  try {
+    let line = parent.querySelector(`:scope > .${CORE_UPDATE_LINE_CLASS}`);
+    if (!line) {
+      line = (row.ownerDocument ?? document).createElement("div");
+      line.className = CORE_UPDATE_LINE_CLASS;
+      row.insertAdjacentElement("afterend", line);
+    }
+    if (line.textContent !== updateLine) line.textContent = updateLine;
+    return line;
+  } catch { return undefined; }
 }

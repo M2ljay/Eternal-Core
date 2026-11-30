@@ -225,7 +225,7 @@ test("4. the stylesheet hides marked rows; Core UI off removes the marks; Core's
   const ui = source("coreUi.ts");
   assert.match(ui, /hideSteamUpdaterRows\(doc, dom\.settingsPage, dom\.field, route === "settings" \? "\[data-react-nav-root\]" : undefined\)/);
   // 3.3.15: the game page's palette marks are removed with them.
-  assert.match(ui, /CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE,\s*CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE\]\) \{/, "teardown removes the marks");
+  assert.match(ui, /CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE,\s*CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE\]\) \{/, "teardown removes the marks");
   assert.doesNotMatch(source("SteamUpdateCard.tsx"), /data-core-steam-updater/);
 });
 

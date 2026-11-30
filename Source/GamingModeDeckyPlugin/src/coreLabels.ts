@@ -15,7 +15,7 @@ export function corePluginLabel(name: string): string {
 
 // Rewrites text nodes under `root` whose whole (trimmed) text is a mapped name. At most `limit` text nodes are read.
 // Returns how many were changed.
-export function relabelTree(root: any, limit = 400): number {
+export function relabelTree(root: any, limit = 400, labels: Readonly<Record<string, string>> = CORE_PLUGIN_LABELS): number {
   const doc = root?.ownerDocument ?? root;
   const walkerOf = doc?.createTreeWalker;
   if (typeof walkerOf !== "function") return 0;
@@ -24,7 +24,8 @@ export function relabelTree(root: any, limit = 400): number {
     const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
     for (let node = walker.nextNode(); node && seen < limit; node = walker.nextNode(), seen++) {
       const text = String(node.nodeValue ?? "");
-      const label = corePluginLabel(text.trim());
+      const key = text.trim();
+      const label = Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : key;
       if (label !== text.trim()) { node.nodeValue = text.replace(text.trim(), label); changed++; }
     }
   } catch { /* Left as the plugin wrote it. */ }
@@ -37,4 +38,20 @@ export function relabelContextMenus(doc: any, selector: string | undefined): num
   let menus: any[] = [];
   try { menus = Array.from(doc.querySelectorAll(selector)).slice(0, 4); } catch { menus = []; }
   return menus.reduce((sum, menu) => sum + relabelTree(menu), 0);
+}
+
+// 3.3.15 (QAM review Q5, approved by Vonn): Decky's plugin list in Quick Access names the suite's plugins as Core does.
+// Labels only: folders, plugin IDs and plugin.json names stay (updates and fork protection match those). Applies to
+// Quick Access only (the store keeps CORE_PLUGIN_LABELS: its RomM-Dock entry is upstream's, not The Collector).
+export const QAM_PLUGIN_LABELS: Readonly<Record<string, string>> = {
+  ...CORE_PLUGIN_LABELS,
+  "Playhub": "Core",
+  "Playhub Notifications": "Core Notifications",
+  "RomM-Dock": "The Collector",
+};
+export function relabelQuickAccess(doc: any, selector: string | undefined): number {
+  if (!doc || !selector) return 0;
+  let roots: any[] = [];
+  try { roots = Array.from(doc.querySelectorAll(selector)).slice(0, 2); } catch { roots = []; }
+  return roots.reduce((sum, root) => sum + relabelTree(root, 600, QAM_PLUGIN_LABELS), 0);
 }

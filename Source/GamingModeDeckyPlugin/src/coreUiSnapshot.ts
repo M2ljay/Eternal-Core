@@ -64,6 +64,11 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   { id: "controller-configurator", targets: ["configurator"], labels: true },
   // 3.3.13 (item 23): any Steam page Core gives only its fallback look (its route is in "documents" and the notes).
   { id: "unrecognised-page", targets: ["fallbackPage"], labels: true },
+  // 3.3.15 (rest-of-pages review): no snapshot held a switch, a Settings row's inside, Downloads or Media.
+  { id: "toggle", targets: ["toggleRail"], labels: false, multi: 4 },
+  { id: "settings-row", targets: ["settingsRow"], labels: true, multi: 12 },
+  { id: "downloads", targets: ["downloadsPage"], labels: true },
+  { id: "media", targets: ["mediaPage"], labels: false },
 ];
 
 export type SnapshotView = { innerWidth?: number; innerHeight?: number; devicePixelRatio?: number; getComputedStyle?: (element: any) => any; screen?: any };

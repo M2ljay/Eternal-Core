@@ -1,0 +1,65 @@
+// Eternal Core 3.3.15 (QAM review Q9, Vonn's decisions): what goes into Steam's notification history from Decky toasts.
+// Every plugin's toast passes through Decky's one toaster (window.DeckyPluginLoader.toaster); Core wraps its toast():
+// - Decky's own "Unsupported Installation! No official support will be provided." (Windows Decky) is never shown;
+// - the same title and body again within DUPLICATE_WINDOW_MS is dropped ("3 new VR releases" at 4:13 and 4:17 was Forge
+//   toasting its unseen releases again after a reload: Forge's repo is fixed separately, this catches every plugin);
+// - a progress line ("Restarting plugin services...", ending in "..." or "…") is shown but not kept: it expires from
+//   the history after TRANSIENT_MS, so only outcomes stay.
+// Pure decision (toastDecision) plus a guarded installer; nothing here reads more than a toast's own title and body.
+
+export const DUPLICATE_WINDOW_MS = 6 * 60 * 60 * 1000;
+export const TRANSIENT_MS = 10_000;
+export const TOAST_MEMORY_KEY = "core.toasts.seen";
+const UNSUPPORTED_TITLE = /^\s*unsupported installation!?\s*$/i;
+const UNSUPPORTED_BODY = /no official support/i;
+const PROGRESS = /(\.\.\.|…)\s*$/;
+
+export function toastText(node: any, depth = 0): string {
+  if (depth > 6 || node === null || node === undefined || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(child => toastText(child, depth + 1)).join("");
+  return toastText(node?.props?.children, depth + 1);
+}
+
+export type ToastDecision = "drop" | "transient" | "keep";
+export function toastDecision(data: any, seen: Map<string, number>, now: number): ToastDecision {
+  const title = toastText(data?.title).trim(), body = toastText(data?.body).trim();
+  if (UNSUPPORTED_TITLE.test(title) && UNSUPPORTED_BODY.test(body)) return "drop";
+  const key = `${title}\n${body}`;
+  const last = seen.get(key);
+  if (title && last !== undefined && now - last >= 0 && now - last < DUPLICATE_WINDOW_MS) return "drop";
+  seen.set(key, now);
+  if (PROGRESS.test(body) || (!body && PROGRESS.test(title))) return "transient";
+  return "keep";
+}
+
+type Store = { getItem(key: string): string | null; setItem(key: string, value: string): void } | undefined;
+function readSeen(store: Store, now: number): Map<string, number> {
+  const seen = new Map<string, number>();
+  try {
+    const raw = JSON.parse(store?.getItem(TOAST_MEMORY_KEY) ?? "[]");
+    for (const [key, at] of Array.isArray(raw) ? raw : []) if (typeof key === "string" && Number.isFinite(at) && now - at < DUPLICATE_WINDOW_MS) seen.set(key, at);
+  } catch { /* Nothing remembered. */ }
+  return seen;
+}
+function writeSeen(store: Store, seen: Map<string, number>) {
+  try { store?.setItem(TOAST_MEMORY_KEY, JSON.stringify(Array.from(seen.entries()).slice(-50))); } catch { /* Session only. */ }
+}
+
+// Wraps the shared toaster's toast(); answers the undo, or undefined when there is no toaster to wrap.
+export function installToastFilter(host: any, store: Store, now: () => number = () => Date.now()): (() => void) | undefined {
+  const toaster = host?.DeckyPluginLoader?.toaster;
+  const original = toaster?.toast;
+  if (!toaster || typeof original !== "function") return undefined;
+  const seen = readSeen(store, now());
+  const wrapper = function (this: any, data: any) {
+    let decision: ToastDecision = "keep";
+    try { decision = toastDecision(data, seen, now()); writeSeen(store, seen); } catch { decision = "keep"; }
+    if (decision === "drop") return { data, dismiss() {} };
+    const next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
+    return original.call(this, next);
+  };
+  (wrapper as any).__coreToastFilter = true;
+  try { toaster.toast = wrapper; } catch { return undefined; }
+  return () => { try { if (toaster.toast === wrapper) toaster.toast = original; } catch { /* Gone with the loader. */ } };
+}

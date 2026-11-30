@@ -2425,6 +2425,64 @@ Starfield draws dots only, never brighter than `STARFIELD_MAX_ALPHA`, and always
   is `SteamClient.System.Bluetooth`) and, less likely, TabMaster or TrailerHero patching the Media page. No log names it;
   their sources are not on this machine. Next step: disable the Bluetooth plugin and reopen Media.
 
+### Quick Access and the rest of the pages (QAM review, rest-of-pages review, approved)
+
+Calibrated against the snapshots (see "Colours in photos"): only what a snapshot shows as Steam's or a plugin's own
+default is repainted.
+
+- **Q1 (Quick Access content).** Already Core's palette where Core styles it (108+ nodes `rgb(26, 29, 33)`). What is
+  left (a dark `rgb(14, 20, 27)` box, white 10% rules, blue fills or rules) is read like a game page's sections
+  (`markQuickAccess`: the palette reader on Quick Access's menu, the rail and the title never read, white text kept:
+  `whiteInk: false`). The reader now leaves knobs, dots and pills their fill (round and at most 2.5 times as wide as
+  tall: switch knobs, slider handles, status dots) and marks blue or light borders `data-core-rule` (gunmetal).
+  Disabled buttons are gunmetal with hint-grey text (Steam dimmed them to a blue grey).
+- **Q2, Q7, Q8 (Discord's and Awesome Mix's own tabs and panels)**: their agents' repos. Core's generic Quick Access
+  reader still covers their Steam/Decky default components.
+- **Q3 (titles).** One title style: Steam's 22 px bold, left-aligned, for every tab (a plugin box that centred or
+  right-aligned its name included); Jarvis's tab title set the same way.
+- **Q4 (Core tab).** No "LOOK" heading inside Look (`CoreUiSection bare`); nested blocks under Display & performance
+  start at one edge (Steam's and Decky's section, row and field paddings no longer step inward); no empty band after a
+  hint line; one chevron that turns a quarter when a section opens.
+- **Q5 (Decky's list).** Icon then name, left (Decky spreads them to the two ends); the suite's plugins named as Core
+  does, labels only (`QAM_PLUGIN_LABELS`: Playhub → Core, Playhub Notifications → Core Notifications, Playhub Artworks →
+  Core Artworks, RomM-Dock → The Collector; whole names only; folders, IDs and plugin.json names untouched; the store
+  keeps upstream's names).
+- **Q6 (TabMaster).** The title's buttons shrink and wrap instead of running off the right edge.
+- **Q9 (notifications).** Every Decky toast passes through Core's filter on Decky's one toaster (`coreToastFilter.ts`):
+  Decky's "Unsupported Installation!" is never shown (and an old one in the history is hidden in Quick Access); the
+  same title and body within 6 hours is dropped (remembered across reloads); a progress line ending in "..." or "…" is
+  shown but expires from the history after 10 s, so only outcomes stay. The "3 new VR releases" repeat: Forge
+  (decky-nexus `src/index.tsx`) toasts its unseen releases 45 s after every load, so a plugin reload toasts them again;
+  fixed in Forge's repo by its agent, and caught here for every plugin. Steam's rows and Core's toasts share the reader's
+  gunmetal rows and hint-grey times.
+- **Q10 (Jarvis tab).** The field and Send on one row (Send as tall as the field); an even button row (three across);
+  "Ask Jarvis…" in sentence case above the field in hint grey (no uppercase field label); hints hint grey; a disabled
+  button gunmetal with hint-grey text.
+- **Q11 (the flare star)**: a reflection on the TV's glass (see "Colours in photos").
+- **D1 to D3 (Downloads).** Nothing downloading: Steam's empty top area shrinks to one Core line, "Nothing downloading ·
+  Next: TEKKEN 8, Friday 6:07 AM" (the first queued or scheduled item as Steam names it; `coreDownloads.ts`, twelve
+  languages). A queued or scheduled row on one line, the size on Core's small text. "Auto-updates enabled" on its own
+  ground over the rule, inside the 38 px margin, never cut.
+- **S2 (Settings > System).** The client beta picker still showed ("0 updater rows hidden": its dropdown names nothing
+  the patterns know on this client). The section right after the Updates section holding Steam's update check, when its
+  control is a dropdown, is the beta picker: the whole section goes. Under the Updates heading, Core's line: "Steam
+  updates: <where Steam stands under Core's gate> · Quick Access › Core" (the Steam update card's own line, read every
+  minute).
+- **S3 (switches).** Core's toggle rule covers both of Steam's switch maps: on, crimson; off, a raised rail with the white
+  knob. The photo's switch (24-hour clock) was off. No snapshot has held a switch so far; the snapshot now records them
+  (`toggle` surface) to confirm.
+- **M3 to M5 (Media).** Media has no class map Core reads; on its route (`data-core-page="media"`) the tiles are read
+  like a game page's sections (frames gunmetal; the cyan REC badge, floating, raised with a steel duration); the focused
+  tile loses Steam's white ring and glow for Core's focus (lifted 7 px, the 4 px crimson bar); the footer gets the
+  Library's black band fading out above the hints.
+- **Store safety.** The top bar's date and mic scripts (whole-page watchers) now reach only Steam's own UI pages
+  (`steamloopback.host`), never the store, checkout or login pages on the debug port.
+- **Store probe.** Every snapshot records the store pages open on the debug port whose path is on the store allowlist
+  (home, app, search, wishlist, sales, categories; never cart, checkout, login, join, account or wallet, never another
+  host): title, URL path (no query), `<html>` classes and whether `GamepadMode` is there, and a shallow class-and-rect tree
+  (depth 4, at most 300 nodes, no text, no form elements, no images). `snapshot.store.pages`.
+- **Snapshot surfaces.** `toggle`, `settings-row` (Settings' rows, inside), `downloads`, `media`.
+
 ### The game view contract
 
 `window[Symbol.for("core.gameView")]` is version 2 (every version 1 field stays, for The Collector win.38). New:
@@ -2481,3 +2539,16 @@ outline).
     Save a snapshot: the `power menu tokens` note lists each item and what became of it.
 13. Settings > System: About's values on their labels' rows; the 24-hour clock's switch on its row.
 14. Save a snapshot: a PNG with the same name beside the JSON in `%APPDATA%\GamingMode\diagnostics`.
+15. Quick Access: every tab's title bold and at the left (Jarvis too); TabMaster's three buttons inside the panel; Decky's
+    list icon then name, reading Core, Core Notifications, Core Artworks, The Collector; disabled buttons gunmetal.
+16. Core tab: no LOOK heading; Display & performance's blocks on one edge, no empty band after hint lines; chevrons
+    turn as sections open.
+17. Notifications: no Unsupported Installation row; restart Forge: no second "new VR releases"; Awesome Mix's
+    "Restarting plugin services..." gone from the list after a few seconds, its outcome kept.
+18. Jarvis tab: the field and Send on one row; three buttons across; "Ask Jarvis…" grey, not capitals.
+19. Downloads with nothing running: one line "Nothing downloading · Next: ..."; a scheduled row on one line;
+    "Auto-updates enabled" whole.
+20. Settings > System: no Beta Participation; under Updates, Core's line about Steam updates.
+21. Media: a focused tile lifts with the crimson bar, no white ring; REC badges raised with steel durations; the last row
+    fades out above the hints.
+22. Save a snapshot with the store open on a game's page: `store.pages` names it, `gamepadMode` true.

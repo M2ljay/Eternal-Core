@@ -17,15 +17,16 @@ import {
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
-import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
+import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
+import { syncDownloadsLine, coreDownloadsWords } from "./coreDownloads";
 import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield";
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
 import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./onboardingAnchors";
 import { installQamRail, installWrapNav, measureQamVisible, widenQamPlaceholder } from "./coreQamRail";
 import { backToScreenOne } from "./coreHomePages";
-import { relabelContextMenus } from "./coreLabels";
+import { relabelContextMenus, relabelQuickAccess } from "./coreLabels";
 import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
 import { coreNote } from "./coreNotes";
 import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
@@ -315,6 +316,34 @@ export function createCoreUi(deps: CoreUiDeps) {
         markGamePalette(page, doc.defaultView as any, GAME_PALETTE_PER_PASS, skip);
       }
     } catch { /* Steam's colours stay. */ }
+  }
+
+  // 3.3.15 (rest-of-pages review M3, M4): Steam's Media page has no class map Core reads; its tiles' own colours (grey
+  // frames, the cyan REC badge and duration) are read like a game page's sections (markGamePalette) while the page is
+  // Media (data-core-page="media"): frames gunmetal, the badge crimson, the duration steel. The top bar and the footer
+  // are never read.
+  function markMediaPage(doc: Document, dom: CoreUiSheet["dom"]) {
+    if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== "media") return;
+    try {
+      const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+      markGamePalette(root, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.header, dom.footer].filter(Boolean).join(",") || undefined);
+    } catch { /* Steam's colours stay. */ }
+  }
+  // 3.3.15 (QAM review Q1, calibrated): Quick Access is already Core's palette where Core styles it (the snapshots:
+  // rgb(26, 29, 33) on its content); what is left is Steam's or a plugin's own default (a dark rgb(14, 20, 27) box, white
+  // 10% rules, blue fills). Those are read like a game page's sections and repainted; Core's own colours are skipped by
+  // the reader (CORE_FILLS), the rail and the title are never read.
+  function markQuickAccess(doc: Document, dom: CoreUiSheet["dom"]) {
+    if (!dom.qamMenu) return;
+    try {
+      const menu = doc.querySelector(dom.qamMenu);
+      if (menu) { markGamePalette(menu, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false }); hideUnsupportedNotice(menu); }
+    } catch { /* Steam's colours stay. */ }
+  }
+  // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
+  function markDownloadsIdle(doc: Document, dom: CoreUiSheet["dom"]) {
+    if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page)) return;
+    try { syncDownloadsLine(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en"))); } catch { /* Steam's page as it is. */ }
   }
 
   // Settings guard notes: the largest finding of this pass (pages/controls/hidden rows), noted only when it changes.
@@ -995,6 +1024,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         const dom = current.dom ?? {};
         lastDom = dom;
         relabelContextMenus(doc, dom.contextMenu);
+        // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
+        relabelQuickAccess(doc, dom.qamMenu);
         // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
         // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
         try {
@@ -1011,6 +1042,9 @@ export function createCoreUi(deps: CoreUiDeps) {
         markWide(doc, dom, screenWidth);
         markLibrary(doc, dom, route);
         markGamePage(doc, dom, route);
+        markMediaPage(doc, dom);
+        markQuickAccess(doc, dom);
+        markDownloadsIdle(doc, dom);
         fallbackLook(doc, route, screenWidth);
         watchQamRail(doc);
         watchWrap(doc);
@@ -1083,7 +1117,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`))) element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
         try { doc.documentElement.style?.removeProperty?.(CORE_HOME_CUT_VAR); doc.documentElement.style?.removeProperty?.(CORE_EDGE_VAR); } catch { /* No inline style. */ }
         for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE,
-          CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE]) {
+          CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE]) {
           for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         }
       } catch {}

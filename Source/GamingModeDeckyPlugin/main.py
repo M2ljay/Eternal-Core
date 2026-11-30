@@ -392,7 +392,7 @@ def _core_ui_legacy_record_path():
     return os.path.join(base, "GamingMode", "core-ui-css-themes.json") if base else ""
 
 
-def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None, logs_home=None):
+def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None, logs_home=None, store=None):
     """Writes the frontend's snapshot (JSON text) with a backend section added. Answers where it went."""
     if not isinstance(text, str) or not text:
         return {"ok": False, "error": "empty"}
@@ -420,8 +420,12 @@ def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None, logs_h
                       "legacyActive": [theme["name"] for theme in listing if theme["active"] and (theme["name"] in _CORE_UI_LEGACY_THEMES or theme["folder"] in _CORE_UI_LEGACY_THEMES)],
                       "legacyRecord": record.get("disabled", []) if isinstance(record, dict) else []},
     }
+    # 3.3.15: the store probe's pages (the method gathers them; see _STORE_PROBE_ALLOW).
+    if store is not None:
+        snapshot["store"] = store
     data = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"))
     if len(data.encode("utf-8")) > _CORE_UI_SNAPSHOT_MAX:
+        snapshot.pop("store", None)
         snapshot["backend"]["cssLoader"]["themes"] = []
         data = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"))
     try:
@@ -446,6 +450,55 @@ def _save_core_ui_snapshot(text, appdata=None, themes_dir=None, now=None, logs_h
         answer["logs"] = logs.get("path") if logs.get("ok") else None
         answer["logsError"] = None if logs.get("ok") else logs.get("error")
     return answer
+
+
+# 3.3.15: a debug-port target that is one of Steam's own UI pages (https://steamloopback.host/...), never a web page
+# (the store, checkout, login, community).
+def _is_steam_ui_page(url):
+    try:
+        return (urllib.parse.urlparse(str(url or "")).hostname or "").lower() == "steamloopback.host"
+    except (ValueError, TypeError):
+        return False
+
+
+# 3.3.15 (store research): the store probe. While a snapshot is saved, every Steam store page open on the debug port
+# (https://store.steampowered.com, exact host, no port) whose path is on the store allowlist is read through the
+# DevTools protocol: its title, its URL path (no query), its <html> classes (is GamepadMode there?) and a shallow
+# class-and-rect tree of its main containers. Never page text, form values or cookies; never a page off the allowlist
+# (cart, checkout, login, join, account and wallet pages, or any other host, are not even opened).
+_STORE_PROBE_HOST = "store.steampowered.com"
+_STORE_PROBE_ALLOW = (
+    re.compile(r"^/$"),
+    re.compile(r"^/app/\d+(/[a-z0-9_\-]*)?/?$"),
+    re.compile(r"^/search/?$"),
+    re.compile(r"^/wishlist(/(profiles/\d+|id/[a-z0-9_\-]+))?/?$"),
+    re.compile(r"^/sale/[a-z0-9_\-]+/?$"),
+    re.compile(r"^/specials/?$"),
+    re.compile(r"^/category/[a-z0-9_\-]+/?$"),
+    re.compile(r"^/(genre|tags/[a-z]{2,6})/[a-z0-9_%\-\.\+]+/?$"),
+)
+_STORE_PROBE_SCRIPT = r"""(function(){
+var d=document,root=d.documentElement,count=0,SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,NOSCRIPT:1,INPUT:1,TEXTAREA:1,SELECT:1,OPTION:1,FORM:1,IFRAME:1,svg:1,SVG:1,IMG:1,VIDEO:1,CANVAS:1};
+function cls(e){var c=e.className;c=(c&&c.baseVal!==undefined)?c.baseVal:(c||'');return String(c).split(/\s+/).filter(Boolean).slice(0,8);}
+function node(e,depth){count++;var r=e.getBoundingClientRect(),o={t:e.tagName.toLowerCase(),c:cls(e),r:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};
+if(e.id)o.id=String(e.id).slice(0,40);
+if(depth<4&&count<300){var k=[],kids=Array.prototype.slice.call(e.children,0,16);for(var i=0;i<kids.length&&count<300;i++){if(SKIP[kids[i].tagName])continue;k.push(node(kids[i],depth+1));}if(k.length)o.k=k;}
+return o;}
+return JSON.stringify({title:String(d.title||'').slice(0,120),path:location.pathname,html:cls(root),gamepadMode:root.classList.contains('GamepadMode'),tree:d.body?node(d.body,0):null});
+})()"""
+
+
+def _store_probe_allowed(url):
+    try:
+        parsed = urllib.parse.urlparse(str(url or ""))
+    except (ValueError, TypeError):
+        return False
+    if parsed.scheme != "https" or (parsed.hostname or "").lower() != _STORE_PROBE_HOST or parsed.port is not None:
+        return False
+    path = (parsed.path or "").lower()
+    if "//" in path or "%2f" in path or ".." in path:
+        return False
+    return any(pattern.match(path) for pattern in _STORE_PROBE_ALLOW)
 
 
 _CORE_UI_SNAPSHOT_KEEP = 20
@@ -1930,7 +1983,8 @@ class Plugin(QuickSettingsPlugin):
     async def save_core_ui_snapshot(self, text):
         # 3.3.11: the Core UI snapshot, to %APPDATA%\GamingMode\diagnostics\core-ui-snapshot-YYYYMMDD-HHMMSS.json (last 20 kept).
         try:
-            answer = await asyncio.to_thread(_save_core_ui_snapshot, text)
+            store = await asyncio.to_thread(self._store_probe)
+            answer = await asyncio.to_thread(_save_core_ui_snapshot, text, None, None, None, None, store)
             if answer.get("ok"):
                 logging.info("Core UI snapshot saved: %s (%s bytes)", answer.get("path"), answer.get("bytes"))
                 if "logs" in answer:
@@ -2973,7 +3027,10 @@ ensure();
                 targets = json.loads(response.read().decode("utf-8"))
         except Exception:
             return []
-        return [t.get("webSocketDebuggerUrl") for t in targets if isinstance(t, dict) and t.get("webSocketDebuggerUrl") and (not t.get("type") or t.get("type") == "page")]
+        # 3.3.15 (store research, safety): only Steam's own UI pages (steamloopback.host). The date and mic scripts install
+        # a whole-page watcher; the store, checkout and login pages share the debug port and must never get one.
+        return [t.get("webSocketDebuggerUrl") for t in targets if isinstance(t, dict) and t.get("webSocketDebuggerUrl") and (not t.get("type") or t.get("type") == "page")
+                and _is_steam_ui_page(t.get("url"))]
 
     @staticmethod
     def _websocket_date_frame(payload):
@@ -2997,6 +3054,70 @@ ensure();
                 sock.sendall(self._websocket_date_frame(command)); return True
         except Exception:
             return False
+
+    # 3.3.15: one DevTools evaluation whose value is read back (the store probe). Answers the value or None.
+    def _cdp_value(self, websocket_url, script, timeout=3.0, maximum=262144):
+        try:
+            parsed = urllib.parse.urlparse(websocket_url); host = parsed.hostname or "127.0.0.1"; port = parsed.port or _TOPBAR_CEF_PORT
+            if host not in ("127.0.0.1", "localhost"):
+                return None
+            path = (parsed.path or "/") + (("?" + parsed.query) if parsed.query else "")
+            with socket.create_connection((host, port), timeout=timeout) as sock:
+                sock.settimeout(timeout); key = base64.b64encode(os.urandom(16)).decode("ascii")
+                sock.sendall((f"GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode("ascii"))
+                buffer = b""
+                while b"\r\n\r\n" not in buffer and len(buffer) < 8192: buffer += sock.recv(1024)
+                head, _, buffer = buffer.partition(b"\r\n\r\n")
+                if b" 101 " not in head.split(b"\r\n", 1)[0]: return None
+                ident = random.randint(1, 2_000_000_000)
+                command = json.dumps({"id": ident, "method": "Runtime.evaluate", "params": {"expression": script, "returnByValue": True}}).encode("utf-8")
+                sock.sendall(self._websocket_date_frame(command))
+                deadline = time.monotonic() + timeout
+                while time.monotonic() < deadline:
+                    while len(buffer) < 2: buffer += sock.recv(65536)
+                    length = buffer[1] & 0x7F; offset = 2
+                    if length == 126:
+                        while len(buffer) < 4: buffer += sock.recv(65536)
+                        length = struct.unpack("!H", buffer[2:4])[0]; offset = 4
+                    elif length == 127:
+                        while len(buffer) < 10: buffer += sock.recv(65536)
+                        length = struct.unpack("!Q", buffer[2:10])[0]; offset = 10
+                    if length > maximum: return None
+                    while len(buffer) < offset + length: buffer += sock.recv(65536)
+                    payload, buffer = buffer[offset:offset + length], buffer[offset + length:]
+                    try:
+                        message = json.loads(payload.decode("utf-8"))
+                    except ValueError:
+                        continue
+                    if message.get("id") == ident:
+                        return ((message.get("result") or {}).get("result") or {}).get("value")
+        except Exception:
+            return None
+        return None
+
+    def _store_probe(self):
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{_TOPBAR_CEF_PORT}/json/list", timeout=2) as response:
+                targets = json.loads(response.read().decode("utf-8"))
+        except Exception:
+            return None
+        pages = []
+        for target in targets if isinstance(targets, list) else []:
+            if not isinstance(target, dict) or target.get("type") not in (None, "page") or not target.get("webSocketDebuggerUrl"):
+                continue
+            if not _store_probe_allowed(target.get("url")):
+                continue
+            value = self._cdp_value(target["webSocketDebuggerUrl"], _STORE_PROBE_SCRIPT)
+            try:
+                page = json.loads(value) if isinstance(value, str) else None
+            except ValueError:
+                page = None
+            # The page may have moved on since the list was read: its own path must still be on the allowlist.
+            if isinstance(page, dict) and _store_probe_allowed("https://" + _STORE_PROBE_HOST + str(page.get("path") or "")):
+                pages.append(page)
+            if len(pages) >= 4:
+                break
+        return {"pages": pages}
 
     def _inject_topbar_date(self, enabled, date_format, move_left=False):
         script = self._topbar_date_script(enabled, date_format, move_left)

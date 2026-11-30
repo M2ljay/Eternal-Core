@@ -1,5 +1,5 @@
 import { SP_REACT as React, DFL } from "./decky";
-import { TbChevronDown, TbChevronRight } from "react-icons/tb";
+import { TbChevronRight } from "react-icons/tb";
 import { controlLocale } from "./controlCenterLocale";
 const { DialogButton, Focusable } = DFL as any;
 export function ControlSection({ id, title, icon, children, collapsed, onToggle, locale }: {
@@ -9,7 +9,8 @@ export function ControlSection({ id, title, icon, children, collapsed, onToggle,
   const copy = controlLocale(locale);
   return <Focusable className="ph-control-section" flow-children="column">
     <DialogButton className="ph-control-section-title" aria-expanded={!collapsed} onClick={() => onToggle(id)} onOKActionDescription={collapsed ? copy.expand : copy.collapse}>
-      <span>{icon}<strong>{title}</strong></span>{collapsed ? <TbChevronRight /> : <TbChevronDown />}
+      {/* 3.3.15 (QAM review Q4): one chevron that turns a quarter when the section opens (was two icons). */}
+      <span>{icon}<strong>{title}</strong></span><TbChevronRight className={`ph-chevron${collapsed ? "" : " open"}`} />
     </DialogButton>
     {!collapsed && <Focusable className="ph-control-section-body" flow-children="column">{children}</Focusable>}
   </Focusable>;

@@ -173,12 +173,13 @@ export function keepBelowLogo(menu: any, itemSelector: string | undefined, band:
 export const CORE_PALETTE_ATTRIBUTE = "data-core-pal";
 export const CORE_FLAT_ATTRIBUTE = "data-core-flat";
 export const CORE_INK_ATTRIBUTE = "data-core-ink";
+export const CORE_RULE_ATTRIBUTE = "data-core-rule";
 const SEEN_PALETTE = "data-core-pal-seen";
 // 3.3.15 (game pages review, items 2 to 4): "button" for Steam's buttons on the page (Game Info's Store Page, DLC,
 // Community Hub, ... row, Manage my media, View all my reviews) and for the floating "Scroll to top" pill (a Steam-blue
 // box positioned over the page: raised, never crimson); white text steel (Steam's headings and names; the open tab's
 // white is Core's and the tab row is never read); an SVG icon drawn white or blue (Game Info's feature list) steel.
-export type PaletteMarks = { pal?: "accent" | "panel" | "track" | "button"; flat?: boolean; ink?: "steel" | "hint" };
+export type PaletteMarks = { pal?: "accent" | "panel" | "track" | "button"; flat?: boolean; ink?: "steel" | "hint"; rule?: boolean };
 export type PaletteHint = { tag?: string; classes?: string; role?: string | null };
 const steamBlue = (c: { r: number; g: number; b: number }) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c: { r: number; g: number; b: number }) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
@@ -190,7 +191,9 @@ export function isButtonLike(hint: PaletteHint | undefined): boolean {
   const tag = String(hint.tag ?? "").toUpperCase();
   return tag === "BUTTON" || hint.role === "button" || /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? ""));
 }
-export function paletteMarks(computed: any, hint?: PaletteHint): PaletteMarks {
+// 3.3.15 (QAM review Q1): `whiteInk` false keeps white text as it is (Quick Access: a plugin's own white on its crimson).
+export type PaletteOptions = { whiteInk?: boolean };
+export function paletteMarks(computed: any, hint?: PaletteHint, options: PaletteOptions = {}): PaletteMarks {
   const out: PaletteMarks = {};
   if (!computed) return out;
   const tag = String(hint?.tag ?? "").toUpperCase();
@@ -206,17 +209,29 @@ export function paletteMarks(computed: any, hint?: PaletteHint): PaletteMarks {
     if ((fill && fill.a > 0.2 && (whiteish(fill) || steamBlue(fill))) || (ink && ink.a > 0.2 && (whiteish(ink) || steamBlue(ink)) && !fill)) out.ink = "steel";
     return out;
   }
-  if (bg && bg.a > 0.02 && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
+  // A knob, a dot or a pill (round and about as wide as tall: a switch's knob, a slider's handle, a status dot) keeps
+  // its fill.
+  const width = parseFloat(String(computed.width ?? "0")) || 0;
+  const radiusPx = parseFloat(radius) || 0;
+  const round = radius.includes("%") ? parseFloat(radius) >= 30 : height > 0 && radiusPx >= height / 2 - 0.5;
+  const knob = round && height > 0 && width > 0 && width <= height * 2.5;
+  if (bg && bg.a > 0.02 && !knob && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
     if (steamBlue(bg)) out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
     else if (greyish(bg) || bg.b >= bg.r) out.pal = isButtonLike(hint) ? "button" : height > 0 && height <= 12 ? "track" : "panel";
   } else if (isButtonLike(hint) && /gradient/i.test(image) && !/url\(/i.test(image)) out.pal = "button";
   if (/gradient/i.test(image) && !/url\(/i.test(image)) out.flat = true;
   if (shadow !== "none" && shadow !== "") out.flat = true;
   if (radius !== "0px" && radius !== "" && !radius.includes("%")) out.flat = true;
+  // 3.3.15 (QAM review Q1, Q9): a blue or light rule (a border Steam draws between notifications or sections) gunmetal.
+  for (const side of ["Top", "Bottom", "Left"]) {
+    const widthPx = parseFloat(String(computed[`border${side}Width`] ?? "0")) || 0;
+    const edge = parseColor(computed[`border${side}Color`]);
+    if (widthPx > 0 && edge && edge.a > 0.05 && (steamBlue(edge) || (edge.b > edge.r + 20 && edge.b >= 140) || whiteish(edge))) out.rule = true;
+  }
   const ink = parseColor(computed.color);
   if (ink && ink.a > 0.2) {
     if (steamBlue(ink) || (ink.b > ink.r + 30 && ink.b >= 180)) out.ink = "steel";
-    else if (whiteish(ink)) out.ink = "steel";
+    else if (whiteish(ink) && options.whiteInk !== false) out.ink = "steel";
     else if (greyish(ink) && ink.r >= 100 && ink.r <= 160) out.ink = "hint";
   }
   return out;
@@ -224,7 +239,7 @@ export function paletteMarks(computed: any, hint?: PaletteHint): PaletteMarks {
 // Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts,
 // anything already read and (3.3.15) any subtree `skip` names (the tab row, the play bar: Core draws those). Answers how
 // many were marked.
-export function markGamePalette(root: any, view: View, limit = 400, skip?: string): number {
+export function markGamePalette(root: any, view: View, limit = 400, skip?: string, options: PaletteOptions = {}): number {
   if (!root) return 0;
   let looked = 0, marked = 0;
   const queue: any[] = [];
@@ -242,13 +257,14 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
       looked++;
       let role: string | null = null;
       try { role = element.getAttribute?.("role") ?? null; } catch { role = null; }
-      const marks = paletteMarks(style(view, element), { tag, classes, role });
+      const marks = paletteMarks(style(view, element), { tag, classes, role }, options);
       try {
         element.setAttribute(SEEN_PALETTE, "");
         if (marks.pal) element.setAttribute(CORE_PALETTE_ATTRIBUTE, marks.pal);
         if (marks.flat) element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
         if (marks.ink) element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
-        if (marks.pal || marks.flat || marks.ink) marked++;
+        if (marks.rule) element.setAttribute(CORE_RULE_ATTRIBUTE, "");
+        if (marks.pal || marks.flat || marks.ink || marks.rule) marked++;
       } catch { /* Left as it is. */ }
     }
     // An SVG's inside is the icon's own drawing: its paint follows the mark on the SVG.
@@ -258,3 +274,23 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
   return marked;
 }
 export const PALETTE_SEEN_ATTRIBUTE = SEEN_PALETTE;
+
+// 3.3.15 (QAM review Q9, Vonn's decision): Decky's "Unsupported Installation!" notification already in Steam's history is
+// not shown either (new ones never reach it: coreToastFilter.ts). Found by Decky's own English title (Decky writes it in
+// English only); the row is the nearest focusable panel above that text, at most five levels up.
+export const CORE_HIDDEN_ATTRIBUTE = "data-core-hidden";
+export function hideUnsupportedNotice(root: any): number {
+  const doc = root?.ownerDocument ?? root;
+  if (!root || typeof doc?.createTreeWalker !== "function") return 0;
+  let hidden = 0, seen = 0;
+  try {
+    const walker = doc.createTreeWalker(root, 4);
+    for (let node = walker.nextNode(); node && seen < 800; node = walker.nextNode(), seen++) {
+      if (!/^\s*unsupported installation!?\s*$/i.test(String(node.nodeValue ?? ""))) continue;
+      let row = node.parentElement;
+      for (let step = 0; row && step < 5 && !(row.classList?.contains("Focusable") || row.classList?.contains("Panel")); step++) row = row.parentElement;
+      if (row && row !== root && !row.hasAttribute(CORE_HIDDEN_ATTRIBUTE)) { row.setAttribute(CORE_HIDDEN_ATTRIBUTE, "unsupported"); hidden++; }
+    }
+  } catch { /* Left as Steam shows it. */ }
+  return hidden;
+}

@@ -48,7 +48,9 @@ import { installCoreHeartbeat, ensureCoreRepairTile, heartbeatToast, type CoreRe
 import { installAutoCompleted, isComplete, progressFrom, recentGames, settingsFrom, type CompletedOutcome, type CompletedSettings } from "./autoCompleted";
 import { findModule, findExport, findClassModule, steamClientKind } from "./steamModules";
 import { UpdateNightCard } from "./UpdateNightCard";
-import { SteamUpdateCard } from "./SteamUpdateCard";
+import { SteamUpdateCard, steamUpdateCopy, steamUpdateLine, type SteamUpdateState } from "./SteamUpdateCard";
+import { setCoreUpdateLine } from "./coreSteamSettingsGuard";
+import { installToastFilter } from "./coreToastFilter";
 import { SteamChannelCard } from "./SteamChannelCard";
 import { HealthSection } from "./HealthSection";
 import { VoiceSection } from "./VoiceSection";
@@ -1307,6 +1309,20 @@ export default definePlugin(() => {
     return localInput.stop;
   });
   // 3.3.11: the back buttons and trackpads in Steam's menus (coreMenuInput.ts), only outside games.
+  // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
+  // not kept (coreToastFilter.ts).
+  const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })()) ?? (() => {}));
+  // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
+  // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
+  const stopUpdateLine = installOptionalHook("Settings update line", () => {
+    const read = () => { try { void Promise.resolve(controlCall<[], SteamUpdateState>("core_steam_update")).then((state: SteamUpdateState | undefined) => {
+      setCoreUpdateLine(state ? `${steamUpdateCopy(currentLocale).title}: ${steamUpdateLine(state, currentLocale)} · Quick Access › Core` : "");
+    }).catch(() => undefined); } catch { /* No backend yet: the next minute's read. */ } };
+    let timer: number | undefined;
+    const loop = () => { read(); timer = window.setTimeout(loop, 60000); };
+    loop();
+    return () => { if (timer !== undefined) window.clearTimeout(timer); };
+  });
   // 3.3.15 (game pages review, item 6): the first navigation press after the trackpads hands navigation back (coreNavRestore.ts).
   const stopMenuInput = installOptionalHook("Menu input", () => {
     let navRestore: ReturnType<typeof installNavRestore> | undefined;
@@ -1510,7 +1526,8 @@ export default definePlugin(() => {
   const uninstallPlayhubQam = initPlayhubQam({ content: <Content origin="qam" />, icon: <CoreRailIcon><PlayhubIcon /></CoreRailIcon>, title: <div style={{ paddingInline: 16, boxSizing: "border-box" }}>{playhubTitle}</div>,
     // Core UI phase 1: Jarvis's own tab, right after Core's.
     extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: <JarvisTab locale={() => currentLocale} />, icon: <CoreRailIcon><JarvisOrbIcon /></CoreRailIcon>,
-      title: <div style={{ paddingInline: 16, boxSizing: "border-box" }}>Jarvis</div> }] });
+      // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
+      title: <div style={{ paddingInline: 16, boxSizing: "border-box", fontSize: 22, fontWeight: 700, textAlign: "left" }}>Jarvis</div> }] });
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
     (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }),
@@ -1557,7 +1574,7 @@ export default definePlugin(() => {
       const cleanups = [
         stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary,
         stopUpdateNotice,
-        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
         uninstallCircles, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,

@@ -29,14 +29,20 @@ const style = `
 .core-jarvis-turn.user{background:${BLACK};border:1px solid ${RAISED};color:${STEEL}}
 .core-jarvis-turn.gpfocus,.core-jarvis-turn:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
 .core-jarvis-who{display:block;font-size:11px;font-weight:600;color:${HINT};margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
-.core-jarvis-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.core-jarvis-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.core-jarvis-buttons > *{flex:1 1 30%;min-width:0}
 .core-jarvis-buttons .DialogButton,.core-jarvis-buttons button{min-width:0!important;padding:8px 6px!important;font-size:12px!important}
 .core-jarvis-live{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:${BLACK};border:1px solid ${CRIMSON};color:${CRIMSON_TEXT};font-size:13px;font-weight:600}
 .core-jarvis-dot{width:10px;height:10px;border-radius:50%;background:${CRIMSON};flex:none}
-.core-jarvis-hint{padding:0 12px;font-size:11px;line-height:1.45;color:${HINT}}
+.core-jarvis-hint{padding:0 12px;font-size:12px;line-height:1.45;color:${HINT}!important}
+.core-jarvis-label{padding:0 2px;font-size:12px;line-height:1.4;color:${HINT}}
+.core-jarvis .DialogButton:disabled,.core-jarvis .DialogButton.Disabled,.core-jarvis .DialogButton[disabled]{background:${GUNMETAL}!important;color:${HINT}!important;opacity:1!important}
 .core-jarvis-screen{border-left:3px solid ${CRIMSON}}
 .core-jarvis-last{border-left:3px solid ${CRIMSON}}
-.core-jarvis-ask{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:end}
+.core-jarvis-ask{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}
+.core-jarvis-ask > *{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.core-jarvis-ask .DialogButton,.core-jarvis-ask button{height:100%!important;margin:0!important}
+.core-jarvis-ask .gamepaddialog_Field,.core-jarvis-ask [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin:0!important}
 .core-jarvis-ask .DialogButton,.core-jarvis-ask button{min-width:0!important;padding:8px 12px!important;font-size:12px!important}
 `;
 
@@ -129,7 +135,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
   const tone = statusTone(state);
   const input = (
     <div ref={field}>
-      <TextField value={draft} label={text.placeholder} onChange={(event: any) => setDraft(String(event?.target?.value ?? "").slice(0, 2000))} />
+      <TextField value={draft} onChange={(event: any) => setDraft(String(event?.target?.value ?? "").slice(0, 2000))} />
     </div>
   );
   if (tab) {
@@ -138,6 +144,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
       <Focusable className="core-jarvis tab" flow-children="column">
         <style>{style}</style>
         <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{statusLine(state, locale)}</div>
+        <div className="core-jarvis-label">{text.placeholder}</div>
         <Focusable className="core-jarvis-ask" flow-children="row">
           {input}
           <DialogButton onClick={send} disabled={!draft.trim() || pending}>{text.send}</DialogButton>
@@ -196,6 +203,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
           </Focusable>
         )}
       </div>
+      <div className="core-jarvis-label">{text.placeholder}</div>
       {input}
       <Focusable className="core-jarvis-buttons" flow-children="row">
         <DialogButton onClick={send} disabled={!draft.trim() || pending}>{text.send}</DialogButton>

@@ -1,0 +1,63 @@
+// Eternal Core 3.3.15 (rest-of-pages review D1, approved): with nothing downloading, Steam's Downloads page keeps a large
+// empty area at its top (the active download's place). Core shows one line there instead, "Nothing downloading · Next:
+// TEKKEN 8, Friday 6:07 AM" (the first queued or scheduled item, by its own name and status as Steam shows them), and
+// the area shrinks to that line (coreUiStyles.ts, downloads-page: [data-core-downloads-idle]). While something
+// downloads, Steam's area is left as it is and Core's line goes. Self-contained (tests run it on fake elements).
+
+export const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
+export const DOWNLOADS_LINE_CLASS = "core-downloads-line";
+
+type Words = { idle: string; next: string };
+const WORDS: Record<string, Words> = {
+  en: { idle: "Nothing downloading", next: "Next" },
+  it: { idle: "Nessun download in corso", next: "Prossimo" },
+  es: { idle: "No se descarga nada", next: "Siguiente" },
+  fr: { idle: "Aucun téléchargement", next: "Ensuite" },
+  de: { idle: "Kein Download aktiv", next: "Als Nächstes" },
+  pt: { idle: "Nada sendo baixado", next: "Próximo" },
+  ru: { idle: "Ничего не загружается", next: "Далее" },
+  uk: { idle: "Нічого не завантажується", next: "Далі" },
+  zh: { idle: "没有正在下载的内容", next: "下一个" },
+  ja: { idle: "ダウンロード中のものはありません", next: "次" },
+  ko: { idle: "다운로드 중인 항목 없음", next: "다음" },
+  hi: { idle: "कुछ भी डाउनलोड नहीं हो रहा", next: "अगला" },
+};
+export const DOWNLOADS_LANGUAGES = Object.keys(WORDS);
+export function coreDownloadsWords(locale: string): Words {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return WORDS[language] ?? WORDS.en;
+}
+
+const clean = (text: unknown) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+// The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
+export function downloadsLine(words: Words, name?: string, when?: string): string {
+  const title = clean(name), at = clean(when);
+  return title ? `${words.idle} · ${words.next}: ${title}${at ? `, ${at}` : ""}` : words.idle;
+}
+
+type Parts = { top?: string; item?: string; name?: string; status?: string };
+// Answers whether the idle line is shown.
+export function syncDownloadsLine(doc: any, parts: Parts, words: Words): boolean {
+  if (!parts.top || !parts.item) return false;
+  const top = doc.querySelector(parts.top);
+  if (!top) return false;
+  const busy = !!top.querySelector(parts.item);
+  let line = top.querySelector(`:scope > .${DOWNLOADS_LINE_CLASS}`);
+  if (busy) {
+    if (top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE)) top.removeAttribute(DOWNLOADS_IDLE_ATTRIBUTE);
+    try { line?.remove(); } catch { /* Gone with Steam's area. */ }
+    return false;
+  }
+  const next = doc.querySelector(parts.item);
+  const name = parts.name ? next?.querySelector(parts.name)?.textContent : undefined;
+  const when = parts.status ? next?.querySelector(parts.status)?.textContent : undefined;
+  const text = downloadsLine(words, name, when);
+  if (!line) {
+    line = doc.createElement("div");
+    line.className = DOWNLOADS_LINE_CLASS;
+    top.insertBefore(line, top.firstChild ?? null);
+  }
+  if (line.textContent !== text) line.textContent = text;
+  if (!top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE)) top.setAttribute(DOWNLOADS_IDLE_ATTRIBUTE, "");
+  return true;
+}

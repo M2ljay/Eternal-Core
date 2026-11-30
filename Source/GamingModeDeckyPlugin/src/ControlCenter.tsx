@@ -123,6 +123,17 @@ const css = `
 .ph-settings-action svg{flex:none;width:18px;height:18px}
 .ph-controls .qsRedesign{padding:0 0 4px!important}
 .ph-controls .qsCardBody{gap:12px;padding:8px 0!important}
+/* 3.3.15 (QAM review Q4): every nested block starts at one edge (Steam's and Decky's PanelSection, row and field paddings
+   no longer step each level inward), no empty band after a hint line, one chevron that turns when a section opens. */
+.ph-control-section-body [class*="PanelSection"],.ph-control-section-body [class*="PanelSectionRow"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+.ph-control-section-body [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important}
+.ph-control-section-body [class*="FieldChildren"]{padding-left:0!important;margin-left:0!important}
+.ph-control-section-body [class*="PanelSectionTitle"]{padding-left:0!important;margin-top:8px!important;margin-bottom:4px!important}
+.ph-controls [class*="FieldDescription"]{margin-bottom:0!important;padding-bottom:0!important}
+.ph-controls [class*="Field"]{padding-bottom:6px!important;min-height:0!important}
+.ph-control-section-body>.ph-control-section,.ph-control-section-body .qsCardBody{margin-left:0!important;padding-left:0!important}
+.ph-chevron{transition:transform 120ms ease-out;transform:rotate(0deg)}
+.ph-chevron.open{transform:rotate(90deg)}
 .ph-core-subhead{margin:12px 2px 6px;font-size:11px;font-weight:600;letter-spacing:.14em!important;text-transform:uppercase;color:${CORE.hint}}
 `;
 
@@ -239,7 +250,7 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
           {homeAssistant && group("group/home-assistant", text.homeAssistant, <TbHome />, homeAssistant)}
           {downloadsRunning && group("group/downloads", text.downloads, <TbDownload />, downloads)}
           {group("group/look", text.look, <TbEye />, <>
-            <CoreUiSection locale={locale} />
+            <CoreUiSection locale={locale} bare={true} />
             <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />
             <ControlSection id="topbar-date" title={topbarDateCopy(locale).title} locale={locale} icon={<TbSettings/>} collapsed={!expanded.includes('topbar-date')} onToggle={toggleSection}>
               <TopbarDateSettings state={state} update={update} locale={locale} /></ControlSection>

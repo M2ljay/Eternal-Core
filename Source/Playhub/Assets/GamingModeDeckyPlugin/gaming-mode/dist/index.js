@@ -9773,7 +9773,7 @@ function losslessCaptureLabel(locale, state) {
 const { DialogButton: DialogButton$8, Focusable: Focusable$k } = CompatUI;
 function ControlSection({ id, title, icon, children, collapsed, onToggle, locale }) {
     const copy = controlLocale(locale);
-    return SP_JSX.jsxs(Focusable$k, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$8, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), collapsed ? SP_JSX.jsx(TbChevronRight, {}) : SP_JSX.jsx(TbChevronDown, {})] }), !collapsed && SP_JSX.jsx(Focusable$k, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
+    return SP_JSX.jsxs(Focusable$k, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$8, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-chevron${collapsed ? "" : " open"}` })] }), !collapsed && SP_JSX.jsx(Focusable$k, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
 }
 
 /** One writer per independent setting/resource; callbacks receive only current results. */
@@ -31520,7 +31520,7 @@ function corePluginLabel(name) {
 }
 // Rewrites text nodes under `root` whose whole (trimmed) text is a mapped name. At most `limit` text nodes are read.
 // Returns how many were changed.
-function relabelTree(root, limit = 400) {
+function relabelTree(root, limit = 400, labels = CORE_PLUGIN_LABELS) {
     const doc = root?.ownerDocument ?? root;
     const walkerOf = doc?.createTreeWalker;
     if (typeof walkerOf !== "function")
@@ -31530,7 +31530,8 @@ function relabelTree(root, limit = 400) {
         const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
         for (let node = walker.nextNode(); node && seen < limit; node = walker.nextNode(), seen++) {
             const text = String(node.nodeValue ?? "");
-            const label = corePluginLabel(text.trim());
+            const key = text.trim();
+            const label = Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : key;
             if (label !== text.trim()) {
                 node.nodeValue = text.replace(text.trim(), label);
                 changed++;
@@ -31552,6 +31553,27 @@ function relabelContextMenus(doc, selector) {
         menus = [];
     }
     return menus.reduce((sum, menu) => sum + relabelTree(menu), 0);
+}
+// 3.3.15 (QAM review Q5, approved by Vonn): Decky's plugin list in Quick Access names the suite's plugins as Core does.
+// Labels only: folders, plugin IDs and plugin.json names stay (updates and fork protection match those). Applies to
+// Quick Access only (the store keeps CORE_PLUGIN_LABELS: its RomM-Dock entry is upstream's, not The Collector).
+const QAM_PLUGIN_LABELS = {
+    ...CORE_PLUGIN_LABELS,
+    "Playhub": "Core",
+    "Playhub Notifications": "Core Notifications",
+    "RomM-Dock": "The Collector",
+};
+function relabelQuickAccess(doc, selector) {
+    if (!doc || !selector)
+        return 0;
+    let roots = [];
+    try {
+        roots = Array.from(doc.querySelectorAll(selector)).slice(0, 2);
+    }
+    catch {
+        roots = [];
+    }
+    return roots.reduce((sum, root) => sum + relabelTree(root, 600, QAM_PLUGIN_LABELS), 0);
 }
 
 const PLAYHUB_CATALOG_URL = "https://raw.githubusercontent.com/LoZazaMastro/Playhub/main/catalog/plugins.json";
@@ -59146,6 +59168,11 @@ const CORE_UI_TARGETS = {
     collectorRomPage: [".romm-core-page"],
     // 3.3.13: Settings for the snapshot: the dialog by its class map, else the page under Settings' route (coreUi.ts marks
     // every Steam document with data-core-route while Steam's route is /routes/settings).
+    // 3.3.15: snapshot surfaces for the rest-of-pages review (toggles, Settings' rows, Downloads, Media).
+    toggleRail: ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"],
+    settingsRow: ['html[data-core-route="settings"] .DialogControlsSection > [class]'],
+    downloadsPage: ["{downloads.DownloadsPage}"],
+    mediaPage: ['html[data-core-page="media"] [data-react-nav-root]'],
     settingsPage: ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}", "{settings.PagedSettingsDialog_PageListColumn}"],
     // 3.3.13 (item 17): Steam's controller configurator, for the snapshot (overlay-configurator styles it when its maps are found).
     configurator: ["{configurator.ControllerConfiguratorMain}", "{overlay.ControllerConfiguratorWrapper}", "{configsummary.ControllerConfiguratorSummary}"],
@@ -59346,11 +59373,14 @@ function rules(mark) {
                 const mask = (share) => ({ "-webkit-mask-image": `linear-gradient(180deg, #000000 ${share}%, transparent 100%)`, "mask-image": `linear-gradient(180deg, #000000 ${share}%, transparent 100%)` });
                 const band = { content: '""', display: "block", position: "absolute", left: "0", right: "0", "z-index": "-1", "pointer-events": "none", opacity: "1", "background-color": C.black, "background-image": "none" };
                 const library = s("library", "GamepadLibrary"), footer = s("footer", "BasicFooter");
-                const onLibrary = library ? `${ROOT} body:has(${library})` : "";
+                // 3.3.15 (M5): the Media page gets the same band behind the footer (its last row ran under the hints).
+                const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`].filter(Boolean);
+                const onLibrary = fadeScopes.length ? "x" : "";
+                const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
                 const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
                 return `${header}[${CORE_UI_HEADER_ATTRIBUTE}="backed"]::before{${imp({ ...band, top: "0", height: `${b.barPx + b.fadePx}px`, ...mask(Math.round(b.barPx / (b.barPx + b.fadePx) * 100)) })}}` +
-                    (onLibrary && footer ? `${onLibrary} ${footer}{${imp({ isolation: "isolate" })}}` +
-                        `${onLibrary} ${footer}::before{${imp({ ...band, top: "auto", bottom: "0", height: `calc(100% + ${b.footerFadePx}px)`, transform: "rotate(180deg)", ...mask(Math.round(b.footerPx / (b.footerPx + b.footerFadePx) * 100)) })}}` : "") +
+                    (onLibrary && footer ? `${atFooter()}{${imp({ isolation: "isolate" })}}` +
+                        `${atFooter("::before")}{${imp({ ...band, top: "auto", bottom: "0", height: `calc(100% + ${b.footerFadePx}px)`, transform: "rotate(180deg)", ...mask(Math.round(b.footerPx / (b.footerPx + b.footerFadePx) * 100)) })}}` : "") +
                     (rows ? `${rows}{${imp({ position: "relative" })}}${rows}::after{${imp({ ...band, top: "100%", height: `${b.tabFadePx}px`, "z-index": "0", ...mask(0) })}}` : "") +
                     `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "padding-bottom": `${b.gridClearPx}px`, "scroll-padding-bottom": `${b.gridClearPx}px`, "box-sizing": "border-box" })}}` +
                     // 3.3.15 (Home review I1): on Home's screen one (the page at its top, the bar not backed) the footer's own stars are
@@ -59477,8 +59507,15 @@ function rules(mark) {
         { id: "qam-title", needs: [["quickaccess", "Title"]], css: s => {
                 const keys = ["Title", "HeaderContainer"].filter(key => s("quickaccess", key) !== "").map(key => `${ROOT} ${s("quickaccess", key)}`);
                 const pseudo = keys.flatMap(key => [`${key}::before`, `${key}::after`]);
+                // 3.3.15 (QAM review Q3, Q6): one title style for every tab, Steam's own size and weight (22 px, bold), left-aligned
+                // (a plugin's own title box that centred or right-aligned its name starts at the left too); the title's buttons
+                // (TabMaster's three, Decky's Store and Settings) shrink and wrap instead of running off the panel's right edge.
+                const title = s("quickaccess", "Title") ? `${ROOT} ${s("quickaccess", "Title")}` : "";
                 return `${keys.join(",")}{${imp({ ...CLEAR, "border-color": "transparent", "backdrop-filter": "none" })}}` +
-                    `${pseudo.join(",")}{${imp({ "background-image": "none", "background-color": "transparent", "box-shadow": "none" })}}`;
+                    `${pseudo.join(",")}{${imp({ "background-image": "none", "background-color": "transparent", "box-shadow": "none" })}}` +
+                    (title ? `${title}{${imp({ "justify-content": "flex-start", "text-align": "left", "font-size": "22px", "font-weight": "700", "min-width": "0", "max-width": "100%", "box-sizing": "border-box", "flex-wrap": "wrap", "row-gap": "4px" })}}` +
+                        `${title} > :first-child{${imp({ "text-align": "left", "justify-content": "flex-start", "margin-left": "0", "font-weight": "700" })}}` +
+                        `${title} .DialogButton{${imp({ "min-width": "0", width: "auto", flex: "0 1 auto", "padding-left": "8px", "padding-right": "8px", "box-sizing": "border-box" })}}` : "");
             } },
         // The tab rail: clear over the panel's black and stars, a thin gunmetal divider; the open tab gunmetal (its
         // crimson bar is Core's own).
@@ -59843,7 +59880,10 @@ function rules(mark) {
                     `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-color": "transparent" })}}` +
                     `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
                     `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
-                    `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}`;
+                    `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}` +
+                    // 3.3.15 (QAM review Q1, Q9): Steam's blue or light rules gunmetal; Decky's "Unsupported Installation!" row not shown.
+                    `${ROOT} [data-core-rule]{${imp({ "border-color": C.gunmetal })}}` +
+                    `${ROOT} [data-core-hidden]{${imp({ display: "none" })}}`;
             } },
         // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
         // row style (hint label over a steel value); the icon buttons square black right after the stats, never pushed to
@@ -59979,6 +60019,8 @@ function rules(mark) {
                 const layers = [".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".DialogContentTransition", ".ModalPosition_Content", ".PagedSettingsDialog", ".PagedSettingsDialog_PageListColumn", ".PagedSettingsDialog_PageContent"];
                 return `${layers.map(on).join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` +
                     `${fieldRow}{${imp({ "flex-wrap": "nowrap", "align-items": "center" })}}` +
+                    // 3.3.15 (S2): Core's line under the Updates heading (coreSteamSettingsGuard.ts): steel, Core's medium size.
+                    `${ROOT} .core-settings-update-line{${imp({ display: "block", color: C.steel, "font-size": "13.6px", "line-height": "20px", padding: "8px 16px", "background-color": C.gunmetal })}}` +
                     `${fieldRow} > :first-child:not(:last-child){${imp({ flex: "1 1 auto", "min-width": "0" })}}` +
                     `${fieldRow} > :last-child:not(:first-child){${imp({ flex: "0 0 auto", width: "auto", "max-width": "60%", "margin-left": "auto", "margin-top": "0" })}}` +
                     `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
@@ -60132,12 +60174,40 @@ function rules(mark) {
                         `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
                     (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
                     (d("SectionTitle") ? `${d("SectionTitle")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "") +
-                    (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "");
+                    (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "") +
+                    // 3.3.15 (rest-of-pages review, approved): D1 nothing downloading: Steam's empty top area shrinks to Core's one
+                    // line (coreDownloads.ts); D2 a queued or scheduled row on one line (name and size, then the date and its icon at
+                    // the right, the size on Core's small text, not Steam's tiny one); D3 "Auto-updates enabled" clear of the
+                    // divider and of the right edge (its own black ground over the rule, the page's 38 px margin, never cut).
+                    (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: "16px 38px 8px" })}}` +
+                        `${d("TopSection")}[data-core-downloads-idle] > :not(.core-downloads-line){${imp({ display: "none" })}}` +
+                        `${d("TopSection")} .core-downloads-line{${imp({ display: "block", color: C.steel, "font-size": "16px", "line-height": "24px" })}}` : "") +
+                    (d("SectionItemContent") ? `${d("SectionItemContent")}{${imp({ display: "flex", "flex-wrap": "nowrap", "align-items": "center" })}}` : "") +
+                    (d("SectionItemColumn") ? `${d("SectionItemColumn")}{${imp({ "flex-direction": "row", "align-items": "center", gap: "12px", "white-space": "nowrap" })}}` : "") +
+                    (d("SectionItemStatus") ? `${d("SectionItemStatus")}{${imp({ "white-space": "nowrap", "font-size": "13.6px" })}}` : "") +
+                    (d("ContentType") ? `${d("ContentType")}{${imp({ "font-size": "12px" })}}` : "") +
+                    (d("AutoUpdateSettings") ? `${d("AutoUpdateSettings")}{${imp({ position: "relative", "z-index": "1", "margin-right": "38px", "padding-left": "12px", "padding-right": "12px",
+                        "white-space": "nowrap", "max-width": "calc(100% - 76px)", overflow: "visible", "box-sizing": "border-box", "flex-shrink": "0" })}}` : "");
             } },
         { id: "download-bar", needs: [["downloadbar", "BottomBar"]], css: s => {
                 const b = (key) => s("downloadbar", key) ? `${ROOT} ${s("downloadbar", key)}` : "";
                 return `${b("BottomBar")}{${imp(SOLID_BLACK)}}` +
                     (b("ProgressBar") ? `${b("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${b("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "");
+            } },
+        // 3.3.15 (rest-of-pages review M3 to M5, approved): Steam's Media page (data-core-page="media"; no class map). Tiles are
+        // painted from their own colours (coreUi.ts markMediaPage: frames gunmetal, the cyan REC badge crimson, its duration
+        // steel); the focused tile loses Steam's white ring and blue glow for Core's focus (lifted, a 4 px crimson bar along
+        // its bottom edge); the footer gets the Library's black band fading out above the hints (chrome-backing).
+        { id: "media-page", needs: [], css: () => {
+                const media = `${ROOT} :is([data-core-page="media"] *)`;
+                const tile = `${ROOT} .Focusable:is([data-core-page="media"] *):has(img)`;
+                const focused = `${tile}:is(.gpfocus,:focus-visible)`;
+                return `${focused}{${imp({ outline: "none", "box-shadow": "none", filter: "none", translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, position: "relative" })}}` +
+                    `${focused}::before{${imp({ content: "none", display: "none" })}}` +
+                    `${focused}::after{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`,
+                        "background-color": C.crimson, "background-image": "none", "border-radius": SQUARE, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
+                    `${tile}{${imp({ "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
+                    `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}`;
             } },
         // The Steam menu while a game runs: its three columns black, the rows gunmetal on focus with the crimson bar.
         // The Steam menu's own module (3.3.11: the in-game keys are part of it; 3.3.10's separate map never matched).
@@ -60214,7 +60284,7 @@ function rules(mark) {
     return list;
 }
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["game-palette", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
+const ALWAYS_ON = new Set(["game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
 const HEADER_BATTERY_KEY = /^(Controller|Battery)/i;
 // 3.3.15 (Home review F5): the hide no longer waits for the pip. 3.3.14 hid Steam's indicator only under
 // data-core-battery-known, which was never set (the pip read the controller list, which carries no battery level), so
@@ -60352,6 +60422,10 @@ function qamRowCss(buttons, fields = []) {
     return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": SQUARE, filter: "none" })}}` +
         `${at(buttons, focus)}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", animation: "none", "border-radius": SQUARE, outline: "none" })}}` +
         `${at(buttons, `${focus} *`)}{${imp({ color: C.white })}}` +
+        // 3.3.15 (QAM review Q5, Q10): a disabled button is the same gunmetal with hint-grey text (Steam dimmed it to a blue
+        // grey); Decky's plugin rows put the name right after the icon (Decky spreads them to the two ends).
+        `${at(buttons, ":is(:disabled,[disabled],.Disabled)")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.hint, opacity: "1" })}}` +
+        `${at(buttons, ' [style*="space-between"]')}{${imp({ "justify-content": "flex-start", gap: "12px" })}}` +
         (fields.length ? `${at(fields)},${at(fields, "::before")},${at(fields, "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
             `${at(fields, ":is(.gpfocuswithin,:focus-within)")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` : "");
 }
@@ -60611,9 +60685,12 @@ function buildCoreUiCss(maps, options = {}) {
         playSection: plainSelector(maps.appdetails, "PlaySection"), appContainer: plainSelector(maps.appdetails, "AppDetailsContainer"), tabRow: plainSelector(maps.tabbedpage, "TabRow"),
         contextMenu: plainSelector(maps.contextmenu, "contextMenuContents"),
         qamPlaceholder: plainSelector(maps.quickaccess, "ViewPlaceholder") ?? plainSelector(maps.quickaccess, "Container"),
+        qamTitle: plainSelector(maps.quickaccess, "Title"),
         qamMenu: plainSelector(maps.quickaccess, "Menu"), qamRail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
         qamTabSelected: plainSelector(maps.quickaccess, "Tab") && plainSelector(maps.quickaccess, "Selected") ? `${plainSelector(maps.quickaccess, "Tab")}${plainSelector(maps.quickaccess, "Selected")}` : undefined,
         settingsPage: settingsPageSelector(maps), field: plainSelector(maps.gamepaddialog, "Field"), capsule: plainSelector(maps.portrait, "LibraryItemBox"),
+        downloads: { page: plainSelector(maps.downloads, "DownloadsPage"), top: plainSelector(maps.downloads, "TopSection"), section: plainSelector(maps.downloads, "Section"),
+            item: plainSelector(maps.downloads, "SectionItem"), name: plainSelector(maps.downloads, "Name"), status: plainSelector(maps.downloads, "SectionItemStatus") },
         panelWrappers: [plainSelector(maps.quickaccess, "Menu"), plainSelector(maps.quickaccess, "Container"), plainSelector(maps.quickaccess, "QuickAccessMenu"),
             plainSelector(maps.mainmenu, "Menu"), plainSelector(maps.mainmenu, "Container"), plainSelector(maps.mainmenu, "MainMenuEmbedded")].filter(Boolean).join(",") || undefined,
     };
@@ -60790,6 +60867,11 @@ const SNAPSHOT_SURFACES = [
     { id: "controller-configurator", targets: ["configurator"], labels: true },
     // 3.3.13 (item 23): any Steam page Core gives only its fallback look (its route is in "documents" and the notes).
     { id: "unrecognised-page", targets: ["fallbackPage"], labels: true },
+    // 3.3.15 (rest-of-pages review): no snapshot held a switch, a Settings row's inside, Downloads or Media.
+    { id: "toggle", targets: ["toggleRail"], labels: false, multi: 4 },
+    { id: "settings-row", targets: ["settingsRow"], labels: true, multi: 12 },
+    { id: "downloads", targets: ["downloadsPage"], labels: true },
+    { id: "media", targets: ["mediaPage"], labels: false },
 ];
 const STYLE_KEYS = [
     // [short key, computed property, defaults left out]
@@ -61420,10 +61502,11 @@ const coreUiSnapshotControl = {
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
 // - DigitalStoresEntry: Digital stores now opens from here (the Steam menu entry became Awesome Mix).
 const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, ToggleField: ToggleField$6, ButtonItem: ButtonItem$8, Navigation: Navigation$4 } = CompatUI;
-function CoreUiSection({ locale }) {
+// 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
+function CoreUiSection({ locale, bare }) {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsxs(PanelSection$c, { title: text.section, children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
+    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
 }
 // 3.3.4: a rail icon at Steam's own size while Core UI is on (coreRailIcons.ts), 1em off.
 function CoreRailIcon({ children, glyph }) {
@@ -61599,6 +61682,17 @@ const css$1 = `
 .ph-settings-action svg{flex:none;width:18px;height:18px}
 .ph-controls .qsRedesign{padding:0 0 4px!important}
 .ph-controls .qsCardBody{gap:12px;padding:8px 0!important}
+/* 3.3.15 (QAM review Q4): every nested block starts at one edge (Steam's and Decky's PanelSection, row and field paddings
+   no longer step each level inward), no empty band after a hint line, one chevron that turns when a section opens. */
+.ph-control-section-body [class*="PanelSection"],.ph-control-section-body [class*="PanelSectionRow"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+.ph-control-section-body [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important}
+.ph-control-section-body [class*="FieldChildren"]{padding-left:0!important;margin-left:0!important}
+.ph-control-section-body [class*="PanelSectionTitle"]{padding-left:0!important;margin-top:8px!important;margin-bottom:4px!important}
+.ph-controls [class*="FieldDescription"]{margin-bottom:0!important;padding-bottom:0!important}
+.ph-controls [class*="Field"]{padding-bottom:6px!important;min-height:0!important}
+.ph-control-section-body>.ph-control-section,.ph-control-section-body .qsCardBody{margin-left:0!important;padding-left:0!important}
+.ph-chevron{transition:transform 120ms ease-out;transform:rotate(0deg)}
+.ph-chevron.open{transform:rotate(90deg)}
 .ph-core-subhead{margin:12px 2px 6px;font-size:11px;font-weight:600;letter-spacing:.14em!important;text-transform:uppercase;color:${CORE.hint}}
 `;
 // Steam's own power calls (the same the Steam menu's Power entry makes).
@@ -61669,7 +61763,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, d
     const openGroup = (group) => { if (!expanded.includes(group))
         toggleSection(group); };
     const group = (id, title, icon, children, onboarding) => SP_JSX.jsx("div", { className: "ph-core-group", "data-core-group": id, "data-playhub-onboarding": origin === "qam" ? onboarding : undefined, children: SP_JSX.jsx(ControlSection, { id: id, title: title, icon: icon, locale: locale, collapsed: !isOpen(id), onToggle: toggleSection, children: SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" && onboarding ? onboarding : undefined, children: children }) }) });
-    return SP_JSX.jsxs(Focusable$a, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$a, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$a, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
+    return SP_JSX.jsxs(Focusable$a, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$a, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$a, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$4, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$4, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
                                                                 toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$4, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }), "home")] }) }) }) })] })] });
 }
 
@@ -66525,7 +66619,7 @@ const actionLabels = {
     "controllers-expect": "aControllersExpect", "prompts-off": "aPromptsOff", "bitlocker-suspend": "aBitlockerSuspend", "wake-check-now": "aWakeNow",
 };
 // Short, single-line text from the PC (device and monitor names): no control characters, at most 64 characters.
-function clean$2(value, max = 64) {
+function clean$3(value, max = 64) {
     return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
 }
 const serverStates = { "not-configured": "notConfigured", unreachable: "unreachable", missing: "missing", unreadable: "unreadable" };
@@ -66650,8 +66744,8 @@ function rowValue(row, text, locale, now) {
         }
         case "decky-plugins": {
             // Batch 1 (B11): the heartbeat's verdict and the plugins whose logs report errors. The agent masks the one line.
-            const names = (Array.isArray(data.plugins) ? data.plugins : []).map(item => clean$2(item, 40)).filter(Boolean).slice(0, 6);
-            const line = clean$2(data.line, 120), errors = Number(data.errors) || 0;
+            const names = (Array.isArray(data.plugins) ? data.plugins : []).map(item => clean$3(item, 40)).filter(Boolean).slice(0, 6);
+            const line = clean$3(data.line, 120), errors = Number(data.errors) || 0;
             if (row.state === "errors" || row.state === "not-loaded") {
                 if (row.state === "not-loaded" && names.length)
                     details.push(fill$4(text.dkFrom, { names: names.join(", ") }));
@@ -66688,7 +66782,7 @@ function rowValue(row, text, locale, now) {
                     details.push(hints[problem]);
             if (row.state === "wifi-only")
                 details.push(text.wolCableHint);
-            const mac = clean$2(data.mac, 17);
+            const mac = clean$3(data.mac, 17);
             if (/^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/.test(mac))
                 details.push(fill$4(text.wolMac, { mac }));
             if (data.fastStartup === true)
@@ -66698,14 +66792,14 @@ function rowValue(row, text, locale, now) {
         }
         case "home-assistant": {
             // Batch 2 (B8): the MQTT bridge. The host is the user's own setting; never a password.
-            const host = clean$2(data.host, 64) || "serverv3";
+            const host = clean$3(data.host, 64) || "serverv3";
             const states = { off: text.haOff, "not-configured": text.haNotConfigured, connecting: text.haConnecting,
                 connected: fill$4(text.haConnected, { host }), refused: fill$4(text.haRefused, { host }), unreachable: fill$4(text.haUnreachable, { host }) };
             return { value: states[row.state] ?? text.unknown, details };
         }
         case "jarvis": {
             // Jarvis: information only. How it answers rides along; the screen helper needs the Anthropic key.
-            const host = clean$2(data.host, 64) || "serverv3";
+            const host = clean$3(data.host, 64) || "serverv3";
             if (row.state !== "off")
                 details.push(data.backend === "claude" ? text.jvViaClaude : fill$4(text.jvViaHa, { host }));
             if (row.state !== "off" && data.screenHelper === false)
@@ -66731,7 +66825,7 @@ function consoleValue(row, text, locale, now) {
     const when = (key) => formatWhen(data[key], locale, now);
     switch (row.id) {
         case "display": {
-            const saved = clean$2(data.saved), current = clean$2(data.current), monitor = clean$2(data.monitor);
+            const saved = clean$3(data.saved), current = clean$3(data.current), monitor = clean$3(data.monitor);
             if (monitor)
                 details.push(monitor);
             if (row.state === "changed") {
@@ -66762,7 +66856,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "sound-output": {
-            const saved = clean$2(data.saved, 80) || "?", current = clean$2(data.current, 80) || "?";
+            const saved = clean$3(data.saved, 80) || "?", current = clean$3(data.current, 80) || "?";
             if (row.state === "normal")
                 return { value: fill$4(text.soNormal, { name: current }), details };
             if (row.state === "changed") {
@@ -66782,7 +66876,7 @@ function consoleValue(row, text, locale, now) {
         case "controllers": {
             const list = Array.isArray(data.controllers) ? data.controllers : [];
             for (const controller of list.slice(0, 12)) {
-                const name = clean$2(controller?.name), key = clean$2(controller?.key, 9);
+                const name = clean$3(controller?.name), key = clean$3(controller?.key, 9);
                 if (name)
                     details.push(key ? `${name} (${key})` : name);
             }
@@ -66796,7 +66890,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "steam-sign-in": {
-            const name = clean$2(data.persona) || "Steam";
+            const name = clean$3(data.persona) || "Steam";
             if (row.state === "signed-in")
                 return { value: fill$4(text.siSigned, { name }), details };
             if (row.state === "offline")
@@ -66814,7 +66908,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "auto-sign-in": {
-            const user = clean$2(data.user) || "?";
+            const user = clean$3(data.user) || "?";
             if (data.plainTextPassword === true)
                 details.push(text.asPlain);
             if (row.state === "on")
@@ -66829,7 +66923,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details: [] };
         }
         case "bitlocker": {
-            const url = clean$2(data.confirmAt) || "account.microsoft.com/devices/recoverykey";
+            const url = clean$3(data.confirmAt) || "account.microsoft.com/devices/recoverykey";
             const states = { off: text.blOff, on: text.blOn, encrypting: text.blEncrypting, unchecked: text.blUnchecked, "no-recovery-key": text.blNoKey,
                 "firmware-pending": text.blFw, "firmware-no-guard": text.blFwNoGuard, suspended: text.blSuspended, "suspended-for-update": text.blSuspendedUpd, waiting: text.blWaiting };
             if (row.state === "unchecked")
@@ -66853,7 +66947,7 @@ function consoleValue(row, text, locale, now) {
             return { value: row.state === "off" ? text.prOff : row.state === "on" ? text.prOn : text.unknown, details };
         case "update-policy": {
             if (row.state === "applied")
-                return { value: fill$4(text.upApplied, { version: clean$2(data.pinnedVersion, 8) || "?" }), details };
+                return { value: fill$4(text.upApplied, { version: clean$3(data.pinnedVersion, 8) || "?" }), details };
             if (row.state === "applied-home") {
                 details.push(text.upHomeDetail);
                 return { value: text.upHome, details };
@@ -66867,7 +66961,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "launcher-updates": {
-            const list = (Array.isArray(data.pending) ? data.pending : []).map(item => clean$2(item, 40)).filter(Boolean);
+            const list = (Array.isArray(data.pending) ? data.pending : []).map(item => clean$3(item, 40)).filter(Boolean);
             if (row.state === "pending") {
                 details.push(text.luDetail);
                 return { value: fill$4(text.luPending, { list: list.join(", ") || "?" }), details };
@@ -66875,11 +66969,11 @@ function consoleValue(row, text, locale, now) {
             return { value: row.state === "none" ? text.luNone : text.unknown, details };
         }
         case "launcher-focus": {
-            const last = clean$2(data.last, 40);
+            const last = clean$3(data.last, 40);
             if (last)
                 details.push(fill$4(text.lfLast, { name: last }));
             if (Number(data.closedToday) > 0)
-                details.push(fill$4(text.lfClosed, { n: Number(data.closedToday) || 0, name: clean$2(data.lastClosed, 40) || "?" }));
+                details.push(fill$4(text.lfClosed, { n: Number(data.closedToday) || 0, name: clean$3(data.lastClosed, 40) || "?" }));
             return { value: row.state === "watching" ? fill$4(text.lfOn, { n: Number(data.pushedToday) || 0 }) : row.state === "off" ? text.lfOff : text.unknown, details };
         }
         case "wake-check": {
@@ -66891,8 +66985,8 @@ function consoleValue(row, text, locale, now) {
                 details.push(text.wkNoBp);
             if (data.tvOnCore === false)
                 details.push(text.wkTvNo);
-            if (clean$2(data.adapter))
-                details.push(fill$4(text.wkAdapter, { name: clean$2(data.adapter) }));
+            if (clean$3(data.adapter))
+                details.push(fill$4(text.wkAdapter, { name: clean$3(data.adapter) }));
             details.push(text.wkTemps);
             const states = { ok: text.wkOk, fixed: text.wkFixed, problem: text.wkProblem };
             if (states[row.state])
@@ -66912,7 +67006,7 @@ function isEmulatorRow(id) {
 function rowTitle(row, text) {
     if (titles[row.id])
         return text[titles[row.id]];
-    const name = clean$2(row.data?.name, 40) || "?";
+    const name = clean$3(row.data?.name, 40) || "?";
     if (row.id === "game-exit")
         return text.r_gameExit;
     if (row.id === "back-paddles")
@@ -66924,9 +67018,9 @@ function rowTitle(row, text) {
     return name;
 }
 function emulatorActionLabel(id, data, text) {
-    const name = clean$2(data.name, 40) || "?";
+    const name = clean$3(data.name, 40) || "?";
     if (id === "game-exit-now")
-        return fill$4(text.aGameExit, { title: clean$2(data.untracked, 60) || clean$2(data.title, 60) || "?" });
+        return fill$4(text.aGameExit, { title: clean$3(data.untracked, 60) || clean$3(data.title, 60) || "?" });
     if (id === "paddles-setup")
         return text.aPaddles;
     if (/^emu-fix-[a-z0-9]{2,20}$/.test(id))
@@ -66940,13 +67034,13 @@ function emulatorActionLabel(id, data, text) {
 function emulatorValue(row, text, locale, now) {
     const data = row.data ?? {};
     const details = [];
-    const list = (value, max = 12) => (Array.isArray(value) ? value : []).map(item => clean$2(item, 40)).filter(Boolean).slice(0, max);
+    const list = (value, max = 12) => (Array.isArray(value) ? value : []).map(item => clean$3(item, 40)).filter(Boolean).slice(0, max);
     const fn = (name) => text["fn_" + name] && !/^fn_/.test(text["fn_" + name]) ? text["fn_" + name] : name;
     if (row.id === "game-exit") {
-        const title = clean$2(data.title, 60) || "?";
+        const title = clean$3(data.title, 60) || "?";
         if (row.state === "untracked") {
             details.push(text.geUntrackedDetail);
-            return { value: fill$4(text.geUntracked, { title: clean$2(data.untracked, 60) || "?" }), details };
+            return { value: fill$4(text.geUntracked, { title: clean$3(data.untracked, 60) || "?" }), details };
         }
         if (row.state === "did-not-exit")
             return { value: fill$4(text.geLeft, { title, n: Number(data.left) || 0 }), details };
@@ -66968,7 +67062,7 @@ function emulatorValue(row, text, locale, now) {
         const items = Array.isArray(data.emulators) ? data.emulators : [];
         const soaking = [], needs = [];
         for (const item of items.slice(0, 16)) {
-            const name = clean$2(item?.name, 30) || "?", version = clean$2(item?.pending, 30) || "?";
+            const name = clean$3(item?.name, 30) || "?", version = clean$3(item?.pending, 30) || "?";
             if (item?.phase === "NeedsConfirmation") {
                 needs.push(name);
                 details.push(fill$4(text.euConfirm, { name, version }));
@@ -66992,7 +67086,7 @@ function emulatorValue(row, text, locale, now) {
     if (row.id.startsWith("hotkeys-")) {
         const cant = list(data.cantDo).map(fn);
         if (row.state === "unsupported") {
-            const reason = clean$2(data.unsupported, 30);
+            const reason = clean$3(data.unsupported, 30);
             return { value: fill$4(text.hkUnsupported, { reason: text["hr_" + reason] && !/^hr_/.test(text["hr_" + reason]) ? text["hr_" + reason] : reason || "?" }), details };
         }
         if (cant.length)
@@ -67007,7 +67101,7 @@ function emulatorValue(row, text, locale, now) {
         return { value: fill$4(text.hkDrift, { list: Array.from(new Set(drifted)).join(", ") || "?" }), details };
     }
     // emulator-<id>
-    const version = clean$2(data.version, 40);
+    const version = clean$3(data.version, 40);
     const settings = Array.isArray(data.settings) ? data.settings : [];
     for (const setting of settings) {
         const label = text["k_" + String(setting?.kind)];
@@ -67026,7 +67120,7 @@ function emulatorValue(row, text, locale, now) {
     if (bios.length === 0 && data.biosNote === "none-needed")
         details.push(text.emBiosNone);
     for (const entry of bios.slice(0, 8)) {
-        const system = clean$2(entry?.system, 20).toUpperCase() || "?";
+        const system = clean$3(entry?.system, 20).toUpperCase() || "?";
         if (entry?.state === "ok")
             details.push(fill$4(text.emBiosOk, { system }));
         else if (entry?.state === "missing")
@@ -67046,7 +67140,7 @@ function tidyItems(data, text) {
     const items = Array.isArray(data.items) ? data.items : [];
     const templates = { copy: text.tdCopy, "older-fork": text.tdOlder, replaced: text.tdReplaced };
     return items.slice(0, 12).map(item => {
-        const folder = clean$2(item?.folder, 60), kept = clean$2(item?.kept, 60), template = templates[String(item?.kind)];
+        const folder = clean$3(item?.folder, 60), kept = clean$3(item?.kept, 60), template = templates[String(item?.kind)];
         return folder && kept && template ? fill$4(template, { folder, kept }) : "";
     }).filter(Boolean);
 }
@@ -67180,6 +67274,319 @@ function SteamUpdateCard({ locale }) {
     };
     const running = state.busy === true && (state.action === "update-steam" || state.action === "verify-steam");
     return (SP_JSX.jsxs(PanelSection$9, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${state.holdPhase === "Postponed" || state.holdPhase === "WaitingForChange" ? CORE.warning : CORE.gunmetalRaised}` }, children: message ?? steamUpdateLine(state, locale) }) }), SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx(ButtonItem$5, { layout: "below", disabled: busy || running, onClick: press, children: confirmations > 0 ? text.again : text.now }) })] }));
+}
+
+// Eternal Core 3.3.12: Steam's own updater controls are hidden from Settings > System while Core UI is on (CORE-UI.md,
+// "3.3.12"). Steam's "Check For Updates" button and its client beta / channel picker start Steam's updater directly,
+// which bypasses Core's SteamUpdateHold gate (Core holds Steam's update until it is safe and offers it in its own Steam
+// update card, in Quick Access, which this never touches).
+//
+// The controls are told by what they do, not by their text (Steam runs in many languages): each interactive element in
+// the Settings page is read through React's fiber, and a row is Steam's updater when a handler on the control (or on
+// the few components just above it) calls Steam's update check or sets the client beta. Their row (Steam's dialog field)
+// gets data-core-steam-updater and the stylesheet hides it (coreUiStyles.ts, steam-updater-hidden). Text is never read.
+//
+// Pure apart from the DOM it is handed: tests run it on fake elements.
+// A handler's source that starts Steam's update check, or selects / opts into a client beta.
+const STEAM_UPDATE_CHECK = /CheckForUpdates|\.Updates\.Check|CheckForClientUpdate|StartClientUpdate/;
+const STEAM_CLIENT_BETA = /ClientBeta|SelectBeta|SetBeta\b|SetClientBranch|ClientBranch|BetaParticipation|SetSteamBeta|ClientUpdateChannel/;
+const HANDLERS = ["onClick", "onActivate", "onOKButton", "onSelected", "onChange", "onValueChanged", "onMenuButton"];
+// 3.3.13 (TV: the client beta picker still showed): a dropdown is also Steam's beta picker when its options are Steam's
+// client branches (their data, never their text: "publicbeta", "steamdeck_publicbeta", "beta"...).
+const STEAM_BETA_OPTION = /^(steamdeck_)?(public|client)?_?beta$|publicbeta|clientbeta|beta_?candidate|^(steam)?(families|family)_?beta$/i;
+const OPTION_LISTS = ["rgOptions", "options", "rgBetas", "betas"];
+const CONTROLS = ".DialogButton, button, [role='button'], [role='combobox'], [role='listbox'], select";
+const FIBER_STEPS = 6;
+function fiberOf(node) {
+    if (!node || typeof node !== "object")
+        return undefined;
+    try {
+        const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
+        return key ? node[key] : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function sourceOf$1(value) {
+    if (typeof value !== "function")
+        return "";
+    try {
+        return Function.prototype.toString.call(value);
+    }
+    catch {
+        return "";
+    }
+}
+// What a function prop starts: Steam's update check, a client beta change, or nothing.
+function updaterKindOfHandler(value) {
+    const source = sourceOf$1(value);
+    if (!source)
+        return undefined;
+    if (STEAM_UPDATE_CHECK.test(source))
+        return "check";
+    if (STEAM_CLIENT_BETA.test(source))
+        return "beta";
+    return undefined;
+}
+// Whether a component's option list holds Steam's client branches (at least one beta-named value).
+function betaOptions(props) {
+    for (const name of OPTION_LISTS) {
+        let list;
+        try {
+            list = props?.[name];
+        }
+        catch {
+            list = undefined;
+        }
+        if (!Array.isArray(list) || list.length < 2 || list.length > 40)
+            continue;
+        if (list.some((option) => { const data = option?.data ?? option?.value ?? option?.strName ?? option; return typeof data === "string" && STEAM_BETA_OPTION.test(data); }))
+            return true;
+    }
+    return false;
+}
+// A control's props (and those of the few components that wrap it) checked for an updater handler.
+function updaterKindOfElement(element) {
+    let fiber = fiberOf(element);
+    for (let step = 0; fiber && step < FIBER_STEPS; step++, fiber = fiber.return) {
+        const props = fiber.memoizedProps;
+        if (props && typeof props === "object") {
+            for (const name of HANDLERS) {
+                const kind = updaterKindOfHandler(props[name]);
+                if (kind)
+                    return kind;
+            }
+            if (betaOptions(props))
+                return "beta";
+        }
+    }
+    return undefined;
+}
+let lastScan = { roots: 0, controls: 0, marked: 0 };
+const lastUpdaterScan = () => ({ ...lastScan });
+function hideSteamUpdaterRows(doc, pages, row, fallback) {
+    let roots = [];
+    if (pages) {
+        try {
+            roots = Array.from(doc.querySelectorAll(pages)).slice(0, 4);
+        }
+        catch {
+            roots = [];
+        }
+    }
+    if (!roots.length && fallback) {
+        try {
+            roots = Array.from(doc.querySelectorAll(fallback)).slice(0, 1);
+        }
+        catch {
+            roots = [];
+        }
+    }
+    if (!roots.length && !doc.querySelector?.(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`))
+        return 0;
+    let seen = 0;
+    const marked = new Set();
+    for (const root of roots) {
+        let controls = [];
+        try {
+            controls = Array.from(root.querySelectorAll(CONTROLS)).slice(0, 400);
+        }
+        catch {
+            controls = [];
+        }
+        seen += controls.length;
+        for (const control of controls) {
+            const kind = updaterKindOfElement(control);
+            if (!kind)
+                continue;
+            let target = null;
+            try {
+                target = row ? control.closest(row) : null;
+            }
+            catch {
+                target = null;
+            }
+            // Never more than the control's own row: a row selector that reached the page itself is not used.
+            if (!target || target === root || target.contains(root))
+                target = control;
+            marked.add(target);
+            if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== kind)
+                target.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, kind);
+        }
+    }
+    // 3.3.15 (rest-of-pages review S2: the beta picker still showed, "0 updater rows hidden" on this client: its dropdown's
+    // handler and options name nothing the patterns know). Steam's System page puts Beta Participation right after the
+    // Updates section that holds the update check: the next section after a marked update check whose control is a
+    // dropdown is the client beta picker, and the whole section goes (heading and row). Never text.
+    for (const target of Array.from(marked)) {
+        if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== "check")
+            continue;
+        const beta = betaSectionAfter(target);
+        if (beta) {
+            marked.add(beta);
+            if (beta.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== "beta")
+                beta.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, "beta");
+        }
+        showCoreUpdateLine(target);
+    }
+    let stale = [];
+    try {
+        stale = Array.from(doc.querySelectorAll(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`));
+    }
+    catch {
+        stale = [];
+    }
+    for (const element of stale)
+        if (!marked.has(element)) {
+            try {
+                element.removeAttribute(CORE_STEAM_UPDATER_ATTRIBUTE);
+            }
+            catch { }
+        }
+    if (roots.length)
+        lastScan = { roots: roots.length, controls: seen, marked: marked.size };
+    return marked.size;
+}
+// The section after the one holding `row` when it is a picker: one dropdown-like control and no button. Undefined otherwise.
+const SETTINGS_SECTION = ".DialogControlsSection";
+const DROPDOWN = "[role='combobox'], [role='listbox'], select, .DialogDropDown, [class*='DropDown']";
+function betaSectionAfter(row) {
+    let section = null;
+    try {
+        section = row.closest(SETTINGS_SECTION);
+    }
+    catch {
+        section = null;
+    }
+    const next = section?.nextElementSibling;
+    if (!next)
+        return undefined;
+    try {
+        if (!next.matches(SETTINGS_SECTION))
+            return undefined;
+        const pickers = next.querySelectorAll(DROPDOWN).length;
+        const buttons = Array.from(next.querySelectorAll(".DialogButton, button")).filter(button => !button.closest(DROPDOWN) && !button.matches(DROPDOWN)).length;
+        return pickers >= 1 && buttons === 0 ? next : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+// 3.3.15 (S2, approved): the Updates heading Steam leaves empty once its check is hidden says where Steam's updates stand
+// under Core's gate (the same line as Quick Access > Core's Steam update card; index.tsx keeps it current through
+// setCoreUpdateLine). Core's own element, added after the hidden row and kept there.
+const CORE_UPDATE_LINE_CLASS = "core-settings-update-line";
+let updateLine = "";
+function setCoreUpdateLine(text) { updateLine = String(text ?? "").slice(0, 240); }
+function showCoreUpdateLine(row) {
+    if (!updateLine)
+        return undefined;
+    const parent = row.parentElement;
+    if (!parent)
+        return undefined;
+    try {
+        let line = parent.querySelector(`:scope > .${CORE_UPDATE_LINE_CLASS}`);
+        if (!line) {
+            line = (row.ownerDocument ?? document).createElement("div");
+            line.className = CORE_UPDATE_LINE_CLASS;
+            row.insertAdjacentElement("afterend", line);
+        }
+        if (line.textContent !== updateLine)
+            line.textContent = updateLine;
+        return line;
+    }
+    catch {
+        return undefined;
+    }
+}
+
+// Eternal Core 3.3.15 (QAM review Q9, Vonn's decisions): what goes into Steam's notification history from Decky toasts.
+// Every plugin's toast passes through Decky's one toaster (window.DeckyPluginLoader.toaster); Core wraps its toast():
+// - Decky's own "Unsupported Installation! No official support will be provided." (Windows Decky) is never shown;
+// - the same title and body again within DUPLICATE_WINDOW_MS is dropped ("3 new VR releases" at 4:13 and 4:17 was Forge
+//   toasting its unseen releases again after a reload: Forge's repo is fixed separately, this catches every plugin);
+// - a progress line ("Restarting plugin services...", ending in "..." or "…") is shown but not kept: it expires from
+//   the history after TRANSIENT_MS, so only outcomes stay.
+// Pure decision (toastDecision) plus a guarded installer; nothing here reads more than a toast's own title and body.
+const DUPLICATE_WINDOW_MS = 6 * 60 * 60 * 1000;
+const TRANSIENT_MS = 10000;
+const TOAST_MEMORY_KEY = "core.toasts.seen";
+const UNSUPPORTED_TITLE = /^\s*unsupported installation!?\s*$/i;
+const UNSUPPORTED_BODY = /no official support/i;
+const PROGRESS = /(\.\.\.|…)\s*$/;
+function toastText(node, depth = 0) {
+    if (depth > 6 || node === null || node === undefined || typeof node === "boolean")
+        return "";
+    if (typeof node === "string" || typeof node === "number")
+        return String(node);
+    if (Array.isArray(node))
+        return node.map(child => toastText(child, depth + 1)).join("");
+    return toastText(node?.props?.children, depth + 1);
+}
+function toastDecision(data, seen, now) {
+    const title = toastText(data?.title).trim(), body = toastText(data?.body).trim();
+    if (UNSUPPORTED_TITLE.test(title) && UNSUPPORTED_BODY.test(body))
+        return "drop";
+    const key = `${title}\n${body}`;
+    const last = seen.get(key);
+    if (title && last !== undefined && now - last >= 0 && now - last < DUPLICATE_WINDOW_MS)
+        return "drop";
+    seen.set(key, now);
+    if (PROGRESS.test(body) || (!body && PROGRESS.test(title)))
+        return "transient";
+    return "keep";
+}
+function readSeen(store, now) {
+    const seen = new Map();
+    try {
+        const raw = JSON.parse(store?.getItem(TOAST_MEMORY_KEY) ?? "[]");
+        for (const [key, at] of Array.isArray(raw) ? raw : [])
+            if (typeof key === "string" && Number.isFinite(at) && now - at < DUPLICATE_WINDOW_MS)
+                seen.set(key, at);
+    }
+    catch { /* Nothing remembered. */ }
+    return seen;
+}
+function writeSeen(store, seen) {
+    try {
+        store?.setItem(TOAST_MEMORY_KEY, JSON.stringify(Array.from(seen.entries()).slice(-50)));
+    }
+    catch { /* Session only. */ }
+}
+// Wraps the shared toaster's toast(); answers the undo, or undefined when there is no toaster to wrap.
+function installToastFilter(host, store, now = () => Date.now()) {
+    const toaster = host?.DeckyPluginLoader?.toaster;
+    const original = toaster?.toast;
+    if (!toaster || typeof original !== "function")
+        return undefined;
+    const seen = readSeen(store, now());
+    const wrapper = function (data) {
+        let decision = "keep";
+        try {
+            decision = toastDecision(data, seen, now());
+            writeSeen(store, seen);
+        }
+        catch {
+            decision = "keep";
+        }
+        if (decision === "drop")
+            return { data, dismiss() { } };
+        const next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
+        return original.call(this, next);
+    };
+    wrapper.__coreToastFilter = true;
+    try {
+        toaster.toast = wrapper;
+    }
+    catch {
+        return undefined;
+    }
+    return () => { try {
+        if (toaster.toast === wrapper)
+            toaster.toast = original;
+    }
+    catch { /* Gone with the loader. */ } };
 }
 
 // Eternal Core 3.3.13 (item 13): Steam's client channel in Quick Access > Core > Power, beside Core's Steam update card
@@ -67752,7 +68159,7 @@ function streamCopy(locale) {
 function fill$2(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? values[name] : all));
 }
-function clean$1(value) {
+function clean$2(value) {
     return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 64) : "";
 }
 function streamSourceLabel(source) {
@@ -67768,7 +68175,7 @@ function streamView(answer, locale) {
     const apollo = vibepollo ? apolloLine(answer, text).replace(/Apollo/g, "Vibepollo") : apolloLine(answer, text);
     if (!answer.active)
         return { state: "off", line: text.off, detail: text.offDetail, forced, audio: "", apollo };
-    const device = clean$1(answer.device), source = vibepollo && answer.source === "apollo" ? "Vibepollo" : streamSourceLabel(answer.source);
+    const device = clean$2(answer.device), source = vibepollo && answer.source === "apollo" ? "Vibepollo" : streamSourceLabel(answer.source);
     const line = answer.detected ? (device ? fill$2(text.onDevice, { device }) : source ? fill$2(text.onSource, { source }) : text.forcedOn) : text.forcedOn;
     return { state: "on", line, detail: text.heldDetail, forced, audio: audioLine(answer, text), apollo };
 }
@@ -67777,7 +68184,7 @@ function audioLine(answer, text) {
     if (audio.enabled === false)
         return text.audioOff;
     switch (audio.mode) {
-        case "virtual": return fill$2(text.audioVirtual, { device: clean$1(audio.device) || "Steam Streaming Speakers" });
+        case "virtual": return fill$2(text.audioVirtual, { device: clean$2(audio.device) || "Steam Streaming Speakers" });
         case "already": return text.audioAlready;
         case "muted": return text.audioMuted;
         case "none": return text.audioNone;
@@ -68691,7 +69098,7 @@ function batchTwoCopy(locale) {
 function fill$1(template, values) {
     return template.replace(/\{(\w+)\}/g, (whole, name) => (name in values ? String(values[name]) : whole));
 }
-function clean(value, limit) {
+function clean$1(value, limit) {
     return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, limit) : "";
 }
 function typingStatus(state, locale, error) {
@@ -68701,7 +69108,7 @@ function typingStatus(state, locale, error) {
         case "off": return text.stOff;
         case "modules": return text.stModules;
         case "standalone": return text.stStandalone;
-        case "paused": return fill$1(text.stPaused, { error: clean(error, 80) || "?" });
+        case "paused": return fill$1(text.stPaused, { error: clean$1(error, 80) || "?" });
         default: return text.stLoading;
     }
 }
@@ -68725,7 +69132,7 @@ function automationLines(answer, locale) {
             continue;
         if (rule.trigger === "wake" && actions.includes("tv-wake"))
             wakeTvShown = true;
-        const event = clean(rule.event, 32) || rule.trigger;
+        const event = clean$1(rule.event, 32) || rule.trigger;
         const what = actions.map(action => fill$1(text[ACTIONS[action]], { event }));
         lines.push(`${text[TRIGGERS[rule.trigger]]}: ${what.join(", ")}`);
         if (lines.length >= 8)
@@ -68738,7 +69145,7 @@ function automationLines(answer, locale) {
 function bridgeLine(answer, locale) {
     const text = batchTwoCopy(locale);
     const bridge = answer?.bridge;
-    const host = clean(bridge?.host, 64) || "serverv3";
+    const host = clean$1(bridge?.host, 64) || "serverv3";
     if (bridge?.enabled !== true)
         return text.haOff;
     switch (bridge.state) {
@@ -69332,14 +69739,20 @@ const style$1 = `
 .core-jarvis-turn.user{background:${BLACK};border:1px solid ${RAISED};color:${STEEL}}
 .core-jarvis-turn.gpfocus,.core-jarvis-turn:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
 .core-jarvis-who{display:block;font-size:11px;font-weight:600;color:${HINT};margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
-.core-jarvis-buttons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.core-jarvis-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.core-jarvis-buttons > *{flex:1 1 30%;min-width:0}
 .core-jarvis-buttons .DialogButton,.core-jarvis-buttons button{min-width:0!important;padding:8px 6px!important;font-size:12px!important}
 .core-jarvis-live{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:${BLACK};border:1px solid ${CRIMSON};color:${CRIMSON_TEXT};font-size:13px;font-weight:600}
 .core-jarvis-dot{width:10px;height:10px;border-radius:50%;background:${CRIMSON};flex:none}
-.core-jarvis-hint{padding:0 12px;font-size:11px;line-height:1.45;color:${HINT}}
+.core-jarvis-hint{padding:0 12px;font-size:12px;line-height:1.45;color:${HINT}!important}
+.core-jarvis-label{padding:0 2px;font-size:12px;line-height:1.4;color:${HINT}}
+.core-jarvis .DialogButton:disabled,.core-jarvis .DialogButton.Disabled,.core-jarvis .DialogButton[disabled]{background:${GUNMETAL}!important;color:${HINT}!important;opacity:1!important}
 .core-jarvis-screen{border-left:3px solid ${CRIMSON}}
 .core-jarvis-last{border-left:3px solid ${CRIMSON}}
-.core-jarvis-ask{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:end}
+.core-jarvis-ask{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}
+.core-jarvis-ask > *{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.core-jarvis-ask .DialogButton,.core-jarvis-ask button{height:100%!important;margin:0!important}
+.core-jarvis-ask .gamepaddialog_Field,.core-jarvis-ask [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin:0!important}
 .core-jarvis-ask .DialogButton,.core-jarvis-ask button{min-width:0!important;padding:8px 12px!important;font-size:12px!important}
 `;
 function useJarvisState() {
@@ -69462,14 +69875,14 @@ function JarvisPanel({ locale, full = false, tab = false }) {
         catch { /* Router unavailable. */ }
     };
     const tone = statusTone(state);
-    const input = (SP_JSX.jsx("div", { ref: field, children: SP_JSX.jsx(TextField, { value: draft, label: text.placeholder, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 2000)) }) }));
+    const input = (SP_JSX.jsx("div", { ref: field, children: SP_JSX.jsx(TextField, { value: draft, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 2000)) }) }));
     if (tab) {
         const tapLine = jarvisTapLine(state, locale);
-        return (SP_JSX.jsxs(Focusable$3, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$1 }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$2, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$2, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$2, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), lastAnswer && (SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$3, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+        return (SP_JSX.jsxs(Focusable$3, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$1 }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$2, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$2, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$2, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), lastAnswer && (SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$3, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
                                 speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index)))] }), SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$2, { onClick: more, children: text.more }), SP_JSX.jsx(DialogButton$2, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$2, { onClick: clear, children: text.clear }), SP_JSX.jsx(DialogButton$2, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint })] }));
     }
     const body = (SP_JSX.jsxs(Focusable$3, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$1 }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$3, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
-                            speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), input, SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$2, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$2, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$2, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$2, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), screen?.more && SP_JSX.jsx(DialogButton$2, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$2, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$2, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$2, { onClick: openPage, children: text.page })] }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint })] }));
+                            speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), input, SP_JSX.jsxs(Focusable$3, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$2, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$2, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$2, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$2, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), screen?.more && SP_JSX.jsx(DialogButton$2, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$2, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$2, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$2, { onClick: openPage, children: text.page })] }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint })] }));
     return full ? body : (SP_JSX.jsx(PanelSection$1, { title: text.title, children: SP_JSX.jsx(PanelSectionRow$1, { children: body }) }));
 }
 function JarvisSection({ locale }) {
@@ -69926,6 +70339,7 @@ function keepBelowLogo(menu, itemSelector, band, view, edits) {
 const CORE_PALETTE_ATTRIBUTE = "data-core-pal";
 const CORE_FLAT_ATTRIBUTE = "data-core-flat";
 const CORE_INK_ATTRIBUTE = "data-core-ink";
+const CORE_RULE_ATTRIBUTE = "data-core-rule";
 const SEEN_PALETTE = "data-core-pal-seen";
 const steamBlue = (c) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
@@ -69938,7 +70352,7 @@ function isButtonLike(hint) {
     const tag = String(hint.tag ?? "").toUpperCase();
     return tag === "BUTTON" || hint.role === "button" || /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? ""));
 }
-function paletteMarks(computed, hint) {
+function paletteMarks(computed, hint, options = {}) {
     const out = {};
     if (!computed)
         return out;
@@ -69956,7 +70370,13 @@ function paletteMarks(computed, hint) {
             out.ink = "steel";
         return out;
     }
-    if (bg && bg.a > 0.02 && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
+    // A knob, a dot or a pill (round and about as wide as tall: a switch's knob, a slider's handle, a status dot) keeps
+    // its fill.
+    const width = parseFloat(String(computed.width ?? "0")) || 0;
+    const radiusPx = parseFloat(radius) || 0;
+    const round = radius.includes("%") ? parseFloat(radius) >= 30 : height > 0 && radiusPx >= height / 2 - 0.5;
+    const knob = round && height > 0 && width > 0 && width <= height * 2.5;
+    if (bg && bg.a > 0.02 && !knob && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
         if (steamBlue(bg))
             out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
         else if (greyish(bg) || bg.b >= bg.r)
@@ -69970,11 +70390,18 @@ function paletteMarks(computed, hint) {
         out.flat = true;
     if (radius !== "0px" && radius !== "" && !radius.includes("%"))
         out.flat = true;
+    // 3.3.15 (QAM review Q1, Q9): a blue or light rule (a border Steam draws between notifications or sections) gunmetal.
+    for (const side of ["Top", "Bottom", "Left"]) {
+        const widthPx = parseFloat(String(computed[`border${side}Width`] ?? "0")) || 0;
+        const edge = parseColor(computed[`border${side}Color`]);
+        if (widthPx > 0 && edge && edge.a > 0.05 && (steamBlue(edge) || (edge.b > edge.r + 20 && edge.b >= 140) || whiteish(edge)))
+            out.rule = true;
+    }
     const ink = parseColor(computed.color);
     if (ink && ink.a > 0.2) {
         if (steamBlue(ink) || (ink.b > ink.r + 30 && ink.b >= 180))
             out.ink = "steel";
-        else if (whiteish(ink))
+        else if (whiteish(ink) && options.whiteInk !== false)
             out.ink = "steel";
         else if (greyish(ink) && ink.r >= 100 && ink.r <= 160)
             out.ink = "hint";
@@ -69984,7 +70411,7 @@ function paletteMarks(computed, hint) {
 // Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts,
 // anything already read and (3.3.15) any subtree `skip` names (the tab row, the play bar: Core draws those). Answers how
 // many were marked.
-function markGamePalette(root, view, limit = 400, skip) {
+function markGamePalette(root, view, limit = 400, skip, options = {}) {
     if (!root)
         return 0;
     let looked = 0, marked = 0;
@@ -70034,7 +70461,7 @@ function markGamePalette(root, view, limit = 400, skip) {
             catch {
                 role = null;
             }
-            const marks = paletteMarks(style(view, element), { tag, classes, role });
+            const marks = paletteMarks(style(view, element), { tag, classes, role }, options);
             try {
                 element.setAttribute(SEEN_PALETTE, "");
                 if (marks.pal)
@@ -70043,7 +70470,9 @@ function markGamePalette(root, view, limit = 400, skip) {
                     element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
                 if (marks.ink)
                     element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
-                if (marks.pal || marks.flat || marks.ink)
+                if (marks.rule)
+                    element.setAttribute(CORE_RULE_ATTRIBUTE, "");
+                if (marks.pal || marks.flat || marks.ink || marks.rule)
                     marked++;
             }
             catch { /* Left as it is. */ }
@@ -70059,6 +70488,32 @@ function markGamePalette(root, view, limit = 400, skip) {
     return marked;
 }
 const PALETTE_SEEN_ATTRIBUTE = SEEN_PALETTE;
+// 3.3.15 (QAM review Q9, Vonn's decision): Decky's "Unsupported Installation!" notification already in Steam's history is
+// not shown either (new ones never reach it: coreToastFilter.ts). Found by Decky's own English title (Decky writes it in
+// English only); the row is the nearest focusable panel above that text, at most five levels up.
+const CORE_HIDDEN_ATTRIBUTE = "data-core-hidden";
+function hideUnsupportedNotice(root) {
+    const doc = root?.ownerDocument ?? root;
+    if (!root || typeof doc?.createTreeWalker !== "function")
+        return 0;
+    let hidden = 0, seen = 0;
+    try {
+        const walker = doc.createTreeWalker(root, 4);
+        for (let node = walker.nextNode(); node && seen < 800; node = walker.nextNode(), seen++) {
+            if (!/^\s*unsupported installation!?\s*$/i.test(String(node.nodeValue ?? "")))
+                continue;
+            let row = node.parentElement;
+            for (let step = 0; row && step < 5 && !(row.classList?.contains("Focusable") || row.classList?.contains("Panel")); step++)
+                row = row.parentElement;
+            if (row && row !== root && !row.hasAttribute(CORE_HIDDEN_ATTRIBUTE)) {
+                row.setAttribute(CORE_HIDDEN_ATTRIBUTE, "unsupported");
+                hidden++;
+            }
+        }
+    }
+    catch { /* Left as Steam shows it. */ }
+    return hidden;
+}
 
 // Eternal Core: the Steam menu and Quick Access from the top edge of the screen to the bottom one (Core UI,
 // docs/eternal/CORE-UI.md, "Full height").
@@ -70195,6 +70650,71 @@ function createFullHeight(edits = new InlineEdits()) {
             undo(element); states.clear(); edits.restoreAll(); },
         state: (element) => states.get(element),
     };
+}
+
+// Eternal Core 3.3.15 (rest-of-pages review D1, approved): with nothing downloading, Steam's Downloads page keeps a large
+// empty area at its top (the active download's place). Core shows one line there instead, "Nothing downloading · Next:
+// TEKKEN 8, Friday 6:07 AM" (the first queued or scheduled item, by its own name and status as Steam shows them), and
+// the area shrinks to that line (coreUiStyles.ts, downloads-page: [data-core-downloads-idle]). While something
+// downloads, Steam's area is left as it is and Core's line goes. Self-contained (tests run it on fake elements).
+const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
+const DOWNLOADS_LINE_CLASS = "core-downloads-line";
+const WORDS = {
+    en: { idle: "Nothing downloading", next: "Next" },
+    it: { idle: "Nessun download in corso", next: "Prossimo" },
+    es: { idle: "No se descarga nada", next: "Siguiente" },
+    fr: { idle: "Aucun téléchargement", next: "Ensuite" },
+    de: { idle: "Kein Download aktiv", next: "Als Nächstes" },
+    pt: { idle: "Nada sendo baixado", next: "Próximo" },
+    ru: { idle: "Ничего не загружается", next: "Далее" },
+    uk: { idle: "Нічого не завантажується", next: "Далі" },
+    zh: { idle: "没有正在下载的内容", next: "下一个" },
+    ja: { idle: "ダウンロード中のものはありません", next: "次" },
+    ko: { idle: "다운로드 중인 항목 없음", next: "다음" },
+    hi: { idle: "कुछ भी डाउनलोड नहीं हो रहा", next: "अगला" },
+};
+function coreDownloadsWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return WORDS[language] ?? WORDS.en;
+}
+const clean = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+// The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
+function downloadsLine(words, name, when) {
+    const title = clean(name), at = clean(when);
+    return title ? `${words.idle} · ${words.next}: ${title}${at ? `, ${at}` : ""}` : words.idle;
+}
+// Answers whether the idle line is shown.
+function syncDownloadsLine(doc, parts, words) {
+    if (!parts.top || !parts.item)
+        return false;
+    const top = doc.querySelector(parts.top);
+    if (!top)
+        return false;
+    const busy = !!top.querySelector(parts.item);
+    let line = top.querySelector(`:scope > .${DOWNLOADS_LINE_CLASS}`);
+    if (busy) {
+        if (top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE))
+            top.removeAttribute(DOWNLOADS_IDLE_ATTRIBUTE);
+        try {
+            line?.remove();
+        }
+        catch { /* Gone with Steam's area. */ }
+        return false;
+    }
+    const next = doc.querySelector(parts.item);
+    const name = parts.name ? next?.querySelector(parts.name)?.textContent : undefined;
+    const when = parts.status ? next?.querySelector(parts.status)?.textContent : undefined;
+    const text = downloadsLine(words, name, when);
+    if (!line) {
+        line = doc.createElement("div");
+        line.className = DOWNLOADS_LINE_CLASS;
+        top.insertBefore(line, top.firstChild ?? null);
+    }
+    if (line.textContent !== text)
+        line.textContent = text;
+    if (!top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE))
+        top.setAttribute(DOWNLOADS_IDLE_ATTRIBUTE, "");
+    return true;
 }
 
 // Eternal Core: controller button hints, always (Core UI phase 1, docs/eternal/CORE-UI.md, "Controller prompts").
@@ -70617,164 +71137,6 @@ function installWrapNav(doc, lists) {
     catch { /* Gone with its window. */ } };
 }
 
-// Eternal Core 3.3.12: Steam's own updater controls are hidden from Settings > System while Core UI is on (CORE-UI.md,
-// "3.3.12"). Steam's "Check For Updates" button and its client beta / channel picker start Steam's updater directly,
-// which bypasses Core's SteamUpdateHold gate (Core holds Steam's update until it is safe and offers it in its own Steam
-// update card, in Quick Access, which this never touches).
-//
-// The controls are told by what they do, not by their text (Steam runs in many languages): each interactive element in
-// the Settings page is read through React's fiber, and a row is Steam's updater when a handler on the control (or on
-// the few components just above it) calls Steam's update check or sets the client beta. Their row (Steam's dialog field)
-// gets data-core-steam-updater and the stylesheet hides it (coreUiStyles.ts, steam-updater-hidden). Text is never read.
-//
-// Pure apart from the DOM it is handed: tests run it on fake elements.
-// A handler's source that starts Steam's update check, or selects / opts into a client beta.
-const STEAM_UPDATE_CHECK = /CheckForUpdates|\.Updates\.Check|CheckForClientUpdate|StartClientUpdate/;
-const STEAM_CLIENT_BETA = /ClientBeta|SelectBeta|SetBeta\b|SetClientBranch|ClientBranch|BetaParticipation|SetSteamBeta|ClientUpdateChannel/;
-const HANDLERS = ["onClick", "onActivate", "onOKButton", "onSelected", "onChange", "onValueChanged", "onMenuButton"];
-// 3.3.13 (TV: the client beta picker still showed): a dropdown is also Steam's beta picker when its options are Steam's
-// client branches (their data, never their text: "publicbeta", "steamdeck_publicbeta", "beta"...).
-const STEAM_BETA_OPTION = /^(steamdeck_)?(public|client)?_?beta$|publicbeta|clientbeta|beta_?candidate|^(steam)?(families|family)_?beta$/i;
-const OPTION_LISTS = ["rgOptions", "options", "rgBetas", "betas"];
-const CONTROLS = ".DialogButton, button, [role='button'], [role='combobox'], [role='listbox'], select";
-const FIBER_STEPS = 6;
-function fiberOf(node) {
-    if (!node || typeof node !== "object")
-        return undefined;
-    try {
-        const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
-        return key ? node[key] : undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-function sourceOf$1(value) {
-    if (typeof value !== "function")
-        return "";
-    try {
-        return Function.prototype.toString.call(value);
-    }
-    catch {
-        return "";
-    }
-}
-// What a function prop starts: Steam's update check, a client beta change, or nothing.
-function updaterKindOfHandler(value) {
-    const source = sourceOf$1(value);
-    if (!source)
-        return undefined;
-    if (STEAM_UPDATE_CHECK.test(source))
-        return "check";
-    if (STEAM_CLIENT_BETA.test(source))
-        return "beta";
-    return undefined;
-}
-// Whether a component's option list holds Steam's client branches (at least one beta-named value).
-function betaOptions(props) {
-    for (const name of OPTION_LISTS) {
-        let list;
-        try {
-            list = props?.[name];
-        }
-        catch {
-            list = undefined;
-        }
-        if (!Array.isArray(list) || list.length < 2 || list.length > 40)
-            continue;
-        if (list.some((option) => { const data = option?.data ?? option?.value ?? option?.strName ?? option; return typeof data === "string" && STEAM_BETA_OPTION.test(data); }))
-            return true;
-    }
-    return false;
-}
-// A control's props (and those of the few components that wrap it) checked for an updater handler.
-function updaterKindOfElement(element) {
-    let fiber = fiberOf(element);
-    for (let step = 0; fiber && step < FIBER_STEPS; step++, fiber = fiber.return) {
-        const props = fiber.memoizedProps;
-        if (props && typeof props === "object") {
-            for (const name of HANDLERS) {
-                const kind = updaterKindOfHandler(props[name]);
-                if (kind)
-                    return kind;
-            }
-            if (betaOptions(props))
-                return "beta";
-        }
-    }
-    return undefined;
-}
-let lastScan = { roots: 0, controls: 0, marked: 0 };
-const lastUpdaterScan = () => ({ ...lastScan });
-function hideSteamUpdaterRows(doc, pages, row, fallback) {
-    let roots = [];
-    if (pages) {
-        try {
-            roots = Array.from(doc.querySelectorAll(pages)).slice(0, 4);
-        }
-        catch {
-            roots = [];
-        }
-    }
-    if (!roots.length && fallback) {
-        try {
-            roots = Array.from(doc.querySelectorAll(fallback)).slice(0, 1);
-        }
-        catch {
-            roots = [];
-        }
-    }
-    if (!roots.length && !doc.querySelector?.(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`))
-        return 0;
-    let seen = 0;
-    const marked = new Set();
-    for (const root of roots) {
-        let controls = [];
-        try {
-            controls = Array.from(root.querySelectorAll(CONTROLS)).slice(0, 400);
-        }
-        catch {
-            controls = [];
-        }
-        seen += controls.length;
-        for (const control of controls) {
-            const kind = updaterKindOfElement(control);
-            if (!kind)
-                continue;
-            let target = null;
-            try {
-                target = row ? control.closest(row) : null;
-            }
-            catch {
-                target = null;
-            }
-            // Never more than the control's own row: a row selector that reached the page itself is not used.
-            if (!target || target === root || target.contains(root))
-                target = control;
-            marked.add(target);
-            if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== kind)
-                target.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, kind);
-        }
-    }
-    let stale = [];
-    try {
-        stale = Array.from(doc.querySelectorAll(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`));
-    }
-    catch {
-        stale = [];
-    }
-    for (const element of stale)
-        if (!marked.has(element)) {
-            try {
-                element.removeAttribute(CORE_STEAM_UPDATER_ATTRIBUTE);
-            }
-            catch { }
-        }
-    if (roots.length)
-        lastScan = { roots: roots.length, controls: seen, marked: marked.size };
-    return marked.size;
-}
-
 // Eternal Core 3.3.13: small pieces of state Core UI writes on Steam's documents, kept pure for the tests.
 //
 // - data-core-route: the first part of Steam's route ("settings" for /routes/settings/...), on every Steam document, so
@@ -70798,7 +71160,14 @@ function routeHead(path) {
 const CORE_PAGE_ATTRIBUTE = "data-core-page";
 function routePage(path) {
     const text = String(path ?? "").split(/[?#]/)[0].replace(/^\/routes/, "");
-    return /^\/decky\/settings(\/|$)/i.test(text) ? "decky-settings" : "";
+    if (/^\/decky\/settings(\/|$)/i.test(text))
+        return "decky-settings";
+    // 3.3.15 (rest-of-pages review M3 to M5, D1 to D3): Steam's Media page (screenshots and recordings) and Downloads.
+    if (/^\/(media|gamerecording|recordings?)(\/|$)/i.test(text))
+        return "media";
+    if (/^\/downloads(\/|$)/i.test(text))
+        return "downloads";
+    return "";
 }
 // 3.3.14: writes data-core-side-open on one document only when it differs ("" removes it). Answers whether it wrote.
 function syncSideOpen(root, value) {
@@ -71481,6 +71850,44 @@ function createCoreUi(deps) {
             }
         }
         catch { /* Steam's colours stay. */ }
+    }
+    // 3.3.15 (rest-of-pages review M3, M4): Steam's Media page has no class map Core reads; its tiles' own colours (grey
+    // frames, the cyan REC badge and duration) are read like a game page's sections (markGamePalette) while the page is
+    // Media (data-core-page="media"): frames gunmetal, the badge crimson, the duration steel. The top bar and the footer
+    // are never read.
+    function markMediaPage(doc, dom) {
+        if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== "media")
+            return;
+        try {
+            const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+            markGamePalette(root, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.header, dom.footer].filter(Boolean).join(",") || undefined);
+        }
+        catch { /* Steam's colours stay. */ }
+    }
+    // 3.3.15 (QAM review Q1, calibrated): Quick Access is already Core's palette where Core styles it (the snapshots:
+    // rgb(26, 29, 33) on its content); what is left is Steam's or a plugin's own default (a dark rgb(14, 20, 27) box, white
+    // 10% rules, blue fills). Those are read like a game page's sections and repainted; Core's own colours are skipped by
+    // the reader (CORE_FILLS), the rail and the title are never read.
+    function markQuickAccess(doc, dom) {
+        if (!dom.qamMenu)
+            return;
+        try {
+            const menu = doc.querySelector(dom.qamMenu);
+            if (menu) {
+                markGamePalette(menu, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false });
+                hideUnsupportedNotice(menu);
+            }
+        }
+        catch { /* Steam's colours stay. */ }
+    }
+    // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
+    function markDownloadsIdle(doc, dom) {
+        if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page))
+            return;
+        try {
+            syncDownloadsLine(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en")));
+        }
+        catch { /* Steam's page as it is. */ }
     }
     // Settings guard notes: the largest finding of this pass (pages/controls/hidden rows), noted only when it changes.
     function noteSettingsGuard(seen) {
@@ -72537,6 +72944,8 @@ function createCoreUi(deps) {
                 const dom = current.dom ?? {};
                 lastDom = dom;
                 relabelContextMenus(doc, dom.contextMenu);
+                // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
+                relabelQuickAccess(doc, dom.qamMenu);
                 // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
                 // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
                 try {
@@ -72557,6 +72966,9 @@ function createCoreUi(deps) {
                 markWide(doc, dom, screenWidth);
                 markLibrary(doc, dom, route);
                 markGamePage(doc, dom, route);
+                markMediaPage(doc, dom);
+                markQuickAccess(doc, dom);
+                markDownloadsIdle(doc, dom);
                 fallbackLook(doc, route, screenWidth);
                 watchQamRail(doc);
                 watchWrap(doc);
@@ -72716,7 +73128,7 @@ function createCoreUi(deps) {
                 }
                 catch { /* No inline style. */ }
                 for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE,
-                    CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE]) {
+                    CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE]) {
                     for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`)))
                         element.removeAttribute(attribute);
                 }
@@ -75813,6 +76225,31 @@ var index = definePlugin(() => {
         return localInput.stop;
     });
     // 3.3.11: the back buttons and trackpads in Steam's menus (coreMenuInput.ts), only outside games.
+    // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
+    // not kept (coreToastFilter.ts).
+    const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try {
+        return window.localStorage;
+    }
+    catch {
+        return undefined;
+    } })()) ?? (() => { }));
+    // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
+    // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
+    const stopUpdateLine = installOptionalHook("Settings update line", () => {
+        const read = () => {
+            try {
+                void Promise.resolve(call("core_steam_update")).then((state) => {
+                    setCoreUpdateLine(state ? `${steamUpdateCopy(currentLocale).title}: ${steamUpdateLine(state, currentLocale)} · Quick Access › Core` : "");
+                }).catch(() => undefined);
+            }
+            catch { /* No backend yet: the next minute's read. */ }
+        };
+        let timer;
+        const loop = () => { read(); timer = window.setTimeout(loop, 60000); };
+        loop();
+        return () => { if (timer !== undefined)
+            window.clearTimeout(timer); };
+    });
     // 3.3.15 (game pages review, item 6): the first navigation press after the trackpads hands navigation back (coreNavRestore.ts).
     const stopMenuInput = installOptionalHook("Menu input", () => {
         let navRestore;
@@ -76039,7 +76476,8 @@ var index = definePlugin(() => {
     const uninstallPlayhubQam = initPlayhubQam({ content: SP_JSX.jsx(Content, { origin: "qam" }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(PlayhubIcon, {}) }), title: SP_JSX.jsx("div", { style: { paddingInline: 16, boxSizing: "border-box" }, children: playhubTitle }),
         // Core UI phase 1: Jarvis's own tab, right after Core's.
         extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: SP_JSX.jsx(JarvisTab, { locale: () => currentLocale }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(JarvisOrbIcon, {}) }),
-                title: SP_JSX.jsx("div", { style: { paddingInline: 16, boxSizing: "border-box" }, children: "Jarvis" }) }] });
+                // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
+                title: SP_JSX.jsx("div", { style: { paddingInline: 16, boxSizing: "border-box", fontSize: 22, fontWeight: 700, textAlign: "left" }, children: "Jarvis" }) }] });
     const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(() => ({ gaming: t().switchGaming, desktop: t().switchDesktop }), (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }), 
     // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
     () => (coreUiSetting.get() ? coreQamCopy(currentLocale).sleep : undefined)));
@@ -76085,7 +76523,7 @@ var index = definePlugin(() => {
             const cleanups = [
                 stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary,
                 stopUpdateNotice,
-                stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+                stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery,
                 uninstallCircles, disposeDisplayConfirmation, uninstallOnboarding,
                 uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,

@@ -297,3 +297,64 @@ class PointerRelayTests(CoreUiSnapshotBackendTests):
         self.assertEqual(sent[1][1], "/input/pointer?dx=12&dy=-3&b=left-down")
         self.assertEqual(sent[1][2], {"X-Playhub-Shell-Token": "secret-token"})
         self.assertEqual([item[0] for item in sent].count("open"), 1, "one kept-alive connection")
+
+
+# 3.3.15 (store research): the top bar's date and mic scripts only on Steam's own UI pages; the store probe reads only
+# allowlisted store pages, never text, form values or cookies, and never opens a page off the allowlist.
+class StoreSafetyTests(CoreUiSnapshotBackendTests):
+    def test_date_and_mic_reach_only_steams_own_pages(self):
+        listing = [
+            {"type": "page", "url": "https://steamloopback.host/routes/library/home", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/ui"},
+            {"type": "page", "url": "https://store.steampowered.com/app/570", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/store"},
+            {"type": "page", "url": "https://checkout.steampowered.com/checkout/", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/checkout"},
+            {"type": "page", "url": "https://login.steampowered.com/", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/login"},
+            {"type": "page", "url": "https://steamloopback.host.evil.example/", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/evil"},
+        ]
+
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps(listing).encode("utf-8")
+        plugin = self.module.Plugin.__new__(self.module.Plugin)
+        with mock.patch.object(self.module.urllib.request, "urlopen", return_value=Response()):
+            self.assertEqual(plugin._steam_browser_targets_for_date(), ["ws://127.0.0.1:8080/devtools/page/ui"])
+        self.assertFalse(self.module._is_steam_ui_page(None))
+
+    def test_store_probe_allowlist(self):
+        allowed = self.module._store_probe_allowed
+        for url in ["https://store.steampowered.com/", "https://store.steampowered.com/app/570/Dota_2/", "https://store.steampowered.com/search/?term=x",
+                    "https://store.steampowered.com/wishlist/id/vonn/", "https://store.steampowered.com/specials", "https://store.steampowered.com/genre/Action/"]:
+            self.assertTrue(allowed(url), url)
+        for url in ["https://store.steampowered.com/cart/", "https://store.steampowered.com/checkout/", "https://store.steampowered.com/login/",
+                    "https://store.steampowered.com/join/", "https://store.steampowered.com/account/", "https://store.steampowered.com/account/history/",
+                    "https://checkout.steampowered.com/checkout/", "https://login.steampowered.com/", "http://store.steampowered.com/",
+                    "https://store.steampowered.com:444/", "https://store.steampowered.com//app/570", "https://store.steampowered.com/app/570/../../account",
+                    "https://steamcommunity.com/", None]:
+            self.assertFalse(allowed(url), url)
+
+    def test_store_probe_opens_only_allowlisted_pages_and_records_no_text(self):
+        listing = [
+            {"type": "page", "url": "https://store.steampowered.com/app/570", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/app"},
+            {"type": "page", "url": "https://store.steampowered.com/cart/", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/cart"},
+            {"type": "page", "url": "https://steamloopback.host/routes/steamweb", "webSocketDebuggerUrl": "ws://127.0.0.1:8080/devtools/page/ui"},
+        ]
+
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps(listing).encode("utf-8")
+        opened = []
+        plugin = self.module.Plugin.__new__(self.module.Plugin)
+        def value(url, script, **kwargs):
+            opened.append(url)
+            return json.dumps({"title": "Dota 2", "path": "/app/570", "html": ["GamepadMode", "responsive"], "gamepadMode": True, "tree": {"t": "body", "c": [], "r": [0, 0, 1, 1]}})
+        plugin._cdp_value = value
+        with mock.patch.object(self.module.urllib.request, "urlopen", return_value=Response()):
+            probe = plugin._store_probe()
+        self.assertEqual(opened, ["ws://127.0.0.1:8080/devtools/page/app"], "the cart and Steam's own pages are never opened")
+        self.assertEqual(probe["pages"][0]["gamepadMode"], True)
+        script = self.module._STORE_PROBE_SCRIPT
+        for forbidden in ("textContent", "innerText", "innerHTML", "cookie", ".value", "localStorage", "location.search", "location.href"):
+            self.assertNotIn(forbidden, script)
+        self.assertIn("INPUT:1", script)
+        self.assertIn("FORM:1", script)

@@ -399,6 +399,11 @@ export const CORE_UI_TARGETS: Record<string, string[]> = {
   collectorRomPage: [".romm-core-page"],
   // 3.3.13: Settings for the snapshot: the dialog by its class map, else the page under Settings' route (coreUi.ts marks
   // every Steam document with data-core-route while Steam's route is /routes/settings).
+  // 3.3.15: snapshot surfaces for the rest-of-pages review (toggles, Settings' rows, Downloads, Media).
+  toggleRail: ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"],
+  settingsRow: ['html[data-core-route="settings"] .DialogControlsSection > [class]'],
+  downloadsPage: ["{downloads.DownloadsPage}"],
+  mediaPage: ['html[data-core-page="media"] [data-react-nav-root]'],
   settingsPage: ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}", "{settings.PagedSettingsDialog_PageListColumn}"],
   // 3.3.13 (item 17): Steam's controller configurator, for the snapshot (overlay-configurator styles it when its maps are found).
   configurator: ["{configurator.ControllerConfiguratorMain}", "{overlay.ControllerConfiguratorWrapper}", "{configsummary.ControllerConfiguratorSummary}"],
@@ -612,11 +617,14 @@ function rules(mark: string | undefined): Rule[] {
       const mask = (share: number) => ({ "-webkit-mask-image": `linear-gradient(180deg, #000000 ${share}%, transparent 100%)`, "mask-image": `linear-gradient(180deg, #000000 ${share}%, transparent 100%)` });
       const band = { content: '""', display: "block", position: "absolute", left: "0", right: "0", "z-index": "-1", "pointer-events": "none", opacity: "1", "background-color": C.black, "background-image": "none" };
       const library = s("library", "GamepadLibrary"), footer = s("footer", "BasicFooter");
-      const onLibrary = library ? `${ROOT} body:has(${library})` : "";
+      // 3.3.15 (M5): the Media page gets the same band behind the footer (its last row ran under the hints).
+      const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`].filter(Boolean);
+      const onLibrary = fadeScopes.length ? "x" : "";
+      const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
       const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
       return `${header}[${CORE_UI_HEADER_ATTRIBUTE}="backed"]::before{${imp({ ...band, top: "0", height: `${b.barPx + b.fadePx}px`, ...mask(Math.round(b.barPx / (b.barPx + b.fadePx) * 100)) })}}` +
-        (onLibrary && footer ? `${onLibrary} ${footer}{${imp({ isolation: "isolate" })}}` +
-          `${onLibrary} ${footer}::before{${imp({ ...band, top: "auto", bottom: "0", height: `calc(100% + ${b.footerFadePx}px)`, transform: "rotate(180deg)", ...mask(Math.round(b.footerPx / (b.footerPx + b.footerFadePx) * 100)) })}}` : "") +
+        (onLibrary && footer ? `${atFooter()}{${imp({ isolation: "isolate" })}}` +
+          `${atFooter("::before")}{${imp({ ...band, top: "auto", bottom: "0", height: `calc(100% + ${b.footerFadePx}px)`, transform: "rotate(180deg)", ...mask(Math.round(b.footerPx / (b.footerPx + b.footerFadePx) * 100)) })}}` : "") +
         (rows ? `${rows}{${imp({ position: "relative" })}}${rows}::after{${imp({ ...band, top: "100%", height: `${b.tabFadePx}px`, "z-index": "0", ...mask(0) })}}` : "") +
         `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "padding-bottom": `${b.gridClearPx}px`, "scroll-padding-bottom": `${b.gridClearPx}px`, "box-sizing": "border-box" })}}` +
         // 3.3.15 (Home review I1): on Home's screen one (the page at its top, the bar not backed) the footer's own stars are
@@ -747,8 +755,15 @@ function rules(mark: string | undefined): Rule[] {
     { id: "qam-title", needs: [["quickaccess", "Title"]], css: s => {
       const keys = ["Title", "HeaderContainer"].filter(key => s("quickaccess", key) !== "").map(key => `${ROOT} ${s("quickaccess", key)}`);
       const pseudo = keys.flatMap(key => [`${key}::before`, `${key}::after`]);
+      // 3.3.15 (QAM review Q3, Q6): one title style for every tab, Steam's own size and weight (22 px, bold), left-aligned
+      // (a plugin's own title box that centred or right-aligned its name starts at the left too); the title's buttons
+      // (TabMaster's three, Decky's Store and Settings) shrink and wrap instead of running off the panel's right edge.
+      const title = s("quickaccess", "Title") ? `${ROOT} ${s("quickaccess", "Title")}` : "";
       return `${keys.join(",")}{${imp({ ...CLEAR, "border-color": "transparent", "backdrop-filter": "none" })}}` +
-        `${pseudo.join(",")}{${imp({ "background-image": "none", "background-color": "transparent", "box-shadow": "none" })}}`;
+        `${pseudo.join(",")}{${imp({ "background-image": "none", "background-color": "transparent", "box-shadow": "none" })}}` +
+        (title ? `${title}{${imp({ "justify-content": "flex-start", "text-align": "left", "font-size": "22px", "font-weight": "700", "min-width": "0", "max-width": "100%", "box-sizing": "border-box", "flex-wrap": "wrap", "row-gap": "4px" })}}` +
+          `${title} > :first-child{${imp({ "text-align": "left", "justify-content": "flex-start", "margin-left": "0", "font-weight": "700" })}}` +
+          `${title} .DialogButton{${imp({ "min-width": "0", width: "auto", flex: "0 1 auto", "padding-left": "8px", "padding-right": "8px", "box-sizing": "border-box" })}}` : "");
     } },
     // The tab rail: clear over the panel's black and stars, a thin gunmetal divider; the open tab gunmetal (its
     // crimson bar is Core's own).
@@ -1127,7 +1142,10 @@ function rules(mark: string | undefined): Rule[] {
         `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-color": "transparent" })}}` +
         `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
         `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
-        `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}`;
+        `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}` +
+        // 3.3.15 (QAM review Q1, Q9): Steam's blue or light rules gunmetal; Decky's "Unsupported Installation!" row not shown.
+        `${ROOT} [data-core-rule]{${imp({ "border-color": C.gunmetal })}}` +
+        `${ROOT} [data-core-hidden]{${imp({ display: "none" })}}`;
     } },
     // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
     // row style (hint label over a steel value); the icon buttons square black right after the stats, never pushed to
@@ -1265,6 +1283,8 @@ function rules(mark: string | undefined): Rule[] {
       const layers = [".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".DialogContentTransition", ".ModalPosition_Content", ".PagedSettingsDialog", ".PagedSettingsDialog_PageListColumn", ".PagedSettingsDialog_PageContent"];
       return `${layers.map(on).join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` +
         `${fieldRow}{${imp({ "flex-wrap": "nowrap", "align-items": "center" })}}` +
+        // 3.3.15 (S2): Core's line under the Updates heading (coreSteamSettingsGuard.ts): steel, Core's medium size.
+        `${ROOT} .core-settings-update-line{${imp({ display: "block", color: C.steel, "font-size": "13.6px", "line-height": "20px", padding: "8px 16px", "background-color": C.gunmetal })}}` +
         `${fieldRow} > :first-child:not(:last-child){${imp({ flex: "1 1 auto", "min-width": "0" })}}` +
         `${fieldRow} > :last-child:not(:first-child){${imp({ flex: "0 0 auto", width: "auto", "max-width": "60%", "margin-left": "auto", "margin-top": "0" })}}` +
         `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
@@ -1418,12 +1438,40 @@ function rules(mark: string | undefined): Rule[] {
           `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
         (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
         (d("SectionTitle") ? `${d("SectionTitle")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "") +
-        (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "");
+        (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "") +
+        // 3.3.15 (rest-of-pages review, approved): D1 nothing downloading: Steam's empty top area shrinks to Core's one
+        // line (coreDownloads.ts); D2 a queued or scheduled row on one line (name and size, then the date and its icon at
+        // the right, the size on Core's small text, not Steam's tiny one); D3 "Auto-updates enabled" clear of the
+        // divider and of the right edge (its own black ground over the rule, the page's 38 px margin, never cut).
+        (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: "16px 38px 8px" })}}` +
+          `${d("TopSection")}[data-core-downloads-idle] > :not(.core-downloads-line){${imp({ display: "none" })}}` +
+          `${d("TopSection")} .core-downloads-line{${imp({ display: "block", color: C.steel, "font-size": "16px", "line-height": "24px" })}}` : "") +
+        (d("SectionItemContent") ? `${d("SectionItemContent")}{${imp({ display: "flex", "flex-wrap": "nowrap", "align-items": "center" })}}` : "") +
+        (d("SectionItemColumn") ? `${d("SectionItemColumn")}{${imp({ "flex-direction": "row", "align-items": "center", gap: "12px", "white-space": "nowrap" })}}` : "") +
+        (d("SectionItemStatus") ? `${d("SectionItemStatus")}{${imp({ "white-space": "nowrap", "font-size": "13.6px" })}}` : "") +
+        (d("ContentType") ? `${d("ContentType")}{${imp({ "font-size": "12px" })}}` : "") +
+        (d("AutoUpdateSettings") ? `${d("AutoUpdateSettings")}{${imp({ position: "relative", "z-index": "1", "margin-right": "38px", "padding-left": "12px", "padding-right": "12px",
+          "white-space": "nowrap", "max-width": "calc(100% - 76px)", overflow: "visible", "box-sizing": "border-box", "flex-shrink": "0" })}}` : "");
     } },
     { id: "download-bar", needs: [["downloadbar", "BottomBar"]], css: s => {
       const b = (key: string) => s("downloadbar", key) ? `${ROOT} ${s("downloadbar", key)}` : "";
       return `${b("BottomBar")}{${imp(SOLID_BLACK)}}` +
         (b("ProgressBar") ? `${b("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${b("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "");
+    } },
+    // 3.3.15 (rest-of-pages review M3 to M5, approved): Steam's Media page (data-core-page="media"; no class map). Tiles are
+    // painted from their own colours (coreUi.ts markMediaPage: frames gunmetal, the cyan REC badge crimson, its duration
+    // steel); the focused tile loses Steam's white ring and blue glow for Core's focus (lifted, a 4 px crimson bar along
+    // its bottom edge); the footer gets the Library's black band fading out above the hints (chrome-backing).
+    { id: "media-page", needs: [], css: () => {
+      const media = `${ROOT} :is([data-core-page="media"] *)`;
+      const tile = `${ROOT} .Focusable:is([data-core-page="media"] *):has(img)`;
+      const focused = `${tile}:is(.gpfocus,:focus-visible)`;
+      return `${focused}{${imp({ outline: "none", "box-shadow": "none", filter: "none", translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, position: "relative" })}}` +
+        `${focused}::before{${imp({ content: "none", display: "none" })}}` +
+        `${focused}::after{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`,
+          "background-color": C.crimson, "background-image": "none", "border-radius": SQUARE, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
+        `${tile}{${imp({ "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
+        `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}`;
     } },
     // The Steam menu while a game runs: its three columns black, the rows gunmetal on focus with the crimson bar.
     // The Steam menu's own module (3.3.11: the in-game keys are part of it; 3.3.10's separate map never matched).
@@ -1501,7 +1549,7 @@ function rules(mark: string | undefined): Rule[] {
 }
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["game-palette", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
+const ALWAYS_ON = new Set(["game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
 
 // ---- Builders (pure; tests call them directly) ----
 
@@ -1642,6 +1690,10 @@ export function qamRowCss(buttons: string[], fields: string[] = []): string {
   return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": SQUARE, filter: "none" })}}` +
     `${at(buttons, focus)}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", animation: "none", "border-radius": SQUARE, outline: "none" })}}` +
     `${at(buttons, `${focus} *`)}{${imp({ color: C.white })}}` +
+    // 3.3.15 (QAM review Q5, Q10): a disabled button is the same gunmetal with hint-grey text (Steam dimmed it to a blue
+    // grey); Decky's plugin rows put the name right after the icon (Decky spreads them to the two ends).
+    `${at(buttons, ":is(:disabled,[disabled],.Disabled)")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.hint, opacity: "1" })}}` +
+    `${at(buttons, ' [style*="space-between"]')}{${imp({ "justify-content": "flex-start", gap: "12px" })}}` +
     (fields.length ? `${at(fields)},${at(fields, "::before")},${at(fields, "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
       `${at(fields, ":is(.gpfocuswithin,:focus-within)")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` : "");
 }
@@ -1825,13 +1877,15 @@ export type CoreUiSheet = {
     // 3.3.9: the game view's two screens (coreUi.ts, gameViewScroll).
     playSection?: string; appContainer?: string; tabRow?: string;
     // 3.3.10: Quick Access's row (rail on the right, coreQamRail.ts).
-    qamMenu?: string; qamRail?: string; qamTabSelected?: string;
+    qamMenu?: string; qamRail?: string; qamTabSelected?: string; qamTitle?: string;
     // 3.3.12: Settings' page and Steam's dialog field row (coreSteamSettingsGuard.ts).
     settingsPage?: string; field?: string;
     // 3.3.13 (item 21): the panels' wrappers, checked for full-screen width in a game's overlay (coreUi.ts, markWide).
     panelWrappers?: string;
     // 3.3.15: the Library's tiles (coreUi.ts measures the Library's left edge and marks its grid's scroller).
-    capsule?: string };
+    capsule?: string;
+    // 3.3.15 (D1): Downloads' parts (coreDownloads.ts).
+    downloads?: { page?: string; top?: string; section?: string; item?: string; name?: string; status?: string } };
 };
 
 // Jarvis's presence orb in the top bar, next to Steam's clock (jarvisPresence.ts decides its state). Hidden when idle
@@ -1928,9 +1982,12 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
     playSection: plainSelector(maps.appdetails, "PlaySection"), appContainer: plainSelector(maps.appdetails, "AppDetailsContainer"), tabRow: plainSelector(maps.tabbedpage, "TabRow"),
     contextMenu: plainSelector(maps.contextmenu, "contextMenuContents"),
     qamPlaceholder: plainSelector(maps.quickaccess, "ViewPlaceholder") ?? plainSelector(maps.quickaccess, "Container"),
+    qamTitle: plainSelector(maps.quickaccess, "Title"),
     qamMenu: plainSelector(maps.quickaccess, "Menu"), qamRail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
     qamTabSelected: plainSelector(maps.quickaccess, "Tab") && plainSelector(maps.quickaccess, "Selected") ? `${plainSelector(maps.quickaccess, "Tab")}${plainSelector(maps.quickaccess, "Selected")}` : undefined,
     settingsPage: settingsPageSelector(maps), field: plainSelector(maps.gamepaddialog, "Field"), capsule: plainSelector(maps.portrait, "LibraryItemBox"),
+    downloads: { page: plainSelector(maps.downloads, "DownloadsPage"), top: plainSelector(maps.downloads, "TopSection"), section: plainSelector(maps.downloads, "Section"),
+      item: plainSelector(maps.downloads, "SectionItem"), name: plainSelector(maps.downloads, "Name"), status: plainSelector(maps.downloads, "SectionItemStatus") },
     panelWrappers: [plainSelector(maps.quickaccess, "Menu"), plainSelector(maps.quickaccess, "Container"), plainSelector(maps.quickaccess, "QuickAccessMenu"),
       plainSelector(maps.mainmenu, "Menu"), plainSelector(maps.mainmenu, "Container"), plainSelector(maps.mainmenu, "MainMenuEmbedded")].filter(Boolean).join(",") || undefined,
   };

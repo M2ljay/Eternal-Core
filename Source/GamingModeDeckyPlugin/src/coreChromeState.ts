@@ -24,7 +24,11 @@ export function routeHead(path: unknown): string {
 export const CORE_PAGE_ATTRIBUTE = "data-core-page";
 export function routePage(path: unknown): string {
   const text = String(path ?? "").split(/[?#]/)[0].replace(/^\/routes/, "");
-  return /^\/decky\/settings(\/|$)/i.test(text) ? "decky-settings" : "";
+  if (/^\/decky\/settings(\/|$)/i.test(text)) return "decky-settings";
+  // 3.3.15 (rest-of-pages review M3 to M5, D1 to D3): Steam's Media page (screenshots and recordings) and Downloads.
+  if (/^\/(media|gamerecording|recordings?)(\/|$)/i.test(text)) return "media";
+  if (/^\/downloads(\/|$)/i.test(text)) return "downloads";
+  return "";
 }
 
 // 3.3.14: writes data-core-side-open on one document only when it differs ("" removes it). Answers whether it wrote.
