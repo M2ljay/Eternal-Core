@@ -491,7 +491,8 @@ def _is_steam_ui_page(url):
 # 3.3.15 (store research): the store probe. While a snapshot is saved, every Steam store page open on the debug port
 # (https://store.steampowered.com, exact host, no port) whose path is on the store allowlist is read through the
 # DevTools protocol: its title, its URL path (no query), its <html> classes (is GamepadMode there?) and a shallow
-# class-and-rect tree of its main containers. Never page text, form values or cookies; never a page off the allowlist
+# class-and-rect tree of its main containers; 3.3.17 (N3) also its painted elements ("painted": classes, rect, computed
+# background colour and image kind, text colour, the Store theme's marks; art URLs elided). Never page text, form values or cookies; never a page off the allowlist
 # (cart, checkout, login, join, account and wallet pages, or any other host, are not even opened).
 _STORE_PROBE_HOST = "store.steampowered.com"
 _STORE_PROBE_ALLOW = (
@@ -512,7 +513,13 @@ if(e.id)o.id=String(e.id).slice(0,40);
 if(depth<4&&count<300){var k=[],kids=Array.prototype.slice.call(e.children,0,16);for(var i=0;i<kids.length&&count<300;i++){if(SKIP[kids[i].tagName])continue;k.push(node(kids[i],depth+1));}if(k.length)o.k=k;}
 return o;}
 var theme=window.__coreStoreTheme,state=null;try{state=theme&&theme.state?theme.state():null;}catch(e){state=null;}
-return JSON.stringify({title:String(d.title||'').slice(0,120),path:location.pathname,html:cls(root),gamepadMode:root.classList.contains('GamepadMode'),theme:{guard:!!theme,attribute:root.hasAttribute('data-core-store'),page:root.getAttribute('data-core-store-page'),style:!!d.getElementById('core-store-theme'),state:state},tree:d.body?node(d.body,0):null});
+function paint(){var out=[],queue=d.body?[d.body]:[],looked=0,view=d.defaultView;while(queue.length&&looked<1500&&out.length<80){var e=queue.shift();looked++;if(SKIP[e.tagName])continue;var s=null;try{s=view.getComputedStyle(e);}catch(x){s=null;}
+if(s&&e!==d.body){var bg=String(s.backgroundColor||''),im=String(s.backgroundImage||'none'),filled=bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent',grad=/gradient\(/i.test(im),art=/url\(/i.test(im);
+if(filled||grad){var r=e.getBoundingClientRect(),o={c:cls(e),r:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)],b:bg.slice(0,40),k:String(s.color||'').slice(0,40)};if(grad)o.i=art?'url+gradient':String(im).replace(/url\([^)]*\)/g,'url()').slice(0,160);else if(art)o.i='url';
+var m=e.getAttribute('data-core-store-pal');if(m)o.m=m;if(e.hasAttribute('data-core-store-lift'))o.l=1;if(e.classList.contains('gpfocus'))o.f=1;out.push(o);}}
+var kids=e.children;for(var i=0;i<kids.length;i++)queue.push(kids[i]);}return out;}
+var painted=[];try{painted=paint();}catch(x){painted=[];}
+return JSON.stringify({title:String(d.title||'').slice(0,120),path:location.pathname,html:cls(root),gamepadMode:root.classList.contains('GamepadMode'),theme:{guard:!!theme,attribute:root.hasAttribute('data-core-store'),page:root.getAttribute('data-core-store-page'),style:!!d.getElementById('core-store-theme'),state:state},tree:d.body?node(d.body,0):null,painted:painted});
 })()"""
 
 
@@ -2060,6 +2067,120 @@ class Plugin(QuickSettingsPlugin):
             return answer
         except Exception:
             logging.exception("Core UI snapshot failed")
+            return {"ok": False, "error": "failed"}
+
+    # UI Tour (quick_settings/ui_tour.py, src/coreUiTour.ts, docs/eternal/CORE-UI.md "UI Tour"): one folder per run in
+    # %APPDATA%\GamingMode\diagnostics, a snapshot JSON and the agent's screenshot per page, index.json at the end with
+    # each page compared to the previous run. The pages of a run are kept here until it finishes.
+    def _ui_tour_module(self):
+        module = getattr(self, "_ui_tour", None)
+        if module is None:
+            spec = importlib.util.spec_from_file_location("playhub_ui_tour", os.path.join(os.path.dirname(__file__), "quick_settings", "ui_tour.py"))
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            self._ui_tour = module
+        return module
+
+    def _ui_tour_diagnostics(self):
+        path = _core_ui_snapshot_path()
+        return os.path.dirname(path) if path else ""
+
+    def _ui_tour_start_sync(self):
+        tour = self._ui_tour_module()
+        diagnostics = self._ui_tour_diagnostics()
+        if not diagnostics:
+            return {"ok": False, "error": "no_appdata"}
+        version = tour.version_from_health(self._agent_local("GET", "/health", timeout=8, maximum=131072)) or "0.0.0"
+        run = tour.start_run(diagnostics, version)
+        self._ui_tour_runs = {run: {"version": version, "pages": [], "started": time.strftime("%Y-%m-%dT%H:%M:%S")}}
+        return {"ok": True, "run": run, "version": version, "folder": os.path.join(diagnostics, run)}
+
+    async def ui_tour_start(self):
+        try:
+            answer = await asyncio.to_thread(self._ui_tour_start_sync)
+            logging.info("UI Tour started: %s", answer.get("run") or answer.get("error"))
+            return answer
+        except Exception:
+            logging.exception("UI Tour could not start")
+            return {"ok": False, "error": "failed"}
+
+    def _ui_tour_screenshot(self, diagnostics, run, stem):
+        """The page's screenshot through the agent (run folder and grey picture); an agent older than the tour refuses
+        the folder, so the snapshot's own name is used and the file moved into the run. Never fails the page."""
+        shot = self._native_session_post("/diagnostics/screenshot", {"name": stem + ".png", "folder": run, "thumb": "1"}, None, timeout=10, maximum=16384)
+        if isinstance(shot, dict) and shot.get("ok"):
+            return stem + ".png", shot.get("thumb") if isinstance(shot.get("thumb"), str) else None, None
+        legacy = _core_ui_snapshot_stamped(os.path.join(diagnostics, "core-ui-snapshot.json"))
+        name = _core_ui_screenshot_name(legacy)
+        shot = self._native_session_post("/diagnostics/screenshot", {"name": name}, None, timeout=10, maximum=4096) if name else {}
+        if isinstance(shot, dict) and shot.get("ok"):
+            try:
+                os.replace(os.path.join(diagnostics, name), os.path.join(diagnostics, run, stem + ".png"))
+                return stem + ".png", None, None
+            except OSError as error:
+                return None, None, "screenshot not moved: " + str(error)[:80]
+        reason = shot.get("reason") if isinstance(shot, dict) else None
+        return None, None, "screenshot: " + str(reason or "no agent")
+
+    def _ui_tour_page_sync(self, run, index, key, title, route, snapshot, failure):
+        tour = self._ui_tour_module()
+        state = (getattr(self, "_ui_tour_runs", None) or {}).get(run)
+        diagnostics = self._ui_tour_diagnostics()
+        if state is None or not diagnostics:
+            return {"ok": False, "error": "no_run"}
+        if len(state["pages"]) >= tour.PAGES_MAX:
+            return {"ok": False, "error": "too_many_pages"}
+        entry = tour.save_page(diagnostics, run, index, key, title, route, snapshot, failure)
+        if not entry.get("ok"):
+            return entry
+        png, thumb, problem = self._ui_tour_screenshot(diagnostics, run, tour.page_stem(index, key))
+        entry["png"], entry["thumb"] = png, thumb
+        entry["screenshotError"] = problem
+        state["pages"].append(entry)
+        return {"ok": True, "key": key, "json": entry.get("json"), "png": png, "screenshotError": problem, "failure": entry.get("failure")}
+
+    async def ui_tour_page(self, run, index, key, title="", route="", snapshot="", failure=None):
+        try:
+            return await asyncio.to_thread(self._ui_tour_page_sync, str(run or ""), int(index), str(key or ""), str(title or ""), str(route or ""),
+                                           snapshot if isinstance(snapshot, str) else "", str(failure) if failure else None)
+        except Exception:
+            logging.exception("UI Tour page not saved")
+            return {"ok": False, "error": "failed"}
+
+    def _ui_tour_finish_sync(self, run, cancelled):
+        tour = self._ui_tour_module()
+        state = (getattr(self, "_ui_tour_runs", None) or {}).get(run)
+        diagnostics = self._ui_tour_diagnostics()
+        if state is None or not diagnostics:
+            return {"ok": False, "error": "no_run"}
+        answer = tour.finish_run(diagnostics, run, state["version"], state["pages"], cancelled=cancelled, started=state.get("started"))
+        self._ui_tour_runs = {}
+        return answer
+
+    async def ui_tour_finish(self, run, cancelled=False):
+        try:
+            answer = await asyncio.to_thread(self._ui_tour_finish_sync, str(run or ""), cancelled is True)
+            logging.info("UI Tour finished: %s %s (cancelled=%s, pruned=%s)", answer.get("run") or answer.get("error"), answer.get("counts"), answer.get("cancelled"), answer.get("pruned"))
+            return answer
+        except Exception:
+            logging.exception("UI Tour could not finish")
+            return {"ok": False, "error": "failed"}
+
+    async def ui_tour_open_folder(self, run):
+        # Explorer on the run's folder (Windows only; the name is checked, the path is always inside diagnostics).
+        try:
+            tour = self._ui_tour_module()
+            diagnostics = self._ui_tour_diagnostics()
+            name = str(run or "")
+            if not diagnostics or not tour.TOUR_FOLDER.match(name):
+                return {"ok": False, "error": "bad_run"}
+            folder = os.path.join(diagnostics, name)
+            if not os.path.isdir(folder) or not hasattr(os, "startfile"):
+                return {"ok": False, "error": "unavailable"}
+            await asyncio.to_thread(os.startfile, folder)
+            return {"ok": True}
+        except Exception:
+            logging.exception("UI Tour folder not opened")
             return {"ok": False, "error": "failed"}
 
     async def core_ui_legacy_themes(self, action):
