@@ -370,3 +370,13 @@ test("3.3.14: text styles, text length and focus are recorded without the text w
   assert.equal(b.tx, undefined); assert.equal(b.x, undefined, "no text styles on an element without its own text");
   assert.equal(snap.SNAPSHOT_DEPTH, 10); assert.equal(snap.SNAPSHOT_NODES, 600);
 });
+
+test("3.3.17: hidden Quick Access tabs are recorded without their inside, so the open tab gets the node budget", () => {
+  const hiddenTab = () => el("div", { cls: ["tab"], style: { display: "none" }, children: Array.from({ length: 20 }, (_, i) => el("span", { cls: [`h${i}`] })) });
+  const open = el("div", { cls: ["open"], rect: [0, 0, 300, 700], children: [el("div", { cls: ["core-row"], rect: [0, 0, 300, 48] })] });
+  const root = el("div", { cls: ["content"], rect: [0, 0, 300, 745], children: [hiddenTab(), hiddenTab(), hiddenTab(), open] });
+  const { tree } = snap.captureTree(root, view, { nodes: 12 });
+  assert.equal(tree.k[0].more, 20, "a hidden tab: its children counted, not recorded");
+  assert.equal(tree.k[0].k, undefined);
+  assert.equal(tree.k[3].k?.[0]?.c?.[0], "core-row", "the open tab's rows are recorded");
+});

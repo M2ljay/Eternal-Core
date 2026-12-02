@@ -231,3 +231,10 @@ test("3.3.17: Decky's Unsupported Installation pop-up toast hidden as a card; th
   const record = snap.documentRecord(doc, 3, {}, "core-ui");
   assert.deepEqual([record.x, record.y, record.width, record.height], [1514, 640, 320, 80]);
 });
+
+test("3.3.17 (114209: Quick Access > Core cut at the left): Core's tab is border-box, never wider than Quick Access's 300 px", () => {
+  const control = source("ControlCenter.tsx");
+  // width:100% plus 24 px of padding made a content-box of 324 px in Steam's 300 px tab; Steam's scroller (overflow-x
+  // hidden) scrolled it sideways to show a focused row's right end, cutting the first letters of every line.
+  assert.match(control, /\n\.ph-controls\{width:100%;max-width:100%;min-width:0;box-sizing:border-box;[^}]*padding:0 12px 24px\}/);
+});

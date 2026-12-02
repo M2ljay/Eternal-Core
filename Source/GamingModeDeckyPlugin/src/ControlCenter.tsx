@@ -88,7 +88,7 @@ function update(next: ControlPreferences, locale: string) {
 // headers with a hairline under them and a chevron. The Decky sub-tab is gone (Decky keeps Steam's own rail tab), and
 // so are News and Club (Club lives on Home). Everything else the old tabs held is here.
 const css = `
-.ph-controls{width:100%;min-width:0;color:inherit;letter-spacing:0;padding:0 12px 24px}
+.ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
 .ph-controls *{box-sizing:border-box;letter-spacing:0;overflow-wrap:anywhere;min-width:0}
 .ph-controls [class*="PanelSection"]::after,.ph-controls [class*="Field"]::after,.ph-controls [class*="Field"]::before{display:none!important}
 .ph-controls [class*="PanelSection"],.ph-controls [class*="Field"]{border-top:0!important;border-bottom:0!important}

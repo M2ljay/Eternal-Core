@@ -276,6 +276,10 @@ export function captureTree(root: any, view: SnapshotView, options: CaptureOptio
       if (count >= maxNodes) { node.more = (node.more ?? 0) + 1; truncated = true; continue; }
       const kid = make(child);
       kids.push(kid);
+      // 3.3.17 (QAM Core tab, 114209 to 115118): Quick Access keeps every tab mounted and hides the others with
+      // display: none; their insides used the whole node budget, so the open tab was never recorded. What is not
+      // displayed is recorded without its inside (`more` counts its children).
+      if (kid.s?.dsp === "none") { let hidden = 0; try { hidden = child.children?.length ?? 0; } catch { hidden = 0; } if (hidden) kid.more = hidden; continue; }
       queue.push([child, kid, depth + 1]);
     }
     if (kids.length) node.k = kids;
