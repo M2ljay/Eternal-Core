@@ -349,7 +349,7 @@ test("wiring: the System row, the backend methods and the progress panel's hidin
   assert.ok(system.includes("<UiTourRow locale={locale} />"));
   const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
   for (const method of ["ui_tour_start", "ui_tour_page", "ui_tour_finish", "ui_tour_open_folder"]) assert.match(main, new RegExp(`async def ${method}\\(`), method);
-  const wiring = readFileSync(new URL("../src/CoreUiTour.tsx", import.meta.url), "utf8");
+  const wiring = readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8");
   for (const method of ["ui_tour_start", "ui_tour_page", "ui_tour_finish", "ui_tour_open_folder"]) assert.ok(wiring.includes(`"${method}"`), method);
   assert.match(wiring, /panel\.style\.visibility = "hidden"/);
   // The only clicks in the tour go through safeActivate.

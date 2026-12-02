@@ -23,7 +23,7 @@ import { coreQamCopy } from "./coreQamLocale";
 import { menuInputSetting } from "./coreMenuInput";
 import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { CoreUiSection } from "./CoreUiSection";
-import { UiTourRow } from "./CoreUiTour";
+import { UiTourRow } from "./CoreUiTourPanel";
 import { useStoreDownloadsRunning } from "./storeDownloadMenu";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
