@@ -7,7 +7,7 @@ export function onboardingAnimationFrameHost(document: Document): Window | null 
 }
 const browserViewOwners = new WeakMap<Document, { owner: any; document: Document }[]>();
 export function invalidateOnboardingBrowserViewOwners(main: Document) { browserViewOwners.delete(main); }
-function onboardingBrowserViewOwners(main: Document): any[] {
+export function onboardingBrowserViewOwners(main: Document): any[] {
   const cached = browserViewOwners.get(main);
   if (cached) {
     const valid = cached.every(({ owner, document }) => {

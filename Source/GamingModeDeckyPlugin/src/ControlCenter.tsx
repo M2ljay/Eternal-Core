@@ -25,6 +25,8 @@ import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { CoreUiSection } from "./CoreUiSection";
 import { UiTourRow, setUiTourLookSection } from "./CoreUiTourPanel";
 import { pinScrollLeft } from "./coreQamScroll";
+import { toastPositionSetting, TOAST_POSITIONS, type ToastPosition } from "./coreToastPosition";
+import { toastPlaceCopy } from "./coreToastPlaceLocale";
 import { useStoreDownloadsRunning } from "./storeDownloadMenu";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
@@ -166,6 +168,15 @@ function SettingToggle({ setting, label, hint }: { setting: { get(): boolean; se
   return <ToggleField bottomSeparator="none" label={label} description={hint} checked={on} onChange={(value: boolean) => setting.set(value)} />;
 }
 
+// 3.3.18 (Vonn's decision): where pop-up notifications appear (coreToastPosition.ts); bottom right is Steam's own place.
+function ToastPositionRow({ locale }: { locale: string }) {
+  const position = React.useSyncExternalStore(toastPositionSetting.subscribe, toastPositionSetting.get, toastPositionSetting.get);
+  const text = toastPlaceCopy(locale);
+  return <DropdownItem label={text.label} description={text.hint} layout="below" bottomSeparator="none" selectedOption={position}
+    rgOptions={TOAST_POSITIONS.map(value => ({ data: value, label: text.options[value] }))}
+    onChange={(option: { data: ToastPosition }) => toastPositionSetting.set(option.data)} />;
+}
+
 // 3.3.11: L4/R4 as A/B and the trackpads as a mouse outside games (coreMenuInput.ts).
 function MenuInputToggle({ label, hint }: { label: string; hint: string }) {
   const on = React.useSyncExternalStore(menuInputSetting.subscribe, menuInputSetting.get, menuInputSetting.get);
@@ -274,6 +285,7 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />
             {/* 3.3.15: off by default until the TV checklist passes (CORE-UI.md, "Store theme"). */}
             <SettingToggle setting={storeThemeSetting} label={text.storeTheme} hint={text.storeThemeHint} />
+            <ToastPositionRow locale={locale} />
             <ControlSection id="topbar-date" title={topbarDateCopy(locale).title} locale={locale} icon={<TbSettings/>} collapsed={!expanded.includes('topbar-date')} onToggle={toggleSection}>
               <TopbarDateSettings state={state} update={update} locale={locale} /></ControlSection>
           </>)}

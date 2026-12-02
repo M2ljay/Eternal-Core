@@ -2993,6 +2993,24 @@ show this directly: it records boxes after Quick Access closes and no `scrollLef
 TV check: Quick Access > Core: open Look and move down through Core UI, the Starfield switch, Save snapshot and Re-import icon
 pack: every line keeps its first letter; the switches end where the section headers end.
 
+### Where notifications appear (Vonn's decision, 3.3.18)
+
+Quick Access > Core > Look > **Notifications appear**: bottom right (the default), bottom centre, bottom left, top right,
+top centre, top left. Steam's, Decky's and Core's pop-up toasts are all drawn in Steam's one toast window
+(`notificationtoasts`, a BrowserView popup of Big Picture, 320 x 80 CSS px; 912 x 228 at 4K), so Core moves that window
+(`coreToastPosition.ts`). Steam's own place is bottom right, flush with the right edge and 30 px above the bottom
+(snapshot 20261202-125504: (1028, 648) on Big Picture's 1348 x 758 window; webhelper log: (2930, 1847) at 4K): that is the
+default, and it is left to Steam. For any other place Core sets the window's bounds (BrowserView `SetBounds`, in Big
+Picture's CSS px) and sets them again whenever Steam places the window anew for the next toast (checked every 250 ms):
+top places 8 px under the top bar, bottom places above the footer's hints (never closer than Steam's 30 px), left and
+right flush with the edge, the centres centred, always inside the window at any size. Back to bottom right, the bounds
+Steam last used come back. The top bar and the footer are measured where Core finds them, else 56 and 41 px. Text in
+Core's 12 languages (`coreToastPlaceLocale.ts`). Tests: `tests/coreToastPosition.test.mjs`.
+
+TV check: Look > Notifications appear, each of the six: Save a snapshot (its toast) and a Jarvis or Core toast show in that
+place, clear of the clock and the button hints; back to Bottom right, toasts where Steam had them. With Quick Access open,
+note where the toast lands.
+
 ### The top bar's search (114445 to 114753)
 
 The idle field is painted by Core's own rule and nothing else: the holder's computed background is `rgb(26, 29, 33)`

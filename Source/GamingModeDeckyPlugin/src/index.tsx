@@ -68,7 +68,7 @@ import { JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JARVIS_ROUTE, setJ
 import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_ID } from "./jarvisPresence";
 import { toggleCoreMenu } from "./coreMenuKey";
 import { jarvisRelease } from "./jarvisCombos";
-import { installCoreUi, popupDocuments, steamUiDocuments } from "./coreUi";
+import { installCoreUi, popupDocuments, steamUiDocuments, CORE_UI_CLASS_MAPS_KEY } from "./coreUi";
 import { installCoreGamePage } from "./coreGamePage";
 import { CoreCollectionPage } from "./coreCollectionPage";
 import { CORE_COLLECTION_ROUTE } from "./coreConsoles";
@@ -77,7 +77,7 @@ import { installConfiguratorReturn } from "./coreConfiguratorReturn";
 import { installAvatarRing } from "./coreAvatarRing";
 import { STEAM_MENU_ITEMS_KEY } from "./StoreDigitalMenuRegistry";
 import { humanToastBody } from "./coreToasts";
-import { CORE_UI_STYLE_ID } from "./coreUiStyles";
+import { CORE_UI_STYLE_ID, targetSelectors } from "./coreUiStyles";
 import { createSnapshotProbe, setCoreUiSnapshotControl } from "./coreUiSnapshot";
 import { createLegacyThemeGuard, cssLoaderName } from "./coreCssLoader";
 import { coreUiSetting, storeThemeSetting } from "./coreUiSetting";
@@ -92,6 +92,8 @@ import { setGameMenuDocuments, setGameMenuWords } from "./coreGameMenu";
 import { coreHomeCopy } from "./coreHomeLocale";
 import { CoreRailIcon, CoreUiSection, DigitalStoresEntry } from "./CoreUiSection";
 import { installUiTourRecovery } from "./CoreUiTourPanel";
+import { installToastPosition, toastPositionSetting } from "./coreToastPosition";
+import { onboardingBrowserViewOwners } from "./onboardingAnchors";
 import { createJarvisRuntime, type ListenMode } from "./jarvisRuntime";
 import { installJarvisCombos, type ComboKind } from "./jarvisCombos";
 import { installMenuInput, menuInputSetting } from "./coreMenuInput";
@@ -1324,6 +1326,20 @@ export default definePlugin(() => {
   const stopStoreTheme = installOptionalHook("Store theme", () => installStoreThemeSync(storeThemeSetting, coreUiSetting, on => controlCall<[boolean], unknown>("store_theme_set", on)));
   // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
   // not kept (coreToastFilter.ts).
+  // 3.3.18: where pop-up notifications appear (Quick Access > Core > Look); Steam's toast window moves with the setting.
+  const stopToastPosition = installOptionalHook("Toast position", () => installToastPosition({
+    setting: toastPositionSetting,
+    main: () => { try { return (window as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined; } catch { return undefined; } },
+    owners: main => onboardingBrowserViewOwners(main),
+    insets: main => {
+      const maps = (() => { try { return (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; } catch { return {}; } })();
+      const box = (target: string) => { for (const selector of targetSelectors(maps, target, true)) { try { const el = main.querySelector(selector); const r = el?.getBoundingClientRect(); if (r && r.height > 0) return r; } catch { /* Next. */ } } return undefined; };
+      const header = box("header"), footer = box("footer"), height = main.defaultView?.innerHeight ?? 0;
+      return { top: header ? Math.max(0, header.bottom) : undefined, bottom: footer && height ? Math.max(0, height - footer.top) : undefined };
+    },
+    every: { start: (callback, ms) => window.setInterval(callback, ms), stop: handle => window.clearInterval(handle) },
+    log: line => console.info(line),
+  }));
   const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })()) ?? (() => {}));
   // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
   // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
@@ -1588,7 +1604,7 @@ export default definePlugin(() => {
       const cleanups = [
         stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary, stopUiTourRecovery,
         stopUpdateNotice,
-        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
         uninstallCircles, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
