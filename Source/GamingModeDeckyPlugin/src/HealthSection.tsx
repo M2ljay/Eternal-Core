@@ -1,7 +1,12 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE, CORE_STATUS } from "./corePalette";
-import { healthCopy, healthLines, healthSummary, type HealthAction, type HealthAnswer, type HealthLine } from "./healthReport";
+import { fill, healthCopy, healthLines, healthSummary, loadedPluginNames, tidySkipped, type HealthAction, type HealthAnswer, type HealthLine } from "./healthReport";
+
+// 3.3.18: the plugins Decky has loaded (Decky's own state), for moving stale plugin folders.
+function deckyLoadedPlugins(): string[] {
+  try { return loadedPluginNames((window as any).DeckyPluginLoader?.deckyState?.publicState?.()); } catch { return []; }
+}
 
 // Eternal Core: the Health section of Quick Access > Core. One line for the whole setup, then a
 // row each for the home server's backup, restore check, drive and RomM (from the server's
@@ -88,10 +93,15 @@ export function HealthSection({ locale }: { locale: string }) {
     setBusy(true);
     setResult(null);
     try {
-      const value = await call<[string], ActionAnswer>("core_health_action", action.id);
+      // 3.3.18: moving stale plugin folders sends the plugins Decky has loaded; the agent leaves their folders alone.
+      const tidy = /^plugins-tidy-[0-9a-f]{8}$/.test(action.id);
+      const value = tidy ? await call<[string, string[]], ActionAnswer>("core_health_action", action.id, deckyLoadedPlugins())
+        : await call<[string], ActionAnswer>("core_health_action", action.id);
       if (value?.health && Array.isArray(value.health.rows)) setAnswer(value.health);
       const ok = value?.ok === true;
-      setResult({ text: ok ? `${action.label}: ${text.aDone}` : value?.result === "not-while-playing" ? text.aNotWhilePlaying : `${action.label}: ${text.aFailed}`, problem: !ok });
+      const skipped = tidy ? tidySkipped(value?.result) : [];
+      setResult({ text: skipped.length ? fill(text.tdSkipped, { names: skipped.join(", ") })
+        : ok ? `${action.label}: ${text.aDone}` : value?.result === "not-while-playing" ? text.aNotWhilePlaying : `${action.label}: ${text.aFailed}`, problem: !ok });
     }
     catch { setResult({ text: `${action.label}: ${text.aFailed}`, problem: true }); }
     finally { setBusy(false); }

@@ -160,3 +160,33 @@ test("3.3.12: stale or duplicate plugins, with a confirmed move", () => {
   assert.match(source, /ConfirmModal/, "the section shows Steam's confirmation dialog");
   assert.match(source, /onClick=\{\(\) => ask\(action\)\}/, "buttons go through the confirmation");
 });
+
+test("3.3.18: orphan plugin folders with sizes; the confirmation names each folder; folders Decky runs are explained", () => {
+  const { tidySkipped, loadedPluginNames } = exports;
+  const items = [
+    { folder: "Now Playing Plus", kind: "older-fork", kept: "Awesome Mix", bytes: 41_200_000 },
+    { folder: "yes", kind: "orphan", kept: "", bytes: 22_000_000 },
+    { folder: "Mystery", kind: "unknown", kept: "x" },
+  ];
+  const [line] = healthLines({ attention: 1, rows: [{ id: "plugin-tidy", level: "attention", state: "found", data: { items, fix: "plugins-tidy-0a1b2c3d" } }] }, "en", now);
+  assert.deepEqual([...line.details], ["Now Playing Plus: an older folder of Awesome Mix · 41.2 MB", "yes: not a plugin (no plugin.json) · 22 MB"]);
+  assert.equal(line.value, "Stale or duplicate: 2");
+  const confirm = line.actions[0].confirm;
+  assert.deepEqual([...confirm.items], [...line.details], "the confirmation names every folder it moves");
+  assert.equal(line.actions[0].label, "Move stale plugins away");
+  for (const language of healthLanguages) {
+    const text = healthCopy(language);
+    assert.ok(!/^td/.test(text.tdOrphan) && text.tdOrphan.includes("{folder}") && text.tdSkipped.includes("{names}"), language);
+  }
+  assert.deepEqual([...tidySkipped("skipped-loaded:Now Playing Plus|Old")], ["Now Playing Plus", "Old"]);
+  assert.deepEqual([...tidySkipped("partial:Now Playing Plus")], ["Now Playing Plus"]);
+  assert.deepEqual([...tidySkipped("moved")], []);
+  assert.deepEqual([...tidySkipped("weird:x")], []);
+  assert.deepEqual([...loadedPluginNames({ plugins: [{ name: "Awesome Mix" }, { name: " Forge " }, {}, { name: 5 }] })], ["Awesome Mix", "Forge"]);
+  assert.deepEqual([...loadedPluginNames(undefined)], []);
+  const source = readFileSync(new URL("../src/HealthSection.tsx", import.meta.url), "utf8");
+  assert.match(source, /"core_health_action", action\.id, deckyLoadedPlugins\(\)/, "the move carries the plugins Decky has loaded");
+  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
+  assert.match(main, /async def core_health_action\(self, action, loaded=None\)/);
+  assert.match(main, /path \+= _plugin_tidy_loaded_query\(loaded\)/);
+});

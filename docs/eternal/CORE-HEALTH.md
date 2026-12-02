@@ -120,16 +120,29 @@ row reads `%USERPROFILE%\homebrew\plugins` (each folder's `plugin.json` name, an
   or with the same plugin name as one;
 - **an older folder of a fork**: `Now Playing Plus` beside `Awesome Mix`, `romm-dock` (with the fork's `-win.` version)
   beside `The Collector`;
-- **an upstream plugin a fork replaces**: `Now Playing` beside `Awesome Mix`, an upstream `RomM-Dock` beside `The Collector`.
+- **an upstream plugin a fork replaces**: `Now Playing` beside `Awesome Mix`, an upstream `RomM-Dock` beside `The Collector`;
+- **not a plugin** (3.3.18, Vonn: "should be cleaned up"): a folder with no `plugin.json` at all, which Decky never
+  loads. On Vonn's PC: `yes`, holding only `ytmusic_service.py` and a `vendor\` tree (22 MB, a stray copy of the music
+  plugin's backend). Never a fork's folder (its markers name it), Core's own folders, or a hidden one (`.git`).
 
-Never flagged or moved: a fork's current folder (the one named after the fork, or its only install, or the only one whose
+Each folder is listed with its reason and its size on disk (links and junctions not followed).
+
+Never flagged or moved: an installed plugin with a valid `plugin.json` that is not a stale fork copy, a fork's current folder (the one named after the fork, or its only install, or the only one whose
 plugin name is the fork's name) and Core's own plugin. A fork with two folders and no clear current one is left alone.
 
 The row offers *Move stale plugins away*. Steam's confirmation dialog lists every folder first; only *Move* runs it. The
-agent then moves exactly that list (the button carries a token of it; if the folders changed since, nothing moves) to
-`%USERPROFILE%\homebrew\plugins-removed\<yyyyMMdd-HHmmss>\`. It is a rename on the same drive: nothing is deleted, and
-moving a folder back undoes it. A folder Decky still holds open stays where it is and the log says so; restart Gaming
-Mode and press again. Restart Gaming Mode after a move so Decky reloads its plugin list.
+agent then moves exactly that list (the button carries a token of it; if the folders changed since, nothing moves), each
+folder to `%USERPROFILE%\homebrew\plugins-removed\<folder>-<yyyyMMdd-HHmmss>` (3.3.18; `-2`, `-3`... when that name is
+taken). It is a rename on the same drive: nothing is deleted, and moving a folder back undoes it.
+
+Decky must not be running what is moved (3.3.18): Quick Access sends the names of the plugins Decky has loaded (Decky's
+own state), and a folder whose `plugin.json` name is among them stays where it is; the result line names it ("Not moved
+while Decky runs them: ... Turn them off in Decky's settings, then try again"). An orphan has no plugin.json, so Decky
+never runs it. A folder Decky still holds open some other way stays where it is too and the log says so. Restart Gaming
+Mode after a move so Decky reloads its plugin list. 3.3.18 also reads a `plugin.json` saved with a UTF-8 byte order mark
+(it was read as nameless). Emptying plugins-removed is not offered yet; when it is, it deletes only after a second
+confirmation.
 
 Code: `GamingModeAgent/GamingMode.Services/PluginTidy.cs` (tested with real folders in `Source/CoreHealth.Tests`),
-`src/healthReport.ts` and `src/HealthSection.tsx` (`tests/coreHealthSection.test.mjs`).
+`src/healthReport.ts` and `src/HealthSection.tsx` (`tests/coreHealthSection.test.mjs`), main.py's relay of the loaded
+names (`tests/test_plugin_tidy_relay.py`).

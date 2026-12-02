@@ -195,6 +195,19 @@ _EMULATOR_ACTION = r"game-exit-now|paddles-setup|emu-(?:fix|hotkeys|update)-[a-z
 _PLUGIN_TIDY_ACTION = r"plugins-tidy-[0-9a-f]{8}"
 
 
+def _plugin_tidy_loaded_query(loaded):
+    """The loaded plugins' names as "&loaded=..." parameters: strings only, printable, at most 120 characters, 100 names."""
+    names = []
+    for name in loaded if isinstance(loaded, (list, tuple)) else []:
+        if isinstance(name, str):
+            text = re.sub(r"[\x00-\x1f\x7f]", "", name).strip()
+            if text and len(text) <= 120 and text not in names:
+                names.append(text)
+        if len(names) >= 100:
+            break
+    return "".join("&loaded=" + urllib.parse.quote(name, safe="") for name in names)
+
+
 # Eternal Core: the user's own icon set for Core UI's Library tabs and collection tiles (docs/eternal/CORE-UI.md,
 # "Your own icons"). Read from %APPDATA%\GamingMode\icons\map.json; never shipped with Core. Answers image data URLs
 # by tab title, collection name and Core icon key. Only plain file names inside that folder are read (no paths), only
@@ -885,10 +898,14 @@ class Plugin(QuickSettingsPlugin):
 
     # Console guards (src/HealthSection.tsx, agent MarkIIIHost.Console.cs): the one-button fixes and the "save as
     # normal" actions. A display restore can take a few seconds while Windows re-applies the mode.
-    async def core_health_action(self, action):
+    async def core_health_action(self, action, loaded=None):
         if action not in _HEALTH_ACTIONS and not (isinstance(action, str) and (re.fullmatch(_EMULATOR_ACTION, action) or re.fullmatch(_PLUGIN_TIDY_ACTION, action))):
             return {}
-        return await asyncio.to_thread(self._agent_local, "POST", "/health/action?id=" + action, timeout=20, maximum=131072)
+        path = "/health/action?id=" + action
+        # 3.3.18: moving stale plugin folders: the plugins Decky has loaded (names) go with it; the agent skips their folders.
+        if re.fullmatch(_PLUGIN_TIDY_ACTION, action):
+            path += _plugin_tidy_loaded_query(loaded)
+        return await asyncio.to_thread(self._agent_local, "POST", path, timeout=60, maximum=131072)
 
     # 3.3.5 (src/EmulatorSection.tsx, src/gameExit.ts; agent MarkIIIHost.Emulators.cs): the hotkey table, the store-launcher
     # switches, Steam's app lifetime and Exit Game. Titles are trimmed to 64 printable characters.

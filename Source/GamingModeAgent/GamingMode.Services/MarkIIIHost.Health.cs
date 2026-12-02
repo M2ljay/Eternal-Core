@@ -195,17 +195,22 @@ internal sealed partial class MarkIIIHost
 
 	private HealthRow? PluginTidyRow()
 	{
-		try { return PluginTidyPolicy.Row(PluginTidyPolicy.Find(PluginTidyPolicy.Read(DeckyPluginsFolder(), PluginForkProtection.Forks), PluginForkProtection.Forks)); }
+		string plugins = DeckyPluginsFolder();
+		try { return PluginTidyPolicy.Row(PluginTidyPolicy.Find(PluginTidyPolicy.Read(plugins, PluginForkProtection.Forks), PluginForkProtection.Forks), folder => PluginTidyPolicy.FolderSize(Path.Combine(plugins, folder))); }
 		catch (Exception error) { _logger.Error("Core Health: the plugins folder could not be read; no plugin row this round.", error); return null; }
 	}
 
 	// Runs only from Quick Access after the user confirmed the list (HealthSection.tsx); the id carries its token.
-	private (bool Ok, string Result) RunPluginTidy(string id)
+	// 3.3.18: `loaded` are the plugins Decky has loaded (Quick Access sends their names); their folders are skipped. The
+	// answer names the skipped folders ("skipped-loaded:<a>|<b>", or "partial:...") so Quick Access can say which.
+	private (bool Ok, string Result) RunPluginTidy(string id, IReadOnlyCollection<string>? loaded = null)
 	{
-		PluginTidyMove move = PluginTidyPolicy.Move(DeckyPluginsFolder(), id, PluginForkProtection.Forks, DateTimeOffset.Now);
-		_logger.Info($"Core Health: stale or duplicate plugins: {move.Result}; moved {(move.Moved.Count == 0 ? "nothing" : string.Join(", ", move.Moved))}"
-			+ (move.Destination is null ? "" : $" to {move.Destination}") + (move.Failed.Count == 0 ? "." : $"; could not move {string.Join(", ", move.Failed)} (in use? restart Decky and try again)."));
-		return (move.Result == "moved", move.Result);
+		PluginTidyMove move = PluginTidyPolicy.Move(DeckyPluginsFolder(), id, PluginForkProtection.Forks, DateTimeOffset.Now, loaded);
+		_logger.Info($"Core Health: stale or duplicate plugins: {move.Result}; moved {(move.Moved.Count == 0 ? "nothing" : string.Join(", ", move.Targets))}"
+			+ (move.Skipped.Count == 0 ? "" : $"; skipped {string.Join(", ", move.Skipped)} (Decky has them loaded)")
+			+ (move.Failed.Count == 0 ? "." : $"; could not move {string.Join(", ", move.Failed)} (in use? restart Decky and try again)."));
+		string result = move.Skipped.Count > 0 ? move.Result + ":" + string.Join("|", move.Skipped) : move.Result;
+		return (move.Result == "moved", result);
 	}
 
 	private object HealthView(HealthReport report)

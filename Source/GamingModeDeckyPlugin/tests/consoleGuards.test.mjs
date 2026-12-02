@@ -119,7 +119,7 @@ test("the section calls the backend, which forwards only the agent's actions", (
   const agent = readFileSync(new URL("../../GamingModeAgent/GamingMode.Services/ConsoleGuards.cs", import.meta.url), "utf8");
   const csharp = agent.match(/internal static readonly string\[\] Actions = \{([^}]*)\}/)[1].match(/"([a-z-]+)"/g).map(text => text.slice(1, -1));
   assert.deepEqual(python, csharp, "main.py forwards exactly the agent's actions");
-  assert.match(main, /async def core_health_action\(self, action\):\s+if action not in _HEALTH_ACTIONS and not \(isinstance\(action, str\) and \(re\.fullmatch\(_EMULATOR_ACTION, action\) or re\.fullmatch\(_PLUGIN_TIDY_ACTION, action\)\)\):\s+return \{\}/);
+  assert.match(main, /async def core_health_action\(self, action(?:, loaded=None)?\):\s+if action not in _HEALTH_ACTIONS and not \(isinstance\(action, str\) and \(re\.fullmatch\(_EMULATOR_ACTION, action\) or re\.fullmatch\(_PLUGIN_TIDY_ACTION, action\)\)\):\s+return \{\}/);
   assert.match(main, /_PLUGIN_TIDY_ACTION = r"plugins-tidy-\[0-9a-f\]\{8\}"/, "3.3.12: only a tokened plugin tidy id is forwarded");
   const bundled = readFileSync(new URL("../../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/main.py", import.meta.url), "utf8");
   assert.equal(bundled, main, "the bundled main.py matches");
