@@ -6,7 +6,7 @@
 //
 // Pure on purpose (no imports): tests/coreUi.test.mjs checks the swap with and without the plugin.
 
-export type CoreMenuEntry = { id: string; label: string; route: string; order: number; hide?: (item: any, items?: any[]) => boolean };
+export type CoreMenuEntry = { id: string; label: string; route: string; order: number; hide?: (item: any, items?: any[]) => boolean; after?: (item: any) => boolean };
 
 export const AWESOME_MIX_PLUGIN = "Awesome Mix";
 // Registered by Awesome Mix itself (Eternal-Mix src/index.tsx, YOUTUBE_MUSIC_BIG_PICTURE_ROUTE).
@@ -34,8 +34,25 @@ export function awesomeMixInstalled(state: DeckyPublicState): boolean {
 }
 
 // `coreUi`: Core UI is on, so Steam's Friends & Chat entry is left out (HIDE_FRIENDS_ENTRY, below).
-export function coreSteamMenuEntries(state: DeckyPublicState, coreUi = false): CoreMenuEntry[] {
-  return [...(awesomeMixInstalled(state) ? [AWESOME_MIX_ENTRY] : []), ...(coreUi ? [HIDE_FRIENDS_ENTRY] : [])];
+// `game` (3.3.17): a game is running, so "Walkthrough on YouTube" sits right under its row (walkthroughMenuEntry).
+export function coreSteamMenuEntries(state: DeckyPublicState, coreUi = false, game?: RunningGame): CoreMenuEntry[] {
+  const walkthrough = game ? walkthroughMenuEntry(game) : undefined;
+  return [...(awesomeMixInstalled(state) ? [AWESOME_MIX_ENTRY] : []), ...(walkthrough ? [walkthrough] : []), ...(coreUi ? [HIDE_FRIENDS_ENTRY] : [])];
+}
+
+// 3.3.17 (Vonn's decision): "Walkthrough on YouTube" in Steam's in-game menu. Steam's Guides page cannot hold a button
+// the controller reaches, so the entry is a Steam menu row of its own, right under the running game's row (the row that
+// opens the game's Guides, Achievements and controls; Steam keys it by the game's app id). It exists only while a game
+// runs. Its route is never a page: coreWalkthroughMenu.ts sees the navigation in whichever window made it (Big Picture's
+// or the game overlay's, whose router Decky's routes do not reach), opens the YouTube search and steps back.
+export const WALKTHROUGH_MENU_ROUTE = "/core/walkthrough";
+export type RunningGame = { appId: number; label: string };
+export function walkthroughMenuEntry(game: RunningGame): CoreMenuEntry | undefined {
+  const appId = Number(game?.appId);
+  const label = String(game?.label ?? "").trim();
+  if (!Number.isInteger(appId) || appId <= 0 || !label) return undefined;
+  const key = String(appId);
+  return { id: `core-walkthrough-${key}`, label, route: WALKTHROUGH_MENU_ROUTE, order: 16, after: (item: any) => String(item?.key ?? "") === key };
 }
 
 // 3.3.11: Steam's "Friends & Chat" entry is hidden from the Steam menu while Core UI is on. The entry is left out of

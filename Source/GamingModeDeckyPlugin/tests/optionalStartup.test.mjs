@@ -69,7 +69,7 @@ function fixture(failing, runtime = {}) {
     // 3.3.15: the Settings update line and the toast filter.
     './coreSteamSettingsGuard':{setCoreUpdateLine:noop},
     './coreToastFilter':{installToastFilter:()=>noop},
-    './coreGuides':{installGuidesWalkthrough:()=>noop},
+    './coreGuides':{installGuidesWalkthrough:()=>noop,installWalkthroughMenu:()=>noop},
     './coreStoreTheme':{installStoreThemeSync:()=>noop},
     './jarvisRuntime':{createJarvisRuntime:()=>({press:noop,release:noop,cancel:async()=>{},subscribe:()=>noop,snapshot:()=>({listening:null,working:false})})},
     './JarvisSection':{JarvisSection:noop,JarvisPage:noop,JarvisTab:noop,JarvisOrbIcon:noop,setJarvisRuntime:noop,setJarvisPresence:noop,JARVIS_ROUTE:'/core-jarvis'},
@@ -78,7 +78,7 @@ function fixture(failing, runtime = {}) {
     // 3.3.5: the game exit watch (Steam's app lifetime and Exit Game) is an optional integration like the others.
     './gameExit':{installGameExitWatch:install('game exit watch')},
     './ControlsSection':{ControlsSection:noop},
-    './coreUi':{installCoreUi:install('core ui')},
+    './coreUi':{installCoreUi:install('core ui'),popupDocuments:()=>()=>[],steamUiDocuments:()=>[]},
     // 3.3.12 (second pass): Core's parts of the game view are an optional integration like the others.
     './coreGamePage':{installCoreGamePage:install('game view')},
     // Core UI 3.3.3: the Library icons, plugin logos and Core Home's icons are set up inside the same hook.

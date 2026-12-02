@@ -1,5 +1,6 @@
 import { DFL, SP_REACT as React, routerHook } from "./decky";
 import { openWalkthrough } from "./coreGamePage";
+import { runningGame, walkthroughGameName, watchWalkthroughHistory } from "./coreWalkthroughMenu";
 
 // Eternal Core 3.3.15 (in-game review I4; 3.3.13 item 24, owed): a "Walkthrough on YouTube" button on a game's Guides
 // page. Steam's Guides page is patched through its route (Decky's routerHook.addPatch); the page itself is left as it
@@ -60,4 +61,28 @@ export function installGuidesWalkthrough(locale: () => string): () => void {
     } catch { /* That route form is not patched. */ }
   }
   return () => { for (const [path, patch] of patches.splice(0)) { try { routerHook?.removePatch?.(path, patch); } catch { /* Gone. */ } } };
+}
+
+// 3.3.17: "Walkthrough on YouTube" in Steam's in-game menu (coreMenuEntries.ts walkthroughMenuEntry draws the row,
+// coreWalkthroughMenu.ts reads its navigation). Every second, each Steam window (Big Picture's, the game overlay's) gets
+// its history watched once; a navigation to the row's route opens the search for the running game, and only while one
+// runs. A non-Steam shortcut's name loses its platform suffix ("Persona 4 (PS2)" searches for "Persona 4").
+export const WALKTHROUGH_WATCH_MS = 1000;
+export function walkthroughSearchName(game: { appId: number; name: string } | undefined): string {
+  if (!game) return "";
+  return game.appId >= 0x80000000 ? walkthroughGameName(game.name) : game.name;
+}
+export function installWalkthroughMenu(documents: () => any[], host: any = globalThis): () => void {
+  const undo: Array<() => void> = [];
+  const open = () => { const name = walkthroughSearchName(runningGame(host)); if (name) openWalkthrough(name); };
+  const watch = () => {
+    let docs: any[] = [];
+    try { docs = documents() ?? []; } catch { docs = []; }
+    for (const doc of docs) {
+      try { const stop = watchWalkthroughHistory(doc?.defaultView, open); if (stop) undo.push(stop); } catch { /* Next window. */ }
+    }
+  };
+  watch();
+  const timer = setInterval(watch, WALKTHROUGH_WATCH_MS);
+  return () => { clearInterval(timer); for (const stop of undo.splice(0)) { try { stop(); } catch { /* Gone. */ } } };
 }

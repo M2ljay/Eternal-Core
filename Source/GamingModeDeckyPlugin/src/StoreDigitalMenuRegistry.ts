@@ -11,7 +11,9 @@ import { coreNote } from "./coreNotes";
 // the shared `entries` map. Discord's copy of this registry (Eternal-Assemble, implementation "decky-patch-v1") does not
 // know `hide`: when it owned the menu it drew the hiding entry as an item with no label and no icon (the blank row at
 // position 3, right after Library) and left Friends & Chat in. Older implementations only ever read `entries`.
-type Entry = { id: string; label: string; route: string; icon: any; order: number; onSecondary?: () => void; hide?: (item: any, items?: any[]) => boolean };
+// `after` (Eternal Core 3.3.17): the entry goes right after the native item it matches (the running game's row) instead
+// of at the shared position; with no match it is left out. Copies that do not know `after` draw it at the position.
+type Entry = { id: string; label: string; route: string; icon: any; order: number; onSecondary?: () => void; hide?: (item: any, items?: any[]) => boolean; after?: (item: any) => boolean };
 type State = { entries: Map<string, Entry>; dispose?: () => void; timer?: any; revision?: number;
   implementation?: number | string; current?: () => boolean; sequence?: number; listeners?: Set<() => void>; unobserveEntries?: () => void;
   hiders?: Map<string, Entry> };
@@ -129,17 +131,23 @@ function install(s: State): boolean {
         const template = clean.find(isItem);
         if (!template) return items;
         const entries = all.filter(entry => typeof entry.hide !== "function").sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+        const anchored = entries.filter(entry => typeof entry.after === "function"), placed = entries.filter(entry => typeof entry.after !== "function");
         let position = 3;
         try { position = Number(localStorage.getItem("STEAMCORD_MENU_POSITION") || 3); } catch {}
         if (!Number.isFinite(position) || position < 1 || position > 9) position = 3;
         const indexes = clean.flatMap((item: any, index: number) => isItem(item) ? [index] : []);
         const index = position === 9 ? indexes[indexes.length - 1] + 1 : (indexes[position - 1] ?? indexes[indexes.length - 1] + 1);
-        clean.splice(index, 0, ...entries.map(entry => createElement(template.type, {
+        const element = (entry: Entry) => createElement(template.type, {
           key: "necro-menu:" + entry.id, route: entry.route, label: entry.label,
           ...(template.props.onGamepadFocus ? { onGamepadFocus: template.props.onGamepadFocus } : { onFocus: template.props.onFocus }),
           ...(entry.onSecondary ? { onSecondaryActionDescription: "Change Position", onSecondaryButton: entry.onSecondary } : {}),
           ...(template.props.icon ? { icon: entry.icon } : { children: entry.icon }),
-        })));
+        });
+        clean.splice(index, 0, ...placed.map(element));
+        for (const entry of anchored.reverse()) {
+          const at = clean.findIndex((item: any) => { try { return !ownedItem(item) && !!entry.after!(item); } catch { return false; } });
+          if (at >= 0) clean.splice(at + 1, 0, element(entry));
+        }
         return clean;
       });
     };

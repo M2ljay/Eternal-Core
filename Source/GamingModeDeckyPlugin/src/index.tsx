@@ -51,7 +51,7 @@ import { UpdateNightCard } from "./UpdateNightCard";
 import { SteamUpdateCard, steamUpdateCopy, steamUpdateLine, type SteamUpdateState } from "./SteamUpdateCard";
 import { setCoreUpdateLine } from "./coreSteamSettingsGuard";
 import { installToastFilter } from "./coreToastFilter";
-import { installGuidesWalkthrough } from "./coreGuides";
+import { installGuidesWalkthrough, installWalkthroughMenu } from "./coreGuides";
 import { SteamChannelCard } from "./SteamChannelCard";
 import { HealthSection } from "./HealthSection";
 import { VoiceSection } from "./VoiceSection";
@@ -68,7 +68,7 @@ import { JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JARVIS_ROUTE, setJ
 import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_ID } from "./jarvisPresence";
 import { toggleCoreMenu } from "./coreMenuKey";
 import { jarvisRelease } from "./jarvisCombos";
-import { installCoreUi, steamUiDocuments } from "./coreUi";
+import { installCoreUi, popupDocuments, steamUiDocuments } from "./coreUi";
 import { installCoreGamePage } from "./coreGamePage";
 import { CoreCollectionPage } from "./coreCollectionPage";
 import { CORE_COLLECTION_ROUTE } from "./coreConsoles";
@@ -1313,6 +1313,9 @@ export default definePlugin(() => {
   // 3.3.11: the back buttons and trackpads in Steam's menus (coreMenuInput.ts), only outside games.
   // 3.3.15 (in-game review I4): a walkthrough button on Steam's Guides page (coreGuides.tsx).
   const stopGuidesWalkthrough = installOptionalHook("Guides walkthrough", () => installGuidesWalkthrough(() => currentLocale));
+  // 3.3.17: "Walkthrough on YouTube" in Steam's in-game menu: the row (StoreDigitalPortal.tsx, coreMenuEntries.ts) and
+  // its navigation in Big Picture's and the game overlay's windows (coreGuides.tsx installWalkthroughMenu).
+  const stopWalkthroughMenu = installOptionalHook("Walkthrough menu", () => { const popups = popupDocuments(); return installWalkthroughMenu(() => steamUiDocuments(window, (DFL as any).Router, popups), window); });
   // 3.3.15: the Store theme follows "Store theme" AND "Core UI" (coreStoreTheme.ts, main.py store_theme_set).
   const stopStoreTheme = installOptionalHook("Store theme", () => installStoreThemeSync(storeThemeSetting, coreUiSetting, on => controlCall<[boolean], unknown>("store_theme_set", on)));
   // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
@@ -1581,7 +1584,7 @@ export default definePlugin(() => {
       const cleanups = [
         stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary,
         stopUpdateNotice,
-        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopGuidesWalkthrough, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
         uninstallCircles, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,

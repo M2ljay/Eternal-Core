@@ -159,7 +159,7 @@ test("Steam menu: Friends & Chat is left out by its route or key, never its labe
   const registry = source("StoreDigitalMenuRegistry.ts");
   assert.match(registry, /const clean = items\.filter\(\(item: any\) => !ownedItem\(item\) && !hidden\(item\)\);/, "left out before React renders: no gap in focus");
   assert.match(registry, /const entries = all\.filter\(entry => typeof entry\.hide !== "function"\)/, "a hiding entry adds no item");
-  assert.match(source("StoreDigitalPortal.tsx"), /coreSteamMenuEntries\(state,coreUi\)/);
+  assert.match(source("StoreDigitalPortal.tsx"), /coreSteamMenuEntries\(state,coreUi,game\?/, "3.3.17: plus the running game for the walkthrough row");
 });
 
 test("the Steam menu and Quick Access reach the top edge: their placeholders lose the top bar's inset, never the footer band (3.3.12)", () => {
