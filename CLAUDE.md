@@ -41,6 +41,15 @@ Fork of Playhub v3.0.0 (`2f60fb0`). Fork docs: `docs/eternal/README.md`, `docs/e
   purpose. See ARCHITECTURE-NOTES §2 before changing them. The image URL allowlist in
   `quick_settings/history_remote.py` is pinned to the upstream repository.
 
+## Core guide
+
+- Every change to Core and its plugins is added to, removed from and checked against Vonn's Core guide doc:
+  https://claude.ai/artifact/Q6w78YYgFnymGnusYfK8dX (vision, the seven-rule design brief, close-out, Mark IV work,
+  plugins, decisions). Agents can't open it; the coordinating session passes the relevant rules into each task.
+- Mark IV (3.4.x) is about form: a first-party console experience, not a DIY project. No visible plumbing (Decky,
+  Playhub, CSS Loader, plugin folder names, Windows windows, raw errors); one design language across plugins; one
+  motion and sound system; settings in one place; graceful, branded failure.
+
 ## Conventions
 
 - Keep the original copyright, the SPDX headers and the "Andrea Sgarro (LoZazaMastro)" credits. The user-visible
