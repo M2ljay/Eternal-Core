@@ -23,6 +23,7 @@ import { coreQamCopy } from "./coreQamLocale";
 import { menuInputSetting } from "./coreMenuInput";
 import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { CoreUiSection } from "./CoreUiSection";
+import { UiTourRow } from "./CoreUiTour";
 import { useStoreDownloadsRunning } from "./storeDownloadMenu";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
@@ -272,6 +273,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             <DialogButton className="ph-settings-action" onClick={() => replayPlayhubOnboarding()}>
               <TbRestore /> {getOnboardingExtraCopy(locale).replay}
             </DialogButton>
+            {/* UI Tour (CoreUiTour.tsx): walks Core's pages and saves a screenshot and snapshot of each. */}
+            {!showcasing && <UiTourRow locale={locale} />}
           </>, "home")}
         </>} />
     </Focusable></ScrollPanel>

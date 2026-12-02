@@ -1257,7 +1257,8 @@ export default definePlugin(() => {
       write: json => controlCall<[string], any>("save_core_ui_snapshot", json),
       log: message => console.info(message),
     });
-    setCoreUiSnapshotControl({ saveNow: () => probe.saveNow(steamUiDocuments(window, (DFL as any).Router)) });
+    setCoreUiSnapshotControl({ saveNow: () => probe.saveNow(steamUiDocuments(window, (DFL as any).Router)),
+      captureNow: reason => probe.captureNow(steamUiDocuments(window, (DFL as any).Router), reason) });
     const stopLook = installCoreUi({ ui: DFL, decorate: library.decorate, undecorate: library.undecorate, probe, onRuntime: value => { runtime = value; }, orb: {
     state: () => {
       const live = jarvisLive?.snapshot();

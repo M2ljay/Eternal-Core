@@ -1,0 +1,509 @@
+// Eternal Core: the UI Tour (docs/eternal/CORE-UI.md, "UI Tour"). Quick Access > Core > System > Run UI Tour walks
+// Core's pages on its own, saves a Core UI snapshot (JSON) and the agent's screenshot (PNG) of each into one folder per
+// run (%APPDATA%\GamingMode\diagnostics\ui-tour-<version>-<stamp>, quick_settings/ui_tour.py), then compares every page
+// with the previous run and marks it Unchanged, Changed, New or Failed.
+//
+// Safety, by construction:
+// - The tour only navigates (Steam's Navigation calls and routes) and opens menus. The one way it touches an element is
+//   `safeActivate`, which clicks a tab or a section header only after `guardActivation` passed it: never a control
+//   whose words or classes say Play, Install, Uninstall, Buy, Delete or any other action (ACTION_WORDS,
+//   ACTION_CLASSES), never an input, a link or a form element.
+// - Store pages only on the store allowlist's home and app pages (storeUrlAllowed): never cart, checkout, login,
+//   account, wallet or gift pages.
+// - While it runs every controller button is swallowed (no stray A on a Play button); B cancels. Cancelling still saves
+//   what was captured, and the user's starting page is restored either way.
+//
+// Pure apart from TourDeps: tests/coreUiTour.test.mjs drives the planner, the settle logic, the guard and the whole run
+// with fakes. The Steam wiring is CoreUiTour.tsx.
+
+export const CORE_QAM_TAB = 0x50484B;
+export const JARVIS_QAM_TAB = 0x4A5256;
+export const DECKY_QAM_TAB = 999;
+
+// ---- Page keys ----
+
+export const KEY_MAX = 48;
+// A page key: lower case ASCII letters and digits with single dashes (accents stripped first); `fallback` when nothing
+// is left (a label in another script).
+export function tourKey(text: unknown, fallback = "page"): string {
+  let value = String(text ?? "");
+  try { value = value.normalize("NFKD").replace(/[̀-ͯ]/g, ""); } catch { /* Older engines: as it is. */ }
+  value = value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  value = value.slice(0, KEY_MAX).replace(/-+$/, "");
+  return value || fallback;
+}
+export const validKey = (key: unknown) => typeof key === "string" && key.length > 0 && key.length <= KEY_MAX && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key);
+// Keys are unique within a run: a second "home-favorites" becomes "home-favorites-2".
+export function uniqueKey(key: string, taken: Set<string>): string {
+  let out = key, n = 2;
+  while (taken.has(out)) { const suffix = `-${n++}`; out = key.slice(0, KEY_MAX - suffix.length).replace(/-+$/, "") + suffix; }
+  taken.add(out);
+  return out;
+}
+export function prefixed(prefix: string, label: unknown, index: number): string {
+  return tourKey(`${prefix}-${tourKey(label, `tab-${index + 1}`)}`);
+}
+
+// ---- The fixed fallback list (the order a tour visits Core in) ----
+
+export type PageGroup = "home" | "library" | "game-steam" | "game-rom" | "media" | "downloads" | "settings" | "search" | "store" | "steam-menu" | "power-menu" | "qam" | "toast";
+export const TOUR_GROUPS: PageGroup[] = ["home", "library", "game-steam", "game-rom", "media", "downloads", "settings", "search", "store", "steam-menu", "power-menu", "qam", "toast"];
+// Used where the live UI cannot be read (no tab row found, an API missing): the pages a tour expects there.
+export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
+  home: ["home-favorites", "home-achievements", "home-club", "home-consoles"],
+  library: ["library"],
+  "game-steam": ["game-steam"],
+  "game-rom": ["game-rom"],
+  media: ["media"],
+  downloads: ["downloads"],
+  settings: ["settings"],
+  search: ["search", "search-focused"],
+  store: ["store-front", "store-app"],
+  "steam-menu": ["steam-menu"],
+  "power-menu": ["power-menu"],
+  qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-decky", "qam-core", "qam-core-look", "qam-jarvis"],
+  toast: ["toast"],
+};
+// Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
+export const QAM_TAB_NAMES: Record<number, string> = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
+  6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
+export const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
+
+export type TabInfo = { label: string; selected: boolean; element: any };
+// The tabs of one page as the tour visits them: the live tabs when found (each keyed by its label), else the fallback
+// names, each marked `missing` so the run says which expected tab was not on screen.
+export type PlannedTab = { key: string; title: string; index: number; element?: any; missing?: boolean };
+export function planTabs(prefix: string, live: TabInfo[], fallback: Array<{ key: string; title: string }>): PlannedTab[] {
+  const taken = new Set<string>();
+  if (live.length) return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.label, index), taken), title: tab.label || `${prefix} ${index + 1}`, index, element: tab.element }));
+  return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true }));
+}
+
+// ---- Safety: what the tour may activate ----
+
+// Words of a control the tour must never press, in Steam's English UI and the eleven other languages Core speaks are not
+// needed: the guard reads classes and roles too, and a tour only ever activates tabs and section headers.
+export const ACTION_WORDS = /\b(play|resume|launch|start|stream|install|uninstall|reinstall|update|download|buy|purchase|add to cart|cart|checkout|pay|wallet|gift|redeem|delete|remove|erase|uninstall|verify|move|backup|restore|reset|repair|sign ?in|log ?in|sign ?out|log ?out|account|exit|quit|close game|restart|shut ?down|turn off|sleep|suspend|switch to desktop|desktop mode|send|accept|decline|confirm|apply|save|subscribe|follow|report|block)\b/i;
+export const ACTION_CLASSES = /(play|launch|install|uninstall|purchase|buy|cart|checkout|delete|remove|stream|download|update|power|suspend|shutdown|restart)/i;
+const NEVER_TAGS = new Set(["input", "textarea", "select", "option", "form", "a", "iframe", "video", "audio"]);
+
+export type GuardVerdict = { ok: true } | { ok: false; reason: string };
+function words(element: any): string {
+  const parts: string[] = [];
+  for (const name of ["aria-label", "title", "data-tooltip", "value"]) { try { const value = element?.getAttribute?.(name); if (value) parts.push(String(value)); } catch { /* Next. */ } }
+  try { parts.push(String(element?.textContent ?? "").slice(0, 80)); } catch { /* No text. */ }
+  return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+function classText(element: any): string {
+  try { const c = element?.className; return String(c?.baseVal ?? c ?? ""); } catch { return ""; }
+}
+// Answers whether the tour may click `element` (a tab or a section header the caller found). Refused: nothing, a
+// detached element, an input / link / form element, a disabled control, anything whose words or classes (its own or
+// its nearest ancestors') name an action, and anything holding a button-like descendant that does.
+export function guardActivation(element: any): GuardVerdict {
+  if (!element || typeof element !== "object") return { ok: false, reason: "nothing to activate" };
+  try { if (element.isConnected === false) return { ok: false, reason: "not on screen" }; } catch { /* Fake elements. */ }
+  const tag = String(element.tagName ?? "").toLowerCase();
+  if (NEVER_TAGS.has(tag)) return { ok: false, reason: `never a ${tag}` };
+  try { if (element.disabled === true || element.getAttribute?.("aria-disabled") === "true") return { ok: false, reason: "disabled" }; } catch { /* Next. */ }
+  const text = words(element);
+  if (ACTION_WORDS.test(text)) return { ok: false, reason: `action words: ${text.slice(0, 40)}` };
+  let node = element, depth = 0;
+  while (node && depth < 3) {
+    if (ACTION_CLASSES.test(classText(node))) return { ok: false, reason: `action class: ${classText(node).slice(0, 40)}` };
+    node = node.parentElement; depth++;
+  }
+  try {
+    for (const inner of Array.from(element.querySelectorAll?.("button,[role=button],.DialogButton,input,a") ?? []).slice(0, 8) as any[])
+      if (ACTION_WORDS.test(words(inner)) || ACTION_CLASSES.test(classText(inner))) return { ok: false, reason: "holds an action control" };
+  } catch { /* Fake elements. */ }
+  return { ok: true };
+}
+// The only way the tour touches an element.
+export function safeActivate(element: any): GuardVerdict {
+  const verdict = guardActivation(element);
+  if (!verdict.ok) return verdict;
+  try { element.click(); return { ok: true }; } catch (error) { return { ok: false, reason: `click failed: ${String((error as any)?.message ?? error).slice(0, 60)}` }; }
+}
+
+// The store pages a tour may open: the front page and an app page on Steam's own store host, nothing else.
+const STORE_HOST = "store.steampowered.com";
+export function storeUrlAllowed(url: unknown): boolean {
+  let parsed: URL;
+  try { parsed = new URL(String(url ?? "")); } catch { return false; }
+  if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== STORE_HOST || parsed.port || parsed.username || parsed.password || parsed.search || parsed.hash) return false;
+  const path = parsed.pathname.toLowerCase();
+  if (/\/\/|\.\.|%2f|%5c|\\/.test(path)) return false;
+  return path === "/" || /^\/app\/\d{1,10}\/?$/.test(path);
+}
+export const STORE_FRONT_URL = "https://store.steampowered.com/";
+export const storeAppUrl = (appid: number) => `https://store.steampowered.com/app/${Math.floor(appid)}/`;
+
+// ---- Settle: when a page is ready to capture ----
+
+export type SettleSample = { reached: boolean; pendingImages: number; animations: number; nodes: number };
+export type SettleOptions = { timeoutMs: number; quietMs: number; minMs: number; pollMs: number };
+export const SETTLE_DEFAULT: SettleOptions = { timeoutMs: 10_000, quietMs: 700, minMs: 600, pollMs: 150 };
+export const SETTLE_SLOW: SettleOptions = { timeoutMs: 15_000, quietMs: 900, minMs: 1200, pollMs: 200 };
+// The store's page lives in another process: its images and animations are out of reach, so a longer minimum stands in.
+export const SETTLE_STORE: SettleOptions = { timeoutMs: 20_000, quietMs: 1500, minMs: 5000, pollMs: 250 };
+export const SETTLE_MENU: SettleOptions = { timeoutMs: 6_000, quietMs: 500, minMs: 500, pollMs: 100 };
+
+export type SettleVerdict = { state: "wait" } | { state: "settled"; waitedMs: number } | { state: "timeout"; waitedMs: number; reason: string };
+// A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
+// finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
+// names what was still missing.
+export function createSettle(options: SettleOptions, startedAt: number) {
+  let stableSince: number | undefined, lastNodes = -1, last: SettleSample | undefined;
+  return {
+    push(sample: SettleSample, now: number): SettleVerdict {
+      last = sample;
+      const waited = Math.max(0, now - startedAt);
+      // Quiet counts from the first sample the page was reached in: a count that held while the route was elsewhere
+      // says nothing about the page.
+      if (!sample.reached) stableSince = undefined;
+      else if (stableSince === undefined || sample.nodes !== lastNodes) stableSince = now;
+      lastNodes = sample.nodes;
+      const quiet = stableSince !== undefined && now - stableSince >= options.quietMs;
+      if (sample.reached && sample.pendingImages <= 0 && sample.animations <= 0 && quiet && waited >= options.minMs) return { state: "settled", waitedMs: waited };
+      if (waited >= options.timeoutMs) return { state: "timeout", waitedMs: waited, reason: settleReason(last) };
+      return { state: "wait" };
+    },
+  };
+}
+export function settleReason(sample: SettleSample | undefined): string {
+  if (!sample || !sample.reached) return "timeout: page not reached";
+  if (sample.pendingImages > 0) return `timeout: ${sample.pendingImages} image(s) still loading`;
+  if (sample.animations > 0) return `timeout: ${sample.animations} animation(s) still running`;
+  return "timeout: page still changing";
+}
+export type Clock = { now: () => number; wait: (ms: number) => Promise<void> };
+export async function waitForSettle(sample: () => SettleSample, options: SettleOptions, clock: Clock, cancelled: () => boolean = () => false): Promise<{ ok: boolean; reason?: string; waitedMs: number; cancelled?: boolean }> {
+  const started = clock.now();
+  const judge = createSettle(options, started);
+  for (;;) {
+    if (cancelled()) return { ok: false, reason: "cancelled", waitedMs: clock.now() - started, cancelled: true };
+    let current: SettleSample;
+    try { current = sample(); } catch { current = { reached: false, pendingImages: 0, animations: 0, nodes: -1 }; }
+    const verdict = judge.push(current, clock.now());
+    if (verdict.state === "settled") return { ok: true, waitedMs: verdict.waitedMs };
+    if (verdict.state === "timeout") return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs };
+    await clock.wait(options.pollMs);
+  }
+}
+
+// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test).
+export function domSample(docs: any[], reached: boolean): SettleSample {
+  let pendingImages = 0, animations = 0, nodes = 0;
+  for (const doc of docs.slice(0, 48)) {
+    try { nodes += Number(doc.getElementsByTagName?.("*")?.length ?? 0); } catch { /* Closed. */ }
+    try {
+      const images = Array.from(doc.images ?? doc.getElementsByTagName?.("img") ?? []).slice(0, 2000) as any[];
+      for (const image of images) {
+        if (image.complete !== false) continue;
+        let shown = true;
+        try { const r = image.getBoundingClientRect(); shown = r.width > 0 && r.height > 0; } catch { shown = true; }
+        if (shown) pendingImages++;
+      }
+    } catch { /* No images. */ }
+    try {
+      for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400) as any[]) {
+        if (animation.playState !== "running") continue;
+        let end = Infinity;
+        try { end = Number(animation.effect?.getComputedTiming?.().endTime ?? Infinity); } catch { end = Infinity; }
+        // An endless animation (a pulse, a spinner that never ends) never settles: only finite ones count.
+        if (Number.isFinite(end)) animations++;
+      }
+    } catch { /* No animation API. */ }
+  }
+  return { reached, pendingImages, animations, nodes };
+}
+
+// ---- The run ----
+
+export type PageStatus = "unchanged" | "changed" | "new" | "failed";
+export type TourPageResult = { index?: number; key: string; title: string; route?: string; status: PageStatus; diffScore?: number | null; json?: string | null; png?: string | null; failure?: string | null };
+export type TourSummary = { ok: boolean; run?: string; folder?: string; previous?: string | null; cancelled?: boolean; counts?: Record<PageStatus, number>; pages?: TourPageResult[]; error?: string };
+
+export type Expect = { route?: RegExp; routeChanged?: string; sideMenu?: number; qamTab?: number; deckyPlugin?: string; homePage?: string; selected?: () => boolean; visible?: string[] };
+
+export type TourDeps = Clock & {
+  backend: {
+    start: () => Promise<{ ok?: boolean; run?: string; version?: string; folder?: string; error?: string } | undefined>;
+    page: (run: string, index: number, key: string, title: string, route: string, snapshot: string, failure: string | null) => Promise<{ ok?: boolean; error?: string } | undefined>;
+    finish: (run: string, cancelled: boolean) => Promise<TourSummary | undefined>;
+  };
+  steam: {
+    route: () => string;
+    navigate: (route: string) => void;
+    steamWeb?: (url: string) => void;
+    sideMenu: () => number;
+    qamTab: () => number | undefined;
+    openSteamMenu?: () => void;
+    openPowerMenu?: () => void;
+    openQam?: (tab?: number) => void;
+    closeMenus: () => void;
+    escape: () => void;
+    homePage?: () => string;
+    setHomePage?: (page: string) => void;
+    homeTabs?: () => Array<{ key: string; title: string }>;
+    deckyPlugins?: () => string[];
+    deckyActive?: () => string | undefined;
+    openDeckyPlugin?: (name: string) => void;
+    closeDeckyPlugin?: () => void;
+    steamGame?: () => number | undefined;
+    romGame?: () => number | undefined;
+    toast?: (body: string) => void;
+  };
+  dom: {
+    docs: () => any[];
+    // The tab rows the tour reads: "home", "library", "game", "qam".
+    tabs: (scope: "home" | "library" | "game" | "qam") => TabInfo[];
+    visible: (targets: string[]) => boolean;
+    lookHeader: () => { element: any; open: boolean } | undefined;
+    searchInput: () => any;
+  };
+  capture: (reason: string) => string;
+  overlay: { progress: (done: number, title: string) => void; hide: () => Promise<void>; show: () => void };
+  cancelled: () => boolean;
+  words: { toast: string; steamGame: string; romGame: string; pages?: Partial<typeof PAGE_TITLES> };
+  log?: (line: string) => void;
+};
+
+// The pages' own names (the results page shows them; CoreUiTour.tsx passes them in the user's language).
+export const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
+  searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" };
+
+type Step = { key: string | (() => string); title: string; enter: () => GuardVerdict | void; expect: Expect; settle?: SettleOptions; after?: () => void };
+
+// Runs one tour. Never throws: every step that cannot run is a Failed page with its reason, and the end (index,
+// prune, restore) always runs.
+export async function runTour(deps: TourDeps): Promise<TourSummary> {
+  const started = await deps.backend.start().catch(() => undefined);
+  if (!started?.ok || !started.run) return { ok: false, error: started?.error ?? "start_failed" };
+  const run = started.run;
+  const taken = new Set<string>();
+  const startRoute = safe(() => deps.steam.route(), "");
+  const startHome = safe(() => deps.steam.homePage?.(), undefined);
+  const startPlugin = safe(() => deps.steam.deckyActive?.(), undefined);
+  let index = 0;
+  const log = (line: string) => { try { deps.log?.(`[Core UI Tour] ${line}`); } catch { /* Quiet. */ } };
+  const t = { ...PAGE_TITLES, ...(deps.words.pages ?? {}) };
+
+  const reached = (expect: Expect): boolean => {
+    try {
+      if (expect.route && !expect.route.test(deps.steam.route())) return false;
+      if (expect.routeChanged !== undefined && deps.steam.route() === expect.routeChanged) return false;
+      if (expect.sideMenu !== undefined && deps.steam.sideMenu() !== expect.sideMenu) return false;
+      if (expect.qamTab !== undefined && deps.steam.qamTab() !== expect.qamTab) return false;
+      if (expect.deckyPlugin !== undefined && deps.steam.deckyActive?.() !== expect.deckyPlugin) return false;
+      if (expect.homePage !== undefined && deps.steam.homePage?.() !== expect.homePage) return false;
+      if (expect.selected && !expect.selected()) return false;
+      if (expect.visible && !deps.dom.visible(expect.visible)) return false;
+      return true;
+    } catch { return false; }
+  };
+
+  const record = async (wanted: string | (() => string), title: string, failure: string | null, capture: boolean) => {
+    const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
+    const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
+    index++;
+    let snapshot = "";
+    await deps.overlay.hide().catch(() => undefined);
+    try {
+      if (capture) { try { snapshot = deps.capture(`tour: ${finalKey}`); } catch (error) { failure = failure ?? `snapshot: ${String((error as any)?.message ?? error).slice(0, 80)}`; } }
+      const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure).catch(() => undefined);
+      if (!answer?.ok) log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
+    } finally { deps.overlay.show(); }
+    deps.overlay.progress(index, title);
+  };
+
+  const runStep = async (step: Step) => {
+    if (deps.cancelled()) return;
+    deps.overlay.progress(index, step.title);
+    let entered: GuardVerdict | void;
+    try { entered = step.enter(); } catch (error) { entered = { ok: false, reason: `could not open: ${String((error as any)?.message ?? error).slice(0, 60)}` }; }
+    if (entered && entered.ok === false) { await record(step.key, step.title, entered.reason, false); return; }
+    const settled = await waitForSettle(() => domSample(deps.dom.docs(), reached(step.expect)), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
+    if (settled.cancelled) { safe(() => step.after?.(), undefined); return; }
+    // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
+    // capture kept (the files say what was on screen).
+    const arrived = reached(step.expect);
+    await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived);
+    safe(() => step.after?.(), undefined);
+  };
+
+  const missing = async (key: string, title: string, why: string) => { if (!deps.cancelled()) await record(key, title, why, false); };
+  // A way between pages (back to Home after the store, Quick Access opened before its rail is read): waited for like
+  // a page, never recorded.
+  const move = async (enter: () => void, expect: Expect, settle: SettleOptions = SETTLE_MENU) => {
+    if (deps.cancelled()) return;
+    try { enter(); } catch { return; }
+    await waitForSettle(() => domSample(deps.dom.docs(), reached(expect)), settle, deps, deps.cancelled);
+  };
+  const navigate = (route: string) => (): GuardVerdict => { deps.steam.navigate(route); return { ok: true }; };
+  const tabSteps = async (scope: "home" | "library" | "game" | "qam", prefix: string, fallback: Array<{ key: string; title: string }>, expectBase: Expect, settle?: SettleOptions) => {
+    const plan = planTabs(prefix, safe(() => deps.dom.tabs(scope), []) ?? [], fallback);
+    for (const tab of plan) {
+      if (deps.cancelled()) return;
+      if (tab.missing) { await missing(tab.key, tab.title, "tab not found on screen"); continue; }
+      // The element is found again at the moment of the click (a tab row re-renders after each switch).
+      await runStep({ key: tab.key, title: tab.title, settle, enter: () => safeActivate((safe(() => deps.dom.tabs(scope), []) ?? [])[tab.index]?.element ?? tab.element),
+        expect: { ...expectBase, selected: () => (safe(() => deps.dom.tabs(scope), []) ?? [])[tab.index]?.selected === true } });
+    }
+  };
+
+  try {
+    // Home: each tab of screen two, then Consoles.
+    await runStep({ key: "home", title: t.home, enter: () => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/ } });
+    const homeFallback = (safe(() => deps.steam.homeTabs?.(), undefined) ?? []).map(tab => ({ key: prefixed("home", tab.key || tab.title, 0), title: tab.title }));
+    await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/ });
+    if (deps.steam.setHomePage) {
+      await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage!("consoles"); }, expect: { route: /^\/library\/home/, homePage: "consoles" },
+        after: () => deps.steam.setHomePage!("home") });
+    }
+
+    // The Library: every tab of its tab row (collections and console tabs included).
+    await runStep({ key: "library", title: t.library, enter: navigate("/library"), expect: { route: /^\/library(?!\/home|\/app)/ } });
+    await tabSteps("library", "library", [], { route: /^\/library(?!\/home|\/app)/ });
+
+    // A Steam game's page and a ROM's (non-Steam) page, each tab.
+    const steamGame = safe(() => deps.steam.steamGame?.(), undefined);
+    if (steamGame) {
+      const route = new RegExp(`^/library/app/${steamGame}(?:/|$)`);
+      await runStep({ key: "game-steam", title: deps.words.steamGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${steamGame}`), expect: { route } });
+      await tabSteps("game", "game-steam", [], { route }, SETTLE_SLOW);
+    }
+    const romGame = safe(() => deps.steam.romGame?.(), undefined);
+    if (romGame) {
+      const route = new RegExp(`^/library/app/${romGame}(?:/|$)`);
+      await runStep({ key: "game-rom", title: deps.words.romGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${romGame}`), expect: { route } });
+      await tabSteps("game", "game-rom", [], { route }, SETTLE_SLOW);
+    }
+
+    await runStep({ key: "media", title: t.media, enter: navigate("/media"), expect: { route: /^\/media/ } });
+    await runStep({ key: "downloads", title: t.downloads, enter: navigate("/downloads"), expect: { route: /^\/downloads/ } });
+    await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
+
+    // Search, idle and with its field focused (focus only: nothing is typed or submitted).
+    await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ } });
+    let searchField: any;
+    await runStep({ key: "search-focused", title: t.searchFocused, settle: SETTLE_MENU,
+      enter: () => {
+        searchField = deps.dom.searchInput();
+        if (!searchField) return { ok: false, reason: "no search field on screen" };
+        const tag = String(searchField.tagName ?? "").toLowerCase();
+        if (tag !== "input") return { ok: false, reason: "search field is not an input" };
+        searchField.focus?.({ preventScroll: true });
+        return { ok: true };
+      },
+      expect: { route: /^\/search/, selected: () => !!searchField && searchField.ownerDocument?.activeElement === searchField },
+      after: () => { try { searchField?.blur?.(); } catch { /* Gone. */ } } });
+
+    // The store: its front page and one app page (the Steam game's), allowlisted.
+    if (deps.steam.steamWeb) {
+      // The store is a web view of its own: Big Picture's route leaves the page it was on, and stays on the web route
+      // from one store page to the next, so both steps compare with the route before the store.
+      const before = safe(() => deps.steam.route(), "");
+      const storeStep = (key: string, title: string, url: string) => {
+        return runStep({ key, title, settle: SETTLE_STORE, enter: () => { if (!storeUrlAllowed(url)) return { ok: false, reason: "store page not on the allowlist" }; deps.steam.steamWeb!(url); return { ok: true }; },
+          expect: { routeChanged: before } });
+      };
+      await storeStep("store-front", t.store, STORE_FRONT_URL);
+      if (steamGame) await storeStep("store-app", t.storeApp, storeAppUrl(steamGame));
+      await move(() => deps.steam.navigate("/library/home"), { route: /^\/library\/home/ }, SETTLE_DEFAULT);
+    } else await missing("store-front", t.store, "store navigation unavailable");
+
+    // The Steam menu and the power menu.
+    if (deps.steam.openSteamMenu) await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, enter: () => { deps.steam.openSteamMenu!(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
+    else await missing("steam-menu", t.steamMenu, "unavailable");
+    if (deps.steam.openPowerMenu) await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu!(); }, expect: { visible: ["context"] },
+      after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
+    else await missing("power-menu", t.powerMenu, "unavailable");
+    // Whatever the power menu left behind is gone before Quick Access.
+    if (!deps.cancelled()) { deps.steam.closeMenus(); await deps.wait(400); }
+
+    // Quick Access: every tab on the rail (Core's with Look open too), and each Decky plugin's panel.
+    await qamSteps(deps, runStep, missing, move, t);
+
+    // A toast: Core's own test toast (harmless; nothing in it can be pressed).
+    if (deps.steam.toast) {
+      await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); }, expect: { visible: ["toast"] } });
+    }
+  } catch (error) {
+    log(`stopped: ${String((error as any)?.message ?? error).slice(0, 120)}`);
+  } finally {
+    // Back where the user was.
+    safe(() => deps.steam.closeDeckyPlugin?.(), undefined);
+    if (startPlugin) safe(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
+    safe(() => deps.steam.closeMenus(), undefined);
+    if (startHome && deps.steam.setHomePage) safe(() => deps.steam.setHomePage!(startHome), undefined);
+    safe(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+  }
+  const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
+  return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
+}
+
+// Where to go back to: the starting route when it is one of Big Picture's own pages, else Home.
+export function restoreRoute(route: string): string {
+  const text = String(route ?? "");
+  return /^\/(?!steamweb|externalweb)[a-z0-9]/i.test(text) && !/[?#]/.test(text) ? text : "/library/home";
+}
+
+async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>,
+  move: (enter: () => void, expect: Expect, settle?: SettleOptions) => Promise<void>, t: typeof PAGE_TITLES) {
+  if (!deps.steam.openQam) { await missing("qam", t.quickAccess, "unavailable"); return; }
+  const lookTitle = `${t.quickAccess}: Core › ${t.look}`;
+  const lookOpenAfter = async () => {
+    // Core's tab: Look expanded (then closed again if the tour opened it).
+    const header = safe(() => deps.dom.lookHeader(), undefined);
+    if (!header) { await missing("qam-core-look", lookTitle, "Look section not found"); return; }
+    let opened = false;
+    await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU,
+      enter: () => { if (header.open) return { ok: true }; const verdict = safeActivate(header.element); opened = verdict.ok; return verdict; },
+      expect: { qamTab: CORE_QAM_TAB, selected: () => safe(() => deps.dom.lookHeader()?.open, false) === true },
+      after: () => { if (opened) { const now = safe(() => deps.dom.lookHeader(), undefined); if (now?.open) safeActivate(now.element); } } });
+  };
+  const decky = async () => {
+    const plugins = (safe(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
+    if (!deps.steam.openDeckyPlugin) return;
+    const taken = new Set<string>();
+    for (const name of plugins) {
+      if (deps.cancelled()) return;
+      const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
+      await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openDeckyPlugin!(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
+        after: () => deps.steam.closeDeckyPlugin?.() });
+    }
+  };
+  // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
+  // (a rail tab is often an icon without a label), else by its label.
+  await move(() => { deps.steam.closeMenus(); deps.steam.openQam!(0); }, { sideMenu: 2 });
+  const rail = safe(() => deps.dom.tabs("qam"), []) ?? [];
+  if (rail.length) {
+    for (let i = 0; i < rail.length && i < 24; i++) {
+      if (deps.cancelled()) return;
+      const tab = rail[i];
+      let id: number | undefined;
+      const name = () => { const known = id !== undefined ? QAM_TAB_NAMES[id] : undefined; return known ? `qam-${known}` : prefixed("qam", tab.label, i); };
+      await runStep({ key: name, title: tab.label ? `${t.quickAccess}: ${tab.label}` : `${t.quickAccess} ${i + 1}`, settle: SETTLE_MENU,
+        enter: () => {
+          if (safe(() => deps.steam.sideMenu(), 0) !== 2) deps.steam.openQam!();
+          return safeActivate((safe(() => deps.dom.tabs("qam"), []) ?? [])[i]?.element ?? tab.element);
+        },
+        expect: { sideMenu: 2, selected: () => { id = safe(() => deps.steam.qamTab(), undefined); return (safe(() => deps.dom.tabs("qam"), []) ?? [])[i]?.selected === true; } } });
+      if (id === CORE_QAM_TAB) await lookOpenAfter();
+      if (id === DECKY_QAM_TAB) await decky();
+    }
+  } else {
+    for (const id of QAM_FALLBACK_TABS) {
+      if (deps.cancelled()) return;
+      const name = QAM_TAB_NAMES[id] ?? `tab-${id}`;
+      await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
+      if (id === CORE_QAM_TAB) await lookOpenAfter();
+      if (id === DECKY_QAM_TAB) await decky();
+    }
+  }
+  safe(() => deps.steam.closeMenus(), undefined);
+}
+
+function safe<T>(run: () => T, fallback: T): T { try { const value = run(); return value === undefined ? fallback : value; } catch { return fallback; } }
