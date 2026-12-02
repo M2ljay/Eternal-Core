@@ -24,6 +24,7 @@ import { menuInputSetting } from "./coreMenuInput";
 import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { CoreUiSection } from "./CoreUiSection";
 import { UiTourRow, setUiTourLookSection } from "./CoreUiTourPanel";
+import { pinScrollLeft } from "./coreQamScroll";
 import { useStoreDownloadsRunning } from "./storeDownloadMenu";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
@@ -101,6 +102,8 @@ function update(next: ControlPreferences, locale: string) {
 // so are News and Club (Club lives on Home). Everything else the old tabs held is here.
 const css = `
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
+/* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
+.ph-controls{overflow-x:clip}
 .ph-controls *{box-sizing:border-box;letter-spacing:0;overflow-wrap:anywhere;min-width:0}
 .ph-controls [class*="PanelSection"]::after,.ph-controls [class*="Field"]::after,.ph-controls [class*="Field"]::before{display:none!important}
 .ph-controls [class*="PanelSection"],.ph-controls [class*="Field"]{border-top:0!important;border-bottom:0!important}
@@ -138,7 +141,11 @@ const css = `
 /* 3.3.15 (QAM review Q4): every nested block starts at one edge (Steam's and Decky's PanelSection, row and field paddings
    no longer step each level inward), no empty band after a hint line, one chevron that turns when a section opens. */
 .ph-control-section-body [class*="PanelSection"],.ph-control-section-body [class*="PanelSectionRow"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
-.ph-control-section-body [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important}
+/* 3.3.18 (snapshots 20261202-125405/125412/125447): Steam's dialog fields carry a negative horizontal margin on both sides
+   (their focus highlight reaches past the row). Only the left one was zeroed, so every toggle and button row inside an
+   open section ran past the tab's right edge; with focus on one Steam scrolled the tab's scroller sideways to show it
+   (overflow-x: hidden still scrolls by script) and the column lost its first letters. Both margins are zero now. */
+.ph-control-section-body [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 .ph-control-section-body [class*="FieldChildren"]{padding-left:0!important;margin-left:0!important}
 .ph-control-section-body [class*="PanelSectionTitle"]{padding-left:0!important;margin-top:8px!important;margin-bottom:4px!important}
 .ph-controls [class*="FieldDescription"]{margin-bottom:0!important;padding-bottom:0!important}
@@ -180,7 +187,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
       const doc=onboardingRoot.current.ownerDocument;
       const stopOnboarding=registerOnboardingQamDocument(doc);
       const stopVisibility=registerQamVisibilityDocument(doc);
-      return ()=>{stopVisibility();stopOnboarding();};
+      const stopPin=pinScrollLeft(onboardingRoot.current);
+      return ()=>{stopPin();stopVisibility();stopOnboarding();};
     }
   }, [origin]);
   const [ready, setReady] = React.useState(loaded);
