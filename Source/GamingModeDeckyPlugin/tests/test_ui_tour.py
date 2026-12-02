@@ -1,0 +1,358 @@
+import asyncio
+import base64
+import importlib.util
+import json
+import logging
+import os
+import pathlib
+import sys
+import tempfile
+import time
+import types
+import unittest
+
+# Eternal Core UI Tour: the backend half (quick_settings/ui_tour.py): folder and file names, pruning (the last three
+# runs, never the newest), the structure shape and the image difference, the classifier and the index.
+_PATH = os.path.join(os.path.dirname(__file__), "..", "quick_settings", "ui_tour.py")
+_spec = importlib.util.spec_from_file_location("core_ui_tour_under_test", _PATH)
+tour = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(tour)
+
+STAMP = time.mktime((2026, 12, 2, 10, 15, 0, 0, 0, -1))
+
+
+def snapshot(tags=("div", "div", "span"), surfaces=("home",)):
+    tree = {"t": "div", "k": [{"t": tag} for tag in tags]}
+    return {"kind": "core-ui-snapshot", "format": 1, "surfaces": [{"id": key, "key": key, "tree": tree} for key in surfaces]}
+
+
+def thumb(fill=0, block=None):
+    data = bytearray([fill] * (tour.THUMB_WIDTH * tour.THUMB_HEIGHT))
+    if block:
+        value, (x0, y0, x1, y1) = block
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                data[y * tour.THUMB_WIDTH + x] = value
+    return base64.b64encode(bytes(data)).decode("ascii")
+
+
+class NamesTests(unittest.TestCase):
+    def test_folder_name_carries_version_and_local_stamp(self):
+        self.assertEqual(tour.folder_name("3.3.16", STAMP), "ui-tour-3.3.16-20261202-101500")
+        self.assertRegex(tour.folder_name("3.3.16"), tour.TOUR_FOLDER)
+
+    def test_unknown_or_unsafe_version_becomes_zero(self):
+        for bad in ("", None, "3.3", "../3.3.16", "3.3.16-beta", "v3.3.16"):
+            self.assertEqual(tour.folder_name(bad, STAMP), "ui-tour-0.0.0-20261202-101500", bad)
+
+    def test_page_files_are_numbered_keys(self):
+        self.assertEqual(tour.page_stem(1, "home-favorites"), "01-home-favorites")
+        self.assertEqual(tour.page_stem(112, "qam-core-look"), "112-qam-core-look")
+        for bad in ("", "Home", "home--x", "../x", "home_x", "x" * 49):
+            with self.assertRaises(ValueError):
+                tour.page_stem(1, bad)
+
+    def test_slug(self):
+        self.assertEqual(tour.slug("Your Stuff"), "your-stuff")
+        self.assertEqual(tour.slug("PlayStation 2 / PS2!"), "playstation-2-ps2")
+        self.assertEqual(tour.slug("  ", "tab-3"), "tab-3")
+        self.assertEqual(tour.slug("Ünïcode"), "n-code")
+        self.assertEqual(tour.slug("お気に入り", "tab-2"), "tab-2")
+        self.assertTrue(tour.valid_key(tour.slug("a" * 200)))
+
+
+class RunFolderTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.diag = os.path.join(self.temp.name, "diagnostics")
+
+    def make_run(self, stamp, version="3.3.16", index=True):
+        run = tour.start_run(self.diag, version, stamp)
+        if index:
+            tour.write_json(os.path.join(self.diag, run, "index.json"), {"pages": []})
+        pathlib.Path(self.diag, run, "01-home.png").write_bytes(b"png")
+        return run
+
+    def test_same_second_gets_a_suffix(self):
+        first = tour.start_run(self.diag, "3.3.16", STAMP)
+        second = tour.start_run(self.diag, "3.3.16", STAMP)
+        self.assertEqual(second, first + "-2")
+        self.assertEqual(tour.list_tours(self.diag), [first, second])
+
+    def test_listing_orders_by_stamp_not_version(self):
+        newer = self.make_run(STAMP + 60, "3.3.9")
+        older = self.make_run(STAMP, "3.3.16")
+        self.assertEqual(tour.list_tours(self.diag), [older, newer])
+
+    def test_prune_keeps_the_last_three(self):
+        runs = [self.make_run(STAMP + i * 60) for i in range(5)]
+        removed = tour.prune_tours(self.diag, 3)
+        self.assertEqual(removed, runs[:2])
+        self.assertEqual(tour.list_tours(self.diag), runs[2:])
+
+    def test_prune_never_removes_the_newest_or_the_current(self):
+        runs = [self.make_run(STAMP + i * 60) for i in range(3)]
+        self.assertEqual(tour.prune_tours(self.diag, 1, protect=runs[0]), [runs[1]])
+        self.assertIn(runs[2], tour.list_tours(self.diag))
+        self.assertIn(runs[0], tour.list_tours(self.diag))
+        # keep 0 is read as 1: the newest always stays.
+        tour.prune_tours(self.diag, 0)
+        self.assertEqual(tour.list_tours(self.diag), [runs[2]])
+
+    def test_prune_touches_only_tour_folders_and_tour_files(self):
+        runs = [self.make_run(STAMP + i * 60) for i in range(4)]
+        pathlib.Path(self.diag, runs[0], "notes.txt").write_text("mine")
+        os.makedirs(os.path.join(self.diag, "ui-tour-notes"))
+        pathlib.Path(self.diag, "core-ui-snapshot-20261202-101500.json").write_text("{}")
+        tour.prune_tours(self.diag, 3)
+        self.assertTrue(os.path.isfile(os.path.join(self.diag, runs[0], "notes.txt")))
+        self.assertFalse(os.path.exists(os.path.join(self.diag, runs[0], "01-home.png")))
+        self.assertTrue(os.path.isdir(os.path.join(self.diag, "ui-tour-notes")))
+        self.assertTrue(os.path.isfile(os.path.join(self.diag, "core-ui-snapshot-20261202-101500.json")))
+
+    def test_previous_run_is_the_newest_older_one_with_an_index(self):
+        first = self.make_run(STAMP)
+        second = self.make_run(STAMP + 60, index=False)
+        current = self.make_run(STAMP + 120, index=False)
+        name, index = tour.previous_run(self.diag, current)
+        self.assertEqual(name, first)
+        self.assertEqual(index, {"pages": []})
+        self.assertNotEqual(name, second)
+
+
+class ShapeAndImageTests(unittest.TestCase):
+    def test_shape_ignores_classes_labels_and_tile_numbers(self):
+        a = snapshot()
+        b = json.loads(json.dumps(a))
+        b["surfaces"][0]["tree"]["c"] = ["_HashedClass123"]
+        b["surfaces"][0]["tree"]["l"] = "Another game"
+        self.assertEqual(tour.dom_hash(tour.dom_shape(a)), tour.dom_hash(tour.dom_shape(b)))
+        tiles = {"surfaces": [{"key": "library-tile:%d" % i, "tree": {"t": "div"}} for i in range(3)]}
+        self.assertEqual(tour.dom_shape(tiles), {"library-tile:n|0|div": 3})
+
+    def test_dom_distance(self):
+        same = tour.dom_shape(snapshot())
+        self.assertEqual(tour.dom_distance(same, same), 0.0)
+        other = tour.dom_shape(snapshot(("div", "div", "span", "img", "img", "img")))
+        self.assertGreater(tour.dom_distance(same, other), 0.0)
+        self.assertEqual(tour.dom_distance({}, {}), 0.0)
+        self.assertEqual(tour.dom_distance({"a": 1}, {"b": 1}), 1.0)
+
+    def test_image_distance_needs_both_pictures(self):
+        self.assertIsNone(tour.image_distance(None, thumb()))
+        self.assertIsNone(tour.image_distance("not base64!", thumb()))
+        self.assertIsNone(tour.image_distance(base64.b64encode(b"short").decode(), thumb()))
+
+    def test_image_distance_ignores_noise_and_counts_real_change(self):
+        self.assertEqual(tour.image_distance(thumb(10), thumb(10)), 0.0)
+        # A single bright pixel (a star) blurs below the per-pixel threshold.
+        self.assertEqual(tour.image_distance(thumb(0), thumb(0, (120, (5, 5, 6, 6)))), 0.0)
+        # An even shift of brightness under PIXEL_DELTA does not count.
+        self.assertEqual(tour.image_distance(thumb(40), thumb(40 + tour.PIXEL_DELTA - 1)), 0.0)
+        # A tile-sized block (8 x 8 of 64 x 36) does.
+        moved = tour.image_distance(thumb(0), thumb(0, (200, (10, 10, 18, 18))))
+        self.assertGreater(moved, tour.IMAGE_THRESHOLD)
+
+
+class ClassifierTests(unittest.TestCase):
+    def page(self, key="home", tags=("div", "div", "span"), picture=None, failure=None, surfaces=("home",)):
+        shape = tour.dom_shape(snapshot(tags, surfaces))
+        return {"key": key, "shape": shape, "domHash": tour.dom_hash(shape), "thumb": picture if picture is not None else thumb(),
+                "status": "failed" if failure else "captured", "captured": not failure, "failure": failure}
+
+    def test_unchanged(self):
+        status, score, image, dom = tour.classify(self.page(), self.page())
+        self.assertEqual((status, score, image, dom), ("unchanged", 0.0, 0.0, 0.0))
+
+    def test_changed_by_picture(self):
+        status, score, image, _ = tour.classify(self.page(), self.page(picture=thumb(0, (230, (0, 0, 32, 36)))))
+        self.assertEqual(status, "changed")
+        self.assertGreater(image, tour.IMAGE_THRESHOLD)
+        self.assertEqual(score, image)
+
+    def test_changed_by_structure(self):
+        status, _, _, dom = tour.classify(self.page(), self.page(tags=("div",) * 3 + ("section",) * 6))
+        self.assertEqual(status, "changed")
+        self.assertGreater(dom, tour.DOM_THRESHOLD)
+
+    def test_small_structure_drift_is_not_a_change(self):
+        many = ("div",) * 60
+        status, _, _, dom = tour.classify(self.page(tags=many), self.page(tags=many + ("span",)))
+        self.assertEqual(status, "unchanged")
+        self.assertGreater(dom, 0)
+
+    def test_a_surface_that_appears_is_a_change(self):
+        status, _, _, _ = tour.classify(self.page(), self.page(surfaces=("home", "toast")))
+        self.assertEqual(status, "changed")
+
+    def test_new_and_failed(self):
+        self.assertEqual(tour.classify(None, self.page())[0], "new")
+        self.assertEqual(tour.classify(self.page(failure="timeout"), self.page())[0], "new")
+        self.assertEqual(tour.classify(self.page(), self.page(failure="timeout"))[0], "failed")
+
+    def test_without_pictures_the_structure_decides(self):
+        a, b = self.page(), self.page()
+        a["thumb"] = b["thumb"] = None
+        self.assertEqual(tour.classify(a, b)[0], "unchanged")
+
+    def test_compare_runs_by_key(self):
+        previous = [self.page("home"), self.page("library")]
+        current = [self.page("home"), self.page("media"), self.page("library", picture=thumb(255)), self.page("downloads", failure="route not reached")]
+        out = tour.compare_runs(previous, current)
+        self.assertEqual([page["status"] for page in out], ["unchanged", "new", "changed", "failed"])
+        self.assertEqual(tour.counts(out), {"unchanged": 1, "changed": 1, "new": 1, "failed": 1})
+
+
+class RunTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.diag = os.path.join(self.temp.name, "diagnostics")
+
+    def run_tour(self, stamp, pages, cancelled=False):
+        run = tour.start_run(self.diag, "3.3.16", stamp)
+        entries = []
+        for index, (key, snap, picture, failure) in enumerate(pages, start=1):
+            entry = tour.save_page(self.diag, run, index, key, key.title(), "/route", json.dumps(snap) if snap else "", failure)
+            self.assertTrue(entry["ok"])
+            entry["thumb"] = picture
+            entry["png"] = tour.page_stem(index, key) + ".png"
+            entries.append(entry)
+        return run, tour.finish_run(self.diag, run, "3.3.16", entries, cancelled=cancelled, now=stamp)
+
+    def test_save_page_refuses_bad_names(self):
+        run = tour.start_run(self.diag, "3.3.16", STAMP)
+        self.assertEqual(tour.save_page(self.diag, "../x", 1, "home", "", "", "{}")["error"], "bad_run")
+        self.assertEqual(tour.save_page(self.diag, run, 1, "../home", "", "", "{}")["error"], "bad_key")
+        self.assertEqual(tour.save_page(self.diag, "ui-tour-3.3.16-20261202-999999", 1, "home", "", "", "{}")["error"], "no_run")
+
+    def test_save_page_marks_a_non_snapshot_failed(self):
+        run = tour.start_run(self.diag, "3.3.16", STAMP)
+        entry = tour.save_page(self.diag, run, 1, "home", "Home", "/library/home", json.dumps({"kind": "other"}))
+        self.assertEqual(entry["failure"], "no snapshot")
+        self.assertIsNone(entry["json"])
+
+    def test_two_runs_compared_and_indexed(self):
+        run1, first = self.run_tour(STAMP, [("home", snapshot(), thumb(), None), ("library", snapshot(), thumb(), None)])
+        self.assertEqual(first["counts"], {"unchanged": 0, "changed": 0, "new": 2, "failed": 0})
+        self.assertIsNone(first["previous"])
+        run2, second = self.run_tour(STAMP + 60, [("home", snapshot(), thumb(), None), ("library", snapshot(), thumb(255), None),
+                                                  ("media", snapshot(), thumb(), None), ("downloads", None, None, "timeout: images pending")])
+        self.assertEqual(second["previous"], run1)
+        self.assertEqual([p["status"] for p in second["pages"]], ["unchanged", "changed", "new", "failed"])
+        index = tour.read_json(os.path.join(self.diag, run2, "index.json"))
+        self.assertEqual(index["kind"], "core-ui-tour")
+        self.assertEqual(index["version"], "3.3.16")
+        page = index["pages"][1]
+        for field in ("key", "title", "route", "status", "diffScore", "json", "png", "failure"):
+            self.assertIn(field, page)
+        self.assertEqual(page["json"], "02-library.json")
+        self.assertEqual(page["png"], "02-library.png")
+        self.assertEqual(index["pages"][3]["failure"], "timeout: images pending")
+        saved = tour.read_json(os.path.join(self.diag, run2, "01-home.json"))
+        self.assertEqual(saved["tour"]["key"], "home")
+        # The summary handed to the frontend carries no pictures or shapes.
+        self.assertNotIn("thumb", second["pages"][0])
+        self.assertNotIn("shape", second["pages"][0])
+
+    def test_finishing_prunes_to_three_and_cancelled_runs_still_index(self):
+        for i in range(4):
+            self.run_tour(STAMP + i * 60, [("home", snapshot(), thumb(), None)], cancelled=(i == 3))
+        names = tour.list_tours(self.diag)
+        self.assertEqual(len(names), 3)
+        index = tour.read_json(os.path.join(self.diag, names[-1], "index.json"))
+        self.assertTrue(index["cancelled"])
+
+    def test_version_from_health(self):
+        health = {"rows": [{"id": "pc-disk", "details": {"drive": "C:"}}, {"id": "core-update", "details": {"current": "3.3.16", "latest": "3.3.17"}}]}
+        self.assertEqual(tour.version_from_health(health), "3.3.16")
+        self.assertIsNone(tour.version_from_health({"rows": []}))
+        self.assertIsNone(tour.version_from_health({"current": "../x", "latest": None}))
+
+
+class BackendTests(unittest.TestCase):
+    """main.py's ui_tour_* methods: the run in AppData's diagnostics folder, the agent's screenshot with the run folder,
+    and the fallback for an agent older than the tour (snapshot name, moved into the run)."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        root = pathlib.Path(self.temp.name)
+        self.appdata = root / "Users" / "player" / "AppData" / "Roaming"
+        self.diag = self.appdata / "GamingMode" / "diagnostics"
+        self.diag.mkdir(parents=True)
+        decky = types.ModuleType("decky")
+        decky.DECKY_PLUGIN_SETTINGS_DIR = str(root / "settings")
+        decky.DECKY_USER_HOME = str(root / "Users" / "player")
+        decky.logger = logging.getLogger("ui-tour-test")
+        sys.modules["decky"] = decky
+        path = pathlib.Path(__file__).resolve().parents[1] / "main.py"
+        spec = importlib.util.spec_from_file_location("ui_tour_test_runtime", path)
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+        self.module._core_ui_snapshot_path = lambda appdata=None: str(self.diag / "core-ui-snapshot.json")
+        self.plugin = self.module.Plugin.__new__(self.module.Plugin)
+        self.plugin._agent_local = lambda method, path, **kw: {"rows": [{"id": "core-update", "details": {"current": "3.3.16", "latest": None}}]}
+        self.calls = []
+
+    def agent(self, new=True):
+        def post(path, query, body=None, **kw):
+            self.calls.append(dict(query))
+            if "folder" in query:
+                if not new:
+                    return {}
+                target = self.diag / query["folder"] / query["name"]
+                target.write_bytes(b"png")
+                return {"ok": True, "path": str(target), "thumb": thumb(7)}
+            target = self.diag / query["name"]
+            target.write_bytes(b"png")
+            return {"ok": True, "path": str(target)}
+        self.plugin._native_session_post = post
+
+    def tour_once(self):
+        start = asyncio.run(self.plugin.ui_tour_start())
+        self.assertTrue(start["ok"], start)
+        self.assertTrue(start["run"].startswith("ui-tour-3.3.16-"))
+        page = asyncio.run(self.plugin.ui_tour_page(start["run"], 1, "home", "Home", "/library/home", json.dumps(snapshot())))
+        self.assertTrue(page["ok"], page)
+        return start["run"], page, asyncio.run(self.plugin.ui_tour_finish(start["run"], False))
+
+    def test_new_agent_writes_into_the_run_with_a_picture(self):
+        self.agent(new=True)
+        run, page, summary = self.tour_once()
+        self.assertEqual(page["png"], "01-home.png")
+        self.assertEqual(self.calls[0], {"name": "01-home.png", "folder": run, "thumb": "1"})
+        self.assertTrue((self.diag / run / "01-home.png").is_file())
+        self.assertTrue((self.diag / run / "01-home.json").is_file())
+        index = tour.read_json(str(self.diag / run / "index.json"))
+        self.assertEqual(index["pages"][0]["thumb"], thumb(7))
+        self.assertEqual(summary["counts"]["new"], 1)
+
+    def test_old_agent_falls_back_to_the_snapshot_name_and_moves_the_file(self):
+        self.agent(new=False)
+        run, page, _ = self.tour_once()
+        self.assertEqual(page["png"], "01-home.png")
+        self.assertRegex(self.calls[1]["name"], r"^core-ui-snapshot-\d{8}-\d{6}(-\d+)?\.png$")
+        self.assertTrue((self.diag / run / "01-home.png").is_file())
+        self.assertEqual([p.name for p in self.diag.iterdir() if p.suffix == ".png"], [])
+
+    def test_no_agent_keeps_the_page_and_says_why(self):
+        self.plugin._native_session_post = lambda *a, **kw: {}
+        start = asyncio.run(self.plugin.ui_tour_start())
+        page = asyncio.run(self.plugin.ui_tour_page(start["run"], 1, "home", "Home", "/library/home", json.dumps(snapshot())))
+        self.assertTrue(page["ok"])
+        self.assertIsNone(page["png"])
+        self.assertEqual(page["screenshotError"], "screenshot: no agent")
+
+    def test_pages_need_a_started_run_and_good_names(self):
+        self.agent()
+        self.assertEqual(asyncio.run(self.plugin.ui_tour_page("ui-tour-3.3.16-20261202-101500", 1, "home"))["error"], "no_run")
+        start = asyncio.run(self.plugin.ui_tour_start())
+        self.assertEqual(asyncio.run(self.plugin.ui_tour_page(start["run"], 1, "../home"))["error"], "bad_key")
+        self.assertEqual(asyncio.run(self.plugin.ui_tour_open_folder("../../Windows"))["error"], "bad_run")
+        self.assertEqual(asyncio.run(self.plugin.ui_tour_finish("ui-tour-3.3.16-20261202-999999"))["error"], "no_run")
+
+
+if __name__ == "__main__":
+    unittest.main()

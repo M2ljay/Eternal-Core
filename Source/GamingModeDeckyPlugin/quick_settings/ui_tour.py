@@ -1,0 +1,412 @@
+"""Eternal Core: the UI Tour's backend half (docs/eternal/CORE-UI.md, "UI Tour").
+
+Quick Access > Core > System > Run UI Tour walks Core's pages on its own (src/coreUiTour.ts) and saves, per page, the
+Core UI snapshot's JSON and the agent's screenshot into one folder per run:
+
+    %APPDATA%\\GamingMode\\diagnostics\\ui-tour-<core version>-<yyyyMMdd-HHmmss>\\<nn>-<page key>.png / .json
+                                                                         \\index.json
+
+This module holds everything that is not I/O with Steam or the agent: the folder and file names, pruning (the last
+TOUR_KEEP runs, never the newest), the DOM structure shape and the image difference of a page, the classifier
+(Unchanged / Changed / New / Failed) against the newest previous run, and the index. Standard library only; pure apart
+from the folder it is handed (tests/test_ui_tour.py drives it in a temporary folder).
+"""
+
+import base64
+import hashlib
+import json
+import os
+import re
+import time
+
+TOUR_KEEP = 3
+TOUR_PREFIX = "ui-tour-"
+TOUR_FOLDER = re.compile(r"^ui-tour-(\d{1,3}\.\d{1,3}\.\d{1,4})-(\d{8})-(\d{6})(?:-(\d{1,3}))?$")
+PAGE_KEY = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PAGE_KEY_MAX = 48
+VERSION = re.compile(r"^\d{1,3}\.\d{1,3}\.\d{1,4}$")
+PAGE_JSON_MAX = 2 * 1024 * 1024 + 64 * 1024
+PAGES_MAX = 160
+
+# The grey picture the agent folds each screenshot into (DiagnosticScreenshotName.Thumbnail): 64 x 36 bytes.
+THUMB_WIDTH = 64
+THUMB_HEIGHT = 36
+
+# A page is Changed when either measure passes its threshold:
+# - image: the share of the (blurred) grey picture's pixels whose brightness moved by more than PIXEL_DELTA of 255.
+#   A 3 x 3 blur first, so a one-pixel shift of an edge or the Starfield's moving stars do not count; 2% of the picture
+#   is about a tile's worth on a 4K screen.
+# - structure: how far the page's element shape (per surface, per depth, per tag: how many) moved, 0 to 1. Steam's
+#   hashed class names are not part of it (they change with every Steam build), nor are labels or text.
+IMAGE_THRESHOLD = 0.02
+PIXEL_DELTA = 24
+DOM_THRESHOLD = 0.12
+
+STATUSES = ("unchanged", "changed", "new", "failed")
+
+
+def safe_version(version):
+    text = str(version or "").strip()
+    return text if VERSION.match(text) else "0.0.0"
+
+
+def slug(text, fallback="page"):
+    """A page key: lower case, ASCII letters and digits, single dashes, at most PAGE_KEY_MAX characters."""
+    # Standard library only, and no unicodedata (a separate module Decky's Windows Python may lack): the frontend
+    # strips accents before a key reaches here (coreUiTour.ts, tourKey).
+    value = re.sub(r"[^a-z0-9]+", "-", str(text or "").lower()).strip("-")
+    value = value[:PAGE_KEY_MAX].strip("-")
+    return value or fallback
+
+
+def valid_key(key):
+    return isinstance(key, str) and 0 < len(key) <= PAGE_KEY_MAX and bool(PAGE_KEY.match(key))
+
+
+def folder_name(version, now=None):
+    stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(now if now is not None else time.time()))
+    return "%s%s-%s" % (TOUR_PREFIX, safe_version(version), stamp)
+
+
+def page_stem(index, key):
+    """<nn>-<key>: two digits (three past 99), the order the tour visited the page in."""
+    if not valid_key(key):
+        raise ValueError("bad page key")
+    number = int(index)
+    if number < 0 or number > 999:
+        raise ValueError("bad page index")
+    return "%02d-%s" % (number, key)
+
+
+def _order(name):
+    match = TOUR_FOLDER.match(name)
+    if not match:
+        return None
+    return (match.group(2), match.group(3), int(match.group(4) or 1))
+
+
+def list_tours(diagnostics):
+    """Every run folder in the diagnostics folder, oldest first (by its stamp, not by the version in its name)."""
+    try:
+        names = os.listdir(diagnostics)
+    except OSError:
+        return []
+    out = []
+    for name in names:
+        order = _order(name)
+        path = os.path.join(diagnostics, name)
+        if order is None or os.path.islink(path) or not os.path.isdir(path):
+            continue
+        out.append((order, name))
+    out.sort()
+    return [name for _, name in out]
+
+
+def start_run(diagnostics, version, now=None):
+    """Creates the run's folder (a -2, -3... suffix within the same second). Answers its name."""
+    os.makedirs(diagnostics, exist_ok=True)
+    base = folder_name(version, now)
+    name, count = base, 2
+    while True:
+        try:
+            os.mkdir(os.path.join(diagnostics, name))
+            return name
+        except FileExistsError:
+            if count >= 1000:
+                raise
+            name = "%s-%d" % (base, count)
+            count += 1
+
+
+def prune_tours(diagnostics, keep=TOUR_KEEP, protect=None):
+    """Keeps the newest `keep` runs (at least one); never removes the newest run or `protect` (the run in progress).
+    Only folders of the tour's own name form are touched, and inside them only the tour's own files."""
+    keep = max(1, int(keep))
+    names = list_tours(diagnostics)
+    if not names:
+        return []
+    newest = names[-1]
+    removed = []
+    for name in names[:-keep]:
+        if name == newest or name == protect:
+            continue
+        if _remove_run(os.path.join(diagnostics, name)):
+            removed.append(name)
+    return removed
+
+
+_RUN_FILE = re.compile(r"^(?:\d{2,3}-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:png|json)|index\.json)(?:\.tmp)?$")
+
+
+def _remove_run(path):
+    try:
+        entries = os.listdir(path)
+    except OSError:
+        return False
+    for entry in entries:
+        full = os.path.join(path, entry)
+        if not _RUN_FILE.match(entry) or os.path.islink(full) or not os.path.isfile(full):
+            continue
+        try:
+            os.remove(full)
+        except OSError:
+            pass
+    try:
+        os.rmdir(path)
+        return True
+    except OSError:
+        # Something that is not the tour's own is still inside: the folder stays.
+        return False
+
+
+def previous_run(diagnostics, current):
+    """The newest run older than `current` that finished with an index (a cancelled run counts: it has one)."""
+    names = list_tours(diagnostics)
+    order = _order(current) if current else None
+    for name in reversed(names):
+        if name == current or (order is not None and _order(name) >= order):
+            continue
+        index = read_json(os.path.join(diagnostics, name, "index.json"))
+        if isinstance(index, dict) and isinstance(index.get("pages"), list):
+            return name, index
+    return None, None
+
+
+def read_json(path):
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return None
+
+
+def write_json(path, value):
+    temp = path + ".tmp"
+    with open(temp, "w", encoding="utf-8") as handle:
+        json.dump(value, handle, ensure_ascii=False, separators=(",", ":"))
+    os.replace(temp, path)
+
+
+# ---- What a page is made of ----
+
+def dom_shape(snapshot, max_depth=6, max_entries=400):
+    """The page's element shape: per surface key, per depth, per tag, how many elements. Classes, labels and text are
+    left out (Steam's hashed classes change with each Steam build; labels change with the user's games)."""
+    counts = {}
+    surfaces = snapshot.get("surfaces") if isinstance(snapshot, dict) else None
+    if not isinstance(surfaces, list):
+        return counts
+    for surface in surfaces[:64]:
+        if not isinstance(surface, dict):
+            continue
+        key = str(surface.get("key") or surface.get("id") or "?")[:60]
+        # Multi-element surfaces (library-tile:3) count as one family: how many tiles show is the shape's business,
+        # which tile is the third is not.
+        family = re.sub(r":\d+$", ":n", key)
+        stack = [(surface.get("tree"), 0)]
+        seen = 0
+        while stack and seen < 4000:
+            node, depth = stack.pop()
+            if not isinstance(node, dict) or depth > max_depth:
+                continue
+            seen += 1
+            entry = "%s|%d|%s" % (family, depth, str(node.get("t") or "?")[:16])
+            if entry in counts or len(counts) < max_entries:
+                counts[entry] = counts.get(entry, 0) + 1
+            for child in node.get("k") or []:
+                stack.append((child, depth + 1))
+    return counts
+
+
+def dom_hash(shape):
+    text = json.dumps(shape or {}, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+
+
+def dom_distance(a, b):
+    """0 (the same shape) to 1 (nothing in common): the counts' total difference over their total."""
+    a = a if isinstance(a, dict) else {}
+    b = b if isinstance(b, dict) else {}
+    total = 0
+    diff = 0
+    for key in set(a) | set(b):
+        x, y = int(a.get(key, 0) or 0), int(b.get(key, 0) or 0)
+        total += x + y
+        diff += abs(x - y)
+    return 0.0 if total == 0 else round(diff / total, 4)
+
+
+def decode_thumb(value):
+    """The agent's base64 grey picture, as bytes of exactly THUMB_WIDTH x THUMB_HEIGHT; None otherwise."""
+    if not isinstance(value, str) or not value or len(value) > 8192:
+        return None
+    try:
+        data = base64.b64decode(value, validate=True)
+    except (ValueError, TypeError):
+        return None
+    return data if len(data) == THUMB_WIDTH * THUMB_HEIGHT else None
+
+
+def _blur(data, width=THUMB_WIDTH, height=THUMB_HEIGHT):
+    out = bytearray(len(data))
+    for y in range(height):
+        for x in range(width):
+            total = count = 0
+            for dy in (-1, 0, 1):
+                yy = y + dy
+                if yy < 0 or yy >= height:
+                    continue
+                row = yy * width
+                for dx in (-1, 0, 1):
+                    xx = x + dx
+                    if 0 <= xx < width:
+                        total += data[row + xx]
+                        count += 1
+            out[y * width + x] = total // count
+    return bytes(out)
+
+
+def image_distance(a, b, delta=PIXEL_DELTA):
+    """The share (0 to 1) of the blurred grey pictures' pixels whose brightness differs by more than `delta`. None when
+    either picture is missing (an older agent, a failed capture): the page is then judged by its structure."""
+    x, y = decode_thumb(a) if isinstance(a, str) else a, decode_thumb(b) if isinstance(b, str) else b
+    if not isinstance(x, (bytes, bytearray)) or not isinstance(y, (bytes, bytearray)) or len(x) != len(y) or not x:
+        return None
+    x, y = _blur(x), _blur(y)
+    moved = sum(1 for p, q in zip(x, y) if abs(p - q) > delta)
+    return round(moved / len(x), 4)
+
+
+def classify(previous, current, image_threshold=IMAGE_THRESHOLD, dom_threshold=DOM_THRESHOLD):
+    """A page against the same key in the previous run. Answers (status, score, image score, structure score); score is
+    the larger of the two measures (None when neither could be measured)."""
+    if not isinstance(current, dict) or current.get("status") == "failed" or current.get("captured") is False:
+        return "failed", None, None, None
+    if not isinstance(previous, dict) or previous.get("status") == "failed" or previous.get("captured") is False:
+        return "new", None, None, None
+    image = image_distance(previous.get("thumb"), current.get("thumb"))
+    dom = None
+    if isinstance(previous.get("shape"), dict) and isinstance(current.get("shape"), dict):
+        dom = dom_distance(previous["shape"], current["shape"])
+        # Surfaces that appear or vanish (a panel that is no longer drawn) count however few elements they had.
+        before = {entry.split("|", 1)[0] for entry in previous["shape"]}
+        after = {entry.split("|", 1)[0] for entry in current["shape"]}
+        if before != after:
+            dom = max(dom, dom_threshold + 0.0001)
+            dom = round(dom, 4)
+    measures = [value for value in (image, dom) if value is not None]
+    score = max(measures) if measures else None
+    changed = (image is not None and image > image_threshold) or (dom is not None and dom > dom_threshold)
+    if not measures:
+        # Nothing measurable on either side: equal hashes say unchanged, anything else is a change.
+        changed = previous.get("domHash") != current.get("domHash")
+    return ("changed" if changed else "unchanged"), score, image, dom
+
+
+def compare_runs(previous_pages, current_pages):
+    """Every current page classified against the previous run's page of the same key."""
+    before = {}
+    for page in previous_pages or []:
+        if isinstance(page, dict) and isinstance(page.get("key"), str):
+            before.setdefault(page["key"], page)
+    out = []
+    for page in current_pages:
+        status, score, image, dom = classify(before.get(page.get("key")), page)
+        result = dict(page)
+        result.update({"status": status, "diffScore": score, "imageScore": image, "domScore": dom})
+        out.append(result)
+    return out
+
+
+def counts(pages):
+    out = {status: 0 for status in STATUSES}
+    for page in pages:
+        status = page.get("status")
+        if status in out:
+            out[status] += 1
+    return out
+
+
+# ---- The run's files ----
+
+def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure=None):
+    """Writes <nn>-<key>.json (the Core UI snapshot with the tour's own block). Answers the page's entry for the index:
+    key, title, route, the file names, the structure shape and hash; `failure` marks the page Failed (its files are
+    still kept when there are any)."""
+    if not TOUR_FOLDER.match(str(run or "")):
+        return {"ok": False, "error": "bad_run"}
+    if not valid_key(key):
+        return {"ok": False, "error": "bad_key"}
+    folder = os.path.join(diagnostics, run)
+    if not os.path.isdir(folder) or os.path.islink(folder):
+        return {"ok": False, "error": "no_run"}
+    stem = page_stem(index, key)
+    snapshot = None
+    if isinstance(snapshot_text, str) and snapshot_text:
+        if len(snapshot_text.encode("utf-8")) > PAGE_JSON_MAX:
+            failure = failure or "snapshot too large"
+        else:
+            try:
+                snapshot = json.loads(snapshot_text)
+            except ValueError:
+                snapshot = None
+            if not isinstance(snapshot, dict) or snapshot.get("kind") != "core-ui-snapshot":
+                snapshot = None
+                failure = failure or "no snapshot"
+    entry = {"ok": True, "index": int(index), "key": key, "title": str(title or key)[:80], "route": str(route or "")[:120],
+             "json": None, "png": None, "failure": str(failure)[:200] if failure else None}
+    if snapshot is not None:
+        shape = dom_shape(snapshot)
+        snapshot["tour"] = {"run": run, "index": int(index), "key": key, "title": entry["title"], "route": entry["route"], "failure": entry["failure"]}
+        write_json(os.path.join(folder, stem + ".json"), snapshot)
+        entry.update({"json": stem + ".json", "shape": shape, "domHash": dom_hash(shape)})
+    return entry
+
+
+def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, now=None):
+    """Classifies every page against the newest previous run and writes index.json. Then prunes old runs. Answers the
+    summary (counts, the pages without their shapes and pictures)."""
+    if not TOUR_FOLDER.match(str(run or "")):
+        return {"ok": False, "error": "bad_run"}
+    folder = os.path.join(diagnostics, run)
+    if not os.path.isdir(folder):
+        return {"ok": False, "error": "no_run"}
+    clean = []
+    for page in (pages or [])[:PAGES_MAX]:
+        if not isinstance(page, dict) or not valid_key(page.get("key")):
+            continue
+        item = {key: page.get(key) for key in ("index", "key", "title", "route", "json", "png", "failure", "shape", "domHash", "thumb")}
+        item["status"] = "failed" if item.get("failure") else "captured"
+        item["captured"] = not item.get("failure")
+        clean.append(item)
+    previous_name, previous_index = previous_run(diagnostics, run)
+    compared = compare_runs(previous_index.get("pages") if previous_index else [], clean)
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now if now is not None else time.time()))
+    index = {"kind": "core-ui-tour", "format": 1, "version": safe_version(version), "run": run, "finishedAt": stamp,
+             "startedAt": started, "cancelled": bool(cancelled), "previous": previous_name, "counts": counts(compared),
+             "pages": compared}
+    write_json(os.path.join(folder, "index.json"), index)
+    removed = prune_tours(diagnostics, TOUR_KEEP, protect=run)
+    summary = [{key: page.get(key) for key in ("index", "key", "title", "route", "status", "diffScore", "json", "png", "failure")} for page in compared]
+    return {"ok": True, "run": run, "folder": folder, "previous": previous_name, "cancelled": bool(cancelled),
+            "counts": index["counts"], "pages": summary, "pruned": removed}
+
+
+def version_from_health(value, depth=0):
+    """Core's version from the agent's Health answer (the core-update row's `current`), wherever it sits."""
+    if depth > 6:
+        return None
+    if isinstance(value, dict):
+        current = value.get("current")
+        if isinstance(current, str) and VERSION.match(current) and ("latest" in value or value.get("id") == "core-update"):
+            return current
+        for child in value.values():
+            found = version_from_health(child, depth + 1)
+            if found:
+                return found
+    elif isinstance(value, list):
+        for child in value[:200]:
+            found = version_from_health(child, depth + 1)
+            if found:
+                return found
+    return None

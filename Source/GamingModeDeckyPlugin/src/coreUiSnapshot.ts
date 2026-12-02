@@ -566,6 +566,24 @@ export function createSnapshotProbe(deps: ProbeDeps) {
       }
     },
     saveNow: (currentDocs?: any[]) => { if (currentDocs) docs = currentDocs; return write("manual"); },
+    // UI Tour (coreUiTour.ts): the snapshot of what is on screen now only (no surface remembered from earlier pages),
+    // assembled but not written: the tour's backend writes it into the run's folder.
+    captureNow: (currentDocs: any[], why: string): string => {
+      docs = currentDocs;
+      const sheet = deps.sheet();
+      const fresh = new Map<string, SurfaceRecord>();
+      const capture = (nodes: number) => {
+        const out = new Map<string, SurfaceRecord>();
+        const at = new Date(deps.now()).toISOString();
+        for (const found of findSurfaces(docs, sheet?.maps ?? {})) {
+          try { out.set(found.key, recordSurface(found, found.doc?.defaultView ?? {}, sheet?.ruleTargets ?? {}, nodes, at)); } catch { /* Closed mid-capture. */ }
+        }
+        return out;
+      };
+      for (const [key, record] of capture(SNAPSHOT_NODES)) fresh.set(key, record);
+      return assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
+        sheet, surfaces: fresh, extra: deps.extra?.() }, capture).json;
+    },
     last: () => last,
     keys: () => [...captured.keys()],
   };
@@ -573,10 +591,12 @@ export function createSnapshotProbe(deps: ProbeDeps) {
 
 // ---- The Look section's button ----
 
-type Control = { available(): boolean; saveNow(): Promise<{ ok?: boolean; path?: string; error?: string } | undefined> };
-let control: { saveNow: () => Promise<any> } | undefined;
-export function setCoreUiSnapshotControl(next: { saveNow: () => Promise<any> } | undefined) { control = next; }
+type Control = { available(): boolean; saveNow(): Promise<{ ok?: boolean; path?: string; error?: string } | undefined>; captureNow(reason: string): string | undefined };
+let control: { saveNow: () => Promise<any>; captureNow?: (reason: string) => string } | undefined;
+export function setCoreUiSnapshotControl(next: { saveNow: () => Promise<any>; captureNow?: (reason: string) => string } | undefined) { control = next; }
 export const coreUiSnapshotControl: Control = {
   available: () => !!control,
   saveNow: () => control ? control.saveNow() : Promise.resolve({ ok: false, error: "unavailable" }),
+  // UI Tour: the current screen's snapshot JSON, or undefined while Core UI's snapshot is not running.
+  captureNow: (reason: string) => control?.captureNow ? control.captureNow(reason) : undefined,
 };

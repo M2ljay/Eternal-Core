@@ -969,6 +969,105 @@ A cooperating plugin can have its own black page take the Core Starfield, as Hom
 Another plugin adds a line to `CORE_UI_HOSTS` (and its target to `CORE_UI_TARGETS` for the snapshot); nothing else in
 Core changes.
 
+## UI Tour
+
+Quick Access > Core > System > **Run UI Tour**. With one press Core walks its pages on its own, saves a screenshot and a
+snapshot of each, and compares every page with the previous tour. Built for the TV reviews: one run replaces the photos
+and the "save a snapshot on page X" steps of a checklist.
+
+### Running it
+
+- Press **Run UI Tour**. Quick Access closes and a small floating panel (top right; gunmetal, the crimson edge) shows how
+  many pages are saved and which page is next. It is hidden for every capture, so no screenshot shows it.
+- **B cancels** at any time (Escape or Backspace on a keyboard). While the tour runs every other controller button is
+  swallowed, so a stray A never lands on a Play or Install button. Cancelling still saves what was captured and still
+  writes the index.
+- At the end Core goes back to the page it started from (the route, Home's page and Decky's open plugin), shows the
+  **results page** (counts per status, every page with its status chip and difference score, the folder; **Open folder**
+  opens it in Explorer, **Close** or B closes) and a toast: "UI Tour finished: N changed, N failed".
+
+### What it visits
+
+Discovered from the live UI where possible, a fixed list where not (`FALLBACK_PAGES` in `src/coreUiTour.ts`):
+
+| Group | Pages |
+| --- | --- |
+| Home | Home as it opens, each tab of screen two as found on screen (Favorites, Achievements, Club, ...; the registered Home tabs when no tab row is found, each then Failed "tab not found on screen"), then Consoles |
+| Library | the Library as it opens, then each tab of its tab row (collections and TabMaster's console tabs included) |
+| Game pages | the most recently played Steam game's page and each tab of screen two; the most recently played non-Steam shortcut's (a ROM's, The Collector's page) and each of its tabs. Skipped when the library has none |
+| Pages | Media, Downloads, Settings (top level) |
+| Search | the search page idle, then with its field focused (focus only; nothing typed) |
+| Store | the store's front page and the Steam game's store page (only `https://store.steampowered.com/` and `/app/<id>/`; never cart, checkout, login, account, wallet or gift pages) |
+| Menus | the Steam menu; the power menu (closed again with Escape) |
+| Quick Access | each tab of the rail, named by Steam's tab id where known (notifications, friends, settings, performance, help, music, decky, core, jarvis) else by its label; on Core's tab also **Look expanded** (`qam-core-look`; closed again if the tour opened it); on Decky's tab each plugin's panel (`qam-decky-<plugin>`, through Decky's own `setActivePlugin`). Without a readable rail: the fixed tab ids |
+| Toast | Core's own test toast ("Test toast from the UI Tour · <time>") |
+
+### Safety
+
+The tour only navigates (Steam's `Navigation` calls and routes, Decky's plugin selection) and opens menus. The one place
+it touches an element is `safeActivate`, which clicks a tab or a section header only after `guardActivation` passed
+it: never an input, link, select or form element, never a disabled control, never anything whose words (its own,
+`aria-label`, `title`) or classes (its own and three ancestors') name an action (`ACTION_WORDS`, `ACTION_CLASSES`:
+Play, Install, Uninstall, Update, Download, Buy, Purchase, Add to Cart, Delete, Remove, Stream, Sign in, Restart, Turn
+off, Sleep, ...), and never anything holding such a control. A refused tab is recorded as Failed with the reason (a
+collection named "Play Next" is one). Tests pin that the logic has exactly one `.click()` and the Steam wiring none.
+
+### Settle
+
+Each page waits until it has settled before the capture (`createSettle`, `waitForSettle`): the route (or the menu,
+Quick Access tab, Decky plugin, Home page or selected tab) is reached, no visible image is still loading, no finite
+animation is running (an endless one such as a pulse is ignored), and the element count across Steam's windows has held
+still for the quiet time, and never before the minimum time. Bounded: 10 s for a page (15 s for game pages, 20 s for the
+store, 6 s for menus). A page that was never reached is Failed with no capture ("timeout: page not reached"); one that
+arrived but never settled is Failed with its capture kept ("timeout: 3 image(s) still loading", "... animation(s) still
+running", "page still changing"). The tour goes on either way.
+
+### What it saves
+
+    %APPDATA%\GamingMode\diagnostics\ui-tour-<core version>-<yyyyMMdd-HHmmss>\
+        01-home.png  01-home.json  02-home-favorites.png  ...  index.json
+
+- `<nn>-<page-key>.json`: the Core UI snapshot of that screen only (the probe's `captureNow`, not the surfaces remembered
+  from earlier pages), with a `tour` block (run, index, key, title, route, failure).
+- `<nn>-<page-key>.png`: the agent's true-framebuffer screenshot (`POST /diagnostics/screenshot?name=..&folder=..&thumb=1`;
+  the agent checks the run folder and file name, `DiagnosticScreenshotName.ValidTourFolder` / `ValidTourFile`, and writes
+  only inside its own diagnostics folder). With `thumb=1` it also answers a 64 x 36 grey picture of the capture
+  (`DiagnosticScreenshotName.Thumbnail`) that the comparison uses. An agent older than the tour refuses the folder: the
+  backend then takes the snapshot's own name and moves the file into the run (no grey picture; the structure decides).
+- `index.json` (`kind: "core-ui-tour"`): version, started and finished times, cancelled, the previous run compared
+  against, the counts, and per page: key, title, route, status, `diffScore` (with `imageScore` and `domScore`), the JSON
+  and PNG names, the failure reason, plus the structure shape and the grey picture the next tour compares with.
+- The version is Core's (`EternalRelease.Version` through the agent's Health answer; `0.0.0` when the agent is not
+  reachable). Pruning: the last **3** runs are kept, the newest is never removed, only folders of the tour's own name
+  form and only the tour's own files inside them (`prune_tours`); the snapshot's own pruning (the last 20) is unchanged.
+
+### The comparison
+
+Against the newest earlier run with an index, page by page by key (`quick_settings/ui_tour.py`, pure):
+
+- **New**: the key was not in the previous run (or failed there). **Failed**: this run could not capture or settle it.
+- **Changed**: the grey pictures (each blurred 3 x 3 first, so a one-pixel shift or a moving star does not count) differ
+  in more than 2% of their pixels by more than 24 of 255, or the page's element shape (per surface, depth and tag, how
+  many elements; Steam's hashed class names, labels and text are left out) moved by more than 0.12, or a surface
+  appeared or vanished. **Unchanged** otherwise. The score is the larger of the two measures.
+
+### Tests
+
+`tests/coreUiTour.test.mjs` (page keys, tab discovery and the fallback list, the guard, the store allowlist, settle and
+its timeouts, a whole run against a fake Steam with a failure, a cancel and the Quick Access fallback, the 12
+languages, the probe's `captureNow`), `tests/test_ui_tour.py` (folder and file names, pruning, the shape and image
+measures, the classifier, two runs indexed, the backend methods with a new and an old agent) and
+`Source/MarkIII.Tests/CoreUiTourTests.cs` (the agent's run folder and page names, the grey picture).
+
+### TV checklist (UI Tour)
+
+1. Quick Access > Core > System > Run UI Tour: the panel at the top right counts pages; Home, the Library, a Steam game,
+   a ROM, Media, Downloads, Settings, search, the store, the Steam menu, the power menu, every Quick Access tab (Core with
+   Look open, each Decky plugin) and a toast pass by; no game starts, nothing installs; the results page lists every page
+   with its chip (green Unchanged, crimson Failed), Open folder shows the run; the toast says "UI Tour finished: ...".
+   Run it again: most pages Unchanged. Press B in the middle of a run: it stops, the page you started on comes back, the
+   results say cancelled. No PNG shows the tour's panel.
+
 ## Screensaver
 
 Core registers **Core Starfield** in Steam's screensaver list (`src/circlesScreensaver.ts`). From 3.3.3 it is also the
