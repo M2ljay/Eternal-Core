@@ -1004,13 +1004,48 @@ Discovered from the live UI where possible, a fixed list where not (`FALLBACK_PA
 
 ### Safety
 
-The tour only navigates (Steam's `Navigation` calls and routes, Decky's plugin selection) and opens menus. The one place
-it touches an element is `safeActivate`, which clicks a tab or a section header only after `guardActivation` passed
-it: never an input, link, select or form element, never a disabled control, never anything whose words (its own,
-`aria-label`, `title`) or classes (its own and three ancestors') name an action (`ACTION_WORDS`, `ACTION_CLASSES`:
-Play, Install, Uninstall, Update, Download, Buy, Purchase, Add to Cart, Delete, Remove, Stream, Sign in, Restart, Turn
-off, Sleep, ...), and never anything holding such a control. A refused tab is recorded as Failed with the reason (a
-collection named "Play Next" is one). Tests pin that the logic has exactly one `.click()` and the Steam wiring none.
+The tour only navigates (Steam's `Navigation` calls and routes, Decky's plugin selection) and opens menus. **It never
+clicks an element** (3.3.18). Tabs are switched the way Steam's own tab row switches them, through the tab model's
+setter: Home's `setActiveTab` (recorded by Core Home on each render, `homeTabModel`), the Library's and a game page's
+`onShowTab` (read from the tabbed page's props, `tabModelFromProps`), Quick Access's tabs through Steam's
+`MenuStore.OpenQuickAccessMenu`. Look opens through Core's own section state (`coreLookSection`). A tab row without a
+readable model is not switched at all (its pages are Failed "tab not found on screen").
+
+The one element it touches is the search field, focused (`safeFocus`, never clicked, nothing typed) after
+`guardActivation` passed it: never a link or anything inside one (`a[href]`, `[href]`), never an element whose React
+props carry a navigation handler (`href`, `to`, `url`, `route`, `onNavigate`, ...), never a select or form element,
+never a disabled control, never anything whose words or classes name an action (`ACTION_WORDS`, `ACTION_CLASSES`).
+Tests pin that neither the logic nor the Steam wiring contains a click, a synthetic mouse or pointer event, or a
+`location` / `window.open` / `history.go` call.
+
+**3.3.17 (the first run on the TV).** After Home, Favorites and Achievements, Steam's interface (the SharedJSContext)
+reloaded at 12:51:26, five seconds after the Achievements capture, while the tour waited for Home's Club tab to settle.
+The webhelper log shows a new renderer process and the context loading `/routes/library/home` again: the route it was
+already on, so a reload of the same document, not a link followed (Home's tab row is plain `Focusable` divs with no
+anchor, per the run's 03 snapshot; the Club tab's content has no link either). The one thing the tour had done in that
+window was a synthetic DOM `click()` on the Club tab's element; why Steam's renderer went away is not in the logs. What
+is certain is that 3.3.17 activated Steam's tabs by dispatching DOM clicks into Steam's own focus system, which the tour
+does not control (and the Club tab mounts with a focused card whose activation runs a game). 3.3.18 removes every DOM
+click and switches tabs through the tab models above. The progress panel also went into Steam's hidden 1 x 1
+SharedJSContext document, so it never showed; it is drawn in Big Picture's window now.
+
+### Surviving a reload of Steam's interface
+
+Before each step the frontend records it with the backend (`ui_tour_step`: number, key, title), in the run's
+`progress.json` with every page saved so far. If Steam's interface reloads on a step, the file is left at `running`. At
+Core's next start (8 s after the plugin loads) `ui_tour_recover` closes that run: the step is a Failed page ("Steam's
+interface reloaded on this step"), `index.json` is written for what was captured (`interrupted: true`), and one
+notification says so and offers **Resume tour (skips that page)** (also a button above Run UI Tour in Core › System
+until a new tour starts). Resuming (`ui_tour_resume`) reopens the run and goes on after that step, numbering on; the
+pages it already holds keep their keys. Finishing removes `progress.json`; starting a new tour closes any run left
+waiting.
+
+### Core's version in the folder name
+
+3.3.17's folders said `ui-tour-0.0.0-...`: the version came only from the agent's Health answer, whose core-update row
+carries it under `data` (with `latest` left out when null), which the parser did not read. The agent now answers it
+itself (`POST /diagnostics/version`, token-checked, `EternalRelease.Version`); Health (read correctly now) is the
+fallback for an older agent, `0.0.0` the last resort.
 
 ### Settle
 
@@ -1067,6 +1102,9 @@ measures, the classifier, two runs indexed, the backend methods with a new and a
    with its chip (green Unchanged, crimson Failed), Open folder shows the run; the toast says "UI Tour finished: ...".
    Run it again: most pages Unchanged. Press B in the middle of a run: it stops, the page you started on comes back, the
    results say cancelled. No PNG shows the tour's panel.
+2. (3.3.18) The folder is `ui-tour-3.3.18-...`, not 0.0.0. The panel shows at the top right of Big Picture during the run.
+   Home's Favorites, Achievements and Club pass without Steam's interface reloading. If it ever reloads mid-tour: after
+   Core comes back, a notification says on which page, and Resume tour (skips that page) goes on from the next one.
 
 ## Screensaver
 
@@ -2937,6 +2975,23 @@ x 992 to 1300 while the Look header ended at 1288: Core's content was 24 px wide
 scroller (overflow-x hidden) scrolls it sideways to show a focused row's right end. It is border-box now. None of the
 snapshots recorded the open tab: Quick Access keeps every tab mounted, hidden with `display: none`, and their insides used
 the whole node budget; hidden elements are now recorded without their inside.
+
+### Quick Access > Core cut at the left, second pass (125405, 125412, 125447; 3.3.18)
+
+3.3.17's border-box fix did not cure it. The snapshots split cleanly: cut with focus inside the open Look section (the Core
+UI and Starfield switches, Save snapshot), whole with focus on Sound at the top (125434, 125536). In the PNGs the section
+headers end at the tab's right edge while Look's switch and button rows run about 19 px (display) past it, and the same
+amount is missing at the left of every line ("ore UI", "se Core Starfield"). Steam's dialog fields carry a negative
+horizontal margin on both sides (so their focus highlight reaches past the row); Core's section-body rule zeroed the
+left margin and both paddings but not the right margin, so every field row inside an open section was wider than the
+tab, and with focus on one Steam scrolled the tab's scroller sideways to show its right end (`overflow-x: hidden` still
+scrolls by script). Both margins are zero now. Backstops: Core's tab content clips sideways overflow (`overflow-x: clip`,
+which, unlike hidden, has no scroll position, so nothing inside widens the scroller), and while the tab is shown its
+scroller and the ancestors above it are held at `scrollLeft` 0 (`pinScrollLeft`, coreQamScroll.ts). The snapshot cannot
+show this directly: it records boxes after Quick Access closes and no `scrollLeft`.
+
+TV check: Quick Access > Core: open Look and move down through Core UI, the Starfield switch, Save snapshot and Re-import icon
+pack: every line keeps its first letter; the switches end where the section headers end.
 
 ### The top bar's search (114445 to 114753)
 

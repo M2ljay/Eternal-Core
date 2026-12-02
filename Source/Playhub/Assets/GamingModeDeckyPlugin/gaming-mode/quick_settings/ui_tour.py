@@ -135,7 +135,7 @@ def prune_tours(diagnostics, keep=TOUR_KEEP, protect=None):
     return removed
 
 
-_RUN_FILE = re.compile(r"^(?:\d{2,3}-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:png|json)|index\.json)(?:\.tmp)?$")
+_RUN_FILE = re.compile(r"^(?:\d{2,3}-[a-z0-9]+(?:-[a-z0-9]+)*\.(?:png|json)|index\.json|progress\.json)(?:\.tmp)?$")
 
 
 def _remove_run(path):
@@ -363,7 +363,7 @@ def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure
     return entry
 
 
-def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, now=None):
+def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, now=None, interrupted=False, keep_progress=False):
     """Classifies every page against the newest previous run and writes index.json. Then prunes old runs. Answers the
     summary (counts, the pages without their shapes and pictures)."""
     if not TOUR_FOLDER.match(str(run or "")):
@@ -383,23 +383,31 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     compared = compare_runs(previous_index.get("pages") if previous_index else [], clean)
     stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now if now is not None else time.time()))
     index = {"kind": "core-ui-tour", "format": 1, "version": safe_version(version), "run": run, "finishedAt": stamp,
-             "startedAt": started, "cancelled": bool(cancelled), "previous": previous_name, "counts": counts(compared),
-             "pages": compared}
+             "startedAt": started, "cancelled": bool(cancelled), "interrupted": bool(interrupted), "previous": previous_name,
+             "counts": counts(compared), "pages": compared}
     write_json(os.path.join(folder, "index.json"), index)
+    if not keep_progress:
+        clear_progress(diagnostics, run)
     removed = prune_tours(diagnostics, TOUR_KEEP, protect=run)
     summary = [{key: page.get(key) for key in ("index", "key", "title", "route", "status", "diffScore", "json", "png", "failure")} for page in compared]
-    return {"ok": True, "run": run, "folder": folder, "previous": previous_name, "cancelled": bool(cancelled),
+    return {"ok": True, "run": run, "folder": folder, "previous": previous_name, "cancelled": bool(cancelled), "interrupted": bool(interrupted),
             "counts": index["counts"], "pages": summary, "pruned": removed}
 
 
 def version_from_health(value, depth=0):
-    """Core's version from the agent's Health answer (the core-update row's `current`), wherever it sits."""
+    """Core's version from the agent's Health answer: the core-update row's `current`, which the agent serialises as
+    {"id": "core-update", "data": {"current": "3.3.17", ...}} (`latest` is left out when it is null)."""
     if depth > 6:
         return None
     if isinstance(value, dict):
         current = value.get("current")
         if isinstance(current, str) and VERSION.match(current) and ("latest" in value or value.get("id") == "core-update"):
             return current
+        if value.get("id") == "core-update":
+            for key in ("data", "Data", "details"):
+                inner = value.get(key)
+                if isinstance(inner, dict) and isinstance(inner.get("current"), str) and VERSION.match(inner["current"]):
+                    return inner["current"]
         for child in value.values():
             found = version_from_health(child, depth + 1)
             if found:
@@ -410,3 +418,112 @@ def version_from_health(value, depth=0):
             if found:
                 return found
     return None
+
+
+def version_from_agent(answer):
+    """Core's version from the agent's own answer (POST /diagnostics/version: {"ok": true, "version": "3.3.17"})."""
+    if isinstance(answer, dict) and answer.get("ok") and isinstance(answer.get("version"), str):
+        text = answer["version"].strip()
+        # The agent's informational version may carry a +build suffix: the x.y.z before it.
+        text = re.split(r"[+\-\s]", text, maxsplit=1)[0]
+        return text if VERSION.match(text) else None
+    return None
+
+
+# ---- Surviving a reload of Steam's interface ----
+#
+# A run keeps progress.json beside its pages while it runs: the step about to run (number, key, title) and every page
+# saved so far (with the shapes and pictures the comparison needs). Steam's interface reloading on a step leaves the
+# file at "running"; at Core's next start recover() closes the run (that step Failed, index.json written) and marks it
+# "interrupted"; resume() reopens it to go on after that step. finish_run() removes the file.
+
+PROGRESS = "progress.json"
+RELOADED = "Steam's interface reloaded on this step"
+
+
+def progress_path(diagnostics, run):
+    return os.path.join(diagnostics, run, PROGRESS)
+
+
+def read_progress(diagnostics, run):
+    value = read_json(progress_path(diagnostics, run))
+    return value if isinstance(value, dict) and value.get("kind") == "core-ui-tour-progress" and value.get("run") == run else None
+
+
+def write_progress(diagnostics, run, state):
+    if not TOUR_FOLDER.match(str(run or "")) or not os.path.isdir(os.path.join(diagnostics, run)):
+        return False
+    state = dict(state)
+    state.update({"kind": "core-ui-tour-progress", "run": run})
+    write_json(progress_path(diagnostics, run), state)
+    return True
+
+
+def clear_progress(diagnostics, run):
+    try:
+        os.remove(progress_path(diagnostics, run))
+    except OSError:
+        pass
+
+
+def new_progress(version, started):
+    return {"status": "running", "version": safe_version(version), "started": started, "step": None, "pages": []}
+
+
+def begin_step(state, index, key, title):
+    """The step about to run. Answers the state (the caller writes it before the step touches anything)."""
+    state["status"] = "running"
+    state["step"] = {"index": int(index), "key": key if valid_key(key) else slug(key, "step-%d" % int(index)), "title": str(title or "")[:80]}
+    return state
+
+
+def recover(diagnostics, now=None):
+    """At Core's start: the newest run left "running" is closed (its step Failed, index.json written) and marked
+    "interrupted" ({"pending": True, "fresh": True, ...}); one already interrupted is answered again with fresh False
+    (the System row offers to resume; no second notification). None when there is nothing to recover."""
+    for run in reversed(list_tours(diagnostics)):
+        state = read_progress(diagnostics, run)
+        if not state:
+            continue
+        status = state.get("status")
+        if status not in ("running", "interrupted"):
+            continue
+        step = state.get("step") if isinstance(state.get("step"), dict) else None
+        pages = [page for page in state.get("pages") or [] if isinstance(page, dict)]
+        fresh = status == "running"
+        if fresh:
+            if step and not any(page.get("index") == step.get("index") for page in pages):
+                pages.append({"index": int(step.get("index") or len(pages) + 1), "key": step.get("key") or "step", "title": step.get("title") or "",
+                              "route": "", "json": None, "png": None, "failure": RELOADED})
+            state["pages"] = pages
+            state["status"] = "interrupted"
+            finish_run(diagnostics, run, state.get("version"), pages, cancelled=False, started=state.get("started"), now=now,
+                       interrupted=True, keep_progress=True)
+            write_progress(diagnostics, run, state)
+        return {"pending": True, "fresh": fresh, "run": run, "index": int((step or {}).get("index") or 0),
+                "key": (step or {}).get("key") or "", "title": (step or {}).get("title") or "", "pages": len(pages)}
+    return None
+
+
+def resume(diagnostics, run):
+    """Reopens an interrupted run: answers its state (status running again), `after` (the step that reloaded Steam's
+    interface: it and those before are skipped) and the keys it holds. None when the run cannot be resumed."""
+    state = read_progress(diagnostics, run)
+    if not state or state.get("status") != "interrupted":
+        return None
+    step = state.get("step") if isinstance(state.get("step"), dict) else {}
+    state["status"] = "running"
+    write_progress(diagnostics, run, state)
+    keys = [page.get("key") for page in state.get("pages") or [] if isinstance(page, dict) and valid_key(page.get("key"))]
+    return {"state": state, "after": int(step.get("index") or 0), "keys": keys}
+
+
+def close_interrupted(diagnostics):
+    """A new tour closes any run still waiting to be resumed (its index.json stays)."""
+    closed = []
+    for run in list_tours(diagnostics):
+        state = read_progress(diagnostics, run)
+        if state and state.get("status") in ("interrupted", "running"):
+            clear_progress(diagnostics, run)
+            closed.append(run)
+    return closed

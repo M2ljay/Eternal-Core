@@ -4721,7 +4721,7 @@ const storeDigitalTranslations = {
 };
 
 // SPDX-License-Identifier: MIT. Playhub, Copyright (c) 2026 LoZazaMastro.
-const en$d = {
+const en$e = {
     errorQueueChanged: "The download list changed. Refresh it and try again.",
     partnerInstallEa: "This game requires EA app. Installation from Digital Stores is not available yet.",
     partnerInstallUbisoft: "This game requires Ubisoft Connect. Installation from Digital Stores is not available yet.",
@@ -4744,7 +4744,7 @@ const en$d = {
     canceled: "Canceled", failed: "Failed", interrupted: "Interrupted", installing: "Installing", verifying: "Verifying", canceling: "Canceling", waiting: "Queued", signInCanceled: "Sign-in canceled. You can try again from Accounts.", signInFailed: "Sign-in failed. Try again from Accounts.", title: "Digital stores", subtitle: "Install and manage your games", library: "Your games", accounts: "Accounts", downloads: "Downloads", search: "Search your games", filters: "Filters", allStores: "All stores", allGames: "All games", installed: "Installed", notInstalled: "Not installed", install: "Install", manage: "Manage", uninstall: "Uninstall", refresh: "Refresh", signIn: "Sign in", signOut: "Sign out", connected: "Connected", disconnected: "Not connected", connecting: "Connecting…", expired: "Sign in again", unavailable: "Unavailable", signInNote: "Complete sign-in in the window that opened.", accountHint: "Sign in to see the games you own.", automaticSteam: "Installed games appear automatically in your Steam library, grouped by store.", installIntentLoading: "Finding this game in your library…", gameMissing: "This game is not available in the connected account. Refresh the library or check your account.", back: "Back", cancel: "Cancel", close: "Close", continue: "Continue", review: "Review installation", confirmInstall: "Install now", chooseFolder: "Choose folder", useFolder: "Use this folder", parentFolder: "Parent folder", thisPc: "This PC", directoryEmpty: "No folders here", directoryTruncated: "Showing the first 512 folders. Open a subfolder to continue.", pathNote: "A separate folder for this game will be created here.", loading: "Loading…", retry: "Retry", errorRead: "Couldn’t read your library. Your last confirmed data is still shown.", errorCommand: "The store couldn’t confirm this action. Refresh and try again.", errorPrepare: "Couldn’t prepare this installation. Try again.", errorDestination: "Choose a valid installation folder.", errorNotEmpty: "This game folder is not empty or writable. Choose another location.", errorSpace: "There is not enough free space in this location.", errorChanged: "The game or account changed. Review the current details and try again.", errorProviderBusy: "Another store operation is in progress. Try again when it finishes.", errorUninstall: "Couldn’t prepare this uninstall. Refresh and try again.", free: "Free space", required: "Required space", folder: "Installation folder", drive: "Drive", selectedDestination: "Selected destination", clearCompleted: "Clear completed", completed: "Completed", paused: "Paused", active: "In progress", downloadNow: "Download now", pause: "Pause", resume: "Resume", cancelDownload: "Cancel download", confirmCancel: "Cancel this download?", confirmUninstall: "Uninstall this game?", uninstallNote: "The selected game will be removed from this PC.", uninstallUnavailable: "Uninstall is unavailable for this installation.", emptyLibrary: "No games to show", emptyLibraryHelp: "Connect an account or adjust your filters.", emptyDownloads: "No downloads yet", emptyDownloadsHelp: "Choose a game to install from Your games.", xboxInstallNote: "Installation and its location are managed by Microsoft Store.", xboxRequested: "Installation requested. Progress appears here after the store confirms it.", unknown: "Not available", sort: "Sort by", titleOrder: "Title A–Z", installedFirst: "Installed first", refreshing: "Refreshing library…", games: "games", directoryError: "Couldn’t open this folder. Choose another location.", statusRetry: "Refresh installation status", accountRefreshFailed: "Couldn’t refresh this store. The previous library is kept."
 };
 function storeDigitalCopy(locale = getSteamLocale()) {
-    const language = normalizeSteamLocale$2(locale) ?? "en", translated = storeDigitalTranslations[language], result = { ...en$d };
+    const language = normalizeSteamLocale$2(locale) ?? "en", translated = storeDigitalTranslations[language], result = { ...en$e };
     for (const key of Object.keys(result)) {
         const value = translated?.[key];
         if (typeof value === "string" && value.trim())
@@ -4916,7 +4916,7 @@ function formatStoreInstallLanguage(language, locale) {
     }
 }
 
-const { ModalRoot: ModalRoot$3, TextField: TextField$4, showModal: showModal$7, ConfirmModal: ConfirmModal$5, DropdownItem: DropdownItem$5 } = CompatUI;
+const { ModalRoot: ModalRoot$4, TextField: TextField$4, showModal: showModal$8, ConfirmModal: ConfirmModal$5, DropdownItem: DropdownItem$5 } = CompatUI;
 function StoreDigitalDirectoryPicker({ controller, c, initialPath, onSelect, closeModal }) {
     useDigitalModalGuard();
     const [listing, setListing] = _global_SP_REACT.useState(null), [loading, setLoading] = _global_SP_REACT.useState(true), [error, setError] = _global_SP_REACT.useState(false);
@@ -4940,12 +4940,12 @@ function StoreDigitalDirectoryPicker({ controller, c, initialPath, onSelect, clo
         void visit(current.current.parentPath ?? undefined);
     else
         closeModal(); };
-    return SP_JSX.jsx(ModalRoot$3, { className: "ph-sd-modal-frame", onCancel: closeModal, closeModal: closeModal, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal ph-sd-picker", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); up(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: c.chooseFolder }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", disabled: loading, onClick: () => void visit(), children: c.thisPc }), SP_JSX.jsxs(DigitalButton, { ref: upTarget.ref, navRef: upTarget.navRef, className: "ph-sd-button", disabled: loading || !listing?.path, onClick: up, children: [SP_JSX.jsx(FaArrowLeft, {}), " ", c.parentFolder] })] }), SP_JSX.jsx("div", { className: "ph-sd-path", children: listing?.path ?? c.thisPc }), SP_JSX.jsx("div", { className: "ph-sd-muted", children: c.pathNote }), loading ? SP_JSX.jsx("div", { role: "status", children: c.loading }) : error ? SP_JSX.jsxs("div", { className: "ph-sd-banner", role: "alert", children: [SP_JSX.jsx("span", { children: c.directoryError }), SP_JSX.jsx(DigitalButton, { ref: retry.ref, navRef: retry.navRef, className: "ph-sd-button", onClick: () => void visit(lastPath.current), children: c.retry })] }) : SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-folder-grid", "flow-children": "grid", noFocusRing: true, children: [!listing?.path && listing?.roots.map((root, index) => SP_JSX.jsxs(DigitalButton, { ref: index === listing.roots.findIndex(item => item.isReady) ? first.ref : undefined, navRef: index === listing.roots.findIndex(item => item.isReady) ? first.navRef : undefined, className: "ph-sd-button ph-sd-folder", disabled: !root.isReady, onClick: () => void visit(root.rootPath), children: [SP_JSX.jsx(FaHdd, {}), SP_JSX.jsxs("span", { children: [root.displayName, SP_JSX.jsxs("small", { children: [storeBytes(root.freeBytes), " ", c.free.toLowerCase()] })] })] }, root.rootPath)), listing?.directories.map((folder, index) => SP_JSX.jsxs(DigitalButton, { ref: index === 0 ? first.ref : undefined, navRef: index === 0 ? first.navRef : undefined, className: "ph-sd-button ph-sd-folder", onClick: () => void visit(folder.path), children: [SP_JSX.jsx(FaFolder, {}), SP_JSX.jsx("span", { children: folder.name })] }, folder.path)), listing?.path && !listing.directories.length && SP_JSX.jsx("p", { className: "ph-sd-muted", children: c.directoryEmpty })] }, listing?.path ?? "roots"), listing?.truncated && SP_JSX.jsx("p", { className: "ph-sd-muted", children: c.directoryTruncated }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", onClick: closeModal, children: c.cancel }), SP_JSX.jsx(DigitalButton, { ref: confirm.ref, navRef: confirm.navRef, className: "ph-sd-button ph-sd-primary", disabled: loading || error || !listing?.path, onClick: () => { if (listing?.path) {
+    return SP_JSX.jsx(ModalRoot$4, { className: "ph-sd-modal-frame", onCancel: closeModal, closeModal: closeModal, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal ph-sd-picker", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); up(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: c.chooseFolder }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", disabled: loading, onClick: () => void visit(), children: c.thisPc }), SP_JSX.jsxs(DigitalButton, { ref: upTarget.ref, navRef: upTarget.navRef, className: "ph-sd-button", disabled: loading || !listing?.path, onClick: up, children: [SP_JSX.jsx(FaArrowLeft, {}), " ", c.parentFolder] })] }), SP_JSX.jsx("div", { className: "ph-sd-path", children: listing?.path ?? c.thisPc }), SP_JSX.jsx("div", { className: "ph-sd-muted", children: c.pathNote }), loading ? SP_JSX.jsx("div", { role: "status", children: c.loading }) : error ? SP_JSX.jsxs("div", { className: "ph-sd-banner", role: "alert", children: [SP_JSX.jsx("span", { children: c.directoryError }), SP_JSX.jsx(DigitalButton, { ref: retry.ref, navRef: retry.navRef, className: "ph-sd-button", onClick: () => void visit(lastPath.current), children: c.retry })] }) : SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-folder-grid", "flow-children": "grid", noFocusRing: true, children: [!listing?.path && listing?.roots.map((root, index) => SP_JSX.jsxs(DigitalButton, { ref: index === listing.roots.findIndex(item => item.isReady) ? first.ref : undefined, navRef: index === listing.roots.findIndex(item => item.isReady) ? first.navRef : undefined, className: "ph-sd-button ph-sd-folder", disabled: !root.isReady, onClick: () => void visit(root.rootPath), children: [SP_JSX.jsx(FaHdd, {}), SP_JSX.jsxs("span", { children: [root.displayName, SP_JSX.jsxs("small", { children: [storeBytes(root.freeBytes), " ", c.free.toLowerCase()] })] })] }, root.rootPath)), listing?.directories.map((folder, index) => SP_JSX.jsxs(DigitalButton, { ref: index === 0 ? first.ref : undefined, navRef: index === 0 ? first.navRef : undefined, className: "ph-sd-button ph-sd-folder", onClick: () => void visit(folder.path), children: [SP_JSX.jsx(FaFolder, {}), SP_JSX.jsx("span", { children: folder.name })] }, folder.path)), listing?.path && !listing.directories.length && SP_JSX.jsx("p", { className: "ph-sd-muted", children: c.directoryEmpty })] }, listing?.path ?? "roots"), listing?.truncated && SP_JSX.jsx("p", { className: "ph-sd-muted", children: c.directoryTruncated }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", onClick: closeModal, children: c.cancel }), SP_JSX.jsx(DigitalButton, { ref: confirm.ref, navRef: confirm.navRef, className: "ph-sd-button ph-sd-primary", disabled: loading || error || !listing?.path, onClick: () => { if (listing?.path) {
                                         onSelect(listing.path);
                                         closeModal();
                                     } }, children: c.useFolder })] })] })] }) });
 }
-function openStoreDigitalDirectory(controller, c, initialPath, onSelect) { let modal; modal = showModal$7(SP_JSX.jsx(StoreDigitalDirectoryPicker, { controller: controller, c: c, initialPath: initialPath, onSelect: onSelect, closeModal: () => modal.Close() }), undefined, { bNeverPopOut: true }); }
+function openStoreDigitalDirectory(controller, c, initialPath, onSelect) { let modal; modal = showModal$8(SP_JSX.jsx(StoreDigitalDirectoryPicker, { controller: controller, c: c, initialPath: initialPath, onSelect: onSelect, closeModal: () => modal.Close() }), undefined, { bNeverPopOut: true }); }
 function StoreDigitalInstallDialog({ controller, gameKey, c, onInstalled, closeModal }) {
     useDigitalModalGuard();
     const view = _global_SP_REACT.useSyncExternalStore(controller.subscribe, controller.state), [preparation, setPreparation] = _global_SP_REACT.useState(null), [review, setReview] = _global_SP_REACT.useState(false), [path, setPath] = _global_SP_REACT.useState("");
@@ -4977,10 +4977,10 @@ function StoreDigitalInstallDialog({ controller, gameKey, c, onInstalled, closeM
     const browse = () => { let parent = path.replace(/[\\/][^\\/]+[\\/]?$/, ""); if (/^[a-z]:$/i.test(parent))
         parent += "\\"; openStoreDigitalDirectory(controller, c, absoluteWindowsPath(parent) ? parent : undefined, selected => void prepare(selected, true)); };
     const game = controller.game(gameKey), free = preparation?.locations.filter(location => path.toLowerCase().startsWith(location.rootPath.toLowerCase())).sort((a, b) => b.rootPath.length - a.rootPath.length)[0]?.freeBytes;
-    return SP_JSX.jsx(ModalRoot$3, { className: "ph-sd-modal-frame", onCancel: close, closeModal: close, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); close(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: game?.title ?? c.install }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [view.busy && SP_JSX.jsx("div", { role: "status", children: c.loading }), view.error && SP_JSX.jsx("div", { className: "ph-sd-banner", role: "alert", children: storeDigitalError(view.error, c) }), hasStoreInstallLanguageChoice(preparation?.languages) && SP_JSX.jsx(DropdownItem$5, { label: c.gameLanguage, layout: "below", bottomSeparator: "none", selectedOption: preparation?.language, disabled: view.busy, rgOptions: preparation.languages.map(data => ({ data, label: storeInstallLanguageName(data) })), onChange: (option) => { if (preparation?.languages?.includes(option.data))
+    return SP_JSX.jsx(ModalRoot$4, { className: "ph-sd-modal-frame", onCancel: close, closeModal: close, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); close(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: game?.title ?? c.install }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [view.busy && SP_JSX.jsx("div", { role: "status", children: c.loading }), view.error && SP_JSX.jsx("div", { className: "ph-sd-banner", role: "alert", children: storeDigitalError(view.error, c) }), hasStoreInstallLanguageChoice(preparation?.languages) && SP_JSX.jsx(DropdownItem$5, { label: c.gameLanguage, layout: "below", bottomSeparator: "none", selectedOption: preparation?.language, disabled: view.busy, rgOptions: preparation.languages.map(data => ({ data, label: storeInstallLanguageName(data) })), onChange: (option) => { if (preparation?.languages?.includes(option.data))
                                 void prepare(path || undefined, false, option.data); } }), review && preparation ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("strong", { children: c.review }), SP_JSX.jsxs("dl", { className: "ph-sd-facts", children: [SP_JSX.jsx("dt", { children: c.folder }), SP_JSX.jsx("dd", { children: preparation.confirmedPath }), SP_JSX.jsx("dt", { children: c.required }), SP_JSX.jsx("dd", { children: storeBytes(preparation.requiredBytes) }), SP_JSX.jsx("dt", { children: c.free }), SP_JSX.jsx("dd", { children: storeBytes(free) })] })] }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(TextField$4, { label: c.folder, value: path, disabled: view.busy, onChange: (event) => { controller.discardPreparation(); setPath(event?.target?.value ?? ""); setReview(false); } }), SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", disabled: view.busy, onClick: browse, children: c.chooseFolder }), preparation && SP_JSX.jsxs("div", { className: "ph-sd-muted", children: [c.required, ": ", storeBytes(preparation.requiredBytes)] })] }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(DigitalButton, { ref: cancel.ref, navRef: cancel.navRef, className: "ph-sd-button", disabled: view.busy, onClick: close, children: c.cancel }), SP_JSX.jsx(DigitalButton, { ref: landing.ref, navRef: landing.navRef, className: "ph-sd-button ph-sd-primary", disabled: view.busy || !path.trim(), onClick: () => void (review ? install() : prepare(path)), children: review ? c.confirmInstall : c.continue })] })] })] }) });
 }
-function openStoreDigitalInstall(controller, key, c, onInstalled) { let modal; modal = showModal$7(SP_JSX.jsx(StoreDigitalInstallDialog, { controller: controller, gameKey: key, c: c, onInstalled: onInstalled, closeModal: () => modal.Close() }), undefined, { bNeverPopOut: true }); }
+function openStoreDigitalInstall(controller, key, c, onInstalled) { let modal; modal = showModal$8(SP_JSX.jsx(StoreDigitalInstallDialog, { controller: controller, gameKey: key, c: c, onInstalled: onInstalled, closeModal: () => modal.Close() }), undefined, { bNeverPopOut: true }); }
 function storeInstallLanguageName(language) { return formatStoreInstallLanguage(language, getSteamLocale()); }
 function StoreDigitalXboxInstallDialog({ controller, game, c, onInstalled, closeModal }) {
     useDigitalModalGuard();
@@ -5004,16 +5004,16 @@ function StoreDigitalXboxInstallDialog({ controller, game, c, onInstalled, close
     else
         setError(true); };
     const close = () => { closeModal(); };
-    return SP_JSX.jsx(ModalRoot$3, { className: "ph-sd-modal-frame", onCancel: close, closeModal: close, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); close(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: game.title }), SP_JSX.jsx(StoreDigitalGameStoreBadge, { game: game }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [SP_JSX.jsx("div", { className: "ph-sd-field-label", children: c.drive }), loading ? SP_JSX.jsx("div", { role: "status", children: c.loading }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-folder-grid", "flow-children": "grid", noFocusRing: true, children: volumes?.locations.map((volume, index) => SP_JSX.jsxs(DigitalButton, { ref: index === 0 ? first.ref : undefined, navRef: index === 0 ? first.navRef : undefined, className: `ph-sd-button ph-sd-folder ${selected === volume.volumeName ? "ph-sd-primary" : ""}`, disabled: view.busy || accountChanged || required != null && volume.freeBytes < required, onClick: () => setSelected(volume.volumeName), children: [SP_JSX.jsx(FaHdd, {}), SP_JSX.jsxs("span", { children: [volume.rootPath, SP_JSX.jsxs("small", { children: [storeBytes(volume.freeBytes), " ", c.free.toLowerCase()] })] })] }, volume.volumeName)) }), current && SP_JSX.jsxs("dl", { className: "ph-sd-facts", children: [SP_JSX.jsx("dt", { children: c.selectedDestination }), SP_JSX.jsx("dd", { children: current.rootPath }), SP_JSX.jsx("dt", { children: c.required }), SP_JSX.jsx("dd", { children: storeBytes(required) }), SP_JSX.jsx("dt", { children: c.free }), SP_JSX.jsx("dd", { children: storeBytes(current.freeBytes) })] }), (error || accountChanged) && SP_JSX.jsxs("div", { className: "ph-sd-banner", role: "alert", children: [SP_JSX.jsx("span", { children: accountChanged ? c.errorChanged : storeDigitalError(view.error ?? (volumes ? "command" : "windows_store_destination_unavailable"), c) }), SP_JSX.jsx(DigitalButton, { ref: retry.ref, navRef: retry.navRef, className: "ph-sd-button", disabled: view.busy, onClick: () => void load(), children: c.retry })] })] }), view.busy && SP_JSX.jsx("div", { role: "status", children: c.loading }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", onClick: close, children: view.busy ? c.close : c.cancel }), SP_JSX.jsx(DigitalButton, { className: "ph-sd-button ph-sd-primary", disabled: loading || view.busy || accountChanged || !current, onClick: () => void install(), children: c.confirmInstall })] })] })] }) });
+    return SP_JSX.jsx(ModalRoot$4, { className: "ph-sd-modal-frame", onCancel: close, closeModal: close, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); close(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: game.title }), SP_JSX.jsx(StoreDigitalGameStoreBadge, { game: game }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [SP_JSX.jsx("div", { className: "ph-sd-field-label", children: c.drive }), loading ? SP_JSX.jsx("div", { role: "status", children: c.loading }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-folder-grid", "flow-children": "grid", noFocusRing: true, children: volumes?.locations.map((volume, index) => SP_JSX.jsxs(DigitalButton, { ref: index === 0 ? first.ref : undefined, navRef: index === 0 ? first.navRef : undefined, className: `ph-sd-button ph-sd-folder ${selected === volume.volumeName ? "ph-sd-primary" : ""}`, disabled: view.busy || accountChanged || required != null && volume.freeBytes < required, onClick: () => setSelected(volume.volumeName), children: [SP_JSX.jsx(FaHdd, {}), SP_JSX.jsxs("span", { children: [volume.rootPath, SP_JSX.jsxs("small", { children: [storeBytes(volume.freeBytes), " ", c.free.toLowerCase()] })] })] }, volume.volumeName)) }), current && SP_JSX.jsxs("dl", { className: "ph-sd-facts", children: [SP_JSX.jsx("dt", { children: c.selectedDestination }), SP_JSX.jsx("dd", { children: current.rootPath }), SP_JSX.jsx("dt", { children: c.required }), SP_JSX.jsx("dd", { children: storeBytes(required) }), SP_JSX.jsx("dt", { children: c.free }), SP_JSX.jsx("dd", { children: storeBytes(current.freeBytes) })] }), (error || accountChanged) && SP_JSX.jsxs("div", { className: "ph-sd-banner", role: "alert", children: [SP_JSX.jsx("span", { children: accountChanged ? c.errorChanged : storeDigitalError(view.error ?? (volumes ? "command" : "windows_store_destination_unavailable"), c) }), SP_JSX.jsx(DigitalButton, { ref: retry.ref, navRef: retry.navRef, className: "ph-sd-button", disabled: view.busy, onClick: () => void load(), children: c.retry })] })] }), view.busy && SP_JSX.jsx("div", { role: "status", children: c.loading }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", onClick: close, children: view.busy ? c.close : c.cancel }), SP_JSX.jsx(DigitalButton, { className: "ph-sd-button ph-sd-primary", disabled: loading || view.busy || accountChanged || !current, onClick: () => void install(), children: c.confirmInstall })] })] })] }) });
 }
-function openStoreDigitalXboxInstall(controller, game, c, onInstalled, onClosed) { let modal; modal = showModal$7(SP_JSX.jsx(StoreDigitalXboxInstallDialog, { controller: controller, game: game, c: c, onInstalled: onInstalled, closeModal: () => { modal.Close(); queueMicrotask(() => onClosed?.()); } }), undefined, { bNeverPopOut: true }); }
+function openStoreDigitalXboxInstall(controller, game, c, onInstalled, onClosed) { let modal; modal = showModal$8(SP_JSX.jsx(StoreDigitalXboxInstallDialog, { controller: controller, game: game, c: c, onInstalled: onInstalled, closeModal: () => { modal.Close(); queueMicrotask(() => onClosed?.()); } }), undefined, { bNeverPopOut: true }); }
 function StoreDigitalConfirm(props) { useDigitalModalGuard(); return SP_JSX.jsx(ConfirmModal$5, { ...props }); }
 function confirmStoreDigital(title, description, confirm, c) { return new Promise(resolve => { let done = false; const finish = (value) => { if (!done) {
     done = true;
     resolve(value);
-} }; showModal$7(SP_JSX.jsx(StoreDigitalConfirm, { strTitle: title, strDescription: description, strOKButtonText: confirm, strCancelButtonText: c.cancel, bOKDisabled: false, focusButton: "secondary", onOK: () => finish(true), onCancel: () => finish(false), onEscKeypress: () => finish(false) }), undefined, { bNeverPopOut: true }); }); }
+} }; showModal$8(SP_JSX.jsx(StoreDigitalConfirm, { strTitle: title, strDescription: description, strOKButtonText: confirm, strCancelButtonText: c.cancel, bOKDisabled: false, focusButton: "secondary", onOK: () => finish(true), onCancel: () => finish(false), onEscKeypress: () => finish(false) }), undefined, { bNeverPopOut: true }); }); }
 
-const { ModalRoot: ModalRoot$2, showModal: showModal$6 } = CompatUI;
+const { ModalRoot: ModalRoot$3, showModal: showModal$7 } = CompatUI;
 const orderStoreDigitalDownloads = (jobs) => [...jobs.filter(job => job.state === "downloading"), ...jobs.filter(job => job.state !== "downloading")];
 function StoreDigitalDownloadOptions({ controller, c, job: opened, onClosed, closeModal }) {
     useDigitalModalGuard();
@@ -5063,7 +5063,7 @@ function StoreDigitalDownloadOptions({ controller, c, job: opened, onClosed, clo
         }
     };
     const labels = { pause: c.pause, resume: c.resume, downloadNow: c.downloadNow, cancel: job && ["failed", "interrupted", "canceled"].includes(job.state) ? c.removeFromQueue : c.cancelDownload, remove: c.removeFromQueue, dismiss: c.removeFromQueue };
-    return SP_JSX.jsx(ModalRoot$2, { className: "ph-sd-modal-frame", closeModal: finish, onCancel: finish, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); finish(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: storeDigitalDisplayTitle(job ?? opened) }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [!valid && job && SP_JSX.jsx("div", { className: "ph-sd-banner", role: "alert", children: c.errorQueueChanged }), view.error && view.errorJobId === opened.jobId && SP_JSX.jsx("div", { className: "ph-sd-banner", role: "alert", children: storeDigitalError(view.error, c) }), dismiss && SP_JSX.jsx("div", { className: "ph-sd-muted", children: job?.removalKind === "history" ? c.removeHistoryNote : c.dismissRequestNote }), !enabled.length && SP_JSX.jsx("div", { className: "ph-sd-muted", children: view.busy ? c.loading : c.downloadNoActions }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [enabled.map((action, index) => SP_JSX.jsx(DigitalButton, { ref: (node) => { const previous = targets.current.get(action) ?? { element: null, nav: null }; previous.element = node; targets.current.set(action, previous); if (index === 0 && action !== "cancel" && action !== "remove")
+    return SP_JSX.jsx(ModalRoot$3, { className: "ph-sd-modal-frame", closeModal: finish, onCancel: finish, bDisableBackgroundDismiss: true, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, onCancel: (event) => { event.preventDefault(); event.stopPropagation(); finish(); }, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: storeDigitalDisplayTitle(job ?? opened) }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "column", noFocusRing: true, children: [!valid && job && SP_JSX.jsx("div", { className: "ph-sd-banner", role: "alert", children: c.errorQueueChanged }), view.error && view.errorJobId === opened.jobId && SP_JSX.jsx("div", { className: "ph-sd-banner", role: "alert", children: storeDigitalError(view.error, c) }), dismiss && SP_JSX.jsx("div", { className: "ph-sd-muted", children: job?.removalKind === "history" ? c.removeHistoryNote : c.dismissRequestNote }), !enabled.length && SP_JSX.jsx("div", { className: "ph-sd-muted", children: view.busy ? c.loading : c.downloadNoActions }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: [enabled.map((action, index) => SP_JSX.jsx(DigitalButton, { ref: (node) => { const previous = targets.current.get(action) ?? { element: null, nav: null }; previous.element = node; targets.current.set(action, previous); if (index === 0 && action !== "cancel" && action !== "remove")
                                         first.ref.current = node; }, navRef: (node) => { const previous = targets.current.get(action) ?? { element: null, nav: null }; previous.nav = node; targets.current.set(action, previous); if (index === 0 && action !== "cancel" && action !== "remove")
                                         first.navRef.current = node; }, "data-job-action": action, className: `ph-sd-button${action === "cancel" ? " ph-sd-danger" : ""}`, disabled: view.busy || view.unknown, onClick: () => void invoke(action), children: labels[action] }, action)), SP_JSX.jsx(DigitalButton, { ref: close.ref, navRef: close.navRef, className: "ph-sd-button", disabled: view.busy, onClick: finish, children: c.close })] })] })] }) });
 }
@@ -5087,7 +5087,7 @@ function StoreDigitalDownloads({ controller, c, onEmptyFocus }) {
         return; const document = list.current?.ownerDocument ?? clear.ref.current?.ownerDocument, focused = document?.querySelector(".gpfocus"); if (focused?.isConnected && !focused.matches(":disabled,[aria-disabled=true]"))
         return; restore(); }, [view.snapshot?.jobs, view.busy, view.unknown]);
     const open = (job) => { if (!alive.current || opening.current || digitalModalOpen())
-        return; opening.current = true; memory.current = { jobId: job.jobId, index: latest.current.findIndex(row => row.jobId === job.jobId) }; modal.current = showModal$6(SP_JSX.jsx(StoreDigitalDownloadOptions, { controller: controller, c: c, job: job, closeModal: () => modal.current?.Close?.(), onClosed: () => { modal.current = null; opening.current = false; queueMicrotask(restore); } }), undefined, { bNeverPopOut: true }); };
+        return; opening.current = true; memory.current = { jobId: job.jobId, index: latest.current.findIndex(row => row.jobId === job.jobId) }; modal.current = showModal$7(SP_JSX.jsx(StoreDigitalDownloadOptions, { controller: controller, c: c, job: job, closeModal: () => modal.current?.Close?.(), onClosed: () => { modal.current = null; opening.current = false; queueMicrotask(restore); } }), undefined, { bNeverPopOut: true }); };
     const navigate = (event) => { const buttons = CompatUI.GamepadButton; if (!buttons || event.defaultPrevented || digitalModalOpen())
         return; const row = event.target?.closest("[data-store-job]"), id = row?.getAttribute("data-store-job"); if (!id || !list.current?.contains(row))
         return; const index = jobs.findIndex(job => job.jobId === id), button = event.detail?.button; if (index < 0 || ![buttons.DIR_UP, buttons.DIR_DOWN, buttons.DIR_LEFT, buttons.DIR_RIGHT].includes(button))
@@ -5225,7 +5225,7 @@ function readDigitalGridMetrics(grid) {
     return { columns, rowHeight: rect.height, gap };
 }
 
-const { TextField: TextField$3, ModalRoot: ModalRoot$1, showModal: showModal$5, GamepadButton: GamepadButton$2 } = CompatUI;
+const { TextField: TextField$3, ModalRoot: ModalRoot$2, showModal: showModal$6, GamepadButton: GamepadButton$2 } = CompatUI;
 const logos = { epic, gog, xbox, amazon };
 function storeDigitalFilterStorageKey() {
     let account;
@@ -5267,7 +5267,7 @@ function DigitalCover({ game, c = storeDigitalCopy(), priority = false }) { cons
             else
                 advance();
         } }, onError: advance }, url) : SP_JSX.jsx("div", { className: "ph-sd-cover-placeholder", children: SP_JSX.jsx("span", { children: c.coverUnavailable }) }) }); }
-function StoreDigitalFilterDialog({ c, value, onChange, closeModal }) { useDigitalModalGuard(); const first = useDigitalTarget(); _global_SP_REACT.useLayoutEffect(() => { first.takeFocus(); }, []); const set = (part) => { value = { ...value, ...part }; onChange(value); }; return SP_JSX.jsx(ModalRoot$1, { className: "ph-sd-modal-frame", closeModal: closeModal, onCancel: closeModal, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: c.filters }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "grid", noFocusRing: true, children: [SP_JSX.jsx("div", { className: "ph-sd-field-label", children: c.allStores }), SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "grid", noFocusRing: true, style: { flexWrap: "wrap" }, children: ["all", "epic", "gog", "xbox", "gamepass", "amazon"].map((store, index) => SP_JSX.jsx(DigitalButton, { ref: index === 0 ? first.ref : undefined, navRef: index === 0 ? first.navRef : undefined, className: `ph-sd-button ${value.store === store ? "ph-sd-primary" : ""}`, onClick: () => set({ store }), children: store === "all" ? c.allStores : store === "gamepass" ? c.gamePass : digitalStoreName(store) }, store)) }), SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "grid", noFocusRing: true, children: ["all", "installed", "notInstalled"].map(installed => SP_JSX.jsx(DigitalButton, { className: `ph-sd-button ${value.installed === installed ? "ph-sd-primary" : ""}`, onClick: () => set({ installed }), children: installed === "all" ? c.allGames : c[installed] }, installed)) }), SP_JSX.jsx("div", { className: "ph-sd-field-label", children: c.sort }), SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "grid", noFocusRing: true, children: ["title", "installed"].map(sort => SP_JSX.jsx(DigitalButton, { className: `ph-sd-button ${value.sort === sort ? "ph-sd-primary" : ""}`, onClick: () => set({ sort }), children: sort === "title" ? c.titleOrder : c.installedFirst }, sort)) }), SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", onClick: closeModal, children: c.close })] })] }) }); }
+function StoreDigitalFilterDialog({ c, value, onChange, closeModal }) { useDigitalModalGuard(); const first = useDigitalTarget(); _global_SP_REACT.useLayoutEffect(() => { first.takeFocus(); }, []); const set = (part) => { value = { ...value, ...part }; onChange(value); }; return SP_JSX.jsx(ModalRoot$2, { className: "ph-sd-modal-frame", closeModal: closeModal, onCancel: closeModal, children: SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-root ph-sd-modal", "flow-children": "column", noFocusRing: true, children: [SP_JSX.jsx(StoreDigitalStyles, {}), SP_JSX.jsx("h2", { children: c.filters }), SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-modal-body", "flow-children": "grid", noFocusRing: true, children: [SP_JSX.jsx("div", { className: "ph-sd-field-label", children: c.allStores }), SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "grid", noFocusRing: true, style: { flexWrap: "wrap" }, children: ["all", "epic", "gog", "xbox", "gamepass", "amazon"].map((store, index) => SP_JSX.jsx(DigitalButton, { ref: index === 0 ? first.ref : undefined, navRef: index === 0 ? first.navRef : undefined, className: `ph-sd-button ${value.store === store ? "ph-sd-primary" : ""}`, onClick: () => set({ store }), children: store === "all" ? c.allStores : store === "gamepass" ? c.gamePass : digitalStoreName(store) }, store)) }), SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "grid", noFocusRing: true, children: ["all", "installed", "notInstalled"].map(installed => SP_JSX.jsx(DigitalButton, { className: `ph-sd-button ${value.installed === installed ? "ph-sd-primary" : ""}`, onClick: () => set({ installed }), children: installed === "all" ? c.allGames : c[installed] }, installed)) }), SP_JSX.jsx("div", { className: "ph-sd-field-label", children: c.sort }), SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "grid", noFocusRing: true, children: ["title", "installed"].map(sort => SP_JSX.jsx(DigitalButton, { className: `ph-sd-button ${value.sort === sort ? "ph-sd-primary" : ""}`, onClick: () => set({ sort }), children: sort === "title" ? c.titleOrder : c.installedFirst }, sort)) }), SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", onClick: closeModal, children: c.close })] })] }) }); }
 function StoreDigitalFiltersModal({ c, value, onChange, closeModal }) { const [current, setCurrent] = _global_SP_REACT.useState(value); return SP_JSX.jsx(StoreDigitalFilterDialog, { c: c, value: current, onChange: next => { setCurrent(next); onChange(next); }, closeModal: closeModal }); }
 function StoreDigitalAccounts({ controller, c }) { const view = _global_SP_REACT.useSyncExternalStore(controller.subscribe, controller.state); return SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-sd-muted", children: view.snapshot?.accounts.some(account => account.state === "connected") ? c.accountManageHint : c.accountHint }), SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-accounts", "flow-children": "grid", noFocusRing: true, children: STORE_KINDS.map(store => { const account = controller.account(store), connected = account?.state === "connected", pending = view.signingIn === store || account?.state === "connecting", refreshing = view.refreshing.includes(store); return SP_JSX.jsxs(DigitalFocusable, { className: "ph-sd-account", "flow-children": "column", noFocusRing: true, children: [SP_JSX.jsxs("div", { className: "ph-sd-account-head", children: [SP_JSX.jsx("img", { src: logos[store], alt: "" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("h2", { children: digitalStoreName(store) }), SP_JSX.jsxs("div", { className: "ph-sd-muted", children: [pending ? c.connecting : account ? c[account.state] : c.unavailable, connected ? ` · ${controller.visibleGames().filter(game => game.key.store === store).length} ${c.games}` : ""] })] })] }), SP_JSX.jsx("div", { className: "ph-sd-account-name", "aria-hidden": !account?.displayName, children: account?.displayName || "\u00a0" }), pending && SP_JSX.jsx("p", { className: "ph-sd-muted", role: "status", children: c.signInNote }), refreshing && SP_JSX.jsx("p", { className: "ph-sd-muted", role: "status", children: c.refreshing }), view.storeErrors[store] && SP_JSX.jsx("p", { role: "alert", children: c.accountRefreshFailed }), SP_JSX.jsx(DigitalFocusable, { className: "ph-sd-actions", "flow-children": "row", noFocusRing: true, children: connected ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(DigitalButton, { className: "ph-sd-button ph-sd-primary", disabled: view.busy || refreshing || !account.capabilities.canRefresh, onClick: () => void controller.refresh(store), children: c.refresh }), SP_JSX.jsx(DigitalButton, { className: "ph-sd-button", disabled: view.busy || refreshing, onClick: () => void controller.disconnect(store), children: c.signOut })] }) : SP_JSX.jsx(DigitalButton, { className: "ph-sd-button ph-sd-primary", disabled: view.busy || view.signingIn !== null || pending || !account?.capabilities.canConnect, onClick: () => void controller.signIn(store), children: c.signIn }) })] }, store); }) })] }); }
 function StoreDigitalDetail({ controller, c, game, onBack, onDownloads, onAccounts }) {
@@ -5418,7 +5418,7 @@ function StoreDigitalPage({ controller, locale }) {
     else
         exitStoreDigitalToHome(); };
     const showFilters = () => { if (tab !== "library" || selected)
-        return; let modal; const heldRoot = root.current, prior = root.current?.querySelector(".gpfocus"), id = prior?.getAttribute("data-game-key"); modal = showModal$5(SP_JSX.jsx(StoreDigitalFiltersModal, { c: c, value: filters, onChange: setFilters, closeModal: () => { modal.Close(); queueMicrotask(() => { if (!heldRoot?.isConnected || root.current !== heldRoot || digitalModalOpen())
+        return; let modal; const heldRoot = root.current, prior = root.current?.querySelector(".gpfocus"), id = prior?.getAttribute("data-game-key"); modal = showModal$6(SP_JSX.jsx(StoreDigitalFiltersModal, { c: c, value: filters, onChange: setFilters, closeModal: () => { modal.Close(); queueMicrotask(() => { if (!heldRoot?.isConnected || root.current !== heldRoot || digitalModalOpen())
             return; if (id) {
             const target = cards.current.get(id);
             if (digitalTakeFocus(target?.element, target?.nav))
@@ -6629,11 +6629,9 @@ function availableHomeTabs() {
         }
     }).sort((a, b) => a.order - b.order);
 }
-// 3.3.8 (the user's call): Home is Consoles (the default) and Club. Steam's What's new (Core's brief took its id),
-// Recommended (On this day took its slot) and Friends are all removed.
-// 3.3.9: Favorites first (the default), then Consoles and Club.
-// 3.3.10 (the approved design): Consoles is a page of its own (L1/R1, coreHomePages.ts); the tabs below the fold are
-// Favorites, Achievements and Club. A remembered Consoles tab opens Favorites.
+let tabModel$1;
+function setHomeTabModel(model) { tabModel$1 = model; }
+const homeTabModel = () => tabModel$1;
 const HOME_TAB_ORDER = { favorites: 10, achievements: 20, club: 30 };
 const FAVORITES_ID = "CoreFavorites";
 const ACHIEVEMENTS_ID = "CoreAchievements";
@@ -7571,9 +7569,9 @@ const CORE_PLAY_BAR = Object.freeze({
     statSeparator: CORE_PLAYBAR_LAYOUT.stats.separator, iconsAtEnd: CORE_PLAYBAR_LAYOUT.icons.align === "end",
 });
 
-const { Focusable: Focusable$l, DialogButton: DialogButton$a } = CompatUI;
+const { Focusable: Focusable$m, DialogButton: DialogButton$b } = CompatUI;
 const host$4 = () => (typeof window === "undefined" ? {} : window);
-const en$c = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
+const en$d = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
     through: "About {n}% through {target}", beyond: "Past {target}'s usual length", noData: "No data",
     favorite: "Add to Favorites", unfavorite: "Remove from Favorites",
     targets: { main: "the main story", extras: "main + extras", completionist: "everything" } };
@@ -7597,7 +7595,7 @@ const copies$1 = {
 function gameViewCopy(locale) {
     const key = String(locale ?? host$4().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en").toLowerCase().slice(0, 2);
     const extra = copies$1[key] ?? {};
-    return { ...en$c, ...extra, targets: { ...en$c.targets, ...(extra.targets ?? {}) } };
+    return { ...en$d, ...extra, targets: { ...en$d.targets, ...(extra.targets ?? {}) } };
 }
 function progressLine(copy, times, playedMinutes) {
     const progress = hltbProgress(times, playedMinutes);
@@ -7660,7 +7658,7 @@ function CoreHltbCard({ appId, name, rom, placement }) {
     const copy = gameViewCopy();
     const progress = progressLine(copy, times, playedMinutes(appId));
     const rows = [[copy.main, times.main], [copy.extras, times.extras], [copy.completionist, times.completionist]];
-    return SP_JSX.jsxs(Focusable$l, { className: `core-hltb-card core-hltb-${placement}`, "data-core-hltb": placement, focusable: true, noFocusRing: true, "aria-label": copy.title, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: copy.title }), SP_JSX.jsxs("div", { className: "core-hltb-lead", children: [SP_JSX.jsx("span", { className: "core-hltb-big", children: formatHours(times.main || times.extras || times.completionist) }), " ", SP_JSX.jsx("span", { children: times.main ? copy.main : times.extras ? copy.extras : copy.completionist })] }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: rows.map(([label, value]) => SP_JSX.jsxs("div", { className: "core-hltb-row", children: [SP_JSX.jsx("span", { children: label }), SP_JSX.jsx("span", { children: formatHours(value) })] }, label)) }), progress ? SP_JSX.jsx("div", { className: "core-hltb-progress", children: progress }) : null] });
+    return SP_JSX.jsxs(Focusable$m, { className: `core-hltb-card core-hltb-${placement}`, "data-core-hltb": placement, focusable: true, noFocusRing: true, "aria-label": copy.title, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: copy.title }), SP_JSX.jsxs("div", { className: "core-hltb-lead", children: [SP_JSX.jsx("span", { className: "core-hltb-big", children: formatHours(times.main || times.extras || times.completionist) }), " ", SP_JSX.jsx("span", { children: times.main ? copy.main : times.extras ? copy.extras : copy.completionist })] }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: rows.map(([label, value]) => SP_JSX.jsxs("div", { className: "core-hltb-row", children: [SP_JSX.jsx("span", { children: label }), SP_JSX.jsx("span", { children: formatHours(value) })] }, label)) }), progress ? SP_JSX.jsx("div", { className: "core-hltb-progress", children: progress }) : null] });
 }
 // ---- The Favorite star ----
 function favorites() {
@@ -7682,7 +7680,7 @@ function CoreFavoriteButton({ appId }) {
         // Steam updates the collection a moment later: read it back.
         host$4().setTimeout?.(() => setOn(read()), 400);
     };
-    return SP_JSX.jsx(DialogButton$a, { className: "core-favorite-btn", "data-core-favorite": on ? "on" : "off", "aria-pressed": on, "aria-label": on ? copy.unfavorite : copy.favorite, onClick: toggle, noFocusRing: true, children: on ? SP_JSX.jsx(TbStarFilled, {}) : SP_JSX.jsx(TbStar, {}) }, "core-favorite");
+    return SP_JSX.jsx(DialogButton$b, { className: "core-favorite-btn", "data-core-favorite": on ? "on" : "off", "aria-pressed": on, "aria-label": on ? copy.unfavorite : copy.favorite, onClick: toggle, noFocusRing: true, children: on ? SP_JSX.jsx(TbStarFilled, {}) : SP_JSX.jsx(TbStar, {}) }, "core-favorite");
 }
 // ---- Steam's page: the tabbed page and the play section ----
 let unloaded = false;
@@ -8031,7 +8029,7 @@ function watchWalkthroughHistory(view, open, defer = run => setTimeout(run, 0)) 
 // between Steam builds and was never captured in a snapshot, so each known form is patched (a path Steam does not use
 // is never rendered). The game is the route's own app id, else the game running (Guides from the in-game menu); its
 // title comes from Steam's app store; only the title goes into the URL (walkthroughUrl, coreGameView.ts).
-const { Focusable: Focusable$k, DialogButton: DialogButton$9 } = CompatUI;
+const { Focusable: Focusable$l, DialogButton: DialogButton$a } = CompatUI;
 const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
 const WORDS$1 = {
@@ -8073,7 +8071,7 @@ function WalkthroughButton({ locale }) {
     const title = appTitle(guidesAppId(params, running));
     if (!title)
         return null;
-    return (SP_JSX.jsx(Focusable$k, { className: GUIDES_BUTTON_CLASS, style: { position: "absolute", top: 12, right: 38, zIndex: 20 }, children: SP_JSX.jsx(DialogButton$9, { onClick: () => openWalkthrough(title), style: { minWidth: 0, width: "auto", padding: "0 16px" }, children: walkthroughLabel(locale()) }) }));
+    return (SP_JSX.jsx(Focusable$l, { className: GUIDES_BUTTON_CLASS, style: { position: "absolute", top: 12, right: 38, zIndex: 20 }, children: SP_JSX.jsx(DialogButton$a, { onClick: () => openWalkthrough(title), style: { minWidth: 0, width: "auto", padding: "0 16px" }, children: walkthroughLabel(locale()) }) }));
 }
 function installGuidesWalkthrough(locale) {
     const patches = [];
@@ -8270,7 +8268,7 @@ function deviceInfoLocale(locale) {
         profile: profile[0], auto: profile[1], pc: profile[2], handheld: profile[3], experimental: profile[4], profileHint: profile[5], battery: profile[6], ac: profile[7], primaryDisplay: profile[8], video: profile[9], power: profile[10], details: profile[11], saveError: profile[12], retry: profile[13], batteryHealth: batteryHealth[language] ?? batteryHealth.en };
 }
 
-const copy$k = {
+const copy$l = {
     "en": {
         "StoreLibrary.WindowsManaged": "Installation managed by Microsoft Store",
         "StoreLibrary.Stores": "Digital stores",
@@ -9352,9 +9350,9 @@ const copy$k = {
         "StoreLibrary.ConfirmCancelDownload": "Вы действительно хотите отменить загрузку?"
     }
 };
-function storeLibraryLocale(locale) { return copy$k[deviceLanguage(locale)] ?? copy$k.en; }
+function storeLibraryLocale(locale) { return copy$l[deviceLanguage(locale)] ?? copy$l.en; }
 
-const { PanelSection: PanelSection$d, PanelSectionRow: PanelSectionRow$e, DropdownItem: DropdownItem$4, ConfirmModal: ConfirmModal$4, showModal: showModal$4 } = CompatUI;
+const { PanelSection: PanelSection$d, PanelSectionRow: PanelSectionRow$f, DropdownItem: DropdownItem$4, ConfirmModal: ConfirmModal$4, showModal: showModal$5 } = CompatUI;
 const danger = `.ph-store-download-cancel:is(:hover,:focus-visible,:focus-within,.gpfocus,.gpfocuswithin,[aria-selected=true]) {
 background:${CORE.crimson}!important;color:${CORE.white}!important}
 .ph-store-download-cancel:is(:hover,:focus-visible,:focus-within,.gpfocus,.gpfocuswithin,[aria-selected=true]) * {color:inherit!important}`;
@@ -9384,7 +9382,7 @@ function StoreDownloadProgress({ job, locale }) {
 }
 function confirmStoreDownloadCancel(job, locale, action) {
     const c = storeLibraryLocale(locale);
-    showModal$4(SP_JSX.jsx(ConfirmModal$4, { bDestructiveWarning: true, focusButton: "secondary", strTitle: c["StoreLibrary.ConfirmCancelDownload"], strDescription: storeDigitalDisplayTitle(job), strOKButtonText: c["StoreLibrary.Yes"], strCancelButtonText: c["StoreLibrary.No"], onOK: action, onCancel: () => { } }), undefined, { bNeverPopOut: true });
+    showModal$5(SP_JSX.jsx(ConfirmModal$4, { bDestructiveWarning: true, focusButton: "secondary", strTitle: c["StoreLibrary.ConfirmCancelDownload"], strDescription: storeDigitalDisplayTitle(job), strOKButtonText: c["StoreLibrary.Yes"], strCancelButtonText: c["StoreLibrary.No"], onOK: action, onCancel: () => { } }), undefined, { bNeverPopOut: true });
 }
 function StoreDownloadMenu({ job, locale }) {
     const c = storeLibraryLocale(locale), [busy, setBusy] = _global_SP_REACT.useState(false);
@@ -9425,10 +9423,10 @@ function StoreDownloadsQam({ locale }) {
     const c = storeLibraryLocale(locale);
     if (!jobs.length)
         return null;
-    return SP_JSX.jsx(PanelSection$d, { title: c["StoreLibrary.Downloads"], children: jobs.map(job => SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsxs("div", { style: { width: "100%", minWidth: 0, paddingBottom: 10 }, children: [SP_JSX.jsx(StoreDownloadMenu, { job: job, locale: locale }), SP_JSX.jsx(StoreDownloadProgress, { job: job, locale: locale })] }) }, job.jobId)) });
+    return SP_JSX.jsx(PanelSection$d, { title: c["StoreLibrary.Downloads"], children: jobs.map(job => SP_JSX.jsx(PanelSectionRow$f, { children: SP_JSX.jsxs("div", { style: { width: "100%", minWidth: 0, paddingBottom: 10 }, children: [SP_JSX.jsx(StoreDownloadMenu, { job: job, locale: locale }), SP_JSX.jsx(StoreDownloadProgress, { job: job, locale: locale })] }) }, job.jobId)) });
 }
 
-const { DialogButton: DialogButton$8 } = CompatUI;
+const { DialogButton: DialogButton$9 } = CompatUI;
 const labelStore = (store) => ({ gog: "GOG", epic: "Epic Games", xbox: "Xbox", amazon: "Amazon Games" }[store] ?? "");
 const terminal = (job) => !job || ["completed", "canceled", "failed"].includes(job.state) || job.state === "externalHandoff" && job.reasonCode !== "windows_store_managed";
 let locale = () => navigator.language;
@@ -9455,7 +9453,7 @@ function GameAction({ appId, native }) {
     const running = Number(ui?.MainRunningAppID) === appId || (Array.isArray(ui?.RunningApps) && ui.RunningApps.some((app) => app?.appid === appId));
     if (!row?.accountCurrent || !row.game || !identity || proof.identity !== identity || proof.source !== apps || !proof.matches || running || row.game.isInstalled && row.game.isLaunchable)
         return native;
-    return SP_JSX.jsx("div", { style: { minWidth: 240, maxWidth: 560, width: "100%" }, children: terminal(row.job) ? SP_JSX.jsxs(DialogButton$8, { style: { whiteSpace: "normal" }, onClick: () => openStoreDigitalGame(row.key, "install"), children: [text$6().install, " \u00B7 ", labelStore(row.key.store)] }) : SP_JSX.jsx(JobControls, { job: row.job }) });
+    return SP_JSX.jsx("div", { style: { minWidth: 240, maxWidth: 560, width: "100%" }, children: terminal(row.job) ? SP_JSX.jsxs(DialogButton$9, { style: { whiteSpace: "normal" }, onClick: () => openStoreDigitalGame(row.key, "install"), children: [text$6().install, " \u00B7 ", labelStore(row.key.store)] }) : SP_JSX.jsx(JobControls, { job: row.job }) });
 }
 function DownloadSection() {
     const rows = _global_SP_REACT.useSyncExternalStore(subscribeStoreLibrary, readStoreDownloads);
@@ -9816,7 +9814,7 @@ function translationController(store) {
     }
 }
 
-const { PanelSectionRow: PanelSectionRow$d, ToggleField: ToggleField$8 } = CompatUI;
+const { PanelSectionRow: PanelSectionRow$e, ToggleField: ToggleField$8 } = CompatUI;
 const descriptions$1 = {
     en: "Makes the Steam Controller appear as an Xbox controller.",
     it: "Fa riconoscere lo Steam Controller come un pad Xbox.",
@@ -9865,7 +9863,7 @@ function TranslationControllerToggle({ locale }) {
     }, []);
     if (!connected || enabled === null)
         return null;
-    return SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
+    return SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
                 if (typeof value !== "boolean" || writing.current || !available || !mounted.current || !translationController(window.ControllerStore))
                     return;
                 writing.current = true;
@@ -9943,7 +9941,7 @@ function pollStatus(read, update) {
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
 }
 
-const copy$j = {
+const copy$k = {
     "en": {
         "Title": "Gaming Mode optional",
         "Description": "Start in Big Picture, switch to the desktop and open the Core Dashboard with a controller.",
@@ -10113,7 +10111,7 @@ const copy$j = {
         "Ready": "Gaming Mode तैयार है।"
     }
 };
-function optionalAgentCopy(locale) { return copy$j[locale] ?? copy$j.en; }
+function optionalAgentCopy(locale) { return copy$k[locale] ?? copy$k.en; }
 
 // Backend client for Quick Settings.
 //   * call(...)  -> Decky Python backend (main.py)
@@ -10276,7 +10274,7 @@ function gameSettingsLabel(_language) {
     return "Core Game Settings";
 }
 
-const copy$i = {
+const copy$j = {
     en: ["Session", "Audio", "Display", "Performance", "Graphics", "Controller", "System", "Settings", "Customize your panel", "Show tabs", "Move up", "Move down", "Restore defaults", "Back", "Hide a tab without changing its settings or disabling its features.", "Expand", "Collapse", "Switch tab", "Settings could not be saved. Try again."],
     it: ["Sessione", "Audio", "Schermo", "Prestazioni", "Grafica", "Controller", "Sistema", "Impostazioni", "Personalizza il pannello", "Mostra le schede", "Sposta su", "Sposta giù", "Ripristina predefiniti", "Indietro", "Nascondere una scheda non modifica le impostazioni e non disattiva le sue funzioni.", "Espandi", "Comprimi", "Cambia scheda", "Impossibile salvare le impostazioni. Riprova."],
     de: ["Sitzung", "Audio", "Bildschirm", "Leistung", "Grafik", "Controller", "System", "Einstellungen", "Panel anpassen", "Tabs anzeigen", "Nach oben", "Nach unten", "Standard wiederherstellen", "Zurück", "Das Ausblenden eines Tabs ändert keine Einstellungen und deaktiviert keine Funktionen.", "Ausklappen", "Einklappen", "Tab wechseln", "Einstellungen konnten nicht gespeichert werden. Erneut versuchen."],
@@ -10293,7 +10291,7 @@ const copy$i = {
 function controlLocale(locale) {
     const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", japanese: "ja", koreana: "ko", schinese: "zh", tchinese: "zh", hindi: "hi" };
     const key = aliases[locale] ?? locale.split(/[-_]/)[0];
-    const row = copy$i[key] ?? copy$i.en;
+    const row = copy$j[key] ?? copy$j.en;
     const tabs = tabCopy[key] ?? tabCopy.en;
     const video = { en: "Video", it: "Video", de: "Video", es: "Vídeo", fr: "Vidéo", pt: "Vídeo", ru: "Видео", uk: "Відео", ja: "映像", ko: "비디오", zh: "视频", hi: "वीडियो" };
     return { home: row[0], audio: video[key] ?? video.en, display: row[2], performance: row[1], graphics: row[3], controller: row[5], tools: row[6], store: 'Plugin Store', decky: 'Decky', settings: row[7], customize: tabs[1], show: tabs[4], up: tabs[2], down: tabs[3], reset: row[12], back: row[13], hint: row[14], expand: row[15], collapse: row[16], switchTab: row[17], saveError: row[18], device: tabs[5], unavailable: tabs[6], loading: tabs[7], retry: tabs[8] };
@@ -10442,7 +10440,7 @@ const amdIt = {
     amdDisplayTemperature: "Temperatura colore",
     amdDriverRejected: "Il driver AMD non ha confermato questa modifica. Il valore precedente è stato ripristinato.",
 };
-const en$b = {
+const en$c = {
     title: "Quick Settings",
     audio: "Audio",
     volume: "Device volume",
@@ -10684,7 +10682,7 @@ const it = {
     cancel: "Annulla",
     notConnected: "Agent Quick Settings non collegato",
 };
-const strings$2 = { en: en$b, it };
+const strings$2 = { en: en$c, it };
 function t$1(locale = navigator.language) {
     const language = locale.split("-")[0];
     return { ...(strings$2[language] ?? strings$2.en), ...quickCoreLocale(language), title: "Core" };
@@ -11369,10 +11367,10 @@ function losslessCaptureLabel(locale, state) {
     return index < 0 ? "" : (rows$5[aliases[key] ?? key] ?? rows$5.en)[index];
 }
 
-const { DialogButton: DialogButton$7, Focusable: Focusable$j } = CompatUI;
+const { DialogButton: DialogButton$8, Focusable: Focusable$k } = CompatUI;
 function ControlSection({ id, title, icon, children, collapsed, onToggle, locale }) {
     const copy = controlLocale(locale);
-    return SP_JSX.jsxs(Focusable$j, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$7, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-chevron${collapsed ? "" : " open"}` })] }), !collapsed && SP_JSX.jsx(Focusable$j, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
+    return SP_JSX.jsxs(Focusable$k, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$8, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-chevron${collapsed ? "" : " open"}` })] }), !collapsed && SP_JSX.jsx(Focusable$k, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
 }
 
 /** One writer per independent setting/resource; callbacks receive only current results. */
@@ -12612,7 +12610,7 @@ function bounded$1(operation) {
         operation.then(value => { window.clearTimeout(timer); resolve(value); }, error => { window.clearTimeout(timer); reject(error); });
     });
 }
-const copy$h = {
+const copy$i = {
     en: ["Check shader support", "Graphics requirements met", "Requirements unmet", "Needs verification", "Listed by Intel · cache unverified", "Graphics adapter unavailable"],
     it: ["Verifica supporto shader", "Requisiti grafici soddisfatti", "Fuori requisiti", "Da verificare", "Nel catalogo Intel · cache da verificare", "Scheda grafica da rilevare"],
     de: ["Shader-Unterstützung prüfen", "Grafikanforderungen erfüllt", "Nicht unterstützt", "Nicht geprüft", "Bei Intel gelistet · Cache nicht geprüft", "Keine Grafikkarte erkannt"],
@@ -12651,7 +12649,7 @@ function ShaderCompatibility({ appId, locale, renderSection }) {
         return () => { mounted.current = false; ++epoch.current; window.removeEventListener("focus", onFocus); };
     }, [appId]);
     const text = shaderCacheCopy(locale);
-    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$h[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$h.en;
+    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$i[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$i.en;
     const labels = { eligible, unsupported, unverified: unknown };
     const current = (generation) => mounted.current && epoch.current === generation;
     function accept(next, generation) {
@@ -13243,7 +13241,7 @@ function HandheldPowerMode({ locale }) {
     return SP_JSX.jsxs("div", { className: "qsCardBody qsDropdownFullWidth", "aria-busy": busy, children: [SP_JSX.jsx(DFL.DropdownItem, { label: copy[0], description: `${copy[1]} · ${deviceInfoLocale(locale).experimental}`, bottomSeparator: "none", layout: "below", selectedOption: state.mode, disabled: busy || !state.editable, rgOptions: modes.map(mode => ({ data: mode, label: mode >= 1 && mode <= 3 ? copy[mode + 1] : copy[5] })), onChange: ({ data }) => void choose(data) }), !state.editable && SP_JSX.jsx("div", { className: "qsMeta", children: copy[6] }), failed && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: controlLocale(locale).saveError })] });
 }
 
-const words$6 = {
+const words$7 = {
     en: ["Power limit", "Current", "Apply", "Restore previous settings"],
     it: ["Limite di potenza", "Attuale", "Applica", "Ripristina le impostazioni precedenti"],
     de: ["Leistungsgrenze", "Aktuell", "Anwenden", "Vorherige Einstellungen wiederherstellen"],
@@ -13276,7 +13274,7 @@ function validHandheldPowerState(value) {
         && limits.spl <= limits.sppt && limits.sppt <= limits.fppt;
 }
 function HandheldPowerLimits({ locale }) {
-    const copy = words$6[deviceLanguage(locale)];
+    const copy = words$7[deviceLanguage(locale)];
     const device = deviceInfoLocale(locale), common = controlLocale(locale);
     const [state, setState] = SP_REACT.useState();
     const [draft, setDraft] = SP_REACT.useState();
@@ -13727,7 +13725,7 @@ function AsusFanStatus({ locale }) {
     return SP_JSX.jsxs("div", { className: "qsCardBody", children: [SP_JSX.jsx("div", { children: view.fans || !view.temperatures ? copy[0] : copy[3] }), SP_JSX.jsxs("div", { className: "qsMeta", children: ["ASUS \u00B7 ", deviceInfoLocale(locale).experimental] }), view.fans ? SP_JSX.jsx("div", { style: { display: "flex", gap: 16, flexWrap: "wrap" }, children: [view.fans.cpu_rpm, view.fans.gpu_rpm].map((rpm, index) => rpm === null ? null : SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "qsMeta", children: copy[index + 1] }), SP_JSX.jsxs("div", { children: [number(rpm), " RPM"] })] }, index)) }) : !view.temperatures && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: controlLocale(locale).unavailable }), view.temperatures && SP_JSX.jsxs(SP_JSX.Fragment, { children: [view.fans && SP_JSX.jsx("div", { className: "qsMeta", children: copy[3] }), SP_JSX.jsx("div", { style: { display: "flex", gap: 16, flexWrap: "wrap" }, children: [view.temperatures.cpu_c, view.temperatures.gpu_c].map((celsius, index) => celsius === null ? null : SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "qsMeta", children: index === 0 ? "CPU" : "GPU" }), SP_JSX.jsxs("div", { children: [number(celsius), " \u00B0C"] })] }, index)) })] })] });
 }
 
-const words$5 = {
+const words$6 = {
     en: ["Fan control", "Automatic", "Manual", "Fan speed", "Apply", "Restore previous settings", "Current"],
     it: ["Controllo ventola", "Automatico", "Manuale", "Velocità ventola", "Applica", "Ripristina le impostazioni precedenti", "Attuale"],
     de: ["Lüftersteuerung", "Automatisch", "Manuell", "Lüftergeschwindigkeit", "Anwenden", "Vorherige Einstellungen wiederherstellen", "Aktuell"],
@@ -13752,7 +13750,7 @@ function validOneXFanSnapshot(value) {
 }
 const sameControl = (left, right) => !!right && left.mode === right.mode && (left.mode === 0 || left.pwm === right.pwm);
 function OneXFanControls({ locale }) {
-    const copy = words$5[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
+    const copy = words$6[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
     const [state, setState] = SP_REACT.useState();
     const [mode, setMode] = SP_REACT.useState(0), [percent, setPercent] = SP_REACT.useState(50);
     const [busy, setBusy] = SP_REACT.useState(false), [failed, setFailed] = SP_REACT.useState(false);
@@ -13874,7 +13872,7 @@ function OneXFanControls({ locale }) {
                 } }), changed && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: busy || state.manualRecoveryRequired, onClick: () => void run("apply"), children: copy[4] }), state.restoreAvailable && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: busy || state.manualRecoveryRequired, onClick: () => void run("restore"), children: copy[5] }), (failed || state.manualRecoveryRequired) && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: common.saveError }), SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => void run("refresh"), children: common.retry })] })] });
 }
 
-const words$4 = {
+const words$5 = {
     en: ["Sustained power", "Short boost", "Peak boost", "Apply", "Restore previous limits"],
     it: ["Potenza continua", "Boost breve", "Boost di picco", "Applica", "Ripristina i limiti precedenti"],
     de: ["Dauerleistung", "Kurzer Boost", "Spitzenleistung", "Anwenden", "Vorherige Grenzwerte wiederherstellen"],
@@ -13926,7 +13924,7 @@ function validLenovoPowerState(value) {
             && rails.every(rail => aligned(value.limitsWatts[rail], value.boundsWatts[rail])));
 }
 function LenovoPowerLimits({ locale }) {
-    const copy = words$4[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
+    const copy = words$5[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
     const [state, setState] = SP_REACT.useState(), [draft, setDraft] = SP_REACT.useState();
     const [busy, setBusy] = SP_REACT.useState(false), [failed, setFailed] = SP_REACT.useState(false);
     const mounted = SP_REACT.useRef(false), writing = SP_REACT.useRef(false), editing = SP_REACT.useRef(false), revision = SP_REACT.useRef(0);
@@ -14150,7 +14148,7 @@ function createSteamDownloadPower(read, send) {
     };
 }
 
-const copy$g = {
+const copy$h = {
     en: ["Finish Steam download", "Stop keeping awake", "On AC power, Windows can turn off the display while Steam finishes the current download.", "PC stays awake for this download.", "Could not start download power mode."],
     it: ["Completa il download Steam", "Termina modalità download", "Con l’alimentazione collegata, Windows può spegnere lo schermo mentre Steam completa il download.", "Il PC resta sveglio per questo download.", "Impossibile avviare la modalità download."],
     de: ["Steam-Download abschließen", "Wachhalten beenden", "Am Netz kann Windows den Bildschirm ausschalten, während Steam den Download beendet.", "Der PC bleibt für diesen Download wach.", "Downloadmodus konnte nicht gestartet werden."],
@@ -14218,7 +14216,7 @@ function SteamDownloadPower({ locale }) {
     }, []);
     if (!state.available && !state.active)
         return null;
-    const [start, stop, detail, active, failed] = copy$g[locale.split(/[-_]/)[0]] ?? copy$g.en;
+    const [start, stop, detail, active, failed] = copy$h[locale.split(/[-_]/)[0]] ?? copy$h.en;
     return SP_JSX.jsxs("div", { className: "qsCardBody", "aria-busy": state.busy, children: [SP_JSX.jsx(CompatUI.DialogButton, { disabled: state.busy, onClick: () => void (state.active ? downloadPower.stop() : downloadPower.start()), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: state.active ? stop : start }) }), SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: state.failed ? failed : state.active ? active : detail })] });
 }
 
@@ -14343,7 +14341,7 @@ function quickSettingsGroups(locale) {
     return { power: row[0], game: row[1], shaders: row[2], mixer: row[3], devices: row[4], measurement: row[5] };
 }
 
-const words$3 = {
+const words$4 = {
     en: ["Spatial audio", "Off", "Windows could not apply this audio format.", "Dolby and DTS use the licenses installed on this PC.", "Selected format:"],
     it: ["Audio spaziale", "Disattivato", "Windows non ha applicato questo formato audio.", "Dolby e DTS usano le licenze installate su questo PC.", "Formato selezionato:"],
     de: ["Raumklang", "Aus", "Windows konnte dieses Audioformat nicht anwenden.", "Dolby und DTS verwenden die auf diesem PC installierten Lizenzen.", "Gewähltes Format:"],
@@ -14390,7 +14388,7 @@ async function bounded(operation) {
     }
 }
 function SpatialAudioControls({ locale, endpointId }) {
-    const copy = words$3[locale.toLowerCase().split(/[-_]/)[0]] ?? words$3.en;
+    const copy = words$4[locale.toLowerCase().split(/[-_]/)[0]] ?? words$4.en;
     const [snapshot, setSnapshot] = SP_REACT.useState();
     const [busy, setBusy] = SP_REACT.useState(false);
     const [failed, setFailed] = SP_REACT.useState(false);
@@ -23935,7 +23933,7 @@ const listeners$b = new Set();
 const notify$3 = () => listeners$b.forEach(listener => listener());
 const notifyHistoryLanguageChanged = () => { notify$3(); };
 
-const words$2 = {
+const words$3 = {
     en: ["Gaming news", "Show gaming news in Home", "Country", "Follow Core language", "News unavailable. Try again later.", "Could not save news settings.", "Last available news"],
     it: ["Notizie dal mondo dei videogiochi", "Mostra le news nella Home", "Paese delle notizie", "Segui la lingua di Core", "Notizie non disponibili. Riprova più tardi.", "Impossibile salvare le impostazioni News.", "Ultime notizie disponibili"],
     de: ["Gaming-Nachrichten", "Gaming-Nachrichten auf der Startseite", "Land", "Core-Sprache verwenden", "Nachrichten derzeit nicht verfügbar.", "Nachrichteneinstellungen konnten nicht gespeichert werden.", "Zuletzt verfügbare Nachrichten"],
@@ -23949,7 +23947,7 @@ const words$2 = {
     zh: ["游戏新闻", "在主页显示游戏新闻", "国家或地区", "跟随 Core 语言", "暂时无法获取新闻，请稍后重试。", "无法保存设置。", "最近获取的新闻"],
     hi: ["वीडियो गेम समाचार", "होम में गेम समाचार दिखाएँ", "देश", "Core की भाषा का उपयोग करें", "समाचार उपलब्ध नहीं हैं। बाद में फिर कोशिश करें।", "सेटिंग सहेजी नहीं जा सकी।", "पिछले उपलब्ध समाचार"],
 };
-function newsCopy(locale) { return words$2[locale] ?? words$2.en; }
+function newsCopy(locale) { return words$3[locale] ?? words$3.en; }
 
 // Eternal Core: Core Home's text in Core's 12 languages (docs/eternal/CORE-UI.md, "Phase 2: Home"). "Jarvis", "Forge"
 // and the console names are names and stay the same everywhere. Self-contained: tests load it alone.
@@ -24005,15 +24003,15 @@ const extra3315$1 = {
     ko: { thisMonth: "이번 달: {n}개 달성", noUnlocks: "아직 달성한 도전 과제가 없습니다. 다음 도전 과제(Steam 또는 RetroAchievements)가 여기에 표시됩니다.", leftPct: "{n}개 남음 · {pct}%", play: "플레이", openGame: "게임 페이지 열기" },
     hi: { thisMonth: "इस महीने: {n} अनलॉक", noUnlocks: "अभी कोई अनलॉक नहीं। अगला, Steam या RetroAchievements, यहाँ दिखेगा।", leftPct: "{n} बाकी · {pct}%", play: "खेलें", openGame: "गेम पेज खोलें" },
 };
-const en$a = {
+const en$b = {
     brief: "Today", consoles: "Consoles", favorites: "Favorites", favoritesEmpty: "Star a game to add it here",
     morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening", night: "Up late",
     lastPlayed: "You were last playing {game}.", nothingYet: "Nothing on the go yet. Pick something and I'll keep track.",
     talk: "Talk to Jarvis", mods: "{count} mods have updates in Forge", modsOne: "1 mod has an update in Forge",
     updates: "News and updates for your games", empty: "No games in this collection yet", vr: "VR", retro: "Retro",
 };
-const copy$f = {
-    en: en$a,
+const copy$g = {
+    en: en$b,
     it: { brief: "Oggi", consoles: "Console", favorites: "Preferiti", favoritesEmpty: "Aggiungi una stella a un gioco per vederlo qui", morning: "Buongiorno", afternoon: "Buon pomeriggio", evening: "Buonasera", night: "Ancora sveglio",
         lastPlayed: "L'ultima volta giocavi a {game}.", nothingYet: "Ancora niente in corso. Scegli un gioco e ne terrò traccia.", talk: "Parla con Jarvis",
         mods: "{count} mod hanno aggiornamenti in Forge", modsOne: "1 mod ha un aggiornamento in Forge", updates: "Notizie e aggiornamenti dei tuoi giochi", empty: "Ancora nessun gioco in questa raccolta", vr: "VR", retro: "Retro" },
@@ -24051,7 +24049,7 @@ const copy$f = {
 function coreHomeCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const key = language === "ua" ? "uk" : language;
-    return { ...extra$1.en, ...extra3315$1.en, ...(copy$f[key] ? extra$1[key] ?? {} : {}), ...(copy$f[key] ? extra3315$1[key] ?? {} : {}), ...(copy$f[key] ?? en$a) };
+    return { ...extra$1.en, ...extra3315$1.en, ...(copy$g[key] ? extra$1[key] ?? {} : {}), ...(copy$g[key] ? extra3315$1[key] ?? {} : {}), ...(copy$g[key] ?? en$b) };
 }
 
 // Eternal Core 3.3.11: Steam's own game context menu for Core's tiles (Home's row, Favorites, the Achievements rows,
@@ -24731,7 +24729,7 @@ function favoriteLayers(art, failed) {
     return { kind: "fallback", hero: art.hero[failed.hero], logo: art.logo[failed.logo] };
 }
 
-const { Focusable: Focusable$i, Navigation: Navigation$b } = CompatUI;
+const { Focusable: Focusable$j, Navigation: Navigation$c } = CompatUI;
 // Steam's achievement progress cache (index.tsx hands in its finder: it is a Steam store found by module search).
 let progressSource = () => undefined;
 function setAchievementProgressSource(source) { progressSource = source; }
@@ -24852,7 +24850,7 @@ async function loadAchievements() {
 }
 const openAchievements = (appId) => { if (appId) {
     try {
-        Navigation$b?.Navigate?.(`/library/app/${appId}/achievements`);
+        Navigation$c?.Navigate?.(`/library/app/${appId}/achievements`);
     }
     catch { /* Stay on Home. */ }
 } };
@@ -24912,11 +24910,11 @@ function CoreAchievementsTab({ locale }) {
     const recent = (data?.recent ?? []).map(unlock => withRarity(unlock, rarity)), closest = data?.closest ?? [];
     // Nothing to show at all (once read): one line of hint text where the lists would start.
     if (data && !recent.length && !closest.length)
-        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsx(Focusable$i, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
-    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs(Focusable$i, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), typeof data?.month === "number" ? SP_JSX.jsxs("span", { className: "core-ach-month", children: [text.thisMonth.split("{n}")[0], SP_JSX.jsx("b", { children: text.thisMonth.includes("{n}") ? data.month : "" }), text.thisMonth.split("{n}").slice(1).join("{n}")] }) : null] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$i, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
+        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsx(Focusable$j, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
+    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs(Focusable$j, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), typeof data?.month === "number" ? SP_JSX.jsxs("span", { className: "core-ach-month", children: [text.thisMonth.split("{n}")[0], SP_JSX.jsx("b", { children: text.thisMonth.includes("{n}") ? data.month : "" }), text.thisMonth.split("{n}").slice(1).join("{n}")] }) : null] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$j, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
                                     const pct = percentOf(entry);
-                                    return SP_JSX.jsxs(Focusable$i, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
-                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$i, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$i, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), children: [unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: unlock.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
+                                    return SP_JSX.jsxs(Focusable$j, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
+                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$j, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$j, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), children: [unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: unlock.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
                                 : SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? text.noUnlocks : "…" })] })] })] });
 }
 
@@ -25034,12 +25032,12 @@ function neighbours(index, length, reach = HERO_PRELOAD) {
 }
 // Back to screen one from screen two: B anywhere there, or up from its top row (Home's tab row; the Consoles page's
 // games). On screen one B stays Steam's.
-const BUTTON_CANCEL = 2;
+const BUTTON_CANCEL$1 = 2;
 const BUTTON_UP = 9;
 function backToScreenOne(button, where) {
     if (!where.inTwo)
         return false;
-    return button === BUTTON_CANCEL || (button === BUTTON_UP && where.inTopRow);
+    return button === BUTTON_CANCEL$1 || (button === BUTTON_UP && where.inTopRow);
 }
 // The club's current Game of the Week and Game of the Month, when owned, lead the Consoles row (at most those two, in
 // that order; nothing when neither is owned). Tags in the pick's colour.
@@ -26058,7 +26056,7 @@ function matchPick(pick, library) {
 // Eternal Core: the Club tab's view of the Steam library: entries for matching (with the platforms The
 // Collector's collections give them), Steam's own artwork, and play / game page actions. Every Steam call is
 // guarded: a missing store or method leaves the pick unmatched or without art, never broken.
-const SHORTCUT_TYPE$1 = 1073741824;
+const SHORTCUT_TYPE$2 = 1073741824;
 const plausibleAppId = (value) => {
     const id = Number(value);
     return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
@@ -26066,7 +26064,7 @@ const plausibleAppId = (value) => {
 function appStore() {
     return globalThis.appStore ?? globalThis.window?.appStore;
 }
-function overviews() {
+function overviews$1() {
     const store = appStore();
     const values = [];
     const add = (value) => {
@@ -26126,13 +26124,13 @@ function readLibrary() {
     const platforms = collectionPlatforms();
     const seen = new Set();
     const entries = [];
-    for (const overview of overviews()) {
+    for (const overview of overviews$1()) {
         const appId = plausibleAppId(overview?.appid ?? overview?.app_id ?? overview?.unAppID);
         const name = String(overview?.display_name ?? overview?.localized_name ?? overview?.name ?? overview?.strDisplayName ?? "");
         if (!appId || !name || seen.has(appId))
             continue;
         seen.add(appId);
-        const shortcut = overview?.app_type === SHORTCUT_TYPE$1 || appId >= 0x80000000;
+        const shortcut = overview?.app_type === SHORTCUT_TYPE$2 || appId >= 0x80000000;
         entries.push({ appId, name, shortcut, platforms: platforms.get(appId) ?? [] });
     }
     return entries;
@@ -26329,8 +26327,8 @@ function wantConsoleHeroes(slugs) {
     void pump();
 }
 
-const { Focusable: Focusable$h, Navigation: Navigation$a } = CompatUI;
-const steamWindow$1 = () => window;
+const { Focusable: Focusable$i, Navigation: Navigation$b } = CompatUI;
+const steamWindow$2 = () => window;
 // 3.3.11: Steam's own route builders for a collection, looked up once in Steam's modules (route tables nest two or
 // three levels deep); coreConsoles.ts calls only short one-argument builders whose source builds a collection path.
 let routesLooked = false;
@@ -26408,13 +26406,13 @@ const openCollection = (id) => {
     }
     catch { /* Diagnostics only. */ }
     try {
-        Navigation$a?.Navigate?.(target.route);
+        Navigation$b?.Navigate?.(target.route);
     }
     catch { /* Stay on Home. */ }
 };
 function userCollections() {
     try {
-        const list = steamWindow$1().collectionStore?.userCollections;
+        const list = steamWindow$2().collectionStore?.userCollections;
         return Array.isArray(list) ? list : list && typeof list.values === "function" ? Array.from(list.values()) : [];
     }
     catch {
@@ -26422,13 +26420,13 @@ function userCollections() {
     }
 }
 const appName = (appid) => { try {
-    return String(steamWindow$1().appStore?.GetAppOverviewByAppID?.(appid)?.display_name ?? "");
+    return String(steamWindow$2().appStore?.GetAppOverviewByAppID?.(appid)?.display_name ?? "");
 }
 catch {
     return "";
 } };
 const openGame$1 = (appid) => { try {
-    Navigation$a?.Navigate?.(`/library/app/${appid}`);
+    Navigation$b?.Navigate?.(`/library/app/${appid}`);
 }
 catch { /* Stay on Home. */ } };
 const R = HOME_ROW;
@@ -26485,11 +26483,11 @@ function Art({ sources, className }) {
     return src ? SP_JSX.jsx("img", { className: className, alt: "", src: src, onError: () => setFailed(n => n + 1) }, src) : null;
 }
 function GameTile({ appid, autoFocus, onFocus }) {
-    const art = _global_SP_REACT.useMemo(() => favoriteArt(appid, steamWindow$1().appStore), [appid]);
+    const art = _global_SP_REACT.useMemo(() => favoriteArt(appid, steamWindow$2().appStore), [appid]);
     const [failed, setFailed] = _global_SP_REACT.useState({ portrait: 0, hero: 0, logo: 0 });
     const layers = favoriteLayers(art, failed);
     const fail = (kind) => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
-    return SP_JSX.jsx(Focusable$h, { className: "core-tile", focusable: true, noFocusRing: true, "aria-label": appName(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
+    return SP_JSX.jsx(Focusable$i, { className: "core-tile", focusable: true, noFocusRing: true, "aria-label": appName(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait") }, layers.src)
             : SP_JSX.jsxs(SP_JSX.Fragment, { children: [layers.hero && SP_JSX.jsx("img", { alt: "", src: layers.hero, onError: fail("hero") }, layers.hero), layers.logo && SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: layers.logo, onError: fail("logo") }, layers.logo)] }) });
 }
@@ -26506,13 +26504,13 @@ function ConsoleTile({ card, logo, hero, tag, autoFocus, onFocus }) {
         return undefined;
     } }, [card.name]);
     const mark = !logoFailed && logo ? logo : icon;
-    return SP_JSX.jsxs(Focusable$h, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: tag.tone }, children: tag.label })] });
+    return SP_JSX.jsxs(Focusable$i, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: tag.tone }, children: tag.label })] });
 }
 // A club pick the user owns, leading the Consoles row: the game's hero (else its box art) at the console tiles' size,
 // the pick's tag at the top; A opens the game page.
 function PickTile({ pick, autoFocus, onFocus }) {
-    const art = _global_SP_REACT.useMemo(() => favoriteArt(pick.appId, steamWindow$1().appStore), [pick.appId]);
-    return SP_JSX.jsxs(Focusable$h, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: pick.tone }, children: pick.label })] });
+    const art = _global_SP_REACT.useMemo(() => favoriteArt(pick.appId, steamWindow$2().appStore), [pick.appId]);
+    return SP_JSX.jsxs(Focusable$i, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: pick.tone }, children: pick.label })] });
 }
 // The club's owned picks for the Consoles row, from the Club's own data (refreshed hourly by clubStore.ts; no extra fetch).
 function useConsolePicks() {
@@ -26575,7 +26573,7 @@ function HomeScreenOne({ games, autoFocus, getLocale }) {
     const items = _global_SP_REACT.useMemo(() => page === "consoles"
         ? [...picks.map(pick => ({ kind: "pick", pick })),
             ...cards.map(card => ({ kind: "console", card, tag: picks.find(pick => card.games.some(game => game.appid === pick.appId)) }))]
-        : homeGames(games, appid => steamWindow$1().appStore?.GetAppOverviewByAppID?.(appid)).map(appid => ({ kind: "game", appid })), [page, picks, cards, games]);
+        : homeGames(games, appid => steamWindow$2().appStore?.GetAppOverviewByAppID?.(appid)).map(appid => ({ kind: "game", appid })), [page, picks, cards, games]);
     const index = Math.min(focused, Math.max(0, items.length - 1));
     const heroAt = Math.min(rested, Math.max(0, items.length - 1));
     // The art follows focus once it has rested on a tile (HERO_DELAY_MS).
@@ -26587,7 +26585,7 @@ function HomeScreenOne({ games, autoFocus, getLocale }) {
             const url = consoleHero(item.card.slug);
             return url ? [url] : [];
         }
-        const art = favoriteArt(item.kind === "game" ? item.appid : item.pick.appId, steamWindow$1().appStore);
+        const art = favoriteArt(item.kind === "game" ? item.appid : item.pick.appId, steamWindow$2().appStore);
         return item.kind === "pick" ? [...art.hero, ...art.portrait] : art.hero;
     };
     // Heroes: the focused console's first, then its neighbours, then the rest; game art of the neighbours preloaded.
@@ -26629,9 +26627,9 @@ function HomeScreenOne({ games, autoFocus, getLocale }) {
         setHomePage(next);
     };
     const locale = getLocale();
-    return SP_JSX.jsxs(Focusable$h, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), !items.length
-                ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$h, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
-                : SP_JSX.jsx(Focusable$h, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
+    return SP_JSX.jsxs(Focusable$i, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), !items.length
+                ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$i, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
+                : SP_JSX.jsx(Focusable$i, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
                         const first = autoFocus && i === 0, onFocus = () => setFocused(i);
                         if (item.kind === "pick")
                             return SP_JSX.jsx(PickTile, { pick: item.pick, autoFocus: first, onFocus: onFocus }, itemKey(item));
@@ -26650,7 +26648,7 @@ function ConsoleScreenTwo({ getLocale }) {
     const text = coreHomeCopy(getLocale());
     const card = cards.find(item => item.id === focusedConsoleId()) ?? cards[0];
     const games = (card?.games ?? []).slice(0, 16);
-    return SP_JSX.jsxs("div", { className: "core-two", "data-core-home-two": "consoles", children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs(Focusable$h, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => { } }, game.appid)), card ? SP_JSX.jsx(Focusable$h, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
+    return SP_JSX.jsxs("div", { className: "core-two", "data-core-home-two": "consoles", children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs(Focusable$i, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => { } }, game.appid)), card ? SP_JSX.jsx(Focusable$i, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
 }
 class HomeScreenBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -26693,7 +26691,7 @@ const extra3315 = {
     uk: { nominationsCount: "номінацій: {n}" }, ru: { nominationsCount: "номинаций: {n}" }, zh: { nominationsCount: "{n} 个提名" },
     ja: { nominationsCount: "{n} 件のノミネート" }, ko: { nominationsCount: "후보 {n}개" }, hi: { nominationsCount: "{n} नामांकन" },
 };
-const en$9 = {
+const en$a = {
     tab: "Club", title: "Play Retro Games Club", playing: "Playing now",
     daysLeft: { one: "{n} day left", other: "{n} days left" }, lastDay: "Last day", ended: "Ended", noDate: "Dates on the club site",
     notInLibrary: "Not in your library", play: "Play", details: "Game page", standing: "Your standing", beaten: "games beaten",
@@ -26710,9 +26708,9 @@ const en$9 = {
     logAssemble: "Assemble opens the game's thread on the club's Discord with /completed ready. Choose the options there and send it yourself.", logButton: "Log completion", logOpening: "Opening Assemble…",
     logOpened: "Opened in Assemble: choose the options and send it there.", logFailed: "Assemble could not open the thread.",
 };
-const copy$e = {
-    en: en$9,
-    it: { ...en$9, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
+const copy$f = {
+    en: en$a,
+    it: { ...en$a, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
         notInLibrary: "Non è nella tua libreria", play: "Gioca", details: "Pagina del gioco", standing: "La tua posizione", beaten: "giochi completati", streak: "serie", rank: "posizione",
         rankOf: "#{rank} su {of}", crowns: "Corone", setName: "Inserisci il tuo nome nel club in Accesso rapido > Core > Club per vedere la tua posizione.",
         notFound: "Nessun membro chiamato \"{name}\" nella classifica per ora.", top: "Top 5", nominations: "Candidature", voteOpens: "Il voto apre il {date}",
@@ -26724,7 +26722,7 @@ const copy$e = {
         nameSave: "Salva nome", saveFailed: "Impossibile salvare le impostazioni del Club.",
         logAssemble: "Assemble apre il thread del gioco sul Discord del club con /completed pronto. Scegli le opzioni lì e invialo tu.", logButton: "Registra completamento", logOpening: "Apertura di Assemble…",
         logOpened: "Aperto in Assemble: scegli le opzioni e invialo da lì.", logFailed: "Assemble non è riuscito ad aprire il thread." },
-    es: { ...en$9, playing: "Jugando ahora", daysLeft: { one: "Queda {n} día", other: "Quedan {n} días" }, lastDay: "Último día", ended: "Terminado", noDate: "Fechas en la web del club",
+    es: { ...en$a, playing: "Jugando ahora", daysLeft: { one: "Queda {n} día", other: "Quedan {n} días" }, lastDay: "Último día", ended: "Terminado", noDate: "Fechas en la web del club",
         notInLibrary: "No está en tu biblioteca", play: "Jugar", details: "Página del juego", standing: "Tu posición", beaten: "juegos superados", streak: "racha", rank: "puesto",
         rankOf: "#{rank} de {of}", crowns: "Coronas", setName: "Escribe tu nombre del club en Acceso rápido > Core > Club para ver tu posición.",
         notFound: "Aún no hay ningún miembro llamado \"{name}\" en la clasificación.", top: "Top 5", nominations: "Nominaciones", voteOpens: "La votación abre el {date}",
@@ -26736,7 +26734,7 @@ const copy$e = {
         nameSave: "Guardar nombre", saveFailed: "No se pudo guardar la configuración del Club.",
         logAssemble: "Assemble abre el hilo del juego en el Discord del club con /completed listo. Elige las opciones allí y envíalo tú.", logButton: "Registrar completado", logOpening: "Abriendo Assemble…",
         logOpened: "Abierto en Assemble: elige las opciones y envíalo allí.", logFailed: "Assemble no pudo abrir el hilo." },
-    fr: { ...en$9, playing: "En cours", daysLeft: { one: "{n} jour restant", other: "{n} jours restants" }, lastDay: "Dernier jour", ended: "Terminé", noDate: "Dates sur le site du club",
+    fr: { ...en$a, playing: "En cours", daysLeft: { one: "{n} jour restant", other: "{n} jours restants" }, lastDay: "Dernier jour", ended: "Terminé", noDate: "Dates sur le site du club",
         notInLibrary: "Absent de votre bibliothèque", play: "Jouer", details: "Page du jeu", standing: "Votre classement", beaten: "jeux terminés", streak: "série", rank: "rang",
         rankOf: "#{rank} sur {of}", crowns: "Couronnes", setName: "Saisissez votre nom de membre dans Accès rapide > Core > Club pour voir votre classement.",
         notFound: "Aucun membre nommé « {name} » dans le classement pour l'instant.", top: "Top 5", nominations: "Nominations", voteOpens: "Vote le {date}",
@@ -26748,7 +26746,7 @@ const copy$e = {
         nameSave: "Enregistrer le nom", saveFailed: "Impossible d'enregistrer les paramètres du Club.",
         logAssemble: "Assemble ouvre le fil du jeu sur le Discord du club avec /completed prêt. Choisissez les options et envoyez-le vous-même.", logButton: "Enregistrer la complétion", logOpening: "Ouverture d'Assemble…",
         logOpened: "Ouvert dans Assemble : choisissez les options et envoyez-le depuis là.", logFailed: "Assemble n'a pas pu ouvrir le fil." },
-    de: { ...en$9, playing: "Läuft gerade", daysLeft: { one: "Noch {n} Tag", other: "Noch {n} Tage" }, lastDay: "Letzter Tag", ended: "Beendet", noDate: "Termine auf der Club-Website",
+    de: { ...en$a, playing: "Läuft gerade", daysLeft: { one: "Noch {n} Tag", other: "Noch {n} Tage" }, lastDay: "Letzter Tag", ended: "Beendet", noDate: "Termine auf der Club-Website",
         notInLibrary: "Nicht in deiner Bibliothek", play: "Spielen", details: "Spielseite", standing: "Dein Stand", beaten: "Spiele geschafft", streak: "Serie", rank: "Platz",
         rankOf: "Platz {rank} von {of}", crowns: "Kronen", setName: "Gib deinen Club-Namen unter Schnellzugriff > Core > Club ein, um deinen Stand zu sehen.",
         notFound: "Noch kein Mitglied namens „{name}“ in der Rangliste.", top: "Top 5", nominations: "Nominierungen", voteOpens: "Abstimmung ab {date}",
@@ -26760,7 +26758,7 @@ const copy$e = {
         nameSave: "Namen speichern", saveFailed: "Club-Einstellungen konnten nicht gespeichert werden.",
         logAssemble: "Assemble öffnet den Thread des Spiels im Discord des Clubs mit /completed. Wähle dort die Optionen und sende ihn selbst.", logButton: "Abschluss eintragen", logOpening: "Assemble wird geöffnet…",
         logOpened: "In Assemble geöffnet: Wähle die Optionen und sende ihn dort.", logFailed: "Assemble konnte den Thread nicht öffnen." },
-    pt: { ...en$9, playing: "Jogando agora", daysLeft: { one: "Falta {n} dia", other: "Faltam {n} dias" }, lastDay: "Último dia", ended: "Encerrado", noDate: "Datas no site do clube",
+    pt: { ...en$a, playing: "Jogando agora", daysLeft: { one: "Falta {n} dia", other: "Faltam {n} dias" }, lastDay: "Último dia", ended: "Encerrado", noDate: "Datas no site do clube",
         notInLibrary: "Não está na sua biblioteca", play: "Jogar", details: "Página do jogo", standing: "Sua posição", beaten: "jogos zerados", streak: "sequência", rank: "posição",
         rankOf: "#{rank} de {of}", crowns: "Coroas", setName: "Digite seu nome no clube em Acesso rápido > Core > Club para ver sua posição.",
         notFound: "Ainda não há membro chamado \"{name}\" no ranking.", top: "Top 5", nominations: "Indicações", voteOpens: "Votação abre em {date}",
@@ -26772,7 +26770,7 @@ const copy$e = {
         nameSave: "Salvar nome", saveFailed: "Não foi possível salvar as configurações do Club.",
         logAssemble: "O Assemble abre o tópico do jogo no Discord do clube com /completed pronto. Escolha as opções lá e envie você mesmo.", logButton: "Registrar conclusão", logOpening: "Abrindo o Assemble…",
         logOpened: "Aberto no Assemble: escolha as opções e envie por lá.", logFailed: "O Assemble não conseguiu abrir o tópico." },
-    uk: { ...en$9, tab: "Клуб", playing: "Зараз грають", daysLeft: { one: "Залишився {n} день", few: "Залишилося {n} дні", many: "Залишилося {n} днів", other: "Залишилося {n} дня" },
+    uk: { ...en$a, tab: "Клуб", playing: "Зараз грають", daysLeft: { one: "Залишився {n} день", few: "Залишилося {n} дні", many: "Залишилося {n} днів", other: "Залишилося {n} дня" },
         lastDay: "Останній день", ended: "Завершено", noDate: "Дати на сайті клубу", notInLibrary: "Немає у вашій бібліотеці", play: "Грати", details: "Сторінка гри",
         standing: "Ваше місце", beaten: "ігор пройдено", streak: "серія", rank: "місце", rankOf: "№{rank} з {of}", crowns: "Корони",
         setName: "Введіть своє ім'я в клубі в Швидкий доступ > Core > Club, щоб бачити своє місце.", notFound: "У рейтингу поки немає учасника «{name}».",
@@ -26784,7 +26782,7 @@ const copy$e = {
         nameSave: "Зберегти ім'я", saveFailed: "Не вдалося зберегти налаштування клубу.",
         logAssemble: "Assemble відкриває гілку гри в Discord клубу з готовою командою /completed. Виберіть параметри там і надішліть самі.", logButton: "Зареєструвати проходження", logOpening: "Відкриваємо Assemble…",
         logOpened: "Відкрито в Assemble: виберіть параметри й надішліть там.", logFailed: "Assemble не вдалося відкрити гілку." },
-    ru: { ...en$9, tab: "Клуб", playing: "Сейчас играют", daysLeft: { one: "Остался {n} день", few: "Осталось {n} дня", many: "Осталось {n} дней", other: "Осталось {n} дня" },
+    ru: { ...en$a, tab: "Клуб", playing: "Сейчас играют", daysLeft: { one: "Остался {n} день", few: "Осталось {n} дня", many: "Осталось {n} дней", other: "Осталось {n} дня" },
         lastDay: "Последний день", ended: "Завершено", noDate: "Даты на сайте клуба", notInLibrary: "Нет в вашей библиотеке", play: "Играть", details: "Страница игры",
         standing: "Ваше место", beaten: "игр пройдено", streak: "серия", rank: "место", rankOf: "№{rank} из {of}", crowns: "Короны",
         setName: "Введите своё имя в клубе в Быстрый доступ > Core > Club, чтобы видеть своё место.", notFound: "В рейтинге пока нет участника «{name}».",
@@ -26796,7 +26794,7 @@ const copy$e = {
         nameSave: "Сохранить имя", saveFailed: "Не удалось сохранить настройки клуба.",
         logAssemble: "Assemble открывает ветку игры в Discord клуба с готовой командой /completed. Выберите параметры там и отправьте сами.", logButton: "Записать прохождение", logOpening: "Открываем Assemble…",
         logOpened: "Открыто в Assemble: выберите параметры и отправьте там.", logFailed: "Assemble не удалось открыть ветку." },
-    zh: { ...en$9, tab: "俱乐部", playing: "正在游玩", daysLeft: { other: "还剩 {n} 天" }, lastDay: "最后一天", ended: "已结束", noDate: "日期见俱乐部网站",
+    zh: { ...en$a, tab: "俱乐部", playing: "正在游玩", daysLeft: { other: "还剩 {n} 天" }, lastDay: "最后一天", ended: "已结束", noDate: "日期见俱乐部网站",
         notInLibrary: "不在你的库中", play: "开始游戏", details: "游戏页面", standing: "你的排名", beaten: "款已通关", streak: "连续", rank: "排名", rankOf: "第 {rank} 名，共 {of} 人",
         crowns: "王冠", setName: "在 快速访问 > Core > Club 中输入你的俱乐部名称即可查看排名。", notFound: "排行榜上还没有名为“{name}”的成员。", top: "前 5 名",
         nominations: "提名", voteOpens: "{date} 开始投票", logTitle: "如何登记通关", logDiscord: "在 Discord 上，于该游戏的帖子中：",
@@ -26807,7 +26805,7 @@ const copy$e = {
         nameSave: "保存名称", saveFailed: "无法保存俱乐部设置。",
         logAssemble: "Assemble 会在俱乐部的 Discord 中打开该游戏的帖子，并准备好 /completed。请在那里选择选项并自行发送。", logButton: "登记通关", logOpening: "正在打开 Assemble…",
         logOpened: "已在 Assemble 中打开：请在那里选择选项并发送。", logFailed: "Assemble 无法打开该帖子。" },
-    ja: { ...en$9, tab: "クラブ", playing: "プレイ中", daysLeft: { other: "残り{n}日" }, lastDay: "最終日", ended: "終了", noDate: "日程はクラブのサイトで",
+    ja: { ...en$a, tab: "クラブ", playing: "プレイ中", daysLeft: { other: "残り{n}日" }, lastDay: "最終日", ended: "終了", noDate: "日程はクラブのサイトで",
         notInLibrary: "ライブラリにありません", play: "プレイ", details: "ゲームページ", standing: "あなたの順位", beaten: "本クリア", streak: "連続", rank: "順位",
         rankOf: "{of}人中{rank}位", crowns: "クラウン", setName: "クイックアクセス > Core > Club でクラブの表示名を入力すると順位が表示されます。",
         notFound: "「{name}」というメンバーはまだランキングにいません。", top: "トップ5", nominations: "ノミネート", voteOpens: "{date}に投票開始",
@@ -26819,7 +26817,7 @@ const copy$e = {
         nameSave: "名前を保存", saveFailed: "クラブの設定を保存できませんでした。",
         logAssemble: "Assemble がクラブの Discord でゲームのスレッドを開き、/completed を用意します。オプションを選んでご自身で送信してください。", logButton: "クリアを記録", logOpening: "Assemble を開いています…",
         logOpened: "Assemble で開きました。オプションを選んで送信してください。", logFailed: "Assemble はスレッドを開けませんでした。" },
-    ko: { ...en$9, tab: "클럽", playing: "지금 플레이 중", daysLeft: { other: "{n}일 남음" }, lastDay: "마지막 날", ended: "종료", noDate: "날짜는 클럽 사이트에서",
+    ko: { ...en$a, tab: "클럽", playing: "지금 플레이 중", daysLeft: { other: "{n}일 남음" }, lastDay: "마지막 날", ended: "종료", noDate: "날짜는 클럽 사이트에서",
         notInLibrary: "라이브러리에 없음", play: "플레이", details: "게임 페이지", standing: "내 순위", beaten: "개 클리어", streak: "연속", rank: "순위",
         rankOf: "{of}명 중 {rank}위", crowns: "크라운", setName: "빠른 실행 > Core > Club에서 클럽 이름을 입력하면 순위가 표시됩니다.",
         notFound: "아직 순위표에 \"{name}\" 멤버가 없습니다.", top: "상위 5명", nominations: "후보", voteOpens: "{date} 투표 시작",
@@ -26831,7 +26829,7 @@ const copy$e = {
         nameSave: "이름 저장", saveFailed: "클럽 설정을 저장하지 못했습니다.",
         logAssemble: "Assemble이 클럽 Discord에서 게임 스레드를 열고 /completed를 준비합니다. 옵션을 고른 뒤 직접 보내세요.", logButton: "클리어 기록", logOpening: "Assemble 여는 중…",
         logOpened: "Assemble에서 열렸습니다. 옵션을 고르고 보내세요.", logFailed: "Assemble이 스레드를 열지 못했습니다." },
-    hi: { ...en$9, tab: "क्लब", playing: "अभी खेल रहे हैं", daysLeft: { one: "{n} दिन बाकी", other: "{n} दिन बाकी" }, lastDay: "आखिरी दिन", ended: "समाप्त",
+    hi: { ...en$a, tab: "क्लब", playing: "अभी खेल रहे हैं", daysLeft: { one: "{n} दिन बाकी", other: "{n} दिन बाकी" }, lastDay: "आखिरी दिन", ended: "समाप्त",
         noDate: "तारीखें क्लब की साइट पर", notInLibrary: "आपकी लाइब्रेरी में नहीं", play: "खेलें", details: "गेम पेज", standing: "आपकी स्थिति", beaten: "गेम पूरे किए",
         streak: "लगातार", rank: "रैंक", rankOf: "{of} में #{rank}", crowns: "ताज", setName: "अपनी स्थिति देखने के लिए क्विक एक्सेस > Core > Club में अपना क्लब नाम डालें।",
         notFound: "लीडरबोर्ड पर अभी \"{name}\" नाम का कोई सदस्य नहीं है।", top: "शीर्ष 5", nominations: "नामांकन", voteOpens: "मतदान {date} से",
@@ -26846,18 +26844,18 @@ const copy$e = {
 };
 function clubLanguage(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return language === "ua" ? "uk" : language in copy$e ? language : "en";
+    return language === "ua" ? "uk" : language in copy$f ? language : "en";
 }
 function clubCopy(locale) {
     const language = clubLanguage(locale);
-    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$e[language] };
+    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$f[language] };
 }
-function fill$5(template, values) {
+function fill$6(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 }
 function daysLeftText(locale, days) {
     const language = clubLanguage(locale);
-    const forms = copy$e[language].daysLeft;
+    const forms = copy$f[language].daysLeft;
     let category = "other";
     try {
         category = new Intl.PluralRules(language).select(days);
@@ -26865,14 +26863,14 @@ function daysLeftText(locale, days) {
     catch {
         category = days === 1 ? "one" : "other";
     }
-    return fill$5(forms[category] ?? forms.other, { n: days });
+    return fill$6(forms[category] ?? forms.other, { n: days });
 }
 
 // Eternal Core: the Club tab on Core's Home: Play Retro Games Club's current picks (matched to the Steam library, A plays),
 // Log completion (X: with Eternal-Assemble loaded, the pick's Discord thread opens with /completed ready) and Open in
 // Library (Y), the user's standing with the top three, what is coming up, and nominations.
 // Core palette: black with the Starfield, square gunmetal cards, focus lifts with the crimson bar, steel text.
-const { Focusable: Focusable$g, Navigation: Navigation$9 } = CompatUI;
+const { Focusable: Focusable$h, Navigation: Navigation$a } = CompatUI;
 const CLUB_ART = /^https:\/\/www\.playretrogamesclub\.com\/img\/\d{1,9}\.(?:png|jpe?g|webp)$/;
 // The club's image only from the club's own /img/ path (never another host).
 function clubArtUrl(pick) {
@@ -26959,23 +26957,23 @@ function PickCard({ pick, match, copy, locale, now, first, onFocus, onLog, onOpe
     const left = leftTextFor(pick, copy, locale, now);
     const platform = pick.platform ? (pick.romhack ? `${pick.platform} romhack` : pick.platform) : "";
     const meta = [platform, hoursText(pick.hours)].filter(Boolean).join(" · ");
-    const beaten = typeof pick.beaten === "number" ? fill$5(copy.beatenCount, { n: pick.beaten }) : "";
+    const beaten = typeof pick.beaten === "number" ? fill$6(copy.beatenCount, { n: pick.beaten }) : "";
     const play = () => { if (match)
         playApp(match.appId); };
-    return SP_JSX.jsxs(Focusable$g, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${match ? copy.inLibrary : copy.notInLibrary}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: match ? play : undefined, onClick: match ? play : undefined, onOKActionDescription: match ? copy.play : undefined, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("img", { className: "ph-club-art-fill", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer" }), SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })] })
+    return SP_JSX.jsxs(Focusable$h, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${match ? copy.inLibrary : copy.notInLibrary}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: match ? play : undefined, onClick: match ? play : undefined, onOKActionDescription: match ? copy.play : undefined, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("img", { className: "ph-club-art-fill", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer" }), SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })] })
                     : SP_JSX.jsx("span", { className: "ph-club-badge", children: pick.platform || "?" }) }), SP_JSX.jsxs("div", { className: "ph-club-details", children: [SP_JSX.jsx("div", { className: "ph-club-tag", children: pick.label }), SP_JSX.jsx("div", { className: "ph-club-title", children: pick.title }), meta && SP_JSX.jsx("div", { className: "ph-club-meta", children: meta }), SP_JSX.jsx("div", { className: `ph-club-left${left.soon ? " soon" : ""}`, children: [left.text, beaten].filter(Boolean).join(" · ") }), SP_JSX.jsx("span", { className: `ph-club-chip${match ? " owned" : ""}`, children: match ? `✓ ${copy.inLibrary}` : copy.notInLibrary })] })] });
 }
 function Standing({ member, name, top, copy }) {
     const leaders = top.slice(0, 3).map(row => `${row.name} ${row.beaten}`).join(" · ");
     return SP_JSX.jsxs(SP_JSX.Fragment, { children: [!name ? SP_JSX.jsx("p", { className: "ph-club-note", children: copy.setName })
-                : !member ? SP_JSX.jsx("p", { className: "ph-club-note", children: fill$5(copy.notFound, { name }) })
-                    : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-club-big", children: [member.rank ? `#${member.rank}` : "", member.beaten !== null ? fill$5(copy.beatenCount, { n: member.beaten }) : ""].filter(Boolean).join(" · ") || "—" }), member.rank && member.of ? SP_JSX.jsx("p", { className: "ph-club-line", children: fill$5(copy.rankOf, { rank: member.rank, of: member.of }) }) : null] }), leaders && SP_JSX.jsxs("div", { className: "ph-club-line", children: [copy.topLine, ": ", leaders] })] });
+                : !member ? SP_JSX.jsx("p", { className: "ph-club-note", children: fill$6(copy.notFound, { name }) })
+                    : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-club-big", children: [member.rank ? `#${member.rank}` : "", member.beaten !== null ? fill$6(copy.beatenCount, { n: member.beaten }) : ""].filter(Boolean).join(" · ") || "—" }), member.rank && member.of ? SP_JSX.jsx("p", { className: "ph-club-line", children: fill$6(copy.rankOf, { rank: member.rank, of: member.of }) }) : null] }), leaders && SP_JSX.jsxs("div", { className: "ph-club-line", children: [copy.topLine, ": ", leaders] })] });
 }
 function ComingUp({ items, locale }) {
     return SP_JSX.jsx("div", { className: "ph-club-dates", children: items.slice(0, 3).map((item, index) => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx("b", { children: formatClubDate(locale, item.at) }), SP_JSX.jsx("span", { children: item.title || item.text })] }, index)) });
 }
 function Nominations({ groups, copy }) {
-    return SP_JSX.jsx("div", { className: "ph-club-noms", children: groups.slice(0, 3).map((group, index) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("span", { children: nominationTitle(group) }), SP_JSX.jsx("b", { children: fill$5(copy.nominationsCount, { n: group.count ?? group.items.length }) })] }, index)) });
+    return SP_JSX.jsx("div", { className: "ph-club-noms", children: groups.slice(0, 3).map((group, index) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("span", { children: nominationTitle(group) }), SP_JSX.jsx("b", { children: fill$6(copy.nominationsCount, { n: group.count ?? group.items.length }) })] }, index)) });
 }
 // Log completion (X) on the focused pick: Assemble opens the game's thread on the club's Discord with /completed ready;
 // the user sends it. Without Assemble, or for a pick that is over, the button says how instead.
@@ -27029,8 +27027,8 @@ function ClubTab({ locale, getLocale }) {
     const { log, status } = useLog(copy, now);
     const name = feed?.display_name ?? state.settings?.display_name ?? "";
     const open = (target) => { if (target)
-        openGamePage(target.appId, (path) => Navigation$9?.Navigate?.(path)); };
-    return SP_JSX.jsxs(Focusable$g, { className: "ph-club", "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$6 }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$g, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$g, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$g, { className: "ph-club-boxes", "flow-children": "row", children: [SP_JSX.jsxs(Focusable$g, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy })] }), SP_JSX.jsxs(Focusable$g, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$g, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
+        openGamePage(target.appId, (path) => Navigation$a?.Navigate?.(path)); };
+    return SP_JSX.jsxs(Focusable$h, { className: "ph-club", "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$6 }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$h, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$h, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$h, { className: "ph-club-boxes", "flow-children": "row", children: [SP_JSX.jsxs(Focusable$h, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy })] }), SP_JSX.jsxs(Focusable$h, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$h, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
 }
 
 // Eternal Core: whether Home shows the Club tab. False while the "Show the Club tab" setting is off, and until
@@ -27062,7 +27060,7 @@ const clubHomeTab = {
 // 3.3.9: Favorites as big portrait art. 3.3.10 (the approved board): eight across, 20px apart at 1920 px (206 x 309), so
 // about 145 x 217 px at the TV's 1348 px.
 const FAVORITE_TILE = { across: 8, gap: 20 };
-const { Focusable: Focusable$f, Navigation: Navigation$8 } = CompatUI;
+const { Focusable: Focusable$g, Navigation: Navigation$9 } = CompatUI;
 // The Club tab (src/club/): registered through Home's registry like any other module's tab; shown once the Club is on
 // and has data (clubAvailable), re-checked whenever the Club's store changes.
 try {
@@ -27097,7 +27095,7 @@ const css$5 = `
 .core-home .core-home-prompt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #C9D1D9;border-radius:50%;font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){.core-home .core-home-tile,.core-home .core-favorite{transition:none}.core-home .core-home-tile.gpfocus{translate:none}}
 `;
-const steamWindow = () => window;
+const steamWindow$1 = () => window;
 // 3.3.9: the first Home render after the update opens Favorites (the new default) once, whatever tab Steam remembers.
 const FAVORITES_MIGRATED = "core.home.favoritesDefault";
 let migrationAnswered = false;
@@ -27121,26 +27119,26 @@ function favoritesMigration() {
 // Steam's own Options menu already does it.) 3.3.10: no focus ring (TV: rings sat offset from the art); the focused tile
 // lifts 6px. A tile whose portrait never loads draws the game's hero with its logo (coreFavoriteArt.ts), else its name.
 function FavoriteTile({ app }) {
-    const art = _global_SP_REACT.useMemo(() => favoriteArt(app.appid, steamWindow().appStore), [app.appid]);
+    const art = _global_SP_REACT.useMemo(() => favoriteArt(app.appid, steamWindow$1().appStore), [app.appid]);
     const [failed, setFailed] = _global_SP_REACT.useState({ portrait: 0, hero: 0, logo: 0 });
     const fail = (kind) => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
     const layers = favoriteLayers(art, failed);
     const open = () => { try {
-        Navigation$8?.Navigate?.(`/library/app/${app.appid}`);
+        Navigation$9?.Navigate?.(`/library/app/${app.appid}`);
     }
     catch { /* Stay on Home. */ } };
-    return SP_JSX.jsx(Focusable$f, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
+    return SP_JSX.jsx(Focusable$g, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait") }, layers.src)
             : SP_JSX.jsxs(SP_JSX.Fragment, { children: [layers.hero && SP_JSX.jsx("img", { className: "core-favorite-hero", alt: "", loading: "lazy", src: layers.hero, onError: fail("hero") }, layers.hero), layers.logo ? SP_JSX.jsx("img", { className: "core-favorite-logo", alt: "", loading: "lazy", src: layers.logo, onError: fail("logo") }, layers.logo) : SP_JSX.jsx("span", { children: app.name })] }) });
 }
 function Favorites({ locale }) {
     const text = coreHomeCopy(locale);
     // 3.3.10: Steam's Favorites and The Collector's Favourites collection in one grid (each game once).
-    const apps = favoriteApps(favoritesCollection(steamWindow().collectionStore), 200, collectorFavorites(userCollections()));
+    const apps = favoriteApps(favoritesCollection(steamWindow$1().collectionStore), 200, collectorFavorites(userCollections()));
     // 3.3.10: empty, one line of hint text where the grid would start.
     if (!apps.length)
-        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsx(Focusable$f, { className: "core-home-empty", focusable: true, children: text.favoritesEmpty })] });
-    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsx(Focusable$f, { className: "core-favorites", "flow-children": "grid", children: apps.map(app => SP_JSX.jsx(FavoriteTile, { app: app }, app.appid)) })] });
+        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsx(Focusable$g, { className: "core-home-empty", focusable: true, children: text.favoritesEmpty })] });
+    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsx(Focusable$g, { className: "core-favorites", "flow-children": "grid", children: apps.map(app => SP_JSX.jsx(FavoriteTile, { app: app }, app.appid)) })] });
 }
 class HomeBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -27183,6 +27181,10 @@ function CoreHomeTabs({ native, getLocale, render }) {
         const props = { tabs: next };
         if ("strActiveTab" in native.props)
             props.strActiveTab = activeHomeTab(native.props.strActiveTab, next, favoritesMigration());
+        // UI Tour: Steam's own tab setter, for switching tabs without touching the tab row.
+        const setActive = native.props.setActiveTab;
+        setHomeTabModel(typeof setActive === "function" ? { ids: next.map((tab) => String(tab.id)), titles: next.map((tab) => String(tab.title ?? tab.id)),
+            active: props.strActiveTab ?? native.props.strActiveTab, show: (id) => setActive(id) } : undefined);
         tree = _global_SP_REACT.cloneElement(native, props);
     }
     catch (error) {
@@ -27192,7 +27194,7 @@ function CoreHomeTabs({ native, getLocale, render }) {
     return SP_JSX.jsx(HomeBoundary, { fallback: fallback, children: render(tree) });
 }
 
-const { Focusable: Focusable$e, Navigation: Navigation$7 } = CompatUI;
+const { Focusable: Focusable$f, Navigation: Navigation$8 } = CompatUI;
 let config$1 = { enabled: true, country: "auto" };
 const listeners$7 = new Set();
 const subscribe$1 = (f) => { listeners$7.add(f); return () => { listeners$7.delete(f); }; };
@@ -27244,9 +27246,9 @@ function NewsCard({ item, width, height, locale, skin }) {
     const [missing, setMissing] = _global_SP_REACT.useState(false);
     const c = skin.classes;
     const date = item.published > 0 ? new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "long" }).format(new Date(item.published * 1000)) : "";
-    return SP_JSX.jsxs("div", { className: `${c.OuterWrapper} ph-news-card`, style: { width, height }, "data-news-url": item.url, children: [SP_JSX.jsx("div", { className: c.EventType, children: item.source }), SP_JSX.jsxs(Focusable$e, { className: `${c.EventPreviewContainer} ph-news-content`, focusable: true, "aria-label": `${item.title} Â· ${item.source}`, onActivate: () => {
+    return SP_JSX.jsxs("div", { className: `${c.OuterWrapper} ph-news-card`, style: { width, height }, "data-news-url": item.url, children: [SP_JSX.jsx("div", { className: c.EventType, children: item.source }), SP_JSX.jsxs(Focusable$f, { className: `${c.EventPreviewContainer} ph-news-content`, focusable: true, "aria-label": `${item.title} Â· ${item.source}`, onActivate: () => {
                     if (/^https?:\/\//i.test(item.url))
-                        Navigation$7.NavigateToExternalWeb(item.url);
+                        Navigation$8.NavigateToExternalWeb(item.url);
                 }, children: [SP_JSX.jsx("div", { className: `${c.EventImageWrapper} ph-news-cover`, style: { height: Math.round(width * 9 / 16), minHeight: Math.round(width * 9 / 16), flexShrink: 0 }, "data-logo": fallback, children: !missing ? SP_JSX.jsx("img", { className: `${c.EventImage} ph-news-image`, loading: "lazy", alt: "", src: fallback ? item.logo : item.image, onError: () => fallback ? setMissing(true) : setFallback(true) }) : SP_JSX.jsx("span", { children: item.source }) }), SP_JSX.jsxs("div", { className: `${c.EventInfo} ph-news-info`, children: [SP_JSX.jsx("div", { className: "ph-news-date", children: date }), SP_JSX.jsx("div", { className: `${c.Title} ph-news-title`, children: item.title })] })] })] });
 }
 function NewsRow({ locale, country }) {
@@ -28091,13 +28093,13 @@ function FiSearch (props) {
 }
 
 const { useCallback: useCallback$1, useEffect: useEffect$2, useLayoutEffect, useMemo: useMemo$2, useRef: useRef$1, useState: useState$2 } = _global_SP_REACT;
-const { Focusable: Focusable$d, GamepadButton: GamepadButton$1, Navigation: Navigation$6, TextField: TextField$2, ToggleField: ToggleField$7 } = CompatUI;
+const { Focusable: Focusable$e, GamepadButton: GamepadButton$1, Navigation: Navigation$7, TextField: TextField$2, ToggleField: ToggleField$7 } = CompatUI;
 const DASHBOARD_ROUTE = "/playhub-dashboard";
 const dashboardExit = createDashboardExit({
     hideOverlay: () => { closeDashboardOverlay(); clearDashboardChrome(); },
-    back: () => Navigation$6?.NavigateBack?.(),
-    library: () => Navigation$6?.NavigateToLibraryTab?.(),
-    closeMenus: () => Navigation$6?.CloseSideMenus?.(),
+    back: () => Navigation$7?.NavigateBack?.(),
+    library: () => Navigation$7?.NavigateToLibraryTab?.(),
+    closeMenus: () => Navigation$7?.CloseSideMenus?.(),
     isPresent: () => dashboardDocuments().some((doc) => Boolean(doc.querySelector(".ph-dashboard, #ph-dashboard-overlay-root"))),
     schedule: (callback, delay) => window.setTimeout(callback, delay),
 });
@@ -28807,7 +28809,7 @@ function FocusItem({ className = "", children, onPress, onFocus, ...props }) {
         sound("open");
         onPress?.();
     };
-    return (SP_JSX.jsx(Focusable$d, { ...props, tabIndex: 0, "data-ph-focusable": "true", noFocusRing: true, focusClassName: "ph-focus", className: className, onActivate: activate, onClick: (event) => { if (event?.detail > 0)
+    return (SP_JSX.jsx(Focusable$e, { ...props, tabIndex: 0, "data-ph-focusable": "true", noFocusRing: true, focusClassName: "ph-focus", className: className, onActivate: activate, onClick: (event) => { if (event?.detail > 0)
             activate(event); }, onFocus: (event) => { sound("move"); onFocus?.(event); }, children: children }));
 }
 function gridDirectionFromKey(key) {
@@ -28952,7 +28954,7 @@ function focusSystemMetric(position = 0) {
     return true;
 }
 function FocusGrid({ className = "", children, ...props }) {
-    return (SP_JSX.jsx(Focusable$d, { ...props, className: className, "flow-children": "grid", "data-ph-focus-grid": "true", children: children }));
+    return (SP_JSX.jsx(Focusable$e, { ...props, className: className, "flow-children": "grid", "data-ph-focus-grid": "true", children: children }));
 }
 function useClock() {
     const [now, setNow] = useState$2(() => new Date());
@@ -28973,7 +28975,7 @@ function Header({ tab, setTab, copy, locale, logo }) {
             { id: "system", label: copy.system, icon: FiCpu },
         ];
     }, [copy]);
-    return (SP_JSX.jsxs("header", { className: "ph-header", children: [SP_JSX.jsx("div", { className: "ph-brand", children: logo ? SP_JSX.jsx("img", { src: logo, alt: "Core" }) : SP_JSX.jsx("div", { className: "ph-brand-fallback", children: "core" }) }), SP_JSX.jsx(Focusable$d, { className: "ph-tabs", "flow-children": "horizontal", children: tabs.map((item) => {
+    return (SP_JSX.jsxs("header", { className: "ph-header", children: [SP_JSX.jsx("div", { className: "ph-brand", children: logo ? SP_JSX.jsx("img", { src: logo, alt: "Core" }) : SP_JSX.jsx("div", { className: "ph-brand-fallback", children: "core" }) }), SP_JSX.jsx(Focusable$e, { className: "ph-tabs", "flow-children": "horizontal", children: tabs.map((item) => {
                     const Icon = item.icon;
                     return (SP_JSX.jsxs(FocusItem, { className: `ph-tab ${tab === item.id ? "ph-active" : ""}`, onPress: () => setTab(item.id), onButtonDown: (event) => {
                             if (item.id !== "system" || tab !== "system" || Number(event?.detail?.button) !== GamepadButton$1?.DIR_DOWN)
@@ -29150,7 +29152,7 @@ function TaskSwitcher({ copy, onReady, onSelectWindow }) {
             closingHandles.current.delete(entry.handle);
         }
     }, [windows, refresh, onReady]);
-    return (SP_JSX.jsxs("div", { className: "ph-page ph-switcher-page", children: [closeNotice ? SP_JSX.jsx("div", { className: `ph-window-notice${closeNotice.failed ? " ph-failed" : ""}`, role: "status", "aria-live": "polite", children: closeNotice.text }) : null, windows.length === 0 ? (SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { className: "ph-empty-inner", children: [SP_JSX.jsx(FiMonitor, {}), SP_JSX.jsx("div", { className: "ph-empty-title", children: copy.noWindows }), SP_JSX.jsx("div", { className: "ph-muted", children: copy.noWindowsBody })] }) })) : (SP_JSX.jsx(Focusable$d, { ref: rail, className: `ph-window-rail ${orderedWindows.length === 1 ? "ph-single" : ""}`, "flow-children": "horizontal", "data-ph-focus-grid": "true", children: orderedWindows.map((entry, index) => (SP_JSX.jsx(WindowCard, { entry: entry, artwork: artwork[entry.handle] ?? "", index: index, copy: copy, onSelect: () => onSelectWindow(entry), onAskClose: () => void closeEntry(entry, index) }, entry.handle))) }))] }));
+    return (SP_JSX.jsxs("div", { className: "ph-page ph-switcher-page", children: [closeNotice ? SP_JSX.jsx("div", { className: `ph-window-notice${closeNotice.failed ? " ph-failed" : ""}`, role: "status", "aria-live": "polite", children: closeNotice.text }) : null, windows.length === 0 ? (SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { className: "ph-empty-inner", children: [SP_JSX.jsx(FiMonitor, {}), SP_JSX.jsx("div", { className: "ph-empty-title", children: copy.noWindows }), SP_JSX.jsx("div", { className: "ph-muted", children: copy.noWindowsBody })] }) })) : (SP_JSX.jsx(Focusable$e, { ref: rail, className: `ph-window-rail ${orderedWindows.length === 1 ? "ph-single" : ""}`, "flow-children": "horizontal", "data-ph-focus-grid": "true", children: orderedWindows.map((entry, index) => (SP_JSX.jsx(WindowCard, { entry: entry, artwork: artwork[entry.handle] ?? "", index: index, copy: copy, onSelect: () => onSelectWindow(entry), onAskClose: () => void closeEntry(entry, index) }, entry.handle))) }))] }));
 }
 function focusShortcutTile(id) {
     const tile = Array.from(dashboardRoot()?.querySelectorAll("[data-shortcut-id]") ?? [])
@@ -29575,7 +29577,7 @@ function SystemTab({ copy, extra, onConfirm }) {
                                                     stopDirectionalEvent(event);
                                                     focusDashboard(".ph-process-row");
                                                 }
-                                            }, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: copy.restartDecky })] })] }), SP_JSX.jsx(Focusable$d, { className: "ph-process-list", "flow-children": "vertical", children: processes.slice(0, 18).map((process) => (SP_JSX.jsxs(FocusItem, { className: "ph-process-row", onPress: () => setSelectedProcess(process), onOKActionDescription: copy.open, onButtonDown: (event) => {
+                                            }, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: copy.restartDecky })] })] }), SP_JSX.jsx(Focusable$e, { className: "ph-process-list", "flow-children": "vertical", children: processes.slice(0, 18).map((process) => (SP_JSX.jsxs(FocusItem, { className: "ph-process-row", onPress: () => setSelectedProcess(process), onOKActionDescription: copy.open, onButtonDown: (event) => {
                                             const direction = gridDirectionFromGamepad(event?.detail?.button);
                                             if (direction === "up" && process === processes[0]) {
                                                 stopDirectionalEvent(event);
@@ -29618,14 +29620,14 @@ function ProcessOptionsSheet({ process, copy, onCancel, onClose, onKill }) {
         const timer = window.setTimeout(() => focusDashboard(".ph-process-options .ph-confirm-button"), 40);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsx(Focusable$d, { className: "ph-confirm-backdrop ph-process-options", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: process.name }), SP_JSX.jsxs("div", { className: "ph-confirm-name", children: ["PID ", process.id] }), SP_JSX.jsxs(Focusable$d, { className: "ph-confirm-actions ph-three", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { preferredFocus: true, className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: onClose, children: copy.close }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onKill, children: copy.forceClose })] })] }) }));
+    return (SP_JSX.jsx(Focusable$e, { className: "ph-confirm-backdrop ph-process-options", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: process.name }), SP_JSX.jsxs("div", { className: "ph-confirm-name", children: ["PID ", process.id] }), SP_JSX.jsxs(Focusable$e, { className: "ph-confirm-actions ph-three", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { preferredFocus: true, className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: onClose, children: copy.close }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onKill, children: copy.forceClose })] })] }) }));
 }
 function ConfirmSheet({ title, name, copy, onCancel, onConfirm }) {
     useEffect$2(() => {
         const timer = window.setTimeout(() => focusDashboard(".ph-confirm-button"), 40);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsx(Focusable$d, { className: "ph-confirm-backdrop", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: title }), SP_JSX.jsx("div", { className: "ph-confirm-name", children: name }), SP_JSX.jsxs(Focusable$d, { className: "ph-confirm-actions", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { preferredFocus: true, className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onConfirm, children: copy.continue })] })] }) }));
+    return (SP_JSX.jsx(Focusable$e, { className: "ph-confirm-backdrop", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: title }), SP_JSX.jsx("div", { className: "ph-confirm-name", children: name }), SP_JSX.jsxs(Focusable$e, { className: "ph-confirm-actions", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { preferredFocus: true, className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onConfirm, children: copy.continue })] })] }) }));
 }
 function AppOptionsSheet({ shortcut, copy, extra, onCancel, onRemove, onSave }) {
     const [name, setName] = useState$2(shortcut.name);
@@ -29634,7 +29636,7 @@ function AppOptionsSheet({ shortcut, copy, extra, onCancel, onRemove, onSave }) 
         const timer = window.setTimeout(() => focusDashboard(".ph-options-field input"), 50);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsx(Focusable$d, { className: "ph-confirm-backdrop", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: extra.options }), SP_JSX.jsx("div", { className: "ph-confirm-name", children: shortcut.name }), SP_JSX.jsx("div", { className: "ph-options-field", children: SP_JSX.jsx(TextField$2, { value: name, onChange: (event) => setName(event.target.value), style: { width: "100%", minWidth: 0 } }) }), SP_JSX.jsx(ToggleField$7, { label: extra.sdl3, description: extra.sdl3Description, checked: sdl3, onChange: setSdl3 }), SP_JSX.jsxs(Focusable$d, { className: "ph-confirm-actions ph-three", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onRemove, children: copy.remove }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: () => { if (name.trim())
+    return (SP_JSX.jsx(Focusable$e, { className: "ph-confirm-backdrop", onCancel: (event) => { stopEvent$1(event, true); onCancel(); }, onCancelButton: (event) => { stopEvent$1(event, true); onCancel(); }, children: SP_JSX.jsxs("div", { className: "ph-confirm", children: [SP_JSX.jsx("div", { className: "ph-confirm-title", children: extra.options }), SP_JSX.jsx("div", { className: "ph-confirm-name", children: shortcut.name }), SP_JSX.jsx("div", { className: "ph-options-field", children: SP_JSX.jsx(TextField$2, { value: name, onChange: (event) => setName(event.target.value), style: { width: "100%", minWidth: 0 } }) }), SP_JSX.jsx(ToggleField$7, { label: extra.sdl3, description: extra.sdl3Description, checked: sdl3, onChange: setSdl3 }), SP_JSX.jsxs(Focusable$e, { className: "ph-confirm-actions ph-three", "flow-children": "horizontal", children: [SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: onCancel, children: copy.cancel }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button ph-danger", onPress: onRemove, children: copy.remove }), SP_JSX.jsx(FocusItem, { className: "ph-confirm-button", onPress: () => { if (name.trim())
                                 onSave(name.trim(), sdl3); }, children: extra.save })] })] }) }));
 }
 function DashboardSurface() {
@@ -29880,7 +29882,7 @@ function DashboardSurface() {
         targets.forEach((targetWindow) => targetWindow.addEventListener("keydown", onKeyDown, true));
         return () => targets.forEach((targetWindow) => targetWindow.removeEventListener("keydown", onKeyDown, true));
     }, [cancelDashboard, tab]);
-    return (SP_JSX.jsxs(Focusable$d, { ref: root, className: "ph-dashboard", noFocusRing: true, onButtonDown: (event) => {
+    return (SP_JSX.jsxs(Focusable$e, { ref: root, className: "ph-dashboard", noFocusRing: true, onButtonDown: (event) => {
             const button = Number(event?.detail?.button);
             if (button === (GamepadButton$1?.CANCEL ?? 2)) {
                 cancelDashboard(event);
@@ -56256,7 +56258,7 @@ function subscribePluginProgress(listener) {
 }
 
 const { useCallback, useEffect: useEffect$1, useMemo: useMemo$1, useRef, useState: useState$1 } = _global_SP_REACT;
-const { DialogButton: DialogButton$6, ConfirmModal: ConfirmModal$3, Focusable: Focusable$c, GamepadButton, ModalRoot, Navigation: Navigation$5, SteamSpinner, Tabs, TextField: TextField$1, showModal: showModal$3, } = CompatUI;
+const { DialogButton: DialogButton$7, ConfirmModal: ConfirmModal$3, Focusable: Focusable$d, GamepadButton, ModalRoot: ModalRoot$1, Navigation: Navigation$6, SteamSpinner, Tabs, TextField: TextField$1, showModal: showModal$4, } = CompatUI;
 const PLUGIN_STORE_ROUTE = "/playhub/plugin-store";
 const STORE_STYLE = `
   .ph-store-page { box-sizing:border-box; width:100%; height:100%; min-width:0; color:${CORE.text}; background:${CORE.black}; }
@@ -56539,7 +56541,7 @@ function ScrollReader({ children, copy, onBack }) {
         onBack();
     }, [reading, onBack]);
     const cancel = useGuardedCancel(cancelAction);
-    return (SP_JSX.jsx(Focusable$c, { ref: ref, className: `ph-store-reader${reading ? " ph-reading" : ""}`, noFocusRing: true, "flow-children": "none", onActivate: (event) => { stopEvent(event); setReading(true); }, onOKButton: (event) => { stopEvent(event); setReading(true); }, onCancel: cancel, onCancelButton: cancel, onOKActionDescription: reading ? undefined : copy.scroll, onCancelActionDescription: reading ? copy.stopReading : copy.back, actionDescriptionMap: reading ? {
+    return (SP_JSX.jsx(Focusable$d, { ref: ref, className: `ph-store-reader${reading ? " ph-reading" : ""}`, noFocusRing: true, "flow-children": "none", onActivate: (event) => { stopEvent(event); setReading(true); }, onOKButton: (event) => { stopEvent(event); setReading(true); }, onCancel: cancel, onCancelButton: cancel, onOKActionDescription: reading ? undefined : copy.scroll, onCancelActionDescription: reading ? copy.stopReading : copy.back, actionDescriptionMap: reading ? {
             [GamepadButton.DIR_UP]: copy.scroll,
             [GamepadButton.DIR_DOWN]: copy.scroll,
         } : undefined, onButtonDown: (event) => {
@@ -56555,7 +56557,7 @@ function ScrollReader({ children, copy, onBack }) {
 function MediaViewer({ item, copy, closeModal }) {
     const video = useRef(null);
     const close = useGuardedCancel(() => closeModal?.());
-    return (SP_JSX.jsx(ModalRoot, { closeModal: closeModal, onCancel: () => closeModal?.(), style: { width: "90vw", maxWidth: "1200px", boxSizing: "border-box" }, children: SP_JSX.jsx(Focusable$c, { className: "ph-store-media-modal", style: { width: "100%", maxWidth: "100%", height: "78vh", minWidth: 0, overflow: "hidden", display: "grid", gridTemplateRows: "minmax(0,1fr)" }, "flow-children": "column", onCancel: close, onCancelButton: close, onMenuButton: stopEvent, onMenuActionDescription: "", children: SP_JSX.jsx(Focusable$c, { style: { width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }, "flow-children": "none", onOKActionDescription: copy.select, onOKButton: (event) => {
+    return (SP_JSX.jsx(ModalRoot$1, { closeModal: closeModal, onCancel: () => closeModal?.(), style: { width: "90vw", maxWidth: "1200px", boxSizing: "border-box" }, children: SP_JSX.jsx(Focusable$d, { className: "ph-store-media-modal", style: { width: "100%", maxWidth: "100%", height: "78vh", minWidth: 0, overflow: "hidden", display: "grid", gridTemplateRows: "minmax(0,1fr)" }, "flow-children": "column", onCancel: close, onCancelButton: close, onMenuButton: stopEvent, onMenuActionDescription: "", children: SP_JSX.jsx(Focusable$d, { style: { width: "100%", height: "100%", minWidth: 0, minHeight: 0, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }, "flow-children": "none", onOKActionDescription: copy.select, onOKButton: (event) => {
                     stopEvent(event);
                     if (video.current?.paused)
                         void video.current.play().catch(() => { });
@@ -56570,13 +56572,13 @@ function openStoreMedia(item, copy) {
         openHistoryImage(item.url, item.alt || copy.media, document.documentElement.lang || navigator.language, window);
         return;
     }
-    showModal$3(SP_JSX.jsx(MediaViewer, { item: item, copy: copy }), window, { bNeverPopOut: true });
+    showModal$4(SP_JSX.jsx(MediaViewer, { item: item, copy: copy }), window, { bNeverPopOut: true });
 }
 function SafeMedia({ item, copy }) {
     const [visible, setVisible] = useState$1(true);
     if (!visible)
         return null;
-    return (SP_JSX.jsx(Focusable$c, { className: "ph-store-media-item", "flow-children": "none", onOKActionDescription: copy.select, onActivate: (event) => {
+    return (SP_JSX.jsx(Focusable$d, { className: "ph-store-media-item", "flow-children": "none", onOKActionDescription: copy.select, onActivate: (event) => {
             stopEvent(event);
             openStoreMedia(item, copy);
         }, children: item.kind === "video"
@@ -56595,7 +56597,7 @@ function PluginImage({ plugin, className = "ph-store-image", fallbackSources, on
 }
 function confirmStoreOperation(title, description, action, copy) {
     return new Promise((resolve) => {
-        showModal$3(SP_JSX.jsx(ConfirmModal$3, { strTitle: title, strDescription: description, strOKButtonText: action, strCancelButtonText: copy.back, onOK: () => resolve(true), onCancel: () => resolve(false), onEscKeypress: () => resolve(false) }), window, { bNeverPopOut: true });
+        showModal$4(SP_JSX.jsx(ConfirmModal$3, { strTitle: title, strDescription: description, strOKButtonText: action, strCancelButtonText: copy.back, onOK: () => resolve(true), onCancel: () => resolve(false), onEscKeypress: () => resolve(false) }), window, { bNeverPopOut: true });
     });
 }
 async function installOrUpdatePlugin(plugin, shared) {
@@ -56621,7 +56623,7 @@ function PluginActionButton({ plugin, shared }) {
         return null;
     const running = pluginOperationActive(plugin, current, shared.progress);
     const label = preparing || running ? shared.copy.preparing : update ? shared.copy.update : shared.copy.install;
-    return (SP_JSX.jsxs(DialogButton$6, { className: "ph-store-action", "aria-label": label, title: label, onOKActionDescription: label, disabled: preparing || running, onClick: async (event) => {
+    return (SP_JSX.jsxs(DialogButton$7, { className: "ph-store-action", "aria-label": label, title: label, onOKActionDescription: label, disabled: preparing || running, onClick: async (event) => {
             stopEvent(event);
             setPreparing(true);
             try {
@@ -56645,8 +56647,8 @@ function PluginActionButton({ plugin, shared }) {
 }
 function VersionPicker({ plugin, shared, versions, closeModal }) {
     const [busy, setBusy] = useState$1(false);
-    return SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: shared.copy.chooseVersion }), SP_JSX.jsx(Focusable$c, { "flow-children": "column", style: { maxHeight: "60vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "8px 4px" }, children: !versions.length ? SP_JSX.jsx("p", { children: shared.copy.releaseUnavailable }) :
-                    versions.map((artifact) => SP_JSX.jsx(DialogButton$6, { disabled: busy, onClick: async () => {
+    return SP_JSX.jsxs(ModalRoot$1, { closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: shared.copy.chooseVersion }), SP_JSX.jsx(Focusable$d, { "flow-children": "column", style: { maxHeight: "60vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: "8px 4px" }, children: !versions.length ? SP_JSX.jsx("p", { children: shared.copy.releaseUnavailable }) :
+                    versions.map((artifact) => SP_JSX.jsx(DialogButton$7, { disabled: busy, onClick: async () => {
                             if (!await confirmStoreOperation(shared.copy.installQuestion, "", shared.copy.install, shared.copy))
                                 return;
                             setBusy(true);
@@ -56666,7 +56668,7 @@ function UninstallButton({ plugin, shared }) {
     const installed = findInstalledPlugin(plugin, shared.installed);
     if (!installed)
         return null;
-    return (SP_JSX.jsx(DialogButton$6, { className: "ph-store-action", "aria-label": shared.copy.uninstall, title: shared.copy.uninstall, onOKActionDescription: shared.copy.uninstall, onClick: (event) => {
+    return (SP_JSX.jsx(DialogButton$7, { className: "ph-store-action", "aria-label": shared.copy.uninstall, title: shared.copy.uninstall, onOKActionDescription: shared.copy.uninstall, onClick: (event) => {
             stopEvent(event);
             try {
                 requestDeckyUninstall(installed.name, shared.copy.uninstallTitle, shared.copy.uninstall, shared.copy.uninstallDescription);
@@ -56681,10 +56683,10 @@ function UninstallButton({ plugin, shared }) {
 }
 function PluginRow({ plugin, shared, onOpen, manage = false }) {
     const update = pluginHasUpdate(plugin, shared.installed);
-    const body = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-store-row-media", children: SP_JSX.jsx(PluginImage, { plugin: plugin }) }), SP_JSX.jsxs("div", { className: "ph-store-row-copy", children: [SP_JSX.jsx("h3", { className: "ph-store-row-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsx("p", { className: "ph-store-row-description", children: plugin.shortDescription })] }), SP_JSX.jsxs("div", { className: "ph-store-row-trailing", children: [update ? SP_JSX.jsx("span", { className: "ph-store-update-marker", "aria-label": shared.copy.update, children: SP_JSX.jsx(TbRefresh, {}) }) : null, plugin.catalogStatus === "installed-only" ? null : SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), manage ? (SP_JSX.jsxs(Focusable$c, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: plugin, shared: shared }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })) : null] })] }));
+    const body = (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-store-row-media", children: SP_JSX.jsx(PluginImage, { plugin: plugin }) }), SP_JSX.jsxs("div", { className: "ph-store-row-copy", children: [SP_JSX.jsx("h3", { className: "ph-store-row-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsx("p", { className: "ph-store-row-description", children: plugin.shortDescription })] }), SP_JSX.jsxs("div", { className: "ph-store-row-trailing", children: [update ? SP_JSX.jsx("span", { className: "ph-store-update-marker", "aria-label": shared.copy.update, children: SP_JSX.jsx(TbRefresh, {}) }) : null, plugin.catalogStatus === "installed-only" ? null : SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), manage ? (SP_JSX.jsxs(Focusable$d, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: plugin, shared: shared }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })) : null] })] }));
     if (manage || !onOpen)
         return SP_JSX.jsx("div", { className: "ph-store-row ph-store-row-manage", children: body });
-    return (SP_JSX.jsx(Focusable$c, { className: "ph-store-row ph-store-row-openable", onActivate: (event) => { stopEvent(event); onOpen(plugin); }, onOKButton: (event) => { stopEvent(event); onOpen(plugin); }, onOKActionDescription: shared.copy.select, children: body }));
+    return (SP_JSX.jsx(Focusable$d, { className: "ph-store-row ph-store-row-openable", onActivate: (event) => { stopEvent(event); onOpen(plugin); }, onOKButton: (event) => { stopEvent(event); onOpen(plugin); }, onOKActionDescription: shared.copy.select, children: body }));
 }
 function PluginRows({ plugins, shared, onOpen, manage = false }) {
     if (!plugins.length)
@@ -56698,7 +56700,7 @@ function SourceFilters({ value, onChange, copy }) {
         { id: "decky-store", label: "Decky Store" },
         { id: "outside-store", label: "GitHub" },
     ];
-    return (SP_JSX.jsx(Focusable$c, { className: "ph-store-filter", "flow-children": "row", noFocusRing: true, children: options.map((option) => (SP_JSX.jsx(DialogButton$6, { className: value === option.id ? "ph-selected" : "", onClick: () => onChange(option.id), children: option.id === "all" ? option.label : SP_JSX.jsx(SourceBadge, { source: option.id }) }, option.id))) }));
+    return (SP_JSX.jsx(Focusable$d, { className: "ph-store-filter", "flow-children": "row", noFocusRing: true, children: options.map((option) => (SP_JSX.jsx(DialogButton$7, { className: value === option.id ? "ph-selected" : "", onClick: () => onChange(option.id), children: option.id === "all" ? option.label : SP_JSX.jsx(SourceBadge, { source: option.id }) }, option.id))) }));
 }
 function sortLabel(sort, copy) {
     if (sort === "newest")
@@ -56712,12 +56714,12 @@ function SortPickerModal({ value, copy, onChange, closeModal }) {
         onChange(next);
         closeModal();
     };
-    return (SP_JSX.jsxs(ModalRoot, { className: "ph-store-sort-modal", closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: copy.sortBy }), SP_JSX.jsx(Focusable$c, { className: "ph-store-sort-options", "flow-children": "column", noFocusRing: true, children: ["name", "newest", "updated"].map((option) => (SP_JSX.jsx(DialogButton$6, { className: value === option ? "ph-selected" : "", onClick: () => choose(option), children: sortLabel(option, copy) }, option))) })] }));
+    return (SP_JSX.jsxs(ModalRoot$1, { className: "ph-store-sort-modal", closeModal: closeModal, onCancel: closeModal, children: [SP_JSX.jsx("h2", { children: copy.sortBy }), SP_JSX.jsx(Focusable$d, { className: "ph-store-sort-options", "flow-children": "column", noFocusRing: true, children: ["name", "newest", "updated"].map((option) => (SP_JSX.jsx(DialogButton$7, { className: value === option ? "ph-selected" : "", onClick: () => choose(option), children: sortLabel(option, copy) }, option))) })] }));
 }
 function openSortPicker(value, copy, onChange) {
     let modal;
     const close = () => modal?.Close?.();
-    modal = showModal$3(SP_JSX.jsx(SortPickerModal, { value: value, copy: copy, onChange: onChange, closeModal: close }), window, { bNeverPopOut: true });
+    modal = showModal$4(SP_JSX.jsx(SortPickerModal, { value: value, copy: copy, onChange: onChange, closeModal: close }), window, { bNeverPopOut: true });
 }
 function ListHeader({ title, sort, copy }) {
     return (SP_JSX.jsxs("div", { className: "ph-store-page-header", "data-layout": "title-left-sort-right", children: [SP_JSX.jsx("h1", { className: "ph-store-page-title", children: title }), SP_JSX.jsxs("div", { className: "ph-store-sort-label", children: [SP_JSX.jsx(TbArrowsSort, {}), SP_JSX.jsx("span", { children: sortLabel(sort, copy) })] })] }));
@@ -56740,7 +56742,7 @@ function PluginCollection({ title, items, collectionKey, shared, onOpen, onBack,
         openSortPicker(sort, shared.copy, setSort);
     }, [sort, shared.copy]);
     const guardedBack = useGuardedCancel(onBack);
-    return (SP_JSX.jsxs(Focusable$c, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: title, sort: sort, copy: shared.copy }), SP_JSX.jsxs("div", { className: "ph-store-toolbar", children: [toolbarStart, SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy })] }), SP_JSX.jsx(PluginRows, { plugins: filtered, shared: shared, onOpen: onOpen, manage: manage })] }));
+    return (SP_JSX.jsxs(Focusable$d, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: title, sort: sort, copy: shared.copy }), SP_JSX.jsxs("div", { className: "ph-store-toolbar", children: [toolbarStart, SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy })] }), SP_JSX.jsx(PluginRows, { plugins: filtered, shared: shared, onOpen: onOpen, manage: manage })] }));
 }
 function PluginDetail({ plugin, shared, onBack }) {
     const [release, setRelease] = useState$1(null);
@@ -56792,16 +56794,16 @@ function PluginDetail({ plugin, shared, onBack }) {
     const description = readme || plugin.longDescription || plugin.shortDescription;
     const galleryMedia = media.filter((item) => item.url !== activeCover
         && !(activeCover === bundledPluginCover(plugin.repository) && item.url === plugin.coverUrl));
-    return (SP_JSX.jsxs(Focusable$c, { className: "ph-store-tab-body ph-store-detail ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsxs(Focusable$c, { className: "ph-store-detail-heading", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(Focusable$c, { className: "ph-store-detail-hero", "flow-children": "none", onOKActionDescription: shared.copy.select, onActivate: (event) => {
+    return (SP_JSX.jsxs(Focusable$d, { className: "ph-store-tab-body ph-store-detail ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsxs(Focusable$d, { className: "ph-store-detail-heading", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(Focusable$d, { className: "ph-store-detail-hero", "flow-children": "none", onOKActionDescription: shared.copy.select, onActivate: (event) => {
                             stopEvent(event);
                             if (activeCover)
                                 openStoreMedia({ kind: "image", url: activeCover, alt: plugin.name }, shared.copy);
-                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$c, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$6, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$3(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$c, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
+                        }, children: SP_JSX.jsx(PluginImage, { plugin: plugin, fallbackSources: coverSources, onImageLoaded: setActiveCover }) }), SP_JSX.jsxs("div", { className: "ph-store-detail-summary", children: [SP_JSX.jsx(SourceBadge, { source: plugin.catalogSource }), SP_JSX.jsx("h1", { className: "ph-store-detail-title", children: corePluginLabel(plugin.name) }), SP_JSX.jsxs("div", { className: "ph-store-detail-status", children: [installed ? SP_JSX.jsxs("span", { children: [shared.copy.installedVersion, ": ", installed.version || "?"] }) : null, SP_JSX.jsxs("span", { children: [shared.copy.latestVersion, ": ", latestVersion || "?"] })] }), SP_JSX.jsxs(Focusable$d, { className: "ph-store-actions", "flow-children": "row", noFocusRing: true, children: [SP_JSX.jsx(PluginActionButton, { plugin: currentPlugin, shared: shared }), versions.some((item) => compareVersions(item.version, latestVersion) < 0) && SP_JSX.jsx(DialogButton$7, { className: "ph-store-action", "aria-label": shared.copy.chooseVersion, title: shared.copy.chooseVersion, onOKActionDescription: shared.copy.chooseVersion, onClick: () => showModal$4(SP_JSX.jsx(VersionPicker, { plugin: plugin, shared: shared, versions: versions }), window, { bNeverPopOut: true }), children: SP_JSX.jsx(TbHistory, {}) }), SP_JSX.jsx(UninstallButton, { plugin: plugin, shared: shared })] })] })] }), galleryMedia.length ? (SP_JSX.jsxs("section", { className: "ph-store-media-section", children: [SP_JSX.jsx("h2", { children: shared.copy.media }), SP_JSX.jsx(Focusable$d, { className: "ph-store-media-strip", "flow-children": "row", noFocusRing: true, children: galleryMedia.map((item) => SP_JSX.jsx(SafeMedia, { item: item, copy: shared.copy }, item.url)) })] })) : null, loading ? (SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsx(SteamSpinner, {}) })) : (SP_JSX.jsxs(ScrollReader, { copy: shared.copy, onBack: onBack, children: [SP_JSX.jsx(MarkdownBlocks, { markdown: description }), SP_JSX.jsx("h2", { children: shared.copy.releaseNotes }), releaseNotes
                         ? SP_JSX.jsx(MarkdownBlocks, { markdown: releaseNotes })
                         : SP_JSX.jsx("p", { children: shared.copy.releaseNotesUnavailable })] }))] }));
 }
 function CategoryLink({ title, onOpen, copy }) {
-    return (SP_JSX.jsx(Focusable$c, { className: "ph-store-section-link", onActivate: (event) => { stopEvent(event); onOpen(); }, onOKButton: (event) => { stopEvent(event); onOpen(); }, onOKActionDescription: copy.openCategory, children: SP_JSX.jsx("h2", { children: title }) }));
+    return (SP_JSX.jsx(Focusable$d, { className: "ph-store-section-link", onActivate: (event) => { stopEvent(event); onOpen(); }, onOKButton: (event) => { stopEvent(event); onOpen(); }, onOKActionDescription: copy.openCategory, children: SP_JSX.jsx("h2", { children: title }) }));
 }
 function FeaturedSlider({ plugins, shared, onOpen }) {
     const [index, setIndex] = useState$1(0);
@@ -56813,7 +56815,7 @@ function FeaturedSlider({ plugins, shared, onOpen }) {
     const move = (delta) => {
         setIndex((value) => (value + delta + plugins.length) % plugins.length);
     };
-    return (SP_JSX.jsxs("div", { className: "ph-store-featured-shell", children: [SP_JSX.jsxs(Focusable$c, { className: "ph-store-featured-slide", "flow-children": "none", onActivate: (event) => { stopEvent(event); onOpen(active); }, onOKButton: (event) => { stopEvent(event); onOpen(active); }, onOKActionDescription: shared.copy.select, actionDescriptionMap: {
+    return (SP_JSX.jsxs("div", { className: "ph-store-featured-shell", children: [SP_JSX.jsxs(Focusable$d, { className: "ph-store-featured-slide", "flow-children": "none", onActivate: (event) => { stopEvent(event); onOpen(active); }, onOKButton: (event) => { stopEvent(event); onOpen(active); }, onOKActionDescription: shared.copy.select, actionDescriptionMap: {
                     [GamepadButton.DIR_LEFT]: shared.copy.previous,
                     [GamepadButton.DIR_RIGHT]: shared.copy.next,
                 }, onButtonDown: (event) => {
@@ -56839,7 +56841,7 @@ function DiscoverTab(shared) {
             setView({ kind: "home" });
             return;
         }
-        Navigation$5?.NavigateBack?.();
+        Navigation$6?.NavigateBack?.();
     }, [view]);
     useTabBack("discover", back);
     const guardedBack = useGuardedCancel(back);
@@ -56853,7 +56855,7 @@ function DiscoverTab(shared) {
     const featured = featuredPlugins(shared.plugins, 10);
     const featuredRepositories = new Set(featured.map((plugin) => plugin.repository.toLocaleLowerCase("en-US")));
     const categories = discoveryCategories(shared.plugins);
-    return (SP_JSX.jsxs(Focusable$c, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsx("section", { className: "ph-store-section", children: SP_JSX.jsx(FeaturedSlider, { plugins: featured, shared: shared, onOpen: (plugin) => setView({ kind: "detail", plugin }) }) }), categories.map((category) => {
+    return (SP_JSX.jsxs(Focusable$d, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, children: [SP_JSX.jsx("section", { className: "ph-store-section", children: SP_JSX.jsx(FeaturedSlider, { plugins: featured, shared: shared, onOpen: (plugin) => setView({ kind: "detail", plugin }) }) }), categories.map((category) => {
                 let items = shared.plugins.filter((plugin) => pluginInCategory(plugin, category));
                 if (category === "Playhub") {
                     items = items.filter((plugin) => !featuredRepositories.has(plugin.repository.toLocaleLowerCase("en-US")));
@@ -56902,7 +56904,7 @@ function ManageTab({ active, ...shared }) {
     const [sourceReset, setSourceReset] = useState$1(0);
     useEffect$1(() => { if (active)
         setSourceReset((value) => value + 1); }, [active]);
-    const back = useCallback(() => Navigation$5?.NavigateBack?.(), []);
+    const back = useCallback(() => Navigation$6?.NavigateBack?.(), []);
     useTabBack("manage", back);
     const items = useMemo$1(() => pluginsForManage(shared.plugins, shared.installed, shared.copy), [shared.plugins, shared.installed, shared.copy]);
     return (SP_JSX.jsx(PluginCollection, { title: shared.copy.installedPlugins, items: items, collectionKey: `manage:${sourceReset}`, shared: shared, manage: true, onBack: back }));
@@ -56921,7 +56923,7 @@ function SearchTab({ active, ...shared }) {
             setDetail(null);
             return;
         }
-        Navigation$5?.NavigateBack?.();
+        Navigation$6?.NavigateBack?.();
     }, [detail]);
     useTabBack("search", back);
     const guardedBack = useGuardedCancel(back);
@@ -56937,7 +56939,7 @@ function SearchTab({ active, ...shared }) {
         stopEvent(event);
         openSortPicker(sort, shared.copy, setSort);
     };
-    return (SP_JSX.jsxs(Focusable$c, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: shared.copy.search, sort: sort, copy: shared.copy }), SP_JSX.jsx("div", { className: "ph-store-search-shell", children: SP_JSX.jsx(TextField$1, { label: shared.copy.searchPlaceholder, value: query, onChange: (event) => setQuery(event.target.value) }) }), SP_JSX.jsx("div", { className: "ph-store-toolbar", children: SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy }) }), SP_JSX.jsx(PluginRows, { plugins: results, shared: shared, onOpen: setDetail })] }));
+    return (SP_JSX.jsxs(Focusable$d, { className: "ph-store-tab-body ph-store-flow", "flow-children": "column", noFocusRing: true, onCancel: guardedBack, onCancelButton: guardedBack, onCancelActionDescription: shared.copy.back, onOptionsButton: showSort, onOptionsActionDescription: shared.copy.sortBy, children: [SP_JSX.jsx(ListHeader, { title: shared.copy.search, sort: sort, copy: shared.copy }), SP_JSX.jsx("div", { className: "ph-store-search-shell", children: SP_JSX.jsx(TextField$1, { label: shared.copy.searchPlaceholder, value: query, onChange: (event) => setQuery(event.target.value) }) }), SP_JSX.jsx("div", { className: "ph-store-toolbar", children: SP_JSX.jsx(SourceFilters, { value: source, onChange: setSource, copy: shared.copy }) }), SP_JSX.jsx(PluginRows, { plugins: results, shared: shared, onOpen: setDetail })] }));
 }
 function PluginStorePage() {
     const locale = useStoreLocale();
@@ -56948,7 +56950,7 @@ function PluginStorePage() {
         if (handler)
             handler();
         else
-            Navigation$5?.NavigateBack?.();
+            Navigation$6?.NavigateBack?.();
     });
     const [plugins, setPlugins] = useState$1(null);
     const [installed, setInstalled] = useState$1(() => readInstalledPlugins());
@@ -57009,7 +57011,7 @@ function PluginStorePage() {
     // Eternal Core: entries that an installed fork of the user's replaces are never offered.
     const visiblePlugins = useMemo$1(() => plugins ? withoutShieldedPlugins(plugins, installed) : null, [plugins, installed]);
     if (error) {
-        return (SP_JSX.jsxs("div", { className: "ph-store-page", children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STORE_STYLE) ?? STORE_STYLE) }), SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("p", { children: copy.catalogUnavailable }), SP_JSX.jsx(DialogButton$6, { onClick: () => load(true), children: copy.retry })] }) })] }));
+        return (SP_JSX.jsxs("div", { className: "ph-store-page", children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STORE_STYLE) ?? STORE_STYLE) }), SP_JSX.jsx("div", { className: "ph-store-empty", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("p", { children: copy.catalogUnavailable }), SP_JSX.jsx(DialogButton$7, { onClick: () => load(true), children: copy.retry })] }) })] }));
     }
     if (!plugins) {
         return (SP_JSX.jsxs("div", { className: "ph-store-page", children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(STORE_STYLE) ?? STORE_STYLE) }), SP_JSX.jsxs("div", { className: "ph-store-empty", children: [SP_JSX.jsx(SteamSpinner, {}), SP_JSX.jsx("span", { children: copy.loading })] })] }));
@@ -57110,7 +57112,7 @@ function normalizeControlPreferences(value) {
 // Testi della sezione "Barra superiore" nelle impostazioni del plugin.
 // Ordine: titolo, data accanto all'ora, descrizione, sposta a sinistra,
 // descrizione, formato della data, automatico.
-const copy$d = {
+const copy$e = {
     en: ["Top bar", "Date next to the time", "Shows the date in Steam's top bar, before the weather and the current track.", "Move time and date to the left", "Moves the clock group, together with weather and music when shown.", "Date format", "Automatic"],
     it: ["Barra superiore", "Data accanto all'ora", "Mostra la data nella barra superiore di Steam, prima di meteo e brano corrente.", "Sposta ora e data a sinistra", "Sposta il gruppo dell’orologio, insieme a meteo e musica se presenti.", "Formato della data", "Automatico"],
     de: ["Obere Leiste", "Datum neben der Uhrzeit", "Zeigt das Datum in der oberen Leiste von Steam, vor Wetter und aktuellem Titel.", "Uhrzeit und Datum nach links", "Verschiebt die Uhrgruppe, zusammen mit Wetter und Musik, falls vorhanden.", "Datumsformat", "Automatisch"],
@@ -57129,10 +57131,10 @@ const tags = { en: "en-US", it: "it-IT", de: "de-DE", es: "es-ES", fr: "fr-FR", 
 function key(locale) {
     const lower = String(locale || "").toLowerCase();
     const k = aliases[lower] ?? lower.split(/[-_]/)[0];
-    return copy$d[k] ? k : "en";
+    return copy$e[k] ? k : "en";
 }
 function topbarDateCopy(locale) {
-    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$d[key(locale)];
+    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$e[key(locale)];
     return { title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic };
 }
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
@@ -57179,7 +57181,7 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
         // 3.3.15 (top bar variant A): automatic is the short weekday, a middle dot, the short month and day ("Mon · Nov 30"),
         // as main.py's date script writes it.
         if (data === "auto")
-            label = `${copy$d[k][6]} (${autoLabel(tag, sample)})`;
+            label = `${copy$e[k][6]} (${autoLabel(tag, sample)})`;
         return { data, label };
     });
 }
@@ -57445,7 +57447,7 @@ const EVENT = "shortcuts:qam-bridge-changed";
 const listeners$4 = new Set();
 let snapshot$1 = { enabled: false, available: false, ready: false, reason: "disabled" };
 let capability;
-let running = false;
+let running$1 = false;
 let failure;
 let projectionFailure;
 let nativeHidden = true;
@@ -57470,7 +57472,7 @@ function publish$1(next) {
 /** Keep native Decky reachable until the embedded panel has committed. */
 function applyNativeSuppression() {
     const mounted = mountedLease;
-    const requested = running && snapshot$1.enabled && snapshot$1.available && snapshot$1.ready && nativeHidden &&
+    const requested = running$1 && snapshot$1.enabled && snapshot$1.available && snapshot$1.ready && nativeHidden &&
         !failure && !projectionFailure && "undefined" === "function";
     const effective = requested && mounted === mountedLease && mounted?.visibilityAccepted === true;
     setNativeDeckyHidden(effective);
@@ -57524,7 +57526,7 @@ function reconcile() {
         failure = undefined;
     capability = next;
     const blocked = projectionFailure ?? failure;
-    publish$1({ ...snapshot$1, ownerRevision: (snapshot$1.ownerRevision ?? 0) + (changed ? 1 : 0), available: running && available && !blocked,
+    publish$1({ ...snapshot$1, ownerRevision: (snapshot$1.ownerRevision ?? 0) + (changed ? 1 : 0), available: running$1 && available && !blocked,
         ready: snapshot$1.ready && available && !blocked,
         reason: blocked ?? (!snapshot$1.enabled ? "disabled" : available ? "waiting_for_mount" : "native_capability_unavailable") });
     applyNativeSuppression();
@@ -57535,7 +57537,7 @@ function setDeckyHostEnabled(enabled) {
     batching = true;
     try {
         publish$1({ ...snapshot$1, enabled: enabled === true, ready: enabled && snapshot$1.ready, reason: enabled ? "waiting_for_mount" : "disabled" });
-        if (running)
+        if (running$1)
             reconcile();
         else
             applyNativeSuppression();
@@ -57555,7 +57557,7 @@ function failDeckyHost(reason) {
 function initDeckyHost(readPreferences) {
     const host = window;
     host[INSTANCE]?.();
-    running = true;
+    running$1 = true;
     failure = undefined;
     projectionFailure = undefined;
     publish$1({ enabled: false, available: false, ready: false, reason: "disabled" });
@@ -57591,7 +57593,7 @@ function initDeckyHost(readPreferences) {
         if (stopped)
             return;
         stopped = true;
-        running = false;
+        running$1 = false;
         projection.stop();
         legacyHost?.stop();
         legacyHost = null;
@@ -57618,7 +57620,7 @@ function initDeckyHost(readPreferences) {
     return stop;
 }
 
-const copy$c = {
+const copy$d = {
     en: ["Discover the new Core experience", "Open Quick Access to discover Core.", "Everything is here: your Core, in Quick Access.", "Decky is available here. You can restore its Quick Access tab in Core settings.", "Decky integration is optional. You can enable it in Core settings and restore its Quick Access tab at any time.", "Continue", "Pause guide", "Finish"],
     it: ["Scopri la nuova esperienza Core", "Apri l'accesso rapido per scoprire Core.", "Trovi tutto qui: il tuo Core, nell'accesso rapido.", "Decky è accessibile qui. Puoi ripristinare la sua scheda nell'accesso rapido dalle impostazioni di Core.", "L'integrazione di Decky è facoltativa. Puoi attivarla nelle impostazioni di Core e ripristinare la sua scheda nell'accesso rapido in qualsiasi momento.", "Continua", "Sospendi la guida", "Concludi"],
     es: ["Descubre la nueva experiencia Core", "Abre el acceso rápido para descubrir Core.", "Todo está aquí: tu Core, en el acceso rápido.", "Decky está disponible aquí. Puedes restaurar su pestaña de acceso rápido en los ajustes de Core.", "La integración de Decky es opcional. Puedes activarla en los ajustes de Core y restaurar su pestaña de acceso rápido cuando quieras.", "Continuar", "Pausar la guía", "Finalizar"],
@@ -57633,7 +57635,7 @@ const copy$c = {
     ru: ["Откройте новый Core", "Откройте быстрый доступ, чтобы познакомиться с Core.", "Всё здесь: ваш Core в быстром доступе.", "Decky доступен здесь. Его вкладку быстрого доступа можно восстановить в настройках Core.", "Интеграция Decky необязательна. Её можно включить в настройках Core и в любой момент восстановить вкладку быстрого доступа.", "Продолжить", "Приостановить руководство", "Завершить"],
 };
 function getOnboardingCopy(locale) {
-    const [, open, , decky, , next, pause, finish] = copy$c[normalizeStoreLocale(locale)];
+    const [, open, , decky, , next, pause, finish] = copy$d[normalizeStoreLocale(locale)];
     nativeDeckyCopy[normalizeStoreLocale(locale)];
     const [title] = welcome[normalizeStoreLocale(locale)];
     const text = presentation[normalizeStoreLocale(locale)];
@@ -59230,7 +59232,7 @@ function deviceCapabilitiesLocale(locale) {
         statuses: { available: r[2], windows: r[2], readback: r[3], "manual-commands": r[4], "read-only": r[3], "manual-required": r[5], unavailable: r[6], pending: r[7], "hardware-required": r[8] } };
 }
 
-const { DialogButton: DialogButton$5, Focusable: Focusable$b } = CompatUI;
+const { DialogButton: DialogButton$6, Focusable: Focusable$c } = CompatUI;
 const ids = new Set(["windows-display", "windows-power", "windows-battery", "presets", "fans", "temperatures", "power-limits", "charge-limit", "rgb", "vibration"]);
 const css$2 = `.ph-device-capabilities{display:grid;gap:10px;min-width:0;padding:12px 0;border-top:1px solid ${CORE.gunmetalRaised}}.ph-device-capability-list{display:grid;gap:10px;margin:0}.ph-device-capability-row{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}.ph-device-capability-row>svg{width:16px;height:16px;margin-top:2px;opacity:.65}.ph-device-capability-row[data-available=true]>svg{color:${CORE.ok};opacity:1}.ph-device-capability-row dt{font-size:13px;line-height:1.4}.ph-device-capability-row dd{margin:2px 0 0;font-size:11px;line-height:1.4;color:${CORE.steel};overflow-wrap:anywhere}.ph-device-capability-mismatch{display:flex;gap:8px;font-size:12px;line-height:1.45;color:${CORE.crimsonText}}.ph-device-capability-mismatch svg{width:16px;height:16px;flex:none;margin-top:2px}.ph-device-capabilities .ph-device-actions button{justify-content:flex-start;white-space:normal;min-width:0}.ph-device-capabilities>strong{font-size:13px}`;
 function DeviceCapabilities({ selection, effective, detected, locale, openVideo, openPerformance }) {
@@ -59274,10 +59276,10 @@ function DeviceCapabilities({ selection, effective, detected, locale, openVideo,
     const rows = current?.controls ?? [];
     const video = rows.some(row => row.available && row.destination === "video") ? openVideo : undefined;
     const performance = rows.some(row => row.available && row.destination === "performance") ? openPerformance : undefined;
-    return SP_JSX.jsxs(Focusable$b, { className: "ph-device-capabilities", "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("strong", { children: current?.coverage === "windows" ? copy.windows : copy.title }), effective !== detected && SP_JSX.jsxs("div", { className: "ph-device-capability-mismatch", role: "status", children: [SP_JSX.jsx(TbInfoCircle, { "aria-hidden": "true" }), SP_JSX.jsx("span", { children: copy.mismatch })] }), busy && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loading }), failed && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loadError }), current && SP_JSX.jsx("dl", { className: "ph-device-capability-list", children: rows.map(row => SP_JSX.jsxs("div", { className: "ph-device-capability-row", "data-available": row.available, children: [row.available ? SP_JSX.jsx(TbCheck, { "aria-hidden": "true" }) : SP_JSX.jsx(TbMinus, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.labels[row.id] }), SP_JSX.jsxs("dd", { children: [copy.statuses[row.status], row.id === "fans" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 ", row.values.map(v => v ?? "—").join(" / "), " RPM"] }), row.id === "temperatures" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 CPU ", row.values[0] ?? "—", " / GPU ", row.values[1] ?? "—", " \u00B0C"] })] })] })] }, row.id)) }), (video || performance) && SP_JSX.jsxs(Focusable$b, { className: "ph-device-actions", "flow-children": "column", children: [video && SP_JSX.jsxs(DialogButton$5, { onClick: video, children: [SP_JSX.jsx("span", { children: device.video }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), performance && SP_JSX.jsxs(DialogButton$5, { onClick: performance, children: [SP_JSX.jsx("span", { children: device.power }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] })] }), (failed || rows.some(row => row.status === "pending" || row.status === "unavailable")) && SP_JSX.jsx(DialogButton$5, { disabled: busy, onClick: () => setAttempt(value => value + 1), children: copy.retry })] });
+    return SP_JSX.jsxs(Focusable$c, { className: "ph-device-capabilities", "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$2 }), SP_JSX.jsx("strong", { children: current?.coverage === "windows" ? copy.windows : copy.title }), effective !== detected && SP_JSX.jsxs("div", { className: "ph-device-capability-mismatch", role: "status", children: [SP_JSX.jsx(TbInfoCircle, { "aria-hidden": "true" }), SP_JSX.jsx("span", { children: copy.mismatch })] }), busy && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loading }), failed && SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: device.loadError }), current && SP_JSX.jsx("dl", { className: "ph-device-capability-list", children: rows.map(row => SP_JSX.jsxs("div", { className: "ph-device-capability-row", "data-available": row.available, children: [row.available ? SP_JSX.jsx(TbCheck, { "aria-hidden": "true" }) : SP_JSX.jsx(TbMinus, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.labels[row.id] }), SP_JSX.jsxs("dd", { children: [copy.statuses[row.status], row.id === "fans" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 ", row.values.map(v => v ?? "—").join(" / "), " RPM"] }), row.id === "temperatures" && row.available && Array.isArray(row.values) && SP_JSX.jsxs("span", { children: [" \u00B7 CPU ", row.values[0] ?? "—", " / GPU ", row.values[1] ?? "—", " \u00B0C"] })] })] })] }, row.id)) }), (video || performance) && SP_JSX.jsxs(Focusable$c, { className: "ph-device-actions", "flow-children": "column", children: [video && SP_JSX.jsxs(DialogButton$6, { onClick: video, children: [SP_JSX.jsx("span", { children: device.video }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), performance && SP_JSX.jsxs(DialogButton$6, { onClick: performance, children: [SP_JSX.jsx("span", { children: device.power }), SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] })] }), (failed || rows.some(row => row.status === "pending" || row.status === "unavailable")) && SP_JSX.jsx(DialogButton$6, { disabled: busy, onClick: () => setAttempt(value => value + 1), children: copy.retry })] });
 }
 
-const words$1 = {
+const words$2 = {
     en: ["Lighting and vibration", "Lighting", "Color", "Vibration", "Solid", "Pulse", "Rainbow", "Off", "Low", "Medium", "High", "Apply", "Restore previous settings", "Current", "Left", "Right", "Device state changed. Review the current settings."],
     it: ["Illuminazione e vibrazione", "Illuminazione", "Colore", "Vibrazione", "Fissa", "Pulsazione", "Arcobaleno", "Spenta", "Bassa", "Media", "Alta", "Applica", "Ripristina le impostazioni precedenti", "Attuale", "Sinistra", "Destra", "Lo stato del dispositivo è cambiato. Controlla le impostazioni attuali."],
     de: ["Beleuchtung und Vibration", "Beleuchtung", "Farbe", "Vibration", "Statisch", "Pulsierend", "Regenbogen", "Aus", "Niedrig", "Mittel", "Hoch", "Anwenden", "Vorherige Einstellungen wiederherstellen", "Aktuell", "Links", "Rechts", "Der Gerätestatus hat sich geändert. Prüfe die aktuellen Einstellungen."],
@@ -59487,7 +59489,7 @@ function pickerHex(value) {
     }).join("");
 }
 function AyaneoColorPicker({ locale, color, closeModal, onConfirm }) {
-    const copy = words$1[deviceLanguage(locale)], labels = pickerWords[deviceLanguage(locale)], common = controlLocale(locale);
+    const copy = words$2[deviceLanguage(locale)], labels = pickerWords[deviceLanguage(locale)], common = controlLocale(locale);
     const initial = hexToHsl(color);
     const [hue, setHue] = SP_REACT.useState(initial[0]), [saturation, setSaturation] = SP_REACT.useState(initial[1]), [lightness, setLightness] = SP_REACT.useState(initial[2]);
     const selected = pickerHex(`hsla(${hue}, ${saturation}%, ${lightness}%, 1)`);
@@ -59497,7 +59499,7 @@ function AyaneoColorPicker({ locale, color, closeModal, onConfirm }) {
         } }, children: SP_JSX.jsxs("div", { className: "qsCardBody", style: { display: "grid", gap: 12, minWidth: 0 }, children: [SP_JSX.jsx("div", { "aria-label": `#${(selected ?? color).toUpperCase()}`, style: { height: 44, borderRadius: 6, border: "1px solid rgba(255,255,255,.4)", background: `#${selected ?? color}`, marginBottom: 12 } }), SP_JSX.jsx(DFL.SliderField, { label: labels[0], min: 0, max: 360, step: 1, value: hue, showValue: true, editableValue: true, bottomSeparator: "none", onChange: setHue }), SP_JSX.jsx(DFL.SliderField, { label: labels[1], min: 0, max: 100, step: 1, value: saturation, showValue: true, editableValue: true, valueSuffix: "%", bottomSeparator: "none", onChange: setSaturation }), SP_JSX.jsx(DFL.SliderField, { label: labels[2], min: 0, max: 100, step: 1, value: lightness, showValue: true, editableValue: true, valueSuffix: "%", bottomSeparator: "none", onChange: setLightness })] }) });
 }
 function Ayaneo3ControllerControls({ locale, deviceKey, active = true }) {
-    const copy = words$1[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
+    const copy = words$2[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
     const [view, setView] = SP_REACT.useState({ editing: false, busy: false });
     const model = SP_REACT.useRef(undefined);
     const modal = SP_REACT.useRef(undefined);
@@ -59557,7 +59559,7 @@ function Ayaneo3ControllerControls({ locale, deviceKey, active = true }) {
                             model.current?.edit({ vibration: data }); } }), SP_JSX.jsxs("div", { className: "qsMeta", children: [copy[13], ": ", copy[14], " ", modeName(snapshot.state.leftMode), " #", snapshot.state.leftRgb.toUpperCase(), " · ", copy[15], " ", modeName(snapshot.state.rightMode), " #", snapshot.state.rightRgb.toUpperCase(), " · ", copy[3], " ", vibeName(snapshot.state.vibration)] }), view.editing && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: disabled, onClick: () => void model.current?.run("apply"), children: copy[11] }), snapshot.restoreAvailable && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy, onClick: () => void model.current?.run("restore"), children: copy[12] })] }) : SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: common.unavailable }), (view.error || snapshot?.manualRecoveryRequired) && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: view.error === "changed" ? copy[16] : common.saveError }), (!snapshot || view.error || snapshot.manualRecoveryRequired) && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy, onClick: () => void model.current?.refresh(), children: common.retry })] });
 }
 
-const words = {
+const words$1 = {
     en: ["Vibration", "Off", "Low", "High", "Apply", "Restore previous settings", "Current", "Device state changed. Review the current settings."],
     it: ["Vibrazione", "Spenta", "Bassa", "Alta", "Applica", "Ripristina le impostazioni precedenti", "Attuale", "Lo stato del dispositivo è cambiato. Controlla le impostazioni attuali."],
     de: ["Vibration", "Aus", "Niedrig", "Hoch", "Anwenden", "Vorherige Einstellungen wiederherstellen", "Aktuell", "Der Gerätestatus hat sich geändert. Prüfe die aktuellen Einstellungen."],
@@ -59693,7 +59695,7 @@ class GpdControlModel {
     dispose() { this.stopped = true; this.revision++; }
 }
 function GpdV1ControllerControls({ locale, deviceKey, profile, active = true }) {
-    const copy = words[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
+    const copy = words$1[deviceLanguage(locale)], common = controlLocale(locale), device = deviceInfoLocale(locale);
     const [view, setView] = SP_REACT.useState({ editing: false, busy: false });
     const model = SP_REACT.useRef(undefined);
     SP_REACT.useEffect(() => {
@@ -59727,7 +59729,7 @@ function GpdV1ControllerControls({ locale, deviceKey, profile, active = true }) 
                             model.current?.edit(data); } }), SP_JSX.jsxs("div", { className: "qsMeta", children: [copy[6], ": ", label(snapshot.state.rumble)] }), view.editing && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: disabled, onClick: () => void model.current?.run("apply"), children: copy[4] }), snapshot.restoreAvailable && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy || snapshot.recoveryRequired, onClick: () => void model.current?.run("restore"), children: copy[5] })] }) : SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: common.unavailable }), (view.error || snapshot?.recoveryRequired) && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: view.error === "changed" ? copy[7] : common.saveError }), (!snapshot || view.error || snapshot.recoveryRequired) && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy, onClick: () => void model.current?.refresh(), children: common.retry })] });
 }
 
-const { DialogButton: DialogButton$4, DropdownItem: DropdownItem$3, Focusable: Focusable$a } = CompatUI;
+const { DialogButton: DialogButton$5, DropdownItem: DropdownItem$3, Focusable: Focusable$b } = CompatUI;
 const style$9 = `
 .ph-device-settings{display:grid;gap:12px;min-width:0;padding:4px 4px 0;overflow-wrap:anywhere}
 .ph-device-identity{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px;border-radius:9px;background:${CORE.gunmetal}}
@@ -59829,7 +59831,7 @@ function DeviceSettings({ locale, openVideo, openPerformance, detailsOpen = fals
         }
     };
     if (!profile)
-        return SP_JSX.jsxs(Focusable$a, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: error === "load" ? copy.loadError : copy.loading }), error === "load" && SP_JSX.jsx(DialogButton$4, { onClick: () => { setError(undefined); setLoadAttempt(value => value + 1); }, children: copy.retry })] });
+        return SP_JSX.jsxs(Focusable$b, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsx("div", { className: "ph-device-detail", role: "status", children: error === "load" ? copy.loadError : copy.loading }), error === "load" && SP_JSX.jsx(DialogButton$5, { onClick: () => { setError(undefined); setLoadAttempt(value => value + 1); }, children: copy.retry })] });
     const profileNames = [{ id: "pc", name: copy.pc }, { id: "handheld", name: copy.handheld }, ...profile.handhelds];
     const names = new Map(profileNames.map(({ id, name }) => [id, name]));
     const handheld = profile.effective !== "pc";
@@ -59846,7 +59848,7 @@ function DeviceSettings({ locale, openVideo, openPerformance, detailsOpen = fals
         ? `${copy.batteryRemaining} · ${new Intl.NumberFormat(copy.language, {
             style: "unit", unit: "minute", unitDisplay: "short", maximumFractionDigits: 0,
         }).format(Math.ceil(seconds / 60))}` : undefined;
-    return SP_JSX.jsxs(Focusable$a, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsxs("div", { className: "ph-device-identity", children: [SP_JSX.jsx("div", { className: "ph-device-symbol", "aria-hidden": "true", children: handheld ? SP_JSX.jsx(TbDeviceGamepad2, {}) : SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "ph-device-title", children: [SP_JSX.jsx("strong", { children: names.get(profile.effective) ?? copy.pc }), handheld && SP_JSX.jsx("span", { className: "ph-device-experimental", children: copy.experimental })] }), modelLabel && SP_JSX.jsxs("div", { className: "ph-device-detail", children: [copy.model, " \u00B7 ", modelLabel] })] })] }), SP_JSX.jsx(DropdownItem$3, { label: copy.profile, layout: "below", bottomSeparator: "none", selectedOption: profile.selection, disabled: saving, rgOptions: [{ label: copy.auto, data: "auto" }, ...profileNames.map(({ id, name }) => ({ label: name, data: id }))], onChange: select }), SP_JSX.jsx("p", { className: "ph-device-hint", children: copy.profileHint }), error === "save" && SP_JSX.jsx("div", { className: "ph-device-detail", role: "alert", children: copy.saveError }), (battery || health || remaining) && SP_JSX.jsxs("div", { className: "ph-device-battery", children: [SP_JSX.jsx(TbBattery, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [battery && SP_JSX.jsx("div", { children: battery }), remaining && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: remaining }), health && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: health })] })] }), display && SP_JSX.jsx("dl", { className: "ph-device-status", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.primaryDisplay }), SP_JSX.jsxs("dd", { children: [display.width, " \u00D7 ", display.height, display.hz ? ` · ${display.hz} Hz` : ""] })] }) }), SP_JSX.jsx(DeviceCapabilities, { selection: profile.selection, effective: profile.effective, detected: profile.detected, locale: locale, openVideo: openVideo, openPerformance: openPerformance }), profile.effective === "ayaneo-3" && profile.detected === "ayaneo-3" && SP_JSX.jsx(Ayaneo3ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), profile.effective === profile.detected && ["gpd-win-4", "gpd-win-mini"].includes(profile.detected) && SP_JSX.jsx(GpdV1ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), profile: profile.detected, locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), SP_JSX.jsxs(DialogButton$4, { className: "ph-device-details", "aria-expanded": detailsOpen, onClick: onDetailsToggle, children: [SP_JSX.jsx("span", { children: copy.details }), detailsOpen ? SP_JSX.jsx(TbChevronDown, { "aria-hidden": "true" }) : SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), detailsOpen && SP_JSX.jsx(DeviceInfo, { copy: copy, model: actualModel })] });
+    return SP_JSX.jsxs(Focusable$b, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$9 }), SP_JSX.jsxs("div", { className: "ph-device-identity", children: [SP_JSX.jsx("div", { className: "ph-device-symbol", "aria-hidden": "true", children: handheld ? SP_JSX.jsx(TbDeviceGamepad2, {}) : SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "ph-device-title", children: [SP_JSX.jsx("strong", { children: names.get(profile.effective) ?? copy.pc }), handheld && SP_JSX.jsx("span", { className: "ph-device-experimental", children: copy.experimental })] }), modelLabel && SP_JSX.jsxs("div", { className: "ph-device-detail", children: [copy.model, " \u00B7 ", modelLabel] })] })] }), SP_JSX.jsx(DropdownItem$3, { label: copy.profile, layout: "below", bottomSeparator: "none", selectedOption: profile.selection, disabled: saving, rgOptions: [{ label: copy.auto, data: "auto" }, ...profileNames.map(({ id, name }) => ({ label: name, data: id }))], onChange: select }), SP_JSX.jsx("p", { className: "ph-device-hint", children: copy.profileHint }), error === "save" && SP_JSX.jsx("div", { className: "ph-device-detail", role: "alert", children: copy.saveError }), (battery || health || remaining) && SP_JSX.jsxs("div", { className: "ph-device-battery", children: [SP_JSX.jsx(TbBattery, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [battery && SP_JSX.jsx("div", { children: battery }), remaining && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: remaining }), health && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: health })] })] }), display && SP_JSX.jsx("dl", { className: "ph-device-status", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.primaryDisplay }), SP_JSX.jsxs("dd", { children: [display.width, " \u00D7 ", display.height, display.hz ? ` · ${display.hz} Hz` : ""] })] }) }), SP_JSX.jsx(DeviceCapabilities, { selection: profile.selection, effective: profile.effective, detected: profile.detected, locale: locale, openVideo: openVideo, openPerformance: openPerformance }), profile.effective === "ayaneo-3" && profile.detected === "ayaneo-3" && SP_JSX.jsx(Ayaneo3ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), profile.effective === profile.detected && ["gpd-win-4", "gpd-win-mini"].includes(profile.detected) && SP_JSX.jsx(GpdV1ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), profile: profile.detected, locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), SP_JSX.jsxs(DialogButton$5, { className: "ph-device-details", "aria-expanded": detailsOpen, onClick: onDetailsToggle, children: [SP_JSX.jsx("span", { children: copy.details }), detailsOpen ? SP_JSX.jsx(TbChevronDown, { "aria-hidden": "true" }) : SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), detailsOpen && SP_JSX.jsx(DeviceInfo, { copy: copy, model: actualModel })] });
 }
 
 // The panel preference store owns expansion across QAM openings and tab changes.
@@ -59944,7 +59946,7 @@ function MsiChargeLimit({ locale }) {
 
 // Eternal Core 3.3.11: the words of Quick Access > Core as one list (ControlCenter.tsx). Other languages fall back to
 // English.
-const en$8 = {
+const en$9 = {
     quick: "Quick", alwaysOpen: "always open", display: "Display", sound: "Sound", performance: "Performance", power: "Power",
     sleep: "Sleep", restart: "Restart", shutDown: "Shut down", turnOff: "Turn off", displayGraphics: "Display & graphics", controller: "Controller",
     downloads: "Downloads", look: "Look", system: "System", stores: "Stores", shortcuts: "Shortcuts",
@@ -59973,7 +59975,7 @@ const copies = {
 };
 function coreQamCopy(locale) {
     const key = String(locale ?? "").toLowerCase().slice(0, 2);
-    return { ...en$8, ...(copies[key] ?? {}) };
+    return { ...en$9, ...(copies[key] ?? {}) };
 }
 
 // Eternal Core 3.3.11: the controller's back buttons and trackpads in Steam's menus. This Steam version has no Big
@@ -60217,13 +60219,13 @@ const menuInputSetting = {
 
 // Eternal Core: the Core UI setting's text in Core's 12 languages (Quick Access > Core). "Core UI" is the
 // feature's name and stays the same in every language. Self-contained: tests/coreUi.test.mjs loads it alone.
-const en$7 = {
+const en$8 = {
     section: "Look", label: "Core UI",
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
     screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus Core's and Decky's logs in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
 };
-const copy$b = {
-    en: en$7,
+const copy$c = {
+    en: en$8,
     it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e di Decky. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
     es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y Decky. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
     fr: { section: "Apparence", label: "Core UI", hint: "L'apparence de Core en noir, gris acier et cramoisi, avec le champ d'étoiles, sur le menu Steam, l'Accès rapide et les barres du haut et du bas. Désactivé, Steam reprend la sienne.", screensaver: "Utiliser Core Starfield comme économiseur d'écran", screensaverHint: "L'économiseur d'écran de Steam devient le champ d'étoiles de Core. Désactivé, Steam reprend son diaporama.", snapshot: "Enregistrer un instantané de Core UI", snapshotHint: "Écrit dans un fichier la structure actuelle des écrans de Steam, pour le diagnostic, et à côté un zip avec les journaux de Core et de Decky. Jamais de mots de passe ni de jetons.", snapshotSaved: "Instantané enregistré", snapshotFailed: "Impossible d'enregistrer l'instantané." },
@@ -60238,7 +60240,7 @@ const copy$b = {
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$b[language === "ua" ? "uk" : language] ?? en$7;
+    return copy$c[language === "ua" ? "uk" : language] ?? en$8;
 }
 const packCopy = {
     en: { pack: "Re-import icon pack", packHint: "Reads colorgrade-icons-heroes-logos.zip from Downloads again for the Consoles tab.", packDone: "Imported: {count} consoles.", packMissing: "colorgrade-icons-heroes-logos.zip is not in Downloads.", packFailed: "The icon pack could not be imported." },
@@ -60894,7 +60896,9 @@ function rules(mark) {
                 // under the whole top bar. The crimson underline while the field has focus stays.
                 // 3.3.15 (decision: one search on every page): a gunmetal field at rest, at most CORE_SEARCH_MAX_PX wide (Steam's
                 // holder spans the bar's middle), steel text instead of Steam's inherited #0E141B / #ACB2B8 (Library review L9).
-                return `${field}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
+                // 3.3.17 (decision): no fill at rest, so only the magnifier and placeholder show on the black bar; the raised
+                // fill and crimson bar still appear with focus.
+                return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
                     "max-width": `${CORE_SEARCH_MAX_PX}px`, color: C.steel })}}` +
                     `${field} > input{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none", "caret-color": C.crimson })}}` +
                     `${field} > input::placeholder{${imp({ color: C.hint, opacity: "1" })}}` +
@@ -60904,7 +60908,7 @@ function rules(mark) {
                     // 3.3.15 (approved: the focused field looked like the idle one): with focus, Core's raised fill and white text,
                     // over the crimson underline (idle has none), so focus is never ambiguous. The input itself takes the gamepad's
                     // focus (gpfocus on the <input>, gpfocuswithin on the holder, in the snapshots).
-                    searchIdleCss(field) + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
+                    searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
                     `${SEARCH_FOCUSED(field).map(sel => `${sel} > input`).join(",")}{${imp({ color: C.white })}}` +
                     searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field);
             } },
@@ -63094,6 +63098,28 @@ function createSnapshotProbe(deps) {
         },
         saveNow: (currentDocs) => { if (currentDocs)
             docs = currentDocs; return write("manual"); },
+        // UI Tour (coreUiTour.ts): the snapshot of what is on screen now only (no surface remembered from earlier pages),
+        // assembled but not written: the tour's backend writes it into the run's folder.
+        captureNow: (currentDocs, why) => {
+            docs = currentDocs;
+            const sheet = deps.sheet();
+            const fresh = new Map();
+            const capture = (nodes) => {
+                const out = new Map();
+                const at = new Date(deps.now()).toISOString();
+                for (const found of findSurfaces(docs, sheet?.maps ?? {})) {
+                    try {
+                        out.set(found.key, recordSurface(found, found.doc?.defaultView ?? {}, sheet?.ruleTargets ?? {}, nodes, at));
+                    }
+                    catch { /* Closed mid-capture. */ }
+                }
+                return out;
+            };
+            for (const [key, record] of capture(SNAPSHOT_NODES))
+                fresh.set(key, record);
+            return assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
+                sheet, surfaces: fresh, extra: deps.extra?.() }, capture).json;
+        },
         last: () => last,
         keys: () => [...captured.keys()],
     };
@@ -63103,17 +63129,19 @@ function setCoreUiSnapshotControl(next) { control = next; }
 const coreUiSnapshotControl = {
     available: () => !!control,
     saveNow: () => control ? control.saveNow() : Promise.resolve({ ok: false, error: "unavailable" }),
+    // UI Tour: the current screen's snapshot JSON, or undefined while Core UI's snapshot is not running.
+    captureNow: (reason) => control?.captureNow ? control.captureNow(reason) : undefined,
 };
 
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
 // - DigitalStoresEntry: Digital stores now opens from here (the Steam menu entry became Awesome Mix).
-const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, ToggleField: ToggleField$6, ButtonItem: ButtonItem$8, Navigation: Navigation$4, showModal: showModal$2, ConfirmModal: ConfirmModal$2 } = CompatUI;
+const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$d, ToggleField: ToggleField$6, ButtonItem: ButtonItem$9, Navigation: Navigation$5, showModal: showModal$3, ConfirmModal: ConfirmModal$2 } = CompatUI;
 // 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
 function CoreUiSection({ locale, bare }) {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
+    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
 }
 // 3.3.4: a rail icon at Steam's own size while Core UI is on (coreRailIcons.ts), 1em off.
 function CoreRailIcon({ children, glyph }) {
@@ -63135,7 +63163,7 @@ function IconPackRow({ locale }) {
             : result?.reason === "zip_missing" ? text.packMissing : text.packFailed;
         setState({ busy: false, line });
     };
-    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: state.line ?? text.packHint, disabled: state.busy, onClick: () => void press(), children: text.pack }) }));
+    return (SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: state.line ?? text.packHint, disabled: state.busy, onClick: () => void press(), children: text.pack }) }));
 }
 // "Save Core UI snapshot": writes the diagnostic snapshot (coreUiSnapshot.ts). 3.3.15 (every review snapshot so far was
 // taken with Quick Access open, so the footer's hints were always hidden and Quick Access covered the screen): the
@@ -63180,17 +63208,17 @@ function SnapshotRow({ locale }) {
     if (!coreUiSnapshotControl.available())
         return null;
     const press = () => void snapshotAfterClose({
-        close: () => Navigation$4?.CloseSideMenus?.(),
+        close: () => Navigation$5?.CloseSideMenus?.(),
         wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
         save: () => coreUiSnapshotControl.saveNow(),
         toast: (body, details) => toaster?.toast?.({ title: "Core", body,
-            onClick: details && typeof showModal$2 === "function" && ConfirmModal$2 ? () => { try {
-                showModal$2(SP_JSX.jsx(ConfirmModal$2, { strTitle: body, strDescription: details, bAlertDialog: true }));
+            onClick: details && typeof showModal$3 === "function" && ConfirmModal$2 ? () => { try {
+                showModal$3(SP_JSX.jsx(ConfirmModal$2, { strTitle: body, strDescription: details, bAlertDialog: true }));
             }
             catch { /* The toast said it. */ } } : undefined }),
         words: { saved: text.snapshotSaved, failed: text.snapshotFailed },
     });
-    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: text.snapshotHint, onClick: press, children: text.snapshot }) }));
+    return (SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: text.snapshotHint, onClick: press, children: text.snapshot }) }));
 }
 // "Use Core Starfield as screensaver": selects Core Starfield in Steam's screensaver list, or goes back to Steam's
 // slideshow. Shown only once Steam's settings store is found.
@@ -63201,12 +63229,12 @@ function ScreensaverRow({ locale }) {
     if (!coreScreensaverControl.available())
         return null;
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.screensaver, description: text.screensaverHint, checked: coreScreensaverControl.get(), onChange: (value) => { coreScreensaverControl.set(value); } }) }));
+    return (SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.screensaver, description: text.screensaverHint, checked: coreScreensaverControl.get(), onChange: (value) => { coreScreensaverControl.set(value); } }) }));
 }
 function openDigitalStores() {
     try {
-        Navigation$4?.CloseSideMenus?.();
-        window.setTimeout(() => Navigation$4?.Navigate?.(STORE_DIGITAL_ROUTE), 40);
+        Navigation$5?.CloseSideMenus?.();
+        window.setTimeout(() => Navigation$5?.Navigate?.(STORE_DIGITAL_ROUTE), 40);
     }
     catch (error) {
         console.warn("Core Digital stores: route not reachable", error);
@@ -63214,7 +63242,5163 @@ function openDigitalStores() {
 }
 function DigitalStoresEntry({ locale }) {
     const text = storeDigitalCopy(locale);
-    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: text.subtitle, onClick: openDigitalStores, children: SP_JSX.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: "10px" }, children: [SP_JSX.jsx("span", { style: { display: "inline-flex", width: "1em", height: "1em" }, children: SP_JSX.jsx(StoreDigitalStoreIcon, {}) }), SP_JSX.jsx("span", { children: text.title })] }) }) }));
+    return (SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: text.subtitle, onClick: openDigitalStores, children: SP_JSX.jsxs("span", { style: { display: "inline-flex", alignItems: "center", gap: "10px" }, children: [SP_JSX.jsx("span", { style: { display: "inline-flex", width: "1em", height: "1em" }, children: SP_JSX.jsx(StoreDigitalStoreIcon, {}) }), SP_JSX.jsx("span", { children: text.title })] }) }) }));
+}
+
+// Eternal Core: Core UI's look at the live page (docs/eternal/CORE-UI.md). What a stylesheet cannot know from class
+// maps alone, checked once a second while Core UI is on:
+//
+// - clearOpaqueLayers: large opaque layers inside the Steam menu or Quick Access (a plugin's panel wrapper,
+//   Decky's, CSS Loader's grey area) would hide the stars; they are tagged data-core-ui-clear and go clear.
+// - chromeState: whether the top bar / button-hint bar sits over game art (stays clear) or over a plain page
+//   (pure black), by looking at what is behind it.
+// - keepBelowLogo: the Steam menu's first row starts below the ring mark's band, whatever Steam's row container does.
+//
+// Every write is an attribute or an inline style recorded in InlineEdits, so turning Core UI off restores
+// Steam's own values exactly. Self-contained (no imports): tests drive it with fake DOM structures.
+// Inline style writes that can be undone: Steam's own value and priority are kept per element and property.
+class InlineEdits {
+    constructor() {
+        this.saved = new Map();
+    }
+    set(element, property, value) {
+        try {
+            const style = element?.style;
+            if (!style)
+                return;
+            let props = this.saved.get(element);
+            if (!props) {
+                props = new Map();
+                this.saved.set(element, props);
+            }
+            if (!props.has(property))
+                props.set(property, { value: String(style.getPropertyValue?.(property) ?? ""), priority: String(style.getPropertyPriority?.(property) ?? "") });
+            style.setProperty?.(property, value, "important");
+        }
+        catch { /* Left as Steam had it. */ }
+    }
+    has(element) { return this.saved.has(element); }
+    restore(element) {
+        const props = this.saved.get(element);
+        if (!props)
+            return;
+        this.saved.delete(element);
+        for (const [property, old] of props) {
+            try {
+                if (old.value)
+                    element.style.setProperty(property, old.value, old.priority);
+                else
+                    element.style.removeProperty?.(property);
+            }
+            catch { /* The element went with its window. */ }
+        }
+    }
+    restoreAll() { for (const element of [...this.saved.keys()])
+        this.restore(element); }
+    elements() { return [...this.saved.keys()]; }
+}
+// "rgb(1, 2, 3)", "rgba(1,2,3,0.5)", "#RRGGBB", "transparent". Unknown: undefined.
+function parseColor(value) {
+    const text = String(value ?? "").trim().toLowerCase();
+    if (!text)
+        return undefined;
+    if (text === "transparent")
+        return { r: 0, g: 0, b: 0, a: 0 };
+    const hex = /^#([0-9a-f]{6})$/.exec(text);
+    if (hex) {
+        const n = Number.parseInt(hex[1], 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: 1 };
+    }
+    const fn = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(text);
+    if (!fn)
+        return undefined;
+    let a = 1;
+    if (fn[4] !== undefined)
+        a = fn[4].endsWith("%") ? Number.parseFloat(fn[4]) / 100 : Number.parseFloat(fn[4]);
+    return { r: Number(fn[1]), g: Number(fn[2]), b: Number(fn[3]), a: Number.isFinite(a) ? a : 1 };
+}
+function style$8(view, element) {
+    try {
+        return view.getComputedStyle?.(element) ?? undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function rectOf$1(element) {
+    try {
+        const r = element.getBoundingClientRect();
+        return { left: r.left, top: r.top, width: r.width, height: r.height, right: r.left + r.width, bottom: r.top + r.height };
+    }
+    catch {
+        return undefined;
+    }
+}
+const px$1 = (value) => { const n = Number.parseFloat(String(value ?? "")); return Number.isFinite(n) ? n : 0; };
+const INTERACTIVE_TAGS = new Set(["BUTTON", "INPUT", "SELECT", "TEXTAREA", "CANVAS", "IMG", "VIDEO", "SVG", "PICTURE", "IFRAME"]);
+const INTERACTIVE_ROLES = new Set(["button", "slider", "switch", "checkbox", "option", "tab", "radio", "textbox", "menuitem"]);
+const CLEAR_ATTRIBUTE = "data-core-ui-clear";
+// Tags every descendant of `host` that covers at least `share` of the host's area and paints an opaque or
+// translucent colour (no picture) so the stylesheet makes it clear. Buttons, inputs, sliders and pictures are never
+// touched. Bounded: at most `limit` elements are looked at, `depth` levels down. Answers how many were tagged.
+function clearOpaqueLayers(host, view, options = {}) {
+    const hostRect = rectOf$1(host);
+    if (!hostRect || hostRect.width <= 0 || hostRect.height <= 0)
+        return 0;
+    const share = options.share ?? 0.3, limit = options.limit ?? 600, maxDepth = options.depth ?? 10;
+    // 3.3.13: the fallback look (coreChromeState.ts) marks the same layers with its own attribute.
+    const mark = options.attribute ?? CLEAR_ATTRIBUTE;
+    const area = hostRect.width * hostRect.height;
+    let looked = 0, tagged = 0;
+    const queue = [];
+    try {
+        for (const child of Array.from(host.children ?? []))
+            queue.push([child, 1]);
+    }
+    catch {
+        return 0;
+    }
+    while (queue.length && looked < limit) {
+        const [element, depth] = queue.shift();
+        looked++;
+        const tag = String(element?.tagName ?? "").toUpperCase();
+        if (INTERACTIVE_TAGS.has(tag))
+            continue;
+        let role = "", classes = "";
+        try {
+            role = String(element.getAttribute?.("role") ?? "").toLowerCase();
+            classes = String(element.className?.baseVal ?? element.className ?? "");
+        }
+        catch { /* Plain element. */ }
+        if (INTERACTIVE_ROLES.has(role) || /\bDialogButton\b/.test(classes))
+            continue;
+        let already = false;
+        try {
+            already = element.hasAttribute?.(mark) === true || element.getAttribute?.(mark) != null;
+        }
+        catch {
+            already = false;
+        }
+        const rect = rectOf$1(element);
+        if (rect && rect.width * rect.height >= area * share && !already) {
+            const computed = style$8(view, element);
+            const colour = parseColor(computed?.backgroundColor ?? computed?.["background-color"]);
+            const image = String(computed?.backgroundImage ?? computed?.["background-image"] ?? "none");
+            const picture = /url\(/i.test(image);
+            if (!picture && ((colour && colour.a > 0.02) || /gradient/i.test(image))) {
+                try {
+                    element.setAttribute(mark, "1");
+                    tagged++;
+                }
+                catch { /* Left as it is. */ }
+            }
+        }
+        if (depth < maxDepth) {
+            try {
+                for (const child of Array.from(element.children ?? []))
+                    queue.push([child, depth + 1]);
+            }
+            catch { /* No children. */ }
+        }
+    }
+    return tagged;
+}
+// What is behind the top bar or the button-hint bar: game art (a picture, a video, an image background) keeps it
+// clear; a plain page makes it pure black. Three points along it are checked; any art among them wins.
+function chromeState(element, doc, view, starsAttribute = "data-core-ui-stars") {
+    const rect = rectOf$1(element);
+    if (!rect || rect.width <= 0 || rect.height <= 0 || typeof doc?.elementsFromPoint !== "function")
+        return undefined;
+    const y = Math.min(view.innerHeight - 1, Math.max(0, rect.top + rect.height / 2));
+    for (const fraction of [0.25, 0.5, 0.75]) {
+        const x = Math.min(view.innerWidth - 1, Math.max(0, rect.left + rect.width * fraction));
+        let stack = [];
+        try {
+            stack = Array.from(doc.elementsFromPoint(x, y) ?? []);
+        }
+        catch {
+            stack = [];
+        }
+        for (const below of stack) {
+            if (below === element)
+                continue;
+            try {
+                if (element.contains?.(below))
+                    continue;
+            }
+            catch { /* Not ours. */ }
+            const tag = String(below?.tagName ?? "").toUpperCase();
+            if (tag === "CANVAS" && below.getAttribute?.(starsAttribute) != null)
+                break;
+            if (tag === "IMG" || tag === "VIDEO" || tag === "PICTURE")
+                return "clear";
+            const computed = style$8(view, below);
+            if (/url\(/i.test(String(computed?.backgroundImage ?? computed?.["background-image"] ?? "")))
+                return "clear";
+            const colour = parseColor(computed?.backgroundColor ?? computed?.["background-color"]);
+            if (colour && colour.a >= 0.9)
+                break;
+        }
+    }
+    // Nothing but plain colour (or nothing at all: the page's own black) behind it.
+    return "black";
+}
+// The Steam menu's first row must start below the ring mark's band. If Steam's row container ignores the band (an
+// absolutely placed list, say), the container is pushed down by what is missing. Answers the element moved, if any.
+function keepBelowLogo(menu, itemSelector, band, view, edits) {
+    if (!itemSelector)
+        return undefined;
+    const menuRect = rectOf$1(menu);
+    if (!menuRect || menuRect.height <= 0)
+        return undefined;
+    let first;
+    try {
+        first = menu.querySelector(itemSelector);
+    }
+    catch {
+        first = undefined;
+    }
+    const itemRect = first ? rectOf$1(first) : undefined;
+    if (!first || !itemRect || itemRect.height <= 0)
+        return undefined;
+    const padding = px$1(style$8(view, menu)?.paddingTop);
+    const wanted = menuRect.top + padding + band;
+    const missing = Math.ceil(wanted - itemRect.top);
+    if (missing <= 0)
+        return undefined;
+    // The menu's own child that holds the first row.
+    let container = first;
+    while (container && container.parentElement && container.parentElement !== menu)
+        container = container.parentElement;
+    if (!container || container.parentElement !== menu)
+        return undefined;
+    const computed = style$8(view, container);
+    const position = String(computed?.position ?? "static");
+    if (position === "absolute" || position === "fixed")
+        edits.set(container, "top", `${px$1(computed?.top) + missing}px`);
+    else
+        edits.set(container, "margin-top", `${px$1(computed?.marginTop) + missing}px`);
+    return container;
+}
+// 3.3.15 (game pages review G8, G14, G15): Steam's game-page sections (Your stuff, Community, the Activity feed) draw
+// their own palette from hashed classes no class map names: Steam's blue progress fill rgb(26, 159, 255) on a near-black
+// rounded track, grey panels (rgb(35, 38, 46), rgb(61, 68, 80)), radial and linear gradients, shadows, 2 to 10 px
+// corners, blue and grey text. Core reads the computed style of each element under the sections and marks what it is
+// (CORE_PALETTE_ATTRIBUTE: accent, panel, track; CORE_FLAT_ATTRIBUTE: gradient, shadow or corners to drop;
+// CORE_INK_ATTRIBUTE: text to recolour); coreUiStyles.ts ("game-palette") paints the marks in Core's palette. Images,
+// avatars (50%) and Core's own parts are left alone; each element is read once (the marks stay).
+const CORE_PALETTE_ATTRIBUTE = "data-core-pal";
+const CORE_FLAT_ATTRIBUTE = "data-core-flat";
+const CORE_INK_ATTRIBUTE = "data-core-ink";
+const CORE_RULE_ATTRIBUTE = "data-core-rule";
+const SEEN_PALETTE = "data-core-pal-seen";
+const steamBlue = (c) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
+const greyish = (c) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
+const whiteish = (c) => Math.min(c.r, c.g, c.b) >= 235;
+const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "58,64,72", "215,38,61"]);
+const PILL_MAX_HEIGHT_PX = 56;
+function isButtonLike(hint) {
+    if (!hint)
+        return false;
+    const tag = String(hint.tag ?? "").toUpperCase();
+    return tag === "BUTTON" || hint.role === "button" || /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? ""));
+}
+function paletteMarks(computed, hint, options = {}) {
+    const out = {};
+    if (!computed)
+        return out;
+    const tag = String(hint?.tag ?? "").toUpperCase();
+    const bg = parseColor(computed.backgroundColor ?? computed["background-color"]);
+    const image = String(computed.backgroundImage ?? computed["background-image"] ?? "none");
+    const radius = String(computed.borderTopLeftRadius ?? computed.borderRadius ?? "0px");
+    const shadow = String(computed.boxShadow ?? "none");
+    const height = parseFloat(String(computed.height ?? "0")) || 0;
+    const position = String(computed.position ?? "static");
+    const floating = position === "fixed" || position === "sticky" || position === "absolute";
+    if (tag === "SVG") {
+        const fill = parseColor(computed.fill), ink = parseColor(computed.color);
+        if ((fill && fill.a > 0.2 && (whiteish(fill) || steamBlue(fill))) || (ink && ink.a > 0.2 && (whiteish(ink) || steamBlue(ink)) && !fill))
+            out.ink = "steel";
+        return out;
+    }
+    // A knob, a dot or a pill (round and about as wide as tall: a switch's knob, a slider's handle, a status dot) keeps
+    // its fill.
+    const width = parseFloat(String(computed.width ?? "0")) || 0;
+    const radiusPx = parseFloat(radius) || 0;
+    const round = radius.includes("%") ? parseFloat(radius) >= 30 : height > 0 && radiusPx >= height / 2 - 0.5;
+    const knob = round && height > 0 && width > 0 && width <= height * 2.5;
+    if (bg && bg.a > 0.02 && !knob && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
+        if (steamBlue(bg))
+            out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
+        else if (greyish(bg) || bg.b >= bg.r)
+            out.pal = isButtonLike(hint) ? "button" : height > 0 && height <= 12 ? "track" : "panel";
+    }
+    else if (isButtonLike(hint) && /gradient/i.test(image) && !/url\(/i.test(image))
+        out.pal = "button";
+    if (/gradient/i.test(image) && !/url\(/i.test(image))
+        out.flat = true;
+    if (shadow !== "none" && shadow !== "")
+        out.flat = true;
+    if (radius !== "0px" && radius !== "" && !radius.includes("%"))
+        out.flat = true;
+    // 3.3.15 (QAM review Q1, Q9): a blue or light rule (a border Steam draws between notifications or sections) gunmetal.
+    for (const side of ["Top", "Bottom", "Left"]) {
+        const widthPx = parseFloat(String(computed[`border${side}Width`] ?? "0")) || 0;
+        const edge = parseColor(computed[`border${side}Color`]);
+        if (widthPx > 0 && edge && edge.a > 0.05 && (steamBlue(edge) || (edge.b > edge.r + 20 && edge.b >= 140) || whiteish(edge)))
+            out.rule = true;
+    }
+    const ink = parseColor(computed.color);
+    if (ink && ink.a > 0.2) {
+        if (steamBlue(ink) || (ink.b > ink.r + 30 && ink.b >= 180))
+            out.ink = "steel";
+        else if (whiteish(ink) && options.whiteInk !== false)
+            out.ink = "steel";
+        else if (greyish(ink) && ink.r >= 100 && ink.r <= 160)
+            out.ink = "hint";
+    }
+    return out;
+}
+// Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts,
+// anything already read and (3.3.15) any subtree `skip` names (the tab row, the play bar: Core draws those). Answers how
+// many were marked.
+function markGamePalette(root, view, limit = 400, skip, options = {}) {
+    if (!root)
+        return 0;
+    let looked = 0, marked = 0;
+    const queue = [];
+    try {
+        queue.push(...Array.from(root.children ?? []));
+    }
+    catch {
+        return 0;
+    }
+    while (queue.length && looked < limit) {
+        const element = queue.shift();
+        const tag = String(element?.tagName ?? "").toUpperCase();
+        let classes = "";
+        try {
+            classes = String(element.className?.baseVal ?? element.className ?? "");
+        }
+        catch {
+            classes = "";
+        }
+        if (tag === "IMG" || tag === "CANVAS" || tag === "VIDEO" || /\b(core-|romm-|forge-)/.test(classes))
+            continue;
+        if (skip) {
+            let skipped = false;
+            try {
+                skipped = element.matches?.(skip) === true;
+            }
+            catch {
+                skipped = false;
+            }
+            if (skipped)
+                continue;
+        }
+        let seen = false;
+        try {
+            seen = element.hasAttribute?.(SEEN_PALETTE) === true;
+        }
+        catch {
+            seen = false;
+        }
+        if (!seen) {
+            looked++;
+            let role = null;
+            try {
+                role = element.getAttribute?.("role") ?? null;
+            }
+            catch {
+                role = null;
+            }
+            const marks = paletteMarks(style$8(view, element), { tag, classes, role }, options);
+            try {
+                element.setAttribute(SEEN_PALETTE, "");
+                if (marks.pal)
+                    element.setAttribute(CORE_PALETTE_ATTRIBUTE, marks.pal);
+                if (marks.flat)
+                    element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
+                if (marks.ink)
+                    element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
+                if (marks.rule)
+                    element.setAttribute(CORE_RULE_ATTRIBUTE, "");
+                if (marks.pal || marks.flat || marks.ink || marks.rule)
+                    marked++;
+            }
+            catch { /* Left as it is. */ }
+        }
+        // An SVG's inside is the icon's own drawing: its paint follows the mark on the SVG.
+        if (tag === "SVG")
+            continue;
+        try {
+            queue.push(...Array.from(element.children ?? []));
+        }
+        catch { /* No children. */ }
+    }
+    return marked;
+}
+const PALETTE_SEEN_ATTRIBUTE = SEEN_PALETTE;
+// 3.3.17 (K5, snapshot 113853): the palette reader reads an element once, but a Media tile's focus glow and its REC badge
+// are drawn only once the tile holds the focus, after the tile was read: the focused tile kept Steam's blue glow. The
+// focused element under `root` (and what it holds, at most `limit` elements) is read again the first time it holds the
+// focus; marks already made stay. Answers how many were cleared for the next read.
+const PALETTE_FOCUS_READ_ATTRIBUTE = "data-core-pal-focus-read";
+function rereadFocused(root, limit = 80) {
+    let focused;
+    try {
+        focused = root?.querySelector?.(".gpfocus");
+    }
+    catch {
+        focused = undefined;
+    }
+    if (!focused)
+        return 0;
+    try {
+        if (focused.hasAttribute(PALETTE_FOCUS_READ_ATTRIBUTE))
+            return 0;
+        focused.setAttribute(PALETTE_FOCUS_READ_ATTRIBUTE, "");
+    }
+    catch {
+        return 0;
+    }
+    let cleared = 0;
+    const queue = [focused];
+    while (queue.length && cleared < limit) {
+        const element = queue.shift();
+        try {
+            if (element.hasAttribute?.(SEEN_PALETTE)) {
+                element.removeAttribute(SEEN_PALETTE);
+                cleared++;
+            }
+        }
+        catch { /* Left as read. */ }
+        try {
+            queue.push(...Array.from(element.children ?? []));
+        }
+        catch { /* No children. */ }
+    }
+    return cleared;
+}
+// 3.3.15 (QAM review Q9, Vonn's decision): Decky's "Unsupported Installation!" notification already in Steam's history is
+// not shown either (new ones never reach it: coreToastFilter.ts). Found by Decky's own English title (Decky writes it in
+// English only); the row is the nearest focusable panel above that text, at most five levels up.
+const CORE_HIDDEN_ATTRIBUTE = "data-core-hidden";
+// 3.3.17 (snapshots 113438 to 115010: Decky's "Unsupported Installation!" pop-up toast at 16:34:38, Decky toasting it
+// while Core's toast filter was not yet installed): `card` names the pop-up toast's card, which is hidden as a whole.
+function hideUnsupportedNotice(root, card) {
+    const doc = root?.ownerDocument ?? root;
+    if (!root || typeof doc?.createTreeWalker !== "function")
+        return 0;
+    let hidden = 0, seen = 0;
+    try {
+        const walker = doc.createTreeWalker(root, 4);
+        for (let node = walker.nextNode(); node && seen < 800; node = walker.nextNode(), seen++) {
+            if (!/^\s*unsupported installation!?\s*$/i.test(String(node.nodeValue ?? "")))
+                continue;
+            let row = node.parentElement;
+            if (card) {
+                try {
+                    row = row?.closest?.(card) ?? null;
+                }
+                catch {
+                    row = null;
+                }
+            }
+            else
+                for (let step = 0; row && step < 5 && !(row.classList?.contains("Focusable") || row.classList?.contains("Panel")); step++)
+                    row = row.parentElement;
+            if (row && row !== root && !row.hasAttribute(CORE_HIDDEN_ATTRIBUTE)) {
+                row.setAttribute(CORE_HIDDEN_ATTRIBUTE, "unsupported");
+                hidden++;
+            }
+        }
+    }
+    catch { /* Left as Steam shows it. */ }
+    return hidden;
+}
+
+// Eternal Core: the Steam menu and Quick Access from the top edge of the screen to the bottom one (Core UI,
+// docs/eternal/CORE-UI.md, "Full height").
+//
+// Steam places both panels between the top bar and the button hints (a top/bottom offset, a max-height, a padded
+// wrapper; it differs between clients). Instead of guessing which, the panel itself is measured and stretched:
+//
+//   margin-top    -= gap above     padding-top    += gap above
+//   margin-bottom -= gap below     padding-bottom += gap below
+//   height         = its height + both gaps (border-box), max-height none
+//
+// so its black box (and stars) reaches both edges while its content, focus and scroll position stay exactly where
+// Steam put them: the clock and icons above and the hints below stay readable on top. Afterwards the panel is
+// measured again; anything but edge-to-edge (an ancestor that scrolls, a flex parent that shrinks it back) undoes
+// every change and the panel is left as Steam had it (the Starfield canvas still reaches the edges, the phase 1
+// fallback). An ancestor that merely clips it (overflow hidden, no scrolling) is opened vertically.
+//
+// All writes go through InlineEdits (coreUiDom.ts), so Core UI off restores Steam's values exactly.
+// Self-contained apart from coreUiDom.ts: tests drive it with fake DOM structures modelled on Steam's.
+const px = (value) => { const n = Number.parseFloat(String(value ?? "")); return Number.isFinite(n) ? n : 0; };
+const MAX_TRIES = 3;
+const TOLERANCE = 2;
+function createFullHeight(edits = new InlineEdits()) {
+    const states = new Map();
+    const opened = new Map();
+    function rect(element) {
+        try {
+            const r = element.getBoundingClientRect();
+            return { top: r.top, height: r.height, width: r.width, bottom: r.top + r.height };
+        }
+        catch {
+            return undefined;
+        }
+    }
+    function computed(view, element) {
+        try {
+            return view.getComputedStyle?.(element) ?? {};
+        }
+        catch {
+            return {};
+        }
+    }
+    function undo(element) {
+        edits.restore(element);
+        for (const ancestor of opened.get(element) ?? [])
+            edits.restore(ancestor);
+        opened.delete(element);
+    }
+    // Opens ancestors that clip the stretched panel without scrolling. Answers false when an ancestor scrolls (moving
+    // the panel inside a scroll container would move what the user sees).
+    function openClippers(element, view, height) {
+        const changed = [];
+        let node = element.parentElement;
+        for (let depth = 0; node && depth < 12; depth++, node = node.parentElement) {
+            const style = computed(view, node);
+            const overflowY = String(style.overflowY ?? style.overflow ?? "visible");
+            if (overflowY === "visible")
+                continue;
+            const box = rect(node);
+            if (box && box.top <= TOLERANCE && box.bottom >= height - TOLERANCE)
+                break;
+            const scrolls = (overflowY === "auto" || overflowY === "scroll") && Number(node.scrollHeight) > Number(node.clientHeight) + 1;
+            if (scrolls) {
+                for (const item of changed)
+                    edits.restore(item);
+                return false;
+            }
+            edits.set(node, "overflow-y", "visible");
+            if (String(style.overflowX ?? "visible") !== "visible")
+                edits.set(node, "overflow-x", "clip");
+            changed.push(node);
+        }
+        opened.set(element, changed);
+        return true;
+    }
+    function apply(element, view) {
+        const height = Number(view.innerHeight) || 0;
+        const box = rect(element);
+        if (!box || height <= 0 || box.height <= 0 || box.width <= 0)
+            return "hidden";
+        let state = states.get(element);
+        if (state && state.height !== height) {
+            undo(element);
+            state = undefined;
+            states.delete(element);
+        }
+        const limit = Math.round(height / 4);
+        const above = Math.round(box.top), below = Math.round(height - box.bottom);
+        if (Math.abs(above) <= TOLERANCE && Math.abs(below) <= TOLERANCE)
+            return state?.result === "stretched" ? "stretched" : "full";
+        if (state && state.tries >= MAX_TRIES)
+            return "gave-up";
+        // Already stretched once and Steam moved it since: start again from Steam's own values.
+        if (edits.has(element)) {
+            undo(element);
+            return apply(element, view);
+        }
+        state ?? (state = { tries: 0, height });
+        state.tries++;
+        states.set(element, state);
+        const top = Math.max(0, Math.min(limit, above)), bottom = Math.max(0, Math.min(limit, below));
+        if (top === 0 && bottom === 0) {
+            state.result = "failed";
+            return "failed";
+        }
+        const style = computed(view, element);
+        edits.set(element, "box-sizing", "border-box");
+        edits.set(element, "height", `${Math.round(box.height + top + bottom)}px`);
+        edits.set(element, "min-height", "0px");
+        edits.set(element, "max-height", "none");
+        edits.set(element, "margin-top", `${px(style.marginTop) - top}px`);
+        edits.set(element, "margin-bottom", `${px(style.marginBottom) - bottom}px`);
+        edits.set(element, "padding-top", `${px(style.paddingTop) + top}px`);
+        edits.set(element, "padding-bottom", `${px(style.paddingBottom) + bottom}px`);
+        if (!openClippers(element, view, height)) {
+            undo(element);
+            state.result = "failed";
+            return "failed";
+        }
+        const after = rect(element);
+        const ok = !!after && Math.abs(after.top - (box.top - top)) <= TOLERANCE && Math.abs(after.bottom - (box.bottom + bottom)) <= TOLERANCE;
+        if (!ok) {
+            undo(element);
+            state.result = "failed";
+            return "failed";
+        }
+        state.result = "stretched";
+        return "stretched";
+    }
+    return {
+        apply,
+        release(element) { undo(element); states.delete(element); },
+        releaseAll() { for (const element of [...states.keys()])
+            undo(element); states.clear(); edits.restoreAll(); },
+        state: (element) => states.get(element),
+    };
+}
+
+// Eternal Core 3.3.15 (top bar variant A, approved): Core's display face, one CSS variable so it can be swapped later.
+// Rajdhani SemiBold (Indian Type Foundry, SIL Open Font License 1.1, no Reserved Font Name; licence in
+// assets/fonts/Rajdhani-OFL.txt), subset to Basic Latin plus the degree sign and the middle dot (the clock's digits,
+// AM / PM and separators), bundled locally: no network request. Used only for the top bar's clock for now.
+const CORE_FONT_DISPLAY_VAR = "--core-font-display";
+const CORE_FONT_DISPLAY_FAMILY = "Core Display";
+const CORE_FONTS_STYLE_ID = "core-ui-fonts";
+const RAJDHANI_SEMIBOLD_SUBSET = "data:font/woff;base64,d09GRgABAAAAACxMABEAAAAATHAAATN1AAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAAsCAAAABYAAAAWABEAZUdQT1MAACwgAAAAEAAAABAAGQAMR1NVQgAALDAAAAAaAAAAGmSQdnhPUy8yAAAB+AAAAE8AAABgWfp1qGNtYXAAAAOAAAAASAAAAFQCMSKAY3Z0IAAACgQAAABFAAAAZB0GC+ZmcGdtAAADyAAABa0AAAtwjJKQWGdhc3AAACwAAAAACAAAAAgAAAAQZ2x5ZgAACxgAAB6vAAA1rqkcjOZoZWFkAAABgAAAADYAAAA2GQk4AmhoZWEAAAG4AAAAIAAAACQGeQIuaG10eAAAAkgAAAE3AAABlLQBE+psb2NhAAAKTAAAAMwAAADM0MPeh21heHAAAAHYAAAAIAAAACAB4wwJbmFtZQAAKcgAAAIiAAAFQIKxqd9wb3N0AAAr7AAAABMAAAAg/7gAMnByZXAAAAl4AAAAiQAAAJGiw2ouAAEAAAABM3VwBqWqXw889QAJA+gAAAAAz+YH8wAAAADnMrlw/8P/XgMQAucAAAAIAAIAAAAAAAB4nGNgZGBgXvRvGQMDs9L/wwwMzEIMjAyoIBUAc+wErQABAAAAZQBNAAUAAAAAAAIAOgBKAHMAAADLC3AAAAAAeJxjYGF8zhTBwMrAwNTFFMHAwOANoRnjGIwYjRgYmBiQADMyxzPEzZ/hAIOCggjzon/LGBiYFzFGMTAwMILkGP8xNTMwMCgwcAAAAKkLaAB4nCWQP0tbcRSGn/cNulWCcqmUixGJ5WpQ08RrJP65SIP6G6yT4CBI+xkc/BgWdHPwI5Q6ZhEFFRwcxE3ETRwMuIm0tNw4PDyHl/PC4XiTXTpAhyVtMuUjKu6l4Ttq/kGdNjWNUe3yk7pHWeaCL5ol6Xqfios0tUKsR6p6ZcoRn/VC6gIzOqTfEU0XqOb7OR6m5XFWc3RL3c98dZlPTgiOyVwh6IGgc4JLZF4k8JdvFiMuE3RK8BXBKwQnZC4SPE3LQwSXWdBv+jxByyIqjBC5j1h/6Ncbk0pZzW9Wyrw61LUDKjFnSN1LpoOuUz2Tap3YpuEeMp5o8fTvTJfvc2GALM/1+t7L+1on0zFj2uaDe2jqhAEfE6nNoG74qF8Ma5qYe9Zyd3/ZAW3xnWtS7ZF4g+Q/VgxCcgB4nD3LsRFAQBQA0edcIJBRwJWiBBWpRS4hkiqFSr6ZG2OTnQ0WCS1GraY6m9DrJNlitTvLGIHy1RART1xxxHbP9ft5AQw6Ecl4nK1Wa3cjxRHtHo1s+bU2eG0Ik0AN7XEWTbcwsA8BYjHTlsViHrJ3N5lZktBjyU4gbz7xG+bX3NYm52y+8dNyaiSL3cVOzuHgD6rb1be7q25V9xhCE8TDvF8QHT0Ra8dHWLj/KMfNCDcKd07VwxxBUv6nJVpiNFKnURxDFBBWHUyEFNZlBlKD3LlBoGlM+H6IcPfR5IZctv1R/+TLPFZxVOWE4TCPsV9EhC6jblGQn5LKMW4M83g2Iuzx/B4zvx/mdE5VVRKWh7mLCMRzy4xuM7rtIlcURQSZFoWCGOZnRWHQ0NQnhEk5JjTtMEdTZVhQWRTHBaQzCLWKVUxj3zzNiGemh/MvAtcfodGOCQuWKqogU7/XTBDuHuduGJUnRa6KmLB/P4dMI05qdrJBU2PRphMRTKVZ0FhUmSIIlZUITs8hR5AOzbbBoiYOcsWOnoTilHgH7LuCKe6gDrKlJ4srwvazdjwXe0k/K/7ydBeZKgiLMHHUr1TJhaiVEhGrCYqwP9cHjUSVB9MjVq5Yjp1hzov3L1u0quuEJivLjX4eRyou2rHBmvZB0Me4PDC4piEdEVbtJ7ycsKqyAms8OskJayorDNY1YaOWhJ6EYlSpEteso8oRrqlMGWzoowe5D8cHxQ7WztR3Bi/oo+P86P7UGcXFDjZr/4vai3X7MPfr6xayzLCecpMiSDK/yj9rQZJBbitCIxnmnsVDmGRVRfWx7VhBlhc4ms7zkiCpPQVW7QBrduAQPFuqKwrohdhUB5AW4u5ESlnXalMLL4L+gxzrKqM+VlSGZYXAZeQgy39vbEhxTWRZ5fyLCym+TaPXC4Pr2ovN1GBLe8l2W/uA7UvaN9i+rH3I9hfaN9m+ov0C20j7Rba/1L7F9lfaL7F9VQuspT8hkNe0F6+mBqS9ZBtrH7B9XfsGW6V9yHZH+ybbRPsFtrvaL7L9tfYttje0X2L7hqZe3U9tTQ4bjqyCdLbWXDq8wU2VarRTtNsGWhMN6Aq5VdlV/Fb9T0YUFwZmXgO5Dd2G3Nqrk+s8rcqzU29qulXHuacFZP/Hm0Omlx7KfrH9L8F/B3dV178pt9oGb2nq0eCKOCFs2TV4W3de6hm88/+okHbUNbipfSC2E+rQgG8mguReVQ3UQJWUn0b85qls8o6UW9fbBrc0xDbCBGFSU7Bk07Oqo4h6Vdfg9g/T1JnugVBlzCI4vsz7x/njgBoUPQ52G68UGT9wLUuVqtnq0CG0z98Tx4/M9CUPrBsrNGw5HuYIbBmhYR0/MM+vKRURwl11WHYjhZY9RJCgZetTHF12iJo+ZaF1rH0zKdH80a4IdzmjpA4icePh9An74azC4A5rQERo7s40UL2uQbd2o6UyIjpUAz6Mq/VuLRknMFNUPMg71FNxxBHPnMSxXEi+kKCZ3Hv60zot1GWdO6uM4vZ9bxaBvSiN42/v8ylelPJ9rajDqh2e5NQrOj6V11OD3tw9fNr9wbPsSzl3NW6ll276ocbttCLqcbNU3Us4CG0HaWqwP++wC3W5uRT1qKO6s+0+0r4VJtlPaMXBz9V9HD6/Kz3VjeKn6h0XsxgzFuMif8v5x2omwCyPecoHGmJrejkngu/hZgdvtQ36V/gPtRfy+ibebhsMNG62DT5m1fqKOnRYqfJCp3ua2xEfpwaf6IkQH6UGR3oiJINP9UTWns/0RNaez5mTpQZfMIfBkDkMjpnD4IQ5d1OD+8xh8IA5DB4yh8FvmLOfGvyWOQxy5jAomMPgEXNsavAlcxj8jjkMfs8cBn9gzoepwVfMYeCYw6BkDoNTjTtzmUc8wPupwbhGvdTgrO6nOyk+SA3ONbpz9h95ULP/VCNmf10jpn6j8e6c+mce1NS/1Iipf60RU/+m8d6c+nce1NR/1Iip/6wRU7/Vj5fC4OI/oyxF6wyNneF3/D0x/wXqD0C7AAAAeJxj8N7BYBQUsZGRsS9yA+NODgYOhuSCjQysTpt1JZkYtECsrQocfOxMHBC2Fps4K5jN7rSbw4H5AAMTA6fWRgZOp90MDgwOEB4zg8tGFcaOwIgNDh0RG5lTXDaqgXi7OBoYGFkcOpJDIkBKIiMjI7cqcQiwM/Fo7WD837qBpXcjE4MLAOb2JOEAAAB4nGNgwAoiGSKZNBgCGQKZy5jymfIZ1P8zM7/4x8NcxlTAlM/AAOExJDIkMoQyhDI1MzAw7Wf8x8DwPwckjs4HABqNFwEAAAAAAAAtAC0AZAChASEB8wJ+AxcDTgOLA8AEIQRWBHkEnQS6BOEFIQVMBasGNQZ/BwIHTgd9B+kINghnCJoIwAj/CSQJlwozCnUKzws2C3ALtwv0DGQMpgzFDP8NQg1uDb0N+Q45Dn0Ozw8gD5oPzRAFEDkQiBDSEQsRRBF3EZ8RzhIDEigSThKSEtkTDBNdE7AUAhRTFJYUyhUNFVUVdhXQFhEWUhamFuwXJRdqF7sX/BgxGH8YwRkKGUEZkBmvGfgaMRoxGnEakRq2Gtd4nK17C3Qc1Znmf2+9uqta3fVX9UOtllpSl7rbduvd3WrrYauNbVTVkm2pJdsSTxubCcEjXmZCErIwY0EgAQIhM2RCFibJHpiEyYOEMOxCwCRkE5JNdjIn+5oBFvImCSRzGJIsmXF5z71V3WoZh2XPmXOsflbXvfd/fP/3f/caKLwbgLxEzwUBFBiq9gMVCQFKLgIQBKgDgHBAIgIINVEEEBVRkSUQQEBZihVM7EWCvfgQEd1vk8touxsnvzj1Mj331ONAYQcAfJauQQRS0F3tBEJgGQAyNggCXQZKLeoUy+VRUW4vmOVSsTgai0UV2bIy+VwiFrWsTJl/ugMdjAiRzREhcpm+U9d36uSV9yO+/123GMYtv3wvGu/RgcIgeZD00zXQIAED1S2RoCgAITMSFQUAsiwQQjLghEMUohhKhBMBCTSqyXK0YFqZfD5XLI4qily0MuXG68OhCI0RfVInUekjGsYEYxKFqEAeNB/X9ScM7xEoFADou+gaTMI0HKwuYSQgUEWigkiFQ21E0zJ2OEjZ4kOqLgBkbZmIoiU6U1MEpqanprdvGx8rFUcG+7fks32Z7q5Uezxm6uFQUJFFmCSThhwtEGYby1KK/jOzUqXSfPYs1Xwe4wtoPAsVS6GXIh4ZOg/xyowYGTLEzIcysj5gypklxMuGLjaMazOCPhiVez+UEY2CKWb+fOhDQ+RVHDAeMwbwJiN6gv2d8dZ947HHgEDl9P3ke/RnMAc/m31Ym1+uToIsSfIRCATVYEBdBSoKAr00RFgEHAUVRKqKhyAYlJYVIkk8HsiKRgixiJOafbhtfrk69eZbiFRYfZv3qE6ALMlXnu3XcNX/48crK9VuCo69szq5tTQyUNic68ukklFsU2UR5uhcmxwtSMzQViZXbkRtvFgcHSuXS7l8LpdnH48Vi/53xdF4rBHMOcvKyOzyRCLOPpUtKxYlPYOIM3VjGnOF0pZcqVSbaC8u2IiDKO3ah9NGtjDY31csF889sDgjXYILi07CMCJbsvn+ni3dgqCjddGQs1hHrC/ZccNo25LND2VyaYGKMweGncUFBAlGAehn6M08FwtQgd1wXvUgSKBQSTmkEaoSIBQOh4goysvBNirLGRsIEZbDASoIluBMbB3sT3caOoVzprfunthdGumvDFZyVmchXWiP6SkjpSoQoZGIHC1k/VU2jeJHLTOB8BbfmVamMmZ4USvIdDjaHY93R9OJRHVwdXVw9aVYOpFIx9LxuPf+u3lDTnwnHghvMpU35Nfbu2e7k8nu2e72iSvqV1xRv4J0tXfPdbcn03PppP/RqeuNKfJKxTBPfYplbhGAlugaBGAS7qmqSGRxglCgM7MPB+eXq0MgSrIkXgpEVmSirIIMCsjKIZAkYRkEIWMHCQBdDqiUg1mqOuz9Ql59uz9ZqXZpQQpby6PDA4Wc1dOVjAcntUlJhAANaHK0UCmOVvLMYgkv3sYqfni1hJVlZdgFCd+UiTjH0Lz8fGWrcsvEid1OvTS6+WAt7dRxGneGzu0v/wTxvkdEQZ6PBkcSB4r3CbPjzoF5Z/fonFiuxuyFeSdvGFnbjg2MbDOK+N9ENTRxLgCBIXISPkiPQQi2PSqwZJyZfTg2v1wNUcJQFjjIpqoI7O0Sh3zKsm5upapRCEgQoiGhFXPjiiIfbUNiCsZ4UCGmQE7qHworyp0RIDB8+l74NV1jMVvdpBJKyAyw4kQvEAmAZ1BwKCSikVBAghRNSd69Yxj1EpNZIlfGpsFeFM+7gOqyKs6ff8G8oMp06hr3A9dECgHp8BFyySWHpUAhAhtG7qwmWREE4QIghJetDHHKRa9sJXiSj5WRp7YHB/EY8mGHddo/PNxPdZ3OX3jhPNVXCpHxcXLd+Hik0Hb4Evf+I4fZSAPkfHKUrkEFYlVjrD+TCEqwi5VJcEaJHGupjKNjY5WxSmUskYgrcn40EU8w4+VzeZk95XOVsQp/qowl4oncf8C8niEhI9SVCUWkkKSP14WOrUkt3BMJ5MJatxIMd+shy14aCEVk9vVUjl6m6bq2dVcY1YQqipEsirFQuHdzWzARCPXvny+oITURDJeyEV2UIzldaZuaAwLnwrXkRRqGFPRW0yIBgRAK5BBQKi2DJGWpM2plRq0eWe4oED9G/dD1beYtkWy70zTvjA6Yd5nmXeZAlFwe3WJ+OBr9sLklelc0CgRGTn8U7oGPQxu0V2MtIcbsOFfMUjleqMSiiiI3fHGPWRa1MO7Sb9vb3nc4qP9YBwKbSILo5B2geazkjEDlUapRzY/SJsSf/gbiN5AkjH7D6DfYiCMAfDYamFW9wW4scIqj/kSaIXGPvgvZJN6L+F42gz4AchVdgzboqCZYztgsfSwWyqoCbbSNDV7cgIbXjMeU+JcTgciEKf9ANraSVyYbKDYBQP47Zz4pxnw4bHOoETnUSIQjDWM+cTOUCqfWmU+lOFpGDh/o4UsjUTAq/2TGtmfs+47W6vXaUade318ju2s194na/rpD9tQWFmruI06d2aETAE7TNTAgWY3rhACZ8Wger6fFMrOGWS5V+FJiyM2CitwZvsxsm0J9B65GyU8n9cC0hqf+CpGq00GWgQDkMboGW2Cvh8bMVQKQS4EtiqUhK9viMnAulap2eV8Lq2f9fuWx4uZSaaskJwsVPhUPNuUmhjYAQlHkWKyXB2lvplR+cnh2JJfBKtZre536tqcTRDQM95MGXrB9y7250V47k8saRt6Zn3c27x29z+zowTIDvyEA8hRdgwl4/6MpogDDSUaN+oFFGb0UJEWWpUsDBECRQDm07jSQZXGlsahB73JYZdcrkrz61j9YqSYoVEojg1vyVk/c5KA4QSeCLJSLo39wyfEmULbyGe/ycrn0QqVWm8xa3AgHa/X5ef6EVbSyk7VaBckxp2Rncl2I3cwOleV288IJ9soyjN6sZVccHGBxmgMG3WtAIQ2VaokwpJgRZQoSoQToYb4axWNhkgDQ2ZGImXpQEdJSGijQAKMWKHDy1csmVjHHvJBqggqZ/c8EJ9H9P13BFwPh8HKXg+h8j1zi3v89fGdXdxzJHRG1y70cR813IovdMgB5mq7BCNz8aJSAuO4nAjIQeRUYuB4BMUCAiHCo0bpkbFAUaQUkyZKcVHWg5XKQlWNvfT1308CWfF9PV3vMxLAWkGCEjjA3ESsjc1JfxlLRD8NYw1EbfeS5KEei282kqOnTiGTRMFwXd07ac3Vnf20Bp9Eer1lkKRxIIJlAHMe/HZl1rnXqdafDMJKOc+kAcwqMAZD/StcgCBaMV8dAAgISOQSi6MeYzJFE8ZAkpFJId3YkoqhaIUuRIEiDAR9NWMzEWrHEi7YGDZZf2mXbt997iIHKNxH/k31vjSHLfO3eBqxgSa8dWKgtO3UgwGD2Vo4svdV0s/zaQgMsQ0FZBIMaog+XPl5zuymC/NHdpvo//pXbRfu2bNK4UUHcrne4ss4qOsPN5zgKp2AMdlfPGbEooWRGYeULKGHO4xXMW7+4HPD6tnSnHqZQ2NQ5lh5LRMMpPRWUGWgHPRuMNRlZ3Eu6Bus3Pe9tIHCyl3w/2pe17H22leV/WeuBy2v13bvrtctrC9nuXQv7M9mx2dmxbIbEZ0eymUx2ZNb9izln7ILOzguL9tycXRysaqmLys4c8yZDzmfXvcnnLoDIIMNfDo/KpjcJpFPxqBFh3pQFCBLuTbPYWEazCjZ6nmaNeO52Z6f9sf9imk9yR9aYX8m599dq+x33cebJhQXnomapoF7FJC7v0Vnt9SljdoMiUCx6ikBL/cQ311LvkfzqvWheh+4dDRWAMwTiQhskOXNj1R0uAEp5IGf57bPs9ht5woYBGpzBL9oN5kAW+Vjshrvgg+QFyuJTfsQIkoECiUUVSWKuzGe5j7Nj5AXdfZZs1aPuXbEYuSpKXh01xYsvEs3RaOAGpb2/XbkxwLxlw+PkB+RZPuOR6iCr2Zw+SYQKAl1i1ZvNnQpzLOriZjipJwMSizeuXTRKFfdLovGuXC6dT641DPd2LRDQvFcmedbcbAa0zVrgKXNzNLrZBAI2fJD8wF+JRskAK9QJvhBFkvlCsjk7Sq6Kxdy7ojqpuN/SyROj0cCNfAU3BKKjpnjRxaLXS5FP0hOgQQku8kDUAlGggngpUCJQcmw9nVrIUqra511FV9/qspVqsFSaKBZHGYnMtngr36xmb13UZdLhh4wxifGuEWs2lc0Y01h3tjr1gamodhsPoavTiF3ZLe2bOzNh28p2GQavabHRTcOYBAo7T3+DPkzPh3HYDbc9GiNUYhUD55erBVYCRCIfAhECkhg4FCSSQJgQdAgUAGUJFAWWVQIKzLFGseXqoBg4BEGJBpfgD/5kpZqisPuc6amx4mAh39ebTiaMiKrAOB3XPEViA6x4lcKS1z/2WqJWEcJDZ6GR5sXiKHn9y8fuvu2PvrXv6OzkUKJHbN+7bXbvjk8hkr3nVp5aescf738Ud2iObdP6xE1XfO7YbRfVnpusJWLa2N4Z26mj+6I2/3djU+9Y+auVd2ASSf9NWm3eYVEeB6BhugZRaGcqYzsRWS8nggCicLHHgCXqo3oibng1MUqjcgPZ2RISZpytK5+3FNkUisIf22Hx85J5NCp+XozMBBWaez4n3rP86ArSw8i4pKKeOIHUcp8mVRDAASC/9BXCAkxXpzLkTLjndNGDex6DlsR5c2FTV0eratha7ThCtrwWsNTkVQ1XPHr77L5bNe3EXO0m7TC+WqvX88W681tctLfb6uMqSTuDtvo3qvsJehjnnZGDSWlipOrMA4FpAPJzugZ5eKfHgi2ggiQwAimK0hEmXPGm2wZRhBWZ+DmV9a6SVkESBUk8dvbrVqomBauni5XysKpAnuYVOVro3dgyr2sMjQjyW2uy91qG7dc6TLuyD9r2QRunjXqjPRg2jH7eMNT6DWOY4z/zwCvcA0nYVM2uV/RmO28JDoVkHMOeoaUzmhQFWzvsR++w7Tu0w/hbZ3HR+S3yDkV1p7Rd9DD6NYfwMR+ia2BBqTrC4k0SRNabNuwhSbAsNwiFbwsWfBa1uDF6W6hYI0/OeE3udZ9GJFVd/3Eo9FXD+Goo9GOdx2AR1c+o7PFLGhbRn80DdA26eKcmsAxonY3UmEhzGl20y8+Bt5jGxxj5m0D83/7wjbGf1HDUUF/hNWua6/xrMABXeOjMYkRmkSSDJMrSoY0xsqw0YinnXce47VtduFKNUdicawmnAToQeDvhZLV02TLZfYwFzzGPve6z7X22toD46VgzrvoMo8eLq/OYaWOf9rpQZtnfcD/3VzcDBQmodIir/jbrMf6Qf33DtjDq9Sa1kdLMvNMY+r6KVcQqqt/3DPx7Vf09hxk8paqnmHf3AsAXeHx7ikDGblUETL/1ZSN8Afk96TW84z3MPZQBIE/SNUgytQsoCECFVZYZvkDt9dOMA+htQRmSNMnSg/Dpvrk1wBJZZeXtaI2n54xN13R3E6P+5yEeqNXI9/14pJ10DdKwuZrrTEVVkWl6lJtNEBtmS8aNSECCNE1LG0yGxTEPmRWBQ3NeUBrWElT9pBarxcLPPB9q35rSPreP28x9JpUgGpru79zPRZFELvxSIyuY3dDn+RkbKIWVJs/nDkOK4npCNgoaS7/73a9wB72MHvD/WjVK6McEPUHXoA9Gq0O9hipQpk14cL8qsoLDmgnfrN2dybjeFpCgj/bJTcNyj1kCV1QFyzO0N37CLJpjlFyFuB3FE7Jejcg3i4q6DfEqTfqA9EFK13hwkDfcu3WdXOnKqsLmp7k3kBOav2qXa4z5al+7Ss9meebrdWWz2DI2rgcqn9hfbkfcqsuvibgdcUxX/0n0BttDPseDVCefdxeR1WKGBL/4N9eLXj7oOAftz3slofaH9SKvCvyIroEJ3cwvMhFYsFPWbm6EwXiUQmcy2h3v5kYwqbkhYxvV9YwCzOLvVyzO7w5pN8/M3KwhLweXOXX120gmaxfX1BdVNo9dp68nv+Z2sGCiWukhAosOQnwSIDVrki0TSvOeSToShh6ywpZnFOUMo0hM1j7DMEoiLv+aV0cibI2ruwZZp3RtbWHH5E4p0LTSP+K163basS9wXNUatvoXugYdkIPJ6tY2IoiMsXjEie0q+BajPsR1pVhFT+W6ckw7CUjQQTsCZxpNiSV4tubPartfOIsXX6m1b29Xjl0a0m6s1W7kFlx0lo6nxV9E8afq80hmnKWa+n0VCGwDID+lazAFF3p1JQOCCKJwKTD6fgREsSGAELIumPR5F8EqMJmEHDvrZSvV4PZSaVuJk/7KmXttg+KbNkIa1DaRFhskeBtWMVvYXciN2AfskUXn8toi/2S6kN3Rtfvcib5F5ypn6d93IBpsRy3Rk9WiHfbWLYxSxBHbCtn8UPeArqjR3p3DeWdxkeFK2K/iCeir9jIAaaExPG39GpOgifW0tVrECS9a3pg21BsMgxw3jBs0pCYrZ6xsn3rV7zK9PE2yUahI/z8KQQtAskLwsWlj0bmSb//YdadZCMj/RHQHvFIABNjGx2s8L61qj0pa4KixrEYail5Zzwu5Bg56IjUpHkHxQTk2owt/Jv6pqJ8bk/5aRHqxiad+S1U0T32Sob0JIOi8Ug9Ut/REDTUosbEESnmxbvYB6VR7jI9oUUs+24gtI3soKMhEu9wQrqPmHpMsyO+i+pIuXCcvEHNPVLhOwMtRuFq8WvCqxOs0HImceo1qhnHqE4jk967MZpf0eUQvq4jpeJt0lopIoDNp6FoAekmv7+BcxRRyfFIJb989zmqitxFnKfI1tYAiPnC/qARmooHj4vEg1gKK8IkHRDk4qyvXi9craoBMkj5Fw5dfxpDivuB+I6Dpr7+uN+LtVzzestVMLOSdbDjDN8i6wQRN+L4pl/3p+DaKK0IsStJVfEIMKPNtyvXye+TwfEARn8AXyFpARfdVYqIacP/dC8wKgwDkO7w2teg0vCw3aHqxXCxxIaVcqhBPj/WFN9LUzweDpNf9nWGQS1Bzf0E6EN2bEIc6NHJSxHHEc+LoHhD1rVyJOH0f/KaxRhDYPhIXbryR6ZuSKtFC3KyWHb8f367rtyPu0LQdeMSgzyBmUDv1mIoZ9Hderm7svFCyvk3RuvNiFkcTccPDSCFXmdSVxJfjSmwc5R8odM2YdKNbDYNexGY9dfo++Dmf9Vn3CRtilrdPuA4Cjco95c0T+ZzrGVSpo2EG8dQ2vsO0mRwjX+dds1XtMbyMZBwGrmI2ITwjgzLrk0Vvt6pS4Yo4O1/AI0+R3z0eV98XCEd2R8KB96nx8UjgsncEyTHj1YiqRl418Fvf4rkPp/+CXHv6u29jT0xqcTU54n4ekdTxmBFDjPE5j9Pt8Et6EkINC3MH9rEQDcobt3+9dIn/43A4uF+SAvswUFTp9tDRQFA/xJkKU+e/RlyIQg/Txgwu0Dfaj6zXfqzrBozc622q0qIbtIgf3n6jXGmRO36XZ+X2JcOYRrG9U7vOtofrdefZ2gK6fYh95Yd+o9aervmM6e/pSdCgB8rVUZMQgfFI2mc3yFOW04XGPgybS3us0cTKZ6gFih+2xVa15m/eZ9vl+mGcRjE5188owk9wf+3rtaU3tF30PsQfji043/U6HWaVPyEuJLmv/AzhGmpzB9LfnvaEsqYRWlpH8ifGR9jiP2IYN9v2zcauku6tvKSzJfu2/yY9ydgpTFXHNSKSJAGJ+uv2uVrWa6CFZofFpCm//0vRlLLRDYnihvZqozdOFe09e+zinoTotVliIlUvM6Ms1J6dnWdHFk4d4V55aL/nFTbDp4gLHbCJ6dyMFTEdscmKfJP4zT1jRn29qU1dm/zp+cyod6NyZvW29PUb9DLy6f/FLFav1Q33dc35tuH+9BE1k6vkMtxyC7UbDbXgGKM6iavVnGXlqqq/O0qm6UnoZ5EDssx1pT7edsCyqFB2IMxTvilsyma6U+0+zvXTfk+HX0c4q4VIjHnd6rpj2Rz/YckwllRjGrUyKmpZm3P6EdN9XcTVS6i61yCSD6lYCipqV21eL6GVb1eBQuX0UfJ14nJfT1QrzM9kBiSZgCDBoRZf+zJ9np7V05UNCSdbLfsGGzz9xoC9p+68ZCw6X0H8nCMmu7TrZmaG68mF2hdY8qGzoJewNjf20PNq7cFaQ734Dj0J3QwHVCJSztR5HPIZZW2hiQOdSX/rs5t2yxtb/GKDlTctGcPonbxhFdv39Dt7jWl0hurIMu4n5flZDm97a/vdJzkesXMZD9CnQIP21hONfTafgVcXS439i/J6ccIGH2M22aXv0Nm/KirBKtLF83X9fDz1d+R5RLdPVQDo6WdOH/XH6fY7tMY4ouh5YUVqtCQsXkLd4W4mjcc3jCo07D/W5IOyP/hkGbFjKI/TuNiYQAaLuGmIvIDoGl6fxmz+DD0JBqSZZit5O/uC0Md5btaWGGGziBMzKaTazXQsHQqy3Ti/eY4rrM/wGBA7lCKsywZRctgOKvIdfykp2o6EdoeirAWf4l4grhZ8SXwtEMKftYWf013KXXHqCHp8GB7gKOydmuhbPzWxXp5axInon/NbttxhGoD+A3FhhO0/6yqVCGumGFxw8pm1ZTEg+LccLLBs7EzGDB5L/v7smbGUGDtbRJ0lurr29B7M6ufkepw9WEW7a5GJMlYdmdv7yuf0ZBZqfrAddE+uB50f+cT1IkH1dXORLDP6928c9d5c3hT1DGcZOkQaqmWj/rIYhGW/6WFHA9tjepfR5R0ElN+MrXK+9RBCnGxaZrC57CwufmSbbW/LZRpI+qxT3+98zbFyX8tZPBJPHyd/7+PTjup2lUiknQgineFQ71lCIf5utcXl+zw46U6G+J35dH79fFhgI3PcUILzVizaWqebFvILU7vo1aM7kL7TM9SztYXyF/GHtadr+x/azyx1+jjnK4wnFKvDae/Emi8jZG1ODLm8whI5LzrhEPNaqCfc42VvtgUklbOxF3KIsZTBpWPZdeaS+uw/M5qy36vfpz6K+EjFj5sqZwlbqnmVCMRnTp61mp1qPMpbLL+H3BA0fmnJt4aLOm5lEacWeazkkmksmcL57jOcQ24GIB8kLvRxbd8vFVlvF09sFbY9ja0xnl8iSvl8LteCXryPZ8dko7/5j4if3jG0Why880FdvzvdU7yilMcRfSC0KVZqnxj6MxzBGGo97VsT06Mn2EzaAMh2ehwKvObyzpwVWu8UOKcs8grIsiX7ZSzVzrI8KEOBFgIePc0159WUVM9oNPxGe++wquAwr7kXGsaF2mzeMMZqS+QzSrCE6nmI56lY0lX3tIMlfd4hMmcF7OzBNxtZ3cX0yBl/bkz4XO+BmzNbz+ozu/sNAfKvA/Ye1uUP13Ha47ULNVJHdL9U2092ok9sG93+I8T1un2R7YHNEGEDG+Fc2u/2zTd327nunbpwmfJHIp5jyLeIxiFDvEUkLrpXkLsR3axhkOd4XDAQ+RRxwWK6do+hCs1uP/sW3X7xbXT7rx2ISMdF3TaooywL+jkoHlAcAW2Ujgt4QBfnlX0Cj1T3/eS9zcc+RHLcvQMbkfIF4kIX6/Y7TE1sdvvZFhWWcfmgzPZi/KCtVPjh1UavrygNQU2Rr5yLazef0KJ7TGVBnFOMuZh2w62quQ+V/eKSgv/8c8TPfhbx5dcRv/hFPgfz9EXkaeJCmu1QRQnlvYXA9sJXReLjBqxIHqhxBTISUj05XvbhzCvzlbNIMvL1ZcTEtiF9E5OncacuroqrAlZN4QOJpU9h0RiuIPkqovtucisabvfSChDoASAf5ni78ZTG2bt/s7zh2E2s6Hf/PeGfPWcYZApDz71oGO4jBnYkDbJPNEYRB9vD7tPsFWPIp+8FpoNvYlW5jYice4JIJbYzxk4+XMAhhKE673mzVg/P2IAEm+gmpZUjy43jbPFmjjI459NjufwzGVHoTU1OpnoFRPnWEcMYoWuYRSt/Yp+J8yfyFmbx41ezQ8/br/44884eALj7be3p3G1kEDPGhj2d9bX1Vzd3NM5GMqX5EN/foReAKHrHHUSnOFEsWhkmdpqxqDf/TKzlrMNY4/TQ+mHjr4xgbOBW2TCE3o7JyY5ewTDkW8nLV2/HorHt6o97K5vH6F5vZey0LmkjL5LrIMb3ydiJySWW/ezQibezJ0uUCGQOAGIQ68VYLypysgC5jHdapjI2Gh8d8/+vDlm8des2MdSen12b3i6E2i3S1p1qK0S1SHcq1B/VIqx6HyYu/As9CW3QxWqRRKhIgMIFDSLRJziRMDvEHe6KdLYcbVk/UM2og/ffBZpnF75VGRmpJFKpfl1V9Tb2QNyRw0PJ+OFEx2Y1so19si2iev3yP8G95DbG2s9yathzY4uV79V36/punVz/HoOdKWLnhS1y2ds6L0xatZGD7g8RSRqJhb2G0YvenegAvxObCbvJkp9dQBozaUrEvZlNSH6E6HYhKfE7/F8ixCVjAHicnZPdbhJRFIU/YKw2aoNvcNKLxiYyQH+x3NRqaDAkaCFeeNFkCgMz7TBDZg4g96bP4hP4CD6Gj2B8BDObg/LjBRpC8jGzz9rrrL0B8nwjR8baBu7BcIZd7g1n2eGL4RwVvhq2Fmoe8JMfhrfYzXw3/JDr7FzzEXvZa8PbXGQ/G37MeXbu4ckCP82o3JbhHY6sPcN58tZHw8/IW7e8JmLIlBifPh4axXM67KM4oESZIxR1Qrr4OIQo2kwZ4qKoETGSdzFTOekT0iPiXGh+RpsTvaV6mw4RA/a5wuGWLp5U+yhauAzwuSAioMsVLn1GBDjElLGNuyp12tRoUl1TKaypfMAlJsEnkpss6ryjZZ6UqOIRocVfyPj3c5tTKlQZ4HCHKzU9bAJ8bjjA5hibE8q85FB0FFpqHEZoIjzJZZbyWFTLknWBAMWpUCzZV4QvURxTEv4kPg6F36AkCy33KNBD0cVljCO/JyguN0hkPXmfBCUqmhhHVAeS+h2KSDpttg/2hnUtucdUes78DBkRm7Q0L1C8ZSppp+482Y90MhETHALZW82QM4oUmcjH/ocNbEunxDibzacld9XSIRbXs4p01h1cQhJcuiij58rcNJ7UtqjTQNGUruGScmNJIb3d3/Yy/aoFZ8t9/8wpnbgvu3BDIG8mkppnpljjFe+FNWeolawSOvLfH6JJsMVDgE1ETJ8iTWo0/uvM6matbN4vyg7R7AAAeJxjYGYAg/9bGYwYsAAALMIB6gAAAQAB//8ADwABAAAADAAAAAAAAAACAAEAAQBkAAEAAAABAAAACgAMAA4AAAAAAAAAAQAAAAoAFgAYAAFkZXZhAAgAAAAAAAAAAAAA";
+function coreFontsCss() {
+    return `@font-face{font-family:"${CORE_FONT_DISPLAY_FAMILY}";src:url(${RAJDHANI_SEMIBOLD_SUBSET}) format("woff");font-weight:600;font-style:normal;font-display:block}` +
+        `:root{${CORE_FONT_DISPLAY_VAR}:"${CORE_FONT_DISPLAY_FAMILY}", "Rajdhani", "Motiva Sans", Arial, sans-serif}`;
+}
+
+// Eternal Core 3.3.15 (rest-of-pages review D1, approved): with nothing downloading, Steam's Downloads page keeps a large
+// empty area at its top (the active download's place). Core shows one line there instead, "Nothing downloading · Next:
+// TEKKEN 8, Friday 6:07 AM" (the first queued or scheduled item, by its own name and status as Steam shows them), and
+// the area shrinks to that line (coreUiStyles.ts, downloads-page: [data-core-downloads-idle]). While something
+// downloads, Steam's area is left as it is and Core's line goes. Self-contained (tests run it on fake elements).
+const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
+const DOWNLOADS_LINE_CLASS = "core-downloads-line";
+const WORDS = {
+    en: { idle: "Nothing downloading", next: "Next" },
+    it: { idle: "Nessun download in corso", next: "Prossimo" },
+    es: { idle: "No se descarga nada", next: "Siguiente" },
+    fr: { idle: "Aucun téléchargement", next: "Ensuite" },
+    de: { idle: "Kein Download aktiv", next: "Als Nächstes" },
+    pt: { idle: "Nada sendo baixado", next: "Próximo" },
+    ru: { idle: "Ничего не загружается", next: "Далее" },
+    uk: { idle: "Нічого не завантажується", next: "Далі" },
+    zh: { idle: "没有正在下载的内容", next: "下一个" },
+    ja: { idle: "ダウンロード中のものはありません", next: "次" },
+    ko: { idle: "다운로드 중인 항목 없음", next: "다음" },
+    hi: { idle: "कुछ भी डाउनलोड नहीं हो रहा", next: "अगला" },
+};
+function coreDownloadsWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return WORDS[language] ?? WORDS.en;
+}
+const clean$3 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+// The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
+function downloadsLine(words, name, when) {
+    const title = clean$3(name), at = clean$3(when);
+    return title ? `${words.idle} · ${words.next}: ${title}${at ? `, ${at}` : ""}` : words.idle;
+}
+// Answers whether the idle line is shown.
+function syncDownloadsLine(doc, parts, words) {
+    if (!parts.top || !parts.item)
+        return false;
+    const top = doc.querySelector(parts.top);
+    if (!top)
+        return false;
+    const busy = !!top.querySelector(parts.item);
+    let line = top.querySelector(`:scope > .${DOWNLOADS_LINE_CLASS}`);
+    if (busy) {
+        if (top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE))
+            top.removeAttribute(DOWNLOADS_IDLE_ATTRIBUTE);
+        try {
+            line?.remove();
+        }
+        catch { /* Gone with Steam's area. */ }
+        return false;
+    }
+    const next = doc.querySelector(parts.item);
+    const name = parts.name ? next?.querySelector(parts.name)?.textContent : undefined;
+    const when = parts.status ? next?.querySelector(parts.status)?.textContent : undefined;
+    const text = downloadsLine(words, name, when);
+    if (!line) {
+        line = doc.createElement("div");
+        line.className = DOWNLOADS_LINE_CLASS;
+        top.insertBefore(line, top.firstChild ?? null);
+    }
+    if (line.textContent !== text)
+        line.textContent = text;
+    if (!top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE))
+        top.setAttribute(DOWNLOADS_IDLE_ATTRIBUTE, "");
+    return true;
+}
+
+// Eternal Core: controller button hints, always (Core UI phase 1, docs/eternal/CORE-UI.md, "Controller prompts").
+//
+// How Steam decides: Big Picture's focus navigation controller (FocusNavController, also reached as
+// GamepadNavTree.m_context.m_controller) keeps the last input source in m_navigationSource, a SubscribableValue of
+// { eActivationSourceType, nActiveGamepadIndex, nLastActiveGamepadIndex } that ChangeNavigationSource sets on every
+// input. The footer hints and other glyph prompts follow it: a controller source shows that controller's glyphs, a
+// keyboard or mouse source shows Enter / Esc / mouse prompts. There is no Steam setting or SteamClient call for it.
+//
+// Core is a console: a stray keyboard or mouse event (Windows, the swipe keyboard, dictation through SendInput, a
+// remote) must not flip the hints. So the value's Set is wrapped on that one object: a keyboard or mouse value is
+// rewritten to the last controller source seen (same source type number, same controller index, so Steam still picks
+// that controller's glyph family). The type number Steam uses for a controller is learned from a value that names a
+// controller (nActiveGamepadIndex >= 0), never assumed, and remembered across restarts so the first hint after
+// start-up is already right. Nothing else changes: keyboard and mouse input still work.
+//
+// Fails soft: an unknown shape is left alone (undefined is returned and coreUi.ts tries again later); undo restores
+// Steam's own Set. Self-contained (no imports): tests/coreUi.test.mjs runs it against a fake controller.
+const PROMPTS_MEMORY_KEY = "core.ui.controller-source-type";
+function isSource(value) {
+    return !!value && typeof value === "object" && Number.isInteger(value.eActivationSourceType) && Number.isInteger(value.nActiveGamepadIndex);
+}
+const isController = (value) => value.nActiveGamepadIndex >= 0;
+// The navigation controllers Steam may have (one, or two on some betas), each once.
+function navigationControllers(host) {
+    const out = [];
+    for (const read of [() => host?.GamepadNavTree?.m_context?.m_controller, () => host?.FocusNavController]) {
+        try {
+            const value = read();
+            if (value && typeof value === "object" && !out.includes(value))
+                out.push(value);
+        }
+        catch { /* Not on this client. */ }
+    }
+    return out;
+}
+// The rewritten value for a keyboard or mouse source, or undefined to pass it on unchanged.
+function pinnedSource(value, controllerType, lastIndex) {
+    if (!isSource(value) || isController(value) || controllerType === undefined)
+        return undefined;
+    const index = Number.isInteger(value.nLastActiveGamepadIndex) && value.nLastActiveGamepadIndex >= 0
+        ? value.nLastActiveGamepadIndex : lastIndex ?? 0;
+    return { ...value, eActivationSourceType: controllerType, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index };
+}
+function pinControllerPrompts(host, memory, log = () => { }) {
+    const undo = [];
+    for (const controller of navigationControllers(host)) {
+        let source;
+        try {
+            source = controller.m_navigationSource;
+        }
+        catch {
+            source = undefined;
+        }
+        if (!source || typeof source.Set !== "function" || !isSource(source.m_currentValue))
+            continue;
+        const original = source.Set;
+        const own = Object.getOwnPropertyDescriptor(source, "Set");
+        let type, lastIndex, lastRaw;
+        try {
+            const saved = memory?.read();
+            if (Number.isInteger(saved))
+                type = saved;
+        }
+        catch { /* No memory. */ }
+        const learn = (value) => {
+            if (!isSource(value) || !isController(value))
+                return;
+            lastIndex = value.nActiveGamepadIndex;
+            if (type !== value.eActivationSourceType) {
+                type = value.eActivationSourceType;
+                try {
+                    memory?.write(type);
+                }
+                catch { /* Kept for this session. */ }
+            }
+        };
+        learn(source.m_currentValue);
+        const target = source;
+        let active = true;
+        const wrapper = function (value) {
+            if (this !== target || !active)
+                return Reflect.apply(original, this, [value]);
+            try {
+                learn(value);
+                if (isSource(value) && !isController(value))
+                    lastRaw = value;
+                const pinned = pinnedSource(value, type, lastIndex);
+                if (pinned)
+                    return Reflect.apply(original, this, [pinned]);
+            }
+            catch { /* Steam's own value goes through. */ }
+            return Reflect.apply(original, this, [value]);
+        };
+        const pin = { original, controller, raw: () => lastRaw, type: () => type, index: () => lastIndex };
+        wrapper[PIN_STATE] = pin;
+        try {
+            Object.defineProperty(source, "Set", { configurable: true, writable: true, enumerable: false, value: wrapper });
+        }
+        catch {
+            continue;
+        }
+        // A keyboard or mouse source already in place is put back to the controller now.
+        try {
+            const pinned = pinnedSource(target.m_currentValue, type, lastIndex);
+            if (pinned)
+                Reflect.apply(original, target, [pinned]);
+        }
+        catch { /* Next input. */ }
+        undo.push(() => {
+            active = false;
+            try {
+                if (Object.getOwnPropertyDescriptor(target, "Set")?.value !== wrapper)
+                    return;
+                if (own)
+                    Object.defineProperty(target, "Set", own);
+                else
+                    delete target.Set;
+            }
+            catch { /* A wrapper left in place passes everything through once its owner is gone. */ }
+        });
+    }
+    if (!undo.length)
+        return undefined;
+    log(`[Core UI] Button hints pinned to the controller (${undo.length} navigation source${undo.length > 1 ? "s" : ""})`);
+    return () => { for (const step of undo.splice(0))
+        step(); };
+}
+// 3.3.15 (game pages review, item 6: "after the trackpad mouse, the D-pad no longer moves the highlight"). Steam leaves
+// its pointer mode for gamepad navigation in ChangeNavigationSource, and only when the source actually changes: the
+// controller after a keyboard or mouse source. The pin above keeps the stored value a controller's while the mouse
+// moves, so the first D-pad press after the trackpads found "no change" and Steam's way back (the focus shown again,
+// the nav tree active) never ran. Core's trackpad input (coreMenuInput.ts) calls this on the first navigation press
+// after pointer use: the last raw keyboard/mouse value Steam set is written through Steam's own Set (bypassing the pin,
+// synchronously, so no hint is drawn from it), then ChangeNavigationSource is called with the controller, which Steam
+// now sees as the change it is. Without ChangeNavigationSource the controller value is set directly. Answers the steps
+// taken, for the note.
+const PIN_STATE = Symbol.for("core.inputPrompts.pin");
+function resyncControllerSource(host) {
+    const done = [];
+    for (const controller of navigationControllers(host)) {
+        let source;
+        try {
+            source = controller.m_navigationSource;
+        }
+        catch {
+            source = undefined;
+        }
+        const pin = source?.Set?.[PIN_STATE];
+        if (!source || !pin)
+            continue;
+        const type = pin.type(), raw = pin.raw();
+        if (type === undefined)
+            continue;
+        const index = pin.index() ?? (Number.isInteger(raw?.nLastActiveGamepadIndex) && raw.nLastActiveGamepadIndex >= 0 ? raw.nLastActiveGamepadIndex : 0);
+        try {
+            if (raw) {
+                Reflect.apply(pin.original, source, [raw]);
+                done.push("pointer source restored");
+            }
+            if (typeof controller.ChangeNavigationSource === "function") {
+                controller.ChangeNavigationSource(type, index);
+                done.push("ChangeNavigationSource(controller)");
+            }
+            else {
+                source.Set({ ...source.m_currentValue, eActivationSourceType: type, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index });
+                done.push("controller source set");
+            }
+        }
+        catch {
+            done.push("resync failed");
+        }
+        // Whatever Steam did with the call, the stored value ends as the controller's (the hints stay the controller's).
+        try {
+            const now = source.m_currentValue;
+            if (isSource(now) && !isController(now))
+                Reflect.apply(pin.original, source, [{ ...now, eActivationSourceType: type, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index }]);
+        }
+        catch { /* Next input. */ }
+    }
+    return done;
+}
+function promptsMemory(storage) {
+    return {
+        read: () => { const value = storage?.getItem(PROMPTS_MEMORY_KEY); return value === null || value === undefined ? undefined : Number.parseInt(value, 10); },
+        write: type => storage?.setItem(PROMPTS_MEMORY_KEY, String(type)),
+    };
+}
+
+// Eternal Core 3.3.10: Quick Access with its rail on the right (docs/eternal/CORE-UI.md, "Quick Access: the rail on the
+// right"). The stylesheet reverses the row Steam lays the rail and the content in (qam-rail-right); this keeps the
+// D-pad true to the picture whichever way Steam's navigation reads a row (by child order or by position):
+//
+// - in the rail, left goes into the content (to where focus last was there, else its first item level with the open
+//   tab) and right goes nowhere (the rail is the panel's right edge);
+// - in the content, right from its right edge goes to the open tab in the rail; everything else is Steam's (a slider
+//   or any control that takes left and right keeps them, and left from the content's left edge stays Steam's).
+//
+// Steam's controller input reaches the page as `vgp_onbuttondown` events on the focused element; one capture listener
+// per Quick Access document reads them. A move is a DOM focus() on a Steam Focusable (Steam follows DOM focus, as the
+// On this day cards already rely on), after preventDefault and stopPropagation so Steam does not move as well.
+const DIR_LEFT = 11;
+const DIR_RIGHT = 12;
+// The pure decision. `inRail`: focus is on a rail tab. `rightOfFocus`: the content has a focusable item to the right of
+// the focused one. `takesSides`: the focused control uses left and right itself (a slider).
+function railMove(button, where) {
+    if (button !== DIR_LEFT && button !== DIR_RIGHT)
+        return "steam";
+    if (where.inRail)
+        return button === DIR_LEFT ? "into-content" : "stay";
+    if (button === DIR_RIGHT && !where.rightOfFocus && !where.takesSides)
+        return "into-rail";
+    return "steam";
+}
+const rectOf = (element) => { try {
+    return element.getBoundingClientRect();
+}
+catch {
+    return undefined;
+} };
+const visible = (rect) => !!rect && rect.width > 0 && rect.height > 0;
+// A Steam Focusable with no Focusable inside it: what the D-pad lands on.
+function leaves(root) {
+    let all = [];
+    try {
+        all = Array.from(root.querySelectorAll(".Focusable"));
+    }
+    catch {
+        all = [];
+    }
+    return all.filter(node => { try {
+        return !node.querySelector(".Focusable");
+    }
+    catch {
+        return true;
+    } }).slice(0, 400);
+}
+function takesSides(element) {
+    try {
+        return !!element?.closest?.('[role="slider"], [aria-valuenow], input[type="range"]') || !!element?.querySelector?.('[role="slider"], input[type="range"]');
+    }
+    catch {
+        return false;
+    }
+}
+function installQamRail(doc, select) {
+    let lastContent;
+    const handler = (event) => {
+        try {
+            const button = event?.detail?.button;
+            if (button !== DIR_LEFT && button !== DIR_RIGHT)
+                return;
+            const { menu: menuSel, rail: railSel, tab: tabSel, selected } = select();
+            if (!menuSel || !railSel)
+                return;
+            const focused = doc.activeElement ?? event.target;
+            const menu = focused?.closest?.(menuSel);
+            if (!menu)
+                return;
+            const rail = menu.querySelector(railSel);
+            if (!rail)
+                return;
+            const inRail = rail.contains(focused);
+            const content = Array.from(menu.children).find((child) => child !== rail && !child.contains(rail) && visible(rectOf(child)));
+            if (!inRail)
+                lastContent = focused;
+            const here = rectOf(focused);
+            const rightOfFocus = !inRail && !!here && leaves(content ?? menu).some(node => {
+                if (node === focused || rail.contains(node))
+                    return false;
+                const r = rectOf(node);
+                return visible(r) && r.left >= here.right - 1 && r.top < here.bottom && r.bottom > here.top;
+            });
+            const move = railMove(button, { inRail, rightOfFocus, takesSides: !inRail && takesSides(focused) });
+            if (move === "steam")
+                return;
+            event.preventDefault?.();
+            event.stopPropagation?.();
+            if (move === "stay")
+                return;
+            if (move === "into-rail") {
+                const tab = (selected ? rail.querySelector(selected) : null) ?? (tabSel ? rail.querySelector(tabSel) : null);
+                tab?.focus?.();
+                return;
+            }
+            // Into the content: where focus last was there, else the item nearest the open tab's height.
+            if (lastContent?.isConnected && content?.contains(lastContent) && visible(rectOf(lastContent))) {
+                lastContent.focus?.();
+                return;
+            }
+            const from = rectOf(focused);
+            const targets = leaves(content ?? menu).filter(node => !rail.contains(node) && visible(rectOf(node)));
+            const best = targets.sort((a, b) => Math.abs((rectOf(a).top + rectOf(a).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2)
+                - Math.abs((rectOf(b).top + rectOf(b).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2))[0];
+            best?.focus?.();
+        }
+        catch { /* Steam's own navigation stands. */ }
+    };
+    try {
+        doc.addEventListener("vgp_onbuttondown", handler, true);
+    }
+    catch {
+        return () => { };
+    }
+    return () => { try {
+        doc.removeEventListener("vgp_onbuttondown", handler, true);
+    }
+    catch { /* Gone with its window. */ } };
+}
+// 3.3.11: how much of the Quick Access window is on screen. Steam's Quick Access is a window of its own, wider than the
+// part of it the user sees (855 px, about 350 px on screen on the TV), so a rail at the window's right edge is off
+// screen. Two ways to tell, in order:
+// - `placeholder`: the main window's Quick Access placeholder (left edge, in the main window's px) and that window's
+//   width: the panel shows from its left edge to the window's right edge;
+// - `window`: the Quick Access window's own screenX, width and the screen's width.
+// Returns the visible width in px, at most `full` (the Quick Access window's width), or undefined when neither is sane.
+const QAM_MIN_VISIBLE = 160;
+function measureQamVisible(input) {
+    const full = Number(input.full) || 0;
+    if (full < QAM_MIN_VISIBLE)
+        return undefined;
+    const sane = (value) => Number.isFinite(value) && value >= QAM_MIN_VISIBLE ? Math.round(Math.min(value, full)) : undefined;
+    const { placeholderLeft, hostWidth, screenX, screenWidth } = input;
+    let fromPlaceholder, fromScreen;
+    if (Number.isFinite(placeholderLeft) && Number.isFinite(hostWidth) && hostWidth > placeholderLeft && placeholderLeft >= 0) {
+        fromPlaceholder = sane(hostWidth - placeholderLeft);
+    }
+    if (Number.isFinite(screenX) && Number.isFinite(screenWidth) && screenWidth > 1 && screenX >= 0 && screenX < screenWidth) {
+        fromScreen = sane(screenWidth - screenX);
+    }
+    // 3.3.15 (K2, TV: the first letters of Quick Access > Core cut off): the placeholder can be wider than the window Steam
+    // actually shows (widened by CORE_QAM_EXTRA_PX on the left while the window stayed put), so the panel took more width
+    // than was on screen and its left edge ran off. When both readings exist the narrower one is what is visible.
+    if (fromPlaceholder && fromScreen)
+        return Math.min(fromPlaceholder, fromScreen);
+    return fromPlaceholder ?? fromScreen;
+}
+// 3.3.15 (K2, TV screenshots: the first letters of Quick Access > Core cut off, the content 806 px wide in a window of
+// which 348 px are on screen): when neither reading gives a width narrower than the window, the panel is Steam's own,
+// 300 px of content and the 48 px rail, never the whole window.
+const QAM_DEFAULT_VISIBLE = 348;
+function qamVisibleOrDefault(measured, full) {
+    if (measured && measured < full)
+        return measured;
+    return full > QAM_DEFAULT_VISIBLE + QAM_MIN_VISIBLE ? QAM_DEFAULT_VISIBLE : undefined;
+}
+// 3.3.13 (TV: since the rail moved right, Quick Access felt cut off): Quick Access is CORE_QAM_EXTRA_PX wider. Its
+// window is placed by Steam from the main window's placeholder (the same way the full-height switch moves it), so the
+// placeholder is widened towards the left: wider first, and when that grew it to the right (it is left-anchored), moved
+// left by the same amount. When the placeholder does not end up exactly that much wider on the left, every change is
+// undone and Steam's width stays. Writes go through `edits` (InlineEdits), so Core UI off restores Steam's values.
+const CORE_QAM_EXTRA_PX = 32;
+function widenQamPlaceholder(holder, edits, extra = CORE_QAM_EXTRA_PX) {
+    const box = () => { try {
+        const r = holder.getBoundingClientRect();
+        return r && r.width > 0 ? { left: r.left, right: r.right, width: r.width } : undefined;
+    }
+    catch {
+        return undefined;
+    } };
+    if (!holder || extra <= 0)
+        return "refused";
+    if (edits.has(holder))
+        return "kept";
+    const before = box();
+    if (!before)
+        return "refused";
+    const goal = before.left - extra;
+    edits.set(holder, "width", `${Math.round(before.width + extra)}px`);
+    edits.set(holder, "max-width", "none");
+    let after = box();
+    if (after && Math.abs(after.left - goal) > 2 && Math.abs(after.left - before.left) <= 2) {
+        edits.set(holder, "margin-left", `${-extra}px`);
+        after = box();
+    }
+    if (!after || Math.abs(after.left - goal) > 2 || Math.abs(after.right - before.right) > 2) {
+        edits.restore(holder);
+        return "refused";
+    }
+    return "widened";
+}
+// 3.3.13 (item 26): wrap-around up and down on Quick Access's rail and in the Steam menu (Big Picture's and a game's
+// collapsed one): down on the last item goes to the first, up on the first to the last. Everywhere else Steam's own
+// navigation stands. A move is a DOM focus() on Steam's own Focusable after preventDefault / stopPropagation, the same
+// as the rail's left and right above (Steam follows DOM focus), so nothing is remounted and focus never leaves the list.
+const DIR_UP = 9;
+const DIR_DOWN = 10;
+function wrapIndex(index, count, button) {
+    if (count < 2 || index < 0 || index >= count)
+        return undefined;
+    if (button === DIR_DOWN && index === count - 1)
+        return 0;
+    if (button === DIR_UP && index === 0)
+        return count - 1;
+    return undefined;
+}
+function installWrapNav(doc, lists) {
+    const handler = (event) => {
+        try {
+            const button = event?.detail?.button;
+            if (button !== DIR_UP && button !== DIR_DOWN)
+                return;
+            const focused = doc.activeElement ?? event.target;
+            for (const { list, item } of lists()) {
+                if (!list || !item)
+                    continue;
+                const container = focused?.closest?.(list);
+                if (!container)
+                    continue;
+                const items = Array.from(container.querySelectorAll(item)).filter(node => visible(rectOf(node)));
+                const index = items.findIndex(node => node === focused || node.contains?.(focused));
+                const next = wrapIndex(index, items.length, button);
+                if (next === undefined)
+                    return;
+                event.preventDefault?.();
+                event.stopPropagation?.();
+                items[next]?.focus?.();
+                return;
+            }
+        }
+        catch { /* Steam's own navigation stands. */ }
+    };
+    try {
+        doc.addEventListener("vgp_onbuttondown", handler, true);
+    }
+    catch {
+        return () => { };
+    }
+    return () => { try {
+        doc.removeEventListener("vgp_onbuttondown", handler, true);
+    }
+    catch { /* Gone with its window. */ } };
+}
+
+// Eternal Core 3.3.12: Steam's own updater controls are hidden from Settings > System while Core UI is on (CORE-UI.md,
+// "3.3.12"). Steam's "Check For Updates" button and its client beta / channel picker start Steam's updater directly,
+// which bypasses Core's SteamUpdateHold gate (Core holds Steam's update until it is safe and offers it in its own Steam
+// update card, in Quick Access, which this never touches).
+//
+// The controls are told by what they do, not by their text (Steam runs in many languages): each interactive element in
+// the Settings page is read through React's fiber, and a row is Steam's updater when a handler on the control (or on
+// the few components just above it) calls Steam's update check or sets the client beta. Their row (Steam's dialog field)
+// gets data-core-steam-updater and the stylesheet hides it (coreUiStyles.ts, steam-updater-hidden). Text is never read.
+//
+// Pure apart from the DOM it is handed: tests run it on fake elements.
+// A handler's source that starts Steam's update check, or selects / opts into a client beta.
+const STEAM_UPDATE_CHECK = /CheckForUpdates|\.Updates\.Check|CheckForClientUpdate|StartClientUpdate/;
+const STEAM_CLIENT_BETA = /ClientBeta|SelectBeta|SetBeta\b|SetClientBranch|ClientBranch|BetaParticipation|SetSteamBeta|ClientUpdateChannel/;
+const HANDLERS = ["onClick", "onActivate", "onOKButton", "onSelected", "onChange", "onValueChanged", "onMenuButton"];
+// 3.3.13 (TV: the client beta picker still showed): a dropdown is also Steam's beta picker when its options are Steam's
+// client branches (their data, never their text: "publicbeta", "steamdeck_publicbeta", "beta"...).
+const STEAM_BETA_OPTION = /^(steamdeck_)?(public|client)?_?beta$|publicbeta|clientbeta|beta_?candidate|^(steam)?(families|family)_?beta$/i;
+const OPTION_LISTS = ["rgOptions", "options", "rgBetas", "betas"];
+const CONTROLS = ".DialogButton, button, [role='button'], [role='combobox'], [role='listbox'], select";
+const FIBER_STEPS = 6;
+function fiberOf(node) {
+    if (!node || typeof node !== "object")
+        return undefined;
+    try {
+        const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
+        return key ? node[key] : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function sourceOf(value) {
+    if (typeof value !== "function")
+        return "";
+    try {
+        return Function.prototype.toString.call(value);
+    }
+    catch {
+        return "";
+    }
+}
+// What a function prop starts: Steam's update check, a client beta change, or nothing.
+function updaterKindOfHandler(value) {
+    const source = sourceOf(value);
+    if (!source)
+        return undefined;
+    if (STEAM_UPDATE_CHECK.test(source))
+        return "check";
+    if (STEAM_CLIENT_BETA.test(source))
+        return "beta";
+    return undefined;
+}
+// Whether a component's option list holds Steam's client branches (at least one beta-named value).
+function betaOptions(props) {
+    for (const name of OPTION_LISTS) {
+        let list;
+        try {
+            list = props?.[name];
+        }
+        catch {
+            list = undefined;
+        }
+        if (!Array.isArray(list) || list.length < 2 || list.length > 40)
+            continue;
+        if (list.some((option) => { const data = option?.data ?? option?.value ?? option?.strName ?? option; return typeof data === "string" && STEAM_BETA_OPTION.test(data); }))
+            return true;
+    }
+    return false;
+}
+// A control's props (and those of the few components that wrap it) checked for an updater handler.
+function updaterKindOfElement(element) {
+    let fiber = fiberOf(element);
+    for (let step = 0; fiber && step < FIBER_STEPS; step++, fiber = fiber.return) {
+        const props = fiber.memoizedProps;
+        if (props && typeof props === "object") {
+            for (const name of HANDLERS) {
+                const kind = updaterKindOfHandler(props[name]);
+                if (kind)
+                    return kind;
+            }
+            if (betaOptions(props))
+                return "beta";
+        }
+    }
+    return undefined;
+}
+let lastScan = { roots: 0, controls: 0, marked: 0 };
+const lastUpdaterScan = () => ({ ...lastScan });
+function hideSteamUpdaterRows(doc, pages, row, fallback) {
+    let roots = [];
+    if (pages) {
+        try {
+            roots = Array.from(doc.querySelectorAll(pages)).slice(0, 4);
+        }
+        catch {
+            roots = [];
+        }
+    }
+    if (!roots.length && fallback) {
+        try {
+            roots = Array.from(doc.querySelectorAll(fallback)).slice(0, 1);
+        }
+        catch {
+            roots = [];
+        }
+    }
+    if (!roots.length && !doc.querySelector?.(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`))
+        return 0;
+    let seen = 0;
+    const marked = new Set();
+    for (const root of roots) {
+        let controls = [];
+        try {
+            controls = Array.from(root.querySelectorAll(CONTROLS)).slice(0, 400);
+        }
+        catch {
+            controls = [];
+        }
+        seen += controls.length;
+        for (const control of controls) {
+            const kind = updaterKindOfElement(control);
+            if (!kind)
+                continue;
+            let target = null;
+            try {
+                target = row ? control.closest(row) : null;
+            }
+            catch {
+                target = null;
+            }
+            // Never more than the control's own row: a row selector that reached the page itself is not used.
+            if (!target || target === root || target.contains(root))
+                target = control;
+            marked.add(target);
+            if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== kind)
+                target.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, kind);
+        }
+    }
+    // 3.3.15 (rest-of-pages review S2: the beta picker still showed, "0 updater rows hidden" on this client: its dropdown's
+    // handler and options name nothing the patterns know). Steam's System page puts Beta Participation right after the
+    // Updates section that holds the update check: the next section after a marked update check whose control is a
+    // dropdown is the client beta picker, and the whole section goes (heading and row). Never text.
+    for (const target of Array.from(marked)) {
+        if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== "check")
+            continue;
+        const beta = betaSectionAfter(target);
+        if (beta) {
+            marked.add(beta);
+            if (beta.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== "beta")
+                beta.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, "beta");
+        }
+        showCoreUpdateLine(target);
+    }
+    let stale = [];
+    try {
+        stale = Array.from(doc.querySelectorAll(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`));
+    }
+    catch {
+        stale = [];
+    }
+    for (const element of stale)
+        if (!marked.has(element)) {
+            try {
+                element.removeAttribute(CORE_STEAM_UPDATER_ATTRIBUTE);
+            }
+            catch { }
+        }
+    if (roots.length)
+        lastScan = { roots: roots.length, controls: seen, marked: marked.size };
+    return marked.size;
+}
+// The section after the one holding `row` when it is a picker: one dropdown-like control and no button. Undefined otherwise.
+const SETTINGS_SECTION = ".DialogControlsSection";
+const DROPDOWN = "[role='combobox'], [role='listbox'], select, .DialogDropDown, [class*='DropDown']";
+function betaSectionAfter(row) {
+    let section = null;
+    try {
+        section = row.closest(SETTINGS_SECTION);
+    }
+    catch {
+        section = null;
+    }
+    const next = section?.nextElementSibling;
+    if (!next)
+        return undefined;
+    try {
+        if (!next.matches(SETTINGS_SECTION))
+            return undefined;
+        const pickers = next.querySelectorAll(DROPDOWN).length;
+        const buttons = Array.from(next.querySelectorAll(".DialogButton, button")).filter(button => !button.closest(DROPDOWN) && !button.matches(DROPDOWN)).length;
+        return pickers >= 1 && buttons === 0 ? next : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+// 3.3.15 (S2, approved): the Updates heading Steam leaves empty once its check is hidden says where Steam's updates stand
+// under Core's gate (the same line as Quick Access > Core's Steam update card; index.tsx keeps it current through
+// setCoreUpdateLine). Core's own element, added after the hidden row and kept there.
+const CORE_UPDATE_LINE_CLASS = "core-settings-update-line";
+let updateLine = "";
+function setCoreUpdateLine(text) { updateLine = String(text ?? "").slice(0, 240); }
+function showCoreUpdateLine(row) {
+    if (!updateLine)
+        return undefined;
+    const parent = row.parentElement;
+    if (!parent)
+        return undefined;
+    try {
+        let line = parent.querySelector(`:scope > .${CORE_UPDATE_LINE_CLASS}`);
+        if (!line) {
+            line = (row.ownerDocument ?? document).createElement("div");
+            line.className = CORE_UPDATE_LINE_CLASS;
+            row.insertAdjacentElement("afterend", line);
+        }
+        if (line.textContent !== updateLine)
+            line.textContent = updateLine;
+        return line;
+    }
+    catch {
+        return undefined;
+    }
+}
+
+// Eternal Core 3.3.13: small pieces of state Core UI writes on Steam's documents, kept pure for the tests.
+//
+// - data-core-route: the first part of Steam's route ("settings" for /routes/settings/...), on every Steam document, so
+//   a rule or the snapshot can find a page by its route when its class map does not (Settings, TV 3.3.12).
+// - data-core-side-open: "menu" or "qam" while the Steam menu or Quick Access is open (Steam's MenuStore), so the
+//   footer's button hints hide under the full-height panels and come back when they close.
+// - --core-home-cut: how far above the screen's bottom Home's screen one ends, measured so screen two's tab names sit
+//   on the same line as the footer's button-hint text (TV 3.3.12: the names sat 31 px too high).
+const CORE_ROUTE_ATTRIBUTE = "data-core-route";
+const CORE_SIDE_OPEN_ATTRIBUTE = "data-core-side-open";
+const CORE_HOME_CUT_VAR = "--core-home-cut";
+// "/routes/settings/system" -> "settings"; "/library/home" -> "library"; anything else -> "".
+function routeHead(path) {
+    const parts = String(path ?? "").split(/[?#]/)[0].split("/").filter(Boolean);
+    const head = parts[0] === "routes" ? parts[1] : parts[0];
+    return head && /^[a-z0-9_-]{1,32}$/i.test(head) ? head.toLowerCase() : "";
+}
+// 3.3.14: data-core-page names a page Core styles by its route where the route's head is too broad: Decky's own
+// settings ("/routes/decky/settings/general", Plugins, Developer, Testing) are "decky-settings"; Decky's store and
+// every plugin's page under /decky are not. Anything else "".
+const CORE_PAGE_ATTRIBUTE = "data-core-page";
+function routePage(path) {
+    const text = String(path ?? "").split(/[?#]/)[0].replace(/^\/routes/, "");
+    if (/^\/decky\/settings(\/|$)/i.test(text))
+        return "decky-settings";
+    // 3.3.15 (rest-of-pages review M3 to M5, D1 to D3): Steam's Media page (screenshots and recordings) and Downloads.
+    if (/^\/(media|gamerecording|recordings?)(\/|$)/i.test(text))
+        return "media";
+    // 3.3.15 (in-game review I4, I5, I9): a game's Guides and Achievements pages, and Steam's account page.
+    if (/\/app\/\d+\/guides(\/|$)|^\/guides(\/|$)/i.test(text))
+        return "guides";
+    if (/\/app\/\d+\/achievements(\/|$)|^\/achievements(\/|$)/i.test(text))
+        return "achievements";
+    if (/^\/account(\/|$)/i.test(text))
+        return "account";
+    if (/^\/decky\/store(\/|$)/i.test(text))
+        return "decky-store";
+    if (/^\/nexus-mods(\/|$)/i.test(text))
+        return "forge";
+    if (/^\/downloads(\/|$)/i.test(text))
+        return "downloads";
+    return "";
+}
+// 3.3.14: writes data-core-side-open on one document only when it differs ("" removes it). Answers whether it wrote.
+function syncSideOpen(root, value) {
+    try {
+        const now = root.getAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
+        if (value) {
+            if (now === value)
+                return false;
+            root.setAttribute(CORE_SIDE_OPEN_ATTRIBUTE, value);
+            return true;
+        }
+        if (now === null || now === undefined)
+            return false;
+        root.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+// Steam's side menu numbers (MenuStore.GetOpenSideMenu): 1 the Steam menu, 2 Quick Access; anything else none.
+function sideMenuName(value) {
+    const number = Number(value);
+    return number === 1 ? "menu" : number === 2 ? "qam" : "";
+}
+const middle = (rect) => rect && Number.isFinite(rect.top) && Number.isFinite(rect.height) && rect.height > 0 ? rect.top + rect.height / 2 : undefined;
+// The new cut (px above the bottom where screen one ends) that puts the middle of Home's tab row on the middle of the
+// footer (where Steam centres its hint text: on the TV the footer is 717-758 and its labels 727-749, both centred at
+// 738). Answers undefined when nothing needs to change (within a pixel) or the geometry is not readable. Clamped to
+// 0..160 px so a bad reading can never hide the row.
+function homeCutFor(current, footer, tabRow) {
+    const target = middle(footer), now = middle(tabRow);
+    if (target === undefined || now === undefined || !Number.isFinite(current))
+        return undefined;
+    const delta = target - now;
+    if (Math.abs(delta) < 1)
+        return undefined;
+    const next = Math.round(Math.max(0, Math.min(160, current - delta)));
+    return next === Math.round(current) ? undefined : next;
+}
+// 3.3.13 (item 23, TV: the in-game Achievements page and Guides in Steam's blue): pages Core has no rule of its own for
+// get the base look as a fallback. Steam's game-menu pages (a game's sub-pages: Achievements, Guides, Notes, Game
+// Recording, details, the controller configurator) and Settings are named here; on them coreUi.ts marks the page's large
+// opaque layers (data-core-fallback-layer: black, no picture touched, buttons and inputs never) and the snapshot records
+// the page ("unrecognised-page"). Plugin pages are never touched: only Steam's own route heads count.
+const CORE_FALLBACK_ATTRIBUTE = "data-core-fallback";
+const FALLBACK_LAYER_ATTRIBUTE = "data-core-fallback-layer";
+const GAME_SUB_PAGE = /\/app\/\d+\/(?!tab(\/|$))[a-z]/i;
+const STEAM_PAGE_HEADS = new Set(["achievements", "guides", "notes", "gamerecording", "recordings", "recording", "media", "friends", "chat", "overlay", "settings", "controllerconfigurator"]);
+function routeName(path) {
+    return String(path ?? "").split(/[?#]/)[0].replace(/^\/routes/, "").replace(/\d{3,}/g, "<id>").replace(/[^\w/<>-]/g, "").slice(0, 120);
+}
+function needsFallback(path) {
+    const text = String(path ?? "").split(/[?#]/)[0];
+    return GAME_SUB_PAGE.test(text) || STEAM_PAGE_HEADS.has(routeHead(text));
+}
+
+// Eternal Core: Jarvis in Core UI phase 1 (docs/eternal/CORE-UI.md, docs/eternal/JARVIS.md).
+// - Jarvis's own Quick Access tab: its id, opening or closing it from the talk combo's short tap, and the request
+//   that puts the cursor in its input field.
+// - The presence orb in the top bar: idle (dim steel), busy (a slow crimson pulse while listening or thinking),
+//   ready (a brief crimson ring when an answer arrives), hidden during a game unless Jarvis is active.
+// Self-contained (no imports): tests/coreJarvisTab.test.mjs runs it against fake Steam stores.
+// "JRV". Core's own tab is 0x50484B ("PHK", qam.ts); Steam's tabs are small numbers, Decky's 999.
+const JARVIS_TAB_ID = 0x4A5256;
+const JARVIS_READY_MS = 4000;
+// Steam's side menu numbers (MenuStore.GetOpenSideMenu): 1 = the Steam menu, 2 = Quick Access.
+const QUICK_ACCESS = 2;
+let focusRequested = 0;
+const focusListeners = new Set();
+function requestJarvisFocus(now = Date.now()) {
+    focusRequested = now;
+    for (const listener of [...focusListeners]) {
+        try {
+            listener();
+        }
+        catch { /* A closed tab. */ }
+    }
+}
+// True once per request, within five seconds of it (the tab's input takes the focus when it mounts or hears this).
+function takeJarvisFocus(now = Date.now()) {
+    if (!focusRequested || now - focusRequested > 5000)
+        return false;
+    focusRequested = 0;
+    return true;
+}
+function subscribeJarvisFocus(listener) { focusListeners.add(listener); return () => { focusListeners.delete(listener); }; }
+// A short tap on the talk combo: open Quick Access on Jarvis's tab (the input focused), or close it when it is
+// already open there. Answers what it did; "unavailable" when Steam offers neither path.
+function toggleJarvisTab(deps) {
+    let store;
+    try {
+        store = deps.menuStore();
+    }
+    catch {
+        store = undefined;
+    }
+    let open = false;
+    try {
+        open = store?.GetOpenSideMenu?.() === QUICK_ACCESS && store?.GetQuickAccessTab?.() === JARVIS_TAB_ID;
+    }
+    catch {
+        open = false;
+    }
+    const navigation = (() => { try {
+        return deps.navigation();
+    }
+    catch {
+        return undefined;
+    } })();
+    if (open) {
+        try {
+            if (typeof store?.CloseSideMenus === "function")
+                store.CloseSideMenus();
+            else if (typeof navigation?.CloseSideMenus === "function")
+                navigation.CloseSideMenus();
+            else
+                return "unavailable";
+            return "closed";
+        }
+        catch {
+            return "unavailable";
+        }
+    }
+    try {
+        if (typeof store?.OpenQuickAccessMenu === "function")
+            store.OpenQuickAccessMenu(JARVIS_TAB_ID);
+        else if (typeof navigation?.OpenQuickAccessMenu === "function")
+            navigation.OpenQuickAccessMenu(JARVIS_TAB_ID);
+        else
+            return "unavailable";
+    }
+    catch {
+        return "unavailable";
+    }
+    requestJarvisFocus();
+    return "opened";
+}
+// Steam's overlay window for the running game (its MenuStore opens Quick Access over the game), else the Big
+// Picture window's.
+function jarvisMenuStore(windowStore, runningApp) {
+    try {
+        if (runningApp > 0 && Array.isArray(windowStore?.OverlayWindows)) {
+            const overlay = windowStore.OverlayWindows.find((candidate) => {
+                try {
+                    return candidate?.IsGamepadUIOverlayWindow?.() === true && candidate?.MenuStore && candidate?.BrowserWindow?.closed !== true;
+                }
+                catch {
+                    return false;
+                }
+            });
+            if (overlay?.MenuStore)
+                return overlay.MenuStore;
+        }
+        return windowStore?.GamepadUIMainWindowInstance?.MenuStore ?? undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
+function orbState(input) {
+    if (!input.enabled)
+        return "hidden";
+    if (input.listening || input.working)
+        return "busy";
+    if (input.readyUntil > input.now)
+        return "ready";
+    // During a game the orb shows only while Jarvis is doing something.
+    return input.gameRunning ? "hidden" : "idle";
+}
+// Remembers when an answer arrived, from the runtime's snapshots (talk answers, screen answers) and from the chat.
+function createPresence(now = Date.now) {
+    let readyUntil = 0, lastAnswer, lastScreen;
+    const listeners = new Set();
+    const notify = () => { for (const listener of [...listeners]) {
+        try {
+            listener();
+        }
+        catch { /* A closed view. */ }
+    } };
+    return {
+        ready() { readyUntil = now() + JARVIS_READY_MS; notify(); },
+        observe(snapshot) {
+            if (!snapshot)
+                return;
+            const fresh = (snapshot.answer && snapshot.answer !== lastAnswer) || (snapshot.screen && snapshot.screen !== lastScreen);
+            lastAnswer = snapshot.answer;
+            lastScreen = snapshot.screen;
+            if (fresh)
+                this.ready();
+            else
+                notify();
+        },
+        readyUntil: () => readyUntil,
+        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    };
+}
+
+// Eternal Core 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring, like the Core logo's.
+// The ring says three things, all on Steam's documents' <html> (the stylesheet draws them, coreUiStyles.ts
+// "avatar-ring"):
+// - data-core-dl + --core-dl (0..100): a crimson arc that fills with the active Steam download's progress, only while
+//   something downloads (SteamClient.Downloads.RegisterForDownloadOverview, at most one write a second);
+// - data-core-listening: a soft crimson glow while Jarvis listens or answers (Core's own orb state);
+// - --core-event-ring: the colour hook for Canon Events (docs/eternal/CORE-EVENTS.md); gunmetal unless an event sets it.
+// And data-core-battery-low: a small crimson pip under the avatar when a controller's battery is low (Steam's controller
+// battery messages since 3.3.15; hidden when the level is unknown). No outline ring; focus turns the ring crimson
+// (3.3.15, coreUiStyles.ts avatar-ring).
+const AVATAR_DL_ATTRIBUTE = "data-core-dl";
+const AVATAR_DL_VAR = "--core-dl";
+const AVATAR_LISTENING_ATTRIBUTE = "data-core-listening";
+const AVATAR_BATTERY_ATTRIBUTE = "data-core-battery-low";
+// 3.3.14 (item 12): at least one connected controller reports its level (equal to coreUiStyles.ts
+// AVATAR_BATTERY_KNOWN_ATTRIBUTE): Steam's own battery indicator in the top bar steps aside for the pip.
+const AVATAR_BATTERY_KNOWN_ATTRIBUTE = "data-core-battery-known";
+const BATTERY_LOW_PERCENT = 20;
+const num = (value) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
+// The active download's progress (0..100), or undefined when nothing downloads (paused, done, or no total).
+function downloadProgress(overview) {
+    if (!overview || overview.paused === true || overview.update_is_paused === true)
+        return undefined;
+    const done = num(overview.update_bytes_downloaded ?? overview.bytes_downloaded);
+    const total = num(overview.update_bytes_to_download ?? overview.bytes_to_download);
+    const app = num(overview.update_appid ?? overview.appid);
+    if (!app || !total || total <= 0 || done === undefined)
+        return undefined;
+    const percent = Math.max(0, Math.min(100, Math.floor((done / total) * 100)));
+    return percent >= 100 ? undefined : percent;
+}
+// A controller's battery level as a percentage, or undefined when Steam does not say.
+function batteryPercent(controller) {
+    for (const key of ["nBatteryLevel", "batteryLevel", "battery_level", "flBatteryLevel", "nBatteryPercent"]) {
+        const value = num(controller?.[key]);
+        if (value === undefined || value < 0)
+            continue;
+        return value <= 1 && key.startsWith("fl") ? value * 100 : value;
+    }
+    return undefined;
+}
+// 3.3.15 (Home review F5, why the pip never started): Steam's controller list (RegisterForControllerListChanges,
+// ControllerInfo) carries no battery field at all (name, type, indexes, LED, haptics...), so batteryKnown was always
+// false: the pip never showed and Steam's own indicator, hidden only while the level was known, always stayed. Levels
+// come from SteamClient.Input.RegisterForControllerBatteryChanges (one message per controller, or a list), whose shape
+// @decky/ui leaves untyped: it is read whatever it names the controller and the level, and the keys of the first
+// message are kept for the snapshot's notes (avatarBatteryReport) so a TV snapshot shows what this client sends.
+// A level 0..1 is a fraction; anything over 100 (millivolts) or negative is not a level.
+const LEVEL_KEYS = ["nBatteryLevel", "flBatteryLevel", "nBatteryPercent", "flBatteryPercent", "batteryLevel", "battery_level", "nLevel", "flLevel", "level", "percent", "nPercent", "unBatteryLevel", "eBatteryLevel"];
+const INDEX_KEYS = ["nControllerIndex", "unControllerIndex", "controllerIndex", "nIndex", "index", "unUniqueID"];
+function batteryUpdates(message) {
+    const list = Array.isArray(message) ? message : message && typeof message === "object" && Array.isArray(message.controllers) ? message.controllers : [message];
+    const out = [];
+    for (const item of list.slice(0, 16)) {
+        if (!item || typeof item !== "object")
+            continue;
+        let level;
+        for (const key of LEVEL_KEYS) {
+            const value = num(item[key]);
+            if (value === undefined || value < 0)
+                continue;
+            const scaled = value <= 1 && (key.startsWith("fl") || !Number.isInteger(value)) ? value * 100 : value;
+            if (scaled <= 100) {
+                level = scaled;
+                break;
+            }
+        }
+        if (level === undefined)
+            continue;
+        let index = "0";
+        for (const key of INDEX_KEYS) {
+            const value = item[key];
+            if (value !== undefined && value !== null && String(value) !== "") {
+                index = String(value);
+                break;
+            }
+        }
+        out.push({ index, level: Math.round(level) });
+    }
+    return out;
+}
+// What the pip has seen, for the snapshot's notes (coreUi.ts notes it with the top bar's battery keys).
+const report = { source: "none", firstKeys: [], levels: 0, low: false, registered: false };
+function avatarBatteryReport() { return { ...report, firstKeys: report.firstKeys.slice() }; }
+// The download arc: Core's own svg inside Steam's avatar holder (not focusable, never in Steam's navigation), a crimson
+// circle stroke whose length is the progress. Removed when nothing downloads.
+const AVATAR_ARC_ATTRIBUTE = "data-core-avatar-arc";
+function arcDash(progress) {
+    return progress === undefined ? undefined : `${Math.max(0, Math.min(100, Math.round(progress)))} 100`;
+}
+function drawArc(root, progress) {
+    const holder = root?.ownerDocument?.querySelector?.(".avatarHolder") ?? root?.querySelector?.(".avatarHolder");
+    if (!holder)
+        return;
+    let svg = holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`);
+    const dash = arcDash(progress);
+    if (!dash) {
+        svg?.remove?.();
+        return;
+    }
+    if (!svg) {
+        const doc = holder.ownerDocument;
+        svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute(AVATAR_ARC_ATTRIBUTE, "1");
+        svg.setAttribute("viewBox", "0 0 36 36");
+        svg.setAttribute("aria-hidden", "true");
+        const circle = doc.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", "18");
+        circle.setAttribute("cy", "18");
+        circle.setAttribute("r", "17");
+        circle.setAttribute("fill", "none");
+        circle.setAttribute("stroke", "#D7263D");
+        circle.setAttribute("stroke-width", "2");
+        circle.setAttribute("pathLength", "100");
+        circle.setAttribute("transform", "rotate(-90 18 18)");
+        svg.appendChild(circle);
+        holder.appendChild(svg);
+    }
+    const circle = svg.firstChild;
+    if (circle?.getAttribute?.("stroke-dasharray") !== dash)
+        circle?.setAttribute?.("stroke-dasharray", dash);
+}
+const each = (docs, run) => { let list = []; try {
+    list = docs();
+}
+catch {
+    list = [];
+} for (const doc of list) {
+    try {
+        run(doc.documentElement);
+    }
+    catch { /* Next document. */ }
+} };
+const flag = (root, name, on) => { if (on) {
+    if (root.getAttribute(name) !== "1")
+        root.setAttribute(name, "1");
+}
+else if (root.hasAttribute(name))
+    root.removeAttribute(name); };
+// Wires the three states to Steam's documents. Each write happens only when its value changes.
+function installAvatarRing(host, docs, listening, subscribeListening) {
+    let progress, lastWrite = 0, low = false, known = false, heard = false;
+    const paint = () => each(docs, root => {
+        flag(root, AVATAR_DL_ATTRIBUTE, progress !== undefined);
+        drawArc(root, progress);
+        if (progress !== undefined)
+            root.style.setProperty(AVATAR_DL_VAR, String(progress));
+        else
+            root.style.removeProperty(AVATAR_DL_VAR);
+        flag(root, AVATAR_LISTENING_ATTRIBUTE, heard);
+        flag(root, AVATAR_BATTERY_ATTRIBUTE, low);
+        flag(root, AVATAR_BATTERY_KNOWN_ATTRIBUTE, known);
+    });
+    const stops = [];
+    try {
+        const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview) => {
+            const next = downloadProgress(overview);
+            const now = Date.now();
+            if (next === progress || (next !== undefined && progress !== undefined && now - lastWrite < 1000))
+                return;
+            progress = next;
+            lastWrite = now;
+            paint();
+        });
+        if (handle?.unregister)
+            stops.push(() => handle.unregister());
+    }
+    catch { /* No download progress on this client. */ }
+    // 3.3.15: levels per controller from either source; the controller list also says which controllers are gone.
+    const levels = new Map();
+    const settle = () => {
+        const values = [...levels.values()];
+        const nextKnown = values.length > 0, next = values.some(level => level <= BATTERY_LOW_PERCENT);
+        report.levels = values.length;
+        report.low = next;
+        if (next !== low || nextKnown !== known) {
+            low = next;
+            known = nextKnown;
+            paint();
+        }
+    };
+    try {
+        const handle = host?.SteamClient?.Input?.RegisterForControllerBatteryChanges?.((message) => {
+            if (!report.firstKeys.length && message && typeof message === "object") {
+                const first = Array.isArray(message) ? message[0] : message;
+                try {
+                    report.firstKeys = Object.keys(first ?? {}).slice(0, 16).sort();
+                }
+                catch {
+                    report.firstKeys = [];
+                }
+            }
+            const found = batteryUpdates(message);
+            if (!found.length)
+                return;
+            report.source = "battery-changes";
+            for (const { index, level } of found)
+                levels.set(index, level);
+            settle();
+        });
+        if (handle?.unregister) {
+            report.registered = true;
+            stops.push(() => handle.unregister());
+        }
+    }
+    catch { /* No battery messages on this client. */ }
+    try {
+        const handle = host?.SteamClient?.Input?.RegisterForControllerListChanges?.((controllers) => {
+            const list = Array.isArray(controllers) ? controllers : controllers && typeof controllers.values === "function" ? Array.from(controllers.values()) : [];
+            const present = new Set(list.map(controller => String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "")).filter(Boolean));
+            if (present.size)
+                for (const index of [...levels.keys()])
+                    if (!present.has(index))
+                        levels.delete(index);
+            // A client whose list does carry a level (none known today) still works.
+            for (const controller of list) {
+                const level = batteryPercent(controller);
+                if (level === undefined)
+                    continue;
+                report.source = report.source === "none" ? "controller-list" : report.source;
+                levels.set(String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "0"), level);
+            }
+            settle();
+        });
+        if (handle?.unregister)
+            stops.push(() => handle.unregister());
+    }
+    catch { /* No controller list on this client. */ }
+    const hear = () => { let next = false; try {
+        next = listening();
+    }
+    catch {
+        next = false;
+    } if (next !== heard) {
+        heard = next;
+        paint();
+    } };
+    const timer = host.setInterval?.(hear, 1000);
+    hear();
+    paint();
+    return () => {
+        for (const stop of stops) {
+            try {
+                stop();
+            }
+            catch { /* Gone. */ }
+        }
+        try {
+            host.clearInterval?.(timer);
+        }
+        catch { /* Gone. */ }
+        progress = undefined;
+        heard = false;
+        low = false;
+        known = false;
+        levels.clear();
+        report.registered = false;
+        paint();
+    };
+}
+
+// Eternal Core: Core UI, phases 1 and 2 (docs/eternal/CORE-UI.md). Core's own look for Steam Big Picture, built into
+// Core's Decky plugin instead of a CSS Loader theme, so it keeps working when Steam moves to ES modules
+// (Decky 4): the global chrome, the Steam menu and Quick Access.
+//
+// - One stylesheet (coreUiStyles.ts), built from Steam's class maps, injected into every Steam UI document
+//   (the main Big Picture window and its popups: the Steam menu and Quick Access can live in either).
+// - "Black means starfield": every surface the stylesheet paints black gets the Core Starfield behind its
+//   content (coreStarfield.ts). One shared field, one animation loop, at most 30 frames a second, drawn only
+//   while a surface is on screen; held still while a game runs or under reduced motion.
+// - One setting, "Core UI" (coreUiSetting.ts), on by default. Off removes every style, attribute and canvas.
+//
+// Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
+const read$2 = (run) => { try {
+    return run();
+}
+catch {
+    return undefined;
+} };
+function storage() {
+    try {
+        return typeof localStorage === "undefined" ? undefined : localStorage;
+    }
+    catch {
+        return undefined;
+    }
+}
+const MAX_BUILDS = 20;
+// The game view's screen two starts this far below the top edge: the top bar's height, so the tab row is not under it.
+const GAME_VIEW_TOP_INSET = 40;
+// The nearest ancestor that scrolls vertically (Steam's page scroller), else undefined.
+function scrollParent(element, doc) {
+    const view = doc.defaultView;
+    for (let node = element.parentElement; node; node = node.parentElement) {
+        try {
+            const overflow = String(view?.getComputedStyle?.(node)?.overflowY ?? "");
+            if ((overflow === "auto" || overflow === "scroll" || overflow === "overlay") && node.scrollHeight > node.clientHeight)
+                return node;
+        }
+        catch { /* Next ancestor. */ }
+    }
+    return undefined;
+}
+// 3.3.15: one line for every document's Settings guard finding ("roots/controls/hidden/how"): the one with the most
+// rows hidden (then the most controls), as "<roots> page(s), <controls> control(s), <hidden> updater row(s) hidden; page by
+// class map|route". Stable while nothing changes, so the note is written once per change.
+function settingsGuardSummary(seen) {
+    const parsed = seen.map(item => item.split("/")).filter(parts => parts.length === 4).map(([roots, controls, hidden, how]) => ({ roots: Number(roots) || 0, controls: Number(controls) || 0, hidden: Number(hidden) || 0, how }));
+    if (!parsed.length)
+        return "";
+    parsed.sort((a, b) => b.hidden - a.hidden || b.controls - a.controls || b.roots - a.roots);
+    const top = parsed[0];
+    return `${top.roots} page(s), ${top.controls} control(s), ${top.hidden} updater row(s) hidden; page by ${top.how === "map" ? "class map" : "route"}`;
+}
+// 3.3.15 (Library review L7): the left edge of the Library's first tiles (the smallest left of the boxes given, which are
+// drawn 16% smaller inside their slots), whole pixels; undefined when none is on screen.
+// 3.3.15 (B1, TV: after RB wrapped from TabMaster's tabs to Steam's All Games, the tab row was pushed off screen and the
+// footer's hints collapsed into a column): the first tiles read on All Games sat off screen (-220 px, Steam's tab slide)
+// and the next one at 595 px, which became the edge of the hints and the tab row. Only a tile wholly on screen counts,
+// and an edge past LIBRARY_EDGE_MAX_SHARE of the screen is no Library's left edge: Home's inset then stands.
+const LIBRARY_EDGE_MAX_SHARE = 0.15;
+function libraryEdge(rects, viewportWidth = 0) {
+    const onScreen = (rect) => rect.left >= 0 && (!(viewportWidth > 0) || rect.left + rect.width <= viewportWidth);
+    const lefts = rects.filter(rect => rect && rect.width > 0 && rect.height > 0 && Number.isFinite(rect.left) && onScreen(rect)).map(rect => rect.left);
+    if (!lefts.length)
+        return undefined;
+    const edge = Math.round(Math.min(...lefts));
+    return viewportWidth > 0 && edge > viewportWidth * LIBRARY_EDGE_MAX_SHARE ? undefined : edge;
+}
+// 3.3.15: how many of a Steam game page's elements Core reads for its palette marks per pass (new ones only).
+const GAME_PALETTE_PER_PASS = 300;
+// 3.3.15: the Steam pages without a class map that the palette reader repaints by their route (coreChromeState.ts routePage).
+const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge"]);
+// 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
+const HOME_BACKED_AFTER_PX = 4;
+function headerState(hidden, backed) {
+    return hidden ? "hidden" : backed ? "backed" : "";
+}
+function smoothScroll(scroller, top) {
+    const target = Math.max(0, Math.round(top));
+    try {
+        if (typeof scroller.scrollTo === "function") {
+            scroller.scrollTo({ top: target, behavior: "smooth" });
+            return;
+        }
+    }
+    catch { /* Plain set below. */ }
+    scroller.scrollTop = target;
+}
+// 3.3.14: whether an element still matches its host's selector (a surface whose element lost the class that made it a
+// host, like the footer without Opaque on a game page, is released with its canvas). A selector this engine cannot
+// read keeps the surface (as before).
+function stillHost(element, selector) {
+    try {
+        return typeof element?.matches !== "function" || !selector || element.matches(selector) === true;
+    }
+    catch {
+        return true;
+    }
+}
+// 3.3.14 (TV: on Home's Consoles page and in Quick Access > Core the page could not be scrolled all the way back up):
+// Steam scrolls the focused element into view itself, after Core's smooth scroll started, and any later scroll call
+// cancels a smooth scroll halfway. Core's scroll is checked again after Steam's (SETTLE_MS) and finished at once when
+// it was cut short, as long as `still()` says the intent holds (focus is still where it was sent).
+const SETTLE_MS = [450, 900];
+function settleScroll(scroller, top, still, timer = (run, ms) => setTimeout(run, ms)) {
+    const target = () => Math.max(0, Math.round(typeof top === "function" ? top() : top));
+    for (const ms of SETTLE_MS) {
+        timer(() => {
+            try {
+                if (!still())
+                    return;
+                const want = target();
+                if (Math.abs(Number(scroller.scrollTop) - want) > 2)
+                    scroller.scrollTop = want;
+            }
+            catch { /* Left where it is. */ }
+        }, ms);
+    }
+}
+// 3.3.14: in Core's own scroll areas (Quick Access > Core, Core's collection page, Home's screen two) the first focusable
+// element reveals the top of its scroller and the last one the bottom: Steam only scrolls a focused element into view,
+// so a section title above the first row (or a note below the last) could never be reached again. "first" / "last" /
+// "" for the index of the focused element among the scroller's focusable elements.
+const CORE_SCROLL_AREAS = ".ph-controls,[data-core-collection],[data-core-home-two]";
+// The focusable elements on screen inside `root` that hold no other one (a Panel holding rows is not a row), in document
+// order: what the controller can land on.
+function leafFocusables(root, max = 400) {
+    let all = [];
+    try {
+        all = Array.from(root.querySelectorAll(".Focusable,button,[tabindex]")).slice(0, max);
+    }
+    catch {
+        return [];
+    }
+    const shown = all.filter(node => { try {
+        const r = node.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+    }
+    catch {
+        return false;
+    } });
+    return shown.filter(node => !shown.some(other => other !== node && node.contains?.(other)));
+}
+function scrollEdge(index, count) {
+    if (count < 1 || index < 0 || index >= count)
+        return "";
+    if (index === 0)
+        return "first";
+    return index === count - 1 ? "last" : "";
+}
+// A panel candidate wider than this share of the screen is a full-screen wrapper, never the panel (3.3.9: 0.7, so
+// Quick Access's own 855 px window on a 1348 px screen counts).
+const PANEL_SHARE = 0.7;
+function createCoreUi(deps) {
+    let sheet, builds = 0, field;
+    const logged = new Set();
+    const styles = new Map();
+    const surfaces = new Map();
+    let loop, last, timer, disposed = false;
+    let unpin, pinTries = 0;
+    const orbs = new Set();
+    // Every inline style Core UI writes on Steam's elements (full height, the logo band), undone on off.
+    const edits = new InlineEdits();
+    const fullHeight = createFullHeight(edits);
+    const chromes = new Set();
+    const observers = new Map();
+    let lastDom = {};
+    const focusWatch = new Map();
+    // 3.3.10: per document, the scroll listener and the page scroller it last saw (the top bar hides past screen one).
+    const scrollWatch = new Map();
+    // 3.3.10: per document, Quick Access's flipped rail (coreQamRail.ts) and Home's screen jumps.
+    const railWatch = new Map();
+    const homeWatch = new Map();
+    const diagnostics = { surfaces: 0, shown: 0, state: "idle", frames: 0, full: {}, restyled: 0, hosts: {} };
+    function orbState() {
+        try {
+            return deps.orb?.state() ?? "hidden";
+        }
+        catch {
+            return "hidden";
+        }
+    }
+    function updateOrbs() {
+        const state = orbState();
+        for (const orb of [...orbs]) {
+            if (!orb.isConnected) {
+                orbs.delete(orb);
+                continue;
+            }
+            if (orb.getAttribute("data-state") !== state)
+                orb.setAttribute("data-state", state);
+        }
+    }
+    // The orb sits right after Steam's clock; put back if Steam re-renders the top bar.
+    function placeOrb(doc, clockSelector) {
+        if (!deps.orb || !clockSelector)
+            return;
+        let clock = null;
+        try {
+            clock = doc.querySelector(clockSelector);
+        }
+        catch {
+            clock = null;
+        }
+        let orb = doc.getElementById(CORE_UI_ORB_ID);
+        if (!clock?.parentElement) {
+            if (orb) {
+                orb.remove();
+                orbs.delete(orb);
+            }
+            return;
+        }
+        if (!orb) {
+            orb = doc.createElement("span");
+            orb.id = CORE_UI_ORB_ID;
+            orb.setAttribute("aria-hidden", "true");
+        }
+        if (orb.parentElement !== clock.parentElement || clock.nextSibling !== orb)
+            clock.parentElement.insertBefore(orb, clock.nextSibling ?? null);
+        orbs.add(orb);
+    }
+    const unsubscribeOrb = deps.orb?.subscribe?.(() => { if (!disposed && deps.setting.get())
+        updateOrbs(); }) ?? (() => { });
+    function logOnce(key, message) {
+        if (logged.has(key))
+            return;
+        logged.add(key);
+        try {
+            deps.log(message);
+        }
+        catch { /* Logging is best effort. */ }
+    }
+    function stylesheet() {
+        // Steam builds some class maps late, and Decky 4 fills its scope lists after start: rebuild until every
+        // rule applies or MAX_BUILDS tries have passed, then keep what was found.
+        if (sheet && (sheet.skipped.length === 0 || builds >= MAX_BUILDS))
+            return sheet;
+        builds++;
+        let next;
+        try {
+            const found = findCoreUiMapsDetailed(deps.ui);
+            next = buildCoreUiCss(found.maps, { mark: deps.mark ?? deps.wordmark });
+            next.routes = found.routes;
+            next.candidates = found.candidates;
+            next.ambiguous = found.ambiguous;
+        }
+        catch {
+            next = undefined;
+        }
+        if (next && (!sheet || next.applied.length >= sheet.applied.length))
+            sheet = next;
+        if (sheet && (sheet.skipped.length === 0 || builds >= MAX_BUILDS)) {
+            // 3.3.15 (Home review F5): every key of the top bar's class map, once per build (the TV check for which key is
+            // Steam's battery and network indicator); what each matched on screen is noted per pass (noteTopBar).
+            try {
+                coreNote("header-keys", `[Core] top bar class keys: ${Object.keys(sheet.maps?.header ?? {}).sort().join(", ") || "none"}`);
+            }
+            catch { /* Diagnostics only. */ }
+            for (const id of sheet.skipped)
+                logOnce(`skip:${id}`, `[Core UI] ${id}: Steam class map not found on this client; that part keeps Steam's look`);
+            // 3.3.10: two modules matched one signature (the Steam menu matched the in-game menu's module first).
+            for (const [map, seen] of Object.entries(sheet.ambiguous ?? {})) {
+                if (seen)
+                    logOnce(`ambiguous:${map}`, `[Core UI] class map ${map}: ${seen.matches} modules match; ${seen.merged > 1 ? `${seen.merged} equal copies merged` : seen.switched ? "took the one with" : "kept the first, with"} ${seen.chosen.join(", ") || "no unique key"}`);
+            }
+            for (const [map, candidate] of Object.entries(sheet.candidates ?? {})) {
+                if (candidate)
+                    logOnce(`map:${map}`, `[Core UI] class map ${map} not found; closest module (${Math.round(candidate.score * 100)}%) lacks ${candidate.missing.join(", ")}`);
+            }
+        }
+        return sheet;
+    }
+    // 3.3.15 (Home review F5, P10): what the top bar's battery and network rules resolve to on this document, and the
+    // avatar pip's state. Re-checked on every pass, noted only when the text changes (coreNotes.ts), so a Steam restart
+    // (new documents, a rebuilt top bar) is noted again.
+    function noteTopBar(doc, maps) {
+        if (!maps)
+            return;
+        try {
+            const view = doc.defaultView;
+            const online = view?.navigator?.onLine === true;
+            if (online !== doc.documentElement.hasAttribute(CORE_NET_OK_ATTRIBUTE))
+                doc.documentElement.toggleAttribute(CORE_NET_OK_ATTRIBUTE, online);
+            const battery = headerBatteryParts(maps);
+            if (!battery || !doc.querySelector(battery.header))
+                return;
+            const has = (list) => { for (const sel of list) {
+                try {
+                    if (doc.querySelector(sel))
+                        return true;
+                }
+                catch { /* Next. */ }
+            } return false; };
+            const network = headerNetworkCss(maps);
+            const pip = (() => { try {
+                return avatarBatteryReport?.();
+            }
+            catch {
+                return undefined;
+            } })();
+            coreNote("header-battery", `[Core] top bar: battery keys ${battery.keys.join(", ")} = ${battery.selectors.join(" ")}; Steam's indicator ${has(headerButtonSelector(battery.header, battery.selectors)) ? "found (hidden)" : "not found"}; ` +
+                `network keys ${network ? `${network.keys.join(", ")}${network.problems.length ? ` (problem keys ${network.problems.join(", ")})` : ""}` : "none (the icon stays)"}, online ${online}; ` +
+                `pip ${pip ? `${pip.registered ? "battery messages registered" : "no battery messages"}, source ${pip.source}, ${pip.levels} level(s)${pip.low ? ", low" : ""}${pip.firstKeys.length ? `, first message keys ${pip.firstKeys.join(", ")}` : ""}` : "unknown"}`);
+        }
+        catch { /* Diagnostics only. */ }
+    }
+    // 3.3.15 (Library review L7, L4/LP5): while the Library shows, its first tiles' left edge becomes the page's edge
+    // (--core-edge: the footer's hints and the tab row start there) and the element scrolling its grid is marked, so its
+    // bottom padding keeps the last row clear of the hints. Elsewhere both are removed (Home keeps its own inset).
+    const libraryScrollers = new Set();
+    function markLibrary(doc, dom, route) {
+        try {
+            markLibraryIn(doc, dom, route);
+        }
+        catch { /* Steam's edges and padding stay. */ }
+    }
+    function markLibraryIn(doc, dom, route) {
+        const root = doc.documentElement;
+        if (!root?.style)
+            return;
+        let tiles = [];
+        try {
+            tiles = route === "library" && dom.library && dom.capsule ? Array.from(doc.querySelectorAll(`${dom.library} ${dom.capsule}`)).slice(0, 8) : [];
+        }
+        catch {
+            tiles = [];
+        }
+        const edge = libraryEdge(tiles.map(tile => { try {
+            return tile.getBoundingClientRect();
+        }
+        catch {
+            return undefined;
+        } }), Number(doc.defaultView?.innerWidth) || 0);
+        if (edge !== undefined) {
+            if (root.style.getPropertyValue(CORE_EDGE_VAR) !== `${edge}px`)
+                root.style.setProperty(CORE_EDGE_VAR, `${edge}px`);
+        }
+        else if (root.style.getPropertyValue(CORE_EDGE_VAR))
+            root.style.removeProperty(CORE_EDGE_VAR);
+        const scroller = tiles.length ? scrollParent(tiles[0], doc) : undefined;
+        for (const old of [...libraryScrollers])
+            if (old !== scroller && old.ownerDocument === doc) {
+                try {
+                    old.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE);
+                }
+                catch { }
+                libraryScrollers.delete(old);
+            }
+        if (scroller && !scroller.hasAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE)) {
+            try {
+                scroller.setAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE, "");
+                libraryScrollers.add(scroller);
+            }
+            catch { /* Steam's padding stays. */ }
+        }
+    }
+    // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
+    // screen two of a Steam game page (never The Collector's ROM page), at most GAME_PALETTE_PER_PASS elements read a pass.
+    // 3.3.15 (items 2 and 3 of the game pages photos): read from the app page's container, not only its tabbed page, so
+    // Steam's floating "Scroll to top" pill (outside the tabs' content) is read too; the tab row and the play bar are
+    // never read (Core draws both; the open tab's white is Core's).
+    function markGamePage(doc, dom, route) {
+        if (route !== "library" || !dom.appContainer || !dom.tabbedPage)
+            return;
+        const skip = [dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined;
+        try {
+            for (const page of Array.from(doc.querySelectorAll(dom.appContainer)).slice(0, 2)) {
+                if (!page.querySelector?.(dom.tabbedPage))
+                    continue;
+                if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page, .romm-game-view"))
+                    continue;
+                markGamePalette(page, doc.defaultView, GAME_PALETTE_PER_PASS, skip);
+            }
+        }
+        catch { /* Steam's colours stay. */ }
+    }
+    // 3.3.15 (rest-of-pages review M3, M4): Steam's Media page has no class map Core reads; its tiles' own colours (grey
+    // frames, the cyan REC badge and duration) are read like a game page's sections (markGamePalette) while the page is
+    // Media (data-core-page="media"): frames gunmetal, the badge crimson, the duration steel. The top bar and the footer
+    // are never read.
+    // 3.3.15 (in-game review I4, I5, I9): Guides, Achievements and the account page are read the same way (Steam's panels
+    // gunmetal, its blue fills crimson, switches' blue rails crimson, its greys hint grey, rounded corners square).
+    function markMediaPage(doc, dom) {
+        if (!READER_PAGES.has(String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE))))
+            return;
+        try {
+            const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+            // 3.3.17 (K5): a Media tile's glow and badge appear with its focus, after it was read: read it again then.
+            if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "media")
+                rereadFocused(root);
+            markGamePalette(root, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.header, dom.footer].filter(Boolean).join(",") || undefined);
+        }
+        catch { /* Steam's colours stay. */ }
+    }
+    // 3.3.15 (QAM review Q1, calibrated): Quick Access is already Core's palette where Core styles it (the snapshots:
+    // rgb(26, 29, 33) on its content); what is left is Steam's or a plugin's own default (a dark rgb(14, 20, 27) box, white
+    // 10% rules, blue fills). Those are read like a game page's sections and repainted; Core's own colours are skipped by
+    // the reader (CORE_FILLS), the rail and the title are never read.
+    function markQuickAccess(doc, dom) {
+        if (!dom.qamMenu)
+            return;
+        try {
+            const menu = doc.querySelector(dom.qamMenu);
+            if (menu) {
+                markGamePalette(menu, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false });
+                hideUnsupportedNotice(menu);
+            }
+        }
+        catch { /* Steam's colours stay. */ }
+    }
+    // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
+    function markDownloadsIdle(doc, dom) {
+        if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page))
+            return;
+        try {
+            syncDownloadsLine(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en")));
+        }
+        catch { /* Steam's page as it is. */ }
+    }
+    // Settings guard notes: the largest finding of this pass (pages/controls/hidden rows), noted only when it changes.
+    function noteSettingsGuard(seen) {
+        if (!seen.length)
+            return;
+        const best = settingsGuardSummary(seen);
+        if (best)
+            coreNote("settings-guard", `[Core] Settings guard: ${best}`);
+    }
+    function reduced(doc) {
+        try {
+            return doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+        }
+        catch {
+            return false;
+        }
+    }
+    function shown(surface) {
+        try {
+            const { element, doc } = surface;
+            if (!element.isConnected || doc.visibilityState === "hidden")
+                return false;
+            const rect = element.getBoundingClientRect();
+            const view = doc.defaultView;
+            const width = view?.innerWidth ?? Infinity, height = view?.innerHeight ?? Infinity;
+            if (!(rect.width > 0 && rect.height > 0) || rect.right <= 0 || rect.bottom <= 0 || rect.left >= width || rect.top >= height)
+                return false;
+            if (rect.width * rect.height < surface.host.minArea)
+                return false;
+            // A closed Steam menu can stay in place with an ancestor hidden or faded out: Chromium's checkVisibility sees
+            // through ancestors (display, visibility, opacity), getComputedStyle only sees the element.
+            const check = element.checkVisibility;
+            if (typeof check === "function" && check.call(element, { checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true }) === false)
+                return false;
+            const style = view?.getComputedStyle?.(element);
+            if (style && (style.visibility === "hidden" || style.display === "none" || String(style.opacity ?? "1") === "0"))
+                return false;
+            // 3.3.8: a plugin's page counts only while its plugin paints it (CORE-UI.md, "Hosts from other plugins": the
+            // plugin paints its own page black). A page left behind after its plugin's stylesheet went is not a surface.
+            if (surface.host.source === "plugin" && style && transparent(style.backgroundColor))
+                return false;
+            return true;
+        }
+        catch {
+            return false;
+        }
+    }
+    function transparent(colour) {
+        if (typeof colour !== "string" || !colour)
+            return false;
+        const value = colour.replace(/\s+/g, "").toLowerCase();
+        return value === "transparent" || /^rgba\(\d+,\d+,\d+,0(\.0*)?\)$/.test(value);
+    }
+    // 3.3.8 (TV: a black, starry band stayed over every page after a ROM page closed): a canvas is visible only while
+    // its surface is on screen (data-core-ui-live; without it the stylesheet hides the canvas), and its host is always its
+    // containing block, so a canvas can never outlive or reach outside the element it belongs to.
+    function setLive(surface, live) {
+        try {
+            if (live) {
+                if (surface.canvas.getAttribute(CORE_UI_LIVE_ATTRIBUTE) !== "1")
+                    surface.canvas.setAttribute(CORE_UI_LIVE_ATTRIBUTE, "1");
+            }
+            else if (surface.canvas.getAttribute(CORE_UI_LIVE_ATTRIBUTE) !== null)
+                surface.canvas.removeAttribute(CORE_UI_LIVE_ATTRIBUTE);
+        }
+        catch { /* Gone with its window. */ }
+    }
+    function containingBlock(surface) {
+        try {
+            if (surface.doc.defaultView?.getComputedStyle?.(surface.element).position === "static") {
+                if (surface.position === undefined)
+                    surface.position = surface.element.style.position;
+                surface.element.style.position = "relative";
+            }
+        }
+        catch { /* Left as it is. */ }
+    }
+    // Every surface whose element left the page, or whose canvas left its element, is released; every Starfield canvas
+    // that belongs to no live surface is removed; a surface off screen has its canvas hidden.
+    function sweep(docs) {
+        for (const surface of [...surfaces.values()]) {
+            // 3.3.14 (TV: stars took over the bottom of the screen): an element that no longer matches its host's selector
+            // (Steam drops the footer's Opaque class on game pages) is no longer that surface; its canvas goes with it.
+            if (!surface.element.isConnected || surface.canvas.parentElement !== surface.element || (docs && !docs.includes(surface.doc))
+                || !stillHost(surface.element, surface.host.selector)) {
+                release(surface);
+                continue;
+            }
+            if (!shown(surface)) {
+                setLive(surface, false);
+                surface.still = false;
+            }
+        }
+        const known = new Set([...surfaces.values()].map(surface => surface.canvas));
+        for (const doc of docs ?? [...new Set([...surfaces.values()].map(surface => surface.doc))]) {
+            let stray = [];
+            try {
+                stray = Array.from(doc.querySelectorAll(`[${CORE_UI_STARS_ATTRIBUTE}]`));
+            }
+            catch {
+                stray = [];
+            }
+            for (const canvas of stray)
+                if (String(canvas.tagName).toLowerCase() === "canvas" && !known.has(canvas)) {
+                    try {
+                        canvas.remove();
+                    }
+                    catch { /* Gone already. */ }
+                }
+        }
+    }
+    // 3.3.9 (TV: "pressing down from the play bar must jump fully to screen two, the tab row at the top"): when focus
+    // moves from the play bar into the rest of a game page, the page scrolls so screen two starts at the top (its tab row
+    // when there is one); back up into the play bar, it scrolls to screen one. The Collector does the same on a ROM page,
+    // so a ROM page is left to it.
+    function watchGameView(doc, dom) {
+        if (focusWatch.has(doc) || !dom.playSection || !dom.appContainer)
+            return;
+        let inBar = false;
+        const handler = (event) => {
+            try {
+                const target = event?.target;
+                const page = target?.closest?.(dom.appContainer);
+                if (!page || page.querySelector(".romm-core-page")) {
+                    inBar = false;
+                    return;
+                }
+                const bar = page.querySelector(dom.playSection);
+                const nowInBar = !!bar && (bar === target || bar.contains(target));
+                if (nowInBar === inBar)
+                    return;
+                inBar = nowInBar;
+                const scroller = scrollParent(page, doc);
+                if (!scroller)
+                    return;
+                if (nowInBar) {
+                    smoothScroll(scroller, 0);
+                    return;
+                }
+                const anchor = (dom.tabRow ? page.querySelector(dom.tabRow) : null) ?? bar?.nextElementSibling ?? null;
+                if (!anchor)
+                    return;
+                const offset = anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+                smoothScroll(scroller, scroller.scrollTop + offset - GAME_VIEW_TOP_INSET);
+            }
+            catch { /* Steam's own scrolling stands. */ }
+        };
+        try {
+            doc.addEventListener("focusin", handler, true);
+            focusWatch.set(doc, handler);
+        }
+        catch { /* Steam's own scrolling stands. */ }
+    }
+    // 3.3.10 (TV: the clock, weather and search sat over Home's tiles): the top bar slides out once the page under it has
+    // scrolled past its first screen, and comes back near the top. A page scroller is an element that scrolls vertically
+    // and is at least 60% of the window tall (a shelf or carousel scrolling sideways never counts). Checked on every
+    // scroll (one capture listener per document) and on every sync, so a route change that removes the scroller brings
+    // the bar back.
+    function pageScroller(element, doc) {
+        try {
+            const height = Number(doc.defaultView?.innerHeight) || 0;
+            return !!element && element.nodeType === 1 && element.clientHeight >= height * 0.6 && element.scrollHeight > element.clientHeight + 1;
+        }
+        catch {
+            return false;
+        }
+    }
+    // 3.3.15 (Home review P1): "hidden", "backed" (a black band fading down behind the bar, while Home's page is scrolled:
+    // the scrolled-up row and the tiles no longer show under the clock), or nothing.
+    function applyHeader(doc, dom, hidden, backed = false) {
+        if (!dom.header)
+            return;
+        let found = [];
+        try {
+            found = Array.from(doc.querySelectorAll(dom.header)).slice(0, 4);
+        }
+        catch {
+            found = [];
+        }
+        const state = headerState(hidden, backed);
+        for (const element of found) {
+            try {
+                if (state) {
+                    if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== state)
+                        element.setAttribute(CORE_UI_HEADER_ATTRIBUTE, state);
+                }
+                else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null)
+                    element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
+                chromes.add(element);
+            }
+            catch { /* The bar stays as it is. */ }
+        }
+    }
+    function headerHeight(doc, dom) {
+        try {
+            const bar = dom.header ? doc.querySelector(dom.header) : null;
+            return bar ? Math.round(bar.getBoundingClientRect().height) || 0 : 0;
+        }
+        catch {
+            return 0;
+        }
+    }
+    function updateHeader(doc, dom, scroller) {
+        const watch = scrollWatch.get(doc);
+        if (!watch)
+            return;
+        if (scroller)
+            watch.scroller = scroller;
+        let hidden = false;
+        const current = watch.scroller;
+        if (current && current.isConnected !== false && pageScroller(current, doc)) {
+            hidden = headerHidden(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
+        }
+        else
+            watch.scroller = undefined;
+        watch.hidden = hidden;
+        applyHeader(doc, dom, hidden, !hidden && homeScrolled(doc, watch));
+    }
+    // Whether Home's page (screen one: data-core-home-one, either Home page) has moved down from its top.
+    function homeScrolled(doc, watch) {
+        try {
+            const one = doc.querySelector("[data-core-home-one]");
+            if (!one) {
+                watch.home = undefined;
+                return false;
+            }
+            if (!watch.home || !watch.home.isConnected || !watch.home.contains(one))
+                watch.home = scrollParent(one, doc);
+            return Number(watch.home?.scrollTop) > HOME_BACKED_AFTER_PX;
+        }
+        catch {
+            return false;
+        }
+    }
+    function watchScroll(doc, dom) {
+        if (!dom.header)
+            return;
+        if (scrollWatch.has(doc)) {
+            updateHeader(doc, dom);
+            return;
+        }
+        const handler = (event) => {
+            try {
+                const target = event?.target;
+                // 3.3.15: Home's own scroller may be shorter than a page scroller; any scroll re-checks the backing.
+                updateHeader(doc, sheet?.dom ?? dom, pageScroller(target, doc) ? target : undefined);
+            }
+            catch { /* The bar stays as it is. */ }
+        };
+        try {
+            doc.addEventListener("scroll", handler, true);
+            scrollWatch.set(doc, { handler, hidden: false });
+        }
+        catch { /* The bar stays visible. */ }
+    }
+    // 3.3.10 (the approved board): Home's pages are two screens each, like the game view. Focus moving from screen one
+    // (Core's row, data-core-home-one) to anything below it scrolls the page so screen two starts at the top (Home's tab
+    // row, or the Consoles page's games); back into screen one, the page scrolls to its top.
+    // 3.3.10 (approved addition): on screen two, B, or up from its top row (Home's tab row; the Consoles page's games),
+    // goes straight back to screen one: focus returns to the tile it left, and the same scroll brings screen one back.
+    // On screen one B stays Steam's.
+    function screenTwoOf(target, dom) {
+        const consoles = target.closest("[data-core-home-two]");
+        if (consoles)
+            return { two: consoles, topRow: !!target.closest(".core-two-row") };
+        const tabbed = dom.tabbedPage ? target.closest(dom.tabbedPage) : null;
+        if (!tabbed || !tabbed.querySelector("[data-core-home-tab]"))
+            return { two: null, topRow: false };
+        return { two: tabbed, topRow: !!(dom.tabRow && target.closest(dom.tabRow)) };
+    }
+    function watchHomeScreens(doc, dom) {
+        if (homeWatch.has(doc))
+            return;
+        let inOne = true;
+        let lastTile = null;
+        const back = (event) => {
+            try {
+                const target = (doc.activeElement ?? event?.target);
+                const one = doc.querySelector("[data-core-home-one]");
+                if (!one || !target || typeof target.closest !== "function" || one.contains(target))
+                    return;
+                const where = screenTwoOf(target, sheet?.dom ?? dom);
+                if (!backToScreenOne(event?.detail?.button, { inTwo: !!where.two, inTopRow: where.topRow }))
+                    return;
+                const tile = (lastTile && lastTile.isConnected && one.contains(lastTile) ? lastTile : one.querySelector(".core-tile"));
+                if (!tile?.focus)
+                    return;
+                event.preventDefault?.();
+                event.stopPropagation?.();
+                tile.focus();
+            }
+            catch { /* Steam's own navigation stands. */ }
+        };
+        const handler = (event) => {
+            try {
+                const target = event?.target;
+                const one = doc.querySelector("[data-core-home-one]");
+                if (!one || !target || typeof target.closest !== "function")
+                    return;
+                const nowInOne = one.contains(target);
+                if (nowInOne && target.closest(".core-tile"))
+                    lastTile = target.closest(".core-tile");
+                if (nowInOne === inOne)
+                    return;
+                const scroller = scrollParent(one, doc);
+                if (!scroller) {
+                    inOne = nowInOne;
+                    return;
+                }
+                // 3.3.14: each scroll is settled after Steam's own scroll-into-view (settleScroll), so it is never left halfway.
+                const timer = (run, ms) => doc.defaultView?.setTimeout?.(run, ms);
+                if (nowInOne) {
+                    inOne = true;
+                    smoothScroll(scroller, 0);
+                    settleScroll(scroller, 0, () => inOne && one.isConnected && one.contains(doc.activeElement), timer);
+                    return;
+                }
+                const two = screenTwoOf(target, dom).two;
+                if (!two || !scroller.contains(two)) {
+                    inOne = nowInOne;
+                    return;
+                }
+                inOne = false;
+                const offset = two.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+                const goal = scroller.scrollTop + offset;
+                smoothScroll(scroller, goal);
+                settleScroll(scroller, goal, () => !inOne && two.isConnected && two.contains(doc.activeElement), timer);
+            }
+            catch { /* Steam's own scrolling stands. */ }
+        };
+        try {
+            doc.addEventListener("focusin", handler, true);
+            doc.addEventListener("vgp_onbuttondown", back, true);
+            homeWatch.set(doc, () => { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", back, true); });
+        }
+        catch { /* Steam's own scrolling stands. */ }
+    }
+    // 3.3.14: Core's own scroll areas reach their top and bottom again (CORE_SCROLL_AREAS, scrollEdge, settleScroll).
+    const edgeWatch = new Map();
+    function watchScrollEdges(doc) {
+        if (edgeWatch.has(doc))
+            return;
+        const handler = (event) => {
+            try {
+                const target = event?.target;
+                const area = target?.closest?.(CORE_SCROLL_AREAS);
+                if (!area)
+                    return;
+                const scroller = scrollParent(target, doc);
+                if (!scroller || !scroller.contains(area) && !area.contains(scroller))
+                    return;
+                const items = leafFocusables(scroller);
+                const index = items.findIndex(node => node === target || node.contains(target));
+                const edge = scrollEdge(index, items.length);
+                if (!edge)
+                    return;
+                const goal = () => edge === "first" ? 0 : Math.max(0, Number(scroller.scrollHeight) - Number(scroller.clientHeight));
+                settleScroll(scroller, goal, () => doc.activeElement === target || target.contains?.(doc.activeElement), (run, ms) => doc.defaultView?.setTimeout?.(run, ms));
+            }
+            catch { /* Steam's own scrolling stands. */ }
+        };
+        try {
+            doc.addEventListener("focusin", handler, true);
+            edgeWatch.set(doc, () => doc.removeEventListener("focusin", handler, true));
+        }
+        catch {
+            edgeWatch.set(doc, () => { });
+        }
+    }
+    // 3.3.13 (item 26): wrap-around up / down on Quick Access's rail and in the Steam menu (coreQamRail.ts, installWrapNav).
+    const wrapWatch = new Map();
+    function watchWrap(doc) {
+        if (wrapWatch.has(doc))
+            return;
+        try {
+            wrapWatch.set(doc, installWrapNav(doc, () => {
+                const dom = sheet?.dom ?? {};
+                return [{ list: dom.qamRail, item: dom.qamTab }, { list: dom.menu, item: dom.menuItem }];
+            }));
+        }
+        catch {
+            wrapWatch.set(doc, () => { });
+        }
+    }
+    function watchQamRail(doc) {
+        if (railWatch.has(doc))
+            return;
+        try {
+            railWatch.set(doc, installQamRail(doc, () => {
+                const dom = sheet?.dom ?? {};
+                return { menu: dom.qamMenu, rail: dom.qamRail, tab: dom.qamTab, selected: dom.qamTabSelected };
+            }));
+        }
+        catch {
+            railWatch.set(doc, () => { });
+        }
+    }
+    // 3.3.11: the Quick Access Menu takes the width of the part of its window that is on screen, so the rail (the
+    // reversed row's last item) sits at the visible right edge (coreQamRail.ts, measureQamVisible).
+    const qamSized = new Set();
+    let qamWidenTried = new WeakSet();
+    function sizeQam(docs, dom) {
+        if (!dom.qamMenu)
+            return;
+        const menus = [];
+        for (const doc of docs) {
+            try {
+                for (const element of Array.from(doc.querySelectorAll(dom.qamMenu)).slice(0, 2))
+                    menus.push({ doc, element });
+            }
+            catch { /* Next document. */ }
+        }
+        let placeholderLeft, hostWidth, hostHeight;
+        if (dom.qamPlaceholder) {
+            for (const doc of docs) {
+                if (menus.some(menu => menu.doc === doc))
+                    continue;
+                try {
+                    const width = Number(doc.defaultView?.innerWidth) || 0;
+                    const holder = doc.querySelector(dom.qamPlaceholder);
+                    // 3.3.13: Quick Access a little wider (coreQamRail.ts, widenQamPlaceholder); a failed attempt is not retried.
+                    if (holder && !qamWidenTried.has(holder)) {
+                        qamWidenTried.add(holder);
+                        try {
+                            widenQamPlaceholder(holder, edits);
+                        }
+                        catch { /* Steam's width. */ }
+                    }
+                    const rect = holder?.getBoundingClientRect();
+                    if (rect && rect.width > 0 && width > rect.left) {
+                        placeholderLeft = rect.left;
+                        hostWidth = width;
+                        hostHeight = Number(doc.defaultView?.innerHeight) || undefined;
+                        break;
+                    }
+                }
+                catch { /* Next document. */ }
+            }
+        }
+        for (const { doc, element } of menus) {
+            try {
+                const view = doc.defaultView;
+                const full = Number(view?.innerWidth) || 0;
+                const visible = qamVisibleOrDefault(measureQamVisible({ placeholderLeft, hostWidth, screenX: Number(view?.screenX), screenWidth: Number(view?.screen?.width), full }), full);
+                if (visible && visible < full) {
+                    if (element.style.getPropertyValue(CORE_QAM_VISIBLE_VAR) !== `${visible}px`)
+                        element.style.setProperty(CORE_QAM_VISIBLE_VAR, `${visible}px`);
+                    if (element.getAttribute(CORE_QAM_VISIBLE_ATTRIBUTE) !== "1")
+                        element.setAttribute(CORE_QAM_VISIBLE_ATTRIBUTE, "1");
+                    qamSized.add(element);
+                }
+                else
+                    unsizeQam(element);
+                // 3.3.11: a Quick Access window as tall as the main window (the placeholder no longer leaves the top bar's and
+                // the footer's room) gets a top safe area, so its first row is not where the clock sits.
+                const tall = !!hostHeight && (Number(view?.innerHeight) || 0) >= hostHeight - 2;
+                if (tall) {
+                    if (element.getAttribute(CORE_QAM_FULL_ATTRIBUTE) !== "1")
+                        element.setAttribute(CORE_QAM_FULL_ATTRIBUTE, "1");
+                    qamSized.add(element);
+                }
+                else if (element.hasAttribute?.(CORE_QAM_FULL_ATTRIBUTE))
+                    element.removeAttribute(CORE_QAM_FULL_ATTRIBUTE);
+            }
+            catch { /* Left as Steam lays it out. */ }
+        }
+    }
+    function unsizeQam(element) {
+        try {
+            element.removeAttribute(CORE_QAM_VISIBLE_ATTRIBUTE);
+            element.removeAttribute(CORE_QAM_FULL_ATTRIBUTE);
+            element.style.removeProperty(CORE_QAM_VISIBLE_VAR);
+        }
+        catch { }
+        qamSized.delete(element);
+    }
+    // Removals (a route change, a page closing) are swept at once instead of on the next one-second sync.
+    function observe(doc) {
+        if (observers.has(doc))
+            return;
+        const Observer = doc.defaultView?.MutationObserver;
+        if (typeof Observer !== "function" || !doc.body)
+            return;
+        try {
+            const observer = new Observer((records) => {
+                // 3.3.11: a context menu that just opened shows Core's names at once, not after the next sync.
+                if (lastDom.contextMenu && records.some(record => record?.addedNodes?.length))
+                    relabelContextMenus(doc, lastDom.contextMenu);
+                if (!surfaces.size)
+                    return;
+                if (records.some(record => record?.removedNodes?.length))
+                    sweep();
+            });
+            observer.observe(doc.body, { childList: true, subtree: true });
+            observers.set(doc, observer);
+        }
+        catch { /* The one-second sync still sweeps. */ }
+    }
+    // Where the canvas goes: at the surface's scroll position, and for the Steam menu and Quick Access from the
+    // screen's top edge to its bottom edge (the gaps Steam leaves for the top bar and the button hints, at most a
+    // quarter of the screen each). Only the canvas moves: the panel's own box, focus and scrolling are untouched.
+    // A plugin's page (viewport) scrolls inside Steam's page: its canvas covers exactly the part of the element on
+    // screen, so it never reaches outside the element (the hero art above it stays clear). Returns true when anything
+    // changed.
+    function place(surface) {
+        let top = 0, bottom = 0, scroll = 0, pageHeight = 0;
+        try {
+            scroll = Math.max(0, Math.round(surface.element.scrollTop || 0));
+            if (surface.host.viewport) {
+                const rect = surface.element.getBoundingClientRect(), height = surface.doc.defaultView?.innerHeight ?? 0;
+                // 3.3.9: a host with `below` starts its stars under that child (the game page's play bar over the art).
+                let floor = 0;
+                if (surface.host.below) {
+                    const child = surface.element.querySelector(surface.host.below);
+                    if (child)
+                        floor = Math.max(0, child.getBoundingClientRect().bottom);
+                }
+                const from = Math.max(0, rect.top, floor), to = Math.min(height, rect.bottom);
+                scroll += Math.max(0, Math.round(from - rect.top));
+                pageHeight = Math.max(0, Math.round(to - from));
+            }
+            else if (surface.host.page)
+                pageHeight = Math.max(0, Math.round(Math.min(surface.element.clientHeight || 0, surface.doc.defaultView?.innerHeight ?? 0)));
+            if (surface.host.fullHeight) {
+                const rect = surface.element.getBoundingClientRect(), height = surface.doc.defaultView?.innerHeight ?? 0;
+                if (height > 0 && rect.height > 0) {
+                    const limit = Math.round(height / 4);
+                    top = Math.max(0, Math.min(limit, Math.round(rect.top)));
+                    bottom = Math.max(0, Math.min(limit, Math.round(height - rect.bottom)));
+                }
+            }
+        }
+        catch {
+            top = bottom = scroll = 0;
+        }
+        if (top === surface.top && bottom === surface.bottom && scroll === surface.scroll && pageHeight === surface.pageHeight)
+            return false;
+        surface.top = top;
+        surface.bottom = bottom;
+        surface.scroll = scroll;
+        surface.pageHeight = pageHeight;
+        try {
+            const style = surface.canvas.style;
+            style.setProperty?.("--core-ui-extend-top", `${top}px`);
+            style.setProperty?.("--core-ui-extend-bottom", `${bottom}px`);
+            style.setProperty?.("--core-ui-scroll", `${scroll}px`);
+            if (surface.host.page)
+                style.setProperty?.("--core-ui-page-height", `${pageHeight}px`);
+        }
+        catch { /* The canvas keeps its last place. */ }
+        return true;
+    }
+    function paint(surface) {
+        place(surface);
+        setLive(surface, true);
+        const canvas = surface.canvas;
+        const width = Math.max(0, Math.round(surface.element.clientWidth));
+        const height = surface.host.page ? surface.pageHeight : Math.max(0, Math.round(surface.element.clientHeight)) + surface.top + surface.bottom;
+        if (canvas.width !== width)
+            canvas.width = width;
+        if (canvas.height !== height)
+            canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (context && field)
+            field.draw(context, width, height);
+    }
+    function frame(time) {
+        loop = undefined;
+        if (disposed || !deps.setting.get())
+            return;
+        const now = Number.isFinite(time) ? time : deps.now();
+        if (last !== undefined && now - last < 1000 / STARFIELD_FPS - 1) {
+            loop = deps.frame.request(frame);
+            return;
+        }
+        last = now;
+        let running = false;
+        try {
+            running = deps.running();
+        }
+        catch {
+            running = false;
+        }
+        let moving = false, advanced = false, visible = 0, view, still;
+        for (const surface of surfaces.values()) {
+            if (!shown(surface)) {
+                surface.still = false;
+                setLive(surface, false);
+                continue;
+            }
+            visible++;
+            const held = running ? "still-game" : reduced(surface.doc) ? "still-reduced" : undefined;
+            if (held) {
+                // Held still: one frame, then nothing until it moves again.
+                still = held;
+                if (!surface.still) {
+                    paint(surface);
+                    surface.still = true;
+                }
+                continue;
+            }
+            if (!advanced) {
+                field?.advanceTo(now);
+                advanced = true;
+            }
+            surface.still = false;
+            paint(surface);
+            moving = true;
+            view ?? (view = surface.doc.defaultView);
+        }
+        diagnostics.shown = visible;
+        diagnostics.surfaces = surfaces.size;
+        diagnostics.state = moving ? "moving" : still ?? "idle";
+        if (moving) {
+            diagnostics.frames++;
+            loop = deps.frame.request(frame, view);
+        }
+        else
+            last = undefined;
+    }
+    // The window to animate in: the first surface on screen (the Steam menu or Quick Access may be in a popup).
+    function activeView() {
+        for (const surface of surfaces.values())
+            if (shown(surface))
+                return surface.doc.defaultView;
+        return undefined;
+    }
+    function wake() {
+        if (loop === undefined && !disposed && surfaces.size)
+            loop = deps.frame.request(frame, activeView());
+    }
+    function release(surface) {
+        try {
+            fullHeight.release(surface.element);
+        }
+        catch { /* Already gone with its window. */ }
+        try {
+            surface.canvas.remove();
+        }
+        catch { /* Already gone with its window. */ }
+        try {
+            surface.canvas.removeAttribute(CORE_UI_LIVE_ATTRIBUTE);
+        }
+        catch { /* Already gone with its window. */ }
+        try {
+            surface.element.removeAttribute(CORE_UI_HOST_ATTRIBUTE);
+            if (surface.position !== undefined)
+                surface.element.style.position = surface.position;
+        }
+        catch { /* Already gone with its window. */ }
+        surfaces.delete(surface.element);
+    }
+    function attach(doc, hosts, screenWidth = 0) {
+        if (!hosts.length)
+            return;
+        const any = `[${CORE_UI_HOST_ATTRIBUTE}="1"]`;
+        // 3.3.9: measured against the screen (the widest Steam window), not the document: Quick Access and the Steam menu
+        // are windows of their own (855 and 240 px wide on the TV), and the panel fills its window.
+        const width = Math.max(Number(doc.defaultView?.innerWidth) || 0, screenWidth);
+        // 3.3.15 (in-game review I3): while a game runs, the Quick Access panel is Steam's Menu alone (qamOverlayCss).
+        let running = false;
+        try {
+            running = deps.running();
+        }
+        catch {
+            running = false;
+        }
+        const qamMenu = running ? hosts.find(host => host.id === "qam")?.selector : undefined;
+        // 3.3.15 (in-game I3): a game's overlay document never paints a page host (black with stars over the game).
+        let overlay = false;
+        try {
+            overlay = OVERLAY_TITLE.test(String(doc.title ?? ""));
+        }
+        catch {
+            overlay = false;
+        }
+        for (const host of hosts) {
+            let found = [];
+            try {
+                found = Array.from(doc.querySelectorAll(host.selector)).slice(0, 8);
+            }
+            catch {
+                found = [];
+            }
+            for (const element of found) {
+                // A host inside another host stays clear: the outer surface's stars show through it. Hosts are listed outer
+                // first, so an outer candidate is already marked when its inner ones are looked at. A panel candidate wider
+                // than 60% of the screen is a full-screen wrapper, never the panel: it stays clear too.
+                let nested = false;
+                // 3.3.12: a host that floats over pages (the power menu) is never nested.
+                try {
+                    nested = !host.alone && !!element.parentElement?.closest(any);
+                }
+                catch {
+                    nested = false;
+                }
+                if (!nested && host.panel && width > 0) {
+                    try {
+                        nested = element.getBoundingClientRect().width > width * PANEL_SHARE;
+                    }
+                    catch {
+                        nested = false;
+                    }
+                }
+                if (!nested && qamMenu && QAM_OVERLAY_HOSTS.includes(host.id)) {
+                    try {
+                        const menu = element.querySelector(qamMenu);
+                        nested = !!menu && isQamOverlayWrapper(element.getBoundingClientRect().width, menu.getBoundingClientRect().width);
+                    }
+                    catch {
+                        nested = false;
+                    }
+                }
+                if (nested) {
+                    const prior = surfaces.get(element);
+                    if (prior)
+                        release(prior);
+                    if (element.getAttribute(CORE_UI_HOST_ATTRIBUTE) !== "nested")
+                        element.setAttribute(CORE_UI_HOST_ATTRIBUTE, "nested");
+                    continue;
+                }
+                let surface = surfaces.get(element);
+                // 3.3.9: an element holding the host's exclusion (a ROM page The Collector draws) is not this host.
+                let excluded = false;
+                if (host.exclude) {
+                    try {
+                        excluded = !!element.querySelector(host.exclude);
+                    }
+                    catch {
+                        excluded = false;
+                    }
+                }
+                if (overlay && host.page)
+                    excluded = true;
+                if (excluded) {
+                    if (surface)
+                        release(surface);
+                    if (element.getAttribute(CORE_UI_HOST_ATTRIBUTE) !== null)
+                        element.removeAttribute(CORE_UI_HOST_ATTRIBUTE);
+                    continue;
+                }
+                if (surface && !surface.canvas.isConnected) {
+                    release(surface);
+                    surface = undefined;
+                }
+                if (!surface) {
+                    const canvas = doc.createElement("canvas");
+                    canvas.setAttribute(CORE_UI_STARS_ATTRIBUTE, host.id);
+                    canvas.setAttribute("aria-hidden", "true");
+                    element.insertBefore(canvas, element.firstChild);
+                    surface = { element, canvas, host, doc, still: false, top: -1, bottom: -1, scroll: -1, pageHeight: -1 };
+                    surfaces.set(element, surface);
+                }
+                // The canvas sits inside the surface: a surface left static becomes the containing block, checked on every
+                // pass (a plugin's stylesheet that made it relative can go while the element stays).
+                containingBlock(surface);
+                if (element.getAttribute(CORE_UI_HOST_ATTRIBUTE) !== "1")
+                    element.setAttribute(CORE_UI_HOST_ATTRIBUTE, "1");
+                const view = doc.defaultView;
+                if (view && host.fullHeight && shown(surface)) {
+                    // The panel itself from the top edge to the bottom one (coreFullHeight.ts); the canvas extension below is
+                    // the fallback when Steam does not let it stretch.
+                    let result = "hidden";
+                    try {
+                        result = fullHeight.apply(element, view);
+                    }
+                    catch {
+                        result = "failed";
+                    }
+                    diagnostics.full[host.id] = result;
+                }
+                if (view && host.panel && shown(surface)) {
+                    // Large opaque layers inside the panel (Decky's plugin panels, CSS Loader's grey area) go clear.
+                    try {
+                        clearOpaqueLayers(element, view);
+                    }
+                    catch { /* Left as Steam had it. */ }
+                }
+                // A held-still surface that moved or scrolled is painted again in its new place.
+                if (place(surface))
+                    surface.still = false;
+            }
+        }
+    }
+    // The top bar and the button-hint bar: pure black over a plain page, clear over game art.
+    function tagChrome(doc, dom) {
+        const view = doc.defaultView;
+        if (!view)
+            return;
+        for (const selector of [dom.header, dom.footer]) {
+            if (!selector)
+                continue;
+            let found = [];
+            try {
+                found = Array.from(doc.querySelectorAll(selector)).slice(0, 4);
+            }
+            catch {
+                found = [];
+            }
+            for (const element of found) {
+                let state;
+                try {
+                    state = chromeState(element, doc, view, CORE_UI_STARS_ATTRIBUTE);
+                }
+                catch {
+                    state = undefined;
+                }
+                if (!state)
+                    continue;
+                if (element.getAttribute(CORE_UI_CHROME_ATTRIBUTE) !== state)
+                    element.setAttribute(CORE_UI_CHROME_ATTRIBUTE, state);
+                chromes.add(element);
+            }
+        }
+    }
+    // The Steam menu's first row starts below the ring mark's band.
+    function reserveLogo(doc, dom) {
+        const view = doc.defaultView;
+        if (!view || !dom.menu)
+            return;
+        let menus = [];
+        try {
+            menus = Array.from(doc.querySelectorAll(dom.menu)).slice(0, 2);
+        }
+        catch {
+            menus = [];
+        }
+        for (const menu of menus) {
+            try {
+                keepBelowLogo(menu, dom.menuItem, CORE_MENU_LOGO_BAND, view, edits);
+            }
+            catch { /* Left as it is. */ }
+        }
+    }
+    // 3.3.13: Home's screen two tab names on the footer's hint line (coreChromeState.ts, homeCutFor). Measured only while
+    // screen one shows (the tab row in the lower part of the screen); written only when it changes.
+    function alignHomeTabs(doc, dom) {
+        try {
+            const one = doc.querySelector("[data-core-home-one]");
+            if (!one || !dom.footer || !dom.tabRow)
+                return;
+            const page = doc.querySelector("[data-core-home-tab]")?.closest(dom.tabbedPage || "[data-core-home-tab]");
+            const row = page?.querySelector(dom.tabRow);
+            const footer = doc.querySelector(dom.footer);
+            const height = Number(doc.defaultView?.innerHeight) || 0;
+            if (!row || !footer || !height)
+                return;
+            // 3.3.14: measured only with the page at its top. Mid-scroll the row passes the footer's line and the cut was
+            // changed under a moving page (screen one's height changing while Steam and Core scroll it).
+            const scroller = scrollParent(one, doc);
+            if (scroller && Number(scroller.scrollTop) > 1)
+                return;
+            const rowRect = row.getBoundingClientRect(), footerRect = footer.getBoundingClientRect();
+            if (rowRect.top < height * 0.6 || rowRect.top > height)
+                return;
+            const style = doc.documentElement.style;
+            const current = Number.parseFloat(style.getPropertyValue(CORE_HOME_CUT_VAR)) || CORE_HOME_SCREEN_CUT_PX;
+            const next = homeCutFor(current, { top: footerRect.top, height: footerRect.height }, { top: rowRect.top, height: rowRect.height });
+            if (next !== undefined)
+                style.setProperty(CORE_HOME_CUT_VAR, `${next}px`);
+        }
+        catch { /* Home keeps its place. */ }
+    }
+    // 3.3.13 (item 23): Steam's pages Core has no rule for get the base look (coreChromeState.ts, needsFallback): on the
+    // full-screen documents (Big Picture's window, a game's overlay), the page's large opaque layers are marked and the
+    // stylesheet paints them black. Leaving such a page removes every mark.
+    function fallbackLook(doc, route, screenWidth) {
+        try {
+            const path = String(read$2(() => deps.route?.()) ?? "");
+            const on = !!route && needsFallback(path);
+            const root = doc.documentElement;
+            if (!on) {
+                if (root.hasAttribute(CORE_FALLBACK_ATTRIBUTE)) {
+                    root.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
+                    for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`)))
+                        element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
+                }
+                return;
+            }
+            const width = Number(doc.defaultView?.innerWidth) || 0;
+            if (!screenWidth || width < screenWidth * 0.9)
+                return;
+            if (root.getAttribute(CORE_FALLBACK_ATTRIBUTE) !== "1") {
+                root.setAttribute(CORE_FALLBACK_ATTRIBUTE, "1");
+                coreNote("fallback-page", `[Core] Steam page with Core's base look only: ${routeName(path)}`);
+            }
+            const view = doc.defaultView;
+            for (const page of Array.from(doc.querySelectorAll("[data-react-nav-root]")).slice(0, 2))
+                clearOpaqueLayers(page, view, { share: 0.08, limit: 400, depth: 9, attribute: FALLBACK_LAYER_ATTRIBUTE });
+        }
+        catch { /* Steam's look stays. */ }
+    }
+    // 3.3.13 (item 21): the panels' wrappers that span the window (a game's overlay) are marked and left as Steam draws them.
+    function markWide(doc, dom, width) {
+        if (!dom.panelWrappers)
+            return;
+        try {
+            for (const element of Array.from(doc.querySelectorAll(dom.panelWrappers)).slice(0, 8)) {
+                const wide = isWideWrapper(element.getBoundingClientRect().width, width);
+                if (wide && element.getAttribute(CORE_WIDE_ATTRIBUTE) !== "1")
+                    element.setAttribute(CORE_WIDE_ATTRIBUTE, "1");
+                else if (!wide && element.hasAttribute(CORE_WIDE_ATTRIBUTE))
+                    element.removeAttribute(CORE_WIDE_ATTRIBUTE);
+            }
+        }
+        catch { /* Left as it is. */ }
+    }
+    // 3.3.13: data-core-side-open while the Steam menu or Quick Access is open, on every Steam document (the footer's
+    // hints hide under the full-height panels). Every 150 ms; nothing is written unless it changed.
+    let sideOpen = "";
+    function watchSideMenu() {
+        if (disposed || !deps.setting.get())
+            return;
+        const raw = read$2(() => deps.sideMenu?.());
+        const now = sideMenuName(raw);
+        // 3.3.15 (Home review F2): what Steam's MenuStore said last, for the snapshot (diagnostics.sideMenu), so a snapshot
+        // with a panel open and the hints showing (172316: the Steam menu open, hints visible) says what the store held.
+        diagnostics.sideMenu = { store: raw === undefined || raw === null ? "none" : String(raw).slice(0, 12), open: now };
+        if (now === sideOpen)
+            return;
+        sideOpen = now;
+        let docs = [];
+        try {
+            docs = deps.documents();
+        }
+        catch {
+            docs = [];
+        }
+        for (const doc of docs) {
+            try {
+                syncSideOpen(doc.documentElement, now);
+            }
+            catch { /* Next document. */ }
+        }
+    }
+    function sync() {
+        if (disposed)
+            return;
+        if (!deps.setting.get()) {
+            teardown();
+            return;
+        }
+        const current = stylesheet();
+        if (!current || !current.css)
+            return;
+        field ?? (field = sharedStarfield());
+        let docs = [];
+        try {
+            docs = deps.documents().filter(doc => !!doc?.head && !!doc.documentElement);
+        }
+        catch {
+            docs = [];
+        }
+        for (const [doc, style] of styles)
+            if (!docs.includes(doc)) {
+                try {
+                    style.remove();
+                }
+                catch { }
+                styles.delete(doc);
+            }
+        sweep(docs);
+        let screenWidth = 0;
+        for (const doc of docs) {
+            try {
+                screenWidth = Math.max(screenWidth, Number(doc.defaultView?.innerWidth) || 0);
+            }
+            catch { }
+        }
+        for (const [doc, observer] of observers)
+            if (!docs.includes(doc)) {
+                try {
+                    observer.disconnect();
+                }
+                catch { }
+                observers.delete(doc);
+            }
+        for (const [doc, handler] of focusWatch)
+            if (!docs.includes(doc)) {
+                try {
+                    doc.removeEventListener("focusin", handler, true);
+                }
+                catch { }
+                focusWatch.delete(doc);
+            }
+        for (const [doc, watch] of scrollWatch)
+            if (!docs.includes(doc)) {
+                try {
+                    doc.removeEventListener("scroll", watch.handler, true);
+                }
+                catch { }
+                scrollWatch.delete(doc);
+            }
+        for (const [doc, stop] of railWatch)
+            if (!docs.includes(doc)) {
+                stop();
+                railWatch.delete(doc);
+            }
+        for (const [doc, stop] of wrapWatch)
+            if (!docs.includes(doc)) {
+                stop();
+                wrapWatch.delete(doc);
+            }
+        for (const [doc, stop] of homeWatch)
+            if (!docs.includes(doc)) {
+                try {
+                    stop();
+                }
+                catch { }
+                homeWatch.delete(doc);
+            }
+        for (const [doc, stop] of edgeWatch)
+            if (!docs.includes(doc)) {
+                try {
+                    stop();
+                }
+                catch { }
+                edgeWatch.delete(doc);
+            }
+        const guardSeen = [];
+        for (const doc of docs) {
+            try {
+                let style = styles.get(doc);
+                if (!style || !style.isConnected) {
+                    style = doc.getElementById(CORE_UI_STYLE_ID) ?? doc.createElement("style");
+                    style.id = CORE_UI_STYLE_ID;
+                    doc.head.appendChild(style);
+                    styles.set(doc, style);
+                }
+                if (style.textContent !== current.css)
+                    style.textContent = current.css;
+                // 3.3.15 (top bar variant A): Core's display face and --core-font-display (coreFonts.ts), once per document.
+                if (!doc.getElementById(CORE_FONTS_STYLE_ID)) {
+                    const fonts = doc.createElement("style");
+                    fonts.id = CORE_FONTS_STYLE_ID;
+                    fonts.textContent = coreFontsCss();
+                    doc.head.insertBefore(fonts, style);
+                }
+                // Last in <head>: a stylesheet CSS Loader (or anything else) adds later would otherwise win ties. Moved back
+                // only when a stylesheet actually follows it.
+                if (laterStylesheet(style)) {
+                    doc.head.appendChild(style);
+                    diagnostics.restyled++;
+                }
+                if (doc.documentElement.getAttribute(CORE_UI_ATTRIBUTE) !== "1")
+                    doc.documentElement.setAttribute(CORE_UI_ATTRIBUTE, "1");
+                // 3.3.13: Steam's route on every document (coreChromeState.ts), for Settings' rules and the snapshot.
+                let route = "";
+                try {
+                    route = routeHead(read$2(() => deps.route?.()));
+                    if (route) {
+                        if (doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) !== route)
+                            doc.documentElement.setAttribute(CORE_ROUTE_ATTRIBUTE, route);
+                    }
+                    else if (doc.documentElement.hasAttribute(CORE_ROUTE_ATTRIBUTE))
+                        doc.documentElement.removeAttribute(CORE_ROUTE_ATTRIBUTE);
+                    // 3.3.14: every document follows the side menu's state on each pass, so no window (one opened while a panel
+                    // was open, or missed by the 150 ms watch) keeps the footer's hints hidden after the panel closed.
+                    syncSideOpen(doc.documentElement, sideOpen);
+                    const main = isMainWindow(Number(doc.defaultView?.innerWidth) || 0, screenWidth);
+                    if (main !== doc.documentElement.hasAttribute(CORE_MAIN_WINDOW_ATTRIBUTE))
+                        doc.documentElement.toggleAttribute(CORE_MAIN_WINDOW_ATTRIBUTE, main);
+                    // 3.3.14 (item 8): Steam's Quick Access header exists only while a game runs (the same signal the top bar's
+                    // date uses to leave that header); there the weather reading leaves it too, and comes back with the game's end.
+                    const inGameHeader = IN_GAME_HEADER_TITLE.test(String(doc.title ?? ""));
+                    if (inGameHeader !== doc.documentElement.hasAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE))
+                        doc.documentElement.toggleAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE, inGameHeader);
+                    let gameRunning = false;
+                    try {
+                        gameRunning = deps.running();
+                    }
+                    catch {
+                        gameRunning = false;
+                    }
+                    if (gameRunning !== doc.documentElement.hasAttribute(CORE_GAME_RUNNING_ATTRIBUTE))
+                        doc.documentElement.toggleAttribute(CORE_GAME_RUNNING_ATTRIBUTE, gameRunning);
+                    // 3.3.15 (in-game I4, I5): a game's overlay document shows its own route (Guides, Achievements over the game).
+                    const overlayDoc = OVERLAY_TITLE.test(String(doc.title ?? ""));
+                    if (overlayDoc !== doc.documentElement.hasAttribute(CORE_OVERLAY_ATTRIBUTE))
+                        doc.documentElement.toggleAttribute(CORE_OVERLAY_ATTRIBUTE, overlayDoc);
+                    const page = routePage(overlayDoc ? read$2(() => String(doc.location?.pathname ?? "").replace(/^\/routes(?=\/)/, "")) : read$2(() => deps.route?.()));
+                    if (page) {
+                        if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== page)
+                            doc.documentElement.setAttribute(CORE_PAGE_ATTRIBUTE, page);
+                    }
+                    else if (doc.documentElement.hasAttribute(CORE_PAGE_ATTRIBUTE))
+                        doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
+                }
+                catch {
+                    route = "";
+                }
+                // 3.3.12: the full-height Steam menu and Quick Access only while their own switch is on.
+                const fullPanels = fullPanelsSetting.get();
+                const fullNow = doc.documentElement.getAttribute(CORE_FULL_PANELS_ATTRIBUTE) === "1";
+                if (fullPanels && !fullNow)
+                    doc.documentElement.setAttribute(CORE_FULL_PANELS_ATTRIBUTE, "1");
+                if (!fullPanels && fullNow)
+                    doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
+                attach(doc, current.hosts, screenWidth);
+                observe(doc);
+                watchGameView(doc, current.dom ?? {});
+                const dom = current.dom ?? {};
+                lastDom = dom;
+                relabelContextMenus(doc, dom.contextMenu);
+                // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
+                relabelQuickAccess(doc, dom.qamMenu);
+                // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
+                // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
+                try {
+                    const marked = hideSteamUpdaterRows(doc, dom.settingsPage, dom.field, route === "settings" ? "[data-react-nav-root]" : undefined);
+                    // 3.3.15 (Library review: 71 of 80 notes were the guard's): what each document found is gathered and noted once
+                    // per pass under one key, only when the whole changes (noteSettingsGuard).
+                    if (route === "settings") {
+                        const scan = lastUpdaterScan();
+                        guardSeen.push(`${scan.roots}/${scan.controls}/${marked}/${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "map" : "route"}`);
+                    }
+                }
+                catch { /* Settings stays as Steam draws it. */ }
+                tagChrome(doc, dom);
+                watchScroll(doc, dom);
+                watchHomeScreens(doc, dom);
+                watchScrollEdges(doc);
+                alignHomeTabs(doc, dom);
+                markWide(doc, dom, screenWidth);
+                markLibrary(doc, dom, route);
+                markGamePage(doc, dom, route);
+                markMediaPage(doc, dom);
+                markQuickAccess(doc, dom);
+                // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
+                if (dom.toast) {
+                    try {
+                        for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4))
+                            hideUnsupportedNotice(card.parentElement ?? card, dom.toast);
+                    }
+                    catch { /* Shown as Steam draws it. */ }
+                }
+                markDownloadsIdle(doc, dom);
+                fallbackLook(doc, route, screenWidth);
+                watchQamRail(doc);
+                watchWrap(doc);
+                reserveLogo(doc, dom);
+                try {
+                    deps.decorate?.(doc, dom);
+                }
+                catch { /* The Library keeps Steam's look. */ }
+                placeOrb(doc, current.clock);
+                noteTopBar(doc, current.maps);
+            }
+            catch { /* A Steam popup may close while it is being styled. */ }
+        }
+        noteSettingsGuard(guardSeen);
+        try {
+            sizeQam(docs, current.dom ?? {});
+        }
+        catch { /* Quick Access keeps Steam's width. */ }
+        sweep(docs);
+        const counts = {};
+        for (const surface of surfaces.values())
+            counts[surface.host.id] = (counts[surface.host.id] ?? 0) + 1;
+        diagnostics.hosts = counts;
+        updateOrbs();
+        try {
+            deps.probe?.tick(docs);
+        }
+        catch { /* The snapshot is diagnostics only. */ }
+        if (!unpin && deps.pinPrompts && pinTries < 120) {
+            pinTries++;
+            try {
+                unpin = deps.pinPrompts();
+            }
+            catch {
+                unpin = undefined;
+            }
+            if (!unpin && pinTries === 120)
+                logOnce("prompts", "[Core UI] Steam's navigation source was not found; button hints follow Steam's own choice");
+        }
+        wake();
+    }
+    function teardown() {
+        if (loop !== undefined) {
+            try {
+                deps.frame.cancel(loop);
+            }
+            catch { }
+            loop = undefined;
+        }
+        if (unpin) {
+            try {
+                unpin();
+            }
+            catch { }
+            unpin = undefined;
+        }
+        pinTries = 0;
+        for (const orb of orbs) {
+            try {
+                orb.remove();
+            }
+            catch { }
+        }
+        orbs.clear();
+        last = undefined;
+        for (const surface of [...surfaces.values()])
+            release(surface);
+        for (const observer of observers.values()) {
+            try {
+                observer.disconnect();
+            }
+            catch { }
+        }
+        observers.clear();
+        for (const [doc, handler] of focusWatch) {
+            try {
+                doc.removeEventListener("focusin", handler, true);
+            }
+            catch { }
+        }
+        focusWatch.clear();
+        for (const [doc, watch] of scrollWatch) {
+            try {
+                doc.removeEventListener("scroll", watch.handler, true);
+            }
+            catch { }
+        }
+        scrollWatch.clear();
+        for (const stop of railWatch.values())
+            stop();
+        railWatch.clear();
+        for (const stop of wrapWatch.values())
+            stop();
+        wrapWatch.clear();
+        for (const stop of homeWatch.values()) {
+            try {
+                stop();
+            }
+            catch { }
+        }
+        homeWatch.clear();
+        for (const stop of edgeWatch.values()) {
+            try {
+                stop();
+            }
+            catch { }
+        }
+        edgeWatch.clear();
+        try {
+            fullHeight.releaseAll();
+        }
+        catch { }
+        for (const element of [...qamSized])
+            unsizeQam(element);
+        edits.restoreAll();
+        qamWidenTried = new WeakSet();
+        sideOpen = "";
+        for (const element of chromes) {
+            try {
+                element.removeAttribute(CORE_UI_CHROME_ATTRIBUTE);
+                element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
+            }
+            catch { }
+        }
+        for (const element of libraryScrollers) {
+            try {
+                element.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE);
+            }
+            catch { }
+        }
+        libraryScrollers.clear();
+        chromes.clear();
+        for (const [doc, style] of styles) {
+            try {
+                style.remove();
+            }
+            catch { }
+            try {
+                deps.undecorate?.(doc);
+            }
+            catch { }
+            try {
+                doc.documentElement.removeAttribute(CORE_UI_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_ROUTE_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_MAIN_WINDOW_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_GAME_RUNNING_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_OVERLAY_ATTRIBUTE);
+                try {
+                    doc.getElementById(CORE_FONTS_STYLE_ID)?.remove();
+                }
+                catch { }
+                doc.documentElement.removeAttribute(CORE_NET_OK_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
+                doc.documentElement.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
+                for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`)))
+                    element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
+                try {
+                    doc.documentElement.style?.removeProperty?.(CORE_HOME_CUT_VAR);
+                    doc.documentElement.style?.removeProperty?.(CORE_EDGE_VAR);
+                }
+                catch { /* No inline style. */ }
+                for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE,
+                    CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE]) {
+                    for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`)))
+                        element.removeAttribute(attribute);
+                }
+            }
+            catch { }
+        }
+        styles.clear();
+        diagnostics.state = "off";
+        diagnostics.hosts = {};
+    }
+    const unsubscribe = deps.setting.subscribe(sync);
+    timer = deps.every.start(sync, 1000);
+    const sideTimer = deps.every.start(watchSideMenu, 150);
+    sync();
+    return {
+        sync,
+        frame: (time) => frame(time),
+        surfaces: () => [...surfaces.values()],
+        sheet: () => sheet,
+        diagnostics: () => diagnostics,
+        dispose() {
+            if (disposed)
+                return;
+            unsubscribe();
+            unsubscribeOrb();
+            try {
+                deps.every.stop(timer);
+            }
+            catch { }
+            try {
+                deps.every.stop(sideTimer);
+            }
+            catch { }
+            teardown();
+            disposed = true;
+        },
+    };
+}
+// Whether a stylesheet (a <style> or a stylesheet <link>) comes after `style` in its parent.
+function laterStylesheet(style) {
+    let next = style?.nextElementSibling;
+    while (next) {
+        const tag = String(next.tagName ?? "").toUpperCase();
+        if (tag === "STYLE" || (tag === "LINK" && /\bstylesheet\b/i.test(String(next.getAttribute?.("rel") ?? ""))))
+            return true;
+        next = next.nextElementSibling;
+    }
+    return false;
+}
+// Steam's UI documents: the Big Picture window, every Steam UI window and their popups (the Steam menu and
+// Quick Access are popups on some clients). 3.3.9 (TV snapshot: Quick Access and the Steam menu unstyled): on the
+// current client they are BrowserViews, separate windows titled QuickAccess_uid* and MainMenu_uid* that no window store
+// lists; `popups` answers those for each document found (popupDocuments below), so every popup gets the stylesheet,
+// the Starfield and the full-height logic like the main window.
+function steamUiDocuments(host, router, popups) {
+    const documents = new Set(), windows = [];
+    const values = (value) => {
+        try {
+            return value?.values ? Array.from(value.values()) : Array.isArray(value) ? value : value && typeof value === "object" ? Object.values(value) : [];
+        }
+        catch {
+            return [];
+        }
+    };
+    const add = (value) => {
+        try {
+            if (value?.document && !value.closed && !windows.includes(value) && windows.length < 32) {
+                windows.push(value);
+                documents.add(value.document);
+            }
+        }
+        catch { }
+    };
+    const addWindow = (value) => { for (const item of [value, value?.window, value?.m_Window, value?.m_BrowserWindow, value?.BrowserWindow])
+        add(item); };
+    add(host);
+    for (const store of [host?.SteamUIStore?.WindowStore, router?.WindowStore]) {
+        for (const item of [store?.GamepadUIMainWindowInstance, ...values(store?.SteamUIWindows)])
+            addWindow(item);
+    }
+    for (let i = 0; i < windows.length; i++) {
+        try {
+            for (const popup of values(windows[i].g_PopupManager?.m_mapPopups))
+                addWindow(popup);
+        }
+        catch { }
+    }
+    if (popups) {
+        for (const main of [...documents]) {
+            let found = [];
+            try {
+                found = popups(main) ?? [];
+            }
+            catch {
+                found = [];
+            }
+            for (const doc of found.slice(0, 16)) {
+                try {
+                    if (doc?.head && doc.documentElement && documents.size < 48)
+                        documents.add(doc);
+                }
+                catch { }
+            }
+        }
+    }
+    return [...documents];
+}
+// BrowserView popups, re-discovered every POPUP_RESCAN_MS: Steam creates them lazily and can recreate them, and the
+// owner cache only notices a closed one, never a new one.
+const POPUP_RESCAN_MS = 3000;
+function popupDocuments(now = () => Date.now(), find = browserViewDocuments, invalidate = invalidateOnboardingBrowserViewOwners) {
+    const scanned = new WeakMap();
+    return (main) => {
+        const at = now(), last = scanned.get(main);
+        if (last === undefined || at - last >= POPUP_RESCAN_MS) {
+            try {
+                invalidate(main);
+            }
+            catch { }
+            scanned.set(main, at);
+        }
+        try {
+            return find(main);
+        }
+        catch {
+            return [];
+        }
+    };
+}
+// One animation frame in `view` (the window being drawn), with a timer backstop: a window Steam has stopped
+// compositing never answers requestAnimationFrame, and the stars must not freeze because of it. The time passed on
+// is always the main window's clock, so frames from different windows share one timeline.
+function frameIn(host, view, callback, fps = STARFIELD_FPS) {
+    const target = view && typeof view.requestAnimationFrame === "function" ? view : host;
+    const now = () => (typeof host?.performance?.now === "function" ? host.performance.now() : Date.now());
+    let done = false, id, timer;
+    const fire = () => { if (done)
+        return; done = true; try {
+        host.clearTimeout?.(timer);
+    }
+    catch { } try {
+        if (id !== undefined)
+            target.cancelAnimationFrame?.(id);
+    }
+    catch { } callback(now()); };
+    try {
+        if (typeof target?.requestAnimationFrame === "function")
+            id = target.requestAnimationFrame(fire);
+    }
+    catch {
+        id = undefined;
+    }
+    timer = host.setTimeout(fire, id === undefined ? 1000 / fps : 250);
+    return { cancel() { done = true; try {
+            host.clearTimeout?.(timer);
+        }
+        catch { } try {
+            if (id !== undefined)
+                target.cancelAnimationFrame?.(id);
+        }
+        catch { } } };
+}
+function installCoreUi(options) {
+    const host = window;
+    const runtime = createCoreUi({
+        ui: options.ui,
+        documents: (() => { const popups = popupDocuments(); return () => steamUiDocuments(host, options.ui?.Router, popups); })(),
+        setting: options.setting ?? coreUiSetting,
+        mark: options.mark,
+        wordmark: options.wordmark,
+        decorate: options.decorate,
+        undecorate: options.undecorate,
+        probe: options.probe,
+        running: () => {
+            const id = Number(host.SteamUIStore?.MainRunningAppID ?? options.ui?.Router?.MainRunningAppID ?? 0);
+            return Number.isFinite(id) && id > 0;
+        },
+        frame: { request: (callback, view) => frameIn(host, view, callback), cancel: handle => handle?.cancel?.() },
+        every: { start: (callback, ms) => host.setInterval(callback, ms), stop: handle => host.clearInterval(handle) },
+        now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
+        log: message => console.info(message),
+        orb: options.orb,
+        pinPrompts: () => pinControllerPrompts(host, promptsMemory(storage()), message => console.info(message)),
+        route: () => String(host.location?.pathname ?? ""),
+        sideMenu: () => {
+            const running = Number(host.SteamUIStore?.MainRunningAppID ?? options.ui?.Router?.MainRunningAppID ?? 0) > 0;
+            return jarvisMenuStore(host.SteamUIStore?.WindowStore ?? options.ui?.Router?.WindowStore, running ? 1 : 0)?.GetOpenSideMenu?.();
+        },
+    });
+    try {
+        host[Symbol.for("core.ui.diagnostics")] = runtime.diagnostics;
+    }
+    catch { /* Diagnostics are optional. */ }
+    // 3.3.12: Core's resolved class maps for cooperating plugins (Forge reads them for screen two): each key holds every
+    // duplicate module's class, "|"-separated (mergeMaps). A function, so a reader always gets the current build's maps.
+    try {
+        host[CORE_UI_CLASS_MAPS_KEY] = () => publicClassMaps(runtime.sheet()?.maps);
+    }
+    catch { /* Optional. */ }
+    try {
+        options.onRuntime?.(runtime);
+    }
+    catch { /* Diagnostics are optional. */ }
+    return () => { try {
+        delete host[CORE_UI_CLASS_MAPS_KEY];
+    }
+    catch { /* Gone. */ } runtime.dispose(); };
+}
+// 3.3.12: window[Symbol.for("core.ui.classMaps")]: a copy of the maps Core found (map name -> key -> classes), or undefined
+// before Core found any. A copy, so a reader cannot change Core's own.
+const CORE_UI_CLASS_MAPS_KEY = Symbol.for("core.ui.classMaps");
+function publicClassMaps(maps) {
+    if (!maps || typeof maps !== "object")
+        return undefined;
+    const out = {};
+    for (const [name, map] of Object.entries(maps))
+        if (map && typeof map === "object")
+            out[name] = { ...map };
+    return Object.keys(out).length ? out : undefined;
+}
+
+// Eternal Core 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again.
+//
+// TV (3.3.12, the Michael Jackson: The Experience ROM page): the play bar's controller icon opens Steam's configurator
+// (route /app/<id>/controllerconfigurator/...); after editing and backing out, no element had the gamepad focus, and only
+// moving the mouse brought the cursor back. Moving the mouse makes Steam set its navigation source again, which Core's
+// controller-prompt pin (coreInputPrompts.ts) turns back into the controller: the focus itself was intact, but Steam
+// had not handed the controller back to Big Picture. Steam pairs the configurator with SteamClient.Input
+// .ForceConfiguratorFocus(true) and its deactivation can lose the matching false (steamConfiguratorReturn.ts covers that
+// only after a game exits); with no game running nothing released it.
+//
+// So, when the route leaves the configurator and no game runs (a running game's configurator is the overlay's, handled
+// by Steam and steamConfiguratorReturn.ts), Core: releases the configurator focus (ForceConfiguratorFocus(false), Steam's
+// own deactivation call), focuses Big Picture's window, and sets the navigation source to the last controller (the same
+// value Core's prompt pin uses), then notes it (coreNotes.ts: "[Core] back from the controller configurator: ..."). It
+// runs once per return; the route is read every 400 ms, and nothing is done while it does not change.
+const CONFIGURATOR_ROUTE = /\/controller-?configurator(\/|$)/i;
+// Whether leaving `previous` for `next` is a return from Steam's configurator Core should finish.
+function configuratorReturned(previous, next, gameRunning) {
+    return !gameRunning && CONFIGURATOR_ROUTE.test(String(previous ?? "")) && !CONFIGURATOR_ROUTE.test(String(next ?? ""));
+}
+function read$1(run) { try {
+    return run();
+}
+catch {
+    return undefined;
+} }
+function mainPath(host) {
+    const main = read$1(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
+    return String(read$1(() => main?.m_history?.location?.pathname) ?? read$1(() => main?.BrowserWindow?.location?.pathname) ?? "");
+}
+// The steps of a return, each guarded; answers which ones ran (for the note and the tests).
+function finishConfiguratorReturn(host) {
+    const done = [];
+    const input = read$1(() => host?.SteamClient?.Input);
+    if (typeof input?.ForceConfiguratorFocus === "function") {
+        try {
+            input.ForceConfiguratorFocus(false);
+            done.push("configurator focus released");
+        }
+        catch { /* Steam's own. */ }
+    }
+    const main = read$1(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
+    const view = read$1(() => main?.BrowserWindow ?? main?.m_BrowserWindow);
+    if (typeof view?.focus === "function") {
+        try {
+            view.focus();
+            done.push("Big Picture focused");
+        }
+        catch { /* Not focusable. */ }
+    }
+    const controller = read$1(() => host?.GamepadNavTree?.m_context?.m_controller ?? host?.FocusNavController);
+    const source = read$1(() => controller?.m_navigationSource);
+    const value = read$1(() => source?.m_currentValue);
+    if (value && typeof source?.Set === "function" && Number.isInteger(value.nActiveGamepadIndex) && value.nActiveGamepadIndex < 0
+        && Number.isInteger(value.nLastActiveGamepadIndex) && value.nLastActiveGamepadIndex >= 0) {
+        // A keyboard or mouse source: Core's prompt pin (when installed) turns it into the last controller's.
+        try {
+            source.Set({ ...value });
+            done.push("navigation source set again");
+        }
+        catch { /* Next input does it. */ }
+    }
+    return done;
+}
+function installConfiguratorReturn(host, note, every = 400) {
+    let previous = mainPath(host);
+    const timer = host.setInterval(() => {
+        const next = mainPath(host);
+        if (next === previous)
+            return;
+        const running = Number(read$1(() => host?.SteamUIStore?.MainRunningAppID) ?? 0) > 0;
+        const returned = configuratorReturned(previous, next, running);
+        previous = next;
+        if (!returned)
+            return;
+        // After Steam's own route change has settled.
+        host.setTimeout(() => {
+            const done = finishConfiguratorReturn(host);
+            try {
+                note(`[Core] back from the controller configurator: ${done.length ? done.join(", ") : "nothing to do"}`);
+            }
+            catch { /* Diagnostics only. */ }
+        }, 250);
+    }, every);
+    return () => host.clearInterval(timer);
+}
+
+// Eternal Core: the UI Tour's text in Core's 12 languages (Quick Access > Core > System > Run UI Tour; coreUiTour.ts).
+// "UI Tour" is the feature's name and stays in English, like "Core UI". Self-contained: tests/coreUiTour.test.mjs
+// loads it alone.
+const en$7 = {
+    run: "Run UI Tour",
+    runHint: "Core opens each of its pages on its own, saves a screenshot and a snapshot of each, and compares them with the last tour. Nothing is launched, installed or bought. B cancels.",
+    running: "UI Tour", progress: "{done} saved · {title}", cancelHint: "B Cancel",
+    title: "UI Tour", unchanged: "Unchanged", changed: "Changed", added: "New", failed: "Failed",
+    finished: "UI Tour finished: {changed} changed, {failed} failed", cancelled: "UI Tour cancelled: {count} pages saved",
+    openFolder: "Open folder", close: "Close", failedStart: "The UI Tour could not start.", busy: "A UI Tour is already running.",
+    toast: "Test toast from the UI Tour", steamGame: "Steam game page", romGame: "ROM game page",
+    compared: "Compared with {run}", firstTour: "First tour: every page is new.", folderFailed: "The folder could not be opened here.",
+    reloaded: "UI Tour stopped: Steam's interface reloaded on {title}.", resume: "Resume tour (skips that page)",
+    pages: { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search", searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" },
+};
+const copy$b = {
+    en: en$7,
+    it: { run: "Avvia UI Tour", runHint: "Core apre da solo ognuna delle sue pagine, salva di ciascuna uno screenshot e un'istantanea e le confronta con l'ultimo tour. Nulla viene avviato, installato o acquistato. B annulla.",
+        running: "UI Tour", progress: "{done} salvate · {title}", cancelHint: "B Annulla", title: "UI Tour", unchanged: "Invariata", changed: "Cambiata", added: "Nuova", failed: "Non riuscita",
+        finished: "UI Tour finito: {changed} cambiate, {failed} non riuscite", cancelled: "UI Tour annullato: {count} pagine salvate", openFolder: "Apri cartella", close: "Chiudi",
+        failedStart: "Impossibile avviare l'UI Tour.", busy: "Un UI Tour è già in corso.", toast: "Notifica di prova dell'UI Tour", steamGame: "Pagina di un gioco Steam", romGame: "Pagina di una ROM",
+        compared: "Confrontato con {run}", firstTour: "Primo tour: ogni pagina è nuova.", folderFailed: "Impossibile aprire la cartella da qui.", reloaded: "UI Tour interrotto: l'interfaccia di Steam si è ricaricata su {title}.", resume: "Riprendi il tour (salta quella pagina)",
+        pages: { home: "Home", consoles: "Console", library: "Libreria", media: "Contenuti multimediali", downloads: "Download", settings: "Impostazioni", search: "Ricerca", searchFocused: "Ricerca (selezionata)", store: "Negozio", storeApp: "Negozio: pagina del gioco", steamMenu: "Menu Steam", powerMenu: "Menu di spegnimento", quickAccess: "Accesso rapido", look: "Aspetto", toastPage: "Notifica" } },
+    es: { run: "Ejecutar UI Tour", runHint: "Core abre por sí solo cada una de sus páginas, guarda una captura y una instantánea de cada una y las compara con el último recorrido. No se inicia, instala ni compra nada. B cancela.",
+        running: "UI Tour", progress: "{done} guardadas · {title}", cancelHint: "B Cancelar", title: "UI Tour", unchanged: "Sin cambios", changed: "Cambiada", added: "Nueva", failed: "Fallida",
+        finished: "UI Tour terminado: {changed} cambiadas, {failed} fallidas", cancelled: "UI Tour cancelado: {count} páginas guardadas", openFolder: "Abrir carpeta", close: "Cerrar",
+        failedStart: "No se pudo iniciar el UI Tour.", busy: "Ya hay un UI Tour en curso.", toast: "Notificación de prueba del UI Tour", steamGame: "Página de un juego de Steam", romGame: "Página de una ROM",
+        compared: "Comparado con {run}", firstTour: "Primer recorrido: todas las páginas son nuevas.", folderFailed: "No se pudo abrir la carpeta desde aquí.", reloaded: "UI Tour detenido: la interfaz de Steam se recargó en {title}.", resume: "Reanudar el recorrido (omite esa página)",
+        pages: { home: "Inicio", consoles: "Consolas", library: "Biblioteca", media: "Multimedia", downloads: "Descargas", settings: "Ajustes", search: "Búsqueda", searchFocused: "Búsqueda (seleccionada)", store: "Tienda", storeApp: "Tienda: página del juego", steamMenu: "Menú de Steam", powerMenu: "Menú de apagado", quickAccess: "Acceso rápido", look: "Aspecto", toastPage: "Notificación" } },
+    fr: { run: "Lancer l'UI Tour", runHint: "Core ouvre seul chacune de ses pages, enregistre une capture et un instantané de chacune et les compare au dernier tour. Rien n'est lancé, installé ni acheté. B annule.",
+        running: "UI Tour", progress: "{done} enregistrées · {title}", cancelHint: "B Annuler", title: "UI Tour", unchanged: "Inchangée", changed: "Modifiée", added: "Nouvelle", failed: "Échec",
+        finished: "UI Tour terminé : {changed} modifiées, {failed} en échec", cancelled: "UI Tour annulé : {count} pages enregistrées", openFolder: "Ouvrir le dossier", close: "Fermer",
+        failedStart: "Impossible de lancer l'UI Tour.", busy: "Un UI Tour est déjà en cours.", toast: "Notification de test de l'UI Tour", steamGame: "Page d'un jeu Steam", romGame: "Page d'une ROM",
+        compared: "Comparé à {run}", firstTour: "Premier tour : toutes les pages sont nouvelles.", folderFailed: "Le dossier ne peut pas être ouvert ici.", reloaded: "UI Tour interrompu : l'interface de Steam s'est rechargée sur {title}.", resume: "Reprendre le tour (ignore cette page)",
+        pages: { home: "Accueil", consoles: "Consoles", library: "Bibliothèque", media: "Médias", downloads: "Téléchargements", settings: "Paramètres", search: "Recherche", searchFocused: "Recherche (sélectionnée)", store: "Magasin", storeApp: "Magasin : page du jeu", steamMenu: "Menu Steam", powerMenu: "Menu d'alimentation", quickAccess: "Accès rapide", look: "Apparence", toastPage: "Notification" } },
+    de: { run: "UI Tour starten", runHint: "Core öffnet jede seiner Seiten von selbst, speichert von jeder einen Screenshot und eine Momentaufnahme und vergleicht sie mit der letzten Tour. Nichts wird gestartet, installiert oder gekauft. B bricht ab.",
+        running: "UI Tour", progress: "{done} gespeichert · {title}", cancelHint: "B Abbrechen", title: "UI Tour", unchanged: "Unverändert", changed: "Geändert", added: "Neu", failed: "Fehlgeschlagen",
+        finished: "UI Tour fertig: {changed} geändert, {failed} fehlgeschlagen", cancelled: "UI Tour abgebrochen: {count} Seiten gespeichert", openFolder: "Ordner öffnen", close: "Schließen",
+        failedStart: "Die UI Tour konnte nicht starten.", busy: "Es läuft bereits eine UI Tour.", toast: "Testbenachrichtigung der UI Tour", steamGame: "Seite eines Steam-Spiels", romGame: "Seite einer ROM",
+        compared: "Verglichen mit {run}", firstTour: "Erste Tour: Jede Seite ist neu.", folderFailed: "Der Ordner lässt sich hier nicht öffnen.", reloaded: "UI Tour gestoppt: Steams Oberfläche wurde bei {title} neu geladen.", resume: "Tour fortsetzen (überspringt diese Seite)",
+        pages: { home: "Startseite", consoles: "Konsolen", library: "Bibliothek", media: "Medien", downloads: "Downloads", settings: "Einstellungen", search: "Suche", searchFocused: "Suche (ausgewählt)", store: "Shop", storeApp: "Shop: Spielseite", steamMenu: "Steam-Menü", powerMenu: "Ein/Aus-Menü", quickAccess: "Schnellzugriff", look: "Aussehen", toastPage: "Benachrichtigung" } },
+    pt: { run: "Executar UI Tour", runHint: "O Core abre sozinho cada uma de suas páginas, salva uma captura e um instantâneo de cada uma e as compara com o último tour. Nada é iniciado, instalado ou comprado. B cancela.",
+        running: "UI Tour", progress: "{done} salvas · {title}", cancelHint: "B Cancelar", title: "UI Tour", unchanged: "Inalterada", changed: "Alterada", added: "Nova", failed: "Falhou",
+        finished: "UI Tour concluído: {changed} alteradas, {failed} com falha", cancelled: "UI Tour cancelado: {count} páginas salvas", openFolder: "Abrir pasta", close: "Fechar",
+        failedStart: "Não foi possível iniciar o UI Tour.", busy: "Já há um UI Tour em andamento.", toast: "Notificação de teste do UI Tour", steamGame: "Página de um jogo Steam", romGame: "Página de uma ROM",
+        compared: "Comparado com {run}", firstTour: "Primeiro tour: todas as páginas são novas.", folderFailed: "Não foi possível abrir a pasta aqui.", reloaded: "UI Tour interrompido: a interface do Steam recarregou em {title}.", resume: "Retomar o tour (pula essa página)",
+        pages: { home: "Início", consoles: "Consoles", library: "Biblioteca", media: "Mídia", downloads: "Downloads", settings: "Configurações", search: "Pesquisa", searchFocused: "Pesquisa (selecionada)", store: "Loja", storeApp: "Loja: página do jogo", steamMenu: "Menu Steam", powerMenu: "Menu de energia", quickAccess: "Acesso rápido", look: "Aparência", toastPage: "Notificação" } },
+    uk: { run: "Запустити UI Tour", runHint: "Core сам відкриває кожну свою сторінку, зберігає знімок екрана й знімок структури кожної та порівнює їх з останнім туром. Нічого не запускається, не встановлюється й не купується. B скасовує.",
+        running: "UI Tour", progress: "Збережено: {done} · {title}", cancelHint: "B Скасувати", title: "UI Tour", unchanged: "Без змін", changed: "Змінено", added: "Нова", failed: "Помилка",
+        finished: "UI Tour завершено: змінено {changed}, помилок {failed}", cancelled: "UI Tour скасовано: збережено сторінок {count}", openFolder: "Відкрити папку", close: "Закрити",
+        failedStart: "Не вдалося запустити UI Tour.", busy: "UI Tour уже виконується.", toast: "Тестове сповіщення UI Tour", steamGame: "Сторінка гри Steam", romGame: "Сторінка ROM",
+        compared: "Порівняно з {run}", firstTour: "Перший тур: усі сторінки нові.", folderFailed: "Тут не вдалося відкрити папку.", reloaded: "UI Tour зупинено: інтерфейс Steam перезавантажився на {title}.", resume: "Продовжити тур (пропускає цю сторінку)",
+        pages: { home: "Головна", consoles: "Консолі", library: "Бібліотека", media: "Медіа", downloads: "Завантаження", settings: "Налаштування", search: "Пошук", searchFocused: "Пошук (вибрано)", store: "Крамниця", storeApp: "Крамниця: сторінка гри", steamMenu: "Меню Steam", powerMenu: "Меню живлення", quickAccess: "Швидкий доступ", look: "Вигляд", toastPage: "Сповіщення" } },
+    ru: { run: "Запустить UI Tour", runHint: "Core сам открывает каждую свою страницу, сохраняет снимок экрана и снимок структуры каждой и сравнивает их с прошлым туром. Ничего не запускается, не устанавливается и не покупается. B отменяет.",
+        running: "UI Tour", progress: "Сохранено: {done} · {title}", cancelHint: "B Отмена", title: "UI Tour", unchanged: "Без изменений", changed: "Изменена", added: "Новая", failed: "Ошибка",
+        finished: "UI Tour завершён: изменено {changed}, ошибок {failed}", cancelled: "UI Tour отменён: сохранено страниц {count}", openFolder: "Открыть папку", close: "Закрыть",
+        failedStart: "Не удалось запустить UI Tour.", busy: "UI Tour уже выполняется.", toast: "Тестовое уведомление UI Tour", steamGame: "Страница игры Steam", romGame: "Страница ROM",
+        compared: "Сравнение с {run}", firstTour: "Первый тур: все страницы новые.", folderFailed: "Здесь не удалось открыть папку.", reloaded: "UI Tour остановлен: интерфейс Steam перезагрузился на {title}.", resume: "Продолжить тур (пропускает эту страницу)",
+        pages: { home: "Главная", consoles: "Консоли", library: "Библиотека", media: "Медиа", downloads: "Загрузки", settings: "Настройки", search: "Поиск", searchFocused: "Поиск (выбран)", store: "Магазин", storeApp: "Магазин: страница игры", steamMenu: "Меню Steam", powerMenu: "Меню питания", quickAccess: "Быстрый доступ", look: "Внешний вид", toastPage: "Уведомление" } },
+    zh: { run: "运行 UI Tour", runHint: "Core 会自动打开它的每个页面，为每页保存截图和快照，并与上一次巡览比较。不会启动、安装或购买任何内容。按 B 取消。",
+        running: "UI Tour", progress: "已保存 {done} · {title}", cancelHint: "B 取消", title: "UI Tour", unchanged: "未变", changed: "已变", added: "新增", failed: "失败",
+        finished: "UI Tour 完成：{changed} 页已变，{failed} 页失败", cancelled: "UI Tour 已取消：已保存 {count} 页", openFolder: "打开文件夹", close: "关闭",
+        failedStart: "无法启动 UI Tour。", busy: "UI Tour 正在运行。", toast: "UI Tour 测试通知", steamGame: "Steam 游戏页面", romGame: "ROM 游戏页面",
+        compared: "与 {run} 比较", firstTour: "首次巡览：所有页面均为新增。", folderFailed: "无法在此打开文件夹。", reloaded: "UI Tour 已停止：Steam 界面在 {title} 重新加载。", resume: "继续巡览（跳过该页面）",
+        pages: { home: "主页", consoles: "主机", library: "库", media: "媒体", downloads: "下载", settings: "设置", search: "搜索", searchFocused: "搜索（已选中）", store: "商店", storeApp: "商店：游戏页面", steamMenu: "Steam 菜单", powerMenu: "电源菜单", quickAccess: "快速访问", look: "外观", toastPage: "通知" } },
+    ja: { run: "UI Tour を実行", runHint: "Core が各ページを自動で開き、それぞれのスクリーンショットとスナップショットを保存して前回のツアーと比較します。起動・インストール・購入は一切しません。B で中止します。",
+        running: "UI Tour", progress: "{done} 件保存 · {title}", cancelHint: "B 中止", title: "UI Tour", unchanged: "変更なし", changed: "変更あり", added: "新規", failed: "失敗",
+        finished: "UI Tour 完了：変更 {changed} 件、失敗 {failed} 件", cancelled: "UI Tour を中止しました：{count} ページ保存", openFolder: "フォルダーを開く", close: "閉じる",
+        failedStart: "UI Tour を開始できませんでした。", busy: "UI Tour はすでに実行中です。", toast: "UI Tour のテスト通知", steamGame: "Steam ゲームのページ", romGame: "ROM のページ",
+        compared: "{run} と比較", firstTour: "初回のツアー：すべてのページが新規です。", folderFailed: "ここではフォルダーを開けません。", reloaded: "UI Tour を停止しました：{title} で Steam のインターフェースが再読み込みされました。", resume: "ツアーを再開（そのページは飛ばします）",
+        pages: { home: "ホーム", consoles: "コンソール", library: "ライブラリ", media: "メディア", downloads: "ダウンロード", settings: "設定", search: "検索", searchFocused: "検索（選択中）", store: "ストア", storeApp: "ストア：ゲームページ", steamMenu: "Steam メニュー", powerMenu: "電源メニュー", quickAccess: "クイックアクセス", look: "外観", toastPage: "通知" } },
+    ko: { run: "UI Tour 실행", runHint: "Core가 모든 페이지를 스스로 열어 각 페이지의 스크린샷과 스냅샷을 저장하고 지난 투어와 비교합니다. 아무것도 실행, 설치, 구매하지 않습니다. B로 취소합니다.",
+        running: "UI Tour", progress: "{done}개 저장 · {title}", cancelHint: "B 취소", title: "UI Tour", unchanged: "변경 없음", changed: "변경됨", added: "새 페이지", failed: "실패",
+        finished: "UI Tour 완료: 변경 {changed}개, 실패 {failed}개", cancelled: "UI Tour 취소됨: {count}개 페이지 저장", openFolder: "폴더 열기", close: "닫기",
+        failedStart: "UI Tour를 시작할 수 없습니다.", busy: "UI Tour가 이미 실행 중입니다.", toast: "UI Tour 테스트 알림", steamGame: "Steam 게임 페이지", romGame: "ROM 게임 페이지",
+        compared: "{run}과(와) 비교", firstTour: "첫 투어: 모든 페이지가 새 페이지입니다.", folderFailed: "여기서는 폴더를 열 수 없습니다.", reloaded: "UI Tour 중지: {title}에서 Steam 인터페이스가 다시 로드되었습니다.", resume: "투어 계속 (해당 페이지 건너뜀)",
+        pages: { home: "홈", consoles: "콘솔", library: "라이브러리", media: "미디어", downloads: "다운로드", settings: "설정", search: "검색", searchFocused: "검색 (선택됨)", store: "상점", storeApp: "상점: 게임 페이지", steamMenu: "Steam 메뉴", powerMenu: "전원 메뉴", quickAccess: "빠른 실행", look: "모양", toastPage: "알림" } },
+    hi: { run: "UI Tour चलाएँ", runHint: "Core अपने हर पेज को खुद खोलता है, हर पेज का स्क्रीनशॉट और स्नैपशॉट सहेजता है और पिछले टूर से तुलना करता है। कुछ भी लॉन्च, इंस्टॉल या खरीदा नहीं जाता। B रद्द करता है।",
+        running: "UI Tour", progress: "{done} सहेजे गए · {title}", cancelHint: "B रद्द करें", title: "UI Tour", unchanged: "अपरिवर्तित", changed: "बदला", added: "नया", failed: "विफल",
+        finished: "UI Tour पूरा: {changed} बदले, {failed} विफल", cancelled: "UI Tour रद्द: {count} पेज सहेजे गए", openFolder: "फ़ोल्डर खोलें", close: "बंद करें",
+        failedStart: "UI Tour शुरू नहीं हो सका।", busy: "एक UI Tour पहले से चल रहा है।", toast: "UI Tour की परीक्षण सूचना", steamGame: "Steam गेम पेज", romGame: "ROM गेम पेज",
+        compared: "{run} से तुलना", firstTour: "पहला टूर: हर पेज नया है।", folderFailed: "फ़ोल्डर यहाँ नहीं खोला जा सका।", reloaded: "UI Tour रुका: {title} पर Steam का इंटरफ़ेस फिर से लोड हुआ।", resume: "टूर जारी रखें (वह पेज छोड़ देता है)",
+        pages: { home: "होम", consoles: "कंसोल", library: "लाइब्रेरी", media: "मीडिया", downloads: "डाउनलोड", settings: "सेटिंग्स", search: "खोज", searchFocused: "खोज (चुनी हुई)", store: "स्टोर", storeApp: "स्टोर: गेम पेज", steamMenu: "Steam मेनू", powerMenu: "पावर मेनू", quickAccess: "क्विक एक्सेस", look: "रूप", toastPage: "सूचना" } },
+};
+function coreUiTourCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return copy$b[language === "ua" ? "uk" : language] ?? en$7;
+}
+function fill$5(template, values) {
+    return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
+}
+
+// Eternal Core: the UI Tour (docs/eternal/CORE-UI.md, "UI Tour"). Quick Access > Core > System > Run UI Tour walks
+// Core's pages on its own, saves a Core UI snapshot (JSON) and the agent's screenshot (PNG) of each into one folder per
+// run (%APPDATA%\GamingMode\diagnostics\ui-tour-<version>-<stamp>, quick_settings/ui_tour.py), then compares every page
+// with the previous run and marks it Unchanged, Changed, New or Failed.
+//
+// Safety, by construction:
+// - The tour only navigates (Steam's Navigation calls and routes) and opens menus. It never clicks an element: tabs are
+//   switched the way Steam's own tab row switches them, through the tab model's setter (Home's setActiveTab, a tabbed
+//   page's onShowTab, Quick Access's OpenQuickAccessMenu), and Core's Look section through Core's own section state
+//   (3.3.17 TV: a synthetic click on Home's Club tab was followed by Steam's interface reloading). `guardActivation`
+//   still vets the one element the tour touches at all (the search field it focuses): never a link or anything inside
+//   one, never an element with a navigation handler, never a control whose words or classes say Play, Install,
+//   Uninstall, Buy, Delete or any other action (ACTION_WORDS, ACTION_CLASSES).
+// - Before each step the step is recorded with the backend (ui_tour_step): if Steam's interface reloads on a step, Core
+//   finds the tour in progress at its next start, marks that page Failed and offers to resume after it.
+// - Store pages only on the store allowlist's home and app pages (storeUrlAllowed): never cart, checkout, login,
+//   account, wallet or gift pages.
+// - While it runs every controller button is swallowed (no stray A on a Play button); B cancels. Cancelling still saves
+//   what was captured, and the user's starting page is restored either way.
+//
+// Pure apart from TourDeps: tests/coreUiTour.test.mjs drives the planner, the settle logic, the guard and the whole run
+// with fakes. The Steam wiring is CoreUiTour.tsx.
+const CORE_QAM_TAB = 0x50484B;
+const JARVIS_QAM_TAB = 0x4A5256;
+const DECKY_QAM_TAB = 999;
+// ---- Page keys ----
+const KEY_MAX = 48;
+// A page key: lower case ASCII letters and digits with single dashes (accents stripped first); `fallback` when nothing
+// is left (a label in another script).
+function tourKey(text, fallback = "page") {
+    let value = String(text ?? "");
+    try {
+        value = value.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+    }
+    catch { /* Older engines: as it is. */ }
+    value = value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    value = value.slice(0, KEY_MAX).replace(/-+$/, "");
+    return value || fallback;
+}
+const validKey = (key) => typeof key === "string" && key.length > 0 && key.length <= KEY_MAX && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key);
+// Keys are unique within a run: a second "home-favorites" becomes "home-favorites-2".
+function uniqueKey(key, taken) {
+    let out = key, n = 2;
+    while (taken.has(out)) {
+        const suffix = `-${n++}`;
+        out = key.slice(0, KEY_MAX - suffix.length).replace(/-+$/, "") + suffix;
+    }
+    taken.add(out);
+    return out;
+}
+function prefixed(prefix, label, index) {
+    return tourKey(`${prefix}-${tourKey(label, `tab-${index + 1}`)}`);
+}
+// Used where the live UI cannot be read (no tab row found, an API missing): the pages a tour expects there.
+const FALLBACK_PAGES = {
+    home: ["home-favorites", "home-achievements", "home-club", "home-consoles"]};
+// Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
+const QAM_TAB_NAMES = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
+    6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
+const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
+function planTabs(prefix, live, fallback) {
+    const taken = new Set();
+    if (live.length)
+        return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.title || tab.id, index), taken), title: tab.title || `${prefix} ${index + 1}`, index, id: tab.id }));
+    return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true }));
+}
+// Finds a tabbed page's model among the props of a tab row's React ancestors (nearest first): Steam's tabbed pages
+// carry `tabs` (each with an id and a title) and either `onShowTab` / `activeTab` or `setActiveTab` / `strActiveTab`.
+// Undefined when none is found: the tour then does not switch that row's tabs at all.
+function tabsOf(list) {
+    const tabs = [];
+    for (const tab of list.slice(0, 24)) {
+        const id = tab?.id ?? tab?.key ?? tab?.tab;
+        if (id === undefined || id === null || typeof id === "object" || typeof id === "function")
+            continue;
+        const title = typeof tab?.title === "string" ? tab.title : typeof tab?.title === "number" ? String(tab.title) : String(id);
+        tabs.push({ id: String(id), title: title.replace(/\s+/g, " ").trim().slice(0, 40) });
+    }
+    return tabs;
+}
+// The tab list alone (Quick Access's rail: its tabs are opened through Steam's MenuStore, not a setter of the rail's).
+function tabListFromProps(chain) {
+    for (const props of chain.slice(0, 60)) {
+        if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
+            continue;
+        const tabs = tabsOf(props.tabs);
+        if (tabs.length)
+            return tabs;
+    }
+    return [];
+}
+function tabModelFromProps(chain) {
+    for (const props of chain.slice(0, 60)) {
+        if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
+            continue;
+        const setter = typeof props.onShowTab === "function" ? props.onShowTab : typeof props.setActiveTab === "function" ? props.setActiveTab : undefined;
+        if (!setter)
+            continue;
+        const tabs = tabsOf(props.tabs);
+        if (!tabs.length)
+            continue;
+        const activeKey = "activeTab" in props ? "activeTab" : "strActiveTab";
+        let active = props[activeKey];
+        return { tabs, active: () => active, show: (id) => { setter(id); active = id; } };
+    }
+    return undefined;
+}
+// ---- Safety: what the tour may activate ----
+// Words of a control the tour must never press, in Steam's English UI and the eleven other languages Core speaks are not
+// needed: the guard reads classes and roles too, and a tour only ever activates tabs and section headers.
+const ACTION_WORDS = /\b(play|resume|launch|start|stream|install|uninstall|reinstall|update|download|buy|purchase|add to cart|cart|checkout|pay|wallet|gift|redeem|delete|remove|erase|uninstall|verify|move|backup|restore|reset|repair|sign ?in|log ?in|sign ?out|log ?out|account|exit|quit|close game|restart|shut ?down|turn off|sleep|suspend|switch to desktop|desktop mode|send|accept|decline|confirm|apply|save|subscribe|follow|report|block)\b/i;
+const ACTION_CLASSES = /(play|launch|install|uninstall|purchase|buy|cart|checkout|delete|remove|stream|download|update|power|suspend|shutdown|restart)/i;
+const NEVER_TAGS = new Set(["input", "textarea", "select", "option", "form", "a", "iframe", "video", "audio"]);
+// Props of an element (or its React owner) that would take the window somewhere: a link's target, a route, a URL.
+const NAVIGATION_PROPS = ["href", "to", "url", "strURL", "route", "onNavigate", "navigate", "onOpenURL"];
+function words(element) {
+    const parts = [];
+    for (const name of ["aria-label", "title", "data-tooltip", "value"]) {
+        try {
+            const value = element?.getAttribute?.(name);
+            if (value)
+                parts.push(String(value));
+        }
+        catch { /* Next. */ }
+    }
+    try {
+        parts.push(String(element?.textContent ?? "").slice(0, 80));
+    }
+    catch { /* No text. */ }
+    return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+function classText(element) {
+    try {
+        const c = element?.className;
+        return String(c?.baseVal ?? c ?? "");
+    }
+    catch {
+        return "";
+    }
+}
+// Answers whether the tour may click `element` (a tab or a section header the caller found). Refused: nothing, a
+// detached element, an input / link / form element, a disabled control, anything whose words or classes (its own or
+// its nearest ancestors') name an action, and anything holding a button-like descendant that does.
+function guardActivation(element) {
+    if (!element || typeof element !== "object")
+        return { ok: false, reason: "nothing to activate" };
+    try {
+        if (element.isConnected === false)
+            return { ok: false, reason: "not on screen" };
+    }
+    catch { /* Fake elements. */ }
+    const tag = String(element.tagName ?? "").toLowerCase();
+    if (NEVER_TAGS.has(tag) && tag !== "input")
+        return { ok: false, reason: `never a ${tag}` };
+    // A link, or anything inside one: activating it can load another document in Steam's own window.
+    try {
+        if (element.closest?.("a[href],area[href],[href]"))
+            return { ok: false, reason: "inside a link" };
+    }
+    catch { /* Fake elements. */ }
+    try {
+        if (element.getAttribute?.("href") || element.getAttribute?.("formaction"))
+            return { ok: false, reason: "a link" };
+    }
+    catch { /* Next. */ }
+    for (const props of reactProps(element)) {
+        const found = NAVIGATION_PROPS.find(name => props && props[name] !== undefined && props[name] !== null && props[name] !== "");
+        if (found)
+            return { ok: false, reason: `navigation handler: ${found}` };
+    }
+    try {
+        if (element.disabled === true || element.getAttribute?.("aria-disabled") === "true")
+            return { ok: false, reason: "disabled" };
+    }
+    catch { /* Next. */ }
+    const text = words(element);
+    if (ACTION_WORDS.test(text))
+        return { ok: false, reason: `action words: ${text.slice(0, 40)}` };
+    let node = element, depth = 0;
+    while (node && depth < 3) {
+        if (ACTION_CLASSES.test(classText(node)))
+            return { ok: false, reason: `action class: ${classText(node).slice(0, 40)}` };
+        node = node.parentElement;
+        depth++;
+    }
+    try {
+        for (const inner of Array.from(element.querySelectorAll?.("button,[role=button],.DialogButton,input,a") ?? []).slice(0, 8))
+            if (ACTION_WORDS.test(words(inner)) || ACTION_CLASSES.test(classText(inner)))
+                return { ok: false, reason: "holds an action control" };
+    }
+    catch { /* Fake elements. */ }
+    return { ok: true };
+}
+// The only way the tour touches an element.
+// The props React gave an element and its nearest component owners (at most four), for the guard.
+function reactProps(element) {
+    const out = [];
+    try {
+        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactProps$"));
+        if (key)
+            out.push(element[key]);
+        const fiberKey = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+        let fiber = fiberKey ? element[fiberKey] : undefined;
+        for (let depth = 0; fiber && depth < 4; depth++, fiber = fiber.return)
+            if (fiber.memoizedProps && typeof fiber.memoizedProps === "object")
+                out.push(fiber.memoizedProps);
+    }
+    catch { /* Not a React element. */ }
+    return out;
+}
+// The one way the tour touches an element: DOM focus on the search field (no click, no key, nothing typed).
+function safeFocus(element) {
+    const verdict = guardActivation(element);
+    if (!verdict.ok)
+        return verdict;
+    if (String(element?.tagName ?? "").toLowerCase() !== "input")
+        return { ok: false, reason: "not an input" };
+    try {
+        element.focus?.({ preventScroll: true });
+        return { ok: true };
+    }
+    catch (error) {
+        return { ok: false, reason: `focus failed: ${String(error?.message ?? error).slice(0, 60)}` };
+    }
+}
+// The store pages a tour may open: the front page and an app page on Steam's own store host, nothing else.
+const STORE_HOST = "store.steampowered.com";
+function storeUrlAllowed(url) {
+    let parsed;
+    try {
+        parsed = new URL(String(url ?? ""));
+    }
+    catch {
+        return false;
+    }
+    if (parsed.protocol !== "https:" || parsed.hostname.toLowerCase() !== STORE_HOST || parsed.port || parsed.username || parsed.password || parsed.search || parsed.hash)
+        return false;
+    const path = parsed.pathname.toLowerCase();
+    if (/\/\/|\.\.|%2f|%5c|\\/.test(path))
+        return false;
+    return path === "/" || /^\/app\/\d{1,10}\/?$/.test(path);
+}
+const STORE_FRONT_URL = "https://store.steampowered.com/";
+const storeAppUrl = (appid) => `https://store.steampowered.com/app/${Math.floor(appid)}/`;
+const SETTLE_DEFAULT = { timeoutMs: 10000, quietMs: 700, minMs: 600, pollMs: 150 };
+const SETTLE_SLOW = { timeoutMs: 15000, quietMs: 900, minMs: 1200, pollMs: 200 };
+// The store's page lives in another process: its images and animations are out of reach, so a longer minimum stands in.
+const SETTLE_STORE = { timeoutMs: 20000, quietMs: 1500, minMs: 5000, pollMs: 250 };
+const SETTLE_MENU = { timeoutMs: 6000, quietMs: 500, minMs: 500, pollMs: 100 };
+// A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
+// finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
+// names what was still missing.
+function createSettle(options, startedAt) {
+    let stableSince, lastNodes = -1, last;
+    return {
+        push(sample, now) {
+            last = sample;
+            const waited = Math.max(0, now - startedAt);
+            // Quiet counts from the first sample the page was reached in: a count that held while the route was elsewhere
+            // says nothing about the page.
+            if (!sample.reached)
+                stableSince = undefined;
+            else if (stableSince === undefined || sample.nodes !== lastNodes)
+                stableSince = now;
+            lastNodes = sample.nodes;
+            const quiet = stableSince !== undefined && now - stableSince >= options.quietMs;
+            if (sample.reached && sample.pendingImages <= 0 && sample.animations <= 0 && quiet && waited >= options.minMs)
+                return { state: "settled", waitedMs: waited };
+            if (waited >= options.timeoutMs)
+                return { state: "timeout", waitedMs: waited, reason: settleReason(last) };
+            return { state: "wait" };
+        },
+    };
+}
+function settleReason(sample) {
+    if (!sample || !sample.reached)
+        return "timeout: page not reached";
+    if (sample.pendingImages > 0)
+        return `timeout: ${sample.pendingImages} image(s) still loading`;
+    if (sample.animations > 0)
+        return `timeout: ${sample.animations} animation(s) still running`;
+    return "timeout: page still changing";
+}
+async function waitForSettle(sample, options, clock, cancelled = () => false) {
+    const started = clock.now();
+    const judge = createSettle(options, started);
+    for (;;) {
+        if (cancelled())
+            return { ok: false, reason: "cancelled", waitedMs: clock.now() - started, cancelled: true };
+        let current;
+        try {
+            current = sample();
+        }
+        catch {
+            current = { reached: false, pendingImages: 0, animations: 0, nodes: -1 };
+        }
+        const verdict = judge.push(current, clock.now());
+        if (verdict.state === "settled")
+            return { ok: true, waitedMs: verdict.waitedMs };
+        if (verdict.state === "timeout")
+            return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs };
+        await clock.wait(options.pollMs);
+    }
+}
+// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test).
+function domSample(docs, reached) {
+    let pendingImages = 0, animations = 0, nodes = 0;
+    for (const doc of docs.slice(0, 48)) {
+        try {
+            nodes += Number(doc.getElementsByTagName?.("*")?.length ?? 0);
+        }
+        catch { /* Closed. */ }
+        try {
+            const images = Array.from(doc.images ?? doc.getElementsByTagName?.("img") ?? []).slice(0, 2000);
+            for (const image of images) {
+                if (image.complete !== false)
+                    continue;
+                let shown = true;
+                try {
+                    const r = image.getBoundingClientRect();
+                    shown = r.width > 0 && r.height > 0;
+                }
+                catch {
+                    shown = true;
+                }
+                if (shown)
+                    pendingImages++;
+            }
+        }
+        catch { /* No images. */ }
+        try {
+            for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400)) {
+                if (animation.playState !== "running")
+                    continue;
+                let end = Infinity;
+                try {
+                    end = Number(animation.effect?.getComputedTiming?.().endTime ?? Infinity);
+                }
+                catch {
+                    end = Infinity;
+                }
+                // An endless animation (a pulse, a spinner that never ends) never settles: only finite ones count.
+                if (Number.isFinite(end))
+                    animations++;
+            }
+        }
+        catch { /* No animation API. */ }
+    }
+    return { reached, pendingImages, animations, nodes };
+}
+// The pages' own names (the results page shows them; CoreUiTour.tsx passes them in the user's language).
+const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
+    searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" };
+// Runs one tour. Never throws: every step that cannot run is a Failed page with its reason, and the end (index,
+// prune, restore) always runs.
+async function runTour(deps) {
+    const started = await deps.backend.start().catch(() => undefined);
+    if (!started?.ok || !started.run)
+        return { ok: false, error: started?.error ?? "start_failed" };
+    const run = started.run;
+    const taken = new Set(deps.resume?.keys ?? []);
+    const resumeAfter = Math.max(0, Math.floor(Number(deps.resume?.after) || 0));
+    // Steps are numbered in the order they come; a page's number is its step's, so a resumed run numbers on.
+    let stepNo = 0;
+    const startRoute = safe(() => deps.steam.route(), "");
+    const startHome = safe(() => deps.steam.homePage?.(), undefined);
+    const startPlugin = safe(() => deps.steam.deckyActive?.(), undefined);
+    let index = resumeAfter;
+    const log = (line) => { try {
+        deps.log?.(`[Core UI Tour] ${line}`);
+    }
+    catch { /* Quiet. */ } };
+    const t = { ...PAGE_TITLES, ...(deps.words.pages ?? {}) };
+    const reached = (expect) => {
+        try {
+            if (expect.route && !expect.route.test(deps.steam.route()))
+                return false;
+            if (expect.routeChanged !== undefined && deps.steam.route() === expect.routeChanged)
+                return false;
+            if (expect.sideMenu !== undefined && deps.steam.sideMenu() !== expect.sideMenu)
+                return false;
+            if (expect.qamTab !== undefined && deps.steam.qamTab() !== expect.qamTab)
+                return false;
+            if (expect.deckyPlugin !== undefined && deps.steam.deckyActive?.() !== expect.deckyPlugin)
+                return false;
+            if (expect.homePage !== undefined && deps.steam.homePage?.() !== expect.homePage)
+                return false;
+            if (expect.selected && !expect.selected())
+                return false;
+            if (expect.visible && !deps.dom.visible(expect.visible))
+                return false;
+            return true;
+        }
+        catch {
+            return false;
+        }
+    };
+    const record = async (wanted, title, failure, capture) => {
+        const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
+        const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
+        index = stepNo;
+        let snapshot = "";
+        await deps.overlay.hide().catch(() => undefined);
+        try {
+            if (capture) {
+                try {
+                    snapshot = deps.capture(`tour: ${finalKey}`);
+                }
+                catch (error) {
+                    failure = failure ?? `snapshot: ${String(error?.message ?? error).slice(0, 80)}`;
+                }
+            }
+            const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure).catch(() => undefined);
+            if (!answer?.ok)
+                log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
+        }
+        finally {
+            deps.overlay.show();
+        }
+        deps.overlay.progress(index, title);
+    };
+    // Numbers the next step; false when a resumed run already has it. The step is recorded with the backend before it runs.
+    const begin = async (key, title) => {
+        stepNo++;
+        if (stepNo <= resumeAfter)
+            return false;
+        const named = typeof key === "function" ? `step-${stepNo}` : key;
+        try {
+            await deps.backend.step?.(run, stepNo, named, title);
+        }
+        catch { /* The tour goes on; only recovery is lost. */ }
+        return true;
+    };
+    const runStep = async (step) => {
+        if (deps.cancelled())
+            return;
+        if (!(await begin(step.key, step.title)))
+            return;
+        deps.overlay.progress(index, step.title);
+        let entered;
+        try {
+            entered = step.enter();
+        }
+        catch (error) {
+            entered = { ok: false, reason: `could not open: ${String(error?.message ?? error).slice(0, 60)}` };
+        }
+        if (entered && entered.ok === false) {
+            await record(step.key, step.title, entered.reason, false);
+            return;
+        }
+        const settled = await waitForSettle(() => domSample(deps.dom.docs(), reached(step.expect)), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
+        if (settled.cancelled) {
+            safe(() => step.after?.(), undefined);
+            return;
+        }
+        // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
+        // capture kept (the files say what was on screen).
+        const arrived = reached(step.expect);
+        await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived);
+        safe(() => step.after?.(), undefined);
+    };
+    const missing = async (key, title, why) => { if (!deps.cancelled() && await begin(key, title))
+        await record(key, title, why, false); };
+    // A way between pages (back to Home after the store, Quick Access opened before its rail is read): waited for like
+    // a page, never recorded.
+    const move = async (enter, expect, settle = SETTLE_MENU) => {
+        if (deps.cancelled())
+            return;
+        try {
+            enter();
+        }
+        catch {
+            return;
+        }
+        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect)), settle, deps, deps.cancelled);
+    };
+    const navigate = (route) => () => { deps.steam.navigate(route); return { ok: true }; };
+    const tabSteps = async (scope, prefix, fallback, expectBase, settle) => {
+        const plan = planTabs(prefix, safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
+        for (const tab of plan) {
+            if (deps.cancelled())
+                return;
+            if (tab.missing || tab.id === undefined) {
+                await missing(tab.key, tab.title, "tab not found on screen");
+                continue;
+            }
+            const id = tab.id;
+            // The model is read again at the moment of the switch (Steam hands its tabbed page new props on each render).
+            await runStep({ key: tab.key, title: tab.title, settle, enter: () => switchTab(deps.dom.tabModel(scope), id),
+                expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id } });
+        }
+    };
+    try {
+        // Home: each tab of screen two, then Consoles.
+        await runStep({ key: "home", title: t.home, enter: () => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/ } });
+        const homeFallback = (safe(() => deps.steam.homeTabs?.(), undefined) ?? []).map(tab => ({ key: prefixed("home", tab.key || tab.title, 0), title: tab.title }));
+        await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/ });
+        if (deps.steam.setHomePage) {
+            await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage("consoles"); }, expect: { route: /^\/library\/home/, homePage: "consoles" },
+                after: () => deps.steam.setHomePage("home") });
+        }
+        // The Library: every tab of its tab row (collections and console tabs included).
+        await runStep({ key: "library", title: t.library, enter: navigate("/library"), expect: { route: /^\/library(?!\/home|\/app)/ } });
+        await tabSteps("library", "library", [], { route: /^\/library(?!\/home|\/app)/ });
+        // A Steam game's page and a ROM's (non-Steam) page, each tab.
+        const steamGame = safe(() => deps.steam.steamGame?.(), undefined);
+        if (steamGame) {
+            const route = new RegExp(`^/library/app/${steamGame}(?:/|$)`);
+            await runStep({ key: "game-steam", title: deps.words.steamGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${steamGame}`), expect: { route } });
+            await tabSteps("game", "game-steam", [], { route }, SETTLE_SLOW);
+        }
+        const romGame = safe(() => deps.steam.romGame?.(), undefined);
+        if (romGame) {
+            const route = new RegExp(`^/library/app/${romGame}(?:/|$)`);
+            await runStep({ key: "game-rom", title: deps.words.romGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${romGame}`), expect: { route } });
+            await tabSteps("game", "game-rom", [], { route }, SETTLE_SLOW);
+        }
+        await runStep({ key: "media", title: t.media, enter: navigate("/media"), expect: { route: /^\/media/ } });
+        await runStep({ key: "downloads", title: t.downloads, enter: navigate("/downloads"), expect: { route: /^\/downloads/ } });
+        await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
+        // Search, idle and with its field focused (focus only: nothing is typed or submitted).
+        await runStep({ key: "search", title: t.search, enter: navigate("/search"), expect: { route: /^\/search/ } });
+        let searchField;
+        await runStep({ key: "search-focused", title: t.searchFocused, settle: SETTLE_MENU,
+            enter: () => {
+                searchField = deps.dom.searchInput();
+                if (!searchField)
+                    return { ok: false, reason: "no search field on screen" };
+                return safeFocus(searchField);
+            },
+            expect: { route: /^\/search/, selected: () => !!searchField && searchField.ownerDocument?.activeElement === searchField },
+            after: () => { try {
+                searchField?.blur?.();
+            }
+            catch { /* Gone. */ } } });
+        // The store: its front page and one app page (the Steam game's), allowlisted.
+        if (deps.steam.steamWeb) {
+            // The store is a web view of its own: Big Picture's route leaves the page it was on, and stays on the web route
+            // from one store page to the next, so both steps compare with the route before the store.
+            const before = safe(() => deps.steam.route(), "");
+            const storeStep = (key, title, url) => {
+                return runStep({ key, title, settle: SETTLE_STORE, enter: () => { if (!storeUrlAllowed(url))
+                        return { ok: false, reason: "store page not on the allowlist" }; deps.steam.steamWeb(url); return { ok: true }; },
+                    expect: { routeChanged: before } });
+            };
+            await storeStep("store-front", t.store, STORE_FRONT_URL);
+            if (steamGame)
+                await storeStep("store-app", t.storeApp, storeAppUrl(steamGame));
+            await move(() => deps.steam.navigate("/library/home"), { route: /^\/library\/home/ }, SETTLE_DEFAULT);
+        }
+        else
+            await missing("store-front", t.store, "store navigation unavailable");
+        // The Steam menu and the power menu.
+        if (deps.steam.openSteamMenu)
+            await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, enter: () => { deps.steam.openSteamMenu(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
+        else
+            await missing("steam-menu", t.steamMenu, "unavailable");
+        if (deps.steam.openPowerMenu)
+            await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu(); }, expect: { visible: ["context"] },
+                after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
+        else
+            await missing("power-menu", t.powerMenu, "unavailable");
+        // Whatever the power menu left behind is gone before Quick Access.
+        if (!deps.cancelled()) {
+            deps.steam.closeMenus();
+            await deps.wait(400);
+        }
+        // Quick Access: every tab on the rail (Core's with Look open too), and each Decky plugin's panel.
+        await qamSteps(deps, runStep, missing, move, t);
+        // A toast: Core's own test toast (harmless; nothing in it can be pressed).
+        if (deps.steam.toast) {
+            await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); }, expect: { visible: ["toast"] } });
+        }
+    }
+    catch (error) {
+        log(`stopped: ${String(error?.message ?? error).slice(0, 120)}`);
+    }
+    finally {
+        // Back where the user was.
+        safe(() => deps.steam.closeDeckyPlugin?.(), undefined);
+        if (startPlugin)
+            safe(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
+        safe(() => deps.steam.closeMenus(), undefined);
+        if (startHome && deps.steam.setHomePage)
+            safe(() => deps.steam.setHomePage(startHome), undefined);
+        safe(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+    }
+    const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
+    return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
+}
+// Where to go back to: the starting route when it is one of Big Picture's own pages, else Home.
+function restoreRoute(route) {
+    const text = String(route ?? "");
+    return /^\/(?!steamweb|externalweb)[a-z0-9]/i.test(text) && !/[?#]/.test(text) ? text : "/library/home";
+}
+async function qamSteps(deps, runStep, missing, move, t) {
+    if (!deps.steam.openQam) {
+        await missing("qam", t.quickAccess, "unavailable");
+        return;
+    }
+    const lookTitle = `${t.quickAccess}: Core › ${t.look}`;
+    const lookOpenAfter = async () => {
+        // Core's tab: Look expanded through Core's own section state (closed again if the tour opened it).
+        const look = safe(() => deps.dom.look(), undefined);
+        if (!look) {
+            await missing("qam-core-look", lookTitle, "Look section not found");
+            return;
+        }
+        const wasOpen = safe(() => look.open(), false);
+        await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU,
+            enter: () => { if (!wasOpen)
+                look.set(true); },
+            expect: { qamTab: CORE_QAM_TAB, selected: () => safe(() => look.open(), false) === true },
+            after: () => { if (!wasOpen)
+                look.set(false); } });
+    };
+    const decky = async () => {
+        const plugins = (safe(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
+        if (!deps.steam.openDeckyPlugin)
+            return;
+        const taken = new Set();
+        for (const name of plugins) {
+            if (deps.cancelled())
+                return;
+            const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
+            await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openDeckyPlugin(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
+                after: () => deps.steam.closeDeckyPlugin?.() });
+        }
+    };
+    // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
+    // (a rail tab is often an icon without a label), else by its label.
+    await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 });
+    const rail = safe(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
+    if (rail.length) {
+        for (let i = 0; i < rail.length && i < 24; i++) {
+            if (deps.cancelled())
+                return;
+            const tab = rail[i];
+            const id = Number(tab.id);
+            if (!Number.isFinite(id))
+                continue;
+            const known = QAM_TAB_NAMES[id];
+            await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU,
+                enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
+            if (id === CORE_QAM_TAB)
+                await lookOpenAfter();
+            if (id === DECKY_QAM_TAB)
+                await decky();
+        }
+    }
+    else {
+        for (const id of QAM_FALLBACK_TABS) {
+            if (deps.cancelled())
+                return;
+            const name = QAM_TAB_NAMES[id] ?? `tab-${id}`;
+            await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
+            if (id === CORE_QAM_TAB)
+                await lookOpenAfter();
+            if (id === DECKY_QAM_TAB)
+                await decky();
+        }
+    }
+    safe(() => deps.steam.closeMenus(), undefined);
+}
+// Switches a tab row through its own model (what Steam's tab row calls when a tab is chosen). Never touches an element.
+function switchTab(model, id) {
+    if (!model)
+        return { ok: false, reason: "tab row not found" };
+    if (!model.tabs.some(tab => tab.id === id))
+        return { ok: false, reason: "tab no longer there" };
+    try {
+        model.show(id);
+        return { ok: true };
+    }
+    catch (error) {
+        return { ok: false, reason: `tab not switched: ${String(error?.message ?? error).slice(0, 60)}` };
+    }
+}
+function safe(run, fallback) { try {
+    const value = run();
+    return value === undefined ? fallback : value;
+}
+catch {
+    return fallback;
+} }
+
+// Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
+// - UiTourRow: Quick Access > Core > System > Run UI Tour.
+// - The progress panel: a small floating Core panel at the top right of Big Picture's window, hidden for every capture
+//   (the PNG never shows it, as the snapshot toast never shows in its PNG).
+// - Input: while a tour runs every controller button is swallowed; B (and Escape on a keyboard) cancels.
+// - The results page: counts per status and every page with its status chip, Open folder, Close; plus one toast.
+const { ButtonItem: ButtonItem$8, PanelSectionRow: PanelSectionRow$c, Navigation: Navigation$4, showModal: showModal$2, ModalRoot, Focusable: Focusable$a, DialogButton: DialogButton$4 } = CompatUI;
+const BUTTON_CANCEL = 2;
+const OVERLAY_ATTRIBUTE = "data-core-ui-tour";
+let running = false;
+function UiTourRow({ locale }) {
+    const text = coreUiTourCopy(locale);
+    const pending = _global_SP_REACT.useSyncExternalStore(subscribePending, () => pendingTour, () => pendingTour);
+    if (!coreUiSnapshotControl.available())
+        return null;
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: fill$5(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
+}
+// Quick Access > Core > Look through Core's own section state (ControlCenter.tsx hands it over; no import cycle).
+let lookSection;
+function setUiTourLookSection(control) { lookSection = control; }
+let pendingTour;
+const pendingListeners = new Set();
+function subscribePending(listener) { pendingListeners.add(listener); return () => { pendingListeners.delete(listener); }; }
+function setPending(next) { pendingTour = next; for (const listener of [...pendingListeners]) {
+    try {
+        listener();
+    }
+    catch { /* Gone. */ }
+} }
+// At Core's start (after Steam's interface has settled): a tour that was running when the interface went away is closed
+// by the backend (that step Failed, index.json written); one notification offers to resume after that page.
+const RECOVERY_DELAY_MS = 8000;
+function installUiTourRecovery(getLocale) {
+    let alive = true;
+    const timer = window.setTimeout(async () => {
+        const answer = await call("ui_tour_recover").catch(() => undefined);
+        if (!alive || !answer?.pending || typeof answer.run !== "string")
+            return;
+        const pending = { run: answer.run, index: Number(answer.index) || 0, key: String(answer.key ?? ""), title: String(answer.title ?? ""), pages: Number(answer.pages) || 0 };
+        setPending(pending);
+        if (!answer.fresh)
+            return;
+        const text = coreUiTourCopy(getLocale());
+        toaster?.toast?.({ title: "Core", body: `${fill$5(text.reloaded, { title: pending.title || pending.key })} ${text.resume}`,
+            onClick: () => void resumeUiTour(getLocale()) });
+    }, RECOVERY_DELAY_MS);
+    return () => { alive = false; window.clearTimeout(timer); };
+}
+async function resumeUiTour(locale) {
+    const pending = pendingTour;
+    if (!pending || running)
+        return undefined;
+    setPending(undefined);
+    return startUiTour(locale, pending.run);
+}
+// ---- Steam ----
+const steamWindow = () => window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance ?? CompatUI.Router?.WindowStore?.GamepadUIMainWindowInstance;
+const menuStore = () => steamWindow()?.MenuStore;
+const docs = () => { try {
+    return steamUiDocuments(window, CompatUI.Router);
+}
+catch {
+    return [window.document];
+} };
+const deckyState = () => window.DeckyPluginLoader?.deckyState;
+// The class maps Core UI resolved on this client (coreUi.ts publishes them for cooperating plugins).
+function maps() {
+    try {
+        return (window[CORE_UI_CLASS_MAPS_KEY]?.() ?? {});
+    }
+    catch {
+        return {};
+    }
+}
+const selectors = (target) => { try {
+    return targetSelectors(maps(), target, true);
+}
+catch {
+    return [];
+} };
+function visibleElement(element) {
+    try {
+        const r = element.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+    }
+    catch {
+        return false;
+    }
+}
+function first(list, within) {
+    for (const doc of within ?? docs())
+        for (const selector of list) {
+            try {
+                const found = Array.from(doc.querySelectorAll(selector)).find(visibleElement);
+                if (found)
+                    return found;
+            }
+            catch { /* Next. */ }
+        }
+    return undefined;
+}
+// The props of an element's React fiber and its ancestors (nearest first): where Steam's tabbed page keeps its tabs.
+function fiberChain(element, limit = 40) {
+    const out = [];
+    try {
+        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+        let fiber = key ? element[key] : undefined;
+        for (let depth = 0; fiber && depth < limit; depth++, fiber = fiber.return)
+            if (fiber.memoizedProps && typeof fiber.memoizedProps === "object")
+                out.push(fiber.memoizedProps);
+    }
+    catch { /* Not React's. */ }
+    return out;
+}
+// A tab row's model, never its elements: Home's from Core Home (Steam's setActiveTab); the Library's and a game page's
+// from their tabbed page's props (onShowTab); Quick Access's tab ids from its rail, opened through Steam's MenuStore.
+function tabModel(scope) {
+    if (scope === "home") {
+        const model = homeTabModel();
+        if (!model)
+            return undefined;
+        return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
+    }
+    if (scope === "qam") {
+        const rail = first(selectors("qamRail"));
+        const tabs = rail ? tabListFromProps(fiberChain(rail)).filter(tab => Number.isFinite(Number(tab.id))) : [];
+        if (!tabs.length)
+            return undefined;
+        return { tabs, active: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return tab === undefined ? undefined : String(tab); },
+            show: id => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function")
+                store.OpenQuickAccessMenu(Number(id)); } };
+    }
+    const page = scope === "library" ? first(selectors("library")) : first([...selectors("gameScreenTwo"), ...selectors("collectorRomPage")]);
+    if (!page)
+        return undefined;
+    let row;
+    for (const selector of selectors("libraryTabRow")) {
+        try {
+            row = Array.from(page.querySelectorAll(selector)).find(visibleElement);
+        }
+        catch {
+            row = undefined;
+        }
+        if (row)
+            break;
+    }
+    return row ? tabModelFromProps(fiberChain(row)) : undefined;
+}
+function searchInput() {
+    return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
+}
+function overviews() {
+    try {
+        const all = window.appStore?.allApps;
+        return Array.isArray(all) ? all : [];
+    }
+    catch {
+        return [];
+    }
+}
+const SHORTCUT_TYPE$1 = 1073741824;
+function lastPlayed(type) {
+    let best;
+    for (const app of overviews().slice(0, 20000)) {
+        const appid = Number(app?.appid), played = Number(app?.rt_last_time_played ?? 0) || 0;
+        if (!Number.isFinite(appid) || appid <= 0 || app?.app_type !== type)
+            continue;
+        if (type === 1 && appid > 0x7fffffff)
+            continue;
+        if (!best || played > best.played)
+            best = { appid, played };
+    }
+    return best?.appid;
+}
+function homeTabList(locale) {
+    try {
+        return availableHomeTabs().map(tab => {
+            const title = typeof tab.label === "function" ? tab.label(locale) : String(tab.label ?? tab.id);
+            const key = tab.id === FAVORITES_ID ? "favorites" : tab.id === ACHIEVEMENTS_ID ? "achievements" : String(tab.id).replace(/^Core/, "");
+            return { key, title };
+        });
+    }
+    catch {
+        return [];
+    }
+}
+// Escape only in the window that holds a context menu (the power menu): Escape on Big Picture's page itself would be a
+// Back.
+function escapeMenus() {
+    const menus = selectors("context");
+    for (const doc of docs()) {
+        if (!first(menus, [doc]))
+            continue;
+        try {
+            const target = doc.activeElement ?? doc.body;
+            target?.dispatchEvent(new (doc.defaultView?.KeyboardEvent ?? KeyboardEvent)("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true, cancelable: true }));
+        }
+        catch { /* That window closed. */ }
+    }
+}
+// ---- The progress panel ----
+// The panel goes into Big Picture's own window (the plugin's window is Steam's hidden 1 x 1 SharedJSContext).
+function bigPictureDocument() {
+    try {
+        const doc = steamWindow()?.BrowserWindow?.document ?? steamWindow()?.m_BrowserWindow?.document;
+        if (doc?.body)
+            return doc;
+    }
+    catch { /* Below. */ }
+    return window.document;
+}
+function createOverlay(text) {
+    const doc = bigPictureDocument();
+    const view = doc.defaultView ?? window;
+    const panel = doc.createElement("div");
+    panel.setAttribute(OVERLAY_ATTRIBUTE, "progress");
+    panel.style.cssText = `position:fixed;top:24px;right:24px;z-index:2147483646;min-width:260px;max-width:420px;padding:12px 16px 12px 19px;border-radius:10px;
+    background:${CORE.gunmetal};color:${CORE.steel};box-shadow:inset 3px 0 0 ${CORE.crimson};font-size:13.6px;line-height:1.35;pointer-events:none;`;
+    const title = doc.createElement("div");
+    title.style.cssText = `font-family:var(--core-font-display, inherit);font-size:16px;font-weight:600;color:${CORE.white};`;
+    title.textContent = text.running;
+    const line = doc.createElement("div");
+    line.style.cssText = "margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+    const hint = doc.createElement("div");
+    hint.style.cssText = `margin-top:6px;font-size:12px;color:${CORE.hint};`;
+    hint.textContent = text.cancelHint;
+    panel.append(title, line, hint);
+    doc.body.appendChild(panel);
+    // Two frames of Big Picture's window, each bounded (a hidden window may not draw frames at all).
+    const frame = () => new Promise(resolve => { const done = window.setTimeout(resolve, 100); try {
+        view.requestAnimationFrame(() => { window.clearTimeout(done); resolve(); });
+    }
+    catch {
+        resolve();
+    } });
+    return {
+        progress: (done, current) => { line.textContent = fill$5(text.progress, { done, title: current }); },
+        // Hidden, then two frames and a little more so the compositor has drawn the screen without it.
+        hide: async () => { panel.style.visibility = "hidden"; await frame(); await frame(); await new Promise(resolve => window.setTimeout(resolve, 120)); },
+        show: () => { panel.style.visibility = "visible"; },
+        remove: () => { try {
+            panel.remove();
+        }
+        catch { /* Gone. */ } },
+    };
+}
+// ---- Input: swallow every button, B cancels ----
+function installCancel(onCancel) {
+    const removers = [];
+    const attach = (doc) => {
+        const down = (event) => {
+            if (!event.isTrusted)
+                return;
+            const button = Number(event.detail?.button);
+            event.preventDefault();
+            event.stopPropagation();
+            if (button === BUTTON_CANCEL)
+                onCancel();
+        };
+        const up = (event) => { if (event.isTrusted) {
+            event.preventDefault();
+            event.stopPropagation();
+        } };
+        const key = (event) => {
+            if (!event.isTrusted)
+                return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.key === "Escape" || event.key === "Backspace")
+                onCancel();
+        };
+        doc.addEventListener("vgp_onbuttondown", down, true);
+        doc.addEventListener("vgp_onbuttonup", up, true);
+        doc.addEventListener("keydown", key, true);
+        removers.push(() => { doc.removeEventListener("vgp_onbuttondown", down, true); doc.removeEventListener("vgp_onbuttonup", up, true); doc.removeEventListener("keydown", key, true); });
+    };
+    const seen = new Set();
+    const sweep = () => { for (const doc of docs())
+        if (!seen.has(doc)) {
+            seen.add(doc);
+            try {
+                attach(doc);
+            }
+            catch { /* Closed. */ }
+        } };
+    sweep();
+    // Quick Access, the Steam menu and the power menu are windows of their own that appear during the tour.
+    const timer = window.setInterval(sweep, 250);
+    return () => { window.clearInterval(timer); for (const remove of removers) {
+        try {
+            remove();
+        }
+        catch { /* Closed. */ }
+    } };
+}
+// ---- The run ----
+async function startUiTour(locale, resumeRun) {
+    const text = coreUiTourCopy(locale);
+    if (running) {
+        toaster?.toast?.({ title: "Core", body: text.busy });
+        return undefined;
+    }
+    running = true;
+    let cancelled = false;
+    let overlay;
+    let stopCancel;
+    try {
+        try {
+            Navigation$4?.CloseSideMenus?.();
+        }
+        catch { /* Already closed. */ }
+        await new Promise(resolve => window.setTimeout(resolve, 700));
+        // Resuming: the backend reopens the run and says which step reloaded Steam's interface (skipped with those before).
+        let resume;
+        let resumed;
+        if (resumeRun) {
+            resumed = await call("ui_tour_resume", resumeRun).catch(() => undefined);
+            if (!resumed?.ok) {
+                toaster?.toast?.({ title: "Core", body: text.failedStart });
+                return undefined;
+            }
+            resume = { after: Number(resumed.after) || 0, keys: Array.isArray(resumed.keys) ? resumed.keys.map(String) : [] };
+        }
+        else
+            setPending(undefined);
+        overlay = createOverlay(text);
+        stopCancel = installCancel(() => { cancelled = true; });
+        const steam = {
+            route: () => mainPath(window),
+            navigate: route => Navigation$4.Navigate(route),
+            steamWeb: typeof Navigation$4?.NavigateToSteamWeb === "function" ? url => Navigation$4.NavigateToSteamWeb(url) : undefined,
+            sideMenu: () => Number(menuStore()?.GetOpenSideMenu?.() ?? 0),
+            qamTab: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return Number.isFinite(Number(tab)) ? Number(tab) : undefined; },
+            openSteamMenu: () => { const store = menuStore(); if (typeof store?.OpenMainMenu === "function")
+                store.OpenMainMenu();
+            else
+                Navigation$4.OpenMainMenu(); },
+            openPowerMenu: typeof Navigation$4?.OpenPowerMenu === "function" ? () => Navigation$4.OpenPowerMenu() : undefined,
+            openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function")
+                store.OpenQuickAccessMenu(tab);
+            else
+                Navigation$4.OpenQuickAccessMenu(tab); },
+            closeMenus: () => { try {
+                Navigation$4?.CloseSideMenus?.();
+            }
+            catch { /* Closed. */ } },
+            escape: escapeMenus,
+            homePage: () => homePage(),
+            setHomePage: page => setHomePage(page),
+            homeTabs: () => homeTabList(locale),
+            deckyPlugins: () => {
+                const state = deckyState()?.publicState?.();
+                const hidden = new Set(Array.isArray(state?.hiddenPlugins) ? state.hiddenPlugins : []);
+                return (Array.isArray(state?.plugins) ? state.plugins : []).map((plugin) => String(plugin?.name ?? "")).filter((name) => name && name !== "Playhub" && !hidden.has(name));
+            },
+            deckyActive: () => { const active = deckyState()?.publicState?.()?.activePlugin; return active?.name ? String(active.name) : undefined; },
+            openDeckyPlugin: name => deckyState()?.setActivePlugin?.(name),
+            closeDeckyPlugin: () => deckyState()?.closeActivePlugin?.(),
+            steamGame: () => lastPlayed(1),
+            romGame: () => lastPlayed(SHORTCUT_TYPE$1),
+            toast: body => toaster?.toast?.({ title: "Core", body }),
+        };
+        const stamp = new Date().toTimeString().slice(0, 8);
+        const summary = await runTour({
+            now: () => Date.now(),
+            wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
+            backend: {
+                start: () => resumed ? Promise.resolve(resumed) : call("ui_tour_start"),
+                step: (run, index, key, title) => call("ui_tour_step", run, index, key, title),
+                page: (run, index, key, title, route, snapshot, failure) => call("ui_tour_page", run, index, key, title, route, snapshot, failure),
+                finish: (run, wasCancelled) => call("ui_tour_finish", run, wasCancelled),
+            },
+            steam,
+            resume,
+            dom: {
+                docs,
+                tabModel,
+                visible: targets => !!first(targets.flatMap(selectors)),
+                look: () => lookSection,
+                searchInput,
+            },
+            capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
+            overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
+            cancelled: () => cancelled,
+            // The toast's body carries the time: Core's toast filter drops the same title and body within six hours.
+            words: { toast: `${text.toast} · ${stamp}`, steamGame: text.steamGame, romGame: text.romGame, pages: text.pages },
+            log: line => console.info(line),
+        });
+        overlay.remove();
+        overlay = undefined;
+        stopCancel();
+        stopCancel = undefined;
+        announce(summary, text);
+        showResults(summary, text);
+        return summary;
+    }
+    catch (error) {
+        console.warn("[Core UI Tour] failed", error);
+        toaster?.toast?.({ title: "Core", body: text.failedStart });
+        return undefined;
+    }
+    finally {
+        overlay?.remove();
+        stopCancel?.();
+        running = false;
+    }
+}
+function announce(summary, text) {
+    if (!summary.ok) {
+        toaster?.toast?.({ title: "Core", body: text.failedStart });
+        return;
+    }
+    const counts = summary.counts ?? { changed: 0, failed: 0 };
+    const body = summary.cancelled ? fill$5(text.cancelled, { count: summary.pages?.length ?? 0 }) : fill$5(text.finished, { changed: counts.changed, failed: counts.failed });
+    // The time in the title: the toast filter would drop a second tour's identical line within six hours.
+    toaster?.toast?.({ title: `Core · ${new Date().toTimeString().slice(0, 5)}`, body });
+}
+// ---- The results page ----
+const STATUS_STYLE = {
+    unchanged: { background: CORE.ok, color: CORE.onStatus },
+    changed: { background: CORE.gunmetalRaised, color: CORE.white },
+    new: { background: CORE.gunmetalRaised, color: CORE.steel },
+    failed: { background: CORE.crimson, color: CORE.white },
+};
+const resultsCss = `
+.core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;box-sizing:border-box;font-size:13.6px}
+.core-tour>canvas{position:absolute;inset:0;z-index:-1}
+.core-tour h1{margin:0 0 4px;font-family:var(--core-font-display, inherit);font-size:16px;font-weight:600;color:${CORE.white};text-transform:uppercase;letter-spacing:.14em}
+.core-tour .core-tour-sub{font-size:12px;color:${CORE.hint};margin-bottom:16px;overflow-wrap:anywhere}
+.core-tour .core-tour-counts{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.core-tour .core-tour-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-radius:0;white-space:nowrap}
+.core-tour .core-tour-list{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow-y:auto;margin-bottom:16px}
+.core-tour .core-tour-row{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 14px;background:${CORE.gunmetal};border-radius:0;transition:transform 120ms ease-out}
+.core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{background:${CORE.gunmetalRaised};color:${CORE.white};box-shadow:inset 3px 0 0 ${CORE.crimson};outline:none}
+.core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.6px}
+.core-tour .core-tour-row .core-tour-why{font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-score{font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
+.core-tour .core-tour-actions{display:flex;gap:8px}
+.core-tour .core-tour-actions .DialogButton{min-width:160px!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
+.core-tour .core-tour-actions .DialogButton.gpfocus,.core-tour .core-tour-actions .DialogButton:focus{background:#3A4048!important;color:${CORE.white}!important;transform:translateY(-4px);box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
+`;
+function statusWord(status, text) {
+    return status === "unchanged" ? text.unchanged : status === "changed" ? text.changed : status === "new" ? text.added : text.failed;
+}
+function Chip({ status, text, count }) {
+    const style = STATUS_STYLE[status];
+    return SP_JSX.jsx("span", { className: "core-tour-chip", style: { background: style.background, color: style.color }, children: count !== undefined ? `${statusWord(status, text)} ${count}` : statusWord(status, text) });
+}
+function TourResults({ summary, text, closeModal }) {
+    const [folderLine, setFolderLine] = _global_SP_REACT.useState();
+    const counts = summary.counts ?? { unchanged: 0, changed: 0, new: 0, failed: 0 };
+    const pages = summary.pages ?? [];
+    const openFolder = async () => {
+        const answer = await call("ui_tour_open_folder", summary.run ?? "").catch(() => undefined);
+        if (!answer?.ok)
+            setFolderLine(text.folderFailed);
+    };
+    const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$5(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
+    return (SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "80vw", maxWidth: "80vw", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
+}
+function showResults(summary, text) {
+    if (!summary.ok || typeof showModal$2 !== "function" || !ModalRoot)
+        return;
+    try {
+        showModal$2(SP_JSX.jsx(TourResults, { summary: summary, text: text }));
+    }
+    catch (error) {
+        console.warn("[Core UI Tour] results not shown", error);
+    }
+}
+
+// Eternal Core 3.3.18: Quick Access > Core is never left scrolled sideways (snapshots 20261202-125405/125412/125447:
+// with focus on a row inside an open section the tab's whole column was shifted left, its first letters cut). The
+// cause was CSS (Steam's fields' negative right margin, ControlCenter.tsx); this is the backstop. Self-contained:
+// tests/coreQamScroll.test.mjs loads it alone.
+// Core's tab content and every ancestor up to `levels` up is held at scrollLeft 0, now and
+// on each of its scroll events. Answers the undo.
+function pinScrollLeft(element, levels = 6) {
+    const undo = [];
+    let node = element;
+    for (let depth = 0; node && depth <= levels; depth++, node = node.parentElement) {
+        const target = node;
+        const reset = () => { try {
+            if (target.scrollLeft !== 0)
+                target.scrollLeft = 0;
+        }
+        catch { /* Detached. */ } };
+        reset();
+        try {
+            target.addEventListener("scroll", reset, { passive: true });
+            undo.push(() => target.removeEventListener("scroll", reset));
+        }
+        catch { /* Not an element. */ }
+    }
+    return () => { for (const stop of undo) {
+        try {
+            stop();
+        }
+        catch { /* Gone. */ }
+    } };
 }
 
 const { Focusable: Focusable$9, DialogButton: DialogButton$3, ToggleField: ToggleField$5, DropdownItem: DropdownItem$2, ScrollPanel} = CompatUI;
@@ -63247,6 +68431,18 @@ function OnboardingInputCapture({ active }) {
     return SP_JSX.jsx("div", { ref: root, "data-playhub-onboarding-input-capture": "true", style: { position: "fixed", inset: 0,
             overflow: "hidden", opacity: 0.001, pointerEvents: "auto", zIndex: 2147483646 }, children: SP_JSX.jsx(DialogButton$3, { tabIndex: 0, onClick: (event) => { consume(event); reportPlayhubOnboardingAction(); }, onCancelButton: consume, style: { width: "100%", height: "100%", minWidth: "100%", minHeight: "100%", padding: 0 } }) });
 }
+// UI Tour (coreUiTour.ts): Quick Access > Core > Look opened and closed through the same section state its header
+// changes, never by touching the header.
+const coreLookSection = {
+    open: () => prefs.expandedSections.includes("group/look"),
+    set: (open) => {
+        const has = prefs.expandedSections.includes("group/look");
+        if (has === open)
+            return;
+        update({ ...prefs, expandedSections: open ? [...prefs.expandedSections, "group/look"] : prefs.expandedSections.filter(id => id !== "group/look") }, "en");
+    },
+};
+setUiTourLookSection(coreLookSection);
 function update(next, locale) {
     prefs = normalizeControlPreferences(next);
     listeners.forEach(listener => listener());
@@ -63272,6 +68468,8 @@ function update(next, locale) {
 // so are News and Club (Club lives on Home). Everything else the old tabs held is here.
 const css$1 = `
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
+/* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
+.ph-controls{overflow-x:clip}
 .ph-controls *{box-sizing:border-box;letter-spacing:0;overflow-wrap:anywhere;min-width:0}
 .ph-controls [class*="PanelSection"]::after,.ph-controls [class*="Field"]::after,.ph-controls [class*="Field"]::before{display:none!important}
 .ph-controls [class*="PanelSection"],.ph-controls [class*="Field"]{border-top:0!important;border-bottom:0!important}
@@ -63309,7 +68507,11 @@ const css$1 = `
 /* 3.3.15 (QAM review Q4): every nested block starts at one edge (Steam's and Decky's PanelSection, row and field paddings
    no longer step each level inward), no empty band after a hint line, one chevron that turns when a section opens. */
 .ph-control-section-body [class*="PanelSection"],.ph-control-section-body [class*="PanelSectionRow"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
-.ph-control-section-body [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important}
+/* 3.3.18 (snapshots 20261202-125405/125412/125447): Steam's dialog fields carry a negative horizontal margin on both sides
+   (their focus highlight reaches past the row). Only the left one was zeroed, so every toggle and button row inside an
+   open section ran past the tab's right edge; with focus on one Steam scrolled the tab's scroller sideways to show it
+   (overflow-x: hidden still scrolls by script) and the column lost its first letters. Both margins are zero now. */
+.ph-control-section-body [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 .ph-control-section-body [class*="FieldChildren"]{padding-left:0!important;margin-left:0!important}
 .ph-control-section-body [class*="PanelSectionTitle"]{padding-left:0!important;margin-top:8px!important;margin-bottom:4px!important}
 .ph-controls [class*="FieldDescription"]{margin-bottom:0!important;padding-bottom:0!important}
@@ -63345,7 +68547,8 @@ function ControlCenter({ locale, origin, session, store, controller, settings, d
             const doc = onboardingRoot.current.ownerDocument;
             const stopOnboarding = registerOnboardingQamDocument(doc);
             const stopVisibility = registerQamVisibilityDocument(doc);
-            return () => { stopVisibility(); stopOnboarding(); };
+            const stopPin = pinScrollLeft(onboardingRoot.current);
+            return () => { stopPin(); stopVisibility(); stopOnboarding(); };
         }
     }, [origin]);
     const [ready, setReady] = _global_SP_REACT.useState(loaded);
@@ -63388,7 +68591,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, d
         toggleSection(group); };
     const group = (id, title, icon, children, onboarding) => SP_JSX.jsx("div", { className: "ph-core-group", "data-core-group": id, "data-playhub-onboarding": origin === "qam" ? onboarding : undefined, children: SP_JSX.jsx(ControlSection, { id: id, title: title, icon: icon, locale: locale, collapsed: !isOpen(id), onToggle: toggleSection, children: SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" && onboarding ? onboarding : undefined, children: children }) }) });
     return SP_JSX.jsxs(Focusable$9, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$9, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$9, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
-                                                                toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$3, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }), "home")] }) }) }) })] })] });
+                                                                toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$3, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] }), !showcasing && SP_JSX.jsx(UiTourRow, { locale: locale })] }), "home")] }) }) }) })] })] });
 }
 
 function validSample(raw) {
@@ -63502,7 +68705,7 @@ function GameFrameTiming({ appId, locale }) {
     return SP_JSX.jsxs(PanelSection$b, { title: title, children: [SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => void gameFrameComparison.capture(appId, id => call("measure_game_frames", id, true)), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: busy ? measuring : measure }) }) }), SP_JSX.jsxs("div", { role: "status", style: { padding: "4px 16px 12px", fontSize: 13, lineHeight: 1.5, overflowWrap: "anywhere" }, children: [SP_JSX.jsx("div", { children: message }), !busy && !error && SP_JSX.jsx("div", { style: { opacity: .74 }, children: prepare }), first && SP_JSX.jsx("dl", { style: { display: "grid", gap: 8, margin: "12px 0 0" }, children: rows.map(({ label, before, after, unit }) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { style: { fontWeight: 650 }, children: label }), SP_JSX.jsxs("dd", { style: { margin: 0, display: "flex", flexWrap: "wrap", columnGap: 12 }, children: [SP_JSX.jsxs("span", { children: [firstLabel, " \u00B7 ", format(before), unit] }), after !== undefined && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs("span", { children: [secondLabel, " \u00B7 ", format(after), unit] }), SP_JSX.jsxs("span", { children: [change, " \u00B7 ", format(Number((after - before).toFixed(2)), true), unit] })] })] })] }, label)) })] }), first && SP_JSX.jsx(PanelSectionRow$b, { children: SP_JSX.jsx(ButtonItem$7, { layout: "below", bottomSeparator: "none", disabled: busy, onClick: () => gameFrameComparison.reset(appId), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: clear }) }) })] });
 }
 
-const style$8 = `
+const style$7 = `
 .ph-store-intro{isolation:isolate;width:100%;min-width:0;padding:0 0 14px;box-sizing:border-box}
 .ph-store-launch{position:relative;z-index:1}
 .ph-store-download{position:relative;z-index:0;width:100%;overflow:hidden;pointer-events:none}
@@ -63561,7 +68764,7 @@ function PluginStoreIntro({ description, button }) {
             observer.observe(target);
         return () => observer.disconnect();
     }, []);
-    return SP_JSX.jsxs("div", { className: "ph-store-intro", ref: container, children: [SP_JSX.jsx("style", { children: style$8 }), SP_JSX.jsx("div", { className: "ph-store-launch", ref: launcher, children: button }), SP_JSX.jsx("div", { className: "ph-store-download", style: { height: Math.max(0, height - overlap), marginTop: -wrapperGap }, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: "ph-store-download-viewport", style: { height, top: -overlap }, children: SP_JSX.jsxs("div", { className: "ph-store-download-stage", children: [SP_JSX.jsx("span", { className: "ph-store-app", children: SP_JSX.jsx(TbPhoto, {}) }), SP_JSX.jsx("span", { className: "ph-store-app", children: SP_JSX.jsx(TbMusic, {}) }), SP_JSX.jsx("span", { className: "ph-store-app", children: SP_JSX.jsx(TbDeviceGamepad2, {}) }), SP_JSX.jsx("span", { className: "ph-store-shelf" }), SP_JSX.jsx(TbCheck, { className: "ph-store-saved" })] }) }) }), SP_JSX.jsx("div", { className: "ph-store-intro-copy", children: description })] });
+    return SP_JSX.jsxs("div", { className: "ph-store-intro", ref: container, children: [SP_JSX.jsx("style", { children: style$7 }), SP_JSX.jsx("div", { className: "ph-store-launch", ref: launcher, children: button }), SP_JSX.jsx("div", { className: "ph-store-download", style: { height: Math.max(0, height - overlap), marginTop: -wrapperGap }, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: "ph-store-download-viewport", style: { height, top: -overlap }, children: SP_JSX.jsxs("div", { className: "ph-store-download-stage", children: [SP_JSX.jsx("span", { className: "ph-store-app", children: SP_JSX.jsx(TbPhoto, {}) }), SP_JSX.jsx("span", { className: "ph-store-app", children: SP_JSX.jsx(TbMusic, {}) }), SP_JSX.jsx("span", { className: "ph-store-app", children: SP_JSX.jsx(TbDeviceGamepad2, {}) }), SP_JSX.jsx("span", { className: "ph-store-shelf" }), SP_JSX.jsx(TbCheck, { className: "ph-store-saved" })] }) }) }), SP_JSX.jsx("div", { className: "ph-store-intro-copy", children: description })] });
 }
 
 /** Three startup checks only. Evidence and the durable session claim live in Python. */
@@ -68243,7 +73446,7 @@ const actionLabels = {
     "controllers-expect": "aControllersExpect", "prompts-off": "aPromptsOff", "bitlocker-suspend": "aBitlockerSuspend", "wake-check-now": "aWakeNow",
 };
 // Short, single-line text from the PC (device and monitor names): no control characters, at most 64 characters.
-function clean$3(value, max = 64) {
+function clean$2(value, max = 64) {
     return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
 }
 const serverStates = { "not-configured": "notConfigured", unreachable: "unreachable", missing: "missing", unreadable: "unreadable" };
@@ -68368,8 +73571,8 @@ function rowValue(row, text, locale, now) {
         }
         case "decky-plugins": {
             // Batch 1 (B11): the heartbeat's verdict and the plugins whose logs report errors. The agent masks the one line.
-            const names = (Array.isArray(data.plugins) ? data.plugins : []).map(item => clean$3(item, 40)).filter(Boolean).slice(0, 6);
-            const line = clean$3(data.line, 120), errors = Number(data.errors) || 0;
+            const names = (Array.isArray(data.plugins) ? data.plugins : []).map(item => clean$2(item, 40)).filter(Boolean).slice(0, 6);
+            const line = clean$2(data.line, 120), errors = Number(data.errors) || 0;
             if (row.state === "errors" || row.state === "not-loaded") {
                 if (row.state === "not-loaded" && names.length)
                     details.push(fill$4(text.dkFrom, { names: names.join(", ") }));
@@ -68406,7 +73609,7 @@ function rowValue(row, text, locale, now) {
                     details.push(hints[problem]);
             if (row.state === "wifi-only")
                 details.push(text.wolCableHint);
-            const mac = clean$3(data.mac, 17);
+            const mac = clean$2(data.mac, 17);
             if (/^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/.test(mac))
                 details.push(fill$4(text.wolMac, { mac }));
             if (data.fastStartup === true)
@@ -68416,14 +73619,14 @@ function rowValue(row, text, locale, now) {
         }
         case "home-assistant": {
             // Batch 2 (B8): the MQTT bridge. The host is the user's own setting; never a password.
-            const host = clean$3(data.host, 64) || "serverv3";
+            const host = clean$2(data.host, 64) || "serverv3";
             const states = { off: text.haOff, "not-configured": text.haNotConfigured, connecting: text.haConnecting,
                 connected: fill$4(text.haConnected, { host }), refused: fill$4(text.haRefused, { host }), unreachable: fill$4(text.haUnreachable, { host }) };
             return { value: states[row.state] ?? text.unknown, details };
         }
         case "jarvis": {
             // Jarvis: information only. How it answers rides along; the screen helper needs the Anthropic key.
-            const host = clean$3(data.host, 64) || "serverv3";
+            const host = clean$2(data.host, 64) || "serverv3";
             if (row.state !== "off")
                 details.push(data.backend === "claude" ? text.jvViaClaude : fill$4(text.jvViaHa, { host }));
             if (row.state !== "off" && data.screenHelper === false)
@@ -68449,7 +73652,7 @@ function consoleValue(row, text, locale, now) {
     const when = (key) => formatWhen(data[key], locale, now);
     switch (row.id) {
         case "display": {
-            const saved = clean$3(data.saved), current = clean$3(data.current), monitor = clean$3(data.monitor);
+            const saved = clean$2(data.saved), current = clean$2(data.current), monitor = clean$2(data.monitor);
             if (monitor)
                 details.push(monitor);
             if (row.state === "changed") {
@@ -68480,7 +73683,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "sound-output": {
-            const saved = clean$3(data.saved, 80) || "?", current = clean$3(data.current, 80) || "?";
+            const saved = clean$2(data.saved, 80) || "?", current = clean$2(data.current, 80) || "?";
             if (row.state === "normal")
                 return { value: fill$4(text.soNormal, { name: current }), details };
             if (row.state === "changed") {
@@ -68500,7 +73703,7 @@ function consoleValue(row, text, locale, now) {
         case "controllers": {
             const list = Array.isArray(data.controllers) ? data.controllers : [];
             for (const controller of list.slice(0, 12)) {
-                const name = clean$3(controller?.name), key = clean$3(controller?.key, 9);
+                const name = clean$2(controller?.name), key = clean$2(controller?.key, 9);
                 if (name)
                     details.push(key ? `${name} (${key})` : name);
             }
@@ -68514,7 +73717,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "steam-sign-in": {
-            const name = clean$3(data.persona) || "Steam";
+            const name = clean$2(data.persona) || "Steam";
             if (row.state === "signed-in")
                 return { value: fill$4(text.siSigned, { name }), details };
             if (row.state === "offline")
@@ -68532,7 +73735,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "auto-sign-in": {
-            const user = clean$3(data.user) || "?";
+            const user = clean$2(data.user) || "?";
             if (data.plainTextPassword === true)
                 details.push(text.asPlain);
             if (row.state === "on")
@@ -68547,7 +73750,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details: [] };
         }
         case "bitlocker": {
-            const url = clean$3(data.confirmAt) || "account.microsoft.com/devices/recoverykey";
+            const url = clean$2(data.confirmAt) || "account.microsoft.com/devices/recoverykey";
             const states = { off: text.blOff, on: text.blOn, encrypting: text.blEncrypting, unchecked: text.blUnchecked, "no-recovery-key": text.blNoKey,
                 "firmware-pending": text.blFw, "firmware-no-guard": text.blFwNoGuard, suspended: text.blSuspended, "suspended-for-update": text.blSuspendedUpd, waiting: text.blWaiting };
             if (row.state === "unchecked")
@@ -68571,7 +73774,7 @@ function consoleValue(row, text, locale, now) {
             return { value: row.state === "off" ? text.prOff : row.state === "on" ? text.prOn : text.unknown, details };
         case "update-policy": {
             if (row.state === "applied")
-                return { value: fill$4(text.upApplied, { version: clean$3(data.pinnedVersion, 8) || "?" }), details };
+                return { value: fill$4(text.upApplied, { version: clean$2(data.pinnedVersion, 8) || "?" }), details };
             if (row.state === "applied-home") {
                 details.push(text.upHomeDetail);
                 return { value: text.upHome, details };
@@ -68585,7 +73788,7 @@ function consoleValue(row, text, locale, now) {
             return { value: text.unknown, details };
         }
         case "launcher-updates": {
-            const list = (Array.isArray(data.pending) ? data.pending : []).map(item => clean$3(item, 40)).filter(Boolean);
+            const list = (Array.isArray(data.pending) ? data.pending : []).map(item => clean$2(item, 40)).filter(Boolean);
             if (row.state === "pending") {
                 details.push(text.luDetail);
                 return { value: fill$4(text.luPending, { list: list.join(", ") || "?" }), details };
@@ -68593,11 +73796,11 @@ function consoleValue(row, text, locale, now) {
             return { value: row.state === "none" ? text.luNone : text.unknown, details };
         }
         case "launcher-focus": {
-            const last = clean$3(data.last, 40);
+            const last = clean$2(data.last, 40);
             if (last)
                 details.push(fill$4(text.lfLast, { name: last }));
             if (Number(data.closedToday) > 0)
-                details.push(fill$4(text.lfClosed, { n: Number(data.closedToday) || 0, name: clean$3(data.lastClosed, 40) || "?" }));
+                details.push(fill$4(text.lfClosed, { n: Number(data.closedToday) || 0, name: clean$2(data.lastClosed, 40) || "?" }));
             return { value: row.state === "watching" ? fill$4(text.lfOn, { n: Number(data.pushedToday) || 0 }) : row.state === "off" ? text.lfOff : text.unknown, details };
         }
         case "wake-check": {
@@ -68609,8 +73812,8 @@ function consoleValue(row, text, locale, now) {
                 details.push(text.wkNoBp);
             if (data.tvOnCore === false)
                 details.push(text.wkTvNo);
-            if (clean$3(data.adapter))
-                details.push(fill$4(text.wkAdapter, { name: clean$3(data.adapter) }));
+            if (clean$2(data.adapter))
+                details.push(fill$4(text.wkAdapter, { name: clean$2(data.adapter) }));
             details.push(text.wkTemps);
             const states = { ok: text.wkOk, fixed: text.wkFixed, problem: text.wkProblem };
             if (states[row.state])
@@ -68630,7 +73833,7 @@ function isEmulatorRow(id) {
 function rowTitle(row, text) {
     if (titles[row.id])
         return text[titles[row.id]];
-    const name = clean$3(row.data?.name, 40) || "?";
+    const name = clean$2(row.data?.name, 40) || "?";
     if (row.id === "game-exit")
         return text.r_gameExit;
     if (row.id === "back-paddles")
@@ -68642,9 +73845,9 @@ function rowTitle(row, text) {
     return name;
 }
 function emulatorActionLabel(id, data, text) {
-    const name = clean$3(data.name, 40) || "?";
+    const name = clean$2(data.name, 40) || "?";
     if (id === "game-exit-now")
-        return fill$4(text.aGameExit, { title: clean$3(data.untracked, 60) || clean$3(data.title, 60) || "?" });
+        return fill$4(text.aGameExit, { title: clean$2(data.untracked, 60) || clean$2(data.title, 60) || "?" });
     if (id === "paddles-setup")
         return text.aPaddles;
     if (/^emu-fix-[a-z0-9]{2,20}$/.test(id))
@@ -68658,13 +73861,13 @@ function emulatorActionLabel(id, data, text) {
 function emulatorValue(row, text, locale, now) {
     const data = row.data ?? {};
     const details = [];
-    const list = (value, max = 12) => (Array.isArray(value) ? value : []).map(item => clean$3(item, 40)).filter(Boolean).slice(0, max);
+    const list = (value, max = 12) => (Array.isArray(value) ? value : []).map(item => clean$2(item, 40)).filter(Boolean).slice(0, max);
     const fn = (name) => text["fn_" + name] && !/^fn_/.test(text["fn_" + name]) ? text["fn_" + name] : name;
     if (row.id === "game-exit") {
-        const title = clean$3(data.title, 60) || "?";
+        const title = clean$2(data.title, 60) || "?";
         if (row.state === "untracked") {
             details.push(text.geUntrackedDetail);
-            return { value: fill$4(text.geUntracked, { title: clean$3(data.untracked, 60) || "?" }), details };
+            return { value: fill$4(text.geUntracked, { title: clean$2(data.untracked, 60) || "?" }), details };
         }
         if (row.state === "did-not-exit")
             return { value: fill$4(text.geLeft, { title, n: Number(data.left) || 0 }), details };
@@ -68686,7 +73889,7 @@ function emulatorValue(row, text, locale, now) {
         const items = Array.isArray(data.emulators) ? data.emulators : [];
         const soaking = [], needs = [];
         for (const item of items.slice(0, 16)) {
-            const name = clean$3(item?.name, 30) || "?", version = clean$3(item?.pending, 30) || "?";
+            const name = clean$2(item?.name, 30) || "?", version = clean$2(item?.pending, 30) || "?";
             if (item?.phase === "NeedsConfirmation") {
                 needs.push(name);
                 details.push(fill$4(text.euConfirm, { name, version }));
@@ -68710,7 +73913,7 @@ function emulatorValue(row, text, locale, now) {
     if (row.id.startsWith("hotkeys-")) {
         const cant = list(data.cantDo).map(fn);
         if (row.state === "unsupported") {
-            const reason = clean$3(data.unsupported, 30);
+            const reason = clean$2(data.unsupported, 30);
             return { value: fill$4(text.hkUnsupported, { reason: text["hr_" + reason] && !/^hr_/.test(text["hr_" + reason]) ? text["hr_" + reason] : reason || "?" }), details };
         }
         if (cant.length)
@@ -68725,7 +73928,7 @@ function emulatorValue(row, text, locale, now) {
         return { value: fill$4(text.hkDrift, { list: Array.from(new Set(drifted)).join(", ") || "?" }), details };
     }
     // emulator-<id>
-    const version = clean$3(data.version, 40);
+    const version = clean$2(data.version, 40);
     const settings = Array.isArray(data.settings) ? data.settings : [];
     for (const setting of settings) {
         const label = text["k_" + String(setting?.kind)];
@@ -68744,7 +73947,7 @@ function emulatorValue(row, text, locale, now) {
     if (bios.length === 0 && data.biosNote === "none-needed")
         details.push(text.emBiosNone);
     for (const entry of bios.slice(0, 8)) {
-        const system = clean$3(entry?.system, 20).toUpperCase() || "?";
+        const system = clean$2(entry?.system, 20).toUpperCase() || "?";
         if (entry?.state === "ok")
             details.push(fill$4(text.emBiosOk, { system }));
         else if (entry?.state === "missing")
@@ -68764,7 +73967,7 @@ function tidyItems(data, text) {
     const items = Array.isArray(data.items) ? data.items : [];
     const templates = { copy: text.tdCopy, "older-fork": text.tdOlder, replaced: text.tdReplaced };
     return items.slice(0, 12).map(item => {
-        const folder = clean$3(item?.folder, 60), kept = clean$3(item?.kept, 60), template = templates[String(item?.kind)];
+        const folder = clean$2(item?.folder, 60), kept = clean$2(item?.kept, 60), template = templates[String(item?.kind)];
         return folder && kept && template ? fill$4(template, { folder, kept }) : "";
     }).filter(Boolean);
 }
@@ -68898,231 +74101,6 @@ function SteamUpdateCard({ locale }) {
     };
     const running = state.busy === true && (state.action === "update-steam" || state.action === "verify-steam");
     return (SP_JSX.jsxs(PanelSection$9, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${state.holdPhase === "Postponed" || state.holdPhase === "WaitingForChange" ? CORE.warning : CORE.gunmetalRaised}` }, children: message ?? steamUpdateLine(state, locale) }) }), SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx(ButtonItem$5, { layout: "below", disabled: busy || running, onClick: press, children: confirmations > 0 ? text.again : text.now }) })] }));
-}
-
-// Eternal Core 3.3.12: Steam's own updater controls are hidden from Settings > System while Core UI is on (CORE-UI.md,
-// "3.3.12"). Steam's "Check For Updates" button and its client beta / channel picker start Steam's updater directly,
-// which bypasses Core's SteamUpdateHold gate (Core holds Steam's update until it is safe and offers it in its own Steam
-// update card, in Quick Access, which this never touches).
-//
-// The controls are told by what they do, not by their text (Steam runs in many languages): each interactive element in
-// the Settings page is read through React's fiber, and a row is Steam's updater when a handler on the control (or on
-// the few components just above it) calls Steam's update check or sets the client beta. Their row (Steam's dialog field)
-// gets data-core-steam-updater and the stylesheet hides it (coreUiStyles.ts, steam-updater-hidden). Text is never read.
-//
-// Pure apart from the DOM it is handed: tests run it on fake elements.
-// A handler's source that starts Steam's update check, or selects / opts into a client beta.
-const STEAM_UPDATE_CHECK = /CheckForUpdates|\.Updates\.Check|CheckForClientUpdate|StartClientUpdate/;
-const STEAM_CLIENT_BETA = /ClientBeta|SelectBeta|SetBeta\b|SetClientBranch|ClientBranch|BetaParticipation|SetSteamBeta|ClientUpdateChannel/;
-const HANDLERS = ["onClick", "onActivate", "onOKButton", "onSelected", "onChange", "onValueChanged", "onMenuButton"];
-// 3.3.13 (TV: the client beta picker still showed): a dropdown is also Steam's beta picker when its options are Steam's
-// client branches (their data, never their text: "publicbeta", "steamdeck_publicbeta", "beta"...).
-const STEAM_BETA_OPTION = /^(steamdeck_)?(public|client)?_?beta$|publicbeta|clientbeta|beta_?candidate|^(steam)?(families|family)_?beta$/i;
-const OPTION_LISTS = ["rgOptions", "options", "rgBetas", "betas"];
-const CONTROLS = ".DialogButton, button, [role='button'], [role='combobox'], [role='listbox'], select";
-const FIBER_STEPS = 6;
-function fiberOf(node) {
-    if (!node || typeof node !== "object")
-        return undefined;
-    try {
-        const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$"));
-        return key ? node[key] : undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-function sourceOf(value) {
-    if (typeof value !== "function")
-        return "";
-    try {
-        return Function.prototype.toString.call(value);
-    }
-    catch {
-        return "";
-    }
-}
-// What a function prop starts: Steam's update check, a client beta change, or nothing.
-function updaterKindOfHandler(value) {
-    const source = sourceOf(value);
-    if (!source)
-        return undefined;
-    if (STEAM_UPDATE_CHECK.test(source))
-        return "check";
-    if (STEAM_CLIENT_BETA.test(source))
-        return "beta";
-    return undefined;
-}
-// Whether a component's option list holds Steam's client branches (at least one beta-named value).
-function betaOptions(props) {
-    for (const name of OPTION_LISTS) {
-        let list;
-        try {
-            list = props?.[name];
-        }
-        catch {
-            list = undefined;
-        }
-        if (!Array.isArray(list) || list.length < 2 || list.length > 40)
-            continue;
-        if (list.some((option) => { const data = option?.data ?? option?.value ?? option?.strName ?? option; return typeof data === "string" && STEAM_BETA_OPTION.test(data); }))
-            return true;
-    }
-    return false;
-}
-// A control's props (and those of the few components that wrap it) checked for an updater handler.
-function updaterKindOfElement(element) {
-    let fiber = fiberOf(element);
-    for (let step = 0; fiber && step < FIBER_STEPS; step++, fiber = fiber.return) {
-        const props = fiber.memoizedProps;
-        if (props && typeof props === "object") {
-            for (const name of HANDLERS) {
-                const kind = updaterKindOfHandler(props[name]);
-                if (kind)
-                    return kind;
-            }
-            if (betaOptions(props))
-                return "beta";
-        }
-    }
-    return undefined;
-}
-let lastScan = { roots: 0, controls: 0, marked: 0 };
-const lastUpdaterScan = () => ({ ...lastScan });
-function hideSteamUpdaterRows(doc, pages, row, fallback) {
-    let roots = [];
-    if (pages) {
-        try {
-            roots = Array.from(doc.querySelectorAll(pages)).slice(0, 4);
-        }
-        catch {
-            roots = [];
-        }
-    }
-    if (!roots.length && fallback) {
-        try {
-            roots = Array.from(doc.querySelectorAll(fallback)).slice(0, 1);
-        }
-        catch {
-            roots = [];
-        }
-    }
-    if (!roots.length && !doc.querySelector?.(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`))
-        return 0;
-    let seen = 0;
-    const marked = new Set();
-    for (const root of roots) {
-        let controls = [];
-        try {
-            controls = Array.from(root.querySelectorAll(CONTROLS)).slice(0, 400);
-        }
-        catch {
-            controls = [];
-        }
-        seen += controls.length;
-        for (const control of controls) {
-            const kind = updaterKindOfElement(control);
-            if (!kind)
-                continue;
-            let target = null;
-            try {
-                target = row ? control.closest(row) : null;
-            }
-            catch {
-                target = null;
-            }
-            // Never more than the control's own row: a row selector that reached the page itself is not used.
-            if (!target || target === root || target.contains(root))
-                target = control;
-            marked.add(target);
-            if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== kind)
-                target.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, kind);
-        }
-    }
-    // 3.3.15 (rest-of-pages review S2: the beta picker still showed, "0 updater rows hidden" on this client: its dropdown's
-    // handler and options name nothing the patterns know). Steam's System page puts Beta Participation right after the
-    // Updates section that holds the update check: the next section after a marked update check whose control is a
-    // dropdown is the client beta picker, and the whole section goes (heading and row). Never text.
-    for (const target of Array.from(marked)) {
-        if (target.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== "check")
-            continue;
-        const beta = betaSectionAfter(target);
-        if (beta) {
-            marked.add(beta);
-            if (beta.getAttribute(CORE_STEAM_UPDATER_ATTRIBUTE) !== "beta")
-                beta.setAttribute(CORE_STEAM_UPDATER_ATTRIBUTE, "beta");
-        }
-        showCoreUpdateLine(target);
-    }
-    let stale = [];
-    try {
-        stale = Array.from(doc.querySelectorAll(`[${CORE_STEAM_UPDATER_ATTRIBUTE}]`));
-    }
-    catch {
-        stale = [];
-    }
-    for (const element of stale)
-        if (!marked.has(element)) {
-            try {
-                element.removeAttribute(CORE_STEAM_UPDATER_ATTRIBUTE);
-            }
-            catch { }
-        }
-    if (roots.length)
-        lastScan = { roots: roots.length, controls: seen, marked: marked.size };
-    return marked.size;
-}
-// The section after the one holding `row` when it is a picker: one dropdown-like control and no button. Undefined otherwise.
-const SETTINGS_SECTION = ".DialogControlsSection";
-const DROPDOWN = "[role='combobox'], [role='listbox'], select, .DialogDropDown, [class*='DropDown']";
-function betaSectionAfter(row) {
-    let section = null;
-    try {
-        section = row.closest(SETTINGS_SECTION);
-    }
-    catch {
-        section = null;
-    }
-    const next = section?.nextElementSibling;
-    if (!next)
-        return undefined;
-    try {
-        if (!next.matches(SETTINGS_SECTION))
-            return undefined;
-        const pickers = next.querySelectorAll(DROPDOWN).length;
-        const buttons = Array.from(next.querySelectorAll(".DialogButton, button")).filter(button => !button.closest(DROPDOWN) && !button.matches(DROPDOWN)).length;
-        return pickers >= 1 && buttons === 0 ? next : undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-// 3.3.15 (S2, approved): the Updates heading Steam leaves empty once its check is hidden says where Steam's updates stand
-// under Core's gate (the same line as Quick Access > Core's Steam update card; index.tsx keeps it current through
-// setCoreUpdateLine). Core's own element, added after the hidden row and kept there.
-const CORE_UPDATE_LINE_CLASS = "core-settings-update-line";
-let updateLine = "";
-function setCoreUpdateLine(text) { updateLine = String(text ?? "").slice(0, 240); }
-function showCoreUpdateLine(row) {
-    if (!updateLine)
-        return undefined;
-    const parent = row.parentElement;
-    if (!parent)
-        return undefined;
-    try {
-        let line = parent.querySelector(`:scope > .${CORE_UPDATE_LINE_CLASS}`);
-        if (!line) {
-            line = (row.ownerDocument ?? document).createElement("div");
-            line.className = CORE_UPDATE_LINE_CLASS;
-            row.insertAdjacentElement("afterend", line);
-        }
-        if (line.textContent !== updateLine)
-            line.textContent = updateLine;
-        return line;
-    }
-    catch {
-        return undefined;
-    }
 }
 
 // Eternal Core 3.3.15 (QAM review Q9, Vonn's decisions): what goes into Steam's notification history from Decky toasts.
@@ -69305,7 +74283,7 @@ function SteamChannelCard({ locale }) {
 // the new rows.
 const { PanelSection: PanelSection$7, PanelSectionRow: PanelSectionRow$7, ButtonItem: ButtonItem$3, Focusable: Focusable$8, ConfirmModal: ConfirmModal$1, showModal: showModal$1 } = CompatUI;
 const { crimson: CRIMSON$6, crimsonText: CRIMSON_TEXT$4, steel: STEEL$6, gunmetal: GUNMETAL$6, white: WHITE$6 } = CORE;
-const style$7 = `
+const style$6 = `
 .core-health{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 .core-health-summary{padding:8px 12px;font-size:14px;font-weight:650;color:${WHITE$6}}
 .core-health-summary.problem{color:${CRIMSON_TEXT$4}}
@@ -69389,7 +74367,7 @@ function HealthSection({ locale }) {
         .filter(action => action.fix ? line.level === "attention" || line.level === "info" : !!open[line.id])
         .map(action => ({ line, action })));
     const summary = answer ? healthSummary(answer, locale) : undefined;
-    return (SP_JSX.jsxs(PanelSection$7, { title: text.title, children: [SP_JSX.jsx("style", { children: style$7 }), SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsxs(Focusable$8, { className: "core-health", "flow-children": "column", children: [SP_JSX.jsx("div", { className: `core-health-summary${summary && summary.attention > 0 ? " problem" : ""}`, role: "status", children: answer === undefined ? text.checking : answer === null ? text.agentDown : summary.line }), lines.map(line => (SP_JSX.jsx(Row, { line: line, open: !!open[line.id], onToggle: () => setOpen(state => ({ ...state, [line.id]: !state[line.id] })) }, line.id))), result && SP_JSX.jsx("div", { className: `core-health-result${result.problem ? " problem" : ""}`, role: "status", children: result.text })] }) }), buttons.map(({ line, action }) => (SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsx(ButtonItem$3, { layout: "below", disabled: busy, onClick: () => ask(action), children: action.label }) }, `action-${line.id}-${action.id}`))), lines.filter(line => line.alertId).map(line => (SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsx(ButtonItem$3, { layout: "below", disabled: busy, onClick: () => dismiss(line.alertId), children: `${text.dismiss}: ${line.title}` }) }, `dismiss-${line.alertId}`)))] }));
+    return (SP_JSX.jsxs(PanelSection$7, { title: text.title, children: [SP_JSX.jsx("style", { children: style$6 }), SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsxs(Focusable$8, { className: "core-health", "flow-children": "column", children: [SP_JSX.jsx("div", { className: `core-health-summary${summary && summary.attention > 0 ? " problem" : ""}`, role: "status", children: answer === undefined ? text.checking : answer === null ? text.agentDown : summary.line }), lines.map(line => (SP_JSX.jsx(Row, { line: line, open: !!open[line.id], onToggle: () => setOpen(state => ({ ...state, [line.id]: !state[line.id] })) }, line.id))), result && SP_JSX.jsx("div", { className: `core-health-result${result.problem ? " problem" : ""}`, role: "status", children: result.text })] }) }), buttons.map(({ line, action }) => (SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsx(ButtonItem$3, { layout: "below", disabled: busy, onClick: () => ask(action), children: action.label }) }, `action-${line.id}-${action.id}`))), lines.filter(line => line.alertId).map(line => (SP_JSX.jsx(PanelSectionRow$7, { children: SP_JSX.jsx(ButtonItem$3, { layout: "below", disabled: busy, onClick: () => dismiss(line.alertId), children: `${text.dismiss}: ${line.title}` }) }, `dismiss-${line.alertId}`)))] }));
 }
 
 // Eternal Core: the Voice section of Quick Access > Core. Turns the agent's GET /voice/state and
@@ -69604,7 +74582,7 @@ function discordInstalled(inventory) {
 // everything with the toggle) and the mute scope (everything, the default, or calls only).
 const { PanelSection: PanelSection$6, PanelSectionRow: PanelSectionRow$6, Focusable: Focusable$7, DialogButton: DialogButton$2, DropdownItem: DropdownItem$1, ToggleField: ToggleField$4 } = CompatUI;
 const { crimson: CRIMSON$5, crimsonText: CRIMSON_TEXT$3, steel: STEEL$5, gunmetal: GUNMETAL$5, white: WHITE$5 } = CORE;
-const style$6 = `
+const style$5 = `
 .core-voice{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:8px;width:100%}
 .core-voice .core-voice-button{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;background:${GUNMETAL$5}!important;color:${WHITE$5}!important;border-radius:6px!important;padding:12px 14px!important;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:none!important;text-shadow:none!important;filter:none!important;transform:none!important}
 .core-voice .core-voice-button.gpfocus,.core-voice .core-voice-button:focus-visible{outline:2px solid ${CRIMSON$5};outline-offset:-2px}
@@ -69726,7 +74704,7 @@ function VoiceSection({ locale }) {
     const mic = micView(answer, locale);
     const calls = callsMicView(answer, locale);
     const scope = scopeView(answer, locale);
-    return (SP_JSX.jsxs(PanelSection$6, { title: text.title, children: [SP_JSX.jsx("style", { children: style$6 }), SP_JSX.jsx(PanelSectionRow$6, { children: SP_JSX.jsxs(Focusable$7, { className: "core-voice", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$2, { className: `core-voice-button${mic.muted ? " muted" : ""}`, disabled: busy || !answer || mic.state === "none", onClick: toggleMic, "aria-pressed": mic.muted, children: [SP_JSX.jsx(MicIcon, { off: mic.muted }), SP_JSX.jsxs("span", { className: "core-voice-text", children: [SP_JSX.jsx("span", { className: "core-voice-label", children: answer === null ? text.agentDown : mic.button }), SP_JSX.jsx("span", { className: "core-voice-state", role: "status", children: answer === undefined ? "…" : mic.line })] })] }), mic.detail && SP_JSX.jsx("div", { className: "core-voice-hint", children: mic.detail }), SP_JSX.jsxs("div", { className: "core-voice-settings", children: [SP_JSX.jsx(DropdownItem$1, { label: text.callsMic, description: text.callsMicHint, layout: "below", bottomSeparator: "none", disabled: busy || !answer, rgOptions: calls.options, selectedOption: calls.selected, onChange: (option) => { if (option.data !== calls.selected)
+    return (SP_JSX.jsxs(PanelSection$6, { title: text.title, children: [SP_JSX.jsx("style", { children: style$5 }), SP_JSX.jsx(PanelSectionRow$6, { children: SP_JSX.jsxs(Focusable$7, { className: "core-voice", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$2, { className: `core-voice-button${mic.muted ? " muted" : ""}`, disabled: busy || !answer || mic.state === "none", onClick: toggleMic, "aria-pressed": mic.muted, children: [SP_JSX.jsx(MicIcon, { off: mic.muted }), SP_JSX.jsxs("span", { className: "core-voice-text", children: [SP_JSX.jsx("span", { className: "core-voice-label", children: answer === null ? text.agentDown : mic.button }), SP_JSX.jsx("span", { className: "core-voice-state", role: "status", children: answer === undefined ? "…" : mic.line })] })] }), mic.detail && SP_JSX.jsx("div", { className: "core-voice-hint", children: mic.detail }), SP_JSX.jsxs("div", { className: "core-voice-settings", children: [SP_JSX.jsx(DropdownItem$1, { label: text.callsMic, description: text.callsMicHint, layout: "below", bottomSeparator: "none", disabled: busy || !answer, rgOptions: calls.options, selectedOption: calls.selected, onChange: (option) => { if (option.data !== calls.selected)
                                         void pickCallsMic(option.data, calls.everything); } }), calls.line && SP_JSX.jsx("div", { className: "core-voice-hint", role: "status", children: calls.line }), callsNote && SP_JSX.jsx("div", { className: "core-voice-note", role: "alert", children: callsNote }), SP_JSX.jsx(ToggleField$4, { label: text.everything, description: text.everythingHint, bottomSeparator: "none", checked: calls.everything, disabled: busy || !answer || !calls.canToggleEverything, onChange: (enabled) => void pickCallsMic(calls.selected, enabled) }), SP_JSX.jsx(DropdownItem$1, { label: text.scope, description: scope.hint, layout: "below", bottomSeparator: "none", disabled: busy || !answer, rgOptions: scope.options, selectedOption: scope.selected, onChange: (option) => { if (option.data !== scope.selected)
                                         void pickScope(option.data); } })] }), SP_JSX.jsxs(DialogButton$2, { className: "core-voice-button", disabled: !answer, onClick: openParty, children: [SP_JSX.jsx(PartyIcon, {}), SP_JSX.jsx("span", { className: "core-voice-text", children: SP_JSX.jsx("span", { className: "core-voice-label", children: text.party }) })] }), SP_JSX.jsx("div", { className: "core-voice-hint", children: text.partyHint }), note && SP_JSX.jsx("div", { className: "core-voice-note", role: "alert", children: note }), SP_JSX.jsxs("div", { className: "core-voice-row", children: [SP_JSX.jsx("span", { className: "core-voice-row-title", children: text.discord }), SP_JSX.jsx("span", { className: "core-voice-row-value", children: discord ? text.discordInstalled : text.discordMissing })] })] }) })] }));
 }
@@ -69783,7 +74761,7 @@ function streamCopy(locale) {
 function fill$2(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? values[name] : all));
 }
-function clean$2(value) {
+function clean$1(value) {
     return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 64) : "";
 }
 function streamSourceLabel(source) {
@@ -69799,7 +74777,7 @@ function streamView(answer, locale) {
     const apollo = vibepollo ? apolloLine(answer, text).replace(/Apollo/g, "Vibepollo") : apolloLine(answer, text);
     if (!answer.active)
         return { state: "off", line: text.off, detail: text.offDetail, forced, audio: "", apollo };
-    const device = clean$2(answer.device), source = vibepollo && answer.source === "apollo" ? "Vibepollo" : streamSourceLabel(answer.source);
+    const device = clean$1(answer.device), source = vibepollo && answer.source === "apollo" ? "Vibepollo" : streamSourceLabel(answer.source);
     const line = answer.detected ? (device ? fill$2(text.onDevice, { device }) : source ? fill$2(text.onSource, { source }) : text.forcedOn) : text.forcedOn;
     return { state: "on", line, detail: text.heldDetail, forced, audio: audioLine(answer, text), apollo };
 }
@@ -69808,7 +74786,7 @@ function audioLine(answer, text) {
     if (audio.enabled === false)
         return text.audioOff;
     switch (audio.mode) {
-        case "virtual": return fill$2(text.audioVirtual, { device: clean$2(audio.device) || "Steam Streaming Speakers" });
+        case "virtual": return fill$2(text.audioVirtual, { device: clean$1(audio.device) || "Steam Streaming Speakers" });
         case "already": return text.audioAlready;
         case "muted": return text.audioMuted;
         case "none": return text.audioNone;
@@ -69831,7 +74809,7 @@ function apolloLine(answer, text) {
 // Stream mode is on, Core sends nothing to the TV (GamingMode.Services/MarkIIIHost.Stream.cs).
 const { PanelSection: PanelSection$5, PanelSectionRow: PanelSectionRow$5, Focusable: Focusable$6, ToggleField: ToggleField$3 } = CompatUI;
 const { crimson: CRIMSON$4, crimsonText: CRIMSON_TEXT$2, steel: STEEL$4, gunmetal: GUNMETAL$4, white: WHITE$4 } = CORE;
-const style$5 = `
+const style$4 = `
 .core-stream{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 .core-stream-row{background:${GUNMETAL$4};border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;outline:none;box-shadow:none;text-shadow:none}
 .core-stream-row.gpfocus,.core-stream-row:focus-visible{outline:2px solid ${CRIMSON$4};outline-offset:-2px}
@@ -69872,7 +74850,7 @@ function StreamSection({ locale }) {
         }
     };
     const view = streamView(answer, locale);
-    return (SP_JSX.jsxs(PanelSection$5, { title: text.title, children: [SP_JSX.jsx("style", { children: style$5 }), SP_JSX.jsx(PanelSectionRow$5, { children: SP_JSX.jsxs(Focusable$6, { className: "core-stream", "flow-children": "column", children: [SP_JSX.jsxs(Focusable$6, { className: `core-stream-row${view.state === "on" ? " on" : ""}`, noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-stream-title", children: text.title }), SP_JSX.jsx("span", { className: "core-stream-value", role: "status", children: view.line })] }), view.detail && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.detail }), view.audio && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.audio }), SP_JSX.jsx("div", { className: "core-stream-settings", children: SP_JSX.jsx(ToggleField$3, { label: text.keep, description: text.keepHint, bottomSeparator: "none", checked: view.forced, disabled: busy || !answer, onChange: (enabled) => void keepTvOut(enabled) }) }), view.apollo && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.apollo })] }) })] }));
+    return (SP_JSX.jsxs(PanelSection$5, { title: text.title, children: [SP_JSX.jsx("style", { children: style$4 }), SP_JSX.jsx(PanelSectionRow$5, { children: SP_JSX.jsxs(Focusable$6, { className: "core-stream", "flow-children": "column", children: [SP_JSX.jsxs(Focusable$6, { className: `core-stream-row${view.state === "on" ? " on" : ""}`, noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-stream-title", children: text.title }), SP_JSX.jsx("span", { className: "core-stream-value", role: "status", children: view.line })] }), view.detail && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.detail }), view.audio && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.audio }), SP_JSX.jsx("div", { className: "core-stream-settings", children: SP_JSX.jsx(ToggleField$3, { label: text.keep, description: text.keepHint, bottomSeparator: "none", checked: view.forced, disabled: busy || !answer, onChange: (enabled) => void keepTvOut(enabled) }) }), view.apollo && SP_JSX.jsx("div", { className: "core-stream-hint", children: view.apollo })] }) })] }));
 }
 
 // Eternal Core: Stream mode, Steam's half. The Gaming Mode agent cannot see Steam Remote Play (Steam
@@ -70078,7 +75056,7 @@ function controlsRows(locale) {
 // per-launcher switches for closing store launchers after a game (GamingMode.Services/MarkIIIHost.Emulators.cs).
 const { PanelSection: PanelSection$4, PanelSectionRow: PanelSectionRow$4, Focusable: Focusable$5, ToggleField: ToggleField$2, ButtonItem: ButtonItem$2 } = CompatUI;
 const { crimson: CRIMSON$3, steel: STEEL$3, gunmetal: GUNMETAL$3, white: WHITE$3 } = CORE;
-const style$4 = `
+const style$3 = `
 .core-controls{display:flex;flex-direction:column;gap:4px;width:100%;padding:6px 0}
 .core-controls-head{font-size:11px;color:${STEEL$3};padding:6px 12px 2px;text-transform:uppercase;letter-spacing:.04em}
 .core-controls-row{background:${GUNMETAL$3};border-radius:6px;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;outline:none}
@@ -70123,7 +75101,7 @@ function ControlsSection({ locale }) {
     };
     const rows = controlsRows(locale);
     const untracked = typeof answer?.untracked === "string" && answer.untracked ? answer.untracked.slice(0, 64) : "";
-    return (SP_JSX.jsxs(PanelSection$4, { title: text.title, children: [SP_JSX.jsx("style", { children: style$4 }), untracked && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-hint", children: fillControls(text.exitUntracked, { title: untracked }) }), SP_JSX.jsx(ButtonItem$2, { layout: "below", disabled: busy, onClick: () => void exitNow(), children: fillControls(text.exitNow, { title: untracked }) })] })), SP_JSX.jsx(PanelSectionRow$4, { children: SP_JSX.jsx(Focusable$5, { className: "core-controls", "flow-children": "column", children: ["emulators", "other"].map(group => (SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: group === "emulators" ? text.emulators : text.other }), rows.filter(row => row.group === group).map(row => (SP_JSX.jsxs(Focusable$5, { className: "core-controls-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-controls-label", children: row.label }), SP_JSX.jsx("span", { className: "core-controls-buttons", children: row.buttons })] }, row.label)))] }, group))) }) }), answer?.launchers && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: text.launchers }), SP_JSX.jsx("div", { className: "core-controls-hint", children: text.launchersHelp }), answer.launchers.map(launcher => (SP_JSX.jsx(ToggleField$2, { label: launcher.name, bottomSeparator: "none", checked: launcher.on, disabled: busy, onChange: (enabled) => void toggle(launcher.id, enabled) }, launcher.id)))] }))] }));
+    return (SP_JSX.jsxs(PanelSection$4, { title: text.title, children: [SP_JSX.jsx("style", { children: style$3 }), untracked && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-hint", children: fillControls(text.exitUntracked, { title: untracked }) }), SP_JSX.jsx(ButtonItem$2, { layout: "below", disabled: busy, onClick: () => void exitNow(), children: fillControls(text.exitNow, { title: untracked }) })] })), SP_JSX.jsx(PanelSectionRow$4, { children: SP_JSX.jsx(Focusable$5, { className: "core-controls", "flow-children": "column", children: ["emulators", "other"].map(group => (SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: group === "emulators" ? text.emulators : text.other }), rows.filter(row => row.group === group).map(row => (SP_JSX.jsxs(Focusable$5, { className: "core-controls-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-controls-label", children: row.label }), SP_JSX.jsx("span", { className: "core-controls-buttons", children: row.buttons })] }, row.label)))] }, group))) }) }), answer?.launchers && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: text.launchers }), SP_JSX.jsx("div", { className: "core-controls-hint", children: text.launchersHelp }), answer.launchers.map(launcher => (SP_JSX.jsx(ToggleField$2, { label: launcher.name, bottomSeparator: "none", checked: launcher.on, disabled: busy, onChange: (enabled) => void toggle(launcher.id, enabled) }, launcher.id)))] }))] }));
 }
 
 // Eternal Core batch 2 (B7, docs/eternal/BATCH-2.md): swipe typing, word suggestions and autocorrect on Steam's own
@@ -70722,7 +75700,7 @@ function batchTwoCopy(locale) {
 function fill$1(template, values) {
     return template.replace(/\{(\w+)\}/g, (whole, name) => (name in values ? String(values[name]) : whole));
 }
-function clean$1(value, limit) {
+function clean(value, limit) {
     return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, limit) : "";
 }
 function typingStatus(state, locale, error) {
@@ -70732,7 +75710,7 @@ function typingStatus(state, locale, error) {
         case "off": return text.stOff;
         case "modules": return text.stModules;
         case "standalone": return text.stStandalone;
-        case "paused": return fill$1(text.stPaused, { error: clean$1(error, 80) || "?" });
+        case "paused": return fill$1(text.stPaused, { error: clean(error, 80) || "?" });
         default: return text.stLoading;
     }
 }
@@ -70756,7 +75734,7 @@ function automationLines(answer, locale) {
             continue;
         if (rule.trigger === "wake" && actions.includes("tv-wake"))
             wakeTvShown = true;
-        const event = clean$1(rule.event, 32) || rule.trigger;
+        const event = clean(rule.event, 32) || rule.trigger;
         const what = actions.map(action => fill$1(text[ACTIONS[action]], { event }));
         lines.push(`${text[TRIGGERS[rule.trigger]]}: ${what.join(", ")}`);
         if (lines.length >= 8)
@@ -70769,7 +75747,7 @@ function automationLines(answer, locale) {
 function bridgeLine(answer, locale) {
     const text = batchTwoCopy(locale);
     const bridge = answer?.bridge;
-    const host = clean$1(bridge?.host, 64) || "serverv3";
+    const host = clean(bridge?.host, 64) || "serverv3";
     if (bridge?.enabled !== true)
         return text.haOff;
     switch (bridge.state) {
@@ -70807,7 +75785,7 @@ const { PanelSection: PanelSection$3, PanelSectionRow: PanelSectionRow$3, Focusa
 const { steel: STEEL$2, gunmetal: GUNMETAL$2, white: WHITE$2, crimson: CRIMSON$2, crimsonText: CRIMSON_TEXT$1, hint: HINT$2 } = CORE;
 let runtime$1;
 function setSwipeTypingRuntime(value) { runtime$1 = value; }
-const style$3 = `
+const style$2 = `
 .core-typing{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 .core-typing-row{background:${GUNMETAL$2};border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;outline:none}
 .core-typing-row.gpfocus,.core-typing-row:focus-visible{outline:2px solid ${CRIMSON$2};outline-offset:-2px}
@@ -70858,14 +75836,14 @@ function SwipeTypingSection({ locale }) {
         if (!(await typing.openSettingsWhenKeyboardOpens(20000)))
             toaster.toast({ title: "Core", body: text.noKeyboard });
     };
-    return (SP_JSX.jsxs(PanelSection$3, { title: text.typing, children: [SP_JSX.jsx("style", { children: style$3 }), SP_JSX.jsx(PanelSectionRow$3, { children: SP_JSX.jsxs(Focusable$4, { className: "core-typing", "flow-children": "column", children: [SP_JSX.jsxs(Focusable$4, { className: "core-typing-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-typing-title", children: text.typing }), SP_JSX.jsx("span", { className: `core-typing-value${status.state === "paused" ? " paused" : ""}`, role: "status", children: typingStatus(status.state, locale, status.error ?? undefined) })] }), SP_JSX.jsx(ToggleField$1, { label: text.typing, description: text.typingHint, bottomSeparator: "none", checked: typing.enabled(), disabled: status.state === "loading" && !typing.enabled(), onChange: (on) => void typing.setEnabled(on) }), running && SP_JSX.jsx(ToggleField$1, { label: text.private, description: text.privateHint, bottomSeparator: "none", checked: typing.settingsValue("privateMode") === true, onChange: (on) => typing.setSetting("privateMode", on) }), running && SP_JSX.jsx(ToggleField$1, { label: text.log, description: text.logHint, bottomSeparator: "none", checked: typing.settingsValue("typingLog") === true, onChange: (on) => typing.setSetting("typingLog", on) }), running && SP_JSX.jsx(ButtonItem$1, { layout: "below", bottomSeparator: "none", onClick: () => void openSettings(), children: text.settings }), SP_JSX.jsx(ButtonItem$1, { layout: "below", bottomSeparator: "none", disabled: forgetting, onClick: () => void forget(), children: forgetting ? text.forgetting : confirm ? text.forgetConfirm : text.forget }), SP_JSX.jsx("div", { className: "core-typing-hint", children: text.english }), SP_JSX.jsx("div", { className: "core-typing-hint", children: text.credit })] }) })] }));
+    return (SP_JSX.jsxs(PanelSection$3, { title: text.typing, children: [SP_JSX.jsx("style", { children: style$2 }), SP_JSX.jsx(PanelSectionRow$3, { children: SP_JSX.jsxs(Focusable$4, { className: "core-typing", "flow-children": "column", children: [SP_JSX.jsxs(Focusable$4, { className: "core-typing-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-typing-title", children: text.typing }), SP_JSX.jsx("span", { className: `core-typing-value${status.state === "paused" ? " paused" : ""}`, role: "status", children: typingStatus(status.state, locale, status.error ?? undefined) })] }), SP_JSX.jsx(ToggleField$1, { label: text.typing, description: text.typingHint, bottomSeparator: "none", checked: typing.enabled(), disabled: status.state === "loading" && !typing.enabled(), onChange: (on) => void typing.setEnabled(on) }), running && SP_JSX.jsx(ToggleField$1, { label: text.private, description: text.privateHint, bottomSeparator: "none", checked: typing.settingsValue("privateMode") === true, onChange: (on) => typing.setSetting("privateMode", on) }), running && SP_JSX.jsx(ToggleField$1, { label: text.log, description: text.logHint, bottomSeparator: "none", checked: typing.settingsValue("typingLog") === true, onChange: (on) => typing.setSetting("typingLog", on) }), running && SP_JSX.jsx(ButtonItem$1, { layout: "below", bottomSeparator: "none", onClick: () => void openSettings(), children: text.settings }), SP_JSX.jsx(ButtonItem$1, { layout: "below", bottomSeparator: "none", disabled: forgetting, onClick: () => void forget(), children: forgetting ? text.forgetting : confirm ? text.forgetConfirm : text.forget }), SP_JSX.jsx("div", { className: "core-typing-hint", children: text.english }), SP_JSX.jsx("div", { className: "core-typing-hint", children: text.credit })] }) })] }));
 }
 
 // Eternal Core batch 2 (B17, B8, B13): a read-only summary in Quick Access > Core: the automations that are on, the
 // Home Assistant bridge and sleep after streaming. Editing happens in the desktop app (Gaming Mode > Automations).
 const { PanelSection: PanelSection$2, PanelSectionRow: PanelSectionRow$2, Focusable: Focusable$3 } = CompatUI;
 const { steel: STEEL$1, gunmetal: GUNMETAL$1, white: WHITE$1, crimson: CRIMSON$1, hint: HINT$1 } = CORE;
-const style$2 = `
+const style$1 = `
 .core-autos{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 .core-autos-row{background:${GUNMETAL$1};border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;outline:none}
 .core-autos-row.gpfocus,.core-autos-row:focus-visible{outline:2px solid ${CRIMSON$1};outline-offset:-2px}
@@ -70893,7 +75871,7 @@ function AutomationsSection({ locale }) {
     if (!answer)
         return null;
     const lines = automationLines(answer, locale);
-    return (SP_JSX.jsxs(PanelSection$2, { title: text.autos, children: [SP_JSX.jsx("style", { children: style$2 }), SP_JSX.jsx(PanelSectionRow$2, { children: SP_JSX.jsxs(Focusable$3, { className: "core-autos", "flow-children": "column", children: [(lines.length ? lines : [text.none]).map((line, index) => SP_JSX.jsx("div", { className: "core-autos-rule", children: line }, index)), SP_JSX.jsxs(Focusable$3, { className: "core-autos-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-autos-title", children: text.ha }), SP_JSX.jsx("span", { className: "core-autos-value", role: "status", children: bridgeLine(answer, locale) })] }), SP_JSX.jsxs(Focusable$3, { className: "core-autos-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-autos-title", children: text.sleep }), SP_JSX.jsx("span", { className: "core-autos-value", children: sleepLine(answer, locale) })] }), SP_JSX.jsx("div", { className: "core-autos-hint", children: text.edit })] }) })] }));
+    return (SP_JSX.jsxs(PanelSection$2, { title: text.autos, children: [SP_JSX.jsx("style", { children: style$1 }), SP_JSX.jsx(PanelSectionRow$2, { children: SP_JSX.jsxs(Focusable$3, { className: "core-autos", "flow-children": "column", children: [(lines.length ? lines : [text.none]).map((line, index) => SP_JSX.jsx("div", { className: "core-autos-rule", children: line }, index)), SP_JSX.jsxs(Focusable$3, { className: "core-autos-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-autos-title", children: text.ha }), SP_JSX.jsx("span", { className: "core-autos-value", role: "status", children: bridgeLine(answer, locale) })] }), SP_JSX.jsxs(Focusable$3, { className: "core-autos-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-autos-title", children: text.sleep }), SP_JSX.jsx("span", { className: "core-autos-value", children: sleepLine(answer, locale) })] }), SP_JSX.jsx("div", { className: "core-autos-hint", children: text.edit })] }) })] }));
 }
 
 // Eternal Core batch 2 (B13, docs/eternal/BATCH-2.md): when Steam last saw controller input on this PC. Sleep after
@@ -71203,147 +76181,6 @@ function jarvisTapLine(state, locale) {
     return (state?.tapOpens === false ? text.tapOff : text.tap).replace("{talk}", talk);
 }
 
-// Eternal Core: Jarvis in Core UI phase 1 (docs/eternal/CORE-UI.md, docs/eternal/JARVIS.md).
-// - Jarvis's own Quick Access tab: its id, opening or closing it from the talk combo's short tap, and the request
-//   that puts the cursor in its input field.
-// - The presence orb in the top bar: idle (dim steel), busy (a slow crimson pulse while listening or thinking),
-//   ready (a brief crimson ring when an answer arrives), hidden during a game unless Jarvis is active.
-// Self-contained (no imports): tests/coreJarvisTab.test.mjs runs it against fake Steam stores.
-// "JRV". Core's own tab is 0x50484B ("PHK", qam.ts); Steam's tabs are small numbers, Decky's 999.
-const JARVIS_TAB_ID = 0x4A5256;
-const JARVIS_READY_MS = 4000;
-// Steam's side menu numbers (MenuStore.GetOpenSideMenu): 1 = the Steam menu, 2 = Quick Access.
-const QUICK_ACCESS = 2;
-let focusRequested = 0;
-const focusListeners = new Set();
-function requestJarvisFocus(now = Date.now()) {
-    focusRequested = now;
-    for (const listener of [...focusListeners]) {
-        try {
-            listener();
-        }
-        catch { /* A closed tab. */ }
-    }
-}
-// True once per request, within five seconds of it (the tab's input takes the focus when it mounts or hears this).
-function takeJarvisFocus(now = Date.now()) {
-    if (!focusRequested || now - focusRequested > 5000)
-        return false;
-    focusRequested = 0;
-    return true;
-}
-function subscribeJarvisFocus(listener) { focusListeners.add(listener); return () => { focusListeners.delete(listener); }; }
-// A short tap on the talk combo: open Quick Access on Jarvis's tab (the input focused), or close it when it is
-// already open there. Answers what it did; "unavailable" when Steam offers neither path.
-function toggleJarvisTab(deps) {
-    let store;
-    try {
-        store = deps.menuStore();
-    }
-    catch {
-        store = undefined;
-    }
-    let open = false;
-    try {
-        open = store?.GetOpenSideMenu?.() === QUICK_ACCESS && store?.GetQuickAccessTab?.() === JARVIS_TAB_ID;
-    }
-    catch {
-        open = false;
-    }
-    const navigation = (() => { try {
-        return deps.navigation();
-    }
-    catch {
-        return undefined;
-    } })();
-    if (open) {
-        try {
-            if (typeof store?.CloseSideMenus === "function")
-                store.CloseSideMenus();
-            else if (typeof navigation?.CloseSideMenus === "function")
-                navigation.CloseSideMenus();
-            else
-                return "unavailable";
-            return "closed";
-        }
-        catch {
-            return "unavailable";
-        }
-    }
-    try {
-        if (typeof store?.OpenQuickAccessMenu === "function")
-            store.OpenQuickAccessMenu(JARVIS_TAB_ID);
-        else if (typeof navigation?.OpenQuickAccessMenu === "function")
-            navigation.OpenQuickAccessMenu(JARVIS_TAB_ID);
-        else
-            return "unavailable";
-    }
-    catch {
-        return "unavailable";
-    }
-    requestJarvisFocus();
-    return "opened";
-}
-// Steam's overlay window for the running game (its MenuStore opens Quick Access over the game), else the Big
-// Picture window's.
-function jarvisMenuStore(windowStore, runningApp) {
-    try {
-        if (runningApp > 0 && Array.isArray(windowStore?.OverlayWindows)) {
-            const overlay = windowStore.OverlayWindows.find((candidate) => {
-                try {
-                    return candidate?.IsGamepadUIOverlayWindow?.() === true && candidate?.MenuStore && candidate?.BrowserWindow?.closed !== true;
-                }
-                catch {
-                    return false;
-                }
-            });
-            if (overlay?.MenuStore)
-                return overlay.MenuStore;
-        }
-        return windowStore?.GamepadUIMainWindowInstance?.MenuStore ?? undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-function orbState(input) {
-    if (!input.enabled)
-        return "hidden";
-    if (input.listening || input.working)
-        return "busy";
-    if (input.readyUntil > input.now)
-        return "ready";
-    // During a game the orb shows only while Jarvis is doing something.
-    return input.gameRunning ? "hidden" : "idle";
-}
-// Remembers when an answer arrived, from the runtime's snapshots (talk answers, screen answers) and from the chat.
-function createPresence(now = Date.now) {
-    let readyUntil = 0, lastAnswer, lastScreen;
-    const listeners = new Set();
-    const notify = () => { for (const listener of [...listeners]) {
-        try {
-            listener();
-        }
-        catch { /* A closed view. */ }
-    } };
-    return {
-        ready() { readyUntil = now() + JARVIS_READY_MS; notify(); },
-        observe(snapshot) {
-            if (!snapshot)
-                return;
-            const fresh = (snapshot.answer && snapshot.answer !== lastAnswer) || (snapshot.screen && snapshot.screen !== lastScreen);
-            lastAnswer = snapshot.answer;
-            lastScreen = snapshot.screen;
-            if (fresh)
-                this.ready();
-            else
-                notify();
-        },
-        readyUntil: () => readyUntil,
-        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    };
-}
-
 // Eternal Core: Jarvis in Quick Access > Core and on its own full page (docs/eternal/JARVIS.md). Type with Steam's
 // keyboard (swipe typing applies), dictate into the field, talk to Jarvis, or ask about the screen. The agent does the
 // work (MarkIIIHost.Jarvis.cs); the combos and push-to-talk flow are jarvisRuntime.ts. Nothing is sent until asked.
@@ -71354,7 +76191,7 @@ let runtime;
 function setJarvisRuntime(value) { runtime = value; }
 let presence;
 function setJarvisPresence(value) { presence = value; }
-const style$1 = `
+const style = `
 .core-jarvis{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:8px;width:100%}
 .core-jarvis-status{padding:0 12px;font-size:12px;line-height:1.4}
 .core-jarvis-log{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding:0 2px}
@@ -71502,10 +76339,10 @@ function JarvisPanel({ locale, full = false, tab = false }) {
     const input = (SP_JSX.jsx("div", { ref: field, children: SP_JSX.jsx(TextField, { value: draft, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 2000)) }) }));
     if (tab) {
         const tapLine = jarvisTapLine(state, locale);
-        return (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$1 }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$1, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$1, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$1, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), lastAnswer && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+        return (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$1, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$1, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$1, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), lastAnswer && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
                                 speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index)))] }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$1, { onClick: more, children: text.more }), SP_JSX.jsx(DialogButton$1, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$1, { onClick: clear, children: text.clear }), SP_JSX.jsx(DialogButton$1, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint })] }));
     }
-    const body = (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$1 }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+    const body = (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: style }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
                             speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), input, SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$1, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$1, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$1, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$1, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), screen?.more && SP_JSX.jsx(DialogButton$1, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$1, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$1, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$1, { onClick: openPage, children: text.page })] }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint })] }));
     return full ? body : (SP_JSX.jsx(PanelSection$1, { title: text.title, children: SP_JSX.jsx(PanelSectionRow$1, { children: body }) }));
 }
@@ -71718,3429 +76555,6 @@ function installJarvisCombos(deps) {
     };
 }
 
-// Eternal Core: Core UI's look at the live page (docs/eternal/CORE-UI.md). What a stylesheet cannot know from class
-// maps alone, checked once a second while Core UI is on:
-//
-// - clearOpaqueLayers: large opaque layers inside the Steam menu or Quick Access (a plugin's panel wrapper,
-//   Decky's, CSS Loader's grey area) would hide the stars; they are tagged data-core-ui-clear and go clear.
-// - chromeState: whether the top bar / button-hint bar sits over game art (stays clear) or over a plain page
-//   (pure black), by looking at what is behind it.
-// - keepBelowLogo: the Steam menu's first row starts below the ring mark's band, whatever Steam's row container does.
-//
-// Every write is an attribute or an inline style recorded in InlineEdits, so turning Core UI off restores
-// Steam's own values exactly. Self-contained (no imports): tests drive it with fake DOM structures.
-// Inline style writes that can be undone: Steam's own value and priority are kept per element and property.
-class InlineEdits {
-    constructor() {
-        this.saved = new Map();
-    }
-    set(element, property, value) {
-        try {
-            const style = element?.style;
-            if (!style)
-                return;
-            let props = this.saved.get(element);
-            if (!props) {
-                props = new Map();
-                this.saved.set(element, props);
-            }
-            if (!props.has(property))
-                props.set(property, { value: String(style.getPropertyValue?.(property) ?? ""), priority: String(style.getPropertyPriority?.(property) ?? "") });
-            style.setProperty?.(property, value, "important");
-        }
-        catch { /* Left as Steam had it. */ }
-    }
-    has(element) { return this.saved.has(element); }
-    restore(element) {
-        const props = this.saved.get(element);
-        if (!props)
-            return;
-        this.saved.delete(element);
-        for (const [property, old] of props) {
-            try {
-                if (old.value)
-                    element.style.setProperty(property, old.value, old.priority);
-                else
-                    element.style.removeProperty?.(property);
-            }
-            catch { /* The element went with its window. */ }
-        }
-    }
-    restoreAll() { for (const element of [...this.saved.keys()])
-        this.restore(element); }
-    elements() { return [...this.saved.keys()]; }
-}
-// "rgb(1, 2, 3)", "rgba(1,2,3,0.5)", "#RRGGBB", "transparent". Unknown: undefined.
-function parseColor(value) {
-    const text = String(value ?? "").trim().toLowerCase();
-    if (!text)
-        return undefined;
-    if (text === "transparent")
-        return { r: 0, g: 0, b: 0, a: 0 };
-    const hex = /^#([0-9a-f]{6})$/.exec(text);
-    if (hex) {
-        const n = Number.parseInt(hex[1], 16);
-        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: 1 };
-    }
-    const fn = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(text);
-    if (!fn)
-        return undefined;
-    let a = 1;
-    if (fn[4] !== undefined)
-        a = fn[4].endsWith("%") ? Number.parseFloat(fn[4]) / 100 : Number.parseFloat(fn[4]);
-    return { r: Number(fn[1]), g: Number(fn[2]), b: Number(fn[3]), a: Number.isFinite(a) ? a : 1 };
-}
-function style(view, element) {
-    try {
-        return view.getComputedStyle?.(element) ?? undefined;
-    }
-    catch {
-        return undefined;
-    }
-}
-function rectOf$1(element) {
-    try {
-        const r = element.getBoundingClientRect();
-        return { left: r.left, top: r.top, width: r.width, height: r.height, right: r.left + r.width, bottom: r.top + r.height };
-    }
-    catch {
-        return undefined;
-    }
-}
-const px$1 = (value) => { const n = Number.parseFloat(String(value ?? "")); return Number.isFinite(n) ? n : 0; };
-const INTERACTIVE_TAGS = new Set(["BUTTON", "INPUT", "SELECT", "TEXTAREA", "CANVAS", "IMG", "VIDEO", "SVG", "PICTURE", "IFRAME"]);
-const INTERACTIVE_ROLES = new Set(["button", "slider", "switch", "checkbox", "option", "tab", "radio", "textbox", "menuitem"]);
-const CLEAR_ATTRIBUTE = "data-core-ui-clear";
-// Tags every descendant of `host` that covers at least `share` of the host's area and paints an opaque or
-// translucent colour (no picture) so the stylesheet makes it clear. Buttons, inputs, sliders and pictures are never
-// touched. Bounded: at most `limit` elements are looked at, `depth` levels down. Answers how many were tagged.
-function clearOpaqueLayers(host, view, options = {}) {
-    const hostRect = rectOf$1(host);
-    if (!hostRect || hostRect.width <= 0 || hostRect.height <= 0)
-        return 0;
-    const share = options.share ?? 0.3, limit = options.limit ?? 600, maxDepth = options.depth ?? 10;
-    // 3.3.13: the fallback look (coreChromeState.ts) marks the same layers with its own attribute.
-    const mark = options.attribute ?? CLEAR_ATTRIBUTE;
-    const area = hostRect.width * hostRect.height;
-    let looked = 0, tagged = 0;
-    const queue = [];
-    try {
-        for (const child of Array.from(host.children ?? []))
-            queue.push([child, 1]);
-    }
-    catch {
-        return 0;
-    }
-    while (queue.length && looked < limit) {
-        const [element, depth] = queue.shift();
-        looked++;
-        const tag = String(element?.tagName ?? "").toUpperCase();
-        if (INTERACTIVE_TAGS.has(tag))
-            continue;
-        let role = "", classes = "";
-        try {
-            role = String(element.getAttribute?.("role") ?? "").toLowerCase();
-            classes = String(element.className?.baseVal ?? element.className ?? "");
-        }
-        catch { /* Plain element. */ }
-        if (INTERACTIVE_ROLES.has(role) || /\bDialogButton\b/.test(classes))
-            continue;
-        let already = false;
-        try {
-            already = element.hasAttribute?.(mark) === true || element.getAttribute?.(mark) != null;
-        }
-        catch {
-            already = false;
-        }
-        const rect = rectOf$1(element);
-        if (rect && rect.width * rect.height >= area * share && !already) {
-            const computed = style(view, element);
-            const colour = parseColor(computed?.backgroundColor ?? computed?.["background-color"]);
-            const image = String(computed?.backgroundImage ?? computed?.["background-image"] ?? "none");
-            const picture = /url\(/i.test(image);
-            if (!picture && ((colour && colour.a > 0.02) || /gradient/i.test(image))) {
-                try {
-                    element.setAttribute(mark, "1");
-                    tagged++;
-                }
-                catch { /* Left as it is. */ }
-            }
-        }
-        if (depth < maxDepth) {
-            try {
-                for (const child of Array.from(element.children ?? []))
-                    queue.push([child, depth + 1]);
-            }
-            catch { /* No children. */ }
-        }
-    }
-    return tagged;
-}
-// What is behind the top bar or the button-hint bar: game art (a picture, a video, an image background) keeps it
-// clear; a plain page makes it pure black. Three points along it are checked; any art among them wins.
-function chromeState(element, doc, view, starsAttribute = "data-core-ui-stars") {
-    const rect = rectOf$1(element);
-    if (!rect || rect.width <= 0 || rect.height <= 0 || typeof doc?.elementsFromPoint !== "function")
-        return undefined;
-    const y = Math.min(view.innerHeight - 1, Math.max(0, rect.top + rect.height / 2));
-    for (const fraction of [0.25, 0.5, 0.75]) {
-        const x = Math.min(view.innerWidth - 1, Math.max(0, rect.left + rect.width * fraction));
-        let stack = [];
-        try {
-            stack = Array.from(doc.elementsFromPoint(x, y) ?? []);
-        }
-        catch {
-            stack = [];
-        }
-        for (const below of stack) {
-            if (below === element)
-                continue;
-            try {
-                if (element.contains?.(below))
-                    continue;
-            }
-            catch { /* Not ours. */ }
-            const tag = String(below?.tagName ?? "").toUpperCase();
-            if (tag === "CANVAS" && below.getAttribute?.(starsAttribute) != null)
-                break;
-            if (tag === "IMG" || tag === "VIDEO" || tag === "PICTURE")
-                return "clear";
-            const computed = style(view, below);
-            if (/url\(/i.test(String(computed?.backgroundImage ?? computed?.["background-image"] ?? "")))
-                return "clear";
-            const colour = parseColor(computed?.backgroundColor ?? computed?.["background-color"]);
-            if (colour && colour.a >= 0.9)
-                break;
-        }
-    }
-    // Nothing but plain colour (or nothing at all: the page's own black) behind it.
-    return "black";
-}
-// The Steam menu's first row must start below the ring mark's band. If Steam's row container ignores the band (an
-// absolutely placed list, say), the container is pushed down by what is missing. Answers the element moved, if any.
-function keepBelowLogo(menu, itemSelector, band, view, edits) {
-    if (!itemSelector)
-        return undefined;
-    const menuRect = rectOf$1(menu);
-    if (!menuRect || menuRect.height <= 0)
-        return undefined;
-    let first;
-    try {
-        first = menu.querySelector(itemSelector);
-    }
-    catch {
-        first = undefined;
-    }
-    const itemRect = first ? rectOf$1(first) : undefined;
-    if (!first || !itemRect || itemRect.height <= 0)
-        return undefined;
-    const padding = px$1(style(view, menu)?.paddingTop);
-    const wanted = menuRect.top + padding + band;
-    const missing = Math.ceil(wanted - itemRect.top);
-    if (missing <= 0)
-        return undefined;
-    // The menu's own child that holds the first row.
-    let container = first;
-    while (container && container.parentElement && container.parentElement !== menu)
-        container = container.parentElement;
-    if (!container || container.parentElement !== menu)
-        return undefined;
-    const computed = style(view, container);
-    const position = String(computed?.position ?? "static");
-    if (position === "absolute" || position === "fixed")
-        edits.set(container, "top", `${px$1(computed?.top) + missing}px`);
-    else
-        edits.set(container, "margin-top", `${px$1(computed?.marginTop) + missing}px`);
-    return container;
-}
-// 3.3.15 (game pages review G8, G14, G15): Steam's game-page sections (Your stuff, Community, the Activity feed) draw
-// their own palette from hashed classes no class map names: Steam's blue progress fill rgb(26, 159, 255) on a near-black
-// rounded track, grey panels (rgb(35, 38, 46), rgb(61, 68, 80)), radial and linear gradients, shadows, 2 to 10 px
-// corners, blue and grey text. Core reads the computed style of each element under the sections and marks what it is
-// (CORE_PALETTE_ATTRIBUTE: accent, panel, track; CORE_FLAT_ATTRIBUTE: gradient, shadow or corners to drop;
-// CORE_INK_ATTRIBUTE: text to recolour); coreUiStyles.ts ("game-palette") paints the marks in Core's palette. Images,
-// avatars (50%) and Core's own parts are left alone; each element is read once (the marks stay).
-const CORE_PALETTE_ATTRIBUTE = "data-core-pal";
-const CORE_FLAT_ATTRIBUTE = "data-core-flat";
-const CORE_INK_ATTRIBUTE = "data-core-ink";
-const CORE_RULE_ATTRIBUTE = "data-core-rule";
-const SEEN_PALETTE = "data-core-pal-seen";
-const steamBlue = (c) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
-const greyish = (c) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
-const whiteish = (c) => Math.min(c.r, c.g, c.b) >= 235;
-const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "58,64,72", "215,38,61"]);
-const PILL_MAX_HEIGHT_PX = 56;
-function isButtonLike(hint) {
-    if (!hint)
-        return false;
-    const tag = String(hint.tag ?? "").toUpperCase();
-    return tag === "BUTTON" || hint.role === "button" || /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? ""));
-}
-function paletteMarks(computed, hint, options = {}) {
-    const out = {};
-    if (!computed)
-        return out;
-    const tag = String(hint?.tag ?? "").toUpperCase();
-    const bg = parseColor(computed.backgroundColor ?? computed["background-color"]);
-    const image = String(computed.backgroundImage ?? computed["background-image"] ?? "none");
-    const radius = String(computed.borderTopLeftRadius ?? computed.borderRadius ?? "0px");
-    const shadow = String(computed.boxShadow ?? "none");
-    const height = parseFloat(String(computed.height ?? "0")) || 0;
-    const position = String(computed.position ?? "static");
-    const floating = position === "fixed" || position === "sticky" || position === "absolute";
-    if (tag === "SVG") {
-        const fill = parseColor(computed.fill), ink = parseColor(computed.color);
-        if ((fill && fill.a > 0.2 && (whiteish(fill) || steamBlue(fill))) || (ink && ink.a > 0.2 && (whiteish(ink) || steamBlue(ink)) && !fill))
-            out.ink = "steel";
-        return out;
-    }
-    // A knob, a dot or a pill (round and about as wide as tall: a switch's knob, a slider's handle, a status dot) keeps
-    // its fill.
-    const width = parseFloat(String(computed.width ?? "0")) || 0;
-    const radiusPx = parseFloat(radius) || 0;
-    const round = radius.includes("%") ? parseFloat(radius) >= 30 : height > 0 && radiusPx >= height / 2 - 0.5;
-    const knob = round && height > 0 && width > 0 && width <= height * 2.5;
-    if (bg && bg.a > 0.02 && !knob && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
-        if (steamBlue(bg))
-            out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
-        else if (greyish(bg) || bg.b >= bg.r)
-            out.pal = isButtonLike(hint) ? "button" : height > 0 && height <= 12 ? "track" : "panel";
-    }
-    else if (isButtonLike(hint) && /gradient/i.test(image) && !/url\(/i.test(image))
-        out.pal = "button";
-    if (/gradient/i.test(image) && !/url\(/i.test(image))
-        out.flat = true;
-    if (shadow !== "none" && shadow !== "")
-        out.flat = true;
-    if (radius !== "0px" && radius !== "" && !radius.includes("%"))
-        out.flat = true;
-    // 3.3.15 (QAM review Q1, Q9): a blue or light rule (a border Steam draws between notifications or sections) gunmetal.
-    for (const side of ["Top", "Bottom", "Left"]) {
-        const widthPx = parseFloat(String(computed[`border${side}Width`] ?? "0")) || 0;
-        const edge = parseColor(computed[`border${side}Color`]);
-        if (widthPx > 0 && edge && edge.a > 0.05 && (steamBlue(edge) || (edge.b > edge.r + 20 && edge.b >= 140) || whiteish(edge)))
-            out.rule = true;
-    }
-    const ink = parseColor(computed.color);
-    if (ink && ink.a > 0.2) {
-        if (steamBlue(ink) || (ink.b > ink.r + 30 && ink.b >= 180))
-            out.ink = "steel";
-        else if (whiteish(ink) && options.whiteInk !== false)
-            out.ink = "steel";
-        else if (greyish(ink) && ink.r >= 100 && ink.r <= 160)
-            out.ink = "hint";
-    }
-    return out;
-}
-// Marks the elements under `root` (at most `limit` read per call, breadth first), skipping images, Core's own parts,
-// anything already read and (3.3.15) any subtree `skip` names (the tab row, the play bar: Core draws those). Answers how
-// many were marked.
-function markGamePalette(root, view, limit = 400, skip, options = {}) {
-    if (!root)
-        return 0;
-    let looked = 0, marked = 0;
-    const queue = [];
-    try {
-        queue.push(...Array.from(root.children ?? []));
-    }
-    catch {
-        return 0;
-    }
-    while (queue.length && looked < limit) {
-        const element = queue.shift();
-        const tag = String(element?.tagName ?? "").toUpperCase();
-        let classes = "";
-        try {
-            classes = String(element.className?.baseVal ?? element.className ?? "");
-        }
-        catch {
-            classes = "";
-        }
-        if (tag === "IMG" || tag === "CANVAS" || tag === "VIDEO" || /\b(core-|romm-|forge-)/.test(classes))
-            continue;
-        if (skip) {
-            let skipped = false;
-            try {
-                skipped = element.matches?.(skip) === true;
-            }
-            catch {
-                skipped = false;
-            }
-            if (skipped)
-                continue;
-        }
-        let seen = false;
-        try {
-            seen = element.hasAttribute?.(SEEN_PALETTE) === true;
-        }
-        catch {
-            seen = false;
-        }
-        if (!seen) {
-            looked++;
-            let role = null;
-            try {
-                role = element.getAttribute?.("role") ?? null;
-            }
-            catch {
-                role = null;
-            }
-            const marks = paletteMarks(style(view, element), { tag, classes, role }, options);
-            try {
-                element.setAttribute(SEEN_PALETTE, "");
-                if (marks.pal)
-                    element.setAttribute(CORE_PALETTE_ATTRIBUTE, marks.pal);
-                if (marks.flat)
-                    element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
-                if (marks.ink)
-                    element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
-                if (marks.rule)
-                    element.setAttribute(CORE_RULE_ATTRIBUTE, "");
-                if (marks.pal || marks.flat || marks.ink || marks.rule)
-                    marked++;
-            }
-            catch { /* Left as it is. */ }
-        }
-        // An SVG's inside is the icon's own drawing: its paint follows the mark on the SVG.
-        if (tag === "SVG")
-            continue;
-        try {
-            queue.push(...Array.from(element.children ?? []));
-        }
-        catch { /* No children. */ }
-    }
-    return marked;
-}
-const PALETTE_SEEN_ATTRIBUTE = SEEN_PALETTE;
-// 3.3.17 (K5, snapshot 113853): the palette reader reads an element once, but a Media tile's focus glow and its REC badge
-// are drawn only once the tile holds the focus, after the tile was read: the focused tile kept Steam's blue glow. The
-// focused element under `root` (and what it holds, at most `limit` elements) is read again the first time it holds the
-// focus; marks already made stay. Answers how many were cleared for the next read.
-const PALETTE_FOCUS_READ_ATTRIBUTE = "data-core-pal-focus-read";
-function rereadFocused(root, limit = 80) {
-    let focused;
-    try {
-        focused = root?.querySelector?.(".gpfocus");
-    }
-    catch {
-        focused = undefined;
-    }
-    if (!focused)
-        return 0;
-    try {
-        if (focused.hasAttribute(PALETTE_FOCUS_READ_ATTRIBUTE))
-            return 0;
-        focused.setAttribute(PALETTE_FOCUS_READ_ATTRIBUTE, "");
-    }
-    catch {
-        return 0;
-    }
-    let cleared = 0;
-    const queue = [focused];
-    while (queue.length && cleared < limit) {
-        const element = queue.shift();
-        try {
-            if (element.hasAttribute?.(SEEN_PALETTE)) {
-                element.removeAttribute(SEEN_PALETTE);
-                cleared++;
-            }
-        }
-        catch { /* Left as read. */ }
-        try {
-            queue.push(...Array.from(element.children ?? []));
-        }
-        catch { /* No children. */ }
-    }
-    return cleared;
-}
-// 3.3.15 (QAM review Q9, Vonn's decision): Decky's "Unsupported Installation!" notification already in Steam's history is
-// not shown either (new ones never reach it: coreToastFilter.ts). Found by Decky's own English title (Decky writes it in
-// English only); the row is the nearest focusable panel above that text, at most five levels up.
-const CORE_HIDDEN_ATTRIBUTE = "data-core-hidden";
-// 3.3.17 (snapshots 113438 to 115010: Decky's "Unsupported Installation!" pop-up toast at 16:34:38, Decky toasting it
-// while Core's toast filter was not yet installed): `card` names the pop-up toast's card, which is hidden as a whole.
-function hideUnsupportedNotice(root, card) {
-    const doc = root?.ownerDocument ?? root;
-    if (!root || typeof doc?.createTreeWalker !== "function")
-        return 0;
-    let hidden = 0, seen = 0;
-    try {
-        const walker = doc.createTreeWalker(root, 4);
-        for (let node = walker.nextNode(); node && seen < 800; node = walker.nextNode(), seen++) {
-            if (!/^\s*unsupported installation!?\s*$/i.test(String(node.nodeValue ?? "")))
-                continue;
-            let row = node.parentElement;
-            if (card) {
-                try {
-                    row = row?.closest?.(card) ?? null;
-                }
-                catch {
-                    row = null;
-                }
-            }
-            else
-                for (let step = 0; row && step < 5 && !(row.classList?.contains("Focusable") || row.classList?.contains("Panel")); step++)
-                    row = row.parentElement;
-            if (row && row !== root && !row.hasAttribute(CORE_HIDDEN_ATTRIBUTE)) {
-                row.setAttribute(CORE_HIDDEN_ATTRIBUTE, "unsupported");
-                hidden++;
-            }
-        }
-    }
-    catch { /* Left as Steam shows it. */ }
-    return hidden;
-}
-
-// Eternal Core: the Steam menu and Quick Access from the top edge of the screen to the bottom one (Core UI,
-// docs/eternal/CORE-UI.md, "Full height").
-//
-// Steam places both panels between the top bar and the button hints (a top/bottom offset, a max-height, a padded
-// wrapper; it differs between clients). Instead of guessing which, the panel itself is measured and stretched:
-//
-//   margin-top    -= gap above     padding-top    += gap above
-//   margin-bottom -= gap below     padding-bottom += gap below
-//   height         = its height + both gaps (border-box), max-height none
-//
-// so its black box (and stars) reaches both edges while its content, focus and scroll position stay exactly where
-// Steam put them: the clock and icons above and the hints below stay readable on top. Afterwards the panel is
-// measured again; anything but edge-to-edge (an ancestor that scrolls, a flex parent that shrinks it back) undoes
-// every change and the panel is left as Steam had it (the Starfield canvas still reaches the edges, the phase 1
-// fallback). An ancestor that merely clips it (overflow hidden, no scrolling) is opened vertically.
-//
-// All writes go through InlineEdits (coreUiDom.ts), so Core UI off restores Steam's values exactly.
-// Self-contained apart from coreUiDom.ts: tests drive it with fake DOM structures modelled on Steam's.
-const px = (value) => { const n = Number.parseFloat(String(value ?? "")); return Number.isFinite(n) ? n : 0; };
-const MAX_TRIES = 3;
-const TOLERANCE = 2;
-function createFullHeight(edits = new InlineEdits()) {
-    const states = new Map();
-    const opened = new Map();
-    function rect(element) {
-        try {
-            const r = element.getBoundingClientRect();
-            return { top: r.top, height: r.height, width: r.width, bottom: r.top + r.height };
-        }
-        catch {
-            return undefined;
-        }
-    }
-    function computed(view, element) {
-        try {
-            return view.getComputedStyle?.(element) ?? {};
-        }
-        catch {
-            return {};
-        }
-    }
-    function undo(element) {
-        edits.restore(element);
-        for (const ancestor of opened.get(element) ?? [])
-            edits.restore(ancestor);
-        opened.delete(element);
-    }
-    // Opens ancestors that clip the stretched panel without scrolling. Answers false when an ancestor scrolls (moving
-    // the panel inside a scroll container would move what the user sees).
-    function openClippers(element, view, height) {
-        const changed = [];
-        let node = element.parentElement;
-        for (let depth = 0; node && depth < 12; depth++, node = node.parentElement) {
-            const style = computed(view, node);
-            const overflowY = String(style.overflowY ?? style.overflow ?? "visible");
-            if (overflowY === "visible")
-                continue;
-            const box = rect(node);
-            if (box && box.top <= TOLERANCE && box.bottom >= height - TOLERANCE)
-                break;
-            const scrolls = (overflowY === "auto" || overflowY === "scroll") && Number(node.scrollHeight) > Number(node.clientHeight) + 1;
-            if (scrolls) {
-                for (const item of changed)
-                    edits.restore(item);
-                return false;
-            }
-            edits.set(node, "overflow-y", "visible");
-            if (String(style.overflowX ?? "visible") !== "visible")
-                edits.set(node, "overflow-x", "clip");
-            changed.push(node);
-        }
-        opened.set(element, changed);
-        return true;
-    }
-    function apply(element, view) {
-        const height = Number(view.innerHeight) || 0;
-        const box = rect(element);
-        if (!box || height <= 0 || box.height <= 0 || box.width <= 0)
-            return "hidden";
-        let state = states.get(element);
-        if (state && state.height !== height) {
-            undo(element);
-            state = undefined;
-            states.delete(element);
-        }
-        const limit = Math.round(height / 4);
-        const above = Math.round(box.top), below = Math.round(height - box.bottom);
-        if (Math.abs(above) <= TOLERANCE && Math.abs(below) <= TOLERANCE)
-            return state?.result === "stretched" ? "stretched" : "full";
-        if (state && state.tries >= MAX_TRIES)
-            return "gave-up";
-        // Already stretched once and Steam moved it since: start again from Steam's own values.
-        if (edits.has(element)) {
-            undo(element);
-            return apply(element, view);
-        }
-        state ?? (state = { tries: 0, height });
-        state.tries++;
-        states.set(element, state);
-        const top = Math.max(0, Math.min(limit, above)), bottom = Math.max(0, Math.min(limit, below));
-        if (top === 0 && bottom === 0) {
-            state.result = "failed";
-            return "failed";
-        }
-        const style = computed(view, element);
-        edits.set(element, "box-sizing", "border-box");
-        edits.set(element, "height", `${Math.round(box.height + top + bottom)}px`);
-        edits.set(element, "min-height", "0px");
-        edits.set(element, "max-height", "none");
-        edits.set(element, "margin-top", `${px(style.marginTop) - top}px`);
-        edits.set(element, "margin-bottom", `${px(style.marginBottom) - bottom}px`);
-        edits.set(element, "padding-top", `${px(style.paddingTop) + top}px`);
-        edits.set(element, "padding-bottom", `${px(style.paddingBottom) + bottom}px`);
-        if (!openClippers(element, view, height)) {
-            undo(element);
-            state.result = "failed";
-            return "failed";
-        }
-        const after = rect(element);
-        const ok = !!after && Math.abs(after.top - (box.top - top)) <= TOLERANCE && Math.abs(after.bottom - (box.bottom + bottom)) <= TOLERANCE;
-        if (!ok) {
-            undo(element);
-            state.result = "failed";
-            return "failed";
-        }
-        state.result = "stretched";
-        return "stretched";
-    }
-    return {
-        apply,
-        release(element) { undo(element); states.delete(element); },
-        releaseAll() { for (const element of [...states.keys()])
-            undo(element); states.clear(); edits.restoreAll(); },
-        state: (element) => states.get(element),
-    };
-}
-
-// Eternal Core 3.3.15 (top bar variant A, approved): Core's display face, one CSS variable so it can be swapped later.
-// Rajdhani SemiBold (Indian Type Foundry, SIL Open Font License 1.1, no Reserved Font Name; licence in
-// assets/fonts/Rajdhani-OFL.txt), subset to Basic Latin plus the degree sign and the middle dot (the clock's digits,
-// AM / PM and separators), bundled locally: no network request. Used only for the top bar's clock for now.
-const CORE_FONT_DISPLAY_VAR = "--core-font-display";
-const CORE_FONT_DISPLAY_FAMILY = "Core Display";
-const CORE_FONTS_STYLE_ID = "core-ui-fonts";
-const RAJDHANI_SEMIBOLD_SUBSET = "data:font/woff;base64,d09GRgABAAAAACxMABEAAAAATHAAATN1AAAAAAAAAAAAAAAAAAAAAAAAAABHREVGAAAsCAAAABYAAAAWABEAZUdQT1MAACwgAAAAEAAAABAAGQAMR1NVQgAALDAAAAAaAAAAGmSQdnhPUy8yAAAB+AAAAE8AAABgWfp1qGNtYXAAAAOAAAAASAAAAFQCMSKAY3Z0IAAACgQAAABFAAAAZB0GC+ZmcGdtAAADyAAABa0AAAtwjJKQWGdhc3AAACwAAAAACAAAAAgAAAAQZ2x5ZgAACxgAAB6vAAA1rqkcjOZoZWFkAAABgAAAADYAAAA2GQk4AmhoZWEAAAG4AAAAIAAAACQGeQIuaG10eAAAAkgAAAE3AAABlLQBE+psb2NhAAAKTAAAAMwAAADM0MPeh21heHAAAAHYAAAAIAAAACAB4wwJbmFtZQAAKcgAAAIiAAAFQIKxqd9wb3N0AAAr7AAAABMAAAAg/7gAMnByZXAAAAl4AAAAiQAAAJGiw2ouAAEAAAABM3VwBqWqXw889QAJA+gAAAAAz+YH8wAAAADnMrlw/8P/XgMQAucAAAAIAAIAAAAAAAB4nGNgZGBgXvRvGQMDs9L/wwwMzEIMjAyoIBUAc+wErQABAAAAZQBNAAUAAAAAAAIAOgBKAHMAAADLC3AAAAAAeJxjYGF8zhTBwMrAwNTFFMHAwOANoRnjGIwYjRgYmBiQADMyxzPEzZ/hAIOCggjzon/LGBiYFzFGMTAwMILkGP8xNTMwMCgwcAAAAKkLaAB4nCWQP0tbcRSGn/cNulWCcqmUixGJ5WpQ08RrJP65SIP6G6yT4CBI+xkc/BgWdHPwI5Q6ZhEFFRwcxE3ETRwMuIm0tNw4PDyHl/PC4XiTXTpAhyVtMuUjKu6l4Ttq/kGdNjWNUe3yk7pHWeaCL5ol6Xqfios0tUKsR6p6ZcoRn/VC6gIzOqTfEU0XqOb7OR6m5XFWc3RL3c98dZlPTgiOyVwh6IGgc4JLZF4k8JdvFiMuE3RK8BXBKwQnZC4SPE3LQwSXWdBv+jxByyIqjBC5j1h/6Ncbk0pZzW9Wyrw61LUDKjFnSN1LpoOuUz2Tap3YpuEeMp5o8fTvTJfvc2GALM/1+t7L+1on0zFj2uaDe2jqhAEfE6nNoG74qF8Ma5qYe9Zyd3/ZAW3xnWtS7ZF4g+Q/VgxCcgB4nD3LsRFAQBQA0edcIJBRwJWiBBWpRS4hkiqFSr6ZG2OTnQ0WCS1GraY6m9DrJNlitTvLGIHy1RART1xxxHbP9ft5AQw6Ecl4nK1Wa3cjxRHtHo1s+bU2eG0Ik0AN7XEWTbcwsA8BYjHTlsViHrJ3N5lZktBjyU4gbz7xG+bX3NYm52y+8dNyaiSL3cVOzuHgD6rb1be7q25V9xhCE8TDvF8QHT0Ra8dHWLj/KMfNCDcKd07VwxxBUv6nJVpiNFKnURxDFBBWHUyEFNZlBlKD3LlBoGlM+H6IcPfR5IZctv1R/+TLPFZxVOWE4TCPsV9EhC6jblGQn5LKMW4M83g2Iuzx/B4zvx/mdE5VVRKWh7mLCMRzy4xuM7rtIlcURQSZFoWCGOZnRWHQ0NQnhEk5JjTtMEdTZVhQWRTHBaQzCLWKVUxj3zzNiGemh/MvAtcfodGOCQuWKqogU7/XTBDuHuduGJUnRa6KmLB/P4dMI05qdrJBU2PRphMRTKVZ0FhUmSIIlZUITs8hR5AOzbbBoiYOcsWOnoTilHgH7LuCKe6gDrKlJ4srwvazdjwXe0k/K/7ydBeZKgiLMHHUr1TJhaiVEhGrCYqwP9cHjUSVB9MjVq5Yjp1hzov3L1u0quuEJivLjX4eRyou2rHBmvZB0Me4PDC4piEdEVbtJ7ycsKqyAms8OskJayorDNY1YaOWhJ6EYlSpEteso8oRrqlMGWzoowe5D8cHxQ7WztR3Bi/oo+P86P7UGcXFDjZr/4vai3X7MPfr6xayzLCecpMiSDK/yj9rQZJBbitCIxnmnsVDmGRVRfWx7VhBlhc4ms7zkiCpPQVW7QBrduAQPFuqKwrohdhUB5AW4u5ESlnXalMLL4L+gxzrKqM+VlSGZYXAZeQgy39vbEhxTWRZ5fyLCym+TaPXC4Pr2ovN1GBLe8l2W/uA7UvaN9i+rH3I9hfaN9m+ov0C20j7Rba/1L7F9lfaL7F9VQuspT8hkNe0F6+mBqS9ZBtrH7B9XfsGW6V9yHZH+ybbRPsFtrvaL7L9tfYttje0X2L7hqZe3U9tTQ4bjqyCdLbWXDq8wU2VarRTtNsGWhMN6Aq5VdlV/Fb9T0YUFwZmXgO5Dd2G3Nqrk+s8rcqzU29qulXHuacFZP/Hm0Omlx7KfrH9L8F/B3dV178pt9oGb2nq0eCKOCFs2TV4W3de6hm88/+okHbUNbipfSC2E+rQgG8mguReVQ3UQJWUn0b85qls8o6UW9fbBrc0xDbCBGFSU7Bk07Oqo4h6Vdfg9g/T1JnugVBlzCI4vsz7x/njgBoUPQ52G68UGT9wLUuVqtnq0CG0z98Tx4/M9CUPrBsrNGw5HuYIbBmhYR0/MM+vKRURwl11WHYjhZY9RJCgZetTHF12iJo+ZaF1rH0zKdH80a4IdzmjpA4icePh9An74azC4A5rQERo7s40UL2uQbd2o6UyIjpUAz6Mq/VuLRknMFNUPMg71FNxxBHPnMSxXEi+kKCZ3Hv60zot1GWdO6uM4vZ9bxaBvSiN42/v8ylelPJ9rajDqh2e5NQrOj6V11OD3tw9fNr9wbPsSzl3NW6ll276ocbttCLqcbNU3Us4CG0HaWqwP++wC3W5uRT1qKO6s+0+0r4VJtlPaMXBz9V9HD6/Kz3VjeKn6h0XsxgzFuMif8v5x2omwCyPecoHGmJrejkngu/hZgdvtQ36V/gPtRfy+ibebhsMNG62DT5m1fqKOnRYqfJCp3ua2xEfpwaf6IkQH6UGR3oiJINP9UTWns/0RNaez5mTpQZfMIfBkDkMjpnD4IQ5d1OD+8xh8IA5DB4yh8FvmLOfGvyWOQxy5jAomMPgEXNsavAlcxj8jjkMfs8cBn9gzoepwVfMYeCYw6BkDoNTjTtzmUc8wPupwbhGvdTgrO6nOyk+SA3ONbpz9h95ULP/VCNmf10jpn6j8e6c+mce1NS/1Iipf60RU/+m8d6c+nce1NR/1Iip/6wRU7/Vj5fC4OI/oyxF6wyNneF3/D0x/wXqD0C7AAAAeJxj8N7BYBQUsZGRsS9yA+NODgYOhuSCjQysTpt1JZkYtECsrQocfOxMHBC2Fps4K5jN7rSbw4H5AAMTA6fWRgZOp90MDgwOEB4zg8tGFcaOwIgNDh0RG5lTXDaqgXi7OBoYGFkcOpJDIkBKIiMjI7cqcQiwM/Fo7WD837qBpXcjE4MLAOb2JOEAAAB4nGNgwAoiGSKZNBgCGQKZy5jymfIZ1P8zM7/4x8NcxlTAlM/AAOExJDIkMoQyhDI1MzAw7Wf8x8DwPwckjs4HABqNFwEAAAAAAAAtAC0AZAChASEB8wJ+AxcDTgOLA8AEIQRWBHkEnQS6BOEFIQVMBasGNQZ/BwIHTgd9B+kINghnCJoIwAj/CSQJlwozCnUKzws2C3ALtwv0DGQMpgzFDP8NQg1uDb0N+Q45Dn0Ozw8gD5oPzRAFEDkQiBDSEQsRRBF3EZ8RzhIDEigSThKSEtkTDBNdE7AUAhRTFJYUyhUNFVUVdhXQFhEWUhamFuwXJRdqF7sX/BgxGH8YwRkKGUEZkBmvGfgaMRoxGnEakRq2Gtd4nK17C3Qc1Znmf2+9uqta3fVX9UOtllpSl7rbduvd3WrrYauNbVTVkm2pJdsSTxubCcEjXmZCErIwY0EgAQIhM2RCFibJHpiEyYOEMOxCwCRkE5JNdjIn+5oBFvImCSRzGJIsmXF5z71V3WoZh2XPmXOsflbXvfd/fP/3f/caKLwbgLxEzwUBFBiq9gMVCQFKLgIQBKgDgHBAIgIINVEEEBVRkSUQQEBZihVM7EWCvfgQEd1vk8touxsnvzj1Mj331ONAYQcAfJauQQRS0F3tBEJgGQAyNggCXQZKLeoUy+VRUW4vmOVSsTgai0UV2bIy+VwiFrWsTJl/ugMdjAiRzREhcpm+U9d36uSV9yO+/123GMYtv3wvGu/RgcIgeZD00zXQIAED1S2RoCgAITMSFQUAsiwQQjLghEMUohhKhBMBCTSqyXK0YFqZfD5XLI4qily0MuXG68OhCI0RfVInUekjGsYEYxKFqEAeNB/X9ScM7xEoFADou+gaTMI0HKwuYSQgUEWigkiFQ21E0zJ2OEjZ4kOqLgBkbZmIoiU6U1MEpqanprdvGx8rFUcG+7fks32Z7q5Uezxm6uFQUJFFmCSThhwtEGYby1KK/jOzUqXSfPYs1Xwe4wtoPAsVS6GXIh4ZOg/xyowYGTLEzIcysj5gypklxMuGLjaMazOCPhiVez+UEY2CKWb+fOhDQ+RVHDAeMwbwJiN6gv2d8dZ947HHgEDl9P3ke/RnMAc/m31Ym1+uToIsSfIRCATVYEBdBSoKAr00RFgEHAUVRKqKhyAYlJYVIkk8HsiKRgixiJOafbhtfrk69eZbiFRYfZv3qE6ALMlXnu3XcNX/48crK9VuCo69szq5tTQyUNic68ukklFsU2UR5uhcmxwtSMzQViZXbkRtvFgcHSuXS7l8LpdnH48Vi/53xdF4rBHMOcvKyOzyRCLOPpUtKxYlPYOIM3VjGnOF0pZcqVSbaC8u2IiDKO3ah9NGtjDY31csF889sDgjXYILi07CMCJbsvn+ni3dgqCjddGQs1hHrC/ZccNo25LND2VyaYGKMweGncUFBAlGAehn6M08FwtQgd1wXvUgSKBQSTmkEaoSIBQOh4goysvBNirLGRsIEZbDASoIluBMbB3sT3caOoVzprfunthdGumvDFZyVmchXWiP6SkjpSoQoZGIHC1k/VU2jeJHLTOB8BbfmVamMmZ4USvIdDjaHY93R9OJRHVwdXVw9aVYOpFIx9LxuPf+u3lDTnwnHghvMpU35Nfbu2e7k8nu2e72iSvqV1xRv4J0tXfPdbcn03PppP/RqeuNKfJKxTBPfYplbhGAlugaBGAS7qmqSGRxglCgM7MPB+eXq0MgSrIkXgpEVmSirIIMCsjKIZAkYRkEIWMHCQBdDqiUg1mqOuz9Ql59uz9ZqXZpQQpby6PDA4Wc1dOVjAcntUlJhAANaHK0UCmOVvLMYgkv3sYqfni1hJVlZdgFCd+UiTjH0Lz8fGWrcsvEid1OvTS6+WAt7dRxGneGzu0v/wTxvkdEQZ6PBkcSB4r3CbPjzoF5Z/fonFiuxuyFeSdvGFnbjg2MbDOK+N9ENTRxLgCBIXISPkiPQQi2PSqwZJyZfTg2v1wNUcJQFjjIpqoI7O0Sh3zKsm5upapRCEgQoiGhFXPjiiIfbUNiCsZ4UCGmQE7qHworyp0RIDB8+l74NV1jMVvdpBJKyAyw4kQvEAmAZ1BwKCSikVBAghRNSd69Yxj1EpNZIlfGpsFeFM+7gOqyKs6ff8G8oMp06hr3A9dECgHp8BFyySWHpUAhAhtG7qwmWREE4QIghJetDHHKRa9sJXiSj5WRp7YHB/EY8mGHddo/PNxPdZ3OX3jhPNVXCpHxcXLd+Hik0Hb4Evf+I4fZSAPkfHKUrkEFYlVjrD+TCEqwi5VJcEaJHGupjKNjY5WxSmUskYgrcn40EU8w4+VzeZk95XOVsQp/qowl4oncf8C8niEhI9SVCUWkkKSP14WOrUkt3BMJ5MJatxIMd+shy14aCEVk9vVUjl6m6bq2dVcY1YQqipEsirFQuHdzWzARCPXvny+oITURDJeyEV2UIzldaZuaAwLnwrXkRRqGFPRW0yIBgRAK5BBQKi2DJGWpM2plRq0eWe4oED9G/dD1beYtkWy70zTvjA6Yd5nmXeZAlFwe3WJ+OBr9sLklelc0CgRGTn8U7oGPQxu0V2MtIcbsOFfMUjleqMSiiiI3fHGPWRa1MO7Sb9vb3nc4qP9YBwKbSILo5B2geazkjEDlUapRzY/SJsSf/gbiN5AkjH7D6DfYiCMAfDYamFW9wW4scIqj/kSaIXGPvgvZJN6L+F42gz4AchVdgzboqCZYztgsfSwWyqoCbbSNDV7cgIbXjMeU+JcTgciEKf9ANraSVyYbKDYBQP47Zz4pxnw4bHOoETnUSIQjDWM+cTOUCqfWmU+lOFpGDh/o4UsjUTAq/2TGtmfs+47W6vXaUade318ju2s194na/rpD9tQWFmruI06d2aETAE7TNTAgWY3rhACZ8Wger6fFMrOGWS5V+FJiyM2CitwZvsxsm0J9B65GyU8n9cC0hqf+CpGq00GWgQDkMboGW2Cvh8bMVQKQS4EtiqUhK9viMnAulap2eV8Lq2f9fuWx4uZSaaskJwsVPhUPNuUmhjYAQlHkWKyXB2lvplR+cnh2JJfBKtZre536tqcTRDQM95MGXrB9y7250V47k8saRt6Zn3c27x29z+zowTIDvyEA8hRdgwl4/6MpogDDSUaN+oFFGb0UJEWWpUsDBECRQDm07jSQZXGlsahB73JYZdcrkrz61j9YqSYoVEojg1vyVk/c5KA4QSeCLJSLo39wyfEmULbyGe/ycrn0QqVWm8xa3AgHa/X5ef6EVbSyk7VaBckxp2Rncl2I3cwOleV288IJ9soyjN6sZVccHGBxmgMG3WtAIQ2VaokwpJgRZQoSoQToYb4axWNhkgDQ2ZGImXpQEdJSGijQAKMWKHDy1csmVjHHvJBqggqZ/c8EJ9H9P13BFwPh8HKXg+h8j1zi3v89fGdXdxzJHRG1y70cR813IovdMgB5mq7BCNz8aJSAuO4nAjIQeRUYuB4BMUCAiHCo0bpkbFAUaQUkyZKcVHWg5XKQlWNvfT1308CWfF9PV3vMxLAWkGCEjjA3ESsjc1JfxlLRD8NYw1EbfeS5KEei282kqOnTiGTRMFwXd07ac3Vnf20Bp9Eer1lkKRxIIJlAHMe/HZl1rnXqdafDMJKOc+kAcwqMAZD/StcgCBaMV8dAAgISOQSi6MeYzJFE8ZAkpFJId3YkoqhaIUuRIEiDAR9NWMzEWrHEi7YGDZZf2mXbt997iIHKNxH/k31vjSHLfO3eBqxgSa8dWKgtO3UgwGD2Vo4svdV0s/zaQgMsQ0FZBIMaog+XPl5zuymC/NHdpvo//pXbRfu2bNK4UUHcrne4ss4qOsPN5zgKp2AMdlfPGbEooWRGYeULKGHO4xXMW7+4HPD6tnSnHqZQ2NQ5lh5LRMMpPRWUGWgHPRuMNRlZ3Eu6Bus3Pe9tIHCyl3w/2pe17H22leV/WeuBy2v13bvrtctrC9nuXQv7M9mx2dmxbIbEZ0eymUx2ZNb9izln7ILOzguL9tycXRysaqmLys4c8yZDzmfXvcnnLoDIIMNfDo/KpjcJpFPxqBFh3pQFCBLuTbPYWEazCjZ6nmaNeO52Z6f9sf9imk9yR9aYX8m599dq+x33cebJhQXnomapoF7FJC7v0Vnt9SljdoMiUCx6ikBL/cQ311LvkfzqvWheh+4dDRWAMwTiQhskOXNj1R0uAEp5IGf57bPs9ht5woYBGpzBL9oN5kAW+Vjshrvgg+QFyuJTfsQIkoECiUUVSWKuzGe5j7Nj5AXdfZZs1aPuXbEYuSpKXh01xYsvEs3RaOAGpb2/XbkxwLxlw+PkB+RZPuOR6iCr2Zw+SYQKAl1i1ZvNnQpzLOriZjipJwMSizeuXTRKFfdLovGuXC6dT641DPd2LRDQvFcmedbcbAa0zVrgKXNzNLrZBAI2fJD8wF+JRskAK9QJvhBFkvlCsjk7Sq6Kxdy7ojqpuN/SyROj0cCNfAU3BKKjpnjRxaLXS5FP0hOgQQku8kDUAlGggngpUCJQcmw9nVrIUqra511FV9/qspVqsFSaKBZHGYnMtngr36xmb13UZdLhh4wxifGuEWs2lc0Y01h3tjr1gamodhsPoavTiF3ZLe2bOzNh28p2GQavabHRTcOYBAo7T3+DPkzPh3HYDbc9GiNUYhUD55erBVYCRCIfAhECkhg4FCSSQJgQdAgUAGUJFAWWVQIKzLFGseXqoBg4BEGJBpfgD/5kpZqisPuc6amx4mAh39ebTiaMiKrAOB3XPEViA6x4lcKS1z/2WqJWEcJDZ6GR5sXiKHn9y8fuvu2PvrXv6OzkUKJHbN+7bXbvjk8hkr3nVp5aescf738Ud2iObdP6xE1XfO7YbRfVnpusJWLa2N4Z26mj+6I2/3djU+9Y+auVd2ASSf9NWm3eYVEeB6BhugZRaGcqYzsRWS8nggCicLHHgCXqo3oibng1MUqjcgPZ2RISZpytK5+3FNkUisIf22Hx85J5NCp+XozMBBWaez4n3rP86ArSw8i4pKKeOIHUcp8mVRDAASC/9BXCAkxXpzLkTLjndNGDex6DlsR5c2FTV0eratha7ThCtrwWsNTkVQ1XPHr77L5bNe3EXO0m7TC+WqvX88W681tctLfb6uMqSTuDtvo3qvsJehjnnZGDSWlipOrMA4FpAPJzugZ5eKfHgi2ggiQwAimK0hEmXPGm2wZRhBWZ+DmV9a6SVkESBUk8dvbrVqomBauni5XysKpAnuYVOVro3dgyr2sMjQjyW2uy91qG7dc6TLuyD9r2QRunjXqjPRg2jH7eMNT6DWOY4z/zwCvcA0nYVM2uV/RmO28JDoVkHMOeoaUzmhQFWzvsR++w7Tu0w/hbZ3HR+S3yDkV1p7Rd9DD6NYfwMR+ia2BBqTrC4k0SRNabNuwhSbAsNwiFbwsWfBa1uDF6W6hYI0/OeE3udZ9GJFVd/3Eo9FXD+Goo9GOdx2AR1c+o7PFLGhbRn80DdA26eKcmsAxonY3UmEhzGl20y8+Bt5jGxxj5m0D83/7wjbGf1HDUUF/hNWua6/xrMABXeOjMYkRmkSSDJMrSoY0xsqw0YinnXce47VtduFKNUdicawmnAToQeDvhZLV02TLZfYwFzzGPve6z7X22toD46VgzrvoMo8eLq/OYaWOf9rpQZtnfcD/3VzcDBQmodIir/jbrMf6Qf33DtjDq9Sa1kdLMvNMY+r6KVcQqqt/3DPx7Vf09hxk8paqnmHf3AsAXeHx7ikDGblUETL/1ZSN8Afk96TW84z3MPZQBIE/SNUgytQsoCECFVZYZvkDt9dOMA+htQRmSNMnSg/Dpvrk1wBJZZeXtaI2n54xN13R3E6P+5yEeqNXI9/14pJ10DdKwuZrrTEVVkWl6lJtNEBtmS8aNSECCNE1LG0yGxTEPmRWBQ3NeUBrWElT9pBarxcLPPB9q35rSPreP28x9JpUgGpru79zPRZFELvxSIyuY3dDn+RkbKIWVJs/nDkOK4npCNgoaS7/73a9wB72MHvD/WjVK6McEPUHXoA9Gq0O9hipQpk14cL8qsoLDmgnfrN2dybjeFpCgj/bJTcNyj1kCV1QFyzO0N37CLJpjlFyFuB3FE7Jejcg3i4q6DfEqTfqA9EFK13hwkDfcu3WdXOnKqsLmp7k3kBOav2qXa4z5al+7Ss9meebrdWWz2DI2rgcqn9hfbkfcqsuvibgdcUxX/0n0BttDPseDVCefdxeR1WKGBL/4N9eLXj7oOAftz3slofaH9SKvCvyIroEJ3cwvMhFYsFPWbm6EwXiUQmcy2h3v5kYwqbkhYxvV9YwCzOLvVyzO7w5pN8/M3KwhLweXOXX120gmaxfX1BdVNo9dp68nv+Z2sGCiWukhAosOQnwSIDVrki0TSvOeSToShh6ywpZnFOUMo0hM1j7DMEoiLv+aV0cibI2ruwZZp3RtbWHH5E4p0LTSP+K163basS9wXNUatvoXugYdkIPJ6tY2IoiMsXjEie0q+BajPsR1pVhFT+W6ckw7CUjQQTsCZxpNiSV4tubPartfOIsXX6m1b29Xjl0a0m6s1W7kFlx0lo6nxV9E8afq80hmnKWa+n0VCGwDID+lazAFF3p1JQOCCKJwKTD6fgREsSGAELIumPR5F8EqMJmEHDvrZSvV4PZSaVuJk/7KmXttg+KbNkIa1DaRFhskeBtWMVvYXciN2AfskUXn8toi/2S6kN3Rtfvcib5F5ypn6d93IBpsRy3Rk9WiHfbWLYxSxBHbCtn8UPeArqjR3p3DeWdxkeFK2K/iCeir9jIAaaExPG39GpOgifW0tVrECS9a3pg21BsMgxw3jBs0pCYrZ6xsn3rV7zK9PE2yUahI/z8KQQtAskLwsWlj0bmSb//YdadZCMj/RHQHvFIABNjGx2s8L61qj0pa4KixrEYail5Zzwu5Bg56IjUpHkHxQTk2owt/Jv6pqJ8bk/5aRHqxiad+S1U0T32Sob0JIOi8Ug9Ut/REDTUosbEESnmxbvYB6VR7jI9oUUs+24gtI3soKMhEu9wQrqPmHpMsyO+i+pIuXCcvEHNPVLhOwMtRuFq8WvCqxOs0HImceo1qhnHqE4jk967MZpf0eUQvq4jpeJt0lopIoDNp6FoAekmv7+BcxRRyfFIJb989zmqitxFnKfI1tYAiPnC/qARmooHj4vEg1gKK8IkHRDk4qyvXi9craoBMkj5Fw5dfxpDivuB+I6Dpr7+uN+LtVzzestVMLOSdbDjDN8i6wQRN+L4pl/3p+DaKK0IsStJVfEIMKPNtyvXye+TwfEARn8AXyFpARfdVYqIacP/dC8wKgwDkO7w2teg0vCw3aHqxXCxxIaVcqhBPj/WFN9LUzweDpNf9nWGQS1Bzf0E6EN2bEIc6NHJSxHHEc+LoHhD1rVyJOH0f/KaxRhDYPhIXbryR6ZuSKtFC3KyWHb8f367rtyPu0LQdeMSgzyBmUDv1mIoZ9Hderm7svFCyvk3RuvNiFkcTccPDSCFXmdSVxJfjSmwc5R8odM2YdKNbDYNexGY9dfo++Dmf9Vn3CRtilrdPuA4Cjco95c0T+ZzrGVSpo2EG8dQ2vsO0mRwjX+dds1XtMbyMZBwGrmI2ITwjgzLrk0Vvt6pS4Yo4O1/AI0+R3z0eV98XCEd2R8KB96nx8UjgsncEyTHj1YiqRl418Fvf4rkPp/+CXHv6u29jT0xqcTU54n4ekdTxmBFDjPE5j9Pt8Et6EkINC3MH9rEQDcobt3+9dIn/43A4uF+SAvswUFTp9tDRQFA/xJkKU+e/RlyIQg/Txgwu0Dfaj6zXfqzrBozc622q0qIbtIgf3n6jXGmRO36XZ+X2JcOYRrG9U7vOtofrdefZ2gK6fYh95Yd+o9aervmM6e/pSdCgB8rVUZMQgfFI2mc3yFOW04XGPgybS3us0cTKZ6gFih+2xVa15m/eZ9vl+mGcRjE5188owk9wf+3rtaU3tF30PsQfji043/U6HWaVPyEuJLmv/AzhGmpzB9LfnvaEsqYRWlpH8ifGR9jiP2IYN9v2zcauku6tvKSzJfu2/yY9ydgpTFXHNSKSJAGJ+uv2uVrWa6CFZofFpCm//0vRlLLRDYnihvZqozdOFe09e+zinoTotVliIlUvM6Ms1J6dnWdHFk4d4V55aL/nFTbDp4gLHbCJ6dyMFTEdscmKfJP4zT1jRn29qU1dm/zp+cyod6NyZvW29PUb9DLy6f/FLFav1Q33dc35tuH+9BE1k6vkMtxyC7UbDbXgGKM6iavVnGXlqqq/O0qm6UnoZ5EDssx1pT7edsCyqFB2IMxTvilsyma6U+0+zvXTfk+HX0c4q4VIjHnd6rpj2Rz/YckwllRjGrUyKmpZm3P6EdN9XcTVS6i61yCSD6lYCipqV21eL6GVb1eBQuX0UfJ14nJfT1QrzM9kBiSZgCDBoRZf+zJ9np7V05UNCSdbLfsGGzz9xoC9p+68ZCw6X0H8nCMmu7TrZmaG68mF2hdY8qGzoJewNjf20PNq7cFaQ734Dj0J3QwHVCJSztR5HPIZZW2hiQOdSX/rs5t2yxtb/GKDlTctGcPonbxhFdv39Dt7jWl0hurIMu4n5flZDm97a/vdJzkesXMZD9CnQIP21hONfTafgVcXS439i/J6ccIGH2M22aXv0Nm/KirBKtLF83X9fDz1d+R5RLdPVQDo6WdOH/XH6fY7tMY4ouh5YUVqtCQsXkLd4W4mjcc3jCo07D/W5IOyP/hkGbFjKI/TuNiYQAaLuGmIvIDoGl6fxmz+DD0JBqSZZit5O/uC0Md5btaWGGGziBMzKaTazXQsHQqy3Ti/eY4rrM/wGBA7lCKsywZRctgOKvIdfykp2o6EdoeirAWf4l4grhZ8SXwtEMKftYWf013KXXHqCHp8GB7gKOydmuhbPzWxXp5axInon/NbttxhGoD+A3FhhO0/6yqVCGumGFxw8pm1ZTEg+LccLLBs7EzGDB5L/v7smbGUGDtbRJ0lurr29B7M6ufkepw9WEW7a5GJMlYdmdv7yuf0ZBZqfrAddE+uB50f+cT1IkH1dXORLDP6928c9d5c3hT1DGcZOkQaqmWj/rIYhGW/6WFHA9tjepfR5R0ElN+MrXK+9RBCnGxaZrC57CwufmSbbW/LZRpI+qxT3+98zbFyX8tZPBJPHyd/7+PTjup2lUiknQgineFQ71lCIf5utcXl+zw46U6G+J35dH79fFhgI3PcUILzVizaWqebFvILU7vo1aM7kL7TM9SztYXyF/GHtadr+x/azyx1+jjnK4wnFKvDae/Emi8jZG1ODLm8whI5LzrhEPNaqCfc42VvtgUklbOxF3KIsZTBpWPZdeaS+uw/M5qy36vfpz6K+EjFj5sqZwlbqnmVCMRnTp61mp1qPMpbLL+H3BA0fmnJt4aLOm5lEacWeazkkmksmcL57jOcQ24GIB8kLvRxbd8vFVlvF09sFbY9ja0xnl8iSvl8LteCXryPZ8dko7/5j4if3jG0Why880FdvzvdU7yilMcRfSC0KVZqnxj6MxzBGGo97VsT06Mn2EzaAMh2ehwKvObyzpwVWu8UOKcs8grIsiX7ZSzVzrI8KEOBFgIePc0159WUVM9oNPxGe++wquAwr7kXGsaF2mzeMMZqS+QzSrCE6nmI56lY0lX3tIMlfd4hMmcF7OzBNxtZ3cX0yBl/bkz4XO+BmzNbz+ozu/sNAfKvA/Ye1uUP13Ha47ULNVJHdL9U2092ok9sG93+I8T1un2R7YHNEGEDG+Fc2u/2zTd327nunbpwmfJHIp5jyLeIxiFDvEUkLrpXkLsR3axhkOd4XDAQ+RRxwWK6do+hCs1uP/sW3X7xbXT7rx2ISMdF3TaooywL+jkoHlAcAW2Ujgt4QBfnlX0Cj1T3/eS9zcc+RHLcvQMbkfIF4kIX6/Y7TE1sdvvZFhWWcfmgzPZi/KCtVPjh1UavrygNQU2Rr5yLazef0KJ7TGVBnFOMuZh2w62quQ+V/eKSgv/8c8TPfhbx5dcRv/hFPgfz9EXkaeJCmu1QRQnlvYXA9sJXReLjBqxIHqhxBTISUj05XvbhzCvzlbNIMvL1ZcTEtiF9E5OncacuroqrAlZN4QOJpU9h0RiuIPkqovtucisabvfSChDoASAf5ni78ZTG2bt/s7zh2E2s6Hf/PeGfPWcYZApDz71oGO4jBnYkDbJPNEYRB9vD7tPsFWPIp+8FpoNvYlW5jYice4JIJbYzxk4+XMAhhKE673mzVg/P2IAEm+gmpZUjy43jbPFmjjI459NjufwzGVHoTU1OpnoFRPnWEcMYoWuYRSt/Yp+J8yfyFmbx41ezQ8/br/44884eALj7be3p3G1kEDPGhj2d9bX1Vzd3NM5GMqX5EN/foReAKHrHHUSnOFEsWhkmdpqxqDf/TKzlrMNY4/TQ+mHjr4xgbOBW2TCE3o7JyY5ewTDkW8nLV2/HorHt6o97K5vH6F5vZey0LmkjL5LrIMb3ydiJySWW/ezQibezJ0uUCGQOAGIQ68VYLypysgC5jHdapjI2Gh8d8/+vDlm8des2MdSen12b3i6E2i3S1p1qK0S1SHcq1B/VIqx6HyYu/As9CW3QxWqRRKhIgMIFDSLRJziRMDvEHe6KdLYcbVk/UM2og/ffBZpnF75VGRmpJFKpfl1V9Tb2QNyRw0PJ+OFEx2Y1so19si2iev3yP8G95DbG2s9yathzY4uV79V36/punVz/HoOdKWLnhS1y2ds6L0xatZGD7g8RSRqJhb2G0YvenegAvxObCbvJkp9dQBozaUrEvZlNSH6E6HYhKfE7/F8ixCVjAHicnZPdbhJRFIU/YKw2aoNvcNKLxiYyQH+x3NRqaDAkaCFeeNFkCgMz7TBDZg4g96bP4hP4CD6Gj2B8BDObg/LjBRpC8jGzz9rrrL0B8nwjR8baBu7BcIZd7g1n2eGL4RwVvhq2Fmoe8JMfhrfYzXw3/JDr7FzzEXvZa8PbXGQ/G37MeXbu4ckCP82o3JbhHY6sPcN58tZHw8/IW7e8JmLIlBifPh4axXM67KM4oESZIxR1Qrr4OIQo2kwZ4qKoETGSdzFTOekT0iPiXGh+RpsTvaV6mw4RA/a5wuGWLp5U+yhauAzwuSAioMsVLn1GBDjElLGNuyp12tRoUl1TKaypfMAlJsEnkpss6ryjZZ6UqOIRocVfyPj3c5tTKlQZ4HCHKzU9bAJ8bjjA5hibE8q85FB0FFpqHEZoIjzJZZbyWFTLknWBAMWpUCzZV4QvURxTEv4kPg6F36AkCy33KNBD0cVljCO/JyguN0hkPXmfBCUqmhhHVAeS+h2KSDpttg/2hnUtucdUes78DBkRm7Q0L1C8ZSppp+482Y90MhETHALZW82QM4oUmcjH/ocNbEunxDibzacld9XSIRbXs4p01h1cQhJcuiij58rcNJ7UtqjTQNGUruGScmNJIb3d3/Yy/aoFZ8t9/8wpnbgvu3BDIG8mkppnpljjFe+FNWeolawSOvLfH6JJsMVDgE1ETJ8iTWo0/uvM6matbN4vyg7R7AAAeJxjYGYAg/9bGYwYsAAALMIB6gAAAQAB//8ADwABAAAADAAAAAAAAAACAAEAAQBkAAEAAAABAAAACgAMAA4AAAAAAAAAAQAAAAoAFgAYAAFkZXZhAAgAAAAAAAAAAAAA";
-function coreFontsCss() {
-    return `@font-face{font-family:"${CORE_FONT_DISPLAY_FAMILY}";src:url(${RAJDHANI_SEMIBOLD_SUBSET}) format("woff");font-weight:600;font-style:normal;font-display:block}` +
-        `:root{${CORE_FONT_DISPLAY_VAR}:"${CORE_FONT_DISPLAY_FAMILY}", "Rajdhani", "Motiva Sans", Arial, sans-serif}`;
-}
-
-// Eternal Core 3.3.15 (rest-of-pages review D1, approved): with nothing downloading, Steam's Downloads page keeps a large
-// empty area at its top (the active download's place). Core shows one line there instead, "Nothing downloading · Next:
-// TEKKEN 8, Friday 6:07 AM" (the first queued or scheduled item, by its own name and status as Steam shows them), and
-// the area shrinks to that line (coreUiStyles.ts, downloads-page: [data-core-downloads-idle]). While something
-// downloads, Steam's area is left as it is and Core's line goes. Self-contained (tests run it on fake elements).
-const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
-const DOWNLOADS_LINE_CLASS = "core-downloads-line";
-const WORDS = {
-    en: { idle: "Nothing downloading", next: "Next" },
-    it: { idle: "Nessun download in corso", next: "Prossimo" },
-    es: { idle: "No se descarga nada", next: "Siguiente" },
-    fr: { idle: "Aucun téléchargement", next: "Ensuite" },
-    de: { idle: "Kein Download aktiv", next: "Als Nächstes" },
-    pt: { idle: "Nada sendo baixado", next: "Próximo" },
-    ru: { idle: "Ничего не загружается", next: "Далее" },
-    uk: { idle: "Нічого не завантажується", next: "Далі" },
-    zh: { idle: "没有正在下载的内容", next: "下一个" },
-    ja: { idle: "ダウンロード中のものはありません", next: "次" },
-    ko: { idle: "다운로드 중인 항목 없음", next: "다음" },
-    hi: { idle: "कुछ भी डाउनलोड नहीं हो रहा", next: "अगला" },
-};
-function coreDownloadsWords(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS[language] ?? WORDS.en;
-}
-const clean = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
-// The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
-function downloadsLine(words, name, when) {
-    const title = clean(name), at = clean(when);
-    return title ? `${words.idle} · ${words.next}: ${title}${at ? `, ${at}` : ""}` : words.idle;
-}
-// Answers whether the idle line is shown.
-function syncDownloadsLine(doc, parts, words) {
-    if (!parts.top || !parts.item)
-        return false;
-    const top = doc.querySelector(parts.top);
-    if (!top)
-        return false;
-    const busy = !!top.querySelector(parts.item);
-    let line = top.querySelector(`:scope > .${DOWNLOADS_LINE_CLASS}`);
-    if (busy) {
-        if (top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE))
-            top.removeAttribute(DOWNLOADS_IDLE_ATTRIBUTE);
-        try {
-            line?.remove();
-        }
-        catch { /* Gone with Steam's area. */ }
-        return false;
-    }
-    const next = doc.querySelector(parts.item);
-    const name = parts.name ? next?.querySelector(parts.name)?.textContent : undefined;
-    const when = parts.status ? next?.querySelector(parts.status)?.textContent : undefined;
-    const text = downloadsLine(words, name, when);
-    if (!line) {
-        line = doc.createElement("div");
-        line.className = DOWNLOADS_LINE_CLASS;
-        top.insertBefore(line, top.firstChild ?? null);
-    }
-    if (line.textContent !== text)
-        line.textContent = text;
-    if (!top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE))
-        top.setAttribute(DOWNLOADS_IDLE_ATTRIBUTE, "");
-    return true;
-}
-
-// Eternal Core: controller button hints, always (Core UI phase 1, docs/eternal/CORE-UI.md, "Controller prompts").
-//
-// How Steam decides: Big Picture's focus navigation controller (FocusNavController, also reached as
-// GamepadNavTree.m_context.m_controller) keeps the last input source in m_navigationSource, a SubscribableValue of
-// { eActivationSourceType, nActiveGamepadIndex, nLastActiveGamepadIndex } that ChangeNavigationSource sets on every
-// input. The footer hints and other glyph prompts follow it: a controller source shows that controller's glyphs, a
-// keyboard or mouse source shows Enter / Esc / mouse prompts. There is no Steam setting or SteamClient call for it.
-//
-// Core is a console: a stray keyboard or mouse event (Windows, the swipe keyboard, dictation through SendInput, a
-// remote) must not flip the hints. So the value's Set is wrapped on that one object: a keyboard or mouse value is
-// rewritten to the last controller source seen (same source type number, same controller index, so Steam still picks
-// that controller's glyph family). The type number Steam uses for a controller is learned from a value that names a
-// controller (nActiveGamepadIndex >= 0), never assumed, and remembered across restarts so the first hint after
-// start-up is already right. Nothing else changes: keyboard and mouse input still work.
-//
-// Fails soft: an unknown shape is left alone (undefined is returned and coreUi.ts tries again later); undo restores
-// Steam's own Set. Self-contained (no imports): tests/coreUi.test.mjs runs it against a fake controller.
-const PROMPTS_MEMORY_KEY = "core.ui.controller-source-type";
-function isSource(value) {
-    return !!value && typeof value === "object" && Number.isInteger(value.eActivationSourceType) && Number.isInteger(value.nActiveGamepadIndex);
-}
-const isController = (value) => value.nActiveGamepadIndex >= 0;
-// The navigation controllers Steam may have (one, or two on some betas), each once.
-function navigationControllers(host) {
-    const out = [];
-    for (const read of [() => host?.GamepadNavTree?.m_context?.m_controller, () => host?.FocusNavController]) {
-        try {
-            const value = read();
-            if (value && typeof value === "object" && !out.includes(value))
-                out.push(value);
-        }
-        catch { /* Not on this client. */ }
-    }
-    return out;
-}
-// The rewritten value for a keyboard or mouse source, or undefined to pass it on unchanged.
-function pinnedSource(value, controllerType, lastIndex) {
-    if (!isSource(value) || isController(value) || controllerType === undefined)
-        return undefined;
-    const index = Number.isInteger(value.nLastActiveGamepadIndex) && value.nLastActiveGamepadIndex >= 0
-        ? value.nLastActiveGamepadIndex : lastIndex ?? 0;
-    return { ...value, eActivationSourceType: controllerType, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index };
-}
-function pinControllerPrompts(host, memory, log = () => { }) {
-    const undo = [];
-    for (const controller of navigationControllers(host)) {
-        let source;
-        try {
-            source = controller.m_navigationSource;
-        }
-        catch {
-            source = undefined;
-        }
-        if (!source || typeof source.Set !== "function" || !isSource(source.m_currentValue))
-            continue;
-        const original = source.Set;
-        const own = Object.getOwnPropertyDescriptor(source, "Set");
-        let type, lastIndex, lastRaw;
-        try {
-            const saved = memory?.read();
-            if (Number.isInteger(saved))
-                type = saved;
-        }
-        catch { /* No memory. */ }
-        const learn = (value) => {
-            if (!isSource(value) || !isController(value))
-                return;
-            lastIndex = value.nActiveGamepadIndex;
-            if (type !== value.eActivationSourceType) {
-                type = value.eActivationSourceType;
-                try {
-                    memory?.write(type);
-                }
-                catch { /* Kept for this session. */ }
-            }
-        };
-        learn(source.m_currentValue);
-        const target = source;
-        let active = true;
-        const wrapper = function (value) {
-            if (this !== target || !active)
-                return Reflect.apply(original, this, [value]);
-            try {
-                learn(value);
-                if (isSource(value) && !isController(value))
-                    lastRaw = value;
-                const pinned = pinnedSource(value, type, lastIndex);
-                if (pinned)
-                    return Reflect.apply(original, this, [pinned]);
-            }
-            catch { /* Steam's own value goes through. */ }
-            return Reflect.apply(original, this, [value]);
-        };
-        const pin = { original, controller, raw: () => lastRaw, type: () => type, index: () => lastIndex };
-        wrapper[PIN_STATE] = pin;
-        try {
-            Object.defineProperty(source, "Set", { configurable: true, writable: true, enumerable: false, value: wrapper });
-        }
-        catch {
-            continue;
-        }
-        // A keyboard or mouse source already in place is put back to the controller now.
-        try {
-            const pinned = pinnedSource(target.m_currentValue, type, lastIndex);
-            if (pinned)
-                Reflect.apply(original, target, [pinned]);
-        }
-        catch { /* Next input. */ }
-        undo.push(() => {
-            active = false;
-            try {
-                if (Object.getOwnPropertyDescriptor(target, "Set")?.value !== wrapper)
-                    return;
-                if (own)
-                    Object.defineProperty(target, "Set", own);
-                else
-                    delete target.Set;
-            }
-            catch { /* A wrapper left in place passes everything through once its owner is gone. */ }
-        });
-    }
-    if (!undo.length)
-        return undefined;
-    log(`[Core UI] Button hints pinned to the controller (${undo.length} navigation source${undo.length > 1 ? "s" : ""})`);
-    return () => { for (const step of undo.splice(0))
-        step(); };
-}
-// 3.3.15 (game pages review, item 6: "after the trackpad mouse, the D-pad no longer moves the highlight"). Steam leaves
-// its pointer mode for gamepad navigation in ChangeNavigationSource, and only when the source actually changes: the
-// controller after a keyboard or mouse source. The pin above keeps the stored value a controller's while the mouse
-// moves, so the first D-pad press after the trackpads found "no change" and Steam's way back (the focus shown again,
-// the nav tree active) never ran. Core's trackpad input (coreMenuInput.ts) calls this on the first navigation press
-// after pointer use: the last raw keyboard/mouse value Steam set is written through Steam's own Set (bypassing the pin,
-// synchronously, so no hint is drawn from it), then ChangeNavigationSource is called with the controller, which Steam
-// now sees as the change it is. Without ChangeNavigationSource the controller value is set directly. Answers the steps
-// taken, for the note.
-const PIN_STATE = Symbol.for("core.inputPrompts.pin");
-function resyncControllerSource(host) {
-    const done = [];
-    for (const controller of navigationControllers(host)) {
-        let source;
-        try {
-            source = controller.m_navigationSource;
-        }
-        catch {
-            source = undefined;
-        }
-        const pin = source?.Set?.[PIN_STATE];
-        if (!source || !pin)
-            continue;
-        const type = pin.type(), raw = pin.raw();
-        if (type === undefined)
-            continue;
-        const index = pin.index() ?? (Number.isInteger(raw?.nLastActiveGamepadIndex) && raw.nLastActiveGamepadIndex >= 0 ? raw.nLastActiveGamepadIndex : 0);
-        try {
-            if (raw) {
-                Reflect.apply(pin.original, source, [raw]);
-                done.push("pointer source restored");
-            }
-            if (typeof controller.ChangeNavigationSource === "function") {
-                controller.ChangeNavigationSource(type, index);
-                done.push("ChangeNavigationSource(controller)");
-            }
-            else {
-                source.Set({ ...source.m_currentValue, eActivationSourceType: type, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index });
-                done.push("controller source set");
-            }
-        }
-        catch {
-            done.push("resync failed");
-        }
-        // Whatever Steam did with the call, the stored value ends as the controller's (the hints stay the controller's).
-        try {
-            const now = source.m_currentValue;
-            if (isSource(now) && !isController(now))
-                Reflect.apply(pin.original, source, [{ ...now, eActivationSourceType: type, nActiveGamepadIndex: index, nLastActiveGamepadIndex: index }]);
-        }
-        catch { /* Next input. */ }
-    }
-    return done;
-}
-function promptsMemory(storage) {
-    return {
-        read: () => { const value = storage?.getItem(PROMPTS_MEMORY_KEY); return value === null || value === undefined ? undefined : Number.parseInt(value, 10); },
-        write: type => storage?.setItem(PROMPTS_MEMORY_KEY, String(type)),
-    };
-}
-
-// Eternal Core 3.3.10: Quick Access with its rail on the right (docs/eternal/CORE-UI.md, "Quick Access: the rail on the
-// right"). The stylesheet reverses the row Steam lays the rail and the content in (qam-rail-right); this keeps the
-// D-pad true to the picture whichever way Steam's navigation reads a row (by child order or by position):
-//
-// - in the rail, left goes into the content (to where focus last was there, else its first item level with the open
-//   tab) and right goes nowhere (the rail is the panel's right edge);
-// - in the content, right from its right edge goes to the open tab in the rail; everything else is Steam's (a slider
-//   or any control that takes left and right keeps them, and left from the content's left edge stays Steam's).
-//
-// Steam's controller input reaches the page as `vgp_onbuttondown` events on the focused element; one capture listener
-// per Quick Access document reads them. A move is a DOM focus() on a Steam Focusable (Steam follows DOM focus, as the
-// On this day cards already rely on), after preventDefault and stopPropagation so Steam does not move as well.
-const DIR_LEFT = 11;
-const DIR_RIGHT = 12;
-// The pure decision. `inRail`: focus is on a rail tab. `rightOfFocus`: the content has a focusable item to the right of
-// the focused one. `takesSides`: the focused control uses left and right itself (a slider).
-function railMove(button, where) {
-    if (button !== DIR_LEFT && button !== DIR_RIGHT)
-        return "steam";
-    if (where.inRail)
-        return button === DIR_LEFT ? "into-content" : "stay";
-    if (button === DIR_RIGHT && !where.rightOfFocus && !where.takesSides)
-        return "into-rail";
-    return "steam";
-}
-const rectOf = (element) => { try {
-    return element.getBoundingClientRect();
-}
-catch {
-    return undefined;
-} };
-const visible = (rect) => !!rect && rect.width > 0 && rect.height > 0;
-// A Steam Focusable with no Focusable inside it: what the D-pad lands on.
-function leaves(root) {
-    let all = [];
-    try {
-        all = Array.from(root.querySelectorAll(".Focusable"));
-    }
-    catch {
-        all = [];
-    }
-    return all.filter(node => { try {
-        return !node.querySelector(".Focusable");
-    }
-    catch {
-        return true;
-    } }).slice(0, 400);
-}
-function takesSides(element) {
-    try {
-        return !!element?.closest?.('[role="slider"], [aria-valuenow], input[type="range"]') || !!element?.querySelector?.('[role="slider"], input[type="range"]');
-    }
-    catch {
-        return false;
-    }
-}
-function installQamRail(doc, select) {
-    let lastContent;
-    const handler = (event) => {
-        try {
-            const button = event?.detail?.button;
-            if (button !== DIR_LEFT && button !== DIR_RIGHT)
-                return;
-            const { menu: menuSel, rail: railSel, tab: tabSel, selected } = select();
-            if (!menuSel || !railSel)
-                return;
-            const focused = doc.activeElement ?? event.target;
-            const menu = focused?.closest?.(menuSel);
-            if (!menu)
-                return;
-            const rail = menu.querySelector(railSel);
-            if (!rail)
-                return;
-            const inRail = rail.contains(focused);
-            const content = Array.from(menu.children).find((child) => child !== rail && !child.contains(rail) && visible(rectOf(child)));
-            if (!inRail)
-                lastContent = focused;
-            const here = rectOf(focused);
-            const rightOfFocus = !inRail && !!here && leaves(content ?? menu).some(node => {
-                if (node === focused || rail.contains(node))
-                    return false;
-                const r = rectOf(node);
-                return visible(r) && r.left >= here.right - 1 && r.top < here.bottom && r.bottom > here.top;
-            });
-            const move = railMove(button, { inRail, rightOfFocus, takesSides: !inRail && takesSides(focused) });
-            if (move === "steam")
-                return;
-            event.preventDefault?.();
-            event.stopPropagation?.();
-            if (move === "stay")
-                return;
-            if (move === "into-rail") {
-                const tab = (selected ? rail.querySelector(selected) : null) ?? (tabSel ? rail.querySelector(tabSel) : null);
-                tab?.focus?.();
-                return;
-            }
-            // Into the content: where focus last was there, else the item nearest the open tab's height.
-            if (lastContent?.isConnected && content?.contains(lastContent) && visible(rectOf(lastContent))) {
-                lastContent.focus?.();
-                return;
-            }
-            const from = rectOf(focused);
-            const targets = leaves(content ?? menu).filter(node => !rail.contains(node) && visible(rectOf(node)));
-            const best = targets.sort((a, b) => Math.abs((rectOf(a).top + rectOf(a).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2)
-                - Math.abs((rectOf(b).top + rectOf(b).bottom) / 2 - ((from?.top ?? 0) + (from?.bottom ?? 0)) / 2))[0];
-            best?.focus?.();
-        }
-        catch { /* Steam's own navigation stands. */ }
-    };
-    try {
-        doc.addEventListener("vgp_onbuttondown", handler, true);
-    }
-    catch {
-        return () => { };
-    }
-    return () => { try {
-        doc.removeEventListener("vgp_onbuttondown", handler, true);
-    }
-    catch { /* Gone with its window. */ } };
-}
-// 3.3.11: how much of the Quick Access window is on screen. Steam's Quick Access is a window of its own, wider than the
-// part of it the user sees (855 px, about 350 px on screen on the TV), so a rail at the window's right edge is off
-// screen. Two ways to tell, in order:
-// - `placeholder`: the main window's Quick Access placeholder (left edge, in the main window's px) and that window's
-//   width: the panel shows from its left edge to the window's right edge;
-// - `window`: the Quick Access window's own screenX, width and the screen's width.
-// Returns the visible width in px, at most `full` (the Quick Access window's width), or undefined when neither is sane.
-const QAM_MIN_VISIBLE = 160;
-function measureQamVisible(input) {
-    const full = Number(input.full) || 0;
-    if (full < QAM_MIN_VISIBLE)
-        return undefined;
-    const sane = (value) => Number.isFinite(value) && value >= QAM_MIN_VISIBLE ? Math.round(Math.min(value, full)) : undefined;
-    const { placeholderLeft, hostWidth, screenX, screenWidth } = input;
-    let fromPlaceholder, fromScreen;
-    if (Number.isFinite(placeholderLeft) && Number.isFinite(hostWidth) && hostWidth > placeholderLeft && placeholderLeft >= 0) {
-        fromPlaceholder = sane(hostWidth - placeholderLeft);
-    }
-    if (Number.isFinite(screenX) && Number.isFinite(screenWidth) && screenWidth > 1 && screenX >= 0 && screenX < screenWidth) {
-        fromScreen = sane(screenWidth - screenX);
-    }
-    // 3.3.15 (K2, TV: the first letters of Quick Access > Core cut off): the placeholder can be wider than the window Steam
-    // actually shows (widened by CORE_QAM_EXTRA_PX on the left while the window stayed put), so the panel took more width
-    // than was on screen and its left edge ran off. When both readings exist the narrower one is what is visible.
-    if (fromPlaceholder && fromScreen)
-        return Math.min(fromPlaceholder, fromScreen);
-    return fromPlaceholder ?? fromScreen;
-}
-// 3.3.15 (K2, TV screenshots: the first letters of Quick Access > Core cut off, the content 806 px wide in a window of
-// which 348 px are on screen): when neither reading gives a width narrower than the window, the panel is Steam's own,
-// 300 px of content and the 48 px rail, never the whole window.
-const QAM_DEFAULT_VISIBLE = 348;
-function qamVisibleOrDefault(measured, full) {
-    if (measured && measured < full)
-        return measured;
-    return full > QAM_DEFAULT_VISIBLE + QAM_MIN_VISIBLE ? QAM_DEFAULT_VISIBLE : undefined;
-}
-// 3.3.13 (TV: since the rail moved right, Quick Access felt cut off): Quick Access is CORE_QAM_EXTRA_PX wider. Its
-// window is placed by Steam from the main window's placeholder (the same way the full-height switch moves it), so the
-// placeholder is widened towards the left: wider first, and when that grew it to the right (it is left-anchored), moved
-// left by the same amount. When the placeholder does not end up exactly that much wider on the left, every change is
-// undone and Steam's width stays. Writes go through `edits` (InlineEdits), so Core UI off restores Steam's values.
-const CORE_QAM_EXTRA_PX = 32;
-function widenQamPlaceholder(holder, edits, extra = CORE_QAM_EXTRA_PX) {
-    const box = () => { try {
-        const r = holder.getBoundingClientRect();
-        return r && r.width > 0 ? { left: r.left, right: r.right, width: r.width } : undefined;
-    }
-    catch {
-        return undefined;
-    } };
-    if (!holder || extra <= 0)
-        return "refused";
-    if (edits.has(holder))
-        return "kept";
-    const before = box();
-    if (!before)
-        return "refused";
-    const goal = before.left - extra;
-    edits.set(holder, "width", `${Math.round(before.width + extra)}px`);
-    edits.set(holder, "max-width", "none");
-    let after = box();
-    if (after && Math.abs(after.left - goal) > 2 && Math.abs(after.left - before.left) <= 2) {
-        edits.set(holder, "margin-left", `${-extra}px`);
-        after = box();
-    }
-    if (!after || Math.abs(after.left - goal) > 2 || Math.abs(after.right - before.right) > 2) {
-        edits.restore(holder);
-        return "refused";
-    }
-    return "widened";
-}
-// 3.3.13 (item 26): wrap-around up and down on Quick Access's rail and in the Steam menu (Big Picture's and a game's
-// collapsed one): down on the last item goes to the first, up on the first to the last. Everywhere else Steam's own
-// navigation stands. A move is a DOM focus() on Steam's own Focusable after preventDefault / stopPropagation, the same
-// as the rail's left and right above (Steam follows DOM focus), so nothing is remounted and focus never leaves the list.
-const DIR_UP = 9;
-const DIR_DOWN = 10;
-function wrapIndex(index, count, button) {
-    if (count < 2 || index < 0 || index >= count)
-        return undefined;
-    if (button === DIR_DOWN && index === count - 1)
-        return 0;
-    if (button === DIR_UP && index === 0)
-        return count - 1;
-    return undefined;
-}
-function installWrapNav(doc, lists) {
-    const handler = (event) => {
-        try {
-            const button = event?.detail?.button;
-            if (button !== DIR_UP && button !== DIR_DOWN)
-                return;
-            const focused = doc.activeElement ?? event.target;
-            for (const { list, item } of lists()) {
-                if (!list || !item)
-                    continue;
-                const container = focused?.closest?.(list);
-                if (!container)
-                    continue;
-                const items = Array.from(container.querySelectorAll(item)).filter(node => visible(rectOf(node)));
-                const index = items.findIndex(node => node === focused || node.contains?.(focused));
-                const next = wrapIndex(index, items.length, button);
-                if (next === undefined)
-                    return;
-                event.preventDefault?.();
-                event.stopPropagation?.();
-                items[next]?.focus?.();
-                return;
-            }
-        }
-        catch { /* Steam's own navigation stands. */ }
-    };
-    try {
-        doc.addEventListener("vgp_onbuttondown", handler, true);
-    }
-    catch {
-        return () => { };
-    }
-    return () => { try {
-        doc.removeEventListener("vgp_onbuttondown", handler, true);
-    }
-    catch { /* Gone with its window. */ } };
-}
-
-// Eternal Core 3.3.13: small pieces of state Core UI writes on Steam's documents, kept pure for the tests.
-//
-// - data-core-route: the first part of Steam's route ("settings" for /routes/settings/...), on every Steam document, so
-//   a rule or the snapshot can find a page by its route when its class map does not (Settings, TV 3.3.12).
-// - data-core-side-open: "menu" or "qam" while the Steam menu or Quick Access is open (Steam's MenuStore), so the
-//   footer's button hints hide under the full-height panels and come back when they close.
-// - --core-home-cut: how far above the screen's bottom Home's screen one ends, measured so screen two's tab names sit
-//   on the same line as the footer's button-hint text (TV 3.3.12: the names sat 31 px too high).
-const CORE_ROUTE_ATTRIBUTE = "data-core-route";
-const CORE_SIDE_OPEN_ATTRIBUTE = "data-core-side-open";
-const CORE_HOME_CUT_VAR = "--core-home-cut";
-// "/routes/settings/system" -> "settings"; "/library/home" -> "library"; anything else -> "".
-function routeHead(path) {
-    const parts = String(path ?? "").split(/[?#]/)[0].split("/").filter(Boolean);
-    const head = parts[0] === "routes" ? parts[1] : parts[0];
-    return head && /^[a-z0-9_-]{1,32}$/i.test(head) ? head.toLowerCase() : "";
-}
-// 3.3.14: data-core-page names a page Core styles by its route where the route's head is too broad: Decky's own
-// settings ("/routes/decky/settings/general", Plugins, Developer, Testing) are "decky-settings"; Decky's store and
-// every plugin's page under /decky are not. Anything else "".
-const CORE_PAGE_ATTRIBUTE = "data-core-page";
-function routePage(path) {
-    const text = String(path ?? "").split(/[?#]/)[0].replace(/^\/routes/, "");
-    if (/^\/decky\/settings(\/|$)/i.test(text))
-        return "decky-settings";
-    // 3.3.15 (rest-of-pages review M3 to M5, D1 to D3): Steam's Media page (screenshots and recordings) and Downloads.
-    if (/^\/(media|gamerecording|recordings?)(\/|$)/i.test(text))
-        return "media";
-    // 3.3.15 (in-game review I4, I5, I9): a game's Guides and Achievements pages, and Steam's account page.
-    if (/\/app\/\d+\/guides(\/|$)|^\/guides(\/|$)/i.test(text))
-        return "guides";
-    if (/\/app\/\d+\/achievements(\/|$)|^\/achievements(\/|$)/i.test(text))
-        return "achievements";
-    if (/^\/account(\/|$)/i.test(text))
-        return "account";
-    if (/^\/decky\/store(\/|$)/i.test(text))
-        return "decky-store";
-    if (/^\/nexus-mods(\/|$)/i.test(text))
-        return "forge";
-    if (/^\/downloads(\/|$)/i.test(text))
-        return "downloads";
-    return "";
-}
-// 3.3.14: writes data-core-side-open on one document only when it differs ("" removes it). Answers whether it wrote.
-function syncSideOpen(root, value) {
-    try {
-        const now = root.getAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
-        if (value) {
-            if (now === value)
-                return false;
-            root.setAttribute(CORE_SIDE_OPEN_ATTRIBUTE, value);
-            return true;
-        }
-        if (now === null || now === undefined)
-            return false;
-        root.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
-        return true;
-    }
-    catch {
-        return false;
-    }
-}
-// Steam's side menu numbers (MenuStore.GetOpenSideMenu): 1 the Steam menu, 2 Quick Access; anything else none.
-function sideMenuName(value) {
-    const number = Number(value);
-    return number === 1 ? "menu" : number === 2 ? "qam" : "";
-}
-const middle = (rect) => rect && Number.isFinite(rect.top) && Number.isFinite(rect.height) && rect.height > 0 ? rect.top + rect.height / 2 : undefined;
-// The new cut (px above the bottom where screen one ends) that puts the middle of Home's tab row on the middle of the
-// footer (where Steam centres its hint text: on the TV the footer is 717-758 and its labels 727-749, both centred at
-// 738). Answers undefined when nothing needs to change (within a pixel) or the geometry is not readable. Clamped to
-// 0..160 px so a bad reading can never hide the row.
-function homeCutFor(current, footer, tabRow) {
-    const target = middle(footer), now = middle(tabRow);
-    if (target === undefined || now === undefined || !Number.isFinite(current))
-        return undefined;
-    const delta = target - now;
-    if (Math.abs(delta) < 1)
-        return undefined;
-    const next = Math.round(Math.max(0, Math.min(160, current - delta)));
-    return next === Math.round(current) ? undefined : next;
-}
-// 3.3.13 (item 23, TV: the in-game Achievements page and Guides in Steam's blue): pages Core has no rule of its own for
-// get the base look as a fallback. Steam's game-menu pages (a game's sub-pages: Achievements, Guides, Notes, Game
-// Recording, details, the controller configurator) and Settings are named here; on them coreUi.ts marks the page's large
-// opaque layers (data-core-fallback-layer: black, no picture touched, buttons and inputs never) and the snapshot records
-// the page ("unrecognised-page"). Plugin pages are never touched: only Steam's own route heads count.
-const CORE_FALLBACK_ATTRIBUTE = "data-core-fallback";
-const FALLBACK_LAYER_ATTRIBUTE = "data-core-fallback-layer";
-const GAME_SUB_PAGE = /\/app\/\d+\/(?!tab(\/|$))[a-z]/i;
-const STEAM_PAGE_HEADS = new Set(["achievements", "guides", "notes", "gamerecording", "recordings", "recording", "media", "friends", "chat", "overlay", "settings", "controllerconfigurator"]);
-function routeName(path) {
-    return String(path ?? "").split(/[?#]/)[0].replace(/^\/routes/, "").replace(/\d{3,}/g, "<id>").replace(/[^\w/<>-]/g, "").slice(0, 120);
-}
-function needsFallback(path) {
-    const text = String(path ?? "").split(/[?#]/)[0];
-    return GAME_SUB_PAGE.test(text) || STEAM_PAGE_HEADS.has(routeHead(text));
-}
-
-// Eternal Core 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring, like the Core logo's.
-// The ring says three things, all on Steam's documents' <html> (the stylesheet draws them, coreUiStyles.ts
-// "avatar-ring"):
-// - data-core-dl + --core-dl (0..100): a crimson arc that fills with the active Steam download's progress, only while
-//   something downloads (SteamClient.Downloads.RegisterForDownloadOverview, at most one write a second);
-// - data-core-listening: a soft crimson glow while Jarvis listens or answers (Core's own orb state);
-// - --core-event-ring: the colour hook for Canon Events (docs/eternal/CORE-EVENTS.md); gunmetal unless an event sets it.
-// And data-core-battery-low: a small crimson pip under the avatar when a controller's battery is low (Steam's controller
-// battery messages since 3.3.15; hidden when the level is unknown). No outline ring; focus turns the ring crimson
-// (3.3.15, coreUiStyles.ts avatar-ring).
-const AVATAR_DL_ATTRIBUTE = "data-core-dl";
-const AVATAR_DL_VAR = "--core-dl";
-const AVATAR_LISTENING_ATTRIBUTE = "data-core-listening";
-const AVATAR_BATTERY_ATTRIBUTE = "data-core-battery-low";
-// 3.3.14 (item 12): at least one connected controller reports its level (equal to coreUiStyles.ts
-// AVATAR_BATTERY_KNOWN_ATTRIBUTE): Steam's own battery indicator in the top bar steps aside for the pip.
-const AVATAR_BATTERY_KNOWN_ATTRIBUTE = "data-core-battery-known";
-const BATTERY_LOW_PERCENT = 20;
-const num = (value) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
-// The active download's progress (0..100), or undefined when nothing downloads (paused, done, or no total).
-function downloadProgress(overview) {
-    if (!overview || overview.paused === true || overview.update_is_paused === true)
-        return undefined;
-    const done = num(overview.update_bytes_downloaded ?? overview.bytes_downloaded);
-    const total = num(overview.update_bytes_to_download ?? overview.bytes_to_download);
-    const app = num(overview.update_appid ?? overview.appid);
-    if (!app || !total || total <= 0 || done === undefined)
-        return undefined;
-    const percent = Math.max(0, Math.min(100, Math.floor((done / total) * 100)));
-    return percent >= 100 ? undefined : percent;
-}
-// A controller's battery level as a percentage, or undefined when Steam does not say.
-function batteryPercent(controller) {
-    for (const key of ["nBatteryLevel", "batteryLevel", "battery_level", "flBatteryLevel", "nBatteryPercent"]) {
-        const value = num(controller?.[key]);
-        if (value === undefined || value < 0)
-            continue;
-        return value <= 1 && key.startsWith("fl") ? value * 100 : value;
-    }
-    return undefined;
-}
-// 3.3.15 (Home review F5, why the pip never started): Steam's controller list (RegisterForControllerListChanges,
-// ControllerInfo) carries no battery field at all (name, type, indexes, LED, haptics...), so batteryKnown was always
-// false: the pip never showed and Steam's own indicator, hidden only while the level was known, always stayed. Levels
-// come from SteamClient.Input.RegisterForControllerBatteryChanges (one message per controller, or a list), whose shape
-// @decky/ui leaves untyped: it is read whatever it names the controller and the level, and the keys of the first
-// message are kept for the snapshot's notes (avatarBatteryReport) so a TV snapshot shows what this client sends.
-// A level 0..1 is a fraction; anything over 100 (millivolts) or negative is not a level.
-const LEVEL_KEYS = ["nBatteryLevel", "flBatteryLevel", "nBatteryPercent", "flBatteryPercent", "batteryLevel", "battery_level", "nLevel", "flLevel", "level", "percent", "nPercent", "unBatteryLevel", "eBatteryLevel"];
-const INDEX_KEYS = ["nControllerIndex", "unControllerIndex", "controllerIndex", "nIndex", "index", "unUniqueID"];
-function batteryUpdates(message) {
-    const list = Array.isArray(message) ? message : message && typeof message === "object" && Array.isArray(message.controllers) ? message.controllers : [message];
-    const out = [];
-    for (const item of list.slice(0, 16)) {
-        if (!item || typeof item !== "object")
-            continue;
-        let level;
-        for (const key of LEVEL_KEYS) {
-            const value = num(item[key]);
-            if (value === undefined || value < 0)
-                continue;
-            const scaled = value <= 1 && (key.startsWith("fl") || !Number.isInteger(value)) ? value * 100 : value;
-            if (scaled <= 100) {
-                level = scaled;
-                break;
-            }
-        }
-        if (level === undefined)
-            continue;
-        let index = "0";
-        for (const key of INDEX_KEYS) {
-            const value = item[key];
-            if (value !== undefined && value !== null && String(value) !== "") {
-                index = String(value);
-                break;
-            }
-        }
-        out.push({ index, level: Math.round(level) });
-    }
-    return out;
-}
-// What the pip has seen, for the snapshot's notes (coreUi.ts notes it with the top bar's battery keys).
-const report = { source: "none", firstKeys: [], levels: 0, low: false, registered: false };
-function avatarBatteryReport() { return { ...report, firstKeys: report.firstKeys.slice() }; }
-// The download arc: Core's own svg inside Steam's avatar holder (not focusable, never in Steam's navigation), a crimson
-// circle stroke whose length is the progress. Removed when nothing downloads.
-const AVATAR_ARC_ATTRIBUTE = "data-core-avatar-arc";
-function arcDash(progress) {
-    return progress === undefined ? undefined : `${Math.max(0, Math.min(100, Math.round(progress)))} 100`;
-}
-function drawArc(root, progress) {
-    const holder = root?.ownerDocument?.querySelector?.(".avatarHolder") ?? root?.querySelector?.(".avatarHolder");
-    if (!holder)
-        return;
-    let svg = holder.querySelector?.(`[${AVATAR_ARC_ATTRIBUTE}]`);
-    const dash = arcDash(progress);
-    if (!dash) {
-        svg?.remove?.();
-        return;
-    }
-    if (!svg) {
-        const doc = holder.ownerDocument;
-        svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute(AVATAR_ARC_ATTRIBUTE, "1");
-        svg.setAttribute("viewBox", "0 0 36 36");
-        svg.setAttribute("aria-hidden", "true");
-        const circle = doc.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("cx", "18");
-        circle.setAttribute("cy", "18");
-        circle.setAttribute("r", "17");
-        circle.setAttribute("fill", "none");
-        circle.setAttribute("stroke", "#D7263D");
-        circle.setAttribute("stroke-width", "2");
-        circle.setAttribute("pathLength", "100");
-        circle.setAttribute("transform", "rotate(-90 18 18)");
-        svg.appendChild(circle);
-        holder.appendChild(svg);
-    }
-    const circle = svg.firstChild;
-    if (circle?.getAttribute?.("stroke-dasharray") !== dash)
-        circle?.setAttribute?.("stroke-dasharray", dash);
-}
-const each = (docs, run) => { let list = []; try {
-    list = docs();
-}
-catch {
-    list = [];
-} for (const doc of list) {
-    try {
-        run(doc.documentElement);
-    }
-    catch { /* Next document. */ }
-} };
-const flag = (root, name, on) => { if (on) {
-    if (root.getAttribute(name) !== "1")
-        root.setAttribute(name, "1");
-}
-else if (root.hasAttribute(name))
-    root.removeAttribute(name); };
-// Wires the three states to Steam's documents. Each write happens only when its value changes.
-function installAvatarRing(host, docs, listening, subscribeListening) {
-    let progress, lastWrite = 0, low = false, known = false, heard = false;
-    const paint = () => each(docs, root => {
-        flag(root, AVATAR_DL_ATTRIBUTE, progress !== undefined);
-        drawArc(root, progress);
-        if (progress !== undefined)
-            root.style.setProperty(AVATAR_DL_VAR, String(progress));
-        else
-            root.style.removeProperty(AVATAR_DL_VAR);
-        flag(root, AVATAR_LISTENING_ATTRIBUTE, heard);
-        flag(root, AVATAR_BATTERY_ATTRIBUTE, low);
-        flag(root, AVATAR_BATTERY_KNOWN_ATTRIBUTE, known);
-    });
-    const stops = [];
-    try {
-        const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview) => {
-            const next = downloadProgress(overview);
-            const now = Date.now();
-            if (next === progress || (next !== undefined && progress !== undefined && now - lastWrite < 1000))
-                return;
-            progress = next;
-            lastWrite = now;
-            paint();
-        });
-        if (handle?.unregister)
-            stops.push(() => handle.unregister());
-    }
-    catch { /* No download progress on this client. */ }
-    // 3.3.15: levels per controller from either source; the controller list also says which controllers are gone.
-    const levels = new Map();
-    const settle = () => {
-        const values = [...levels.values()];
-        const nextKnown = values.length > 0, next = values.some(level => level <= BATTERY_LOW_PERCENT);
-        report.levels = values.length;
-        report.low = next;
-        if (next !== low || nextKnown !== known) {
-            low = next;
-            known = nextKnown;
-            paint();
-        }
-    };
-    try {
-        const handle = host?.SteamClient?.Input?.RegisterForControllerBatteryChanges?.((message) => {
-            if (!report.firstKeys.length && message && typeof message === "object") {
-                const first = Array.isArray(message) ? message[0] : message;
-                try {
-                    report.firstKeys = Object.keys(first ?? {}).slice(0, 16).sort();
-                }
-                catch {
-                    report.firstKeys = [];
-                }
-            }
-            const found = batteryUpdates(message);
-            if (!found.length)
-                return;
-            report.source = "battery-changes";
-            for (const { index, level } of found)
-                levels.set(index, level);
-            settle();
-        });
-        if (handle?.unregister) {
-            report.registered = true;
-            stops.push(() => handle.unregister());
-        }
-    }
-    catch { /* No battery messages on this client. */ }
-    try {
-        const handle = host?.SteamClient?.Input?.RegisterForControllerListChanges?.((controllers) => {
-            const list = Array.isArray(controllers) ? controllers : controllers && typeof controllers.values === "function" ? Array.from(controllers.values()) : [];
-            const present = new Set(list.map(controller => String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "")).filter(Boolean));
-            if (present.size)
-                for (const index of [...levels.keys()])
-                    if (!present.has(index))
-                        levels.delete(index);
-            // A client whose list does carry a level (none known today) still works.
-            for (const controller of list) {
-                const level = batteryPercent(controller);
-                if (level === undefined)
-                    continue;
-                report.source = report.source === "none" ? "controller-list" : report.source;
-                levels.set(String(controller?.nControllerIndex ?? controller?.unUniqueID ?? "0"), level);
-            }
-            settle();
-        });
-        if (handle?.unregister)
-            stops.push(() => handle.unregister());
-    }
-    catch { /* No controller list on this client. */ }
-    const hear = () => { let next = false; try {
-        next = listening();
-    }
-    catch {
-        next = false;
-    } if (next !== heard) {
-        heard = next;
-        paint();
-    } };
-    const timer = host.setInterval?.(hear, 1000);
-    hear();
-    paint();
-    return () => {
-        for (const stop of stops) {
-            try {
-                stop();
-            }
-            catch { /* Gone. */ }
-        }
-        try {
-            host.clearInterval?.(timer);
-        }
-        catch { /* Gone. */ }
-        progress = undefined;
-        heard = false;
-        low = false;
-        known = false;
-        levels.clear();
-        report.registered = false;
-        paint();
-    };
-}
-
-// Eternal Core: Core UI, phases 1 and 2 (docs/eternal/CORE-UI.md). Core's own look for Steam Big Picture, built into
-// Core's Decky plugin instead of a CSS Loader theme, so it keeps working when Steam moves to ES modules
-// (Decky 4): the global chrome, the Steam menu and Quick Access.
-//
-// - One stylesheet (coreUiStyles.ts), built from Steam's class maps, injected into every Steam UI document
-//   (the main Big Picture window and its popups: the Steam menu and Quick Access can live in either).
-// - "Black means starfield": every surface the stylesheet paints black gets the Core Starfield behind its
-//   content (coreStarfield.ts). One shared field, one animation loop, at most 30 frames a second, drawn only
-//   while a surface is on screen; held still while a game runs or under reduced motion.
-// - One setting, "Core UI" (coreUiSetting.ts), on by default. Off removes every style, attribute and canvas.
-//
-// Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
-const read$2 = (run) => { try {
-    return run();
-}
-catch {
-    return undefined;
-} };
-function storage() {
-    try {
-        return typeof localStorage === "undefined" ? undefined : localStorage;
-    }
-    catch {
-        return undefined;
-    }
-}
-const MAX_BUILDS = 20;
-// The game view's screen two starts this far below the top edge: the top bar's height, so the tab row is not under it.
-const GAME_VIEW_TOP_INSET = 40;
-// The nearest ancestor that scrolls vertically (Steam's page scroller), else undefined.
-function scrollParent(element, doc) {
-    const view = doc.defaultView;
-    for (let node = element.parentElement; node; node = node.parentElement) {
-        try {
-            const overflow = String(view?.getComputedStyle?.(node)?.overflowY ?? "");
-            if ((overflow === "auto" || overflow === "scroll" || overflow === "overlay") && node.scrollHeight > node.clientHeight)
-                return node;
-        }
-        catch { /* Next ancestor. */ }
-    }
-    return undefined;
-}
-// 3.3.15: one line for every document's Settings guard finding ("roots/controls/hidden/how"): the one with the most
-// rows hidden (then the most controls), as "<roots> page(s), <controls> control(s), <hidden> updater row(s) hidden; page by
-// class map|route". Stable while nothing changes, so the note is written once per change.
-function settingsGuardSummary(seen) {
-    const parsed = seen.map(item => item.split("/")).filter(parts => parts.length === 4).map(([roots, controls, hidden, how]) => ({ roots: Number(roots) || 0, controls: Number(controls) || 0, hidden: Number(hidden) || 0, how }));
-    if (!parsed.length)
-        return "";
-    parsed.sort((a, b) => b.hidden - a.hidden || b.controls - a.controls || b.roots - a.roots);
-    const top = parsed[0];
-    return `${top.roots} page(s), ${top.controls} control(s), ${top.hidden} updater row(s) hidden; page by ${top.how === "map" ? "class map" : "route"}`;
-}
-// 3.3.15 (Library review L7): the left edge of the Library's first tiles (the smallest left of the boxes given, which are
-// drawn 16% smaller inside their slots), whole pixels; undefined when none is on screen.
-// 3.3.15 (B1, TV: after RB wrapped from TabMaster's tabs to Steam's All Games, the tab row was pushed off screen and the
-// footer's hints collapsed into a column): the first tiles read on All Games sat off screen (-220 px, Steam's tab slide)
-// and the next one at 595 px, which became the edge of the hints and the tab row. Only a tile wholly on screen counts,
-// and an edge past LIBRARY_EDGE_MAX_SHARE of the screen is no Library's left edge: Home's inset then stands.
-const LIBRARY_EDGE_MAX_SHARE = 0.15;
-function libraryEdge(rects, viewportWidth = 0) {
-    const onScreen = (rect) => rect.left >= 0 && (!(viewportWidth > 0) || rect.left + rect.width <= viewportWidth);
-    const lefts = rects.filter(rect => rect && rect.width > 0 && rect.height > 0 && Number.isFinite(rect.left) && onScreen(rect)).map(rect => rect.left);
-    if (!lefts.length)
-        return undefined;
-    const edge = Math.round(Math.min(...lefts));
-    return viewportWidth > 0 && edge > viewportWidth * LIBRARY_EDGE_MAX_SHARE ? undefined : edge;
-}
-// 3.3.15: how many of a Steam game page's elements Core reads for its palette marks per pass (new ones only).
-const GAME_PALETTE_PER_PASS = 300;
-// 3.3.15: the Steam pages without a class map that the palette reader repaints by their route (coreChromeState.ts routePage).
-const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge"]);
-// 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
-const HOME_BACKED_AFTER_PX = 4;
-function headerState(hidden, backed) {
-    return hidden ? "hidden" : backed ? "backed" : "";
-}
-function smoothScroll(scroller, top) {
-    const target = Math.max(0, Math.round(top));
-    try {
-        if (typeof scroller.scrollTo === "function") {
-            scroller.scrollTo({ top: target, behavior: "smooth" });
-            return;
-        }
-    }
-    catch { /* Plain set below. */ }
-    scroller.scrollTop = target;
-}
-// 3.3.14: whether an element still matches its host's selector (a surface whose element lost the class that made it a
-// host, like the footer without Opaque on a game page, is released with its canvas). A selector this engine cannot
-// read keeps the surface (as before).
-function stillHost(element, selector) {
-    try {
-        return typeof element?.matches !== "function" || !selector || element.matches(selector) === true;
-    }
-    catch {
-        return true;
-    }
-}
-// 3.3.14 (TV: on Home's Consoles page and in Quick Access > Core the page could not be scrolled all the way back up):
-// Steam scrolls the focused element into view itself, after Core's smooth scroll started, and any later scroll call
-// cancels a smooth scroll halfway. Core's scroll is checked again after Steam's (SETTLE_MS) and finished at once when
-// it was cut short, as long as `still()` says the intent holds (focus is still where it was sent).
-const SETTLE_MS = [450, 900];
-function settleScroll(scroller, top, still, timer = (run, ms) => setTimeout(run, ms)) {
-    const target = () => Math.max(0, Math.round(typeof top === "function" ? top() : top));
-    for (const ms of SETTLE_MS) {
-        timer(() => {
-            try {
-                if (!still())
-                    return;
-                const want = target();
-                if (Math.abs(Number(scroller.scrollTop) - want) > 2)
-                    scroller.scrollTop = want;
-            }
-            catch { /* Left where it is. */ }
-        }, ms);
-    }
-}
-// 3.3.14: in Core's own scroll areas (Quick Access > Core, Core's collection page, Home's screen two) the first focusable
-// element reveals the top of its scroller and the last one the bottom: Steam only scrolls a focused element into view,
-// so a section title above the first row (or a note below the last) could never be reached again. "first" / "last" /
-// "" for the index of the focused element among the scroller's focusable elements.
-const CORE_SCROLL_AREAS = ".ph-controls,[data-core-collection],[data-core-home-two]";
-// The focusable elements on screen inside `root` that hold no other one (a Panel holding rows is not a row), in document
-// order: what the controller can land on.
-function leafFocusables(root, max = 400) {
-    let all = [];
-    try {
-        all = Array.from(root.querySelectorAll(".Focusable,button,[tabindex]")).slice(0, max);
-    }
-    catch {
-        return [];
-    }
-    const shown = all.filter(node => { try {
-        const r = node.getBoundingClientRect();
-        return r.width > 0 && r.height > 0;
-    }
-    catch {
-        return false;
-    } });
-    return shown.filter(node => !shown.some(other => other !== node && node.contains?.(other)));
-}
-function scrollEdge(index, count) {
-    if (count < 1 || index < 0 || index >= count)
-        return "";
-    if (index === 0)
-        return "first";
-    return index === count - 1 ? "last" : "";
-}
-// A panel candidate wider than this share of the screen is a full-screen wrapper, never the panel (3.3.9: 0.7, so
-// Quick Access's own 855 px window on a 1348 px screen counts).
-const PANEL_SHARE = 0.7;
-function createCoreUi(deps) {
-    let sheet, builds = 0, field;
-    const logged = new Set();
-    const styles = new Map();
-    const surfaces = new Map();
-    let loop, last, timer, disposed = false;
-    let unpin, pinTries = 0;
-    const orbs = new Set();
-    // Every inline style Core UI writes on Steam's elements (full height, the logo band), undone on off.
-    const edits = new InlineEdits();
-    const fullHeight = createFullHeight(edits);
-    const chromes = new Set();
-    const observers = new Map();
-    let lastDom = {};
-    const focusWatch = new Map();
-    // 3.3.10: per document, the scroll listener and the page scroller it last saw (the top bar hides past screen one).
-    const scrollWatch = new Map();
-    // 3.3.10: per document, Quick Access's flipped rail (coreQamRail.ts) and Home's screen jumps.
-    const railWatch = new Map();
-    const homeWatch = new Map();
-    const diagnostics = { surfaces: 0, shown: 0, state: "idle", frames: 0, full: {}, restyled: 0, hosts: {} };
-    function orbState() {
-        try {
-            return deps.orb?.state() ?? "hidden";
-        }
-        catch {
-            return "hidden";
-        }
-    }
-    function updateOrbs() {
-        const state = orbState();
-        for (const orb of [...orbs]) {
-            if (!orb.isConnected) {
-                orbs.delete(orb);
-                continue;
-            }
-            if (orb.getAttribute("data-state") !== state)
-                orb.setAttribute("data-state", state);
-        }
-    }
-    // The orb sits right after Steam's clock; put back if Steam re-renders the top bar.
-    function placeOrb(doc, clockSelector) {
-        if (!deps.orb || !clockSelector)
-            return;
-        let clock = null;
-        try {
-            clock = doc.querySelector(clockSelector);
-        }
-        catch {
-            clock = null;
-        }
-        let orb = doc.getElementById(CORE_UI_ORB_ID);
-        if (!clock?.parentElement) {
-            if (orb) {
-                orb.remove();
-                orbs.delete(orb);
-            }
-            return;
-        }
-        if (!orb) {
-            orb = doc.createElement("span");
-            orb.id = CORE_UI_ORB_ID;
-            orb.setAttribute("aria-hidden", "true");
-        }
-        if (orb.parentElement !== clock.parentElement || clock.nextSibling !== orb)
-            clock.parentElement.insertBefore(orb, clock.nextSibling ?? null);
-        orbs.add(orb);
-    }
-    const unsubscribeOrb = deps.orb?.subscribe?.(() => { if (!disposed && deps.setting.get())
-        updateOrbs(); }) ?? (() => { });
-    function logOnce(key, message) {
-        if (logged.has(key))
-            return;
-        logged.add(key);
-        try {
-            deps.log(message);
-        }
-        catch { /* Logging is best effort. */ }
-    }
-    function stylesheet() {
-        // Steam builds some class maps late, and Decky 4 fills its scope lists after start: rebuild until every
-        // rule applies or MAX_BUILDS tries have passed, then keep what was found.
-        if (sheet && (sheet.skipped.length === 0 || builds >= MAX_BUILDS))
-            return sheet;
-        builds++;
-        let next;
-        try {
-            const found = findCoreUiMapsDetailed(deps.ui);
-            next = buildCoreUiCss(found.maps, { mark: deps.mark ?? deps.wordmark });
-            next.routes = found.routes;
-            next.candidates = found.candidates;
-            next.ambiguous = found.ambiguous;
-        }
-        catch {
-            next = undefined;
-        }
-        if (next && (!sheet || next.applied.length >= sheet.applied.length))
-            sheet = next;
-        if (sheet && (sheet.skipped.length === 0 || builds >= MAX_BUILDS)) {
-            // 3.3.15 (Home review F5): every key of the top bar's class map, once per build (the TV check for which key is
-            // Steam's battery and network indicator); what each matched on screen is noted per pass (noteTopBar).
-            try {
-                coreNote("header-keys", `[Core] top bar class keys: ${Object.keys(sheet.maps?.header ?? {}).sort().join(", ") || "none"}`);
-            }
-            catch { /* Diagnostics only. */ }
-            for (const id of sheet.skipped)
-                logOnce(`skip:${id}`, `[Core UI] ${id}: Steam class map not found on this client; that part keeps Steam's look`);
-            // 3.3.10: two modules matched one signature (the Steam menu matched the in-game menu's module first).
-            for (const [map, seen] of Object.entries(sheet.ambiguous ?? {})) {
-                if (seen)
-                    logOnce(`ambiguous:${map}`, `[Core UI] class map ${map}: ${seen.matches} modules match; ${seen.merged > 1 ? `${seen.merged} equal copies merged` : seen.switched ? "took the one with" : "kept the first, with"} ${seen.chosen.join(", ") || "no unique key"}`);
-            }
-            for (const [map, candidate] of Object.entries(sheet.candidates ?? {})) {
-                if (candidate)
-                    logOnce(`map:${map}`, `[Core UI] class map ${map} not found; closest module (${Math.round(candidate.score * 100)}%) lacks ${candidate.missing.join(", ")}`);
-            }
-        }
-        return sheet;
-    }
-    // 3.3.15 (Home review F5, P10): what the top bar's battery and network rules resolve to on this document, and the
-    // avatar pip's state. Re-checked on every pass, noted only when the text changes (coreNotes.ts), so a Steam restart
-    // (new documents, a rebuilt top bar) is noted again.
-    function noteTopBar(doc, maps) {
-        if (!maps)
-            return;
-        try {
-            const view = doc.defaultView;
-            const online = view?.navigator?.onLine === true;
-            if (online !== doc.documentElement.hasAttribute(CORE_NET_OK_ATTRIBUTE))
-                doc.documentElement.toggleAttribute(CORE_NET_OK_ATTRIBUTE, online);
-            const battery = headerBatteryParts(maps);
-            if (!battery || !doc.querySelector(battery.header))
-                return;
-            const has = (list) => { for (const sel of list) {
-                try {
-                    if (doc.querySelector(sel))
-                        return true;
-                }
-                catch { /* Next. */ }
-            } return false; };
-            const network = headerNetworkCss(maps);
-            const pip = (() => { try {
-                return avatarBatteryReport?.();
-            }
-            catch {
-                return undefined;
-            } })();
-            coreNote("header-battery", `[Core] top bar: battery keys ${battery.keys.join(", ")} = ${battery.selectors.join(" ")}; Steam's indicator ${has(headerButtonSelector(battery.header, battery.selectors)) ? "found (hidden)" : "not found"}; ` +
-                `network keys ${network ? `${network.keys.join(", ")}${network.problems.length ? ` (problem keys ${network.problems.join(", ")})` : ""}` : "none (the icon stays)"}, online ${online}; ` +
-                `pip ${pip ? `${pip.registered ? "battery messages registered" : "no battery messages"}, source ${pip.source}, ${pip.levels} level(s)${pip.low ? ", low" : ""}${pip.firstKeys.length ? `, first message keys ${pip.firstKeys.join(", ")}` : ""}` : "unknown"}`);
-        }
-        catch { /* Diagnostics only. */ }
-    }
-    // 3.3.15 (Library review L7, L4/LP5): while the Library shows, its first tiles' left edge becomes the page's edge
-    // (--core-edge: the footer's hints and the tab row start there) and the element scrolling its grid is marked, so its
-    // bottom padding keeps the last row clear of the hints. Elsewhere both are removed (Home keeps its own inset).
-    const libraryScrollers = new Set();
-    function markLibrary(doc, dom, route) {
-        try {
-            markLibraryIn(doc, dom, route);
-        }
-        catch { /* Steam's edges and padding stay. */ }
-    }
-    function markLibraryIn(doc, dom, route) {
-        const root = doc.documentElement;
-        if (!root?.style)
-            return;
-        let tiles = [];
-        try {
-            tiles = route === "library" && dom.library && dom.capsule ? Array.from(doc.querySelectorAll(`${dom.library} ${dom.capsule}`)).slice(0, 8) : [];
-        }
-        catch {
-            tiles = [];
-        }
-        const edge = libraryEdge(tiles.map(tile => { try {
-            return tile.getBoundingClientRect();
-        }
-        catch {
-            return undefined;
-        } }), Number(doc.defaultView?.innerWidth) || 0);
-        if (edge !== undefined) {
-            if (root.style.getPropertyValue(CORE_EDGE_VAR) !== `${edge}px`)
-                root.style.setProperty(CORE_EDGE_VAR, `${edge}px`);
-        }
-        else if (root.style.getPropertyValue(CORE_EDGE_VAR))
-            root.style.removeProperty(CORE_EDGE_VAR);
-        const scroller = tiles.length ? scrollParent(tiles[0], doc) : undefined;
-        for (const old of [...libraryScrollers])
-            if (old !== scroller && old.ownerDocument === doc) {
-                try {
-                    old.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE);
-                }
-                catch { }
-                libraryScrollers.delete(old);
-            }
-        if (scroller && !scroller.hasAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE)) {
-            try {
-                scroller.setAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE, "");
-                libraryScrollers.add(scroller);
-            }
-            catch { /* Steam's padding stays. */ }
-        }
-    }
-    // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
-    // screen two of a Steam game page (never The Collector's ROM page), at most GAME_PALETTE_PER_PASS elements read a pass.
-    // 3.3.15 (items 2 and 3 of the game pages photos): read from the app page's container, not only its tabbed page, so
-    // Steam's floating "Scroll to top" pill (outside the tabs' content) is read too; the tab row and the play bar are
-    // never read (Core draws both; the open tab's white is Core's).
-    function markGamePage(doc, dom, route) {
-        if (route !== "library" || !dom.appContainer || !dom.tabbedPage)
-            return;
-        const skip = [dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined;
-        try {
-            for (const page of Array.from(doc.querySelectorAll(dom.appContainer)).slice(0, 2)) {
-                if (!page.querySelector?.(dom.tabbedPage))
-                    continue;
-                if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page, .romm-game-view"))
-                    continue;
-                markGamePalette(page, doc.defaultView, GAME_PALETTE_PER_PASS, skip);
-            }
-        }
-        catch { /* Steam's colours stay. */ }
-    }
-    // 3.3.15 (rest-of-pages review M3, M4): Steam's Media page has no class map Core reads; its tiles' own colours (grey
-    // frames, the cyan REC badge and duration) are read like a game page's sections (markGamePalette) while the page is
-    // Media (data-core-page="media"): frames gunmetal, the badge crimson, the duration steel. The top bar and the footer
-    // are never read.
-    // 3.3.15 (in-game review I4, I5, I9): Guides, Achievements and the account page are read the same way (Steam's panels
-    // gunmetal, its blue fills crimson, switches' blue rails crimson, its greys hint grey, rounded corners square).
-    function markMediaPage(doc, dom) {
-        if (!READER_PAGES.has(String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE))))
-            return;
-        try {
-            const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
-            // 3.3.17 (K5): a Media tile's glow and badge appear with its focus, after it was read: read it again then.
-            if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "media")
-                rereadFocused(root);
-            markGamePalette(root, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.header, dom.footer].filter(Boolean).join(",") || undefined);
-        }
-        catch { /* Steam's colours stay. */ }
-    }
-    // 3.3.15 (QAM review Q1, calibrated): Quick Access is already Core's palette where Core styles it (the snapshots:
-    // rgb(26, 29, 33) on its content); what is left is Steam's or a plugin's own default (a dark rgb(14, 20, 27) box, white
-    // 10% rules, blue fills). Those are read like a game page's sections and repainted; Core's own colours are skipped by
-    // the reader (CORE_FILLS), the rail and the title are never read.
-    function markQuickAccess(doc, dom) {
-        if (!dom.qamMenu)
-            return;
-        try {
-            const menu = doc.querySelector(dom.qamMenu);
-            if (menu) {
-                markGamePalette(menu, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false });
-                hideUnsupportedNotice(menu);
-            }
-        }
-        catch { /* Steam's colours stay. */ }
-    }
-    // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
-    function markDownloadsIdle(doc, dom) {
-        if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page))
-            return;
-        try {
-            syncDownloadsLine(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en")));
-        }
-        catch { /* Steam's page as it is. */ }
-    }
-    // Settings guard notes: the largest finding of this pass (pages/controls/hidden rows), noted only when it changes.
-    function noteSettingsGuard(seen) {
-        if (!seen.length)
-            return;
-        const best = settingsGuardSummary(seen);
-        if (best)
-            coreNote("settings-guard", `[Core] Settings guard: ${best}`);
-    }
-    function reduced(doc) {
-        try {
-            return doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
-        }
-        catch {
-            return false;
-        }
-    }
-    function shown(surface) {
-        try {
-            const { element, doc } = surface;
-            if (!element.isConnected || doc.visibilityState === "hidden")
-                return false;
-            const rect = element.getBoundingClientRect();
-            const view = doc.defaultView;
-            const width = view?.innerWidth ?? Infinity, height = view?.innerHeight ?? Infinity;
-            if (!(rect.width > 0 && rect.height > 0) || rect.right <= 0 || rect.bottom <= 0 || rect.left >= width || rect.top >= height)
-                return false;
-            if (rect.width * rect.height < surface.host.minArea)
-                return false;
-            // A closed Steam menu can stay in place with an ancestor hidden or faded out: Chromium's checkVisibility sees
-            // through ancestors (display, visibility, opacity), getComputedStyle only sees the element.
-            const check = element.checkVisibility;
-            if (typeof check === "function" && check.call(element, { checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true }) === false)
-                return false;
-            const style = view?.getComputedStyle?.(element);
-            if (style && (style.visibility === "hidden" || style.display === "none" || String(style.opacity ?? "1") === "0"))
-                return false;
-            // 3.3.8: a plugin's page counts only while its plugin paints it (CORE-UI.md, "Hosts from other plugins": the
-            // plugin paints its own page black). A page left behind after its plugin's stylesheet went is not a surface.
-            if (surface.host.source === "plugin" && style && transparent(style.backgroundColor))
-                return false;
-            return true;
-        }
-        catch {
-            return false;
-        }
-    }
-    function transparent(colour) {
-        if (typeof colour !== "string" || !colour)
-            return false;
-        const value = colour.replace(/\s+/g, "").toLowerCase();
-        return value === "transparent" || /^rgba\(\d+,\d+,\d+,0(\.0*)?\)$/.test(value);
-    }
-    // 3.3.8 (TV: a black, starry band stayed over every page after a ROM page closed): a canvas is visible only while
-    // its surface is on screen (data-core-ui-live; without it the stylesheet hides the canvas), and its host is always its
-    // containing block, so a canvas can never outlive or reach outside the element it belongs to.
-    function setLive(surface, live) {
-        try {
-            if (live) {
-                if (surface.canvas.getAttribute(CORE_UI_LIVE_ATTRIBUTE) !== "1")
-                    surface.canvas.setAttribute(CORE_UI_LIVE_ATTRIBUTE, "1");
-            }
-            else if (surface.canvas.getAttribute(CORE_UI_LIVE_ATTRIBUTE) !== null)
-                surface.canvas.removeAttribute(CORE_UI_LIVE_ATTRIBUTE);
-        }
-        catch { /* Gone with its window. */ }
-    }
-    function containingBlock(surface) {
-        try {
-            if (surface.doc.defaultView?.getComputedStyle?.(surface.element).position === "static") {
-                if (surface.position === undefined)
-                    surface.position = surface.element.style.position;
-                surface.element.style.position = "relative";
-            }
-        }
-        catch { /* Left as it is. */ }
-    }
-    // Every surface whose element left the page, or whose canvas left its element, is released; every Starfield canvas
-    // that belongs to no live surface is removed; a surface off screen has its canvas hidden.
-    function sweep(docs) {
-        for (const surface of [...surfaces.values()]) {
-            // 3.3.14 (TV: stars took over the bottom of the screen): an element that no longer matches its host's selector
-            // (Steam drops the footer's Opaque class on game pages) is no longer that surface; its canvas goes with it.
-            if (!surface.element.isConnected || surface.canvas.parentElement !== surface.element || (docs && !docs.includes(surface.doc))
-                || !stillHost(surface.element, surface.host.selector)) {
-                release(surface);
-                continue;
-            }
-            if (!shown(surface)) {
-                setLive(surface, false);
-                surface.still = false;
-            }
-        }
-        const known = new Set([...surfaces.values()].map(surface => surface.canvas));
-        for (const doc of docs ?? [...new Set([...surfaces.values()].map(surface => surface.doc))]) {
-            let stray = [];
-            try {
-                stray = Array.from(doc.querySelectorAll(`[${CORE_UI_STARS_ATTRIBUTE}]`));
-            }
-            catch {
-                stray = [];
-            }
-            for (const canvas of stray)
-                if (String(canvas.tagName).toLowerCase() === "canvas" && !known.has(canvas)) {
-                    try {
-                        canvas.remove();
-                    }
-                    catch { /* Gone already. */ }
-                }
-        }
-    }
-    // 3.3.9 (TV: "pressing down from the play bar must jump fully to screen two, the tab row at the top"): when focus
-    // moves from the play bar into the rest of a game page, the page scrolls so screen two starts at the top (its tab row
-    // when there is one); back up into the play bar, it scrolls to screen one. The Collector does the same on a ROM page,
-    // so a ROM page is left to it.
-    function watchGameView(doc, dom) {
-        if (focusWatch.has(doc) || !dom.playSection || !dom.appContainer)
-            return;
-        let inBar = false;
-        const handler = (event) => {
-            try {
-                const target = event?.target;
-                const page = target?.closest?.(dom.appContainer);
-                if (!page || page.querySelector(".romm-core-page")) {
-                    inBar = false;
-                    return;
-                }
-                const bar = page.querySelector(dom.playSection);
-                const nowInBar = !!bar && (bar === target || bar.contains(target));
-                if (nowInBar === inBar)
-                    return;
-                inBar = nowInBar;
-                const scroller = scrollParent(page, doc);
-                if (!scroller)
-                    return;
-                if (nowInBar) {
-                    smoothScroll(scroller, 0);
-                    return;
-                }
-                const anchor = (dom.tabRow ? page.querySelector(dom.tabRow) : null) ?? bar?.nextElementSibling ?? null;
-                if (!anchor)
-                    return;
-                const offset = anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-                smoothScroll(scroller, scroller.scrollTop + offset - GAME_VIEW_TOP_INSET);
-            }
-            catch { /* Steam's own scrolling stands. */ }
-        };
-        try {
-            doc.addEventListener("focusin", handler, true);
-            focusWatch.set(doc, handler);
-        }
-        catch { /* Steam's own scrolling stands. */ }
-    }
-    // 3.3.10 (TV: the clock, weather and search sat over Home's tiles): the top bar slides out once the page under it has
-    // scrolled past its first screen, and comes back near the top. A page scroller is an element that scrolls vertically
-    // and is at least 60% of the window tall (a shelf or carousel scrolling sideways never counts). Checked on every
-    // scroll (one capture listener per document) and on every sync, so a route change that removes the scroller brings
-    // the bar back.
-    function pageScroller(element, doc) {
-        try {
-            const height = Number(doc.defaultView?.innerHeight) || 0;
-            return !!element && element.nodeType === 1 && element.clientHeight >= height * 0.6 && element.scrollHeight > element.clientHeight + 1;
-        }
-        catch {
-            return false;
-        }
-    }
-    // 3.3.15 (Home review P1): "hidden", "backed" (a black band fading down behind the bar, while Home's page is scrolled:
-    // the scrolled-up row and the tiles no longer show under the clock), or nothing.
-    function applyHeader(doc, dom, hidden, backed = false) {
-        if (!dom.header)
-            return;
-        let found = [];
-        try {
-            found = Array.from(doc.querySelectorAll(dom.header)).slice(0, 4);
-        }
-        catch {
-            found = [];
-        }
-        const state = headerState(hidden, backed);
-        for (const element of found) {
-            try {
-                if (state) {
-                    if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== state)
-                        element.setAttribute(CORE_UI_HEADER_ATTRIBUTE, state);
-                }
-                else if (element.getAttribute(CORE_UI_HEADER_ATTRIBUTE) !== null)
-                    element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
-                chromes.add(element);
-            }
-            catch { /* The bar stays as it is. */ }
-        }
-    }
-    function headerHeight(doc, dom) {
-        try {
-            const bar = dom.header ? doc.querySelector(dom.header) : null;
-            return bar ? Math.round(bar.getBoundingClientRect().height) || 0 : 0;
-        }
-        catch {
-            return 0;
-        }
-    }
-    function updateHeader(doc, dom, scroller) {
-        const watch = scrollWatch.get(doc);
-        if (!watch)
-            return;
-        if (scroller)
-            watch.scroller = scroller;
-        let hidden = false;
-        const current = watch.scroller;
-        if (current && current.isConnected !== false && pageScroller(current, doc)) {
-            hidden = headerHidden(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
-        }
-        else
-            watch.scroller = undefined;
-        watch.hidden = hidden;
-        applyHeader(doc, dom, hidden, !hidden && homeScrolled(doc, watch));
-    }
-    // Whether Home's page (screen one: data-core-home-one, either Home page) has moved down from its top.
-    function homeScrolled(doc, watch) {
-        try {
-            const one = doc.querySelector("[data-core-home-one]");
-            if (!one) {
-                watch.home = undefined;
-                return false;
-            }
-            if (!watch.home || !watch.home.isConnected || !watch.home.contains(one))
-                watch.home = scrollParent(one, doc);
-            return Number(watch.home?.scrollTop) > HOME_BACKED_AFTER_PX;
-        }
-        catch {
-            return false;
-        }
-    }
-    function watchScroll(doc, dom) {
-        if (!dom.header)
-            return;
-        if (scrollWatch.has(doc)) {
-            updateHeader(doc, dom);
-            return;
-        }
-        const handler = (event) => {
-            try {
-                const target = event?.target;
-                // 3.3.15: Home's own scroller may be shorter than a page scroller; any scroll re-checks the backing.
-                updateHeader(doc, sheet?.dom ?? dom, pageScroller(target, doc) ? target : undefined);
-            }
-            catch { /* The bar stays as it is. */ }
-        };
-        try {
-            doc.addEventListener("scroll", handler, true);
-            scrollWatch.set(doc, { handler, hidden: false });
-        }
-        catch { /* The bar stays visible. */ }
-    }
-    // 3.3.10 (the approved board): Home's pages are two screens each, like the game view. Focus moving from screen one
-    // (Core's row, data-core-home-one) to anything below it scrolls the page so screen two starts at the top (Home's tab
-    // row, or the Consoles page's games); back into screen one, the page scrolls to its top.
-    // 3.3.10 (approved addition): on screen two, B, or up from its top row (Home's tab row; the Consoles page's games),
-    // goes straight back to screen one: focus returns to the tile it left, and the same scroll brings screen one back.
-    // On screen one B stays Steam's.
-    function screenTwoOf(target, dom) {
-        const consoles = target.closest("[data-core-home-two]");
-        if (consoles)
-            return { two: consoles, topRow: !!target.closest(".core-two-row") };
-        const tabbed = dom.tabbedPage ? target.closest(dom.tabbedPage) : null;
-        if (!tabbed || !tabbed.querySelector("[data-core-home-tab]"))
-            return { two: null, topRow: false };
-        return { two: tabbed, topRow: !!(dom.tabRow && target.closest(dom.tabRow)) };
-    }
-    function watchHomeScreens(doc, dom) {
-        if (homeWatch.has(doc))
-            return;
-        let inOne = true;
-        let lastTile = null;
-        const back = (event) => {
-            try {
-                const target = (doc.activeElement ?? event?.target);
-                const one = doc.querySelector("[data-core-home-one]");
-                if (!one || !target || typeof target.closest !== "function" || one.contains(target))
-                    return;
-                const where = screenTwoOf(target, sheet?.dom ?? dom);
-                if (!backToScreenOne(event?.detail?.button, { inTwo: !!where.two, inTopRow: where.topRow }))
-                    return;
-                const tile = (lastTile && lastTile.isConnected && one.contains(lastTile) ? lastTile : one.querySelector(".core-tile"));
-                if (!tile?.focus)
-                    return;
-                event.preventDefault?.();
-                event.stopPropagation?.();
-                tile.focus();
-            }
-            catch { /* Steam's own navigation stands. */ }
-        };
-        const handler = (event) => {
-            try {
-                const target = event?.target;
-                const one = doc.querySelector("[data-core-home-one]");
-                if (!one || !target || typeof target.closest !== "function")
-                    return;
-                const nowInOne = one.contains(target);
-                if (nowInOne && target.closest(".core-tile"))
-                    lastTile = target.closest(".core-tile");
-                if (nowInOne === inOne)
-                    return;
-                const scroller = scrollParent(one, doc);
-                if (!scroller) {
-                    inOne = nowInOne;
-                    return;
-                }
-                // 3.3.14: each scroll is settled after Steam's own scroll-into-view (settleScroll), so it is never left halfway.
-                const timer = (run, ms) => doc.defaultView?.setTimeout?.(run, ms);
-                if (nowInOne) {
-                    inOne = true;
-                    smoothScroll(scroller, 0);
-                    settleScroll(scroller, 0, () => inOne && one.isConnected && one.contains(doc.activeElement), timer);
-                    return;
-                }
-                const two = screenTwoOf(target, dom).two;
-                if (!two || !scroller.contains(two)) {
-                    inOne = nowInOne;
-                    return;
-                }
-                inOne = false;
-                const offset = two.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-                const goal = scroller.scrollTop + offset;
-                smoothScroll(scroller, goal);
-                settleScroll(scroller, goal, () => !inOne && two.isConnected && two.contains(doc.activeElement), timer);
-            }
-            catch { /* Steam's own scrolling stands. */ }
-        };
-        try {
-            doc.addEventListener("focusin", handler, true);
-            doc.addEventListener("vgp_onbuttondown", back, true);
-            homeWatch.set(doc, () => { doc.removeEventListener("focusin", handler, true); doc.removeEventListener("vgp_onbuttondown", back, true); });
-        }
-        catch { /* Steam's own scrolling stands. */ }
-    }
-    // 3.3.14: Core's own scroll areas reach their top and bottom again (CORE_SCROLL_AREAS, scrollEdge, settleScroll).
-    const edgeWatch = new Map();
-    function watchScrollEdges(doc) {
-        if (edgeWatch.has(doc))
-            return;
-        const handler = (event) => {
-            try {
-                const target = event?.target;
-                const area = target?.closest?.(CORE_SCROLL_AREAS);
-                if (!area)
-                    return;
-                const scroller = scrollParent(target, doc);
-                if (!scroller || !scroller.contains(area) && !area.contains(scroller))
-                    return;
-                const items = leafFocusables(scroller);
-                const index = items.findIndex(node => node === target || node.contains(target));
-                const edge = scrollEdge(index, items.length);
-                if (!edge)
-                    return;
-                const goal = () => edge === "first" ? 0 : Math.max(0, Number(scroller.scrollHeight) - Number(scroller.clientHeight));
-                settleScroll(scroller, goal, () => doc.activeElement === target || target.contains?.(doc.activeElement), (run, ms) => doc.defaultView?.setTimeout?.(run, ms));
-            }
-            catch { /* Steam's own scrolling stands. */ }
-        };
-        try {
-            doc.addEventListener("focusin", handler, true);
-            edgeWatch.set(doc, () => doc.removeEventListener("focusin", handler, true));
-        }
-        catch {
-            edgeWatch.set(doc, () => { });
-        }
-    }
-    // 3.3.13 (item 26): wrap-around up / down on Quick Access's rail and in the Steam menu (coreQamRail.ts, installWrapNav).
-    const wrapWatch = new Map();
-    function watchWrap(doc) {
-        if (wrapWatch.has(doc))
-            return;
-        try {
-            wrapWatch.set(doc, installWrapNav(doc, () => {
-                const dom = sheet?.dom ?? {};
-                return [{ list: dom.qamRail, item: dom.qamTab }, { list: dom.menu, item: dom.menuItem }];
-            }));
-        }
-        catch {
-            wrapWatch.set(doc, () => { });
-        }
-    }
-    function watchQamRail(doc) {
-        if (railWatch.has(doc))
-            return;
-        try {
-            railWatch.set(doc, installQamRail(doc, () => {
-                const dom = sheet?.dom ?? {};
-                return { menu: dom.qamMenu, rail: dom.qamRail, tab: dom.qamTab, selected: dom.qamTabSelected };
-            }));
-        }
-        catch {
-            railWatch.set(doc, () => { });
-        }
-    }
-    // 3.3.11: the Quick Access Menu takes the width of the part of its window that is on screen, so the rail (the
-    // reversed row's last item) sits at the visible right edge (coreQamRail.ts, measureQamVisible).
-    const qamSized = new Set();
-    let qamWidenTried = new WeakSet();
-    function sizeQam(docs, dom) {
-        if (!dom.qamMenu)
-            return;
-        const menus = [];
-        for (const doc of docs) {
-            try {
-                for (const element of Array.from(doc.querySelectorAll(dom.qamMenu)).slice(0, 2))
-                    menus.push({ doc, element });
-            }
-            catch { /* Next document. */ }
-        }
-        let placeholderLeft, hostWidth, hostHeight;
-        if (dom.qamPlaceholder) {
-            for (const doc of docs) {
-                if (menus.some(menu => menu.doc === doc))
-                    continue;
-                try {
-                    const width = Number(doc.defaultView?.innerWidth) || 0;
-                    const holder = doc.querySelector(dom.qamPlaceholder);
-                    // 3.3.13: Quick Access a little wider (coreQamRail.ts, widenQamPlaceholder); a failed attempt is not retried.
-                    if (holder && !qamWidenTried.has(holder)) {
-                        qamWidenTried.add(holder);
-                        try {
-                            widenQamPlaceholder(holder, edits);
-                        }
-                        catch { /* Steam's width. */ }
-                    }
-                    const rect = holder?.getBoundingClientRect();
-                    if (rect && rect.width > 0 && width > rect.left) {
-                        placeholderLeft = rect.left;
-                        hostWidth = width;
-                        hostHeight = Number(doc.defaultView?.innerHeight) || undefined;
-                        break;
-                    }
-                }
-                catch { /* Next document. */ }
-            }
-        }
-        for (const { doc, element } of menus) {
-            try {
-                const view = doc.defaultView;
-                const full = Number(view?.innerWidth) || 0;
-                const visible = qamVisibleOrDefault(measureQamVisible({ placeholderLeft, hostWidth, screenX: Number(view?.screenX), screenWidth: Number(view?.screen?.width), full }), full);
-                if (visible && visible < full) {
-                    if (element.style.getPropertyValue(CORE_QAM_VISIBLE_VAR) !== `${visible}px`)
-                        element.style.setProperty(CORE_QAM_VISIBLE_VAR, `${visible}px`);
-                    if (element.getAttribute(CORE_QAM_VISIBLE_ATTRIBUTE) !== "1")
-                        element.setAttribute(CORE_QAM_VISIBLE_ATTRIBUTE, "1");
-                    qamSized.add(element);
-                }
-                else
-                    unsizeQam(element);
-                // 3.3.11: a Quick Access window as tall as the main window (the placeholder no longer leaves the top bar's and
-                // the footer's room) gets a top safe area, so its first row is not where the clock sits.
-                const tall = !!hostHeight && (Number(view?.innerHeight) || 0) >= hostHeight - 2;
-                if (tall) {
-                    if (element.getAttribute(CORE_QAM_FULL_ATTRIBUTE) !== "1")
-                        element.setAttribute(CORE_QAM_FULL_ATTRIBUTE, "1");
-                    qamSized.add(element);
-                }
-                else if (element.hasAttribute?.(CORE_QAM_FULL_ATTRIBUTE))
-                    element.removeAttribute(CORE_QAM_FULL_ATTRIBUTE);
-            }
-            catch { /* Left as Steam lays it out. */ }
-        }
-    }
-    function unsizeQam(element) {
-        try {
-            element.removeAttribute(CORE_QAM_VISIBLE_ATTRIBUTE);
-            element.removeAttribute(CORE_QAM_FULL_ATTRIBUTE);
-            element.style.removeProperty(CORE_QAM_VISIBLE_VAR);
-        }
-        catch { }
-        qamSized.delete(element);
-    }
-    // Removals (a route change, a page closing) are swept at once instead of on the next one-second sync.
-    function observe(doc) {
-        if (observers.has(doc))
-            return;
-        const Observer = doc.defaultView?.MutationObserver;
-        if (typeof Observer !== "function" || !doc.body)
-            return;
-        try {
-            const observer = new Observer((records) => {
-                // 3.3.11: a context menu that just opened shows Core's names at once, not after the next sync.
-                if (lastDom.contextMenu && records.some(record => record?.addedNodes?.length))
-                    relabelContextMenus(doc, lastDom.contextMenu);
-                if (!surfaces.size)
-                    return;
-                if (records.some(record => record?.removedNodes?.length))
-                    sweep();
-            });
-            observer.observe(doc.body, { childList: true, subtree: true });
-            observers.set(doc, observer);
-        }
-        catch { /* The one-second sync still sweeps. */ }
-    }
-    // Where the canvas goes: at the surface's scroll position, and for the Steam menu and Quick Access from the
-    // screen's top edge to its bottom edge (the gaps Steam leaves for the top bar and the button hints, at most a
-    // quarter of the screen each). Only the canvas moves: the panel's own box, focus and scrolling are untouched.
-    // A plugin's page (viewport) scrolls inside Steam's page: its canvas covers exactly the part of the element on
-    // screen, so it never reaches outside the element (the hero art above it stays clear). Returns true when anything
-    // changed.
-    function place(surface) {
-        let top = 0, bottom = 0, scroll = 0, pageHeight = 0;
-        try {
-            scroll = Math.max(0, Math.round(surface.element.scrollTop || 0));
-            if (surface.host.viewport) {
-                const rect = surface.element.getBoundingClientRect(), height = surface.doc.defaultView?.innerHeight ?? 0;
-                // 3.3.9: a host with `below` starts its stars under that child (the game page's play bar over the art).
-                let floor = 0;
-                if (surface.host.below) {
-                    const child = surface.element.querySelector(surface.host.below);
-                    if (child)
-                        floor = Math.max(0, child.getBoundingClientRect().bottom);
-                }
-                const from = Math.max(0, rect.top, floor), to = Math.min(height, rect.bottom);
-                scroll += Math.max(0, Math.round(from - rect.top));
-                pageHeight = Math.max(0, Math.round(to - from));
-            }
-            else if (surface.host.page)
-                pageHeight = Math.max(0, Math.round(Math.min(surface.element.clientHeight || 0, surface.doc.defaultView?.innerHeight ?? 0)));
-            if (surface.host.fullHeight) {
-                const rect = surface.element.getBoundingClientRect(), height = surface.doc.defaultView?.innerHeight ?? 0;
-                if (height > 0 && rect.height > 0) {
-                    const limit = Math.round(height / 4);
-                    top = Math.max(0, Math.min(limit, Math.round(rect.top)));
-                    bottom = Math.max(0, Math.min(limit, Math.round(height - rect.bottom)));
-                }
-            }
-        }
-        catch {
-            top = bottom = scroll = 0;
-        }
-        if (top === surface.top && bottom === surface.bottom && scroll === surface.scroll && pageHeight === surface.pageHeight)
-            return false;
-        surface.top = top;
-        surface.bottom = bottom;
-        surface.scroll = scroll;
-        surface.pageHeight = pageHeight;
-        try {
-            const style = surface.canvas.style;
-            style.setProperty?.("--core-ui-extend-top", `${top}px`);
-            style.setProperty?.("--core-ui-extend-bottom", `${bottom}px`);
-            style.setProperty?.("--core-ui-scroll", `${scroll}px`);
-            if (surface.host.page)
-                style.setProperty?.("--core-ui-page-height", `${pageHeight}px`);
-        }
-        catch { /* The canvas keeps its last place. */ }
-        return true;
-    }
-    function paint(surface) {
-        place(surface);
-        setLive(surface, true);
-        const canvas = surface.canvas;
-        const width = Math.max(0, Math.round(surface.element.clientWidth));
-        const height = surface.host.page ? surface.pageHeight : Math.max(0, Math.round(surface.element.clientHeight)) + surface.top + surface.bottom;
-        if (canvas.width !== width)
-            canvas.width = width;
-        if (canvas.height !== height)
-            canvas.height = height;
-        const context = canvas.getContext("2d");
-        if (context && field)
-            field.draw(context, width, height);
-    }
-    function frame(time) {
-        loop = undefined;
-        if (disposed || !deps.setting.get())
-            return;
-        const now = Number.isFinite(time) ? time : deps.now();
-        if (last !== undefined && now - last < 1000 / STARFIELD_FPS - 1) {
-            loop = deps.frame.request(frame);
-            return;
-        }
-        last = now;
-        let running = false;
-        try {
-            running = deps.running();
-        }
-        catch {
-            running = false;
-        }
-        let moving = false, advanced = false, visible = 0, view, still;
-        for (const surface of surfaces.values()) {
-            if (!shown(surface)) {
-                surface.still = false;
-                setLive(surface, false);
-                continue;
-            }
-            visible++;
-            const held = running ? "still-game" : reduced(surface.doc) ? "still-reduced" : undefined;
-            if (held) {
-                // Held still: one frame, then nothing until it moves again.
-                still = held;
-                if (!surface.still) {
-                    paint(surface);
-                    surface.still = true;
-                }
-                continue;
-            }
-            if (!advanced) {
-                field?.advanceTo(now);
-                advanced = true;
-            }
-            surface.still = false;
-            paint(surface);
-            moving = true;
-            view ?? (view = surface.doc.defaultView);
-        }
-        diagnostics.shown = visible;
-        diagnostics.surfaces = surfaces.size;
-        diagnostics.state = moving ? "moving" : still ?? "idle";
-        if (moving) {
-            diagnostics.frames++;
-            loop = deps.frame.request(frame, view);
-        }
-        else
-            last = undefined;
-    }
-    // The window to animate in: the first surface on screen (the Steam menu or Quick Access may be in a popup).
-    function activeView() {
-        for (const surface of surfaces.values())
-            if (shown(surface))
-                return surface.doc.defaultView;
-        return undefined;
-    }
-    function wake() {
-        if (loop === undefined && !disposed && surfaces.size)
-            loop = deps.frame.request(frame, activeView());
-    }
-    function release(surface) {
-        try {
-            fullHeight.release(surface.element);
-        }
-        catch { /* Already gone with its window. */ }
-        try {
-            surface.canvas.remove();
-        }
-        catch { /* Already gone with its window. */ }
-        try {
-            surface.canvas.removeAttribute(CORE_UI_LIVE_ATTRIBUTE);
-        }
-        catch { /* Already gone with its window. */ }
-        try {
-            surface.element.removeAttribute(CORE_UI_HOST_ATTRIBUTE);
-            if (surface.position !== undefined)
-                surface.element.style.position = surface.position;
-        }
-        catch { /* Already gone with its window. */ }
-        surfaces.delete(surface.element);
-    }
-    function attach(doc, hosts, screenWidth = 0) {
-        if (!hosts.length)
-            return;
-        const any = `[${CORE_UI_HOST_ATTRIBUTE}="1"]`;
-        // 3.3.9: measured against the screen (the widest Steam window), not the document: Quick Access and the Steam menu
-        // are windows of their own (855 and 240 px wide on the TV), and the panel fills its window.
-        const width = Math.max(Number(doc.defaultView?.innerWidth) || 0, screenWidth);
-        // 3.3.15 (in-game review I3): while a game runs, the Quick Access panel is Steam's Menu alone (qamOverlayCss).
-        let running = false;
-        try {
-            running = deps.running();
-        }
-        catch {
-            running = false;
-        }
-        const qamMenu = running ? hosts.find(host => host.id === "qam")?.selector : undefined;
-        // 3.3.15 (in-game I3): a game's overlay document never paints a page host (black with stars over the game).
-        let overlay = false;
-        try {
-            overlay = OVERLAY_TITLE.test(String(doc.title ?? ""));
-        }
-        catch {
-            overlay = false;
-        }
-        for (const host of hosts) {
-            let found = [];
-            try {
-                found = Array.from(doc.querySelectorAll(host.selector)).slice(0, 8);
-            }
-            catch {
-                found = [];
-            }
-            for (const element of found) {
-                // A host inside another host stays clear: the outer surface's stars show through it. Hosts are listed outer
-                // first, so an outer candidate is already marked when its inner ones are looked at. A panel candidate wider
-                // than 60% of the screen is a full-screen wrapper, never the panel: it stays clear too.
-                let nested = false;
-                // 3.3.12: a host that floats over pages (the power menu) is never nested.
-                try {
-                    nested = !host.alone && !!element.parentElement?.closest(any);
-                }
-                catch {
-                    nested = false;
-                }
-                if (!nested && host.panel && width > 0) {
-                    try {
-                        nested = element.getBoundingClientRect().width > width * PANEL_SHARE;
-                    }
-                    catch {
-                        nested = false;
-                    }
-                }
-                if (!nested && qamMenu && QAM_OVERLAY_HOSTS.includes(host.id)) {
-                    try {
-                        const menu = element.querySelector(qamMenu);
-                        nested = !!menu && isQamOverlayWrapper(element.getBoundingClientRect().width, menu.getBoundingClientRect().width);
-                    }
-                    catch {
-                        nested = false;
-                    }
-                }
-                if (nested) {
-                    const prior = surfaces.get(element);
-                    if (prior)
-                        release(prior);
-                    if (element.getAttribute(CORE_UI_HOST_ATTRIBUTE) !== "nested")
-                        element.setAttribute(CORE_UI_HOST_ATTRIBUTE, "nested");
-                    continue;
-                }
-                let surface = surfaces.get(element);
-                // 3.3.9: an element holding the host's exclusion (a ROM page The Collector draws) is not this host.
-                let excluded = false;
-                if (host.exclude) {
-                    try {
-                        excluded = !!element.querySelector(host.exclude);
-                    }
-                    catch {
-                        excluded = false;
-                    }
-                }
-                if (overlay && host.page)
-                    excluded = true;
-                if (excluded) {
-                    if (surface)
-                        release(surface);
-                    if (element.getAttribute(CORE_UI_HOST_ATTRIBUTE) !== null)
-                        element.removeAttribute(CORE_UI_HOST_ATTRIBUTE);
-                    continue;
-                }
-                if (surface && !surface.canvas.isConnected) {
-                    release(surface);
-                    surface = undefined;
-                }
-                if (!surface) {
-                    const canvas = doc.createElement("canvas");
-                    canvas.setAttribute(CORE_UI_STARS_ATTRIBUTE, host.id);
-                    canvas.setAttribute("aria-hidden", "true");
-                    element.insertBefore(canvas, element.firstChild);
-                    surface = { element, canvas, host, doc, still: false, top: -1, bottom: -1, scroll: -1, pageHeight: -1 };
-                    surfaces.set(element, surface);
-                }
-                // The canvas sits inside the surface: a surface left static becomes the containing block, checked on every
-                // pass (a plugin's stylesheet that made it relative can go while the element stays).
-                containingBlock(surface);
-                if (element.getAttribute(CORE_UI_HOST_ATTRIBUTE) !== "1")
-                    element.setAttribute(CORE_UI_HOST_ATTRIBUTE, "1");
-                const view = doc.defaultView;
-                if (view && host.fullHeight && shown(surface)) {
-                    // The panel itself from the top edge to the bottom one (coreFullHeight.ts); the canvas extension below is
-                    // the fallback when Steam does not let it stretch.
-                    let result = "hidden";
-                    try {
-                        result = fullHeight.apply(element, view);
-                    }
-                    catch {
-                        result = "failed";
-                    }
-                    diagnostics.full[host.id] = result;
-                }
-                if (view && host.panel && shown(surface)) {
-                    // Large opaque layers inside the panel (Decky's plugin panels, CSS Loader's grey area) go clear.
-                    try {
-                        clearOpaqueLayers(element, view);
-                    }
-                    catch { /* Left as Steam had it. */ }
-                }
-                // A held-still surface that moved or scrolled is painted again in its new place.
-                if (place(surface))
-                    surface.still = false;
-            }
-        }
-    }
-    // The top bar and the button-hint bar: pure black over a plain page, clear over game art.
-    function tagChrome(doc, dom) {
-        const view = doc.defaultView;
-        if (!view)
-            return;
-        for (const selector of [dom.header, dom.footer]) {
-            if (!selector)
-                continue;
-            let found = [];
-            try {
-                found = Array.from(doc.querySelectorAll(selector)).slice(0, 4);
-            }
-            catch {
-                found = [];
-            }
-            for (const element of found) {
-                let state;
-                try {
-                    state = chromeState(element, doc, view, CORE_UI_STARS_ATTRIBUTE);
-                }
-                catch {
-                    state = undefined;
-                }
-                if (!state)
-                    continue;
-                if (element.getAttribute(CORE_UI_CHROME_ATTRIBUTE) !== state)
-                    element.setAttribute(CORE_UI_CHROME_ATTRIBUTE, state);
-                chromes.add(element);
-            }
-        }
-    }
-    // The Steam menu's first row starts below the ring mark's band.
-    function reserveLogo(doc, dom) {
-        const view = doc.defaultView;
-        if (!view || !dom.menu)
-            return;
-        let menus = [];
-        try {
-            menus = Array.from(doc.querySelectorAll(dom.menu)).slice(0, 2);
-        }
-        catch {
-            menus = [];
-        }
-        for (const menu of menus) {
-            try {
-                keepBelowLogo(menu, dom.menuItem, CORE_MENU_LOGO_BAND, view, edits);
-            }
-            catch { /* Left as it is. */ }
-        }
-    }
-    // 3.3.13: Home's screen two tab names on the footer's hint line (coreChromeState.ts, homeCutFor). Measured only while
-    // screen one shows (the tab row in the lower part of the screen); written only when it changes.
-    function alignHomeTabs(doc, dom) {
-        try {
-            const one = doc.querySelector("[data-core-home-one]");
-            if (!one || !dom.footer || !dom.tabRow)
-                return;
-            const page = doc.querySelector("[data-core-home-tab]")?.closest(dom.tabbedPage || "[data-core-home-tab]");
-            const row = page?.querySelector(dom.tabRow);
-            const footer = doc.querySelector(dom.footer);
-            const height = Number(doc.defaultView?.innerHeight) || 0;
-            if (!row || !footer || !height)
-                return;
-            // 3.3.14: measured only with the page at its top. Mid-scroll the row passes the footer's line and the cut was
-            // changed under a moving page (screen one's height changing while Steam and Core scroll it).
-            const scroller = scrollParent(one, doc);
-            if (scroller && Number(scroller.scrollTop) > 1)
-                return;
-            const rowRect = row.getBoundingClientRect(), footerRect = footer.getBoundingClientRect();
-            if (rowRect.top < height * 0.6 || rowRect.top > height)
-                return;
-            const style = doc.documentElement.style;
-            const current = Number.parseFloat(style.getPropertyValue(CORE_HOME_CUT_VAR)) || CORE_HOME_SCREEN_CUT_PX;
-            const next = homeCutFor(current, { top: footerRect.top, height: footerRect.height }, { top: rowRect.top, height: rowRect.height });
-            if (next !== undefined)
-                style.setProperty(CORE_HOME_CUT_VAR, `${next}px`);
-        }
-        catch { /* Home keeps its place. */ }
-    }
-    // 3.3.13 (item 23): Steam's pages Core has no rule for get the base look (coreChromeState.ts, needsFallback): on the
-    // full-screen documents (Big Picture's window, a game's overlay), the page's large opaque layers are marked and the
-    // stylesheet paints them black. Leaving such a page removes every mark.
-    function fallbackLook(doc, route, screenWidth) {
-        try {
-            const path = String(read$2(() => deps.route?.()) ?? "");
-            const on = !!route && needsFallback(path);
-            const root = doc.documentElement;
-            if (!on) {
-                if (root.hasAttribute(CORE_FALLBACK_ATTRIBUTE)) {
-                    root.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
-                    for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`)))
-                        element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
-                }
-                return;
-            }
-            const width = Number(doc.defaultView?.innerWidth) || 0;
-            if (!screenWidth || width < screenWidth * 0.9)
-                return;
-            if (root.getAttribute(CORE_FALLBACK_ATTRIBUTE) !== "1") {
-                root.setAttribute(CORE_FALLBACK_ATTRIBUTE, "1");
-                coreNote("fallback-page", `[Core] Steam page with Core's base look only: ${routeName(path)}`);
-            }
-            const view = doc.defaultView;
-            for (const page of Array.from(doc.querySelectorAll("[data-react-nav-root]")).slice(0, 2))
-                clearOpaqueLayers(page, view, { share: 0.08, limit: 400, depth: 9, attribute: FALLBACK_LAYER_ATTRIBUTE });
-        }
-        catch { /* Steam's look stays. */ }
-    }
-    // 3.3.13 (item 21): the panels' wrappers that span the window (a game's overlay) are marked and left as Steam draws them.
-    function markWide(doc, dom, width) {
-        if (!dom.panelWrappers)
-            return;
-        try {
-            for (const element of Array.from(doc.querySelectorAll(dom.panelWrappers)).slice(0, 8)) {
-                const wide = isWideWrapper(element.getBoundingClientRect().width, width);
-                if (wide && element.getAttribute(CORE_WIDE_ATTRIBUTE) !== "1")
-                    element.setAttribute(CORE_WIDE_ATTRIBUTE, "1");
-                else if (!wide && element.hasAttribute(CORE_WIDE_ATTRIBUTE))
-                    element.removeAttribute(CORE_WIDE_ATTRIBUTE);
-            }
-        }
-        catch { /* Left as it is. */ }
-    }
-    // 3.3.13: data-core-side-open while the Steam menu or Quick Access is open, on every Steam document (the footer's
-    // hints hide under the full-height panels). Every 150 ms; nothing is written unless it changed.
-    let sideOpen = "";
-    function watchSideMenu() {
-        if (disposed || !deps.setting.get())
-            return;
-        const raw = read$2(() => deps.sideMenu?.());
-        const now = sideMenuName(raw);
-        // 3.3.15 (Home review F2): what Steam's MenuStore said last, for the snapshot (diagnostics.sideMenu), so a snapshot
-        // with a panel open and the hints showing (172316: the Steam menu open, hints visible) says what the store held.
-        diagnostics.sideMenu = { store: raw === undefined || raw === null ? "none" : String(raw).slice(0, 12), open: now };
-        if (now === sideOpen)
-            return;
-        sideOpen = now;
-        let docs = [];
-        try {
-            docs = deps.documents();
-        }
-        catch {
-            docs = [];
-        }
-        for (const doc of docs) {
-            try {
-                syncSideOpen(doc.documentElement, now);
-            }
-            catch { /* Next document. */ }
-        }
-    }
-    function sync() {
-        if (disposed)
-            return;
-        if (!deps.setting.get()) {
-            teardown();
-            return;
-        }
-        const current = stylesheet();
-        if (!current || !current.css)
-            return;
-        field ?? (field = sharedStarfield());
-        let docs = [];
-        try {
-            docs = deps.documents().filter(doc => !!doc?.head && !!doc.documentElement);
-        }
-        catch {
-            docs = [];
-        }
-        for (const [doc, style] of styles)
-            if (!docs.includes(doc)) {
-                try {
-                    style.remove();
-                }
-                catch { }
-                styles.delete(doc);
-            }
-        sweep(docs);
-        let screenWidth = 0;
-        for (const doc of docs) {
-            try {
-                screenWidth = Math.max(screenWidth, Number(doc.defaultView?.innerWidth) || 0);
-            }
-            catch { }
-        }
-        for (const [doc, observer] of observers)
-            if (!docs.includes(doc)) {
-                try {
-                    observer.disconnect();
-                }
-                catch { }
-                observers.delete(doc);
-            }
-        for (const [doc, handler] of focusWatch)
-            if (!docs.includes(doc)) {
-                try {
-                    doc.removeEventListener("focusin", handler, true);
-                }
-                catch { }
-                focusWatch.delete(doc);
-            }
-        for (const [doc, watch] of scrollWatch)
-            if (!docs.includes(doc)) {
-                try {
-                    doc.removeEventListener("scroll", watch.handler, true);
-                }
-                catch { }
-                scrollWatch.delete(doc);
-            }
-        for (const [doc, stop] of railWatch)
-            if (!docs.includes(doc)) {
-                stop();
-                railWatch.delete(doc);
-            }
-        for (const [doc, stop] of wrapWatch)
-            if (!docs.includes(doc)) {
-                stop();
-                wrapWatch.delete(doc);
-            }
-        for (const [doc, stop] of homeWatch)
-            if (!docs.includes(doc)) {
-                try {
-                    stop();
-                }
-                catch { }
-                homeWatch.delete(doc);
-            }
-        for (const [doc, stop] of edgeWatch)
-            if (!docs.includes(doc)) {
-                try {
-                    stop();
-                }
-                catch { }
-                edgeWatch.delete(doc);
-            }
-        const guardSeen = [];
-        for (const doc of docs) {
-            try {
-                let style = styles.get(doc);
-                if (!style || !style.isConnected) {
-                    style = doc.getElementById(CORE_UI_STYLE_ID) ?? doc.createElement("style");
-                    style.id = CORE_UI_STYLE_ID;
-                    doc.head.appendChild(style);
-                    styles.set(doc, style);
-                }
-                if (style.textContent !== current.css)
-                    style.textContent = current.css;
-                // 3.3.15 (top bar variant A): Core's display face and --core-font-display (coreFonts.ts), once per document.
-                if (!doc.getElementById(CORE_FONTS_STYLE_ID)) {
-                    const fonts = doc.createElement("style");
-                    fonts.id = CORE_FONTS_STYLE_ID;
-                    fonts.textContent = coreFontsCss();
-                    doc.head.insertBefore(fonts, style);
-                }
-                // Last in <head>: a stylesheet CSS Loader (or anything else) adds later would otherwise win ties. Moved back
-                // only when a stylesheet actually follows it.
-                if (laterStylesheet(style)) {
-                    doc.head.appendChild(style);
-                    diagnostics.restyled++;
-                }
-                if (doc.documentElement.getAttribute(CORE_UI_ATTRIBUTE) !== "1")
-                    doc.documentElement.setAttribute(CORE_UI_ATTRIBUTE, "1");
-                // 3.3.13: Steam's route on every document (coreChromeState.ts), for Settings' rules and the snapshot.
-                let route = "";
-                try {
-                    route = routeHead(read$2(() => deps.route?.()));
-                    if (route) {
-                        if (doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) !== route)
-                            doc.documentElement.setAttribute(CORE_ROUTE_ATTRIBUTE, route);
-                    }
-                    else if (doc.documentElement.hasAttribute(CORE_ROUTE_ATTRIBUTE))
-                        doc.documentElement.removeAttribute(CORE_ROUTE_ATTRIBUTE);
-                    // 3.3.14: every document follows the side menu's state on each pass, so no window (one opened while a panel
-                    // was open, or missed by the 150 ms watch) keeps the footer's hints hidden after the panel closed.
-                    syncSideOpen(doc.documentElement, sideOpen);
-                    const main = isMainWindow(Number(doc.defaultView?.innerWidth) || 0, screenWidth);
-                    if (main !== doc.documentElement.hasAttribute(CORE_MAIN_WINDOW_ATTRIBUTE))
-                        doc.documentElement.toggleAttribute(CORE_MAIN_WINDOW_ATTRIBUTE, main);
-                    // 3.3.14 (item 8): Steam's Quick Access header exists only while a game runs (the same signal the top bar's
-                    // date uses to leave that header); there the weather reading leaves it too, and comes back with the game's end.
-                    const inGameHeader = IN_GAME_HEADER_TITLE.test(String(doc.title ?? ""));
-                    if (inGameHeader !== doc.documentElement.hasAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE))
-                        doc.documentElement.toggleAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE, inGameHeader);
-                    let gameRunning = false;
-                    try {
-                        gameRunning = deps.running();
-                    }
-                    catch {
-                        gameRunning = false;
-                    }
-                    if (gameRunning !== doc.documentElement.hasAttribute(CORE_GAME_RUNNING_ATTRIBUTE))
-                        doc.documentElement.toggleAttribute(CORE_GAME_RUNNING_ATTRIBUTE, gameRunning);
-                    // 3.3.15 (in-game I4, I5): a game's overlay document shows its own route (Guides, Achievements over the game).
-                    const overlayDoc = OVERLAY_TITLE.test(String(doc.title ?? ""));
-                    if (overlayDoc !== doc.documentElement.hasAttribute(CORE_OVERLAY_ATTRIBUTE))
-                        doc.documentElement.toggleAttribute(CORE_OVERLAY_ATTRIBUTE, overlayDoc);
-                    const page = routePage(overlayDoc ? read$2(() => String(doc.location?.pathname ?? "").replace(/^\/routes(?=\/)/, "")) : read$2(() => deps.route?.()));
-                    if (page) {
-                        if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== page)
-                            doc.documentElement.setAttribute(CORE_PAGE_ATTRIBUTE, page);
-                    }
-                    else if (doc.documentElement.hasAttribute(CORE_PAGE_ATTRIBUTE))
-                        doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
-                }
-                catch {
-                    route = "";
-                }
-                // 3.3.12: the full-height Steam menu and Quick Access only while their own switch is on.
-                const fullPanels = fullPanelsSetting.get();
-                const fullNow = doc.documentElement.getAttribute(CORE_FULL_PANELS_ATTRIBUTE) === "1";
-                if (fullPanels && !fullNow)
-                    doc.documentElement.setAttribute(CORE_FULL_PANELS_ATTRIBUTE, "1");
-                if (!fullPanels && fullNow)
-                    doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
-                attach(doc, current.hosts, screenWidth);
-                observe(doc);
-                watchGameView(doc, current.dom ?? {});
-                const dom = current.dom ?? {};
-                lastDom = dom;
-                relabelContextMenus(doc, dom.contextMenu);
-                // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
-                relabelQuickAccess(doc, dom.qamMenu);
-                // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
-                // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
-                try {
-                    const marked = hideSteamUpdaterRows(doc, dom.settingsPage, dom.field, route === "settings" ? "[data-react-nav-root]" : undefined);
-                    // 3.3.15 (Library review: 71 of 80 notes were the guard's): what each document found is gathered and noted once
-                    // per pass under one key, only when the whole changes (noteSettingsGuard).
-                    if (route === "settings") {
-                        const scan = lastUpdaterScan();
-                        guardSeen.push(`${scan.roots}/${scan.controls}/${marked}/${dom.settingsPage && doc.querySelector(dom.settingsPage) ? "map" : "route"}`);
-                    }
-                }
-                catch { /* Settings stays as Steam draws it. */ }
-                tagChrome(doc, dom);
-                watchScroll(doc, dom);
-                watchHomeScreens(doc, dom);
-                watchScrollEdges(doc);
-                alignHomeTabs(doc, dom);
-                markWide(doc, dom, screenWidth);
-                markLibrary(doc, dom, route);
-                markGamePage(doc, dom, route);
-                markMediaPage(doc, dom);
-                markQuickAccess(doc, dom);
-                // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
-                if (dom.toast) {
-                    try {
-                        for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4))
-                            hideUnsupportedNotice(card.parentElement ?? card, dom.toast);
-                    }
-                    catch { /* Shown as Steam draws it. */ }
-                }
-                markDownloadsIdle(doc, dom);
-                fallbackLook(doc, route, screenWidth);
-                watchQamRail(doc);
-                watchWrap(doc);
-                reserveLogo(doc, dom);
-                try {
-                    deps.decorate?.(doc, dom);
-                }
-                catch { /* The Library keeps Steam's look. */ }
-                placeOrb(doc, current.clock);
-                noteTopBar(doc, current.maps);
-            }
-            catch { /* A Steam popup may close while it is being styled. */ }
-        }
-        noteSettingsGuard(guardSeen);
-        try {
-            sizeQam(docs, current.dom ?? {});
-        }
-        catch { /* Quick Access keeps Steam's width. */ }
-        sweep(docs);
-        const counts = {};
-        for (const surface of surfaces.values())
-            counts[surface.host.id] = (counts[surface.host.id] ?? 0) + 1;
-        diagnostics.hosts = counts;
-        updateOrbs();
-        try {
-            deps.probe?.tick(docs);
-        }
-        catch { /* The snapshot is diagnostics only. */ }
-        if (!unpin && deps.pinPrompts && pinTries < 120) {
-            pinTries++;
-            try {
-                unpin = deps.pinPrompts();
-            }
-            catch {
-                unpin = undefined;
-            }
-            if (!unpin && pinTries === 120)
-                logOnce("prompts", "[Core UI] Steam's navigation source was not found; button hints follow Steam's own choice");
-        }
-        wake();
-    }
-    function teardown() {
-        if (loop !== undefined) {
-            try {
-                deps.frame.cancel(loop);
-            }
-            catch { }
-            loop = undefined;
-        }
-        if (unpin) {
-            try {
-                unpin();
-            }
-            catch { }
-            unpin = undefined;
-        }
-        pinTries = 0;
-        for (const orb of orbs) {
-            try {
-                orb.remove();
-            }
-            catch { }
-        }
-        orbs.clear();
-        last = undefined;
-        for (const surface of [...surfaces.values()])
-            release(surface);
-        for (const observer of observers.values()) {
-            try {
-                observer.disconnect();
-            }
-            catch { }
-        }
-        observers.clear();
-        for (const [doc, handler] of focusWatch) {
-            try {
-                doc.removeEventListener("focusin", handler, true);
-            }
-            catch { }
-        }
-        focusWatch.clear();
-        for (const [doc, watch] of scrollWatch) {
-            try {
-                doc.removeEventListener("scroll", watch.handler, true);
-            }
-            catch { }
-        }
-        scrollWatch.clear();
-        for (const stop of railWatch.values())
-            stop();
-        railWatch.clear();
-        for (const stop of wrapWatch.values())
-            stop();
-        wrapWatch.clear();
-        for (const stop of homeWatch.values()) {
-            try {
-                stop();
-            }
-            catch { }
-        }
-        homeWatch.clear();
-        for (const stop of edgeWatch.values()) {
-            try {
-                stop();
-            }
-            catch { }
-        }
-        edgeWatch.clear();
-        try {
-            fullHeight.releaseAll();
-        }
-        catch { }
-        for (const element of [...qamSized])
-            unsizeQam(element);
-        edits.restoreAll();
-        qamWidenTried = new WeakSet();
-        sideOpen = "";
-        for (const element of chromes) {
-            try {
-                element.removeAttribute(CORE_UI_CHROME_ATTRIBUTE);
-                element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE);
-            }
-            catch { }
-        }
-        for (const element of libraryScrollers) {
-            try {
-                element.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE);
-            }
-            catch { }
-        }
-        libraryScrollers.clear();
-        chromes.clear();
-        for (const [doc, style] of styles) {
-            try {
-                style.remove();
-            }
-            catch { }
-            try {
-                deps.undecorate?.(doc);
-            }
-            catch { }
-            try {
-                doc.documentElement.removeAttribute(CORE_UI_ATTRIBUTE);
-                doc.documentElement.removeAttribute(CORE_FULL_PANELS_ATTRIBUTE);
-                doc.documentElement.removeAttribute(CORE_ROUTE_ATTRIBUTE);
-                doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
-                doc.documentElement.removeAttribute(CORE_MAIN_WINDOW_ATTRIBUTE);
-                doc.documentElement.removeAttribute(CORE_IN_GAME_HEADER_ATTRIBUTE);
-                doc.documentElement.removeAttribute(CORE_GAME_RUNNING_ATTRIBUTE);
-                doc.documentElement.removeAttribute(CORE_OVERLAY_ATTRIBUTE);
-                try {
-                    doc.getElementById(CORE_FONTS_STYLE_ID)?.remove();
-                }
-                catch { }
-                doc.documentElement.removeAttribute(CORE_NET_OK_ATTRIBUTE);
-                doc.documentElement.removeAttribute(CORE_SIDE_OPEN_ATTRIBUTE);
-                doc.documentElement.removeAttribute(CORE_FALLBACK_ATTRIBUTE);
-                for (const element of Array.from(doc.querySelectorAll(`[${FALLBACK_LAYER_ATTRIBUTE}]`)))
-                    element.removeAttribute(FALLBACK_LAYER_ATTRIBUTE);
-                try {
-                    doc.documentElement.style?.removeProperty?.(CORE_HOME_CUT_VAR);
-                    doc.documentElement.style?.removeProperty?.(CORE_EDGE_VAR);
-                }
-                catch { /* No inline style. */ }
-                for (const attribute of [CORE_UI_HOST_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_UI_CHROME_ATTRIBUTE, CORE_UI_HEADER_ATTRIBUTE, CORE_STEAM_UPDATER_ATTRIBUTE, CORE_WIDE_ATTRIBUTE,
-                    CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE]) {
-                    for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`)))
-                        element.removeAttribute(attribute);
-                }
-            }
-            catch { }
-        }
-        styles.clear();
-        diagnostics.state = "off";
-        diagnostics.hosts = {};
-    }
-    const unsubscribe = deps.setting.subscribe(sync);
-    timer = deps.every.start(sync, 1000);
-    const sideTimer = deps.every.start(watchSideMenu, 150);
-    sync();
-    return {
-        sync,
-        frame: (time) => frame(time),
-        surfaces: () => [...surfaces.values()],
-        sheet: () => sheet,
-        diagnostics: () => diagnostics,
-        dispose() {
-            if (disposed)
-                return;
-            unsubscribe();
-            unsubscribeOrb();
-            try {
-                deps.every.stop(timer);
-            }
-            catch { }
-            try {
-                deps.every.stop(sideTimer);
-            }
-            catch { }
-            teardown();
-            disposed = true;
-        },
-    };
-}
-// Whether a stylesheet (a <style> or a stylesheet <link>) comes after `style` in its parent.
-function laterStylesheet(style) {
-    let next = style?.nextElementSibling;
-    while (next) {
-        const tag = String(next.tagName ?? "").toUpperCase();
-        if (tag === "STYLE" || (tag === "LINK" && /\bstylesheet\b/i.test(String(next.getAttribute?.("rel") ?? ""))))
-            return true;
-        next = next.nextElementSibling;
-    }
-    return false;
-}
-// Steam's UI documents: the Big Picture window, every Steam UI window and their popups (the Steam menu and
-// Quick Access are popups on some clients). 3.3.9 (TV snapshot: Quick Access and the Steam menu unstyled): on the
-// current client they are BrowserViews, separate windows titled QuickAccess_uid* and MainMenu_uid* that no window store
-// lists; `popups` answers those for each document found (popupDocuments below), so every popup gets the stylesheet,
-// the Starfield and the full-height logic like the main window.
-function steamUiDocuments(host, router, popups) {
-    const documents = new Set(), windows = [];
-    const values = (value) => {
-        try {
-            return value?.values ? Array.from(value.values()) : Array.isArray(value) ? value : value && typeof value === "object" ? Object.values(value) : [];
-        }
-        catch {
-            return [];
-        }
-    };
-    const add = (value) => {
-        try {
-            if (value?.document && !value.closed && !windows.includes(value) && windows.length < 32) {
-                windows.push(value);
-                documents.add(value.document);
-            }
-        }
-        catch { }
-    };
-    const addWindow = (value) => { for (const item of [value, value?.window, value?.m_Window, value?.m_BrowserWindow, value?.BrowserWindow])
-        add(item); };
-    add(host);
-    for (const store of [host?.SteamUIStore?.WindowStore, router?.WindowStore]) {
-        for (const item of [store?.GamepadUIMainWindowInstance, ...values(store?.SteamUIWindows)])
-            addWindow(item);
-    }
-    for (let i = 0; i < windows.length; i++) {
-        try {
-            for (const popup of values(windows[i].g_PopupManager?.m_mapPopups))
-                addWindow(popup);
-        }
-        catch { }
-    }
-    if (popups) {
-        for (const main of [...documents]) {
-            let found = [];
-            try {
-                found = popups(main) ?? [];
-            }
-            catch {
-                found = [];
-            }
-            for (const doc of found.slice(0, 16)) {
-                try {
-                    if (doc?.head && doc.documentElement && documents.size < 48)
-                        documents.add(doc);
-                }
-                catch { }
-            }
-        }
-    }
-    return [...documents];
-}
-// BrowserView popups, re-discovered every POPUP_RESCAN_MS: Steam creates them lazily and can recreate them, and the
-// owner cache only notices a closed one, never a new one.
-const POPUP_RESCAN_MS = 3000;
-function popupDocuments(now = () => Date.now(), find = browserViewDocuments, invalidate = invalidateOnboardingBrowserViewOwners) {
-    const scanned = new WeakMap();
-    return (main) => {
-        const at = now(), last = scanned.get(main);
-        if (last === undefined || at - last >= POPUP_RESCAN_MS) {
-            try {
-                invalidate(main);
-            }
-            catch { }
-            scanned.set(main, at);
-        }
-        try {
-            return find(main);
-        }
-        catch {
-            return [];
-        }
-    };
-}
-// One animation frame in `view` (the window being drawn), with a timer backstop: a window Steam has stopped
-// compositing never answers requestAnimationFrame, and the stars must not freeze because of it. The time passed on
-// is always the main window's clock, so frames from different windows share one timeline.
-function frameIn(host, view, callback, fps = STARFIELD_FPS) {
-    const target = view && typeof view.requestAnimationFrame === "function" ? view : host;
-    const now = () => (typeof host?.performance?.now === "function" ? host.performance.now() : Date.now());
-    let done = false, id, timer;
-    const fire = () => { if (done)
-        return; done = true; try {
-        host.clearTimeout?.(timer);
-    }
-    catch { } try {
-        if (id !== undefined)
-            target.cancelAnimationFrame?.(id);
-    }
-    catch { } callback(now()); };
-    try {
-        if (typeof target?.requestAnimationFrame === "function")
-            id = target.requestAnimationFrame(fire);
-    }
-    catch {
-        id = undefined;
-    }
-    timer = host.setTimeout(fire, id === undefined ? 1000 / fps : 250);
-    return { cancel() { done = true; try {
-            host.clearTimeout?.(timer);
-        }
-        catch { } try {
-            if (id !== undefined)
-                target.cancelAnimationFrame?.(id);
-        }
-        catch { } } };
-}
-function installCoreUi(options) {
-    const host = window;
-    const runtime = createCoreUi({
-        ui: options.ui,
-        documents: (() => { const popups = popupDocuments(); return () => steamUiDocuments(host, options.ui?.Router, popups); })(),
-        setting: options.setting ?? coreUiSetting,
-        mark: options.mark,
-        wordmark: options.wordmark,
-        decorate: options.decorate,
-        undecorate: options.undecorate,
-        probe: options.probe,
-        running: () => {
-            const id = Number(host.SteamUIStore?.MainRunningAppID ?? options.ui?.Router?.MainRunningAppID ?? 0);
-            return Number.isFinite(id) && id > 0;
-        },
-        frame: { request: (callback, view) => frameIn(host, view, callback), cancel: handle => handle?.cancel?.() },
-        every: { start: (callback, ms) => host.setInterval(callback, ms), stop: handle => host.clearInterval(handle) },
-        now: () => (typeof performance !== "undefined" ? performance.now() : Date.now()),
-        log: message => console.info(message),
-        orb: options.orb,
-        pinPrompts: () => pinControllerPrompts(host, promptsMemory(storage()), message => console.info(message)),
-        route: () => String(host.location?.pathname ?? ""),
-        sideMenu: () => {
-            const running = Number(host.SteamUIStore?.MainRunningAppID ?? options.ui?.Router?.MainRunningAppID ?? 0) > 0;
-            return jarvisMenuStore(host.SteamUIStore?.WindowStore ?? options.ui?.Router?.WindowStore, running ? 1 : 0)?.GetOpenSideMenu?.();
-        },
-    });
-    try {
-        host[Symbol.for("core.ui.diagnostics")] = runtime.diagnostics;
-    }
-    catch { /* Diagnostics are optional. */ }
-    // 3.3.12: Core's resolved class maps for cooperating plugins (Forge reads them for screen two): each key holds every
-    // duplicate module's class, "|"-separated (mergeMaps). A function, so a reader always gets the current build's maps.
-    try {
-        host[CORE_UI_CLASS_MAPS_KEY] = () => publicClassMaps(runtime.sheet()?.maps);
-    }
-    catch { /* Optional. */ }
-    try {
-        options.onRuntime?.(runtime);
-    }
-    catch { /* Diagnostics are optional. */ }
-    return () => { try {
-        delete host[CORE_UI_CLASS_MAPS_KEY];
-    }
-    catch { /* Gone. */ } runtime.dispose(); };
-}
-// 3.3.12: window[Symbol.for("core.ui.classMaps")]: a copy of the maps Core found (map name -> key -> classes), or undefined
-// before Core found any. A copy, so a reader cannot change Core's own.
-const CORE_UI_CLASS_MAPS_KEY = Symbol.for("core.ui.classMaps");
-function publicClassMaps(maps) {
-    if (!maps || typeof maps !== "object")
-        return undefined;
-    const out = {};
-    for (const [name, map] of Object.entries(maps))
-        if (map && typeof map === "object")
-            out[name] = { ...map };
-    return Object.keys(out).length ? out : undefined;
-}
-
 const { Focusable: Focusable$1, Navigation: Navigation$1 } = CompatUI;
 const host = () => window;
 // 3.3.15 (N2, TV 000455 / 000505): no game count under the name (Vonn's choice, as the Library's tabs); the bottom row
@@ -75202,93 +76616,6 @@ function CoreCollectionPage(props) {
     return SP_JSX.jsxs("div", { className: "core-collection", "data-core-collection": id, children: [SP_JSX.jsx("style", { children: css }), SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("div", { className: "core-collection-scroll", children: [SP_JSX.jsx("div", { className: "core-collection-head", children: data?.name || id }), games.length
                         ? SP_JSX.jsx(Focusable$1, { className: "core-collection-grid", "flow-children": "grid", children: games.map((game, index) => SP_JSX.jsx(Tile, { appid: game.appid, name: game.name, autoFocus: index === 0 }, game.appid)) })
                         : SP_JSX.jsx("div", { className: "core-collection-empty", children: "\u2014" })] }), SP_JSX.jsx("div", { className: "core-collection-fade", "aria-hidden": "true" })] });
-}
-
-// Eternal Core 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again.
-//
-// TV (3.3.12, the Michael Jackson: The Experience ROM page): the play bar's controller icon opens Steam's configurator
-// (route /app/<id>/controllerconfigurator/...); after editing and backing out, no element had the gamepad focus, and only
-// moving the mouse brought the cursor back. Moving the mouse makes Steam set its navigation source again, which Core's
-// controller-prompt pin (coreInputPrompts.ts) turns back into the controller: the focus itself was intact, but Steam
-// had not handed the controller back to Big Picture. Steam pairs the configurator with SteamClient.Input
-// .ForceConfiguratorFocus(true) and its deactivation can lose the matching false (steamConfiguratorReturn.ts covers that
-// only after a game exits); with no game running nothing released it.
-//
-// So, when the route leaves the configurator and no game runs (a running game's configurator is the overlay's, handled
-// by Steam and steamConfiguratorReturn.ts), Core: releases the configurator focus (ForceConfiguratorFocus(false), Steam's
-// own deactivation call), focuses Big Picture's window, and sets the navigation source to the last controller (the same
-// value Core's prompt pin uses), then notes it (coreNotes.ts: "[Core] back from the controller configurator: ..."). It
-// runs once per return; the route is read every 400 ms, and nothing is done while it does not change.
-const CONFIGURATOR_ROUTE = /\/controller-?configurator(\/|$)/i;
-// Whether leaving `previous` for `next` is a return from Steam's configurator Core should finish.
-function configuratorReturned(previous, next, gameRunning) {
-    return !gameRunning && CONFIGURATOR_ROUTE.test(String(previous ?? "")) && !CONFIGURATOR_ROUTE.test(String(next ?? ""));
-}
-function read$1(run) { try {
-    return run();
-}
-catch {
-    return undefined;
-} }
-function mainPath(host) {
-    const main = read$1(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
-    return String(read$1(() => main?.m_history?.location?.pathname) ?? read$1(() => main?.BrowserWindow?.location?.pathname) ?? "");
-}
-// The steps of a return, each guarded; answers which ones ran (for the note and the tests).
-function finishConfiguratorReturn(host) {
-    const done = [];
-    const input = read$1(() => host?.SteamClient?.Input);
-    if (typeof input?.ForceConfiguratorFocus === "function") {
-        try {
-            input.ForceConfiguratorFocus(false);
-            done.push("configurator focus released");
-        }
-        catch { /* Steam's own. */ }
-    }
-    const main = read$1(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
-    const view = read$1(() => main?.BrowserWindow ?? main?.m_BrowserWindow);
-    if (typeof view?.focus === "function") {
-        try {
-            view.focus();
-            done.push("Big Picture focused");
-        }
-        catch { /* Not focusable. */ }
-    }
-    const controller = read$1(() => host?.GamepadNavTree?.m_context?.m_controller ?? host?.FocusNavController);
-    const source = read$1(() => controller?.m_navigationSource);
-    const value = read$1(() => source?.m_currentValue);
-    if (value && typeof source?.Set === "function" && Number.isInteger(value.nActiveGamepadIndex) && value.nActiveGamepadIndex < 0
-        && Number.isInteger(value.nLastActiveGamepadIndex) && value.nLastActiveGamepadIndex >= 0) {
-        // A keyboard or mouse source: Core's prompt pin (when installed) turns it into the last controller's.
-        try {
-            source.Set({ ...value });
-            done.push("navigation source set again");
-        }
-        catch { /* Next input does it. */ }
-    }
-    return done;
-}
-function installConfiguratorReturn(host, note, every = 400) {
-    let previous = mainPath(host);
-    const timer = host.setInterval(() => {
-        const next = mainPath(host);
-        if (next === previous)
-            return;
-        const running = Number(read$1(() => host?.SteamUIStore?.MainRunningAppID) ?? 0) > 0;
-        const returned = configuratorReturned(previous, next, running);
-        previous = next;
-        if (!returned)
-            return;
-        // After Steam's own route change has settled.
-        host.setTimeout(() => {
-            const done = finishConfiguratorReturn(host);
-            try {
-                note(`[Core] back from the controller configurator: ${done.length ? done.join(", ") : "nothing to do"}`);
-            }
-            catch { /* Diagnostics only. */ }
-        }, 250);
-    }, every);
-    return () => host.clearInterval(timer);
 }
 
 // Eternal Core 3.3.12 (second pass, the Notifications board): a toast never shows a raw error, only a short human line.
@@ -76800,7 +78127,8 @@ var index = definePlugin(() => {
             write: json => call("save_core_ui_snapshot", json),
             log: message => console.info(message),
         });
-        setCoreUiSnapshotControl({ saveNow: () => probe.saveNow(steamUiDocuments(window, CompatUI.Router)) });
+        setCoreUiSnapshotControl({ saveNow: () => probe.saveNow(steamUiDocuments(window, CompatUI.Router)),
+            captureNow: reason => probe.captureNow(steamUiDocuments(window, CompatUI.Router), reason) });
         const stopLook = installCoreUi({ ui: CompatUI, decorate: library.decorate, undecorate: library.undecorate, probe, onRuntime: value => { runtime = value; }, orb: {
                 state: () => {
                     const live = jarvisLive?.snapshot();
@@ -76827,6 +78155,8 @@ var index = definePlugin(() => {
     const stopStoreLibraryUi = installOptionalHook("Store game actions", () => installStoreLibrarySteamUi(() => currentLocale));
     // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
     const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
+    // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx).
+    const stopUiTourRecovery = installOptionalHook("UI Tour recovery", () => installUiTourRecovery(() => currentLocale));
     // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
     const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
     // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
@@ -77168,7 +78498,7 @@ var index = definePlugin(() => {
         icon: SP_JSX.jsx(PlayhubIcon, {}),
         onDismount() {
             const cleanups = [
-                stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary,
+                stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary, stopUiTourRecovery,
                 stopUpdateNotice,
                 stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery,
