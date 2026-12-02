@@ -267,8 +267,80 @@ class RunTests(unittest.TestCase):
     def test_version_from_health(self):
         health = {"rows": [{"id": "pc-disk", "details": {"drive": "C:"}}, {"id": "core-update", "details": {"current": "3.3.16", "latest": "3.3.17"}}]}
         self.assertEqual(tour.version_from_health(health), "3.3.16")
+        # 3.3.17 (the folder said 0.0.0): the agent's row as it really is, `data` with `latest` left out when null.
+        real = {"attention": 0, "rows": [{"id": "core-update", "level": "ok", "state": "current", "data": {"current": "3.3.17"}}]}
+        self.assertEqual(tour.version_from_health(real), "3.3.17")
+        self.assertEqual(tour.version_from_health({"rows": [{"id": "pc-disk", "data": {"current": "3.3.17"}}]}), None)
+
+    def test_version_from_agent(self):
+        self.assertEqual(tour.version_from_agent({"ok": True, "version": "3.3.17"}), "3.3.17")
+        self.assertEqual(tour.version_from_agent({"ok": True, "version": "3.3.17+abc"}), "3.3.17")
+        for bad in ({}, {"ok": False, "version": "3.3.17"}, {"ok": True, "version": "../x"}, {"ok": True}, None, "3.3.17"):
+            self.assertIsNone(tour.version_from_agent(bad), bad)
         self.assertIsNone(tour.version_from_health({"rows": []}))
         self.assertIsNone(tour.version_from_health({"current": "../x", "latest": None}))
+
+
+class ReloadRecoveryTests(unittest.TestCase):
+    """A run Steam's interface reloaded on: progress.json says which step, recover() closes the run with that page
+    Failed and index.json written, resume() reopens it after that step."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.diag = os.path.join(self.temp.name, "diagnostics")
+        self.run = tour.start_run(self.diag, "3.3.17", STAMP)
+        self.state = tour.new_progress("3.3.17", "2026-12-02T12:50:50")
+        for index, key in enumerate(("home", "home-favorites", "home-achievements"), start=1):
+            tour.begin_step(self.state, index, key, key.title())
+            entry = tour.save_page(self.diag, self.run, index, key, key.title(), "/library/home", json.dumps(snapshot()))
+            entry["thumb"] = thumb()
+            self.state["pages"].append(entry)
+        tour.begin_step(self.state, 4, "home-club", "Club")
+        tour.write_progress(self.diag, self.run, self.state)
+
+    def test_recover_marks_the_step_failed_and_writes_the_index(self):
+        answer = tour.recover(self.diag, now=STAMP)
+        self.assertEqual({k: answer[k] for k in ("pending", "fresh", "run", "index", "key", "title", "pages")},
+                         {"pending": True, "fresh": True, "run": self.run, "index": 4, "key": "home-club", "title": "Club", "pages": 4})
+        index = tour.read_json(os.path.join(self.diag, self.run, "index.json"))
+        self.assertTrue(index["interrupted"])
+        self.assertEqual([p["status"] for p in index["pages"]], ["new", "new", "new", "failed"])
+        self.assertEqual(index["pages"][3]["failure"], tour.RELOADED)
+        # A second start: still pending (the System row offers it), but no second notification.
+        again = tour.recover(self.diag, now=STAMP)
+        self.assertEqual((again["pending"], again["fresh"]), (True, False))
+        self.assertEqual(len(tour.read_progress(self.diag, self.run)["pages"]), 4)
+
+    def test_resume_goes_on_after_that_step_and_finishing_clears_progress(self):
+        tour.recover(self.diag, now=STAMP)
+        reopened = tour.resume(self.diag, self.run)
+        self.assertEqual(reopened["after"], 4)
+        self.assertEqual(reopened["keys"], ["home", "home-favorites", "home-achievements", "home-club"])
+        self.assertIsNone(tour.resume(self.diag, self.run), "a running run is not resumed twice")
+        state = reopened["state"]
+        entry = tour.save_page(self.diag, self.run, 5, "home-consoles", "Consoles", "/library/home", json.dumps(snapshot()))
+        state["pages"].append(entry)
+        summary = tour.finish_run(self.diag, self.run, "3.3.17", state["pages"], now=STAMP)
+        self.assertEqual([p["key"] for p in summary["pages"]], ["home", "home-favorites", "home-achievements", "home-club", "home-consoles"])
+        self.assertIsNone(tour.read_progress(self.diag, self.run))
+        self.assertIsNone(tour.recover(self.diag))
+
+    def test_a_finished_or_cancelled_run_has_nothing_to_recover(self):
+        tour.finish_run(self.diag, self.run, "3.3.17", self.state["pages"], cancelled=True, now=STAMP)
+        self.assertIsNone(tour.recover(self.diag))
+
+    def test_a_new_tour_closes_a_run_waiting_to_resume(self):
+        tour.recover(self.diag, now=STAMP)
+        self.assertEqual(tour.close_interrupted(self.diag), [self.run])
+        self.assertIsNone(tour.recover(self.diag))
+        self.assertTrue(os.path.isfile(os.path.join(self.diag, self.run, "index.json")))
+
+    def test_prune_removes_progress_with_its_run(self):
+        for i in range(1, 4):
+            tour.start_run(self.diag, "3.3.17", STAMP + i * 60)
+        tour.prune_tours(self.diag, 3)
+        self.assertFalse(os.path.exists(os.path.join(self.diag, self.run)))
 
 
 class BackendTests(unittest.TestCase):
@@ -298,6 +370,8 @@ class BackendTests(unittest.TestCase):
 
     def agent(self, new=True):
         def post(path, query, body=None, **kw):
+            if path == "/diagnostics/version":
+                return {"ok": True, "version": "3.3.17"} if new else {}
             self.calls.append(dict(query))
             if "folder" in query:
                 if not new:
@@ -313,7 +387,7 @@ class BackendTests(unittest.TestCase):
     def tour_once(self):
         start = asyncio.run(self.plugin.ui_tour_start())
         self.assertTrue(start["ok"], start)
-        self.assertTrue(start["run"].startswith("ui-tour-3.3.16-"))
+        self.assertRegex(start["run"], r"^ui-tour-3\.3\.1[67]-")
         page = asyncio.run(self.plugin.ui_tour_page(start["run"], 1, "home", "Home", "/library/home", json.dumps(snapshot())))
         self.assertTrue(page["ok"], page)
         return start["run"], page, asyncio.run(self.plugin.ui_tour_finish(start["run"], False))
@@ -344,6 +418,40 @@ class BackendTests(unittest.TestCase):
         self.assertTrue(page["ok"])
         self.assertIsNone(page["png"])
         self.assertEqual(page["screenshotError"], "screenshot: no agent")
+
+    def test_version_comes_from_the_agent_first(self):
+        self.agent(new=True)
+        self.plugin._agent_local = lambda *a, **kw: {}
+        self.assertTrue(asyncio.run(self.plugin.ui_tour_start())["run"].startswith("ui-tour-3.3.17-"))
+
+    def test_version_from_health_when_the_agent_is_older(self):
+        self.agent(new=False)
+        self.plugin._agent_local = lambda method, path, **kw: {"rows": [{"id": "core-update", "level": "ok", "data": {"current": "3.3.16"}}]}
+        self.assertTrue(asyncio.run(self.plugin.ui_tour_start())["run"].startswith("ui-tour-3.3.16-"))
+
+    def test_a_reload_mid_tour_is_recovered_and_resumed(self):
+        self.agent(new=True)
+        start = asyncio.run(self.plugin.ui_tour_start())
+        run = start["run"]
+        asyncio.run(self.plugin.ui_tour_step(run, 1, "home", "Home"))
+        asyncio.run(self.plugin.ui_tour_page(run, 1, "home", "Home", "/library/home", json.dumps(snapshot())))
+        asyncio.run(self.plugin.ui_tour_step(run, 2, "home-club", "Club"))
+        # Steam's interface reloads: a fresh frontend asks at its start (the backend may even be a new process).
+        fresh = self.module.Plugin.__new__(self.module.Plugin)
+        fresh._agent_local = self.plugin._agent_local
+        fresh._native_session_post = self.plugin._native_session_post
+        answer = asyncio.run(fresh.ui_tour_recover())
+        self.assertEqual((answer["pending"], answer["fresh"], answer["run"], answer["key"], answer["index"]), (True, True, run, "home-club", 2))
+        index = tour.read_json(str(self.diag / run / "index.json"))
+        self.assertEqual([p["status"] for p in index["pages"]], ["new", "failed"])
+        resumed = asyncio.run(fresh.ui_tour_resume(run))
+        self.assertEqual((resumed["ok"], resumed["after"], resumed["keys"]), (True, 2, ["home", "home-club"]))
+        asyncio.run(fresh.ui_tour_step(run, 3, "home-consoles", "Consoles"))
+        asyncio.run(fresh.ui_tour_page(run, 3, "home-consoles", "Consoles", "/library/home", json.dumps(snapshot())))
+        summary = asyncio.run(fresh.ui_tour_finish(run, False))
+        self.assertEqual([p["key"] for p in summary["pages"]], ["home", "home-club", "home-consoles"])
+        self.assertEqual(asyncio.run(fresh.ui_tour_recover()), {"pending": False})
+        self.assertEqual(asyncio.run(fresh.ui_tour_resume(run))["error"], "not_resumable")
 
     def test_pages_need_a_started_run_and_good_names(self):
         self.agent()

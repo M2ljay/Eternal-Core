@@ -91,6 +91,7 @@ import { setAchievementProgressSource } from "./CoreAchievementsTab";
 import { setGameMenuDocuments, setGameMenuWords } from "./coreGameMenu";
 import { coreHomeCopy } from "./coreHomeLocale";
 import { CoreRailIcon, CoreUiSection, DigitalStoresEntry } from "./CoreUiSection";
+import { installUiTourRecovery } from "./CoreUiTourPanel";
 import { createJarvisRuntime, type ListenMode } from "./jarvisRuntime";
 import { installJarvisCombos, type ComboKind } from "./jarvisCombos";
 import { installMenuInput, menuInputSetting } from "./coreMenuInput";
@@ -1280,6 +1281,8 @@ export default definePlugin(() => {
   const stopStoreLibraryUi = installOptionalHook("Store game actions", () => installStoreLibrarySteamUi(() => currentLocale));
   // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
   const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
+  // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx).
+  const stopUiTourRecovery = installOptionalHook("UI Tour recovery", () => installUiTourRecovery(() => currentLocale));
   // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
   const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
   // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
@@ -1583,7 +1586,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
-        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary,
+        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary, stopUiTourRecovery,
         stopUpdateNotice,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,

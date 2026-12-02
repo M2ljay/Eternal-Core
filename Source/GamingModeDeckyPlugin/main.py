@@ -2085,15 +2085,87 @@ class Plugin(QuickSettingsPlugin):
         path = _core_ui_snapshot_path()
         return os.path.dirname(path) if path else ""
 
+    def _ui_tour_version(self):
+        """Core's version (EternalRelease.Version): the agent's own answer first (POST /diagnostics/version), then its
+        Health answer's core-update row (3.3.17's only source: the row carries it under `data`, which the first parser
+        missed, so every folder said 0.0.0), else 0.0.0."""
+        tour = self._ui_tour_module()
+        version = tour.version_from_agent(self._native_session_post("/diagnostics/version", {}, None, timeout=4, maximum=4096))
+        if version:
+            return version
+        return tour.version_from_health(self._agent_local("GET", "/health", timeout=10, maximum=1048576)) or "0.0.0"
+
     def _ui_tour_start_sync(self):
         tour = self._ui_tour_module()
         diagnostics = self._ui_tour_diagnostics()
         if not diagnostics:
             return {"ok": False, "error": "no_appdata"}
-        version = tour.version_from_health(self._agent_local("GET", "/health", timeout=8, maximum=131072)) or "0.0.0"
+        tour.close_interrupted(diagnostics)
+        version = self._ui_tour_version()
         run = tour.start_run(diagnostics, version)
-        self._ui_tour_runs = {run: {"version": version, "pages": [], "started": time.strftime("%Y-%m-%dT%H:%M:%S")}}
+        started = time.strftime("%Y-%m-%dT%H:%M:%S")
+        state = tour.new_progress(version, started)
+        tour.write_progress(diagnostics, run, state)
+        self._ui_tour_runs = {run: {"version": version, "pages": state["pages"], "started": started, "progress": state}}
         return {"ok": True, "run": run, "version": version, "folder": os.path.join(diagnostics, run)}
+
+    # Before each step the frontend records it (number, key, title) in the run's progress.json, so a reload of Steam's
+    # interface on that step is found at the next start (ui_tour_recover).
+    def _ui_tour_step_sync(self, run, index, key, title):
+        tour = self._ui_tour_module()
+        state = (getattr(self, "_ui_tour_runs", None) or {}).get(run)
+        diagnostics = self._ui_tour_diagnostics()
+        if state is None or not diagnostics:
+            return {"ok": False, "error": "no_run"}
+        tour.begin_step(state["progress"], index, key, title)
+        tour.write_progress(diagnostics, run, state["progress"])
+        return {"ok": True}
+
+    async def ui_tour_step(self, run, index, key="", title=""):
+        try:
+            return await asyncio.to_thread(self._ui_tour_step_sync, str(run or ""), int(index), str(key or ""), str(title or ""))
+        except Exception:
+            logging.exception("UI Tour step not recorded")
+            return {"ok": False, "error": "failed"}
+
+    async def ui_tour_recover(self):
+        # At Core's start: a run left "running" (Steam's interface reloaded during it) is closed and offered to resume.
+        try:
+            tour = self._ui_tour_module()
+            diagnostics = self._ui_tour_diagnostics()
+            if not diagnostics:
+                return {"pending": False}
+            answer = await asyncio.to_thread(tour.recover, diagnostics)
+            if not answer:
+                return {"pending": False}
+            if answer.get("fresh"):
+                self._ui_tour_runs = {}
+                logging.warning("UI Tour %s: Steam's interface reloaded on step %s (%s); index written, resume offered", answer.get("run"), answer.get("index"), answer.get("key"))
+            return answer
+        except Exception:
+            logging.exception("UI Tour recovery failed")
+            return {"pending": False}
+
+    def _ui_tour_resume_sync(self, run):
+        tour = self._ui_tour_module()
+        diagnostics = self._ui_tour_diagnostics()
+        if not diagnostics or not tour.TOUR_FOLDER.match(run):
+            return {"ok": False, "error": "bad_run"}
+        reopened = tour.resume(diagnostics, run)
+        if not reopened:
+            return {"ok": False, "error": "not_resumable"}
+        state = reopened["state"]
+        self._ui_tour_runs = {run: {"version": state.get("version") or "0.0.0", "pages": state["pages"], "started": state.get("started"), "progress": state}}
+        return {"ok": True, "run": run, "version": state.get("version"), "folder": os.path.join(diagnostics, run), "after": reopened["after"], "keys": reopened["keys"]}
+
+    async def ui_tour_resume(self, run):
+        try:
+            answer = await asyncio.to_thread(self._ui_tour_resume_sync, str(run or ""))
+            logging.info("UI Tour resumed: %s after step %s", run, answer.get("after") if answer.get("ok") else answer.get("error"))
+            return answer
+        except Exception:
+            logging.exception("UI Tour could not resume")
+            return {"ok": False, "error": "failed"}
 
     async def ui_tour_start(self):
         try:
@@ -2137,6 +2209,8 @@ class Plugin(QuickSettingsPlugin):
         entry["png"], entry["thumb"] = png, thumb
         entry["screenshotError"] = problem
         state["pages"].append(entry)
+        if state.get("progress") is not None:
+            tour.write_progress(diagnostics, run, state["progress"])
         return {"ok": True, "key": key, "json": entry.get("json"), "png": png, "screenshotError": problem, "failure": entry.get("failure")}
 
     async def ui_tour_page(self, run, index, key, title="", route="", snapshot="", failure=None):

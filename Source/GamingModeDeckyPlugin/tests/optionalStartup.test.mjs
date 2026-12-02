@@ -79,6 +79,8 @@ function fixture(failing, runtime = {}) {
     './gameExit':{installGameExitWatch:install('game exit watch')},
     './ControlsSection':{ControlsSection:noop},
     './coreUi':{installCoreUi:install('core ui'),popupDocuments:()=>()=>[],steamUiDocuments:()=>[]},
+    // UI Tour (3.3.18): the check for a tour Steam's interface reloaded on is an optional integration like the others.
+    './CoreUiTourPanel':{installUiTourRecovery:getLocale=>{assert.equal(typeof getLocale,'function');return install('ui tour recovery')();}},
     // 3.3.12 (second pass): Core's parts of the game view are an optional integration like the others.
     './coreGamePage':{installCoreGamePage:install('game view')},
     // Core UI 3.3.3: the Library icons, plugin logos and Core Home's icons are set up inside the same hook.
@@ -114,8 +116,8 @@ function fixture(failing, runtime = {}) {
   vm.runInNewContext(compiled,{exports:{},require:name=>modules[name]??{}, window,document:{documentElement:{lang:'en'}},navigator:{language:'en'},console:{warn:(...items)=>warnings.push(items),log:noop,debug:noop},Promise,Set,performance,Date:{now:runtime.now??Date.now}});
   return {factory,calls,disposed,warnings,tick:()=>tick()};
 }
-const integrations = ['menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch','configurator return','avatar ring'];
-for (const name of ['menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','haptics','virtual controller name','power menu','game exit watch','configurator return','avatar ring']) {
+const integrations = ['ui tour recovery','menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch','configurator return','avatar ring'];
+for (const name of ['ui tour recovery','menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','haptics','virtual controller name','power menu','game exit watch','configurator return','avatar ring']) {
   test(`Unavailable ${name} hook does not prevent the real plugin and QAM from loading`, async () => {
     const f = fixture(name);
     const plugin = f.factory();

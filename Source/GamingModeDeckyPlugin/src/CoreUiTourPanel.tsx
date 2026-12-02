@@ -7,9 +7,9 @@ import { steamUiDocuments, CORE_UI_CLASS_MAPS_KEY } from "./coreUi";
 import { targetSelectors, type CoreUiMaps } from "./coreUiStyles";
 import { mainPath } from "./coreConfiguratorReturn";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
-import { availableHomeTabs, FAVORITES_ID, ACHIEVEMENTS_ID } from "./coreHomeTabs";
+import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID } from "./coreHomeTabs";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
-import { runTour, type TabInfo, type TourDeps, type TourSummary, type PageStatus } from "./coreUiTour";
+import { runTour, tabModelFromProps, tabListFromProps, type TourTabModel, type TourDeps, type TourSummary, type PageStatus } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
 // - UiTourRow: Quick Access > Core > System > Run UI Tour.
@@ -25,12 +25,54 @@ let running = false;
 
 export function UiTourRow({ locale }: { locale: string }) {
   const text = coreUiTourCopy(locale);
+  const pending = React.useSyncExternalStore(subscribePending, () => pendingTour, () => pendingTour);
   if (!coreUiSnapshotControl.available()) return null;
   return (
-    <PanelSectionRow>
-      <ButtonItem bottomSeparator="none" layout="below" description={text.runHint} onClick={() => void startUiTour(locale)}>{text.run}</ButtonItem>
-    </PanelSectionRow>
+    <>
+      {pending ? <PanelSectionRow>
+        <ButtonItem bottomSeparator="none" layout="below" description={fill(text.reloaded, { title: pending.title || pending.key })} onClick={() => void resumeUiTour(locale)}>{text.resume}</ButtonItem>
+      </PanelSectionRow> : null}
+      <PanelSectionRow>
+        <ButtonItem bottomSeparator="none" layout="below" description={text.runHint} onClick={() => void startUiTour(locale)}>{text.run}</ButtonItem>
+      </PanelSectionRow>
+    </>
   );
+}
+
+// Quick Access > Core > Look through Core's own section state (ControlCenter.tsx hands it over; no import cycle).
+let lookSection: { open: () => boolean; set: (open: boolean) => void } | undefined;
+export function setUiTourLookSection(control: typeof lookSection) { lookSection = control; }
+
+// ---- A tour Steam's interface reloaded on (ui_tour_recover, at Core's start) ----
+
+export type PendingTour = { run: string; index: number; key: string; title: string; pages: number };
+let pendingTour: PendingTour | undefined;
+const pendingListeners = new Set<() => void>();
+function subscribePending(listener: () => void) { pendingListeners.add(listener); return () => { pendingListeners.delete(listener); }; }
+function setPending(next: PendingTour | undefined) { pendingTour = next; for (const listener of [...pendingListeners]) { try { listener(); } catch { /* Gone. */ } } }
+
+// At Core's start (after Steam's interface has settled): a tour that was running when the interface went away is closed
+// by the backend (that step Failed, index.json written); one notification offers to resume after that page.
+export const RECOVERY_DELAY_MS = 8000;
+export function installUiTourRecovery(getLocale: () => string): () => void {
+  let alive = true;
+  const timer = window.setTimeout(async () => {
+    const answer = await call<[], any>("ui_tour_recover").catch(() => undefined);
+    if (!alive || !answer?.pending || typeof answer.run !== "string") return;
+    const pending: PendingTour = { run: answer.run, index: Number(answer.index) || 0, key: String(answer.key ?? ""), title: String(answer.title ?? ""), pages: Number(answer.pages) || 0 };
+    setPending(pending);
+    if (!answer.fresh) return;
+    const text = coreUiTourCopy(getLocale());
+    toaster?.toast?.({ title: "Core", body: `${fill(text.reloaded, { title: pending.title || pending.key })} ${text.resume}`,
+      onClick: () => void resumeUiTour(getLocale()) });
+  }, RECOVERY_DELAY_MS);
+  return () => { alive = false; window.clearTimeout(timer); };
+}
+export async function resumeUiTour(locale: string) {
+  const pending = pendingTour;
+  if (!pending || running) return undefined;
+  setPending(undefined);
+  return startUiTour(locale, pending.run);
 }
 
 // ---- Steam ----
@@ -53,39 +95,36 @@ function first(list: string[], within?: any[]): any {
   }
   return undefined;
 }
-function label(element: any): string {
+// The props of an element's React fiber and its ancestors (nearest first): where Steam's tabbed page keeps its tabs.
+function fiberChain(element: any, limit = 40): any[] {
+  const out: any[] = [];
   try {
-    const text = element.getAttribute?.("aria-label") || element.getAttribute?.("title") || element.textContent || "";
-    return String(text).replace(/\s+/g, " ").trim().slice(0, 40);
-  } catch { return ""; }
+    const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+    let fiber = key ? element[key] : undefined;
+    for (let depth = 0; fiber && depth < limit; depth++, fiber = fiber.return) if (fiber.memoizedProps && typeof fiber.memoizedProps === "object") out.push(fiber.memoizedProps);
+  } catch { /* Not React's. */ }
+  return out;
 }
-function isSelected(element: any, selected: string[]): boolean {
-  try {
-    if (element.getAttribute?.("aria-selected") === "true") return true;
-    return selected.some(selector => { try { return element.matches(selector); } catch { return false; } });
-  } catch { return false; }
-}
-// A tab row's tabs, read live: Home's (inside its tabbed page), the Library's, a game page's (screen two's, or any
-// role="tab" on a ROM page), Quick Access's rail.
-function readTabs(scope: "home" | "library" | "game" | "qam"): TabInfo[] {
-  const tabSelector = scope === "qam" ? selectors("qamTab") : [...selectors("libraryTab"), '[role="tab"]'];
-  const selected = scope === "qam" ? selectors("qamTabSelected") : selectors("libraryTabSelected");
-  const scopeSelectors = scope === "home" ? selectors("homeTabPage") : scope === "library" ? selectors("library") : scope === "game" ? [...selectors("gameScreenTwo"), ...selectors("collectorRomPage")] : selectors("qamRail");
-  const root = first(scopeSelectors);
-  if (!root) return [];
-  for (const selector of tabSelector) {
-    let list: any[] = [];
-    try { list = Array.from(root.querySelectorAll(selector)).filter(visibleElement).slice(0, 24); } catch { list = []; }
-    if (list.length) return list.map(element => ({ element, label: label(element), selected: isSelected(element, selected) }));
+// A tab row's model, never its elements: Home's from Core Home (Steam's setActiveTab); the Library's and a game page's
+// from their tabbed page's props (onShowTab); Quick Access's tab ids from its rail, opened through Steam's MenuStore.
+function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | undefined {
+  if (scope === "home") {
+    const model = homeTabModel();
+    if (!model) return undefined;
+    return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
   }
-  return [];
-}
-function lookHeader(): { element: any; open: boolean } | undefined {
-  const element = first(['[data-core-group="group/look"] .ph-control-section-title']);
-  if (!element) return undefined;
-  let open = false;
-  try { open = element.getAttribute("aria-expanded") === "true" || !!element.querySelector(".ph-chevron.open"); } catch { open = false; }
-  return { element, open };
+  if (scope === "qam") {
+    const rail = first(selectors("qamRail"));
+    const tabs = rail ? tabListFromProps(fiberChain(rail)).filter(tab => Number.isFinite(Number(tab.id))) : [];
+    if (!tabs.length) return undefined;
+    return { tabs, active: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return tab === undefined ? undefined : String(tab); },
+      show: id => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function") store.OpenQuickAccessMenu(Number(id)); } };
+  }
+  const page = scope === "library" ? first(selectors("library")) : first([...selectors("gameScreenTwo"), ...selectors("collectorRomPage")]);
+  if (!page) return undefined;
+  let row: any;
+  for (const selector of selectors("libraryTabRow")) { try { row = Array.from(page.querySelectorAll(selector)).find(visibleElement); } catch { row = undefined; } if (row) break; }
+  return row ? tabModelFromProps(fiberChain(row)) : undefined;
 }
 function searchInput(): any {
   return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
@@ -128,8 +167,14 @@ function escapeMenus() {
 
 // ---- The progress panel ----
 
+// The panel goes into Big Picture's own window (the plugin's window is Steam's hidden 1 x 1 SharedJSContext).
+function bigPictureDocument(): Document {
+  try { const doc = steamWindow()?.BrowserWindow?.document ?? steamWindow()?.m_BrowserWindow?.document; if (doc?.body) return doc; } catch { /* Below. */ }
+  return window.document;
+}
 function createOverlay(text: TourCopy) {
-  const doc = window.document;
+  const doc = bigPictureDocument();
+  const view: any = doc.defaultView ?? window;
   const panel = doc.createElement("div");
   panel.setAttribute(OVERLAY_ATTRIBUTE, "progress");
   panel.style.cssText = `position:fixed;top:24px;right:24px;z-index:2147483646;min-width:260px;max-width:420px;padding:12px 16px 12px 19px;border-radius:10px;
@@ -144,7 +189,8 @@ function createOverlay(text: TourCopy) {
   hint.textContent = text.cancelHint;
   panel.append(title, line, hint);
   doc.body.appendChild(panel);
-  const frame = () => new Promise<void>(resolve => { try { window.requestAnimationFrame(() => resolve()); } catch { resolve(); } });
+  // Two frames of Big Picture's window, each bounded (a hidden window may not draw frames at all).
+  const frame = () => new Promise<void>(resolve => { const done = window.setTimeout(resolve, 100); try { view.requestAnimationFrame(() => { window.clearTimeout(done); resolve(); }); } catch { resolve(); } });
   return {
     progress: (done: number, current: string) => { line.textContent = fill(text.progress, { done, title: current }); },
     // Hidden, then two frames and a little more so the compositor has drawn the screen without it.
@@ -186,7 +232,7 @@ function installCancel(onCancel: () => void): () => void {
 
 // ---- The run ----
 
-export async function startUiTour(locale: string): Promise<TourSummary | undefined> {
+export async function startUiTour(locale: string, resumeRun?: string): Promise<TourSummary | undefined> {
   const text = coreUiTourCopy(locale);
   if (running) { toaster?.toast?.({ title: "Core", body: text.busy }); return undefined; }
   running = true;
@@ -196,6 +242,14 @@ export async function startUiTour(locale: string): Promise<TourSummary | undefin
   try {
     try { Navigation?.CloseSideMenus?.(); } catch { /* Already closed. */ }
     await new Promise(resolve => window.setTimeout(resolve, 700));
+    // Resuming: the backend reopens the run and says which step reloaded Steam's interface (skipped with those before).
+    let resume: TourDeps["resume"];
+    let resumed: any;
+    if (resumeRun) {
+      resumed = await call<[string], any>("ui_tour_resume", resumeRun).catch(() => undefined);
+      if (!resumed?.ok) { toaster?.toast?.({ title: "Core", body: text.failedStart }); return undefined; }
+      resume = { after: Number(resumed.after) || 0, keys: Array.isArray(resumed.keys) ? resumed.keys.map(String) : [] };
+    } else setPending(undefined);
     overlay = createOverlay(text);
     stopCancel = installCancel(() => { cancelled = true; });
     const steam: TourDeps["steam"] = {
@@ -229,16 +283,18 @@ export async function startUiTour(locale: string): Promise<TourSummary | undefin
       now: () => Date.now(),
       wait: ms => new Promise(resolve => window.setTimeout(resolve, ms)),
       backend: {
-        start: () => call<[], any>("ui_tour_start"),
+        start: () => resumed ? Promise.resolve(resumed) : call<[], any>("ui_tour_start"),
+        step: (run, index, key, title) => call<any[], any>("ui_tour_step", run, index, key, title),
         page: (run, index, key, title, route, snapshot, failure) => call<any[], any>("ui_tour_page", run, index, key, title, route, snapshot, failure),
         finish: (run, wasCancelled) => call<any[], any>("ui_tour_finish", run, wasCancelled),
       },
       steam,
+      resume,
       dom: {
         docs,
-        tabs: readTabs,
+        tabModel,
         visible: targets => !!first(targets.flatMap(selectors)),
-        lookHeader,
+        look: () => lookSection,
         searchInput,
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",

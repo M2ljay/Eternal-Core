@@ -10,7 +10,7 @@ import { SP_REACT as React, DFL } from "./decky";
 import { coreUiSetting } from "./coreUiSetting";
 import { coreHomeCopy } from "./coreHomeLocale";
 import {
-  activeHomeTab, availableHomeTabs, composeHomeTabs, homeTabsRevision, registerHomeTab,
+  activeHomeTab, availableHomeTabs, composeHomeTabs, homeTabsRevision, registerHomeTab, setHomeTabModel,
   subscribeHomeTabs, ACHIEVEMENTS_ID, FAVORITES_ID, HOME_TAB_ORDER, favoriteApps, favoritesCollection, collectorFavorites, type HomeApp,
 } from "./coreHomeTabs";
 import { type CoreIconSet } from "./coreLibraryIcons";
@@ -151,6 +151,10 @@ export function CoreHomeTabs({ native, getLocale, render }: { native: any; getLo
     const next = composeHomeTabs(tabs, core).map(tab => ({ ...tab, content: <div data-core-home-tab={String(tab.id)} style={{ display: "contents" }}>{tab.content}</div> }));
     const props: any = { tabs: next };
     if ("strActiveTab" in native.props) props.strActiveTab = activeHomeTab(native.props.strActiveTab, next, favoritesMigration());
+    // UI Tour: Steam's own tab setter, for switching tabs without touching the tab row.
+    const setActive = native.props.setActiveTab;
+    setHomeTabModel(typeof setActive === "function" ? { ids: next.map((tab: any) => String(tab.id)), titles: next.map((tab: any) => String(tab.title ?? tab.id)),
+      active: props.strActiveTab ?? native.props.strActiveTab, show: (id: string) => setActive(id) } : undefined);
     tree = React.cloneElement(native, props);
   } catch (error) {
     console.warn("[Core Home] Steam's Home kept", error);

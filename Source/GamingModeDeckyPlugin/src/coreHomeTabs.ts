@@ -54,6 +54,14 @@ export function availableHomeTabs(): HomeTabRegistration[] {
 // 3.3.9: Favorites first (the default), then Consoles and Club.
 // 3.3.10 (the approved design): Consoles is a page of its own (L1/R1, coreHomePages.ts); the tabs below the fold are
 // Favorites, Achievements and Club. A remembered Consoles tab opens Favorites.
+// UI Tour (coreUiTour.ts): Home's tabs as Steam's own tabbed page holds them (ids, titles, the active one) and the
+// setter Steam's tab row calls itself (setActiveTab), recorded by CoreHomeTabs on each render. The tour switches Home's
+// tabs through it instead of touching the tab row's elements.
+export type HomeTabModel = { ids: string[]; titles: string[]; active: unknown; show: (id: string) => void };
+let tabModel: HomeTabModel | undefined;
+export function setHomeTabModel(model: HomeTabModel | undefined) { tabModel = model; }
+export const homeTabModel = () => tabModel;
+
 export const HOME_TAB_ORDER = { favorites: 10, achievements: 20, club: 30 } as const;
 export const FAVORITES_ID = "CoreFavorites";
 export const ACHIEVEMENTS_ID = "CoreAchievements";

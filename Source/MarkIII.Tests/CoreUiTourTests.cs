@@ -34,6 +34,11 @@ static class CoreUiTourTests
 		string host = File.ReadAllText(Path.Combine("..", "GamingModeAgent", "GamingMode.Services", "AgentHost.cs"));
 		int route = host.IndexOf("app.MapPost(\"/diagnostics/screenshot\"", StringComparison.Ordinal);
 		Check(route > 0 && host.IndexOf("Query[\"folder\"]", route, StringComparison.Ordinal) > route, "tour: the screenshot route reads the run folder");
+		// 3.3.17: the tour's folder said 0.0.0 (Core's version only came through Health); the agent answers it itself.
+		int version = host.IndexOf("app.MapPost(\"/diagnostics/version\"", StringComparison.Ordinal);
+		Check(version > 0 && host.IndexOf("IsAuthorized", version, StringComparison.Ordinal) - version < 300, "tour: the version route is token-checked");
+		int end = host.IndexOf("}));", version, StringComparison.Ordinal);
+		Check(end > version && host.Substring(version, end - version).Contains("version = EternalRelease.Version"), "tour: the version route answers EternalRelease.Version");
 	}
 
 	static void Thumbnail(Action<bool, string> Check)

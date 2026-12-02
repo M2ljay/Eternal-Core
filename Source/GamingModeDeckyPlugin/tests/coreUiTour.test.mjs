@@ -28,14 +28,19 @@ const tour = load("coreUiTour.ts");
 const locale = load("coreUiTourLocale.ts");
 
 // ---- Fake elements ----
-function element({ tag = "div", text = "", className = "", attrs = {}, parent = null, children = [], onClick } = {}) {
+function element({ tag = "div", text = "", className = "", attrs = {}, parent = null, children = [], onClick, link = false, react } = {}) {
   const el = {
-    tagName: tag.toUpperCase(), textContent: text, className, isConnected: true, parentElement: parent, clicks: 0,
+    tagName: tag.toUpperCase(), textContent: text, className, isConnected: true, parentElement: parent, clicks: 0, focused: 0,
     getAttribute: name => (name in attrs ? attrs[name] : null),
     querySelectorAll: () => children,
+    // closest("a[href],...") answers the element itself or an ancestor that is a link.
+    closest: () => { for (let node = el; node; node = node.parentElement) if (node.link || (node.tagName === "A" && node.getAttribute("href"))) return node; return null; },
+    link,
     click() { el.clicks++; onClick?.(); },
+    focus() { el.focused++; },
     getBoundingClientRect: () => ({ width: 10, height: 10 }),
   };
+  if (react) el["__reactProps$test"] = react;
   return el;
 }
 
@@ -53,16 +58,37 @@ test("page keys: lower-case ASCII with single dashes, unique within a run", () =
   assert.ok(tour.validKey("qam-core-look") && !tour.validKey("Qam") && !tour.validKey("a--b") && !tour.validKey("../x"));
 });
 
-test("tabs: live tabs are discovered by label; without them the fallback list is marked missing", () => {
-  const live = [{ label: "Favorites", selected: true, element: {} }, { label: "Achievements", selected: false, element: {} }, { label: "Favorites", selected: false, element: {} }];
+test("tabs: live tabs are discovered from the tab model; without it the fallback list is marked missing", () => {
+  const live = [{ id: "CoreFavorites", title: "Favorites" }, { id: "CoreAchievements", title: "Achievements" }, { id: "x", title: "Favorites" }];
   const plan = tour.planTabs("home", live, [{ key: "home-club", title: "Club" }]);
   assert.deepEqual(plan.map(tab => tab.key), ["home-favorites", "home-achievements", "home-favorites-2"]);
-  assert.ok(plan.every(tab => !tab.missing && tab.element));
+  assert.deepEqual(plan.map(tab => tab.id), ["CoreFavorites", "CoreAchievements", "x"]);
+  assert.ok(plan.every(tab => !tab.missing));
   const fallback = tour.planTabs("home", [], [{ key: "home-favorites", title: "Favorites" }, { key: "home-club", title: "Club" }]);
   assert.deepEqual(fallback.map(tab => [tab.key, tab.missing]), [["home-favorites", true], ["home-club", true]]);
   // The fixed list covers every group the tour visits.
   for (const group of tour.TOUR_GROUPS) assert.ok(tour.FALLBACK_PAGES[group]?.length, group);
   assert.ok(tour.FALLBACK_PAGES.qam.includes("qam-core-look"));
+});
+
+test("tab models: Steam's tabbed page props (onShowTab / setActiveTab), switched through the setter only", () => {
+  const shown = [];
+  const chain = [{ className: "row" }, { children: [] }, { tabs: [{ id: "AllGames", title: "All Games" }, { id: "Installed", title: "Installed" }, { title: "no id" }], activeTab: "AllGames", onShowTab: id => shown.push(id) }];
+  const model = tour.tabModelFromProps(chain);
+  assert.deepEqual(JSON.parse(JSON.stringify(model.tabs)), [{ id: "AllGames", title: "All Games" }, { id: "Installed", title: "Installed" }]);
+  assert.equal(model.active(), "AllGames");
+  assert.equal(tour.switchTab(model, "Installed").ok, true);
+  assert.deepEqual(shown, ["Installed"]);
+  assert.equal(model.active(), "Installed");
+  assert.match(tour.switchTab(model, "Elsewhere").reason, /no longer there/);
+  assert.match(tour.switchTab(undefined, "x").reason, /not found/);
+  // Home's own form, and a tabs list without a setter is not a model (the Quick Access rail's ids still read).
+  const home = tour.tabModelFromProps([{ tabs: [{ id: "CoreClub", title: "Club" }], strActiveTab: "CoreClub", setActiveTab: () => {} }]);
+  assert.equal(home.active(), "CoreClub");
+  assert.equal(tour.tabModelFromProps([{ tabs: [{ key: 0, title: "Notifications" }] }]), undefined);
+  assert.deepEqual(JSON.parse(JSON.stringify(tour.tabListFromProps([{ tabs: [{ key: 0, title: "Notifications" }, { tab: 999, title: "Decky" }] }]))), [{ id: "0", title: "Notifications" }, { id: "999", title: "Decky" }]);
+  // A setter that throws is a Failed page, not a stopped tour.
+  assert.match(tour.switchTab({ tabs: [{ id: "a", title: "A" }], active: () => "a", show: () => { throw new Error("gone"); } }, "a").reason, /not switched: gone/);
 });
 
 test("safety guard: action controls are never activated", () => {
@@ -71,22 +97,30 @@ test("safety guard: action controls are never activated", () => {
     element({ text: "Add to Cart" }), element({ text: "Stream" }), element({ text: "Update" }), element({ text: "Purchase" }), element({ text: "Turn off" }),
     element({ attrs: { "aria-label": "Play game" } }), element({ className: "_x appactionbutton PlayButton" }),
     element({ text: "Tab", parent: element({ className: "InstallButtonContainer" }) }),
-    element({ tag: "input" }), element({ tag: "a", text: "Store" }), element({ tag: "select" }),
+    element({ tag: "a", text: "Store" }), element({ tag: "select" }), element({ tag: "textarea" }),
     element({ text: "Favorites", attrs: { "aria-disabled": "true" } }),
     element({ text: "Game", children: [element({ tag: "button", text: "Play" })] }),
     null, undefined, { ...element({ text: "Library" }), isConnected: false },
+    // 3.3.17: a link, anything inside one, and anything with a navigation handler.
+    element({ text: "Club", link: true }), element({ text: "Club", parent: element({ tag: "a", attrs: { href: "/routes/library/home" } }) }),
+    element({ text: "Club", attrs: { href: "https://example.com/" } }),
+    element({ text: "Club", react: { onClick: () => {}, href: "/library/home" } }), element({ text: "Club", react: { to: "/library" } }),
+    element({ text: "Club", react: { onNavigate: () => {} } }),
   ];
   for (const el of refused) {
     const verdict = tour.guardActivation(el);
     assert.equal(verdict.ok, false, el?.textContent ?? String(el));
-    if (el) assert.equal(tour.safeActivate(el).ok, false);
-    if (el && el.clicks !== undefined) assert.equal(el.clicks, 0, "never clicked");
+    if (el?.focus) { assert.equal(tour.safeFocus(el).ok, false); assert.equal(el.focused, 0, "never focused"); }
   }
-  for (const text of ["Favorites", "Achievements", "Club", "Consoles", "Your Stuff", "Activity", "Community", "Game Info", "Installed", "Collections", "Non-Steam", "Look", "PlayStation 2"]) {
-    const el = element({ text });
-    assert.equal(tour.safeActivate(el).ok, true, text);
-    assert.equal(el.clicks, 1, text);
-  }
+  for (const text of ["Favorites", "Achievements", "Club", "Consoles", "Your Stuff", "Activity", "Community", "Game Info", "Installed", "Collections", "Non-Steam", "Look", "PlayStation 2"])
+    assert.equal(tour.guardActivation(element({ text })).ok, true, text);
+  // The one element the tour touches: the search field, focused (never clicked), and only an input outside any link.
+  const field = element({ tag: "input", attrs: { type: "search" } });
+  assert.equal(tour.safeFocus(field).ok, true);
+  assert.deepEqual([field.focused, field.clicks], [1, 0]);
+  assert.equal(tour.safeFocus(element({ text: "Search" })).ok, false, "not an input");
+  assert.equal(tour.safeFocus(element({ tag: "input", parent: element({ tag: "a", attrs: { href: "/search" } }) })).ok, false, "an input inside a link");
+  assert.equal(tour.safeActivate, undefined, "no click helper exists any more");
 });
 
 test("store: only the front page and app pages on Steam's own store host", () => {
@@ -182,17 +216,23 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false }
     game: [{ label: "Activity" }, { label: "Your Stuff" }, { label: "Game Info" }],
     qam: [{ label: "", id: 0 }, { label: "Friends", id: 3 }, { label: "", id: 0x50484B }, { label: "Decky", id: 999 }],
   };
-  const selected = { home: 0, library: 0, game: 0, qam: 0 };
-  const tabs = scope => (scope === "qam" && (noRail || state.side !== 2) ? [] : tabSets[scope].map((tab, i) => ({ label: tab.label, selected: selected[scope] === i,
-    element: element({ text: tab.label, onClick: () => { selected[scope] = i; if (scope === "qam") state.qam = tab.id; events.push(`click ${scope}:${tab.label || tab.id}`); } }) })));
-  const look = element({ text: "Look", onClick: () => { state.look = !state.look; events.push(`look ${state.look}`); } });
-  const searchField = { tagName: "INPUT", focus() { searchField.ownerDocument.activeElement = searchField; events.push("search focus"); }, blur() { searchField.ownerDocument.activeElement = null; events.push("search blur"); }, ownerDocument: { activeElement: null } };
+  const active = { home: "Favorites", library: "All Games", game: "Activity" };
+  // Steam's tab models: the setter Steam's own tab row calls. No element is ever clicked.
+  const tabModel = scope => {
+    if (scope === "qam") return noRail || state.side !== 2 ? undefined
+      : { tabs: tabSets.qam.map(tab => ({ id: String(tab.id), title: tab.label })), active: () => String(state.qam), show: id => { state.qam = Number(id); } };
+    return { tabs: tabSets[scope].map(tab => ({ id: tab.label, title: tab.label })), active: () => active[scope], show: id => { active[scope] = id; events.push(`show ${scope}:${id}`); } };
+  };
+  const look = { open: () => state.look, set: open => { state.look = open; events.push(`look ${open}`); } };
+  const searchField = { ...element({ tag: "input" }), focus() { searchField.ownerDocument.activeElement = searchField; events.push("search focus"); }, blur() { searchField.ownerDocument.activeElement = null; events.push("search blur"); }, ownerDocument: { activeElement: null } };
+  const steps = [];
   const deps = {
     now: () => now,
     wait: async ms => { now += ms; },
     backend: {
       start: async () => ({ ok: true, run: "ui-tour-3.3.16-20261202-101500", version: "3.3.16", folder: "C:/diag/ui-tour-3.3.16-20261202-101500" }),
       page: async (run, index, key, title, route, snapshot, failure) => { pages.push({ index, key, title, route, snapshot, failure }); events.push(`page ${key}`); if (pages.length >= cancelAfter) state.cancelled = true; return { ok: true }; },
+      step: async (run, index, key, title) => { steps.push({ index, key, title }); events.push(`step ${index} ${key}`); },
       finish: async (run, cancelled) => { events.push(`finish ${cancelled}`); return { ok: true, run, cancelled, counts: { unchanged: 0, changed: 0, new: pages.length, failed: 0 }, pages: [] }; },
     },
     steam: {
@@ -219,9 +259,9 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false }
     },
     dom: {
       docs: () => [{ getElementsByTagName: () => ({ length: 100 }), images: [], getAnimations: () => [] }],
-      tabs,
+      tabModel,
       visible: targets => (targets.includes("context") && state.power) || (targets.includes("toast") && state.toast),
-      lookHeader: () => (state.side === 2 && state.qam === 0x50484B ? { element: look, open: state.look } : undefined),
+      look: () => (state.side === 2 && state.qam === 0x50484B ? look : undefined),
       searchInput: () => (state.route === "/search" ? searchField : undefined),
     },
     capture: reason => JSON.stringify({ kind: "core-ui-snapshot", reason }),
@@ -229,10 +269,10 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false }
     cancelled: () => state.cancelled,
     words: { toast: "Test toast", steamGame: "Steam game page", romGame: "ROM game page" },
   };
-  return { deps, state, events, pages, look };
+  return { deps, state, events, pages, look, steps };
 }
 
-test("a whole run: every group in order, nothing but tabs clicked, the start page restored", async () => {
+test("a whole run: every group in order, tabs switched through their models, the start page restored", async () => {
   const { deps, state, events, pages } = fakeSteam();
   const summary = await tour.runTour(deps);
   assert.equal(summary.ok, true);
@@ -246,10 +286,17 @@ test("a whole run: every group in order, nothing but tabs clicked, the start pag
     "qam-notifications", "qam-friends", "qam-core", "qam-core-look", "qam-decky", "qam-decky-awesome-mix", "qam-decky-the-collector", "toast"]);
   // Numbered in order, from 1.
   assert.deepEqual(pages.map(page => page.index), keys.map((_, i) => i + 1));
-  // The safety guard refused the "Play Next" collection tab: it is a Failed page, never clicked.
-  const playNext = pages.find(page => page.key === "library-play-next");
-  assert.match(playNext.failure, /action words/);
-  assert.ok(!events.includes("click library:Play Next"));
+  // A tab is switched through Steam's own setter, whatever its name ("Play Next" is a collection, not a button).
+  assert.equal(pages.find(page => page.key === "library-play-next").failure, null);
+  assert.deepEqual(events.filter(e => e.startsWith("show home:")), ["show home:Favorites", "show home:Achievements", "show home:Club"]);
+  assert.ok(!events.some(e => e.startsWith("click")), "nothing is ever clicked");
+  // Each step is recorded with the backend before it runs, numbered like its page.
+  for (let i = 0; i < events.length; i++) if (events[i].startsWith("page ")) {
+    const key = events[i].slice(5);
+    const recorded = events.slice(0, i).reverse().find(e => e.startsWith("step "));
+    assert.ok(recorded.endsWith(` ${key}`) || recorded.includes(" step-"), `${key} recorded first (${recorded})`);
+  }
+  assert.ok(events.indexOf("step 4 home-club") < events.indexOf("show home:Club"), "the Club step is on disk before the tab switches");
   // Every capture happened with the progress panel hidden and shown again after.
   for (let i = 0; i < events.length; i++) if (events[i].startsWith("page ")) { assert.equal(events[i - 1], "hide", events[i]); assert.equal(events[i + 1], "show", events[i]); }
   // The store: allowlisted pages only.
@@ -275,6 +322,18 @@ test("page titles come in the user's language", async () => {
   assert.equal(pages.find(page => page.key === "library").title, "Libreria");
   assert.equal(pages.find(page => page.key === "qam-core-look").title, "Accesso rapido: Core › Aspetto");
   assert.equal(pages.find(page => page.key === "media").title, "Media");
+});
+
+test("resume: steps up to the one that reloaded Steam's interface are skipped, numbering goes on", async () => {
+  const { deps, pages, steps } = fakeSteam();
+  deps.resume = { after: 4, keys: ["home", "home-favorites", "home-achievements", "home-club"] };
+  await tour.runTour(deps);
+  assert.equal(pages[0].key, "home-consoles");
+  assert.equal(pages[0].index, 5);
+  assert.equal(steps[0].index, 5);
+  assert.ok(!pages.some(page => /^home(-favorites|-achievements|-club)?$/.test(page.key)));
+  // Keys the run already holds stay unique.
+  assert.ok(pages.every(page => !deps.resume.keys.includes(page.key)));
 });
 
 test("a page that never arrives is Failed without a capture, and the tour goes on", async () => {
@@ -348,13 +407,21 @@ test("wiring: the System row, the backend methods and the progress panel's hidin
   const system = center.slice(center.indexOf('group("group/system"'));
   assert.ok(system.includes("<UiTourRow locale={locale} />"));
   const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
-  for (const method of ["ui_tour_start", "ui_tour_page", "ui_tour_finish", "ui_tour_open_folder"]) assert.match(main, new RegExp(`async def ${method}\\(`), method);
+  const methods = ["ui_tour_start", "ui_tour_step", "ui_tour_page", "ui_tour_finish", "ui_tour_open_folder", "ui_tour_recover", "ui_tour_resume"];
+  for (const method of methods) assert.match(main, new RegExp(`async def ${method}\\(`), method);
   const wiring = readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8");
-  for (const method of ["ui_tour_start", "ui_tour_page", "ui_tour_finish", "ui_tour_open_folder"]) assert.ok(wiring.includes(`"${method}"`), method);
+  for (const method of methods) assert.ok(wiring.includes(`"${method}"`), method);
   assert.match(wiring, /panel\.style\.visibility = "hidden"/);
-  // The only clicks in the tour go through safeActivate.
+  // 3.3.17: nothing in the tour clicks an element or dispatches a click (Steam's interface reloaded after one).
   const logic = readFileSync(new URL("../src/coreUiTour.ts", import.meta.url), "utf8");
-  assert.equal((logic.match(/\.click\(\)/g) ?? []).length, 1);
-  assert.ok(!/\.click\(/.test(wiring));
+  for (const [name, text] of [["coreUiTour.ts", logic], ["CoreUiTourPanel.tsx", wiring]]) {
+    const code = text.replace(/\/\/.*$/gm, "");
+    assert.ok(!/\.click\(|dispatchEvent\([^)]*(click|mouse|pointer)|new (Mouse|Pointer)Event/i.test(code), `${name}: no clicks`);
+    assert.ok(!/location\.(assign|replace|reload|href\s*=)|window\.open\(|history\.(go|back)\(/.test(code), `${name}: never moves the document`);
+  }
+  // The recovery check is installed at Core's start, and Look is handed over without an import cycle.
+  const index = readFileSync(new URL("../src/index.tsx", import.meta.url), "utf8");
+  assert.match(index, /installUiTourRecovery\(/);
+  assert.match(center, /setUiTourLookSection\(coreLookSection\)/);
   assert.ok(!/playhub/i.test(wiring.replace(/name !== "Playhub"/g, "")), "no product name in the tour's UI");
 });

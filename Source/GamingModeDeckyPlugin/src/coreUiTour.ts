@@ -4,10 +4,15 @@
 // with the previous run and marks it Unchanged, Changed, New or Failed.
 //
 // Safety, by construction:
-// - The tour only navigates (Steam's Navigation calls and routes) and opens menus. The one way it touches an element is
-//   `safeActivate`, which clicks a tab or a section header only after `guardActivation` passed it: never a control
-//   whose words or classes say Play, Install, Uninstall, Buy, Delete or any other action (ACTION_WORDS,
-//   ACTION_CLASSES), never an input, a link or a form element.
+// - The tour only navigates (Steam's Navigation calls and routes) and opens menus. It never clicks an element: tabs are
+//   switched the way Steam's own tab row switches them, through the tab model's setter (Home's setActiveTab, a tabbed
+//   page's onShowTab, Quick Access's OpenQuickAccessMenu), and Core's Look section through Core's own section state
+//   (3.3.17 TV: a synthetic click on Home's Club tab was followed by Steam's interface reloading). `guardActivation`
+//   still vets the one element the tour touches at all (the search field it focuses): never a link or anything inside
+//   one, never an element with a navigation handler, never a control whose words or classes say Play, Install,
+//   Uninstall, Buy, Delete or any other action (ACTION_WORDS, ACTION_CLASSES).
+// - Before each step the step is recorded with the backend (ui_tour_step): if Steam's interface reloads on a step, Core
+//   finds the tour in progress at its next start, marks that page Failed and offers to resume after it.
 // - Store pages only on the store allowlist's home and app pages (storeUrlAllowed): never cart, checkout, login,
 //   account, wallet or gift pages.
 // - While it runs every controller button is swallowed (no stray A on a Play button); B cancels. Cancelling still saves
@@ -69,14 +74,53 @@ export const QAM_TAB_NAMES: Record<number, string> = { 0: "notifications", 1: "r
   6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
 export const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
 
-export type TabInfo = { label: string; selected: boolean; element: any };
+// A tab row as Steam's own tabbed page holds it: each tab's id and title, the active one, and the setter Steam's tab row
+// calls itself when a tab is chosen.
+export type TourTab = { id: string; title: string };
+export type TourTabModel = { tabs: TourTab[]; active: () => unknown; show: (id: string) => void };
 // The tabs of one page as the tour visits them: the live tabs when found (each keyed by its label), else the fallback
 // names, each marked `missing` so the run says which expected tab was not on screen.
-export type PlannedTab = { key: string; title: string; index: number; element?: any; missing?: boolean };
-export function planTabs(prefix: string, live: TabInfo[], fallback: Array<{ key: string; title: string }>): PlannedTab[] {
+export type PlannedTab = { key: string; title: string; index: number; id?: string; missing?: boolean };
+export function planTabs(prefix: string, live: TourTab[], fallback: Array<{ key: string; title: string }>): PlannedTab[] {
   const taken = new Set<string>();
-  if (live.length) return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.label, index), taken), title: tab.label || `${prefix} ${index + 1}`, index, element: tab.element }));
+  if (live.length) return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.title || tab.id, index), taken), title: tab.title || `${prefix} ${index + 1}`, index, id: tab.id }));
   return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true }));
+}
+
+// Finds a tabbed page's model among the props of a tab row's React ancestors (nearest first): Steam's tabbed pages
+// carry `tabs` (each with an id and a title) and either `onShowTab` / `activeTab` or `setActiveTab` / `strActiveTab`.
+// Undefined when none is found: the tour then does not switch that row's tabs at all.
+function tabsOf(list: any[]): TourTab[] {
+  const tabs: TourTab[] = [];
+  for (const tab of list.slice(0, 24)) {
+    const id = tab?.id ?? tab?.key ?? tab?.tab;
+    if (id === undefined || id === null || typeof id === "object" || typeof id === "function") continue;
+    const title = typeof tab?.title === "string" ? tab.title : typeof tab?.title === "number" ? String(tab.title) : String(id);
+    tabs.push({ id: String(id), title: title.replace(/\s+/g, " ").trim().slice(0, 40) });
+  }
+  return tabs;
+}
+// The tab list alone (Quick Access's rail: its tabs are opened through Steam's MenuStore, not a setter of the rail's).
+export function tabListFromProps(chain: any[]): TourTab[] {
+  for (const props of chain.slice(0, 60)) {
+    if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length) continue;
+    const tabs = tabsOf(props.tabs);
+    if (tabs.length) return tabs;
+  }
+  return [];
+}
+export function tabModelFromProps(chain: any[]): TourTabModel | undefined {
+  for (const props of chain.slice(0, 60)) {
+    if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length) continue;
+    const setter = typeof props.onShowTab === "function" ? props.onShowTab : typeof props.setActiveTab === "function" ? props.setActiveTab : undefined;
+    if (!setter) continue;
+    const tabs = tabsOf(props.tabs);
+    if (!tabs.length) continue;
+    const activeKey = "activeTab" in props ? "activeTab" : "strActiveTab";
+    let active = props[activeKey];
+    return { tabs, active: () => active, show: (id: string) => { setter(id); active = id; } };
+  }
+  return undefined;
 }
 
 // ---- Safety: what the tour may activate ----
@@ -88,6 +132,8 @@ export const ACTION_CLASSES = /(play|launch|install|uninstall|purchase|buy|cart|
 const NEVER_TAGS = new Set(["input", "textarea", "select", "option", "form", "a", "iframe", "video", "audio"]);
 
 export type GuardVerdict = { ok: true } | { ok: false; reason: string };
+// Props of an element (or its React owner) that would take the window somewhere: a link's target, a route, a URL.
+const NAVIGATION_PROPS = ["href", "to", "url", "strURL", "route", "onNavigate", "navigate", "onOpenURL"];
 function words(element: any): string {
   const parts: string[] = [];
   for (const name of ["aria-label", "title", "data-tooltip", "value"]) { try { const value = element?.getAttribute?.(name); if (value) parts.push(String(value)); } catch { /* Next. */ } }
@@ -104,7 +150,14 @@ export function guardActivation(element: any): GuardVerdict {
   if (!element || typeof element !== "object") return { ok: false, reason: "nothing to activate" };
   try { if (element.isConnected === false) return { ok: false, reason: "not on screen" }; } catch { /* Fake elements. */ }
   const tag = String(element.tagName ?? "").toLowerCase();
-  if (NEVER_TAGS.has(tag)) return { ok: false, reason: `never a ${tag}` };
+  if (NEVER_TAGS.has(tag) && tag !== "input") return { ok: false, reason: `never a ${tag}` };
+  // A link, or anything inside one: activating it can load another document in Steam's own window.
+  try { if (element.closest?.("a[href],area[href],[href]")) return { ok: false, reason: "inside a link" }; } catch { /* Fake elements. */ }
+  try { if (element.getAttribute?.("href") || element.getAttribute?.("formaction")) return { ok: false, reason: "a link" }; } catch { /* Next. */ }
+  for (const props of reactProps(element)) {
+    const found = NAVIGATION_PROPS.find(name => props && props[name] !== undefined && props[name] !== null && props[name] !== "");
+    if (found) return { ok: false, reason: `navigation handler: ${found}` };
+  }
   try { if (element.disabled === true || element.getAttribute?.("aria-disabled") === "true") return { ok: false, reason: "disabled" }; } catch { /* Next. */ }
   const text = words(element);
   if (ACTION_WORDS.test(text)) return { ok: false, reason: `action words: ${text.slice(0, 40)}` };
@@ -120,10 +173,24 @@ export function guardActivation(element: any): GuardVerdict {
   return { ok: true };
 }
 // The only way the tour touches an element.
-export function safeActivate(element: any): GuardVerdict {
+// The props React gave an element and its nearest component owners (at most four), for the guard.
+export function reactProps(element: any): any[] {
+  const out: any[] = [];
+  try {
+    const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactProps$"));
+    if (key) out.push(element[key]);
+    const fiberKey = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+    let fiber = fiberKey ? element[fiberKey] : undefined;
+    for (let depth = 0; fiber && depth < 4; depth++, fiber = fiber.return) if (fiber.memoizedProps && typeof fiber.memoizedProps === "object") out.push(fiber.memoizedProps);
+  } catch { /* Not a React element. */ }
+  return out;
+}
+// The one way the tour touches an element: DOM focus on the search field (no click, no key, nothing typed).
+export function safeFocus(element: any): GuardVerdict {
   const verdict = guardActivation(element);
   if (!verdict.ok) return verdict;
-  try { element.click(); return { ok: true }; } catch (error) { return { ok: false, reason: `click failed: ${String((error as any)?.message ?? error).slice(0, 60)}` }; }
+  if (String(element?.tagName ?? "").toLowerCase() !== "input") return { ok: false, reason: "not an input" };
+  try { element.focus?.({ preventScroll: true }); return { ok: true }; } catch (error) { return { ok: false, reason: `focus failed: ${String((error as any)?.message ?? error).slice(0, 60)}` }; }
 }
 
 // The store pages a tour may open: the front page and an app page on Steam's own store host, nothing else.
@@ -232,7 +299,13 @@ export type TourDeps = Clock & {
     start: () => Promise<{ ok?: boolean; run?: string; version?: string; folder?: string; error?: string } | undefined>;
     page: (run: string, index: number, key: string, title: string, route: string, snapshot: string, failure: string | null) => Promise<{ ok?: boolean; error?: string } | undefined>;
     finish: (run: string, cancelled: boolean) => Promise<TourSummary | undefined>;
+    // Records the step about to run (its number, key and title) before anything on screen changes, so a reload of
+    // Steam's interface on that step is found at the next start (ui_tour_step).
+    step?: (run: string, index: number, key: string, title: string) => Promise<unknown>;
   };
+  // Resuming an interrupted tour: steps up to `after` were done (or are the one that reloaded Steam's interface) and
+  // are skipped; `keys` are the pages the run already holds.
+  resume?: { after: number; keys: string[] };
   steam: {
     route: () => string;
     navigate: (route: string) => void;
@@ -258,9 +331,11 @@ export type TourDeps = Clock & {
   dom: {
     docs: () => any[];
     // The tab rows the tour reads: "home", "library", "game", "qam".
-    tabs: (scope: "home" | "library" | "game" | "qam") => TabInfo[];
+    // The tab rows the tour switches: "home", "library", "game", "qam" (Steam's own model; never the row's elements).
+    tabModel: (scope: "home" | "library" | "game" | "qam") => TourTabModel | undefined;
     visible: (targets: string[]) => boolean;
-    lookHeader: () => { element: any; open: boolean } | undefined;
+    // Quick Access > Core > Look, through Core's own section state (never its header element).
+    look: () => { open: () => boolean; set: (open: boolean) => void } | undefined;
     searchInput: () => any;
   };
   capture: (reason: string) => string;
@@ -282,11 +357,14 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   const started = await deps.backend.start().catch(() => undefined);
   if (!started?.ok || !started.run) return { ok: false, error: started?.error ?? "start_failed" };
   const run = started.run;
-  const taken = new Set<string>();
+  const taken = new Set<string>(deps.resume?.keys ?? []);
+  const resumeAfter = Math.max(0, Math.floor(Number(deps.resume?.after) || 0));
+  // Steps are numbered in the order they come; a page's number is its step's, so a resumed run numbers on.
+  let stepNo = 0;
   const startRoute = safe(() => deps.steam.route(), "");
   const startHome = safe(() => deps.steam.homePage?.(), undefined);
   const startPlugin = safe(() => deps.steam.deckyActive?.(), undefined);
-  let index = 0;
+  let index = resumeAfter;
   const log = (line: string) => { try { deps.log?.(`[Core UI Tour] ${line}`); } catch { /* Quiet. */ } };
   const t = { ...PAGE_TITLES, ...(deps.words.pages ?? {}) };
 
@@ -307,7 +385,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   const record = async (wanted: string | (() => string), title: string, failure: string | null, capture: boolean) => {
     const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
     const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
-    index++;
+    index = stepNo;
     let snapshot = "";
     await deps.overlay.hide().catch(() => undefined);
     try {
@@ -318,8 +396,17 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     deps.overlay.progress(index, title);
   };
 
+  // Numbers the next step; false when a resumed run already has it. The step is recorded with the backend before it runs.
+  const begin = async (key: string | (() => string), title: string): Promise<boolean> => {
+    stepNo++;
+    if (stepNo <= resumeAfter) return false;
+    const named = typeof key === "function" ? `step-${stepNo}` : key;
+    try { await deps.backend.step?.(run, stepNo, named, title); } catch { /* The tour goes on; only recovery is lost. */ }
+    return true;
+  };
   const runStep = async (step: Step) => {
     if (deps.cancelled()) return;
+    if (!(await begin(step.key, step.title))) return;
     deps.overlay.progress(index, step.title);
     let entered: GuardVerdict | void;
     try { entered = step.enter(); } catch (error) { entered = { ok: false, reason: `could not open: ${String((error as any)?.message ?? error).slice(0, 60)}` }; }
@@ -333,7 +420,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     safe(() => step.after?.(), undefined);
   };
 
-  const missing = async (key: string, title: string, why: string) => { if (!deps.cancelled()) await record(key, title, why, false); };
+  const missing = async (key: string, title: string, why: string) => { if (!deps.cancelled() && await begin(key, title)) await record(key, title, why, false); };
   // A way between pages (back to Home after the store, Quick Access opened before its rail is read): waited for like
   // a page, never recorded.
   const move = async (enter: () => void, expect: Expect, settle: SettleOptions = SETTLE_MENU) => {
@@ -343,13 +430,14 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   };
   const navigate = (route: string) => (): GuardVerdict => { deps.steam.navigate(route); return { ok: true }; };
   const tabSteps = async (scope: "home" | "library" | "game" | "qam", prefix: string, fallback: Array<{ key: string; title: string }>, expectBase: Expect, settle?: SettleOptions) => {
-    const plan = planTabs(prefix, safe(() => deps.dom.tabs(scope), []) ?? [], fallback);
+    const plan = planTabs(prefix, safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
     for (const tab of plan) {
       if (deps.cancelled()) return;
-      if (tab.missing) { await missing(tab.key, tab.title, "tab not found on screen"); continue; }
-      // The element is found again at the moment of the click (a tab row re-renders after each switch).
-      await runStep({ key: tab.key, title: tab.title, settle, enter: () => safeActivate((safe(() => deps.dom.tabs(scope), []) ?? [])[tab.index]?.element ?? tab.element),
-        expect: { ...expectBase, selected: () => (safe(() => deps.dom.tabs(scope), []) ?? [])[tab.index]?.selected === true } });
+      if (tab.missing || tab.id === undefined) { await missing(tab.key, tab.title, "tab not found on screen"); continue; }
+      const id = tab.id;
+      // The model is read again at the moment of the switch (Steam hands its tabbed page new props on each render).
+      await runStep({ key: tab.key, title: tab.title, settle, enter: () => switchTab(deps.dom.tabModel(scope), id),
+        expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id } });
     }
   };
 
@@ -392,10 +480,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       enter: () => {
         searchField = deps.dom.searchInput();
         if (!searchField) return { ok: false, reason: "no search field on screen" };
-        const tag = String(searchField.tagName ?? "").toLowerCase();
-        if (tag !== "input") return { ok: false, reason: "search field is not an input" };
-        searchField.focus?.({ preventScroll: true });
-        return { ok: true };
+        return safeFocus(searchField);
       },
       expect: { route: /^\/search/, selected: () => !!searchField && searchField.ownerDocument?.activeElement === searchField },
       after: () => { try { searchField?.blur?.(); } catch { /* Gone. */ } } });
@@ -455,14 +540,14 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
   if (!deps.steam.openQam) { await missing("qam", t.quickAccess, "unavailable"); return; }
   const lookTitle = `${t.quickAccess}: Core › ${t.look}`;
   const lookOpenAfter = async () => {
-    // Core's tab: Look expanded (then closed again if the tour opened it).
-    const header = safe(() => deps.dom.lookHeader(), undefined);
-    if (!header) { await missing("qam-core-look", lookTitle, "Look section not found"); return; }
-    let opened = false;
+    // Core's tab: Look expanded through Core's own section state (closed again if the tour opened it).
+    const look = safe(() => deps.dom.look(), undefined);
+    if (!look) { await missing("qam-core-look", lookTitle, "Look section not found"); return; }
+    const wasOpen = safe(() => look.open(), false);
     await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU,
-      enter: () => { if (header.open) return { ok: true }; const verdict = safeActivate(header.element); opened = verdict.ok; return verdict; },
-      expect: { qamTab: CORE_QAM_TAB, selected: () => safe(() => deps.dom.lookHeader()?.open, false) === true },
-      after: () => { if (opened) { const now = safe(() => deps.dom.lookHeader(), undefined); if (now?.open) safeActivate(now.element); } } });
+      enter: () => { if (!wasOpen) look.set(true); },
+      expect: { qamTab: CORE_QAM_TAB, selected: () => safe(() => look.open(), false) === true },
+      after: () => { if (!wasOpen) look.set(false); } });
   };
   const decky = async () => {
     const plugins = (safe(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
@@ -478,19 +563,16 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
   // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
   // (a rail tab is often an icon without a label), else by its label.
   await move(() => { deps.steam.closeMenus(); deps.steam.openQam!(0); }, { sideMenu: 2 });
-  const rail = safe(() => deps.dom.tabs("qam"), []) ?? [];
+  const rail = safe(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
   if (rail.length) {
     for (let i = 0; i < rail.length && i < 24; i++) {
       if (deps.cancelled()) return;
       const tab = rail[i];
-      let id: number | undefined;
-      const name = () => { const known = id !== undefined ? QAM_TAB_NAMES[id] : undefined; return known ? `qam-${known}` : prefixed("qam", tab.label, i); };
-      await runStep({ key: name, title: tab.label ? `${t.quickAccess}: ${tab.label}` : `${t.quickAccess} ${i + 1}`, settle: SETTLE_MENU,
-        enter: () => {
-          if (safe(() => deps.steam.sideMenu(), 0) !== 2) deps.steam.openQam!();
-          return safeActivate((safe(() => deps.dom.tabs("qam"), []) ?? [])[i]?.element ?? tab.element);
-        },
-        expect: { sideMenu: 2, selected: () => { id = safe(() => deps.steam.qamTab(), undefined); return (safe(() => deps.dom.tabs("qam"), []) ?? [])[i]?.selected === true; } } });
+      const id = Number(tab.id);
+      if (!Number.isFinite(id)) continue;
+      const known = QAM_TAB_NAMES[id];
+      await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU,
+        enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
       if (id === CORE_QAM_TAB) await lookOpenAfter();
       if (id === DECKY_QAM_TAB) await decky();
     }
@@ -504,6 +586,13 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     }
   }
   safe(() => deps.steam.closeMenus(), undefined);
+}
+
+// Switches a tab row through its own model (what Steam's tab row calls when a tab is chosen). Never touches an element.
+export function switchTab(model: TourTabModel | undefined, id: string): GuardVerdict {
+  if (!model) return { ok: false, reason: "tab row not found" };
+  if (!model.tabs.some(tab => tab.id === id)) return { ok: false, reason: "tab no longer there" };
+  try { model.show(id); return { ok: true }; } catch (error) { return { ok: false, reason: `tab not switched: ${String((error as any)?.message ?? error).slice(0, 60)}` }; }
 }
 
 function safe<T>(run: () => T, fallback: T): T { try { const value = run(); return value === undefined ? fallback : value; } catch { return fallback; } }

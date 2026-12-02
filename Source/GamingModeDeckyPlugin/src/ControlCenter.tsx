@@ -23,7 +23,7 @@ import { coreQamCopy } from "./coreQamLocale";
 import { menuInputSetting } from "./coreMenuInput";
 import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { CoreUiSection } from "./CoreUiSection";
-import { UiTourRow } from "./CoreUiTourPanel";
+import { UiTourRow, setUiTourLookSection } from "./CoreUiTourPanel";
 import { useStoreDownloadsRunning } from "./storeDownloadMenu";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
@@ -65,6 +65,17 @@ function OnboardingInputCapture({ active }: { active: boolean }) {
       onCancelButton={consume} style={{ width: "100%", height: "100%", minWidth: "100%", minHeight: "100%", padding: 0 }} />
   </div>;
 }
+// UI Tour (coreUiTour.ts): Quick Access > Core > Look opened and closed through the same section state its header
+// changes, never by touching the header.
+export const coreLookSection = {
+  open: () => prefs.expandedSections.includes("group/look"),
+  set: (open: boolean) => {
+    const has = prefs.expandedSections.includes("group/look");
+    if (has === open) return;
+    update({ ...prefs, expandedSections: open ? [...prefs.expandedSections, "group/look"] : prefs.expandedSections.filter(id => id !== "group/look") }, "en");
+  },
+};
+setUiTourLookSection(coreLookSection);
 function update(next: ControlPreferences, locale: string) {
   prefs = normalizeControlPreferences(next);
   listeners.forEach(listener => listener());

@@ -1056,6 +1056,12 @@ public static class AgentHost
 					var shot = DiagnosticScreenshot.Save(path, 6000, context.Request.Query["thumb"].ToString() == "1");
 					return Results.Json(new { ok = shot.ok, path = shot.ok ? path : null, width = shot.width, height = shot.height, reason = shot.reason, thumb = shot.thumb });
 				}));
+				// UI Tour: Core's version (EternalRelease.Version) for the tour's folder name. Token-checked like the screenshot.
+				app.MapPost("/diagnostics/version", (Func<HttpContext, IResult>)(context =>
+				{
+					if (!xboxShell.IsAuthorized(context.Connection.RemoteIpAddress, context.Request.Headers["X-Playhub-Shell-Token"].ToString())) return Results.StatusCode(401);
+					return Results.Json(new { ok = true, version = EternalRelease.Version });
+				}));
 				app.MapPost("/cursor/autohide/start", (Func<IResult>)delegate
 				{
 					ModeConfig modeConfig2 = store.LoadConfig();
