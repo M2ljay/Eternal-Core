@@ -81,6 +81,17 @@ html.GamepadMode[data-core-store][data-core-store-page="app"] .game_purchase_act
 html.GamepadMode[data-core-store][data-core-store-page="search"] #term{background:#2A2F36 !important;color:#FFFFFF !important;border-radius:0 !important;border:0 !important}
 html.GamepadMode[data-core-store][data-core-store-page="search"] #term.gpfocus{box-shadow:inset 0 -3px 0 #D7263D !important}
 html.GamepadMode[data-core-store][data-core-store-page="sale"] .react_landing_background,html.GamepadMode[data-core-store][data-core-store-page="sale"] body.sale_page_n_section{background-color:#000000 !important}
+/* 3.3.17 (N3, snapshots 113823 / 113831): the store's palette reader. v7's home, its menu and the app page's tags and
+ * purchase rows draw Valve's navy and blue from hashed or Big Picture-only classes no rule above names, so the guard
+ * reads each element's computed colours and marks what it is (STORE_PALETTE in the guard); these rules paint the marks.
+ * Colour, background, border and radius only, except the lift, which the guard never marks inside a purchase box. */
+html.GamepadMode[data-core-store] [data-core-store-pal="panel"]{background-color:#1A1D21 !important;background-image:none !important;border-radius:0 !important}
+html.GamepadMode[data-core-store] [data-core-store-pal="raised"]{background-color:#2A2F36 !important;background-image:none !important;border-radius:0 !important;color:#C9D1D9 !important}
+html.GamepadMode[data-core-store] [data-core-store-ink="steel"]{color:#C9D1D9 !important}
+html.GamepadMode[data-core-store] [data-core-store-rule]{border-color:#2A2F36 !important}
+html.GamepadMode[data-core-store] [data-core-store-lift]{transition:transform 120ms ease-out,background-color 120ms ease-out}
+html.GamepadMode[data-core-store] [data-core-store-lift].gpfocus{background-color:#2A2F36 !important;color:#FFFFFF !important;transform:translateY(-6px);box-shadow:inset 0 -3px 0 #D7263D !important}
+html.GamepadMode[data-core-store]:has([data-core-store-lift].gpfocus) .gpfocusring{border-color:transparent !important}
 """
 
 # The in-page guard. The backend substitutes the allowlist, the refusals and the CSS (JSON-encoded). On a page that is
@@ -127,10 +138,83 @@ GUARD_TEMPLATE = r"""(function (ALLOW_SOURCE, NEVER, CSS_TEXT) {
     root.setAttribute("data-core-store", "");
     lastKind = kind;
   }
+  // 3.3.17 (N3): the palette reader. Each element under <body> is read once (computed colours only, never text) and
+  // marked: a navy or grey-blue fill "panel" (gunmetal), a blue fill "raised", a blue gradient (no image) "panel", blue
+  // text "steel", a blue rule "rule"; a marked fill outside a purchase box may lift on focus. Never read or marked: a
+  // purchase button, a dropdown, a dialog or modal (the cart modal keeps Valve's look), a form field, an image; green
+  // fills (Valve's buttons) and art backgrounds are left alone.
+  var PAL = "data-core-store-pal", INK = "data-core-store-ink", RULE = "data-core-store-rule", LIFT = "data-core-store-lift", SEEN = "data-core-store-seen";
+  var PER_PASS = 300, marks = 0;
+  var SKIP_TAGS = { IMG: 1, PICTURE: 1, VIDEO: 1, CANVAS: 1, IFRAME: 1, INPUT: 1, SELECT: 1, OPTION: 1, TEXTAREA: 1, SCRIPT: 1, STYLE: 1, LINK: 1, NOSCRIPT: 1, SVG: 1 };
+  var HANDS_OFF = /(^|\s)(btn_addtocart\S*|btn_green\S*|btnv6_green\S*|btn_purchase\S*|\S*dropdown\S*|FullModalOverlay|ModalOverlay\S*|newmodal\S*|modal_frame\S*)(\s|$)/i;
+  var PURCHASE = /(^|\s)(game_area_purchase\S*|game_purchase_action\S*|purchase_area\S*)(\s|$)/;
+  function rgba(text) {
+    var m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/.exec(String(text || ""));
+    if (!m) return null;
+    var a = m[4] === undefined ? 1 : (m[4].charAt(m[4].length - 1) === "%" ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
+    return { r: +m[1], g: +m[2], b: +m[3], a: a };
+  }
+  function green(c) { return c.g > c.r + 30 && c.g > c.b + 20; }
+  function bluish(c) { return c.b > c.r + 15 && c.b >= c.g && !green(c); }
+  function storePalette(cs) {
+    var out = {};
+    if (!cs) return out;
+    var bg = rgba(cs.backgroundColor), image = String(cs.backgroundImage || "none");
+    var w = parseFloat(cs.width) || 0, h = parseFloat(cs.height) || 0, radius = String(cs.borderTopLeftRadius || "0px");
+    var knob = (radius.indexOf("%") >= 0 ? parseFloat(radius) >= 30 : (h > 0 && (parseFloat(radius) || 0) >= h / 2 - 0.5)) && w > 0 && w <= h * 2.5;
+    if (/url\(/i.test(image)) return out;
+    if (bg && bg.a > 0.02 && !knob && bluish(bg)) out.pal = (bg.b >= 150 || (bg.a < 0.6 && bg.b >= 120)) ? "raised" : "panel";
+    else if ((!bg || bg.a <= 0.02) && /gradient\(/i.test(image) && String(cs.position) !== "absolute" && String(cs.position) !== "fixed") {
+      var stops = image.match(/rgba?\([^)]*\)/g) || [], every = stops.length > 0;
+      for (var s = 0; s < stops.length; s++) { var c = rgba(stops[s]); if (!c || c.a <= 0.02 || !bluish(c)) { every = false; break; } }
+      if (every) out.pal = "panel";
+    }
+    var ink = rgba(cs.color);
+    if (ink && ink.a > 0.2 && ink.b >= 180 && ink.b > ink.r + 60 && !green(ink)) out.ink = "steel";
+    var edge = rgba(cs.borderBottomColor), edgeWidth = parseFloat(cs.borderBottomWidth) || 0;
+    if (edgeWidth > 0 && edge && edge.a > 0.05 && edge.b >= 120 && edge.b > edge.r + 40) out.rule = true;
+    return out;
+  }
+  function markPalette(limit) {
+    var body = document.body, view = document.defaultView || window, looked = 0;
+    if (!body || !view || typeof view.getComputedStyle !== "function") return 0;
+    var queue = [[body, false]];
+    while (queue.length && looked < limit) {
+      var item = queue.shift(), element = item[0], inPurchase = item[1], kids;
+      try { kids = element.children ? Array.prototype.slice.call(element.children) : []; } catch (e) { kids = []; }
+      for (var k = 0; k < kids.length; k++) {
+        var child = kids[k], tag = String(child.tagName || "").toUpperCase(), classes = "";
+        try { classes = String(child.className && child.className.baseVal !== undefined ? child.className.baseVal : (child.className || "")); } catch (e) { classes = ""; }
+        if (SKIP_TAGS[tag] || HANDS_OFF.test(classes)) continue;
+        try { if (child.getAttribute("role") === "dialog" || child.getAttribute("aria-modal") === "true") continue; } catch (e) { continue; }
+        var purchase = inPurchase || PURCHASE.test(classes);
+        var seen = false;
+        try { seen = child.hasAttribute(SEEN); } catch (e) { seen = true; }
+        if (!seen) {
+          looked++;
+          var found = {};
+          try { found = storePalette(view.getComputedStyle(child)); } catch (e) { found = {}; }
+          try {
+            child.setAttribute(SEEN, "");
+            if (found.pal) { child.setAttribute(PAL, found.pal); if (!purchase) child.setAttribute(LIFT, ""); }
+            if (found.ink) child.setAttribute(INK, found.ink);
+            if (found.rule) child.setAttribute(RULE, "");
+            if (found.pal || found.ink || found.rule) marks++;
+          } catch (e) { /* Left as Valve draws it. */ }
+        }
+        queue.push([child, purchase]);
+      }
+    }
+    return looked;
+  }
+  function paint() {
+    if (!lastKind) return;
+    try { markPalette(PER_PASS); } catch (e) { /* Valve's look stays. */ }
+  }
   function check() {
     lastHref = window.location.href;
     var kind = enabled ? pageKind() : null;
-    if (kind) on(kind); else off();
+    if (kind) { on(kind); paint(); } else off();
   }
   window.addEventListener("popstate", check, true);
   window.addEventListener("hashchange", check, true);
@@ -142,12 +226,13 @@ GUARD_TEMPLATE = r"""(function (ALLOW_SOURCE, NEVER, CSS_TEXT) {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check, { once: true });
   window.setInterval(function () {
     if (window.location.href !== lastHref || (lastKind && !document.getElementById(STYLE_ID))) check();
+    else paint();
   }, 1000);
   window[KEY] = {
     check: check,
     enable: function () { enabled = true; check(); },
     disable: function () { enabled = false; off(); },
-    state: function () { return { on: lastKind !== null, page: lastKind }; }
+    state: function () { return { on: lastKind !== null, page: lastKind, marks: marks }; }
   };
   check();
 })(__CORE_STORE_ALLOW__, __CORE_STORE_NEVER__, __CORE_STORE_CSS__);"""

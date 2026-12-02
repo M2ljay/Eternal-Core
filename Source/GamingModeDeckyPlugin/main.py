@@ -491,7 +491,8 @@ def _is_steam_ui_page(url):
 # 3.3.15 (store research): the store probe. While a snapshot is saved, every Steam store page open on the debug port
 # (https://store.steampowered.com, exact host, no port) whose path is on the store allowlist is read through the
 # DevTools protocol: its title, its URL path (no query), its <html> classes (is GamepadMode there?) and a shallow
-# class-and-rect tree of its main containers. Never page text, form values or cookies; never a page off the allowlist
+# class-and-rect tree of its main containers; 3.3.17 (N3) also its painted elements ("painted": classes, rect, computed
+# background colour and image kind, text colour, the Store theme's marks; art URLs elided). Never page text, form values or cookies; never a page off the allowlist
 # (cart, checkout, login, join, account and wallet pages, or any other host, are not even opened).
 _STORE_PROBE_HOST = "store.steampowered.com"
 _STORE_PROBE_ALLOW = (
@@ -512,7 +513,13 @@ if(e.id)o.id=String(e.id).slice(0,40);
 if(depth<4&&count<300){var k=[],kids=Array.prototype.slice.call(e.children,0,16);for(var i=0;i<kids.length&&count<300;i++){if(SKIP[kids[i].tagName])continue;k.push(node(kids[i],depth+1));}if(k.length)o.k=k;}
 return o;}
 var theme=window.__coreStoreTheme,state=null;try{state=theme&&theme.state?theme.state():null;}catch(e){state=null;}
-return JSON.stringify({title:String(d.title||'').slice(0,120),path:location.pathname,html:cls(root),gamepadMode:root.classList.contains('GamepadMode'),theme:{guard:!!theme,attribute:root.hasAttribute('data-core-store'),page:root.getAttribute('data-core-store-page'),style:!!d.getElementById('core-store-theme'),state:state},tree:d.body?node(d.body,0):null});
+function paint(){var out=[],queue=d.body?[d.body]:[],looked=0,view=d.defaultView;while(queue.length&&looked<1500&&out.length<80){var e=queue.shift();looked++;if(SKIP[e.tagName])continue;var s=null;try{s=view.getComputedStyle(e);}catch(x){s=null;}
+if(s&&e!==d.body){var bg=String(s.backgroundColor||''),im=String(s.backgroundImage||'none'),filled=bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent',grad=/gradient\(/i.test(im),art=/url\(/i.test(im);
+if(filled||grad){var r=e.getBoundingClientRect(),o={c:cls(e),r:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)],b:bg.slice(0,40),k:String(s.color||'').slice(0,40)};if(grad)o.i=art?'url+gradient':String(im).replace(/url\([^)]*\)/g,'url()').slice(0,160);else if(art)o.i='url';
+var m=e.getAttribute('data-core-store-pal');if(m)o.m=m;if(e.hasAttribute('data-core-store-lift'))o.l=1;if(e.classList.contains('gpfocus'))o.f=1;out.push(o);}}
+var kids=e.children;for(var i=0;i<kids.length;i++)queue.push(kids[i]);}return out;}
+var painted=[];try{painted=paint();}catch(x){painted=[];}
+return JSON.stringify({title:String(d.title||'').slice(0,120),path:location.pathname,html:cls(root),gamepadMode:root.classList.contains('GamepadMode'),theme:{guard:!!theme,attribute:root.hasAttribute('data-core-store'),page:root.getAttribute('data-core-store-page'),style:!!d.getElementById('core-store-theme'),state:state},tree:d.body?node(d.body,0):null,painted:painted});
 })()"""
 
 

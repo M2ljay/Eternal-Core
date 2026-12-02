@@ -363,3 +363,7 @@ class StoreSafetyTests(CoreUiSnapshotBackendTests):
             self.assertNotIn(forbidden, script)
         self.assertIn("INPUT:1", script)
         self.assertIn("FORM:1", script)
+        # 3.3.17 (N3): painted elements carry colours and the theme's marks, art URLs elided, at most 80 of them.
+        self.assertIn("painted:painted", script)
+        self.assertIn("replace(/url\\([^)]*\\)/g,'url()')", script)
+        self.assertIn("out.length<80", script)
