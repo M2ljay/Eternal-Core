@@ -197,10 +197,10 @@ test("P8/I7/N6: the power menu as tall as its rows; every row steel", () => {
   assert.match(css, /\._CI\._CI:not\(#core-ui-boost\)\._D\._D:not\(#core-ui-boost\)\{color:#C9D1D9/);
 });
 
-test("search: the same field on every page, Home included: gunmetal, at most 320 px, steel", () => {
+test("search: the same field on every page, Home included: no fill at rest (3.3.17), at most 320 px, steel", () => {
   const css = sheet({ header, mainmenu: { Menu: "_MM" } }).css;
   assert.doesNotMatch(part(css, "home-pages"), /input\)\{display:none/);
-  assert.match(part(css, "search-field"), /background-color:#1A1D21 !important;[^}]*max-width:320px !important;color:#C9D1D9/);
+  assert.match(part(css, "search-field"), /background-color:transparent !important;[^}]*max-width:320px !important;color:#C9D1D9/);
 });
 
 // ---- F1: Options on Steam games ----

@@ -679,7 +679,9 @@ function rules(mark: string | undefined): Rule[] {
       // under the whole top bar. The crimson underline while the field has focus stays.
       // 3.3.15 (decision: one search on every page): a gunmetal field at rest, at most CORE_SEARCH_MAX_PX wide (Steam's
       // holder spans the bar's middle), steel text instead of Steam's inherited #0E141B / #ACB2B8 (Library review L9).
-      return `${field}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
+      // 3.3.17 (decision): no fill at rest, so only the magnifier and placeholder show on the black bar; the raised
+      // fill and crimson bar still appear with focus.
+      return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
           "max-width": `${CORE_SEARCH_MAX_PX}px`, color: C.steel })}}` +
         `${field} > input{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none", "caret-color": C.crimson })}}` +
         `${field} > input::placeholder{${imp({ color: C.hint, opacity: "1" })}}` +
@@ -689,7 +691,7 @@ function rules(mark: string | undefined): Rule[] {
         // 3.3.15 (approved: the focused field looked like the idle one): with focus, Core's raised fill and white text,
         // over the crimson underline (idle has none), so focus is never ambiguous. The input itself takes the gamepad's
         // focus (gpfocus on the <input>, gpfocuswithin on the holder, in the snapshots).
-        searchIdleCss(field) + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
+        searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
         `${SEARCH_FOCUSED(field).map(sel => `${sel} > input`).join(",")}{${imp({ color: C.white })}}` +
         searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field);
     } },

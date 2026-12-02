@@ -151,7 +151,7 @@ test("the top bar's search: found through the header map and structure, transpar
   assert.ok(!part.includes("_2a1-sPpExCp24Q8dfImB0a"), "no hashed class written");
   // 3.3.14: no resting underline (it read as a light line under the whole top bar); crimson only with focus.
   // 3.3.15 (decision: one search on every page): a gunmetal field at rest, at most 320 px wide, steel text.
-  assert.match(part, /background-color:#1A1D21 !important;[^}]*border-radius:0 !important;box-shadow:none !important;[^}]*max-width:320px !important;color:#C9D1D9/);
+  assert.match(part, /background-color:transparent !important;[^}]*border-radius:0 !important;box-shadow:none !important;[^}]*max-width:320px !important;color:#C9D1D9/);
   assert.match(part, /::placeholder\{color:#9AA4AE !important/);
   // 3.3.14: a short crimson underline under the field's start with focus, never the holder's width.
   assert.match(part, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#D7263D/);
