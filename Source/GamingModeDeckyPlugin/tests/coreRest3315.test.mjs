@@ -209,7 +209,7 @@ test("K5 (113853): the focused Media tile is read again (glow and badge come wit
   glow.setAttribute(dom.PALETTE_SEEN_ATTRIBUTE, "");
   assert.equal(dom.rereadFocused(root), 0, "once per tile");
   assert.equal(dom.rereadFocused({ querySelector: () => null }), 0);
-  assert.match(source("coreUi.ts"), /=== "media"\) rereadFocused\(root\);\n\s*markGamePalette\(root/);
+  assert.match(source("coreUi.ts"), /=== "media"\) rereadFocused\(root\);\s*markGamePalette\(root/);
   const css = part(sheet({ mainmenu: { Menu: "_MM" } }).css, "media-page");
   assert.match(css, /:is\(\.gpfocus,:focus-visible\) :not\(img,video,canvas\)\{box-shadow:none !important;filter:none !important\}/);
   assert.match(source("coreUiStyles.ts"), /mediaTile: \['html\[data-core-page="media"\] \[data-react-nav-root\] \.Focusable:has\(img\):not\(:has\(\.Focusable img\)\):not\(\[data-core-ui-chrome\] \*\)'\]/);

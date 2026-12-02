@@ -2794,3 +2794,91 @@ top of that page). Home's screen-one switcher (L1 HOME CONSOLES R1) is unchanged
 14. Home: at the top no L1 / R1 beside Favorites; scroll down into the tabs: they fade in. A game page: none beside the
     tab names until the focus reaches the tabs.
 
+
+## Next build: the 2026-12-02 snapshots (113438 to 115118, 3.3.16 installed)
+
+### N3 (Store theme on, the store still Valve's blue)
+
+The probe in 113823 (home) and 113831 (an app page) shows every gate passed: the injector connected and attached to the
+one store page (`scripts` 1, `last` "attached"), the guard in the page, `data-core-store` set, the style present,
+`html.GamepadMode` there. The screenshots agree: the page is black and the prices crimson. What stayed blue is drawn by
+classes no v1 rule names: v7's store menu and capsule panels (hashed classes, rgb(23, 36, 52) and rgb(21, 37, 53)), the
+app page's tags, links and purchase rows (rgb(31, 51, 72) behind a translucent blue gradient). The guard now carries a
+palette reader (`STORE_PALETTE` in `quick_settings/store_theme.py`): each element under `<body>` is read once from its
+computed colours, 300 per pass, and marked: a navy or grey-blue fill or an all-blue gradient a gunmetal `panel`, a blue
+fill `raised`, blue text steel, a blue rule gunmetal. A marked fill outside a purchase box lifts with the crimson bar on
+focus (`data-core-store-lift`), and Valve's ring is hidden only while such an element holds the focus. Never read or
+marked: a purchase button, a dropdown (the edition picker), a dialog or modal (the cart modal), a form field, an image;
+green fills and art backgrounds stay Valve's. The store probe now also lists up to 80 painted elements (classes, rect,
+computed background and text colour, image kind with art URLs elided, the theme's marks), so the next snapshot names
+whatever still paints blue.
+
+### K5 (Media): the focused tile's blue glow
+
+113853: the tiles are no longer grey, but the focused tile sits in a blue glow (rgb(0, 49, 128) around it). The palette
+reader reads each element once, and the glow and the REC badge appear only when a tile takes the focus, after it was
+read. The focused tile and what it holds are read again the first time it holds the focus (`rereadFocused`), and shadows
+and filters inside the focused tile are cleared. The snapshot's tile selector caught the top bar's avatar and the page's
+wrappers (any Focusable holding an image), so no tile was recorded: it now takes the innermost focusable holding a
+picture, outside the top bar.
+
+### Toasts
+
+Every snapshot of the day carries the same toast record, taken at 16:34:38: Decky's "Unsupported Installation!" pop-up,
+toasted at startup before Core's toast filter was installed. It lives in Steam's toast window (`notificationtoasts`,
+320 x 80); the card is 300 x 40 at (20, 20) in it, sliding in from the right (`translateX(300px)`). That card is now
+hidden by its text, like its history row. Where Steam places the toast window on screen is not in the data (only its
+size), so each document record now carries its screen position (`x`, `y`); one corner for every toast waits for that.
+
+### Quick Access > Core cut at the left (114209)
+
+The Quick Access window sits at x 1000 with 348 px on screen (300 px of content and the 48 px rail). Core's rows ran from
+x 992 to 1300 while the Look header ended at 1288: Core's content was 24 px wider than the tab and shifted left.
+`.ph-controls` was `width: 100%` with 12 px side padding in content-box sizing (324 px in a 300 px tab), and Steam's tab
+scroller (overflow-x hidden) scrolls it sideways to show a focused row's right end. It is border-box now. None of the
+snapshots recorded the open tab: Quick Access keeps every tab mounted, hidden with `display: none`, and their insides used
+the whole node budget; hidden elements are now recorded without their inside.
+
+### The top bar's search (114445 to 114753)
+
+The idle field is painted by Core's own rule and nothing else: the holder's computed background is `rgb(26, 29, 33)`
+(Core's gunmetal, `search-field`), the screenshot reads (27, 29, 33), and no Steam class, inline style or other element
+paints it. No snapshot holds the field with focus (no `gpfocus` on the input, no `gpfocuswithin` on the holder), so the
+focused look was not seen in this set. The grey Vonn sees is the approved idle look (gunmetal at rest, raised `#3A4048`
+with the crimson bar on focus); a different idle look (no fill on the black bar, say) is a design decision, open.
+
+### Awesome Mix's tab (114003, 114014)
+
+The empty area above the player is the tab's own title holder: a plain `<div>` 334 px tall (the tab's column splits its
+705 px between it and the player's scroller). No Core rule sizes it; Core's title rules (`qam-title`) match Steam's
+`Title` class, which this holder does not carry, so Core only recolours it (the palette marks). The fix is Awesome Mix's.
+
+### Walkthrough in the in-game menu (Vonn's decision)
+
+Steam's Guides page cannot hold a button the controller reaches, so "Walkthrough on YouTube" is a Steam menu row of its
+own, right under the running game's row (the row that opens the game's Guides, Achievements and controls; Steam keys it by
+the game's app id, snapshot 001454). It exists only while a game runs (`walkthroughMenuEntry`, coreMenuEntries.ts; the
+registry's `after`). It is drawn by Steam's own menu item, so Core's menu focus applies (raised, crimson bar). Its route
+(`/core/walkthrough`) is never a page: the in-game menu navigates in the game overlay's window ("SP Overlay: ..."), whose
+router Decky's routes do not reach, so Core watches each Steam window's history (`coreWalkthroughMenu.ts`, installed
+every second on Big Picture's and the overlay's windows): a navigation to that route opens the YouTube search for the
+running game (Steam's display name; a non-Steam shortcut's platform suffix dropped, "Persona 4 (PS2)" searches "Persona
+4") and steps back. The label is the Guides button's (every language Core ships). Not verified on the TV yet: that the
+overlay's menu is the same menu component (the 3.3.15 snapshots say so for its item list) and that its navigation goes
+through `history.pushState`.
+
+### TV checklist (next build, 2026-12-02 snapshots)
+
+1. Store theme on, the store's home: the menu bar and the capsules' info panels gunmetal, no navy; a focused capsule lifts
+   with one crimson bar, no blue ring. Save a snapshot: `store.pages[0].painted` lists what still paints, with marks.
+2. An app page: tags raised gunmetal with steel text, links steel, the purchase rows gunmetal; Add to Cart green, the
+   edition dropdown Valve's; Add to Cart opens Valve's cart modal unchanged.
+3. Media: focus a recording: no blue glow around it; the lift and the crimson bar. Save a snapshot: `media-tile` records
+   are tiles, not the top bar.
+4. Restart Steam with Decky: no "Unsupported Installation!" pop-up. Save a snapshot while a toast shows: `documents`
+   carries `x` / `y` for the toast window.
+5. Quick Access > Core > Look: every line starts with its first letter (Core UI, Use Core Starfield..., Writes how...);
+   move down the switches: nothing slides sideways. Save a snapshot with the tab open: its rows are in `qam-content`.
+6. In a game, press the Steam button: "Walkthrough on YouTube" right under the game's row; focus it: raised with the
+   crimson bar; select it: a YouTube search for the game opens over it, and the menu is where it was. Outside a game the
+   row is not there.
