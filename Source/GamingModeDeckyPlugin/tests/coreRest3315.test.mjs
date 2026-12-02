@@ -214,3 +214,20 @@ test("K5 (113853): the focused Media tile is read again (glow and badge come wit
   assert.match(css, /:is\(\.gpfocus,:focus-visible\) :not\(img,video,canvas\)\{box-shadow:none !important;filter:none !important\}/);
   assert.match(source("coreUiStyles.ts"), /mediaTile: \['html\[data-core-page="media"\] \[data-react-nav-root\] \.Focusable:has\(img\):not\(:has\(\.Focusable img\)\):not\(\[data-core-ui-chrome\] \*\)'\]/);
 });
+
+test("3.3.17: Decky's Unsupported Installation pop-up toast hidden as a card; the snapshot records where each window sits", () => {
+  const dom = load("coreUiDom.ts");
+  const card = { attrs: new Map(), hasAttribute(k) { return this.attrs.has(k); }, setAttribute(k, v) { this.attrs.set(k, v); } };
+  const label = { closest: selector => selector === "._ST" ? card : null };
+  const nodes = [{ nodeValue: "Unsupported Installation!", parentElement: label }, { nodeValue: "Awesome Mix", parentElement: label }];
+  let i = 0;
+  const root = { ownerDocument: { createTreeWalker: () => ({ nextNode: () => nodes[i++] ?? null }) } };
+  assert.equal(dom.hideUnsupportedNotice(root, "._ST"), 1);
+  assert.equal(card.attrs.get(dom.CORE_HIDDEN_ATTRIBUTE), "unsupported");
+  assert.match(source("coreUi.ts"), /if \(dom\.toast\) \{ try \{ for \(const card of Array\.from\(doc\.querySelectorAll\(dom\.toast\)\)\.slice\(0, 4\)\) hideUnsupportedNotice\(/);
+  assert.match(source("coreUiStyles.ts"), /toast: plainSelector\(maps\.toasttemplates, "ShortTemplate"\)/);
+  const snap = load("coreUiSnapshot.ts");
+  const doc = { defaultView: { innerWidth: 320, innerHeight: 80, devicePixelRatio: 2, screenX: 1514.4, screenY: 640 }, title: "notificationtoasts_uid2", location: { pathname: "/" }, head: { querySelectorAll: () => [] } };
+  const record = snap.documentRecord(doc, 3, {}, "core-ui");
+  assert.deepEqual([record.x, record.y, record.width, record.height], [1514, 640, 320, 80]);
+});

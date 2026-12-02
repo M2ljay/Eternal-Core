@@ -1086,6 +1086,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         markGamePage(doc, dom, route);
         markMediaPage(doc, dom);
         markQuickAccess(doc, dom);
+        // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
+        if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
         markDownloadsIdle(doc, dom);
         fallbackLook(doc, route, screenWidth);
         watchQamRail(doc);

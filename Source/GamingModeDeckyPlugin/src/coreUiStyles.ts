@@ -2002,6 +2002,8 @@ export type CoreUiSheet = {
     playSection?: string; appContainer?: string; tabRow?: string;
     // 3.3.10: Quick Access's row (rail on the right, coreQamRail.ts).
     qamMenu?: string; qamRail?: string; qamTabSelected?: string; qamTitle?: string;
+    // 3.3.17: Steam's pop-up toast card (Decky's toasts use it too).
+    toast?: string;
     // 3.3.12: Settings' page and Steam's dialog field row (coreSteamSettingsGuard.ts).
     settingsPage?: string; field?: string;
     // 3.3.13 (item 21): the panels' wrappers, checked for full-screen width in a game's overlay (coreUi.ts, markWide).
@@ -2108,6 +2110,7 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
     contextMenu: plainSelector(maps.contextmenu, "contextMenuContents"),
     qamPlaceholder: plainSelector(maps.quickaccess, "ViewPlaceholder") ?? plainSelector(maps.quickaccess, "Container"),
     qamTitle: plainSelector(maps.quickaccess, "Title"),
+    toast: plainSelector(maps.toasttemplates, "ShortTemplate"),
     qamMenu: plainSelector(maps.quickaccess, "Menu"), qamRail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
     qamTabSelected: plainSelector(maps.quickaccess, "Tab") && plainSelector(maps.quickaccess, "Selected") ? `${plainSelector(maps.quickaccess, "Tab")}${plainSelector(maps.quickaccess, "Selected")}` : undefined,
     settingsPage: settingsPageSelector(maps), field: plainSelector(maps.gamepaddialog, "Field"), capsule: plainSelector(maps.portrait, "LibraryItemBox"),

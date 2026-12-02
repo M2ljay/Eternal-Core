@@ -299,7 +299,9 @@ export function rereadFocused(root: any, limit = 80): number {
 // not shown either (new ones never reach it: coreToastFilter.ts). Found by Decky's own English title (Decky writes it in
 // English only); the row is the nearest focusable panel above that text, at most five levels up.
 export const CORE_HIDDEN_ATTRIBUTE = "data-core-hidden";
-export function hideUnsupportedNotice(root: any): number {
+// 3.3.17 (snapshots 113438 to 115010: Decky's "Unsupported Installation!" pop-up toast at 16:34:38, Decky toasting it
+// while Core's toast filter was not yet installed): `card` names the pop-up toast's card, which is hidden as a whole.
+export function hideUnsupportedNotice(root: any, card?: string): number {
   const doc = root?.ownerDocument ?? root;
   if (!root || typeof doc?.createTreeWalker !== "function") return 0;
   let hidden = 0, seen = 0;
@@ -308,7 +310,8 @@ export function hideUnsupportedNotice(root: any): number {
     for (let node = walker.nextNode(); node && seen < 800; node = walker.nextNode(), seen++) {
       if (!/^\s*unsupported installation!?\s*$/i.test(String(node.nodeValue ?? ""))) continue;
       let row = node.parentElement;
-      for (let step = 0; row && step < 5 && !(row.classList?.contains("Focusable") || row.classList?.contains("Panel")); step++) row = row.parentElement;
+      if (card) { try { row = row?.closest?.(card) ?? null; } catch { row = null; } }
+      else for (let step = 0; row && step < 5 && !(row.classList?.contains("Focusable") || row.classList?.contains("Panel")); step++) row = row.parentElement;
       if (row && row !== root && !row.hasAttribute(CORE_HIDDEN_ATTRIBUTE)) { row.setAttribute(CORE_HIDDEN_ATTRIBUTE, "unsupported"); hidden++; }
     }
   } catch { /* Left as Steam shows it. */ }

@@ -372,7 +372,9 @@ export function recordSurface(found: FoundSurface, view: SnapshotView, rules: Re
   return { id: found.id, key: found.key, doc: found.docIndex, via: found.via, at, rect: tree.r, nodes: count, truncated, tree, ancestors: ancestorsOf(found.element, view) };
 }
 
-export type DocumentRecord = { index: number; main: boolean; path: string; title: string; width: number; height: number; dpr: number;
+// 3.3.17: `x` / `y`, where on screen Steam placed the window (screenX / screenY): the toast window's place is Steam's,
+// and the snapshots so far gave only its size (notificationtoasts, 320 x 80).
+export type DocumentRecord = { index: number; main: boolean; path: string; title: string; width: number; height: number; dpr: number; x?: number; y?: number;
   coreStyle: boolean; coreStyleLast: boolean; stylesAfterCore: number; styles: number };
 
 // What each Steam document is: the main window or a popup, its size and DPR, and where Core UI's stylesheet sits among
@@ -385,7 +387,9 @@ export function documentRecord(doc: any, index: number, main: any, styleId: stri
   let styles: any[] = [];
   try { styles = Array.from(doc.head?.querySelectorAll?.("style,link[rel~='stylesheet']") ?? []); } catch { styles = []; }
   const at = styles.findIndex(style => style?.id === styleId);
+  const place = (value: unknown) => Number.isFinite(Number(value)) ? Math.round(Number(value)) : undefined;
   return { index, main: doc === main, path, title, width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0, dpr: Number(view.devicePixelRatio) || 1,
+    x: place(view.screenX ?? view.screenLeft), y: place(view.screenY ?? view.screenTop),
     coreStyle: at >= 0, coreStyleLast: at >= 0 && at === styles.length - 1, stylesAfterCore: at >= 0 ? styles.length - 1 - at : 0, styles: styles.length };
 }
 
