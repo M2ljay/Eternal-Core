@@ -6525,7 +6525,7 @@ function createCoreUiSetting(storage) {
         subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     };
 }
-function defaultStorage() {
+function defaultStorage$1() {
     try {
         return typeof localStorage === "undefined" ? undefined : localStorage;
     }
@@ -6533,7 +6533,7 @@ function defaultStorage() {
         return undefined;
     }
 }
-const coreUiSetting = createCoreUiSetting(defaultStorage());
+const coreUiSetting = createCoreUiSetting(defaultStorage$1());
 // 3.3.12: "Full-height Steam menu and Quick Access" (coreUiStyles.ts, panels-full-height), off by default: on only when
 // core.ui.fullPanels is "1".
 const FULL_PANELS_SETTING_KEY = "core.ui.fullPanels";
@@ -6567,11 +6567,11 @@ function createFlagSetting(key, storage) {
         subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     };
 }
-const fullPanelsSetting = createFlagSetting(FULL_PANELS_SETTING_KEY, defaultStorage());
+const fullPanelsSetting = createFlagSetting(FULL_PANELS_SETTING_KEY, defaultStorage$1());
 // 3.3.15: "Store theme" (main.py store_theme_set, quick_settings/store_theme.py), off by default until the TV checklist
 // passes: on only when core.ui.storeTheme is "1".
 const STORE_THEME_SETTING_KEY = "core.ui.storeTheme";
-const storeThemeSetting = createFlagSetting(STORE_THEME_SETTING_KEY, defaultStorage());
+const storeThemeSetting = createFlagSetting(STORE_THEME_SETTING_KEY, defaultStorage$1());
 
 // Eternal Core: Core Home's bottom tabs (docs/eternal/CORE-UI.md, "Phase 2: Home"). Pure: tests drive it with fake
 // Steam tab lists and fake collection stores.
@@ -8268,7 +8268,7 @@ function deviceInfoLocale(locale) {
         profile: profile[0], auto: profile[1], pc: profile[2], handheld: profile[3], experimental: profile[4], profileHint: profile[5], battery: profile[6], ac: profile[7], primaryDisplay: profile[8], video: profile[9], power: profile[10], details: profile[11], saveError: profile[12], retry: profile[13], batteryHealth: batteryHealth[language] ?? batteryHealth.en };
 }
 
-const copy$l = {
+const copy$m = {
     "en": {
         "StoreLibrary.WindowsManaged": "Installation managed by Microsoft Store",
         "StoreLibrary.Stores": "Digital stores",
@@ -9350,7 +9350,7 @@ const copy$l = {
         "StoreLibrary.ConfirmCancelDownload": "Вы действительно хотите отменить загрузку?"
     }
 };
-function storeLibraryLocale(locale) { return copy$l[deviceLanguage(locale)] ?? copy$l.en; }
+function storeLibraryLocale(locale) { return copy$m[deviceLanguage(locale)] ?? copy$m.en; }
 
 const { PanelSection: PanelSection$d, PanelSectionRow: PanelSectionRow$f, DropdownItem: DropdownItem$4, ConfirmModal: ConfirmModal$4, showModal: showModal$5 } = CompatUI;
 const danger = `.ph-store-download-cancel:is(:hover,:focus-visible,:focus-within,.gpfocus,.gpfocuswithin,[aria-selected=true]) {
@@ -9941,7 +9941,7 @@ function pollStatus(read, update) {
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
 }
 
-const copy$k = {
+const copy$l = {
     "en": {
         "Title": "Gaming Mode optional",
         "Description": "Start in Big Picture, switch to the desktop and open the Core Dashboard with a controller.",
@@ -10111,7 +10111,7 @@ const copy$k = {
         "Ready": "Gaming Mode तैयार है।"
     }
 };
-function optionalAgentCopy(locale) { return copy$k[locale] ?? copy$k.en; }
+function optionalAgentCopy(locale) { return copy$l[locale] ?? copy$l.en; }
 
 // Backend client for Quick Settings.
 //   * call(...)  -> Decky Python backend (main.py)
@@ -10274,7 +10274,7 @@ function gameSettingsLabel(_language) {
     return "Core Game Settings";
 }
 
-const copy$j = {
+const copy$k = {
     en: ["Session", "Audio", "Display", "Performance", "Graphics", "Controller", "System", "Settings", "Customize your panel", "Show tabs", "Move up", "Move down", "Restore defaults", "Back", "Hide a tab without changing its settings or disabling its features.", "Expand", "Collapse", "Switch tab", "Settings could not be saved. Try again."],
     it: ["Sessione", "Audio", "Schermo", "Prestazioni", "Grafica", "Controller", "Sistema", "Impostazioni", "Personalizza il pannello", "Mostra le schede", "Sposta su", "Sposta giù", "Ripristina predefiniti", "Indietro", "Nascondere una scheda non modifica le impostazioni e non disattiva le sue funzioni.", "Espandi", "Comprimi", "Cambia scheda", "Impossibile salvare le impostazioni. Riprova."],
     de: ["Sitzung", "Audio", "Bildschirm", "Leistung", "Grafik", "Controller", "System", "Einstellungen", "Panel anpassen", "Tabs anzeigen", "Nach oben", "Nach unten", "Standard wiederherstellen", "Zurück", "Das Ausblenden eines Tabs ändert keine Einstellungen und deaktiviert keine Funktionen.", "Ausklappen", "Einklappen", "Tab wechseln", "Einstellungen konnten nicht gespeichert werden. Erneut versuchen."],
@@ -10291,7 +10291,7 @@ const copy$j = {
 function controlLocale(locale) {
     const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", japanese: "ja", koreana: "ko", schinese: "zh", tchinese: "zh", hindi: "hi" };
     const key = aliases[locale] ?? locale.split(/[-_]/)[0];
-    const row = copy$j[key] ?? copy$j.en;
+    const row = copy$k[key] ?? copy$k.en;
     const tabs = tabCopy[key] ?? tabCopy.en;
     const video = { en: "Video", it: "Video", de: "Video", es: "Vídeo", fr: "Vidéo", pt: "Vídeo", ru: "Видео", uk: "Відео", ja: "映像", ko: "비디오", zh: "视频", hi: "वीडियो" };
     return { home: row[0], audio: video[key] ?? video.en, display: row[2], performance: row[1], graphics: row[3], controller: row[5], tools: row[6], store: 'Plugin Store', decky: 'Decky', settings: row[7], customize: tabs[1], show: tabs[4], up: tabs[2], down: tabs[3], reset: row[12], back: row[13], hint: row[14], expand: row[15], collapse: row[16], switchTab: row[17], saveError: row[18], device: tabs[5], unavailable: tabs[6], loading: tabs[7], retry: tabs[8] };
@@ -12610,7 +12610,7 @@ function bounded$1(operation) {
         operation.then(value => { window.clearTimeout(timer); resolve(value); }, error => { window.clearTimeout(timer); reject(error); });
     });
 }
-const copy$i = {
+const copy$j = {
     en: ["Check shader support", "Graphics requirements met", "Requirements unmet", "Needs verification", "Listed by Intel · cache unverified", "Graphics adapter unavailable"],
     it: ["Verifica supporto shader", "Requisiti grafici soddisfatti", "Fuori requisiti", "Da verificare", "Nel catalogo Intel · cache da verificare", "Scheda grafica da rilevare"],
     de: ["Shader-Unterstützung prüfen", "Grafikanforderungen erfüllt", "Nicht unterstützt", "Nicht geprüft", "Bei Intel gelistet · Cache nicht geprüft", "Keine Grafikkarte erkannt"],
@@ -12649,7 +12649,7 @@ function ShaderCompatibility({ appId, locale, renderSection }) {
         return () => { mounted.current = false; ++epoch.current; window.removeEventListener("focus", onFocus); };
     }, [appId]);
     const text = shaderCacheCopy(locale);
-    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$i[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$i.en;
+    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$j[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$j.en;
     const labels = { eligible, unsupported, unverified: unknown };
     const current = (generation) => mounted.current && epoch.current === generation;
     function accept(next, generation) {
@@ -14148,7 +14148,7 @@ function createSteamDownloadPower(read, send) {
     };
 }
 
-const copy$h = {
+const copy$i = {
     en: ["Finish Steam download", "Stop keeping awake", "On AC power, Windows can turn off the display while Steam finishes the current download.", "PC stays awake for this download.", "Could not start download power mode."],
     it: ["Completa il download Steam", "Termina modalità download", "Con l’alimentazione collegata, Windows può spegnere lo schermo mentre Steam completa il download.", "Il PC resta sveglio per questo download.", "Impossibile avviare la modalità download."],
     de: ["Steam-Download abschließen", "Wachhalten beenden", "Am Netz kann Windows den Bildschirm ausschalten, während Steam den Download beendet.", "Der PC bleibt für diesen Download wach.", "Downloadmodus konnte nicht gestartet werden."],
@@ -14216,7 +14216,7 @@ function SteamDownloadPower({ locale }) {
     }, []);
     if (!state.available && !state.active)
         return null;
-    const [start, stop, detail, active, failed] = copy$h[locale.split(/[-_]/)[0]] ?? copy$h.en;
+    const [start, stop, detail, active, failed] = copy$i[locale.split(/[-_]/)[0]] ?? copy$i.en;
     return SP_JSX.jsxs("div", { className: "qsCardBody", "aria-busy": state.busy, children: [SP_JSX.jsx(CompatUI.DialogButton, { disabled: state.busy, onClick: () => void (state.active ? downloadPower.stop() : downloadPower.start()), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: state.active ? stop : start }) }), SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: state.failed ? failed : state.active ? active : detail })] });
 }
 
@@ -24010,7 +24010,7 @@ const en$b = {
     talk: "Talk to Jarvis", mods: "{count} mods have updates in Forge", modsOne: "1 mod has an update in Forge",
     updates: "News and updates for your games", empty: "No games in this collection yet", vr: "VR", retro: "Retro",
 };
-const copy$g = {
+const copy$h = {
     en: en$b,
     it: { brief: "Oggi", consoles: "Console", favorites: "Preferiti", favoritesEmpty: "Aggiungi una stella a un gioco per vederlo qui", morning: "Buongiorno", afternoon: "Buon pomeriggio", evening: "Buonasera", night: "Ancora sveglio",
         lastPlayed: "L'ultima volta giocavi a {game}.", nothingYet: "Ancora niente in corso. Scegli un gioco e ne terrò traccia.", talk: "Parla con Jarvis",
@@ -24049,7 +24049,7 @@ const copy$g = {
 function coreHomeCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const key = language === "ua" ? "uk" : language;
-    return { ...extra$1.en, ...extra3315$1.en, ...(copy$g[key] ? extra$1[key] ?? {} : {}), ...(copy$g[key] ? extra3315$1[key] ?? {} : {}), ...(copy$g[key] ?? en$b) };
+    return { ...extra$1.en, ...extra3315$1.en, ...(copy$h[key] ? extra$1[key] ?? {} : {}), ...(copy$h[key] ? extra3315$1[key] ?? {} : {}), ...(copy$h[key] ?? en$b) };
 }
 
 // Eternal Core 3.3.11: Steam's own game context menu for Core's tiles (Home's row, Favorites, the Achievements rows,
@@ -26708,7 +26708,7 @@ const en$a = {
     logAssemble: "Assemble opens the game's thread on the club's Discord with /completed ready. Choose the options there and send it yourself.", logButton: "Log completion", logOpening: "Opening Assemble…",
     logOpened: "Opened in Assemble: choose the options and send it there.", logFailed: "Assemble could not open the thread.",
 };
-const copy$f = {
+const copy$g = {
     en: en$a,
     it: { ...en$a, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
         notInLibrary: "Non è nella tua libreria", play: "Gioca", details: "Pagina del gioco", standing: "La tua posizione", beaten: "giochi completati", streak: "serie", rank: "posizione",
@@ -26844,18 +26844,18 @@ const copy$f = {
 };
 function clubLanguage(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return language === "ua" ? "uk" : language in copy$f ? language : "en";
+    return language === "ua" ? "uk" : language in copy$g ? language : "en";
 }
 function clubCopy(locale) {
     const language = clubLanguage(locale);
-    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$f[language] };
+    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$g[language] };
 }
 function fill$6(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 }
 function daysLeftText(locale, days) {
     const language = clubLanguage(locale);
-    const forms = copy$f[language].daysLeft;
+    const forms = copy$g[language].daysLeft;
     let category = "other";
     try {
         category = new Intl.PluralRules(language).select(days);
@@ -57112,7 +57112,7 @@ function normalizeControlPreferences(value) {
 // Testi della sezione "Barra superiore" nelle impostazioni del plugin.
 // Ordine: titolo, data accanto all'ora, descrizione, sposta a sinistra,
 // descrizione, formato della data, automatico.
-const copy$e = {
+const copy$f = {
     en: ["Top bar", "Date next to the time", "Shows the date in Steam's top bar, before the weather and the current track.", "Move time and date to the left", "Moves the clock group, together with weather and music when shown.", "Date format", "Automatic"],
     it: ["Barra superiore", "Data accanto all'ora", "Mostra la data nella barra superiore di Steam, prima di meteo e brano corrente.", "Sposta ora e data a sinistra", "Sposta il gruppo dell’orologio, insieme a meteo e musica se presenti.", "Formato della data", "Automatico"],
     de: ["Obere Leiste", "Datum neben der Uhrzeit", "Zeigt das Datum in der oberen Leiste von Steam, vor Wetter und aktuellem Titel.", "Uhrzeit und Datum nach links", "Verschiebt die Uhrgruppe, zusammen mit Wetter und Musik, falls vorhanden.", "Datumsformat", "Automatisch"],
@@ -57131,10 +57131,10 @@ const tags = { en: "en-US", it: "it-IT", de: "de-DE", es: "es-ES", fr: "fr-FR", 
 function key(locale) {
     const lower = String(locale || "").toLowerCase();
     const k = aliases[lower] ?? lower.split(/[-_]/)[0];
-    return copy$e[k] ? k : "en";
+    return copy$f[k] ? k : "en";
 }
 function topbarDateCopy(locale) {
-    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$e[key(locale)];
+    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$f[key(locale)];
     return { title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic };
 }
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
@@ -57181,7 +57181,7 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
         // 3.3.15 (top bar variant A): automatic is the short weekday, a middle dot, the short month and day ("Mon · Nov 30"),
         // as main.py's date script writes it.
         if (data === "auto")
-            label = `${copy$e[k][6]} (${autoLabel(tag, sample)})`;
+            label = `${copy$f[k][6]} (${autoLabel(tag, sample)})`;
         return { data, label };
     });
 }
@@ -57620,7 +57620,7 @@ function initDeckyHost(readPreferences) {
     return stop;
 }
 
-const copy$d = {
+const copy$e = {
     en: ["Discover the new Core experience", "Open Quick Access to discover Core.", "Everything is here: your Core, in Quick Access.", "Decky is available here. You can restore its Quick Access tab in Core settings.", "Decky integration is optional. You can enable it in Core settings and restore its Quick Access tab at any time.", "Continue", "Pause guide", "Finish"],
     it: ["Scopri la nuova esperienza Core", "Apri l'accesso rapido per scoprire Core.", "Trovi tutto qui: il tuo Core, nell'accesso rapido.", "Decky è accessibile qui. Puoi ripristinare la sua scheda nell'accesso rapido dalle impostazioni di Core.", "L'integrazione di Decky è facoltativa. Puoi attivarla nelle impostazioni di Core e ripristinare la sua scheda nell'accesso rapido in qualsiasi momento.", "Continua", "Sospendi la guida", "Concludi"],
     es: ["Descubre la nueva experiencia Core", "Abre el acceso rápido para descubrir Core.", "Todo está aquí: tu Core, en el acceso rápido.", "Decky está disponible aquí. Puedes restaurar su pestaña de acceso rápido en los ajustes de Core.", "La integración de Decky es opcional. Puedes activarla en los ajustes de Core y restaurar su pestaña de acceso rápido cuando quieras.", "Continuar", "Pausar la guía", "Finalizar"],
@@ -57635,7 +57635,7 @@ const copy$d = {
     ru: ["Откройте новый Core", "Откройте быстрый доступ, чтобы познакомиться с Core.", "Всё здесь: ваш Core в быстром доступе.", "Decky доступен здесь. Его вкладку быстрого доступа можно восстановить в настройках Core.", "Интеграция Decky необязательна. Её можно включить в настройках Core и в любой момент восстановить вкладку быстрого доступа.", "Продолжить", "Приостановить руководство", "Завершить"],
 };
 function getOnboardingCopy(locale) {
-    const [, open, , decky, , next, pause, finish] = copy$d[normalizeStoreLocale(locale)];
+    const [, open, , decky, , next, pause, finish] = copy$e[normalizeStoreLocale(locale)];
     nativeDeckyCopy[normalizeStoreLocale(locale)];
     const [title] = welcome[normalizeStoreLocale(locale)];
     const text = presentation[normalizeStoreLocale(locale)];
@@ -60224,7 +60224,7 @@ const en$8 = {
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
     screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus Core's and Decky's logs in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
 };
-const copy$c = {
+const copy$d = {
     en: en$8,
     it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e di Decky. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
     es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y Decky. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
@@ -60240,7 +60240,7 @@ const copy$c = {
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$c[language === "ua" ? "uk" : language] ?? en$8;
+    return copy$d[language === "ua" ? "uk" : language] ?? en$8;
 }
 const packCopy = {
     en: { pack: "Re-import icon pack", packHint: "Reads colorgrade-icons-heroes-logos.zip from Downloads again for the Consoles tab.", packDone: "Imported: {count} consoles.", packMissing: "colorgrade-icons-heroes-logos.zip is not in Downloads.", packFailed: "The icon pack could not be imported." },
@@ -67136,7 +67136,7 @@ const en$7 = {
     reloaded: "UI Tour stopped: Steam's interface reloaded on {title}.", resume: "Resume tour (skips that page)",
     pages: { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search", searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" },
 };
-const copy$b = {
+const copy$c = {
     en: en$7,
     it: { run: "Avvia UI Tour", runHint: "Core apre da solo ognuna delle sue pagine, salva di ciascuna uno screenshot e un'istantanea e le confronta con l'ultimo tour. Nulla viene avviato, installato o acquistato. B annulla.",
         running: "UI Tour", progress: "{done} salvate · {title}", cancelHint: "B Annulla", title: "UI Tour", unchanged: "Invariata", changed: "Cambiata", added: "Nuova", failed: "Non riuscita",
@@ -67207,7 +67207,7 @@ const copy$b = {
 };
 function coreUiTourCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$b[language === "ua" ? "uk" : language] ?? en$7;
+    return copy$c[language === "ua" ? "uk" : language] ?? en$7;
 }
 function fill$5(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
@@ -68401,6 +68401,209 @@ function pinScrollLeft(element, levels = 6) {
     } };
 }
 
+// Eternal Core 3.3.18 (Vonn's decision): where pop-up notifications appear. Steam's, Decky's and Core's toasts are all
+// drawn in Steam's one toast window (the "notificationtoasts" BrowserView popup, 320 x 80 CSS px; 912 x 228 at 4K), which
+// Steam places itself: bottom right, flush with the right edge and 30 px above the bottom (snapshot 20261202-125504:
+// (1028, 648) on Big Picture's 1348 x 758 window; webhelper log: (2930, 1847) at 4K). Moving that window moves every
+// toast, Core's included.
+//
+// - The setting (core.ui.toastPosition in Steam's localStorage): top-left, top-center, top-right, bottom-left,
+//   bottom-center or bottom-right; bottom-right, Steam's own place, is the default and leaves Steam's placement untouched.
+// - toastBounds (pure): the window's place for a position, below the top bar and above the footer's hints, inside the
+//   window at any size (clamped; a window too small for the insets keeps the toast on screen anyway).
+// - installToastPosition: finds the toast window's BrowserView among Big Picture's and sets its bounds whenever Steam
+//   has placed it elsewhere (Steam places it again for each toast); back to bottom-right, the bounds Steam last used
+//   are restored.
+// Self-contained (no imports): tests/coreToastPosition.test.mjs loads it alone.
+const TOAST_POSITIONS = ["bottom-right", "bottom-center", "bottom-left", "top-right", "top-center", "top-left"];
+const DEFAULT_TOAST_POSITION = "bottom-right";
+const TOAST_POSITION_KEY = "core.ui.toastPosition";
+// Steam's own gap under the toast window (snapshot 125504: 758 - 648 - 80) and the fallbacks when the top bar or the
+// footer cannot be measured (Core's top bar is 40 px plus 16 at 1348 x 758; the footer's hints 41 px).
+const STEAM_BOTTOM_GAP = 30;
+const FALLBACK_INSETS = { top: 56, bottom: 41 };
+const EDGE_GAP = 8;
+const isToastPosition = (value) => TOAST_POSITIONS.includes(value);
+function createToastPositionSetting(storage) {
+    const read = () => { try {
+        const value = storage?.getItem(TOAST_POSITION_KEY);
+        return isToastPosition(value) ? value : DEFAULT_TOAST_POSITION;
+    }
+    catch {
+        return DEFAULT_TOAST_POSITION;
+    } };
+    let value = read();
+    const listeners = new Set();
+    return {
+        get: () => value,
+        set(position) {
+            const next = isToastPosition(position) ? position : DEFAULT_TOAST_POSITION;
+            try {
+                storage?.setItem(TOAST_POSITION_KEY, next);
+            }
+            catch { /* This session only. */ }
+            if (next === value)
+                return;
+            value = next;
+            for (const listener of [...listeners]) {
+                try {
+                    listener();
+                }
+                catch { /* The others still hear it. */ }
+            }
+        },
+        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    };
+}
+function defaultStorage() {
+    try {
+        return typeof localStorage === "undefined" ? undefined : localStorage;
+    }
+    catch {
+        return undefined;
+    }
+}
+const toastPositionSetting = createToastPositionSetting(defaultStorage());
+// Where the toast window goes, in Big Picture's CSS px. Top positions sit EDGE_GAP under the top bar, bottom ones
+// above the footer's hints (never closer to the bottom than Steam's own 30 px); left and right flush with the edge as
+// Steam does (the card has its own 20 px inside the window); top-center and bottom-center centred (bottom-center above
+// the footer's hints like the other bottom places). Always inside the window: when the
+// space between the bars is too small, the toast is clamped to the window itself.
+function toastBounds(position, view, size, insets = FALLBACK_INSETS) {
+    const W = Math.max(0, Number(view.width) || 0), H = Math.max(0, Number(view.height) || 0);
+    const w = Math.max(1, Math.min(Number(size.width) || 0, W || Number(size.width) || 1)), h = Math.max(1, Math.min(Number(size.height) || 0, H || Number(size.height) || 1));
+    const top = Math.max(0, Number(insets.top) || 0) + EDGE_GAP;
+    const bottom = Math.max(STEAM_BOTTOM_GAP, Math.max(0, Number(insets.bottom) || 0));
+    let x = position.endsWith("left") ? 0 : position.endsWith("center") ? Math.round((W - w) / 2) : W - w;
+    let y = position.startsWith("top") ? top : H - bottom - h;
+    const clamp = (value, max) => Math.round(Math.min(Math.max(0, value), Math.max(0, max)));
+    x = clamp(x, W - w);
+    y = clamp(y, H - h);
+    return { x, y, width: w, height: h };
+}
+const close = (a, b) => !!a && !!b && Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1 && Math.abs(a.width - b.width) <= 1 && Math.abs(a.height - b.height) <= 1;
+const TOAST_POSITION_POLL_MS = 250;
+// The toast window's owner: its view window's document is Steam's notificationtoasts popup.
+function toastOwner(owners) {
+    for (const owner of owners) {
+        try {
+            const view = owner?.GetViewWindow?.();
+            const title = String(view?.document?.title ?? view?.name ?? "");
+            if (view && !view.closed && /^notificationtoasts/i.test(title))
+                return owner;
+        }
+        catch { /* A replaced view. */ }
+    }
+    return undefined;
+}
+// One pass: answers what it did ("steam", "placed", "restored", "kept", "none").
+function applyToastPosition(deps, memory) {
+    const main = deps.main();
+    if (!main)
+        return "none";
+    const owner = toastOwner(deps.owners(main));
+    const view = owner?.GetBrowserView?.();
+    if (!view || typeof view.GetBounds !== "function" || typeof view.SetBounds !== "function")
+        return "none";
+    let now;
+    try {
+        const b = view.GetBounds();
+        if (b && [b.x, b.y, b.width, b.height].every(Number.isFinite) && b.width > 0 && b.height > 0)
+            now = { x: b.x, y: b.y, width: b.width, height: b.height };
+    }
+    catch {
+        now = undefined;
+    }
+    if (!now)
+        return "none";
+    // Anything that is not the place Core set is Steam's own placement: remembered for going back to bottom-right.
+    if (!close(now, memory.ours))
+        memory.steam = now;
+    const position = deps.setting.get();
+    if (position === DEFAULT_TOAST_POSITION) {
+        if (memory.ours && memory.steam && close(now, memory.ours)) {
+            try {
+                view.SetBounds(memory.steam.x, memory.steam.y, memory.steam.width, memory.steam.height);
+            }
+            catch {
+                return "none";
+            }
+            memory.ours = undefined;
+            return "restored";
+        }
+        memory.ours = undefined;
+        return "steam";
+    }
+    const win = main.defaultView;
+    const measured = (() => { try {
+        return deps.insets(main) ?? {};
+    }
+    catch {
+        return {};
+    } })();
+    const target = toastBounds(position, { width: Number(win?.innerWidth) || 0, height: Number(win?.innerHeight) || 0 }, memory.steam ?? now, { top: Number.isFinite(measured.top) ? measured.top : FALLBACK_INSETS.top, bottom: Number.isFinite(measured.bottom) ? measured.bottom : FALLBACK_INSETS.bottom });
+    if (close(now, target)) {
+        memory.ours = target;
+        return "kept";
+    }
+    try {
+        view.SetBounds(target.x, target.y, target.width, target.height);
+    }
+    catch {
+        return "none";
+    }
+    memory.ours = target;
+    return "placed";
+}
+function installToastPosition(deps) {
+    const memory = {};
+    let last = "";
+    const tick = () => {
+        let did = "none";
+        try {
+            did = applyToastPosition(deps, memory);
+        }
+        catch {
+            did = "none";
+        }
+        if (did !== last && did !== "none" && did !== "kept") {
+            last = did;
+            try {
+                deps.log?.(`[Core] toast window: ${did} (${deps.setting.get()})`);
+            }
+            catch { /* Quiet. */ }
+        }
+    };
+    const handle = deps.every.start(tick, TOAST_POSITION_POLL_MS);
+    const stop = deps.setting.subscribe(tick);
+    tick();
+    return () => { try {
+        deps.every.stop(handle);
+    }
+    catch { /* Gone. */ } stop(); };
+}
+
+// Eternal Core 3.3.18: the "Notifications appear" setting's text in Core's 12 languages (Quick Access > Core > Look;
+// coreToastPosition.ts). Self-contained: tests/coreToastPosition.test.mjs loads it alone.
+const copy$b = {
+    en: { label: "Notifications appear", hint: "Where pop-up notifications show: Steam's, Decky's and Core's. Always clear of the top bar and the button hints.", options: { "bottom-right": "Bottom right", "bottom-center": "Bottom centre", "bottom-left": "Bottom left", "top-right": "Top right", "top-left": "Top left", "top-center": "Top centre" } },
+    it: { label: "Posizione delle notifiche", hint: "Dove compaiono le notifiche a comparsa di Steam, Decky e Core. Sempre lontano dalla barra in alto e dai suggerimenti dei tasti.", options: { "bottom-right": "In basso a destra", "bottom-center": "In basso al centro", "bottom-left": "In basso a sinistra", "top-right": "In alto a destra", "top-left": "In alto a sinistra", "top-center": "In alto al centro" } },
+    es: { label: "Posición de las notificaciones", hint: "Dónde aparecen las notificaciones emergentes de Steam, Decky y Core. Siempre lejos de la barra superior y de las indicaciones de botones.", options: { "bottom-right": "Abajo a la derecha", "bottom-center": "Abajo en el centro", "bottom-left": "Abajo a la izquierda", "top-right": "Arriba a la derecha", "top-left": "Arriba a la izquierda", "top-center": "Arriba en el centro" } },
+    fr: { label: "Position des notifications", hint: "Où s'affichent les notifications de Steam, de Decky et de Core. Toujours à l'écart de la barre du haut et des indications de boutons.", options: { "bottom-right": "En bas à droite", "bottom-center": "En bas au centre", "bottom-left": "En bas à gauche", "top-right": "En haut à droite", "top-left": "En haut à gauche", "top-center": "En haut au centre" } },
+    de: { label: "Position der Benachrichtigungen", hint: "Wo Pop-up-Benachrichtigungen von Steam, Decky und Core erscheinen. Immer frei von der oberen Leiste und den Tastenhinweisen.", options: { "bottom-right": "Unten rechts", "bottom-center": "Unten mittig", "bottom-left": "Unten links", "top-right": "Oben rechts", "top-left": "Oben links", "top-center": "Oben mittig" } },
+    pt: { label: "Posição das notificações", hint: "Onde aparecem as notificações do Steam, do Decky e do Core. Sempre longe da barra superior e das dicas de botões.", options: { "bottom-right": "Embaixo à direita", "bottom-center": "Embaixo ao centro", "bottom-left": "Embaixo à esquerda", "top-right": "Em cima à direita", "top-left": "Em cima à esquerda", "top-center": "Em cima ao centro" } },
+    uk: { label: "Розташування сповіщень", hint: "Де з'являються спливні сповіщення Steam, Decky та Core. Завжди осторонь верхньої панелі та підказок кнопок.", options: { "bottom-right": "Унизу праворуч", "bottom-center": "Унизу посередині", "bottom-left": "Унизу ліворуч", "top-right": "Угорі праворуч", "top-left": "Угорі ліворуч", "top-center": "Угорі посередині" } },
+    ru: { label: "Положение уведомлений", hint: "Где появляются всплывающие уведомления Steam, Decky и Core. Всегда в стороне от верхней панели и подсказок кнопок.", options: { "bottom-right": "Внизу справа", "bottom-center": "Внизу по центру", "bottom-left": "Внизу слева", "top-right": "Вверху справа", "top-left": "Вверху слева", "top-center": "Вверху по центру" } },
+    zh: { label: "通知位置", hint: "Steam、Decky 和 Core 的弹出通知显示的位置。始终避开顶部栏和按键提示。", options: { "bottom-right": "右下", "bottom-center": "底部居中", "bottom-left": "左下", "top-right": "右上", "top-left": "左上", "top-center": "顶部居中" } },
+    ja: { label: "通知の表示位置", hint: "Steam・Decky・Core のポップアップ通知を表示する場所。上部バーとボタンのヒントには重なりません。", options: { "bottom-right": "右下", "bottom-center": "下部中央", "bottom-left": "左下", "top-right": "右上", "top-left": "左上", "top-center": "上部中央" } },
+    ko: { label: "알림 위치", hint: "Steam, Decky, Core의 팝업 알림이 표시되는 위치입니다. 항상 상단 막대와 버튼 안내를 피합니다.", options: { "bottom-right": "오른쪽 아래", "bottom-center": "아래쪽 가운데", "bottom-left": "왼쪽 아래", "top-right": "오른쪽 위", "top-left": "왼쪽 위", "top-center": "위쪽 가운데" } },
+    hi: { label: "सूचनाओं की जगह", hint: "Steam, Decky और Core की पॉप-अप सूचनाएँ कहाँ दिखें। हमेशा ऊपर की पट्टी और बटन संकेतों से दूर।", options: { "bottom-right": "नीचे दाएँ", "bottom-center": "नीचे बीच में", "bottom-left": "नीचे बाएँ", "top-right": "ऊपर दाएँ", "top-left": "ऊपर बाएँ", "top-center": "ऊपर बीच में" } },
+};
+function toastPlaceCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return copy$b[language === "ua" ? "uk" : language] ?? copy$b.en;
+}
+
 const { Focusable: Focusable$9, DialogButton: DialogButton$3, ToggleField: ToggleField$5, DropdownItem: DropdownItem$2, ScrollPanel} = CompatUI;
 let prefs = normalizeControlPreferences({});
 let loaded = false;
@@ -68532,6 +68735,12 @@ function SettingToggle({ setting, label, hint }) {
     const on = _global_SP_REACT.useSyncExternalStore(setting.subscribe, setting.get, setting.get);
     return SP_JSX.jsx(ToggleField$5, { bottomSeparator: "none", label: label, description: hint, checked: on, onChange: (value) => setting.set(value) });
 }
+// 3.3.18 (Vonn's decision): where pop-up notifications appear (coreToastPosition.ts); bottom right is Steam's own place.
+function ToastPositionRow({ locale }) {
+    const position = _global_SP_REACT.useSyncExternalStore(toastPositionSetting.subscribe, toastPositionSetting.get, toastPositionSetting.get);
+    const text = toastPlaceCopy(locale);
+    return SP_JSX.jsx(DropdownItem$2, { label: text.label, description: text.hint, layout: "below", bottomSeparator: "none", selectedOption: position, rgOptions: TOAST_POSITIONS.map(value => ({ data: value, label: text.options[value] })), onChange: (option) => toastPositionSetting.set(option.data) });
+}
 // 3.3.11: L4/R4 as A/B and the trackpads as a mouse outside games (coreMenuInput.ts).
 function MenuInputToggle({ label, hint }) {
     const on = _global_SP_REACT.useSyncExternalStore(menuInputSetting.subscribe, menuInputSetting.get, menuInputSetting.get);
@@ -68590,7 +68799,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, d
     const openGroup = (group) => { if (!expanded.includes(group))
         toggleSection(group); };
     const group = (id, title, icon, children, onboarding) => SP_JSX.jsx("div", { className: "ph-core-group", "data-core-group": id, "data-playhub-onboarding": origin === "qam" ? onboarding : undefined, children: SP_JSX.jsx(ControlSection, { id: id, title: title, icon: icon, locale: locale, collapsed: !isOpen(id), onToggle: toggleSection, children: SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" && onboarding ? onboarding : undefined, children: children }) }) });
-    return SP_JSX.jsxs(Focusable$9, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$9, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$9, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
+    return SP_JSX.jsxs(Focusable$9, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$9, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$9, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), SP_JSX.jsx(ToastPositionRow, { locale: locale }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
                                                                 toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$3, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] }), !showcasing && SP_JSX.jsx(UiTourRow, { locale: locale })] }), "home")] }) }) }) })] })] });
 }
 
@@ -73368,18 +73577,18 @@ for (const [language, value] of Object.entries(launcherClosedCopy))
         copy$8[language].lfClosed = value;
 // 3.3.12: stale or duplicate plugins in homebrew\plugins (agent PluginTidy.cs), and the confirmation before moving them.
 const tidyCopy = {
-    en: { r_tidy: "Plugin folders", tdNone: "No stale or duplicate plugins", tdFound: "Stale or duplicate: {n}", tdCopy: "{folder}: a copy of {kept}", tdOlder: "{folder}: an older folder of {kept}", tdReplaced: "{folder}: replaced by {kept}", aTidy: "Move stale plugins away", tdConfirmTitle: "Move stale plugins?", tdConfirm: "These folders move to homebrew\\plugins-removed. Nothing is deleted: you can move them back. Restart Gaming Mode afterwards.", tdMove: "Move", tdCancel: "Cancel" },
-    it: { r_tidy: "Cartelle dei plugin", tdNone: "Nessun plugin vecchio o doppio", tdFound: "Vecchi o doppi: {n}", tdCopy: "{folder}: una copia di {kept}", tdOlder: "{folder}: una cartella vecchia di {kept}", tdReplaced: "{folder}: sostituito da {kept}", aTidy: "Sposta via i plugin vecchi", tdConfirmTitle: "Spostare i plugin vecchi?", tdConfirm: "Queste cartelle vanno in homebrew\\plugins-removed. Non si cancella niente: puoi rimetterle a posto. Dopo riavvia Gaming Mode.", tdMove: "Sposta", tdCancel: "Annulla" },
-    es: { r_tidy: "Carpetas de plugins", tdNone: "Ningún plugin antiguo o duplicado", tdFound: "Antiguos o duplicados: {n}", tdCopy: "{folder}: una copia de {kept}", tdOlder: "{folder}: una carpeta antigua de {kept}", tdReplaced: "{folder}: sustituido por {kept}", aTidy: "Apartar los plugins antiguos", tdConfirmTitle: "¿Apartar los plugins antiguos?", tdConfirm: "Estas carpetas se mueven a homebrew\\plugins-removed. No se borra nada: puedes devolverlas. Después reinicia Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar" },
-    fr: { r_tidy: "Dossiers des plugins", tdNone: "Aucun plugin ancien ou en double", tdFound: "Anciens ou en double : {n}", tdCopy: "{folder} : une copie de {kept}", tdOlder: "{folder} : un ancien dossier de {kept}", tdReplaced: "{folder} : remplacé par {kept}", aTidy: "Écarter les anciens plugins", tdConfirmTitle: "Écarter les anciens plugins ?", tdConfirm: "Ces dossiers vont dans homebrew\\plugins-removed. Rien n'est supprimé : tu peux les remettre. Redémarre ensuite le Gaming Mode.", tdMove: "Déplacer", tdCancel: "Annuler" },
-    de: { r_tidy: "Plugin-Ordner", tdNone: "Keine alten oder doppelten Plugins", tdFound: "Alt oder doppelt: {n}", tdCopy: "{folder}: eine Kopie von {kept}", tdOlder: "{folder}: ein älterer Ordner von {kept}", tdReplaced: "{folder}: ersetzt durch {kept}", aTidy: "Alte Plugins wegräumen", tdConfirmTitle: "Alte Plugins wegräumen?", tdConfirm: "Diese Ordner kommen nach homebrew\\plugins-removed. Nichts wird gelöscht: Du kannst sie zurückschieben. Starte danach den Gaming Mode neu.", tdMove: "Verschieben", tdCancel: "Abbrechen" },
-    pt: { r_tidy: "Pastas de plugins", tdNone: "Nenhum plugin antigo ou duplicado", tdFound: "Antigos ou duplicados: {n}", tdCopy: "{folder}: uma cópia de {kept}", tdOlder: "{folder}: uma pasta antiga de {kept}", tdReplaced: "{folder}: substituído por {kept}", aTidy: "Afastar os plugins antigos", tdConfirmTitle: "Afastar os plugins antigos?", tdConfirm: "Estas pastas vão para homebrew\\plugins-removed. Nada é apagado: você pode trazê-las de volta. Depois reinicie o Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar" },
-    uk: { r_tidy: "Папки плагінів", tdNone: "Немає старих чи дубльованих плагінів", tdFound: "Старі чи дублі: {n}", tdCopy: "{folder}: копія {kept}", tdOlder: "{folder}: стара папка {kept}", tdReplaced: "{folder}: замінено на {kept}", aTidy: "Прибрати старі плагіни", tdConfirmTitle: "Прибрати старі плагіни?", tdConfirm: "Ці папки буде перенесено в homebrew\\plugins-removed. Нічого не видаляється: їх можна повернути. Потім перезапустіть Gaming Mode.", tdMove: "Перенести", tdCancel: "Скасувати" },
-    ru: { r_tidy: "Папки плагинов", tdNone: "Нет старых или повторяющихся плагинов", tdFound: "Старые или дубли: {n}", tdCopy: "{folder}: копия {kept}", tdOlder: "{folder}: старая папка {kept}", tdReplaced: "{folder}: заменён на {kept}", aTidy: "Убрать старые плагины", tdConfirmTitle: "Убрать старые плагины?", tdConfirm: "Эти папки будут перемещены в homebrew\\plugins-removed. Ничего не удаляется: их можно вернуть. Затем перезапустите Gaming Mode.", tdMove: "Переместить", tdCancel: "Отмена" },
-    zh: { r_tidy: "插件文件夹", tdNone: "没有过时或重复的插件", tdFound: "过时或重复：{n}", tdCopy: "{folder}：{kept} 的副本", tdOlder: "{folder}：{kept} 的旧文件夹", tdReplaced: "{folder}：已被 {kept} 取代", aTidy: "移走过时的插件", tdConfirmTitle: "移走过时的插件？", tdConfirm: "这些文件夹将移到 homebrew\\plugins-removed。不会删除任何内容：你可以把它们移回来。之后请重启 Gaming Mode。", tdMove: "移动", tdCancel: "取消" },
-    ja: { r_tidy: "プラグインフォルダー", tdNone: "古いプラグインや重複はありません", tdFound: "古い・重複: {n}", tdCopy: "{folder}: {kept} のコピー", tdOlder: "{folder}: {kept} の古いフォルダー", tdReplaced: "{folder}: {kept} に置き換え済み", aTidy: "古いプラグインを移動", tdConfirmTitle: "古いプラグインを移動しますか？", tdConfirm: "これらのフォルダーは homebrew\\plugins-removed に移動します。何も削除されないので、元に戻せます。その後 Gaming Mode を再起動してください。", tdMove: "移動", tdCancel: "キャンセル" },
-    ko: { r_tidy: "플러그인 폴더", tdNone: "오래되거나 중복된 플러그인 없음", tdFound: "오래됨 또는 중복: {n}", tdCopy: "{folder}: {kept}의 복사본", tdOlder: "{folder}: {kept}의 이전 폴더", tdReplaced: "{folder}: {kept}(으)로 대체됨", aTidy: "오래된 플러그인 치우기", tdConfirmTitle: "오래된 플러그인을 치울까요?", tdConfirm: "이 폴더들은 homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으니 다시 옮길 수 있습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", tdMove: "옮기기", tdCancel: "취소" },
-    hi: { r_tidy: "प्लगइन फ़ोल्डर", tdNone: "कोई पुराना या दोहरा प्लगइन नहीं", tdFound: "पुराने या दोहरे: {n}", tdCopy: "{folder}: {kept} की कॉपी", tdOlder: "{folder}: {kept} का पुराना फ़ोल्डर", tdReplaced: "{folder}: {kept} ने बदला", aTidy: "पुराने प्लगइन हटाकर रखें", tdConfirmTitle: "पुराने प्लगइन हटाकर रखें?", tdConfirm: "ये फ़ोल्डर homebrew\\plugins-removed में चले जाएँगे। कुछ भी मिटाया नहीं जाता: आप इन्हें वापस ला सकते हैं। इसके बाद Gaming Mode रीस्टार्ट करें।", tdMove: "हटाएँ", tdCancel: "रद्द करें" },
+    en: { r_tidy: "Plugin folders", tdNone: "No stale or duplicate plugins", tdFound: "Stale or duplicate: {n}", tdCopy: "{folder}: a copy of {kept}", tdOlder: "{folder}: an older folder of {kept}", tdReplaced: "{folder}: replaced by {kept}", aTidy: "Move stale plugins away", tdConfirmTitle: "Move stale plugins?", tdConfirm: "These folders move to homebrew\\plugins-removed. Nothing is deleted: you can move them back. Restart Gaming Mode afterwards.", tdMove: "Move", tdCancel: "Cancel", tdOrphan: "{folder}: not a plugin (no plugin.json)", tdSkipped: "Not moved while Decky runs them: {names}. Turn them off in Decky's settings, then try again." },
+    it: { r_tidy: "Cartelle dei plugin", tdNone: "Nessun plugin vecchio o doppio", tdFound: "Vecchi o doppi: {n}", tdCopy: "{folder}: una copia di {kept}", tdOlder: "{folder}: una cartella vecchia di {kept}", tdReplaced: "{folder}: sostituito da {kept}", aTidy: "Sposta via i plugin vecchi", tdConfirmTitle: "Spostare i plugin vecchi?", tdConfirm: "Queste cartelle vanno in homebrew\\plugins-removed. Non si cancella niente: puoi rimetterle a posto. Dopo riavvia Gaming Mode.", tdMove: "Sposta", tdCancel: "Annulla", tdOrphan: "{folder}: non è un plugin (manca plugin.json)", tdSkipped: "Non spostati finché Decky li usa: {names}. Disattivali nelle impostazioni di Decky, poi riprova." },
+    es: { r_tidy: "Carpetas de plugins", tdNone: "Ningún plugin antiguo o duplicado", tdFound: "Antiguos o duplicados: {n}", tdCopy: "{folder}: una copia de {kept}", tdOlder: "{folder}: una carpeta antigua de {kept}", tdReplaced: "{folder}: sustituido por {kept}", aTidy: "Apartar los plugins antiguos", tdConfirmTitle: "¿Apartar los plugins antiguos?", tdConfirm: "Estas carpetas se mueven a homebrew\\plugins-removed. No se borra nada: puedes devolverlas. Después reinicia Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar", tdOrphan: "{folder}: no es un plugin (sin plugin.json)", tdSkipped: "No se mueven mientras Decky los ejecuta: {names}. Desactívalos en los ajustes de Decky y vuelve a intentarlo." },
+    fr: { r_tidy: "Dossiers des plugins", tdNone: "Aucun plugin ancien ou en double", tdFound: "Anciens ou en double : {n}", tdCopy: "{folder} : une copie de {kept}", tdOlder: "{folder} : un ancien dossier de {kept}", tdReplaced: "{folder} : remplacé par {kept}", aTidy: "Écarter les anciens plugins", tdConfirmTitle: "Écarter les anciens plugins ?", tdConfirm: "Ces dossiers vont dans homebrew\\plugins-removed. Rien n'est supprimé : tu peux les remettre. Redémarre ensuite le Gaming Mode.", tdMove: "Déplacer", tdCancel: "Annuler", tdOrphan: "{folder} : pas un plugin (pas de plugin.json)", tdSkipped: "Non déplacés tant que Decky les exécute : {names}. Désactive-les dans les réglages de Decky, puis réessaie." },
+    de: { r_tidy: "Plugin-Ordner", tdNone: "Keine alten oder doppelten Plugins", tdFound: "Alt oder doppelt: {n}", tdCopy: "{folder}: eine Kopie von {kept}", tdOlder: "{folder}: ein älterer Ordner von {kept}", tdReplaced: "{folder}: ersetzt durch {kept}", aTidy: "Alte Plugins wegräumen", tdConfirmTitle: "Alte Plugins wegräumen?", tdConfirm: "Diese Ordner kommen nach homebrew\\plugins-removed. Nichts wird gelöscht: Du kannst sie zurückschieben. Starte danach den Gaming Mode neu.", tdMove: "Verschieben", tdCancel: "Abbrechen", tdOrphan: "{folder}: kein Plugin (keine plugin.json)", tdSkipped: "Nicht verschoben, solange Decky sie ausführt: {names}. Schalte sie in Deckys Einstellungen aus und versuche es erneut." },
+    pt: { r_tidy: "Pastas de plugins", tdNone: "Nenhum plugin antigo ou duplicado", tdFound: "Antigos ou duplicados: {n}", tdCopy: "{folder}: uma cópia de {kept}", tdOlder: "{folder}: uma pasta antiga de {kept}", tdReplaced: "{folder}: substituído por {kept}", aTidy: "Afastar os plugins antigos", tdConfirmTitle: "Afastar os plugins antigos?", tdConfirm: "Estas pastas vão para homebrew\\plugins-removed. Nada é apagado: você pode trazê-las de volta. Depois reinicie o Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar", tdOrphan: "{folder}: não é um plugin (sem plugin.json)", tdSkipped: "Não movidos enquanto o Decky os executa: {names}. Desative-os nas configurações do Decky e tente de novo." },
+    uk: { r_tidy: "Папки плагінів", tdNone: "Немає старих чи дубльованих плагінів", tdFound: "Старі чи дублі: {n}", tdCopy: "{folder}: копія {kept}", tdOlder: "{folder}: стара папка {kept}", tdReplaced: "{folder}: замінено на {kept}", aTidy: "Прибрати старі плагіни", tdConfirmTitle: "Прибрати старі плагіни?", tdConfirm: "Ці папки буде перенесено в homebrew\\plugins-removed. Нічого не видаляється: їх можна повернути. Потім перезапустіть Gaming Mode.", tdMove: "Перенести", tdCancel: "Скасувати", tdOrphan: "{folder}: не плагін (немає plugin.json)", tdSkipped: "Не перенесено, доки Decky їх запускає: {names}. Вимкніть їх у налаштуваннях Decky і спробуйте ще раз." },
+    ru: { r_tidy: "Папки плагинов", tdNone: "Нет старых или повторяющихся плагинов", tdFound: "Старые или дубли: {n}", tdCopy: "{folder}: копия {kept}", tdOlder: "{folder}: старая папка {kept}", tdReplaced: "{folder}: заменён на {kept}", aTidy: "Убрать старые плагины", tdConfirmTitle: "Убрать старые плагины?", tdConfirm: "Эти папки будут перемещены в homebrew\\plugins-removed. Ничего не удаляется: их можно вернуть. Затем перезапустите Gaming Mode.", tdMove: "Переместить", tdCancel: "Отмена", tdOrphan: "{folder}: не плагин (нет plugin.json)", tdSkipped: "Не перемещены, пока Decky их запускает: {names}. Отключите их в настройках Decky и попробуйте снова." },
+    zh: { r_tidy: "插件文件夹", tdNone: "没有过时或重复的插件", tdFound: "过时或重复：{n}", tdCopy: "{folder}：{kept} 的副本", tdOlder: "{folder}：{kept} 的旧文件夹", tdReplaced: "{folder}：已被 {kept} 取代", aTidy: "移走过时的插件", tdConfirmTitle: "移走过时的插件？", tdConfirm: "这些文件夹将移到 homebrew\\plugins-removed。不会删除任何内容：你可以把它们移回来。之后请重启 Gaming Mode。", tdMove: "移动", tdCancel: "取消", tdOrphan: "{folder}：不是插件（没有 plugin.json）", tdSkipped: "Decky 正在运行，未移动：{names}。请在 Decky 设置中关闭它们后重试。" },
+    ja: { r_tidy: "プラグインフォルダー", tdNone: "古いプラグインや重複はありません", tdFound: "古い・重複: {n}", tdCopy: "{folder}: {kept} のコピー", tdOlder: "{folder}: {kept} の古いフォルダー", tdReplaced: "{folder}: {kept} に置き換え済み", aTidy: "古いプラグインを移動", tdConfirmTitle: "古いプラグインを移動しますか？", tdConfirm: "これらのフォルダーは homebrew\\plugins-removed に移動します。何も削除されないので、元に戻せます。その後 Gaming Mode を再起動してください。", tdMove: "移動", tdCancel: "キャンセル", tdOrphan: "{folder}: プラグインではありません（plugin.json なし）", tdSkipped: "Decky が実行中のため移動しませんでした: {names}。Decky の設定でオフにしてから、もう一度お試しください。" },
+    ko: { r_tidy: "플러그인 폴더", tdNone: "오래되거나 중복된 플러그인 없음", tdFound: "오래됨 또는 중복: {n}", tdCopy: "{folder}: {kept}의 복사본", tdOlder: "{folder}: {kept}의 이전 폴더", tdReplaced: "{folder}: {kept}(으)로 대체됨", aTidy: "오래된 플러그인 치우기", tdConfirmTitle: "오래된 플러그인을 치울까요?", tdConfirm: "이 폴더들은 homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으니 다시 옮길 수 있습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", tdMove: "옮기기", tdCancel: "취소", tdOrphan: "{folder}: 플러그인이 아님 (plugin.json 없음)", tdSkipped: "Decky가 실행 중이라 옮기지 않음: {names}. Decky 설정에서 끈 다음 다시 시도하세요." },
+    hi: { r_tidy: "प्लगइन फ़ोल्डर", tdNone: "कोई पुराना या दोहरा प्लगइन नहीं", tdFound: "पुराने या दोहरे: {n}", tdCopy: "{folder}: {kept} की कॉपी", tdOlder: "{folder}: {kept} का पुराना फ़ोल्डर", tdReplaced: "{folder}: {kept} ने बदला", aTidy: "पुराने प्लगइन हटाकर रखें", tdConfirmTitle: "पुराने प्लगइन हटाकर रखें?", tdConfirm: "ये फ़ोल्डर homebrew\\plugins-removed में चले जाएँगे। कुछ भी मिटाया नहीं जाता: आप इन्हें वापस ला सकते हैं। इसके बाद Gaming Mode रीस्टार्ट करें।", tdMove: "हटाएँ", tdCancel: "रद्द करें", tdOrphan: "{folder}: प्लगइन नहीं (plugin.json नहीं)", tdSkipped: "Decky इन्हें चला रहा है, इसलिए नहीं हटाए: {names}। Decky की सेटिंग्स में इन्हें बंद करके फिर कोशिश करें।" },
 };
 for (const [language, table] of Object.entries(tidyCopy))
     Object.assign(copy$8[language] ?? {}, table);
@@ -73587,9 +73796,9 @@ function rowValue(row, text, locale, now) {
             return { value: states[row.state] ?? text.unknown, details };
         }
         case "plugin-tidy": {
-            for (const line of tidyItems(data, text))
+            for (const line of tidyItems(data, text, locale))
                 details.push(line);
-            return { value: row.state === "found" ? fill$4(text.tdFound, { n: tidyItems(data, text).length }) : text.tdNone, details };
+            return { value: row.state === "found" ? fill$4(text.tdFound, { n: tidyItems(data, text, locale).length }) : text.tdNone, details };
         }
         case "stream-sleep": {
             // Batch 2 (B13): information only. The countdown names the time; the last sleep rides along.
@@ -73963,20 +74172,38 @@ function emulatorValue(row, text, locale, now) {
     return { value: fill$4(text.emCheck, { what: issues.join(", ") || "?" }), details };
 }
 // 3.3.12: "Now Playing: replaced by Awesome Mix", one line per folder the agent flagged (at most 12).
-function tidyItems(data, text) {
+// 3.3.18: orphans ("yes: not a plugin (no plugin.json)") and each folder's size ("· 22 MB").
+function tidyItems(data, text, locale = "en") {
     const items = Array.isArray(data.items) ? data.items : [];
-    const templates = { copy: text.tdCopy, "older-fork": text.tdOlder, replaced: text.tdReplaced };
+    const templates = { copy: text.tdCopy, "older-fork": text.tdOlder, replaced: text.tdReplaced, orphan: text.tdOrphan };
     return items.slice(0, 12).map(item => {
-        const folder = clean$2(item?.folder, 60), kept = clean$2(item?.kept, 60), template = templates[String(item?.kind)];
-        return folder && kept && template ? fill$4(template, { folder, kept }) : "";
+        const kind = String(item?.kind), folder = clean$2(item?.folder, 60), kept = clean$2(item?.kept, 60), template = templates[kind];
+        if (!folder || !template || (kind !== "orphan" && !kept))
+            return "";
+        const bytes = Number(item?.bytes);
+        return fill$4(template, { folder, kept }) + (Number.isFinite(bytes) && bytes >= 0 ? ` · ${formatBytes(bytes, locale)}` : "");
     }).filter(Boolean);
 }
+// 3.3.18: the agent's answer when it left folders where they are because Decky has their plugin loaded
+// ("skipped-loaded:<a>|<b>" or "partial:<a>"): the folders, for the line that says why.
+// The plugins Decky has loaded right now (their plugin.json names), sent with the move so their folders stay.
+function loadedPluginNames(state) {
+    const plugins = Array.isArray(state?.plugins) ? state.plugins : [];
+    return plugins.map((plugin) => typeof plugin?.name === "string" ? plugin.name.trim() : "").filter(Boolean).slice(0, 100);
+}
+function tidySkipped(result) {
+    const text = typeof result === "string" ? result : "";
+    const at = text.indexOf(":");
+    if (at < 0 || !/^(skipped-loaded|partial|failed|moved)$/.test(text.slice(0, at)))
+        return [];
+    return text.slice(at + 1).split("|").map(name => clean$2(name, 60)).filter(Boolean).slice(0, 12);
+}
 // A row's buttons: its fix (from data.fix) first, then the others it offers (data.actions).
-function rowActions(row, text) {
+function rowActions(row, text, locale = "en") {
     const data = row.data ?? {};
     const actions = [];
     if (row.id === "plugin-tidy") {
-        const items = tidyItems(data, text);
+        const items = tidyItems(data, text, locale);
         if (typeof data.fix === "string" && /^plugins-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
             actions.push({ id: data.fix, label: text.aTidy, fix: true, confirm: { title: text.tdConfirmTitle, text: text.tdConfirm, items, ok: text.tdMove, cancel: text.tdCancel } });
         return actions;
@@ -74008,7 +74235,7 @@ function healthLines(answer, locale, now = new Date()) {
         const line = { id: row.id, level, title: rowTitle(row, text), value, details, alertId: answer?.alertsEnabled !== false ? alert?.id : undefined };
         if (row.id === "microphone" && (row.state === "muted" || row.state === "partial"))
             line.tone = "crimson";
-        const actions = rowActions(row, text);
+        const actions = rowActions(row, text, locale);
         if (actions.length)
             line.actions = actions;
         return line;
@@ -74269,6 +74496,15 @@ function SteamChannelCard({ locale }) {
     return (SP_JSX.jsxs(PanelSection$8, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx("div", { className: "ph-channel-line", style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${CORE.gunmetalRaised}` }, children: message ?? `${text.current}: ${currentName}` }) }), state.options.map(option => (SP_JSX.jsx(PanelSectionRow$8, { children: SP_JSX.jsx(ButtonItem$4, { layout: "below", disabled: busy || state.busy === true || option.current, onClick: () => press(option.id), description: channelOptionLine(option, locale), children: option.current ? text[option.id] : text.switchTo.replace("{c}", text[option.id]) }) }, option.id)))] }));
 }
 
+// 3.3.18: the plugins Decky has loaded (Decky's own state), for moving stale plugin folders.
+function deckyLoadedPlugins() {
+    try {
+        return loadedPluginNames(window.DeckyPluginLoader?.deckyState?.publicState?.());
+    }
+    catch {
+        return [];
+    }
+}
 // Eternal Core: the Health section of Quick Access > Core. One line for the whole setup, then a
 // row each for the home server's backup, restore check, drive and RomM (from the server's
 // core-status.json), Windows restart, update night, the save backup before it (Ludusavi), Decky and the
@@ -74348,11 +74584,16 @@ function HealthSection({ locale }) {
         setBusy(true);
         setResult(null);
         try {
-            const value = await call("core_health_action", action.id);
+            // 3.3.18: moving stale plugin folders sends the plugins Decky has loaded; the agent leaves their folders alone.
+            const tidy = /^plugins-tidy-[0-9a-f]{8}$/.test(action.id);
+            const value = tidy ? await call("core_health_action", action.id, deckyLoadedPlugins())
+                : await call("core_health_action", action.id);
             if (value?.health && Array.isArray(value.health.rows))
                 setAnswer(value.health);
             const ok = value?.ok === true;
-            setResult({ text: ok ? `${action.label}: ${text.aDone}` : value?.result === "not-while-playing" ? text.aNotWhilePlaying : `${action.label}: ${text.aFailed}`, problem: !ok });
+            const skipped = tidy ? tidySkipped(value?.result) : [];
+            setResult({ text: skipped.length ? fill$4(text.tdSkipped, { names: skipped.join(", ") })
+                    : ok ? `${action.label}: ${text.aDone}` : value?.result === "not-while-playing" ? text.aNotWhilePlaying : `${action.label}: ${text.aFailed}`, problem: !ok });
         }
         catch {
             setResult({ text: `${action.label}: ${text.aFailed}`, problem: true });
@@ -78203,6 +78444,38 @@ var index = definePlugin(() => {
     const stopStoreTheme = installOptionalHook("Store theme", () => installStoreThemeSync(storeThemeSetting, coreUiSetting, on => call("store_theme_set", on)));
     // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
     // not kept (coreToastFilter.ts).
+    // 3.3.18: where pop-up notifications appear (Quick Access > Core > Look); Steam's toast window moves with the setting.
+    const stopToastPosition = installOptionalHook("Toast position", () => installToastPosition({
+        setting: toastPositionSetting,
+        main: () => { try {
+            return window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined;
+        }
+        catch {
+            return undefined;
+        } },
+        owners: main => onboardingBrowserViewOwners(main),
+        insets: main => {
+            const maps = (() => { try {
+                return window[CORE_UI_CLASS_MAPS_KEY]?.() ?? {};
+            }
+            catch {
+                return {};
+            } })();
+            const box = (target) => { for (const selector of targetSelectors(maps, target, true)) {
+                try {
+                    const el = main.querySelector(selector);
+                    const r = el?.getBoundingClientRect();
+                    if (r && r.height > 0)
+                        return r;
+                }
+                catch { /* Next. */ }
+            } return undefined; };
+            const header = box("header"), footer = box("footer"), height = main.defaultView?.innerHeight ?? 0;
+            return { top: header ? Math.max(0, header.bottom) : undefined, bottom: footer && height ? Math.max(0, height - footer.top) : undefined };
+        },
+        every: { start: (callback, ms) => window.setInterval(callback, ms), stop: handle => window.clearInterval(handle) },
+        log: line => console.info(line),
+    }));
     const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try {
         return window.localStorage;
     }
@@ -78500,7 +78773,7 @@ var index = definePlugin(() => {
             const cleanups = [
                 stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary, stopUiTourRecovery,
                 stopUpdateNotice,
-                stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+                stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery,
                 uninstallCircles, disposeDisplayConfirmation, uninstallOnboarding,
                 uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
