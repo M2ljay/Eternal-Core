@@ -17,7 +17,7 @@ import {
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
-import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
+import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, coreDownloadsWords } from "./coreDownloads";
@@ -339,6 +339,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     if (!READER_PAGES.has(String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE)))) return;
     try {
       const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+      // 3.3.17 (K5): a Media tile's glow and badge appear with its focus, after it was read: read it again then.
+      if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "media") rereadFocused(root);
       markGamePalette(root, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.header, dom.footer].filter(Boolean).join(",") || undefined);
     } catch { /* Steam's colours stay. */ }
   }

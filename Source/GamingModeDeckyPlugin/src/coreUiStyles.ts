@@ -408,7 +408,9 @@ export const CORE_UI_TARGETS: Record<string, string[]> = {
   downloadsPage: ["{downloads.DownloadsPage}"],
   mediaPage: ['html[data-core-page="media"] [data-react-nav-root]'],
   // 3.3.15 (K5): Media's tiles, one by one (the page's own tree runs out of nodes before the grid).
-  mediaTile: ['html[data-core-page="media"] .Focusable:has(img)'],
+  // 3.3.17 (K5): the innermost focusable holding a picture (113853: `.Focusable:has(img)` caught the top bar's avatar and
+  // the page's own wrappers, never a tile), never the top bar.
+  mediaTile: ['html[data-core-page="media"] [data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img)):not([data-core-ui-chrome] *)'],
   settingsPage: ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}", "{settings.PagedSettingsDialog_PageListColumn}"],
   // 3.3.13 (item 17): Steam's controller configurator, for the snapshot (overlay-configurator styles it when its maps are found).
   configurator: ["{configurator.ControllerConfiguratorMain}", "{overlay.ControllerConfiguratorWrapper}", "{configsummary.ControllerConfiguratorSummary}"],
@@ -1526,6 +1528,8 @@ function rules(mark: string | undefined): Rule[] {
       const focused = `${tile}:is(.gpfocus,:focus-visible)`;
       return `${focused}{${imp({ outline: "none", "box-shadow": "none", filter: "none", translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, position: "relative" })}}` +
         `${focused}::before{${imp({ content: "none", display: "none" })}}` +
+        // 3.3.17 (K5, 113853): the blue glow around a focused tile is drawn inside it (a shadow or filter on what it holds).
+        `${focused} :not(img,video,canvas){${imp({ "box-shadow": "none", filter: "none" })}}` +
         `${focused}::after{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`,
           "background-color": C.crimson, "background-image": "none", "border-radius": SQUARE, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
         `${tile}{${imp({ "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +

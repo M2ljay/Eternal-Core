@@ -196,3 +196,21 @@ test("snapshot surfaces: switches, Settings rows, Downloads and Media are record
   const snap = source("coreUiSnapshot.ts");
   for (const id of ["toggle", "settings-row", "downloads", "media"]) assert.match(snap, new RegExp(`\\{ id: "${id}", targets: \\[`), id);
 });
+
+test("K5 (113853): the focused Media tile is read again (glow and badge come with focus); the snapshot finds real tiles", () => {
+  const dom = load("coreUiDom.ts");
+  const el = (className, children = []) => { const attrs = new Map(); return { className, children, attrs, setAttribute: (k, v) => attrs.set(k, v),
+    hasAttribute: k => attrs.has(k), removeAttribute: k => attrs.delete(k), getAttribute: k => attrs.get(k) ?? null }; };
+  const glow = el("glow"), tile = el("Focusable gpfocus", [glow]);
+  for (const node of [tile, glow]) node.setAttribute(dom.PALETTE_SEEN_ATTRIBUTE, "");
+  const root = { querySelector: selector => selector === ".gpfocus" ? tile : null };
+  assert.equal(dom.rereadFocused(root), 2, "the tile and its glow are read again");
+  assert.equal(glow.hasAttribute(dom.PALETTE_SEEN_ATTRIBUTE), false);
+  glow.setAttribute(dom.PALETTE_SEEN_ATTRIBUTE, "");
+  assert.equal(dom.rereadFocused(root), 0, "once per tile");
+  assert.equal(dom.rereadFocused({ querySelector: () => null }), 0);
+  assert.match(source("coreUi.ts"), /=== "media"\) rereadFocused\(root\);\n\s*markGamePalette\(root/);
+  const css = part(sheet({ mainmenu: { Menu: "_MM" } }).css, "media-page");
+  assert.match(css, /:is\(\.gpfocus,:focus-visible\) :not\(img,video,canvas\)\{box-shadow:none !important;filter:none !important\}/);
+  assert.match(source("coreUiStyles.ts"), /mediaTile: \['html\[data-core-page="media"\] \[data-react-nav-root\] \.Focusable:has\(img\):not\(:has\(\.Focusable img\)\):not\(\[data-core-ui-chrome\] \*\)'\]/);
+});

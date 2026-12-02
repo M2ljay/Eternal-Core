@@ -275,6 +275,26 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
 }
 export const PALETTE_SEEN_ATTRIBUTE = SEEN_PALETTE;
 
+// 3.3.17 (K5, snapshot 113853): the palette reader reads an element once, but a Media tile's focus glow and its REC badge
+// are drawn only once the tile holds the focus, after the tile was read: the focused tile kept Steam's blue glow. The
+// focused element under `root` (and what it holds, at most `limit` elements) is read again the first time it holds the
+// focus; marks already made stay. Answers how many were cleared for the next read.
+export const PALETTE_FOCUS_READ_ATTRIBUTE = "data-core-pal-focus-read";
+export function rereadFocused(root: any, limit = 80): number {
+  let focused: any;
+  try { focused = root?.querySelector?.(".gpfocus"); } catch { focused = undefined; }
+  if (!focused) return 0;
+  try { if (focused.hasAttribute(PALETTE_FOCUS_READ_ATTRIBUTE)) return 0; focused.setAttribute(PALETTE_FOCUS_READ_ATTRIBUTE, ""); } catch { return 0; }
+  let cleared = 0;
+  const queue: any[] = [focused];
+  while (queue.length && cleared < limit) {
+    const element = queue.shift();
+    try { if (element.hasAttribute?.(SEEN_PALETTE)) { element.removeAttribute(SEEN_PALETTE); cleared++; } } catch { /* Left as read. */ }
+    try { queue.push(...Array.from(element.children ?? [])); } catch { /* No children. */ }
+  }
+  return cleared;
+}
+
 // 3.3.15 (QAM review Q9, Vonn's decision): Decky's "Unsupported Installation!" notification already in Steam's history is
 // not shown either (new ones never reach it: coreToastFilter.ts). Found by Decky's own English title (Decky writes it in
 // English only); the row is the nearest focusable panel above that text, at most five levels up.
