@@ -111,8 +111,10 @@ protocol) and its mapping in `AgentHost.cs`; `Playhub.StoreHost` in the anti-che
   data-asset checks, the store host in the source manifest. No store SHA-256 pin lived in the script (the CLI pins were
   in the host's own manifest step), so no pin changed. It now refuses a release with any `StoreLibrary/`, `UWPHook/`,
   `Assets/ServiceLogos/`, store bridge script or store CLI entry.
-- **Size:** about 270 MB less on disk after install and roughly 185 MB less in `Core-Setup.exe` (deflate estimate:
-  store runtime 110.5 MB, UWPHook 41.4 MB, the host's .NET runtime about 30 MB, images, font and bundle about 4.6 MB).
+- **Size:** the CI installer artifact went from 698.0 MB (3.3.20 on `m4/health-safety`, run of 2026-12-03) to
+  507.2 MB on this branch (run 47092329966): about 191 MB smaller. On disk after install about 270 MB less (estimate:
+  store runtime 112 MB, UWPHook 83 MB, the host's self-contained .NET runtime about 70 MB, images, font and bundle
+  about 5 MB).
 
 ### On an installed PC
 
