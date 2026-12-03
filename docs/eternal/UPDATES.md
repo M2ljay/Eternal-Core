@@ -18,7 +18,9 @@ through 3.4.2's own path.
    X.Y.Z** when a previous Core is kept. Below it, *Your plugins*: each fork with an update has **Update ... to ...**.
    With more than one thing waiting, **Install all** (the plugins first, each through Big Picture's own install
    confirmation, then Core). During a game the install buttons wait and say why.
-3. **Installing Core.** The page follows the download (*Downloading Core 3.4.3… 42%*), then *Checking the download…*,
+3. **Installing Core.** Core's mark shows the progress: its orbit fills with crimson as the download runs
+   (`OrbitProgress`, CORE-UI.md), and a short crimson arc travels round it while the download is checked and the setup
+   starts. The page follows the download (*Downloading Core 3.4.3… 42%*), then *Checking the download…*,
    then *Installing Core 3.4.3. Core restarts by itself and comes back to Home in about a minute.* The setup stops Core,
    installs, and starts it again; Big Picture stays up. When Core's plugin loads again it goes to Home; the UI Tour
    prompt says *Core updated to 3.4.3. Run the UI Tour?* (coreUpdatePrompt.ts).
@@ -76,7 +78,7 @@ worded in 12 languages, and the acceptance check: no string in the update path m
 
 1. With only the controller, from Home: the notice *Updates available: Core X.Y.Z...* appears within a minute of Big
    Picture starting (or on *Check again*); pressing it opens the Core Dashboard at Updates.
-2. *Install Core X.Y.Z*: the download percentage moves, then *Installing...*; no window, prompt, console or browser
+2. *Install Core X.Y.Z*: Core's orbit fills with crimson and the download percentage moves, then *Installing...*; no window, prompt, console or browser
    appears at any moment; Big Picture stays up; about a minute later Core is back on Home and offers the UI Tour.
    Core Dashboard > System > About shows the new version.
 3. Start a game, open the Dashboard over it: Updates says Core never updates during a game and the buttons wait.

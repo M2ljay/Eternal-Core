@@ -169,6 +169,10 @@ test("A. wiring: the backend relays, the agent's routes, the notice opens the Da
   assert.match(panel, /call<\[\], unknown>\("core_update_install"\)/);
   assert.match(panel, /call<\[number\], unknown>\("core_update_rollback", 1\)/);
   assert.match(panel, /gameRunningNow\(\)/, "never during a game");
+  // 3.4.3 merge: the update screen's progress is form's OrbitProgress (Core's orbit filling crimson), not a bar of its own.
+  assert.match(panel, /import \{ OrbitProgress \} from "\.\/coreMarks";/);
+  assert.match(panel, /<OrbitProgress progress=\{core!\.stage === "downloading" \? core!\.progress : undefined\}/);
+  assert.doesNotMatch(panel, /core-updates-bar/);
 });
 
 // ---- G. The Core Dashboard: one system hub; the Quick panel ----

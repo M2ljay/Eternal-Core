@@ -35,8 +35,9 @@ from the shipped code: `docs/eternal/brand/mockups/3.4.3/`.
   prefixed per instance), the progress ring (`orbitPath`, `orbitDash`), `markOf("3.4.2")` = Mark IV, Update 2.
 - `src/coreMarks.tsx`: `CoreEmblem` (the plain reactor below 32 px), `CoreMark` (any branch), `CoreLockup` (mark, CORE,
   by Eternal), **`OrbitProgress`** (Core's mark, its orbit filling with crimson from Core's world, clockwise;
-  `progress` 0..1, or none for a short travelling arc; `role="progressbar"`), `FamilyRow`, `CoreAbout`. For the update
-  screen (branch `m4/updates-ui`): `<OrbitProgress progress={0.64} size={320} label="Updating Core" />`.
+  `progress` 0..1, or none for a short travelling arc; `role="progressbar"`), `FamilyRow`, `CoreAbout`. The update
+  screen (the Dashboard's Updates page, `CoreUpdatesPanel.tsx`) uses it while Core installs: the download's progress
+  fills the orbit, and while the download is checked and the setup starts the arc travels.
 - Where they are: the Quick Access tab icon is the plain reactor in one colour with a crimson heart
   (`src/PlayhubIcon.tsx`); the Steam menu's logo is Core's emblem (`CORE_RING_MARK_SVG` in `coreUiStyles.ts`, also the
   Downloads empty state); the Core lockup heads the Control Center (`ControlCenter.tsx`, Quick Access only); About is

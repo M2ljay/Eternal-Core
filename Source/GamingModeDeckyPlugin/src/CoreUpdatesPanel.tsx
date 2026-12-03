@@ -1,6 +1,7 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
+import { OrbitProgress } from "./coreMarks";
 import { coreBusy, coreStatus, installPlan, parseCoreUpdate, type CoreUpdateView } from "./coreUpdates";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
@@ -21,8 +22,7 @@ const css = `
 .core-updates-card h3 small{font-size:14px;font-weight:500;color:${CORE.hint}}
 .core-updates-line{font-size:15px;line-height:1.45}
 .core-updates-line.problem{color:${CORE.crimsonText}}
-.core-updates-bar{height:6px;background:${CORE.black};overflow:hidden}
-.core-updates-bar i{display:block;height:100%;background:${CORE.crimson};transition:width .3s ease-out}
+.core-updates-ring{display:flex;justify-content:center;padding:8px 0 4px}
 .core-updates-notes{max-height:34vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};padding:14px 16px;outline:none}
 .core-updates-notes.gpfocus,.core-updates-notes:focus-visible{box-shadow:inset 3px 0 0 ${CORE.crimson}}
 .core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
@@ -154,7 +154,11 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
           + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate}
       </div>
       {statusText ? <div className={`core-updates-line${status!.problem ? " problem" : ""}`} role="status">{statusText}</div> : null}
-      {core?.stage === "downloading" ? <div className="core-updates-bar"><i style={{ width: `${Math.round(core.progress * 100)}%` }} /></div> : null}
+      {/* Mark IV form: the update screen's progress is Core's mark, its orbit filling with crimson (downloading); while
+          the download is checked and the setup starts, a short crimson arc travels round the orbit instead. */}
+      {coreBusy(core) ? <div className="core-updates-ring" data-core-updates-ring={core!.stage}>
+        <OrbitProgress progress={core!.stage === "downloading" ? core!.progress : undefined} size={240} label={statusText ?? text.core} />
+      </div> : null}
       {core?.available && core.blocked && !core.installable ? <div className="core-updates-line problem">{fillCopy((text as any)[`error_${core.blocked.replace(/-([a-z])/g, (_: string, c: string) => c.toUpperCase())}`] ?? text.error_unexpected, {})}</div> : null}
       {inGame && core?.available ? <div className="core-updates-line problem">{text.gameRunning}</div> : null}
       {core?.available && core.version ? <>
