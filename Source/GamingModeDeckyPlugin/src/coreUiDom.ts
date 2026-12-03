@@ -138,6 +138,29 @@ export function chromeState(element: any, doc: any, view: View, starsAttribute =
   return "black";
 }
 
+// 3.4.2 (3.4.1 TV, snapshot 153246: Home's tab row "randomly disappears" while scrolling the recently played row). Home's
+// tab row (Favorites, Achievements, Club, L1/R1) sits under the button-hint bar. Behind the bar chromeState found game
+// art (Steam's Home hero) and kept the bar clear; while Steam swaps the hero for the next game the hero is plain black
+// for a moment, chromeState answered "black", the bar turned solid black (z-index 7000) and covered the tab row until
+// the next hero arrived. Two rules, both pure:
+// - a bar over a tab row that is on screen stays clear (chromeOverTabs): the tabs must never be covered while they fit;
+// - clear turns black only after CHROME_BLACK_HOLD_MS of black in a row (settleChrome): a hero swap never flashes it.
+export const CHROME_BLACK_HOLD_MS = 1500;
+export type Box = { top: number; bottom: number; left: number; right: number; width: number; height: number };
+export function chromeOverTabs(bar: Box | undefined, rows: Array<Box | undefined>): boolean {
+  if (!bar || !(bar.width > 0 && bar.height > 0)) return false;
+  return rows.some(row => !!row && row.width > 0 && row.height > 0 && row.top < bar.bottom && row.bottom > bar.top && row.left < bar.right && row.right > bar.left);
+}
+export type ChromeMemory = { state?: ChromeState; blackSince?: number };
+// The state to show now, from what was shown, what chromeState answers and when black was first seen in a row.
+export function settleChrome(memory: ChromeMemory, next: ChromeState, now: number): { state: ChromeState; memory: ChromeMemory } {
+  if (next === "clear") return { state: "clear", memory: { state: "clear" } };
+  if (memory.state === undefined || memory.state === "black") return { state: "black", memory: { state: "black" } };
+  const since = memory.blackSince ?? now;
+  if (now - since >= CHROME_BLACK_HOLD_MS) return { state: "black", memory: { state: "black" } };
+  return { state: "clear", memory: { state: "clear", blackSince: since } };
+}
+
 // The Steam menu's first row must start below the ring mark's band. If Steam's row container ignores the band (an
 // absolutely placed list, say), the container is pushed down by what is missing. Answers the element moved, if any.
 export function keepBelowLogo(menu: any, itemSelector: string | undefined, band: number, view: View, edits: InlineEdits): any {

@@ -4,4 +4,6 @@
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup><Compile Include="../Playhub/Importing/ImportArtworkSearchSession.cs" Link="ImportArtworkSearchSession.cs" /></ItemGroup>
+  <!-- 3.4.2: Armory first, Playhub Artworks as the fallback. -->
+  <ItemGroup><Compile Include="../Playhub/Importing/ImportArtworkSearch.cs" Link="ImportArtworkSearch.cs" /></ItemGroup>
 </Project>

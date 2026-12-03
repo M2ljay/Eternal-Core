@@ -11,6 +11,7 @@ import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID } from "
 import { coreHomeCopy } from "./coreHomeLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
+import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
 import { runTour, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
@@ -68,8 +69,24 @@ export function installUiTourRecovery(getLocale: () => string): () => void {
     toaster?.toast?.({ title: "Core", body: `${fill(text.reloaded, { title: pending.title || pending.key })} ${text.resume}`,
       onClick: () => void resumeUiTour(getLocale()) });
   }, RECOVERY_DELAY_MS);
-  return () => { alive = false; window.clearTimeout(timer); };
+  // 3.4.2: after Core updated itself, once per version, a notification offers the tour (coreUpdatePrompt.ts).
+  let stopPrompt: () => void = () => {};
+  try { stopPrompt = installUiTourUpdatePrompt(getLocale); } catch (error) { console.warn("[Core UI Tour] update prompt not installed", error); }
+  return () => { alive = false; window.clearTimeout(timer); stopPrompt(); };
 }
+// 3.4.2: after Core updated itself, once per version, a Core notification offers the tour (coreUpdatePrompt.ts).
+export function installUiTourUpdatePrompt(getLocale: () => string): () => void {
+  return installCoreUpdatePrompt({
+    ask: () => call<[], any>("ui_tour_update_prompt"),
+    busy: () => running || pendingTour !== undefined,
+    notify: (body, onClick) => { toaster?.toast?.({ title: "Core", body, onClick }); },
+    startTour: () => { void startUiTour(getLocale()); },
+    locale: getLocale,
+    schedule: (callback, ms) => window.setTimeout(callback, ms),
+    cancel: timer => window.clearTimeout(timer as number),
+  });
+}
+
 export async function resumeUiTour(locale: string) {
   const pending = pendingTour;
   if (!pending || running) return undefined;
@@ -175,23 +192,56 @@ function tabsInView(): boolean {
   } catch { return false; }
 }
 // 3.4.0: the toast carrying `text` on screen in its own window (Steam's toast window is a BrowserView document of its own).
+// 3.4.2 (3.4.1 TV, snapshot 144910: Steam's card held the test toast's text at opacity 0): the notifications plugin replaces
+// Steam's pop-ups with its own and hides Steam's card. So a toast also counts as shown when any other element that is on
+// screen carries its text in any window Core reads (never Quick Access's notification list, which keeps the history).
+function onScreen(element: any): boolean {
+  try {
+    const view = element.ownerDocument?.defaultView;
+    const check = (element as any).checkVisibility;
+    const visible = typeof check === "function" ? check.call(element, { checkOpacity: true, checkVisibilityCSS: true }) !== false : true;
+    return toastOnScreen(element.getBoundingClientRect(), { width: Number(view?.innerWidth) || 0, height: Number(view?.innerHeight) || 0 }, visible, element.ownerDocument?.visibilityState === "hidden");
+  } catch { return false; }
+}
+function toastCards(want: string): any[] {
+  const out: any[] = [];
+  for (const doc of lookupDocs()) for (const selector of selectors("toast")) {
+    try { for (const card of Array.from(doc.querySelectorAll(selector)).slice(0, 8)) if (String((card as any).textContent ?? "").includes(want) && !out.includes(card)) out.push(card); } catch { /* Next. */ }
+  }
+  return out;
+}
+// Elements (not in Steam's card, not in Quick Access's history) whose own text holds `want`: walked by text node, bounded.
+function replacementToasts(want: string): any[] {
+  const out: any[] = [];
+  const history = [...selectors("notificationRow"), ...selectors("qamMenu")];
+  for (const doc of lookupDocs()) {
+    try {
+      if (!String(doc.body?.textContent ?? "").includes(want)) continue;
+      const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
+      let seen = 0;
+      for (let node = walker.nextNode(); node && seen < 20000; node = walker.nextNode(), seen++) {
+        if (!String(node.nodeValue ?? "").includes(want.slice(0, 24))) continue;
+        let element: any = node.parentElement;
+        while (element && !String(element.textContent ?? "").includes(want) && element !== doc.body) element = element.parentElement;
+        if (!element || element === doc.body) continue;
+        if (selectors("toast").some(selector => { try { return !!element.closest(selector); } catch { return false; } })) continue;
+        if (history.some(selector => { try { return !!element.closest(selector); } catch { return false; } })) continue;
+        if (!out.includes(element)) out.push(element);
+        if (out.length >= 4) return out;
+      }
+    } catch { /* That window closed. */ }
+  }
+  return out;
+}
 function toastShown(text: string): boolean {
   const want = String(text ?? "").trim();
   if (!want) return false;
-  for (const doc of lookupDocs()) for (const selector of selectors("toast")) {
-    let cards: any[] = [];
-    try { cards = Array.from(doc.querySelectorAll(selector)).slice(0, 8); } catch { cards = []; }
-    for (const card of cards) {
-      if (!String(card.textContent ?? "").includes(want)) continue;
-      try {
-        const view = card.ownerDocument?.defaultView;
-        const check = (card as any).checkVisibility;
-        const visible = typeof check === "function" ? check.call(card, { checkOpacity: true, checkVisibilityCSS: true }) !== false : true;
-        if (toastOnScreen(card.getBoundingClientRect(), { width: Number(view?.innerWidth) || 0, height: Number(view?.innerHeight) || 0 }, visible, card.ownerDocument?.visibilityState === "hidden")) return true;
-      } catch { /* Next. */ }
-    }
-  }
-  return false;
+  return toastCards(want).some(onScreen) || replacementToasts(want).some(onScreen);
+}
+function toastState(text: string): "shown" | "hidden" | "absent" {
+  const want = String(text ?? "").trim();
+  if (want && toastShown(want)) return "shown";
+  return want && toastCards(want).length > 0 ? "hidden" : "absent";
 }
 function searchInput(): any {
   return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
@@ -378,6 +428,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         revealTabs,
         tabsInView,
         toastShown,
+        toastState,
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
       overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
@@ -433,8 +484,10 @@ export const resultsCss = `
 .core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-tour .core-tour-row .core-tour-note{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
-.core-tour .core-tour-actions{display:flex;flex-wrap:wrap;gap:8px}
-.core-tour .core-tour-actions .DialogButton{min-width:160px!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
+/* 3.4.2 (3.4.1 TV: the two buttons stood one above the other while focus moved sideways, so Down never reached Close):
+   one column, laid out and navigated the same way. */
+.core-tour .core-tour-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:360px}
+.core-tour .core-tour-actions .DialogButton{width:100%!important;min-width:0!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
 .core-tour .core-tour-actions .DialogButton.gpfocus,.core-tour .core-tour-actions .DialogButton:focus{background:#3A4048!important;color:${CORE.white}!important;transform:translateY(-4px);box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 `;
 
@@ -446,8 +499,11 @@ export function Chip({ status, text, count }: { status: PageStatus; text: TourCo
   return <span className="core-tour-chip" style={{ background: style.background, color: style.color }}>{count !== undefined ? `${statusWord(status, text)} ${count}` : statusWord(status, text)}</span>;
 }
 
-function TourResults({ summary, text, closeModal }: { summary: TourSummary; text: TourCopy; closeModal?: () => void }) {
+function TourResults({ summary, text, closeModal, close }: { summary: TourSummary; text: TourCopy; closeModal?: () => void; close?: () => void }) {
   const [folderLine, setFolderLine] = React.useState<string | undefined>();
+  // 3.4.2: B and Close always close it: Steam's closeModal when the modal was given one, else the handle showModal
+  // returned (3.4.1 TV: B did nothing on the results window).
+  const done = () => { if (closeModal) closeModal(); else close?.(); };
   const counts = summary.counts ?? { unchanged: 0, changed: 0, new: 0, failed: 0 };
   const pages = summary.pages ?? [];
   const openFolder = async () => {
@@ -458,7 +514,7 @@ function TourResults({ summary, text, closeModal }: { summary: TourSummary; text
   return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
-    <ModalRoot closeModal={closeModal} onCancel={closeModal} style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }}>
+    <ModalRoot closeModal={done} onCancel={done} style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }}>
       <style>{resultsCss}</style>
       <div className="core-tour">
         <CoreStars />
@@ -467,7 +523,7 @@ function TourResults({ summary, text, closeModal }: { summary: TourSummary; text
         <div className="core-tour-counts">
           {(["unchanged", "changed", "new", "failed"] as PageStatus[]).map(status => <Chip key={status} status={status} text={text} count={counts[status] ?? 0} />)}
         </div>
-        <Focusable className="core-tour-list" flow-children="column">
+        <Focusable className="core-tour-list" flow-children="column" onCancelButton={done}>
           {pages.map(page => (
             <Focusable key={page.key} className="core-tour-row" onActivate={() => undefined} noFocusRing={true}>
               <Chip status={page.status} text={text} />
@@ -478,9 +534,9 @@ function TourResults({ summary, text, closeModal }: { summary: TourSummary; text
           ))}
         </Focusable>
         {folderLine ? <div className="core-tour-sub">{folderLine}</div> : null}
-        <Focusable className="core-tour-actions" flow-children="row">
+        <Focusable className="core-tour-actions" flow-children="column" onCancelButton={done}>
           {summary.run ? <DialogButton onClick={() => void openFolder()}>{text.openFolder}</DialogButton> : null}
-          <DialogButton onClick={() => closeModal?.()}>{text.close}</DialogButton>
+          <DialogButton onClick={done}>{text.close}</DialogButton>
         </Focusable>
       </div>
     </ModalRoot>
@@ -489,5 +545,9 @@ function TourResults({ summary, text, closeModal }: { summary: TourSummary; text
 
 function showResults(summary: TourSummary, text: TourCopy) {
   if (!summary.ok || typeof showModal !== "function" || !ModalRoot) return;
-  try { showModal(<TourResults summary={summary} text={text} />); } catch (error) { console.warn("[Core UI Tour] results not shown", error); }
+  try {
+    let handle: any;
+    const close = () => { try { handle?.Close?.(); } catch { /* Already closed. */ } };
+    handle = showModal(<TourResults summary={summary} text={text} close={close} />);
+  } catch (error) { console.warn("[Core UI Tour] results not shown", error); }
 }

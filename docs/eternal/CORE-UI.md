@@ -3239,3 +3239,62 @@ Steam's empty label row of a ButtonItem laid out "below", the field's paddings a
    under it).
 7. Run the UI Tour: each game page tab capture shows its tab's content (differs from the page's capture); the toast
    capture shows Core's test toast.
+
+## 3.4.2: the 3.4.1 TV findings
+
+### Home's tab row disappeared while scrolling the recently played row
+
+Snapshot `core-ui-snapshot-20261203-153246` (Home, focus on Beat Saber): the tab row (Favorites, Achievements, Club,
+L1/R1) was mounted, shown and in place (`display: flex`, 709 to 767 of a 758-high window), and none of its tabs was cut.
+It was **covered**: it sits under the button-hint bar (717 to 758, z-index 7000), and that bar had turned solid black
+(`data-core-ui-chrome="black"`). `chromeState` (`coreUiDom.ts`) decides the bar's look from what lies under it: game art
+keeps it clear, a plain page makes it black. While Steam swaps Home's hero for the next game the hero is plain black for a
+moment (the black hero in the same screenshot is that moment, Steam's own; Core draws nothing there), so the bar went
+black over the tabs and came back clear when the next hero arrived: "randomly disappears and comes back". Earlier TV
+snapshots on Home show the same bar clear (`131013`, `144910`) and black (`123406`).
+
+Fixed in `coreUi.ts` (`tagChrome`) with two pure rules in `coreUiDom.ts`:
+
+- `chromeOverTabs`: the hint bar over a tab row that is on screen stays clear: the tabs are never covered while they fit;
+- `settleChrome`: the top bar and the hint bar turn black only after black has held for `CHROME_BLACK_HOLD_MS`
+  (1.5 s); back to clear at once. A hero swap never flashes them black anywhere; a page that stays plain still turns
+  them black.
+
+The 3.4.1 rule that hides a tab cut by the row's edge was not involved. Tests: `tests/coreHomeTabRow342.test.mjs`
+(40 focus moves with hero gaps up to 3 s never black the bar over the tabs).
+
+### UI Tour
+
+- **The toast** (3.4.1: still "timeout: page not reached"). The snapshot taken during the run shows Core's test toast in
+  Steam's toast window (a BrowserView of its own, which the tour does read) at `opacity: 0`: Playhub Notifications
+  replaces Steam's pop-ups with its own and hides Steam's card. The toast is shown, just not by Steam's card. The tour now
+  also counts any other on-screen element carrying the toast's text in any window it reads (never Quick Access's
+  notification history), and a toast it still cannot see is recorded as a **warning** with the screen captured: *toast
+  not observable: Steam's pop-up is hidden (another notifications plugin shows it)*, or *... no pop-up window Core can
+  read shows it*. Never a failure.
+- **Results window:** Open folder and Close stood one above the other while focus moved sideways, so Down never reached
+  Close. The buttons are one column, navigated as one column; B closes the window (Steam's `closeModal` when the modal
+  has one, else the handle `showModal` returned).
+- **Page titles:** Quick Access pages are titled by the tab's name (Quick Access: Core, Jarvis, Notifications, Decky),
+  never its lower-case id.
+- **After an update:** when Core's version changed since its plugin last started, one Core notification says *Core
+  updated to 3.4.2. Run the UI Tour?* (12 languages); pressing it starts the tour. Once per version
+  (`%APPDATA%\GamingMode\core-version-seen.json`); before 3.4.2 nothing was kept, so the newest tour folder's version
+  stands in; a new install with no tour is not asked. Not while a tour runs or waits to be resumed. Code:
+  `src/coreUpdatePrompt.ts`, `quick_settings/ui_tour.py` (`update_prompt`), installed with the tour's recovery check.
+
+### Your plugins
+
+Quick Access > Core > System has **Your plugins**: Core updates The Collector, Awesome Mix, Forge, Assemble and Armory
+from their own releases ([PLUGIN-UPDATES.md](PLUGIN-UPDATES.md)).
+
+### TV checklist (3.4.2)
+
+1. Core offers the update to 3.4.2 itself; after it, one notification: *Core updated to 3.4.2. Run the UI Tour?*;
+   pressing it starts the tour. Restart Gaming Mode: not offered again.
+2. Home: move left and right along the recently played row, fast and slow, across games with and without a hero: the
+   tab row (L1, Favorites, Achievements, Club, R1) never disappears; the button hints stay readable.
+3. A plain page (Settings, Downloads with nothing queued): the top bar and the hint bar are black after a moment.
+4. Run the UI Tour: the toast page is captured and is a warning ("toast not observable ...") or a normal page, never
+   Failed; Quick Access pages read "Quick Access: Core", "Quick Access: Jarvis".
+5. Tour results: Down moves from Open folder to Close; A on Close closes; B closes from anywhere in the window.

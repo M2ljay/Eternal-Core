@@ -17,7 +17,7 @@ import {
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
-import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
+import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, syncDownloadsEmpty, coreDownloadsWords } from "./coreDownloads";
@@ -961,9 +961,17 @@ export function createCoreUi(deps: CoreUiDeps) {
   }
 
   // The top bar and the button-hint bar: pure black over a plain page, clear over game art.
+  // 3.4.2: never black over a tab row on screen (Home's sits under the hint bar), and black only after black held still
+  // (Steam's Home hero is plain black for a moment while it swaps games): coreUiDom.ts, chromeOverTabs / settleChrome.
+  const chromeMemory = new WeakMap<Element, ChromeMemory>();
+  function tabRowBoxes(doc: Document, dom: CoreUiSheet["dom"]): any[] {
+    if (!dom.tabRow) return [];
+    try { return Array.from(doc.querySelectorAll(dom.tabRow)).slice(0, 8).map(row => row.getBoundingClientRect()); } catch { return []; }
+  }
   function tagChrome(doc: Document, dom: CoreUiSheet["dom"]) {
     const view = doc.defaultView as unknown as View | null;
     if (!view) return;
+    const rows = tabRowBoxes(doc, dom);
     for (const selector of [dom.header, dom.footer]) {
       if (!selector) continue;
       let found: Element[] = [];
@@ -972,6 +980,10 @@ export function createCoreUi(deps: CoreUiDeps) {
         let state: string | undefined;
         try { state = chromeState(element, doc, view, CORE_UI_STARS_ATTRIBUTE); } catch { state = undefined; }
         if (!state) continue;
+        try { if (state === "black" && selector === dom.footer && chromeOverTabs(element.getBoundingClientRect() as any, rows)) state = "clear"; } catch { /* As measured. */ }
+        const settled = settleChrome(chromeMemory.get(element) ?? {}, state as "black" | "clear", Date.now());
+        chromeMemory.set(element, settled.memory);
+        state = settled.state;
         if (element.getAttribute(CORE_UI_CHROME_ATTRIBUTE) !== state) element.setAttribute(CORE_UI_CHROME_ATTRIBUTE, state);
         chromes.add(element);
       }

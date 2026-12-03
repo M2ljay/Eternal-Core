@@ -1287,7 +1287,8 @@ export default definePlugin(() => {
   });
   // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
   const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
-  // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx).
+  // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx); 3.4.2: the same
+  // hook offers the tour once after Core updated itself (coreUpdatePrompt.ts).
   const stopUiTourRecovery = installOptionalHook("UI Tour recovery", () => installUiTourRecovery(() => currentLocale));
   // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
   const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));

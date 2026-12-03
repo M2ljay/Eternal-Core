@@ -617,10 +617,112 @@ test("the toast: found once its window is scanned, captured within the few secon
   const { deps, pages } = fakeSteam({ surfaces: true, toastAt: 1000, toastFor: 3000 });
   await tour.runTour(deps);
   assert.deepEqual([pages.at(-1).key, pages.at(-1).failure], ["toast", null]);
-  // Never seen: still Failed.
+  // 3.4.2: never seen is a warning on a captured page, not a failure (the tour cannot tell a missing toast from one drawn
+  // where it cannot look).
   const gone = fakeSteam({ toastAt: Infinity });
   await tour.runTour(gone.deps);
-  assert.equal(gone.pages.at(-1).failure, "timeout: page not reached");
+  assert.deepEqual([gone.pages.at(-1).key, gone.pages.at(-1).failure, gone.pages.at(-1).warning], ["toast", null, "toast not observable"]);
+  assert.notEqual(gone.pages.at(-1).snapshot, "", "the screen is still captured");
+});
+
+test("3.4.1 TV: the toast hidden by a notifications plugin is 'not observable', a warning (why it says), never a failure", async () => {
+  // Steam's card carries the toast at opacity 0 (Playhub Notifications draws its own): the card is there, not shown.
+  const hidden = fakeSteam({ toastAt: Infinity });
+  const asked = [];
+  hidden.deps.dom.toastState = text => { asked.push(text); return "hidden"; };
+  await tour.runTour(hidden.deps);
+  const page = hidden.pages.at(-1);
+  assert.equal(page.failure, null);
+  assert.match(page.warning, /^toast not observable: Steam's pop-up is hidden/);
+  assert.deepEqual(asked, ["Test toast"], "asked once, about the tour's own toast");
+  assert.equal(tour.toastNotObservable("absent"), "toast not observable: no pop-up window Core can read shows it");
+  // A toast that is seen (Steam's own, or the replacement drawing its text) stays a normal page.
+  const shown = fakeSteam({ surfaces: true, toastAt: 500, toastFor: 4000 });
+  shown.deps.dom.toastState = () => "hidden";
+  await tour.runTour(shown.deps);
+  assert.deepEqual([shown.pages.at(-1).failure, shown.pages.at(-1).warning], [null, null]);
+  // Every other page that never arrives is still Failed.
+  const broken = fakeSteam({ brokenRoutes: ["/media"], toastAt: Infinity });
+  await tour.runTour(broken.deps);
+  assert.equal(broken.pages.find(item => item.key === "media").failure, "timeout: page not reached");
+});
+
+test("3.4.1 TV: a toast drawn by another plugin counts once its text is on screen; Quick Access's history never does", () => {
+  const wiring = readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.match(wiring, /return toastCards\(want\)\.some\(onScreen\) \|\| replacementToasts\(want\)\.some\(onScreen\);/);
+  assert.match(wiring, /const history = \[\.\.\.selectors\("notificationRow"\), \.\.\.selectors\("qamMenu"\)\];/);
+  assert.match(wiring, /return want && toastCards\(want\)\.length > 0 \? "hidden" : "absent";/);
+  assert.match(wiring, /\n        toastState,\n/);
+});
+
+test("3.4.1 TV: Quick Access pages are titled by the tab's name, never its lower-case id", async () => {
+  const { deps, pages } = fakeSteam({ qamRail: [0, 0x50484B, 0x4A5256, 999] });
+  await tour.runTour(deps);
+  const titles = pages.filter(page => /^qam-(notifications|core|jarvis|decky)$/.test(page.key)).map(page => page.title);
+  assert.deepEqual(titles, ["Quick Access: Notifications", "Quick Access: Core", "Quick Access: Jarvis", "Quick Access: Decky"]);
+  // No rail read: the fixed list is titled the same way.
+  const fixed = fakeSteam({ noRail: true });
+  await tour.runTour(fixed.deps);
+  assert.equal(fixed.pages.find(page => page.key === "qam-core").title, "Quick Access: Core");
+  assert.equal(fixed.pages.find(page => page.key === "qam-friends").title, "Quick Access: Friends");
+  // A label Steam gives is kept; a label that is only the id is not.
+  assert.equal(tour.qamTabLabel("core"), "Core");
+  assert.equal(tour.qamTabLabel("jarvis", { jarvis: "Jarvis" }), "Jarvis");
+  assert.equal(tour.qamTabLabel("remote-play-together"), "Remote Play Together");
+  assert.equal(tour.qamTabLabel(undefined), "");
+  const labelled = fakeSteam({ qamRail: [3] });
+  await tour.runTour(labelled.deps);
+  assert.equal(labelled.pages.find(page => page.key === "qam-friends").title, "Quick Access: Friends");
+});
+
+test("3.4.1 TV: the results window's two buttons are one column, navigated as one, and B closes it", () => {
+  const wiring = readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.match(wiring, /\.core-tour \.core-tour-actions\{display:flex;flex-direction:column;/);
+  assert.match(wiring, /<Focusable className="core-tour-actions" flow-children="column" onCancelButton=\{done\}>/);
+  assert.match(wiring, /<Focusable className="core-tour-list" flow-children="column" onCancelButton=\{done\}>/);
+  assert.match(wiring, /<ModalRoot closeModal=\{done\} onCancel=\{done\}/);
+  assert.match(wiring, /const done = \(\) => \{ if \(closeModal\) closeModal\(\); else close\?\.\(\); \};/);
+  assert.match(wiring, /handle = showModal\(<TourResults summary=\{summary\} text=\{text\} close=\{close\} \/>\);/);
+  assert.ok(!/flow-children="row"/.test(wiring.slice(wiring.indexOf("function TourResults"))), "no sideways flow left in the results window");
+});
+
+test("3.4.2: after Core updated itself, one notification offers the UI Tour (once per version, in Core's 12 languages)", async () => {
+  const prompt = load("coreUpdatePrompt.ts");
+  const run = async (answer, busy = false) => {
+    const seen = { notes: [], started: 0, scheduled: undefined };
+    const stop = prompt.installCoreUpdatePrompt({
+      ask: async () => answer, busy: () => busy, locale: () => "en",
+      notify: (body, onClick) => seen.notes.push({ body, onClick }),
+      startTour: () => { seen.started++; },
+      schedule: (callback, ms) => { seen.scheduled = ms; seen.callback = callback; return 1; }, cancel: () => {},
+    });
+    await seen.callback();
+    seen.stop = stop;
+    return seen;
+  };
+  const offered = await run({ prompt: true, version: "3.4.2" });
+  assert.equal(offered.scheduled, prompt.UPDATE_PROMPT_DELAY_MS);
+  assert.deepEqual(offered.notes.map(note => note.body), ["Core updated to 3.4.2. Run the UI Tour?"]);
+  offered.notes[0].onClick();
+  assert.equal(offered.started, 1, "its action starts the tour");
+  assert.equal((await run({ prompt: false, version: "3.4.2" })).notes.length, 0, "not offered twice (the backend keeps the version)");
+  assert.equal((await run({ prompt: true, version: "3.4.2" }, true)).notes.length, 0, "not while a tour runs or waits to resume");
+  assert.equal((await run({ prompt: true, version: "<b>" })).notes.length, 0, "only a version is ever shown");
+  assert.equal((await run(undefined)).notes.length, 0);
+  assert.equal(prompt.coreUpdatePromptLanguages.length, 12);
+  for (const language of prompt.coreUpdatePromptLanguages) {
+    const body = prompt.coreUpdatePromptBody(language, "3.4.2");
+    assert.ok(body.includes("3.4.2") && body.includes("UI Tour") && !/playhub/i.test(body), language);
+  }
+  assert.equal(prompt.coreUpdatePromptBody("it-IT", "3.4.2"), "Core è stato aggiornato alla 3.4.2. Avviare l'UI Tour?");
+  const wiring = readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8");
+  assert.match(wiring, /ask: \(\) => call<\[\], any>\("ui_tour_update_prompt"\)/);
+  assert.match(wiring, /busy: \(\) => running \|\| pendingTour !== undefined/);
+  const index = readFileSync(new URL("../src/index.tsx", import.meta.url), "utf8");
+  assert.match(index, /installUiTourRecovery\(\(\) => currentLocale\)/);
+  assert.match(wiring, /stopPrompt = installUiTourUpdatePrompt\(getLocale\);/);
+  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
+  assert.match(main, /async def ui_tour_update_prompt\(self\):/);
 });
 
 test("wiring: surfaces, the rail and toasts are looked for in Steam's BrowserView documents too", () => {

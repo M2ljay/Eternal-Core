@@ -73,6 +73,14 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
 export const QAM_TAB_NAMES: Record<number, string> = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
   6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
 export const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
+// 3.4.2 (3.4.1 TV: "Quick Access: core", "Quick Access: jarvis"): a rail tab is mostly an icon without a label, so the
+// page is titled by the tab's own name, never its id. `labels` (CoreUiTour.tsx passes the user's language) wins.
+export const QAM_TAB_LABELS: Record<string, string> = { notifications: "Notifications", "remote-play-together": "Remote Play Together", "voice-chat": "Voice chat",
+  friends: "Friends", settings: "Settings", performance: "Performance", help: "Help", music: "Music", decky: "Decky", core: "Core", jarvis: "Jarvis" };
+export function qamTabLabel(name: string | undefined, labels: Partial<Record<string, string>> = {}): string {
+  if (!name) return "";
+  return labels[name] || QAM_TAB_LABELS[name] || readableName(name);
+}
 
 // A tab row as Steam's own tabbed page holds it: each tab's id and title, the active one, and the setter Steam's tab row
 // calls itself when a tab is chosen.
@@ -476,11 +484,15 @@ export type TourDeps = Clock & {
     tabsInView?: (scope: "game") => boolean;
     // 3.4.0 (UI Tour 57-toast.png showed Home): whether the toast carrying `text` is on screen in its own window.
     toastShown?: (text: string) => boolean;
+    // 3.4.2 (3.4.1 TV: still "page not reached"): why a toast was not seen. "hidden": Steam's toast card carries it but
+    // is hidden (a notifications plugin replaces Steam's pop-ups with its own and hides Steam's card); "absent": no card
+    // carries it in any window Core can read.
+    toastState?: (text: string) => "shown" | "hidden" | "absent";
   };
   capture: (reason: string) => string;
   overlay: { progress: (done: number, title: string) => void; hide: () => Promise<void>; show: () => void };
   cancelled: () => boolean;
-  words: { toast: string; steamGame: string; romGame: string; pages?: Partial<typeof PAGE_TITLES> };
+  words: { toast: string; steamGame: string; romGame: string; pages?: Partial<typeof PAGE_TITLES>; qamTabs?: Partial<Record<string, string>> };
   log?: (line: string) => void;
 };
 
@@ -491,7 +503,9 @@ export const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Libra
 export type SurfaceKind = "menu" | "context" | "qam" | "toast";
 // `surface`: only that surface's elements, images and animations count for the settle. `retryMs`: when the page has not
 // been reached after that long, `enter` runs once more (a tab switch Steam dropped).
-type Step = { key: string | (() => string); title: string; enter: () => GuardVerdict | void; expect: Expect; settle?: SettleOptions; after?: () => void; surface?: SurfaceKind; retryMs?: number };
+// `soft`: a page that may not be observable at all (3.4.2: the toast, when another plugin replaces Steam's pop-ups): on a
+// timeout it answers the warning to record instead of a failure (null: a failure as usual); the screen is captured.
+type Step = { key: string | (() => string); title: string; enter: () => GuardVerdict | void; expect: Expect; settle?: SettleOptions; after?: () => void; surface?: SurfaceKind; retryMs?: number; soft?: (reason: string) => string | null };
 
 // Runs one tour. Never throws: every step that cannot run is a Failed page with its reason, and the end (index,
 // prune, restore) always runs.
@@ -560,8 +574,12 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
     const arrived = reached(step.expect);
     const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
+    const softly = !settled.ok && !arrived && step.soft ? safe(() => step.soft!(String(settled.reason ?? "timeout")), null) : null;
     if (!settled.ok && arrived && settled.imagesOnly) {
       notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
+      await record(step.key, step.title, null, true, notes.join("; "));
+    } else if (softly) {
+      notes.unshift(softly);
       await record(step.key, step.title, null, true, notes.join("; "));
     } else await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
     safe(() => step.after?.(), undefined);
@@ -698,8 +716,12 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       // 3.4.0 (57-toast.png showed Home): reached only once this toast (by its own text) is on screen in the toast's
       // window: a toast element existing somewhere is not enough.
       const shown = deps.dom.toastShown;
+      // 3.4.2: a toast that cannot be observed (Steam's card hidden by a notifications plugin, or no card in any window
+      // Core reads) is a warning on a captured page, not a failure: the tour cannot tell a missing toast from one drawn
+      // where it cannot look.
       await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); },
-        expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) } });
+        expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) },
+        soft: () => toastNotObservable(safe(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
     }
   } catch (error) {
     log(`stopped: ${String((error as any)?.message ?? error).slice(0, 120)}`);
@@ -713,6 +735,13 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   }
   const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
   return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
+}
+
+// 3.4.2: the warning a toast that was not seen leaves on its page.
+export function toastNotObservable(state: "shown" | "hidden" | "absent" | undefined): string {
+  if (state === "hidden") return "toast not observable: Steam's pop-up is hidden (another notifications plugin shows it)";
+  if (state === "absent") return "toast not observable: no pop-up window Core can read shows it";
+  return "toast not observable";
 }
 
 // Where to go back to: the starting route when it is one of Big Picture's own pages, else Home.
@@ -762,7 +791,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       const id = Number(tab.id);
       if (!Number.isFinite(id)) continue;
       const known = names[id];
-      await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU, surface: "qam",
+      await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${(tab.title && tab.title.toLowerCase() !== known ? tab.title : qamTabLabel(known, deps.words.qamTabs)) || tab.title || i + 1}`, settle: SETTLE_MENU, surface: "qam",
         enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
       if (id === coreId) await lookOpenAfter();
       if (id === DECKY_QAM_TAB) await decky();
@@ -772,7 +801,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       if (deps.cancelled()) return;
       const id = fixed === CORE_QAM_TAB ? coreId : fixed === JARVIS_QAM_TAB ? jarvisId : fixed;
       const name = names[id] ?? `tab-${id}`;
-      await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
+      await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${qamTabLabel(names[id], deps.words.qamTabs) || name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
       if (id === coreId) await lookOpenAfter();
       if (id === DECKY_QAM_TAB) await decky();
     }

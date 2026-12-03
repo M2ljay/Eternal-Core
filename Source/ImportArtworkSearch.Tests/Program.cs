@@ -49,4 +49,23 @@ var closing=Pending();var closingTask=search.SearchAsync(hero,_=>closing.Task,de
 search.Dispose();closing.SetResult(["late dialog response"]);
 await Canceled(closingTask,"closing the dialog discards a late provider response");
 try{await search.SearchAsync(cover,_=>throw new Exception(),default);throw new Exception("missing disposed guard");}catch(ObjectDisposedException){Check(true,"disposed dialog cannot be reused by a later game");}
+// 3.4.2: the artwork plugin is Armory first, the old Playhub Artworks as the fallback.
+var pluginsRoot=Path.Combine(Path.GetTempPath(),"core-armory-"+Guid.NewGuid().ToString("N"));
+try{
+  Directory.CreateDirectory(pluginsRoot);
+  Check(ImportArtworkSearch.ProviderPlugins(pluginsRoot).SequenceEqual(new[]{"Armory","Playhub Artworks"}),"no artwork plugin: Armory is asked first");
+  Directory.CreateDirectory(Path.Combine(pluginsRoot,"Playhub-Artworks"));File.WriteAllText(Path.Combine(pluginsRoot,"Playhub-Artworks","plugin.json"),"{\"name\":\"Playhub Artworks\"}");
+  Check(ImportArtworkSearch.ProviderPlugins(pluginsRoot).SequenceEqual(new[]{"Playhub Artworks","Armory"}),"only the old plugin installed: it is asked first");
+  Directory.CreateDirectory(Path.Combine(pluginsRoot,"eternal-armory"));File.WriteAllText(Path.Combine(pluginsRoot,"eternal-armory","plugin.json"),"{\"name\":\"Armory\"}");
+  Check(ImportArtworkSearch.ProviderPlugins(pluginsRoot).SequenceEqual(new[]{"Armory","Playhub Artworks"}),"Armory installed beside it: Armory first");
+}finally{try{Directory.Delete(pluginsRoot,true);}catch{}}
+var asked=new List<string>();
+var found=await ImportArtworkSearch.SearchAsync((plugin,method,args,ct)=>{asked.Add(plugin);if(plugin=="Armory")throw new InvalidOperationException("not loaded");
+  return Task.FromResult<System.Text.Json.Nodes.JsonNode?>(new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject{["url"]="https://cdn.example/a.png",["width"]=600,["height"]=900}));},"igdb","Game","cover",false,default);
+Check(asked.SequenceEqual(new[]{"Armory","Playhub Artworks"})&&found.Single().Url=="https://cdn.example/a.png","Armory not answering: the old Playhub Artworks answers instead");
+asked.Clear();
+await ImportArtworkSearch.SearchAsync((plugin,method,args,ct)=>{asked.Add(plugin);return Task.FromResult<System.Text.Json.Nodes.JsonNode?>(new System.Text.Json.Nodes.JsonArray());},"igdb","Game","hero",false,default);
+Check(asked.SequenceEqual(new[]{"Armory"}),"Armory answering: the old plugin is never asked");
+try{await ImportArtworkSearch.SearchAsync((plugin,method,args,ct)=>throw new InvalidOperationException(plugin),"igdb","Game","hero",false,default);throw new Exception("missing failure");}
+catch(InvalidOperationException error){Check(error.Message=="Playhub Artworks","neither answering: the last plugin's failure is reported");}
 Console.WriteLine($"PASS {checks} checks (inert; no provider or artwork network calls)");
