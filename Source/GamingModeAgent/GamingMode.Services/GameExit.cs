@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.IO;
+using Playhub.Shared;
 
 namespace GamingMode.Services;
 
@@ -142,19 +143,13 @@ internal sealed record GameExitRecord(string? Title, DateTimeOffset At, int Clos
 
 internal sealed record LauncherDef(string Id, string Name, IReadOnlyList<string> Processes);
 
+internal sealed record LauncherSwitch(string Id, string Name, bool On);
+
 internal static class LauncherCatalog
 {
-	// The process that stays when each launcher sits in the tray (its helpers are children of it).
-	internal static readonly IReadOnlyList<LauncherDef> All = new List<LauncherDef>
-	{
-		new("epic", "Epic Games Launcher", new[] { "EpicGamesLauncher" }),
-		new("ea", "EA app", new[] { "EADesktop" }),
-		new("ubisoft", "Ubisoft Connect", new[] { "upc", "UbisoftConnect" }),
-		new("battlenet", "Battle.net", new[] { "Battle.net" }),
-		new("gog", "GOG Galaxy", new[] { "GalaxyClient" }),
-		new("rockstar", "Rockstar Games Launcher", new[] { "LauncherPatcher", "RockstarLauncher" }),
-		new("amazon", "Amazon Games", new[] { "Amazon Games" }),
-	};
+	// The launchers a Steam game can start (Shared/StoreLaunchers.cs, Steam only since 3.4.1: no GOG Galaxy, no Amazon
+	// Games). The process that stays when each launcher sits in the tray (its helpers are children of it).
+	internal static readonly IReadOnlyList<LauncherDef> All = StoreLaunchers.All.Select(launcher => new LauncherDef(launcher.Id, launcher.Name, launcher.Processes)).ToList();
 
 	internal static LauncherDef? ByProcess(string? name) => name is null ? null
 		: All.FirstOrDefault(launcher => launcher.Processes.Any(process => string.Equals(process, GameExitPolicy.Bare(name), StringComparison.OrdinalIgnoreCase)));
@@ -163,6 +158,14 @@ internal static class LauncherCatalog
 
 	// Per-launcher switches (Quick Access > Core and the desktop app); every launcher is on unless switched off.
 	internal static bool Enabled(IReadOnlyDictionary<string, bool>? switches, string id) => switches is null || !switches.TryGetValue(id, out bool on) || on;
+
+	// What Quick Access shows: one switch per launcher installed on this PC, in catalogue order (an empty list hides the
+	// section). A switch saved for a retired launcher (gog, amazon) or for one not installed is kept and not shown.
+	internal static IReadOnlyList<LauncherSwitch> Switches(IEnumerable<string> installedIds, IReadOnlyDictionary<string, bool>? switches)
+	{
+		var installed = new HashSet<string>(installedIds, StringComparer.Ordinal);
+		return All.Where(launcher => installed.Contains(launcher.Id)).Select(launcher => new LauncherSwitch(launcher.Id, launcher.Name, Enabled(switches, launcher.Id))).ToList();
+	}
 }
 
 internal enum LauncherCloseAction { Leave, Wait, Close }

@@ -4,6 +4,7 @@
 // running), emulator update soak/verification/overlay/smoke/rollback, game exit process trees, store
 // launcher closing, per-device stream profiles and the back paddle check.
 using GamingMode.Services;
+using Playhub.Shared;
 
 static class EmulatorTests
 {
@@ -180,6 +181,26 @@ static class EmulatorTests
 		Check(LauncherClosePolicy.Decide(Input(written: 100L * 1024 * 1024)) == LauncherCloseAction.Leave && LauncherClosePolicy.Decide(Input(seconds: 30)) == LauncherCloseAction.Wait, "launchers: busy writing (a download) is left; within the grace Core waits");
 		Check(LauncherClosePolicy.Decide(Input() with { Enabled = false }) == LauncherCloseAction.Leave && LauncherCatalog.Enabled(null, "epic") && !LauncherCatalog.Enabled(new Dictionary<string, bool> { ["epic"] = false }, "epic"), "launchers: per-launcher switch, on by default");
 		Check(LauncherCatalog.ByProcess("EADesktop.exe")?.Id == "ea" && LauncherCatalog.ByProcess("upc")?.Id == "ubisoft" && LauncherCatalog.ByProcess("game.exe") is null, "launchers: catalogue by process name");
+
+		// 3.4.1, Steam only: the launchers a Steam game starts; GOG Galaxy and Amazon Games are gone.
+		Check(LauncherCatalog.All.Select(launcher => launcher.Id).SequenceEqual(new[] { "ea", "ubisoft", "rockstar", "battlenet", "epic" }) && LauncherCatalog.All.Select(launcher => launcher.Id).SequenceEqual(StoreLaunchers.All.Select(launcher => launcher.Id)), "launchers: the Steam-only catalogue (EA app, Ubisoft Connect, Rockstar, Battle.net, Epic), shared with the desktop app");
+		Check(LauncherCatalog.Find("gog") is null && LauncherCatalog.Find("amazon") is null && StoreLaunchers.Find("gog") is null && LauncherCatalog.ByProcess("GalaxyClient.exe") is null && LauncherCatalog.ByProcess("Amazon Games.exe") is null && StoreLaunchers.Retired.SequenceEqual(new[] { "gog", "amazon" }), "launchers: GOG Galaxy and Amazon Games are not in the catalogue");
+		Check(StoreLaunchers.All.All(launcher => launcher.InstallFiles.Count > 0 && launcher.UninstallNames.Count > 0 && launcher.InstallFiles.All(file => !file.StartsWith('\\') && !file.Contains(':') && file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))), "launchers: each has default install files (relative to Program Files) and installed-apps names");
+		string[] programRoots = { @"C:\Program Files", @"C:\Program Files (x86)" };
+		var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine(@"C:\Program Files (x86)", @"Ubisoft\Ubisoft Game Launcher\upc.exe"), Path.Combine(@"C:\Program Files", @"Rockstar Games\Launcher\Launcher.exe") };
+		Check(StoreLaunchers.Installed(files.Contains, programRoots, new[] { "battle.net", "GOG GALAXY", "Amazon Games", null, "" }).Select(launcher => launcher.Id).SequenceEqual(new[] { "ubisoft", "rockstar", "battlenet" }), "launchers: installed from a default folder or an installed-apps entry (case-insensitive), catalogue order; GOG and Amazon entries ignored");
+		Check(StoreLaunchers.Installed(_ => false, programRoots, new[] { "EA app helper", "Epic Games" }).Count == 0 && StoreLaunchers.Installed(_ => throw new UnauthorizedAccessException(), new string?[] { null, " ", @"C:\Program Files" }, Array.Empty<string>()).Count == 0, "launchers: names must match exactly; an unreadable folder or an empty root finds nothing");
+		var saved = new Dictionary<string, bool> { ["gog"] = true, ["amazon"] = false, ["ea"] = false, ["epic"] = false };
+		var shown = LauncherCatalog.Switches(new[] { "epic", "ea", "gog", "amazon", "ubisoft" }, saved);
+		Check(shown.Select(item => $"{item.Id}:{item.Name}:{item.On}").SequenceEqual(new[] { "ea:EA app:False", "ubisoft:Ubisoft Connect:True", "epic:Epic Games Launcher:False" }), "launchers: Quick Access shows installed launchers only, in catalogue order, with saved switches; retired ids never shown");
+		Check(LauncherCatalog.Switches(Array.Empty<string>(), saved).Count == 0 && LauncherCatalog.Switches(new[] { "rockstar" }, null).Single() == new LauncherSwitch("rockstar", "Rockstar Games Launcher", true), "launchers: none installed, no switches (the section hides); unset switches are on");
+		string source = HealthAnswerTests.SourceRoot();
+		string host = File.ReadAllText(Path.Combine(source, "GamingModeAgent", "GamingMode.Services", "MarkIIIHost.Emulators.cs"));
+		Check(host.Contains("launchers = LauncherCatalog.Switches(InstalledLauncherIds(), gaming.AutoCloseLaunchers).Select(launcher => new { id = launcher.Id, name = launcher.Name, on = launcher.On }).ToArray(),", StringComparison.Ordinal)
+			&& host.Contains("if (LauncherCatalog.Find(id) is null) return Results.Json(new { ok = false }, statusCode: 400);", StringComparison.Ordinal)
+			&& !host.Contains("LauncherCatalog.All.Select(launcher => new { id", StringComparison.Ordinal), "launchers: /emulators/state and /launchers/auto-close answer { id, name, on } for installed launchers; a retired id is refused");
+		string app = File.ReadAllText(Path.Combine(source, "Playhub", "MainWindow.MarkIII.cs"));
+		Check(app.Contains("StoreLaunchersWindows.Installed()", StringComparison.Ordinal) && !app.Contains("(\"gog\"", StringComparison.Ordinal) && !app.Contains("GOG Galaxy", StringComparison.Ordinal), "launchers: the desktop app shows the same installed launchers, without GOG Galaxy or Amazon Games");
 
 		// ---------- stream profiles ----------
 		string[] roots = { @"C:\Users\V" };

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using GamingMode.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Playhub.Shared;
 
 namespace GamingMode.Services;
 
@@ -28,6 +29,7 @@ internal sealed partial class MarkIIIHost
 	private string? _untrackedTitle;
 	private List<TrackedProcess>? _untrackedTree;
 	private readonly List<(LauncherDef Launcher, DateTimeOffset EndedAt, long WrittenAtEnd)> _launcherWatch = new();
+	private (DateTimeOffset At, IReadOnlyList<string> Ids)? _installedLaunchers;
 	private (DateTimeOffset At, IReadOnlyList<HealthRow> Rows)? _emuRows;
 	private Task<IReadOnlyList<HealthRow>>? _emuReading;
 	private int _emuJob, _exitJob;
@@ -500,6 +502,19 @@ internal sealed partial class MarkIIIHost
 
 	// ---------- HTTP ----------
 
+	// The store launchers installed on this PC (StoreLaunchers.Windows.cs), read again every ten minutes: Quick Access
+	// polls the state every six seconds, and installing or removing a launcher is rare.
+	private IReadOnlyList<string> InstalledLauncherIds()
+	{
+		DateTimeOffset now = DateTimeOffset.Now;
+		lock (_emuSync) if (_installedLaunchers is { } cached && now - cached.At < TimeSpan.FromMinutes(10) && now >= cached.At) return cached.Ids;
+		IReadOnlyList<string> ids;
+		try { ids = StoreLaunchersWindows.Installed().Select(launcher => launcher.Id).ToList(); }
+		catch (Exception error) { _logger.Info($"Store launchers: could not read which are installed ({error.GetType().Name}); none shown."); ids = Array.Empty<string>(); }
+		lock (_emuSync) _installedLaunchers = (now, ids);
+		return ids;
+	}
+
 	private object EmulatorStateView()
 	{
 		GamingSettings gaming = _store.LoadConfig().Gaming;
@@ -514,7 +529,8 @@ internal sealed partial class MarkIIIHost
 		return new
 		{
 			hotkeys = EmulatorCatalog.HotkeyTable.Select(row => new { function = row.Function, buttons = row.Buttons }).ToArray(),
-			launchers = LauncherCatalog.All.Select(launcher => new { id = launcher.Id, name = launcher.Name, on = LauncherCatalog.Enabled(gaming.AutoCloseLaunchers, launcher.Id) }).ToArray(),
+			// Installed launchers only; an empty list hides Quick Access > Core's launcher switches.
+			launchers = LauncherCatalog.Switches(InstalledLauncherIds(), gaming.AutoCloseLaunchers).Select(launcher => new { id = launcher.Id, name = launcher.Name, on = launcher.On }).ToArray(),
 			untracked,
 			profiles = new { games = profiles.Games.Select(game => game.Name).Take(32).ToArray(), clients, current = profileState.Current, pending = profileState.PendingTo },
 		};

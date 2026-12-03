@@ -14,12 +14,26 @@ const load = file => {
   }).outputText, { exports });
   return exports;
 };
-const { EMULATOR_HOTKEYS, controlsRows, controlsLanguages, controlsCopy } = load("emulatorHotkeys.ts");
+const { EMULATOR_HOTKEYS, controlsRows, controlsLanguages, controlsCopy, launcherSwitches } = load("emulatorHotkeys.ts");
 const { installGameExitWatch } = load("gameExit.ts");
 const { healthLines, healthLanguages } = load("healthReport.ts");
 const now = new Date("2026-11-27T05:30:00-05:00");
 const plain = value => JSON.parse(JSON.stringify(value));
 const line = (row, locale = "en") => healthLines({ attention: 0, rows: [row], alerts: [] }, locale, now)[0];
+
+test("store-launcher switches: installed launchers only, never GOG Galaxy or Amazon Games; none hides the section (3.4.1)", () => {
+  const answer = { launchers: [{ id: "ea", name: "EA app", on: false }, { id: "gog", name: "GOG Galaxy", on: true }, { id: "amazon", name: "Amazon Games", on: true }, { id: "epic", name: "Epic Games Launcher", on: true }, { id: "../x", name: "x" }, { id: "rockstar", name: " " }] };
+  assert.deepEqual(plain(launcherSwitches(answer)), [{ id: "ea", name: "EA app", on: false }, { id: "epic", name: "Epic Games Launcher", on: true }]);
+  for (const empty of [{ launchers: [] }, { launchers: [{ id: "gog", name: "GOG Galaxy", on: true }] }, {}, null, undefined, { launchers: "x" }]) assert.deepEqual(plain(launcherSwitches(empty)), [], JSON.stringify(empty));
+  const section = readFileSync(new URL("../src/ControlsSection.tsx", import.meta.url), "utf8");
+  assert.match(section, /const launchers = launcherSwitches\(answer\);/);
+  assert.match(section, /\{launchers\.length > 0 && \(\s*<PanelSectionRow>\s*<div className="core-controls-head">\{text\.launchers\}/);
+  assert.ok(!/answer\??\.launchers\.map|answer\?\.launchers &&/.test(section), "the section reads only the filtered list");
+  // The agent's catalogue is the shared Steam-only one.
+  const shared = readFileSync(new URL("../../Shared/StoreLaunchers.cs", import.meta.url), "utf8");
+  const ids = [...shared.matchAll(/^\s*new\("([a-z]+)", "([^"]+)"/gm)].map(match => match[1]);
+  assert.deepEqual(ids, ["ea", "ubisoft", "rockstar", "battlenet", "epic"]);
+});
 
 test("the Quick Access table is exactly the agent's hotkey table", () => {
   const cs = readFileSync(new URL("../../GamingModeAgent/GamingMode.Services/EmulatorHealth.cs", import.meta.url), "utf8");
