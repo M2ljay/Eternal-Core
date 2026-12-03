@@ -216,10 +216,11 @@ export const SETTLE_SLOW: SettleOptions = { timeoutMs: 15_000, quietMs: 900, min
 export const SETTLE_STORE: SettleOptions = { timeoutMs: 20_000, quietMs: 1500, minMs: 5000, pollMs: 250 };
 export const SETTLE_MENU: SettleOptions = { timeoutMs: 6_000, quietMs: 500, minMs: 500, pollMs: 100 };
 
-export type SettleVerdict = { state: "wait" } | { state: "settled"; waitedMs: number } | { state: "timeout"; waitedMs: number; reason: string };
+export type SettleVerdict = { state: "wait" } | { state: "settled"; waitedMs: number } | { state: "timeout"; waitedMs: number; reason: string; imagesOnly: boolean };
 // A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
 // finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
-// names what was still missing.
+// names what was still missing; `imagesOnly` says the page had arrived and held still and images still loading were
+// the one thing missing (3.3.18 TV: artwork that never finishes loading is a note on an arrived page, not a failure).
 export function createSettle(options: SettleOptions, startedAt: number) {
   let stableSince: number | undefined, lastNodes = -1, last: SettleSample | undefined;
   return {
@@ -233,7 +234,8 @@ export function createSettle(options: SettleOptions, startedAt: number) {
       lastNodes = sample.nodes;
       const quiet = stableSince !== undefined && now - stableSince >= options.quietMs;
       if (sample.reached && sample.pendingImages <= 0 && sample.animations <= 0 && quiet && waited >= options.minMs) return { state: "settled", waitedMs: waited };
-      if (waited >= options.timeoutMs) return { state: "timeout", waitedMs: waited, reason: settleReason(last) };
+      if (waited >= options.timeoutMs) return { state: "timeout", waitedMs: waited, reason: settleReason(last),
+        imagesOnly: sample.reached && sample.pendingImages > 0 && sample.animations <= 0 && quiet };
       return { state: "wait" };
     },
   };
@@ -245,7 +247,7 @@ export function settleReason(sample: SettleSample | undefined): string {
   return "timeout: page still changing";
 }
 export type Clock = { now: () => number; wait: (ms: number) => Promise<void> };
-export async function waitForSettle(sample: () => SettleSample, options: SettleOptions, clock: Clock, cancelled: () => boolean = () => false): Promise<{ ok: boolean; reason?: string; waitedMs: number; cancelled?: boolean }> {
+export async function waitForSettle(sample: () => SettleSample, options: SettleOptions, clock: Clock, cancelled: () => boolean = () => false): Promise<{ ok: boolean; reason?: string; waitedMs: number; cancelled?: boolean; imagesOnly?: boolean }> {
   const started = clock.now();
   const judge = createSettle(options, started);
   for (;;) {
@@ -254,28 +256,51 @@ export async function waitForSettle(sample: () => SettleSample, options: SettleO
     try { current = sample(); } catch { current = { reached: false, pendingImages: 0, animations: 0, nodes: -1 }; }
     const verdict = judge.push(current, clock.now());
     if (verdict.state === "settled") return { ok: true, waitedMs: verdict.waitedMs };
-    if (verdict.state === "timeout") return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs };
+    if (verdict.state === "timeout") return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs, imagesOnly: verdict.imagesOnly };
     await clock.wait(options.pollMs);
   }
 }
 
-// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test).
-export function domSample(docs: any[], reached: boolean): SettleSample {
+// Whether an image still loading counts: it has a box and that box is inside its window's viewport. 3.3.18 TV: Home's
+// lazy artwork below the fold (`loading="lazy"`, never started until scrolled to) stayed `complete === false` for good,
+// so every menu and Quick Access tab opened over Home timed out on "3 image(s) still loading".
+function imageInView(image: any): boolean {
+  let r: any;
+  try { r = image.getBoundingClientRect(); } catch { return true; }
+  if (!r || !(r.width > 0 && r.height > 0)) return false;
+  let width = NaN, height = NaN;
+  try { const view = image.ownerDocument?.defaultView; width = Number(view?.innerWidth); height = Number(view?.innerHeight); } catch { /* Unknown window. */ }
+  // A window of unknown size: the box alone decides (as before).
+  if (!(width > 0 && height > 0)) return true;
+  const top = Number(r.top ?? 0), left = Number(r.left ?? 0);
+  const bottom = Number(r.bottom ?? top + r.height), right = Number(r.right ?? left + r.width);
+  return bottom > 0 && right > 0 && top < height && left < width;
+}
+function contains(roots: any[], node: any): boolean {
+  for (const root of roots) { try { if (root === node || root.contains?.(node)) return true; } catch { /* Gone. */ } }
+  return false;
+}
+// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test). With
+// `roots` (the open menu, Quick Access panel or toast, found by the step's `surface`) only what is inside them counts:
+// elements, images and animations of the page behind a menu say nothing about the menu.
+export function domSample(docs: any[], reached: boolean, roots: any[] = []): SettleSample {
   let pendingImages = 0, animations = 0, nodes = 0;
-  for (const doc of docs.slice(0, 48)) {
-    try { nodes += Number(doc.getElementsByTagName?.("*")?.length ?? 0); } catch { /* Closed. */ }
+  const scoped = Array.isArray(roots) && roots.length > 0;
+  const areas = scoped ? roots.slice(0, 16) : docs.slice(0, 48);
+  const animationDocs: any[] = [];
+  for (const area of areas) {
+    try { nodes += Number(area.getElementsByTagName?.("*")?.length ?? 0); } catch { /* Closed. */ }
     try {
-      const images = Array.from(doc.images ?? doc.getElementsByTagName?.("img") ?? []).slice(0, 2000) as any[];
-      for (const image of images) {
-        if (image.complete !== false) continue;
-        let shown = true;
-        try { const r = image.getBoundingClientRect(); shown = r.width > 0 && r.height > 0; } catch { shown = true; }
-        if (shown) pendingImages++;
-      }
+      const images = Array.from((scoped ? undefined : area.images) ?? area.getElementsByTagName?.("img") ?? []).slice(0, 2000) as any[];
+      for (const image of images) if (image.complete === false && imageInView(image)) pendingImages++;
     } catch { /* No images. */ }
+    try { const doc = scoped ? (area.ownerDocument ?? area) : area; if (!scoped || !animationDocs.includes(doc)) animationDocs.push(doc); } catch { /* Gone. */ }
+  }
+  for (const doc of animationDocs) {
     try {
       for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400) as any[]) {
         if (animation.playState !== "running") continue;
+        if (scoped && !contains(roots, animation.effect?.target)) continue;
         let end = Infinity;
         try { end = Number(animation.effect?.getComputedTiming?.().endTime ?? Infinity); } catch { end = Infinity; }
         // An endless animation (a pulse, a spinner that never ends) never settles: only finite ones count.
@@ -289,7 +314,9 @@ export function domSample(docs: any[], reached: boolean): SettleSample {
 // ---- The run ----
 
 export type PageStatus = "unchanged" | "changed" | "new" | "failed";
-export type TourPageResult = { index?: number; key: string; title: string; route?: string; status: PageStatus; diffScore?: number | null; json?: string | null; png?: string | null; failure?: string | null };
+// `warning`: a page that arrived and was captured but did not fully settle (images still loading, a tab that took a second
+// switch); it keeps its Unchanged / Changed / New status.
+export type TourPageResult = { index?: number; key: string; title: string; route?: string; status: PageStatus; diffScore?: number | null; json?: string | null; png?: string | null; failure?: string | null; warning?: string | null };
 export type TourSummary = { ok: boolean; run?: string; folder?: string; previous?: string | null; cancelled?: boolean; counts?: Record<PageStatus, number>; pages?: TourPageResult[]; error?: string };
 
 export type Expect = { route?: RegExp; routeChanged?: string; sideMenu?: number; qamTab?: number; deckyPlugin?: string; homePage?: string; selected?: () => boolean; visible?: string[] };
@@ -297,7 +324,7 @@ export type Expect = { route?: RegExp; routeChanged?: string; sideMenu?: number;
 export type TourDeps = Clock & {
   backend: {
     start: () => Promise<{ ok?: boolean; run?: string; version?: string; folder?: string; error?: string } | undefined>;
-    page: (run: string, index: number, key: string, title: string, route: string, snapshot: string, failure: string | null) => Promise<{ ok?: boolean; error?: string } | undefined>;
+    page: (run: string, index: number, key: string, title: string, route: string, snapshot: string, failure: string | null, warning?: string | null) => Promise<{ ok?: boolean; error?: string } | undefined>;
     finish: (run: string, cancelled: boolean) => Promise<TourSummary | undefined>;
     // Records the step about to run (its number, key and title) before anything on screen changes, so a reload of
     // Steam's interface on that step is found at the next start (ui_tour_step).
@@ -334,6 +361,9 @@ export type TourDeps = Clock & {
     // The tab rows the tour switches: "home", "library", "game", "qam" (Steam's own model; never the row's elements).
     tabModel: (scope: "home" | "library" | "game" | "qam") => TourTabModel | undefined;
     visible: (targets: string[]) => boolean;
+    // The open surface a menu step settles on (its root elements, in whatever window holds it): the Steam menu, a
+    // context menu (the power menu), the Quick Access panel, a toast. Empty when not on screen: the whole documents count.
+    surface?: (kind: SurfaceKind) => any[];
     // Quick Access > Core > Look, through Core's own section state (never its header element).
     look: () => { open: () => boolean; set: (open: boolean) => void } | undefined;
     searchInput: () => any;
@@ -349,7 +379,10 @@ export type TourDeps = Clock & {
 export const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
   searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" };
 
-type Step = { key: string | (() => string); title: string; enter: () => GuardVerdict | void; expect: Expect; settle?: SettleOptions; after?: () => void };
+export type SurfaceKind = "menu" | "context" | "qam" | "toast";
+// `surface`: only that surface's elements, images and animations count for the settle. `retryMs`: when the page has not
+// been reached after that long, `enter` runs once more (a tab switch Steam dropped).
+type Step = { key: string | (() => string); title: string; enter: () => GuardVerdict | void; expect: Expect; settle?: SettleOptions; after?: () => void; surface?: SurfaceKind; retryMs?: number };
 
 // Runs one tour. Never throws: every step that cannot run is a Failed page with its reason, and the end (index,
 // prune, restore) always runs.
@@ -382,7 +415,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     } catch { return false; }
   };
 
-  const record = async (wanted: string | (() => string), title: string, failure: string | null, capture: boolean) => {
+  const record = async (wanted: string | (() => string), title: string, failure: string | null, capture: boolean, warning: string | null = null) => {
     const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
     const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
     index = stepNo;
@@ -390,7 +423,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     await deps.overlay.hide().catch(() => undefined);
     try {
       if (capture) { try { snapshot = deps.capture(`tour: ${finalKey}`); } catch (error) { failure = failure ?? `snapshot: ${String((error as any)?.message ?? error).slice(0, 80)}`; } }
-      const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure).catch(() => undefined);
+      const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
       if (!answer?.ok) log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
     } finally { deps.overlay.show(); }
     deps.overlay.progress(index, title);
@@ -411,22 +444,42 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     let entered: GuardVerdict | void;
     try { entered = step.enter(); } catch (error) { entered = { ok: false, reason: `could not open: ${String((error as any)?.message ?? error).slice(0, 60)}` }; }
     if (entered && entered.ok === false) { await record(step.key, step.title, entered.reason, false); return; }
-    const settled = await waitForSettle(() => domSample(deps.dom.docs(), reached(step.expect)), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
+    const settled = await waitForSettle(stepSample(step), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
     if (settled.cancelled) { safe(() => step.after?.(), undefined); return; }
     // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
-    // capture kept (the files say what was on screen).
+    // capture kept (the files say what was on screen). One exception: a page that arrived and held still, with images
+    // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
     const arrived = reached(step.expect);
-    await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived);
+    const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
+    if (!settled.ok && arrived && settled.imagesOnly) {
+      notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
+      await record(step.key, step.title, null, true, notes.join("; "));
+    } else await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
     safe(() => step.after?.(), undefined);
+  };
+  // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
+  const retried = new WeakSet<Step>();
+  const stepSample = (step: Step) => {
+    const started = deps.now();
+    return (): SettleSample => {
+      const now = reached(step.expect);
+      if (!now && step.retryMs !== undefined && !retried.has(step) && deps.now() - started >= step.retryMs) {
+        retried.add(step);
+        log(`${typeof step.key === "string" ? step.key : "step"}: not reached after ${step.retryMs} ms, entering again`);
+        try { step.enter(); } catch { /* The settle decides. */ }
+      }
+      const roots = step.surface ? safe(() => deps.dom.surface?.(step.surface!), undefined) ?? [] : [];
+      return domSample(deps.dom.docs(), now, roots);
+    };
   };
 
   const missing = async (key: string, title: string, why: string) => { if (!deps.cancelled() && await begin(key, title)) await record(key, title, why, false); };
   // A way between pages (back to Home after the store, Quick Access opened before its rail is read): waited for like
   // a page, never recorded.
-  const move = async (enter: () => void, expect: Expect, settle: SettleOptions = SETTLE_MENU) => {
+  const move = async (enter: () => void, expect: Expect, settle: SettleOptions = SETTLE_MENU, surface?: SurfaceKind) => {
     if (deps.cancelled()) return;
     try { enter(); } catch { return; }
-    await waitForSettle(() => domSample(deps.dom.docs(), reached(expect)), settle, deps, deps.cancelled);
+    await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
   };
   const navigate = (route: string) => (): GuardVerdict => { deps.steam.navigate(route); return { ok: true }; };
   const tabSteps = async (scope: "home" | "library" | "game" | "qam", prefix: string, fallback: Array<{ key: string; title: string }>, expectBase: Expect, settle?: SettleOptions) => {
@@ -500,9 +553,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     } else await missing("store-front", t.store, "store navigation unavailable");
 
     // The Steam menu and the power menu.
-    if (deps.steam.openSteamMenu) await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, enter: () => { deps.steam.openSteamMenu!(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
+    if (deps.steam.openSteamMenu) await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, surface: "menu", enter: () => { deps.steam.openSteamMenu!(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
     else await missing("steam-menu", t.steamMenu, "unavailable");
-    if (deps.steam.openPowerMenu) await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu!(); }, expect: { visible: ["context"] },
+    if (deps.steam.openPowerMenu) await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, surface: "context", enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu!(); }, expect: { visible: ["context"] },
       after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
     else await missing("power-menu", t.powerMenu, "unavailable");
     // Whatever the power menu left behind is gone before Quick Access.
@@ -513,7 +566,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
 
     // A toast: Core's own test toast (harmless; nothing in it can be pressed).
     if (deps.steam.toast) {
-      await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); }, expect: { visible: ["toast"] } });
+      await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_MENU, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); }, expect: { visible: ["toast"] } });
     }
   } catch (error) {
     log(`stopped: ${String((error as any)?.message ?? error).slice(0, 120)}`);
@@ -536,7 +589,7 @@ export function restoreRoute(route: string): string {
 }
 
 async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>,
-  move: (enter: () => void, expect: Expect, settle?: SettleOptions) => Promise<void>, t: typeof PAGE_TITLES) {
+  move: (enter: () => void, expect: Expect, settle?: SettleOptions, surface?: SurfaceKind) => Promise<void>, t: typeof PAGE_TITLES) {
   if (!deps.steam.openQam) { await missing("qam", t.quickAccess, "unavailable"); return; }
   const lookTitle = `${t.quickAccess}: Core › ${t.look}`;
   const lookOpenAfter = async () => {
@@ -544,7 +597,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     const look = safe(() => deps.dom.look(), undefined);
     if (!look) { await missing("qam-core-look", lookTitle, "Look section not found"); return; }
     const wasOpen = safe(() => look.open(), false);
-    await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU,
+    await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU, surface: "qam",
       enter: () => { if (!wasOpen) look.set(true); },
       expect: { qamTab: CORE_QAM_TAB, selected: () => safe(() => look.open(), false) === true },
       after: () => { if (!wasOpen) look.set(false); } });
@@ -556,13 +609,13 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     for (const name of plugins) {
       if (deps.cancelled()) return;
       const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
-      await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openDeckyPlugin!(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
+      await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin!(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
         after: () => deps.steam.closeDeckyPlugin?.() });
     }
   };
   // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
   // (a rail tab is often an icon without a label), else by its label.
-  await move(() => { deps.steam.closeMenus(); deps.steam.openQam!(0); }, { sideMenu: 2 });
+  await move(() => { deps.steam.closeMenus(); deps.steam.openQam!(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
   const rail = safe(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
   if (rail.length) {
     for (let i = 0; i < rail.length && i < 24; i++) {
@@ -571,7 +624,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       const id = Number(tab.id);
       if (!Number.isFinite(id)) continue;
       const known = QAM_TAB_NAMES[id];
-      await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU,
+      await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU, surface: "qam",
         enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
       if (id === CORE_QAM_TAB) await lookOpenAfter();
       if (id === DECKY_QAM_TAB) await decky();
@@ -580,7 +633,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     for (const id of QAM_FALLBACK_TABS) {
       if (deps.cancelled()) return;
       const name = QAM_TAB_NAMES[id] ?? `tab-${id}`;
-      await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
+      await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
       if (id === CORE_QAM_TAB) await lookOpenAfter();
       if (id === DECKY_QAM_TAB) await decky();
     }

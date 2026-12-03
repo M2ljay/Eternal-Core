@@ -198,6 +198,45 @@ test("domSample: shown images still loading, finite running animations, element 
   assert.deepEqual({ ...tour.domSample([{}], false) }, { reached: false, pendingImages: 0, animations: 0, nodes: 0 });
 });
 
+test("domSample: an image below the fold (lazy artwork never started) does not count; with roots only the surface counts", () => {
+  // 3.3.18 TV: Home's lazy artwork below the fold kept `complete === false` for good.
+  const below = stuckImage(2400), inView = stuckImage(100), offRight = { ...stuckImage(100), getBoundingClientRect: () => ({ top: 100, left: 2500, width: 200, height: 300, bottom: 400, right: 2700 }) };
+  const page = { getElementsByTagName: () => ({ length: 100 }), images: [below, offRight], getAnimations: () => [] };
+  assert.equal(tour.domSample([page], true).pendingImages, 0);
+  page.images = [below, inView];
+  assert.equal(tour.domSample([page], true).pendingImages, 1);
+  // A menu open over that page: only what is inside the menu counts (its elements, images and animations).
+  const own = stuckImage(50);
+  const animations = [{ playState: "running", effect: { target: "behind", getComputedTiming: () => ({ endTime: 300 }) } }, { playState: "running", effect: { target: own, getComputedTiming: () => ({ endTime: 300 }) } }];
+  const doc = { getElementsByTagName: () => ({ length: 100 }), images: [inView], getAnimations: () => animations };
+  const menu = { ...surfaceRoot([]), ownerDocument: doc };
+  assert.deepEqual({ ...tour.domSample([doc], true, [menu]) }, { reached: true, pendingImages: 0, animations: 0, nodes: 5 });
+  const busy = { ...surfaceRoot([own]), ownerDocument: doc };
+  assert.deepEqual({ ...tour.domSample([doc], true, [busy]) }, { reached: true, pendingImages: 1, animations: 1, nodes: 5 });
+  // No surface on screen: every document counts, as before.
+  assert.equal(tour.domSample([doc], true, []).pendingImages, 1);
+});
+
+test("settle: a timeout with images as the only thing missing on an arrived, quiet page says so", () => {
+  const options = { timeoutMs: 1000, quietMs: 100, minMs: 0, pollMs: 100 };
+  const only = tour.createSettle(options, 0);
+  only.push({ reached: true, pendingImages: 2, animations: 0, nodes: 5 }, 0);
+  assert.deepEqual({ ...only.push({ reached: true, pendingImages: 2, animations: 0, nodes: 5 }, 1000) }, { state: "timeout", waitedMs: 1000, reason: "timeout: 2 image(s) still loading", imagesOnly: true });
+  for (const [sample, why] of [
+    [{ reached: false, pendingImages: 2, animations: 0, nodes: 5 }, "not reached"],
+    [{ reached: true, pendingImages: 2, animations: 1, nodes: 5 }, "an animation too"],
+  ]) {
+    const judge = tour.createSettle(options, 0);
+    judge.push(sample, 0);
+    assert.equal(judge.push(sample, 1000).imagesOnly, false, why);
+  }
+  // Still changing as well: not images only.
+  const moving = tour.createSettle(options, 0);
+  let verdict;
+  for (let t = 0, n = 0; t <= 1000; t += 100) verdict = moving.push({ reached: true, pendingImages: 1, animations: 0, nodes: n++ }, t);
+  assert.equal(verdict.imagesOnly, false);
+});
+
 test("restore: back to Big Picture's own starting route, else Home", () => {
   assert.equal(tour.restoreRoute("/library/app/2161700"), "/library/app/2161700");
   assert.equal(tour.restoreRoute("/media"), "/media");
@@ -205,7 +244,16 @@ test("restore: back to Big Picture's own starting route, else Home", () => {
 });
 
 // ---- A whole run against a fake Steam ----
-function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false } = {}) {
+// An image that never finishes loading, `top` px from the top of a 1920 x 1080 window.
+function stuckImage(top = 100) {
+  return { complete: false, ownerDocument: { defaultView: { innerWidth: 1920, innerHeight: 1080 } },
+    getBoundingClientRect: () => ({ top, left: 0, width: 200, height: 300, bottom: top + 300, right: 200 }) };
+}
+// A surface's root element: `images` inside it, a few elements.
+function surfaceRoot(images = []) {
+  return { getElementsByTagName: tag => (tag === "img" ? images : { length: 5 }), contains: node => images.includes(node), ownerDocument: null };
+}
+function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, behind = [], surfaces = false, qamImages = [] } = {}) {
   let now = 0;
   const state = { route: "/library/app/440", side: 0, qam: undefined, home: "home", decky: "Awesome Mix", power: false, toast: false, look: false, cancelled: false };
   const events = [];
@@ -231,7 +279,7 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false }
     wait: async ms => { now += ms; },
     backend: {
       start: async () => ({ ok: true, run: "ui-tour-3.3.16-20261202-101500", version: "3.3.16", folder: "C:/diag/ui-tour-3.3.16-20261202-101500" }),
-      page: async (run, index, key, title, route, snapshot, failure) => { pages.push({ index, key, title, route, snapshot, failure }); events.push(`page ${key}`); if (pages.length >= cancelAfter) state.cancelled = true; return { ok: true }; },
+      page: async (run, index, key, title, route, snapshot, failure, warning) => { pages.push({ index, key, title, route, snapshot, failure, warning: warning ?? null }); events.push(`page ${key}`); if (pages.length >= cancelAfter) state.cancelled = true; return { ok: true }; },
       step: async (run, index, key, title) => { steps.push({ index, key, title }); events.push(`step ${index} ${key}`); },
       finish: async (run, cancelled) => { events.push(`finish ${cancelled}`); return { ok: true, run, cancelled, counts: { unchanged: 0, changed: 0, new: pages.length, failed: 0 }, pages: [] }; },
     },
@@ -258,7 +306,15 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false }
       toast: body => { state.toast = true; events.push(`toast ${body}`); },
     },
     dom: {
-      docs: () => [{ getElementsByTagName: () => ({ length: 100 }), images: [], getAnimations: () => [] }],
+      // `behind`: images of Big Picture's own page (Home's artwork), there whatever menu is open over it.
+      docs: () => [{ getElementsByTagName: () => ({ length: 100 }), images: behind, getAnimations: () => [] }],
+      surface: surfaces ? kind => {
+        if (kind === "menu") return state.side === 1 ? [surfaceRoot()] : [];
+        if (kind === "context") return state.power ? [surfaceRoot()] : [];
+        if (kind === "qam") return state.side === 2 ? [surfaceRoot(qamImages)] : [];
+        if (kind === "toast") return state.toast ? [surfaceRoot()] : [];
+        return [];
+      } : undefined,
       tabModel,
       visible: targets => (targets.includes("context") && state.power) || (targets.includes("toast") && state.toast),
       look: () => (state.side === 2 && state.qam === 0x50484B ? look : undefined),
@@ -313,6 +369,41 @@ test("a whole run: every group in order, tabs switched through their models, the
   assert.equal(events.at(-1), "finish false");
   // Snapshots are the probe's JSON, recorded with the page's key.
   assert.equal(JSON.parse(pages[0].snapshot).reason, "tour: home");
+});
+
+test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with images still loading is noted, not Failed", async () => {
+  // Before: every image of the page behind counted for every menu and Quick Access tab, and any image still loading at
+  // the timeout made the page Failed.
+  const before = fakeSteam({ behind: [stuckImage(100)] });
+  delete before.deps.dom.surface;
+  await tour.runTour(before.deps);
+  for (const key of ["steam-menu", "power-menu", "qam-core", "qam-decky-the-collector"]) {
+    const page = before.pages.find(item => item.key === key);
+    assert.equal(page.failure, null, key);
+    assert.match(page.warning, /^arrived; 1 image\(s\) still loading after \d+(\.\d)? s$/, key);
+  }
+  // With the surface known, the menus settle on their own content: no failure, no note.
+  const { deps, pages } = fakeSteam({ behind: [stuckImage(100)], surfaces: true, brokenRoutes: ["/media"] });
+  await tour.runTour(deps);
+  for (const key of ["steam-menu", "power-menu", "qam-notifications", "qam-friends", "qam-core", "qam-core-look", "qam-decky", "qam-decky-awesome-mix", "toast"]) {
+    const page = pages.find(item => item.key === key);
+    assert.deepEqual([page.failure, page.warning], [null, null], key);
+  }
+  // A page of Big Picture's own (Home) with the stuck image in view: arrived, captured, noted.
+  const home = pages.find(item => item.key === "home");
+  assert.equal(home.failure, null);
+  assert.ok(home.snapshot, "captured");
+  assert.match(home.warning, /^arrived; 1 image\(s\) still loading/);
+  // A real failure still fails: a page never reached.
+  assert.deepEqual([pages.find(item => item.key === "media").failure, pages.find(item => item.key === "media").warning], ["timeout: page not reached", null]);
+  // Images of the open surface itself still count.
+  const own = fakeSteam({ surfaces: true, qamImages: [stuckImage(10)] });
+  await tour.runTour(own.deps);
+  assert.match(own.pages.find(item => item.key === "qam-friends").warning, /^arrived; 1 image/);
+  // Below the fold (lazy artwork never started): nothing to wait for at all.
+  const lazy = fakeSteam({ behind: [stuckImage(2400)] });
+  await tour.runTour(lazy.deps);
+  assert.ok(lazy.pages.every(page => page.failure === null && page.warning === null), JSON.stringify(lazy.pages.filter(page => page.failure || page.warning).map(page => page.key)));
 });
 
 test("page titles come in the user's language", async () => {

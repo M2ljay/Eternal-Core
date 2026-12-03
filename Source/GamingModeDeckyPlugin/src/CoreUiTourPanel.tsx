@@ -9,7 +9,7 @@ import { mainPath } from "./coreConfiguratorReturn";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
 import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID } from "./coreHomeTabs";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
-import { runTour, tabModelFromProps, tabListFromProps, type TourTabModel, type TourDeps, type TourSummary, type PageStatus } from "./coreUiTour";
+import { runTour, tabModelFromProps, tabListFromProps, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
 // - UiTourRow: Quick Access > Core > System > Run UI Tour.
@@ -125,6 +125,16 @@ function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | un
   let row: any;
   for (const selector of selectors("libraryTabRow")) { try { row = Array.from(page.querySelectorAll(selector)).find(visibleElement); } catch { row = undefined; } if (row) break; }
   return row ? tabModelFromProps(fiberChain(row)) : undefined;
+}
+// The open surface a menu step settles on: every visible root of it, in whichever window holds it.
+const SURFACE_TARGETS: Record<SurfaceKind, string> = { menu: "menu", context: "context", qam: "qamMenu", toast: "toast" };
+function surface(kind: SurfaceKind): any[] {
+  const out: any[] = [];
+  const list = selectors(SURFACE_TARGETS[kind]);
+  for (const doc of docs()) for (const selector of list) {
+    try { for (const found of Array.from(doc.querySelectorAll(selector)).slice(0, 8)) if (visibleElement(found) && !out.some(root => root.contains?.(found))) out.push(found); } catch { /* Next. */ }
+  }
+  return out.slice(0, 8);
 }
 function searchInput(): any {
   return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
@@ -285,7 +295,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       backend: {
         start: () => resumed ? Promise.resolve(resumed) : call<[], any>("ui_tour_start"),
         step: (run, index, key, title) => call<any[], any>("ui_tour_step", run, index, key, title),
-        page: (run, index, key, title, route, snapshot, failure) => call<any[], any>("ui_tour_page", run, index, key, title, route, snapshot, failure),
+        page: (run, index, key, title, route, snapshot, failure, warning) => call<any[], any>("ui_tour_page", run, index, key, title, route, snapshot, failure, warning ?? null),
         finish: (run, wasCancelled) => call<any[], any>("ui_tour_finish", run, wasCancelled),
       },
       steam,
@@ -294,6 +304,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         docs,
         tabModel,
         visible: targets => !!first(targets.flatMap(selectors)),
+        surface,
         look: () => lookSection,
         searchInput,
       },
@@ -349,6 +360,7 @@ export const resultsCss = `
 .core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{background:${CORE.gunmetalRaised};color:${CORE.white};box-shadow:inset 3px 0 0 ${CORE.crimson};outline:none}
 .core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.6px}
 .core-tour .core-tour-row .core-tour-why{font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-note{font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-tour .core-tour-row .core-tour-score{font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
 .core-tour .core-tour-actions{display:flex;gap:8px}
 .core-tour .core-tour-actions .DialogButton{min-width:160px!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
@@ -387,7 +399,7 @@ function TourResults({ summary, text, closeModal }: { summary: TourSummary; text
             <Focusable key={page.key} className="core-tour-row" onActivate={() => undefined} noFocusRing={true}>
               <Chip status={page.status} text={text} />
               <span className="core-tour-name">{page.title || page.key}</span>
-              {page.failure ? <span className="core-tour-why">{page.failure}</span> : null}
+              {page.failure ? <span className="core-tour-why">{page.failure}</span> : page.warning ? <span className="core-tour-note">{page.warning}</span> : null}
               <span className="core-tour-score">{typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : ""}</span>
             </Focusable>
           ))}
