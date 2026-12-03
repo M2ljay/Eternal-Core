@@ -54720,12 +54720,12 @@ const CORE_UI_TARGETS = {
     gameHltb: [".core-hltb-card"],
     gameFavorite: [".core-favorite-btn"],
 };
-const TOKEN = /\{([a-z]+)\.([A-Za-z0-9_]+)\}/g;
+const TOKEN$1 = /\{([a-z]+)\.([A-Za-z0-9_]+)\}/g;
 // One template against the maps: the strong form (with Core UI's specificity) and the plain form (querySelector).
 // Undefined when any {map.Key} in it is missing on this client.
 function resolveTemplate(maps, template, plain = false) {
     let missing = false;
-    const out = template.replace(TOKEN, (_all, map, key) => {
+    const out = template.replace(TOKEN$1, (_all, map, key) => {
         const value = plain ? plainSelector(maps[map], key) : classSelector(maps[map], key);
         if (!value)
             missing = true;
@@ -61344,29 +61344,80 @@ const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS
 function planTabs(prefix, live, fallback) {
     const taken = new Set();
     if (live.length)
-        return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.title || tab.id, index), taken), title: tab.title || `${prefix} ${index + 1}`, index, id: tab.id }));
+        return live.slice(0, 24).map((tab, index) => {
+            // A title that is still a token (a model built without tabTitle) is never shown or keyed as it is.
+            const title = tabTitle(tab.title, tab.id);
+            return { key: uniqueKey(prefixed(prefix, title || tab.id, index), taken), title: title || `${prefix} ${index + 1}`, index, id: tab.id };
+        });
     return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true, ...(tab.id !== undefined ? { id: String(tab.id) } : {}) }));
 }
-// Finds a tabbed page's model among the props of a tab row's React ancestors (nearest first): Steam's tabbed pages
-// carry `tabs` (each with an id and a title) and either `onShowTab` / `activeTab` or `setActiveTab` / `strActiveTab`.
-// Undefined when none is found: the tour then does not switch that row's tabs at all.
-function tabsOf(list) {
+const TOKEN = /^#[A-Za-z0-9_]+$/;
+// "#LibraryTab_AllGames" -> "All games"; "#LibraryTab_VR" -> "VR"; "CoreFavorites" -> "Core favorites".
+function readableName(raw) {
+    let text = String(raw ?? "").trim().replace(/^#/, "");
+    if (/_/.test(text))
+        text = text.slice(text.lastIndexOf("_") + 1) || text.replace(/_/g, " ");
+    const words = text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/[-_\s]+/g, " ").trim().split(" ").filter(Boolean);
+    return words.map((word, i) => i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : /^[A-Z0-9]{2,}$/.test(word) ? word : word.toLowerCase()).join(" ");
+}
+// The text of a title Steam gave as an element (a localized-string component or a span): its string children, else a
+// token in its props. Bounded: a title is small.
+function elementText(node, depth = 0) {
+    if (node === null || node === undefined || typeof node === "boolean" || depth > 4)
+        return "";
+    if (typeof node === "string" || typeof node === "number")
+        return String(node);
+    if (Array.isArray(node))
+        return node.slice(0, 8).map(child => elementText(child, depth + 1)).join("");
+    if (typeof node !== "object")
+        return "";
+    const props = node.props;
+    if (!props || typeof props !== "object")
+        return "";
+    const children = elementText(props.children, depth + 1);
+    if (children.trim())
+        return children;
+    for (const name of ["token", "strToken", "label", "title"])
+        if (typeof props[name] === "string" && props[name].trim())
+            return props[name];
+    return "";
+}
+function tabTitle(raw, id, localize) {
+    let text = elementText(raw).replace(/\s+/g, " ").trim();
+    const fromId = !text;
+    if (fromId)
+        text = /^\d+$/.test(id) ? "" : id;
+    if (TOKEN.test(text)) {
+        let localized;
+        try {
+            localized = localize?.(text);
+        }
+        catch {
+            localized = undefined;
+        }
+        const shown = typeof localized === "string" ? localized.replace(/\s+/g, " ").trim() : "";
+        text = shown && !shown.startsWith("#") ? shown : readableName(text);
+    }
+    else if (fromId && text)
+        text = readableName(text);
+    return text.slice(0, 40);
+}
+function tabsOf(list, localize) {
     const tabs = [];
     for (const tab of list.slice(0, 24)) {
         const id = tab?.id ?? tab?.key ?? tab?.tab;
         if (id === undefined || id === null || typeof id === "object" || typeof id === "function")
             continue;
-        const title = typeof tab?.title === "string" ? tab.title : typeof tab?.title === "number" ? String(tab.title) : String(id);
-        tabs.push({ id: String(id), title: title.replace(/\s+/g, " ").trim().slice(0, 40) });
+        tabs.push({ id: String(id), title: tabTitle(tab?.title, String(id), localize) });
     }
     return tabs;
 }
 // The tab list alone (Quick Access's rail: its tabs are opened through Steam's MenuStore, not a setter of the rail's).
-function tabListFromProps(chain) {
+function tabListFromProps(chain, localize) {
     for (const props of chain.slice(0, 60)) {
         if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
             continue;
-        const tabs = tabsOf(props.tabs);
+        const tabs = tabsOf(props.tabs, localize);
         if (tabs.length)
             return tabs;
     }
@@ -61435,14 +61486,14 @@ function fiberPropsChain(element, limit = 40) {
     catch { /* Not React's. */ }
     return out;
 }
-function tabModelFromProps(chain) {
+function tabModelFromProps(chain, localize) {
     for (const props of chain.slice(0, 60)) {
         if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
             continue;
         const setter = typeof props.onShowTab === "function" ? props.onShowTab : typeof props.setActiveTab === "function" ? props.setActiveTab : undefined;
         if (!setter)
             continue;
-        const tabs = tabsOf(props.tabs);
+        const tabs = tabsOf(props.tabs, localize);
         if (!tabs.length)
             continue;
         const activeKey = "activeTab" in props ? "activeTab" : "strActiveTab";
@@ -61906,7 +61957,7 @@ async function runTour(deps) {
             // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
             // TAB_RETRY_MS, before it is Failed.
             const lookUp = () => (safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
-                .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, live.title || live.id, index) === tab.key);
+                .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, tabTitle(live.title, live.id) || live.id, index) === tab.key);
             if (tab.missing)
                 await until(() => !!lookUp(), TAB_RETRY_MS);
             const found = tab.missing ? lookUp() : undefined;
@@ -62249,6 +62300,14 @@ function first(list, within) {
 // The props of an element's React fiber and its ancestors (nearest first), from React's current tree: where Steam's
 // tabbed page keeps its tabs (fiberPropsChain; the plain walk read every other commit's props, 3.3.18 TV).
 const fiberChain = (element, limit = 40) => fiberPropsChain(element, limit);
+// Steam's own label for a tab whose title is a localization token ("#LibraryTab_AllGames"); undefined when Steam lacks it
+// (the tour then shows a readable name, coreUiTour.ts tabTitle).
+const steamLocalize = (token) => {
+    const host = window;
+    const manager = host.LocalizationManager;
+    const text = typeof manager?.LocalizeString === "function" ? manager.LocalizeString(token) : typeof host.LocalizeString === "function" ? host.LocalizeString(token) : undefined;
+    return typeof text === "string" && text && text !== token && !text.startsWith("#") ? text : undefined;
+};
 // A tab row's model, never its elements: Home's from Core Home (Steam's setActiveTab); the Library's and a game page's
 // from their tabbed page's props (onShowTab); Quick Access's tab ids from its rail, opened through Steam's MenuStore.
 function tabModel(scope) {
@@ -62266,7 +62325,7 @@ function tabModel(scope) {
             catch {
                 content = undefined;
             }
-            const found = content ? tabModelFromProps(fiberChain(content, 60)) : undefined;
+            const found = content ? tabModelFromProps(fiberChain(content, 60), steamLocalize) : undefined;
             if (found)
                 return found;
         }
@@ -62274,7 +62333,7 @@ function tabModel(scope) {
     }
     if (scope === "qam") {
         const rail = first(selectors("qamRail"));
-        const tabs = rail ? tabListFromProps(fiberChain(rail)).filter(tab => Number.isFinite(Number(tab.id))) : [];
+        const tabs = rail ? tabListFromProps(fiberChain(rail), steamLocalize).filter(tab => Number.isFinite(Number(tab.id))) : [];
         if (!tabs.length)
             return undefined;
         return { tabs, active: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return tab === undefined ? undefined : String(tab); },
@@ -62295,7 +62354,7 @@ function tabModel(scope) {
         if (row)
             break;
     }
-    return row ? tabModelFromProps(fiberChain(row)) : undefined;
+    return row ? tabModelFromProps(fiberChain(row), steamLocalize) : undefined;
 }
 // The open surface a menu step settles on: every visible root of it, in whichever window holds it.
 const SURFACE_TARGETS = { menu: "menu", context: "context", qam: "qamMenu", toast: "toast" };
@@ -62614,20 +62673,20 @@ const STATUS_STYLE = {
     failed: { background: CORE.crimson, color: CORE.white },
 };
 const resultsCss = `
-.core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;box-sizing:border-box;font-size:13.6px}
+.core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;font-size:13.6px}
 .core-tour>canvas{position:absolute;inset:0;z-index:-1}
 .core-tour h1{margin:0 0 4px;font-family:var(--core-font-display, inherit);font-size:16px;font-weight:600;color:${CORE.white};text-transform:uppercase;letter-spacing:.14em}
 .core-tour .core-tour-sub{font-size:12px;color:${CORE.hint};margin-bottom:16px;overflow-wrap:anywhere}
 .core-tour .core-tour-counts{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.core-tour .core-tour-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-radius:0;white-space:nowrap}
-.core-tour .core-tour-list{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow-y:auto;margin-bottom:16px}
-.core-tour .core-tour-row{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 14px;background:${CORE.gunmetal};border-radius:0;transition:transform 120ms ease-out}
+.core-tour .core-tour-chip{display:inline-flex;flex-shrink:0;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-radius:0;white-space:nowrap}
+.core-tour .core-tour-list{display:flex;flex-direction:column;gap:4px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;max-height:52vh;overflow-y:auto;overflow-x:hidden;margin-bottom:16px}
+.core-tour .core-tour-row{display:flex;align-items:center;gap:12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;min-height:40px;padding:0 14px;background:${CORE.gunmetal};border-radius:0;transition:transform 120ms ease-out}
 .core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{background:${CORE.gunmetalRaised};color:${CORE.white};box-shadow:inset 3px 0 0 ${CORE.crimson};outline:none}
 .core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.6px}
-.core-tour .core-tour-row .core-tour-why{font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-note{font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-score{font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
-.core-tour .core-tour-actions{display:flex;gap:8px}
+.core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-note{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
+.core-tour .core-tour-actions{display:flex;flex-wrap:wrap;gap:8px}
 .core-tour .core-tour-actions .DialogButton{min-width:160px!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
 .core-tour .core-tour-actions .DialogButton.gpfocus,.core-tour .core-tour-actions .DialogButton:focus{background:#3A4048!important;color:${CORE.white}!important;transform:translateY(-4px);box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 `;
@@ -62648,7 +62707,10 @@ function TourResults({ summary, text, closeModal }) {
             setFolderLine(text.folderFailed);
     };
     const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$5(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
-    return (SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "80vw", maxWidth: "80vw", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
+    return (
+    // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
+    // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
+    SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
     if (!summary.ok || typeof showModal$2 !== "function" || !ModalRoot)
@@ -69649,10 +69711,19 @@ function controlsRows(locale) {
     rows.push({ label: text.jarvisOpen, buttons: text.jarvisOpenHow, group: "other" });
     return rows;
 }
+const RETIRED_LAUNCHERS = ["gog", "amazon"];
+function launcherSwitches(answer) {
+    const list = answer?.launchers;
+    if (!Array.isArray(list))
+        return [];
+    return list.slice(0, 12).filter((item) => item && typeof item.id === "string" && /^[a-z]{2,12}$/.test(item.id) && typeof item.name === "string" && item.name.trim()
+        && !RETIRED_LAUNCHERS.includes(item.id)).map((item) => ({ id: item.id, name: item.name.trim().slice(0, 48), on: item.on !== false }));
+}
 
 // Eternal Core 3.3.5: Quick Access > Core > Controls. The one controller reference (the shared emulator hotkeys,
 // exiting through Steam, the back paddles, Jarvis), Core's Exit for a game Steam lost track of, and the
 // per-launcher switches for closing store launchers after a game (GamingMode.Services/MarkIIIHost.Emulators.cs).
+// 3.4.1 (Steam only): a switch per launcher a Steam game starts that is installed on this PC; none installed, no section.
 const { PanelSection: PanelSection$4, PanelSectionRow: PanelSectionRow$4, Focusable: Focusable$5, ToggleField: ToggleField$2, ButtonItem: ButtonItem$2 } = CompatUI;
 const { crimson: CRIMSON$3, steel: STEEL$3, gunmetal: GUNMETAL$3, white: WHITE$3 } = CORE;
 const style$3 = `
@@ -69699,8 +69770,9 @@ function ControlsSection({ locale }) {
         }
     };
     const rows = controlsRows(locale);
+    const launchers = launcherSwitches(answer);
     const untracked = typeof answer?.untracked === "string" && answer.untracked ? answer.untracked.slice(0, 64) : "";
-    return (SP_JSX.jsxs(PanelSection$4, { title: text.title, children: [SP_JSX.jsx("style", { children: style$3 }), untracked && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-hint", children: fillControls(text.exitUntracked, { title: untracked }) }), SP_JSX.jsx(ButtonItem$2, { layout: "below", disabled: busy, onClick: () => void exitNow(), children: fillControls(text.exitNow, { title: untracked }) })] })), SP_JSX.jsx(PanelSectionRow$4, { children: SP_JSX.jsx(Focusable$5, { className: "core-controls", "flow-children": "column", children: ["emulators", "other"].map(group => (SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: group === "emulators" ? text.emulators : text.other }), rows.filter(row => row.group === group).map(row => (SP_JSX.jsxs(Focusable$5, { className: "core-controls-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-controls-label", children: row.label }), SP_JSX.jsx("span", { className: "core-controls-buttons", children: row.buttons })] }, row.label)))] }, group))) }) }), answer?.launchers && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: text.launchers }), SP_JSX.jsx("div", { className: "core-controls-hint", children: text.launchersHelp }), answer.launchers.map(launcher => (SP_JSX.jsx(ToggleField$2, { label: launcher.name, bottomSeparator: "none", checked: launcher.on, disabled: busy, onChange: (enabled) => void toggle(launcher.id, enabled) }, launcher.id)))] }))] }));
+    return (SP_JSX.jsxs(PanelSection$4, { title: text.title, children: [SP_JSX.jsx("style", { children: style$3 }), untracked && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-hint", children: fillControls(text.exitUntracked, { title: untracked }) }), SP_JSX.jsx(ButtonItem$2, { layout: "below", disabled: busy, onClick: () => void exitNow(), children: fillControls(text.exitNow, { title: untracked }) })] })), SP_JSX.jsx(PanelSectionRow$4, { children: SP_JSX.jsx(Focusable$5, { className: "core-controls", "flow-children": "column", children: ["emulators", "other"].map(group => (SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: group === "emulators" ? text.emulators : text.other }), rows.filter(row => row.group === group).map(row => (SP_JSX.jsxs(Focusable$5, { className: "core-controls-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-controls-label", children: row.label }), SP_JSX.jsx("span", { className: "core-controls-buttons", children: row.buttons })] }, row.label)))] }, group))) }) }), launchers.length > 0 && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: text.launchers }), SP_JSX.jsx("div", { className: "core-controls-hint", children: text.launchersHelp }), launchers.map(launcher => (SP_JSX.jsx(ToggleField$2, { label: launcher.name, bottomSeparator: "none", checked: launcher.on, disabled: busy, onChange: (enabled) => void toggle(launcher.id, enabled) }, launcher.id)))] }))] }));
 }
 
 // Eternal Core batch 2 (B7, docs/eternal/BATCH-2.md): swipe typing, word suggestions and autocorrect on Steam's own
