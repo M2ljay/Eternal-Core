@@ -1021,9 +1021,11 @@ function familyMarkBody(branch, options) {
 //   glint 0.9   black, a pink glint where Eternal's diamond will be
 //   eternal 1.4 the mark rises out of the glint, the glint shrinks into the diamond, a streak runs once round the orbit
 //   family 1.6  the branches' worlds ride the orbit (behind and in front of the lock), slowing so Core's settles front
-//   dive 0.8    the other worlds fade, the camera dives into Core's world until crimson fills the screen
-//   core 3.0    out of the crimson onto Core's mark with the reactor dark; the blades light in a slow sweep; the core
-//               ignites white-hot; crimson light floods down the stem; one breath at full power
+//   dive 0.8    the other worlds fade, the camera dives into Core's world until crimson fills the screen (the last
+//               fifth of the beat is solid #E0314A, the colour the agent's prelude hands over on)
+//   core 3.0    out of the crimson onto Core's mark (centred, its final size from the first frame) with the reactor
+//               dark; the blades light in a slow sweep; the core ignites white-hot; crimson light floods down the
+//               stem; one breath at full power
 //   home 1.0    the mark gives way to the starfield and Home (no cut)
 // Variants: "full" (all of it), "handoff" (Core and Home only: the agent's prelude, drawn before Big Picture exists,
 // ends on crimson and Core's plugin takes it from there), "wake" (the Core beat alone, out of black, about 1.5 s).
@@ -1065,6 +1067,14 @@ function bootDuration(variant, reduced = false) {
 }
 const ease = (t) => { const v = Math.min(1, Math.max(0, t)); return v * v * (3 - 2 * v); };
 const clamp = (v) => Math.min(1, Math.max(0, v));
+// The dive (3.4.3 review of the rendered frames): the camera goes all the way into Core's world. At DIVE_ZOOM the
+// world (radius 7 at the orbit's front) covers the whole 16:9 scene from where it sits (the farthest corner is about
+// 423 units away), and the crimson veil is opaque from DIVE_CRIMSON_FULL of the beat on, so the dive's last frames are
+// exactly #E0314A and nothing pale shows through. The agent's prelude (BootPreludeTimeline.cs) uses the same numbers.
+const DIVE_ZOOM = 64;
+const DIVE_CRIMSON_START = 0.35, DIVE_CRIMSON_FULL = 0.8;
+const diveCamera = (u) => Math.pow(DIVE_ZOOM, ease(u));
+const diveCrimson = (u) => ease((u - DIVE_CRIMSON_START) / (DIVE_CRIMSON_FULL - DIVE_CRIMSON_START));
 const blank = (beat, time) => ({
     beat, done: false, time, stars: 0, glint: { alpha: 0, size: 0 }, eternal: { alpha: 0, rise: 0, scale: 1 }, streak: null, worlds: [],
     camera: { scale: 1, focus: "heart" }, crimson: 0, core: { alpha: 0, scale: 1, sweep: 0, ignite: 0, flash: 0, flood: 0, breath: 0 }, home: 0,
@@ -1082,7 +1092,10 @@ function coreBeat(frame, c, length, fromBlack) {
     const p = s * 2.6 / 3.0; // the preview's own clock (anim.py compresses its 2.6 s beat into 3.0)
     frame.core.alpha = fromBlack ? ease(s / 0.35) : 1;
     frame.crimson = fromBlack ? 0 : 1 - ease(s / 0.35);
-    frame.core.scale = 1.7 - 0.7 * ease(p / 1.0);
+    // One position and one size from the beat's first frame (centred, as it stands lit and at full power): the mark is
+    // already in place under the crimson and the crimson lifts off it. No zoom of its own, so nothing jumps between the
+    // dark reactor, the sweep and the ignition (3.4.3 review: the dark frame stood larger and off to one side).
+    frame.core.scale = 1;
     frame.core.sweep = ease((p - 0.35) / 1.05);
     frame.core.ignite = ease((p - 1.5) / 0.6);
     frame.core.flash = Math.max(0, 1 - Math.abs(p - 1.45) / 0.25);
@@ -1142,8 +1155,8 @@ function bootFrame(variant, time, reduced = false) {
             frame.stars = 0.6 * (1 - ease(u));
             frame.eternal.alpha = 1;
             frame.worlds = worlds(FRONT, 1, 1 - ease(u / 0.45));
-            frame.camera = { scale: 1 + ease(u) * 14, focus: "front" };
-            frame.crimson = ease((u - 0.4) / 0.6);
+            frame.camera = { scale: diveCamera(u), focus: "front" };
+            frame.crimson = diveCrimson(u);
             break;
         }
         case "core":
@@ -25670,6 +25683,55 @@ function hubCopy(locale) {
     return { ...en$d, ...(copy$j[language === "ua" ? "uk" : language] ?? {}) };
 }
 
+// Eternal Core (Mark IV form): Core's marks as components (docs/eternal/brand/README.md, "In the interface").
+// - CoreEmblem: the emblem alone (housing, reactor, orbit; the plain reactor below 32 px): Core's everyday mark inside
+//   Core (Quick Access, the top bar, small glyphs).
+// - CoreMark: a family mark (platinum keyhole lock, orbit, the branch's heart): boot, About, update screens.
+// - CoreLockup: the mark, CORE and "by Eternal" (heads the Control Center panel).
+// - OrbitProgress: Core's mark with its orbit filling with crimson like a progress ring (the update screen).
+// - FamilyRow: the six family marks with one highlighted (About).
+// All of them are the brand masters' own paths (coreMarkArt.ts, generated); nothing here redraws a mark.
+let serial = 0;
+const useId = (prefix) => _global_SP_REACT.useMemo(() => `${prefix}${(serial = (serial + 1) % 1e9).toString(36)}-`, []);
+const svgBox = (size) => typeof size === "number" ? `${size}px` : size;
+function familyMarkMarkup(branch, id, options = {}) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_VIEWBOX}" width="100%" height="100%">${familyMarkBody(branch, { id, lock: options.lock, progress: options.progress })}</svg>`;
+}
+function CoreMark({ branch = "core", size = 96, lock, label, style }) {
+    const id = useId("cfm");
+    return SP_JSX.jsx("span", { role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, "data-core-family-mark": branch, style: { display: "inline-block", width: svgBox(size), height: svgBox(size), lineHeight: 0, flex: "none", ...style }, dangerouslySetInnerHTML: { __html: familyMarkMarkup(branch, id, { lock }) } });
+}
+const DISPLAY_FONT = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Arial, sans-serif)';
+function CoreLockup({ size = 56, maker = "by Eternal" }) {
+    return SP_JSX.jsxs("div", { "data-core-lockup": "", style: { display: "flex", alignItems: "center", gap: Math.round(size * 0.22) }, children: [SP_JSX.jsx(CoreMark, { size: size }), SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", lineHeight: 1 }, children: [SP_JSX.jsx("span", { style: { fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: Math.round(size * 0.5), letterSpacing: "0.04em", color: PLATINUM }, children: "CORE" }), SP_JSX.jsx("span", { style: { fontSize: Math.max(11, Math.round(size * 0.2)), color: "#9AA4AE", marginTop: Math.round(size * 0.06) }, children: maker })] })] });
+}
+// The update screen's mark: the orbit fills with crimson from Core's world, clockwise. `progress` is 0..1; undefined
+// (unknown) shows a short crimson arc travelling round the orbit instead. Reduced motion: the arc holds still.
+function OrbitProgress({ progress, size = 280, label }) {
+    const id = useId("cop");
+    const known = typeof progress === "number" && Number.isFinite(progress);
+    const [spin, setSpin] = _global_SP_REACT.useState(0);
+    _global_SP_REACT.useEffect(() => {
+        if (known)
+            return;
+        const reduced = (() => { try {
+            return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+        }
+        catch {
+            return false;
+        } })();
+        if (reduced)
+            return;
+        const timer = window.setInterval(() => setSpin(value => (value + 0.02) % 1), 50);
+        return () => window.clearInterval(timer);
+    }, [known]);
+    const html = familyMarkMarkup("core", id, { progress: known ? progress : 0.18 });
+    const percent = known ? Math.round(Math.max(0, Math.min(1, progress)) * 100) : undefined;
+    return SP_JSX.jsx("span", { role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": percent, "data-core-orbit-progress": percent ?? "busy", style: { display: "inline-block", width: svgBox(size), height: svgBox(size), lineHeight: 0, flex: "none",
+            // Unknown progress: the arc runs round the orbit by turning its start (the dash offset), not the mark.
+            ["--core-orbit-spin"]: String(spin) }, dangerouslySetInnerHTML: { __html: known ? html : html.replace(/stroke-dasharray="([^"]+)"/, `stroke-dasharray="$1" stroke-dashoffset="${(-spin * 100).toFixed(1)}"`) } });
+}
+
 // Eternal Core 3.4.3 (docs/eternal/UPDATES.md): updates from the TV, never the desktop.
 //
 // - The agent's answer about Core (GET /core/update/state, MarkIIIHost.CoreUpdate.cs) and the forks' rows
@@ -27267,8 +27329,7 @@ const css$4 = `
 .core-updates-card h3 small{font-size:14px;font-weight:500;color:${CORE.hint}}
 .core-updates-line{font-size:15px;line-height:1.45}
 .core-updates-line.problem{color:${CORE.crimsonText}}
-.core-updates-bar{height:6px;background:${CORE.black};overflow:hidden}
-.core-updates-bar i{display:block;height:100%;background:${CORE.crimson};transition:width .3s ease-out}
+.core-updates-ring{display:flex;justify-content:center;padding:8px 0 4px}
 .core-updates-notes{max-height:34vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};padding:14px 16px;outline:none}
 .core-updates-notes.gpfocus,.core-updates-notes:focus-visible{box-shadow:inset 3px 0 0 ${CORE.crimson}}
 .core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
@@ -27452,7 +27513,7 @@ function CoreUpdatesPanel({ locale }) {
     const pending = installPlan(core, forks);
     const working = busy || coreBusy(core);
     return SP_JSX.jsxs(Focusable$f, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$4 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
-                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, core?.stage === "downloading" ? SP_JSX.jsx("div", { className: "core-updates-bar", children: SP_JSX.jsx("i", { style: { width: `${Math.round(core.progress * 100)}%` } }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(Focusable$f, { className: "core-updates-notes", focusable: true, noFocusRing: true, children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$f, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$8, { className: "core-primary", disabled: working || inGame || !core.installable, onClick: () => void installCore(), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$8, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$8, { disabled: checking || working, onClick: () => void checkAgain(), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$8, { disabled: working || inGame, onClick: () => void goBack(), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$f, { "flow-children": "column", children: forks.map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin", children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: row.name }), " \u00B7 ", forkStatusLine(row, forkText)] }), row.state === "update" && row.latestVersion ? SP_JSX.jsx(DialogButton$8, { disabled: working || inGame, onClick: () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, children: fill$6(forkText.update, { name: row.name, version: row.latestVersion }) }) : null] }, row.id)) })] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$8, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$f, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$8, { className: "core-primary", disabled: working || inGame, onClick: () => void installAll(), children: text.installAll }) }) : null] });
+                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(Focusable$f, { className: "core-updates-notes", focusable: true, noFocusRing: true, children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$f, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$8, { className: "core-primary", disabled: working || inGame || !core.installable, onClick: () => void installCore(), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$8, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$8, { disabled: checking || working, onClick: () => void checkAgain(), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$8, { disabled: working || inGame, onClick: () => void goBack(), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$f, { "flow-children": "column", children: forks.map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin", children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: row.name }), " \u00B7 ", forkStatusLine(row, forkText)] }), row.state === "update" && row.latestVersion ? SP_JSX.jsx(DialogButton$8, { disabled: working || inGame, onClick: () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, children: fill$6(forkText.update, { name: row.name, version: row.latestVersion }) }) : null] }, row.id)) })] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$8, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$f, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$8, { className: "core-primary", disabled: working || inGame, onClick: () => void installAll(), children: text.installAll }) }) : null] });
 }
 
 // Eternal Core 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): Quick Access > Core > System > Your plugins. One row per installed
@@ -64427,29 +64488,6 @@ function PluginStorePage() {
 }
 
 var playhubWordmark = 'http://127.0.0.1:1337/plugins/Playhub/assets/playhub-wordmark-5e388308.png';
-
-// Eternal Core (Mark IV form): Core's marks as components (docs/eternal/brand/README.md, "In the interface").
-// - CoreEmblem: the emblem alone (housing, reactor, orbit; the plain reactor below 32 px): Core's everyday mark inside
-//   Core (Quick Access, the top bar, small glyphs).
-// - CoreMark: a family mark (platinum keyhole lock, orbit, the branch's heart): boot, About, update screens.
-// - CoreLockup: the mark, CORE and "by Eternal" (heads the Control Center panel).
-// - OrbitProgress: Core's mark with its orbit filling with crimson like a progress ring (the update screen).
-// - FamilyRow: the six family marks with one highlighted (About).
-// All of them are the brand masters' own paths (coreMarkArt.ts, generated); nothing here redraws a mark.
-let serial = 0;
-const useId = (prefix) => _global_SP_REACT.useMemo(() => `${prefix}${(serial = (serial + 1) % 1e9).toString(36)}-`, []);
-const svgBox = (size) => typeof size === "number" ? `${size}px` : size;
-function familyMarkMarkup(branch, id, options = {}) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_VIEWBOX}" width="100%" height="100%">${familyMarkBody(branch, { id, lock: options.lock, progress: options.progress })}</svg>`;
-}
-function CoreMark({ branch = "core", size = 96, lock, label, style }) {
-    const id = useId("cfm");
-    return SP_JSX.jsx("span", { role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, "data-core-family-mark": branch, style: { display: "inline-block", width: svgBox(size), height: svgBox(size), lineHeight: 0, flex: "none", ...style }, dangerouslySetInnerHTML: { __html: familyMarkMarkup(branch, id, { lock }) } });
-}
-const DISPLAY_FONT = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Arial, sans-serif)';
-function CoreLockup({ size = 56, maker = "by Eternal" }) {
-    return SP_JSX.jsxs("div", { "data-core-lockup": "", style: { display: "flex", alignItems: "center", gap: Math.round(size * 0.22) }, children: [SP_JSX.jsx(CoreMark, { size: size }), SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", lineHeight: 1 }, children: [SP_JSX.jsx("span", { style: { fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: Math.round(size * 0.5), letterSpacing: "0.04em", color: PLATINUM }, children: "CORE" }), SP_JSX.jsx("span", { style: { fontSize: Math.max(11, Math.round(size * 0.2)), color: "#9AA4AE", marginTop: Math.round(size * 0.06) }, children: maker })] })] });
-}
 
 // Stable persisted IDs: audio is Video (third); performance is Audio (fourth).
 const CONTROL_TABS = ["home", "store", "audio", "performance", "graphics", "controller", "decky"];
