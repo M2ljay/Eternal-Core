@@ -21,9 +21,9 @@ internal static class EternalRelease
     internal const string UpstreamUpdateRepository = "LoZazaMastro/Playhub";
 
     // Name the user sees (window title, installer, shortcuts, Installed apps, taskbar).
-    // Internal identifiers keep "Playhub" so upgrades work: install and data folders, the
-    // uninstall key, AppUserModelID, executable and assembly names, plugin IDs, pipes.
-    // See docs/eternal/REBRAND.md before renaming any of those.
+    // Internal identifiers keep "Playhub" until their Phase 2 layer: data folders, AppUserModelID,
+    // the app's executable and assembly names, plugin IDs, pipes. The install folder and uninstall
+    // key are Core's since Mark IV (CoreInstallLocation.cs). See docs/eternal/REBRAND.md first.
     internal const string DisplayName = "Core";
 
     // Maker brand (Sony to Core's PlayStation): shown where a publisher is named to the user,

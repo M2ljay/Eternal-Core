@@ -18,8 +18,8 @@ namespace Playhub.Services;
 /// </summary>
 public sealed class PlayhubUpdateService
 {
-    // Core 3.3 publishes Core-Setup.exe, plus a Playhub-Setup.exe copy for Mark I/II updaters,
-    // which only look for that name. Both are accepted; Core is preferred.
+    // Releases publish Core-Setup.exe only (Mark IV dropped the Playhub-Setup.exe copy that Mark I/II
+    // updaters needed; no such install remains). Only Core names are accepted.
     private const string PublicInstallerName = "Core Setup.exe";
     private static readonly TimeSpan DownloadStallTimeout = TimeSpan.FromSeconds(60);
     private static readonly HttpClient Http = CreateHttpClient();
@@ -180,7 +180,7 @@ public sealed class PlayhubUpdateService
 
     private static bool IsInstallerAssetName(string? name) =>
         !string.IsNullOrWhiteSpace(name) && Regex.IsMatch(name,
-            @"^(?:Core|Playhub)[ ._-]Setup(?:[ ._-]v?\d+(?:\.\d+){1,3})?\.exe$",
+            @"^Core[ ._-]Setup(?:[ ._-]v?\d+(?:\.\d+){1,3})?\.exe$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static async Task<(string? Name, string? DownloadUrl, long Size, string? Digest)>

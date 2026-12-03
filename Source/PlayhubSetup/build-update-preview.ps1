@@ -564,8 +564,8 @@ try {
     if ($LASTEXITCODE) { throw 'Current Decky source build failed.' }
     & dotnet publish (Join-Path $setupRoot 'PlayhubSetup.csproj') -c Release -r win-x64 "-p:PlayhubControllerDriverRequired=$controllerDriverRequired" -o $stubDir
     if ($LASTEXITCODE) { throw 'Installer stub build failed.' }
-    Assert-ControllerDriverSetupMetadata (Join-Path $setupRoot 'bin/Release/net8.0-windows/win-x64/Playhub Setup.dll')
-    $stub = Join-Path $stubDir 'Playhub Setup.exe'
+    Assert-ControllerDriverSetupMetadata (Join-Path $setupRoot 'bin/Release/net8.0-windows/win-x64/Core Setup.dll')
+    $stub = Join-Path $stubDir 'Core Setup.exe'
 
     $publish = Join-Path $stage 'normal'
     & dotnet publish $appProject -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:WindowsAppSDKSelfContained=true -p:PlayhubUiReview=false -p:PlayhubUpdatePreview=false "-p:PlayhubAppContainerBridgeSha256=$bridgeHash" "-p:PlayhubSteamCompanionSha256=$companionHash" "-p:PlayhubSteamBandCallbackSha256=$bandCallbackHash" "-p:PlayhubUwpSteamCompanion=$uwpSteamCompanion" "-p:PlayhubSteamControllerProbe=$controllerProbe" "-p:PlayhubSteamControllerLayoutTrial=$controllerLayout" "-p:PlayhubSteamInputReaderSha256=$inputReaderHash" "-p:PlayhubSteamInputRelayDriverSha256=$relayDriverHash" "-p:PlayhubCupheadWindowedPreference=$cupheadWindowedPreference" -o $publish
@@ -676,7 +676,7 @@ try {
     if ((Get-ReleaseSourceManifest) -cne $sourceManifest) { throw 'Native sources changed while building; freeze and rebuild.' }
     [IO.File]::WriteAllText($sourceManifestPath, $sourceManifest)
     }
-    $stub = Join-Path $stubDir 'Playhub Setup.exe'
+    $stub = Join-Path $stubDir 'Core Setup.exe'
     Assert-ReleaseFlags (Join-Path $publish 'Playhub.dll')
     # Rollup's old hashed editorial images can remain after switching to remote
     # photos. Prune only unreferenced hashed assets in this isolated payload.
@@ -895,10 +895,9 @@ try {
         }
     } finally { $archive.Dispose() }
     if ((Get-ReleaseSourceManifest) -cne $sourceManifest) { throw 'Native sources changed while packaging; freeze and rebuild.' }
-    # Core 3.3: the installer is Core-Setup.exe. A Playhub-Setup.exe copy is written beside it
-    # for the release, because Mark I/II updaters only look for that name.
+    # The installer is Core-Setup.exe. Mark IV dropped the Playhub-Setup.exe copy that Mark I/II
+    # updaters needed (no such install remains; Mark III and later prefer the Core name).
     $name = 'Core-Setup.exe'
-    $legacyName = 'Playhub-Setup.exe'
     $partial = Join-Path $stage $name
     $target = [IO.File]::Create($partial)
     try {
@@ -924,9 +923,6 @@ try {
     Move-Item -LiteralPath $partial -Destination $destination -Force
     $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $name" | Set-Content -LiteralPath ($destination + '.sha256') -Encoding ascii
-    $legacy = Join-Path $output $legacyName
-    Copy-Item -LiteralPath $destination -Destination $legacy -Force
-    "$hash  $legacyName" | Set-Content -LiteralPath ($legacy + '.sha256') -Encoding ascii
     Get-Item -LiteralPath $destination | Select-Object FullName, Length, LastWriteTime
 } finally {
     $resolvedStage = [IO.Path]::GetFullPath($stage)

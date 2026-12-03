@@ -11,7 +11,7 @@ rem    [2] plugin Decky        -> compila src\*.tsx e aggiorna gli Assets
 rem    [3] app Playhub         -> publish self-contained x64
 rem    [4] payload.zip         -> archivio dell'app
 rem    [5] stub installer      -> PlayhubSetup
-rem    [6] installer finale    -> Output\Playhub-Setup.exe
+rem    [6] installer finale    -> Output\Core-Setup.exe
 rem
 rem  Uso:
 rem    build-all.bat            build completa dell'installer
@@ -27,7 +27,7 @@ set AGENT_BAT=..\GamingModeAgent\build-agent.bat
 set PLUGIN_BAT=..\GamingModeDeckyPlugin\build-plugin.bat
 set PAYLOAD=Payload\payload.zip
 set STUB_DIR=Output\stub
-set FINAL=Output\Playhub-Setup.exe
+set FINAL=Output\Core-Setup.exe
 set ENGINE_SRC=..\ChainFreeEngine
 set ENGINE_OUT=%APP_OUT%\ChainFreeEngine
 set PYTHON_ZIP=Runtime\python\python-3.12.7-embed-amd64.zip
@@ -240,7 +240,7 @@ echo [8/8] Appendo il payload e finalizzo l'installer...
 echo. >> "%LOG%" & echo ===== [8/8] APPEND + CLEANUP ===== >> "%LOG%"
 powershell -NoProfile -Command "$len=(Get-Item '%PAYLOAD%').Length; $b=[System.BitConverter]::GetBytes([int64]$len); $m=[System.Text.Encoding]::ASCII.GetBytes('PLHB'); [System.IO.File]::WriteAllBytes('Output\footer.bin', $b + $m)" >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
-copy /b "%STUB_DIR%\Playhub Setup.exe"+"%PAYLOAD%"+"Output\footer.bin" "%FINAL%" >> "%LOG%" 2>&1
+copy /b "%STUB_DIR%\Core Setup.exe"+"%PAYLOAD%"+"Output\footer.bin" "%FINAL%" >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
 del /q "Output\footer.bin" 2>nul
 rmdir /s /q "%STUB_DIR%" 2>nul

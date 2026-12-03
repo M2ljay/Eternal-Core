@@ -16,11 +16,22 @@ internal static class PlayhubUpdatePolicy
     // Eternal Core: every Playhub 3.0 install persisted upstream's repository in
     // settings.json, so that value (or none) means the fork's releases. Any other
     // repository was configured deliberately and is kept.
+    // Mark IV rewrites the persisted upstream value once (MigratePersisted). The upstream half of
+    // this mapping can go in the release after the first Mark IV release: by then that release has
+    // run on the one install and rewritten the value. Empty keeps meaning the fork.
     private static string ResolveConfigured(string? configured) =>
-        string.IsNullOrWhiteSpace(configured) ||
-        string.Equals(configured.Trim().Trim('/'), EternalRelease.UpstreamUpdateRepository, StringComparison.OrdinalIgnoreCase)
+        string.IsNullOrWhiteSpace(configured) || IsUpstream(configured)
             ? EternalRelease.UpdateRepository
             : configured.Trim();
+
+    private static bool IsUpstream(string configured) =>
+        string.Equals(configured.Trim().Trim('/'), EternalRelease.UpstreamUpdateRepository, StringComparison.OrdinalIgnoreCase);
+
+    // Mark IV one-time rewrite (MainWindow, on load): the value to save in place of upstream's
+    // persisted repository, or null when the setting stays as it is (empty, the fork, or a
+    // repository someone chose).
+    internal static string? MigratePersisted(string? configured) =>
+        !string.IsNullOrWhiteSpace(configured) && IsUpstream(configured) ? EternalRelease.UpdateRepository : null;
 
     internal static string? ReleaseTag => IsPreview ? "v1.2.1" : null;
 
