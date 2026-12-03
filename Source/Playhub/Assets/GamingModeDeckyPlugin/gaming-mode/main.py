@@ -163,6 +163,64 @@ _TOPBAR_WEATHER_ICONS = {
     "storm": _TOPBAR_WEATHER_SVG.format('<path d="M7 14.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 6.1 4.2 4.2 0 0 0 7 14.5z"/><path d="M12.5 15.5l-2.5 3.5h3.5l-2 3.5"/>'),
 }
 
+# Eternal Core (DECKY-4.md): how the date and microphone runtimes find Steam's clock, on either Steam client. In order:
+# the configured selectors (stable Steam's hashed clock class, then [class*="Clock"] under #header); the same selectors
+# with [class*="X"] mapped through Steam's class map when a DFL is reachable from the page (the ES-module client hashes
+# its class names); then the header's own H:MM text; with no header at all, an H:MM node in the top-right band of the
+# window. Everything fails soft to "no clock", and the runtimes then wait for the next mutation.
+_TOPBAR_FIND_CLOCK_JS = r"""
+function coreClockOwnText(node) { try { return Array.from(node.childNodes).filter(child => child.nodeType === 3).map(child => child.textContent || '').join(' ').trim(); } catch (e) { return ''; } }
+function coreClockLooksLikeTime(node) { return /^\d{1,2}:\d{2}(?:\s|$)/.test(coreClockOwnText(node)); }
+function coreClockClassMaps() {
+  const hosts = [];
+  try { hosts.push(window); } catch (e) {}
+  try { if (window.opener) hosts.push(window.opener); } catch (e) {}
+  try { if (window.top && window.top !== window) hosts.push(window.top); } catch (e) {}
+  for (const host of hosts) { try { const maps = host && host.DFL && host.DFL.classMap; if (Array.isArray(maps) && maps.length) return maps; } catch (e) {} }
+  return null;
+}
+function coreClockMapSelectors(list) {
+  const maps = coreClockClassMaps();
+  if (!maps) return list;
+  const key = list.join('\n');
+  try { const cached = window.__coreClockSelectorCache; if (cached && cached.maps === maps && cached.key === key) return cached.list; } catch (e) {}
+  const out = list.map(selector => String(selector).replace(/\[class\*=(["'])([A-Za-z0-9_-]+)\1\]/g, (whole, quote, fragment) => {
+    const names = new Set();
+    try {
+      for (const map of maps) {
+        if (!map || typeof map !== 'object') continue;
+        for (const name of Object.keys(map)) {
+          if (name.indexOf(fragment) < 0 || typeof map[name] !== 'string') continue;
+          for (const cls of map[name].split(/\s+/)) if (/^[A-Za-z_][\w-]*$/.test(cls) && cls.indexOf(fragment) < 0) names.add(cls);
+          if (names.size > 160) return whole;
+        }
+      }
+    } catch (e) { return whole; }
+    return names.size ? ':is(' + whole + ',' + Array.from(names).map(cls => '.' + cls).join(',') + ')' : whole;
+  }));
+  try { window.__coreClockSelectorCache = { maps: maps, key: key, list: out }; } catch (e) {}
+  return out;
+}
+function coreClockFirst(selectors) {
+  for (const selector of selectors) { try { const found = document.querySelector(selector); if (found) return found; } catch (e) {} }
+  return null;
+}
+function coreFindClock(selectors) {
+  const clock = coreClockFirst(coreClockMapSelectors(Array.isArray(selectors) ? selectors : []));
+  if (clock) return clock;
+  const header = coreClockFirst(['#header', '[class*="BasicUIHeader_Header"]', '.BasicUIHeader_Header_1E_SL']);
+  if (header) return Array.from(header.querySelectorAll('div,span,button,time')).find(coreClockLooksLikeTime) || null;
+  const width = window.innerWidth || 0, height = window.innerHeight || 0;
+  if (!width || !height || !document.body) return null;
+  const nodes = document.body.querySelectorAll('div,span,button,time');
+  for (let i = 0; i < nodes.length && i < 4000; i++) {
+    if (!coreClockLooksLikeTime(nodes[i])) continue;
+    const box = nodes[i].getBoundingClientRect();
+    if (box.height > 0 && box.bottom <= height * 0.12 && box.left >= width * 0.5) return nodes[i];
+  }
+  return null;
+}
+"""
 
 # 3.3.15: the Canon Event hook for the top bar's date: an event's text colour (#RRGGBB) or nothing.
 def _topbar_event_color(value):
@@ -3230,12 +3288,8 @@ const key = '__playhubTopbarDateRuntime';
 if (window[key]) { window[key].update(C); return; }
 let config = C, badge = null, previousClock = null, queued = null, stopped = false;
 function ownText(node) { return Array.from(node.childNodes).filter(child => child.nodeType === 3).map(child => child.textContent || '').join(' ').trim(); }
-function findClock() {
-  for (const selector of config.selectors) { const clock = document.querySelector(selector); if (clock) return clock; }
-  const header = document.querySelector('#header') || document.querySelector('.BasicUIHeader_Header_1E_SL');
-  if (!header) return null;
-  return Array.from(header.querySelectorAll('div,span,button,time')).find(node => /^\d{1,2}:\d{2}(?:\s|$)/.test(ownText(node))) || null;
-}
+""" + _TOPBAR_FIND_CLOCK_JS + r"""
+function findClock() { return coreFindClock(config.selectors); }
 function cap(value) { return value ? value.charAt(0).toLocaleUpperCase(navigator.language) + value.slice(1) : value; }
 function text() {
   const d = new Date(), pad = n => String(n).padStart(2, '0');
@@ -3481,12 +3535,8 @@ if (window[key]) { window[key].update(C); return; }
 const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 2l20 20"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><path d="M12 19v3"/></svg>';
 let config = C, badge = null, clock = null, queued = null, stopped = false;
 function ownText(node) { return Array.from(node.childNodes).filter(child => child.nodeType === 3).map(child => child.textContent || '').join(' ').trim(); }
-function findClock() {
-  for (const selector of config.selectors) { const found = document.querySelector(selector); if (found) return found; }
-  const header = document.querySelector('#header') || document.querySelector('.BasicUIHeader_Header_1E_SL');
-  if (!header) return null;
-  return Array.from(header.querySelectorAll('div,span,button,time')).find(node => /^\d{1,2}:\d{2}(?:\s|$)/.test(ownText(node))) || null;
-}
+""" + _TOPBAR_FIND_CLOCK_JS + r"""
+function findClock() { return coreFindClock(config.selectors); }
 function remove() { (badge || document.getElementById(config.badge))?.remove(); }
 function ensure() {
   if (stopped) return;
