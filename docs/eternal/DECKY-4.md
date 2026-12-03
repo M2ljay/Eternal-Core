@@ -26,18 +26,94 @@ enables: `GET http://127.0.0.1:8080/json`, the `SharedJSContext` page, one `Runt
 | ----- | --------- |
 | Steam updates (agent, [STEAM-UPDATES.md](STEAM-UPDATES.md)) | Each pending Steam version soaks 10 days. Then the release gate checks it against `SteamCompatibility.json` and the probe. Anything the file does not know, including every client built after 1 November 2026, is "can't tell": the update is postponed and Core Health says so. A real update gets a backup, a smoke test and an automatic rollback. |
 | Decky install guard (`DeckyInstallerService` → `DeckyWindowsReleaseClient.RequireSteamPairing`) | Covers Install, Update, a selected release and Core Repair's "Update Decky" (`CoreRepairDeckyCommand`). Before anything is downloaded or stopped, it refuses 4.x on webpack Steam and 3.x on ES-module Steam, and shows a translated reason. If the probe gives `Unknown`, the install goes ahead as before, with a `Diag` line saying so. |
-| Core's Big Picture plugin (`Source/GamingModeDeckyPlugin`) | `src/decky.ts` hands every file a `DFL` whose `findModuleExport`, `findModuleByExport`, `findModule` and `findModuleChild` fall back to `findVar`, `findModuleScopeByVar`, `findScope` and module scopes when the running loader offers them (Decky 4), as Decky-Metadata v0.6.7 does (`src/steamModules.ts`, tested in `tests/steamModules.test.mjs`). `[class*="X"]` selectors in the stylesheets are rewritten to `:is([class*="X"], .hashed…)` from Steam's class map, through the optional `DFL.coreClassSelectors`. The Starfield screensaver's minified export names (`b3`, `rV`) also get lookups by what the objects do. Every lookup fails soft: if nothing is found, the feature stays off. The plugin stays built against `@decky/ui` 4, because version 5 alone hard-codes the class names of one Steam build (11255874) and breaks stable Steam. |
+| Core's Big Picture plugin (`Source/GamingModeDeckyPlugin`) | `src/decky.ts` hands every file a `DFL` whose `findModuleExport`, `findModuleByExport`, `findModule` and `findModuleChild` fall back to `findVar`, `findModuleScopeByVar`, `findScope` and module scopes when the running loader offers them (Decky 4), as Decky-Metadata v0.6.7 does (`src/steamModules.ts`, tested in `tests/steamModules.test.mjs`). `[class*="X"]` selectors in the stylesheets are rewritten to `:is([class*="X"], .hashed…)` from Steam's class map, through the optional `DFL.coreClassSelectors`. The Starfield screensaver's minified export names (`b3`, `rV`) also get lookups by what the objects do. Every lookup fails soft: if nothing is found, the feature stays off. The plugin stays built against `@decky/ui` 4, because version 5 alone hard-codes the class names of one Steam build (11255874) and breaks stable Steam. Every lookup is now converted; see "Core's plugin on both loaders" below. |
 
-Not yet converted, and harmless if they miss: the `[class*=]` list in `onboardingAnchors.ts` (it only decides when
-onboarding may show) and the top-bar clock selectors in `main.py`.
+## What Decky 4 changes for plugins
+
+Read from upstream's code (`decky-loader` `main` at `v4.0.0-pre1`, #1019) and `@decky/ui` 5.0.2. The full notes are
+in Eternal-Decky's `ETERNAL.md` (the fork's local repository; it is not on GitHub yet).
+
+- **No webpack at all.** Decky 4 `import()`s every `script[type=module]` Steam loads and keeps two maps: `modules`
+  (each file's exports) and `moduleScopes` (each file's top-level variables, read from V8 over CDP by the backend's
+  `instrumentation/resolve_scope` route). Most of Steam's internals are variables, not exports.
+- **Finders.** `findModule`, `findModuleExport` and `findModuleByExport` search exports, as before. New: `findVar`,
+  `findModuleScopeByVar` and `findScope` search variables. `findModuleChild` and `findAllModules` are deprecated:
+  each call logs a warning with a stack, and they are due to be removed. Export and variable names are minified per
+  Steam build, so match by behaviour, never by name (`b3`, `rV`, `_H` are webpack-build names).
+- **Classes.** Class strings are hashed. `classMap` is built from module-scope objects whose values are all strings,
+  keyed by the original class name. `@decky/ui` 5's named class exports (`quickAccessMenuClasses`...) come from data
+  generated per Steam build (`window.CLSTAMP`): on a build it does not know, they are empty.
+- **Unchanged for plugins:** `definePlugin` (title, icon, content), `routerHook.addRoute`/`addPatch`, `toaster`,
+  `callable`/`call`, events, the Python side, and the `SP_REACT`/`SP_JSX`/`DFL` globals. The router is patched for
+  Gamepad UI only, after the lock screen. The QAM renderers are found by scope. A Steam Frame VR dashboard button is
+  new (Decky's own). Decky 4 connects to its backend before Steam finishes starting, so backend calls can come
+  earlier.
+
+## Core's plugin on both loaders
+
+Every Steam lookup in `Source/GamingModeDeckyPlugin` and the route it takes on each loader. "Soft" means what the
+user sees when the lookup finds nothing.
+
+| Lookup | Decky 3 (webpack) | Decky 4 (ES modules) | Soft | Tests |
+| --- | --- | --- | --- | --- |
+| `DFL.findModule` / `findModuleExport` / `findModuleByExport` (all files, through `src/decky.ts`) | the loader's export search | exports, then `findScope` / `findVar` / `findModuleScopeByVar` | feature off | `steamModules.test.mjs` |
+| `DFL.findModuleChild` (store pages' Steam ID, achievements' query client, haptics, game page) | the loader's `findModuleChild` | `DFL.modules` walked directly (no deprecated call), then module scopes | feature off | `decky4Lookups.test.mjs` |
+| `[class*=]` in stylesheets (Control Center, Plugin Store, Dashboard, lossless profiles, Quick Settings, digital stores, **Jarvis**) | as written (readable names) | `:is([class*=X], .hashed...)` from `DFL.classMap` (`coreClassSelectors`) | rule does not apply | `steamModules.test.mjs`, `decky4Lookups.test.mjs` |
+| Onboarding signals (`onboardingAnchors.ts`: `Startup`, `GuidedTour`) | as written | rewritten through `classSelectors.ts` (set by `index.tsx`) | onboarding waits for the next relevant mutation | `decky4Lookups.test.mjs` |
+| Steam updater guard's dropdown (`coreSteamSettingsGuard.ts`: `DropDown`) | as written | rewritten through `classSelectors.ts`; `[role]`, `select` and `.DialogDropDown` also count | beta picker row not hidden | `decky4Lookups.test.mjs` |
+| Top-bar clock (`main.py` `_TOPBAR_FIND_CLOCK_JS`, date and microphone runtimes) | stable's hashed class, `#header [class*=Clock]` | the same selectors mapped through a `DFL.classMap` reachable from the page (its window, opener or top); then the header's H:MM text; with no `#header`, an H:MM node in the window's top-right band | no date / mic mark | `decky4Lookups.test.mjs`, `coreTopbarClock.test.mjs`, `topbarDateLifecycle.test.mjs` |
+| Starfield screensaver's clock copy (`circlesScreensaver.ts`) | stable's hashed class | `[data-core-clock]`, the mark the top-bar runtime puts on the clock it found | screensaver without the clock | `decky4Lookups.test.mjs` |
+| Starfield screensaver's stores (`b3`, `rV`) | the minified names | by what the objects do | Starfield not registered | `steamModules.test.mjs` |
+| Class maps for Core UI (`coreUiStyles.ts`, swipe typing) | `findClassModule` / `classMap` | the same, then `findVar` | rule does not apply | `coreUi.test.mjs`, `coreUiSnapshot.test.mjs` |
+| Onboarding glyphs (`onboardingNative.tsx`) | `findModuleExport` by source, then the webpack factory pass | `findModuleExport` by source (with `findVar`); the chord glyph module is only found by webpack names (`_H`, `yD`, `UT`) | text hint instead of the chord glyph | (none on Decky 4) |
+
+Not bundler questions, so unchanged and still to watch on the new client:
+
+- **React internals:** `__reactContainer$`/`__reactFiber$` keys, fiber `return`/`stateNode`/`memoizedProps`, element
+  `_owner` (losslessProfiles' app ID, which React 19 production builds leave null). They belong to React's version,
+  not to webpack. If the beta moves React, these move with it.
+- **Steam's global class names** (`.DialogButton`, `.DialogControlsSection`, `.DialogDropDown`,
+  `.gamepaddialog_Field`): readable names Steam adds beside its module classes. Whether the ES-module client keeps
+  them is unknown.
+- **`@decky/ui` components** imported directly (`DialogButton`, `DropdownItem`, `SliderField`, `Router`,
+  `fakeRenderComponent`...): every one exists in 5.0.2, and the running loader provides them, so they work as well
+  as Decky 4 makes them work.
+
+The user's forks (Eternal-Mix, Eternal-Collector, Forge, Eternal-Assemble) live in their own repositories and are
+not part of this tree. To port one, copy `src/steamModules.ts` (and `src/classSelectors.ts` for pure modules), import
+the library through one wrapper as `src/decky.ts` does, replace `findModuleChild` and minified export names with
+behaviour lookups, run every `[class*=]` through `coreClassSelectors`, and add a webpack and an ES-module fixture per
+lookup (`tests/decky4Lookups.test.mjs` is the template).
 
 ## The day Decky 4.0 ships as stable
+
+### Checklist
+
+Plugins (before anything else):
+
+- [x] Core's plugin: every lookup goes through the dual-loader helpers and fails soft (table above).
+- [x] Tests: each converted lookup against a webpack-shaped and an ES-module-shaped fixture.
+- [ ] The forks: Eternal-Mix, Eternal-Collector, Forge (decky-nexus), Eternal-Assemble ported as described above.
+- [ ] Live, Steam beta + Decky 4: the checks in "Checks on the PC" below, with the browser console open for Decky's
+      `findModuleChild is deprecated` warnings (there should be none from Core).
+- [ ] Live, stable Steam + Decky 3: the same checks; nothing visible changes.
+- [ ] Decide what to do about the onboarding chord glyph on the new client (by-behaviour lookup, or keep the text).
+
+Loader (Eternal-Decky):
+
+- [ ] Merge the stable `v4.0.0` tag into `eternal/main`; the reconnect tests and the Windows flag test pass.
+- [ ] Confirm the release carries `PluginLoader-win.exe` and `PluginLoader-win-noconsole.exe`, and that the console one
+      opens a console (upstream's `bool("0")` bug; fixed on `eternal/main`).
+- [ ] Choose: ship upstream's official 4.0.0 (the plan below) or an Eternal-Decky build (`4.0.0+eternal.1`, with
+      the reconnect patch), which needs its own provenance files and digests instead of the official ones.
+
+Core: the release order below.
 
 ### Release order
 
 1. **Plugins first.** Release Core's Big Picture plugin and the user's forks (Eternal-Mix, Eternal-Collector,
-   decky-nexus, Eternal-Assemble) with lookups that work on both loaders. Check each one on the beta client with
-   Decky 4 and on stable with Decky 3.
+   Forge (decky-nexus), Eternal-Assemble) with lookups that work on both loaders. Check each one on the beta client
+   with Decky 4 and on stable with Decky 3.
 2. **Core with Decky 4 bundled and a `SteamCompatibility.json` entry.** In the same release:
    - `bundledDecky: "4.0.0"` and an exact `"4.0.0": "modules"` entry;
    - a `steamClients` range with `"client": "modules"` that covers the ES-module client versions that were checked on
@@ -77,7 +153,8 @@ onboarding may show) and the top-bar clock selectors in `main.py`.
 - Agent: after a Steam update moves the PC to the ES-module client, run "update-decky", so the swap from Decky 3 to 4
   does not wait for the user to open Core Repair. (With the gate, this only happens through a manual override.)
 - Plugin: once every PC is on Decky 4, the webpack-only branches (the chunk read in `onboardingNative.tsx`, the
-  `b3`/`rV` lookups) can go. Keep the fallbacks until then.
+  `b3`/`rV` lookups, the `_1HhLUvHH6BZLIOyOE80TVh` clock class, `findModuleChild`'s Decky 3 path) can go. Keep the
+  fallbacks until then.
 
 ### Known gap: Install with a 4.x "latest" on webpack Steam
 
@@ -117,3 +194,15 @@ This covers Valve shipping the ES-module client to stable before Core bundles De
 - Steam updates: the checks at the end of [STEAM-UPDATES.md](STEAM-UPDATES.md).
 - Big Picture on stable with Decky 3: QAM Core tab, Control Center, Dashboard, Plugin Store, Starfield screensaver,
   onboarding glyphs and lossless profiles look and work as before. No visible change is expected.
+- Big Picture on the beta with Decky 4 (only a live run can confirm these):
+  - the top bar shows Core's date and the muted-microphone mark next to Steam's clock. Check whether `window.DFL` is
+    reachable from the Big Picture page (`window.DFL`, `window.opener.DFL` or `window.top.DFL` in its console); if
+    none is, the clock is found by `#header`'s H:MM text, or by the top-right band if `#header` is gone;
+  - the Starfield screensaver copies the clock (it needs the top bar's `data-core-clock` mark);
+  - onboarding shows after Steam's startup movie and guided tour, not over them;
+  - Settings > System hides Steam's client beta picker while Core UI is on;
+  - Jarvis's field and Send button sit on one row;
+  - the store pages know the signed-in account (Steam ID through `findModuleChild`), and the console shows no
+    `findModuleChild is deprecated` warning from Core;
+  - the onboarding hint for Quick Access shows Steam's chord glyph or, expected for now, a text hint;
+  - whether Steam's global class names (`.DialogButton`, `.DialogControlsSection`, `.DialogDropDown`) still exist.
