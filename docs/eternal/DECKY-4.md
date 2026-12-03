@@ -57,8 +57,8 @@ user sees when the lookup finds nothing.
 | Lookup | Decky 3 (webpack) | Decky 4 (ES modules) | Soft | Tests |
 | --- | --- | --- | --- | --- |
 | `DFL.findModule` / `findModuleExport` / `findModuleByExport` (all files, through `src/decky.ts`) | the loader's export search | exports, then `findScope` / `findVar` / `findModuleScopeByVar` | feature off | `steamModules.test.mjs` |
-| `DFL.findModuleChild` (store pages' Steam ID, achievements' query client, haptics, game page) | the loader's `findModuleChild` | `DFL.modules` walked directly (no deprecated call), then module scopes | feature off | `decky4Lookups.test.mjs` |
-| `[class*=]` in stylesheets (Control Center, Plugin Store, Dashboard, lossless profiles, Quick Settings, digital stores, **Jarvis**) | as written (readable names) | `:is([class*=X], .hashed...)` from `DFL.classMap` (`coreClassSelectors`) | rule does not apply | `steamModules.test.mjs`, `decky4Lookups.test.mjs` |
+| `DFL.findModuleChild` (Home's collection routes, haptics, game page; the store pages that also used it are retired, STEAM-ONLY.md) | the loader's `findModuleChild` | `DFL.modules` walked directly (no deprecated call), then module scopes | feature off | `decky4Lookups.test.mjs` |
+| `[class*=]` in stylesheets (Control Center, Plugin Store, Dashboard, lossless profiles, Quick Settings, **Jarvis**) | as written (readable names) | `:is([class*=X], .hashed...)` from `DFL.classMap` (`coreClassSelectors`) | rule does not apply | `steamModules.test.mjs`, `decky4Lookups.test.mjs` |
 | Onboarding signals (`onboardingAnchors.ts`: `Startup`, `GuidedTour`) | as written | rewritten through `classSelectors.ts` (set by `index.tsx`) | onboarding waits for the next relevant mutation | `decky4Lookups.test.mjs` |
 | Steam updater guard's dropdown (`coreSteamSettingsGuard.ts`: `DropDown`) | as written | rewritten through `classSelectors.ts`; `[role]`, `select` and `.DialogDropDown` also count | beta picker row not hidden | `decky4Lookups.test.mjs` |
 | Top-bar clock (`main.py` `_TOPBAR_FIND_CLOCK_JS`, date and microphone runtimes) | stable's hashed class, `#header [class*=Clock]` | the same selectors mapped through a `DFL.classMap` reachable from the page (its window, opener or top); then the header's H:MM text; with no `#header`, an H:MM node in the window's top-right band | no date / mic mark | `decky4Lookups.test.mjs`, `coreTopbarClock.test.mjs`, `topbarDateLifecycle.test.mjs` |
@@ -202,7 +202,7 @@ This covers Valve shipping the ES-module client to stable before Core bundles De
   - onboarding shows after Steam's startup movie and guided tour, not over them;
   - Settings > System hides Steam's client beta picker while Core UI is on;
   - Jarvis's field and Send button sit on one row;
-  - the store pages know the signed-in account (Steam ID through `findModuleChild`), and the console shows no
-    `findModuleChild is deprecated` warning from Core;
+  - Home's collection routes, the game page and navigation haptics work (all through `findModuleChild`), and the
+    console shows no `findModuleChild is deprecated` warning from Core;
   - the onboarding hint for Quick Access shows Steam's chord glyph or, expected for now, a text hint;
   - whether Steam's global class names (`.DialogButton`, `.DialogControlsSection`, `.DialogDropDown`) still exist.

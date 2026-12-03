@@ -358,7 +358,7 @@ internal sealed partial class MarkIIIHost
 			catch (Exception error) { _logger.Error($"Console guards: action \"{id}\" failed; nothing else changed.", error); }
 			lock (_consoleSync) _consoleSlow = null;
 			HealthReport report = await GatherHealthAsync(fresh: false).ConfigureAwait(false);
-			return Results.Json(new { ok, action = id, result, health = HealthView(report) });
+			return Results.Json(new { ok, action = id, result, health = HealthViewElement(report) });
 		}));
 	}
 }

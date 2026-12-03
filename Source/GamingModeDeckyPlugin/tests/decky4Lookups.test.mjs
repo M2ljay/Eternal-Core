@@ -50,9 +50,9 @@ const CLIENTS = [
   { name: "ES modules (Steam beta, Decky 4)", ui: decky4, cls: { startup: "_s7Qp", tour: "_g4Tr", dropdown: "_d9Wx", field: "_f1Ee", clock: "_c5Hh" } },
 ];
 
-// --- steamModules.ts: findModuleChild (used by the store pages, achievements and haptics) ---------------------------
+// --- steamModules.ts: findModuleChild (used by Home, the game page and haptics) -------------------------------------
 
-// The finder StoreDigitalPage.tsx / storeInstallRecents.tsx / StoreAchievementsRuntime.ts hand to findModuleChild.
+// A finder of the kind the retired store pages handed to findModuleChild (the signed-in Steam ID).
 const steamIdFinder = mod => { if (!mod || typeof mod !== "object") return; for (const key of Object.keys(mod)) { const v = mod[key]; if (v?.logged_in === true && typeof v.steamid === "string" && /^7656119\d{10}$/.test(v.steamid)) return v.steamid; } };
 const ACCOUNT = { logged_in: true, steamid: "76561190000000001" };
 
