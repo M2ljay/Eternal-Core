@@ -531,3 +531,36 @@ def close_interrupted(diagnostics):
             clear_progress(diagnostics, run)
             closed.append(run)
     return closed
+
+
+# ---- 3.4.2: after Core updated itself, one notice offers a tour (src/coreUpdatePrompt.ts) ----
+
+SEEN = "core-version-seen.json"
+
+
+def update_prompt(diagnostics, version, state_dir=None):
+    """Whether to offer "Core updated to <version>. Run the UI Tour?" now: once per version, only when the version
+    changed since the last time Core's plugin started. Kept in %APPDATA%\\GamingMode\\core-version-seen.json
+    (`version` last seen, `prompted` the last version offered). Before 3.4.2 nothing was kept: then the newest tour
+    folder's version stands in for the last version seen, and with no tour at all nothing is offered (a new install).
+    Answers {"prompt": bool, "version": version, "previous": the version before or None}."""
+    if not isinstance(version, str) or not VERSION.match(version) or version == "0.0.0":
+        return {"prompt": False, "version": version, "previous": None}
+    path = os.path.join(state_dir or os.path.dirname(os.path.abspath(diagnostics)), SEEN)
+    state = read_json(path)
+    state = state if isinstance(state, dict) else {}
+    previous = state.get("version") if isinstance(state.get("version"), str) and VERSION.match(state.get("version")) else None
+    prompted = state.get("prompted") if isinstance(state.get("prompted"), str) else None
+    if previous is None:
+        tours = list_tours(diagnostics)
+        match = TOUR_FOLDER.match(tours[-1]) if tours else None
+        previous = match.group(1) if match and match.group(1) != "0.0.0" else None
+    prompt = previous is not None and previous != version and prompted != version
+    if previous != version or state.get("version") != version or prompt:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            write_json(path, {"format": 1, "version": version, "prompted": version if prompt else prompted})
+        except OSError:
+            # Without the file the notice could come back at every start: offer nothing this time.
+            return {"prompt": False, "version": version, "previous": previous}
+    return {"prompt": prompt, "version": version, "previous": previous}

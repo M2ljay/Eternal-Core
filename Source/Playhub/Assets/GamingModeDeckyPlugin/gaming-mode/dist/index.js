@@ -1517,7 +1517,7 @@ const svgDataUrl = (svg) => "data:image/svg+xml," + encodeURIComponent(svg);
 // Eternal Core: Core's logos for the user's Eternal plugin forks (docs/eternal/CORE-UI.md, "Plugin logos"; credited in
 // docs/eternal/REBRAND.md). Matched by the Decky plugin's name, so a renamed or absent plugin keeps its own icon.
 //
-//   Discord                       -> assemble       (Eternal-Assemble)
+//   Discord, Assemble             -> assemble       (Eternal-Assemble)
 //   Awesome Mix, Now Playing Plus -> awesome-mix    (Eternal-Mix)
 //   Nexus Mods, Forge             -> forge          (Eternal-Forge)
 //   romm-dock, RomM-Dock, The Collector -> the-collector (Eternal-Collector)
@@ -1525,6 +1525,7 @@ const svgDataUrl = (svg) => "data:image/svg+xml," + encodeURIComponent(svg);
 // Pure (one import, coreArtwork.ts, itself pure): tests check the matching and the fallbacks.
 const BY_NAME = {
     "discord": "assemble",
+    "assemble": "assemble",
     "awesome mix": "awesome-mix",
     "now playing plus": "awesome-mix",
     "nexus mods": "forge",
@@ -2643,7 +2644,7 @@ const CORE_PLAY_BAR = Object.freeze({
 
 const { Focusable: Focusable$m, DialogButton: DialogButton$a } = CompatUI;
 const host$4 = () => (typeof window === "undefined" ? {} : window);
-const en$d = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
+const en$e = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
     through: "About {n}% through {target}", beyond: "Past {target}'s usual length", noData: "No data",
     favorite: "Add to Favorites", unfavorite: "Remove from Favorites",
     targets: { main: "the main story", extras: "main + extras", completionist: "everything" } };
@@ -2667,7 +2668,7 @@ const copies$1 = {
 function gameViewCopy(locale) {
     const key = String(locale ?? host$4().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en").toLowerCase().slice(0, 2);
     const extra = copies$1[key] ?? {};
-    return { ...en$d, ...extra, targets: { ...en$d.targets, ...(extra.targets ?? {}) } };
+    return { ...en$e, ...extra, targets: { ...en$e.targets, ...(extra.targets ?? {}) } };
 }
 function progressLine(copy, times, playedMinutes) {
     const progress = hltbProgress(times, playedMinutes);
@@ -3620,7 +3621,7 @@ function translationController(store) {
     }
 }
 
-const { PanelSectionRow: PanelSectionRow$e, ToggleField: ToggleField$8 } = CompatUI;
+const { PanelSectionRow: PanelSectionRow$f, ToggleField: ToggleField$8 } = CompatUI;
 const descriptions$1 = {
     en: "Makes the Steam Controller appear as an Xbox controller.",
     it: "Fa riconoscere lo Steam Controller come un pad Xbox.",
@@ -3669,7 +3670,7 @@ function TranslationControllerToggle({ locale }) {
     }, []);
     if (!connected || enabled === null)
         return null;
-    return SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
+    return SP_JSX.jsx(PanelSectionRow$f, { children: SP_JSX.jsx(ToggleField$8, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
                 if (typeof value !== "boolean" || writing.current || !available || !mounted.current || !translationController(window.ControllerStore))
                     return;
                 writing.current = true;
@@ -3747,7 +3748,7 @@ function pollStatus(read, update) {
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
 }
 
-const copy$k = {
+const copy$m = {
     "en": {
         "Title": "Gaming Mode optional",
         "Description": "Start in Big Picture, switch to the desktop and open the Core Dashboard with a controller.",
@@ -3917,7 +3918,7 @@ const copy$k = {
         "Ready": "Gaming Mode तैयार है।"
     }
 };
-function optionalAgentCopy(locale) { return copy$k[locale] ?? copy$k.en; }
+function optionalAgentCopy(locale) { return copy$m[locale] ?? copy$m.en; }
 
 // THIS FILE IS AUTO GENERATED
 function FaVolumeUp (props) {
@@ -4107,7 +4108,7 @@ function gameSettingsLabel(_language) {
     return "Core Game Settings";
 }
 
-const copy$j = {
+const copy$l = {
     en: ["Session", "Audio", "Display", "Performance", "Graphics", "Controller", "System", "Settings", "Customize your panel", "Show tabs", "Move up", "Move down", "Restore defaults", "Back", "Hide a tab without changing its settings or disabling its features.", "Expand", "Collapse", "Switch tab", "Settings could not be saved. Try again."],
     it: ["Sessione", "Audio", "Schermo", "Prestazioni", "Grafica", "Controller", "Sistema", "Impostazioni", "Personalizza il pannello", "Mostra le schede", "Sposta su", "Sposta giù", "Ripristina predefiniti", "Indietro", "Nascondere una scheda non modifica le impostazioni e non disattiva le sue funzioni.", "Espandi", "Comprimi", "Cambia scheda", "Impossibile salvare le impostazioni. Riprova."],
     de: ["Sitzung", "Audio", "Bildschirm", "Leistung", "Grafik", "Controller", "System", "Einstellungen", "Panel anpassen", "Tabs anzeigen", "Nach oben", "Nach unten", "Standard wiederherstellen", "Zurück", "Das Ausblenden eines Tabs ändert keine Einstellungen und deaktiviert keine Funktionen.", "Ausklappen", "Einklappen", "Tab wechseln", "Einstellungen konnten nicht gespeichert werden. Erneut versuchen."],
@@ -4124,7 +4125,7 @@ const copy$j = {
 function controlLocale(locale) {
     const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", japanese: "ja", koreana: "ko", schinese: "zh", tchinese: "zh", hindi: "hi" };
     const key = aliases[locale] ?? locale.split(/[-_]/)[0];
-    const row = copy$j[key] ?? copy$j.en;
+    const row = copy$l[key] ?? copy$l.en;
     const tabs = tabCopy[key] ?? tabCopy.en;
     const video = { en: "Video", it: "Video", de: "Video", es: "Vídeo", fr: "Vidéo", pt: "Vídeo", ru: "Видео", uk: "Відео", ja: "映像", ko: "비디오", zh: "视频", hi: "वीडियो" };
     return { home: row[0], audio: video[key] ?? video.en, display: row[2], performance: row[1], graphics: row[3], controller: row[5], tools: row[6], store: 'Plugin Store', decky: 'Decky', settings: row[7], customize: tabs[1], show: tabs[4], up: tabs[2], down: tabs[3], reset: row[12], back: row[13], hint: row[14], expand: row[15], collapse: row[16], switchTab: row[17], saveError: row[18], device: tabs[5], unavailable: tabs[6], loading: tabs[7], retry: tabs[8] };
@@ -4273,7 +4274,7 @@ const amdIt = {
     amdDisplayTemperature: "Temperatura colore",
     amdDriverRejected: "Il driver AMD non ha confermato questa modifica. Il valore precedente è stato ripristinato.",
 };
-const en$c = {
+const en$d = {
     title: "Quick Settings",
     audio: "Audio",
     volume: "Device volume",
@@ -4515,7 +4516,7 @@ const it = {
     cancel: "Annulla",
     notConnected: "Agent Quick Settings non collegato",
 };
-const strings$2 = { en: en$c, it };
+const strings$2 = { en: en$d, it };
 function t$1(locale = navigator.language) {
     const language = locale.split("-")[0];
     return { ...(strings$2[language] ?? strings$2.en), ...quickCoreLocale(language), title: "Core" };
@@ -6483,7 +6484,7 @@ function bounded$1(operation) {
         operation.then(value => { window.clearTimeout(timer); resolve(value); }, error => { window.clearTimeout(timer); reject(error); });
     });
 }
-const copy$i = {
+const copy$k = {
     en: ["Check shader support", "Graphics requirements met", "Requirements unmet", "Needs verification", "Listed by Intel · cache unverified", "Graphics adapter unavailable"],
     it: ["Verifica supporto shader", "Requisiti grafici soddisfatti", "Fuori requisiti", "Da verificare", "Nel catalogo Intel · cache da verificare", "Scheda grafica da rilevare"],
     de: ["Shader-Unterstützung prüfen", "Grafikanforderungen erfüllt", "Nicht unterstützt", "Nicht geprüft", "Bei Intel gelistet · Cache nicht geprüft", "Keine Grafikkarte erkannt"],
@@ -6522,7 +6523,7 @@ function ShaderCompatibility({ appId, locale, renderSection }) {
         return () => { mounted.current = false; ++epoch.current; window.removeEventListener("focus", onFocus); };
     }, [appId]);
     const text = shaderCacheCopy(locale);
-    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$i[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$i.en;
+    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$k[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$k.en;
     const labels = { eligible, unsupported, unverified: unknown };
     const current = (generation) => mounted.current && epoch.current === generation;
     function accept(next, generation) {
@@ -8073,7 +8074,7 @@ function createSteamDownloadPower(read, send) {
     };
 }
 
-const copy$h = {
+const copy$j = {
     en: ["Finish Steam download", "Stop keeping awake", "On AC power, Windows can turn off the display while Steam finishes the current download.", "PC stays awake for this download.", "Could not start download power mode."],
     it: ["Completa il download Steam", "Termina modalità download", "Con l’alimentazione collegata, Windows può spegnere lo schermo mentre Steam completa il download.", "Il PC resta sveglio per questo download.", "Impossibile avviare la modalità download."],
     de: ["Steam-Download abschließen", "Wachhalten beenden", "Am Netz kann Windows den Bildschirm ausschalten, während Steam den Download beendet.", "Der PC bleibt für diesen Download wach.", "Downloadmodus konnte nicht gestartet werden."],
@@ -8141,7 +8142,7 @@ function SteamDownloadPower({ locale }) {
     }, []);
     if (!state.available && !state.active)
         return null;
-    const [start, stop, detail, active, failed] = copy$h[locale.split(/[-_]/)[0]] ?? copy$h.en;
+    const [start, stop, detail, active, failed] = copy$j[locale.split(/[-_]/)[0]] ?? copy$j.en;
     return SP_JSX.jsxs("div", { className: "qsCardBody", "aria-busy": state.busy, children: [SP_JSX.jsx(CompatUI.DialogButton, { disabled: state.busy, onClick: () => void (state.active ? downloadPower.stop() : downloadPower.start()), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: state.active ? stop : start }) }), SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: state.failed ? failed : state.active ? active : detail })] });
 }
 
@@ -16833,7 +16834,7 @@ function searchText(key) {
     const table = SEARCH_TEXT[currentLanguage()] ?? SEARCH_TEXT.en;
     return table[key] ?? SEARCH_TEXT.en[key] ?? key;
 }
-function text$5(key, values = {}) {
+function text$6(key, values = {}) {
     const table = TEXT$1[currentLanguage()] ?? TEXT$1.en;
     let value = table[key] ?? TEXT$1.en[key] ?? key;
     for (const [name, replacement] of Object.entries(values)) {
@@ -17028,7 +17029,7 @@ function PluginIdentity({ entry, muted = false, useSelectedIcon = false }) {
                 opacity: 0.72,
                 marginTop: 2
             }
-        }, entry.disabled ? text$5("disabled") : text$5("unavailable"))
+        }, entry.disabled ? text$6("disabled") : text$6("unavailable"))
         : null));
 }
 function ActiveTabCard({ entry, index, total, runtime, onChooseIcon }) {
@@ -17039,14 +17040,14 @@ function ActiveTabCard({ entry, index, total, runtime, onChooseIcon }) {
         {
             key: "up",
             icon: h(UpIcon, { size: 18 }),
-            description: text$5("moveUp"),
+            description: text$6("moveUp"),
             disabled: index === 0,
             onClick: () => runtime.moveTab(entry.key, -1)
         },
         {
             key: "down",
             icon: h(DownIcon, { size: 18 }),
-            description: text$5("moveDown"),
+            description: text$6("moveDown"),
             disabled: index === total - 1,
             onClick: () => runtime.moveTab(entry.key, 1)
         }
@@ -17055,7 +17056,7 @@ function ActiveTabCard({ entry, index, total, runtime, onChooseIcon }) {
         actions.push({
             key: "visibility",
             icon: h(CustomIcon, { id: entry.hidden ? "eye-off-outline" : "eye", size: 18 }),
-            description: text$5(entry.hidden ? "add" : "remove"),
+            description: text$6(entry.hidden ? "add" : "remove"),
             disabled: false,
             onClick: () => runtime.toggleNativeTab(entry.key)
         });
@@ -17064,7 +17065,7 @@ function ActiveTabCard({ entry, index, total, runtime, onChooseIcon }) {
         actions.push({
             key: "remove",
             icon: h(TrashIcon, { size: 18 }),
-            description: text$5("remove"),
+            description: text$6("remove"),
             disabled: false,
             onClick: () => runtime.remove(entry.pluginName || entry.name)
         });
@@ -17088,8 +17089,8 @@ function ActiveTabCard({ entry, index, total, runtime, onChooseIcon }) {
         style: { width: "100%", minWidth: 0, maxWidth: "100%" }
     }, h(NameButton, {
         onClick: customizable ? onChooseIcon : () => undefined,
-        onOKActionDescription: customizable ? text$5("chooseIcon") : entry.name,
-        "aria-label": customizable ? `${text$5("chooseIcon")}: ${entry.name}` : entry.name,
+        onOKActionDescription: customizable ? text$6("chooseIcon") : entry.name,
+        "aria-label": customizable ? `${text$6("chooseIcon")}: ${entry.name}` : entry.name,
         style: {
             display: "block",
             width: "100%",
@@ -17175,8 +17176,8 @@ function IconPicker({ entry, runtime, onBack }) {
             handleIconPickerNav(event, 0, totalChoices, 4);
         },
         onClick: () => { runtime.setIcon(entry.name, "original"); onBack(); },
-        onOKActionDescription: text$5("originalIcon"),
-        "aria-label": text$5("originalIcon"),
+        onOKActionDescription: text$6("originalIcon"),
+        "aria-label": text$6("originalIcon"),
         style: { minWidth: 0, width: "100%", height: 64, padding: 8, display: "grid", placeItems: "center", overflow: "hidden", outline: selected === "original" ? "2px solid currentColor" : "none", outlineOffset: -3 }
     }, entry.icon ?? h(MissingIcon, { size: 28 })))));
     const categorySections = filteredCategories.map((category) => {
@@ -17187,7 +17188,7 @@ function IconPicker({ entry, runtime, onBack }) {
                 "data-shortcuts-icon-index": String(index),
                 onKeyDown: (event) => handleIconPickerNav(event, index, totalChoices, 4),
                 onClick: () => { runtime.setIcon(entry.name, id); onBack(); },
-                onOKActionDescription: text$5("selectIcon", { icon: id }),
+                onOKActionDescription: text$6("selectIcon", { icon: id }),
                 "aria-label": id,
                 title: id,
                 style: { minWidth: 0, width: "100%", height: 64, padding: 8, display: "grid", placeItems: "center", overflow: "hidden", outline: selected === id ? "2px solid currentColor" : "none", outlineOffset: -3 }
@@ -17230,10 +17231,10 @@ function IconPicker({ entry, runtime, onBack }) {
             event.stopPropagation();
         } },
         onClick: onBack,
-        onOKActionDescription: text$5("back"),
-        "aria-label": text$5("back"),
+        onOKActionDescription: text$6("back"),
+        "aria-label": text$6("back"),
         style: { width: 42, minWidth: 42, height: 36, padding: 8, display: "grid", placeItems: "center" }
-    }, h(BackIcon, { size: 18 })), h("div", { title: entry.name, style: { width: 0, minWidth: 0, flex: "1 1 auto", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 } }, text$5("iconPickerTitle", { name: entry.name }))), searchSection, originalSection, ...categorySections, emptySearch);
+    }, h(BackIcon, { size: 18 })), h("div", { title: entry.name, style: { width: 0, minWidth: 0, flex: "1 1 auto", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 600 } }, text$6("iconPickerTitle", { name: entry.name }))), searchSection, originalSection, ...categorySections, emptySearch);
 }
 function ShortcutsSettings({ runtime }) {
     const subscribe = _global_SP_REACT.useCallback((listener) => runtime.subscribe(listener), [runtime]);
@@ -17256,8 +17257,8 @@ function ShortcutsSettings({ runtime }) {
         return h(IconPicker, { entry: pickerEntry, runtime, onBack: () => setPickerName(null) });
     }
     const Focusable = CompatUI.Focusable ?? "div";
-    return h(Focusable, { "flow-children": "grid", style: { paddingBottom: 18, width: "100%", minWidth: 0 } }, h(CompatUI.PanelSection, { title: text$5("selectedTitle") }, activeEntries.length === 0
-        ? h(EmptyRow, null, text$5("emptySelected"))
+    return h(Focusable, { "flow-children": "grid", style: { paddingBottom: 18, width: "100%", minWidth: 0 } }, h(CompatUI.PanelSection, { title: text$6("selectedTitle") }, activeEntries.length === 0
+        ? h(EmptyRow, null, text$6("emptySelected"))
         : activeEntries.map((entry, index) => h(ActiveTabCard, {
             key: entry.key,
             entry,
@@ -17270,8 +17271,8 @@ function ShortcutsSettings({ runtime }) {
             onChooseIcon: entry.kind === "shortcut"
                 ? () => setPickerName(entry.pluginName || entry.name)
                 : null
-        }))), h(CompatUI.PanelSection, { title: text$5("availableTitle") }, availableEntries.length === 0
-        ? h(EmptyRow, null, text$5("emptyAvailable"))
+        }))), h(CompatUI.PanelSection, { title: text$6("availableTitle") }, availableEntries.length === 0
+        ? h(EmptyRow, null, text$6("emptyAvailable"))
         : availableEntries.map((entry, index) => h(AvailableRow, { key: entry.name, entry, runtime, rowIndex: selectedCount + index, selectedCount, totalRows }))));
 }
 function QamShortcutsView({ runtime, locale }) { language = locale.split(/[-_]/)[0]; return h(ShortcutsSettings, { runtime }); }
@@ -17427,7 +17428,7 @@ function createQamLayoutRuntime(hook, nativeRender, ownId, refresh, inventory = 
         stop() { stopped = true; refreshers.delete(changed); restore(); snapshot$2 = { ...snapshot$2, active: false }; notify$4(); } };
 }
 
-const text$4 = {
+const text$5 = {
     it: ['Generali', 'Personalizza le tab di Steam e i collegamenti ai plugin nel menu di accesso rapido.', 'Ordine e visibilità', 'Collegamenti ai plugin', 'Icona', 'Predefinita', 'Sposta su', 'Sposta giù', 'Salvataggio non riuscito. Riprova.', 'Riprova', 'La gestione QAM è in attesa della migrazione o dell’apertura del menu.'],
     en: ['General', 'Customize Steam tabs and plugin shortcuts in the quick access menu.', 'Order and visibility', 'Plugin shortcuts', 'Icon', 'Default', 'Move up', 'Move down', 'Could not save. Retry.', 'Retry', 'QAM management is waiting for migration or for the menu to open.'],
     de: ['Allgemein', 'Steam-Tabs und Plugin-Verknüpfungen im Schnellzugriffsmenü anpassen.', 'Reihenfolge und Sichtbarkeit', 'Plugin-Verknüpfungen', 'Symbol', 'Standard', 'Nach oben', 'Nach unten', 'Speichern fehlgeschlagen. Erneut versuchen.', 'Erneut versuchen', 'QAM wartet auf die Migration oder das Öffnen des Menüs.'],
@@ -17447,7 +17448,7 @@ const QAM_ARRANGE_CSS = `.ph-qam-settings .core-arrange-card{border-radius:0!imp
 .ph-qam-settings .core-arrange-card .DialogButton{background:transparent!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#C9D1D9!important;transition:transform 120ms ease-out}
 .ph-qam-settings .core-arrange-card .DialogButton:is(.gpfocus,:focus-visible){background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #D7263D!important;transform:translateY(-2px)}
 .ph-qam-settings .core-arrange-card .DialogButton:disabled{opacity:.35!important}`;
-const qamSettingsCopy = (locale) => text$4[locale.split(/[-_]/)[0]] ?? text$4.en;
+const qamSettingsCopy = (locale) => text$5[locale.split(/[-_]/)[0]] ?? text$5.en;
 let hydration;
 let saving = Promise.resolve();
 function initializeQamPreferences() {
@@ -18039,15 +18040,15 @@ const extra3315$1 = {
     ko: { thisMonth: "이번 달: {n}개 달성", noUnlocks: "아직 달성한 도전 과제가 없습니다. 다음 도전 과제(Steam 또는 RetroAchievements)가 여기에 표시됩니다.", leftPct: "{n}개 남음 · {pct}%", play: "플레이", openGame: "게임 페이지 열기" },
     hi: { thisMonth: "इस महीने: {n} अनलॉक", noUnlocks: "अभी कोई अनलॉक नहीं। अगला, Steam या RetroAchievements, यहाँ दिखेगा।", leftPct: "{n} बाकी · {pct}%", play: "खेलें", openGame: "गेम पेज खोलें" },
 };
-const en$b = {
+const en$c = {
     brief: "Today", consoles: "Consoles", favorites: "Favorites", favoritesEmpty: "Star a game to add it here",
     morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening", night: "Up late",
     lastPlayed: "You were last playing {game}.", nothingYet: "Nothing on the go yet. Pick something and I'll keep track.",
     talk: "Talk to Jarvis", mods: "{count} mods have updates in Forge", modsOne: "1 mod has an update in Forge",
     updates: "News and updates for your games", empty: "No games in this collection yet", vr: "VR", retro: "Retro",
 };
-const copy$g = {
-    en: en$b,
+const copy$i = {
+    en: en$c,
     it: { brief: "Oggi", consoles: "Console", favorites: "Preferiti", favoritesEmpty: "Aggiungi una stella a un gioco per vederlo qui", morning: "Buongiorno", afternoon: "Buon pomeriggio", evening: "Buonasera", night: "Ancora sveglio",
         lastPlayed: "L'ultima volta giocavi a {game}.", nothingYet: "Ancora niente in corso. Scegli un gioco e ne terrò traccia.", talk: "Parla con Jarvis",
         mods: "{count} mod hanno aggiornamenti in Forge", modsOne: "1 mod ha un aggiornamento in Forge", updates: "Notizie e aggiornamenti dei tuoi giochi", empty: "Ancora nessun gioco in questa raccolta", vr: "VR", retro: "Retro" },
@@ -18085,7 +18086,7 @@ const copy$g = {
 function coreHomeCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const key = language === "ua" ? "uk" : language;
-    return { ...extra$1.en, ...extra3315$1.en, ...(copy$g[key] ? extra$1[key] ?? {} : {}), ...(copy$g[key] ? extra3315$1[key] ?? {} : {}), ...(copy$g[key] ?? en$b) };
+    return { ...extra$1.en, ...extra3315$1.en, ...(copy$i[key] ? extra$1[key] ?? {} : {}), ...(copy$i[key] ? extra3315$1[key] ?? {} : {}), ...(copy$i[key] ?? en$c) };
 }
 
 // Eternal Core 3.3.11: Steam's own game context menu for Core's tiles (Home's row, Favorites, the Achievements rows,
@@ -18565,7 +18566,7 @@ const RECENT_LIMIT = 6;
 const CLOSEST_LIMIT = 5;
 // RetroAchievements unlocks asked for: enough to count this month's (the strip shows RECENT_LIMIT of them).
 const RA_RECENT_ASK = 50;
-const text$3 = (value, max = 120) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+const text$4 = (value, max = 120) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 const number = (value) => { const n = Number(value); return Number.isFinite(n) ? n : undefined; };
 // Seconds or milliseconds since the epoch, or an ISO date: seconds out.
 function epochSeconds(value) {
@@ -18580,7 +18581,7 @@ function epochSeconds(value) {
 }
 // Only https or Steam's own loopback images (never a data: or javascript: URL from a bridge).
 function safeImage(value) {
-    const url = text$3(value, 2048);
+    const url = text$4(value, 2048);
     return /^https:\/\/[^\s"'()<>]+$/i.test(url) ? url : undefined;
 }
 function parse(answer) {
@@ -18600,7 +18601,7 @@ function steamUnlocks(answer, game) {
     const out = [];
     for (const item of achieved.slice(0, 500)) {
         const at = epochSeconds(item?.rtUnlocked ?? item?.unlock_time);
-        const name = text$3(item?.strName ?? item?.name);
+        const name = text$4(item?.strName ?? item?.name);
         if (!at || !name)
             continue;
         const rarity = number(item?.flAchieved);
@@ -18623,7 +18624,7 @@ function steamClosest(cache, name) {
         const appId = number(entry?.appid), unlocked = number(entry?.unlocked), total = number(entry?.total);
         if (!appId || appId <= 0 || !total || total <= 0 || unlocked === undefined || unlocked <= 0 || unlocked >= total)
             continue;
-        const game = text$3(name(appId));
+        const game = text$4(name(appId));
         if (game)
             out.push({ source: "steam", game, appId, unlocked, total });
     }
@@ -18644,8 +18645,8 @@ function collectorBridge(host) {
 function raUnlock(item) {
     if (!item || typeof item !== "object")
         return undefined;
-    const name = text$3(item.name ?? item.title ?? item.achievement);
-    const game = text$3(item.game ?? item.gameTitle ?? item.game_title ?? item.gameName ?? item.game_name);
+    const name = text$4(item.name ?? item.title ?? item.achievement);
+    const game = text$4(item.game ?? item.gameTitle ?? item.game_title ?? item.gameName ?? item.game_name);
     const at = epochSeconds(item.unlockedAt ?? item.unlocked_at ?? item.date ?? item.at ?? item.when);
     if (!name || !at)
         return undefined;
@@ -18656,7 +18657,7 @@ function raUnlock(item) {
 function raNearlyDone(item) {
     if (!item || typeof item !== "object")
         return undefined;
-    const game = text$3(item.game ?? item.title ?? item.gameTitle ?? item.game_title ?? item.name);
+    const game = text$4(item.game ?? item.title ?? item.gameTitle ?? item.game_title ?? item.name);
     const total = number(item.total ?? item.max ?? item.max_possible ?? item.numAchievements);
     const unlocked = number(item.unlocked ?? item.earned ?? item.awarded ?? item.num_awarded);
     if (!game || !total || total <= 0 || unlocked === undefined || unlocked < 0 || unlocked >= total)
@@ -18755,7 +18756,7 @@ function rarityCache(raw) {
         for (const [name, pct] of Object.entries(rates).slice(0, 500)) {
             const n = number(pct);
             if (n !== undefined && n >= 0 && n <= 100)
-                clean[text$3(name)] = n;
+                clean[text$4(name)] = n;
         }
         games[id] = { at, rates: clean };
     }
@@ -18773,7 +18774,7 @@ function ratesFrom(answer) {
         if (!Array.isArray(list))
             continue;
         for (const item of list.slice(0, 500)) {
-            const name = text$3(item?.strName ?? item?.name), pct = number(item?.flAchieved);
+            const name = text$4(item?.strName ?? item?.name), pct = number(item?.flAchieved);
             if (name && pct !== undefined && pct >= 0 && pct <= 100)
                 out[name] = pct;
         }
@@ -18800,11 +18801,11 @@ function storedModel(raw) {
     if (!value || !Array.isArray(value.recent) || !Array.isArray(value.closest))
         return undefined;
     const recent = value.recent.slice(0, RECENT_LIMIT).map((item) => {
-        const name = text$3(item?.name), at = epochSeconds(item?.at), source = item?.source === "ra" ? "ra" : "steam";
+        const name = text$4(item?.name), at = epochSeconds(item?.at), source = item?.source === "ra" ? "ra" : "steam";
         if (!name || !at)
             return undefined;
         const appId = number(item?.appId);
-        return { source, name, game: text$3(item?.game), at, hardcore: item?.hardcore === true, icon: safeImage(item?.icon), ...(appId && appId > 0 ? { appId } : {}) };
+        return { source, name, game: text$4(item?.game), at, hardcore: item?.hardcore === true, icon: safeImage(item?.icon), ...(appId && appId > 0 ? { appId } : {}) };
     }).filter(Boolean);
     const closest = value.closest.slice(0, CLOSEST_LIMIT).map((item) => {
         const entry = raNearlyDone(item);
@@ -19401,7 +19402,7 @@ const ICON_ATTRIBUTE = "data-core-icon";
 // 3.3.4: a decorated collection tile's name, drawn under its icon (the stylesheet's attr(data-core-name)).
 const NAME_ATTRIBUTE = "data-core-name";
 const ATTRIBUTES = [TAB_ATTRIBUTE, TILE_ATTRIBUTE, TONE_ATTRIBUTE, ICON_ATTRIBUTE, NAME_ATTRIBUTE];
-function text$2(element) {
+function text$3(element) {
     try {
         return String(element?.textContent ?? "").replace(/\s+/g, " ").trim();
     }
@@ -19475,7 +19476,7 @@ function createLibraryDecorator(options) {
                 catch {
                     label = tab;
                 }
-                const title = text$2(label);
+                const title = text$3(label);
                 const found = matchTab(title);
                 const pick = tabIconPick(title, found, set);
                 const icon = pick.url;
@@ -19501,7 +19502,7 @@ function createLibraryDecorator(options) {
             tiles = [];
         }
         for (const tile of tiles) {
-            const name = String(tile.getAttribute?.("aria-label") || tile.getAttribute?.("title") || text$2(tile));
+            const name = String(tile.getAttribute?.("aria-label") || tile.getAttribute?.("title") || text$3(tile));
             const found = matchCollection(name);
             const pick = collectionIconPick(name, found, set);
             const icon = pick.url;
@@ -23129,7 +23130,7 @@ const extra3315 = {
     uk: { nominationsCount: "номінацій: {n}" }, ru: { nominationsCount: "номинаций: {n}" }, zh: { nominationsCount: "{n} 个提名" },
     ja: { nominationsCount: "{n} 件のノミネート" }, ko: { nominationsCount: "후보 {n}개" }, hi: { nominationsCount: "{n} नामांकन" },
 };
-const en$a = {
+const en$b = {
     tab: "Club", title: "Play Retro Games Club", playing: "Playing now",
     daysLeft: { one: "{n} day left", other: "{n} days left" }, lastDay: "Last day", ended: "Ended", noDate: "Dates on the club site",
     notInLibrary: "Not in your library", play: "Play", details: "Game page", standing: "Your standing", beaten: "games beaten",
@@ -23146,9 +23147,9 @@ const en$a = {
     logAssemble: "Assemble opens the game's thread on the club's Discord with /completed ready. Choose the options there and send it yourself.", logButton: "Log completion", logOpening: "Opening Assemble…",
     logOpened: "Opened in Assemble: choose the options and send it there.", logFailed: "Assemble could not open the thread.",
 };
-const copy$f = {
-    en: en$a,
-    it: { ...en$a, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
+const copy$h = {
+    en: en$b,
+    it: { ...en$b, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
         notInLibrary: "Non è nella tua libreria", play: "Gioca", details: "Pagina del gioco", standing: "La tua posizione", beaten: "giochi completati", streak: "serie", rank: "posizione",
         rankOf: "#{rank} su {of}", crowns: "Corone", setName: "Inserisci il tuo nome nel club in Accesso rapido > Core > Club per vedere la tua posizione.",
         notFound: "Nessun membro chiamato \"{name}\" nella classifica per ora.", top: "Top 5", nominations: "Candidature", voteOpens: "Il voto apre il {date}",
@@ -23160,7 +23161,7 @@ const copy$f = {
         nameSave: "Salva nome", saveFailed: "Impossibile salvare le impostazioni del Club.",
         logAssemble: "Assemble apre il thread del gioco sul Discord del club con /completed pronto. Scegli le opzioni lì e invialo tu.", logButton: "Registra completamento", logOpening: "Apertura di Assemble…",
         logOpened: "Aperto in Assemble: scegli le opzioni e invialo da lì.", logFailed: "Assemble non è riuscito ad aprire il thread." },
-    es: { ...en$a, playing: "Jugando ahora", daysLeft: { one: "Queda {n} día", other: "Quedan {n} días" }, lastDay: "Último día", ended: "Terminado", noDate: "Fechas en la web del club",
+    es: { ...en$b, playing: "Jugando ahora", daysLeft: { one: "Queda {n} día", other: "Quedan {n} días" }, lastDay: "Último día", ended: "Terminado", noDate: "Fechas en la web del club",
         notInLibrary: "No está en tu biblioteca", play: "Jugar", details: "Página del juego", standing: "Tu posición", beaten: "juegos superados", streak: "racha", rank: "puesto",
         rankOf: "#{rank} de {of}", crowns: "Coronas", setName: "Escribe tu nombre del club en Acceso rápido > Core > Club para ver tu posición.",
         notFound: "Aún no hay ningún miembro llamado \"{name}\" en la clasificación.", top: "Top 5", nominations: "Nominaciones", voteOpens: "La votación abre el {date}",
@@ -23172,7 +23173,7 @@ const copy$f = {
         nameSave: "Guardar nombre", saveFailed: "No se pudo guardar la configuración del Club.",
         logAssemble: "Assemble abre el hilo del juego en el Discord del club con /completed listo. Elige las opciones allí y envíalo tú.", logButton: "Registrar completado", logOpening: "Abriendo Assemble…",
         logOpened: "Abierto en Assemble: elige las opciones y envíalo allí.", logFailed: "Assemble no pudo abrir el hilo." },
-    fr: { ...en$a, playing: "En cours", daysLeft: { one: "{n} jour restant", other: "{n} jours restants" }, lastDay: "Dernier jour", ended: "Terminé", noDate: "Dates sur le site du club",
+    fr: { ...en$b, playing: "En cours", daysLeft: { one: "{n} jour restant", other: "{n} jours restants" }, lastDay: "Dernier jour", ended: "Terminé", noDate: "Dates sur le site du club",
         notInLibrary: "Absent de votre bibliothèque", play: "Jouer", details: "Page du jeu", standing: "Votre classement", beaten: "jeux terminés", streak: "série", rank: "rang",
         rankOf: "#{rank} sur {of}", crowns: "Couronnes", setName: "Saisissez votre nom de membre dans Accès rapide > Core > Club pour voir votre classement.",
         notFound: "Aucun membre nommé « {name} » dans le classement pour l'instant.", top: "Top 5", nominations: "Nominations", voteOpens: "Vote le {date}",
@@ -23184,7 +23185,7 @@ const copy$f = {
         nameSave: "Enregistrer le nom", saveFailed: "Impossible d'enregistrer les paramètres du Club.",
         logAssemble: "Assemble ouvre le fil du jeu sur le Discord du club avec /completed prêt. Choisissez les options et envoyez-le vous-même.", logButton: "Enregistrer la complétion", logOpening: "Ouverture d'Assemble…",
         logOpened: "Ouvert dans Assemble : choisissez les options et envoyez-le depuis là.", logFailed: "Assemble n'a pas pu ouvrir le fil." },
-    de: { ...en$a, playing: "Läuft gerade", daysLeft: { one: "Noch {n} Tag", other: "Noch {n} Tage" }, lastDay: "Letzter Tag", ended: "Beendet", noDate: "Termine auf der Club-Website",
+    de: { ...en$b, playing: "Läuft gerade", daysLeft: { one: "Noch {n} Tag", other: "Noch {n} Tage" }, lastDay: "Letzter Tag", ended: "Beendet", noDate: "Termine auf der Club-Website",
         notInLibrary: "Nicht in deiner Bibliothek", play: "Spielen", details: "Spielseite", standing: "Dein Stand", beaten: "Spiele geschafft", streak: "Serie", rank: "Platz",
         rankOf: "Platz {rank} von {of}", crowns: "Kronen", setName: "Gib deinen Club-Namen unter Schnellzugriff > Core > Club ein, um deinen Stand zu sehen.",
         notFound: "Noch kein Mitglied namens „{name}“ in der Rangliste.", top: "Top 5", nominations: "Nominierungen", voteOpens: "Abstimmung ab {date}",
@@ -23196,7 +23197,7 @@ const copy$f = {
         nameSave: "Namen speichern", saveFailed: "Club-Einstellungen konnten nicht gespeichert werden.",
         logAssemble: "Assemble öffnet den Thread des Spiels im Discord des Clubs mit /completed. Wähle dort die Optionen und sende ihn selbst.", logButton: "Abschluss eintragen", logOpening: "Assemble wird geöffnet…",
         logOpened: "In Assemble geöffnet: Wähle die Optionen und sende ihn dort.", logFailed: "Assemble konnte den Thread nicht öffnen." },
-    pt: { ...en$a, playing: "Jogando agora", daysLeft: { one: "Falta {n} dia", other: "Faltam {n} dias" }, lastDay: "Último dia", ended: "Encerrado", noDate: "Datas no site do clube",
+    pt: { ...en$b, playing: "Jogando agora", daysLeft: { one: "Falta {n} dia", other: "Faltam {n} dias" }, lastDay: "Último dia", ended: "Encerrado", noDate: "Datas no site do clube",
         notInLibrary: "Não está na sua biblioteca", play: "Jogar", details: "Página do jogo", standing: "Sua posição", beaten: "jogos zerados", streak: "sequência", rank: "posição",
         rankOf: "#{rank} de {of}", crowns: "Coroas", setName: "Digite seu nome no clube em Acesso rápido > Core > Club para ver sua posição.",
         notFound: "Ainda não há membro chamado \"{name}\" no ranking.", top: "Top 5", nominations: "Indicações", voteOpens: "Votação abre em {date}",
@@ -23208,7 +23209,7 @@ const copy$f = {
         nameSave: "Salvar nome", saveFailed: "Não foi possível salvar as configurações do Club.",
         logAssemble: "O Assemble abre o tópico do jogo no Discord do clube com /completed pronto. Escolha as opções lá e envie você mesmo.", logButton: "Registrar conclusão", logOpening: "Abrindo o Assemble…",
         logOpened: "Aberto no Assemble: escolha as opções e envie por lá.", logFailed: "O Assemble não conseguiu abrir o tópico." },
-    uk: { ...en$a, tab: "Клуб", playing: "Зараз грають", daysLeft: { one: "Залишився {n} день", few: "Залишилося {n} дні", many: "Залишилося {n} днів", other: "Залишилося {n} дня" },
+    uk: { ...en$b, tab: "Клуб", playing: "Зараз грають", daysLeft: { one: "Залишився {n} день", few: "Залишилося {n} дні", many: "Залишилося {n} днів", other: "Залишилося {n} дня" },
         lastDay: "Останній день", ended: "Завершено", noDate: "Дати на сайті клубу", notInLibrary: "Немає у вашій бібліотеці", play: "Грати", details: "Сторінка гри",
         standing: "Ваше місце", beaten: "ігор пройдено", streak: "серія", rank: "місце", rankOf: "№{rank} з {of}", crowns: "Корони",
         setName: "Введіть своє ім'я в клубі в Швидкий доступ > Core > Club, щоб бачити своє місце.", notFound: "У рейтингу поки немає учасника «{name}».",
@@ -23220,7 +23221,7 @@ const copy$f = {
         nameSave: "Зберегти ім'я", saveFailed: "Не вдалося зберегти налаштування клубу.",
         logAssemble: "Assemble відкриває гілку гри в Discord клубу з готовою командою /completed. Виберіть параметри там і надішліть самі.", logButton: "Зареєструвати проходження", logOpening: "Відкриваємо Assemble…",
         logOpened: "Відкрито в Assemble: виберіть параметри й надішліть там.", logFailed: "Assemble не вдалося відкрити гілку." },
-    ru: { ...en$a, tab: "Клуб", playing: "Сейчас играют", daysLeft: { one: "Остался {n} день", few: "Осталось {n} дня", many: "Осталось {n} дней", other: "Осталось {n} дня" },
+    ru: { ...en$b, tab: "Клуб", playing: "Сейчас играют", daysLeft: { one: "Остался {n} день", few: "Осталось {n} дня", many: "Осталось {n} дней", other: "Осталось {n} дня" },
         lastDay: "Последний день", ended: "Завершено", noDate: "Даты на сайте клуба", notInLibrary: "Нет в вашей библиотеке", play: "Играть", details: "Страница игры",
         standing: "Ваше место", beaten: "игр пройдено", streak: "серия", rank: "место", rankOf: "№{rank} из {of}", crowns: "Короны",
         setName: "Введите своё имя в клубе в Быстрый доступ > Core > Club, чтобы видеть своё место.", notFound: "В рейтинге пока нет участника «{name}».",
@@ -23232,7 +23233,7 @@ const copy$f = {
         nameSave: "Сохранить имя", saveFailed: "Не удалось сохранить настройки клуба.",
         logAssemble: "Assemble открывает ветку игры в Discord клуба с готовой командой /completed. Выберите параметры там и отправьте сами.", logButton: "Записать прохождение", logOpening: "Открываем Assemble…",
         logOpened: "Открыто в Assemble: выберите параметры и отправьте там.", logFailed: "Assemble не удалось открыть ветку." },
-    zh: { ...en$a, tab: "俱乐部", playing: "正在游玩", daysLeft: { other: "还剩 {n} 天" }, lastDay: "最后一天", ended: "已结束", noDate: "日期见俱乐部网站",
+    zh: { ...en$b, tab: "俱乐部", playing: "正在游玩", daysLeft: { other: "还剩 {n} 天" }, lastDay: "最后一天", ended: "已结束", noDate: "日期见俱乐部网站",
         notInLibrary: "不在你的库中", play: "开始游戏", details: "游戏页面", standing: "你的排名", beaten: "款已通关", streak: "连续", rank: "排名", rankOf: "第 {rank} 名，共 {of} 人",
         crowns: "王冠", setName: "在 快速访问 > Core > Club 中输入你的俱乐部名称即可查看排名。", notFound: "排行榜上还没有名为“{name}”的成员。", top: "前 5 名",
         nominations: "提名", voteOpens: "{date} 开始投票", logTitle: "如何登记通关", logDiscord: "在 Discord 上，于该游戏的帖子中：",
@@ -23243,7 +23244,7 @@ const copy$f = {
         nameSave: "保存名称", saveFailed: "无法保存俱乐部设置。",
         logAssemble: "Assemble 会在俱乐部的 Discord 中打开该游戏的帖子，并准备好 /completed。请在那里选择选项并自行发送。", logButton: "登记通关", logOpening: "正在打开 Assemble…",
         logOpened: "已在 Assemble 中打开：请在那里选择选项并发送。", logFailed: "Assemble 无法打开该帖子。" },
-    ja: { ...en$a, tab: "クラブ", playing: "プレイ中", daysLeft: { other: "残り{n}日" }, lastDay: "最終日", ended: "終了", noDate: "日程はクラブのサイトで",
+    ja: { ...en$b, tab: "クラブ", playing: "プレイ中", daysLeft: { other: "残り{n}日" }, lastDay: "最終日", ended: "終了", noDate: "日程はクラブのサイトで",
         notInLibrary: "ライブラリにありません", play: "プレイ", details: "ゲームページ", standing: "あなたの順位", beaten: "本クリア", streak: "連続", rank: "順位",
         rankOf: "{of}人中{rank}位", crowns: "クラウン", setName: "クイックアクセス > Core > Club でクラブの表示名を入力すると順位が表示されます。",
         notFound: "「{name}」というメンバーはまだランキングにいません。", top: "トップ5", nominations: "ノミネート", voteOpens: "{date}に投票開始",
@@ -23255,7 +23256,7 @@ const copy$f = {
         nameSave: "名前を保存", saveFailed: "クラブの設定を保存できませんでした。",
         logAssemble: "Assemble がクラブの Discord でゲームのスレッドを開き、/completed を用意します。オプションを選んでご自身で送信してください。", logButton: "クリアを記録", logOpening: "Assemble を開いています…",
         logOpened: "Assemble で開きました。オプションを選んで送信してください。", logFailed: "Assemble はスレッドを開けませんでした。" },
-    ko: { ...en$a, tab: "클럽", playing: "지금 플레이 중", daysLeft: { other: "{n}일 남음" }, lastDay: "마지막 날", ended: "종료", noDate: "날짜는 클럽 사이트에서",
+    ko: { ...en$b, tab: "클럽", playing: "지금 플레이 중", daysLeft: { other: "{n}일 남음" }, lastDay: "마지막 날", ended: "종료", noDate: "날짜는 클럽 사이트에서",
         notInLibrary: "라이브러리에 없음", play: "플레이", details: "게임 페이지", standing: "내 순위", beaten: "개 클리어", streak: "연속", rank: "순위",
         rankOf: "{of}명 중 {rank}위", crowns: "크라운", setName: "빠른 실행 > Core > Club에서 클럽 이름을 입력하면 순위가 표시됩니다.",
         notFound: "아직 순위표에 \"{name}\" 멤버가 없습니다.", top: "상위 5명", nominations: "후보", voteOpens: "{date} 투표 시작",
@@ -23267,7 +23268,7 @@ const copy$f = {
         nameSave: "이름 저장", saveFailed: "클럽 설정을 저장하지 못했습니다.",
         logAssemble: "Assemble이 클럽 Discord에서 게임 스레드를 열고 /completed를 준비합니다. 옵션을 고른 뒤 직접 보내세요.", logButton: "클리어 기록", logOpening: "Assemble 여는 중…",
         logOpened: "Assemble에서 열렸습니다. 옵션을 고르고 보내세요.", logFailed: "Assemble이 스레드를 열지 못했습니다." },
-    hi: { ...en$a, tab: "क्लब", playing: "अभी खेल रहे हैं", daysLeft: { one: "{n} दिन बाकी", other: "{n} दिन बाकी" }, lastDay: "आखिरी दिन", ended: "समाप्त",
+    hi: { ...en$b, tab: "क्लब", playing: "अभी खेल रहे हैं", daysLeft: { one: "{n} दिन बाकी", other: "{n} दिन बाकी" }, lastDay: "आखिरी दिन", ended: "समाप्त",
         noDate: "तारीखें क्लब की साइट पर", notInLibrary: "आपकी लाइब्रेरी में नहीं", play: "खेलें", details: "गेम पेज", standing: "आपकी स्थिति", beaten: "गेम पूरे किए",
         streak: "लगातार", rank: "रैंक", rankOf: "{of} में #{rank}", crowns: "ताज", setName: "अपनी स्थिति देखने के लिए क्विक एक्सेस > Core > Club में अपना क्लब नाम डालें।",
         notFound: "लीडरबोर्ड पर अभी \"{name}\" नाम का कोई सदस्य नहीं है।", top: "शीर्ष 5", nominations: "नामांकन", voteOpens: "मतदान {date} से",
@@ -23282,18 +23283,18 @@ const copy$f = {
 };
 function clubLanguage(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return language === "ua" ? "uk" : language in copy$f ? language : "en";
+    return language === "ua" ? "uk" : language in copy$h ? language : "en";
 }
 function clubCopy(locale) {
     const language = clubLanguage(locale);
-    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$f[language] };
+    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$h[language] };
 }
-function fill$6(template, values) {
+function fill$7(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 }
 function daysLeftText(locale, days) {
     const language = clubLanguage(locale);
-    const forms = copy$f[language].daysLeft;
+    const forms = copy$h[language].daysLeft;
     let category = "other";
     try {
         category = new Intl.PluralRules(language).select(days);
@@ -23301,7 +23302,7 @@ function daysLeftText(locale, days) {
     catch {
         category = days === 1 ? "one" : "other";
     }
-    return fill$6(forms[category] ?? forms.other, { n: days });
+    return fill$7(forms[category] ?? forms.other, { n: days });
 }
 
 // Eternal Core: the Club tab on Core's Home: Play Retro Games Club's current picks (matched to the Steam library, A plays),
@@ -23395,7 +23396,7 @@ function PickCard({ pick, match, copy, locale, now, first, onFocus, onLog, onOpe
     const left = leftTextFor(pick, copy, locale, now);
     const platform = pick.platform ? (pick.romhack ? `${pick.platform} romhack` : pick.platform) : "";
     const meta = [platform, hoursText(pick.hours)].filter(Boolean).join(" · ");
-    const beaten = typeof pick.beaten === "number" ? fill$6(copy.beatenCount, { n: pick.beaten }) : "";
+    const beaten = typeof pick.beaten === "number" ? fill$7(copy.beatenCount, { n: pick.beaten }) : "";
     const play = () => { if (match)
         playApp(match.appId); };
     return SP_JSX.jsxs(Focusable$h, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${match ? copy.inLibrary : copy.notInLibrary}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: match ? play : undefined, onClick: match ? play : undefined, onOKActionDescription: match ? copy.play : undefined, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("img", { className: "ph-club-art-fill", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer" }), SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })] })
@@ -23404,14 +23405,14 @@ function PickCard({ pick, match, copy, locale, now, first, onFocus, onLog, onOpe
 function Standing({ member, name, top, copy }) {
     const leaders = top.slice(0, 3).map(row => `${row.name} ${row.beaten}`).join(" · ");
     return SP_JSX.jsxs(SP_JSX.Fragment, { children: [!name ? SP_JSX.jsx("p", { className: "ph-club-note", children: copy.setName })
-                : !member ? SP_JSX.jsx("p", { className: "ph-club-note", children: fill$6(copy.notFound, { name }) })
-                    : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-club-big", children: [member.rank ? `#${member.rank}` : "", member.beaten !== null ? fill$6(copy.beatenCount, { n: member.beaten }) : ""].filter(Boolean).join(" · ") || "—" }), member.rank && member.of ? SP_JSX.jsx("p", { className: "ph-club-line", children: fill$6(copy.rankOf, { rank: member.rank, of: member.of }) }) : null] }), leaders && SP_JSX.jsxs("div", { className: "ph-club-line", children: [copy.topLine, ": ", leaders] })] });
+                : !member ? SP_JSX.jsx("p", { className: "ph-club-note", children: fill$7(copy.notFound, { name }) })
+                    : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-club-big", children: [member.rank ? `#${member.rank}` : "", member.beaten !== null ? fill$7(copy.beatenCount, { n: member.beaten }) : ""].filter(Boolean).join(" · ") || "—" }), member.rank && member.of ? SP_JSX.jsx("p", { className: "ph-club-line", children: fill$7(copy.rankOf, { rank: member.rank, of: member.of }) }) : null] }), leaders && SP_JSX.jsxs("div", { className: "ph-club-line", children: [copy.topLine, ": ", leaders] })] });
 }
 function ComingUp({ items, locale }) {
     return SP_JSX.jsx("div", { className: "ph-club-dates", children: items.slice(0, 3).map((item, index) => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx("b", { children: formatClubDate(locale, item.at) }), SP_JSX.jsx("span", { children: item.title || item.text })] }, index)) });
 }
 function Nominations({ groups, copy }) {
-    return SP_JSX.jsx("div", { className: "ph-club-noms", children: groups.slice(0, 3).map((group, index) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("span", { children: nominationTitle(group) }), SP_JSX.jsx("b", { children: fill$6(copy.nominationsCount, { n: group.count ?? group.items.length }) })] }, index)) });
+    return SP_JSX.jsx("div", { className: "ph-club-noms", children: groups.slice(0, 3).map((group, index) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("span", { children: nominationTitle(group) }), SP_JSX.jsx("b", { children: fill$7(copy.nominationsCount, { n: group.count ?? group.items.length }) })] }, index)) });
 }
 // Log completion (X) on the focused pick: Assemble opens the game's thread on the club's Discord with /completed ready;
 // the user sends it. Without Assemble, or for a pick that is over, the button says how instead.
@@ -29552,16 +29553,16 @@ function objectValue(value) {
         ? value
         : null;
 }
-function text$1(value, max = 12000) {
+function text$2(value, max = 12000) {
     return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 function textList(value, maxItems = 48) {
     if (!Array.isArray(value))
         return [];
-    return value.slice(0, maxItems).map((item) => text$1(item, 160)).filter(Boolean);
+    return value.slice(0, maxItems).map((item) => text$2(item, 160)).filter(Boolean);
 }
 function normalizePluginIdentity(value) {
-    return text$1(value, 240).normalize("NFKC").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu, "");
+    return text$2(value, 240).normalize("NFKC").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}]+/gu, "");
 }
 function isIntegratedPlayhubPlugin(plugin) {
     const identities = [plugin.name, plugin.installFolder, ...plugin.aliases].map(normalizePluginIdentity);
@@ -29589,40 +29590,40 @@ function parsePlugin(value) {
     const source = objectValue(value);
     if (!source || source.active === false)
         return null;
-    const name = text$1(source.name, 160);
-    const installFolder = text$1(source.installFolder, 160) || name;
-    const repository = text$1(source.repository, 220);
+    const name = text$2(source.name, 160);
+    const installFolder = text$2(source.installFolder, 160) || name;
+    const repository = text$2(source.repository, 220);
     const aliases = textList(source.aliases);
-    const catalogSource = text$1(source.catalogSource, 40);
+    const catalogSource = text$2(source.catalogSource, 40);
     if (!isSafePluginName(name) || !isSafePluginName(installFolder) || !isSafeRepository(repository) ||
         !SOURCE_VALUES.has(catalogSource))
         return null;
-    const repositoryUrlValue = text$1(source.repositoryUrl, 2048);
+    const repositoryUrlValue = text$2(source.repositoryUrl, 2048);
     const repositoryUrl = isSafeHttpsUrl(repositoryUrlValue)
         ? repositoryUrlValue
         : `https://github.com/${repository}`;
-    const coverUrlValue = text$1(source.coverUrl, 2048);
-    const releaseUrlValue = text$1(source.catalogReleaseUrl, 2048);
+    const coverUrlValue = text$2(source.coverUrl, 2048);
+    const releaseUrlValue = text$2(source.catalogReleaseUrl, 2048);
     const plugin = {
         active: true,
         name,
         installFolder,
-        author: text$1(source.author, 160),
+        author: text$2(source.author, 160),
         repository,
         repositoryUrl,
-        version: text$1(source.version, 80),
-        releaseAssetName: text$1(source.releaseAssetName, 260),
+        version: text$2(source.version, 80),
+        releaseAssetName: text$2(source.releaseAssetName, 260),
         catalogReleaseUrl: isSafeHttpsUrl(releaseUrlValue, SAFE_DOWNLOAD_HOSTS) ? releaseUrlValue : "",
-        releasePublishedAt: text$1(source.releasePublishedAt, 80),
-        category: text$1(source.category, 120) || "Other",
-        shortDescription: text$1(source.shortDescription, 2000),
-        longDescription: text$1(source.longDescription),
+        releasePublishedAt: text$2(source.releasePublishedAt, 80),
+        category: text$2(source.category, 120) || "Other",
+        shortDescription: text$2(source.shortDescription, 2000),
+        longDescription: text$2(source.longDescription),
         coverUrl: isSafeHttpsUrl(coverUrlValue) ? coverUrlValue : "",
-        iconGlyph: text$1(source.iconGlyph, 16),
-        catalogStatus: text$1(source.catalogStatus, 40),
+        iconGlyph: text$2(source.iconGlyph, 16),
+        catalogStatus: text$2(source.catalogStatus, 40),
         catalogSource,
         catalogPluginId: Number.isFinite(Number(source.catalogPluginId)) ? Number(source.catalogPluginId) : 0,
-        compatibility: text$1(source.compatibility, 2000),
+        compatibility: text$2(source.compatibility, 2000),
         keywords: textList(source.keywords),
         aliases,
     };
@@ -29648,7 +29649,7 @@ function parseCatalog(value) {
         throw new Error("The Core plugin catalog is empty.");
     return {
         schemaVersion: Number(root.schemaVersion) || 0,
-        verifiedAt: text$1(root.verifiedAt, 80),
+        verifiedAt: text$2(root.verifiedAt, 80),
         catalogRevision: Number(root.catalogRevision) || 0,
         plugins,
     };
@@ -29974,11 +29975,11 @@ function parseGithubRelease(value) {
     const root = objectValue(value);
     if (!root)
         return null;
-    const tag = text$1(root.tag_name, 80);
+    const tag = text$2(root.tag_name, 80);
     const assets = Array.isArray(root.assets) ? root.assets.map((candidate) => {
         const asset = objectValue(candidate);
-        const name = text$1(asset?.name, 260);
-        const url = text$1(asset?.browser_download_url, 2048);
+        const name = text$2(asset?.name, 260);
+        const url = text$2(asset?.browser_download_url, 2048);
         return asset && name.toLocaleLowerCase("en-US").endsWith(".zip") && isSafeHttpsUrl(url, SAFE_DOWNLOAD_HOSTS)
             ? { name, browser_download_url: url, size: Number(asset.size) || 0 }
             : null;
@@ -29988,9 +29989,9 @@ function parseGithubRelease(value) {
         return null;
     return {
         tag_name: tag,
-        name: text$1(root.name, 300),
-        body: text$1(root.body, 60000),
-        published_at: text$1(root.published_at, 80),
+        name: text$2(root.name, 300),
+        body: text$2(root.body, 60000),
+        published_at: text$2(root.published_at, 80),
         html_url: isSafeHttpsUrl(root.html_url) ? String(root.html_url) : "",
         assets,
     };
@@ -52469,13 +52470,20 @@ var forks = [
 		supersedes: [
 			"Crimson3076/romm-dock"
 		],
+		folder: "eternal-collector",
+		pluginName: "The Collector",
+		releaseAsset: "Eternal-Collector",
+		legacyFolders: [
+			"romm-dock"
+		],
 		folders: [
+			"eternal-collector",
 			"romm-dock",
 			"The Collector"
 		],
 		pluginNames: [
-			"RomM-Dock",
-			"The Collector"
+			"The Collector",
+			"RomM-Dock"
 		],
 		versionMarkers: [
 			"-win."
@@ -52491,13 +52499,20 @@ var forks = [
 		supersedes: [
 			"RedRanger14/decky-nexus"
 		],
+		folder: "eternal-forge",
+		pluginName: "Forge",
+		releaseAsset: "Eternal-Forge",
+		legacyFolders: [
+			"Nexus Mods"
+		],
 		folders: [
+			"eternal-forge",
 			"Nexus Mods",
 			"Forge"
 		],
 		pluginNames: [
-			"Nexus Mods",
-			"Forge"
+			"Forge",
+			"Nexus Mods"
 		],
 		versionMarkers: [
 			"-anygame"
@@ -52511,7 +52526,14 @@ var forks = [
 		],
 		supersedes: [
 		],
+		folder: "eternal-mix",
+		pluginName: "Awesome Mix",
+		releaseAsset: "Eternal-Mix",
+		legacyFolders: [
+			"Awesome Mix"
+		],
 		folders: [
+			"eternal-mix",
 			"Awesome Mix",
 			"Now Playing Plus"
 		],
@@ -52524,18 +52546,26 @@ var forks = [
 	},
 	{
 		id: "eternal-assemble",
-		displayName: "Discord",
+		displayName: "Assemble",
 		repository: "M2ljay/Eternal-Assemble",
 		repositoryAliases: [
 		],
 		supersedes: [
 			"LoZazaMastro/Playhub-Discord"
 		],
+		folder: "eternal-assemble",
+		pluginName: "Assemble",
+		releaseAsset: "Eternal-Assemble",
+		legacyFolders: [
+			"Discord"
+		],
 		folders: [
+			"eternal-assemble",
 			"Discord",
 			"playhub-discord"
 		],
 		pluginNames: [
+			"Assemble",
 			"Discord"
 		],
 		versionMarkers: [
@@ -52549,6 +52579,11 @@ var forks = [
 		],
 		supersedes: [
 			"LoZazaMastro/Playhub-Artworks"
+		],
+		folder: "eternal-armory",
+		pluginName: "Armory",
+		releaseAsset: "Eternal-Armory",
+		legacyFolders: [
 		],
 		folders: [
 			"eternal-armory"
@@ -52581,12 +52616,21 @@ function parseProtectedForks(document) {
         folders: strings$1(item?.folders),
         pluginNames: strings$1(item?.pluginNames),
         versionMarkers: strings$1(item?.versionMarkers),
+        folder: typeof item?.folder === "string" ? item.folder.trim() : "",
+        pluginName: typeof item?.pluginName === "string" ? item.pluginName.trim() : "",
+        releaseAsset: typeof item?.releaseAsset === "string" ? item.releaseAsset.trim() : "",
+        legacyFolders: strings$1(item?.legacyFolders),
     })).filter((fork) => fork.id && fork.repository);
 }
 const PROTECTED_FORKS = parseProtectedForks(protectedForksData);
 function protectedForkFor(plugin, forks = PROTECTED_FORKS) {
     const name = normalizePluginIdentity(plugin.name);
     const version = plugin.version.toLocaleLowerCase("en-US");
+    // 3.4.2: the fork's own plugin name (what its releases install) needs no version marker, unless another fork lists it.
+    const own = forks.find((fork) => fork.pluginName && normalizePluginIdentity(fork.pluginName) === name &&
+        !forks.some((other) => other !== fork && other.pluginNames.some((candidate) => normalizePluginIdentity(candidate) === name)));
+    if (own)
+        return own;
     return forks.find((fork) => fork.pluginNames.some((candidate) => normalizePluginIdentity(candidate) === name) &&
         (!fork.versionMarkers.length || fork.versionMarkers.some((marker) => version.includes(marker.toLocaleLowerCase("en-US")))));
 }
@@ -52602,9 +52646,18 @@ function isShieldedByInstalledFork(plugin, installed, forks = PROTECTED_FORKS) {
             .some((value) => value.toLocaleLowerCase("en-US") === repository));
     });
 }
-/** Catalogue without the entries that an installed fork replaces; the fork itself stays as installed-only. */
+// 3.4.2 (Mark IV): LoZazaMastro's plugins Core no longer offers. Playhub Artworks is superseded by Armory (the user's
+// fork) and Playhub Metadata is retired; Core Health offers to put an installed copy away. Same list as the desktop
+// app's PluginCatalogService.RetiredCatalogRepositories.
+const RETIRED_REPOSITORIES = ["LoZazaMastro/Playhub-Artworks", "LoZazaMastro/Playhub-Metadata"];
+function isRetiredPlugin(plugin) {
+    const repository = String(plugin.repository ?? "").toLocaleLowerCase("en-US");
+    return RETIRED_REPOSITORIES.some((value) => value.toLocaleLowerCase("en-US") === repository);
+}
+/** Catalogue without the entries that an installed fork replaces (the fork itself stays as installed-only), and
+ *  without the retired ones. */
 function withoutShieldedPlugins(plugins, installed, forks = PROTECTED_FORKS) {
-    return plugins.filter((plugin) => !isShieldedByInstalledFork(plugin, installed, forks));
+    return plugins.filter((plugin) => !isRetiredPlugin(plugin) && !isShieldedByInstalledFork(plugin, installed, forks));
 }
 
 var DeckyInstallType;
@@ -53588,7 +53641,7 @@ function normalizeControlPreferences(value) {
 // Testi della sezione "Barra superiore" nelle impostazioni del plugin.
 // Ordine: titolo, data accanto all'ora, descrizione, sposta a sinistra,
 // descrizione, formato della data, automatico.
-const copy$e = {
+const copy$g = {
     en: ["Top bar", "Date next to the time", "Shows the date in Steam's top bar, before the weather and the current track.", "Move time and date to the left", "Moves the clock group, together with weather and music when shown.", "Date format", "Automatic"],
     it: ["Barra superiore", "Data accanto all'ora", "Mostra la data nella barra superiore di Steam, prima di meteo e brano corrente.", "Sposta ora e data a sinistra", "Sposta il gruppo dell’orologio, insieme a meteo e musica se presenti.", "Formato della data", "Automatico"],
     de: ["Obere Leiste", "Datum neben der Uhrzeit", "Zeigt das Datum in der oberen Leiste von Steam, vor Wetter und aktuellem Titel.", "Uhrzeit und Datum nach links", "Verschiebt die Uhrgruppe, zusammen mit Wetter und Musik, falls vorhanden.", "Datumsformat", "Automatisch"],
@@ -53607,10 +53660,10 @@ const tags = { en: "en-US", it: "it-IT", de: "de-DE", es: "es-ES", fr: "fr-FR", 
 function key(locale) {
     const lower = String(locale || "").toLowerCase();
     const k = aliases[lower] ?? lower.split(/[-_]/)[0];
-    return copy$e[k] ? k : "en";
+    return copy$g[k] ? k : "en";
 }
 function topbarDateCopy(locale) {
-    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$e[key(locale)];
+    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$g[key(locale)];
     return { title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic };
 }
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
@@ -53657,7 +53710,7 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
         // 3.3.15 (top bar variant A): automatic is the short weekday, a middle dot, the short month and day ("Mon · Nov 30"),
         // as main.py's date script writes it.
         if (data === "auto")
-            label = `${copy$e[k][6]} (${autoLabel(tag, sample)})`;
+            label = `${copy$g[k][6]} (${autoLabel(tag, sample)})`;
         return { data, label };
     });
 }
@@ -54109,7 +54162,7 @@ function initDeckyHost(readPreferences) {
     return stop;
 }
 
-const copy$d = {
+const copy$f = {
     en: ["Discover the new Core experience", "Open Quick Access to discover Core.", "Everything is here: your Core, in Quick Access.", "Decky is available here. You can restore its Quick Access tab in Core settings.", "Decky integration is optional. You can enable it in Core settings and restore its Quick Access tab at any time.", "Continue", "Pause guide", "Finish"],
     it: ["Scopri la nuova esperienza Core", "Apri l'accesso rapido per scoprire Core.", "Trovi tutto qui: il tuo Core, nell'accesso rapido.", "Decky è accessibile qui. Puoi ripristinare la sua scheda nell'accesso rapido dalle impostazioni di Core.", "L'integrazione di Decky è facoltativa. Puoi attivarla nelle impostazioni di Core e ripristinare la sua scheda nell'accesso rapido in qualsiasi momento.", "Continua", "Sospendi la guida", "Concludi"],
     es: ["Descubre la nueva experiencia Core", "Abre el acceso rápido para descubrir Core.", "Todo está aquí: tu Core, en el acceso rápido.", "Decky está disponible aquí. Puedes restaurar su pestaña de acceso rápido en los ajustes de Core.", "La integración de Decky es opcional. Puedes activarla en los ajustes de Core y restaurar su pestaña de acceso rápido cuando quieras.", "Continuar", "Pausar la guía", "Finalizar"],
@@ -54124,7 +54177,7 @@ const copy$d = {
     ru: ["Откройте новый Core", "Откройте быстрый доступ, чтобы познакомиться с Core.", "Всё здесь: ваш Core в быстром доступе.", "Decky доступен здесь. Его вкладку быстрого доступа можно восстановить в настройках Core.", "Интеграция Decky необязательна. Её можно включить в настройках Core и в любой момент восстановить вкладку быстрого доступа.", "Продолжить", "Приостановить руководство", "Завершить"],
 };
 function getOnboardingCopy(locale) {
-    const [, open, , decky, , next, pause, finish] = copy$d[normalizeStoreLocale(locale)];
+    const [, open, , decky, , next, pause, finish] = copy$f[normalizeStoreLocale(locale)];
     nativeDeckyCopy[normalizeStoreLocale(locale)];
     const [title] = welcome[normalizeStoreLocale(locale)];
     const text = presentation[normalizeStoreLocale(locale)];
@@ -54417,7 +54470,7 @@ function OnboardingIllustration({ view, scale = 1, height }) {
 
 var playhubWordmark = 'http://127.0.0.1:1337/plugins/Playhub/assets/playhub-wordmark-large-ebf976af.png';
 
-const text = {
+const text$1 = {
     en: ["Your screen, adjusted", "Adjust brightness, resolution, refresh rate and HDR where supported.", "Your sound, adjusted", "Choose speakers and microphone, and adjust their volume.", "More from every frame", "Find Lossless Scaling and AMD graphics controls when available on your system.", "Controls that fit", "Select your controller and open its supported settings and Steam Input controls.", "Make Core yours", "Arrange or hide tabs, manage Core and Decky in Quick Access, and find device information and diagnostics."],
     it: ["Il video, come lo vuoi", "Regola luminosità, risoluzione, frequenza di aggiornamento e HDR dove supportati.", "Il suono, come lo vuoi", "Scegli uscita audio e microfono e regola i rispettivi volumi.", "Più controllo su ogni frame", "Trova i controlli di Lossless Scaling e della grafica AMD disponibili sul tuo sistema.", "I comandi, come li vuoi", "Seleziona il controller e apri le impostazioni supportate e i controlli di Steam Input.", "Core, come lo vuoi tu", "Riordina o nascondi le tab, gestisci Core e Decky nell'accesso rapido e consulta informazioni sul dispositivo e diagnostica."],
     es: ["La imagen a tu gusto", "Ajusta brillo, resolución, frecuencia de actualización y HDR cuando sea compatible.", "El sonido a tu gusto", "Elige la salida de audio y el micrófono y ajusta sus volúmenes.", "Más control en cada fotograma", "Encuentra los controles de Lossless Scaling y gráficos AMD disponibles en tu sistema.", "Controles a tu medida", "Selecciona tu mando y abre sus ajustes compatibles y los controles de Steam Input.", "Haz Core tuyo", "Ordena u oculta pestañas, gestiona Core y Decky en el acceso rápido y consulta información del dispositivo y diagnósticos."],
@@ -54433,7 +54486,7 @@ const text = {
 };
 function getOnboardingTabCopy(locale, tab) {
     const index = ["audio", "performance", "graphics", "controller", "customize"].indexOf(tab) * 2;
-    const values = text[normalizeStoreLocale(locale)];
+    const values = text$1[normalizeStoreLocale(locale)];
     return { title: values[index], body: values[index + 1] };
 }
 
@@ -56435,7 +56488,7 @@ function MsiChargeLimit({ locale }) {
 
 // Eternal Core 3.3.11: the words of Quick Access > Core as one list (ControlCenter.tsx). Other languages fall back to
 // English.
-const en$9 = {
+const en$a = {
     quick: "Quick", alwaysOpen: "always open", display: "Display", sound: "Sound", performance: "Performance", power: "Power",
     sleep: "Sleep", restart: "Restart", shutDown: "Shut down", turnOff: "Turn off", displayGraphics: "Display & graphics", controller: "Controller",
     downloads: "Downloads", look: "Look", system: "System", stores: "Stores", shortcuts: "Shortcuts",
@@ -56464,7 +56517,7 @@ const copies = {
 };
 function coreQamCopy(locale) {
     const key = String(locale ?? "").toLowerCase().slice(0, 2);
-    return { ...en$9, ...(copies[key] ?? {}) };
+    return { ...en$a, ...(copies[key] ?? {}) };
 }
 
 // Eternal Core 3.3.11: the controller's back buttons and trackpads in Steam's menus. This Steam version has no Big
@@ -56708,13 +56761,13 @@ const menuInputSetting = {
 
 // Eternal Core: the Core UI setting's text in Core's 12 languages (Quick Access > Core). "Core UI" is the
 // feature's name and stays the same in every language. Self-contained: tests/coreUi.test.mjs loads it alone.
-const en$8 = {
+const en$9 = {
     section: "Look", label: "Core UI",
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
     screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus Core's and Decky's logs in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
 };
-const copy$c = {
-    en: en$8,
+const copy$e = {
+    en: en$9,
     it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e di Decky. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
     es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y Decky. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
     fr: { section: "Apparence", label: "Core UI", hint: "L'apparence de Core en noir, gris acier et cramoisi, avec le champ d'étoiles, sur le menu Steam, l'Accès rapide et les barres du haut et du bas. Désactivé, Steam reprend la sienne.", screensaver: "Utiliser Core Starfield comme économiseur d'écran", screensaverHint: "L'économiseur d'écran de Steam devient le champ d'étoiles de Core. Désactivé, Steam reprend son diaporama.", snapshot: "Enregistrer un instantané de Core UI", snapshotHint: "Écrit dans un fichier la structure actuelle des écrans de Steam, pour le diagnostic, et à côté un zip avec les journaux de Core et de Decky. Jamais de mots de passe ni de jetons.", snapshotSaved: "Instantané enregistré", snapshotFailed: "Impossible d'enregistrer l'instantané." },
@@ -56729,7 +56782,7 @@ const copy$c = {
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$c[language === "ua" ? "uk" : language] ?? en$8;
+    return copy$e[language === "ua" ? "uk" : language] ?? en$9;
 }
 const packCopy = {
     en: { pack: "Re-import icon pack", packHint: "Reads colorgrade-icons-heroes-logos.zip from Downloads again for the Consoles tab.", packDone: "Imported: {count} consoles.", packMissing: "colorgrade-icons-heroes-logos.zip is not in Downloads.", packFailed: "The icon pack could not be imported." },
@@ -57504,12 +57557,12 @@ const coreUiSnapshotControl = {
 
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
-const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$d, ToggleField: ToggleField$6, ButtonItem: ButtonItem$9, Navigation: Navigation$5, showModal: showModal$3, ConfirmModal: ConfirmModal$2 } = CompatUI;
+const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$e, ToggleField: ToggleField$6, ButtonItem: ButtonItem$a, Navigation: Navigation$5, showModal: showModal$3, ConfirmModal: ConfirmModal$2 } = CompatUI;
 // 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
 function CoreUiSection({ locale, bare }) {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
+    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
 }
 // 3.3.4: a rail icon at Steam's own size while Core UI is on (coreRailIcons.ts), 1em off.
 function CoreRailIcon({ children, glyph }) {
@@ -57531,7 +57584,7 @@ function IconPackRow({ locale }) {
             : result?.reason === "zip_missing" ? text.packMissing : text.packFailed;
         setState({ busy: false, line });
     };
-    return (SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: state.line ?? text.packHint, disabled: state.busy, onClick: () => void press(), children: text.pack }) }));
+    return (SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", description: state.line ?? text.packHint, disabled: state.busy, onClick: () => void press(), children: text.pack }) }));
 }
 // "Save Core UI snapshot": writes the diagnostic snapshot (coreUiSnapshot.ts). 3.3.15 (every review snapshot so far was
 // taken with Quick Access open, so the footer's hints were always hidden and Quick Access covered the screen): the
@@ -57586,7 +57639,7 @@ function SnapshotRow({ locale }) {
             catch { /* The toast said it. */ } } : undefined }),
         words: { saved: text.snapshotSaved, failed: text.snapshotFailed },
     });
-    return (SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: text.snapshotHint, onClick: press, children: text.snapshot }) }));
+    return (SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", description: text.snapshotHint, onClick: press, children: text.snapshot }) }));
 }
 // "Use Core Starfield as screensaver": selects Core Starfield in Steam's screensaver list, or goes back to Steam's
 // slideshow. Shown only once Steam's settings store is found.
@@ -57597,7 +57650,7 @@ function ScreensaverRow({ locale }) {
     if (!coreScreensaverControl.available())
         return null;
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.screensaver, description: text.screensaverHint, checked: coreScreensaverControl.get(), onChange: (value) => { coreScreensaverControl.set(value); } }) }));
+    return (SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.screensaver, description: text.screensaverHint, checked: coreScreensaverControl.get(), onChange: (value) => { coreScreensaverControl.set(value); } }) }));
 }
 
 // Eternal Core: Core UI's look at the live page (docs/eternal/CORE-UI.md). What a stylesheet cannot know from class
@@ -57797,6 +57850,30 @@ function chromeState(element, doc, view, starsAttribute = "data-core-ui-stars") 
     }
     // Nothing but plain colour (or nothing at all: the page's own black) behind it.
     return "black";
+}
+// 3.4.2 (3.4.1 TV, snapshot 153246: Home's tab row "randomly disappears" while scrolling the recently played row). Home's
+// tab row (Favorites, Achievements, Club, L1/R1) sits under the button-hint bar. Behind the bar chromeState found game
+// art (Steam's Home hero) and kept the bar clear; while Steam swaps the hero for the next game the hero is plain black
+// for a moment, chromeState answered "black", the bar turned solid black (z-index 7000) and covered the tab row until
+// the next hero arrived. Two rules, both pure:
+// - a bar over a tab row that is on screen stays clear (chromeOverTabs): the tabs must never be covered while they fit;
+// - clear turns black only after CHROME_BLACK_HOLD_MS of black in a row (settleChrome): a hero swap never flashes it.
+const CHROME_BLACK_HOLD_MS = 1500;
+function chromeOverTabs(bar, rows) {
+    if (!bar || !(bar.width > 0 && bar.height > 0))
+        return false;
+    return rows.some(row => !!row && row.width > 0 && row.height > 0 && row.top < bar.bottom && row.bottom > bar.top && row.left < bar.right && row.right > bar.left);
+}
+// The state to show now, from what was shown, what chromeState answers and when black was first seen in a row.
+function settleChrome(memory, next, now) {
+    if (next === "clear")
+        return { state: "clear", memory: { state: "clear" } };
+    if (memory.state === undefined || memory.state === "black")
+        return { state: "black", memory: { state: "black" } };
+    const since = memory.blackSince ?? now;
+    if (now - since >= CHROME_BLACK_HOLD_MS)
+        return { state: "black", memory: { state: "black" } };
+    return { state: "clear", memory: { state: "clear", blackSince: since } };
 }
 // The Steam menu's first row must start below the ring mark's band. If Steam's row container ignores the band (an
 // absolutely placed list, say), the container is pushed down by what is missing. Answers the element moved, if any.
@@ -60809,10 +60886,24 @@ function createCoreUi(deps) {
         }
     }
     // The top bar and the button-hint bar: pure black over a plain page, clear over game art.
+    // 3.4.2: never black over a tab row on screen (Home's sits under the hint bar), and black only after black held still
+    // (Steam's Home hero is plain black for a moment while it swaps games): coreUiDom.ts, chromeOverTabs / settleChrome.
+    const chromeMemory = new WeakMap();
+    function tabRowBoxes(doc, dom) {
+        if (!dom.tabRow)
+            return [];
+        try {
+            return Array.from(doc.querySelectorAll(dom.tabRow)).slice(0, 8).map(row => row.getBoundingClientRect());
+        }
+        catch {
+            return [];
+        }
+    }
     function tagChrome(doc, dom) {
         const view = doc.defaultView;
         if (!view)
             return;
+        const rows = tabRowBoxes(doc, dom);
         for (const selector of [dom.header, dom.footer]) {
             if (!selector)
                 continue;
@@ -60833,6 +60924,14 @@ function createCoreUi(deps) {
                 }
                 if (!state)
                     continue;
+                try {
+                    if (state === "black" && selector === dom.footer && chromeOverTabs(element.getBoundingClientRect(), rows))
+                        state = "clear";
+                }
+                catch { /* As measured. */ }
+                const settled = settleChrome(chromeMemory.get(element) ?? {}, state, Date.now());
+                chromeMemory.set(element, settled.memory);
+                state = settled.state;
                 if (element.getAttribute(CORE_UI_CHROME_ATTRIBUTE) !== state)
                     element.setAttribute(CORE_UI_CHROME_ATTRIBUTE, state);
                 chromes.add(element);
@@ -61642,7 +61741,7 @@ function installConfiguratorReturn(host, note, every = 400) {
 // Eternal Core: the UI Tour's text in Core's 12 languages (Quick Access > Core > System > Run UI Tour; coreUiTour.ts).
 // "UI Tour" is the feature's name and stays in English, like "Core UI". Self-contained: tests/coreUiTour.test.mjs
 // loads it alone.
-const en$7 = {
+const en$8 = {
     run: "Run UI Tour",
     runHint: "Core opens each of its pages on its own, saves a screenshot and a snapshot of each, and compares them with the last tour. Nothing is launched, installed or bought. B cancels.",
     running: "UI Tour", progress: "{done} saved · {title}", cancelHint: "B Cancel",
@@ -61654,8 +61753,8 @@ const en$7 = {
     reloaded: "UI Tour stopped: Steam's interface reloaded on {title}.", resume: "Resume tour (skips that page)",
     pages: { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search", searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" },
 };
-const copy$b = {
-    en: en$7,
+const copy$d = {
+    en: en$8,
     it: { run: "Avvia UI Tour", runHint: "Core apre da solo ognuna delle sue pagine, salva di ciascuna uno screenshot e un'istantanea e le confronta con l'ultimo tour. Nulla viene avviato, installato o acquistato. B annulla.",
         running: "UI Tour", progress: "{done} salvate · {title}", cancelHint: "B Annulla", title: "UI Tour", unchanged: "Invariata", changed: "Cambiata", added: "Nuova", failed: "Non riuscita",
         finished: "UI Tour finito: {changed} cambiate, {failed} non riuscite", cancelled: "UI Tour annullato: {count} pagine salvate", openFolder: "Apri cartella", close: "Chiudi",
@@ -61725,10 +61824,59 @@ const copy$b = {
 };
 function coreUiTourCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$b[language === "ua" ? "uk" : language] ?? en$7;
+    return copy$d[language === "ua" ? "uk" : language] ?? en$8;
 }
-function fill$5(template, values) {
+function fill$6(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
+}
+
+// Eternal Core 3.4.2 (docs/eternal/CORE-UI.md, "UI Tour"): after Core updated itself (its version changed since its
+// plugin last started), one Core notification offers the UI Tour: "Core updated to 3.4.2. Run the UI Tour?". Pressing it
+// starts the tour. Once per version: the backend keeps the last version seen and the last one offered
+// (quick_settings/ui_tour.py update_prompt). Not while a tour runs or one is waiting to be resumed.
+//
+// Pure apart from the deps passed in: tests/coreUpdatePrompt.test.mjs.
+const UPDATE_PROMPT_DELAY_MS = 14000;
+const copy$c = {
+    en: "Core updated to {version}. Run the UI Tour?",
+    it: "Core è stato aggiornato alla {version}. Avviare l'UI Tour?",
+    es: "Core se actualizó a la {version}. ¿Ejecutar el UI Tour?",
+    fr: "Core a été mis à jour en {version}. Lancer l'UI Tour ?",
+    de: "Core wurde auf {version} aktualisiert. UI Tour starten?",
+    pt: "O Core foi atualizado para a {version}. Executar o UI Tour?",
+    uk: "Core оновлено до {version}. Запустити UI Tour?",
+    ru: "Core обновлён до {version}. Запустить UI Tour?",
+    zh: "Core 已更新到 {version}。要运行 UI Tour 吗？",
+    ja: "Core が {version} に更新されました。UI Tour を実行しますか？",
+    ko: "Core가 {version}(으)로 업데이트되었습니다. UI Tour를 실행할까요?",
+    hi: "Core {version} पर अपडेट हो गया है। UI Tour चलाएँ?",
+};
+function coreUpdatePromptBody(locale, version) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return (copy$c[language === "ua" ? "uk" : language] ?? copy$c.en).replace("{version}", version);
+}
+function installCoreUpdatePrompt(deps) {
+    let alive = true;
+    const timer = deps.schedule(async () => {
+        if (!alive)
+            return;
+        let answer;
+        try {
+            answer = await deps.ask();
+        }
+        catch {
+            answer = undefined;
+        }
+        const version = answer?.version;
+        if (!alive || answer?.prompt !== true || typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version))
+            return;
+        // The backend counts it as offered already; a tour that runs (or waits to resume) is offer enough.
+        if (deps.busy())
+            return;
+        deps.notify(coreUpdatePromptBody(deps.locale(), version), () => { if (!deps.busy())
+            deps.startTour(); });
+    }, UPDATE_PROMPT_DELAY_MS);
+    return () => { alive = false; deps.cancel(timer); };
 }
 
 // Eternal Core: the UI Tour (docs/eternal/CORE-UI.md, "UI Tour"). Quick Access > Core > System > Run UI Tour walks
@@ -61791,6 +61939,15 @@ const FALLBACK_PAGES = {
 const QAM_TAB_NAMES = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
     6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
 const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
+// 3.4.2 (3.4.1 TV: "Quick Access: core", "Quick Access: jarvis"): a rail tab is mostly an icon without a label, so the
+// page is titled by the tab's own name, never its id. `labels` (CoreUiTour.tsx passes the user's language) wins.
+const QAM_TAB_LABELS = { notifications: "Notifications", "remote-play-together": "Remote Play Together", "voice-chat": "Voice chat",
+    friends: "Friends", settings: "Settings", performance: "Performance", help: "Help", music: "Music", decky: "Decky", core: "Core", jarvis: "Jarvis" };
+function qamTabLabel(name, labels = {}) {
+    if (!name)
+        return "";
+    return labels[name] || QAM_TAB_LABELS[name] || readableName(name);
+}
 // A fallback entry may carry the tab's id (Home's tabs: Core knows them); the tour looks for it again at its step.
 function planTabs(prefix, live, fallback) {
     const taken = new Set();
@@ -62364,8 +62521,13 @@ async function runTour(deps) {
         // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
         const arrived = reached(step.expect);
         const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
+        const softly = !settled.ok && !arrived && step.soft ? safe(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
         if (!settled.ok && arrived && settled.imagesOnly) {
             notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
+            await record(step.key, step.title, null, true, notes.join("; "));
+        }
+        else if (softly) {
+            notes.unshift(softly);
             await record(step.key, step.title, null, true, notes.join("; "));
         }
         else
@@ -62526,8 +62688,12 @@ async function runTour(deps) {
             // 3.4.0 (57-toast.png showed Home): reached only once this toast (by its own text) is on screen in the toast's
             // window: a toast element existing somewhere is not enough.
             const shown = deps.dom.toastShown;
+            // 3.4.2: a toast that cannot be observed (Steam's card hidden by a notifications plugin, or no card in any window
+            // Core reads) is a warning on a captured page, not a failure: the tour cannot tell a missing toast from one drawn
+            // where it cannot look.
             await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); },
-                expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) } });
+                expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) },
+                soft: () => toastNotObservable(safe(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
         }
     }
     catch (error) {
@@ -62545,6 +62711,14 @@ async function runTour(deps) {
     }
     const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
     return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
+}
+// 3.4.2: the warning a toast that was not seen leaves on its page.
+function toastNotObservable(state) {
+    if (state === "hidden")
+        return "toast not observable: Steam's pop-up is hidden (another notifications plugin shows it)";
+    if (state === "absent")
+        return "toast not observable: no pop-up window Core can read shows it";
+    return "toast not observable";
 }
 // Where to go back to: the starting route when it is one of Big Picture's own pages, else Home.
 function restoreRoute(route) {
@@ -62603,7 +62777,7 @@ async function qamSteps(deps, runStep, missing, move, t) {
             if (!Number.isFinite(id))
                 continue;
             const known = names[id];
-            await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU, surface: "qam",
+            await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${(tab.title && tab.title.toLowerCase() !== known ? tab.title : qamTabLabel(known, deps.words.qamTabs)) || tab.title || i + 1}`, settle: SETTLE_MENU, surface: "qam",
                 enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
             if (id === coreId)
                 await lookOpenAfter();
@@ -62617,7 +62791,7 @@ async function qamSteps(deps, runStep, missing, move, t) {
                 return;
             const id = fixed === CORE_QAM_TAB ? coreId : fixed === JARVIS_QAM_TAB ? jarvisId : fixed;
             const name = names[id] ?? `tab-${id}`;
-            await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
+            await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${qamTabLabel(names[id], deps.words.qamTabs) || name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
             if (id === coreId)
                 await lookOpenAfter();
             if (id === DECKY_QAM_TAB)
@@ -62662,7 +62836,7 @@ catch {
 //   (the PNG never shows it, as the snapshot toast never shows in its PNG).
 // - Input: while a tour runs every controller button is swallowed; B (and Escape on a keyboard) cancels.
 // - The results page: counts per status and every page with its status chip, Open folder, Close; plus one toast.
-const { ButtonItem: ButtonItem$8, PanelSectionRow: PanelSectionRow$c, Navigation: Navigation$4, showModal: showModal$2, ModalRoot, Focusable: Focusable$a, DialogButton: DialogButton$4 } = CompatUI;
+const { ButtonItem: ButtonItem$9, PanelSectionRow: PanelSectionRow$d, Navigation: Navigation$4, showModal: showModal$2, ModalRoot, Focusable: Focusable$a, DialogButton: DialogButton$4 } = CompatUI;
 const BUTTON_CANCEL = 2;
 const OVERLAY_ATTRIBUTE = "data-core-ui-tour";
 let running = false;
@@ -62671,7 +62845,7 @@ function UiTourRow({ locale }) {
     const pending = _global_SP_REACT.useSyncExternalStore(subscribePending, () => pendingTour, () => pendingTour);
     if (!coreUiSnapshotControl.available())
         return null;
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: fill$5(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: fill$6(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
 }
 // Quick Access > Core > Look through Core's own section state (ControlCenter.tsx hands it over; no import cycle).
 let lookSection;
@@ -62699,10 +62873,30 @@ function installUiTourRecovery(getLocale) {
         if (!answer.fresh)
             return;
         const text = coreUiTourCopy(getLocale());
-        toaster?.toast?.({ title: "Core", body: `${fill$5(text.reloaded, { title: pending.title || pending.key })} ${text.resume}`,
+        toaster?.toast?.({ title: "Core", body: `${fill$6(text.reloaded, { title: pending.title || pending.key })} ${text.resume}`,
             onClick: () => void resumeUiTour(getLocale()) });
     }, RECOVERY_DELAY_MS);
-    return () => { alive = false; window.clearTimeout(timer); };
+    // 3.4.2: after Core updated itself, once per version, a notification offers the tour (coreUpdatePrompt.ts).
+    let stopPrompt = () => { };
+    try {
+        stopPrompt = installUiTourUpdatePrompt(getLocale);
+    }
+    catch (error) {
+        console.warn("[Core UI Tour] update prompt not installed", error);
+    }
+    return () => { alive = false; window.clearTimeout(timer); stopPrompt(); };
+}
+// 3.4.2: after Core updated itself, once per version, a Core notification offers the tour (coreUpdatePrompt.ts).
+function installUiTourUpdatePrompt(getLocale) {
+    return installCoreUpdatePrompt({
+        ask: () => call("ui_tour_update_prompt"),
+        busy: () => running || pendingTour !== undefined,
+        notify: (body, onClick) => { toaster?.toast?.({ title: "Core", body, onClick }); },
+        startTour: () => { void startUiTour(getLocale()); },
+        locale: getLocale,
+        schedule: (callback, ms) => window.setTimeout(callback, ms),
+        cancel: timer => window.clearTimeout(timer),
+    });
 }
 async function resumeUiTour(locale) {
     const pending = pendingTour;
@@ -62880,33 +63074,86 @@ function tabsInView() {
     }
 }
 // 3.4.0: the toast carrying `text` on screen in its own window (Steam's toast window is a BrowserView document of its own).
+// 3.4.2 (3.4.1 TV, snapshot 144910: Steam's card held the test toast's text at opacity 0): the notifications plugin replaces
+// Steam's pop-ups with its own and hides Steam's card. So a toast also counts as shown when any other element that is on
+// screen carries its text in any window Core reads (never Quick Access's notification list, which keeps the history).
+function onScreen(element) {
+    try {
+        const view = element.ownerDocument?.defaultView;
+        const check = element.checkVisibility;
+        const visible = typeof check === "function" ? check.call(element, { checkOpacity: true, checkVisibilityCSS: true }) !== false : true;
+        return toastOnScreen(element.getBoundingClientRect(), { width: Number(view?.innerWidth) || 0, height: Number(view?.innerHeight) || 0 }, visible, element.ownerDocument?.visibilityState === "hidden");
+    }
+    catch {
+        return false;
+    }
+}
+function toastCards(want) {
+    const out = [];
+    for (const doc of lookupDocs())
+        for (const selector of selectors("toast")) {
+            try {
+                for (const card of Array.from(doc.querySelectorAll(selector)).slice(0, 8))
+                    if (String(card.textContent ?? "").includes(want) && !out.includes(card))
+                        out.push(card);
+            }
+            catch { /* Next. */ }
+        }
+    return out;
+}
+// Elements (not in Steam's card, not in Quick Access's history) whose own text holds `want`: walked by text node, bounded.
+function replacementToasts(want) {
+    const out = [];
+    const history = [...selectors("notificationRow"), ...selectors("qamMenu")];
+    for (const doc of lookupDocs()) {
+        try {
+            if (!String(doc.body?.textContent ?? "").includes(want))
+                continue;
+            const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
+            let seen = 0;
+            for (let node = walker.nextNode(); node && seen < 20000; node = walker.nextNode(), seen++) {
+                if (!String(node.nodeValue ?? "").includes(want.slice(0, 24)))
+                    continue;
+                let element = node.parentElement;
+                while (element && !String(element.textContent ?? "").includes(want) && element !== doc.body)
+                    element = element.parentElement;
+                if (!element || element === doc.body)
+                    continue;
+                if (selectors("toast").some(selector => { try {
+                    return !!element.closest(selector);
+                }
+                catch {
+                    return false;
+                } }))
+                    continue;
+                if (history.some(selector => { try {
+                    return !!element.closest(selector);
+                }
+                catch {
+                    return false;
+                } }))
+                    continue;
+                if (!out.includes(element))
+                    out.push(element);
+                if (out.length >= 4)
+                    return out;
+            }
+        }
+        catch { /* That window closed. */ }
+    }
+    return out;
+}
 function toastShown(text) {
     const want = String(text ?? "").trim();
     if (!want)
         return false;
-    for (const doc of lookupDocs())
-        for (const selector of selectors("toast")) {
-            let cards = [];
-            try {
-                cards = Array.from(doc.querySelectorAll(selector)).slice(0, 8);
-            }
-            catch {
-                cards = [];
-            }
-            for (const card of cards) {
-                if (!String(card.textContent ?? "").includes(want))
-                    continue;
-                try {
-                    const view = card.ownerDocument?.defaultView;
-                    const check = card.checkVisibility;
-                    const visible = typeof check === "function" ? check.call(card, { checkOpacity: true, checkVisibilityCSS: true }) !== false : true;
-                    if (toastOnScreen(card.getBoundingClientRect(), { width: Number(view?.innerWidth) || 0, height: Number(view?.innerHeight) || 0 }, visible, card.ownerDocument?.visibilityState === "hidden"))
-                        return true;
-                }
-                catch { /* Next. */ }
-            }
-        }
-    return false;
+    return toastCards(want).some(onScreen) || replacementToasts(want).some(onScreen);
+}
+function toastState(text) {
+    const want = String(text ?? "").trim();
+    if (want && toastShown(want))
+        return "shown";
+    return want && toastCards(want).length > 0 ? "hidden" : "absent";
 }
 function searchInput() {
     return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
@@ -63018,7 +63265,7 @@ function createOverlay(text) {
         resolve();
     } });
     return {
-        progress: (done, current) => { line.textContent = fill$5(text.progress, { done, title: current }); },
+        progress: (done, current) => { line.textContent = fill$6(text.progress, { done, title: current }); },
         // Hidden, then two frames and a little more so the compositor has drawn the screen without it.
         hide: async () => { panel.style.visibility = "hidden"; await frame(); await frame(); await new Promise(resolve => window.setTimeout(resolve, 120)); },
         show: () => { panel.style.visibility = "visible"; },
@@ -63168,6 +63415,7 @@ async function startUiTour(locale, resumeRun) {
                 revealTabs,
                 tabsInView,
                 toastShown,
+                toastState,
             },
             capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
             overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
@@ -63201,7 +63449,7 @@ function announce(summary, text) {
         return;
     }
     const counts = summary.counts ?? { changed: 0, failed: 0 };
-    const body = summary.cancelled ? fill$5(text.cancelled, { count: summary.pages?.length ?? 0 }) : fill$5(text.finished, { changed: counts.changed, failed: counts.failed });
+    const body = summary.cancelled ? fill$6(text.cancelled, { count: summary.pages?.length ?? 0 }) : fill$6(text.finished, { changed: counts.changed, failed: counts.failed });
     // The time in the title: the toast filter would drop a second tour's identical line within six hours.
     toaster?.toast?.({ title: `Core · ${new Date().toTimeString().slice(0, 5)}`, body });
 }
@@ -63226,8 +63474,10 @@ const resultsCss = `
 .core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-tour .core-tour-row .core-tour-note{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
-.core-tour .core-tour-actions{display:flex;flex-wrap:wrap;gap:8px}
-.core-tour .core-tour-actions .DialogButton{min-width:160px!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
+/* 3.4.2 (3.4.1 TV: the two buttons stood one above the other while focus moved sideways, so Down never reached Close):
+   one column, laid out and navigated the same way. */
+.core-tour .core-tour-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:360px}
+.core-tour .core-tour-actions .DialogButton{width:100%!important;min-width:0!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
 .core-tour .core-tour-actions .DialogButton.gpfocus,.core-tour .core-tour-actions .DialogButton:focus{background:#3A4048!important;color:${CORE.white}!important;transform:translateY(-4px);box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 `;
 function statusWord(status, text) {
@@ -63237,8 +63487,14 @@ function Chip({ status, text, count }) {
     const style = STATUS_STYLE[status];
     return SP_JSX.jsx("span", { className: "core-tour-chip", style: { background: style.background, color: style.color }, children: count !== undefined ? `${statusWord(status, text)} ${count}` : statusWord(status, text) });
 }
-function TourResults({ summary, text, closeModal }) {
+function TourResults({ summary, text, closeModal, close }) {
     const [folderLine, setFolderLine] = _global_SP_REACT.useState();
+    // 3.4.2: B and Close always close it: Steam's closeModal when the modal was given one, else the handle showModal
+    // returned (3.4.1 TV: B did nothing on the results window).
+    const done = () => { if (closeModal)
+        closeModal();
+    else
+        close?.(); };
     const counts = summary.counts ?? { unchanged: 0, changed: 0, new: 0, failed: 0 };
     const pages = summary.pages ?? [];
     const openFolder = async () => {
@@ -63246,17 +63502,22 @@ function TourResults({ summary, text, closeModal }) {
         if (!answer?.ok)
             setFolderLine(text.folderFailed);
     };
-    const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$5(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
+    const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$6(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
     return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
-    SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
+    SP_JSX.jsxs(ModalRoot, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$6(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: done, children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
     if (!summary.ok || typeof showModal$2 !== "function" || !ModalRoot)
         return;
     try {
-        showModal$2(SP_JSX.jsx(TourResults, { summary: summary, text: text }));
+        let handle;
+        const close = () => { try {
+            handle?.Close?.();
+        }
+        catch { /* Already closed. */ } };
+        handle = showModal$2(SP_JSX.jsx(TourResults, { summary: summary, text: text, close: close }));
     }
     catch (error) {
         console.warn("[Core UI Tour] results not shown", error);
@@ -63356,6 +63617,282 @@ function defaultStorage() {
     }
 }
 const toastPositionSetting = createToastPositionSetting(defaultStorage());
+
+// Eternal Core 3.4.2: Quick Access > Core > System > Your plugins (forkUpdates.ts) in Core's 12 languages. Plugin names
+// (The Collector, Awesome Mix, Forge, Assemble, Armory) are names and stay as they are. Self-contained: the tests load
+// it alone.
+const en$7 = {
+    title: "Your plugins", hint: "Core keeps your own plugins up to date from their releases.", checkNow: "Check for updates", checking: "Checking…",
+    none: "None of your plugins is installed.",
+    installed: "Version {version}", available: "{version} available", upToDate: "Up to date", noRelease: "No release yet", notChecked: "Not checked yet",
+    update: "Update {name} to {version}", updating: "Getting {name} ready…", handedOver: "{name} {version} is ready: confirm to install it.",
+    failed: "{name} could not be updated. Try again later.", failedBusy: "{name} is busy. Try again in a moment.",
+    failedOffline: "{name} could not be downloaded. Check the connection and try again.", failedCheck: "{name}'s download did not pass Core's checks, so nothing was installed.",
+};
+const copy$b = {
+    en: en$7,
+    it: { title: "I tuoi plugin", hint: "Core tiene aggiornati i tuoi plugin con le loro release.", checkNow: "Cerca aggiornamenti", checking: "Controllo…",
+        none: "Nessuno dei tuoi plugin è installato.",
+        installed: "Versione {version}", available: "Disponibile la {version}", upToDate: "Aggiornato", noRelease: "Ancora nessuna release", notChecked: "Non ancora controllato",
+        update: "Aggiorna {name} alla {version}", updating: "Preparo {name}…", handedOver: "{name} {version} è pronto: conferma per installarlo.",
+        failed: "Impossibile aggiornare {name}. Riprova più tardi.", failedBusy: "{name} è occupato. Riprova tra poco.",
+        failedOffline: "Impossibile scaricare {name}. Controlla la connessione e riprova.", failedCheck: "Il download di {name} non ha superato i controlli di Core: non è stato installato nulla." },
+    es: { title: "Tus plugins", hint: "Core mantiene tus propios plugins al día con sus versiones publicadas.", checkNow: "Buscar actualizaciones", checking: "Comprobando…",
+        none: "No hay ninguno de tus plugins instalado.",
+        installed: "Versión {version}", available: "{version} disponible", upToDate: "Al día", noRelease: "Aún sin versión publicada", notChecked: "Aún sin comprobar",
+        update: "Actualizar {name} a {version}", updating: "Preparando {name}…", handedOver: "{name} {version} está listo: confirma para instalarlo.",
+        failed: "No se pudo actualizar {name}. Inténtalo más tarde.", failedBusy: "{name} está ocupado. Inténtalo en un momento.",
+        failedOffline: "No se pudo descargar {name}. Comprueba la conexión e inténtalo de nuevo.", failedCheck: "La descarga de {name} no superó las comprobaciones de Core, así que no se instaló nada." },
+    fr: { title: "Tes plugins", hint: "Core maintient tes propres plugins à jour à partir de leurs versions publiées.", checkNow: "Rechercher des mises à jour", checking: "Vérification…",
+        none: "Aucun de tes plugins n'est installé.",
+        installed: "Version {version}", available: "{version} disponible", upToDate: "À jour", noRelease: "Pas encore de version publiée", notChecked: "Pas encore vérifié",
+        update: "Mettre à jour {name} vers {version}", updating: "Préparation de {name}…", handedOver: "{name} {version} est prêt : confirme pour l'installer.",
+        failed: "{name} n'a pas pu être mis à jour. Réessaie plus tard.", failedBusy: "{name} est occupé. Réessaie dans un instant.",
+        failedOffline: "{name} n'a pas pu être téléchargé. Vérifie la connexion et réessaie.", failedCheck: "Le téléchargement de {name} n'a pas passé les vérifications de Core : rien n'a été installé." },
+    de: { title: "Deine Plugins", hint: "Core hält deine eigenen Plugins über ihre Releases aktuell.", checkNow: "Nach Updates suchen", checking: "Wird geprüft…",
+        none: "Keines deiner Plugins ist installiert.",
+        installed: "Version {version}", available: "{version} verfügbar", upToDate: "Aktuell", noRelease: "Noch kein Release", notChecked: "Noch nicht geprüft",
+        update: "{name} auf {version} aktualisieren", updating: "{name} wird vorbereitet…", handedOver: "{name} {version} ist bereit: Bestätige die Installation.",
+        failed: "{name} konnte nicht aktualisiert werden. Versuch es später noch einmal.", failedBusy: "{name} ist beschäftigt. Versuch es gleich noch einmal.",
+        failedOffline: "{name} konnte nicht heruntergeladen werden. Prüfe die Verbindung und versuch es erneut.", failedCheck: "Der Download von {name} hat Cores Prüfungen nicht bestanden, daher wurde nichts installiert." },
+    pt: { title: "Seus plugins", hint: "O Core mantém seus próprios plugins atualizados com as versões publicadas deles.", checkNow: "Procurar atualizações", checking: "Verificando…",
+        none: "Nenhum dos seus plugins está instalado.",
+        installed: "Versão {version}", available: "{version} disponível", upToDate: "Atualizado", noRelease: "Ainda sem versão publicada", notChecked: "Ainda não verificado",
+        update: "Atualizar {name} para {version}", updating: "Preparando {name}…", handedOver: "{name} {version} está pronto: confirme para instalar.",
+        failed: "Não foi possível atualizar {name}. Tente mais tarde.", failedBusy: "{name} está ocupado. Tente de novo em instantes.",
+        failedOffline: "Não foi possível baixar {name}. Verifique a conexão e tente de novo.", failedCheck: "O download de {name} não passou nas verificações do Core, então nada foi instalado." },
+    uk: { title: "Ваші плагіни", hint: "Core оновлює ваші власні плагіни з їхніх релізів.", checkNow: "Перевірити оновлення", checking: "Перевірка…",
+        none: "Жоден із ваших плагінів не встановлено.",
+        installed: "Версія {version}", available: "Доступна {version}", upToDate: "Актуальна версія", noRelease: "Релізу ще немає", notChecked: "Ще не перевірено",
+        update: "Оновити {name} до {version}", updating: "Підготовка {name}…", handedOver: "{name} {version} готовий: підтвердьте встановлення.",
+        failed: "Не вдалося оновити {name}. Спробуйте пізніше.", failedBusy: "{name} зайнятий. Спробуйте за мить.",
+        failedOffline: "Не вдалося завантажити {name}. Перевірте з'єднання і спробуйте ще раз.", failedCheck: "Завантаження {name} не пройшло перевірки Core, тож нічого не встановлено." },
+    ru: { title: "Ваши плагины", hint: "Core обновляет ваши собственные плагины из их релизов.", checkNow: "Проверить обновления", checking: "Проверка…",
+        none: "Ни один из ваших плагинов не установлен.",
+        installed: "Версия {version}", available: "Доступна {version}", upToDate: "Актуальная версия", noRelease: "Релиза пока нет", notChecked: "Ещё не проверено",
+        update: "Обновить {name} до {version}", updating: "Подготовка {name}…", handedOver: "{name} {version} готов: подтвердите установку.",
+        failed: "Не удалось обновить {name}. Попробуйте позже.", failedBusy: "{name} занят. Попробуйте через минуту.",
+        failedOffline: "Не удалось загрузить {name}. Проверьте подключение и попробуйте снова.", failedCheck: "Загрузка {name} не прошла проверки Core, поэтому ничего не установлено." },
+    zh: { title: "你的插件", hint: "Core 会根据发布版本让你自己的插件保持最新。", checkNow: "检查更新", checking: "正在检查…",
+        none: "你的插件都没有安装。",
+        installed: "版本 {version}", available: "{version} 可用", upToDate: "已是最新", noRelease: "尚无发布版本", notChecked: "尚未检查",
+        update: "将 {name} 更新到 {version}", updating: "正在准备 {name}…", handedOver: "{name} {version} 已就绪：请确认安装。",
+        failed: "无法更新 {name}。请稍后再试。", failedBusy: "{name} 正忙。请稍后再试。",
+        failedOffline: "无法下载 {name}。请检查网络连接后重试。", failedCheck: "{name} 的下载未通过 Core 的检查，因此没有安装任何内容。" },
+    ja: { title: "あなたのプラグイン", hint: "Core はあなた自身のプラグインをリリースから最新の状態に保ちます。", checkNow: "アップデートを確認", checking: "確認中…",
+        none: "あなたのプラグインはインストールされていません。",
+        installed: "バージョン {version}", available: "{version} があります", upToDate: "最新です", noRelease: "まだリリースがありません", notChecked: "まだ確認していません",
+        update: "{name} を {version} に更新", updating: "{name} を準備しています…", handedOver: "{name} {version} の準備ができました。インストールを確認してください。",
+        failed: "{name} を更新できませんでした。あとでもう一度お試しください。", failedBusy: "{name} は使用中です。少ししてからもう一度お試しください。",
+        failedOffline: "{name} をダウンロードできませんでした。接続を確認してもう一度お試しください。", failedCheck: "{name} のダウンロードが Core のチェックに通らなかったため、何もインストールしていません。" },
+    ko: { title: "내 플러그인", hint: "Core가 내 플러그인을 릴리스에서 최신 상태로 유지합니다.", checkNow: "업데이트 확인", checking: "확인 중…",
+        none: "설치된 내 플러그인이 없습니다.",
+        installed: "버전 {version}", available: "{version} 사용 가능", upToDate: "최신 상태", noRelease: "아직 릴리스 없음", notChecked: "아직 확인하지 않음",
+        update: "{name}을(를) {version}(으)로 업데이트", updating: "{name} 준비 중…", handedOver: "{name} {version} 준비 완료: 설치를 확인하세요.",
+        failed: "{name}을(를) 업데이트할 수 없습니다. 나중에 다시 시도하세요.", failedBusy: "{name}이(가) 사용 중입니다. 잠시 후 다시 시도하세요.",
+        failedOffline: "{name}을(를) 다운로드할 수 없습니다. 연결을 확인하고 다시 시도하세요.", failedCheck: "{name} 다운로드가 Core의 검사를 통과하지 못해 아무것도 설치하지 않았습니다." },
+    hi: { title: "आपके प्लगइन", hint: "Core आपके अपने प्लगइन को उनकी रिलीज़ से अप टू डेट रखता है।", checkNow: "अपडेट जाँचें", checking: "जाँच हो रही है…",
+        none: "आपका कोई प्लगइन इंस्टॉल नहीं है।",
+        installed: "संस्करण {version}", available: "{version} उपलब्ध", upToDate: "अप टू डेट", noRelease: "अभी कोई रिलीज़ नहीं", notChecked: "अभी जाँचा नहीं गया",
+        update: "{name} को {version} पर अपडेट करें", updating: "{name} तैयार हो रहा है…", handedOver: "{name} {version} तैयार है: इंस्टॉल करने की पुष्टि करें।",
+        failed: "{name} अपडेट नहीं हो सका। बाद में फिर कोशिश करें।", failedBusy: "{name} व्यस्त है। थोड़ी देर में फिर कोशिश करें।",
+        failedOffline: "{name} डाउनलोड नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।", failedCheck: "{name} का डाउनलोड Core की जाँच में पास नहीं हुआ, इसलिए कुछ भी इंस्टॉल नहीं हुआ।" },
+};
+function forkUpdatesCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return copy$b[language === "ua" ? "uk" : language] ?? en$7;
+}
+
+// Eternal Core 3.4.2 (Mark IV, "everything updates from inside Core"; docs/eternal/PLUGIN-UPDATES.md): Quick Access >
+// Core > System > Your plugins. The agent checks each installed fork's own GitHub releases and, when the user presses
+// Update, downloads and checks the release ZIP (its .sha256, single top folder, plugin.json). This hands that file to
+// Decky's own install route with the same SHA-256: Eternal-Gauntlet's transactional install stages it, checks the hash
+// and the layout again, and swaps it in (rolling back if it cannot).
+//
+// Before Decky's install route, a plugin that runs helper programs must stop them (Awesome Mix's
+// prepare_for_plugin_install: Decky on Windows ends a backend with TerminateProcess, so a helper left running keeps its
+// files open and the swap fails). Core asks the installed copy to do so; a plugin without that method is simply
+// installed, an answer of { ok: false } stops the update.
+//
+// Pure on purpose (backend, Decky and the clock are passed in): tests/forkUpdates.test.mjs.
+const STATES = ["update", "up-to-date", "no-release", "unknown", "not-installed"];
+const ID = /^eternal-[a-z]{2,24}$/;
+const VERSION = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
+const text = (value, max = 80) => typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
+// The agent's answer (GET /plugins/forks), checked field by field: anything odd is dropped, never shown raw.
+function parseForkRows(answer) {
+    const forks = Array.isArray(answer?.forks) ? answer.forks : [];
+    const rows = [];
+    for (const item of forks.slice(0, 16)) {
+        const id = text(item?.id, 40);
+        const state = STATES.includes(item?.state) ? item.state : "unknown";
+        if (!ID.test(id) || state === "not-installed" || rows.some(row => row.id === id))
+            continue;
+        const latest = text(item?.latestVersion, 20);
+        rows.push({
+            id, name: text(item?.name, 40) || id, state,
+            installedVersion: text(item?.installedVersion, 40), installedName: text(item?.installedName, 60),
+            installedFolder: text(item?.installedFolder, 60), folder: text(item?.folder, 60), pluginName: text(item?.pluginName, 60),
+            moves: item?.moves === true,
+            ...(VERSION.test(latest) ? { latestVersion: latest } : {}),
+            ...(text(item?.checkedAt, 40) ? { checkedAt: text(item?.checkedAt, 40) } : {}),
+        });
+    }
+    // An update first, then the rest by name.
+    return rows.sort((a, b) => Number(b.state === "update") - Number(a.state === "update") || a.name.localeCompare(b.name, "en"));
+}
+function parsePrepared(answer, row) {
+    const value = answer;
+    if (!value || value.ok !== true)
+        return { ok: false, result: text(value?.result, 40) || "failed" };
+    const path = typeof value.path === "string" ? value.path : "";
+    const sha256 = text(value.sha256, 64).toLowerCase();
+    const version = text(value.version, 20);
+    const name = text(value.name, 60);
+    // The file is the agent's own download folder's; its name is the release asset's (no other path is handed to Decky).
+    if (!/^[A-Za-z]:\\[^"<>|?*\u0000-\u001f]{1,400}\.zip$/.test(path) || !/\\plugin-updates\\[A-Za-z0-9._-]+\.zip$/.test(path)
+        || !/^[0-9a-f]{64}$/.test(sha256) || !VERSION.test(version) || value.id !== row.id || name !== row.pluginName)
+        return { ok: false, result: "bad-answer" };
+    return { id: row.id, path, sha256, version, name, folder: text(value.folder, 60), installedName: text(value.installedName, 60), moves: value.moves === true };
+}
+// Decky's artifact for a local file: "file://C:/Users/.../x.zip" (both Gauntlet's local_artifact_path and upstream
+// Decky's artifact[7:] read that form as a Windows path).
+const fileArtifact = (path) => "file://" + path.replace(/\\/g, "/");
+const DECKY_INSTALL = 0;
+const DECKY_UPDATE = 2;
+// One fork's update: prepared download, the installed copy's helpers stopped, then Decky's install route.
+async function installForkUpdate(row, deps) {
+    if (row.state !== "update")
+        return { ok: false, result: row.state };
+    let prepared;
+    try {
+        prepared = parsePrepared(await deps.prepare(row.id), row);
+    }
+    catch {
+        return { ok: false, result: "offline" };
+    }
+    if ("ok" in prepared)
+        return prepared;
+    const loaded = safeLoaded(deps);
+    // Awesome Mix (and any fork that offers it): stop its helper programs before Decky touches its folder.
+    if (prepared.installedName && loaded.includes(prepared.installedName)) {
+        try {
+            const ready = await deps.decky("loader/call_plugin_method", prepared.installedName, "prepare_for_plugin_install");
+            if (ready && typeof ready === "object" && ready.ok === false)
+                return { ok: false, result: "busy" };
+        }
+        catch (error) {
+            // No such method (most plugins): nothing to stop.
+            deps.log?.(`[Core plugin updates] ${prepared.installedName}: no install preparation (${String(error?.message ?? error).slice(0, 80)})`);
+        }
+    }
+    // Same plugin name installed: an update of that folder; a renamed fork (RomM-Dock -> The Collector): a new install
+    // beside it (Core Health offers to put the old folder away once the new one has copied its settings).
+    const type = loaded.includes(prepared.name) || prepared.installedName === prepared.name ? DECKY_UPDATE : DECKY_INSTALL;
+    try {
+        await deps.decky("utilities/install_plugin", fileArtifact(prepared.path), prepared.name, prepared.version, prepared.sha256, type);
+    }
+    catch {
+        return { ok: false, result: "decky" };
+    }
+    return { ok: true, version: prepared.version };
+}
+function safeLoaded(deps) {
+    try {
+        return deps.loaded().filter(name => typeof name === "string");
+    }
+    catch {
+        return [];
+    }
+}
+function fill$5(template, values) {
+    return template.replace(/\{(\w+)\}/g, (match, key) => values[key] === undefined ? match : String(values[key]));
+}
+function forkStatusLine(row, copy) {
+    const installed = row.installedVersion ? fill$5(copy.installed, { version: row.installedVersion }) : "";
+    switch (row.state) {
+        case "update": return [installed, fill$5(copy.available, { version: row.latestVersion ?? "" })].filter(Boolean).join(" · ");
+        case "up-to-date": return [installed, copy.upToDate].filter(Boolean).join(" · ");
+        case "no-release": return [installed, copy.noRelease].filter(Boolean).join(" · ");
+        default: return [installed, copy.notChecked].filter(Boolean).join(" · ");
+    }
+}
+function installResultLine(row, outcome, copy) {
+    if (outcome.ok)
+        return fill$5(copy.handedOver, { name: row.name, version: outcome.version });
+    const key = { busy: "failedBusy", offline: "failedOffline", "sha256-mismatch": "failedCheck", "digest-mismatch": "failedCheck", "sha256-missing": "failedCheck", layout: "failedCheck", "too-large": "failedCheck", "no-release": "noRelease", "up-to-date": "upToDate" }[outcome.result] ?? "failed";
+    return fill$5(copy[key] ?? copy.failed, { name: row.name });
+}
+
+// Eternal Core 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): Quick Access > Core > System > Your plugins. One row per installed
+// fork of the user's (The Collector, Awesome Mix, Forge, Assemble, Armory): its version and what its releases offer;
+// "Update <name> to <version>" when a newer release is out. Core downloads and checks the ZIP (agent), then Decky's own
+// install route installs it (forkUpdates.ts). A fork with no release is "No release yet", never an error.
+const { PanelSectionRow: PanelSectionRow$c, ButtonItem: ButtonItem$8, Field } = CompatUI;
+function ForkUpdatesSection({ locale }) {
+    const text = forkUpdatesCopy(locale);
+    const [rows, setRows] = _global_SP_REACT.useState(undefined);
+    const [busy, setBusy] = _global_SP_REACT.useState(undefined);
+    const [line, setLine] = _global_SP_REACT.useState(undefined);
+    const load = _global_SP_REACT.useCallback(async (refresh = false) => {
+        try {
+            setRows(parseForkRows(await call("core_plugin_updates", refresh)));
+        }
+        catch {
+            setRows(current => current ?? []);
+        }
+    }, []);
+    _global_SP_REACT.useEffect(() => {
+        let alive = true;
+        void load(false);
+        // The agent checks due forks in the background after the first look: read its answer again shortly after.
+        const timer = window.setTimeout(() => { if (alive)
+            void load(false); }, 6000);
+        // An install Decky finished (or a plugin added or removed) changes what is installed.
+        const stopInstalled = subscribeInstalledPlugins(() => { if (alive)
+            void load(false); });
+        const stopProgress = subscribePluginProgress(progress => { if (alive && !progress.active)
+            void load(false); });
+        return () => { alive = false; window.clearTimeout(timer); stopInstalled(); stopProgress(); };
+    }, [load]);
+    const update = async (row) => {
+        setBusy(row.id);
+        setLine({ text: fill$5(text.updating, { name: row.name }), problem: false });
+        try {
+            const outcome = await installForkUpdate(row, {
+                prepare: id => call("core_plugin_update_prepare", id),
+                decky: (route, ...args) => {
+                    const router = window.DeckyBackend;
+                    if (typeof router?.call !== "function")
+                        return Promise.reject(new Error("Decky is not available."));
+                    return router.call(route, ...args);
+                },
+                loaded: () => readInstalledPlugins().map(plugin => plugin.name),
+                log: entry => console.info(entry),
+            });
+            setLine({ text: installResultLine(row, outcome, text), problem: !outcome.ok });
+        }
+        finally {
+            setBusy(undefined);
+        }
+    };
+    const check = async () => {
+        setBusy("check");
+        setLine({ text: text.checking, problem: false });
+        try {
+            await load(true);
+            setLine(undefined);
+        }
+        finally {
+            setBusy(undefined);
+        }
+    };
+    if (rows === undefined)
+        return null;
+    return (SP_JSX.jsxs("div", { "data-core-plugin-updates": "true", children: [rows.length === 0 ? SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(Field, { bottomSeparator: "none", label: text.none }) }) : null, rows.map(row => (SP_JSX.jsx(PanelSectionRow$c, { children: row.state === "update" && row.latestVersion
+                    ? SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", disabled: busy !== undefined, description: `${row.name} · ${forkStatusLine(row, text)}`, onClick: () => void update(row), children: fill$5(text.update, { name: row.name, version: row.latestVersion }) })
+                    : SP_JSX.jsx(Field, { bottomSeparator: "none", focusable: true, label: row.name, description: forkStatusLine(row, text) }) }, row.id))), line ? SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx("div", { className: `core-plugin-updates-line${line.problem ? " problem" : ""}`, role: "status", style: { fontSize: 13, padding: "4px 0", overflowWrap: "anywhere" }, children: line.text }) }) : null, rows.length > 0 ? SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", disabled: busy !== undefined, description: text.hint, onClick: () => void check(), children: text.checkNow }) }) : null] }));
+}
 
 const { Focusable: Focusable$9, DialogButton: DialogButton$3, ToggleField: ToggleField$5, DropdownItem: DropdownItem$2, ScrollPanel} = CompatUI;
 let prefs = normalizeControlPreferences({});
@@ -63584,7 +64121,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
         toggleSection(group); };
     const group = (id, title, icon, children, onboarding) => SP_JSX.jsx("div", { className: "ph-core-group", "data-core-group": id, "data-playhub-onboarding": origin === "qam" ? onboarding : undefined, children: SP_JSX.jsx(ControlSection, { id: id, title: title, icon: icon, locale: locale, collapsed: !isOpen(id), onToggle: toggleSection, children: SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" && onboarding ? onboarding : undefined, children: children }) }) });
     return SP_JSX.jsxs(Focusable$9, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$9, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$9, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), TOAST_POSITION_READY, SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
-                                                                toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$3, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] }), !showcasing && SP_JSX.jsx(UiTourRow, { locale: locale })] }), "home")] }) }) }) })] })] });
+                                                                toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), !showcasing && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-core-subhead", children: forkUpdatesCopy(locale).title }), SP_JSX.jsx(ForkUpdatesSection, { locale: locale })] }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$3, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] }), !showcasing && SP_JSX.jsx(UiTourRow, { locale: locale })] }), "home")] }) }) }) })] })] });
 }
 
 function validSample(raw) {
@@ -68412,6 +68949,36 @@ const foundationCopy = {
 };
 for (const [language, table] of Object.entries(foundationCopy))
     Object.assign(copy$8[language] ?? {}, table);
+// 3.4.2 (docs/eternal/CORE-HEALTH.md): a renamed fork's old folders (fork-renames) and the retired Playhub Metadata
+// (metadata-retire, named "Core Metadata" as coreLabels.ts would show it).
+const retireCopy = {
+    en: { r_renames: "Renamed plugins", rnReady: "Old folders to put away: {n}", rnWaiting: "Waiting for {names} to copy their settings", rnItemReady: "{folder}: the old {name} (the new {name} replaces it)", rnItemWait: "{folder}: the old {name}, kept until the new {name} has copied its settings", aRenames: "Put the old plugin folders away", rnConfirmTitle: "Put the old plugin folders away?", rnConfirm: "They move to homebrew\\plugins-removed. Nothing is deleted, and their settings stay where they are. Restart Gaming Mode afterwards.", rnMove: "Move", rnCancel: "Cancel",
+        r_metadata: "Core Metadata", mdInstalled: "Retired, still installed", mdItem: "{folder}: the retired plugin", mdWhy: "Core Metadata is retired and nothing replaces it.", aMetadata: "Put Core Metadata away", mdConfirmTitle: "Put Core Metadata away?", mdConfirm: "It moves to homebrew\\plugins-removed. Nothing is deleted, and its settings stay. Restart Gaming Mode afterwards." },
+    it: { r_renames: "Plugin rinominati", rnReady: "Vecchie cartelle da mettere via: {n}", rnWaiting: "In attesa che {names} copi le impostazioni", rnItemReady: "{folder}: il vecchio {name} (lo sostituisce il nuovo {name})", rnItemWait: "{folder}: il vecchio {name}, tenuto finché il nuovo {name} non ha copiato le impostazioni", aRenames: "Metti via le vecchie cartelle dei plugin", rnConfirmTitle: "Mettere via le vecchie cartelle dei plugin?", rnConfirm: "Vanno in homebrew\\plugins-removed. Non si cancella niente e le loro impostazioni restano dove sono. Dopo riavvia Gaming Mode.", rnMove: "Sposta", rnCancel: "Annulla",
+        r_metadata: "Core Metadata", mdInstalled: "Dismesso, ancora installato", mdItem: "{folder}: il plugin dismesso", mdWhy: "Core Metadata è dismesso e nulla lo sostituisce.", aMetadata: "Metti via Core Metadata", mdConfirmTitle: "Mettere via Core Metadata?", mdConfirm: "Va in homebrew\\plugins-removed. Non si cancella niente e le sue impostazioni restano. Dopo riavvia Gaming Mode." },
+    es: { r_renames: "Plugins renombrados", rnReady: "Carpetas antiguas por apartar: {n}", rnWaiting: "Esperando a que {names} copie sus ajustes", rnItemReady: "{folder}: el antiguo {name} (lo sustituye el nuevo {name})", rnItemWait: "{folder}: el antiguo {name}, se queda hasta que el nuevo {name} haya copiado sus ajustes", aRenames: "Apartar las carpetas antiguas de plugins", rnConfirmTitle: "¿Apartar las carpetas antiguas de plugins?", rnConfirm: "Se mueven a homebrew\\plugins-removed. No se borra nada y sus ajustes se quedan donde están. Después reinicia Gaming Mode.", rnMove: "Mover", rnCancel: "Cancelar",
+        r_metadata: "Core Metadata", mdInstalled: "Retirado, aún instalado", mdItem: "{folder}: el plugin retirado", mdWhy: "Core Metadata está retirado y nada lo sustituye.", aMetadata: "Apartar Core Metadata", mdConfirmTitle: "¿Apartar Core Metadata?", mdConfirm: "Se mueve a homebrew\\plugins-removed. No se borra nada y sus ajustes se quedan. Después reinicia Gaming Mode." },
+    fr: { r_renames: "Plugins renommés", rnReady: "Anciens dossiers à écarter : {n}", rnWaiting: "En attente que {names} copie ses réglages", rnItemReady: "{folder} : l'ancien {name} (le nouveau {name} le remplace)", rnItemWait: "{folder} : l'ancien {name}, gardé jusqu'à ce que le nouveau {name} ait copié ses réglages", aRenames: "Écarter les anciens dossiers de plugins", rnConfirmTitle: "Écarter les anciens dossiers de plugins ?", rnConfirm: "Ils vont dans homebrew\\plugins-removed. Rien n'est supprimé et leurs réglages restent où ils sont. Redémarre ensuite le Gaming Mode.", rnMove: "Déplacer", rnCancel: "Annuler",
+        r_metadata: "Core Metadata", mdInstalled: "Retiré, encore installé", mdItem: "{folder} : le plugin retiré", mdWhy: "Core Metadata est retiré et rien ne le remplace.", aMetadata: "Écarter Core Metadata", mdConfirmTitle: "Écarter Core Metadata ?", mdConfirm: "Il va dans homebrew\\plugins-removed. Rien n'est supprimé et ses réglages restent. Redémarre ensuite le Gaming Mode." },
+    de: { r_renames: "Umbenannte Plugins", rnReady: "Alte Ordner zum Wegräumen: {n}", rnWaiting: "Wartet, bis {names} seine Einstellungen kopiert hat", rnItemReady: "{folder}: das alte {name} (das neue {name} ersetzt es)", rnItemWait: "{folder}: das alte {name}, bleibt, bis das neue {name} seine Einstellungen kopiert hat", aRenames: "Alte Plugin-Ordner wegräumen", rnConfirmTitle: "Alte Plugin-Ordner wegräumen?", rnConfirm: "Sie kommen nach homebrew\\plugins-removed. Nichts wird gelöscht, und ihre Einstellungen bleiben, wo sie sind. Starte danach den Gaming Mode neu.", rnMove: "Verschieben", rnCancel: "Abbrechen",
+        r_metadata: "Core Metadata", mdInstalled: "Eingestellt, noch installiert", mdItem: "{folder}: das eingestellte Plugin", mdWhy: "Core Metadata wird nicht mehr weitergeführt, und nichts ersetzt es.", aMetadata: "Core Metadata wegräumen", mdConfirmTitle: "Core Metadata wegräumen?", mdConfirm: "Es kommt nach homebrew\\plugins-removed. Nichts wird gelöscht, und seine Einstellungen bleiben. Starte danach den Gaming Mode neu." },
+    pt: { r_renames: "Plugins renomeados", rnReady: "Pastas antigas para afastar: {n}", rnWaiting: "Aguardando {names} copiar as configurações", rnItemReady: "{folder}: o antigo {name} (o novo {name} o substitui)", rnItemWait: "{folder}: o antigo {name}, mantido até o novo {name} copiar as configurações", aRenames: "Afastar as pastas antigas dos plugins", rnConfirmTitle: "Afastar as pastas antigas dos plugins?", rnConfirm: "Vão para homebrew\\plugins-removed. Nada é apagado e as configurações ficam onde estão. Depois reinicie o Gaming Mode.", rnMove: "Mover", rnCancel: "Cancelar",
+        r_metadata: "Core Metadata", mdInstalled: "Descontinuado, ainda instalado", mdItem: "{folder}: o plugin descontinuado", mdWhy: "O Core Metadata foi descontinuado e nada o substitui.", aMetadata: "Afastar o Core Metadata", mdConfirmTitle: "Afastar o Core Metadata?", mdConfirm: "Vai para homebrew\\plugins-removed. Nada é apagado e as configurações ficam. Depois reinicie o Gaming Mode." },
+    uk: { r_renames: "Перейменовані плагіни", rnReady: "Старі папки, які можна прибрати: {n}", rnWaiting: "Очікування, поки {names} скопіює налаштування", rnItemReady: "{folder}: старий {name} (його замінює новий {name})", rnItemWait: "{folder}: старий {name}, лишається, доки новий {name} не скопіює налаштування", aRenames: "Прибрати старі папки плагінів", rnConfirmTitle: "Прибрати старі папки плагінів?", rnConfirm: "Їх буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а їхні налаштування лишаються на місці. Потім перезапустіть Gaming Mode.", rnMove: "Перенести", rnCancel: "Скасувати",
+        r_metadata: "Core Metadata", mdInstalled: "Виведено з ужитку, досі встановлено", mdItem: "{folder}: виведений з ужитку плагін", mdWhy: "Core Metadata виведено з ужитку, і ніщо його не замінює.", aMetadata: "Прибрати Core Metadata", mdConfirmTitle: "Прибрати Core Metadata?", mdConfirm: "Його буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а налаштування лишаються. Потім перезапустіть Gaming Mode." },
+    ru: { r_renames: "Переименованные плагины", rnReady: "Старые папки, которые можно убрать: {n}", rnWaiting: "Ожидание, пока {names} скопирует настройки", rnItemReady: "{folder}: старый {name} (его заменяет новый {name})", rnItemWait: "{folder}: старый {name}, остаётся, пока новый {name} не скопирует настройки", aRenames: "Убрать старые папки плагинов", rnConfirmTitle: "Убрать старые папки плагинов?", rnConfirm: "Они будут перемещены в homebrew\\plugins-removed. Ничего не удаляется, а их настройки остаются на месте. Затем перезапустите Gaming Mode.", rnMove: "Переместить", rnCancel: "Отмена",
+        r_metadata: "Core Metadata", mdInstalled: "Выведен из обращения, ещё установлен", mdItem: "{folder}: выведенный из обращения плагин", mdWhy: "Core Metadata выведен из обращения, и ничто его не заменяет.", aMetadata: "Убрать Core Metadata", mdConfirmTitle: "Убрать Core Metadata?", mdConfirm: "Он будет перемещён в homebrew\\plugins-removed. Ничего не удаляется, а настройки остаются. Затем перезапустите Gaming Mode." },
+    zh: { r_renames: "已改名的插件", rnReady: "可移走的旧文件夹：{n}", rnWaiting: "正在等待 {names} 复制其设置", rnItemReady: "{folder}：旧的 {name}（已由新的 {name} 取代）", rnItemWait: "{folder}：旧的 {name}，在新的 {name} 复制完设置之前保留", aRenames: "移走旧的插件文件夹", rnConfirmTitle: "移走旧的插件文件夹？", rnConfirm: "它们将移到 homebrew\\plugins-removed。不会删除任何内容，它们的设置保留在原处。之后请重启 Gaming Mode。", rnMove: "移动", rnCancel: "取消",
+        r_metadata: "Core Metadata", mdInstalled: "已停用，仍已安装", mdItem: "{folder}：已停用的插件", mdWhy: "Core Metadata 已停用，没有替代插件。", aMetadata: "移走 Core Metadata", mdConfirmTitle: "移走 Core Metadata？", mdConfirm: "它将移到 homebrew\\plugins-removed。不会删除任何内容，其设置会保留。之后请重启 Gaming Mode。" },
+    ja: { r_renames: "名前が変わったプラグイン", rnReady: "片付けられる古いフォルダー: {n}", rnWaiting: "{names} が設定をコピーし終えるのを待っています", rnItemReady: "{folder}: 古い {name}（新しい {name} が置き換えます）", rnItemWait: "{folder}: 古い {name}。新しい {name} が設定をコピーし終えるまで残します", aRenames: "古いプラグインフォルダーを片付ける", rnConfirmTitle: "古いプラグインフォルダーを片付けますか？", rnConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、設定はそのまま残ります。その後 Gaming Mode を再起動してください。", rnMove: "移動", rnCancel: "キャンセル",
+        r_metadata: "Core Metadata", mdInstalled: "提供終了、まだインストールされています", mdItem: "{folder}: 提供終了したプラグイン", mdWhy: "Core Metadata は提供を終了し、代わりはありません。", aMetadata: "Core Metadata を片付ける", mdConfirmTitle: "Core Metadata を片付けますか？", mdConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、設定は残ります。その後 Gaming Mode を再起動してください。" },
+    ko: { r_renames: "이름이 바뀐 플러그인", rnReady: "치울 수 있는 이전 폴더: {n}개", rnWaiting: "{names}이(가) 설정을 복사하기를 기다리는 중", rnItemReady: "{folder}: 이전 {name} (새 {name}이(가) 대체)", rnItemWait: "{folder}: 이전 {name}, 새 {name}이(가) 설정을 복사할 때까지 유지", aRenames: "이전 플러그인 폴더 치우기", rnConfirmTitle: "이전 플러그인 폴더를 치울까요?", rnConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 설정은 그대로 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", rnMove: "옮기기", rnCancel: "취소",
+        r_metadata: "Core Metadata", mdInstalled: "지원 종료, 아직 설치됨", mdItem: "{folder}: 지원이 종료된 플러그인", mdWhy: "Core Metadata는 지원이 종료되었고 대체하는 플러그인이 없습니다.", aMetadata: "Core Metadata 치우기", mdConfirmTitle: "Core Metadata를 치울까요?", mdConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 설정은 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요." },
+    hi: { r_renames: "नाम बदले प्लगइन", rnReady: "हटाकर रखने लायक पुराने फ़ोल्डर: {n}", rnWaiting: "{names} के अपनी सेटिंग्स कॉपी करने का इंतज़ार", rnItemReady: "{folder}: पुराना {name} (नया {name} इसकी जगह लेता है)", rnItemWait: "{folder}: पुराना {name}, जब तक नया {name} सेटिंग्स कॉपी नहीं कर लेता, तब तक रखा गया", aRenames: "पुराने प्लगइन फ़ोल्डर हटाकर रखें", rnConfirmTitle: "पुराने प्लगइन फ़ोल्डर हटाकर रखें?", rnConfirm: "ये homebrew\\plugins-removed में चले जाते हैं। कुछ भी मिटाया नहीं जाता, और इनकी सेटिंग्स वहीं रहती हैं। इसके बाद Gaming Mode फिर से शुरू करें।", rnMove: "ले जाएँ", rnCancel: "रद्द करें",
+        r_metadata: "Core Metadata", mdInstalled: "बंद किया गया, अभी भी इंस्टॉल है", mdItem: "{folder}: बंद किया गया प्लगइन", mdWhy: "Core Metadata बंद कर दिया गया है और इसकी जगह कोई नहीं लेता।", aMetadata: "Core Metadata हटाकर रखें", mdConfirmTitle: "Core Metadata हटाकर रखें?", mdConfirm: "यह homebrew\\plugins-removed में चला जाता है। कुछ भी मिटाया नहीं जाता, और इसकी सेटिंग्स बनी रहती हैं। इसके बाद Gaming Mode फिर से शुरू करें।" },
+};
+for (const [language, table] of Object.entries(retireCopy))
+    Object.assign(copy$8[language] ?? {}, table);
 function healthCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const table = copy$8[language === "ua" ? "uk" : language] ?? en$6;
@@ -68464,7 +69031,7 @@ function formatTime(value, locale, hour) {
 }
 const titles = {
     "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-    "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "armory-tidy": "r_armory", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
+    "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
     // Console guards (ConsoleGuards.cs).
     display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
     "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -68640,6 +69207,21 @@ function rowValue(row, text, locale, now) {
             if (Array.isArray(data.keptUntilMigrated) && data.keptUntilMigrated.length)
                 details.push(text.arWait);
             return { value: row.state === "old-plugin" ? text.arOld : text.arLeft, details };
+        }
+        case "fork-renames": {
+            // 3.4.2: a renamed fork's old folders; each waits for the new one's migration before it can go.
+            const items = renameItems(data);
+            for (const item of items)
+                details.push(fill$4(item.ready ? text.rnItemReady : text.rnItemWait, { folder: item.folder, name: item.name }));
+            const ready = items.filter(item => item.ready).length;
+            const waiting = Array.from(new Set(items.filter(item => !item.ready).map(item => item.name)));
+            return { value: ready > 0 ? fill$4(text.rnReady, { n: ready }) : fill$4(text.rnWaiting, { names: waiting.join(", ") }), details };
+        }
+        case "metadata-retire": {
+            details.push(text.mdWhy);
+            for (const line of metadataItems(data, text))
+                details.push(line);
+            return { value: text.mdInstalled, details };
         }
         case "plugin-tidy": {
             for (const line of tidyItems(data, text, locale))
@@ -69051,6 +69633,16 @@ function armoryItems(data, text) {
         return folder && kind ? fill$4(text[kind], { folder }) : "";
     }).filter(Boolean);
 }
+// 3.4.2: a renamed fork's old folders (agent PluginRetirement.cs): folder, the fork's name, ready once migrated.
+function renameItems(data) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 12).map(item => ({ folder: clean$2(item?.folder, 60), name: clean$2(item?.name, 40), ready: item?.ready === true }))
+        .filter(item => item.folder && item.name);
+}
+function metadataItems(data, text) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 8).map(item => clean$2(item?.folder, 60)).filter(Boolean).map(folder => fill$4(text.mdItem, { folder }));
+}
 // Mark IV: "Witcher 3 · GOG", one line per store shortcut (at most 12 shown; the count says how many in all).
 const storeNames = { epic: "Epic Games", gog: "GOG", amazon: "Amazon Games", xbox: "Xbox" };
 function storeShortcutItems(data) {
@@ -69091,6 +69683,18 @@ function rowActions(row, text, locale = "en") {
         const items = armoryItems(data, text);
         if (typeof data.fix === "string" && /^armory-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
             actions.push({ id: data.fix, label: text.aArmory, fix: true, confirm: { title: text.arConfirmTitle, text: text.arConfirm, items, ok: text.arMove, cancel: text.arCancel } });
+        return actions;
+    }
+    if (row.id === "fork-renames") {
+        const items = renameItems(data).filter(item => item.ready).map(item => fill$4(text.rnItemReady, { folder: item.folder, name: item.name }));
+        if (typeof data.fix === "string" && /^fork-renames-[0-9a-f]{8}$/.test(data.fix) && items.length)
+            actions.push({ id: data.fix, label: text.aRenames, fix: true, confirm: { title: text.rnConfirmTitle, text: text.rnConfirm, items, ok: text.rnMove, cancel: text.rnCancel } });
+        return actions;
+    }
+    if (row.id === "metadata-retire") {
+        const items = metadataItems(data, text);
+        if (typeof data.fix === "string" && /^metadata-retire-[0-9a-f]{8}$/.test(data.fix) && items.length)
+            actions.push({ id: data.fix, label: text.aMetadata, fix: true, confirm: { title: text.mdConfirmTitle, text: text.mdConfirm, items, ok: text.rnMove, cancel: text.rnCancel } });
         return actions;
     }
     if (row.id === "plugin-tidy") {
@@ -69649,7 +70253,8 @@ function HealthSection({ locale }) {
             }
             // 3.3.18: moving stale plugin folders sends the plugins Decky has loaded; the agent leaves their folders alone.
             // Mark IV: the same for putting the old Playhub Artworks away beside Armory.
-            const tidy = /^(plugins|armory)-tidy-[0-9a-f]{8}$/.test(action.id);
+            // 3.4.2: and for a renamed fork's old folders and the retired Playhub Metadata.
+            const tidy = /^(?:(plugins|armory)-tidy-|fork-renames-|metadata-retire-)[0-9a-f]{8}$/.test(action.id);
             const value = tidy ? await call("core_health_action", action.id, deckyLoadedPlugins())
                 : await call("core_health_action", action.id);
             if (value?.health && Array.isArray(value.health.rows))
@@ -69870,8 +70475,8 @@ function partyMessage(answer, locale) {
         return answer.reason === "alreadyOpen" ? text.alreadyOpen : "";
     return { notInstalled: text.notInstalled, protectedGame: text.protectedGame, inputRefused: text.inputRefused, uriFailed: text.uriFailed }[answer.reason ?? ""] ?? text.inputRefused;
 }
-// Eternal-Assemble keeps upstream's Decky name "Discord" (Source/Shared/ProtectedPluginForks.json).
-const DISCORD_PLUGIN_NAMES = ["Discord"];
+// Eternal-Assemble: "Assemble" from its own releases (3.4.2), upstream's Decky name "Discord" before (Source/Shared/ProtectedPluginForks.json).
+const DISCORD_PLUGIN_NAMES = ["Assemble", "Discord"];
 function discordInstalled(inventory) {
     const names = [...(Array.isArray(inventory?.plugins) ? inventory.plugins : []), ...(Array.isArray(inventory?.installedPlugins) ? inventory.installedPlugins : [])]
         .map((plugin) => String(typeof plugin === "string" ? plugin : plugin?.name ?? "").toLowerCase());
@@ -73479,7 +74084,8 @@ var index = definePlugin(() => {
     });
     // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
     const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
-    // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx).
+    // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx); 3.4.2: the same
+    // hook offers the tour once after Core updated itself (coreUpdatePrompt.ts).
     const stopUiTourRecovery = installOptionalHook("UI Tour recovery", () => installUiTourRecovery(() => currentLocale));
     // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
     const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
