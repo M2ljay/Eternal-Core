@@ -9,7 +9,7 @@ import { mainPath } from "./coreConfiguratorReturn";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
 import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID } from "./coreHomeTabs";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
-import { runTour, tabModelFromProps, tabListFromProps, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
+import { runTour, tabModelFromProps, tabListFromProps, fiberPropsChain, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
 // - UiTourRow: Quick Access > Core > System > Run UI Tour.
@@ -95,16 +95,9 @@ function first(list: string[], within?: any[]): any {
   }
   return undefined;
 }
-// The props of an element's React fiber and its ancestors (nearest first): where Steam's tabbed page keeps its tabs.
-function fiberChain(element: any, limit = 40): any[] {
-  const out: any[] = [];
-  try {
-    const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
-    let fiber = key ? element[key] : undefined;
-    for (let depth = 0; fiber && depth < limit; depth++, fiber = fiber.return) if (fiber.memoizedProps && typeof fiber.memoizedProps === "object") out.push(fiber.memoizedProps);
-  } catch { /* Not React's. */ }
-  return out;
-}
+// The props of an element's React fiber and its ancestors (nearest first), from React's current tree: where Steam's
+// tabbed page keeps its tabs (fiberPropsChain; the plain walk read every other commit's props, 3.3.18 TV).
+const fiberChain = (element: any, limit = 40): any[] => fiberPropsChain(element, limit);
 // A tab row's model, never its elements: Home's from Core Home (Steam's setActiveTab); the Library's and a game page's
 // from their tabbed page's props (onShowTab); Quick Access's tab ids from its rail, opened through Steam's MenuStore.
 function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | undefined {

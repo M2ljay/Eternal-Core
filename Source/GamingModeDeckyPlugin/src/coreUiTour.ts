@@ -109,6 +109,47 @@ export function tabListFromProps(chain: any[]): TourTab[] {
   }
   return [];
 }
+
+// React keeps two fibers per element (the current one and its alternate) and swaps them on every commit, but a DOM
+// node's `__reactFiber$` key keeps pointing at the fiber that created it. Walking `.return` from there reads the props
+// of every other commit: after one tab switch the tab row's tabbed page still says the old tab is active, after the next
+// it is current again. That is why the 3.3.18 TV run failed every second Library tab (Installed, PlayStation, Sega,
+// Retro) on "page not reached". The current path is found from the top instead: the fiber root's `current` HostRoot,
+// then down through the children, at each level the child that is the node's ancestor or that ancestor's alternate.
+// Undefined when the fiber is not attached to a root (the caller then keeps the plain walk).
+export function currentFiberPath(fiber: any, limit = 4000): any[] | undefined {
+  const up: any[] = [];
+  try {
+    for (let node = fiber; node && up.length < limit; node = node.return) up.push(node);
+    const top = up[up.length - 1];
+    let node = top?.stateNode?.current;
+    if (!node || (node !== top && node !== top.alternate)) return undefined;
+    const path = [node];
+    for (let i = up.length - 2; i >= 0; i--) {
+      const want = up[i], twin = up[i].alternate;
+      let child = node.child, found: any, count = 0;
+      while (child && count++ < 5000) { if (child === want || (twin && child === twin)) { found = child; break; } child = child.sibling; }
+      if (!found) return undefined;
+      node = found;
+      path.push(node);
+    }
+    return path.reverse();
+  } catch { return undefined; }
+}
+// The props of an element's React fiber and its ancestors (nearest first), from the current tree (currentFiberPath),
+// else from the plain walk up.
+export function fiberPropsChain(element: any, limit = 40): any[] {
+  const out: any[] = [];
+  try {
+    const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+    const fiber = key ? element[key] : undefined;
+    const path = currentFiberPath(fiber);
+    if (path) { for (const node of path) { if (out.length >= limit) break; if (node.memoizedProps && typeof node.memoizedProps === "object") out.push(node.memoizedProps); } return out; }
+    let node = fiber;
+    for (let depth = 0; node && depth < limit; depth++, node = node.return) if (node.memoizedProps && typeof node.memoizedProps === "object") out.push(node.memoizedProps);
+  } catch { /* Not React's. */ }
+  return out;
+}
 export function tabModelFromProps(chain: any[]): TourTabModel | undefined {
   for (const props of chain.slice(0, 60)) {
     if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length) continue;
@@ -488,8 +529,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       if (deps.cancelled()) return;
       if (tab.missing || tab.id === undefined) { await missing(tab.key, tab.title, "tab not found on screen"); continue; }
       const id = tab.id;
-      // The model is read again at the moment of the switch (Steam hands its tabbed page new props on each render).
-      await runStep({ key: tab.key, title: tab.title, settle, enter: () => switchTab(deps.dom.tabModel(scope), id),
+      // The model is read again at the moment of the switch and at every check (Steam hands its tabbed page new props on
+      // each render); a switch Steam dropped is made once more after TAB_RETRY_MS.
+      await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, enter: () => switchTab(deps.dom.tabModel(scope), id),
         expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id } });
     }
   };
@@ -641,10 +683,14 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
   safe(() => deps.steam.closeMenus(), undefined);
 }
 
+// A tab switch not seen by the tab model after this long is made once more.
+export const TAB_RETRY_MS = 2000;
 // Switches a tab row through its own model (what Steam's tab row calls when a tab is chosen). Never touches an element.
+// A tab already active is left as it is (no second call into Steam's setter).
 export function switchTab(model: TourTabModel | undefined, id: string): GuardVerdict {
   if (!model) return { ok: false, reason: "tab row not found" };
   if (!model.tabs.some(tab => tab.id === id)) return { ok: false, reason: "tab no longer there" };
+  try { if (String(model.active()) === id) return { ok: true }; } catch { /* Switch below. */ }
   try { model.show(id); return { ok: true }; } catch (error) { return { ok: false, reason: `tab not switched: ${String((error as any)?.message ?? error).slice(0, 60)}` }; }
 }
 

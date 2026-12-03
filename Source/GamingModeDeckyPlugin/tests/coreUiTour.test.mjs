@@ -88,7 +88,115 @@ test("tab models: Steam's tabbed page props (onShowTab / setActiveTab), switched
   assert.equal(tour.tabModelFromProps([{ tabs: [{ key: 0, title: "Notifications" }] }]), undefined);
   assert.deepEqual(JSON.parse(JSON.stringify(tour.tabListFromProps([{ tabs: [{ key: 0, title: "Notifications" }, { tab: 999, title: "Decky" }] }]))), [{ id: "0", title: "Notifications" }, { id: "999", title: "Decky" }]);
   // A setter that throws is a Failed page, not a stopped tour.
-  assert.match(tour.switchTab({ tabs: [{ id: "a", title: "A" }], active: () => "a", show: () => { throw new Error("gone"); } }, "a").reason, /not switched: gone/);
+  assert.match(tour.switchTab({ tabs: [{ id: "a", title: "A" }], active: () => "b", show: () => { throw new Error("gone"); } }, "a").reason, /not switched: gone/);
+});
+
+// ---- A fake React: two fibers per element, swapped on every commit, as React does ----
+// The DOM element keeps pointing at the fiber that created it (React never updates `__reactFiber$` on an update), so
+// after a commit it may hold the alternate, whose props are one commit old.
+function fakeReact(tabs, active) {
+  const pair = props => { const a = { memoizedProps: props }, b = { memoizedProps: props }; a.alternate = b; b.alternate = a; return a; };
+  const root = { current: null };
+  const hostRoot = pair({}), page = pair(null), row = pair({ className: "row" });
+  let commits = 0;
+  const pageProps = activeTab => ({ tabs, activeTab, onShowTab: id => { if (id !== current.page.memoizedProps.activeTab) commit(id); } });
+  const current = { hostRoot, page, row };
+  const link = (r, p, h) => { r.child = p; p.return = r; p.child = h; h.return = p; r.stateNode = root; root.current = r; };
+  page.memoizedProps = page.alternate.memoizedProps = pageProps(active);
+  link(hostRoot, page, row);
+  hostRoot.alternate.stateNode = root;
+  // A commit: the alternates become current with the new props; the old fibers keep their old props and pointers.
+  function commit(activeTab) {
+    commits++;
+    const next = { hostRoot: current.hostRoot.alternate, page: current.page.alternate, row: current.row.alternate };
+    next.page.memoizedProps = pageProps(activeTab);
+    next.row.memoizedProps = current.row.memoizedProps;
+    link(next.hostRoot, next.page, next.row);
+    Object.assign(current, next);
+  }
+  const element = { "__reactFiber$test": row };
+  const naiveChain = () => { const out = []; for (let f = element["__reactFiber$test"]; f; f = f.return) if (f.memoizedProps) out.push(f.memoizedProps); return out; };
+  return { element, naiveChain, active: () => current.page.memoizedProps.activeTab, commits: () => commits };
+}
+
+test("3.3.18 TV: every second tab read stale from the DOM node's fiber; the current tree reads it fresh", () => {
+  const tabs = ["AllGames", "Installed", "VR", "PlayStation", "Nintendo", "Sega"].map(id => ({ id, title: id }));
+  // The cause: walking `.return` from the element's own fiber reads the alternate after every other commit.
+  const stale = fakeReact(tabs, "AllGames");
+  const seen = [];
+  for (const id of tabs.slice(1).map(tab => tab.id)) {
+    tour.tabModelFromProps(stale.naiveChain()).show(id);
+    seen.push(tour.tabModelFromProps(stale.naiveChain()).active() === id);
+  }
+  assert.deepEqual(seen, [false, true, false, true, false], "Installed, PlayStation, Sega never seen as active");
+  // The fix: the props of the current tree, read from the fiber root down.
+  const fresh = fakeReact(tabs, "AllGames");
+  for (const id of tabs.slice(1).map(tab => tab.id)) {
+    const model = tour.tabModelFromProps(tour.fiberPropsChain(fresh.element));
+    assert.equal(tour.switchTab(model, id).ok, true);
+    assert.equal(tour.tabModelFromProps(tour.fiberPropsChain(fresh.element)).active(), id, id);
+    assert.equal(fresh.active(), id);
+  }
+  // Nearest first, as the plain walk.
+  const chain = tour.fiberPropsChain(fresh.element);
+  assert.equal(chain[0].className, "row");
+  assert.ok(Array.isArray(chain[1].tabs));
+  // Not attached to a root, or not React's: the plain walk, or nothing.
+  const loose = { memoizedProps: { a: 1 }, return: { memoizedProps: { b: 2 } } };
+  assert.deepEqual([...tour.fiberPropsChain({ "__reactFiber$x": loose }).map(props => Object.keys(props)[0])], ["a", "b"]);
+  assert.equal(tour.fiberPropsChain({}).length, 0);
+  assert.equal(tour.currentFiberPath(undefined), undefined);
+  // A tab already active is not switched again (no second call into Steam's setter).
+  const before = fresh.commits();
+  let calls = 0;
+  assert.equal(tour.switchTab({ tabs, active: () => "Sega", show: () => { calls++; } }, "Sega").ok, true);
+  assert.deepEqual([calls, fresh.commits()], [0, before]);
+});
+
+test("a whole run over the fake React: every Library and game tab is reached (was every second one)", async () => {
+  const library = ["All Games", "Installed", "VR", "PlayStation", "Nintendo", "Sega", "Xbox", "Retro", "Completed"].map(id => ({ id, title: id }));
+  const game = ["Activity", "Your Stuff", "Game Info", "Community", "Mods"].map(id => ({ id, title: id }));
+  const run = async read => {
+    const { deps, pages } = fakeSteam();
+    const trees = { library: fakeReact(library, "All Games"), game: fakeReact(game, "Activity") };
+    const original = deps.dom.tabModel;
+    deps.dom.tabModel = scope => (trees[scope] ? tour.tabModelFromProps(read(trees[scope])) : original(scope));
+    // A new game page starts on its first tab.
+    const navigate = deps.steam.navigate;
+    deps.steam.navigate = route => { navigate(route); if (route.startsWith("/library/app/")) trees.game = fakeReact(game, "Activity"); };
+    await tour.runTour(deps);
+    return pages.filter(page => /^(library|game-steam|game-rom)-/.test(page.key));
+  };
+  const before = await run(tree => tree.naiveChain());
+  assert.deepEqual(before.filter(page => page.failure).map(page => page.key),
+    ["library-installed", "library-playstation", "library-sega", "library-retro", "game-steam-your-stuff", "game-steam-community", "game-rom-your-stuff", "game-rom-community"]);
+  assert.ok(before.filter(page => page.failure).every(page => page.failure === "timeout: page not reached"));
+  const after = await run(tree => tour.fiberPropsChain(tree.element));
+  assert.equal(after.length, library.length + 2 * game.length);
+  assert.deepEqual(after.filter(page => page.failure || page.warning).map(page => page.key), []);
+});
+
+test("a tab switch Steam dropped is made once more, and the page says so", async () => {
+  const { deps, pages, events } = fakeSteam();
+  const original = deps.dom.tabModel;
+  let dropped = 0;
+  deps.dom.tabModel = scope => {
+    const model = original(scope);
+    if (scope !== "library" || !model) return model;
+    return { ...model, show: id => { if (id === "Installed" && dropped++ === 0) return; model.show(id); } };
+  };
+  await tour.runTour(deps);
+  const page = pages.find(item => item.key === "library-installed");
+  assert.deepEqual([page.failure, page.warning], [null, "tab switched a second time"]);
+  assert.equal(events.filter(e => e === "show library:Installed").length, 1);
+  // Only once: a switch that never takes is still Failed.
+  const never = fakeSteam();
+  const base = never.deps.dom.tabModel;
+  let tries = 0;
+  never.deps.dom.tabModel = scope => { const model = base(scope); return scope === "library" && model ? { ...model, show: id => { if (id === "Collections") { tries++; return; } model.show(id); } } : model; };
+  await tour.runTour(never.deps);
+  assert.equal(never.pages.find(item => item.key === "library-collections").failure, "timeout: page not reached");
+  assert.equal(tries, 2);
 });
 
 test("safety guard: action controls are never activated", () => {
@@ -344,7 +452,8 @@ test("a whole run: every group in order, tabs switched through their models, the
   assert.deepEqual(pages.map(page => page.index), keys.map((_, i) => i + 1));
   // A tab is switched through Steam's own setter, whatever its name ("Play Next" is a collection, not a button).
   assert.equal(pages.find(page => page.key === "library-play-next").failure, null);
-  assert.deepEqual(events.filter(e => e.startsWith("show home:")), ["show home:Favorites", "show home:Achievements", "show home:Club"]);
+  // Favorites is already the active tab: not switched again.
+  assert.deepEqual(events.filter(e => e.startsWith("show home:")), ["show home:Achievements", "show home:Club"]);
   assert.ok(!events.some(e => e.startsWith("click")), "nothing is ever clicked");
   // Each step is recorded with the backend before it runs, numbered like its page.
   for (let i = 0; i < events.length; i++) if (events[i].startsWith("page ")) {
