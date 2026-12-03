@@ -67,7 +67,10 @@ function fixture(failing, runtime = {}) {
     // 3.3.15: gamepad navigation back after the trackpads (coreNavRestore.ts), part of the menu input hook.
     './coreNavRestore':{installNavRestore:()=>({pointerStarted:noop,restoreNavigation:noop,stop:noop})},
     // 3.3.15: the Settings update line and the toast filter.
-    './coreSteamSettingsGuard':{setCoreUpdateLine:noop},
+    './coreSteamSettingsGuard':{setCoreUpdateLine:noop,setSteamSettingsSelectorRewriter:noop},
+    // Eternal Core (DECKY-4.md): the pure modules' class-map selectors, set up at load.
+    './classSelectors':{checkedClassSelectors:()=>selector=>selector},
+    './onboardingAnchors':{setOnboardingSelectorRewriter:noop},
     './coreToastFilter':{installToastFilter:()=>noop},
     './coreGuides':{installGuidesWalkthrough:()=>noop,installWalkthroughMenu:()=>noop},
     './coreStoreTheme':{installStoreThemeSync:()=>noop},

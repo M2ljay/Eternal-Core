@@ -4,6 +4,9 @@ import { applyStarfieldDefault, createScreensaverControl } from "./coreScreensav
 // Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
 // screensaver list shows this id as its name; the old name is renamed in place.
 const MODE="Core Starfield",LEGACY="Playhub Circles";
+// The clock the screensaver copies. [data-core-clock] is the mark main.py's top-bar runtime puts on the clock it found,
+// on either Steam client (DECKY-4.md); the hashed class is stable Steam's clock and stays as the fallback.
+export const SCREENSAVER_CLOCK_SELECTOR='#header [data-decky-weather-clock], #header [data-playhub-clock-left], [data-core-clock], #header ._1HhLUvHH6BZLIOyOE80TVh';
 // Eternal Core: the Look section's "Use Core Starfield as screensaver" switch (coreScreensaverDefault.ts).
 let currentSettingsStore:any;
 export const coreScreensaverControl=createScreensaverControl(()=>currentSettingsStore);
@@ -58,7 +61,7 @@ export function installCirclesScreensaver(locale:()=>string){
    for(const doc of documents()){weather=(doc.defaultView as any)?.__deckyWeatherTopbarState;if(weather)break;}
             let header:any,clockText:string|undefined,dateText:string|undefined;
             for(const doc of documents()){
-                const clock=doc.querySelector<HTMLElement>('#header [data-decky-weather-clock], #header [data-playhub-clock-left], #header ._1HhLUvHH6BZLIOyOE80TVh');
+                const clock=doc.querySelector<HTMLElement>(SCREENSAVER_CLOCK_SELECTOR);
                 if(!clock)continue;
                 const style=doc.defaultView!.getComputedStyle(clock),rect=clock.getBoundingClientRect();
                 const copy=(element:Element|null|undefined,keys:string[])=>element?Object.fromEntries(keys.map(key=>[key,doc.defaultView!.getComputedStyle(element)[key as any]])):{};

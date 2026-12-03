@@ -46,6 +46,9 @@ const style = `
 .core-jarvis-ask .DialogButton,.core-jarvis-ask button{min-width:0!important;padding:8px 12px!important;font-size:12px!important}
 `;
 
+// Eternal Core (DECKY-4.md): [class*="Field"] through Steam's class map, for the ES-module client's hashed classes.
+const jarvisStyle = (): string => (DFL as any).coreClassSelectors?.(style) ?? style;
+
 function useJarvisState(): [JarvisState | null | undefined, () => void] {
   const [state, setState] = React.useState<JarvisState | null | undefined>(undefined);
   const load = React.useCallback(() => {
@@ -142,7 +145,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
     const tapLine = jarvisTapLine(state, locale);
     return (
       <Focusable className="core-jarvis tab" flow-children="column">
-        <style>{style}</style>
+        <style>{jarvisStyle()}</style>
         <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{statusLine(state, locale)}</div>
         <div className="core-jarvis-label">{text.placeholder}</div>
         <Focusable className="core-jarvis-ask" flow-children="row">
@@ -187,7 +190,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
 
   const body = (
     <Focusable className={`core-jarvis${full ? " full" : ""}`} flow-children="column">
-      <style>{style}</style>
+      <style>{jarvisStyle()}</style>
       <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{statusLine(state, locale)}</div>
       {listening && <div className="core-jarvis-live" role="status"><span className="core-jarvis-dot" />{text.listening}</div>}
       {(pending || live?.working) && <div className="core-jarvis-hint">{text.thinking}</div>}

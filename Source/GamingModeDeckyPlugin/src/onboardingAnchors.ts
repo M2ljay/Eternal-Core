@@ -235,7 +235,17 @@ export function visibleOnboardingContent(document: Document, selector: string, f
   }
   return right > left && bottom > top;
 }
-const onboardingSignals = '[id^="quickaccess_"], [data-playhub-onboarding-controls], [data-playhub-onboarding-content], [data-playhub-onboarding], [role="dialog"], [aria-modal="true"], video, [class*="Startup"], [class*="GuidedTour"]';
+export const ONBOARDING_SIGNALS = '[id^="quickaccess_"], [data-playhub-onboarding-controls], [data-playhub-onboarding-content], [data-playhub-onboarding], [role="dialog"], [aria-modal="true"], video, [class*="Startup"], [class*="GuidedTour"]';
+// Eternal Core: the two [class*=] signals match by readable class name, which only stable Steam has. index.tsx hands
+// in classSelectors.ts's checked rewriter (Steam's class map, through decky.ts's DFL) so they also match the ES-module
+// client's hashed classes. Without one, or if it fails, the signals stay as written (onboarding only waits longer).
+let onboardingSignals = ONBOARDING_SIGNALS;
+export function setOnboardingSelectorRewriter(rewrite?: ((selector: string) => string) | null) {
+  let next = ONBOARDING_SIGNALS;
+  try { const out = typeof rewrite === "function" ? rewrite(ONBOARDING_SIGNALS) : undefined; if (typeof out === "string" && out) next = out; } catch { next = ONBOARDING_SIGNALS; }
+  onboardingSignals = next;
+}
+export function onboardingSignalSelector(): string { return onboardingSignals; }
 export function isOnboardingMutationRelevant(record: MutationRecord): boolean {
   const target = record.target as Element;
   if (target.closest?.('[data-playhub-onboarding-overlay]')) return false;

@@ -123,7 +123,17 @@ export function hideSteamUpdaterRows(doc: Document, pages: string | undefined, r
 
 // The section after the one holding `row` when it is a picker: one dropdown-like control and no button. Undefined otherwise.
 export const SETTINGS_SECTION = ".DialogControlsSection";
-const DROPDOWN = "[role='combobox'], [role='listbox'], select, .DialogDropDown, [class*='DropDown']";
+export const DROPDOWN_SELECTOR = "[role='combobox'], [role='listbox'], select, .DialogDropDown, [class*='DropDown']";
+// Eternal Core: [class*='DropDown'] matches by readable class name (stable Steam only). index.tsx hands in
+// classSelectors.ts's checked rewriter so the ES-module client's hashed dropdown classes count too; the role and
+// global-class parts already hold on both clients. Without a rewriter, or if it fails, the selector stays as written.
+let DROPDOWN = DROPDOWN_SELECTOR;
+export function setSteamSettingsSelectorRewriter(rewrite?: ((selector: string) => string) | null) {
+  let next = DROPDOWN_SELECTOR;
+  try { const out = typeof rewrite === "function" ? rewrite(DROPDOWN_SELECTOR) : undefined; if (typeof out === "string" && out) next = out; } catch { next = DROPDOWN_SELECTOR; }
+  DROPDOWN = next;
+}
+export function steamSettingsDropdownSelector(): string { return DROPDOWN; }
 export function betaSectionAfter(row: Element): Element | undefined {
   let section: Element | null = null;
   try { section = row.closest(SETTINGS_SECTION); } catch { section = null; }
