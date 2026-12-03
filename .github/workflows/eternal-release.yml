@@ -150,6 +150,12 @@ jobs:
         working-directory: Source/CoreStreamMode.Tests
         run: dotnet run -c Release
 
+      # Mark IV safety net: the previous installer kept for Core Repair's one-step rollback (one version, SHA-256,
+      # the --rollback downgrade gate) and the data backup before a migration (no secrets or caches, two kept, restore).
+      - name: Safety net tests
+        working-directory: Source/SafetyNet.Tests
+        run: dotnet run -c Release
+
       # The agent's WPF and Windows code builds only here; fail fast before packaging.
       - name: Compile the Gaming Mode agent
         run: dotnet build Source/GamingModeAgent/GamingMode.csproj -c Release

@@ -14,11 +14,13 @@ public partial class MainWindow : Window
     private string _installDir = Installer.DefaultInstallDir;
     private readonly SetupSession _session = new();
     private readonly bool _automaticUpdate;
+    private readonly bool _rollback;
 
-    public MainWindow(SetupMode mode, bool automaticUpdate = false)
+    public MainWindow(SetupMode mode, bool automaticUpdate = false, bool rollback = false)
     {
         _mode = mode;
         _automaticUpdate = automaticUpdate && mode == SetupMode.Install;
+        _rollback = rollback && mode == SetupMode.Install;
         InitializeComponent();
 
         PathText.Text = _installDir;
@@ -197,7 +199,8 @@ public partial class MainWindow : Window
                     ChkDesktop.IsChecked == true,
                     ChkStartMenu.IsChecked == true,
                     Loc.Lang,
-                    PreserveExistingShortcuts: _automaticUpdate);
+                    PreserveExistingShortcuts: _automaticUpdate,
+                    Rollback: _rollback);
                 controller = await Installer.InstallAsync(options, progress);
             }
             else

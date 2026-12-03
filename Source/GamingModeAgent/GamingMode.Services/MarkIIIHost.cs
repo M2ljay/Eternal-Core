@@ -605,7 +605,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 
 	// "verify-steam" is internal (an update that happened by itself); the endpoint does not accept it.
 	private static readonly string[] Actions = { "restart-plugins", "reenable-access", "update-decky", "rollback-steam", "update-steam", "verify-steam", "continue", "switch-steam-channel" };
-	private static readonly string[] RequestableActions = { "restart-plugins", "reenable-access", "update-decky", "rollback-steam", "update-steam", "continue" };
+	private static readonly string[] RequestableActions = { "restart-plugins", "reenable-access", "update-decky", "rollback-steam", "update-steam", "rollback-core", "continue" };
 
 	private bool TryRunJob(string action, bool automatic = false)
 	{
@@ -1043,6 +1043,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 			if (!RequestableActions.Contains(action)) return Results.Json(new { ok = false, error = "unknown action" }, statusCode: 400);
 			// Core Repair's "Update Steam now" goes through the same gate and confirmations as the app's.
 			if (action == "update-steam") return await UpdateSteamNowAsync(context).ConfigureAwait(false);
+			// Mark IV safety net: "Go back to the previous Core" (MarkIIIHost.Rollback.cs), two presses, never a job.
+			if (action == "rollback-core") return RollbackCore(context);
 			return TryRunJob(action) ? Results.Json(new { ok = true, started = action }, statusCode: 202) : Results.Json(new { ok = false, busy = true }, statusCode: 409);
 		}));
 		app.MapGet("/core/repair/state", (Func<HttpContext, IResult>)(context => Local(context) ? Results.Json(RepairState()) : Results.StatusCode(403)));

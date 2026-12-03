@@ -33,6 +33,8 @@
     <Compile Include="../Shared/GamingModeInstallationPolicy.cs" Link="GamingModeInstallationPolicy.cs" />
     <Compile Include="../Shared/SteamStartupMovie.cs" Link="SteamStartupMovie.cs" />
     <Compile Include="../Shared/ShellIdentity.cs" Link="ShellIdentity.cs" />
+    <!-- Mark IV safety net: the previous installer kept for Core Repair's one-step rollback (docs/eternal/SAFETY-NET.md). -->
+    <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
     <Compile Include="../Playhub/Services/DeckyPluginService.cs" Link="BundledPlugins/DeckyPluginService.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="BundledPlugins/PluginForkProtection.cs" />
     <EmbeddedResource Include="../Shared/ProtectedPluginForks.json" LogicalName="Playhub.ProtectedPluginForks.json" />

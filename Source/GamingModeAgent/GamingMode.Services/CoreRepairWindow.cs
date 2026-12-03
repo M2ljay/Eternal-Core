@@ -55,6 +55,8 @@ internal static class CoreRepairWindow
 		private int _selected;
 		private bool _busy;
 		private int _steamConfirmations;
+		// Mark IV safety net: "Go back to the previous Core" needs a second press of A on the same row.
+		private int _coreConfirmations;
 		private ushort _lastButtons;
 		private long _nextRepeat;
 
@@ -88,6 +90,7 @@ internal static class CoreRepairWindow
 				new Item("update-decky", "repair.updateDecky"),
 				new Item("rollback-steam", "repair.rollbackSteam"),
 				new Item("update-steam", "repair.updateSteam"),
+				new Item("rollback-core", "repair.rollbackCore"),
 				new Item("continue", "repair.continue"),
 				new Item("close", "repair.close"),
 			})
@@ -132,6 +135,7 @@ internal static class CoreRepairWindow
 		private void Move(int delta)
 		{
 			if (_busy) return;
+			_coreConfirmations = 0;
 			_selected = (_selected + delta + _rows.Count) % _rows.Count;
 			Paint();
 		}
@@ -193,9 +197,19 @@ internal static class CoreRepairWindow
 				// "Update Steam now" passes the agent's Steam update gate: it may ask for one confirmation (Core
 				// cannot tell whether the new Steam works with Decky) or two (it knows it does not). Each is
 				// another press of A on the same row.
-				string confirm = item.Action == "update-steam" ? "&confirm=" + _steamConfirmations.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+				string confirm = item.Action switch
+				{
+					"update-steam" => "&confirm=" + _steamConfirmations.ToString(System.Globalization.CultureInfo.InvariantCulture),
+					"rollback-core" => "&confirm=" + _coreConfirmations.ToString(System.Globalization.CultureInfo.InvariantCulture),
+					_ => "",
+				};
 				using var start = await _http.PostAsync($"{_baseUrl}/core/repair/run?action={Uri.EscapeDataString(item.Action)}{confirm}", null);
 				if (!start.IsSuccessStatusCode) { _status.Text = CoreText.Format(_language, "repair.failed", "HTTP " + (int)start.StatusCode); return; }
+				if (item.Action == "rollback-core")
+				{
+					if (await GoBackAsync(start)) Close();
+					return;
+				}
 				if (item.Action == "update-steam")
 				{
 					string? ask = null;
@@ -247,6 +261,44 @@ internal static class CoreRepairWindow
 				_status.Text = CoreText.Get(_language, "repair.agentDown");
 			}
 			finally { _busy = false; Paint(); }
+		}
+
+		// The agent's answer to "Go back to the previous Core" (MarkIIIHost.Rollback.cs): ask once more, say none is kept or
+		// the copy is damaged, or close once the setup runs (it replaces this program's files, so the window must be gone).
+		private async Task<bool> GoBackAsync(HttpResponseMessage start)
+		{
+			string? confirm = null, reason = null, version = null;
+			bool ok = false;
+			try
+			{
+				using JsonDocument answer = JsonDocument.Parse(await start.Content.ReadAsStringAsync());
+				JsonElement root = answer.RootElement;
+				ok = root.TryGetProperty("ok", out JsonElement value) && value.ValueKind == JsonValueKind.True;
+				if (root.TryGetProperty("confirm", out JsonElement code) && code.ValueKind == JsonValueKind.String) confirm = code.GetString();
+				if (root.TryGetProperty("reason", out JsonElement why) && why.ValueKind == JsonValueKind.String) reason = why.GetString();
+				if (root.TryGetProperty("version", out JsonElement kept) && kept.ValueKind == JsonValueKind.String) version = kept.GetString();
+			}
+			catch (JsonException) { }
+			if (confirm is not null)
+			{
+				_coreConfirmations = 1;
+				_status.Text = CoreText.Format(_language, "repair.confirmRollbackCore", version ?? "");
+				return false;
+			}
+			_coreConfirmations = 0;
+			if (ok)
+			{
+				_status.Text = CoreText.Format(_language, "repair.rollbackCoreStarted", version ?? "");
+				await Task.Delay(2500);
+				return true;
+			}
+			_status.Text = reason switch
+			{
+				"none" => CoreText.Get(_language, "repair.noRollbackCore"),
+				"damaged" => CoreText.Format(_language, "repair.rollbackCoreDamaged", version ?? ""),
+				_ => CoreText.Format(_language, "repair.failed", reason ?? "?"),
+			};
+			return false;
 		}
 
 		private async Task<JsonElement?> GetStateAsync()

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Windows;
+using Playhub.Shared;
 
 namespace PlayhubSetup;
 
@@ -19,6 +20,9 @@ public partial class App : Application
         var update = e.Args.Any(a =>
             a.Equals("--update", StringComparison.OrdinalIgnoreCase) ||
             a.Equals("/update", StringComparison.OrdinalIgnoreCase));
+        // Mark IV safety net (docs/eternal/SAFETY-NET.md): only Core Repair's "Go back" passes --rollback, which is what
+        // lets this setup install over a newer Core.
+        var rollback = CoreRollback.HasFlag(e.Args, CoreRollback.RollbackFlag);
 
         // Disinstallazione silenziosa (QuietUninstallString da "App installate").
         if (uninstall && silent)
@@ -27,7 +31,7 @@ public partial class App : Application
             return;
         }
 
-        var window = new MainWindow(uninstall ? SetupMode.Uninstall : SetupMode.Install, update);
+        var window = new MainWindow(uninstall ? SetupMode.Uninstall : SetupMode.Install, update, rollback);
         MainWindow = window;
         window.Show();
     }

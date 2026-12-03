@@ -17,7 +17,15 @@ public sealed record InstallOptions(
     bool DesktopShortcut,
     bool StartMenuShortcut,
     string Language,
-    bool PreserveExistingShortcuts = false);
+    bool PreserveExistingShortcuts = false,
+    // Mark IV safety net: launched by Core Repair's "Go back" with --rollback; the only way to install over a newer Core.
+    bool Rollback = false);
+
+// An older setup run over a newer Core without --rollback (docs/eternal/SAFETY-NET.md).
+public sealed class OlderVersionException(string installed) : Exception("Core " + installed + " is newer than this setup.")
+{
+    public string Installed { get; } = installed;
+}
 
 /// <summary>
 /// Installazione/disinstallazione per-utente. Le dipendenze macchina incluse
@@ -67,9 +75,19 @@ public static class Installer
     {
         return await Task.Run(() =>
         {
+            // Mark IV safety net (docs/eternal/SAFETY-NET.md): an older Core goes over a newer one only with --rollback,
+            // checked before anything is stopped or changed.
+            string? installed = ReadInstalledVersion();
+            if (Playhub.Shared.CoreRollback.Gate(installed, AppVersion, options.Rollback) == Playhub.Shared.CoreSetupGate.RefuseOlder)
+                throw new OlderVersionException(installed ?? "");
             progress.Report((0.02, Loc.T("Preparing")));
             StopRunningPlayhub();
             Directory.CreateDirectory(options.InstallDir);
+            // The installed unins-playhub.exe is the previous version's whole setup: kept for one-step rollback before the
+            // payload (and, at the end, this setup's own copy) replaces it. Never during a rollback; a failure never stops
+            // the update.
+            if (Playhub.Shared.CoreRollback.ShouldKeep(installed, AppVersion, options.Rollback))
+                KeepPreviousInstaller(installed!);
             using var storeMaintenance = StoreLibraryUpdate.Quiesce(options.InstallDir);
             bool agentStopped = StopRunningGamingModeForPayload(options.InstallDir);
             ExtractPayload(options.InstallDir, progress);
@@ -119,6 +137,32 @@ public static class Installer
             progress.Report((1.0, Loc.T("DoneTitle")));
             return controller;
         });
+    }
+
+    // The installed Core's version, as its last setup wrote it to Installed apps; null when there is none.
+    public static string? ReadInstalledVersion()
+    {
+        try { return Registry.CurrentUser.OpenSubKey(UninstallKey)?.GetValue("DisplayVersion") as string; }
+        catch (Exception error) when (error is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return null; }
+    }
+
+    private static void KeepPreviousInstaller(string installedVersion)
+    {
+        try
+        {
+            string uninstaller = Path.Combine(ReadInstallDir(), UninstallerName);
+            if (!File.Exists(uninstaller)) return;
+            // The file's own version wins over the registry's when both are readable: it is what is being kept.
+            string version = Playhub.Shared.CoreRollback.LeadingVersion(FileVersionInfo.GetVersionInfo(uninstaller).ProductVersion) ?? installedVersion;
+            if (Playhub.Shared.CoreRollback.Compare(version, AppVersion) is not < 0) return;
+            string root = Playhub.Shared.CoreRollback.Root(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            var kept = Playhub.Shared.CoreRollback.Keep(root, uninstaller, version, DateTimeOffset.Now);
+            Debug.WriteLine(kept is null ? $"Rollback: Core {version} was not kept (not a Core setup, or too little room)." : $"Rollback: Core {kept.Version} kept ({kept.Sha256}).");
+        }
+        catch (Exception error)
+        {
+            Debug.WriteLine("Rollback: the previous installer could not be kept: " + error.Message);
+        }
     }
 
     private static void PreserveChainFreeOptIn()
@@ -709,6 +753,7 @@ public static class Installer
         return ex switch
         {
             GamingModeAgentUpdateException => Loc.T("GamingModeUpdateIncomplete"),
+            OlderVersionException => Loc.T("OlderVersion"),
             UnauthorizedAccessException => Loc.T("AccessDenied"),
             FileNotFoundException => Loc.T("PackageError"),
             IOException => Loc.T("FilesInUse"),
