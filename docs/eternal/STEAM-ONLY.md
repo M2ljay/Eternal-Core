@@ -159,8 +159,10 @@ Details: [CORE-HEALTH.md](CORE-HEALTH.md#store-shortcuts-mark-iv). Code: agent `
   owned-route and sidecar code still types the (now never produced) Epic launch witness.
 - **Xbox Game Bar** (Core Voice's party button, `WindowsXboxGameBar`, `LegacyXboxGameBarWatcher`, `xbox-gamebar.ps1`),
   controller and device branding (Xbox pads, the agent's logos), **anti-cheat lists** (Easy Anti-Cheat EOS and others),
-  **launcher guards** (Epic, EA, Ubisoft, Battle.net, GOG Galaxy, Amazon launcher pop-ups, updates and auto-close in the
-  console guards and game exit), the Home screen's not-a-game name list: they are about Windows, controllers or
+  **launcher guards** (Epic, EA, Ubisoft, Battle.net launcher pop-ups, updates and auto-close in the console guards and
+  game exit; since 3.4.1 auto-close covers only launchers a Steam game starts (EA app, Ubisoft Connect, Rockstar,
+  Battle.net, Epic), shows a switch only for an installed one and no longer lists GOG Galaxy or Amazon Games:
+  CONSOLE-GUARDS.md, "Store launchers after a game"), the Home screen's not-a-game name list: they are about Windows, controllers or
   protecting Steam games, not store integrations.
 - **`ShellIdentity`**, the Plugin Store and its catalogue (third-party Decky plugins; no catalogue entry was a Core store
   feature), the Steam Store theme (`coreStoreTheme.ts`, `store_theme.py`).

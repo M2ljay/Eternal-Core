@@ -986,6 +986,14 @@ and the "save a snapshot on page X" steps of a checklist.
 - At the end Core goes back to the page it started from (the route, Home's page and Decky's open plugin), shows the
   **results page** (counts per status, every page with its status chip and difference score, the folder; **Open folder**
   opens it in Explorer, **Close** or B closes) and a toast: "UI Tour finished: N changed, N failed".
+- The results page takes the width of Steam's dialog frame, never the screen's (3.4.1: on a 4K TV the rows and their
+  difference column ran past the frame to the screen's edge). Rows are `box-sizing: border-box` with `min-width: 0`;
+  a long title or failure is cut with an ellipsis. `tests/coreUiTour.test.mjs` pins the rules (no `vw` widths).
+- A tab's page is listed by what its tab shows, never by its id (3.4.1: the Library's first tab showed as
+  `#LibraryTab_AllGames`). Steam gives some tabs a localization token or an element instead of a label: a token is
+  shown as Steam's own label for it (`LocalizationManager.LocalizeString`), else as a readable name made from the token
+  ("All games"); an element gives its text; a tab with no title gets its id made readable. Page keys follow the title,
+  so that tab's key became `library-all-games` and it is New once in the first tour after the change.
 
 ### What it visits
 
