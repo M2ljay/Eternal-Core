@@ -22,6 +22,21 @@ public sealed record ProtectedPluginFork(
     IReadOnlyList<string> VersionMarkers)
 {
     public IEnumerable<string> Repositories => RepositoryAliases.Prepend(Repository);
+
+    // 3.4.2 (Mark IV, docs/eternal/PLUGIN-UPDATES.md): what Core installs from the fork's own releases. Folder: the
+    // release ZIP's single top folder ("eternal-collector"); PluginName: plugin.json's name in it ("The Collector");
+    // ReleaseAsset: the asset's stem ("Eternal-Collector" -> Eternal-Collector-1.2.0.zip and its .sha256). A folder named
+    // Folder, or a plugin named PluginName, is the fork whatever its version says (the version markers tell an old
+    // install from the upstream plugin; the new names are the fork's own). Empty: the fork has no release channel.
+    public string Folder { get; init; } = "";
+    public string PluginName { get; init; } = "";
+    public string ReleaseAsset { get; init; } = "";
+    // Folders the fork used before its rename ("romm-dock"). Once Folder is installed and the fork's own migration
+    // marker says done, Core Health offers to put them away (ForkRenameCleanup in the agent).
+    public IReadOnlyList<string> LegacyFolders { get; init; } = Array.Empty<string>();
+    public bool HasReleaseChannel => Folder.Length > 0 && PluginName.Length > 0 && ReleaseAsset.Length > 0;
+    // settings\<Folder>\.<Folder>-migration.json, written by the fork when its copy-only migration ran.
+    public string MigrationMarker => Folder.Length == 0 ? "" : "." + Folder + "-migration.json";
 }
 
 public sealed record ProtectedForkInstall(ProtectedPluginFork Fork, string Folder, string Name, string Version);
@@ -34,7 +49,12 @@ public static class PluginForkProtection
     private static readonly Regex GithubSlug = new(
         @"github\.com[/:](?<owner>[A-Za-z0-9_.-]{1,100})/(?<repo>[A-Za-z0-9_.-]{1,100}?)(?:\.git)?(?:[/#?].*)?$",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    private static readonly Regex AssetStem = new(@"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$", RegexOptions.CultureInvariant);
     private static readonly Lazy<IReadOnlyList<ProtectedPluginFork>> Bundled = new(LoadBundled);
+
+    private static bool SafeFolder(string folder) =>
+        folder.IndexOfAny(Path.GetInvalidFileNameChars().Append('/').Append('\\').Append(':').ToArray()) < 0 &&
+        folder is not ("." or "..") && folder.Trim() == folder && !folder.EndsWith('.');
 
     // A missing or malformed resource is a build error, never "no forks": the caller must not
     // silently fall back to offering upstream updates.
@@ -67,11 +87,21 @@ public static class PluginForkProtection
                 var fork = new ProtectedPluginFork(
                     Field(item, "id"), Field(item, "displayName"), Field(item, "repository"),
                     Strings(item, "repositoryAliases"), Strings(item, "supersedes"), Strings(item, "folders"),
-                    Strings(item, "pluginNames"), Strings(item, "versionMarkers"));
+                    Strings(item, "pluginNames"), Strings(item, "versionMarkers"))
+                {
+                    Folder = Field(item, "folder"), PluginName = Field(item, "pluginName"),
+                    ReleaseAsset = Field(item, "releaseAsset"), LegacyFolders = Strings(item, "legacyFolders"),
+                };
                 if (fork.Id.Length == 0 || !fork.Repositories.Concat(fork.Supersedes).All(Slug.IsMatch) ||
                     fork.Folders.Count + fork.PluginNames.Count == 0 ||
-                    fork.Folders.Any(folder => folder.IndexOfAny(Path.GetInvalidFileNameChars().Append('/').Append('\\').ToArray()) >= 0 ||
-                        folder is "." or ".."))
+                    fork.Folders.Concat(fork.LegacyFolders).Append(fork.Folder).Where(folder => folder.Length > 0).Any(folder => !SafeFolder(folder)) ||
+                    (fork.ReleaseAsset.Length > 0 && !AssetStem.IsMatch(fork.ReleaseAsset)) ||
+                    // A release channel needs all three, and its folder and name must be the fork's own.
+                    ((fork.Folder.Length > 0 || fork.PluginName.Length > 0 || fork.ReleaseAsset.Length > 0) && !fork.HasReleaseChannel) ||
+                    (fork.Folder.Length > 0 && !fork.Folders.Contains(fork.Folder, StringComparer.OrdinalIgnoreCase)) ||
+                    (fork.PluginName.Length > 0 && !fork.PluginNames.Contains(fork.PluginName, StringComparer.OrdinalIgnoreCase)) ||
+                    fork.LegacyFolders.Any(folder => folder.Equals(fork.Folder, StringComparison.OrdinalIgnoreCase) ||
+                        !fork.Folders.Contains(folder, StringComparer.OrdinalIgnoreCase)))
                     throw new InvalidDataException($"Invalid protected fork entry '{fork.Id}'.");
                 if (result.Any(existing => existing.Id.Equals(fork.Id, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidDataException($"Duplicate protected fork '{fork.Id}'.");
@@ -129,11 +159,15 @@ public static class PluginForkProtection
             foreach (var fork in forks)
             {
                 var byRepository = fork.Repositories.Any(declared.Contains);
+                // 3.4.2: the fork's own folder or plugin name (what its releases install) needs no version marker.
+                var byOwnName = (fork.Folder.Length > 0 && folderName.Equals(fork.Folder, StringComparison.OrdinalIgnoreCase)) ||
+                    (fork.PluginName.Length > 0 && name.Equals(fork.PluginName, StringComparison.OrdinalIgnoreCase) &&
+                        !fork.LegacyFolders.Contains(folderName, StringComparer.OrdinalIgnoreCase) && IsOwnNameOnly(fork, forks));
                 var byIdentity = (fork.Folders.Contains(folderName, StringComparer.OrdinalIgnoreCase) ||
                         name.Length > 0 && fork.PluginNames.Contains(name, StringComparer.OrdinalIgnoreCase)) &&
                     (fork.VersionMarkers.Count == 0 ||
                         fork.VersionMarkers.Any(marker => version.Contains(marker, StringComparison.OrdinalIgnoreCase)));
-                if (byRepository || byIdentity)
+                if (byRepository || byOwnName || byIdentity)
                     return new ProtectedForkInstall(fork, folder, name.Length > 0 ? name : folderName, version);
             }
         }
@@ -142,6 +176,15 @@ public static class PluginForkProtection
         }
         return null;
     }
+
+    // A plugin name is a fork's own only when no upstream plugin could carry it: it is not one of the names the
+    // fork's version markers guard (those are the upstream plugin's names too) and no other fork lists it.
+    private static bool IsOwnNameOnly(ProtectedPluginFork fork, IReadOnlyList<ProtectedPluginFork> forks) =>
+        !forks.Any(other => !ReferenceEquals(other, fork) && other.PluginNames.Contains(fork.PluginName, StringComparer.OrdinalIgnoreCase));
+
+    // The fork whose release channel installs into `folder` (its Folder), or null.
+    public static ProtectedPluginFork? ForReleaseFolder(string folder, IReadOnlyList<ProtectedPluginFork>? forks = null) =>
+        (forks ?? Forks).FirstOrDefault(fork => fork.HasReleaseChannel && fork.Folder.Equals(folder, StringComparison.OrdinalIgnoreCase));
 
     public static string RepositorySlug(string value)
     {

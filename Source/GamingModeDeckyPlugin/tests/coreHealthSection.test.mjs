@@ -238,3 +238,51 @@ test("Mark IV: the old Playhub Artworks beside Armory, put away only after a con
   const source = readFileSync(new URL("../src/HealthSection.tsx", import.meta.url), "utf8");
   assert.match(source, /\(plugins\|armory\)-tidy-/, "the move carries the plugins Decky has loaded, as for the plugin tidy");
 });
+
+test("3.4.2: a renamed plugin's old folder, put away only after its new folder has copied the settings, and after a confirmation", () => {
+  const items = [
+    { folder: "romm-dock", fork: "eternal-collector", name: "The Collector", oldName: "RomM-Dock", newFolder: "eternal-collector", migration: "done", ready: true },
+    { folder: "Discord", fork: "eternal-assemble", name: "Assemble", oldName: "Discord", newFolder: "eternal-assemble", migration: "missing", ready: false },
+  ];
+  const [line] = healthLines({ attention: 1, rows: [{ id: "fork-renames", level: "attention", state: "ready", data: { items, fix: "fork-renames-0a1b2c3d" } }] }, "en", now);
+  assert.equal(line.title, "Renamed plugins");
+  assert.equal(line.value, "Old folders to put away: 1");
+  assert.deepEqual([...line.details], ["romm-dock: the old The Collector (the new The Collector replaces it)", "Discord: the old Assemble, kept until the new Assemble has copied its settings"]);
+  const action = line.actions[0];
+  assert.equal(action.id, "fork-renames-0a1b2c3d");
+  assert.ok(action.fix && action.confirm, "always asks first");
+  assert.deepEqual([...action.confirm.items], ["romm-dock: the old The Collector (the new The Collector replaces it)"], "only the ready folder is listed to move");
+  assert.match(action.confirm.text, /plugins-removed/);
+  assert.match(action.confirm.text, /Nothing is deleted/);
+  const [waiting] = healthLines({ attention: 0, rows: [{ id: "fork-renames", level: "info", state: "waiting", data: { items: items.slice(1) } }] }, "en", now);
+  assert.equal(waiting.value, "Waiting for Assemble to copy their settings");
+  assert.equal(waiting.actions, undefined, "no button while it waits");
+  const [forged] = healthLines({ attention: 1, rows: [{ id: "fork-renames", level: "attention", state: "ready", data: { items, fix: "armory-tidy-0a1b2c3d" } }] }, "en", now);
+  assert.equal(forged.actions, undefined, "only a fork-renames id becomes the button");
+  for (const language of healthLanguages) {
+    const [translated] = healthLines({ attention: 1, rows: [{ id: "fork-renames", level: "attention", state: "ready", data: { items, fix: "fork-renames-0a1b2c3d" } }] }, language, now);
+    assert.ok(translated.title && !/^r_/.test(translated.title) && !/^rn/.test(translated.value) && translated.details.every(item => !/^rn/.test(item)), language);
+    assert.ok(translated.details[0].includes("romm-dock") && translated.details[0].includes("The Collector"), language);
+    assert.ok(translated.actions?.[0]?.confirm?.text.includes("plugins-removed"), language);
+    if (language !== "en") assert.notEqual(translated.actions[0].confirm.text, action.confirm.text, `${language} is translated`);
+  }
+});
+
+test("3.4.2: the retired Playhub Metadata shows as Core Metadata, put away only after a confirmation", () => {
+  const [line] = healthLines({ attention: 0, rows: [{ id: "metadata-retire", level: "info", state: "installed", data: { items: [{ kind: "plugin", folder: "Playhub-Metadata", name: "Playhub Metadata" }], fix: "metadata-retire-0a1b2c3d" } }] }, "en", now);
+  assert.equal(line.title, "Core Metadata");
+  assert.equal(line.value, "Retired, still installed");
+  assert.deepEqual([...line.details], ["Core Metadata is retired and nothing replaces it.", "Playhub-Metadata: the retired plugin"]);
+  assert.equal(line.actions[0].id, "metadata-retire-0a1b2c3d");
+  assert.equal(line.actions[0].label, "Put Core Metadata away");
+  assert.ok(line.actions[0].confirm.text.includes("plugins-removed"));
+  for (const language of healthLanguages) {
+    const [translated] = healthLines({ attention: 0, rows: [{ id: "metadata-retire", level: "info", state: "installed", data: { items: [{ kind: "plugin", folder: "Playhub-Metadata" }], fix: "metadata-retire-0a1b2c3d" } }] }, language, now);
+    assert.ok(!/^(md|a[A-Z])/.test(translated.value) && !/^md/.test(translated.actions[0].label) && translated.title === "Core Metadata", language);
+    assert.ok(!/playhub/i.test([translated.value, translated.actions[0].label, translated.actions[0].confirm.title, translated.actions[0].confirm.text].join(" ")), `${language}: no product name in the words`);
+  }
+  const source = readFileSync(new URL("../src/HealthSection.tsx", import.meta.url), "utf8");
+  assert.match(source, /fork-renames-\|metadata-retire-/, "both moves carry the plugins Decky has loaded");
+  const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
+  assert.match(main, /_RETIRE_ACTION = r"\(\?:fork-renames\|metadata-retire\)-\[0-9a-f\]\{8\}"/);
+});

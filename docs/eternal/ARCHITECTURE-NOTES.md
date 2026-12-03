@@ -371,9 +371,12 @@ no marker and keeps its updates). The marker file is ignored for this decision.
   Tests fail if a `supersedes` repository disappears from `catalog/plugins.json`.
 
 **No catalogue entries for the forks.** The catalogue validator (`RemotePluginCatalogService` `Validate`) requires a
-`github.com/<repo>/releases/...` ZIP for every external entry. Eternal-Collector publishes `romm-dock.zip` and
-`update.json` on a `release` branch, and the other forks have no releases, so the store cannot install them. Each fork
-updates itself; the store only shows it as installed.
+`github.com/<repo>/releases/...` ZIP for every external entry, and the store never installs a fork. From 3.4.2 Core
+updates each fork from its own GitHub releases instead (folder, plugin name and asset stem in the JSON; the fork's own
+new folder or name needs no version marker): [PLUGIN-UPDATES.md](PLUGIN-UPDATES.md). A renamed fork lists its new and
+old folders (`legacyFolders`) for one release, so the store touches neither, and Core Health offers to put the old one
+away once the fork's migration is done. 3.4.2 also hides LoZazaMastro's Playhub Artworks (Armory replaces it) and
+Playhub Metadata (retired) from both store front ends (`RetiredCatalogRepositories`, `RETIRED_REPOSITORIES`).
 
 Tests: `Source/Playhub.CatalogIdentity.Tests` (`ForkProtectionTests.cs`; the upstream identity contracts there run
 with an empty fork list), `Source/Playhub.BundledPlugin.Tests` (install guard), and

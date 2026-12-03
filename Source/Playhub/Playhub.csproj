@@ -51,6 +51,8 @@
     <Compile Include="../Shared/EditorialPhotoMigration.cs" Link="EditorialPhotoMigration.cs" />
     <Compile Include="../Shared/SplashLogoScale.cs" Link="SplashLogoScale.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />
+    <Compile Include="../Shared/PluginForkUpdates.cs" Link="PluginForkUpdates.cs" />
+    <Compile Include="../Shared/PluginForkInstaller.cs" Link="PluginForkInstaller.cs" />
     <Compile Include="../Shared/CoreAutomations.cs" Link="CoreAutomations.cs" />
     <Compile Include="../Shared/CoreSecretStore.cs" Link="CoreSecretStore.cs" />
     <Compile Include="../Shared/JarvisCore.cs" Link="JarvisCore.cs" />

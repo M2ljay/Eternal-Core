@@ -13,6 +13,13 @@ export interface ProtectedFork {
   folders: string[];
   pluginNames: string[];
   versionMarkers: string[];
+  // 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): the fork's own release channel. `folder` is the release ZIP's single top
+  // folder, `pluginName` the name in its plugin.json, `releaseAsset` the asset stem (Eternal-Mix -> Eternal-Mix-1.2.0.zip).
+  // Empty strings: no release channel. `legacyFolders`: folders the fork used before its rename.
+  folder: string;
+  pluginName: string;
+  releaseAsset: string;
+  legacyFolders: string[];
 }
 
 function strings(value: unknown): string[] {
@@ -31,6 +38,10 @@ export function parseProtectedForks(document: unknown): ProtectedFork[] {
     folders: strings(item?.folders),
     pluginNames: strings(item?.pluginNames),
     versionMarkers: strings(item?.versionMarkers),
+    folder: typeof item?.folder === "string" ? item.folder.trim() : "",
+    pluginName: typeof item?.pluginName === "string" ? item.pluginName.trim() : "",
+    releaseAsset: typeof item?.releaseAsset === "string" ? item.releaseAsset.trim() : "",
+    legacyFolders: strings(item?.legacyFolders),
   })).filter((fork) => fork.id && fork.repository);
 }
 
@@ -42,6 +53,10 @@ export function protectedForkFor(
 ): ProtectedFork | undefined {
   const name = normalizePluginIdentity(plugin.name);
   const version = plugin.version.toLocaleLowerCase("en-US");
+  // 3.4.2: the fork's own plugin name (what its releases install) needs no version marker, unless another fork lists it.
+  const own = forks.find((fork) => fork.pluginName && normalizePluginIdentity(fork.pluginName) === name &&
+    !forks.some((other) => other !== fork && other.pluginNames.some((candidate) => normalizePluginIdentity(candidate) === name)));
+  if (own) return own;
   return forks.find((fork) =>
     fork.pluginNames.some((candidate) => normalizePluginIdentity(candidate) === name) &&
     (!fork.versionMarkers.length || fork.versionMarkers.some((marker) => version.includes(marker.toLocaleLowerCase("en-US")))));
@@ -63,11 +78,22 @@ export function isShieldedByInstalledFork(
   });
 }
 
-/** Catalogue without the entries that an installed fork replaces; the fork itself stays as installed-only. */
+// 3.4.2 (Mark IV): LoZazaMastro's plugins Core no longer offers. Playhub Artworks is superseded by Armory (the user's
+// fork) and Playhub Metadata is retired; Core Health offers to put an installed copy away. Same list as the desktop
+// app's PluginCatalogService.RetiredCatalogRepositories.
+export const RETIRED_REPOSITORIES: readonly string[] = ["LoZazaMastro/Playhub-Artworks", "LoZazaMastro/Playhub-Metadata"];
+
+export function isRetiredPlugin(plugin: CatalogPlugin): boolean {
+  const repository = String(plugin.repository ?? "").toLocaleLowerCase("en-US");
+  return RETIRED_REPOSITORIES.some((value) => value.toLocaleLowerCase("en-US") === repository);
+}
+
+/** Catalogue without the entries that an installed fork replaces (the fork itself stays as installed-only), and
+ *  without the retired ones. */
 export function withoutShieldedPlugins(
   plugins: CatalogPlugin[],
   installed: InstalledPlugin[],
   forks: readonly ProtectedFork[] = PROTECTED_FORKS,
 ): CatalogPlugin[] {
-  return plugins.filter((plugin) => !isShieldedByInstalledFork(plugin, installed, forks));
+  return plugins.filter((plugin) => !isRetiredPlugin(plugin) && !isShieldedByInstalledFork(plugin, installed, forks));
 }

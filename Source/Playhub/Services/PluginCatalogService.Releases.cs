@@ -1,4 +1,5 @@
 using Playhub.Models;
+using Playhub.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -57,11 +58,36 @@ public sealed partial class PluginCatalogService
                     finally { concurrency.Release(); }
                 }).ToList();
                 requests.Add(RefreshDeckyReleasesAsync(plugins, concurrency, () => Interlocked.Exchange(ref changed, 1), cancellationToken));
+                requests.Add(RefreshForkReleasesAsync(plugins, () => Interlocked.Exchange(ref changed, 1), force, cancellationToken));
                 await Task.WhenAll(requests);
                 return changed != 0;
             }, cancellationToken);
         }
         finally { _releaseRefreshGate.Release(); }
+    }
+
+    // 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): the user's forks from their own releases, through the cache the agent
+    // shares (at most one request per fork every six hours; none while GitHub's rate limit is used up).
+    private static PluginForkUpdateChecker? _forkChecker;
+
+    private static async Task RefreshForkReleasesAsync(IReadOnlyList<DeckyPluginInfo> plugins, Action changed, bool force, CancellationToken cancellationToken)
+    {
+        var pluginsPath = plugins.Where(plugin => plugin.IsProtectedFork && plugin.IsInstalled && !string.IsNullOrWhiteSpace(plugin.InstalledFolder))
+            .Select(plugin => Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(plugin.InstalledFolder))).FirstOrDefault(path => !string.IsNullOrWhiteSpace(path));
+        var cachePath = ForkUpdateCachePath();
+        if (pluginsPath is null || cachePath is null) return;
+        try
+        {
+            var checker = _forkChecker ??= new PluginForkUpdateChecker(cachePath: cachePath);
+            var before = checker.Status(pluginsPath).Select(status => status.State + "|" + status.Release?.Version).ToList();
+            var after = (await checker.RefreshAsync(pluginsPath, force, cancellationToken: cancellationToken)).Select(status => status.State + "|" + status.Release?.Version).ToList();
+            if (!before.SequenceEqual(after)) changed();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            // Offline: the forks keep what was known.
+        }
     }
 
     private async Task RefreshDeckyReleasesAsync(IReadOnlyList<DeckyPluginInfo> plugins, SemaphoreSlim concurrency, Action changed, CancellationToken cancellationToken)

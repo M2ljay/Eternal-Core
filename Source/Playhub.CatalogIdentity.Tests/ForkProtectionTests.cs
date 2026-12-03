@@ -165,6 +165,43 @@ internal static class ForkProtectionTests
             Check(PluginForkProtection.Identify(Path.Combine(files.Installed, "missing")) is null, "A missing folder was treated as a fork.");
             return Task.CompletedTask;
         });
+
+        // 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): the fork's own release (from the cache the agent shares) is offered as
+        // an update of the fork; the upstream it replaces still never is.
+        await run("3.4.2: a fork's own newer release is offered from the shared cache; no release yet is said, never an error", async () =>
+        {
+            using var files = new ForkFixture();
+            files.Plugin("Awesome Mix", new { name = "Awesome Mix", version = "1.1.7" }, new { name = "awesome-mix", version = "1.1.7", repository = "https://github.com/M2ljay/Eternal-Mix" });
+            files.Plugin("romm-dock", new { name = "RomM-Dock", version = "0.33.0-win.17" }, new { name = "romm-dock", version = "0.33.0-win.17" });
+            var cache = Path.Combine(files.Installed, "..", "fork-cache.json");
+            var store = new ForkCheckCache();
+            store.Entries["eternal-mix"] = new ForkCheck(Mix, "available", "2026-12-04T00:00:00Z",
+                new ForkRelease("1.2.0", "v1.2.0", "Eternal-Mix-1.2.0.zip", $"https://github.com/{Mix}/releases/download/v1.2.0/Eternal-Mix-1.2.0.zip", 0,
+                    $"https://github.com/{Mix}/releases/download/v1.2.0/Eternal-Mix-1.2.0.zip.sha256", null, $"https://github.com/{Mix}/releases/tag/v1.2.0", "2026-12-04T00:00:00Z"), null, null);
+            store.Entries["eternal-collector"] = new ForkCheck(Collector, "no-release", "2026-12-04T00:00:00Z", null, null, "404");
+            PluginForkUpdates.SaveCache(cache, store);
+            PluginCatalogService.ForkUpdateCachePathOverride = cache;
+            try
+            {
+                var loaded = await files.Load(catalog, rommDock with { Version = "0.34.0" }, nowPlaying);
+                var mix = loaded.Single(p => p.IsInstalled && Path.GetFileName(p.InstalledFolder) == "Awesome Mix");
+                Check(mix.IsProtectedFork && mix.HasUpdate && mix.ForkUpdateState == "update" && mix.InstalledVersion == "1.1.7" && mix.Version == "1.2.0"
+                    && mix.Compatibility.Contains("1.2.0"), $"Awesome Mix's own release was not offered: {mix.ForkUpdateState} {mix.Version} {mix.Compatibility}");
+                var collector = loaded.Single(p => p.IsInstalled && Path.GetFileName(p.InstalledFolder) == "romm-dock");
+                Check(!collector.HasUpdate && collector.ForkUpdateState == "no-release" && collector.Compatibility.Contains("nessuna release"),
+                    $"The Collector without a release: {collector.ForkUpdateState} {collector.Compatibility}");
+                Check(!loaded.Any(p => p.RepositorySlug == rommDock.Repository), "The upstream RomM-Dock became installable beside the fork.");
+            }
+            finally { PluginCatalogService.ForkUpdateCachePathOverride = null; }
+        });
+
+        await run("3.4.2: Core's catalogue never offers LoZazaMastro's Playhub Artworks or Playhub Metadata", async () =>
+        {
+            using var files = new ForkFixture();
+            var loaded = await files.Load(catalog, Entry(catalog, "LoZazaMastro/Playhub-Artworks"), Entry(catalog, "LoZazaMastro/Playhub-Metadata"), nowPlaying);
+            Check(!loaded.Any(p => p.RepositorySlug is "LoZazaMastro/Playhub-Artworks" or "LoZazaMastro/Playhub-Metadata"), "A retired plugin is still offered.");
+            Check(loaded.Any(p => p.RepositorySlug == nowPlaying.Repository), "Another LoZazaMastro plugin was hidden too.");
+        });
     }
 
     private static DeckyPluginInfo ExpectProtected(IReadOnlyList<DeckyPluginInfo> loaded, string folder, string repository, string version)

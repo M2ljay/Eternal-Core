@@ -48,6 +48,24 @@ class PluginTidyRelayTests(unittest.TestCase):
         self.assertEqual(self.paths, ["/health/action?id=armory-tidy-0a1b2c3d&loaded=Playhub%20Artworks"])
         self.assertEqual(asyncio.run(self.plugin.core_health_action("armory-tidy-zz", [])), {})
 
+    # 3.4.2: a renamed fork's old folders and the retired Playhub Metadata go the same way.
+    def test_retire_actions_carry_them_too(self):
+        asyncio.run(self.plugin.core_health_action("fork-renames-0a1b2c3d", ["RomM-Dock"]))
+        asyncio.run(self.plugin.core_health_action("metadata-retire-0a1b2c3d", []))
+        self.assertEqual(self.paths, ["/health/action?id=fork-renames-0a1b2c3d&loaded=RomM-Dock", "/health/action?id=metadata-retire-0a1b2c3d"])
+        for bad in ("fork-renames-zz", "metadata-retire-0a1b2c3d&x=1", "fork-renames-0a1b2c3d0"):
+            self.assertEqual(asyncio.run(self.plugin.core_health_action(bad, [])), {}, bad)
+
+    # 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): the forks' update list and one fork's prepared download.
+    def test_plugin_update_relays(self):
+        asyncio.run(self.plugin.core_plugin_updates())
+        asyncio.run(self.plugin.core_plugin_updates(True))
+        asyncio.run(self.plugin.core_plugin_updates("yes"))
+        asyncio.run(self.plugin.core_plugin_update_prepare("eternal-mix"))
+        self.assertEqual(self.paths, ["/plugins/forks", "/plugins/forks?refresh=1", "/plugins/forks", "/plugins/forks/prepare?id=eternal-mix"])
+        for bad in ("../x", "eternal-mix&id=x", "Eternal-Mix", 5, None):
+            self.assertEqual(asyncio.run(self.plugin.core_plugin_update_prepare(bad)), {}, bad)
+
 
 if __name__ == "__main__":
     unittest.main()

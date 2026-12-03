@@ -272,9 +272,15 @@ jobs:
         working-directory: Source/Playhub.BundledPlugin.Tests
         run: dotnet run -c Release
 
+      # 3.4.2: Core updates the user's forks from their own releases (docs/eternal/PLUGIN-UPDATES.md): the release
+      # contract, the check against fake GitHub answers, the download checks and the transactional install.
+      - name: Plugin fork update tests
+        working-directory: Source/PluginForkUpdates.Tests
+        run: dotnet run -c Release
+
       - name: Big Picture plugin store tests (Decky plugin)
         working-directory: Source/GamingModeDeckyPlugin
-        run: node --test tests/pluginStoreForks.test.mjs tests/pluginStoreOperations.test.mjs tests/pluginStoreCatalog.test.mjs
+        run: node --test tests/pluginStoreForks.test.mjs tests/pluginStoreOperations.test.mjs tests/pluginStoreCatalog.test.mjs tests/forkUpdates.test.mjs
 
       # Upstream #22: Big Picture's Home/QAM must answer again after a non-Steam game exits.
       - name: Big Picture menu regression tests (Decky plugin)
@@ -289,7 +295,7 @@ jobs:
 
       - name: Mark III Big Picture plugin tests (heartbeat, Core Repair tile, optional startup, Health with the console guards, Voice and Stream mode sections, batches 1 and 2, Jarvis, Core UI phases 1 and 2, the 3.3.4 snapshot, 3.3.5 emulators, game exit and controls)
         working-directory: Source/GamingModeDeckyPlugin
-        run: node --test tests/coreHealth.test.mjs tests/optionalStartup.test.mjs tests/coreHealthSection.test.mjs tests/coreVoiceSection.test.mjs tests/coreStreamMode.test.mjs tests/steamModules.test.mjs tests/steamUpdateCard.test.mjs tests/consoleGuards.test.mjs tests/coreBatchOne.test.mjs tests/coreBatchTwo.test.mjs tests/coreJarvis.test.mjs tests/coreUi.test.mjs tests/coreUiPhase2.test.mjs tests/coreJarvisTab.test.mjs tests/coreUiSnapshot.test.mjs tests/coreEmulators.test.mjs tests/coreUiMatchers.test.mjs tests/qamTabVisibility.test.mjs tests/qamLayoutRuntime.test.mjs tests/coreConsoles.test.mjs tests/coreHome3310.test.mjs tests/core3311.test.mjs tests/coreUiTour.test.mjs tests/coreQamScroll.test.mjs tests/coreToastPosition.test.mjs tests/storeShortcutCleanup.test.mjs
+        run: node --test tests/coreHealth.test.mjs tests/optionalStartup.test.mjs tests/coreHealthSection.test.mjs tests/coreVoiceSection.test.mjs tests/coreStreamMode.test.mjs tests/steamModules.test.mjs tests/steamUpdateCard.test.mjs tests/consoleGuards.test.mjs tests/coreBatchOne.test.mjs tests/coreBatchTwo.test.mjs tests/coreJarvis.test.mjs tests/coreUi.test.mjs tests/coreUiPhase2.test.mjs tests/coreJarvisTab.test.mjs tests/coreUiSnapshot.test.mjs tests/coreEmulators.test.mjs tests/coreUiMatchers.test.mjs tests/qamTabVisibility.test.mjs tests/qamLayoutRuntime.test.mjs tests/coreConsoles.test.mjs tests/coreHome3310.test.mjs tests/core3311.test.mjs tests/coreUiTour.test.mjs tests/coreQamScroll.test.mjs tests/coreToastPosition.test.mjs tests/storeShortcutCleanup.test.mjs tests/coreHomeTabRow342.test.mjs
 
       # Core UI 3.3.3: the user's own Library icons (%APPDATA%\GamingMode\icons\map.json), read by the plugin backend.
       # 3.3.4: the Core UI snapshot (%APPDATA%\GamingMode\diagnostics\core-ui-snapshot.json) and the legacy CSS themes.

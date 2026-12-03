@@ -198,6 +198,8 @@ StoreShortcutCleanupTests.Run(Check);
 
 // ---------- Mark IV: Eternal-Gauntlet plugin failures and the old Playhub Artworks beside Armory (GauntletHealthTests.cs) ----------
 GauntletHealthTests.Run(Check);
+// 3.4.2: a renamed fork's old folders, the retired Playhub Metadata (PluginRetirementTests.cs).
+PluginRetirementTests.Run(Check);
 
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;

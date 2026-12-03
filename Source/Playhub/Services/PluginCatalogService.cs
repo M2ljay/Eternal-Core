@@ -398,6 +398,7 @@ public sealed partial class PluginCatalogService
             if (!IsValidRepositorySlug(definition.Repository) ||
                 IsBlockedPluginIdentity(new[] { definition.Name, definition.InstallFolder, definition.Repository }
                     .Concat(definition.Aliases).ToArray()) || shieldedRepositories.Contains(definition.Repository) ||
+                RetiredCatalogRepositories.Contains(definition.Repository) ||
                 shieldedFolders.Contains(SafeInstallFolderName(definition.InstallFolder, definition.Name)) ||
                 !repositories.Add(definition.Repository))
                 continue;
@@ -524,12 +525,35 @@ public sealed partial class PluginCatalogService
         return result;
     }
 
+    // 3.4.2 (Mark IV): LoZazaMastro's plugins Core no longer offers: Playhub Artworks (superseded by Armory, the user's
+    // fork) and Playhub Metadata (retired; Core Health offers to put an installed copy away). An installed copy is still
+    // listed as installed (it can be uninstalled); the catalogue never offers them. Same list as the Big Picture
+    // store's RETIRED_REPOSITORIES (pluginStoreForks.ts).
+    internal static readonly HashSet<string> RetiredCatalogRepositories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "LoZazaMastro/Playhub-Artworks", "LoZazaMastro/Playhub-Metadata",
+    };
+
     // Test seam: upstream identity contracts run with no user forks; null means the bundled list.
     internal static IReadOnlyList<ProtectedPluginFork>? ProtectedForkOverride { get; set; }
+
+    // 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): the fork update cache the agent and this app share (written by
+    // PluginForkUpdateChecker). Test seam: a path, or null for the real one (none in UI review builds).
+    internal static string? ForkUpdateCachePathOverride { get; set; }
+
+    private static string? ForkUpdateCachePath() =>
+#if PLAYHUB_UI_REVIEW
+        ForkUpdateCachePathOverride;
+#else
+        ForkUpdateCachePathOverride ?? PluginForkUpdates.DefaultCachePath();
+#endif
 
     private static void AppendProtectedForks(List<DeckyPluginInfo> plugins,
         IReadOnlyList<ProtectedForkInstall> forks, HashSet<string> claimedInstalledFolders)
     {
+        var cachePath = ForkUpdateCachePath();
+        var statuses = PluginForkUpdates.Statuses(forks.Select(install => install.Fork).Distinct().ToList(), forks,
+            cachePath is null ? new ForkCheckCache() : PluginForkUpdates.LoadCache(cachePath));
         foreach (var install in forks)
         {
             var fork = install.Fork;
@@ -575,7 +599,37 @@ public sealed partial class PluginCatalogService
                 IsInstalled = true,
                 InstalledFolder = install.Folder
             });
+            ApplyForkUpdate(plugins[^1], statuses.FirstOrDefault(status => status.Fork.Id == fork.Id &&
+                status.Installed is not null && string.Equals(status.Installed.Folder, install.Folder, StringComparison.OrdinalIgnoreCase)));
             ClaimInstalledFolder(claimedInstalledFolders, install.Folder);
+        }
+    }
+
+    // 3.4.2: a fork with a release channel is updated by Core from its own releases (never from the upstream it replaces).
+    // Only the copy Core updates carries the state (an old folder beside the new one keeps the plain "fork" text).
+    internal static void ApplyForkUpdate(DeckyPluginInfo plugin, ForkUpdateStatus? status)
+    {
+        if (status is null || !status.Fork.HasReleaseChannel) return;
+        plugin.ForkUpdateState = status.State;
+        var channel = $"Fork personale ({status.Fork.DisplayName}): Core lo aggiorna dalle release di {status.Fork.Repository}.";
+        switch (status.State)
+        {
+            case "update" when status.Release is not null:
+                plugin.HasUpdate = true;
+                plugin.Version = status.Release.Version;
+                plugin.ReleasePageUrl = status.Release.PageUrl;
+                plugin.ReleasePublishedAt = FormatDate(status.Release.PublishedAt);
+                plugin.Compatibility = $"{channel} Disponibile la {status.Release.Version}.";
+                break;
+            case "up-to-date":
+                plugin.Compatibility = $"{channel} Aggiornato.";
+                break;
+            case "no-release":
+                plugin.Compatibility = $"{channel} Ancora nessuna release.";
+                break;
+            default:
+                plugin.Compatibility = $"{channel} Non ancora controllato.";
+                break;
         }
     }
 

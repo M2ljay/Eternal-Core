@@ -44,6 +44,8 @@
     <!-- Mark IV: Eternal-Gauntlet's plugin failures, and the old Playhub Artworks beside Armory. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/GauntletFailures.cs" Link="GauntletFailures.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/ArmoryCleanup.cs" Link="ArmoryCleanup.cs" />
+    <!-- 3.4.2: a renamed fork's old folders and the retired Playhub Metadata. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/PluginRetirement.cs" Link="PluginRetirement.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />
     <None Include="../Shared/ProtectedPluginForks.json" Link="ProtectedPluginForks.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The full schema 1 shape (every optional section filled). -->

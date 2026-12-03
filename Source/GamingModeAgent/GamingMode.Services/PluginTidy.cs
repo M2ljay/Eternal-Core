@@ -21,8 +21,10 @@ namespace GamingMode.Services;
 // - Orphan (3.3.18): a folder with no plugin.json at all, which Decky never loads (on Vonn's PC "yes", holding only
 //   ytmusic_service.py and a vendor\ tree: a stray copy of the music plugin's backend, 22 MB). Never a fork's folder
 //   (recognised by its markers), never Core's own, never a hidden one (".git").
-// Never flagged, never moved: a fork's current folder (the one named after the fork's display name, or its only or
-// uniquely named install). A fork with two folders and no clear current one is left alone.
+// Never flagged, never moved: a fork's current folder (its own release folder, the one named after the fork's display
+// name, or its only or uniquely named install). A fork with two folders and no clear current one is left alone. A
+// renamed fork's old folder beside its own (romm-dock beside eternal-collector) is left to the fork-renames row
+// (PluginRetirement.cs), which waits for the fork's migration (3.4.2).
 //
 // Removal moves each folder to homebrew\plugins-removed\<folder>-<yyyyMMdd-HHmmss> on the same drive (3.3.18; a
 // rename: recoverable by moving it back; "-2", "-3"... when that name is taken), never deletes. A folder whose plugin
@@ -78,7 +80,9 @@ internal static class PluginTidyPolicy
 		{
 			var installs = folders.Where(item => string.Equals(item.ForkId, fork.Id, StringComparison.OrdinalIgnoreCase)).ToList();
 			if (installs.Count == 0) continue;
-			PluginFolderInfo? chosen = installs.FirstOrDefault(item => item.Folder.Equals(fork.DisplayName, StringComparison.OrdinalIgnoreCase));
+			// 3.4.2: the fork's own folder (what its releases install) first, then the one named after it.
+			PluginFolderInfo? chosen = installs.FirstOrDefault(item => fork.Folder.Length > 0 && item.Folder.Equals(fork.Folder, StringComparison.OrdinalIgnoreCase))
+				?? installs.FirstOrDefault(item => item.Folder.Equals(fork.DisplayName, StringComparison.OrdinalIgnoreCase));
 			if (chosen is null && installs.Count == 1) chosen = installs[0];
 			// A copy of the fork's folder never makes it unclear which one is current.
 			var originals = installs.Where(item => !CopyName.IsMatch(item.Folder)).ToList();
@@ -115,6 +119,9 @@ internal static class PluginTidyPolicy
 			foreach (PluginFolderInfo item in folders)
 			{
 				if (current.Contains(item.Folder) || flagged.Contains(item.Folder) || CoreFolders.Contains(item.Folder, StringComparer.OrdinalIgnoreCase)) continue;
+				// 3.4.2: a renamed fork's old folder beside its own is the fork-renames row's (it waits for the fork's migration).
+				if (string.Equals(item.ForkId, fork.Id, StringComparison.OrdinalIgnoreCase) && kept.Equals(fork.Folder, StringComparison.OrdinalIgnoreCase)
+					&& fork.LegacyFolders.Contains(item.Folder, StringComparer.OrdinalIgnoreCase)) continue;
 				if (string.Equals(item.ForkId, fork.Id, StringComparison.OrdinalIgnoreCase))
 				{
 					findings.Add(new PluginTidyFinding(item.Folder, PluginTidyKind.OlderForkFolder, kept));

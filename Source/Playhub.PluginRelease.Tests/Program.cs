@@ -55,13 +55,14 @@ internal static class Program
         using var fixture = new Fixture();
         var root = Directory.GetParent(fixture.CacheRoot)!.FullName;
         var bundled = Path.Combine(root, "bundled");
-        var folder = Path.Combine(bundled, "Metadata");
+        // 3.4.2: Playhub Metadata is retired from Core's catalogue (RetiredCatalogRepositories); Launch Curtain stands in.
+        var folder = Path.Combine(bundled, "Launch Curtain");
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, "release-info.json"), JsonSerializer.Serialize(new { version = fixtureVersion }));
-        var archive = Path.Combine(folder, $"Playhub-Metadata_{fixtureVersion}_Installer.zip");
+        var archive = Path.Combine(folder, $"Launch-Curtain_{fixtureVersion}_Installer.zip");
         File.WriteAllText(archive, "catalog fixture; archive byte validation has separate tests");
-        var entries = new[] { new RemotePluginCatalogEntry { Name = "Playhub Metadata", InstallFolder = "Playhub Metadata",
-            Repository = "LoZazaMastro/Playhub-Metadata", Version = "1.8.0", CatalogSource = "playhub", CatalogStatus = "playhub" } };
+        var entries = new[] { new RemotePluginCatalogEntry { Name = "Launch Curtain", InstallFolder = "Launch Curtain",
+            Repository = "LoZazaMastro/Launch-Curtain", Version = "1.8.0", CatalogSource = "playhub", CatalogStatus = "playhub" } };
         var plugin = (await fixture.Service.LoadAsync(bundled, Path.Combine(root, "installed"),
             new RemotePluginCatalog { Plugins = entries })).Single();
         Check(plugin.Version == fixtureVersion && plugin.InstallerZip == archive && !plugin.IsInstalled,

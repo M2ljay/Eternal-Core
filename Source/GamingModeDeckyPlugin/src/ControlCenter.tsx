@@ -27,6 +27,8 @@ import { UiTourRow, setUiTourLookSection } from "./CoreUiTourPanel";
 import { pinScrollLeft } from "./coreQamScroll";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
+import { ForkUpdatesSection } from "./ForkUpdatesSection";
+import { forkUpdatesCopy } from "./forkUpdatesLocale";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
 let prefs = normalizeControlPreferences({});
@@ -329,6 +331,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             <div data-playhub-onboarding-content={origin === "qam" ? "home" : undefined}>{session}</div>
             <div className="ph-core-subhead">{text.stores}</div>
             <div data-playhub-onboarding-content={origin === "qam" ? "store" : undefined}>{store}</div>
+            {/* 3.4.2: the user's own plugins, updated by Core from their releases (ForkUpdatesSection.tsx). */}
+            {!showcasing && <><div className="ph-core-subhead">{forkUpdatesCopy(locale).title}</div><ForkUpdatesSection locale={locale} /></>}
             <div className="ph-core-subhead" data-playhub-onboarding={origin === "qam" ? "customize" : undefined}>{text.shortcuts}</div>
             <QamSettings locale={locale}>{settings}</QamSettings>
             <DialogButton className="ph-settings-action" onClick={() => replayPlayhubOnboarding()}>

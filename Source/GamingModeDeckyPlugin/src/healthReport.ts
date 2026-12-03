@@ -910,6 +910,36 @@ const foundationCopy: Record<string, Copy> = {
 };
 for (const [language, table] of Object.entries(foundationCopy)) Object.assign(copy[language] ?? {}, table);
 
+// 3.4.2 (docs/eternal/CORE-HEALTH.md): a renamed fork's old folders (fork-renames) and the retired Playhub Metadata
+// (metadata-retire, named "Core Metadata" as coreLabels.ts would show it).
+const retireCopy: Record<string, Copy> = {
+  en: { r_renames: "Renamed plugins", rnReady: "Old folders to put away: {n}", rnWaiting: "Waiting for {names} to copy their settings", rnItemReady: "{folder}: the old {name} (the new {name} replaces it)", rnItemWait: "{folder}: the old {name}, kept until the new {name} has copied its settings", aRenames: "Put the old plugin folders away", rnConfirmTitle: "Put the old plugin folders away?", rnConfirm: "They move to homebrew\\plugins-removed. Nothing is deleted, and their settings stay where they are. Restart Gaming Mode afterwards.", rnMove: "Move", rnCancel: "Cancel",
+    r_metadata: "Core Metadata", mdInstalled: "Retired, still installed", mdItem: "{folder}: the retired plugin", mdWhy: "Core Metadata is retired and nothing replaces it.", aMetadata: "Put Core Metadata away", mdConfirmTitle: "Put Core Metadata away?", mdConfirm: "It moves to homebrew\\plugins-removed. Nothing is deleted, and its settings stay. Restart Gaming Mode afterwards." },
+  it: { r_renames: "Plugin rinominati", rnReady: "Vecchie cartelle da mettere via: {n}", rnWaiting: "In attesa che {names} copi le impostazioni", rnItemReady: "{folder}: il vecchio {name} (lo sostituisce il nuovo {name})", rnItemWait: "{folder}: il vecchio {name}, tenuto finché il nuovo {name} non ha copiato le impostazioni", aRenames: "Metti via le vecchie cartelle dei plugin", rnConfirmTitle: "Mettere via le vecchie cartelle dei plugin?", rnConfirm: "Vanno in homebrew\\plugins-removed. Non si cancella niente e le loro impostazioni restano dove sono. Dopo riavvia Gaming Mode.", rnMove: "Sposta", rnCancel: "Annulla",
+    r_metadata: "Core Metadata", mdInstalled: "Dismesso, ancora installato", mdItem: "{folder}: il plugin dismesso", mdWhy: "Core Metadata è dismesso e nulla lo sostituisce.", aMetadata: "Metti via Core Metadata", mdConfirmTitle: "Mettere via Core Metadata?", mdConfirm: "Va in homebrew\\plugins-removed. Non si cancella niente e le sue impostazioni restano. Dopo riavvia Gaming Mode." },
+  es: { r_renames: "Plugins renombrados", rnReady: "Carpetas antiguas por apartar: {n}", rnWaiting: "Esperando a que {names} copie sus ajustes", rnItemReady: "{folder}: el antiguo {name} (lo sustituye el nuevo {name})", rnItemWait: "{folder}: el antiguo {name}, se queda hasta que el nuevo {name} haya copiado sus ajustes", aRenames: "Apartar las carpetas antiguas de plugins", rnConfirmTitle: "¿Apartar las carpetas antiguas de plugins?", rnConfirm: "Se mueven a homebrew\\plugins-removed. No se borra nada y sus ajustes se quedan donde están. Después reinicia Gaming Mode.", rnMove: "Mover", rnCancel: "Cancelar",
+    r_metadata: "Core Metadata", mdInstalled: "Retirado, aún instalado", mdItem: "{folder}: el plugin retirado", mdWhy: "Core Metadata está retirado y nada lo sustituye.", aMetadata: "Apartar Core Metadata", mdConfirmTitle: "¿Apartar Core Metadata?", mdConfirm: "Se mueve a homebrew\\plugins-removed. No se borra nada y sus ajustes se quedan. Después reinicia Gaming Mode." },
+  fr: { r_renames: "Plugins renommés", rnReady: "Anciens dossiers à écarter : {n}", rnWaiting: "En attente que {names} copie ses réglages", rnItemReady: "{folder} : l'ancien {name} (le nouveau {name} le remplace)", rnItemWait: "{folder} : l'ancien {name}, gardé jusqu'à ce que le nouveau {name} ait copié ses réglages", aRenames: "Écarter les anciens dossiers de plugins", rnConfirmTitle: "Écarter les anciens dossiers de plugins ?", rnConfirm: "Ils vont dans homebrew\\plugins-removed. Rien n'est supprimé et leurs réglages restent où ils sont. Redémarre ensuite le Gaming Mode.", rnMove: "Déplacer", rnCancel: "Annuler",
+    r_metadata: "Core Metadata", mdInstalled: "Retiré, encore installé", mdItem: "{folder} : le plugin retiré", mdWhy: "Core Metadata est retiré et rien ne le remplace.", aMetadata: "Écarter Core Metadata", mdConfirmTitle: "Écarter Core Metadata ?", mdConfirm: "Il va dans homebrew\\plugins-removed. Rien n'est supprimé et ses réglages restent. Redémarre ensuite le Gaming Mode." },
+  de: { r_renames: "Umbenannte Plugins", rnReady: "Alte Ordner zum Wegräumen: {n}", rnWaiting: "Wartet, bis {names} seine Einstellungen kopiert hat", rnItemReady: "{folder}: das alte {name} (das neue {name} ersetzt es)", rnItemWait: "{folder}: das alte {name}, bleibt, bis das neue {name} seine Einstellungen kopiert hat", aRenames: "Alte Plugin-Ordner wegräumen", rnConfirmTitle: "Alte Plugin-Ordner wegräumen?", rnConfirm: "Sie kommen nach homebrew\\plugins-removed. Nichts wird gelöscht, und ihre Einstellungen bleiben, wo sie sind. Starte danach den Gaming Mode neu.", rnMove: "Verschieben", rnCancel: "Abbrechen",
+    r_metadata: "Core Metadata", mdInstalled: "Eingestellt, noch installiert", mdItem: "{folder}: das eingestellte Plugin", mdWhy: "Core Metadata wird nicht mehr weitergeführt, und nichts ersetzt es.", aMetadata: "Core Metadata wegräumen", mdConfirmTitle: "Core Metadata wegräumen?", mdConfirm: "Es kommt nach homebrew\\plugins-removed. Nichts wird gelöscht, und seine Einstellungen bleiben. Starte danach den Gaming Mode neu." },
+  pt: { r_renames: "Plugins renomeados", rnReady: "Pastas antigas para afastar: {n}", rnWaiting: "Aguardando {names} copiar as configurações", rnItemReady: "{folder}: o antigo {name} (o novo {name} o substitui)", rnItemWait: "{folder}: o antigo {name}, mantido até o novo {name} copiar as configurações", aRenames: "Afastar as pastas antigas dos plugins", rnConfirmTitle: "Afastar as pastas antigas dos plugins?", rnConfirm: "Vão para homebrew\\plugins-removed. Nada é apagado e as configurações ficam onde estão. Depois reinicie o Gaming Mode.", rnMove: "Mover", rnCancel: "Cancelar",
+    r_metadata: "Core Metadata", mdInstalled: "Descontinuado, ainda instalado", mdItem: "{folder}: o plugin descontinuado", mdWhy: "O Core Metadata foi descontinuado e nada o substitui.", aMetadata: "Afastar o Core Metadata", mdConfirmTitle: "Afastar o Core Metadata?", mdConfirm: "Vai para homebrew\\plugins-removed. Nada é apagado e as configurações ficam. Depois reinicie o Gaming Mode." },
+  uk: { r_renames: "Перейменовані плагіни", rnReady: "Старі папки, які можна прибрати: {n}", rnWaiting: "Очікування, поки {names} скопіює налаштування", rnItemReady: "{folder}: старий {name} (його замінює новий {name})", rnItemWait: "{folder}: старий {name}, лишається, доки новий {name} не скопіює налаштування", aRenames: "Прибрати старі папки плагінів", rnConfirmTitle: "Прибрати старі папки плагінів?", rnConfirm: "Їх буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а їхні налаштування лишаються на місці. Потім перезапустіть Gaming Mode.", rnMove: "Перенести", rnCancel: "Скасувати",
+    r_metadata: "Core Metadata", mdInstalled: "Виведено з ужитку, досі встановлено", mdItem: "{folder}: виведений з ужитку плагін", mdWhy: "Core Metadata виведено з ужитку, і ніщо його не замінює.", aMetadata: "Прибрати Core Metadata", mdConfirmTitle: "Прибрати Core Metadata?", mdConfirm: "Його буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а налаштування лишаються. Потім перезапустіть Gaming Mode." },
+  ru: { r_renames: "Переименованные плагины", rnReady: "Старые папки, которые можно убрать: {n}", rnWaiting: "Ожидание, пока {names} скопирует настройки", rnItemReady: "{folder}: старый {name} (его заменяет новый {name})", rnItemWait: "{folder}: старый {name}, остаётся, пока новый {name} не скопирует настройки", aRenames: "Убрать старые папки плагинов", rnConfirmTitle: "Убрать старые папки плагинов?", rnConfirm: "Они будут перемещены в homebrew\\plugins-removed. Ничего не удаляется, а их настройки остаются на месте. Затем перезапустите Gaming Mode.", rnMove: "Переместить", rnCancel: "Отмена",
+    r_metadata: "Core Metadata", mdInstalled: "Выведен из обращения, ещё установлен", mdItem: "{folder}: выведенный из обращения плагин", mdWhy: "Core Metadata выведен из обращения, и ничто его не заменяет.", aMetadata: "Убрать Core Metadata", mdConfirmTitle: "Убрать Core Metadata?", mdConfirm: "Он будет перемещён в homebrew\\plugins-removed. Ничего не удаляется, а настройки остаются. Затем перезапустите Gaming Mode." },
+  zh: { r_renames: "已改名的插件", rnReady: "可移走的旧文件夹：{n}", rnWaiting: "正在等待 {names} 复制其设置", rnItemReady: "{folder}：旧的 {name}（已由新的 {name} 取代）", rnItemWait: "{folder}：旧的 {name}，在新的 {name} 复制完设置之前保留", aRenames: "移走旧的插件文件夹", rnConfirmTitle: "移走旧的插件文件夹？", rnConfirm: "它们将移到 homebrew\\plugins-removed。不会删除任何内容，它们的设置保留在原处。之后请重启 Gaming Mode。", rnMove: "移动", rnCancel: "取消",
+    r_metadata: "Core Metadata", mdInstalled: "已停用，仍已安装", mdItem: "{folder}：已停用的插件", mdWhy: "Core Metadata 已停用，没有替代插件。", aMetadata: "移走 Core Metadata", mdConfirmTitle: "移走 Core Metadata？", mdConfirm: "它将移到 homebrew\\plugins-removed。不会删除任何内容，其设置会保留。之后请重启 Gaming Mode。" },
+  ja: { r_renames: "名前が変わったプラグイン", rnReady: "片付けられる古いフォルダー: {n}", rnWaiting: "{names} が設定をコピーし終えるのを待っています", rnItemReady: "{folder}: 古い {name}（新しい {name} が置き換えます）", rnItemWait: "{folder}: 古い {name}。新しい {name} が設定をコピーし終えるまで残します", aRenames: "古いプラグインフォルダーを片付ける", rnConfirmTitle: "古いプラグインフォルダーを片付けますか？", rnConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、設定はそのまま残ります。その後 Gaming Mode を再起動してください。", rnMove: "移動", rnCancel: "キャンセル",
+    r_metadata: "Core Metadata", mdInstalled: "提供終了、まだインストールされています", mdItem: "{folder}: 提供終了したプラグイン", mdWhy: "Core Metadata は提供を終了し、代わりはありません。", aMetadata: "Core Metadata を片付ける", mdConfirmTitle: "Core Metadata を片付けますか？", mdConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、設定は残ります。その後 Gaming Mode を再起動してください。" },
+  ko: { r_renames: "이름이 바뀐 플러그인", rnReady: "치울 수 있는 이전 폴더: {n}개", rnWaiting: "{names}이(가) 설정을 복사하기를 기다리는 중", rnItemReady: "{folder}: 이전 {name} (새 {name}이(가) 대체)", rnItemWait: "{folder}: 이전 {name}, 새 {name}이(가) 설정을 복사할 때까지 유지", aRenames: "이전 플러그인 폴더 치우기", rnConfirmTitle: "이전 플러그인 폴더를 치울까요?", rnConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 설정은 그대로 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", rnMove: "옮기기", rnCancel: "취소",
+    r_metadata: "Core Metadata", mdInstalled: "지원 종료, 아직 설치됨", mdItem: "{folder}: 지원이 종료된 플러그인", mdWhy: "Core Metadata는 지원이 종료되었고 대체하는 플러그인이 없습니다.", aMetadata: "Core Metadata 치우기", mdConfirmTitle: "Core Metadata를 치울까요?", mdConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 설정은 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요." },
+  hi: { r_renames: "नाम बदले प्लगइन", rnReady: "हटाकर रखने लायक पुराने फ़ोल्डर: {n}", rnWaiting: "{names} के अपनी सेटिंग्स कॉपी करने का इंतज़ार", rnItemReady: "{folder}: पुराना {name} (नया {name} इसकी जगह लेता है)", rnItemWait: "{folder}: पुराना {name}, जब तक नया {name} सेटिंग्स कॉपी नहीं कर लेता, तब तक रखा गया", aRenames: "पुराने प्लगइन फ़ोल्डर हटाकर रखें", rnConfirmTitle: "पुराने प्लगइन फ़ोल्डर हटाकर रखें?", rnConfirm: "ये homebrew\\plugins-removed में चले जाते हैं। कुछ भी मिटाया नहीं जाता, और इनकी सेटिंग्स वहीं रहती हैं। इसके बाद Gaming Mode फिर से शुरू करें।", rnMove: "ले जाएँ", rnCancel: "रद्द करें",
+    r_metadata: "Core Metadata", mdInstalled: "बंद किया गया, अभी भी इंस्टॉल है", mdItem: "{folder}: बंद किया गया प्लगइन", mdWhy: "Core Metadata बंद कर दिया गया है और इसकी जगह कोई नहीं लेता।", aMetadata: "Core Metadata हटाकर रखें", mdConfirmTitle: "Core Metadata हटाकर रखें?", mdConfirm: "यह homebrew\\plugins-removed में चला जाता है। कुछ भी मिटाया नहीं जाता, और इसकी सेटिंग्स बनी रहती हैं। इसके बाद Gaming Mode फिर से शुरू करें।" },
+};
+for (const [language, table] of Object.entries(retireCopy)) Object.assign(copy[language] ?? {}, table);
+
 export const healthLanguages = Object.keys(copy);
 
 export function healthCopy(locale: string): Copy {
@@ -952,7 +982,7 @@ function formatTime(value: unknown, locale: string, hour: unknown): string {
 
 const titles: Record<string, string> = {
   "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "armory-tidy": "r_armory", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
+  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
   // Console guards (ConsoleGuards.cs).
   display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
   "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -1101,6 +1131,19 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
       for (const line of armoryItems(data, text)) details.push(line);
       if (Array.isArray(data.keptUntilMigrated) && data.keptUntilMigrated.length) details.push(text.arWait);
       return { value: row.state === "old-plugin" ? text.arOld : text.arLeft, details };
+    }
+    case "fork-renames": {
+      // 3.4.2: a renamed fork's old folders; each waits for the new one's migration before it can go.
+      const items = renameItems(data);
+      for (const item of items) details.push(fill(item.ready ? text.rnItemReady : text.rnItemWait, { folder: item.folder, name: item.name }));
+      const ready = items.filter(item => item.ready).length;
+      const waiting = Array.from(new Set(items.filter(item => !item.ready).map(item => item.name)));
+      return { value: ready > 0 ? fill(text.rnReady, { n: ready }) : fill(text.rnWaiting, { names: waiting.join(", ") }), details };
+    }
+    case "metadata-retire": {
+      details.push(text.mdWhy);
+      for (const line of metadataItems(data, text)) details.push(line);
+      return { value: text.mdInstalled, details };
     }
     case "plugin-tidy": {
       for (const line of tidyItems(data, text, locale)) details.push(line);
@@ -1399,6 +1442,17 @@ function armoryItems(data: Record<string, unknown>, text: Copy): string[] {
   }).filter(Boolean);
 }
 
+// 3.4.2: a renamed fork's old folders (agent PluginRetirement.cs): folder, the fork's name, ready once migrated.
+function renameItems(data: Record<string, unknown>): Array<{ folder: string; name: string; ready: boolean }> {
+  const items = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+  return items.slice(0, 12).map(item => ({ folder: clean(item?.folder, 60), name: clean(item?.name, 40), ready: item?.ready === true }))
+    .filter(item => item.folder && item.name);
+}
+function metadataItems(data: Record<string, unknown>, text: Copy): string[] {
+  const items = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+  return items.slice(0, 8).map(item => clean(item?.folder, 60)).filter(Boolean).map(folder => fill(text.mdItem, { folder }));
+}
+
 // Mark IV: "Witcher 3 · GOG", one line per store shortcut (at most 12 shown; the count says how many in all).
 const storeNames: Record<string, string> = { epic: "Epic Games", gog: "GOG", amazon: "Amazon Games", xbox: "Xbox" };
 function storeShortcutItems(data: Record<string, unknown>): string[] {
@@ -1440,6 +1494,18 @@ function rowActions(row: HealthRowData, text: Copy, locale = "en"): HealthAction
     const items = armoryItems(data, text);
     if (typeof data.fix === "string" && /^armory-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
       actions.push({ id: data.fix, label: text.aArmory, fix: true, confirm: { title: text.arConfirmTitle, text: text.arConfirm, items, ok: text.arMove, cancel: text.arCancel } });
+    return actions;
+  }
+  if (row.id === "fork-renames") {
+    const items = renameItems(data).filter(item => item.ready).map(item => fill(text.rnItemReady, { folder: item.folder, name: item.name }));
+    if (typeof data.fix === "string" && /^fork-renames-[0-9a-f]{8}$/.test(data.fix) && items.length)
+      actions.push({ id: data.fix, label: text.aRenames, fix: true, confirm: { title: text.rnConfirmTitle, text: text.rnConfirm, items, ok: text.rnMove, cancel: text.rnCancel } });
+    return actions;
+  }
+  if (row.id === "metadata-retire") {
+    const items = metadataItems(data, text);
+    if (typeof data.fix === "string" && /^metadata-retire-[0-9a-f]{8}$/.test(data.fix) && items.length)
+      actions.push({ id: data.fix, label: text.aMetadata, fix: true, confirm: { title: text.mdConfirmTitle, text: text.mdConfirm, items, ok: text.rnMove, cancel: text.rnCancel } });
     return actions;
   }
   if (row.id === "plugin-tidy") {

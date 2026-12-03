@@ -1,5 +1,5 @@
 {
-  "$comment": "Eternal Core: the user's own plugin forks. The Plugin Store (desktop app and Big Picture) never offers an upstream update for them, never lists the upstream plugin they replace while they are installed, and never installs into their folders. Read by Source/Shared/PluginForkProtection.cs (embedded resource) and Source/GamingModeDeckyPlugin/src/pluginStoreForks.ts. See docs/eternal/ARCHITECTURE-NOTES.md, section 5.",
+  "$comment": "Eternal Core: the user's own plugin forks. The Plugin Store (desktop app and Big Picture) never offers an upstream update for them, never lists the upstream plugin they replace while they are installed, and never installs an upstream plugin into their folders. Core updates each fork from its own repository's releases (folder, pluginName, releaseAsset; docs/eternal/PLUGIN-UPDATES.md), and Core Health puts a fork's legacyFolders away once its new folder is installed and its migration is done. Read by Source/Shared/PluginForkProtection.cs (embedded resource) and Source/GamingModeDeckyPlugin/src/pluginStoreForks.ts. See docs/eternal/ARCHITECTURE-NOTES.md, section 5.",
   "schemaVersion": 1,
   "forks": [
     {
@@ -8,8 +8,12 @@
       "repository": "M2ljay/Eternal-Collector",
       "repositoryAliases": ["M2ljay/eternal-romm"],
       "supersedes": ["Crimson3076/romm-dock"],
-      "folders": ["romm-dock", "The Collector"],
-      "pluginNames": ["RomM-Dock", "The Collector"],
+      "folder": "eternal-collector",
+      "pluginName": "The Collector",
+      "releaseAsset": "Eternal-Collector",
+      "legacyFolders": ["romm-dock"],
+      "folders": ["eternal-collector", "romm-dock", "The Collector"],
+      "pluginNames": ["The Collector", "RomM-Dock"],
       "versionMarkers": ["-win."]
     },
     {
@@ -18,8 +22,12 @@
       "repository": "M2ljay/Eternal-Forge",
       "repositoryAliases": ["M2ljay/vibe-nexus"],
       "supersedes": ["RedRanger14/decky-nexus"],
-      "folders": ["Nexus Mods", "Forge"],
-      "pluginNames": ["Nexus Mods", "Forge"],
+      "folder": "eternal-forge",
+      "pluginName": "Forge",
+      "releaseAsset": "Eternal-Forge",
+      "legacyFolders": ["Nexus Mods"],
+      "folders": ["eternal-forge", "Nexus Mods", "Forge"],
+      "pluginNames": ["Forge", "Nexus Mods"],
       "versionMarkers": ["-anygame"]
     },
     {
@@ -28,18 +36,26 @@
       "repository": "M2ljay/Eternal-Mix",
       "repositoryAliases": [],
       "supersedes": [],
-      "folders": ["Awesome Mix", "Now Playing Plus"],
+      "folder": "eternal-mix",
+      "pluginName": "Awesome Mix",
+      "releaseAsset": "Eternal-Mix",
+      "legacyFolders": ["Awesome Mix"],
+      "folders": ["eternal-mix", "Awesome Mix", "Now Playing Plus"],
       "pluginNames": ["Awesome Mix", "Now Playing Plus"],
       "versionMarkers": []
     },
     {
       "id": "eternal-assemble",
-      "displayName": "Discord",
+      "displayName": "Assemble",
       "repository": "M2ljay/Eternal-Assemble",
       "repositoryAliases": [],
       "supersedes": ["LoZazaMastro/Playhub-Discord"],
-      "folders": ["Discord", "playhub-discord"],
-      "pluginNames": ["Discord"],
+      "folder": "eternal-assemble",
+      "pluginName": "Assemble",
+      "releaseAsset": "Eternal-Assemble",
+      "legacyFolders": ["Discord"],
+      "folders": ["eternal-assemble", "Discord", "playhub-discord"],
+      "pluginNames": ["Assemble", "Discord"],
       "versionMarkers": []
     },
     {
@@ -48,6 +64,10 @@
       "repository": "M2ljay/Eternal-Armory",
       "repositoryAliases": [],
       "supersedes": ["LoZazaMastro/Playhub-Artworks"],
+      "folder": "eternal-armory",
+      "pluginName": "Armory",
+      "releaseAsset": "Eternal-Armory",
+      "legacyFolders": [],
       "folders": ["eternal-armory"],
       "pluginNames": ["Armory"],
       "versionMarkers": []

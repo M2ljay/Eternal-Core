@@ -498,5 +498,41 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(asyncio.run(self.plugin.ui_tour_finish("ui-tour-3.3.16-20261202-999999"))["error"], "no_run")
 
 
+# 3.4.2: after Core updated itself, the UI Tour is offered once per version (src/coreUpdatePrompt.ts).
+class UpdatePromptTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.diagnostics = os.path.join(self.temp.name, "GamingMode", "diagnostics")
+        os.makedirs(self.diagnostics)
+        self.seen = os.path.join(self.temp.name, "GamingMode", tour.SEEN)
+
+    def test_offered_once_after_the_version_changed(self):
+        self.assertFalse(tour.update_prompt(self.diagnostics, "3.4.1")["prompt"], "the first start with nothing known is a new install")
+        self.assertEqual(tour.read_json(self.seen)["version"], "3.4.1")
+        self.assertFalse(tour.update_prompt(self.diagnostics, "3.4.1")["prompt"], "the same version again")
+        answer = tour.update_prompt(self.diagnostics, "3.4.2")
+        self.assertEqual((answer["prompt"], answer["previous"]), (True, "3.4.1"))
+        self.assertFalse(tour.update_prompt(self.diagnostics, "3.4.2")["prompt"], "once per version")
+        self.assertEqual(tour.read_json(self.seen), {"format": 1, "version": "3.4.2", "prompted": "3.4.2"})
+
+    def test_before_3_4_2_the_newest_tour_stands_in(self):
+        os.makedirs(os.path.join(self.diagnostics, "ui-tour-3.4.0-20261203-123134"))
+        os.makedirs(os.path.join(self.diagnostics, "ui-tour-3.4.1-20261203-144620"))
+        answer = tour.update_prompt(self.diagnostics, "3.4.2")
+        self.assertEqual((answer["prompt"], answer["previous"]), (True, "3.4.1"))
+        self.assertFalse(tour.update_prompt(self.diagnostics, "3.4.2")["prompt"])
+
+    def test_a_tour_of_this_version_or_an_unknown_version_offers_nothing(self):
+        os.makedirs(os.path.join(self.diagnostics, "ui-tour-3.4.2-20261204-101500"))
+        self.assertFalse(tour.update_prompt(self.diagnostics, "3.4.2")["prompt"])
+        self.assertFalse(tour.update_prompt(self.diagnostics, "0.0.0")["prompt"])
+        self.assertFalse(tour.update_prompt(self.diagnostics, "../x")["prompt"])
+
+    def test_a_rollback_is_a_change_too(self):
+        tour.update_prompt(self.diagnostics, "3.4.2")
+        self.assertTrue(tour.update_prompt(self.diagnostics, "3.4.1")["prompt"])
+
+
 if __name__ == "__main__":
     unittest.main()

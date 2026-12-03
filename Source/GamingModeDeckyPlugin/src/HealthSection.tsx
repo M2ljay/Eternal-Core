@@ -114,7 +114,8 @@ export function HealthSection({ locale }: { locale: string }) {
       if (STORE_SHORTCUTS_ACTION.test(action.id)) { await cleanStoreShortcuts(action); return; }
       // 3.3.18: moving stale plugin folders sends the plugins Decky has loaded; the agent leaves their folders alone.
       // Mark IV: the same for putting the old Playhub Artworks away beside Armory.
-      const tidy = /^(plugins|armory)-tidy-[0-9a-f]{8}$/.test(action.id);
+      // 3.4.2: and for a renamed fork's old folders and the retired Playhub Metadata.
+      const tidy = /^(?:(plugins|armory)-tidy-|fork-renames-|metadata-retire-)[0-9a-f]{8}$/.test(action.id);
       const value = tidy ? await call<[string, string[]], ActionAnswer>("core_health_action", action.id, deckyLoadedPlugins())
         : await call<[string], ActionAnswer>("core_health_action", action.id);
       if (value?.health && Array.isArray(value.health.rows)) setAnswer(value.health);

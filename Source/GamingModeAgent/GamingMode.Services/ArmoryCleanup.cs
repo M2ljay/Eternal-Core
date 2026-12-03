@@ -24,6 +24,8 @@ namespace GamingMode.Services;
 // cleanup.json listing what went where. That dated folder is the backup; moving the entries back undoes it.
 // The action id carries a token of exactly what the user saw ("armory-tidy-<token>"); if the disk changed, nothing
 // moves. A folder whose plugin Decky has loaded (names sent by Quick Access) is left in place, as for the plugin tidy.
+// 3.4.2: the token, the marker and manifest reads are PluginRetirement's, shared with the fork-renames and
+// metadata-retire rows.
 internal sealed record ArmoryCleanupItem(string Kind, string Folder);
 
 internal sealed record ArmoryCleanupPlan(string ArmoryFolder, string MigrationStatus, IReadOnlyList<ArmoryCleanupItem> Items,
@@ -52,31 +54,9 @@ internal static class ArmoryCleanupPolicy
 		name is not null && new string(name.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant() == OldIdentity;
 
 	// "done", "none", "partial"; "missing" without a marker, "unreadable" when it cannot be read or parsed.
-	internal static string ParseMigrationStatus(string? json)
-	{
-		try
-		{
-			using JsonDocument document = JsonDocument.Parse(json ?? "");
-			if (document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("status", out JsonElement status)
-				&& status.ValueKind == JsonValueKind.String && status.GetString() is "done" or "none" or "partial") return status.GetString()!;
-		}
-		catch (JsonException) { }
-		return "unreadable";
-	}
+	internal static string ParseMigrationStatus(string? json) => PluginRetirement.ParseMigrationStatus(json);
 
-	internal static string ReadMigrationStatus(string homebrew)
-	{
-		string path = Path.Combine(homebrew, "settings", ArmoryFolder, MigrationMarker);
-		try
-		{
-			if (!File.Exists(path)) return "missing";
-			if (new FileInfo(path).Length > 64 * 1024) return "unreadable";
-			using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-			using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-			return ParseMigrationStatus(reader.ReadToEnd());
-		}
-		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return "unreadable"; }
-	}
+	internal static string ReadMigrationStatus(string homebrew) => PluginRetirement.ReadMigrationStatus(homebrew, ArmoryFolder, MigrationMarker);
 
 	// Null when Armory is not installed or there is nothing to put away.
 	internal static ArmoryCleanupPlan? Plan(string homebrew, IReadOnlyList<ProtectedPluginFork> forks)
@@ -122,17 +102,8 @@ internal static class ArmoryCleanupPolicy
 		return new ArmoryCleanupPlan(armory, status, items, kept, icons);
 	}
 
-	internal static string Token(ArmoryCleanupPlan plan)
-	{
-		uint hash = 2166136261;
-		foreach (ArmoryCleanupItem item in plan.Items.OrderBy(item => item.Kind, StringComparer.Ordinal).ThenBy(item => item.Folder, StringComparer.OrdinalIgnoreCase))
-			foreach (char c in item.Kind + "|" + item.Folder.ToLowerInvariant() + "\n")
-			{
-				hash ^= c;
-				hash *= 16777619;
-			}
-		return hash.ToString("x8", CultureInfo.InvariantCulture);
-	}
+	// 3.4.2: the token every "put away" row shares (PluginRetirement.cs).
+	internal static string Token(ArmoryCleanupPlan plan) => PluginRetirement.Token(plan.Items.Select(item => (item.Kind, item.Folder)));
 
 	// "armory-tidy": Attention while the old plugin is installed (both patch Steam), Info for leftovers only. Null: no row.
 	internal static HealthRow? Row(ArmoryCleanupPlan? plan)
@@ -218,23 +189,7 @@ internal static class ArmoryCleanupPolicy
 
 	private static bool IsKept(string entry) => Path.GetFileName(entry).Equals(KeptDataFolder, StringComparison.OrdinalIgnoreCase);
 
-	private static bool IsLink(string path)
-	{
-		try { return new DirectoryInfo(path).Attributes.HasFlag(FileAttributes.ReparsePoint); }
-		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return true; }
-	}
+	private static bool IsLink(string path) => PluginRetirement.IsLink(path);
 
-	private static string? ManifestName(string path)
-	{
-		try
-		{
-			if (!File.Exists(path) || new FileInfo(path).Length > 256 * 1024) return null;
-			byte[] bytes = File.ReadAllBytes(path);
-			ReadOnlyMemory<byte> json = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? bytes.AsMemory(3) : bytes;
-			using JsonDocument document = JsonDocument.Parse(json);
-			return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("name", out JsonElement name)
-				&& name.ValueKind == JsonValueKind.String ? name.GetString()?.Trim() : null;
-		}
-		catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return null; }
-	}
+	private static string? ManifestName(string path) => PluginRetirement.ManifestName(path);
 }

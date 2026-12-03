@@ -83,6 +83,8 @@
   <ItemGroup>
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />
     <EmbeddedResource Include="../Shared/ProtectedPluginForks.json" LogicalName="Playhub.ProtectedPluginForks.json" />
+    <!-- 3.4.2: Core updates the forks from their own releases (docs/eternal/PLUGIN-UPDATES.md). -->
+    <Compile Include="../Shared/PluginForkUpdates.cs" Link="PluginForkUpdates.cs" />
   </ItemGroup>
   <!-- Private first-content cover is independent of HUD/menu/input and OFF without exact pins. -->
   <ItemGroup Condition="'$(PlayhubCurtainDisplaySha256)' != '' and '$(PlayhubCurtainCallbackSha256)' != ''">

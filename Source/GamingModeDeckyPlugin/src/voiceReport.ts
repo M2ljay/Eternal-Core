@@ -219,8 +219,8 @@ export function partyMessage(answer: PartyAnswer | undefined | null, locale: str
   return ({ notInstalled: text.notInstalled, protectedGame: text.protectedGame, inputRefused: text.inputRefused, uriFailed: text.uriFailed } as Record<string, string>)[answer.reason ?? ""] ?? text.inputRefused;
 }
 
-// Eternal-Assemble keeps upstream's Decky name "Discord" (Source/Shared/ProtectedPluginForks.json).
-export const DISCORD_PLUGIN_NAMES = ["Discord"];
+// Eternal-Assemble: "Assemble" from its own releases (3.4.2), upstream's Decky name "Discord" before (Source/Shared/ProtectedPluginForks.json).
+export const DISCORD_PLUGIN_NAMES = ["Assemble", "Discord"];
 
 export function discordInstalled(inventory: any): boolean {
   const names = [...(Array.isArray(inventory?.plugins) ? inventory.plugins : []), ...(Array.isArray(inventory?.installedPlugins) ? inventory.installedPlugins : [])]

@@ -109,6 +109,10 @@ internal sealed record CoreHealthInputs
 	// Playhub Artworks beside Armory (ArmoryCleanupPolicy). Null leaves the row out.
 	public HealthRow? PluginFailures { get; init; }
 	public HealthRow? ArmoryTidy { get; init; }
+	// 3.4.2 (docs/eternal/CORE-HEALTH.md): a renamed fork's old folders (ForkRenameCleanupPolicy) and the retired Playhub
+	// Metadata (MetadataRetirePolicy). Null leaves the row out.
+	public HealthRow? ForkRenames { get; init; }
+	public HealthRow? MetadataRetire { get; init; }
 	// Batch 2 (docs/eternal/BATCH-2.md): sleep after streaming, Wake-on-LAN readiness and the Home Assistant bridge, already
 	// judged by their own policies (StreamPower.cs, HomeAssistantBridge.cs); shown after the Streaming row. Null leaves them out.
 	public IReadOnlyList<HealthRow>? BatchTwoRows { get; init; }
@@ -371,6 +375,8 @@ internal static class CoreHealthPolicy
 		if (input.StoreShortcuts is { } storeShortcuts) Section("store-shortcuts", (rows, _) => rows.Add(storeShortcuts));
 		if (input.PluginFailures is { } pluginFailures) Section("plugin-failures", (rows, _) => rows.Add(pluginFailures));
 		if (input.ArmoryTidy is { } armoryTidy) Section("armory-tidy", (rows, _) => rows.Add(armoryTidy));
+		if (input.ForkRenames is { } forkRenames) Section("fork-renames", (rows, _) => rows.Add(forkRenames));
+		if (input.MetadataRetire is { } metadataRetire) Section("metadata-retire", (rows, _) => rows.Add(metadataRetire));
 
 		// TV: read only; never woken for this.
 		Section("tv", (rows, _) =>

@@ -1,7 +1,7 @@
 // Eternal Core: Core's logos for the user's Eternal plugin forks (docs/eternal/CORE-UI.md, "Plugin logos"; credited in
 // docs/eternal/REBRAND.md). Matched by the Decky plugin's name, so a renamed or absent plugin keeps its own icon.
 //
-//   Discord                       -> assemble       (Eternal-Assemble)
+//   Discord, Assemble             -> assemble       (Eternal-Assemble)
 //   Awesome Mix, Now Playing Plus -> awesome-mix    (Eternal-Mix)
 //   Nexus Mods, Forge             -> forge          (Eternal-Forge)
 //   romm-dock, RomM-Dock, The Collector -> the-collector (Eternal-Collector)
@@ -14,6 +14,7 @@ export type CorePluginLogo = "assemble" | "awesome-mix" | "forge" | "the-collect
 
 const BY_NAME: Record<string, CorePluginLogo> = {
   "discord": "assemble",
+  "assemble": "assemble",
   "awesome mix": "awesome-mix",
   "now playing plus": "awesome-mix",
   "nexus mods": "forge",

@@ -45,6 +45,9 @@ public sealed class DeckyPluginInfo
     // Eternal Core: id of the user's fork in this folder (Shared/ProtectedPluginForks.json); never updated by the store.
     public string ProtectedForkId { get; set; } = "";
     public bool IsProtectedFork => !string.IsNullOrEmpty(ProtectedForkId);
+    // 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): what the fork's own releases offer ("update", "up-to-date", "no-release",
+    // "unknown"; empty for every other plugin). With "update", HasUpdate is set and Version is the release's.
+    public string ForkUpdateState { get; set; } = "";
 }
 
 public sealed class PluginMediaInfo

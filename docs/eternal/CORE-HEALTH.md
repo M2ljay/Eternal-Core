@@ -45,6 +45,8 @@ shows its other actions (for example **Save current display as normal**).
 | Core update | Core's last update check | (information only: "Core 3.4.0 available") |
 | Plugin problems | Mark IV: Eternal-Gauntlet's `gauntlet-failures.json` | a plugin failed to scan, load, start, show its screen, install or uninstall ("Not working: Awesome Mix"; each with its stage and one masked error line; no notice). See [GAUNTLET.md](GAUNTLET.md#core-health-plugin-problems) |
 | Armory | Mark IV: `homebrew\plugins`, Armory's migration marker | the old Playhub Artworks is installed beside Armory (shown as "Core Artworks"; amber for leftover settings only). **Put the old Core Artworks away**. See [Old Playhub Artworks](#old-playhub-artworks-mark-iv) |
+| Renamed plugins | 3.4.2: `homebrew\plugins`, each fork's migration marker | a renamed fork's old folder (`romm-dock`, `Awesome Mix`, `Nexus Mods`, `Discord`) is still there beside the new one and the fork has finished copying its settings (*Old folders to put away: 1*). While the copy has not run it only says it waits (amber, no button). **Put the old plugin folders away**. See [Renamed plugins and Core Metadata](#renamed-plugins-and-core-metadata-342) |
+| Core Metadata | 3.4.2: `homebrew\plugins` | never (amber while LoZazaMastro's retired Playhub Metadata is installed). **Put Core Metadata away** |
 | Store shortcuts | Mark IV: the retired store library's list | only while it lists Steam shortcuts Core made for Epic, GOG, Amazon or Xbox games ("Not working: 12"; no notice). **Remove store shortcuts**. See [Store shortcuts](#store-shortcuts-mark-iv) |
 
 ## Notices
@@ -111,9 +113,8 @@ folder. Check from any browser: `http://serverv3:8123/local/core-status.json` sh
   languages; `tests/coreHealthSection.test.mjs`).
 - Settings, in `%APPDATA%\GamingMode\config.json` (`gaming` section): `coreHealthServer`, `coreHealthAlertsEnabled`.
 
-**Not included yet:** update checks for your own plugins (Awesome Mix, The Collector). Core does not read their
-`update.json` today, and adding a new network check to every Quick Access open was out of scope; each plugin still
-updates itself.
+**Your own plugins' updates** (3.4.2) are not a Health row: Quick Access > Core > System > Your plugins checks each
+fork's own releases and installs them ([PLUGIN-UPDATES.md](PLUGIN-UPDATES.md)).
 
 ## Stale or duplicate plugins (3.3.12)
 
@@ -208,3 +209,31 @@ Elsewhere Core now recognises Armory where it named Playhub Artworks: the Plugin
 entry is hidden and never offered over Armory), the desktop store's order, keywords and category, and Perfect Hero /
 Banner originals (`PerfectArtworkState`: `settings\eternal-armory` and `data\eternal-armory` first, then the old folder,
 same file names).
+
+## Renamed plugins and Core Metadata (3.4.2)
+
+Both rows put a plugin folder away the way the Armory row does, with the same engine (`PluginRetirement.cs`): Steam's
+confirmation lists the folders first, only *Move* goes on, the action carries a token of exactly that list (nothing
+moves when the disk changed since), a plugin Decky has loaded stays where it is (the result line says so), and each
+folder is renamed to `homebrew\plugins-removed\<folder>-<yyyyMMdd-HHmmss>\plugin\<folder>` with `cleanup.json` beside
+it. Nothing is deleted; moving the folder back undoes it. Only the plugin folder moves: its settings, data and logs stay
+where they are. Restart Gaming Mode afterwards.
+
+- **Renamed plugins.** Core now installs the forks into their own folders (`eternal-collector`, `eternal-mix`,
+  `eternal-forge`, `eternal-assemble`; [PLUGIN-UPDATES.md](PLUGIN-UPDATES.md)). An old folder is listed only when the
+  fork's new folder is installed and the old one is the fork's own copy (an upstream RomM-Dock or decky-nexus in that
+  folder is the plugin tidy's). It becomes movable only when the fork's own copy-only migration says it is done:
+  `settings\eternal-<name>\.eternal-<name>-migration.json`, `"status": "done"` (`none`, `partial`, no marker or an
+  unreadable one: it waits, information only, no button). The plugin tidy's *older folder of a fork* leaves these old
+  folders to this row, so nothing moves before the migration. When the old plugin carries the same name as the new one
+  (Awesome Mix), Decky's loaded names cannot tell the copies apart, so they do not hold the old folder back.
+- **Core Metadata.** LoZazaMastro's Playhub Metadata (shown as Core Metadata) is retired: the owner turned it off and
+  nothing replaces it. While a folder named Playhub-Metadata (any spelling, or a `plugin.json` named "Playhub Metadata")
+  is installed the row is amber and offers **Put Core Metadata away**. Core's plugin store no longer offers it, nor
+  Playhub Artworks (Armory replaces it).
+
+Code: `GamingModeAgent/GamingMode.Services/PluginRetirement.cs` (`ForkRenameCleanupPolicy`, `MetadataRetirePolicy`;
+`ArmoryCleanup.cs` uses its token, marker and manifest reads), `MarkIIIHost.Health.cs` / `.Console.cs`
+(`POST /health/action` with `fork-renames-<token>` or `metadata-retire-<token>`), main.py's relay, `src/healthReport.ts`,
+`src/HealthSection.tsx`. Tests: `Source/CoreHealth.Tests/PluginRetirementTests.cs` (real folders),
+`tests/coreHealthSection.test.mjs`, `tests/test_plugin_tidy_relay.py`.

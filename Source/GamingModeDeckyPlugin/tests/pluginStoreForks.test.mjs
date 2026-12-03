@@ -87,3 +87,35 @@ test("a Decky install request for a shielded entry is refused before reaching De
     /personal fork/,
   );
 });
+
+test("3.4.2: the forks' own release names need no version marker; the old names still do", () => {
+  const byName = (name, version) => forks.protectedForkFor({ name, version })?.id;
+  assert.equal(byName("The Collector", "1.0.0"), "eternal-collector");
+  assert.equal(byName("Forge", "1.0.0"), "eternal-forge");
+  assert.equal(byName("Assemble", "1.0.0"), "eternal-assemble");
+  assert.equal(byName("Awesome Mix", "1.2.0"), "eternal-mix");
+  assert.equal(byName("Armory", "1.3.0"), "eternal-armory");
+  assert.equal(byName("RomM-Dock", "0.34.0"), undefined, "an upstream RomM-Dock keeps its updates");
+  assert.equal(byName("Nexus Mods", "1.21.40"), undefined, "an upstream decky-nexus keeps its updates");
+  assert.equal(byName("RomM-Dock", "0.33.0-win.17"), "eternal-collector");
+  const renamed = [{ name: "The Collector", version: "1.0.0" }, { name: "Forge", version: "1.0.0" }, { name: "Assemble", version: "1.0.0" }];
+  for (const repository of ["Crimson3076/romm-dock", "RedRanger14/decky-nexus", "LoZazaMastro/Playhub-Discord"])
+    assert.equal(forks.isShieldedByInstalledFork(entry(repository), renamed), true, `${repository} stays hidden beside the renamed fork`);
+  for (const fork of forks.PROTECTED_FORKS) {
+    assert.ok(fork.folder && fork.pluginName && fork.releaseAsset, `${fork.id} has a release channel`);
+    assert.ok(fork.folders.includes(fork.folder) && fork.pluginNames.includes(fork.pluginName), `${fork.id}: its own folder and name are listed`);
+  }
+});
+
+test("3.4.2: Core's store never offers LoZazaMastro's Playhub Artworks (Armory replaces it) or Playhub Metadata (retired)", () => {
+  const artworks = entry("LoZazaMastro/Playhub-Artworks");
+  const metadata = entry("LoZazaMastro/Playhub-Metadata");
+  assert.ok(artworks && metadata, "both are still in the shipped catalogue (the desktop's older builds read it)");
+  assert.equal(forks.isRetiredPlugin(artworks), true);
+  assert.equal(forks.isRetiredPlugin(metadata), true);
+  assert.equal(forks.isRetiredPlugin(entry("LoZazaMastro/Now-Playing")), false);
+  assert.deepEqual(forks.withoutShieldedPlugins([artworks, metadata, entry("LoZazaMastro/Now-Playing")], []).map(plugin => plugin.repository), ["LoZazaMastro/Now-Playing"]);
+  const desktop = readFileSync(join(root, "../Playhub/Services/PluginCatalogService.cs"), "utf8");
+  for (const repository of forks.RETIRED_REPOSITORIES) assert.ok(desktop.includes(`"${repository}"`), `the desktop app hides ${repository} too`);
+  assert.match(desktop, /RetiredCatalogRepositories\.Contains\(definition\.Repository\)/);
+});

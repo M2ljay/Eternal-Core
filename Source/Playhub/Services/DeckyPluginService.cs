@@ -41,6 +41,13 @@ public sealed class DeckyPluginService
         bool bundledOnly = false,
         Func<bool>? canInstall = null)
     {
+        // 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): one of the user's forks with a newer release of its own is updated
+        // from that release (checked ZIP, transactional swap); every other path into a fork folder is refused below.
+        if (plugin.IsProtectedFork && plugin.ForkUpdateState == "update")
+        {
+            await InstallForkReleaseAsync(plugin, deckyPluginsPath, progress);
+            return;
+        }
         progress?.Report(new PluginInstallProgress(PluginInstallPhase.Resolving));
         var destination = await Task.Run(() =>
         {
@@ -136,6 +143,37 @@ public sealed class DeckyPluginService
         plugin.InstalledFolder = destination;
         plugin.InstalledVersion = plugin.Version;
         plugin.HasUpdate = false;
+        progress?.Report(new PluginInstallProgress(PluginInstallPhase.Completed, Percent: 100));
+    }
+
+    // 3.4.2: the fork's own release (never the upstream it replaces): PluginForkUpdateChecker downloads the ZIP and checks
+    // its .sha256, size, single top folder and plugin.json; PluginForkInstaller swaps it in the way Eternal-Gauntlet does
+    // (staging next to plugins\, previous version moved aside, put back on failure). A fork's old folder under another
+    // name stays; Core Health offers to put it away once the fork's migration is done.
+    private static async Task InstallForkReleaseAsync(DeckyPluginInfo plugin, string deckyPluginsPath, IProgress<PluginInstallProgress>? progress)
+    {
+        progress?.Report(new PluginInstallProgress(PluginInstallPhase.Resolving));
+        var fork = PluginForkProtection.Forks.FirstOrDefault(candidate => candidate.Id == plugin.ProtectedForkId)
+            ?? throw new InvalidOperationException($"{plugin.Name}: fork sconosciuto.");
+        var checker = new PluginForkUpdateChecker();
+        var status = await Task.Run(() => checker.Status(deckyPluginsPath).FirstOrDefault(item => item.Fork.Id == fork.Id));
+        if (status is null || status.State != "update" || status.Release is null)
+            throw new InvalidOperationException($"{fork.DisplayName}: nessun aggiornamento disponibile dalle sue release.");
+        progress?.Report(new PluginInstallProgress(PluginInstallPhase.Downloading));
+        ForkDownload download;
+        try { download = await checker.DownloadAsync(fork, status.Release); }
+        catch (ForkUpdateException error) { throw new InvalidDataException($"{fork.DisplayName} {status.Release.Version}: {error.Message}", error); }
+        progress?.Report(new PluginInstallProgress(PluginInstallPhase.Installing));
+        ForkInstallResult result;
+        try { result = await Task.Run(() => PluginForkInstaller.Install(download.Path, download.Sha256, fork, deckyPluginsPath, StopPluginProcesses)); }
+        catch (ForkUpdateException error) { throw new IOException($"{fork.DisplayName} {status.Release.Version}: {error.Message}", error); }
+        plugin.IsInstalled = true;
+        plugin.InstalledFolder = Path.Combine(deckyPluginsPath, result.Folder);
+        plugin.FolderName = result.Folder;
+        plugin.Version = status.Release.Version;
+        plugin.InstalledVersion = status.Release.Version;
+        plugin.HasUpdate = false;
+        plugin.ForkUpdateState = "up-to-date";
         progress?.Report(new PluginInstallProgress(PluginInstallPhase.Completed, Percent: 100));
     }
 

@@ -192,6 +192,8 @@ internal sealed partial class MarkIIIHost
 				return GauntletFailuresPolicy.Row(read, failures);
 			}, null),
 			ArmoryTidy = HealthInput("armory-tidy", () => ArmoryCleanupPolicy.Row(ArmoryCleanupPolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks)), null),
+			ForkRenames = HealthInput("fork-renames", () => ForkRenameCleanupPolicy.Row(ForkRenameCleanupPolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks), PluginForkProtection.Forks), null),
+			MetadataRetire = HealthInput("metadata-retire", () => MetadataRetirePolicy.Row(MetadataRetirePolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks)), null),
 			DeckyPlugins = HealthInput<DeckyPluginInputs?>("decky-plugins", () => new DeckyPluginInputs(_decky.Verdict.ToString(), DeckyLogs()), null),
 			BatchTwoRows = batchTwo,
 			EmulatorRows = emulatorRows,
@@ -258,6 +260,22 @@ internal sealed partial class MarkIIIHost
 			+ (run.Backup is null ? "" : $" to {run.Backup}") + " (automatic_icons left in place)"
 			+ (run.Skipped.Count == 0 ? "" : $"; left {string.Join(", ", run.Skipped)} (Decky has the old plugin loaded, or Armory's migration is not done)")
 			+ (run.Failed.Count == 0 ? "." : $"; could not move {string.Join(", ", run.Failed)}."));
+		string result = run.Skipped.Count > 0 ? run.Result + ":" + string.Join("|", run.Skipped) : run.Result;
+		return (run.Result == "moved", result);
+	}
+
+	// 3.4.2: a renamed fork's old folders and the retired Playhub Metadata (PluginRetirement.cs). Runs only from Quick
+	// Access after the user confirmed the list; the id carries its token; folders of plugins Decky has loaded stay.
+	private (bool Ok, string Result) RunRetirement(string id, IReadOnlyCollection<string>? loaded = null)
+	{
+		bool renames = ForkRenameCleanupPolicy.IsAction(id);
+		RetireRun run = renames
+			? ForkRenameCleanupPolicy.Run(DeckyHomebrewFolder(), id, PluginForkProtection.Forks, DateTimeOffset.Now, loaded)
+			: MetadataRetirePolicy.Run(DeckyHomebrewFolder(), id, PluginForkProtection.Forks, DateTimeOffset.Now, loaded);
+		_logger.Info($"Core Health: {(renames ? "old folders of renamed plugins" : "the retired Playhub Metadata")}: {run.Result}; moved {(run.Moved.Count == 0 ? "nothing" : string.Join(", ", run.Moved))}"
+			+ (run.Backups.Count == 0 ? "" : $" to {string.Join(", ", run.Backups)}")
+			+ (run.Skipped.Count == 0 ? "" : $"; left {string.Join(", ", run.Skipped)} (Decky has them loaded)")
+			+ (run.Failed.Count == 0 ? "." : $"; could not move {string.Join(", ", run.Failed)} (in use? restart Gaming Mode and try again)."));
 		string result = run.Skipped.Count > 0 ? run.Result + ":" + string.Join("|", run.Skipped) : run.Result;
 		return (run.Result == "moved", result);
 	}
