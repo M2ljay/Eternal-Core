@@ -5894,7 +5894,7 @@ const state$2 = () => { var _a; return ((_a = window)[KEY] || (_a[KEY] = { entri
 const ownedItem = (item) => String(item?.key || "").startsWith("necro-menu:")
     || (item?.key === "steamcord" && item?.props?.route === "/discord");
 const isItem = (item) => item?.props?.label && (item.props.onFocus || item.props.onGamepadFocus) && item.props.route;
-function surface() {
+function surface$1() {
     const root = document.getElementById("root");
     if (!root)
         return null;
@@ -5972,7 +5972,7 @@ function hiddenMenuItems(items, hiders) {
     return out;
 }
 function install(s) {
-    const found = surface();
+    const found = surface$1();
     if (!found)
         return false;
     const { parent, memo, owner } = found;
@@ -6068,7 +6068,7 @@ function install(s) {
     // component, so Core's wrapper on it is the answer.
     s.current = () => owner.type === wrapper;
     s.dispose = () => {
-        const active = surface();
+        const active = surface$1();
         if (active && active.owner === owner) {
             if (active.memo.type === wrapper)
                 active.memo.type = original;
@@ -57245,6 +57245,19 @@ function currentPlayhubTabId() {
     catch { /* Unknown owner falls back to Playhub's own identifier. */ }
     return PLAYHUB_TAB_ID;
 }
+// Eternal Core (UI Tour): Core's tab id under Core's name, and Jarvis's (through the Shortcuts bridge it carries the id
+// Shortcuts gave it; undefined when Core owns it, under JARVIS_TAB_ID).
+const currentCoreQamTabId = () => currentPlayhubTabId();
+function currentJarvisTabId() {
+    try {
+        const hook = host$1.DeckyPluginLoader?.tabsHook ?? host$1.__TABS_HOOK_INSTANCE;
+        const registered = hook?.tabs?.find((tab) => tab?.__shortcutsPlugin === "Jarvis");
+        if (registered && Number.isSafeInteger(Number(registered.id)))
+            return Number(registered.id);
+    }
+    catch { /* Core's own id. */ }
+    return undefined;
+}
 const tabKey = (tab) => String(tab?.key ?? tab?.id);
 function filterNativeDeckyTabs(tabs) {
     if (!hidden || !Array.isArray(tabs) || !tabs.some(tab => tabKey(tab) === NATIVE_DECKY_KEY))
@@ -66966,11 +66979,12 @@ function steamUiDocuments(host, router, popups) {
 // BrowserView popups, re-discovered every POPUP_RESCAN_MS: Steam creates them lazily and can recreate them, and the
 // owner cache only notices a closed one, never a new one.
 const POPUP_RESCAN_MS = 3000;
-function popupDocuments(now = () => Date.now(), find = browserViewDocuments, invalidate = invalidateOnboardingBrowserViewOwners) {
+// `interval`: the UI Tour rescans every second (a toast's BrowserView lives only a few seconds).
+function popupDocuments(now = () => Date.now(), find = browserViewDocuments, invalidate = invalidateOnboardingBrowserViewOwners, interval = POPUP_RESCAN_MS) {
     const scanned = new WeakMap();
     return (main) => {
         const at = now(), last = scanned.get(main);
-        if (last === undefined || at - last >= POPUP_RESCAN_MS) {
+        if (last === undefined || at - last >= interval) {
             try {
                 invalidate(main);
             }
@@ -67316,11 +67330,12 @@ const FALLBACK_PAGES = {
 const QAM_TAB_NAMES = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
     6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
 const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
+// A fallback entry may carry the tab's id (Home's tabs: Core knows them); the tour looks for it again at its step.
 function planTabs(prefix, live, fallback) {
     const taken = new Set();
     if (live.length)
         return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.title || tab.id, index), taken), title: tab.title || `${prefix} ${index + 1}`, index, id: tab.id }));
-    return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true }));
+    return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true, ...(tab.id !== undefined ? { id: String(tab.id) } : {}) }));
 }
 // Finds a tabbed page's model among the props of a tab row's React ancestors (nearest first): Steam's tabbed pages
 // carry `tabs` (each with an id and a title) and either `onShowTab` / `activeTab` or `setActiveTab` / `strActiveTab`.
@@ -67346,6 +67361,69 @@ function tabListFromProps(chain) {
             return tabs;
     }
     return [];
+}
+// React keeps two fibers per element (the current one and its alternate) and swaps them on every commit, but a DOM
+// node's `__reactFiber$` key keeps pointing at the fiber that created it. Walking `.return` from there reads the props
+// of every other commit: after one tab switch the tab row's tabbed page still says the old tab is active, after the next
+// it is current again. That is why the 3.3.18 TV run failed every second Library tab (Installed, PlayStation, Sega,
+// Retro) on "page not reached". The current path is found from the top instead: the fiber root's `current` HostRoot,
+// then down through the children, at each level the child that is the node's ancestor or that ancestor's alternate.
+// Undefined when the fiber is not attached to a root (the caller then keeps the plain walk).
+function currentFiberPath(fiber, limit = 4000) {
+    const up = [];
+    try {
+        for (let node = fiber; node && up.length < limit; node = node.return)
+            up.push(node);
+        const top = up[up.length - 1];
+        let node = top?.stateNode?.current;
+        if (!node || (node !== top && node !== top.alternate))
+            return undefined;
+        const path = [node];
+        for (let i = up.length - 2; i >= 0; i--) {
+            const want = up[i], twin = up[i].alternate;
+            let child = node.child, found, count = 0;
+            while (child && count++ < 5000) {
+                if (child === want || (twin && child === twin)) {
+                    found = child;
+                    break;
+                }
+                child = child.sibling;
+            }
+            if (!found)
+                return undefined;
+            node = found;
+            path.push(node);
+        }
+        return path.reverse();
+    }
+    catch {
+        return undefined;
+    }
+}
+// The props of an element's React fiber and its ancestors (nearest first), from the current tree (currentFiberPath),
+// else from the plain walk up.
+function fiberPropsChain(element, limit = 40) {
+    const out = [];
+    try {
+        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+        const fiber = key ? element[key] : undefined;
+        const path = currentFiberPath(fiber);
+        if (path) {
+            for (const node of path) {
+                if (out.length >= limit)
+                    break;
+                if (node.memoizedProps && typeof node.memoizedProps === "object")
+                    out.push(node.memoizedProps);
+            }
+            return out;
+        }
+        let node = fiber;
+        for (let depth = 0; node && depth < limit; depth++, node = node.return)
+            if (node.memoizedProps && typeof node.memoizedProps === "object")
+                out.push(node.memoizedProps);
+    }
+    catch { /* Not React's. */ }
+    return out;
 }
 function tabModelFromProps(chain) {
     for (const props of chain.slice(0, 60)) {
@@ -67505,9 +67583,13 @@ const SETTLE_SLOW = { timeoutMs: 15000, quietMs: 900, minMs: 1200, pollMs: 200 }
 // The store's page lives in another process: its images and animations are out of reach, so a longer minimum stands in.
 const SETTLE_STORE = { timeoutMs: 20000, quietMs: 1500, minMs: 5000, pollMs: 250 };
 const SETTLE_MENU = { timeoutMs: 6000, quietMs: 500, minMs: 500, pollMs: 100 };
+// A toast is on screen for a few seconds only: captured as soon as it has held still briefly.
+const SETTLE_TOAST = { timeoutMs: 6000, quietMs: 300, minMs: 300, pollMs: 100 };
+const HOME_TABS_WAIT_MS = 4000;
 // A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
 // finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
-// names what was still missing.
+// names what was still missing; `imagesOnly` says the page had arrived and held still and images still loading were
+// the one thing missing (3.3.18 TV: artwork that never finishes loading is a note on an arrived page, not a failure).
 function createSettle(options, startedAt) {
     let stableSince, lastNodes = -1, last;
     return {
@@ -67525,7 +67607,8 @@ function createSettle(options, startedAt) {
             if (sample.reached && sample.pendingImages <= 0 && sample.animations <= 0 && quiet && waited >= options.minMs)
                 return { state: "settled", waitedMs: waited };
             if (waited >= options.timeoutMs)
-                return { state: "timeout", waitedMs: waited, reason: settleReason(last) };
+                return { state: "timeout", waitedMs: waited, reason: settleReason(last),
+                    imagesOnly: sample.reached && sample.pendingImages > 0 && sample.animations <= 0 && quiet };
             return { state: "wait" };
         },
     };
@@ -67556,39 +67639,80 @@ async function waitForSettle(sample, options, clock, cancelled = () => false) {
         if (verdict.state === "settled")
             return { ok: true, waitedMs: verdict.waitedMs };
         if (verdict.state === "timeout")
-            return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs };
+            return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs, imagesOnly: verdict.imagesOnly };
         await clock.wait(options.pollMs);
     }
 }
-// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test).
-function domSample(docs, reached) {
-    let pendingImages = 0, animations = 0, nodes = 0;
-    for (const doc of docs.slice(0, 48)) {
+// Whether an image still loading counts: it has a box and that box is inside its window's viewport. 3.3.18 TV: Home's
+// lazy artwork below the fold (`loading="lazy"`, never started until scrolled to) stayed `complete === false` for good,
+// so every menu and Quick Access tab opened over Home timed out on "3 image(s) still loading".
+function imageInView(image) {
+    let r;
+    try {
+        r = image.getBoundingClientRect();
+    }
+    catch {
+        return true;
+    }
+    if (!r || !(r.width > 0 && r.height > 0))
+        return false;
+    let width = NaN, height = NaN;
+    try {
+        const view = image.ownerDocument?.defaultView;
+        width = Number(view?.innerWidth);
+        height = Number(view?.innerHeight);
+    }
+    catch { /* Unknown window. */ }
+    // A window of unknown size: the box alone decides (as before).
+    if (!(width > 0 && height > 0))
+        return true;
+    const top = Number(r.top ?? 0), left = Number(r.left ?? 0);
+    const bottom = Number(r.bottom ?? top + r.height), right = Number(r.right ?? left + r.width);
+    return bottom > 0 && right > 0 && top < height && left < width;
+}
+function contains$1(roots, node) {
+    for (const root of roots) {
         try {
-            nodes += Number(doc.getElementsByTagName?.("*")?.length ?? 0);
+            if (root === node || root.contains?.(node))
+                return true;
+        }
+        catch { /* Gone. */ }
+    }
+    return false;
+}
+// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test). With
+// `roots` (the open menu, Quick Access panel or toast, found by the step's `surface`) only what is inside them counts:
+// elements, images and animations of the page behind a menu say nothing about the menu.
+function domSample(docs, reached, roots = []) {
+    let pendingImages = 0, animations = 0, nodes = 0;
+    const scoped = Array.isArray(roots) && roots.length > 0;
+    const areas = scoped ? roots.slice(0, 16) : docs.slice(0, 48);
+    const animationDocs = [];
+    for (const area of areas) {
+        try {
+            nodes += Number(area.getElementsByTagName?.("*")?.length ?? 0);
         }
         catch { /* Closed. */ }
         try {
-            const images = Array.from(doc.images ?? doc.getElementsByTagName?.("img") ?? []).slice(0, 2000);
-            for (const image of images) {
-                if (image.complete !== false)
-                    continue;
-                let shown = true;
-                try {
-                    const r = image.getBoundingClientRect();
-                    shown = r.width > 0 && r.height > 0;
-                }
-                catch {
-                    shown = true;
-                }
-                if (shown)
+            const images = Array.from((scoped ? undefined : area.images) ?? area.getElementsByTagName?.("img") ?? []).slice(0, 2000);
+            for (const image of images)
+                if (image.complete === false && imageInView(image))
                     pendingImages++;
-            }
         }
         catch { /* No images. */ }
         try {
+            const doc = scoped ? (area.ownerDocument ?? area) : area;
+            if (!scoped || !animationDocs.includes(doc))
+                animationDocs.push(doc);
+        }
+        catch { /* Gone. */ }
+    }
+    for (const doc of animationDocs) {
+        try {
             for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400)) {
                 if (animation.playState !== "running")
+                    continue;
+                if (scoped && !contains$1(roots, animation.effect?.target))
                     continue;
                 let end = Infinity;
                 try {
@@ -67653,7 +67777,7 @@ async function runTour(deps) {
             return false;
         }
     };
-    const record = async (wanted, title, failure, capture) => {
+    const record = async (wanted, title, failure, capture, warning = null) => {
         const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
         index = stepNo;
@@ -67668,7 +67792,7 @@ async function runTour(deps) {
                     failure = failure ?? `snapshot: ${String(error?.message ?? error).slice(0, 80)}`;
                 }
             }
-            const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure).catch(() => undefined);
+            const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
             if (!answer?.ok)
                 log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
         }
@@ -67706,22 +67830,47 @@ async function runTour(deps) {
             await record(step.key, step.title, entered.reason, false);
             return;
         }
-        const settled = await waitForSettle(() => domSample(deps.dom.docs(), reached(step.expect)), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
+        const settled = await waitForSettle(stepSample(step), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
         if (settled.cancelled) {
             safe(() => step.after?.(), undefined);
             return;
         }
         // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
-        // capture kept (the files say what was on screen).
+        // capture kept (the files say what was on screen). One exception: a page that arrived and held still, with images
+        // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
         const arrived = reached(step.expect);
-        await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived);
+        const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
+        if (!settled.ok && arrived && settled.imagesOnly) {
+            notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
+            await record(step.key, step.title, null, true, notes.join("; "));
+        }
+        else
+            await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
         safe(() => step.after?.(), undefined);
+    };
+    // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
+    const retried = new WeakSet();
+    const stepSample = (step) => {
+        const started = deps.now();
+        return () => {
+            const now = reached(step.expect);
+            if (!now && step.retryMs !== undefined && !retried.has(step) && deps.now() - started >= step.retryMs) {
+                retried.add(step);
+                log(`${typeof step.key === "string" ? step.key : "step"}: not reached after ${step.retryMs} ms, entering again`);
+                try {
+                    step.enter();
+                }
+                catch { /* The settle decides. */ }
+            }
+            const roots = step.surface ? safe(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
+            return domSample(deps.dom.docs(), now, roots);
+        };
     };
     const missing = async (key, title, why) => { if (!deps.cancelled() && await begin(key, title))
         await record(key, title, why, false); };
     // A way between pages (back to Home after the store, Quick Access opened before its rail is read): waited for like
     // a page, never recorded.
-    const move = async (enter, expect, settle = SETTLE_MENU) => {
+    const move = async (enter, expect, settle = SETTLE_MENU, surface) => {
         if (deps.cancelled())
             return;
         try {
@@ -67730,28 +67879,46 @@ async function runTour(deps) {
         catch {
             return;
         }
-        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect)), settle, deps, deps.cancelled);
+        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
     };
     const navigate = (route) => () => { deps.steam.navigate(route); return { ok: true }; };
+    // Polls `test` until it holds or `ms` passed (or the tour is cancelled).
+    const until = async (test, ms) => {
+        const started = deps.now();
+        while (!deps.cancelled() && !safe(test, false) && deps.now() - started < ms)
+            await deps.wait(150);
+    };
     const tabSteps = async (scope, prefix, fallback, expectBase, settle) => {
         const plan = planTabs(prefix, safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
         for (const tab of plan) {
             if (deps.cancelled())
                 return;
-            if (tab.missing || tab.id === undefined) {
+            // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
+            // TAB_RETRY_MS, before it is Failed.
+            const lookUp = () => (safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
+                .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, live.title || live.id, index) === tab.key);
+            if (tab.missing)
+                await until(() => !!lookUp(), TAB_RETRY_MS);
+            const found = tab.missing ? lookUp() : undefined;
+            const id = found ? found.id : tab.missing ? undefined : tab.id;
+            if (id === undefined) {
                 await missing(tab.key, tab.title, "tab not found on screen");
                 continue;
             }
-            const id = tab.id;
-            // The model is read again at the moment of the switch (Steam hands its tabbed page new props on each render).
-            await runStep({ key: tab.key, title: tab.title, settle, enter: () => switchTab(deps.dom.tabModel(scope), id),
+            // The model is read again at the moment of the switch and at every check (Steam hands its tabbed page new props on
+            // each render); a switch Steam dropped is made once more after TAB_RETRY_MS.
+            await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, enter: () => switchTab(deps.dom.tabModel(scope), id),
                 expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id } });
         }
     };
     try {
         // Home: each tab of screen two, then Consoles.
         await runStep({ key: "home", title: t.home, enter: () => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/ } });
-        const homeFallback = (safe(() => deps.steam.homeTabs?.(), undefined) ?? []).map(tab => ({ key: prefixed("home", tab.key || tab.title, 0), title: tab.title }));
+        // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
+        // tour read none, planned the fallback list and failed Club ("tab not found on screen") without visiting Favorites or
+        // Achievements. The model is waited for (bounded) before the tabs are planned.
+        await until(() => (safe(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
+        const homeFallback = (safe(() => deps.steam.homeTabs?.(), undefined) ?? []).map(tab => ({ key: prefixed("home", tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
         await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/ });
         if (deps.steam.setHomePage) {
             await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage("consoles"); }, expect: { route: /^\/library\/home/, homePage: "consoles" },
@@ -67810,11 +67977,11 @@ async function runTour(deps) {
             await missing("store-front", t.store, "store navigation unavailable");
         // The Steam menu and the power menu.
         if (deps.steam.openSteamMenu)
-            await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, enter: () => { deps.steam.openSteamMenu(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
+            await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, surface: "menu", enter: () => { deps.steam.openSteamMenu(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
         else
             await missing("steam-menu", t.steamMenu, "unavailable");
         if (deps.steam.openPowerMenu)
-            await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu(); }, expect: { visible: ["context"] },
+            await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, surface: "context", enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu(); }, expect: { visible: ["context"] },
                 after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
         else
             await missing("power-menu", t.powerMenu, "unavailable");
@@ -67827,7 +67994,7 @@ async function runTour(deps) {
         await qamSteps(deps, runStep, missing, move, t);
         // A toast: Core's own test toast (harmless; nothing in it can be pressed).
         if (deps.steam.toast) {
-            await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); }, expect: { visible: ["toast"] } });
+            await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); }, expect: { visible: ["toast"] } });
         }
     }
     catch (error) {
@@ -67857,6 +68024,11 @@ async function qamSteps(deps, runStep, missing, move, t) {
         return;
     }
     const lookTitle = `${t.quickAccess}: Core › ${t.look}`;
+    // Core's and Jarvis's tab ids as they are now (the Shortcuts bridge gives them its own), named like Core's own.
+    const own = safe(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
+    const coreId = Number.isSafeInteger(own.core) ? own.core : CORE_QAM_TAB;
+    const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis : JARVIS_QAM_TAB;
+    const names = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
     const lookOpenAfter = async () => {
         // Core's tab: Look expanded through Core's own section state (closed again if the tour opened it).
         const look = safe(() => deps.dom.look(), undefined);
@@ -67865,10 +68037,10 @@ async function qamSteps(deps, runStep, missing, move, t) {
             return;
         }
         const wasOpen = safe(() => look.open(), false);
-        await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU,
+        await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU, surface: "qam",
             enter: () => { if (!wasOpen)
                 look.set(true); },
-            expect: { qamTab: CORE_QAM_TAB, selected: () => safe(() => look.open(), false) === true },
+            expect: { qamTab: coreId, selected: () => safe(() => look.open(), false) === true },
             after: () => { if (!wasOpen)
                 look.set(false); } });
     };
@@ -67881,13 +68053,13 @@ async function qamSteps(deps, runStep, missing, move, t) {
             if (deps.cancelled())
                 return;
             const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
-            await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openDeckyPlugin(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
+            await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
                 after: () => deps.steam.closeDeckyPlugin?.() });
         }
     };
     // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
     // (a rail tab is often an icon without a label), else by its label.
-    await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 });
+    await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
     const rail = safe(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
     if (rail.length) {
         for (let i = 0; i < rail.length && i < 24; i++) {
@@ -67897,22 +68069,23 @@ async function qamSteps(deps, runStep, missing, move, t) {
             const id = Number(tab.id);
             if (!Number.isFinite(id))
                 continue;
-            const known = QAM_TAB_NAMES[id];
-            await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU,
+            const known = names[id];
+            await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU, surface: "qam",
                 enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
-            if (id === CORE_QAM_TAB)
+            if (id === coreId)
                 await lookOpenAfter();
             if (id === DECKY_QAM_TAB)
                 await decky();
         }
     }
     else {
-        for (const id of QAM_FALLBACK_TABS) {
+        for (const fixed of QAM_FALLBACK_TABS) {
             if (deps.cancelled())
                 return;
-            const name = QAM_TAB_NAMES[id] ?? `tab-${id}`;
-            await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
-            if (id === CORE_QAM_TAB)
+            const id = fixed === CORE_QAM_TAB ? coreId : fixed === JARVIS_QAM_TAB ? jarvisId : fixed;
+            const name = names[id] ?? `tab-${id}`;
+            await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
+            if (id === coreId)
                 await lookOpenAfter();
             if (id === DECKY_QAM_TAB)
                 await decky();
@@ -67920,12 +68093,20 @@ async function qamSteps(deps, runStep, missing, move, t) {
     }
     safe(() => deps.steam.closeMenus(), undefined);
 }
+// A tab switch not seen by the tab model after this long is made once more.
+const TAB_RETRY_MS = 2000;
 // Switches a tab row through its own model (what Steam's tab row calls when a tab is chosen). Never touches an element.
+// A tab already active is left as it is (no second call into Steam's setter).
 function switchTab(model, id) {
     if (!model)
         return { ok: false, reason: "tab row not found" };
     if (!model.tabs.some(tab => tab.id === id))
         return { ok: false, reason: "tab no longer there" };
+    try {
+        if (String(model.active()) === id)
+            return { ok: true };
+    }
+    catch { /* Switch below. */ }
     try {
         model.show(id);
         return { ok: true };
@@ -68000,11 +68181,23 @@ async function resumeUiTour(locale) {
 // ---- Steam ----
 const steamWindow = () => window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance ?? CompatUI.Router?.WindowStore?.GamepadUIMainWindowInstance;
 const menuStore = () => steamWindow()?.MenuStore;
+// Big Picture's own documents: what a page step samples.
 const docs = () => { try {
     return steamUiDocuments(window, CompatUI.Router);
 }
 catch {
     return [window.document];
+} };
+// Those plus Steam's BrowserView documents (Quick Access, the Steam menu, toasts and context menus each live in one),
+// rescanned every second: where the tour looks for a surface, Quick Access's rail, a toast and Home's tab row. 3.3.18 TV:
+// without them the rail was never read (the fixed tab list ran instead) and the toast was never seen ("page not
+// reached").
+const tourPopups = popupDocuments(undefined, undefined, undefined, 1000);
+const lookupDocs = () => { try {
+    return steamUiDocuments(window, CompatUI.Router, tourPopups);
+}
+catch {
+    return docs();
 } };
 const deckyState = () => window.DeckyPluginLoader?.deckyState;
 // The class maps Core UI resolved on this client (coreUi.ts publishes them for cooperating plugins).
@@ -68032,7 +68225,7 @@ function visibleElement(element) {
     }
 }
 function first(list, within) {
-    for (const doc of within ?? docs())
+    for (const doc of within ?? lookupDocs())
         for (const selector of list) {
             try {
                 const found = Array.from(doc.querySelectorAll(selector)).find(visibleElement);
@@ -68043,27 +68236,31 @@ function first(list, within) {
         }
     return undefined;
 }
-// The props of an element's React fiber and its ancestors (nearest first): where Steam's tabbed page keeps its tabs.
-function fiberChain(element, limit = 40) {
-    const out = [];
-    try {
-        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
-        let fiber = key ? element[key] : undefined;
-        for (let depth = 0; fiber && depth < limit; depth++, fiber = fiber.return)
-            if (fiber.memoizedProps && typeof fiber.memoizedProps === "object")
-                out.push(fiber.memoizedProps);
-    }
-    catch { /* Not React's. */ }
-    return out;
-}
+// The props of an element's React fiber and its ancestors (nearest first), from React's current tree: where Steam's
+// tabbed page keeps its tabs (fiberPropsChain; the plain walk read every other commit's props, 3.3.18 TV).
+const fiberChain = (element, limit = 40) => fiberPropsChain(element, limit);
 // A tab row's model, never its elements: Home's from Core Home (Steam's setActiveTab); the Library's and a game page's
 // from their tabbed page's props (onShowTab); Quick Access's tab ids from its rail, opened through Steam's MenuStore.
 function tabModel(scope) {
     if (scope === "home") {
         const model = homeTabModel();
-        if (!model)
-            return undefined;
-        return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
+        if (model)
+            return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
+        // Not recorded (yet): Steam's tabbed page itself, above the content of Home's active tab (Core Home marks it with
+        // data-core-home-tab; display: contents, so it has no box of its own), read from React's current tree.
+        for (const doc of docs()) {
+            let content;
+            try {
+                content = doc.querySelector("[data-core-home-tab]");
+            }
+            catch {
+                content = undefined;
+            }
+            const found = content ? tabModelFromProps(fiberChain(content, 60)) : undefined;
+            if (found)
+                return found;
+        }
+        return undefined;
     }
     if (scope === "qam") {
         const rail = first(selectors("qamRail"));
@@ -68089,6 +68286,22 @@ function tabModel(scope) {
             break;
     }
     return row ? tabModelFromProps(fiberChain(row)) : undefined;
+}
+// The open surface a menu step settles on: every visible root of it, in whichever window holds it.
+const SURFACE_TARGETS = { menu: "menu", context: "context", qam: "qamMenu", toast: "toast" };
+function surface(kind) {
+    const out = [];
+    const list = selectors(SURFACE_TARGETS[kind]);
+    for (const doc of lookupDocs())
+        for (const selector of list) {
+            try {
+                for (const found of Array.from(doc.querySelectorAll(selector)).slice(0, 8))
+                    if (visibleElement(found) && !out.some(root => root.contains?.(found)))
+                        out.push(found);
+            }
+            catch { /* Next. */ }
+        }
+    return out.slice(0, 8);
 }
 function searchInput() {
     return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
@@ -68116,17 +68329,39 @@ function lastPlayed(type) {
     }
     return best?.appid;
 }
+// Home's tabs as Core Home composes them: Favorites and Achievements (always there), then the registered ones (Club).
 function homeTabList(locale) {
+    const out = [];
     try {
-        return availableHomeTabs().map(tab => {
+        const text = coreHomeCopy(locale);
+        out.push({ key: "favorites", title: text.favorites, id: FAVORITES_ID }, { key: "achievements", title: text.achievements, id: ACHIEVEMENTS_ID });
+    }
+    catch { /* The registered ones. */ }
+    try {
+        for (const tab of availableHomeTabs()) {
             const title = typeof tab.label === "function" ? tab.label(locale) : String(tab.label ?? tab.id);
             const key = tab.id === FAVORITES_ID ? "favorites" : tab.id === ACHIEVEMENTS_ID ? "achievements" : String(tab.id).replace(/^Core/, "");
-            return { key, title };
-        });
+            if (!out.some(item => item.id === tab.id))
+                out.push({ key, title, id: String(tab.id) });
+        }
     }
-    catch {
-        return [];
-    }
+    catch { /* What there is. */ }
+    return out;
+}
+// Core's and Jarvis's Quick Access tab ids: through the Shortcuts bridge each carries the id Shortcuts gave it
+// (`__shortcutsPlugin` in Decky's tabs hook), else Core's own.
+function ownQamTabs() {
+    return { core: (() => { try {
+            return currentCoreQamTabId();
+        }
+        catch {
+            return undefined;
+        } })(), jarvis: (() => { try {
+            return currentJarvisTabId();
+        }
+        catch {
+            return undefined;
+        } })() };
 }
 // Escape only in the window that holds a context menu (the power menu): Escape on Big Picture's page itself would be a
 // Back.
@@ -68219,7 +68454,7 @@ function installCancel(onCancel) {
         removers.push(() => { doc.removeEventListener("vgp_onbuttondown", down, true); doc.removeEventListener("vgp_onbuttonup", up, true); doc.removeEventListener("keydown", key, true); });
     };
     const seen = new Set();
-    const sweep = () => { for (const doc of docs())
+    const sweep = () => { for (const doc of lookupDocs())
         if (!seen.has(doc)) {
             seen.add(doc);
             try {
@@ -68292,6 +68527,7 @@ async function startUiTour(locale, resumeRun) {
             homePage: () => homePage(),
             setHomePage: page => setHomePage(page),
             homeTabs: () => homeTabList(locale),
+            ownQamTabs,
             deckyPlugins: () => {
                 const state = deckyState()?.publicState?.();
                 const hidden = new Set(Array.isArray(state?.hiddenPlugins) ? state.hiddenPlugins : []);
@@ -68311,7 +68547,7 @@ async function startUiTour(locale, resumeRun) {
             backend: {
                 start: () => resumed ? Promise.resolve(resumed) : call("ui_tour_start"),
                 step: (run, index, key, title) => call("ui_tour_step", run, index, key, title),
-                page: (run, index, key, title, route, snapshot, failure) => call("ui_tour_page", run, index, key, title, route, snapshot, failure),
+                page: (run, index, key, title, route, snapshot, failure, warning) => call("ui_tour_page", run, index, key, title, route, snapshot, failure, warning ?? null),
                 finish: (run, wasCancelled) => call("ui_tour_finish", run, wasCancelled),
             },
             steam,
@@ -68320,6 +68556,7 @@ async function startUiTour(locale, resumeRun) {
                 docs,
                 tabModel,
                 visible: targets => !!first(targets.flatMap(selectors)),
+                surface,
                 look: () => lookSection,
                 searchInput,
             },
@@ -68378,6 +68615,7 @@ const resultsCss = `
 .core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{background:${CORE.gunmetalRaised};color:${CORE.white};box-shadow:inset 3px 0 0 ${CORE.crimson};outline:none}
 .core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.6px}
 .core-tour .core-tour-row .core-tour-why{font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-note{font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-tour .core-tour-row .core-tour-score{font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
 .core-tour .core-tour-actions{display:flex;gap:8px}
 .core-tour .core-tour-actions .DialogButton{min-width:160px!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
@@ -68400,7 +68638,7 @@ function TourResults({ summary, text, closeModal }) {
             setFolderLine(text.folderFailed);
     };
     const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$5(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
-    return (SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "80vw", maxWidth: "80vw", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
+    return (SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "80vw", maxWidth: "80vw", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
     if (!summary.ok || typeof showModal$2 !== "function" || !ModalRoot)

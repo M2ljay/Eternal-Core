@@ -1242,12 +1242,13 @@ export function steamUiDocuments(host: any, router: any, popups?: (main: Documen
 // BrowserView popups, re-discovered every POPUP_RESCAN_MS: Steam creates them lazily and can recreate them, and the
 // owner cache only notices a closed one, never a new one.
 export const POPUP_RESCAN_MS = 3000;
+// `interval`: the UI Tour rescans every second (a toast's BrowserView lives only a few seconds).
 export function popupDocuments(now: () => number = () => Date.now(), find: (main: Document) => Document[] = browserViewDocuments,
-  invalidate: (main: Document) => void = invalidateOnboardingBrowserViewOwners) {
+  invalidate: (main: Document) => void = invalidateOnboardingBrowserViewOwners, interval = POPUP_RESCAN_MS) {
   const scanned = new WeakMap<Document, number>();
   return (main: Document): Document[] => {
     const at = now(), last = scanned.get(main);
-    if (last === undefined || at - last >= POPUP_RESCAN_MS) { try { invalidate(main); } catch {} scanned.set(main, at); }
+    if (last === undefined || at - last >= interval) { try { invalidate(main); } catch {} scanned.set(main, at); }
     try { return find(main); } catch { return []; }
   };
 }

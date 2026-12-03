@@ -757,6 +757,11 @@ test("popup windows: Quick Access's and the Steam menu's own documents are found
   clock += coreUi.POPUP_RESCAN_MS;
   coreUi.steamUiDocuments(host, undefined, popups);
   assert.equal(scans, 2, "and then again, so a recreated popup is found");
+  // The UI Tour's own finder rescans every second (a toast's window lives a few seconds only).
+  let fast = 0, tick = 0;
+  const tourPopups = coreUi.popupDocuments(() => tick, () => [], () => { fast++; }, 1000);
+  tourPopups(main); tick += 999; tourPopups(main); tick += 1; tourPopups(main);
+  assert.equal(fast, 2);
 
   // The runtime styles every popup: the stylesheet, the root attribute, and the panel in its own 855 px window.
   const qam = qamDoc.body.appendChild(new Node(qamDoc, "div", ["_QamMenu"]));

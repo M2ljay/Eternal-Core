@@ -256,6 +256,33 @@ class RunTests(unittest.TestCase):
         self.assertNotIn("thumb", second["pages"][0])
         self.assertNotIn("shape", second["pages"][0])
 
+    def test_a_warning_keeps_the_page_status_and_is_indexed(self):
+        # 3.3.18 TV: a menu that arrived with Home's artwork still loading behind it is captured with a note, not Failed.
+        run = tour.start_run(self.diag, "3.3.16", STAMP)
+        note = "arrived; 3 image(s) still loading after 6 s"
+        entries = []
+        for index, (key, failure, warning) in enumerate([("steam-menu", None, note), ("media", None, None), ("toast", "timeout: page not reached", note)], start=1):
+            entry = tour.save_page(self.diag, run, index, key, key, "/library/home", json.dumps(snapshot()) if not failure else "", failure, warning)
+            entry["thumb"] = thumb()
+            entries.append(entry)
+        self.assertEqual(entries[0]["warning"], note)
+        self.assertIsNone(entries[2]["warning"], "a Failed page carries its failure, not a note")
+        summary = tour.finish_run(self.diag, run, "3.3.16", entries, now=STAMP)
+        self.assertEqual([p["status"] for p in summary["pages"]], ["new", "new", "failed"])
+        self.assertEqual(summary["counts"], {"unchanged": 0, "changed": 0, "new": 2, "failed": 1})
+        self.assertEqual(summary["warnings"], 1)
+        self.assertEqual(summary["pages"][0]["warning"], note)
+        index = tour.read_json(os.path.join(self.diag, run, "index.json"))
+        self.assertEqual(index["warnings"], 1)
+        self.assertEqual(index["pages"][0]["warning"], note)
+        self.assertEqual(tour.read_json(os.path.join(self.diag, run, "01-steam-menu.json"))["tour"]["warning"], note)
+        # Next run: the noted page compares like any captured page.
+        run2 = tour.start_run(self.diag, "3.3.16", STAMP + 60)
+        entry = tour.save_page(self.diag, run2, 1, "steam-menu", "x", "/", json.dumps(snapshot()))
+        entry["thumb"] = thumb()
+        again = tour.finish_run(self.diag, run2, "3.3.16", [entry], now=STAMP + 60)
+        self.assertEqual(again["pages"][0]["status"], "unchanged")
+
     def test_finishing_prunes_to_three_and_cancelled_runs_still_index(self):
         for i in range(4):
             self.run_tour(STAMP + i * 60, [("home", snapshot(), thumb(), None)], cancelled=(i == 3))
@@ -410,6 +437,15 @@ class BackendTests(unittest.TestCase):
         self.assertRegex(self.calls[1]["name"], r"^core-ui-snapshot-\d{8}-\d{6}(-\d+)?\.png$")
         self.assertTrue((self.diag / run / "01-home.png").is_file())
         self.assertEqual([p.name for p in self.diag.iterdir() if p.suffix == ".png"], [])
+
+    def test_page_passes_a_warning_through(self):
+        self.agent(new=True)
+        start = asyncio.run(self.plugin.ui_tour_start())
+        page = asyncio.run(self.plugin.ui_tour_page(start["run"], 1, "qam-core", "Core", "/library/home", json.dumps(snapshot()), None, "arrived; 1 image(s) still loading after 6 s"))
+        self.assertEqual(page["warning"], "arrived; 1 image(s) still loading after 6 s")
+        summary = asyncio.run(self.plugin.ui_tour_finish(start["run"], False))
+        self.assertEqual(summary["pages"][0]["status"], "new")
+        self.assertEqual(summary["warnings"], 1)
 
     def test_no_agent_keeps_the_page_and_says_why(self):
         self.plugin._native_session_post = lambda *a, **kw: {}

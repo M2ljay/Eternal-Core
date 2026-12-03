@@ -992,14 +992,14 @@ Discovered from the live UI where possible, a fixed list where not (`FALLBACK_PA
 
 | Group | Pages |
 | --- | --- |
-| Home | Home as it opens, each tab of screen two as found on screen (Favorites, Achievements, Club, ...; the registered Home tabs when no tab row is found, each then Failed "tab not found on screen"), then Consoles |
+| Home | Home as it opens, each tab of screen two as Steam's tabbed page holds it (Favorites, Achievements, Club, ...; when no tab model is found within 4 s, Core's own list of Home's tabs with their ids, each looked up again at its step and Failed "tab not found on screen" only if still not there), then Consoles |
 | Library | the Library as it opens, then each tab of its tab row (collections and TabMaster's console tabs included) |
 | Game pages | the most recently played Steam game's page and each tab of screen two; the most recently played non-Steam shortcut's (a ROM's, The Collector's page) and each of its tabs. Skipped when the library has none |
 | Pages | Media, Downloads, Settings (top level) |
 | Search | the search page idle, then with its field focused (focus only; nothing typed) |
 | Store | the store's front page and the Steam game's store page (only `https://store.steampowered.com/` and `/app/<id>/`; never cart, checkout, login, account, wallet or gift pages) |
 | Menus | the Steam menu; the power menu (closed again with Escape) |
-| Quick Access | each tab of the rail, named by Steam's tab id where known (notifications, friends, settings, performance, help, music, decky, core, jarvis) else by its label; on Core's tab also **Look expanded** (`qam-core-look`; closed again if the tour opened it); on Decky's tab each plugin's panel (`qam-decky-<plugin>`, through Decky's own `setActivePlugin`). Without a readable rail: the fixed tab ids |
+| Quick Access | each tab of the rail (read in Quick Access's own BrowserView document), named by Steam's tab id where known (notifications, friends, settings, performance, help, music, decky, core, jarvis) else by its label; Core's and Jarvis's tabs by the ids they carry now (through the Shortcuts bridge, Shortcuts' own, from Decky's tabs hook); on Core's tab also **Look expanded** (`qam-core-look`; closed again if the tour opened it); on Decky's tab each plugin's panel (`qam-decky-<plugin>`, through Decky's own `setActivePlugin`). Without a readable rail: the fixed tab ids |
 | Toast | Core's own test toast ("Test toast from the UI Tour · <time>") |
 
 ### Safety
@@ -1007,8 +1007,9 @@ Discovered from the live UI where possible, a fixed list where not (`FALLBACK_PA
 The tour only navigates (Steam's `Navigation` calls and routes, Decky's plugin selection) and opens menus. **It never
 clicks an element** (3.3.18). Tabs are switched the way Steam's own tab row switches them, through the tab model's
 setter: Home's `setActiveTab` (recorded by Core Home on each render, `homeTabModel`), the Library's and a game page's
-`onShowTab` (read from the tabbed page's props, `tabModelFromProps`), Quick Access's tabs through Steam's
-`MenuStore.OpenQuickAccessMenu`. Look opens through Core's own section state (`coreLookSection`). A tab row without a
+`onShowTab` (read from the tabbed page's props, `tabModelFromProps`, along React's current tree, `fiberPropsChain`),
+Quick Access's tabs through Steam's `MenuStore.OpenQuickAccessMenu`. A tab already active is not switched again; a switch
+the model has not reported after 2 s (`TAB_RETRY_MS`) is made once more, and the page says so. Look opens through Core's own section state (`coreLookSection`). A tab row without a
 readable model is not switched at all (its pages are Failed "tab not found on screen").
 
 The one element it touches is the search field, focused (`safeFocus`, never clicked, nothing typed) after
@@ -1050,12 +1051,37 @@ fallback for an older agent, `0.0.0` the last resort.
 ### Settle
 
 Each page waits until it has settled before the capture (`createSettle`, `waitForSettle`): the route (or the menu,
-Quick Access tab, Decky plugin, Home page or selected tab) is reached, no visible image is still loading, no finite
-animation is running (an endless one such as a pulse is ignored), and the element count across Steam's windows has held
-still for the quiet time, and never before the minimum time. Bounded: 10 s for a page (15 s for game pages, 20 s for the
-store, 6 s for menus). A page that was never reached is Failed with no capture ("timeout: page not reached"); one that
-arrived but never settled is Failed with its capture kept ("timeout: 3 image(s) still loading", "... animation(s) still
-running", "page still changing"). The tour goes on either way.
+Quick Access tab, Decky plugin, Home page or selected tab) is reached, no image in view is still loading, no finite
+animation is running (an endless one such as a pulse is ignored), and the element count has held still for the quiet
+time, and never before the minimum time. Bounded: 10 s for a page (15 s for game pages, 20 s for the store, 6 s for
+menus and the toast).
+
+- **What counts** (`domSample`): an image still loading counts only when its box is inside its window's viewport (lazy
+  artwork below the fold never starts loading). A step on a surface (the Steam menu, the power menu's context menu,
+  Quick Access, the toast) counts only that surface's elements, images and animations, wherever its window is; a page
+  counts Big Picture's own documents.
+- **Verdicts**: a page never reached is Failed with no capture ("timeout: page not reached"). A page that arrived and
+  held still with images still loading as the one thing missing is captured and keeps its status, with a note
+  (`warning`: "arrived; 2 image(s) still loading after 10 s"). One that arrived but never settled otherwise is Failed
+  with its capture kept ("... animation(s) still running", "page still changing"). The tour goes on either way.
+
+Where the tour looks: surfaces, Quick Access's rail, the toast and the cancel sweep use Big Picture's documents plus
+Steam's BrowserView documents (Quick Access, the Steam menu, toasts and context menus each live in one), rescanned every
+second (`popupDocuments(..., 1000)`).
+
+**3.3.18 (the first full run on the TV, 2026-12-03): 0 changed, 32 failed, 23 new.** Four causes, all fixed in 3.4:
+
+- 21 pages "image(s) still loading" (both menus, every Quick Access tab and Decky plugin, Consoles): every image of every
+  document counted, and Home's lazy artwork below the fold behind the menu never loads. Now viewport and surface only,
+  and images alone are a note.
+- 9 tab pages "page not reached", every second one (Installed, PlayStation, Sega, Retro; Game Info; Community, Mods): a
+  DOM node's `__reactFiber$` keeps the fiber that created it, and React swaps it with its alternate on each commit, so
+  the plain walk up read the tabbed page's props of every other commit (the previous tab still active). The tour now
+  reads React's current tree, from the fiber root down (`currentFiberPath`).
+- Home's Club "tab not found on screen", Favorites and Achievements not visited: no Home tab model when the tabs were
+  planned, so only the registered tabs (Club) were planned, and failed at once.
+- Jarvis's tab and the toast "page not reached": both live in BrowserView documents the tour never looked in (the rail
+  was never read either: the run used the fixed tab ids). Jarvis's tab is also opened by the id it carries now.
 
 ### What it saves
 
@@ -1070,8 +1096,10 @@ running", "page still changing"). The tour goes on either way.
   (`DiagnosticScreenshotName.Thumbnail`) that the comparison uses. An agent older than the tour refuses the folder: the
   backend then takes the snapshot's own name and moves the file into the run (no grey picture; the structure decides).
 - `index.json` (`kind: "core-ui-tour"`): version, started and finished times, cancelled, the previous run compared
-  against, the counts, and per page: key, title, route, status, `diffScore` (with `imageScore` and `domScore`), the JSON
-  and PNG names, the failure reason, plus the structure shape and the grey picture the next tour compares with.
+  against, the counts, `warnings` (pages captured with a note), and per page: key, title, route, status, `diffScore`
+  (with `imageScore` and `domScore`), the JSON and PNG names, the failure reason or the `warning`, plus the structure
+  shape and the grey picture the next tour compares with. The results page shows a note in grey where a failure would be
+  in crimson.
 - The version is Core's (`EternalRelease.Version` through the agent's Health answer; `0.0.0` when the agent is not
   reachable). Pruning: the last **3** runs are kept, the newest is never removed, only folders of the tour's own name
   form and only the tour's own files inside them (`prune_tours`); the snapshot's own pruning (the last 20) is unchanged.
@@ -1090,8 +1118,11 @@ Against the newest earlier run with an index, page by page by key (`quick_settin
 
 `tests/coreUiTour.test.mjs` (page keys, tab discovery and the fallback list, the guard, the store allowlist, settle and
 its timeouts, a whole run against a fake Steam with a failure, a cancel and the Quick Access fallback, the 12
-languages, the probe's `captureNow`), `tests/test_ui_tour.py` (folder and file names, pruning, the shape and image
-measures, the classifier, two runs indexed, the backend methods with a new and an old agent) and
+languages, the probe's `captureNow`; and each 3.3.18 failure class reproduced and fixed: artwork behind a menu and lazy
+art below the fold, a fake React that swaps fibers on each commit, a dropped tab switch, Home's late tab model, Jarvis
+under the Shortcuts bridge's id, a toast seen late and briefly), `tests/test_ui_tour.py` (folder and file names,
+pruning, the shape and image measures, the classifier, two runs indexed, notes kept with the status, the backend
+methods with a new and an old agent) and
 `Source/MarkIII.Tests/CoreUiTourTests.cs` (the agent's run folder and page names, the grey picture).
 
 ### TV checklist (UI Tour)
@@ -1105,6 +1136,11 @@ measures, the classifier, two runs indexed, the backend methods with a new and a
 2. (3.3.18) The folder is `ui-tour-3.3.18-...`, not 0.0.0. The panel shows at the top right of Big Picture during the run.
    Home's Favorites, Achievements and Club pass without Steam's interface reloading. If it ever reloads mid-tour: after
    Core comes back, a notification says on which page, and Resume tour (skips that page) goes on from the next one.
+3. (3.4, the verdicts) A full run on the TV: the menus, Quick Access tabs and Decky plugins are not Failed; at most a
+   grey note ("arrived; N image(s) still loading"). Every Library collection tab and every game-page tab is reached (a
+   "tab switched a second time" note is fine, but say how often). Home lists Favorites, Achievements and Club, Quick
+   Access lists the rail as it is (Jarvis included, keyed `qam-jarvis`), and the toast is captured. Failed should be
+   empty, or only pages that really did not open.
 
 ## Screensaver
 

@@ -88,7 +88,115 @@ test("tab models: Steam's tabbed page props (onShowTab / setActiveTab), switched
   assert.equal(tour.tabModelFromProps([{ tabs: [{ key: 0, title: "Notifications" }] }]), undefined);
   assert.deepEqual(JSON.parse(JSON.stringify(tour.tabListFromProps([{ tabs: [{ key: 0, title: "Notifications" }, { tab: 999, title: "Decky" }] }]))), [{ id: "0", title: "Notifications" }, { id: "999", title: "Decky" }]);
   // A setter that throws is a Failed page, not a stopped tour.
-  assert.match(tour.switchTab({ tabs: [{ id: "a", title: "A" }], active: () => "a", show: () => { throw new Error("gone"); } }, "a").reason, /not switched: gone/);
+  assert.match(tour.switchTab({ tabs: [{ id: "a", title: "A" }], active: () => "b", show: () => { throw new Error("gone"); } }, "a").reason, /not switched: gone/);
+});
+
+// ---- A fake React: two fibers per element, swapped on every commit, as React does ----
+// The DOM element keeps pointing at the fiber that created it (React never updates `__reactFiber$` on an update), so
+// after a commit it may hold the alternate, whose props are one commit old.
+function fakeReact(tabs, active) {
+  const pair = props => { const a = { memoizedProps: props }, b = { memoizedProps: props }; a.alternate = b; b.alternate = a; return a; };
+  const root = { current: null };
+  const hostRoot = pair({}), page = pair(null), row = pair({ className: "row" });
+  let commits = 0;
+  const pageProps = activeTab => ({ tabs, activeTab, onShowTab: id => { if (id !== current.page.memoizedProps.activeTab) commit(id); } });
+  const current = { hostRoot, page, row };
+  const link = (r, p, h) => { r.child = p; p.return = r; p.child = h; h.return = p; r.stateNode = root; root.current = r; };
+  page.memoizedProps = page.alternate.memoizedProps = pageProps(active);
+  link(hostRoot, page, row);
+  hostRoot.alternate.stateNode = root;
+  // A commit: the alternates become current with the new props; the old fibers keep their old props and pointers.
+  function commit(activeTab) {
+    commits++;
+    const next = { hostRoot: current.hostRoot.alternate, page: current.page.alternate, row: current.row.alternate };
+    next.page.memoizedProps = pageProps(activeTab);
+    next.row.memoizedProps = current.row.memoizedProps;
+    link(next.hostRoot, next.page, next.row);
+    Object.assign(current, next);
+  }
+  const element = { "__reactFiber$test": row };
+  const naiveChain = () => { const out = []; for (let f = element["__reactFiber$test"]; f; f = f.return) if (f.memoizedProps) out.push(f.memoizedProps); return out; };
+  return { element, naiveChain, active: () => current.page.memoizedProps.activeTab, commits: () => commits };
+}
+
+test("3.3.18 TV: every second tab read stale from the DOM node's fiber; the current tree reads it fresh", () => {
+  const tabs = ["AllGames", "Installed", "VR", "PlayStation", "Nintendo", "Sega"].map(id => ({ id, title: id }));
+  // The cause: walking `.return` from the element's own fiber reads the alternate after every other commit.
+  const stale = fakeReact(tabs, "AllGames");
+  const seen = [];
+  for (const id of tabs.slice(1).map(tab => tab.id)) {
+    tour.tabModelFromProps(stale.naiveChain()).show(id);
+    seen.push(tour.tabModelFromProps(stale.naiveChain()).active() === id);
+  }
+  assert.deepEqual(seen, [false, true, false, true, false], "Installed, PlayStation, Sega never seen as active");
+  // The fix: the props of the current tree, read from the fiber root down.
+  const fresh = fakeReact(tabs, "AllGames");
+  for (const id of tabs.slice(1).map(tab => tab.id)) {
+    const model = tour.tabModelFromProps(tour.fiberPropsChain(fresh.element));
+    assert.equal(tour.switchTab(model, id).ok, true);
+    assert.equal(tour.tabModelFromProps(tour.fiberPropsChain(fresh.element)).active(), id, id);
+    assert.equal(fresh.active(), id);
+  }
+  // Nearest first, as the plain walk.
+  const chain = tour.fiberPropsChain(fresh.element);
+  assert.equal(chain[0].className, "row");
+  assert.ok(Array.isArray(chain[1].tabs));
+  // Not attached to a root, or not React's: the plain walk, or nothing.
+  const loose = { memoizedProps: { a: 1 }, return: { memoizedProps: { b: 2 } } };
+  assert.deepEqual([...tour.fiberPropsChain({ "__reactFiber$x": loose }).map(props => Object.keys(props)[0])], ["a", "b"]);
+  assert.equal(tour.fiberPropsChain({}).length, 0);
+  assert.equal(tour.currentFiberPath(undefined), undefined);
+  // A tab already active is not switched again (no second call into Steam's setter).
+  const before = fresh.commits();
+  let calls = 0;
+  assert.equal(tour.switchTab({ tabs, active: () => "Sega", show: () => { calls++; } }, "Sega").ok, true);
+  assert.deepEqual([calls, fresh.commits()], [0, before]);
+});
+
+test("a whole run over the fake React: every Library and game tab is reached (was every second one)", async () => {
+  const library = ["All Games", "Installed", "VR", "PlayStation", "Nintendo", "Sega", "Xbox", "Retro", "Completed"].map(id => ({ id, title: id }));
+  const game = ["Activity", "Your Stuff", "Game Info", "Community", "Mods"].map(id => ({ id, title: id }));
+  const run = async read => {
+    const { deps, pages } = fakeSteam();
+    const trees = { library: fakeReact(library, "All Games"), game: fakeReact(game, "Activity") };
+    const original = deps.dom.tabModel;
+    deps.dom.tabModel = scope => (trees[scope] ? tour.tabModelFromProps(read(trees[scope])) : original(scope));
+    // A new game page starts on its first tab.
+    const navigate = deps.steam.navigate;
+    deps.steam.navigate = route => { navigate(route); if (route.startsWith("/library/app/")) trees.game = fakeReact(game, "Activity"); };
+    await tour.runTour(deps);
+    return pages.filter(page => /^(library|game-steam|game-rom)-/.test(page.key));
+  };
+  const before = await run(tree => tree.naiveChain());
+  assert.deepEqual(before.filter(page => page.failure).map(page => page.key),
+    ["library-installed", "library-playstation", "library-sega", "library-retro", "game-steam-your-stuff", "game-steam-community", "game-rom-your-stuff", "game-rom-community"]);
+  assert.ok(before.filter(page => page.failure).every(page => page.failure === "timeout: page not reached"));
+  const after = await run(tree => tour.fiberPropsChain(tree.element));
+  assert.equal(after.length, library.length + 2 * game.length);
+  assert.deepEqual(after.filter(page => page.failure || page.warning).map(page => page.key), []);
+});
+
+test("a tab switch Steam dropped is made once more, and the page says so", async () => {
+  const { deps, pages, events } = fakeSteam();
+  const original = deps.dom.tabModel;
+  let dropped = 0;
+  deps.dom.tabModel = scope => {
+    const model = original(scope);
+    if (scope !== "library" || !model) return model;
+    return { ...model, show: id => { if (id === "Installed" && dropped++ === 0) return; model.show(id); } };
+  };
+  await tour.runTour(deps);
+  const page = pages.find(item => item.key === "library-installed");
+  assert.deepEqual([page.failure, page.warning], [null, "tab switched a second time"]);
+  assert.equal(events.filter(e => e === "show library:Installed").length, 1);
+  // Only once: a switch that never takes is still Failed.
+  const never = fakeSteam();
+  const base = never.deps.dom.tabModel;
+  let tries = 0;
+  never.deps.dom.tabModel = scope => { const model = base(scope); return scope === "library" && model ? { ...model, show: id => { if (id === "Collections") { tries++; return; } model.show(id); } } : model; };
+  await tour.runTour(never.deps);
+  assert.equal(never.pages.find(item => item.key === "library-collections").failure, "timeout: page not reached");
+  assert.equal(tries, 2);
 });
 
 test("safety guard: action controls are never activated", () => {
@@ -198,6 +306,45 @@ test("domSample: shown images still loading, finite running animations, element 
   assert.deepEqual({ ...tour.domSample([{}], false) }, { reached: false, pendingImages: 0, animations: 0, nodes: 0 });
 });
 
+test("domSample: an image below the fold (lazy artwork never started) does not count; with roots only the surface counts", () => {
+  // 3.3.18 TV: Home's lazy artwork below the fold kept `complete === false` for good.
+  const below = stuckImage(2400), inView = stuckImage(100), offRight = { ...stuckImage(100), getBoundingClientRect: () => ({ top: 100, left: 2500, width: 200, height: 300, bottom: 400, right: 2700 }) };
+  const page = { getElementsByTagName: () => ({ length: 100 }), images: [below, offRight], getAnimations: () => [] };
+  assert.equal(tour.domSample([page], true).pendingImages, 0);
+  page.images = [below, inView];
+  assert.equal(tour.domSample([page], true).pendingImages, 1);
+  // A menu open over that page: only what is inside the menu counts (its elements, images and animations).
+  const own = stuckImage(50);
+  const animations = [{ playState: "running", effect: { target: "behind", getComputedTiming: () => ({ endTime: 300 }) } }, { playState: "running", effect: { target: own, getComputedTiming: () => ({ endTime: 300 }) } }];
+  const doc = { getElementsByTagName: () => ({ length: 100 }), images: [inView], getAnimations: () => animations };
+  const menu = { ...surfaceRoot([]), ownerDocument: doc };
+  assert.deepEqual({ ...tour.domSample([doc], true, [menu]) }, { reached: true, pendingImages: 0, animations: 0, nodes: 5 });
+  const busy = { ...surfaceRoot([own]), ownerDocument: doc };
+  assert.deepEqual({ ...tour.domSample([doc], true, [busy]) }, { reached: true, pendingImages: 1, animations: 1, nodes: 5 });
+  // No surface on screen: every document counts, as before.
+  assert.equal(tour.domSample([doc], true, []).pendingImages, 1);
+});
+
+test("settle: a timeout with images as the only thing missing on an arrived, quiet page says so", () => {
+  const options = { timeoutMs: 1000, quietMs: 100, minMs: 0, pollMs: 100 };
+  const only = tour.createSettle(options, 0);
+  only.push({ reached: true, pendingImages: 2, animations: 0, nodes: 5 }, 0);
+  assert.deepEqual({ ...only.push({ reached: true, pendingImages: 2, animations: 0, nodes: 5 }, 1000) }, { state: "timeout", waitedMs: 1000, reason: "timeout: 2 image(s) still loading", imagesOnly: true });
+  for (const [sample, why] of [
+    [{ reached: false, pendingImages: 2, animations: 0, nodes: 5 }, "not reached"],
+    [{ reached: true, pendingImages: 2, animations: 1, nodes: 5 }, "an animation too"],
+  ]) {
+    const judge = tour.createSettle(options, 0);
+    judge.push(sample, 0);
+    assert.equal(judge.push(sample, 1000).imagesOnly, false, why);
+  }
+  // Still changing as well: not images only.
+  const moving = tour.createSettle(options, 0);
+  let verdict;
+  for (let t = 0, n = 0; t <= 1000; t += 100) verdict = moving.push({ reached: true, pendingImages: 1, animations: 0, nodes: n++ }, t);
+  assert.equal(verdict.imagesOnly, false);
+});
+
 test("restore: back to Big Picture's own starting route, else Home", () => {
   assert.equal(tour.restoreRoute("/library/app/2161700"), "/library/app/2161700");
   assert.equal(tour.restoreRoute("/media"), "/media");
@@ -205,7 +352,19 @@ test("restore: back to Big Picture's own starting route, else Home", () => {
 });
 
 // ---- A whole run against a fake Steam ----
-function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false } = {}) {
+// An image that never finishes loading, `top` px from the top of a 1920 x 1080 window.
+function stuckImage(top = 100) {
+  return { complete: false, ownerDocument: { defaultView: { innerWidth: 1920, innerHeight: 1080 } },
+    getBoundingClientRect: () => ({ top, left: 0, width: 200, height: 300, bottom: top + 300, right: 200 }) };
+}
+// A surface's root element: `images` inside it, a few elements.
+function surfaceRoot(images = []) {
+  return { getElementsByTagName: tag => (tag === "img" ? images : { length: 5 }), contains: node => images.includes(node), ownerDocument: null };
+}
+// homeModelAt: Home's tab model exists only from that time on (Core Home records it when its tab row renders).
+// qamKnown: the Quick Access tab ids Steam can open (others leave the open tab as it was). qamRail: the rail's ids.
+// toastAt / toastFor: the toast shows that long after it is sent, for that long.
+function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, behind = [], surfaces = false, qamImages = [], homeModelAt = 0, qamKnown, qamRail, toastAt = 0, toastFor = Infinity } = {}) {
   let now = 0;
   const state = { route: "/library/app/440", side: 0, qam: undefined, home: "home", decky: "Awesome Mix", power: false, toast: false, look: false, cancelled: false };
   const events = [];
@@ -214,16 +373,18 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false }
     home: [{ label: "Favorites" }, { label: "Achievements" }, { label: "Club" }],
     library: [{ label: "All Games" }, { label: "Installed" }, { label: "Collections" }, { label: "PlayStation 2" }, { label: "Play Next" }],
     game: [{ label: "Activity" }, { label: "Your Stuff" }, { label: "Game Info" }],
-    qam: [{ label: "", id: 0 }, { label: "Friends", id: 3 }, { label: "", id: 0x50484B }, { label: "Decky", id: 999 }],
+    qam: (qamRail ?? [0, 3, 0x50484B, 999]).map(id => ({ label: id === 3 ? "Friends" : id === 999 ? "Decky" : "", id })),
   };
   const active = { home: "Favorites", library: "All Games", game: "Activity" };
   // Steam's tab models: the setter Steam's own tab row calls. No element is ever clicked.
   const tabModel = scope => {
     if (scope === "qam") return noRail || state.side !== 2 ? undefined
       : { tabs: tabSets.qam.map(tab => ({ id: String(tab.id), title: tab.label })), active: () => String(state.qam), show: id => { state.qam = Number(id); } };
+    if (scope === "home" && now < homeModelAt) return undefined;
     return { tabs: tabSets[scope].map(tab => ({ id: tab.label, title: tab.label })), active: () => active[scope], show: id => { active[scope] = id; events.push(`show ${scope}:${id}`); } };
   };
   const look = { open: () => state.look, set: open => { state.look = open; events.push(`look ${open}`); } };
+  Object.defineProperty(state, "toast", { get: () => state.toastSent !== undefined && now >= state.toastSent + toastAt && now < state.toastSent + toastAt + toastFor });
   const searchField = { ...element({ tag: "input" }), focus() { searchField.ownerDocument.activeElement = searchField; events.push("search focus"); }, blur() { searchField.ownerDocument.activeElement = null; events.push("search blur"); }, ownerDocument: { activeElement: null } };
   const steps = [];
   const deps = {
@@ -231,7 +392,7 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false }
     wait: async ms => { now += ms; },
     backend: {
       start: async () => ({ ok: true, run: "ui-tour-3.3.16-20261202-101500", version: "3.3.16", folder: "C:/diag/ui-tour-3.3.16-20261202-101500" }),
-      page: async (run, index, key, title, route, snapshot, failure) => { pages.push({ index, key, title, route, snapshot, failure }); events.push(`page ${key}`); if (pages.length >= cancelAfter) state.cancelled = true; return { ok: true }; },
+      page: async (run, index, key, title, route, snapshot, failure, warning) => { pages.push({ index, key, title, route, snapshot, failure, warning: warning ?? null }); events.push(`page ${key}`); if (pages.length >= cancelAfter) state.cancelled = true; return { ok: true }; },
       step: async (run, index, key, title) => { steps.push({ index, key, title }); events.push(`step ${index} ${key}`); },
       finish: async (run, cancelled) => { events.push(`finish ${cancelled}`); return { ok: true, run, cancelled, counts: { unchanged: 0, changed: 0, new: pages.length, failed: 0 }, pages: [] }; },
     },
@@ -243,7 +404,7 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false }
       qamTab: () => state.qam,
       openSteamMenu: () => { state.side = 1; },
       openPowerMenu: () => { state.power = true; },
-      openQam: tab => { state.side = 2; if (tab !== undefined) state.qam = tab; },
+      openQam: tab => { state.side = 2; if (tab !== undefined && (!qamKnown || qamKnown.includes(tab))) state.qam = tab; },
       closeMenus: () => { state.side = 0; },
       escape: () => { state.power = false; events.push("escape"); },
       homePage: () => state.home,
@@ -255,10 +416,18 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false }
       closeDeckyPlugin: () => { state.decky = undefined; },
       steamGame: () => 2161700,
       romGame: () => 2656731421,
-      toast: body => { state.toast = true; events.push(`toast ${body}`); },
+      toast: body => { state.toastSent = now; events.push(`toast ${body}`); },
     },
     dom: {
-      docs: () => [{ getElementsByTagName: () => ({ length: 100 }), images: [], getAnimations: () => [] }],
+      // `behind`: images of Big Picture's own page (Home's artwork), there whatever menu is open over it.
+      docs: () => [{ getElementsByTagName: () => ({ length: 100 }), images: behind, getAnimations: () => [] }],
+      surface: surfaces ? kind => {
+        if (kind === "menu") return state.side === 1 ? [surfaceRoot()] : [];
+        if (kind === "context") return state.power ? [surfaceRoot()] : [];
+        if (kind === "qam") return state.side === 2 ? [surfaceRoot(qamImages)] : [];
+        if (kind === "toast") return state.toast ? [surfaceRoot()] : [];
+        return [];
+      } : undefined,
       tabModel,
       visible: targets => (targets.includes("context") && state.power) || (targets.includes("toast") && state.toast),
       look: () => (state.side === 2 && state.qam === 0x50484B ? look : undefined),
@@ -288,7 +457,8 @@ test("a whole run: every group in order, tabs switched through their models, the
   assert.deepEqual(pages.map(page => page.index), keys.map((_, i) => i + 1));
   // A tab is switched through Steam's own setter, whatever its name ("Play Next" is a collection, not a button).
   assert.equal(pages.find(page => page.key === "library-play-next").failure, null);
-  assert.deepEqual(events.filter(e => e.startsWith("show home:")), ["show home:Favorites", "show home:Achievements", "show home:Club"]);
+  // Favorites is already the active tab: not switched again.
+  assert.deepEqual(events.filter(e => e.startsWith("show home:")), ["show home:Achievements", "show home:Club"]);
   assert.ok(!events.some(e => e.startsWith("click")), "nothing is ever clicked");
   // Each step is recorded with the backend before it runs, numbered like its page.
   for (let i = 0; i < events.length; i++) if (events[i].startsWith("page ")) {
@@ -313,6 +483,122 @@ test("a whole run: every group in order, tabs switched through their models, the
   assert.equal(events.at(-1), "finish false");
   // Snapshots are the probe's JSON, recorded with the page's key.
   assert.equal(JSON.parse(pages[0].snapshot).reason, "tour: home");
+});
+
+test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with images still loading is noted, not Failed", async () => {
+  // Before: every image of the page behind counted for every menu and Quick Access tab, and any image still loading at
+  // the timeout made the page Failed.
+  const before = fakeSteam({ behind: [stuckImage(100)] });
+  delete before.deps.dom.surface;
+  await tour.runTour(before.deps);
+  for (const key of ["steam-menu", "power-menu", "qam-core", "qam-decky-the-collector"]) {
+    const page = before.pages.find(item => item.key === key);
+    assert.equal(page.failure, null, key);
+    assert.match(page.warning, /^arrived; 1 image\(s\) still loading after \d+(\.\d)? s$/, key);
+  }
+  // With the surface known, the menus settle on their own content: no failure, no note.
+  const { deps, pages } = fakeSteam({ behind: [stuckImage(100)], surfaces: true, brokenRoutes: ["/media"] });
+  await tour.runTour(deps);
+  for (const key of ["steam-menu", "power-menu", "qam-notifications", "qam-friends", "qam-core", "qam-core-look", "qam-decky", "qam-decky-awesome-mix", "toast"]) {
+    const page = pages.find(item => item.key === key);
+    assert.deepEqual([page.failure, page.warning], [null, null], key);
+  }
+  // A page of Big Picture's own (Home) with the stuck image in view: arrived, captured, noted.
+  const home = pages.find(item => item.key === "home");
+  assert.equal(home.failure, null);
+  assert.ok(home.snapshot, "captured");
+  assert.match(home.warning, /^arrived; 1 image\(s\) still loading/);
+  // A real failure still fails: a page never reached.
+  assert.deepEqual([pages.find(item => item.key === "media").failure, pages.find(item => item.key === "media").warning], ["timeout: page not reached", null]);
+  // Images of the open surface itself still count.
+  const own = fakeSteam({ surfaces: true, qamImages: [stuckImage(10)] });
+  await tour.runTour(own.deps);
+  assert.match(own.pages.find(item => item.key === "qam-friends").warning, /^arrived; 1 image/);
+  // Below the fold (lazy artwork never started): nothing to wait for at all.
+  const lazy = fakeSteam({ behind: [stuckImage(2400)] });
+  await tour.runTour(lazy.deps);
+  assert.ok(lazy.pages.every(page => page.failure === null && page.warning === null), JSON.stringify(lazy.pages.filter(page => page.failure || page.warning).map(page => page.key)));
+});
+
+test("3.3.18 TV: Home's tab model recorded after the route; Club and the other Home tabs are found, not failed", async () => {
+  const homeTabs = () => [{ key: "favorites", title: "Favorites", id: "Favorites" }, { key: "achievements", title: "Achievements", id: "Achievements" }, { key: "club", title: "Club", id: "Club" }];
+  const homePages = pages => pages.filter(page => /^home-(favorites|achievements|club)$/.test(page.key)).map(page => [page.key, page.failure]);
+  // The model comes 1.5 s after Home: waited for, every tab visited through it.
+  const late = fakeSteam({ homeModelAt: 1500 });
+  late.deps.steam.homeTabs = homeTabs;
+  await tour.runTour(late.deps);
+  assert.deepEqual(homePages(late.pages), [["home-favorites", null], ["home-achievements", null], ["home-club", null]]);
+  // Later than the wait: planned from Core's list of Home's tabs (with their ids), each found again at its own step.
+  const later = fakeSteam({ homeModelAt: tour.HOME_TABS_WAIT_MS + 1000 });
+  later.deps.steam.homeTabs = homeTabs;
+  await tour.runTour(later.deps);
+  assert.deepEqual(homePages(later.pages), [["home-favorites", null], ["home-achievements", null], ["home-club", null]]);
+  assert.ok(later.events.includes("show home:Club"));
+  // Never there: each expected tab is still Failed (a real failure stays one), and nothing is switched.
+  const never = fakeSteam({ homeModelAt: Infinity });
+  never.deps.steam.homeTabs = homeTabs;
+  await tour.runTour(never.deps);
+  assert.deepEqual(homePages(never.pages), [["home-favorites", "tab not found on screen"], ["home-achievements", "tab not found on screen"], ["home-club", "tab not found on screen"]]);
+  assert.ok(!never.events.some(e => e.startsWith("show home:")));
+  // planTabs keeps a fallback entry's id.
+  assert.deepEqual(tour.planTabs("home", [], [{ key: "home-club", title: "Club", id: "club" }]).map(tab => [tab.key, tab.id, tab.missing]), [["home-club", "club", true]]);
+});
+
+test("3.3.18 TV: Jarvis's Quick Access tab is opened by the id it carries now", async () => {
+  // Through the Shortcuts bridge Core's and Jarvis's tabs carry the ids Shortcuts gave them; Steam cannot open 0x4A5256.
+  const bridged = { core: 0x7001, jarvis: 0x7002 };
+  const known = [0, 3, 4, 5, 6, 7, 999, bridged.core, bridged.jarvis];
+  // Before: the fixed id, never reached.
+  const before = fakeSteam({ noRail: true, qamKnown: known });
+  await tour.runTour(before.deps);
+  assert.equal(before.pages.find(page => page.key === "qam-jarvis").failure, "timeout: page not reached");
+  // Now: the ids from Decky's tabs hook, with no rail read and with one.
+  const fallback = fakeSteam({ noRail: true, qamKnown: known });
+  fallback.deps.steam.ownQamTabs = () => bridged;
+  fallback.deps.dom.look = () => (fallback.state.side === 2 && fallback.state.qam === bridged.core ? fallback.look : undefined);
+  await tour.runTour(fallback.deps);
+  for (const key of ["qam-core", "qam-core-look", "qam-jarvis"]) assert.equal(fallback.pages.find(page => page.key === key)?.failure, null, key);
+  const rail = fakeSteam({ qamKnown: known, qamRail: [0, 3, bridged.core, bridged.jarvis, 999] });
+  rail.deps.steam.ownQamTabs = () => bridged;
+  rail.deps.dom.look = () => (rail.state.side === 2 && rail.state.qam === bridged.core ? rail.look : undefined);
+  await tour.runTour(rail.deps);
+  const qam = rail.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]);
+  assert.deepEqual(qam.slice(0, 5), [["qam-notifications", null], ["qam-friends", null], ["qam-core", null], ["qam-core-look", null], ["qam-jarvis", null]]);
+  // Without the bridge Core's own ids stand.
+  const plain = fakeSteam({ qamRail: [0, 0x50484B, 0x4A5256] });
+  plain.deps.steam.ownQamTabs = () => ({});
+  await tour.runTour(plain.deps);
+  assert.deepEqual(plain.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]),
+    [["qam-notifications", null], ["qam-core", null], ["qam-core-look", null], ["qam-jarvis", null]]);
+});
+
+test("the toast: found once its window is scanned, captured within the few seconds it shows", async () => {
+  // Seen a second after it is sent (the tour rescans Steam's BrowserViews every second), on screen for three.
+  const { deps, pages } = fakeSteam({ surfaces: true, toastAt: 1000, toastFor: 3000 });
+  await tour.runTour(deps);
+  assert.deepEqual([pages.at(-1).key, pages.at(-1).failure], ["toast", null]);
+  // Never seen: still Failed.
+  const gone = fakeSteam({ toastAt: Infinity });
+  await tour.runTour(gone.deps);
+  assert.equal(gone.pages.at(-1).failure, "timeout: page not reached");
+});
+
+test("wiring: surfaces, the rail and toasts are looked for in Steam's BrowserView documents too", () => {
+  const wiring = readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.match(wiring, /const tourPopups = popupDocuments\(undefined, undefined, undefined, 1000\);/);
+  assert.match(wiring, /const lookupDocs = \(\) => \{ try \{ return steamUiDocuments\(window, \(DFL as any\)\.Router, tourPopups\);/);
+  assert.match(wiring, /function first\(list: string\[\], within\?: any\[\]\): any \{\n  for \(const doc of within \?\? lookupDocs\(\)\)/);
+  assert.match(wiring, /function surface\(kind: SurfaceKind\): any\[\] \{[\s\S]*?for \(const doc of lookupDocs\(\)\)/);
+  // Every button is swallowed in those windows as well (Quick Access is one).
+  assert.match(wiring, /const sweep = \(\) => \{ for \(const doc of lookupDocs\(\)\)/);
+  // A page step still samples Big Picture's own documents.
+  assert.match(wiring, /\n        docs,\n/);
+  // Tab rows are read from React's current tree, and Core's and Jarvis's tab ids from Decky's tabs hook.
+  assert.match(wiring, /const fiberChain = \(element: any, limit = 40\): any\[\] => fiberPropsChain\(element, limit\);/);
+  assert.match(wiring, /currentCoreQamTabId\(\)/);
+  assert.match(wiring, /currentJarvisTabId\(\)/);
+  const preference = readFileSync(new URL("../src/deckyNativeTabPreference.ts", import.meta.url), "utf8");
+  assert.match(preference, /__shortcutsPlugin === "Jarvis"/);
 });
 
 test("page titles come in the user's language", async () => {
