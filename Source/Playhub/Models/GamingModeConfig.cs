@@ -69,6 +69,9 @@ public sealed class GamingOptions
     public bool QuietWindowsToasts { get; set; } = true;
     public string? CoreHealthServer { get; set; }
     public bool CoreHealthAlertsEnabled { get; set; } = true;
+    // Mark IV (Shared/GauntletLine.cs, docs/eternal/GAUNTLET.md): which Eternal-Gauntlet line Core installs; null or
+    // "auto" follows the Steam client, "3" or "4" is the manual override. Same key as the agent's GamingSettings.DeckyLine.
+    public string? DeckyLine { get; set; }
     // Days a pending Steam client version waits before Core updates Steam (agent SteamUpdateHold.cs).
     public int SteamUpdateSoakDays { get; set; } = 10;
     // Console guards (agent ConsoleGuards.cs): launcher pop-ups pushed behind Big Picture, checks after a wake.

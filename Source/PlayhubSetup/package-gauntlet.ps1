@@ -19,6 +19,9 @@ param(
     [string]$BuildUrl = '')
 
 $ErrorActionPreference = 'Stop'
+# Absolute paths: git runs with -C in the Gauntlet checkout and would resolve a relative output there.
+$Source = [IO.Path]::GetFullPath($Source, (Get-Location).Path)
+$Output = [IO.Path]::GetFullPath($Output, (Get-Location).Path)
 $pinFile = Get-Content -LiteralPath $Pins -Raw | ConvertFrom-Json
 $line = @($pinFile.lines | Where-Object { $_.major -eq $Major })
 if ($line.Count -ne 1) { throw "No pinned Eternal-Gauntlet line $Major." }
