@@ -1,6 +1,6 @@
 # Eternal Core: builds Core-Setup.exe on Windows.
 # - Every push to main or a mark-* branch, and manual runs: build and upload the installer as a workflow artifact.
-# - Pushing a tag vX.Y.Z or a mark-* branch: the same, then create or refresh a DRAFT GitHub release
+# - Pushing a tag vX.Y.Z or a mark-* branch, or a manual run with draft_release ticked: the same, then create or refresh a DRAFT GitHub release
 #   v<EternalRelease.Version> with the installer attached (a published release is never changed).
 #   Nothing reaches installed copies until you publish the draft (the updater reads releases/latest, which
 #   ignores drafts and prereleases).
@@ -12,6 +12,11 @@ on:
     branches: [main, 'mark-*']
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      draft_release:
+        description: "Also create or refresh the DRAFT release v<version> (publish it on GitHub to ship it to Core's updater)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -353,7 +358,7 @@ jobs:
       # their tag only when published, so a branch push can prepare a release without pushing a tag.
       # A release that is already published is never touched.
       - name: Create or refresh draft release
-        if: github.ref_type == 'tag' || startsWith(github.ref_name, 'mark-')
+        if: github.ref_type == 'tag' || startsWith(github.ref_name, 'mark-') || (github.event_name == 'workflow_dispatch' && inputs.draft_release)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
