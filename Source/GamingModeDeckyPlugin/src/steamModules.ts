@@ -56,23 +56,32 @@ export function findModule(ui: any, filter: Filter): any {
   return has(ui, "findVar") ? attempt(() => ui.findVar((value: any) => filter(value))) ?? undefined : undefined;
 }
 
-// findModuleChild returns the finder's own result. The scope fallback hands the finder each
-// module scope (and its default), whose keys are the module's variables.
-export function findModuleChild(ui: any, find: Filter): any {
-  const found = has(ui, "findModuleChild") ? attempt(() => ui.findModuleChild(find)) : undefined;
-  if (found !== undefined && found !== null && found !== false) return found;
-  const scopes = attempt(() => ui?.moduleScopes);
-  if (!scopes || typeof scopes.values !== "function") return undefined;
+// The finder's first truthy answer over a map of modules (or scopes) and their defaults.
+function walkChild(map: any, find: Filter): any {
+  if (!map || typeof map.values !== "function") return undefined;
   try {
-    for (const scope of scopes.values()) {
-      for (const candidate of [scope?.default, scope]) {
+    for (const entry of map.values()) {
+      for (const candidate of [entry?.default, entry]) {
         if (!candidate) continue;
         const hit = attempt(() => find(candidate));
         if (hit) return hit;
       }
     }
-  } catch { /* A scope map that cannot be walked finds nothing. */ }
+  } catch { /* A map that cannot be walked finds nothing. */ }
   return undefined;
+}
+
+// findModuleChild returns the finder's own result. On Decky 4, @decky/ui 5's findModuleChild is deprecated: it logs a
+// warning with a stack on every call and is due to be removed, so its module map is walked here instead (the same
+// search). Then the scope fallback hands the finder each module scope (and its default), whose keys are the module's
+// variables.
+export function findModuleChild(ui: any, find: Filter): any {
+  const modules = has(ui, "findVar") ? attempt(() => ui.modules) : undefined;
+  const found = modules && typeof modules.values === "function"
+    ? walkChild(modules, find)
+    : has(ui, "findModuleChild") ? attempt(() => ui.findModuleChild(find)) : undefined;
+  if (found !== undefined && found !== null && found !== false) return found;
+  return walkChild(attempt(() => ui?.moduleScopes), find);
 }
 
 // Steam's CSS class map for a set of class names (both loaders build one; on the new client

@@ -448,18 +448,13 @@ function findModule(ui, filter) {
         return scope;
     return has$1(ui, "findVar") ? attempt$1(() => ui.findVar((value) => filter(value))) ?? undefined : undefined;
 }
-// findModuleChild returns the finder's own result. The scope fallback hands the finder each
-// module scope (and its default), whose keys are the module's variables.
-function findModuleChild(ui, find) {
-    const found = has$1(ui, "findModuleChild") ? attempt$1(() => ui.findModuleChild(find)) : undefined;
-    if (found !== undefined && found !== null && found !== false)
-        return found;
-    const scopes = attempt$1(() => ui?.moduleScopes);
-    if (!scopes || typeof scopes.values !== "function")
+// The finder's first truthy answer over a map of modules (or scopes) and their defaults.
+function walkChild(map, find) {
+    if (!map || typeof map.values !== "function")
         return undefined;
     try {
-        for (const scope of scopes.values()) {
-            for (const candidate of [scope?.default, scope]) {
+        for (const entry of map.values()) {
+            for (const candidate of [entry?.default, entry]) {
                 if (!candidate)
                     continue;
                 const hit = attempt$1(() => find(candidate));
@@ -468,8 +463,21 @@ function findModuleChild(ui, find) {
             }
         }
     }
-    catch { /* A scope map that cannot be walked finds nothing. */ }
+    catch { /* A map that cannot be walked finds nothing. */ }
     return undefined;
+}
+// findModuleChild returns the finder's own result. On Decky 4, @decky/ui 5's findModuleChild is deprecated: it logs a
+// warning with a stack on every call and is due to be removed, so its module map is walked here instead (the same
+// search). Then the scope fallback hands the finder each module scope (and its default), whose keys are the module's
+// variables.
+function findModuleChild(ui, find) {
+    const modules = has$1(ui, "findVar") ? attempt$1(() => ui.modules) : undefined;
+    const found = modules && typeof modules.values === "function"
+        ? walkChild(modules, find)
+        : has$1(ui, "findModuleChild") ? attempt$1(() => ui.findModuleChild(find)) : undefined;
+    if (found !== undefined && found !== null && found !== false)
+        return found;
+    return walkChild(attempt$1(() => ui?.moduleScopes), find);
 }
 // Steam's CSS class map for a set of class names (both loaders build one; on the new client
 // it is the only way to name a class, because the class strings are hashed).
@@ -724,6 +732,9 @@ function createScreensaverControl(store) {
 // Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
 // screensaver list shows this id as its name; the old name is renamed in place.
 const MODE = "Core Starfield", LEGACY = "Playhub Circles";
+// The clock the screensaver copies. [data-core-clock] is the mark main.py's top-bar runtime puts on the clock it found,
+// on either Steam client (DECKY-4.md); the hashed class is stable Steam's clock and stays as the fallback.
+const SCREENSAVER_CLOCK_SELECTOR = '#header [data-decky-weather-clock], #header [data-playhub-clock-left], [data-core-clock], #header ._1HhLUvHH6BZLIOyOE80TVh';
 // Eternal Core: the Look section's "Use Core Starfield as screensaver" switch (coreScreensaverDefault.ts).
 let currentSettingsStore;
 const coreScreensaverControl = createScreensaverControl(() => currentSettingsStore);
@@ -820,7 +831,7 @@ function installCirclesScreensaver(locale) {
             }
             let header, clockText, dateText;
             for (const doc of documents()) {
-                const clock = doc.querySelector('#header [data-decky-weather-clock], #header [data-playhub-clock-left], #header ._1HhLUvHH6BZLIOyOE80TVh');
+                const clock = doc.querySelector(SCREENSAVER_CLOCK_SELECTOR);
                 if (!clock)
                     continue;
                 const style = doc.defaultView.getComputedStyle(clock); clock.getBoundingClientRect();
@@ -8268,7 +8279,7 @@ function deviceInfoLocale(locale) {
         profile: profile[0], auto: profile[1], pc: profile[2], handheld: profile[3], experimental: profile[4], profileHint: profile[5], battery: profile[6], ac: profile[7], primaryDisplay: profile[8], video: profile[9], power: profile[10], details: profile[11], saveError: profile[12], retry: profile[13], batteryHealth: batteryHealth[language] ?? batteryHealth.en };
 }
 
-const copy$m = {
+const copy$l = {
     "en": {
         "StoreLibrary.WindowsManaged": "Installation managed by Microsoft Store",
         "StoreLibrary.Stores": "Digital stores",
@@ -9350,7 +9361,7 @@ const copy$m = {
         "StoreLibrary.ConfirmCancelDownload": "Вы действительно хотите отменить загрузку?"
     }
 };
-function storeLibraryLocale(locale) { return copy$m[deviceLanguage(locale)] ?? copy$m.en; }
+function storeLibraryLocale(locale) { return copy$l[deviceLanguage(locale)] ?? copy$l.en; }
 
 const { PanelSection: PanelSection$d, PanelSectionRow: PanelSectionRow$f, DropdownItem: DropdownItem$4, ConfirmModal: ConfirmModal$4, showModal: showModal$5 } = CompatUI;
 const danger = `.ph-store-download-cancel:is(:hover,:focus-visible,:focus-within,.gpfocus,.gpfocuswithin,[aria-selected=true]) {
@@ -9941,7 +9952,7 @@ function pollStatus(read, update) {
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
 }
 
-const copy$l = {
+const copy$k = {
     "en": {
         "Title": "Gaming Mode optional",
         "Description": "Start in Big Picture, switch to the desktop and open the Core Dashboard with a controller.",
@@ -10111,7 +10122,7 @@ const copy$l = {
         "Ready": "Gaming Mode तैयार है।"
     }
 };
-function optionalAgentCopy(locale) { return copy$l[locale] ?? copy$l.en; }
+function optionalAgentCopy(locale) { return copy$k[locale] ?? copy$k.en; }
 
 // Backend client for Quick Settings.
 //   * call(...)  -> Decky Python backend (main.py)
@@ -10274,7 +10285,7 @@ function gameSettingsLabel(_language) {
     return "Core Game Settings";
 }
 
-const copy$k = {
+const copy$j = {
     en: ["Session", "Audio", "Display", "Performance", "Graphics", "Controller", "System", "Settings", "Customize your panel", "Show tabs", "Move up", "Move down", "Restore defaults", "Back", "Hide a tab without changing its settings or disabling its features.", "Expand", "Collapse", "Switch tab", "Settings could not be saved. Try again."],
     it: ["Sessione", "Audio", "Schermo", "Prestazioni", "Grafica", "Controller", "Sistema", "Impostazioni", "Personalizza il pannello", "Mostra le schede", "Sposta su", "Sposta giù", "Ripristina predefiniti", "Indietro", "Nascondere una scheda non modifica le impostazioni e non disattiva le sue funzioni.", "Espandi", "Comprimi", "Cambia scheda", "Impossibile salvare le impostazioni. Riprova."],
     de: ["Sitzung", "Audio", "Bildschirm", "Leistung", "Grafik", "Controller", "System", "Einstellungen", "Panel anpassen", "Tabs anzeigen", "Nach oben", "Nach unten", "Standard wiederherstellen", "Zurück", "Das Ausblenden eines Tabs ändert keine Einstellungen und deaktiviert keine Funktionen.", "Ausklappen", "Einklappen", "Tab wechseln", "Einstellungen konnten nicht gespeichert werden. Erneut versuchen."],
@@ -10291,7 +10302,7 @@ const copy$k = {
 function controlLocale(locale) {
     const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", japanese: "ja", koreana: "ko", schinese: "zh", tchinese: "zh", hindi: "hi" };
     const key = aliases[locale] ?? locale.split(/[-_]/)[0];
-    const row = copy$k[key] ?? copy$k.en;
+    const row = copy$j[key] ?? copy$j.en;
     const tabs = tabCopy[key] ?? tabCopy.en;
     const video = { en: "Video", it: "Video", de: "Video", es: "Vídeo", fr: "Vidéo", pt: "Vídeo", ru: "Видео", uk: "Відео", ja: "映像", ko: "비디오", zh: "视频", hi: "वीडियो" };
     return { home: row[0], audio: video[key] ?? video.en, display: row[2], performance: row[1], graphics: row[3], controller: row[5], tools: row[6], store: 'Plugin Store', decky: 'Decky', settings: row[7], customize: tabs[1], show: tabs[4], up: tabs[2], down: tabs[3], reset: row[12], back: row[13], hint: row[14], expand: row[15], collapse: row[16], switchTab: row[17], saveError: row[18], device: tabs[5], unavailable: tabs[6], loading: tabs[7], retry: tabs[8] };
@@ -12610,7 +12621,7 @@ function bounded$1(operation) {
         operation.then(value => { window.clearTimeout(timer); resolve(value); }, error => { window.clearTimeout(timer); reject(error); });
     });
 }
-const copy$j = {
+const copy$i = {
     en: ["Check shader support", "Graphics requirements met", "Requirements unmet", "Needs verification", "Listed by Intel · cache unverified", "Graphics adapter unavailable"],
     it: ["Verifica supporto shader", "Requisiti grafici soddisfatti", "Fuori requisiti", "Da verificare", "Nel catalogo Intel · cache da verificare", "Scheda grafica da rilevare"],
     de: ["Shader-Unterstützung prüfen", "Grafikanforderungen erfüllt", "Nicht unterstützt", "Nicht geprüft", "Bei Intel gelistet · Cache nicht geprüft", "Keine Grafikkarte erkannt"],
@@ -12649,7 +12660,7 @@ function ShaderCompatibility({ appId, locale, renderSection }) {
         return () => { mounted.current = false; ++epoch.current; window.removeEventListener("focus", onFocus); };
     }, [appId]);
     const text = shaderCacheCopy(locale);
-    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$j[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$j.en;
+    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$i[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$i.en;
     const labels = { eligible, unsupported, unverified: unknown };
     const current = (generation) => mounted.current && epoch.current === generation;
     function accept(next, generation) {
@@ -14148,7 +14159,7 @@ function createSteamDownloadPower(read, send) {
     };
 }
 
-const copy$i = {
+const copy$h = {
     en: ["Finish Steam download", "Stop keeping awake", "On AC power, Windows can turn off the display while Steam finishes the current download.", "PC stays awake for this download.", "Could not start download power mode."],
     it: ["Completa il download Steam", "Termina modalità download", "Con l’alimentazione collegata, Windows può spegnere lo schermo mentre Steam completa il download.", "Il PC resta sveglio per questo download.", "Impossibile avviare la modalità download."],
     de: ["Steam-Download abschließen", "Wachhalten beenden", "Am Netz kann Windows den Bildschirm ausschalten, während Steam den Download beendet.", "Der PC bleibt für diesen Download wach.", "Downloadmodus konnte nicht gestartet werden."],
@@ -14216,7 +14227,7 @@ function SteamDownloadPower({ locale }) {
     }, []);
     if (!state.available && !state.active)
         return null;
-    const [start, stop, detail, active, failed] = copy$i[locale.split(/[-_]/)[0]] ?? copy$i.en;
+    const [start, stop, detail, active, failed] = copy$h[locale.split(/[-_]/)[0]] ?? copy$h.en;
     return SP_JSX.jsxs("div", { className: "qsCardBody", "aria-busy": state.busy, children: [SP_JSX.jsx(CompatUI.DialogButton, { disabled: state.busy, onClick: () => void (state.active ? downloadPower.stop() : downloadPower.start()), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: state.active ? stop : start }) }), SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: state.failed ? failed : state.active ? active : detail })] });
 }
 
@@ -24010,7 +24021,7 @@ const en$b = {
     talk: "Talk to Jarvis", mods: "{count} mods have updates in Forge", modsOne: "1 mod has an update in Forge",
     updates: "News and updates for your games", empty: "No games in this collection yet", vr: "VR", retro: "Retro",
 };
-const copy$h = {
+const copy$g = {
     en: en$b,
     it: { brief: "Oggi", consoles: "Console", favorites: "Preferiti", favoritesEmpty: "Aggiungi una stella a un gioco per vederlo qui", morning: "Buongiorno", afternoon: "Buon pomeriggio", evening: "Buonasera", night: "Ancora sveglio",
         lastPlayed: "L'ultima volta giocavi a {game}.", nothingYet: "Ancora niente in corso. Scegli un gioco e ne terrò traccia.", talk: "Parla con Jarvis",
@@ -24049,7 +24060,7 @@ const copy$h = {
 function coreHomeCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const key = language === "ua" ? "uk" : language;
-    return { ...extra$1.en, ...extra3315$1.en, ...(copy$h[key] ? extra$1[key] ?? {} : {}), ...(copy$h[key] ? extra3315$1[key] ?? {} : {}), ...(copy$h[key] ?? en$b) };
+    return { ...extra$1.en, ...extra3315$1.en, ...(copy$g[key] ? extra$1[key] ?? {} : {}), ...(copy$g[key] ? extra3315$1[key] ?? {} : {}), ...(copy$g[key] ?? en$b) };
 }
 
 // Eternal Core 3.3.11: Steam's own game context menu for Core's tiles (Home's row, Favorites, the Achievements rows,
@@ -26708,7 +26719,7 @@ const en$a = {
     logAssemble: "Assemble opens the game's thread on the club's Discord with /completed ready. Choose the options there and send it yourself.", logButton: "Log completion", logOpening: "Opening Assemble…",
     logOpened: "Opened in Assemble: choose the options and send it there.", logFailed: "Assemble could not open the thread.",
 };
-const copy$g = {
+const copy$f = {
     en: en$a,
     it: { ...en$a, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
         notInLibrary: "Non è nella tua libreria", play: "Gioca", details: "Pagina del gioco", standing: "La tua posizione", beaten: "giochi completati", streak: "serie", rank: "posizione",
@@ -26844,18 +26855,18 @@ const copy$g = {
 };
 function clubLanguage(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return language === "ua" ? "uk" : language in copy$g ? language : "en";
+    return language === "ua" ? "uk" : language in copy$f ? language : "en";
 }
 function clubCopy(locale) {
     const language = clubLanguage(locale);
-    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$g[language] };
+    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$f[language] };
 }
 function fill$6(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 }
 function daysLeftText(locale, days) {
     const language = clubLanguage(locale);
-    const forms = copy$g[language].daysLeft;
+    const forms = copy$f[language].daysLeft;
     let category = "other";
     try {
         category = new Intl.PluralRules(language).select(days);
@@ -31705,7 +31716,23 @@ function visibleOnboardingContent(document, selector, fullyOpaque = false) {
     }
     return right > left && bottom > top;
 }
-const onboardingSignals = '[id^="quickaccess_"], [data-playhub-onboarding-controls], [data-playhub-onboarding-content], [data-playhub-onboarding], [role="dialog"], [aria-modal="true"], video, [class*="Startup"], [class*="GuidedTour"]';
+const ONBOARDING_SIGNALS = '[id^="quickaccess_"], [data-playhub-onboarding-controls], [data-playhub-onboarding-content], [data-playhub-onboarding], [role="dialog"], [aria-modal="true"], video, [class*="Startup"], [class*="GuidedTour"]';
+// Eternal Core: the two [class*=] signals match by readable class name, which only stable Steam has. index.tsx hands
+// in classSelectors.ts's checked rewriter (Steam's class map, through decky.ts's DFL) so they also match the ES-module
+// client's hashed classes. Without one, or if it fails, the signals stay as written (onboarding only waits longer).
+let onboardingSignals = ONBOARDING_SIGNALS;
+function setOnboardingSelectorRewriter(rewrite) {
+    let next = ONBOARDING_SIGNALS;
+    try {
+        const out = typeof rewrite === "function" ? rewrite(ONBOARDING_SIGNALS) : undefined;
+        if (typeof out === "string" && out)
+            next = out;
+    }
+    catch {
+        next = ONBOARDING_SIGNALS;
+    }
+    onboardingSignals = next;
+}
 function isOnboardingMutationRelevant(record) {
     const target = record.target;
     if (target.closest?.('[data-playhub-onboarding-overlay]'))
@@ -57112,7 +57139,7 @@ function normalizeControlPreferences(value) {
 // Testi della sezione "Barra superiore" nelle impostazioni del plugin.
 // Ordine: titolo, data accanto all'ora, descrizione, sposta a sinistra,
 // descrizione, formato della data, automatico.
-const copy$f = {
+const copy$e = {
     en: ["Top bar", "Date next to the time", "Shows the date in Steam's top bar, before the weather and the current track.", "Move time and date to the left", "Moves the clock group, together with weather and music when shown.", "Date format", "Automatic"],
     it: ["Barra superiore", "Data accanto all'ora", "Mostra la data nella barra superiore di Steam, prima di meteo e brano corrente.", "Sposta ora e data a sinistra", "Sposta il gruppo dell’orologio, insieme a meteo e musica se presenti.", "Formato della data", "Automatico"],
     de: ["Obere Leiste", "Datum neben der Uhrzeit", "Zeigt das Datum in der oberen Leiste von Steam, vor Wetter und aktuellem Titel.", "Uhrzeit und Datum nach links", "Verschiebt die Uhrgruppe, zusammen mit Wetter und Musik, falls vorhanden.", "Datumsformat", "Automatisch"],
@@ -57131,10 +57158,10 @@ const tags = { en: "en-US", it: "it-IT", de: "de-DE", es: "es-ES", fr: "fr-FR", 
 function key(locale) {
     const lower = String(locale || "").toLowerCase();
     const k = aliases[lower] ?? lower.split(/[-_]/)[0];
-    return copy$f[k] ? k : "en";
+    return copy$e[k] ? k : "en";
 }
 function topbarDateCopy(locale) {
-    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$f[key(locale)];
+    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$e[key(locale)];
     return { title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic };
 }
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
@@ -57181,7 +57208,7 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
         // 3.3.15 (top bar variant A): automatic is the short weekday, a middle dot, the short month and day ("Mon · Nov 30"),
         // as main.py's date script writes it.
         if (data === "auto")
-            label = `${copy$f[k][6]} (${autoLabel(tag, sample)})`;
+            label = `${copy$e[k][6]} (${autoLabel(tag, sample)})`;
         return { data, label };
     });
 }
@@ -57620,7 +57647,7 @@ function initDeckyHost(readPreferences) {
     return stop;
 }
 
-const copy$e = {
+const copy$d = {
     en: ["Discover the new Core experience", "Open Quick Access to discover Core.", "Everything is here: your Core, in Quick Access.", "Decky is available here. You can restore its Quick Access tab in Core settings.", "Decky integration is optional. You can enable it in Core settings and restore its Quick Access tab at any time.", "Continue", "Pause guide", "Finish"],
     it: ["Scopri la nuova esperienza Core", "Apri l'accesso rapido per scoprire Core.", "Trovi tutto qui: il tuo Core, nell'accesso rapido.", "Decky è accessibile qui. Puoi ripristinare la sua scheda nell'accesso rapido dalle impostazioni di Core.", "L'integrazione di Decky è facoltativa. Puoi attivarla nelle impostazioni di Core e ripristinare la sua scheda nell'accesso rapido in qualsiasi momento.", "Continua", "Sospendi la guida", "Concludi"],
     es: ["Descubre la nueva experiencia Core", "Abre el acceso rápido para descubrir Core.", "Todo está aquí: tu Core, en el acceso rápido.", "Decky está disponible aquí. Puedes restaurar su pestaña de acceso rápido en los ajustes de Core.", "La integración de Decky es opcional. Puedes activarla en los ajustes de Core y restaurar su pestaña de acceso rápido cuando quieras.", "Continuar", "Pausar la guía", "Finalizar"],
@@ -57635,7 +57662,7 @@ const copy$e = {
     ru: ["Откройте новый Core", "Откройте быстрый доступ, чтобы познакомиться с Core.", "Всё здесь: ваш Core в быстром доступе.", "Decky доступен здесь. Его вкладку быстрого доступа можно восстановить в настройках Core.", "Интеграция Decky необязательна. Её можно включить в настройках Core и в любой момент восстановить вкладку быстрого доступа.", "Продолжить", "Приостановить руководство", "Завершить"],
 };
 function getOnboardingCopy(locale) {
-    const [, open, , decky, , next, pause, finish] = copy$e[normalizeStoreLocale(locale)];
+    const [, open, , decky, , next, pause, finish] = copy$d[normalizeStoreLocale(locale)];
     nativeDeckyCopy[normalizeStoreLocale(locale)];
     const [title] = welcome[normalizeStoreLocale(locale)];
     const text = presentation[normalizeStoreLocale(locale)];
@@ -60224,7 +60251,7 @@ const en$8 = {
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
     screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus Core's and Decky's logs in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
 };
-const copy$d = {
+const copy$c = {
     en: en$8,
     it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e di Decky. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
     es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y Decky. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
@@ -60240,7 +60267,7 @@ const copy$d = {
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$d[language === "ua" ? "uk" : language] ?? en$8;
+    return copy$c[language === "ua" ? "uk" : language] ?? en$8;
 }
 const packCopy = {
     en: { pack: "Re-import icon pack", packHint: "Reads colorgrade-icons-heroes-logos.zip from Downloads again for the Consoles tab.", packDone: "Imported: {count} consoles.", packMissing: "colorgrade-icons-heroes-logos.zip is not in Downloads.", packFailed: "The icon pack could not be imported." },
@@ -64540,7 +64567,23 @@ function hideSteamUpdaterRows(doc, pages, row, fallback) {
 }
 // The section after the one holding `row` when it is a picker: one dropdown-like control and no button. Undefined otherwise.
 const SETTINGS_SECTION = ".DialogControlsSection";
-const DROPDOWN = "[role='combobox'], [role='listbox'], select, .DialogDropDown, [class*='DropDown']";
+const DROPDOWN_SELECTOR = "[role='combobox'], [role='listbox'], select, .DialogDropDown, [class*='DropDown']";
+// Eternal Core: [class*='DropDown'] matches by readable class name (stable Steam only). index.tsx hands in
+// classSelectors.ts's checked rewriter so the ES-module client's hashed dropdown classes count too; the role and
+// global-class parts already hold on both clients. Without a rewriter, or if it fails, the selector stays as written.
+let DROPDOWN = DROPDOWN_SELECTOR;
+function setSteamSettingsSelectorRewriter(rewrite) {
+    let next = DROPDOWN_SELECTOR;
+    try {
+        const out = typeof rewrite === "function" ? rewrite(DROPDOWN_SELECTOR) : undefined;
+        if (typeof out === "string" && out)
+            next = out;
+    }
+    catch {
+        next = DROPDOWN_SELECTOR;
+    }
+    DROPDOWN = next;
+}
 function betaSectionAfter(row) {
     let section = null;
     try {
@@ -67136,7 +67179,7 @@ const en$7 = {
     reloaded: "UI Tour stopped: Steam's interface reloaded on {title}.", resume: "Resume tour (skips that page)",
     pages: { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search", searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" },
 };
-const copy$c = {
+const copy$b = {
     en: en$7,
     it: { run: "Avvia UI Tour", runHint: "Core apre da solo ognuna delle sue pagine, salva di ciascuna uno screenshot e un'istantanea e le confronta con l'ultimo tour. Nulla viene avviato, installato o acquistato. B annulla.",
         running: "UI Tour", progress: "{done} salvate · {title}", cancelHint: "B Annulla", title: "UI Tour", unchanged: "Invariata", changed: "Cambiata", added: "Nuova", failed: "Non riuscita",
@@ -67207,7 +67250,7 @@ const copy$c = {
 };
 function coreUiTourCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$c[language === "ua" ? "uk" : language] ?? en$7;
+    return copy$b[language === "ua" ? "uk" : language] ?? en$7;
 }
 function fill$5(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
@@ -68417,12 +68460,11 @@ function pinScrollLeft(element, levels = 6) {
 // Self-contained (no imports): tests/coreToastPosition.test.mjs loads it alone.
 const TOAST_POSITIONS = ["bottom-right", "bottom-center", "bottom-left", "top-right", "top-center", "top-left"];
 const DEFAULT_TOAST_POSITION = "bottom-right";
+// 3.3.19: off for Mark III. On Vonn's TV (3.3.18) the toast window stayed in Steam's place: moving the toast window's
+// BrowserView did not move the toasts. The setting is hidden, the mover is not installed, and a saved position goes
+// back to Steam's own until this is debugged on a live client in Mark IV.
+const TOAST_POSITION_READY = false;
 const TOAST_POSITION_KEY = "core.ui.toastPosition";
-// Steam's own gap under the toast window (snapshot 125504: 758 - 648 - 80) and the fallbacks when the top bar or the
-// footer cannot be measured (Core's top bar is 40 px plus 16 at 1348 x 758; the footer's hints 41 px).
-const STEAM_BOTTOM_GAP = 30;
-const FALLBACK_INSETS = { top: 56, bottom: 41 };
-const EDGE_GAP = 8;
 const isToastPosition = (value) => TOAST_POSITIONS.includes(value);
 function createToastPositionSetting(storage) {
     const read = () => { try {
@@ -68464,145 +68506,6 @@ function defaultStorage() {
     }
 }
 const toastPositionSetting = createToastPositionSetting(defaultStorage());
-// Where the toast window goes, in Big Picture's CSS px. Top positions sit EDGE_GAP under the top bar, bottom ones
-// above the footer's hints (never closer to the bottom than Steam's own 30 px); left and right flush with the edge as
-// Steam does (the card has its own 20 px inside the window); top-center and bottom-center centred (bottom-center above
-// the footer's hints like the other bottom places). Always inside the window: when the
-// space between the bars is too small, the toast is clamped to the window itself.
-function toastBounds(position, view, size, insets = FALLBACK_INSETS) {
-    const W = Math.max(0, Number(view.width) || 0), H = Math.max(0, Number(view.height) || 0);
-    const w = Math.max(1, Math.min(Number(size.width) || 0, W || Number(size.width) || 1)), h = Math.max(1, Math.min(Number(size.height) || 0, H || Number(size.height) || 1));
-    const top = Math.max(0, Number(insets.top) || 0) + EDGE_GAP;
-    const bottom = Math.max(STEAM_BOTTOM_GAP, Math.max(0, Number(insets.bottom) || 0));
-    let x = position.endsWith("left") ? 0 : position.endsWith("center") ? Math.round((W - w) / 2) : W - w;
-    let y = position.startsWith("top") ? top : H - bottom - h;
-    const clamp = (value, max) => Math.round(Math.min(Math.max(0, value), Math.max(0, max)));
-    x = clamp(x, W - w);
-    y = clamp(y, H - h);
-    return { x, y, width: w, height: h };
-}
-const close = (a, b) => !!a && !!b && Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1 && Math.abs(a.width - b.width) <= 1 && Math.abs(a.height - b.height) <= 1;
-const TOAST_POSITION_POLL_MS = 250;
-// The toast window's owner: its view window's document is Steam's notificationtoasts popup.
-function toastOwner(owners) {
-    for (const owner of owners) {
-        try {
-            const view = owner?.GetViewWindow?.();
-            const title = String(view?.document?.title ?? view?.name ?? "");
-            if (view && !view.closed && /^notificationtoasts/i.test(title))
-                return owner;
-        }
-        catch { /* A replaced view. */ }
-    }
-    return undefined;
-}
-// One pass: answers what it did ("steam", "placed", "restored", "kept", "none").
-function applyToastPosition(deps, memory) {
-    const main = deps.main();
-    if (!main)
-        return "none";
-    const owner = toastOwner(deps.owners(main));
-    const view = owner?.GetBrowserView?.();
-    if (!view || typeof view.GetBounds !== "function" || typeof view.SetBounds !== "function")
-        return "none";
-    let now;
-    try {
-        const b = view.GetBounds();
-        if (b && [b.x, b.y, b.width, b.height].every(Number.isFinite) && b.width > 0 && b.height > 0)
-            now = { x: b.x, y: b.y, width: b.width, height: b.height };
-    }
-    catch {
-        now = undefined;
-    }
-    if (!now)
-        return "none";
-    // Anything that is not the place Core set is Steam's own placement: remembered for going back to bottom-right.
-    if (!close(now, memory.ours))
-        memory.steam = now;
-    const position = deps.setting.get();
-    if (position === DEFAULT_TOAST_POSITION) {
-        if (memory.ours && memory.steam && close(now, memory.ours)) {
-            try {
-                view.SetBounds(memory.steam.x, memory.steam.y, memory.steam.width, memory.steam.height);
-            }
-            catch {
-                return "none";
-            }
-            memory.ours = undefined;
-            return "restored";
-        }
-        memory.ours = undefined;
-        return "steam";
-    }
-    const win = main.defaultView;
-    const measured = (() => { try {
-        return deps.insets(main) ?? {};
-    }
-    catch {
-        return {};
-    } })();
-    const target = toastBounds(position, { width: Number(win?.innerWidth) || 0, height: Number(win?.innerHeight) || 0 }, memory.steam ?? now, { top: Number.isFinite(measured.top) ? measured.top : FALLBACK_INSETS.top, bottom: Number.isFinite(measured.bottom) ? measured.bottom : FALLBACK_INSETS.bottom });
-    if (close(now, target)) {
-        memory.ours = target;
-        return "kept";
-    }
-    try {
-        view.SetBounds(target.x, target.y, target.width, target.height);
-    }
-    catch {
-        return "none";
-    }
-    memory.ours = target;
-    return "placed";
-}
-function installToastPosition(deps) {
-    const memory = {};
-    let last = "";
-    const tick = () => {
-        let did = "none";
-        try {
-            did = applyToastPosition(deps, memory);
-        }
-        catch {
-            did = "none";
-        }
-        if (did !== last && did !== "none" && did !== "kept") {
-            last = did;
-            try {
-                deps.log?.(`[Core] toast window: ${did} (${deps.setting.get()})`);
-            }
-            catch { /* Quiet. */ }
-        }
-    };
-    const handle = deps.every.start(tick, TOAST_POSITION_POLL_MS);
-    const stop = deps.setting.subscribe(tick);
-    tick();
-    return () => { try {
-        deps.every.stop(handle);
-    }
-    catch { /* Gone. */ } stop(); };
-}
-
-// Eternal Core 3.3.18: the "Notifications appear" setting's text in Core's 12 languages (Quick Access > Core > Look;
-// coreToastPosition.ts). Self-contained: tests/coreToastPosition.test.mjs loads it alone.
-const copy$b = {
-    en: { label: "Notifications appear", hint: "Where pop-up notifications show: Steam's, Decky's and Core's. Always clear of the top bar and the button hints.", options: { "bottom-right": "Bottom right", "bottom-center": "Bottom centre", "bottom-left": "Bottom left", "top-right": "Top right", "top-left": "Top left", "top-center": "Top centre" } },
-    it: { label: "Posizione delle notifiche", hint: "Dove compaiono le notifiche a comparsa di Steam, Decky e Core. Sempre lontano dalla barra in alto e dai suggerimenti dei tasti.", options: { "bottom-right": "In basso a destra", "bottom-center": "In basso al centro", "bottom-left": "In basso a sinistra", "top-right": "In alto a destra", "top-left": "In alto a sinistra", "top-center": "In alto al centro" } },
-    es: { label: "Posición de las notificaciones", hint: "Dónde aparecen las notificaciones emergentes de Steam, Decky y Core. Siempre lejos de la barra superior y de las indicaciones de botones.", options: { "bottom-right": "Abajo a la derecha", "bottom-center": "Abajo en el centro", "bottom-left": "Abajo a la izquierda", "top-right": "Arriba a la derecha", "top-left": "Arriba a la izquierda", "top-center": "Arriba en el centro" } },
-    fr: { label: "Position des notifications", hint: "Où s'affichent les notifications de Steam, de Decky et de Core. Toujours à l'écart de la barre du haut et des indications de boutons.", options: { "bottom-right": "En bas à droite", "bottom-center": "En bas au centre", "bottom-left": "En bas à gauche", "top-right": "En haut à droite", "top-left": "En haut à gauche", "top-center": "En haut au centre" } },
-    de: { label: "Position der Benachrichtigungen", hint: "Wo Pop-up-Benachrichtigungen von Steam, Decky und Core erscheinen. Immer frei von der oberen Leiste und den Tastenhinweisen.", options: { "bottom-right": "Unten rechts", "bottom-center": "Unten mittig", "bottom-left": "Unten links", "top-right": "Oben rechts", "top-left": "Oben links", "top-center": "Oben mittig" } },
-    pt: { label: "Posição das notificações", hint: "Onde aparecem as notificações do Steam, do Decky e do Core. Sempre longe da barra superior e das dicas de botões.", options: { "bottom-right": "Embaixo à direita", "bottom-center": "Embaixo ao centro", "bottom-left": "Embaixo à esquerda", "top-right": "Em cima à direita", "top-left": "Em cima à esquerda", "top-center": "Em cima ao centro" } },
-    uk: { label: "Розташування сповіщень", hint: "Де з'являються спливні сповіщення Steam, Decky та Core. Завжди осторонь верхньої панелі та підказок кнопок.", options: { "bottom-right": "Унизу праворуч", "bottom-center": "Унизу посередині", "bottom-left": "Унизу ліворуч", "top-right": "Угорі праворуч", "top-left": "Угорі ліворуч", "top-center": "Угорі посередині" } },
-    ru: { label: "Положение уведомлений", hint: "Где появляются всплывающие уведомления Steam, Decky и Core. Всегда в стороне от верхней панели и подсказок кнопок.", options: { "bottom-right": "Внизу справа", "bottom-center": "Внизу по центру", "bottom-left": "Внизу слева", "top-right": "Вверху справа", "top-left": "Вверху слева", "top-center": "Вверху по центру" } },
-    zh: { label: "通知位置", hint: "Steam、Decky 和 Core 的弹出通知显示的位置。始终避开顶部栏和按键提示。", options: { "bottom-right": "右下", "bottom-center": "底部居中", "bottom-left": "左下", "top-right": "右上", "top-left": "左上", "top-center": "顶部居中" } },
-    ja: { label: "通知の表示位置", hint: "Steam・Decky・Core のポップアップ通知を表示する場所。上部バーとボタンのヒントには重なりません。", options: { "bottom-right": "右下", "bottom-center": "下部中央", "bottom-left": "左下", "top-right": "右上", "top-left": "左上", "top-center": "上部中央" } },
-    ko: { label: "알림 위치", hint: "Steam, Decky, Core의 팝업 알림이 표시되는 위치입니다. 항상 상단 막대와 버튼 안내를 피합니다.", options: { "bottom-right": "오른쪽 아래", "bottom-center": "아래쪽 가운데", "bottom-left": "왼쪽 아래", "top-right": "오른쪽 위", "top-left": "왼쪽 위", "top-center": "위쪽 가운데" } },
-    hi: { label: "सूचनाओं की जगह", hint: "Steam, Decky और Core की पॉप-अप सूचनाएँ कहाँ दिखें। हमेशा ऊपर की पट्टी और बटन संकेतों से दूर।", options: { "bottom-right": "नीचे दाएँ", "bottom-center": "नीचे बीच में", "bottom-left": "नीचे बाएँ", "top-right": "ऊपर दाएँ", "top-left": "ऊपर बाएँ", "top-center": "ऊपर बीच में" } },
-};
-function toastPlaceCopy(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$b[language === "ua" ? "uk" : language] ?? copy$b.en;
-}
 
 const { Focusable: Focusable$9, DialogButton: DialogButton$3, ToggleField: ToggleField$5, DropdownItem: DropdownItem$2, ScrollPanel} = CompatUI;
 let prefs = normalizeControlPreferences({});
@@ -68735,12 +68638,6 @@ function SettingToggle({ setting, label, hint }) {
     const on = _global_SP_REACT.useSyncExternalStore(setting.subscribe, setting.get, setting.get);
     return SP_JSX.jsx(ToggleField$5, { bottomSeparator: "none", label: label, description: hint, checked: on, onChange: (value) => setting.set(value) });
 }
-// 3.3.18 (Vonn's decision): where pop-up notifications appear (coreToastPosition.ts); bottom right is Steam's own place.
-function ToastPositionRow({ locale }) {
-    const position = _global_SP_REACT.useSyncExternalStore(toastPositionSetting.subscribe, toastPositionSetting.get, toastPositionSetting.get);
-    const text = toastPlaceCopy(locale);
-    return SP_JSX.jsx(DropdownItem$2, { label: text.label, description: text.hint, layout: "below", bottomSeparator: "none", selectedOption: position, rgOptions: TOAST_POSITIONS.map(value => ({ data: value, label: text.options[value] })), onChange: (option) => toastPositionSetting.set(option.data) });
-}
 // 3.3.11: L4/R4 as A/B and the trackpads as a mouse outside games (coreMenuInput.ts).
 function MenuInputToggle({ label, hint }) {
     const on = _global_SP_REACT.useSyncExternalStore(menuInputSetting.subscribe, menuInputSetting.get, menuInputSetting.get);
@@ -68799,7 +68696,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, d
     const openGroup = (group) => { if (!expanded.includes(group))
         toggleSection(group); };
     const group = (id, title, icon, children, onboarding) => SP_JSX.jsx("div", { className: "ph-core-group", "data-core-group": id, "data-playhub-onboarding": origin === "qam" ? onboarding : undefined, children: SP_JSX.jsx(ControlSection, { id: id, title: title, icon: icon, locale: locale, collapsed: !isOpen(id), onToggle: toggleSection, children: SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" && onboarding ? onboarding : undefined, children: children }) }) });
-    return SP_JSX.jsxs(Focusable$9, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$9, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$9, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), SP_JSX.jsx(ToastPositionRow, { locale: locale }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
+    return SP_JSX.jsxs(Focusable$9, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$9, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$9, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), TOAST_POSITION_READY, SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
                                                                 toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$3, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] }), !showcasing && SP_JSX.jsx(UiTourRow, { locale: locale })] }), "home")] }) }) }) })] })] });
 }
 
@@ -74330,6 +74227,52 @@ function SteamUpdateCard({ locale }) {
     return (SP_JSX.jsxs(PanelSection$9, { title: text.title, children: [SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, color: CORE.steel, margin: "0 0 8px", paddingLeft: 9, borderLeft: `3px solid ${state.holdPhase === "Postponed" || state.holdPhase === "WaitingForChange" ? CORE.warning : CORE.gunmetalRaised}` }, children: message ?? steamUpdateLine(state, locale) }) }), SP_JSX.jsx(PanelSectionRow$9, { children: SP_JSX.jsx(ButtonItem$5, { layout: "below", disabled: busy || running, onClick: press, children: confirmations > 0 ? text.again : text.now }) })] }));
 }
 
+// Eternal Core: Steam class-map selectors for modules that must stay pure (no loader import).
+//
+// On stable Steam (webpack UI, Decky 3) a class string keeps its readable name, so [class*="Startup"] matches. The
+// ES-module client (Decky 4) hashes nearly every class, so the same selector matches nothing. decky.ts's DFL carries
+// coreClassSelectors (steamModules.ts withClassMapSelectors), which rewrites [class*="X"] to
+// :is([class*="X"], .mapped...) from Steam's class map. Pure modules (onboardingAnchors.ts, coreSteamSettingsGuard.ts)
+// import nothing from the loader: index.tsx builds one checked rewriter here and hands it to each module's setter.
+//
+// Fails soft: with no rewriter, a rewriter that throws or answers nonsense, or a rewritten selector the browser cannot
+// parse, the selector is returned exactly as written.
+function parses(selector, probe) {
+    const doc = (typeof document === "undefined" ? undefined : document);
+    if (!doc || typeof doc.createDocumentFragment !== "function")
+        return true;
+    try {
+        doc.createDocumentFragment().querySelector(selector);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+// `probe` is the document that checks a rewritten selector parses (tests pass their own; default: the page's).
+function checkedClassSelectors(rewrite, probe) {
+    const cache = new Map();
+    return (selector) => {
+        if (typeof selector !== "string" || typeof rewrite !== "function")
+            return selector;
+        const known = cache.get(selector);
+        if (known !== undefined)
+            return known;
+        let out = selector;
+        try {
+            const mapped = rewrite(selector);
+            if (typeof mapped === "string" && mapped && mapped !== selector && parses(mapped))
+                out = mapped;
+        }
+        catch {
+            out = selector;
+        }
+        if (cache.size < 128)
+            cache.set(selector, out);
+        return out;
+    };
+}
+
 // Eternal Core 3.3.15 (QAM review Q9, Vonn's decisions): what goes into Steam's notification history from Decky toasts.
 // Every plugin's toast passes through Decky's one toaster (window.DeckyPluginLoader.toaster); Core wraps its toast():
 // - Decky's own "Unsupported Installation! No official support will be provided." (Windows Decky) is never shown;
@@ -76457,6 +76400,8 @@ const style = `
 .core-jarvis-ask .gamepaddialog_Field,.core-jarvis-ask [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin:0!important}
 .core-jarvis-ask .DialogButton,.core-jarvis-ask button{min-width:0!important;padding:8px 12px!important;font-size:12px!important}
 `;
+// Eternal Core (DECKY-4.md): [class*="Field"] through Steam's class map, for the ES-module client's hashed classes.
+const jarvisStyle = () => CompatUI.coreClassSelectors?.(style) ?? style;
 function useJarvisState() {
     const [state, setState] = _global_SP_REACT.useState(undefined);
     const load = _global_SP_REACT.useCallback(() => {
@@ -76580,10 +76525,10 @@ function JarvisPanel({ locale, full = false, tab = false }) {
     const input = (SP_JSX.jsx("div", { ref: field, children: SP_JSX.jsx(TextField, { value: draft, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 2000)) }) }));
     if (tab) {
         const tapLine = jarvisTapLine(state, locale);
-        return (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$1, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$1, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$1, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), lastAnswer && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+        return (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$1, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$1, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$1, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), lastAnswer && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
                                 speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index)))] }), SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$1, { onClick: more, children: text.more }), SP_JSX.jsx(DialogButton$1, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$1, { onClick: clear, children: text.clear }), SP_JSX.jsx(DialogButton$1, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint })] }));
     }
-    const body = (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: style }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+    const body = (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$2, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
                             speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), input, SP_JSX.jsxs(Focusable$2, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$1, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$1, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$1, { onClick: talk, style: listening === "talk" ? { background: CRIMSON, color: WHITE } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$1, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), screen?.more && SP_JSX.jsx(DialogButton$1, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$1, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$1, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$1, { onClick: openPage, children: text.page })] }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint })] }));
     return full ? body : (SP_JSX.jsx(PanelSection$1, { title: text.title, children: SP_JSX.jsx(PanelSectionRow$1, { children: body }) }));
 }
@@ -78300,6 +78245,14 @@ function installOptionalHook(name, install) {
     }
 }
 var index = definePlugin(() => {
+    // Eternal Core (DECKY-4.md): the pure modules' [class*=] selectors through Steam's class map, so they also match the
+    // ES-module client's hashed classes. Each keeps its selector as written if this fails.
+    const stopClassSelectors = installOptionalHook("Class-map selectors", () => {
+        const classSelectors = checkedClassSelectors((css) => CompatUI.coreClassSelectors?.(css) ?? css);
+        setOnboardingSelectorRewriter(classSelectors);
+        setSteamSettingsSelectorRewriter(classSelectors);
+        return () => { setOnboardingSelectorRewriter(null); setSteamSettingsSelectorRewriter(null); };
+    });
     const stopStoreLibrary = installOptionalHook("Store library", installStoreLibraryRuntime);
     const stopStoreDigitalPortal = installOptionalHook("Digital stores portal", () => installStoreDigitalPortal(() => currentLocale));
     // Core UI phase 1 (docs/eternal/CORE-UI.md): Core's look for the global chrome, the Steam menu and Quick Access,
@@ -78445,37 +78398,14 @@ var index = definePlugin(() => {
     // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
     // not kept (coreToastFilter.ts).
     // 3.3.18: where pop-up notifications appear (Quick Access > Core > Look); Steam's toast window moves with the setting.
-    const stopToastPosition = installOptionalHook("Toast position", () => installToastPosition({
-        setting: toastPositionSetting,
-        main: () => { try {
-            return window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined;
+    // 3.3.19: off until it works on a live client (coreToastPosition.ts TOAST_POSITION_READY); a saved place goes back to Steam's.
+    {
+        try {
+            toastPositionSetting.set(DEFAULT_TOAST_POSITION);
         }
-        catch {
-            return undefined;
-        } },
-        owners: main => onboardingBrowserViewOwners(main),
-        insets: main => {
-            const maps = (() => { try {
-                return window[CORE_UI_CLASS_MAPS_KEY]?.() ?? {};
-            }
-            catch {
-                return {};
-            } })();
-            const box = (target) => { for (const selector of targetSelectors(maps, target, true)) {
-                try {
-                    const el = main.querySelector(selector);
-                    const r = el?.getBoundingClientRect();
-                    if (r && r.height > 0)
-                        return r;
-                }
-                catch { /* Next. */ }
-            } return undefined; };
-            const header = box("header"), footer = box("footer"), height = main.defaultView?.innerHeight ?? 0;
-            return { top: header ? Math.max(0, header.bottom) : undefined, bottom: footer && height ? Math.max(0, height - footer.top) : undefined };
-        },
-        every: { start: (callback, ms) => window.setInterval(callback, ms), stop: handle => window.clearInterval(handle) },
-        log: line => console.info(line),
-    }));
+        catch { /* Quiet. */ }
+    }
+    const stopToastPosition = (() => { }) ;
     const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try {
         return window.localStorage;
     }
@@ -78771,7 +78701,7 @@ var index = definePlugin(() => {
         icon: SP_JSX.jsx(PlayhubIcon, {}),
         onDismount() {
             const cleanups = [
-                stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary, stopUiTourRecovery,
+                stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary, stopClassSelectors, stopUiTourRecovery,
                 stopUpdateNotice,
                 stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery,

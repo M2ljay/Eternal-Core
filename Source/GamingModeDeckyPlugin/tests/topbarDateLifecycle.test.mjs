@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
-const py=`import ast,json\np='main.py'\nt=ast.parse(open(p,encoding='utf-8-sig').read())\nf=next(n for c in t.body if isinstance(c,ast.ClassDef) for n in c.body if isinstance(n,ast.FunctionDef) and n.name=='_topbar_date_script')\nm=ast.Module(body=[f],type_ignores=[])\ng={'json':json,'_TOPBAR_DATE_BADGE_ID':'playhub-topbar-date','_TOPBAR_DATE_STYLE_ID':'playhub-topbar-date-style','_TOPBAR_CLOCK_SELECTORS':['clock'],'_TOPBAR_WEATHER_ICONS':{'cloud':'<svg></svg>'},'_topbar_event_color':lambda v:None}\nexec(compile(m,p,'exec'),g)\nprint(g['_topbar_date_script'](None,True,'iso',False))`;
+const py=`import ast,json\np='main.py'\nt=ast.parse(open(p,encoding='utf-8-sig').read())\nf=next(n for c in t.body if isinstance(c,ast.ClassDef) for n in c.body if isinstance(n,ast.FunctionDef) and n.name=='_topbar_date_script')\nclock=[n for n in t.body if isinstance(n,ast.Assign) and any(getattr(x,'id','')=='_TOPBAR_FIND_CLOCK_JS' for x in n.targets)]\nm=ast.Module(body=clock+[f],type_ignores=[])\ng={'json':json,'_TOPBAR_DATE_BADGE_ID':'playhub-topbar-date','_TOPBAR_DATE_STYLE_ID':'playhub-topbar-date-style','_TOPBAR_CLOCK_SELECTORS':['clock'],'_TOPBAR_WEATHER_ICONS':{'cloud':'<svg></svg>'},'_topbar_event_color':lambda v:None}\nexec(compile(m,p,'exec'),g)\nprint(g['_topbar_date_script'](None,True,'iso',False))`;
 const script=execFileSync('python',['-c',py],{cwd:new URL('..',import.meta.url),encoding:'utf8'});
 function fixture(title='Steam Big Picture Mode'){
  let clock,queries=0;const nodes=[];const timers=new Map();let serial=0;const listeners=new Map();const observers=[];

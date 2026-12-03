@@ -49,7 +49,8 @@ import { installAutoCompleted, isComplete, progressFrom, recentGames, settingsFr
 import { findModule, findExport, findClassModule, steamClientKind } from "./steamModules";
 import { UpdateNightCard } from "./UpdateNightCard";
 import { SteamUpdateCard, steamUpdateCopy, steamUpdateLine, type SteamUpdateState } from "./SteamUpdateCard";
-import { setCoreUpdateLine } from "./coreSteamSettingsGuard";
+import { setCoreUpdateLine, setSteamSettingsSelectorRewriter } from "./coreSteamSettingsGuard";
+import { checkedClassSelectors } from "./classSelectors";
 import { installToastFilter } from "./coreToastFilter";
 import { installGuidesWalkthrough, installWalkthroughMenu } from "./coreGuides";
 import { SteamChannelCard } from "./SteamChannelCard";
@@ -93,7 +94,7 @@ import { coreHomeCopy } from "./coreHomeLocale";
 import { CoreRailIcon, CoreUiSection, DigitalStoresEntry } from "./CoreUiSection";
 import { installUiTourRecovery } from "./CoreUiTourPanel";
 import { installToastPosition, toastPositionSetting, TOAST_POSITION_READY, DEFAULT_TOAST_POSITION } from "./coreToastPosition";
-import { onboardingBrowserViewOwners } from "./onboardingAnchors";
+import { onboardingBrowserViewOwners, setOnboardingSelectorRewriter } from "./onboardingAnchors";
 import { createJarvisRuntime, type ListenMode } from "./jarvisRuntime";
 import { installJarvisCombos, type ComboKind } from "./jarvisCombos";
 import { installMenuInput, menuInputSetting } from "./coreMenuInput";
@@ -1204,6 +1205,14 @@ function installOptionalHook(name: string, install: () => () => void): () => voi
 }
 
 export default definePlugin(() => {
+  // Eternal Core (DECKY-4.md): the pure modules' [class*=] selectors through Steam's class map, so they also match the
+  // ES-module client's hashed classes. Each keeps its selector as written if this fails.
+  const stopClassSelectors = installOptionalHook("Class-map selectors", () => {
+    const classSelectors = checkedClassSelectors((css: string) => (DFL as any).coreClassSelectors?.(css) ?? css);
+    setOnboardingSelectorRewriter(classSelectors);
+    setSteamSettingsSelectorRewriter(classSelectors);
+    return () => { setOnboardingSelectorRewriter(null); setSteamSettingsSelectorRewriter(null); };
+  });
   const stopStoreLibrary = installOptionalHook("Store library", installStoreLibraryRuntime);
   const stopStoreDigitalPortal = installOptionalHook("Digital stores portal", () => installStoreDigitalPortal(() => currentLocale));
   // Core UI phase 1 (docs/eternal/CORE-UI.md): Core's look for the global chrome, the Steam menu and Quick Access,
@@ -1604,7 +1613,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
-        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary, stopUiTourRecovery,
+        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary, stopClassSelectors, stopUiTourRecovery,
         stopUpdateNotice,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
