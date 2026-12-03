@@ -160,7 +160,6 @@ public sealed class DiagnosticsService
         sb.AppendLine("Base directory: " + AppContext.BaseDirectory);
         sb.AppendLine("Process ID    : " + Environment.ProcessId);
         sb.AppendLine("GamingMode pkg: " + Describe(AppPaths.GamingModePackage));
-        sb.AppendLine("UWPHook pkg   : " + Describe(AppPaths.UwpHookPackage));
         sb.AppendLine("Decky inst pkg: " + Describe(AppPaths.DeckyInstallerPackage));
         AppendFileContent(sb, "settings.json", settingsJsonPath, maxChars: 8000);
     }

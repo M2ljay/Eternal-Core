@@ -11,7 +11,7 @@ public sealed record RepairReport(int IssuesFixed, int IssuesFound, IReadOnlyLis
 
 /// <summary>
 /// "Risoluzione problemi": controlla i componenti installati da Playhub
-/// (Gaming Mode, plugin Decky companion, agente, UWPHook, configurazione,
+/// (Gaming Mode, plugin Decky companion, agente, configurazione,
 /// collegamento di avvio) solo su richiesta esplicita, preservando le preferenze.
 /// </summary>
 public sealed class RepairService
@@ -151,24 +151,6 @@ public sealed class RepairService
             notes.Add("Avvio agente non riparato: collegamento assente o personalizzato. Reinstalla Core se desideri riattivare l'avvio automatico.");
         }
 
-        // ---------- 7) UWPHook ----------
-        progress.Report((0.92, "Controllo UWPHook…"));
-        var uwpBroken = await Task.Run(IsUwpHookMissing);
-        if (uwpBroken)
-        {
-            found++;
-            progress.Report((0.95, "Installo UWPHook…"));
-            if (await Task.Run(InstallUwpHookSilently))
-            {
-                fixedCount++;
-                notes.Add("UWPHook è stato reinstallato.");
-            }
-            else
-            {
-                notes.Add("UWPHook non è stato reinstallato (pacchetto non disponibile).");
-            }
-        }
-
         progress.Report((1.0, "Controllo completato."));
         return new RepairReport(fixedCount, found, notes);
     }
@@ -181,51 +163,4 @@ public sealed class RepairService
         GamingModeService.NeedsDeckyPluginUpdate(deckyPluginsPath);
 
 
-    private static bool IsUwpHookMissing()
-    {
-        try
-        {
-            var installedExe = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "Briano", "UWPHook", "UWPHook.exe");
-            if (File.Exists(installedExe))
-            {
-                return false;
-            }
-            // Da riparare solo se il setup bundlato esiste davvero.
-            return File.Exists(Path.Combine(AppPaths.UwpHookPackage, "UWPHook-Setup.exe"));
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private static bool InstallUwpHookSilently()
-    {
-        try
-        {
-            var setup = Path.Combine(AppPaths.UwpHookPackage, "UWPHook-Setup.exe");
-            if (!File.Exists(setup))
-            {
-                return false;
-            }
-
-            using var process = Process.Start(new ProcessStartInfo
-            {
-                FileName = setup,
-                Arguments = "/S",
-                WorkingDirectory = Path.GetDirectoryName(setup)!,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden
-            });
-            process?.WaitForExit(120000);
-            return !IsUwpHookMissing();
-        }
-        catch
-        {
-            return false;
-        }
-    }
 }

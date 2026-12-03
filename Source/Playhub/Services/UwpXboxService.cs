@@ -19,10 +19,12 @@ public sealed record SteamGridArtworkOption(string Url, string PreviewUrl, int W
 public sealed record SteamGridGameOption(int Id, string Name, int? ReleaseYear, bool Verified);
 
 /// <summary>
-/// Imports UWP / Xbox Game Pass games into Steam.
+/// Imports games and apps from this PC (any .exe) into Steam, with their artwork.
 ///
-/// Uses UWPHook's VDFParser and retains existing Steam identities. GameSession
-/// prepares the desktop shell before Xbox activation and tracks game lifetime.
+/// Uses UWPHook's VDFParser and retains existing Steam identities. Each shortcut starts
+/// Playhub.GameSession.exe --game, which tracks the game's lifetime for Steam. Until Mark IV
+/// this also imported Xbox, Game Pass, Epic and GOG games (docs/eternal/STEAM-ONLY.md); the
+/// class keeps its name so the import's settings and callers stay unchanged.
 /// </summary>
 public sealed partial class UwpXboxService
 {
@@ -33,99 +35,6 @@ public sealed partial class UwpXboxService
     public UwpXboxService()
     {
         _http.Timeout = TimeSpan.FromSeconds(15);
-    }
-
-    public async Task<IReadOnlyList<UwpGameEntry>> ScanAsync()
-    {
-        var script = """
-        # System / Store apps that are NOT games. Exporting these to Steam creates
-        # a shortcut to a pure UWP app Steam cannot hook into, which throws
-        # "LoadLibrary failed with error 87" at launch. The Xbox app
-        # (Microsoft.GamingApp) is the main offender.
-        $excludedPackages = @(
-          'Microsoft.GamingApp','Microsoft.XboxApp','Microsoft.XboxGameOverlay',
-          'Microsoft.XboxGamingOverlay','Microsoft.XboxIdentityProvider',
-          'Microsoft.XboxSpeechToTextOverlay','Microsoft.Xbox.TCUI',
-          'Microsoft.GamingServices','Microsoft.Windows.GamingApp',
-          'Microsoft.WindowsStore','Microsoft.StorePurchaseApp',
-          'Microsoft.WindowsCalculator','Microsoft.WindowsCamera',
-          'Microsoft.WindowsNotepad','Microsoft.Paint','Microsoft.MicrosoftEdge',
-          'Microsoft.MicrosoftEdge.Stable','Microsoft.ZuneMusic','Microsoft.ZuneVideo',
-          'Microsoft.Windows.Photos','Microsoft.WindowsTerminal','Microsoft.Todos',
-          'Microsoft.PowerAutomateDesktop','Microsoft.GetHelp','Microsoft.People',
-          'Microsoft.YourPhone','Microsoft.MicrosoftStickyNotes','Microsoft.ScreenSketch'
-        )
-
-        $apps = @()
-        foreach ($app in Get-AppxPackage) {
-          try {
-            if ($app.IsFramework -or $app.IsResourcePackage) { continue }
-            if ($app.SignatureKind -eq 'System') { continue }
-            if ($excludedPackages -contains $app.Name) { continue }
-            [xml]$manifest = Get-AppxPackageManifest $app
-            foreach ($application in $manifest.Package.Applications.Application) {
-              $name = [string]$manifest.Package.Properties.DisplayName
-              if ([string]::IsNullOrWhiteSpace($name) -or $name -like '*ms-resource*' -or $name -like '*DisplayName*') { continue }
-              $executable = [string]$application.Executable
-              if ([string]::IsNullOrWhiteSpace($executable) -or $executable -eq 'GameLaunchHelper.exe') {
-                $config = Join-Path $app.InstallLocation 'MicrosoftGame.Config'
-                if (Test-Path $config) {
-                  [xml]$gameConfig = Get-Content $config
-                  $executable = [string]$gameConfig.Game.ExecutableList.Executable.Name
-                } else {
-                  continue
-                }
-              }
-              if ($executable -is [Object[]]) { $executable = [string]$executable[1] }
-              $visual = $application.VisualElements
-              $logo = if ($visual -and $visual.Square150x150Logo) { Join-Path $app.InstallLocation ([string]$visual.Square150x150Logo) } else { '' }
-              $apps += [pscustomobject]@{
-                Name = $name
-                Aumid = "$($app.PackageFamilyName)!$($application.Id)"
-                Executable = $executable
-                Logo = $logo
-                PackageFamilyName = $app.PackageFamilyName
-              }
-            }
-          } catch {}
-        }
-        $apps | Sort-Object Name -Unique | ConvertTo-Json -Depth 4 -Compress
-        """;
-
-        // Eseguiamo lo script da un file .ps1 temporaneo con -File invece di
-        // -EncodedCommand (base64): il PowerShell in base64 è un forte innesco per
-        // gli euristici antivirus (falsi positivi). Il file viene poi eliminato.
-        var scriptPath = Path.Combine(Path.GetTempPath(), $"playhub-uwp-scan-{Guid.NewGuid():N}.ps1");
-        await File.WriteAllTextAsync(scriptPath, script, new UTF8Encoding(true));
-        ProcessResult result;
-        try
-        {
-            result = await ProcessService.RunAsync("powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -File \"{scriptPath}\"");
-        }
-        finally
-        {
-            try { File.Delete(scriptPath); } catch { }
-        }
-        if (!result.Success || string.IsNullOrWhiteSpace(result.Output))
-        {
-            throw new InvalidOperationException(result.Error + result.Output);
-        }
-
-        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var trimmed = result.Output.Trim();
-        if (trimmed.StartsWith("{", StringComparison.Ordinal))
-        {
-            var single = JsonSerializer.Deserialize<UwpGameEntry>(trimmed, options);
-            return single is null ? Array.Empty<UwpGameEntry>() : new[] { single };
-        }
-
-        var apps = JsonSerializer.Deserialize<List<UwpGameEntry>>(trimmed, options) ?? new List<UwpGameEntry>();
-        ApplyKnownAppNames(apps);
-        return apps
-            .GroupBy(app => app.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(group => group.First())
-            .OrderBy(app => app.Name)
-            .ToList();
     }
 
     /// <summary>Reads the real shortcut ID using the exporter's identity predicate; ambiguity never picks another game.</summary>
@@ -868,13 +777,10 @@ public sealed partial class UwpXboxService
                 return $"Il gioco {game.Name} ha collegamenti Steam duplicati o identità diverse tra i profili. Risolvi il conflitto prima di importarlo.";
         }
 
-        string? uwpHookExe = null;
+        // Mark IV: only games and apps from this PC; nothing else can be launched any more.
         if (selected.Any(game => !game.IsLocalExecutable))
-        {
-            uwpHookExe = ResolveUwpHookLauncher();
-        }
+            return "Core aggiunge a Steam solo giochi e app di questo PC.";
 
-        var uwpHookDir = uwpHookExe is null ? "" : Path.GetDirectoryName(uwpHookExe) ?? AppContext.BaseDirectory;
         var sessionExe = Path.Combine(AppContext.BaseDirectory, "Playhub.GameSession.exe");
         if (!File.Exists(sessionExe))
             return "Non trovo il componente di avvio Playhub.GameSession. Ripristina l'installazione di Core e riprova.";
@@ -886,9 +792,8 @@ public sealed partial class UwpXboxService
         // while preserving anything the user selected manually.
         if (!string.IsNullOrWhiteSpace(steamGridDbApiKey))
         {
-            // Relinking can run immediately after the Xbox scan, before the
-            // asynchronous card-cover loader has converted package/AUMID names
-            // into the canonical SteamGridDB title. Resolve that title and id
+            // The import can run before the asynchronous card-cover loader has
+            // resolved the canonical SteamGridDB title. Resolve that title and id
             // here so every missing artwork category can be found reliably.
             await PopulateSteamGridDbCoversAsync(selected, steamGridDbApiKey);
             await PopulateMissingSteamGridDbArtworkAsync(selected, steamGridDbApiKey);
@@ -920,15 +825,13 @@ public sealed partial class UwpXboxService
 
             foreach (var game in selected)
             {
-                var targetExe = GetTargetExecutable(game, uwpHookExe ?? sessionExe);
-                var targetDirectory = game.IsLocalExecutable
-                    ? LocalStartDirectory(game)
-                    : uwpHookDir;
+                var targetExe = $"\"{Path.GetFullPath(game.LocalExecutablePath)}\"";
+                var targetDirectory = LocalStartDirectory(game);
                 var appId = XboxSteamShortcut.ResolveAppId(profiles.Values, entry => MatchesGame(entry, game),
                     unchecked((int)Crc32.SteamGridAppId(game.Name, targetExe)));
                 var icon = !string.IsNullOrWhiteSpace(game.SteamGridDbIconPath) && File.Exists(game.SteamGridDbIconPath)
                     ? game.SteamGridDbIconPath
-                    : game.IsLocalExecutable ? game.LocalExecutablePath : TryPersistIcon(game);
+                    : game.LocalExecutablePath;
 
                 var existingIndex = Array.FindIndex(shortcuts, s => MatchesGame(s, game));
                 var existing = existingIndex >= 0 ? shortcuts[existingIndex] : null;
@@ -937,8 +840,7 @@ public sealed partial class UwpXboxService
                 // even if a game's bootstrapper exits or registers another AppID.
                 var launchOptions = BuildLaunchOptions(game, existing, targetExe);
                 var entry = XboxSteamShortcut.Create(existing, appId, game.Name, sessionExe,
-                    game.IsLocalExecutable ? targetDirectory : QuotePath(AppContext.BaseDirectory),
-                    icon, launchOptions, game.IsLocalExecutable, (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                    targetDirectory, icon, launchOptions, (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 if (!string.IsNullOrEmpty(game.SteamIdentity))
                 {
                     entry.Tags = (entry.Tags ?? []).Append(game.SteamIdentity).Distinct(StringComparer.Ordinal).ToArray();
@@ -984,73 +886,26 @@ public sealed partial class UwpXboxService
         return $"Ho aggiunto {selected.Count} giochi alla libreria Steam.";
     }
 
-    private static string TryPersistIcon(UwpGameEntry game)
-    {
-        try
-        {
-            if (string.IsNullOrWhiteSpace(game.Logo) || !File.Exists(game.Logo))
-            {
-                return "";
-            }
-
-            var iconDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Briano", "UWPHook", "icons");
-            Directory.CreateDirectory(iconDir);
-            var target = Path.Combine(iconDir, SanitizeFileName(game.Aumid) + Path.GetFileName(game.Logo));
-            File.Copy(game.Logo, target, overwrite: true);
-            return target;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return "";
-        }
-        catch (IOException)
-        {
-            return "";
-        }
-    }
-
     private static bool MatchesGame(VDFEntry entry, UwpGameEntry game)
     {
         if (!string.IsNullOrEmpty(game.SteamIdentity) && (entry.Tags ?? []).Contains(game.SteamIdentity, StringComparer.Ordinal)) return true;
-        if (game.IsLocalExecutable)
-        {
-            if (PathsEqual(entry.Exe, game.LocalExecutablePath)) return true;
-            if (!IsSessionShortcut(entry)) return false;
-            var arguments = CommandLine.Parse(entry.LaunchOptions ?? "");
-            if (global::Playhub.GameSession.EpicShortcutArguments.HasCatalog(game.EpicNamespace, game.EpicCatalogItemId, game.EpicAppName)
-                && global::Playhub.GameSession.EpicShortcutArguments.Matches(arguments, game.EpicNamespace, game.EpicCatalogItemId, game.EpicAppName)) return true;
-            return arguments.Count >= 2 && arguments[0] == "--game" &&
-                   PathsEqual(arguments[1], game.LocalExecutablePath);
-        }
-
-        return global::Playhub.GameSession.UwpShortcutArguments.Matches(entry.LaunchOptions ?? "", game.Aumid);
+        if (!game.IsLocalExecutable) return false;
+        if (PathsEqual(entry.Exe, game.LocalExecutablePath)) return true;
+        if (!IsSessionShortcut(entry)) return false;
+        var arguments = CommandLine.Parse(entry.LaunchOptions ?? "");
+        return arguments.Count >= 2 && arguments[0] == "--game" &&
+               PathsEqual(arguments[1], game.LocalExecutablePath);
     }
 
     private static bool IsSessionShortcut(VDFEntry entry) =>
         string.Equals(Path.GetFileName((entry.Exe ?? "").Trim().Trim('"')),
             "Playhub.GameSession.exe", StringComparison.OrdinalIgnoreCase);
 
-    private static string GetTargetExecutable(UwpGameEntry game, string? uwpHookExe)
-    {
-        if (game.IsLocalExecutable)
-        {
-            return $"\"{Path.GetFullPath(game.LocalExecutablePath)}\"";
-        }
-
-        return uwpHookExe ?? "";
-    }
-
     internal static string LocalStartDirectory(UwpGameEntry game) =>
         QuotePath(game.SourceWorkingDirectory ?? Path.GetDirectoryName(game.LocalExecutablePath) ?? "");
 
     internal static string BuildLaunchOptions(UwpGameEntry game, VDFEntry? existing, string targetExe)
     {
-        if (!game.IsLocalExecutable)
-            return global::Playhub.GameSession.UwpShortcutArguments.Build(game.Aumid, game.Executable, existing?.LaunchOptions ?? game.SourceLaunchArguments);
-
-        if (global::Playhub.GameSession.EpicShortcutArguments.HasCatalog(game.EpicNamespace, game.EpicCatalogItemId, game.EpicAppName))
-            return global::Playhub.GameSession.EpicShortcutArguments.Build(game.EpicNamespace, game.EpicCatalogItemId, game.EpicAppName, game.LocalExecutablePath);
-
         bool preserveExisting = string.IsNullOrEmpty(game.SteamIdentity);
         string arguments = preserveExisting ? existing?.LaunchOptions ?? game.SourceLaunchArguments : game.SourceLaunchArguments;
         if (preserveExisting && existing is not null && IsSessionShortcut(existing)) return arguments;
@@ -1289,76 +1144,6 @@ public sealed partial class UwpXboxService
         }
     }
 
-    private static string? ResolveUwpHookLauncher()
-    {
-        var candidates = new[]
-        {
-            // The Playhub installer installs UWPHook silently. Prefer that
-            // conventional location, while retaining the bundled launcher as
-            // a no-prompt fallback if the separate install is later removed.
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Briano", "UWPHook", "UWPHook.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Briano", "UWPHook", "UWPHook.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "UWPHook", "UWPHook.exe"),
-            Path.Combine(AppContext.BaseDirectory, "UWPHook", "UWPHook.exe"),
-            Path.Combine(AppPaths.UwpHookPackage, "UWPHook.exe"),
-            Path.Combine(AppPaths.UwpHookPackage, "UWPHook", "UWPHook.exe")
-        };
-
-        return candidates.FirstOrDefault(IsUwpHookLauncher);
-    }
-
-    private static bool IsUwpHookLauncher(string path)
-    {
-        if (!File.Exists(path))
-        {
-            return false;
-        }
-
-        try
-        {
-            var description = FileVersionInfo.GetVersionInfo(path).FileDescription ?? "";
-            return string.Equals(description.Trim(), "UWPHook", StringComparison.OrdinalIgnoreCase);
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private static void ApplyKnownAppNames(List<UwpGameEntry> apps)
-    {
-        var knownPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Extra", "KnownApps.json");
-        if (!File.Exists(knownPath))
-        {
-            knownPath = Path.Combine(AppPaths.UwpHookPackage, "UWPHook-2.14.3", "UWPHook", "Resources", "KnownApps.json");
-        }
-
-        if (!File.Exists(knownPath))
-        {
-            return;
-        }
-
-        try
-        {
-            var known = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(knownPath))
-                ?? new Dictionary<string, string>();
-            foreach (var app in apps)
-            {
-                foreach (var kvp in known)
-                {
-                    if (app.Aumid.StartsWith(kvp.Key + "_", StringComparison.OrdinalIgnoreCase))
-                    {
-                        app.Name = kvp.Value;
-                        break;
-                    }
-                }
-            }
-        }
-        catch
-        {
-        }
-    }
-
     private async Task PopulateMissingSteamGridDbArtworkAsync(List<UwpGameEntry> games, string steamGridDbApiKey)
     {
         using var gate = new SemaphoreSlim(3);
@@ -1425,14 +1210,6 @@ public sealed partial class UwpXboxService
         };
     }
 
-    private static string SanitizeFileName(string value)
-    {
-        foreach (var c in Path.GetInvalidFileNameChars())
-        {
-            value = value.Replace(c, '_');
-        }
-        return value;
-    }
 }
 
 public static class Crc32

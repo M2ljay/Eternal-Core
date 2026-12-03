@@ -1,20 +1,20 @@
 using Playhub.Services;
-using Playhub.GameSession;
 using VDFParser.Models;
 
 int passed = 0;
 void Check(bool value, string name) { if (!value) throw new Exception(name); Console.WriteLine("PASS " + name); passed++; }
-const string aumid = "StudioMDHR.20872A364DAA1_tm1s6a95559gt!App";
+// Mark IV (docs/eternal/STEAM-ONLY.md): imports are games and apps from this PC, launched through
+// Playhub.GameSession.exe --game <exe> (the Xbox AUMID form went with the Xbox integration).
+const string game = @"C:\Fixture\Cuphead.exe";
 const string helper = @"C:\Fixture\Playhub.GameSession.exe";
 const int cuphead = unchecked((int)2485417537u);
-string options = UwpShortcutArguments.Build(aumid, "Cuphead.exe", "--language \"it IT\"  --save-slot=2");
-VDFEntry Create(VDFEntry? prior = null, bool local = false, string? args = null) =>
-    XboxSteamShortcut.Create(prior, cuphead, "Cuphead", helper, "\"C:\\Fixture\"", "selected-icon.ico", args ?? options, local, 123);
+string options = "--game \"" + game + "\" --language \"it IT\"  --save-slot=2";
+VDFEntry Create(VDFEntry? prior = null, string? args = null) =>
+    XboxSteamShortcut.Create(prior, cuphead, "Cuphead", helper, "\"C:\\Fixture\"", "selected-icon.ico", args ?? options, 123);
 
 var fresh = Create();
-Check(fresh.AllowDesktopConfig == 0 && fresh.AllowOverlay == 1, "new UWP shortcut keeps game layout and overlay");
-Check(Create(local: true, args: "--game \"C:\\Fixture\\Game.exe\" --profile=user").AllowDesktopConfig == 0,
-    "managed Xbox executable uses game layout too");
+Check(fresh.AllowDesktopConfig == 0 && fresh.AllowOverlay == 1, "new shortcut keeps game layout and overlay");
+Check(fresh.Tags.SequenceEqual(new[] { "Playhub" }), "a new shortcut is tagged for Core's own imports");
 Check(fresh.appid == cuphead && fresh.Exe == "\"" + helper + "\"" && fresh.LaunchOptions == options,
     "controller policy preserves launcher identity and raw game arguments");
 
@@ -47,9 +47,9 @@ using (var metadata = new MemoryStream(VDFParser.VDFSerializer.Serialize([relink
 relink.Tags[0] = "Changed fixture";
 Check(custom.Tags[0] == "Favorites", "replacement collection array cannot mutate existing user tags");
 
-bool Matches(VDFEntry entry) => UwpShortcutArguments.Matches(entry.LaunchOptions, aumid);
-var legacy = Create(); legacy.LaunchOptions = aumid + " Cuphead.exe --user-option";
-var distinct = Create(); distinct.appid = 23; distinct.LaunchOptions = "Other.Package!App";
+bool Matches(VDFEntry entry) => entry.Exe.Trim('"') == game || entry.LaunchOptions.StartsWith("--game \"" + game + "\"", StringComparison.Ordinal);
+var legacy = Create(); legacy.Exe = "\"" + game + "\""; legacy.LaunchOptions = "--user-option";
+var distinct = Create(); distinct.appid = 23; distinct.LaunchOptions = "--game \"C:\\Fixture\\Other.exe\"";
 Check(!XboxSteamShortcut.HasAmbiguousMatches([[], [legacy, distinct]], Matches), "single legacy identity is safe across empty and unrelated profiles");
 Check(!XboxSteamShortcut.HasAmbiguousMatches([[legacy], [Create()]], Matches), "same shortcut ID across profiles is unambiguous");
 Check(XboxSteamShortcut.HasAmbiguousMatches([[legacy, Create()]], Matches), "legacy and managed duplicate in one profile are rejected");

@@ -90,5 +90,5 @@ public sealed partial class MainWindow
         await SaveSettingsSilentlyAsync();
         SetStatus(string.Format(T("Risultato aggiornato: {0}."),selected.Title),InfoBarSeverity.Success);
     }
-    private void RenderRefetchedGameCollections() { RenderUwpGames(); RenderExecutableGames(); RenderEpicGames(); RenderGogGames(); }
+    private void RenderRefetchedGameCollections() { RenderExecutableGames(); }
 }

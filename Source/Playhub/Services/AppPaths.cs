@@ -39,10 +39,6 @@ public static class AppPaths
     public static string DeckyInstallerPackage => ExistingDirectory(
         Path.Combine(BundledPluginRoot, "DeckyLoader Installer", "Decky.Loader.Installer"),
         Path.Combine(Environment.GetEnvironmentVariable("PLAYHUB_PLUGIN_ROOT") ?? "", "DeckyLoader Installer", "Decky.Loader.Installer")) ?? Path.Combine(BundledPluginRoot, "DeckyLoader Installer", "Decky.Loader.Installer");
-    public static string UwpHookPackage => ExistingDirectory(
-        Path.Combine(AppContext.BaseDirectory, "UWPHook"),
-        Path.Combine(BundledPluginRoot, "UWPHook"),
-        Path.Combine(Environment.GetEnvironmentVariable("PLAYHUB_PLUGIN_ROOT") ?? "", "UWPHook")) ?? Path.Combine(AppContext.BaseDirectory, "UWPHook");
     public static string DefaultDeckyPluginsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         "homebrew",

@@ -15,5 +15,4 @@ public sealed class GamingModeService
 internal static class AppPaths
 {
     public static string GamingModePackage => throw new NotSupportedException();
-    public static string UwpHookPackage => throw new NotSupportedException();
 }
