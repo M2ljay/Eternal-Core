@@ -443,6 +443,38 @@ endpoint catches and logs its own failures, and no Mark III feature is on the pa
 - Core keeps working without Decky: `ModeManager.ApplyGamingMode` still launches Steam when Decky is missing or failed
   (unchanged; only a Steam launch failure aborts Gaming Mode).
 
+### Core Health: GET /health answered an empty 500 (3.3.0 to 3.3.20)
+
+- Symptom (Vonn's PC, 3.3.18 and 3.3.19, 2026-12-03): `GET http://127.0.0.1:47991/health` answered HTTP 500 with an
+  empty body, nothing in `agent.log`; `/stream/state` and the background alert check (which never goes through HTTP)
+  worked. Quick Access said "Core's service is not answering".
+- Cause (proven): two endpoints on one route. `AgentHost.cs` has mapped `GET /health` -> `"ok"` since upstream 1.6.0
+  (the liveness check of the app, the installer, `steam-controller-wake-gaming.ps1` and `AgentClient`), and Core Health
+  (3.3.0, `a988ab2`) mapped a second `GET /health` in `MarkIIIHost.Health.cs`. ASP.NET's endpoint routing then throws
+  `AmbiguousMatchException` ("The request matched multiple endpoints") before either handler runs; Kestrel answers an
+  empty 500 and logs it only through `ILogger`, which the agent does not write to `agent.log`. Reproduced on Linux with
+  the agent's exact setup (`CreateBuilder`, the same `JsonOptions`, the two `MapGet` calls): `GET /health` -> 500,
+  0 bytes, the Core Health handler never ran; `GET /stream/state` and `POST /health/dismiss` -> 200. So Health has
+  never answered since 3.3.0 (3.3.17 included), and 3.3.19's time box and 3.3.20's try/catch could not help: the
+  handler was never reached, and 3.3.20's log line will stay silent.
+- Side effects of the same 500 since 3.3.0: every liveness check of `/health` failed too. The app's
+  `GamingModeService.IsAgentHealthyAsync`/`DescribeAgentAsync` reported the agent down ("risponde con HTTP 500"),
+  `OpenSteamBigPictureAsync` restarted the agent and then gave up, the Steam Controller wake script retried 20 times
+  without switching, `AgentClient.IsAgentRunningAsync` said not running, and the Gaming Mode `install.ps1` readiness wait timed out.
+- Ruled out with `Source/CoreHealth.Tests/HealthAnswerTests.cs`: every row builder fed Vonn's PC (the orphan `yes`
+  folder with 2100 files and its size, Decky errors, console guards, every emulator, batch 2, Jarvis, a postponed
+  Steam update) builds, every value in every row is plain JSON (no ValueTuple, TimeSpan, pointer, record or non-finite
+  number), and the answer serialises with the web defaults (57 rows, about 14 KB, well inside main.py's limit).
+- Fix: `GET /health` stays the liveness answer; Core Health's report is `GET /health/report` (main.py's `core_health`
+  and the tour's version read, the shipped main.py copy, and the app's *Controlla ora*). `HealthAnswerTests` fails if
+  any method and path is mapped twice anywhere in `GamingModeAgent`. An old plugin against a new agent (or the reverse)
+  reads "not answering", as before; they ship together.
+- Hardening: `CoreHealthPolicy.Evaluate` builds each section on its own (a section that throws is left out and named
+  in `HealthReport.Failed`); `GatherHealthAsync` reads every observation on its own; `HealthViewJson.Write` serialises
+  row by row (a row the serialiser rejects is left out; `attention` counts the rows written). Each distinct failure is
+  logged once in `agent.log` ("Core Health: \"<section>\" failed and is left out of the answer."). If nothing can be
+  built, Health answers one `health-error` row with the exception's type only.
+
 ### Core Voice
 
 User guide and research: `docs/eternal/CORE-VOICE.md`.

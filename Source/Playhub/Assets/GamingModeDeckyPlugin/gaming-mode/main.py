@@ -887,9 +887,11 @@ class Plugin(QuickSettingsPlugin):
         return await asyncio.to_thread(self._agent_local, "POST", "/steam/channel/set?target=" + target + "&confirm=" + str(confirm), timeout=20, maximum=4096)
 
     # Core Health (src/HealthSection.tsx, agent MarkIIIHost.Health.cs). The agent may wait up to
-    # 4 s for the home server's share, so these calls get a longer time box and a larger answer.
+    # 4 s for the home server's share, so these calls get a longer time box and a larger answer. The report is
+    # GET /health/report: GET /health is the agent's liveness answer ("ok"), and mapping both on one route made
+    # ASP.NET answer every GET /health with an empty 500 (3.3.20 and earlier).
     async def core_health(self):
-        return await asyncio.to_thread(self._agent_local, "GET", "/health", timeout=8, maximum=131072)
+        return await asyncio.to_thread(self._agent_local, "GET", "/health/report", timeout=8, maximum=1048576)
 
     async def core_health_dismiss(self, problem_id):
         if not isinstance(problem_id, str) or not re.fullmatch(r"[a-z-]{1,40}", problem_id):
@@ -2110,7 +2112,7 @@ class Plugin(QuickSettingsPlugin):
         version = tour.version_from_agent(self._native_session_post("/diagnostics/version", {}, None, timeout=4, maximum=4096))
         if version:
             return version
-        return tour.version_from_health(self._agent_local("GET", "/health", timeout=10, maximum=1048576)) or "0.0.0"
+        return tour.version_from_health(self._agent_local("GET", "/health/report", timeout=10, maximum=1048576)) or "0.0.0"
 
     def _ui_tour_start_sync(self):
         tour = self._ui_tour_module()

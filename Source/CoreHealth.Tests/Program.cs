@@ -190,5 +190,8 @@ EmulatorTests.Run(Check);
 // ---------- 3.3.12: stale or duplicate plugins (PluginTidyTests.cs) ----------
 PluginTidyTests.Run(Check);
 
+// ---------- the Health answer: unique routes, every row serialises, a failing row is left out (HealthAnswerTests.cs) ----------
+HealthAnswerTests.Run(Check);
+
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;

@@ -124,7 +124,7 @@ reports the failure and leaves Steam running.
   `failedCheck`, `attention`, and the job's progress.
 - `POST /steam/update/now?confirm=N`: `{ok:true}` (202), `{ok:false, confirm, reason}`, or `{ok:false, busy:true}`
   (409).
-- Core Health: the `steam-update` row (`GET /health`).
+- Core Health: the `steam-update` row (`GET /health/report`).
 
 ## Checks on the PC
 

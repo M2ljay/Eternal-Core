@@ -94,7 +94,9 @@ folder. Check from any browser: `http://serverv3:8123/local/core-status.json` sh
 - Server: Aincrad's `scripts/backup.sh` writes `core-status.json` (schema 1: backup result, last success, failures in
   a row, `/mnt/storage` space, RomM answering) atomically every night. It has no restore-check section, so that row
   reads *never* until one is added.
-- Agent: `GET /health` and `POST /health/dismiss?id=` on 127.0.0.1:47991 (`MarkIIIHost.Health.cs`). The status file is
+- Agent: `GET /health/report` and `POST /health/dismiss?id=` on 127.0.0.1:47991 (`MarkIIIHost.Health.cs`). `GET /health`
+  itself stays the agent's plain liveness answer (`ok`). Each section and each row is built and written on its own: one
+  that throws is left out and logged once in `agent.log` ("Core Health: ... failed and is left out"). The status file is
   read at most once a minute with a 4-second time box, so a sleeping server never stalls Quick Access; the TV probe is
   a TCP connect to webOS ports 3001/3000 (no Wake-on-LAN, no command); Core's version comes from the agent's cached
   update check (at most one GitHub request per 30 minutes, the same check Big Picture's update notice uses). The

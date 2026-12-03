@@ -321,7 +321,7 @@ public sealed partial class MainWindow
     private async Task CheckCoreHealthAsync()
     {
         await SaveGamingConfigAsync();
-        var reply = await AgentAsync(HttpMethod.Get, "/health", TimeSpan.FromSeconds(8));
+        var reply = await AgentAsync(HttpMethod.Get, "/health/report", TimeSpan.FromSeconds(8));
         if (reply is not { } health || !health.TryGetProperty("attention", out var attention) || !attention.TryGetInt32(out int count))
         {
             _healthStatus.Text = T("Il servizio Gaming Mode non risponde.");

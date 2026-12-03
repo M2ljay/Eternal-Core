@@ -116,7 +116,14 @@ internal sealed record HealthRow(string Id, HealthLevel Level, string State, IRe
 // notice text's {0} (the failing Decky plugins' names).
 internal sealed record HealthProblem(string Id, string RowId, string Fingerprint, string NoticeKey, string? Argument = null);
 
-internal sealed record HealthReport(int Attention, IReadOnlyList<HealthRow> Rows, IReadOnlyList<HealthProblem> Problems);
+internal sealed record HealthReport(int Attention, IReadOnlyList<HealthRow> Rows, IReadOnlyList<HealthProblem> Problems)
+{
+	// 3.3.21: the sections whose rows threw and were left out of this answer (the agent logs them; the rest still answers).
+	public IReadOnlyList<HealthFailure> Failed { get; init; } = Array.Empty<HealthFailure>();
+}
+
+// A section of the Health answer that could not be built or written this round: its name and why.
+internal sealed record HealthFailure(string Section, Exception Error);
 
 internal static class CoreHealthPolicy
 {
@@ -230,8 +237,21 @@ internal static class CoreHealthPolicy
 
 	internal static HealthReport Evaluate(CoreHealthInputs input)
 	{
-		var rows = new List<HealthRow>();
-		var problems = new List<HealthProblem>();
+		var allRows = new List<HealthRow>();
+		var allProblems = new List<HealthProblem>();
+		var failed = new List<HealthFailure>();
+		// Every section builds its rows and problems on its own: one that throws is left out (named in Failed, which the
+		// agent logs) and the rest of the answer still stands. Core Health must never be taken down by one row.
+		void Section(string name, Action<List<HealthRow>, List<HealthProblem>> build)
+		{
+			var sectionRows = new List<HealthRow>();
+			var sectionProblems = new List<HealthProblem>();
+			try { build(sectionRows, sectionProblems); }
+			catch (Exception error) { failed.Add(new HealthFailure(name, error)); return; }
+			allRows.AddRange(sectionRows);
+			allProblems.AddRange(sectionProblems);
+		}
+
 		ServerStatus? server = input.Server;
 		ServerStatusRead read = input.ServerRead;
 		if (read == ServerStatusRead.Ok && (server is null || server.WrittenAt is null)) read = ServerStatusRead.Unreadable;
@@ -239,13 +259,14 @@ internal static class CoreHealthPolicy
 		var source = new Dictionary<string, object?> { ["server"] = input.ServerName, ["read"] = Code(read), ["stale"] = stale, ["writtenAt"] = server?.WrittenAt };
 
 		// Server backup.
-		if (read != ServerStatusRead.Ok)
+		Section("server-backup", (rows, problems) =>
 		{
-			HealthLevel level = read == ServerStatusRead.NotConfigured ? HealthLevel.Info : HealthLevel.Attention;
-			rows.Add(new HealthRow("server-backup", level, Code(read), source));
-		}
-		else
-		{
+			if (read != ServerStatusRead.Ok)
+			{
+				HealthLevel level = read == ServerStatusRead.NotConfigured ? HealthLevel.Info : HealthLevel.Attention;
+				rows.Add(new HealthRow("server-backup", level, Code(read), source));
+				return;
+			}
 			var data = new Dictionary<string, object?>(source)
 			{
 				["result"] = server!.BackupResult, ["lastSuccessAt"] = server.LastSuccessAt, ["finishedAt"] = server.BackupFinishedAt,
@@ -272,15 +293,16 @@ internal static class CoreHealthPolicy
 			}
 			if (server.ConsecutiveFailures >= FailuresBeforeAlert)
 				problems.Add(new HealthProblem("backup-failing", "server-backup", "backup|" + Stamp(server.LastSuccessAt), "health.backupFailing"));
-		}
+		});
 
 		// Restore check, server drive, RomM: only from a fresh status file.
-		if (read != ServerStatusRead.Ok)
+		Section("server-checks", (rows, problems) =>
 		{
-			foreach (string id in new[] { "restore-check", "server-drive", "romm" }) rows.Add(new HealthRow(id, HealthLevel.Unknown, Code(read), source));
-		}
-		else
-		{
+			if (read != ServerStatusRead.Ok)
+			{
+				foreach (string id in new[] { "restore-check", "server-drive", "romm" }) rows.Add(new HealthRow(id, HealthLevel.Unknown, Code(read), source));
+				return;
+			}
 			var restore = new Dictionary<string, object?>(source) { ["result"] = server!.RestoreResult, ["at"] = server.RestoreAt, ["message"] = server.RestoreMessage };
 			(HealthLevel level, string state) restoreVerdict = server.RestoreResult switch
 			{
@@ -312,89 +334,110 @@ internal static class CoreHealthPolicy
 				null => (HealthLevel.Unknown, "unknown"),
 			};
 			rows.Add(new HealthRow("romm", stale ? HealthLevel.Unknown : rommVerdict.level, stale ? "stale" : rommVerdict.state, romm));
-		}
+		});
 
 		// Windows restart: information; update night carries the call to action.
-		rows.Add(new HealthRow("windows-restart", input.RestartPending ? HealthLevel.Info : HealthLevel.Ok, input.RestartPending ? "pending" : "none",
-			new Dictionary<string, object?> { ["pending"] = input.RestartPending }));
-		var night = new Dictionary<string, object?> { ["scheduledFor"] = input.UpdateNightScheduledFor, ["offer"] = input.UpdateNightOffer, ["hour"] = UpdateNightPolicy.RestartHour };
-		if (input.UpdateNightScheduledFor is not null) rows.Add(new HealthRow("update-night", HealthLevel.Ok, "scheduled", night));
-		else if (input.UpdateNightOffer) rows.Add(new HealthRow("update-night", HealthLevel.Attention, "waiting", night));
-		else rows.Add(new HealthRow("update-night", HealthLevel.Ok, "nothing", night));
+		Section("windows-restart", (rows, _) =>
+		{
+			rows.Add(new HealthRow("windows-restart", input.RestartPending ? HealthLevel.Info : HealthLevel.Ok, input.RestartPending ? "pending" : "none",
+				new Dictionary<string, object?> { ["pending"] = input.RestartPending }));
+			var night = new Dictionary<string, object?> { ["scheduledFor"] = input.UpdateNightScheduledFor, ["offer"] = input.UpdateNightOffer, ["hour"] = UpdateNightPolicy.RestartHour };
+			if (input.UpdateNightScheduledFor is not null) rows.Add(new HealthRow("update-night", HealthLevel.Ok, "scheduled", night));
+			else if (input.UpdateNightOffer) rows.Add(new HealthRow("update-night", HealthLevel.Attention, "waiting", night));
+			else rows.Add(new HealthRow("update-night", HealthLevel.Ok, "nothing", night));
+		});
 
 		// Save backup before update night (Ludusavi): "last night OK", "failed" or "Ludusavi not installed".
-		if (input.SaveBackup is { } saves) rows.Add(SaveBackupPolicy.Row(saves.Enabled, saves.Installed, saves.State, input.Now));
+		if (input.SaveBackup is { } saves) Section("save-backup", (rows, _) => rows.Add(SaveBackupPolicy.Row(saves.Enabled, saves.Installed, saves.State, input.Now)));
 
 		// Steam updates: a row only while an automatic update is postponed ("Steam update postponed: <reason>").
 		if (input.SteamPostponedReason is { Length: > 0 } steamReason)
-		{
-			var steam = new Dictionary<string, object?> { ["reason"] = steamReason, ["failedCheck"] = input.SteamFailedCheck, ["pending"] = input.SteamPendingVersion, ["since"] = Stamp(input.SteamPostponedSince) };
-			rows.Add(new HealthRow("steam-update", input.SteamPostponedAttention ? HealthLevel.Attention : HealthLevel.Info, "postponed", steam));
-		}
+			Section("steam-update", (rows, _) =>
+			{
+				var steam = new Dictionary<string, object?> { ["reason"] = steamReason, ["failedCheck"] = input.SteamFailedCheck, ["pending"] = input.SteamPendingVersion, ["since"] = Stamp(input.SteamPostponedSince) };
+				rows.Add(new HealthRow("steam-update", input.SteamPostponedAttention ? HealthLevel.Attention : HealthLevel.Info, "postponed", steam));
+			});
 
 		// Decky: the heartbeat's verdict, and the plugins whose logs reported errors lately ("Decky: Forge is reporting errors").
-		if (input.DeckyPlugins is { } decky) rows.Add(DeckyLogPolicy.Row(decky.Verdict, decky.Logs, input.Now, problems));
-		if (input.PluginTidy is { } tidy) rows.Add(tidy);
+		if (input.DeckyPlugins is { } decky) Section("decky-plugins", (rows, problems) => rows.Add(DeckyLogPolicy.Row(decky.Verdict, decky.Logs, input.Now, problems)));
+		if (input.PluginTidy is { } tidy) Section("plugin-tidy", (rows, _) => rows.Add(tidy));
 
 		// TV: read only; never woken for this.
-		var tv = new Dictionary<string, object?> { ["enabled"] = input.TvEnabled, ["paired"] = input.TvPaired, ["reachable"] = input.TvReachable };
-		if (!input.TvEnabled) rows.Add(new HealthRow("tv", HealthLevel.Info, "off", tv));
-		else if (!input.TvPaired) rows.Add(new HealthRow("tv", HealthLevel.Attention, "not-paired", tv));
-		else if (input.TvHeld) rows.Add(new HealthRow("tv", HealthLevel.Info, "stream-mode", tv));
-		else if (input.TvReachable == true) rows.Add(new HealthRow("tv", HealthLevel.Ok, "reachable", tv));
-		else if (input.TvReachable == false) rows.Add(new HealthRow("tv", HealthLevel.Attention, "unreachable", tv));
-		else rows.Add(new HealthRow("tv", HealthLevel.Unknown, "unknown", tv));
+		Section("tv", (rows, _) =>
+		{
+			var tv = new Dictionary<string, object?> { ["enabled"] = input.TvEnabled, ["paired"] = input.TvPaired, ["reachable"] = input.TvReachable };
+			if (!input.TvEnabled) rows.Add(new HealthRow("tv", HealthLevel.Info, "off", tv));
+			else if (!input.TvPaired) rows.Add(new HealthRow("tv", HealthLevel.Attention, "not-paired", tv));
+			else if (input.TvHeld) rows.Add(new HealthRow("tv", HealthLevel.Info, "stream-mode", tv));
+			else if (input.TvReachable == true) rows.Add(new HealthRow("tv", HealthLevel.Ok, "reachable", tv));
+			else if (input.TvReachable == false) rows.Add(new HealthRow("tv", HealthLevel.Attention, "unreachable", tv));
+			else rows.Add(new HealthRow("tv", HealthLevel.Unknown, "unknown", tv));
+		});
 
 		// Streaming: information only ("idle", "streaming" to a device, or "kept-out" by the override).
-		var stream = new Dictionary<string, object?> { ["source"] = input.StreamDetected ? input.StreamSource : null, ["device"] = input.StreamDevice, ["forced"] = input.StreamForced, ["virtualDisplay"] = input.StreamVirtualDisplay };
-		rows.Add(!input.StreamActive ? new HealthRow("streaming", HealthLevel.Ok, "idle", stream)
-			: input.StreamDetected ? new HealthRow("streaming", HealthLevel.Info, "streaming", stream)
-			: new HealthRow("streaming", HealthLevel.Info, "kept-out", stream));
-		if (input.BatchTwoRows is { } batchTwo) rows.AddRange(batchTwo.Where(row => RowOrder.Contains(row.Id)).OrderBy(row => Array.IndexOf(RowOrder, row.Id)));
+		Section("streaming", (rows, _) =>
+		{
+			var stream = new Dictionary<string, object?> { ["source"] = input.StreamDetected ? input.StreamSource : null, ["device"] = input.StreamDevice, ["forced"] = input.StreamForced, ["virtualDisplay"] = input.StreamVirtualDisplay };
+			rows.Add(!input.StreamActive ? new HealthRow("streaming", HealthLevel.Ok, "idle", stream)
+				: input.StreamDetected ? new HealthRow("streaming", HealthLevel.Info, "streaming", stream)
+				: new HealthRow("streaming", HealthLevel.Info, "kept-out", stream));
+		});
+		if (input.BatchTwoRows is { } batchTwo)
+			Section("batch-two", (rows, _) => rows.AddRange(batchTwo.Where(row => row is not null && RowOrder.Contains(row.Id)).OrderBy(row => Array.IndexOf(RowOrder, row.Id))));
 
 		// Microphone: information only. Muted is a choice, not a problem (the plugin shows it in crimson).
 		// Partly muted is worth a look: a call may use the muted one while the badge's other mic is live.
 		// The calls mic's name and connected/absent ride along as data; they never change the level.
-		var mic = new Dictionary<string, object?> { ["state"] = input.Microphone, ["callsMic"] = input.CallsMicName, ["callsMicStatus"] = input.CallsMicStatus };
-		rows.Add(input.Microphone switch
+		Section("microphone", (rows, _) =>
 		{
-			"muted" => new HealthRow("microphone", HealthLevel.Info, "muted", mic),
-			"partial" => new HealthRow("microphone", HealthLevel.Attention, "partial", mic),
-			"live" => new HealthRow("microphone", HealthLevel.Ok, "live", mic),
-			"none" => new HealthRow("microphone", HealthLevel.Info, "none", mic),
-			_ => new HealthRow("microphone", HealthLevel.Unknown, "unknown", mic),
+			var mic = new Dictionary<string, object?> { ["state"] = input.Microphone, ["callsMic"] = input.CallsMicName, ["callsMicStatus"] = input.CallsMicStatus };
+			rows.Add(input.Microphone switch
+			{
+				"muted" => new HealthRow("microphone", HealthLevel.Info, "muted", mic),
+				"partial" => new HealthRow("microphone", HealthLevel.Attention, "partial", mic),
+				"live" => new HealthRow("microphone", HealthLevel.Ok, "live", mic),
+				"none" => new HealthRow("microphone", HealthLevel.Info, "none", mic),
+				_ => new HealthRow("microphone", HealthLevel.Unknown, "unknown", mic),
+			});
 		});
 
 		// Console guards: display, sound, controllers, sign-ins, BitLocker, Windows' prompts and update policy,
 		// launchers and the wake checks, between the microphone and the PC's disk (ConsoleGuardPolicy.RowOrder).
-		if (input.Guards is { } guards) rows.AddRange(ConsoleGuardPolicy.Rows(guards with { StreamActive = input.StreamActive }, input.Now, problems));
+		if (input.Guards is { } guards) Section("console-guards", (rows, problems) => rows.AddRange(ConsoleGuardPolicy.Rows(guards with { StreamActive = input.StreamActive }, input.Now, problems)));
 
 		// 3.3.5: exiting games, back paddles, emulator updates, then one row per emulator and one hotkeys row per emulator
 		// (GameExit.cs, StreamProfiles.cs, EmulatorUpdates.cs, EmulatorHealth.cs), after the console guards. A game that
 		// did not exit raises a notice; the emulator rows never do.
 		if (input.EmulatorRows is { } emulatorRows)
-		{
-			rows.AddRange(emulatorRows);
-			if (emulatorRows.FirstOrDefault(row => row.Id == "game-exit" && row.Level == HealthLevel.Attention) is { } exit)
-				problems.Add(new HealthProblem("game-not-exited", "game-exit", "exit|" + exit.State + "|" + (exit.Data.TryGetValue("title", out object? title) ? title : null) + "|" + (exit.Data.TryGetValue("at", out object? at) ? at : null), "console.gameNotExited"));
-		}
+			Section("emulators", (rows, problems) =>
+			{
+				rows.AddRange(emulatorRows.Where(row => row is not null));
+				if (emulatorRows.FirstOrDefault(row => row?.Id == "game-exit" && row.Level == HealthLevel.Attention) is { } exit)
+					problems.Add(new HealthProblem("game-not-exited", "game-exit", "exit|" + exit.State + "|" + (exit.Data.TryGetValue("title", out object? title) ? title : null) + "|" + (exit.Data.TryGetValue("at", out object? at) ? at : null), "console.gameNotExited"));
+			});
 
 		// PC system drive.
-		var pc = new Dictionary<string, object?> { ["drive"] = input.PcDrive, ["freeBytes"] = input.PcFreeBytes, ["totalBytes"] = input.PcTotalBytes };
-		if (input.PcFreeBytes is not long free || input.PcTotalBytes is not long total || total <= 0) rows.Add(new HealthRow("pc-disk", HealthLevel.Unknown, "unknown", pc));
-		else if (free < PcMinFreeBytes || free < total * PcMinFreeFraction) rows.Add(new HealthRow("pc-disk", HealthLevel.Attention, "low", pc));
-		else rows.Add(new HealthRow("pc-disk", HealthLevel.Ok, "ok", pc));
-
-		// Core's version against the last cached release check.
-		var core = new Dictionary<string, object?> { ["current"] = input.CoreVersion, ["latest"] = input.LatestCoreVersion };
-		rows.Add(input.CoreUpdateAvailable switch
+		Section("pc-disk", (rows, _) =>
 		{
-			true => new HealthRow("core-update", HealthLevel.Info, "available", core),
-			false => new HealthRow("core-update", HealthLevel.Ok, "current", core),
-			null => new HealthRow("core-update", HealthLevel.Unknown, "unknown", core),
+			var pc = new Dictionary<string, object?> { ["drive"] = input.PcDrive, ["freeBytes"] = input.PcFreeBytes, ["totalBytes"] = input.PcTotalBytes };
+			if (input.PcFreeBytes is not long free || input.PcTotalBytes is not long total || total <= 0) rows.Add(new HealthRow("pc-disk", HealthLevel.Unknown, "unknown", pc));
+			else if (free < PcMinFreeBytes || free < total * PcMinFreeFraction) rows.Add(new HealthRow("pc-disk", HealthLevel.Attention, "low", pc));
+			else rows.Add(new HealthRow("pc-disk", HealthLevel.Ok, "ok", pc));
 		});
 
-		return new HealthReport(rows.Count(row => row.Level == HealthLevel.Attention), rows, problems);
+		// Core's version against the last cached release check.
+		Section("core-update", (rows, _) =>
+		{
+			var core = new Dictionary<string, object?> { ["current"] = input.CoreVersion, ["latest"] = input.LatestCoreVersion };
+			rows.Add(input.CoreUpdateAvailable switch
+			{
+				true => new HealthRow("core-update", HealthLevel.Info, "available", core),
+				false => new HealthRow("core-update", HealthLevel.Ok, "current", core),
+				null => new HealthRow("core-update", HealthLevel.Unknown, "unknown", core),
+			});
+		});
+
+		return new HealthReport(allRows.Count(row => row.Level == HealthLevel.Attention), allRows, allProblems) { Failed = failed };
 	}
 
 	internal static string Code(ServerStatusRead read) => read switch
@@ -491,4 +534,68 @@ internal static class HealthAlertPolicy
 		File.WriteAllText(temporary, JsonSerializer.Serialize(ledger, Json));
 		File.Move(temporary, path, true);
 	}
+}
+
+// ---------- the answer Quick Access reads (GET /health/report) ----------
+
+// Written row by row with the web JSON defaults plus enum names (what Results.Json wrote with the agent's JsonOptions), so a
+// row whose data the serialiser rejects (a NaN, a cycle, a type it cannot write) is left out and named in `failed`
+// instead of taking the whole answer down. Attention counts the rows actually written.
+internal static class HealthViewJson
+{
+	internal static readonly JsonSerializerOptions Options = CreateOptions();
+
+	private static JsonSerializerOptions CreateOptions()
+	{
+		var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+		options.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+		return options;
+	}
+
+	internal static string Write(HealthReport report, bool alertsEnabled, IReadOnlyDictionary<string, HealthAlertEntry> ledger, ICollection<HealthFailure>? failed = null)
+	{
+		var rows = new List<string>();
+		var written = new HashSet<string>(StringComparer.Ordinal);
+		int attention = 0;
+		foreach (HealthRow row in report.Rows)
+		{
+			try
+			{
+				rows.Add(JsonSerializer.Serialize(new { id = row.Id, level = CoreHealthPolicy.Code(row.Level), state = row.State, data = row.Data }, Options));
+				written.Add(row.Id);
+				if (row.Level == HealthLevel.Attention) attention++;
+			}
+			catch (Exception error) { failed?.Add(new HealthFailure("row " + row.Id, error)); }
+		}
+		using var buffer = new MemoryStream();
+		using (var writer = new Utf8JsonWriter(buffer))
+		{
+			writer.WriteStartObject();
+			writer.WriteNumber("attention", attention);
+			writer.WriteBoolean("alertsEnabled", alertsEnabled);
+			writer.WriteStartArray("rows");
+			foreach (string row in rows) writer.WriteRawValue(row, skipInputValidation: true);
+			writer.WriteEndArray();
+			writer.WriteStartArray("alerts");
+			foreach (HealthProblem problem in report.Problems)
+			{
+				writer.WriteStartObject();
+				writer.WriteString("id", problem.Id);
+				writer.WriteString("rowId", problem.RowId);
+				writer.WriteBoolean("dismissed", ledger.TryGetValue(problem.Id, out HealthAlertEntry? entry) && entry.DismissedFingerprint == problem.Fingerprint);
+				writer.WriteEndObject();
+			}
+			writer.WriteEndArray();
+			writer.WriteEndObject();
+		}
+		return System.Text.Encoding.UTF8.GetString(buffer.ToArray());
+	}
+
+	// What Health answers when even building the report failed: one row saying so, never an empty 500.
+	internal static string Error(Exception error) => JsonSerializer.Serialize(new
+	{
+		attention = 1, alertsEnabled = false,
+		rows = new[] { new { id = "health-error", level = "attention", state = "error", data = new { error = error.GetType().Name } } },
+		alerts = Array.Empty<object>(),
+	}, Options);
 }

@@ -18,7 +18,12 @@ using Playhub.Shared;
 namespace GamingMode.Services;
 
 // Core Health in the agent: gathers the observations CoreHealthPolicy judges, serves them to the
-// Quick Access tab (GET /health) and shows a quiet Core notice for serious problems.
+// Quick Access tab (GET /health/report) and shows a quiet Core notice for serious problems.
+//
+// GET /health itself is the agent's liveness answer ("ok", AgentHost.cs, upstream since 1.6.0): the app, the
+// installer and the wake scripts only check that it answers 200. Core Health once mapped a second GET /health here;
+// ASP.NET then refused every GET /health as ambiguous (an empty HTTP 500, logged by Kestrel, never in agent.log),
+// which broke both Quick Access's Health and every liveness check. See ARCHITECTURE-NOTES.md, "Core Health".
 //
 // Cost: the server's status file is read at most once a minute (4 s time box: an offline server
 // must not stall Quick Access), the TV is probed with a plain TCP connect (no wake packet, no
@@ -34,6 +39,7 @@ internal sealed partial class MarkIIIHost
 	private (DateTimeOffset At, string? Address, bool? Reachable)? _tvCache;
 	private static readonly TimeSpan ServerCacheFor = TimeSpan.FromMinutes(1), ServerReadBudget = TimeSpan.FromSeconds(4);
 	private static readonly Regex HealthId = new("^[a-z-]{1,40}$", RegexOptions.CultureInvariant);
+	private readonly HashSet<string> _healthFailuresLogged = new(StringComparer.Ordinal);
 
 	// ---------- observations ----------
 
@@ -103,63 +109,106 @@ internal sealed partial class MarkIIIHost
 		return reachable;
 	}
 
+	// Every observation is read on its own: one that throws is logged (once per distinct failure) and left out, and
+	// Health answers with the rest. Only the agent's own config is required.
 	private async Task<HealthReport> GatherHealthAsync(bool fresh)
 	{
 		ModeConfig config = _store.LoadConfig();
 		GamingSettings gaming = config.Gaming;
 		DateTimeOffset now = DateTimeOffset.Now;
-		(ServerStatusRead read, ServerStatus? status) = await ReadServerAsync(gaming.CoreHealthServer, fresh).ConfigureAwait(false);
-		UpdateNightState night = UpdateNightPolicy.Observe(UpdateNightPolicy.Load(_updateNightPath), now);
-		bool pending = WindowsRestartPending();
+		(ServerStatusRead read, ServerStatus? status) = (ServerStatusRead.Unreadable, null);
+		try { (read, status) = await ReadServerAsync(gaming.CoreHealthServer, fresh).ConfigureAwait(false); }
+		catch (Exception error) { LogHealthFailure("server", error); }
+		bool pending = HealthInput("windows-restart", WindowsRestartPending, false);
+		(bool offer, DateTimeOffset? scheduledFor) night = HealthInput("update-night", () =>
+		{
+			UpdateNightState state = UpdateNightPolicy.Observe(UpdateNightPolicy.Load(_updateNightPath), now);
+			return (UpdateNightPolicy.ShouldOffer(state, pending, now), state.ScheduledFor);
+		}, (false, (DateTimeOffset?)null));
 		TvSettings tv = gaming.Tv ?? new TvSettings();
-		bool paired = _pairing.ClientKey is not null;
-		// Stream mode: not even a plain connect reaches the TV while it is held.
-		var stream = StreamHealth();
-		bool? tvReachable = tv.Enabled && paired && !stream.Active ? await TvReachableAsync(tv).ConfigureAwait(false) : null;
+		bool paired = HealthInput("tv", () => _pairing.ClientKey is not null, false);
+		// Stream mode: not even a plain connect reaches the TV while it is held (or when Stream mode cannot tell).
+		bool streamKnown = true;
+		(bool Active, bool Forced, bool Detected, string? Source, string? Device, bool? VirtualDisplay) stream = default;
+		try { stream = StreamHealth(); }
+		catch (Exception error) { streamKnown = false; LogHealthFailure("streaming", error); }
+		bool? tvReachable = null;
+		if (tv.Enabled && paired && streamKnown && !stream.Active)
+		{
+			try { tvReachable = await TvReachableAsync(tv).ConfigureAwait(false); }
+			catch (Exception error) { LogHealthFailure("tv", error); }
+		}
 		string? systemDrive = Path.GetPathRoot(Environment.SystemDirectory);
 		long? free = null, total = null;
 		try { if (systemDrive is not null) { var info = new DriveInfo(systemDrive); free = info.AvailableFreeSpace; total = info.TotalSize; } }
 		catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException) { }
-		(bool known, PlayhubUpdateService.UpdateInfo? update) = PlayhubUpdateNotice.Shared?.Peek() ?? (false, (PlayhubUpdateService.UpdateInfo?)null);
+		(bool known, PlayhubUpdateService.UpdateInfo? update) = HealthInput("core-update", () => PlayhubUpdateNotice.Shared?.Peek() ?? (false, (PlayhubUpdateService.UpdateInfo?)null), (false, null));
 		bool? updateAvailable = known && update is not null ? update.IsNewer && !string.IsNullOrWhiteSpace(update.DownloadUrl) : null;
-		(string? State, string? CallsMicName, string? CallsMicStatus) mic = MicHealth();
+		(string? State, string? CallsMicName, string? CallsMicStatus) mic = HealthInput("microphone", MicHealth, (null, null, null));
 		// Console guards (MarkIIIHost.Console.cs): their own probes, time-boxed; a failure leaves their rows out.
 		ConsoleGuardInputs? guards = null;
 		try { guards = await GatherConsoleAsync(fresh).ConfigureAwait(false); }
-		catch (Exception error) { _logger.Error("Console guards: observations failed this round.", error); }
+		catch (Exception error) { LogHealthFailure("console-guards", error); }
 		// 3.3.5: exiting games, back paddles, emulator updates and the emulators (MarkIIIHost.Emulators.cs), time-boxed.
 		IReadOnlyList<HealthRow>? emulatorRows = null;
 		try { emulatorRows = await EmulatorRowsAsync(fresh).ConfigureAwait(false); }
-		catch (Exception error) { _logger.Error("Emulators: observations failed this round.", error); }
+		catch (Exception error) { LogHealthFailure("emulators", error); }
 		// Steam updates: a row only while an automatic update is postponed (SteamUpdateHold.cs).
-		SteamHoldState steamHold = SteamUpdateHoldPolicy.Load(_holdPath);
-		SteamHoldView steamView = SteamUpdateHoldPolicy.View(steamHold, SteamUpdateHoldPolicy.IsHoldFilePresent(SteamRoot()), SoakDays(), Fingerprint(steamHold), now);
-		string? steamReason = steamView.Phase switch
+		(string? Reason, string? FailedCheck, string? Pending, DateTimeOffset? Since, bool Attention) steam = HealthInput("steam-update", () =>
 		{
-			SteamHoldPhase.Postponed => steamHold.PostponedReason ?? "pending-unknown",
-			SteamHoldPhase.WaitingForChange => "rolled-back",
-			_ => null,
-		};
-		return CoreHealthPolicy.Evaluate(new CoreHealthInputs
+			SteamHoldState steamHold = SteamUpdateHoldPolicy.Load(_holdPath);
+			SteamHoldView steamView = SteamUpdateHoldPolicy.View(steamHold, SteamUpdateHoldPolicy.IsHoldFilePresent(SteamRoot()), SoakDays(), Fingerprint(steamHold), now);
+			string? reason = steamView.Phase switch
+			{
+				SteamHoldPhase.Postponed => steamHold.PostponedReason ?? "pending-unknown",
+				SteamHoldPhase.WaitingForChange => "rolled-back",
+				_ => null,
+			};
+			return (reason, reason == "rolled-back" ? steamHold.FailedCheck : null, steamHold.PendingVersion, steamHold.PostponedSince ?? steamHold.LastUpdateAt, steamView.Attention);
+		}, (null, null, null, null, false));
+		var batchTwo = new List<HealthRow>();
+		foreach (HealthRow row in HealthInput("batch-two", BatchTwoRows, Array.Empty<HealthRow>()) ?? Array.Empty<HealthRow>()) if (row is not null) batchTwo.Add(row);
+		if (HealthInput("jarvis", JarvisRow, null) is { } jarvis) batchTwo.Add(jarvis);
+		HealthReport report = CoreHealthPolicy.Evaluate(new CoreHealthInputs
 		{
 			Now = now, ServerName = gaming.CoreHealthServer, ServerRead = read, Server = status,
-			RestartPending = pending, UpdateNightOffer = UpdateNightPolicy.ShouldOffer(night, pending, now), UpdateNightScheduledFor = night.ScheduledFor,
+			RestartPending = pending, UpdateNightOffer = night.offer, UpdateNightScheduledFor = night.scheduledFor,
 			TvEnabled = tv.Enabled, TvPaired = paired, TvReachable = tvReachable,
 			PcDrive = systemDrive, PcFreeBytes = free, PcTotalBytes = total,
 			CoreVersion = EternalRelease.Version, LatestCoreVersion = known ? update?.LatestVersion : null, CoreUpdateAvailable = updateAvailable,
 			Microphone = mic.State, CallsMicName = mic.CallsMicName, CallsMicStatus = mic.CallsMicStatus,
 			StreamActive = stream.Active, StreamForced = stream.Forced, StreamDetected = stream.Detected, StreamSource = stream.Source, StreamDevice = stream.Device,
 			StreamVirtualDisplay = stream.VirtualDisplay, TvHeld = stream.Active,
-			SteamPostponedReason = steamReason, SteamFailedCheck = steamReason == "rolled-back" ? steamHold.FailedCheck : null, SteamPendingVersion = steamHold.PendingVersion,
-			SteamPostponedSince = steamHold.PostponedSince ?? steamHold.LastUpdateAt, SteamPostponedAttention = steamView.Attention,
+			SteamPostponedReason = steam.Reason, SteamFailedCheck = steam.FailedCheck, SteamPendingVersion = steam.Pending,
+			SteamPostponedSince = steam.Since, SteamPostponedAttention = steam.Attention,
 			Guards = guards,
 			// Batch 1: the save backup before update night, and Decky with the plugins whose logs report errors.
-			SaveBackup = SaveBackupHealth(),
+			SaveBackup = HealthInput<SaveBackupInputs?>("save-backup", SaveBackupHealth, null),
 			PluginTidy = PluginTidyRow(),
-			DeckyPlugins = new DeckyPluginInputs(_decky.Verdict.ToString(), DeckyLogs()),
-			BatchTwoRows = BatchTwoRows().Append(JarvisRow()).ToList(),
+			DeckyPlugins = HealthInput<DeckyPluginInputs?>("decky-plugins", () => new DeckyPluginInputs(_decky.Verdict.ToString(), DeckyLogs()), null),
+			BatchTwoRows = batchTwo,
 			EmulatorRows = emulatorRows,
 		});
+		foreach (HealthFailure failure in report.Failed) LogHealthFailure(failure.Section, failure.Error);
+		return report;
+	}
+
+	private T HealthInput<T>(string section, Func<T> read, T fallback)
+	{
+		try { return read(); }
+		catch (Exception error) { LogHealthFailure(section, error); return fallback; }
+	}
+
+	// Each distinct failure is written once (with its stack), not on every Quick Access refresh.
+	private void LogHealthFailure(string section, Exception error)
+	{
+		string key = section + "|" + error.GetType().FullName + "|" + error.Message;
+		lock (_healthSync)
+		{
+			if (_healthFailuresLogged.Count >= 100) _healthFailuresLogged.Clear();
+			if (!_healthFailuresLogged.Add(key)) return;
+		}
+		_logger.Error($"Core Health: \"{section}\" failed and is left out of the answer.", error);
 	}
 
 	// ---------- alerts ----------
@@ -197,7 +246,7 @@ internal sealed partial class MarkIIIHost
 	{
 		string plugins = DeckyPluginsFolder();
 		try { return PluginTidyPolicy.Row(PluginTidyPolicy.Find(PluginTidyPolicy.Read(plugins, PluginForkProtection.Forks), PluginForkProtection.Forks), folder => PluginTidyPolicy.CachedFolderSize(Path.Combine(plugins, folder))); }
-		catch (Exception error) { _logger.Error("Core Health: the plugins folder could not be read; no plugin row this round.", error); return null; }
+		catch (Exception error) { LogHealthFailure("plugin-tidy", error); return null; }
 	}
 
 	// Runs only from Quick Access after the user confirmed the list (HealthSection.tsx); the id carries its token.
@@ -213,47 +262,33 @@ internal sealed partial class MarkIIIHost
 		return (move.Result == "moved", result);
 	}
 
-	private object HealthView(HealthReport report)
+	// The answer, row by row (HealthViewJson): a row the serialiser rejects is left out and logged, not the whole answer.
+	private string HealthView(HealthReport report)
 	{
 		Dictionary<string, HealthAlertEntry> ledger = HealthAlertPolicy.Track(report.Problems, HealthAlertPolicy.Load(_healthAlertsPath));
-		return new
-		{
-			attention = report.Attention,
-			alertsEnabled = _store.LoadConfig().Gaming.CoreHealthAlertsEnabled,
-			rows = report.Rows.Select(row => new { id = row.Id, level = CoreHealthPolicy.Code(row.Level), state = row.State, data = row.Data }).ToArray(),
-			alerts = report.Problems.Select(problem => new
-			{
-				id = problem.Id, rowId = problem.RowId,
-				dismissed = ledger.TryGetValue(problem.Id, out HealthAlertEntry? entry) && entry.DismissedFingerprint == problem.Fingerprint,
-			}).ToArray(),
-		};
+		var failed = new List<HealthFailure>();
+		string json = HealthViewJson.Write(report, _store.LoadConfig().Gaming.CoreHealthAlertsEnabled, ledger, failed);
+		foreach (HealthFailure failure in failed) LogHealthFailure(failure.Section, failure.Error);
+		return json;
 	}
 
 	private void MapHealth(WebApplication app)
 	{
-		app.MapGet("/health", (Func<HttpContext, Task<IResult>>)(async context =>
+		// Not GET /health: that route is the agent's liveness answer (AgentHost.cs). Two endpoints on one route and
+		// method make ASP.NET refuse both (AmbiguousMatchException, an empty 500); CoreHealth.Tests checks that every
+		// route the agent maps is unique.
+		app.MapGet("/health/report", (Func<HttpContext, Task<IResult>>)(async context =>
 		{
 			if (!Local(context)) return Results.StatusCode(403);
-			// 3.3.20: on Vonn's PC (3.3.18 and 3.3.19) GET /health answered an empty 500, so Quick Access said "Core's
-			// service is not answering" while every other route worked and the alert check (fresh: true) still ran. The
-			// cause was not in agent.log. The failure is now logged with its stack and Health answers a single row
-			// saying so, instead of an empty 500.
 			try
 			{
 				HealthReport report = await GatherHealthAsync(fresh: false).ConfigureAwait(false);
-				object view = HealthView(report);
-				// Serialised here so a value the serialiser rejects is caught and logged too.
-				return Results.Text(System.Text.Json.JsonSerializer.Serialize(view, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)), "application/json");
+				return Results.Text(HealthView(report), "application/json");
 			}
 			catch (Exception error)
 			{
-				_logger.Error("Core Health: GET /health failed.", error);
-				return Results.Json(new
-				{
-					attention = 1, alertsEnabled = false,
-					rows = new[] { new { id = "health-error", level = "attention", state = "error", data = (object)new { error = error.GetType().Name, message = error.Message } } },
-					alerts = Array.Empty<object>(),
-				});
+				LogHealthFailure("report", error);
+				return Results.Text(HealthViewJson.Error(error), "application/json");
 			}
 		}));
 		app.MapPost("/health/dismiss", (Func<HttpContext, Task<IResult>>)(async context =>
@@ -265,7 +300,7 @@ internal sealed partial class MarkIIIHost
 			Dictionary<string, HealthAlertEntry> ledger = HealthAlertPolicy.Dismiss(HealthAlertPolicy.Track(report.Problems, HealthAlertPolicy.Load(_healthAlertsPath)), id);
 			HealthAlertPolicy.Save(_healthAlertsPath, ledger);
 			_logger.Info($"Core Health: alert \"{id}\" dismissed until it changes.");
-			return Results.Json(HealthView(report));
+			return Results.Text(HealthView(report), "application/json");
 		}));
 	}
 }
