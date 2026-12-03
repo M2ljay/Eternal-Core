@@ -31,7 +31,7 @@ enables: `GET http://127.0.0.1:8080/json`, the `SharedJSContext` page, one `Runt
 ## What Decky 4 changes for plugins
 
 Read from upstream's code (`decky-loader` `main` at `v4.0.0-pre1`, #1019) and `@decky/ui` 5.0.2. The full notes are
-in Eternal-Decky's `ETERNAL.md` (the fork's local repository; it is not on GitHub yet).
+in Eternal-Gauntlet's `ETERNAL.md` (the fork's local repository; it is not on GitHub yet).
 
 - **No webpack at all.** Decky 4 `import()`s every `script[type=module]` Steam loads and keeps two maps: `modules`
   (each file's exports) and `moduleScopes` (each file's top-level variables, read from V8 over CDP by the backend's
@@ -99,12 +99,12 @@ Plugins (before anything else):
 - [ ] Live, stable Steam + Decky 3: the same checks; nothing visible changes.
 - [ ] Decide what to do about the onboarding chord glyph on the new client (by-behaviour lookup, or keep the text).
 
-Loader (Eternal-Decky):
+Loader (Eternal-Gauntlet):
 
 - [ ] Merge the stable `v4.0.0` tag into `eternal/main`; the reconnect tests and the Windows flag test pass.
 - [ ] Confirm the release carries `PluginLoader-win.exe` and `PluginLoader-win-noconsole.exe`, and that the console one
       opens a console (upstream's `bool("0")` bug; fixed on `eternal/main`).
-- [ ] Choose: ship upstream's official 4.0.0 (the plan below) or an Eternal-Decky build (`4.0.0+eternal.1`, with
+- [ ] Choose: ship upstream's official 4.0.0 (the plan below) or an Eternal-Gauntlet build (`4.0.0+eternal.1`, with
       the reconnect patch), which needs its own provenance files and digests instead of the official ones.
 
 Core: the release order below.
