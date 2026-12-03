@@ -1,11 +1,12 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
-import { controlsCopy, controlsRows, fillControls } from "./emulatorHotkeys";
+import { controlsCopy, controlsRows, fillControls, launcherSwitches, type LauncherSwitch } from "./emulatorHotkeys";
 
 // Eternal Core 3.3.5: Quick Access > Core > Controls. The one controller reference (the shared emulator hotkeys,
 // exiting through Steam, the back paddles, Jarvis), Core's Exit for a game Steam lost track of, and the
 // per-launcher switches for closing store launchers after a game (GamingMode.Services/MarkIIIHost.Emulators.cs).
+// 3.4.1 (Steam only): a switch per launcher a Steam game starts that is installed on this PC; none installed, no section.
 const { PanelSection, PanelSectionRow, Focusable, ToggleField, ButtonItem } = DFL as any;
 
 const { crimson: CRIMSON, steel: STEEL, gunmetal: GUNMETAL, white: WHITE } = CORE;
@@ -20,8 +21,7 @@ const style = `
 .core-controls-hint{padding:0 12px;font-size:11px;line-height:1.45;color:${STEEL}}
 `;
 
-type Launcher = { id: string; name: string; on: boolean };
-type ControlsAnswer = { launchers?: Launcher[]; untracked?: string | null };
+type ControlsAnswer = { launchers?: LauncherSwitch[]; untracked?: string | null };
 
 export function ControlsSection({ locale }: { locale: string }) {
   const text = controlsCopy(locale);
@@ -45,6 +45,7 @@ export function ControlsSection({ locale }: { locale: string }) {
     try { await call<[string], unknown>("core_health_action", "game-exit-now"); } catch { } finally { setBusy(false); }
   };
   const rows = controlsRows(locale);
+  const launchers = launcherSwitches(answer);
   const untracked = typeof answer?.untracked === "string" && answer.untracked ? answer.untracked.slice(0, 64) : "";
   return (
     <PanelSection title={text.title}>
@@ -70,11 +71,11 @@ export function ControlsSection({ locale }: { locale: string }) {
           ))}
         </Focusable>
       </PanelSectionRow>
-      {answer?.launchers && (
+      {launchers.length > 0 && (
         <PanelSectionRow>
           <div className="core-controls-head">{text.launchers}</div>
           <div className="core-controls-hint">{text.launchersHelp}</div>
-          {answer.launchers.map(launcher => (
+          {launchers.map(launcher => (
             <ToggleField key={launcher.id} label={launcher.name} bottomSeparator="none" checked={launcher.on} disabled={busy}
               onChange={(enabled: boolean) => void toggle(launcher.id, enabled)} />
           ))}

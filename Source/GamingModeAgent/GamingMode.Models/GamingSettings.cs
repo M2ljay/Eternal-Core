@@ -139,8 +139,9 @@ public sealed class GamingSettings
 	public int EmulatorUpdateSoakDays { get; set; } = 10;
 	// After Steam ends a game (or Exit Game is chosen), Core closes what the launch left running.
 	public bool GameExitCleanup { get; set; } = true;
-	// Close a store launcher after the game it was started for exits; per launcher id ("epic", "ea", "ubisoft",
-	// "battlenet", "gog", "rockstar", "amazon"), on unless set to false here.
+	// Close a store launcher after the game it was started for exits; per launcher id ("ea", "ubisoft", "rockstar",
+	// "battlenet", "epic"; Shared/StoreLaunchers.cs), on unless set to false here. "gog" and "amazon" from before 3.4.1
+	// may still be stored: they are ignored.
 	public Dictionary<string, bool>? AutoCloseLaunchers { get; set; }
 	public bool ConsoleWakeChecks { get; set; } = true;
 

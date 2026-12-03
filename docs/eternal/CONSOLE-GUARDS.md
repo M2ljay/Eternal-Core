@@ -203,8 +203,9 @@ Steam's own; Core adds its Exit only for a game Steam no longer tracks.
 
 ### Store launchers after a game (active, 3.3.5)
 
-Like Playnite's *Auto Close Clients*: Epic Games Launcher, EA app, Ubisoft Connect, Battle.net, GOG Galaxy, Rockstar
-Games Launcher and Amazon Games are closed after the game they were started for, when all of these hold: (a) the
+Like Playnite's *Auto Close Clients*: the launchers a Steam game starts by itself (EA app, Ubisoft Connect, Rockstar
+Games Launcher, Battle.net, and Epic Games Launcher for the few Steam games that sign in through it) are closed after the
+game they were started for, when all of these hold: (a) the
 launcher was not running when the game started, (b) no other game runs, (c) it is not busy. Launchers tell other
 programs nothing about downloads, so Core watches what it can see: their disk writes (the kernel's per-process write
 count) during a 90-second grace after the game; 32 MB or more means a download or update, and the launcher is left;
@@ -212,6 +213,15 @@ a running installer of that vendor also leaves it. The close is always polite (W
 Per-launcher switches in Quick Access > Core > Controls and the desktop (Gaming Mode > Stays a console), all on by
 default (`gaming.autoCloseLaunchers`, `{ "epic": false }` turns one off). The *Launcher pop-ups* row also says how many
 Core closed today.
+
+Since 3.4.1 (Steam only) the catalogue is `Source/Shared/StoreLaunchers.cs`, shared by the agent and the desktop app,
+and a switch is shown only for a launcher **installed** on the PC: its exe in its default folder under Program Files or
+Program Files (x86), or an installed-apps entry (HKLM 64/32-bit and HKCU `...\CurrentVersion\Uninstall`, `DisplayName`)
+with its exact name. The agent reads this at most every ten minutes; with none installed the whole section is hidden
+(`/emulators/state` answers `launchers: []`). GOG Galaxy and Amazon Games were removed (no Steam game starts them): a
+switch saved for `gog` or `amazon` by an earlier version stays in the settings, is never shown or acted on, and
+`/launchers/auto-close` refuses those ids. Tests: `CoreHealth.Tests` (`EmulatorTests`, "launchers:") and the plugin's
+`tests/coreEmulators.test.mjs`.
 
 ### Back paddles
 

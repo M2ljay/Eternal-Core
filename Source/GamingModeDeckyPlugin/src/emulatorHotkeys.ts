@@ -70,3 +70,15 @@ export function controlsRows(locale: string): Array<{ label: string; buttons: st
   rows.push({ label: text.jarvisOpen, buttons: text.jarvisOpenHow, group: "other" });
   return rows;
 }
+
+// Quick Access > Core's store-launcher switches (agent GameExit.cs, Shared/StoreLaunchers.cs). Core is Steam only: the
+// agent lists the launchers a Steam game starts that are installed on this PC; GOG Galaxy and Amazon Games are never
+// shown, even from an older agent. An empty list (or no answer) hides the whole section.
+export type LauncherSwitch = { id: string; name: string; on: boolean };
+export const RETIRED_LAUNCHERS: ReadonlyArray<string> = ["gog", "amazon"];
+export function launcherSwitches(answer: unknown): LauncherSwitch[] {
+  const list = (answer as { launchers?: unknown } | null | undefined)?.launchers;
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, 12).filter((item: any) => item && typeof item.id === "string" && /^[a-z]{2,12}$/.test(item.id) && typeof item.name === "string" && item.name.trim()
+    && !RETIRED_LAUNCHERS.includes(item.id)).map((item: any) => ({ id: item.id, name: item.name.trim().slice(0, 48), on: item.on !== false }));
+}

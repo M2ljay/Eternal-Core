@@ -24,6 +24,8 @@ export const FAVORITE_TILE = { across: 8, gap: 20 } as const;
 import { clubHomeTab } from "./club";
 import { favoriteArt, favoriteLayers } from "./coreFavoriteArt";
 import { gameMenuProps } from "./coreGameMenu";
+import { CORE_RING_MARK } from "./coreUiStyles";
+import { NAME_TILE_CLASS, nameTileCss, tileShowsName } from "./coreEmptyStates";
 
 const { Focusable, Navigation } = DFL as any;
 
@@ -65,6 +67,7 @@ const css = `
 .core-home .core-home-empty{font-size:15px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
 .core-home .core-home-prompt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #C9D1D9;border-radius:50%;font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){.core-home .core-home-tile,.core-home .core-favorite{transition:none}.core-home .core-home-tile.gpfocus{translate:none}}
+${nameTileCss(".core-home .core-favorite", CORE_RING_MARK)}
 `;
 
 const steamWindow = () => window as any;
@@ -96,7 +99,10 @@ function FavoriteTile({ app }: { app: HomeApp }) {
   return <Focusable className="core-favorite" focusable={true} aria-label={app.name} onActivate={open} onClick={open} {...gameMenuProps(app.appid)}>
     {layers.kind === "portrait"
       ? <img key={layers.src} alt="" loading="lazy" src={layers.src} onError={fail("portrait")} />
-      : <>
+      : tileShowsName(layers)
+        // 3.4.0: no art at all (a shortcut Steam never fetched art for): Core's name tile, never a bare box.
+        ? <div className={NAME_TILE_CLASS}><span>{app.name}</span></div>
+        : <>
         {layers.hero && <img key={layers.hero} className="core-favorite-hero" alt="" loading="lazy" src={layers.hero} onError={fail("hero")} />}
         {layers.logo ? <img key={layers.logo} className="core-favorite-logo" alt="" loading="lazy" src={layers.logo} onError={fail("logo")} /> : <span>{app.name}</span>}
       </>}

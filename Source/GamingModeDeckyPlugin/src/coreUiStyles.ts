@@ -693,7 +693,7 @@ function rules(mark: string | undefined): Rule[] {
         // focus (gpfocus on the <input>, gpfocuswithin on the holder, in the snapshots).
         searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
         `${SEARCH_FOCUSED(field).map(sel => `${sel} > input`).join(",")}{${imp({ color: C.white })}}` +
-        searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field);
+        searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field) + topBarLayoutCss(header, field);
     } },
     // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
     // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
@@ -1112,6 +1112,7 @@ function rules(mark: string | undefined): Rule[] {
           // the tabs and sections start), on Steam's page as on The Collector's; Steam centred it in its box (x 262).
           `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ left: `${g.logoLeftPx - g.headerInsetPx}px`, right: "auto", "margin-left": "0" })}}` +
           `${ROOT} ${s("appheader", "BoxSizer")} img{${imp({ left: "0", right: "auto", "margin-left": "0", "object-position": "left bottom" })}}` : "") +
+        heroFallbackCss(cap, `${ROOT} ${s("appheader", "ImgSrc")}`) +
         `@media (prefers-reduced-motion: reduce){${cap}{${imp({ transition: "none" })}}}`;
     } },
     { id: "game-playbar", needs: [["appdetails", "PlaySection"]], css: s => {
@@ -1486,6 +1487,13 @@ function rules(mark: string | undefined): Rule[] {
       const anims = ["ItemFocusAnim-darkerGrey", "ItemFocusAnim-darkGrey"].map(d).filter(Boolean);
       const buttons = [`${page} .DialogButton:not([style*="background"])`, d("Button"), d("PauseResumeButton"), d("RemoveAllButton"), d("RemoveFromQueue"), d("AutoUpdateSettings"), d("PatchNotes"), d("Throttle")].filter(Boolean);
       return `${page}{${imp(SOLID_BLACK)}}` +
+        // 3.4.0 (UI Tour 29-downloads.png: an empty black screen): with nothing downloading and nothing queued, Core's
+        // one message in the page's middle, over its stars (coreDownloads.ts syncDownloadsEmpty).
+        `${page}:has(> .${DOWNLOADS_EMPTY_CLASS}){${imp({ position: "relative", "min-height": "100vh" })}}` +
+        `${page} > .${DOWNLOADS_EMPTY_CLASS}{${imp({ position: "absolute", inset: "0", "z-index": "1", display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center",
+          gap: "10px", "pointer-events": "none", "text-align": "center", padding: "0 10vw" })}}` +
+        `${page} > .${DOWNLOADS_EMPTY_CLASS}::before{${imp({ content: '""', display: "block", width: "48px", height: "48px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
+        `${page} > .${DOWNLOADS_EMPTY_CLASS} > span{${imp({ "font-family": "var(--core-font-display, inherit)", "font-size": "28px", "font-weight": "600", "letter-spacing": "0.04em", color: C.steel, "line-height": "1.2" })}}` +
         (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
         (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
         `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
@@ -1737,8 +1745,37 @@ export const CORE_EDGE_VAR = "--core-edge";
 export const CORE_HOME_INSET_VW = 3.33;
 // 3.3.15 (P3): the L1 / R1 keys beside Home's page names (screen one) and tab names (screen two): one look, beside the
 // names they switch. Equal to coreHomeScreen.tsx's .core-key (a test keeps them equal).
+// 3.4.0: equal to coreEmptyStates.ts's TAB_DENSITY, TAB_CLIPPED_ATTRIBUTE, HERO_FALLBACK_ATTRIBUTE, HERO_COVER_VAR and
+// HERO_COVER, and to coreDownloads.ts's DOWNLOADS_EMPTY_CLASS (kept here so the sheet imports nothing new; a test keeps
+// them equal).
+export const TAB_DENSITY: Array<{ from: number; padPx: number; gapPx: number }> = [{ from: 1, padPx: 16, gapPx: 8 }, { from: 6, padPx: 12, gapPx: 8 }, { from: 8, padPx: 9, gapPx: 6 }, { from: 10, padPx: 6, gapPx: 6 }];
+export const TAB_CLIPPED_ATTRIBUTE = "data-core-tab-clipped";
+export const HERO_FALLBACK_ATTRIBUTE = "data-core-hero";
+export const HERO_COVER_VAR = "--core-hero-cover";
+export const HERO_COVER = { blurPx: 28, brightness: 0.45, scale: 1.12 } as const;
+export const DOWNLOADS_EMPTY_CLASS = "core-downloads-empty";
 // 3.3.15: the top bar's search field is at most this wide.
 export const CORE_SEARCH_MAX_PX = 320;
+// 3.4.0 (UI Tour 06-library.png): at rest the field is its magnifier alone, this wide; it opens to CORE_SEARCH_MAX_PX
+// only while it holds the focus.
+export const CORE_SEARCH_ICON_PX = 40;
+export const CORE_SEARCH_OPEN_MS = 120;
+// 3.4.0 (UI Tour: the top bar differed by page): one top bar everywhere. The clock group keeps Steam's own place at the
+// right on every page (the date script's "Clock on the left" order is overridden while Core UI is on: on the Library
+// it put the clock before a full-width search field, near the middle of the screen), and the search field is the
+// magnifier at the right end of its holder until it takes the focus (Steam's Library drew its full field with "Search
+// for games or profiles..." there, Home an icon). The input keeps a box at rest, so the D-pad still reaches it.
+function topBarLayoutCss(header: string, field: string): string {
+  const focused = SEARCH_FOCUSED(field);
+  return `${header} [data-playhub-clock-left]{${imp({ order: "0" })}}` +
+    `${header} :has(> div > input){${imp({ "justify-content": "flex-end" })}}` +
+    `${field}{${imp({ "margin-left": "auto", "max-width": `${CORE_SEARCH_ICON_PX}px`, "min-width": `${CORE_SEARCH_ICON_PX}px`, overflow: "hidden", "flex-shrink": "0",
+      transition: `max-width ${CORE_SEARCH_OPEN_MS}ms ease-out` })}}` +
+    `${field} > input{${imp({ opacity: "0", "caret-color": "transparent" })}}` +
+    `${focused.join(",")}{${imp({ "max-width": `${CORE_SEARCH_MAX_PX}px`, width: `${CORE_SEARCH_MAX_PX}px` })}}` +
+    `${focused.map(sel => `${sel} > input`).join(",")}{${imp({ opacity: "1", "caret-color": C.crimson })}}` +
+    `@media (prefers-reduced-motion: reduce){${field}{${imp({ transition: "none" })}}}`;
+}
 export const CORE_PAGE_KEY = { heightPx: 17, padPx: 5, gapPx: 12, borderPx: 1.5, fontPx: 9 } as const;
 // 3.3.15 (B1): never past 15% of the screen, whatever was measured (coreUi.ts LIBRARY_EDGE_MAX_SHARE).
 const EDGE = `min(var(${"--core-edge"}, ${CORE_HOME_INSET_VW}vw), 15vw)`;
@@ -1846,22 +1883,54 @@ function tabRowExtrasCss(scopes: string[], t: (id: string) => string[], reveal?:
   const tabs = t("libraryTab"), titles = t("libraryTabTitle"), selected = t("libraryTabSelected"), rows = t("libraryTabRow");
   if (!scopes.length || !tabs.length) return "";
   const selectedTitles = titles.length ? selected.flatMap(sel => titles.map(inner => `${sel} ${inner}`)) : selected;
+  // The tabs' scroller (Steam's: overflow-x auto, it holds the tabs and two 24 px spacers) and the box around it.
   const groups = tabs.map(tab => `:has(> ${tab})`);
+  const holders = tabs.map(tab => `:has(> * > ${tab})`);
   const key = (label: string) => imp({ content: `"${label}"`, display: "inline-flex", "align-items": "center", "justify-content": "center", "align-self": "center", flex: "none",
     height: `${CORE_PAGE_KEY.heightPx}px`, padding: `0 ${CORE_PAGE_KEY.padPx}px`, margin: `0 ${CORE_PAGE_KEY.gapPx}px`, border: `${CORE_PAGE_KEY.borderPx}px solid ${C.hint}`, "border-radius": SQUARE,
     "font-size": `${CORE_PAGE_KEY.fontPx}px`, "font-weight": "700", color: C.hint, "line-height": "1", "letter-spacing": "0", "text-transform": "none", "background-color": "transparent", position: "static", opacity: "1" });
+  // 3.4.0 (UI Tour 06-library.png: a wide gap after L1, no R1, COMPLETED cut mid-word): the keys sit on the box around
+  // the scroller, outside it, so they never scroll away; the scroller may shrink (min-width 0) and scrolls its tabs
+  // between them (coreUi.ts keeps the selected tab in view and hides a tab the edges would cut, TAB_CLIPPED_ATTRIBUTE);
+  // Steam's two 24 px spacers inside the scroller are gone; the tabs tighten as they are added (TAB_DENSITY).
+  const density = TAB_DENSITY.map(step => {
+    const at = step.from <= 1 ? groups : groups.map((group, i) => `${group}:has(> :nth-child(n + ${step.from} of ${tabs[i]}))`);
+    return `${each(at.flatMap((group, i) => [`${group} > ${tabs[i]}`]))}{${imp({ "padding-left": `${step.padPx}px`, "padding-right": `${step.padPx}px` })}}` +
+      (titles.length ? `${each(at.flatMap((group, i) => titles.map(title => `${group} > ${tabs[i]} ${title}`)))}{${imp({ gap: `${step.gapPx}px` })}}` : "");
+  }).join("");
   return (selectedTitles.length ? `${each(selectedTitles)}{${imp({ color: C.white })}}` : "") +
     (rows.length ? `${each(rows.map(row => `${row} > :has(> img:only-child)`))}{${imp({ display: "none" })}}` +
-      `${each(rows)}{${imp({ "padding-left": EDGE, "padding-right": EDGE, "box-sizing": "border-box" })}}` : "") +
-    `${each(tabs)}{${imp({ "margin-left": "0", "margin-right": "0" })}}` +
-    `${each(groups)}{${imp({ display: "flex", "align-items": "center", gap: "0" })}}` +
-    `${each(groups, "::before")}{${key("L1")}}${each(groups, "::after")}{${key("R1")}}` +
+      `${each(rows)}{${imp({ "padding-left": EDGE, "padding-right": EDGE, "box-sizing": "border-box", "max-width": "100%" })}}` +
+      // Steam's wrapper between the row and the box around the scroller may not grow past the row either.
+      `${each(rows.flatMap(row => tabs.map(tab => `${row} > :has(> * > * > ${tab})`)))}{${imp({ "min-width": "0", "max-width": "100%" })}}` : "") +
+    `${each(tabs)}{${imp({ "margin-left": "0", "margin-right": "0", flex: "none", "white-space": "nowrap" })}}` +
+    `${each(holders)}{${imp({ display: "flex", "align-items": "center", "min-width": "0", "max-width": "100%" })}}` +
+    `${each(groups)}{${imp({ display: "flex", "align-items": "center", gap: "0", flex: "0 1 auto", "min-width": "0", "max-width": "100%", "overflow-x": "auto", "overflow-y": "hidden",
+      "scrollbar-width": "none", "scroll-behavior": "smooth" })}}` +
+    `${each(groups, "::-webkit-scrollbar")}{${imp({ display: "none" })}}` +
+    `${each(groups.map((group, i) => `${group} > :not(${tabs[i]})`))}{${imp({ flex: "0 0 0px", width: "0", "min-width": "0", margin: "0", padding: "0" })}}` +
+    `${each(tabs.map(tab => `${tab}[${TAB_CLIPPED_ATTRIBUTE}]`))}{${imp({ visibility: "hidden" })}}` +
+    density +
+    `${each(holders, "::before")}{${key("L1")}}${each(holders, "::after")}{${key("R1")}}` +
     (reveal === undefined ? "" :
-      `${each(groups, "::before")},${each(groups, "::after")}{${imp({ opacity: "0", transition: `opacity ${KEYS_FADE_MS}ms ease-out` })}}` +
-      `${scopes.flatMap(scope => groups.flatMap(group => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => {
+      `${each(holders, "::before")},${each(holders, "::after")}{${imp({ opacity: "0", transition: `opacity ${KEYS_FADE_MS}ms ease-out` })}}` +
+      `${scopes.flatMap(scope => holders.flatMap(holder => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => {
         const at = reveal ? `${scope} ${reveal}${state}` : `${scope}${state}`;
-        return [`${at} ${group}::before`, `${at} ${group}::after`];
+        return [`${at} ${holder}::before`, `${at} ${holder}::after`];
       }))).join(",")}{${imp({ opacity: "1" })}}`);
+}
+
+// 3.4.0 (UI Tour 22-game-rom.png: "Nuvio", a shortcut with no art, was a black page with its title): a game page whose
+// header shows no art (coreUi.ts marks it, HERO_FALLBACK_ATTRIBUTE) shows the game's cover blurred and dimmed in its
+// place ("cover", the cover's URL in HERO_COVER_VAR), else black with the Starfield ("stars": the header is then a
+// Starfield host, CORE_UI_HOSTS "game-hero-stars"). Steam's broken images are not drawn; Steam's title or logo stays where
+// Steam places a hero's logo (bottom left, over the play bar).
+export function heroFallbackCss(cap: string, img: string): string {
+  const marked = `${cap}[${HERO_FALLBACK_ATTRIBUTE}]`;
+  return `${marked}{${imp({ position: "relative", overflow: "hidden", "background-color": C.black })}}` +
+    `${marked} ${img.replace(`${ROOT} `, "")}{${imp({ visibility: "hidden" })}}` +
+    `${cap}[${HERO_FALLBACK_ATTRIBUTE}="cover"]::before{${imp({ content: '""', position: "absolute", inset: "0", "z-index": "0", "pointer-events": "none",
+      background: `var(${HERO_COVER_VAR}) center / cover no-repeat`, filter: `blur(${HERO_COVER.blurPx}px) brightness(${HERO_COVER.brightness})`, transform: `scale(${HERO_COVER.scale})` })}}`;
 }
 
 // Library capsules drawn smaller inside Steam's slots (about 16%), so the gutters are even and black.
@@ -1933,6 +2002,8 @@ export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   { id: "library", map: "library", key: "GamepadLibrary", minArea: 0, page: true },
   // 3.3.9: Steam's game page, screen two (CORE-UI.md, "The game view"): the app details container, below the play bar,
   // never a ROM page (The Collector's page is its own host).
+  // 3.4.0: a game page whose header has no art and no cover (coreUi.ts, HERO_FALLBACK_ATTRIBUTE "stars").
+  { id: "game-hero-stars", map: "appheader", key: "TopCapsule", minArea: 0, page: true, alone: true, when: '[data-core-hero="stars"]' },
   { id: "game-page", map: "appdetails", key: "AppDetailsContainer", minArea: 0, page: true, viewport: true, exclude: ".romm-core-page", below: "{appdetails.PlaySection}" },
   // Hosts from other plugins (3.3.7). The Collector's ROM game page (Eternal-Collector, corePageStyles.ts): the
   // wrapper in place of Steam's overview panel, below the hero art.
@@ -2012,6 +2083,8 @@ export type CoreUiSheet = {
     panelWrappers?: string;
     // 3.3.15: the Library's tiles (coreUi.ts measures the Library's left edge and marks its grid's scroller).
     capsule?: string;
+    // 3.4.0: the game page's header and its art images (coreUi.ts markGameHero).
+    gameHeader?: string; gameHeaderImage?: string;
     // 3.3.15 (D1): Downloads' parts (coreDownloads.ts).
     downloads?: { page?: string; top?: string; section?: string; item?: string; name?: string; status?: string } };
 };
@@ -2115,6 +2188,7 @@ export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordm
     toast: plainSelector(maps.toasttemplates, "ShortTemplate"),
     qamMenu: plainSelector(maps.quickaccess, "Menu"), qamRail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
     qamTabSelected: plainSelector(maps.quickaccess, "Tab") && plainSelector(maps.quickaccess, "Selected") ? `${plainSelector(maps.quickaccess, "Tab")}${plainSelector(maps.quickaccess, "Selected")}` : undefined,
+    gameHeader: plainSelector(maps.appheader, "TopCapsule"), gameHeaderImage: plainSelector(maps.appheader, "ImgSrc"),
     settingsPage: settingsPageSelector(maps), field: plainSelector(maps.gamepaddialog, "Field"), capsule: plainSelector(maps.portrait, "LibraryItemBox"),
     downloads: { page: plainSelector(maps.downloads, "DownloadsPage"), top: plainSelector(maps.downloads, "TopSection"), section: plainSelector(maps.downloads, "Section"),
       item: plainSelector(maps.downloads, "SectionItem"), name: plainSelector(maps.downloads, "Name"), status: plainSelector(maps.downloads, "SectionItemStatus") },

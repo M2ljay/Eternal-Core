@@ -1460,11 +1460,12 @@ function AvailableRow({ entry, runtime, rowIndex, selectedCount, totalRows }) {
         h(
             "div",
             {
+                "data-ph-available-row": "",
                 style: {
                     width: "100%",
                     maxWidth: "100%",
                     minWidth: 0,
-                    marginBottom: 10,
+                    marginBottom: 4,
                     overflow: "hidden"
                 }
             },

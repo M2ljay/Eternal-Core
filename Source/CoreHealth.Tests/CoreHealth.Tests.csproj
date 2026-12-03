@@ -35,6 +35,7 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/EmulatorHealth.cs" Link="EmulatorHealth.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/EmulatorUpdates.cs" Link="EmulatorUpdates.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/GameExit.cs" Link="GameExit.cs" />
+    <Compile Include="../Shared/StoreLaunchers.cs" Link="StoreLaunchers.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/StreamProfiles.cs" Link="StreamProfiles.cs" />
     <!-- 3.3.12: stale or duplicate plugins, against the real protected fork list. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/PluginTidy.cs" Link="PluginTidy.cs" />

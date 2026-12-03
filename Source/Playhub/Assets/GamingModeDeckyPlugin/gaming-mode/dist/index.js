@@ -17108,11 +17108,12 @@ function ActiveTabCard({ entry, index, total, runtime, onChooseIcon }) {
 }
 function AvailableRow({ entry, runtime, rowIndex, selectedCount, totalRows }) {
     return h(CompatUI.PanelSectionRow, { key: entry.name }, h("div", {
+        "data-ph-available-row": "",
         style: {
             width: "100%",
             maxWidth: "100%",
             minWidth: 0,
-            marginBottom: 10,
+            marginBottom: 4,
             overflow: "hidden"
         }
     }, h(CompatUI.ButtonItem, {
@@ -18191,8 +18192,8 @@ function gameMenuBoundary(onError) {
             this.state = { failed: false };
         }
         static getDerivedStateFromError() { return { failed: true }; }
-        componentDidCatch(error) { try {
-            onError(error);
+        componentDidCatch(error, info) { try {
+            onError(error, info);
         }
         catch { /* Logged where possible. */ } }
         render() {
@@ -18214,19 +18215,85 @@ function note(key, line) { try {
 catch {
     console.warn(line);
 } }
-// The element Steam's menu is shown with: its overview (what the Library hands it), for one app, inside the boundary.
-function gameMenuElement(menu, overview, boundary = undefined) {
+// 3.4.0 (TV, 3 December: Options on Persona 3 Reload, "failed to render ... reading 'display_status'"; a ROM opened):
+// the cause, read in Steam's own client code (SteamDatabase/SteamTracking, ClientExtracted/steamui/ui.js, December 2026).
+// The Library's game menu class (the one with GetTargetApps and BuildManageSubmenu) renders
+//   BuildManageSubmenu(apps, this.props.client, ...) -> appActions(app, client) -> app.GetPerClientData(client).display_status
+// for every game app type, and SteamAppOverview.GetPerClientData treats any client that is not "selected", "local",
+// "mostavailable" or "0" as a remote client id, so with no `client` prop it looks up the remote client `undefined`, finds
+// none and reads display_status of undefined. A shortcut (a ROM) takes another branch that never reads display_status,
+// which is why ROMs opened and Steam games never did. Every caller in Steam passes `client`: the Library capsule and the
+// grid `client: "mostavailable"`, the game page `client: "selected"`, together with `bInGamepadUI` (without it the menu
+// adds desktop-only rows such as Backup game files), `launchSource` and `ownerWindow`. Core now passes the same props.
+const MENU_CLIENTS = ["mostavailable", "selected", "local"];
+const MENU_LAUNCH_SOURCE = 100; // What Steam's game page hands the same menu.
+// The client key Steam's menu should read the app's per-client record with: the first one this Steam build resolves
+// for the overview (an older build without "mostavailable" falls back to "selected"). Undefined: none resolves.
+function gameMenuClient(overview) {
+    const lookup = read$3(() => overview?.GetPerClientData);
+    if (typeof lookup !== "function")
+        return MENU_CLIENTS[0];
+    for (const client of MENU_CLIENTS) {
+        const record = read$3(() => lookup.call(overview, client));
+        if (record && typeof record === "object")
+            return client;
+    }
+    return undefined;
+}
+// Steam's shortcut app type (k_EAppType_Shortcut): its menu never reads display_status, so it opens without a record.
+const SHORTCUT_APP_TYPE = 1073741824;
+function isShortcutOverview(overview) {
+    return Number(read$3(() => overview?.app_type)) === SHORTCUT_APP_TYPE || !!read$3(() => overview?.BIsShortcut?.());
+}
+// The element Steam's menu is shown with: the props Steam's Library hands it, for one app, inside the boundary.
+function gameMenuElement(menu, overview, boundary = undefined, ownerWindow = undefined) {
     if (!menu || gameMenuReady(overview))
         return undefined;
-    const props = { overview, appid: overview.appid };
+    const props = {
+        overview, appid: overview.appid,
+        client: gameMenuClient(overview) ?? MENU_CLIENTS[0],
+        bInGamepadUI: true,
+        launchSource: MENU_LAUNCH_SOURCE,
+    };
+    if (ownerWindow)
+        props.ownerWindow = ownerWindow;
     return boundary ? _global_SP_REACT.createElement(boundary, { menu, menuProps: props }) : _global_SP_REACT.createElement(menu, props);
 }
+// 3.4.0: what a render failure names. React's component stack (componentDidCatch's info) gives the components, the
+// error's own stack the functions (Steam's are minified, but the names still tell builds apart). Kept short for a note.
+function describeRenderError(error, info) {
+    const message = String(read$3(() => error?.message) ?? error).slice(0, 160);
+    const names = (text, pattern, limit) => {
+        const found = [];
+        for (const match of String(text ?? "").matchAll(pattern)) {
+            const name = match[1];
+            if (name && !found.includes(name))
+                found.push(name);
+            if (found.length >= limit)
+                break;
+        }
+        return found;
+    };
+    const components = names(read$3(() => info?.componentStack), /(?:^|\n)\s*(?:at|in)\s+([A-Za-z_$][\w$.]*)/g, 6);
+    const functions = names(read$3(() => error?.stack), /\n\s*at\s+(?:new\s+)?([A-Za-z_$][\w$.<>]*)(?:\s+\[as [^\]]+\])?\s+\(/g, 6);
+    let text = message;
+    if (functions.length)
+        text += `; at ${functions.join(" < ")}`;
+    if (components.length)
+        text += `; in ${components.join(" < ")}`;
+    return text;
+}
+// 3.4.0: called once when Steam's menu for the latest open fails to render (Core's own menu is shown in its place).
+let renderFailed;
 function openGameMenu(appid, event) {
     if (!(Number(appid) > 0))
         return false;
     const overview = steamOverview(Number(appid));
     const menu = steamGameMenu();
-    const reason = menu ? gameMenuReady(overview) : "no-menu";
+    let reason = menu ? gameMenuReady(overview) : "no-menu";
+    // A game whose per-client record no client key resolves would throw in Steam's menu: Core's own menu instead.
+    if (!reason && !gameMenuClient(overview) && !isShortcutOverview(overview))
+        reason = "no-client-record";
     if (reason) {
         note(`skip:${Number(appid)}`, `[Core] Steam's game menu not opened for ${Number(appid)}: ${reason}`);
         return false;
@@ -18234,23 +18301,31 @@ function openGameMenu(appid, event) {
     const notes = gameMenuNotes(overview);
     if (notes.length)
         note(`notes:${Number(appid)}`, `[Core] Steam's game menu for ${Number(appid)} (${notes.join(", ")}); opened inside Core's guard`);
-    Boundary ?? (Boundary = gameMenuBoundary(error => {
-        note("render", `[Core] Steam's game menu failed to render and was closed (${String(error?.message ?? error).slice(0, 160)})`);
+    Boundary ?? (Boundary = gameMenuBoundary((error, info) => {
+        note("render", `[Core] Steam's game menu failed to render and was closed (${describeRenderError(error, info)})`);
         const hide = hideOpen;
         hideOpen = undefined;
         try {
             hide?.();
         }
         catch { /* Already closed. */ }
+        const failed = renderFailed;
+        renderFailed = undefined;
+        try {
+            failed?.();
+        }
+        catch { /* Core's menu not shown. */ }
     }));
-    const element = gameMenuElement(menu, overview, Boundary);
+    const target = event?.currentTarget ?? event?.target;
+    const ownerWindow = read$3(() => target?.ownerDocument?.defaultView);
+    const element = gameMenuElement(menu, overview, Boundary, ownerWindow);
     const show = CompatUI?.showContextMenu;
     if (!element || typeof show !== "function")
         return false;
     try {
         event?.preventDefault?.();
         event?.stopPropagation?.();
-        const instance = show(element, event?.currentTarget ?? event?.target ?? window);
+        const instance = show(element, target ?? window);
         hideOpen = typeof instance?.Hide === "function" ? () => instance.Hide() : undefined;
         return true;
     }
@@ -18319,30 +18394,46 @@ catch {
     return [];
 } };
 function setGameMenuDocuments(source) { menuDocuments = source; }
-// What is on screen now: rows per document (by title), and whether focus is in a row.
-function menusOnScreen(docs) {
+function visibleRows(doc) {
+    let rows = [];
+    try {
+        rows = Array.from(doc.querySelectorAll?.(MENU_ROW) ?? []);
+    }
+    catch {
+        rows = [];
+    }
+    return rows.filter(row => { try {
+        const r = row.getBoundingClientRect?.();
+        return !r || (r.width > 0 && r.height > 0);
+    }
+    catch {
+        return true;
+    } });
+}
+function menuRowsBefore(docs) {
+    const before = new Map();
+    for (const doc of docs.slice(0, 24)) {
+        const rows = visibleRows(doc);
+        before.set(doc, { rows: new Set(rows), count: rows.length });
+    }
+    return before;
+}
+// What is on screen now: rows per document (by title), and whether focus is in a row. With `before`, only the rows that
+// appeared since (a document whose count did not grow adds none).
+function menusOnScreen(docs, before) {
     const seen = { rows: 0, where: [], focused: false };
     for (const doc of docs.slice(0, 24)) {
-        let rows = [];
-        try {
-            rows = Array.from(doc.querySelectorAll?.(MENU_ROW) ?? []);
-        }
-        catch {
-            rows = [];
-        }
-        const visible = rows.filter(row => { try {
-            const r = row.getBoundingClientRect?.();
-            return !r || (r.width > 0 && r.height > 0);
-        }
-        catch {
-            return true;
-        } });
-        if (!visible.length)
+        const visible = visibleRows(doc);
+        const old = before?.get(doc);
+        const fresh = old ? visible.filter(row => !old.rows.has(row)) : visible;
+        const count = old ? Math.min(fresh.length, Math.max(0, visible.length - old.count)) : fresh.length;
+        if (!count)
             continue;
-        seen.rows += visible.length;
-        seen.where.push(`${String(doc.title || "untitled").slice(0, 40)} (${visible.length})`);
+        seen.rows += count;
+        seen.where.push(`${String(doc.title || "untitled").slice(0, 40)} (${count})`);
         try {
-            if (doc.activeElement?.closest?.(MENU_ROW))
+            const row = doc.activeElement?.closest?.(MENU_ROW);
+            if (row && !old?.rows.has(row))
                 seen.focused = true;
         }
         catch { /* Focus unknown. */ }
@@ -18384,6 +18475,8 @@ function showCoreMenu(appid, target) {
     }
 }
 // Opens the menu once the app's details are in. The target is taken before waiting (the event is Steam's, reused).
+// 3.4.0: Core's own menu also comes at once when Steam's menu is not opened at all (no menu, no client record) or fails
+// to render (the boundary), instead of waiting for the first check.
 async function openGameMenuWhenReady(appid, event, timer = (run, ms) => { setTimeout(run, ms); }) {
     if (!(Number(appid) > 0))
         return false;
@@ -18409,21 +18502,34 @@ async function openGameMenuWhenReady(appid, event, timer = (run, ms) => { setTim
     catch {
         return [];
     } };
+    const before = menuRowsBefore(docs());
+    let fallback = false, failed = false;
+    const fallBack = () => { if (!fallback)
+        fallback = showCoreMenu(id, target); };
+    const onFailure = () => { failed = true; timer(fallBack, 0); };
+    renderFailed = onFailure;
     const opened = openGameMenu(appid, target ? { currentTarget: target } : undefined);
     const head = `[Core] Steam's game menu for ${id}: ${opened ? "shown" : "not shown"} (details ${details}, menu ${steamGameMenu() ? "found" : "not found"})`;
-    note(`open:${id}`, head);
-    if (!opened)
+    if (!opened) {
+        renderFailed = undefined;
+        fallBack();
+        note(`open:${id}`, `${head}${fallback ? "; Core's own menu shown instead" : ""}`);
         return false;
-    let first, fallback = false;
+    }
+    note(`open:${id}`, head);
+    let first;
     timer(() => {
-        first = menusOnScreen(docs());
-        if (!first.rows)
-            fallback = showCoreMenu(id, target);
+        first = menusOnScreen(docs(), before);
+        if (!first.rows && !fallback)
+            fallBack();
     }, MENU_CHECKS_MS[0]);
     timer(() => {
-        const second = menusOnScreen(docs());
+        if (renderFailed === onFailure)
+            renderFailed = undefined;
+        const second = menusOnScreen(docs(), before);
         const at = (ms) => `${ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`}`;
-        note(`seen:${id}`, `${head}; at ${at(MENU_CHECKS_MS[0])}: ${first ? describeSeen(first) : "not checked"}${fallback ? "; Core's own menu shown instead" : ""}; ` +
+        note(`seen:${id}`, `${head}; at ${at(MENU_CHECKS_MS[0])}: ${first ? describeSeen(first) : "not checked"}` +
+            `${fallback ? `; Core's own menu shown instead${failed ? " (Steam's failed to render)" : ""}` : ""}; ` +
             `at ${at(MENU_CHECKS_MS[1])}: ${first?.rows && !second.rows ? "closed" : describeSeen(second)}`);
     }, MENU_CHECKS_MS[1]);
     return opened;
@@ -19864,6 +19970,2280 @@ function CoreStars() {
     return SP_JSX.jsx("canvas", { ref: canvas, "aria-hidden": "true", "data-core-stars": "page", style: { position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: -1, pointerEvents: "none", background: "#000000" } });
 }
 
+// Eternal Core: Core UI (docs/eternal/CORE-UI.md). Builds the one stylesheet Core's plugin injects: phase 1 (the
+// global chrome, the Steam menu, Quick Access, context menus) and phase 2 (Home, the Library's tab bar, grid and
+// collection tiles).
+//
+// Steam's class names are hashed and change between builds, so no hashed name is written here. Every
+// selector comes from one of Steam's class maps (readable key -> hashed class string), found through
+// steamModules.ts: the classic class-map search on Decky 3, then the ES-module client's variables and module
+// scopes (findVar / findModuleScopeByVar) on Decky 4. A rule whose map or key is missing on the running
+// client is left out (and reported, so the runtime can log it once); the rest still apply.
+//
+// Every selector starts with html[data-core-ui] (set only while the "Core UI" setting is on) and repeats its
+// target class, and every declaration is !important: Core UI wins over a CSS Loader theme on the areas it
+// styles (see CORE-UI.md, "CSS Loader").
+//
+// Some rules key on attributes the runtime sets after looking at the live page (coreUi.ts, coreUiDom.ts,
+// coreLibraryIcons.ts): which Quick Access element is the real panel, which large layers inside it are opaque,
+// whether the top bar sits over art, which Library tab or collection tile is which console family.
+//
+// Pure on purpose (one import, steamModules.ts, itself pure): tests run it against fake Decky 3 and Decky 4
+// libraries.
+const CORE_UI_ATTRIBUTE = "data-core-ui";
+const CORE_UI_STYLE_ID = "core-ui-style";
+const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";
+const CORE_UI_HOST_ATTRIBUTE = "data-core-ui-host";
+// 3.3.8: set by the runtime on a Starfield canvas only while its surface is on screen; without it the canvas is hidden.
+const CORE_UI_LIVE_ATTRIBUTE = "data-core-ui-live";
+// Set by the runtime on large opaque layers inside a black panel (they would hide the stars).
+const CORE_UI_CLEAR_ATTRIBUTE = "data-core-ui-clear";
+// Set by the runtime on the top bar and the button-hint bar: "black" when Steam paints them over a plain page,
+// "clear" over game art.
+const CORE_UI_CHROME_ATTRIBUTE = "data-core-ui-chrome";
+// 3.3.10: set by the runtime on the top bar while the page under it has scrolled past its first screen ("hidden").
+const CORE_UI_HEADER_ATTRIBUTE = "data-core-ui-header";
+// Library decoration (coreLibraryIcons.ts): the tab or tile's family and key; the icon arrives as --core-icon.
+const CORE_UI_TAB_ATTRIBUTE = "data-core-tab";
+const CORE_UI_TILE_ATTRIBUTE = "data-core-collection";
+const CORE_UI_TONE_ATTRIBUTE = "data-core-tone";
+const CORE_UI_ICON_ATTRIBUTE = "data-core-icon";
+const ROOT = `html[${CORE_UI_ATTRIBUTE}]`;
+// The corner rule (CORE-UI.md, "Corners"): square (0) for the full-height side panels, the top bar, the footer and
+// every focus or selection highlight; one token for floating things only (context menus, submenus, dialogs, modals,
+// toasts, cards). Capsules and art keep Steam's own radius.
+const CORE_RADIUS_FLOAT_VAR = "--core-radius-float";
+const CORE_RADIUS_FLOAT = "10px";
+const FLOAT = `var(${CORE_RADIUS_FLOAT_VAR}, ${CORE_RADIUS_FLOAT})`;
+const SQUARE = "0";
+// Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
+const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#C9D1D9", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#D7263D", crimsonText: "#EA5A68" };
+// Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
+// VR and Completed are steel with no tone.
+const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
+// Core's ring mark (assets/playhub-logo-decky.svg): the only logo on the Steam menu, top left, in its own space.
+const CORE_RING_MARK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 450"><g transform="translate(225,225) scale(3.24812)"><circle r="62" fill="none" stroke="#3A3F46" stroke-width="9"/><circle r="62" fill="none" stroke="#D7263D" stroke-width="9" stroke-linecap="round" transform="rotate(180)" stroke-dasharray="389.6" stroke-dashoffset="194.8"/><g stroke="#C9D1D9" stroke-width="5" stroke-linecap="round"><line x1="0" y1="-48" x2="0" y2="-38"/><line x1="0" y1="38" x2="0" y2="48"/><line x1="-48" y1="0" x2="-38" y2="0"/><line x1="38" y1="0" x2="48" y2="0"/><line x1="-33.9" y1="-33.9" x2="-26.9" y2="-26.9"/><line x1="26.9" y1="26.9" x2="33.9" y2="33.9"/><line x1="33.9" y1="-33.9" x2="26.9" y2="-26.9"/><line x1="-26.9" y1="26.9" x2="-33.9" y2="33.9"/></g><circle r="22" fill="#C9D1D9"/><circle r="9" fill="#D7263D"/></g></svg>';
+const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
+// The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
+const CORE_MENU_LOGO_BAND = 80;
+const CORE_MENU_LOGO_SIZE = 44;
+// Keys only the Steam menu's own module has (webpack 56461 on the November 2026 client, read live; "Runnning" is
+// Steam's spelling).
+const MAIN_MENU_UNIQUE = ["mainMenuCloseDurationMS", "MainMenuEmbedded", "RunnningAppSeparator", "RunningAppIcon", "CurrentUserAvatar"];
+const CORE_UI_MAP_SIGNATURES = {
+    // The Steam menu and its in-game variant (AppRunningControls, NavigationColumn, AppColumn...) are one module
+    // (3.3.11 snapshot: one module carries mainMenuCloseDurationMS and AppRunningControls together). It needs one of the
+    // menu's own keys; Steam ships it twice (3.3.11: identical key lists), and the copies are merged (mergeMaps).
+    mainmenu: { all: ["Menu", "ItemIcon", "ItemLabel"], any: [MAIN_MENU_UNIQUE], prefer: MAIN_MENU_UNIQUE },
+    // @decky/ui's quickAccessMenuClasses (webpack 34544 on the November 2026 client: no TabContentColumn any more).
+    quickaccess: { all: ["TabGroupPanel", "Tab", "Title"],
+        any: [["Tabs", "TabsWithFooter", "BottomTabs", "TabList"], ["TabContentColumn", "AllTabContents", "ContentTransition"], ["QuickAccessMenu", "Menu", "Container"]],
+        prefer: ["QuickAccessMenu", "QuickAccessMenuEmbedded", "AllTabContents", "TabGroupPanel"] },
+    controls: { all: ["PanelSection"], any: [["PanelSectionTitle", "PanelSectionRow"]], none: ["TabGroupPanel", "QuickAccessMenu"] },
+    footer: { all: ["BasicFooter"], any: [["QuickAccessFooter", "Opaque"]], prefer: ["QuickAccessFooter", "Opaque"] },
+    header: { all: ["Header"], any: [["HeaderDownloadContainer", "HeaderOpaque"]], prefer: ["HeaderOpaque", "Clock"] },
+    dropdown: { all: ["DropDownControlButton"], none: ["GamepadDialogContent"] },
+    // Big Picture's context menus (gamepadcontextmenu_*), not the desktop client's (no BasicContextMenuHeader).
+    contextmenu: { all: ["contextMenuContents", "contextMenuItem", "BasicContextMenuHeader"], any: [["Focused", "active"]] },
+    // Phase 2 (readable names from the retired Core CSS Loader theme and @decky/ui's static class maps).
+    gamepadui: { all: ["BasicHome"], any: [["MainNavMenuAnchor", "OpaqueBackground"]] },
+    tabbedpage: { all: ["TabRow", "Tab", "TabTitle"], any: [["TabHeaderRowWrapper", "GamepadTabbedPage"]] },
+    library: { all: ["GamepadLibrary"] },
+    appgrid: { all: ["AppGridSectionLabel"], any: [["LibraryImageBackgroundGlow", "AppGrid", "LibraryAppGrid"]] },
+    portrait: { all: ["LibraryItemBox"], none: ["TabRow"] },
+    recentgames: { all: ["RecentGamesContainer"], any: [["RecentGamesBackgroundContainer", "RecentGamesBackgroundImages"]] },
+    carousel: { all: ["CarouselCapsuleBackgroundGlow"] },
+    home: { all: ["TabbedContent"], none: ["TabRow", "Tab", "BasicHome"] },
+    // 3.3.4: Steam's dialog fields (@decky/ui's gamepadDialogClasses): the rows ButtonItem draws, Decky's plugin list too.
+    // Webpack 2053 on the November 2026 client: no FieldChildren (FieldChildrenInner / FieldChildrenWithIcon instead).
+    gamepaddialog: { all: ["Field", "FieldLabel"],
+        any: [["FieldChildren", "FieldChildrenInner", "FieldChildrenWithIcon"], ["FieldDescription", "FieldLeftColumn", "FieldRightColumn"]],
+        prefer: ["FieldChildrenInner", "FieldLeftColumn", "On", "ToggleRail"] },
+    // 3.3.9, from the coordinator's live read (steam-class-signatures-2026-11-27; tests/fixtures/steam-class-maps.json).
+    // The game page: Steam's header (sharedappdetailsheader), the page root and play bar (basicappdetailssectionstyler),
+    // its sections (appdetailssection) and the play section's cloud status (appdetailsplaysection; key names from Clean
+    // Gameview's readable class names, not yet read live: CORE-UI.md says how to confirm them from the snapshot).
+    appheader: { all: ["TopCapsule", "HeaderBackgroundImage", "ImgSrc"], any: [["TopGradient", "BoxSizer"], ["FullscreenEnterStart", "FullscreenEnterDone"]] },
+    appdetails: { all: ["AppDetailsContainer", "PlaySection"], any: [["AppActionButton", "ActionRow", "AppButtons"], ["AppDetailsRoot", "AppDetailsContent", "AppDetailSectionList"]] },
+    appsection: { all: ["AppDetailsSection", "AppDetailsSectionContainer"], any: [["RightColumnSection", "AppDetailsSectionHasLabel", "Body"]] },
+    playsection: { all: ["CloudStatusLabel"], any: [["CloudSyncProblem", "CloudSyncProblemIcon"]] },
+    // 3.3.11 (the keys @decky/ui's appDetailsClasses and appActionButtonClasses find these modules by): the page's
+    // outer view (AppDetailsOverviewPanel, InnerContainer, Glassy: Steam's tinted panel, the light blue under the
+    // description and behind screen two) and the Play / Install button (green PlayButton, its container).
+    appview: { all: ["HeaderLoaded", "InnerContainer"], any: [["AppDetailsOverviewPanel", "ScrollContainer", "Glassy", "ShowPlayBar"]] },
+    actionbutton: { all: ["PlayButtonContainer", "PlayButton"], any: [["Green", "ButtonText", "ShowStreaming", "ButtonChild"]] },
+    // 3.3.12 (second pass): the notification templates module, by the keys Decky Loader's own toasts read from it
+    // (decky-loader frontend/src/components/Toast.tsx: findClassModule(m => m.ShortTemplate), then StandardTemplate,
+    // StandardTemplateContainer, Header, Title, Body, Timestamp, NewIndicator...). Not yet read live: TV check.
+    focusring: { all: ["FocusRing"], none: ["Menu", "TabRow", "Field"] },
+    toasttemplates: { all: ["ShortTemplate"], any: [["StandardTemplate", "StandardTemplateContainer"], ["Title", "Body", "Header"]],
+        prefer: ["StandardTemplateContainer", "StandardNotificationDescription", "NewIndicator"] },
+    // Settings (the paged settings dialog; an older module has the keys without the PagedSettingsDialog_ prefix).
+    // 3.3.10: Settings stayed Steam's: the signature also matches an older module (PageListColumn / PageListItem without
+    // the prefix) that is not the one on screen; the prefixed module is preferred.
+    settings: { all: [], any: [["PagedSettingsDialog_PageListColumn", "PageListColumn"], ["PagedSettingsDialog_PageListItem", "PageListItem"],
+            ["PageListItem_Title", "PagedSettingsDialog_PageList", "PageList"]],
+        prefer: ["PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PagedSettingsDialog_PageListItem", "PagedSettingsDialog_PageContent", "PagedSettingDialog_ContentColumn"] },
+    // Settings' text (the coordinator's live read): sub-headers, body and description text, links.
+    settingstext: { all: ["SettingsDialogSubHeader"], any: [["SettingsDialogBodyText", "SettingsDialogDescriptionText", "SettingsDialogButton"]] },
+    // The small toggle map (Toggle, ToggleRail, ToggleSwitch, ToggleRow); gamepaddialog carries its own copy plus On.
+    toggle: { all: ["Toggle", "ToggleRail", "ToggleSwitch"], any: [["ToggleRow"]], none: ["Field"] },
+    downloads: { all: ["DownloadsPage", "SectionItem"], any: [["SectionTitle", "ItemLists"], ["ProgressBar", "SectionItemStatus"]] },
+    downloadbar: { all: ["BottomBar", "DownloadStatus"], any: [["DetailedDownloadProgress", "ProgressBarWrapper"]] },
+    overlay: { all: ["OverlayPopup", "ControllerConfiguratorWrapper"], any: [["BackToGame", "ExitGameBtn", "Toolbar"]] },
+    configurator: { all: ["ControllerConfiguratorMain", "ControllerConfiguratorGamepadPage"], any: [["TopSectionHeader", "ConfigurationName", "MainOptionsButton"]] },
+    configsummary: { all: ["ControllerConfiguratorSummary", "ControllerLayout"], any: [["ControlsListSection", "StandardControl"]] },
+    searchbar: { all: ["SearchBox", "SearchFieldBackground"], any: [["SearchIconLeft", "SearchIconRight"], ["ShowingSearch", "SearchAndTitleContainer"]] },
+    searchresults: { all: ["GamepadSearch", "ResultsRow"], any: [["ResultTemplate", "ResultsGridWrapper"]] },
+    suggestions: { all: ["Suggestions", "Suggestion"] },
+    keyboard: { all: ["Keyboard", "KeyboardKey", "KeyboardRow"], any: [["KeyboardSpacebar", "KeyboardEnter", "KeyboardBackspace"]] },
+};
+function matchesSignature(map, signature) {
+    return signature.all.every(key => has(map, key)) && (signature.any ?? []).every(group => group.some(key => has(map, key)))
+        && !(signature.none ?? []).some(key => has(map, key));
+}
+const CORE_UI_MAP_FILTERS = Object.fromEntries(Object.keys(CORE_UI_MAP_SIGNATURES).map(name => [name, (map) => matchesSignature(map, CORE_UI_MAP_SIGNATURES[name])]));
+function has(map, key) {
+    try {
+        return !!map && typeof map === "object" && typeof map[key] === "string" && map[key].length > 0;
+    }
+    catch {
+        return false;
+    }
+}
+function attempt(run) {
+    try {
+        return run();
+    }
+    catch {
+        return undefined;
+    }
+}
+// One class map: the class-map search (Decky 3's findClassModule / classMap, then findModule, which on Decky 4
+// walks module scopes and variables), then Decky 4's findVar and findModuleScopeByVar directly.
+function findCoreUiMapRoute(ui, filter) {
+    const accept = (value) => (value && typeof value === "object" && attempt(() => filter(value)) === true ? value : undefined);
+    const classic = accept(attempt(() => findClassModule(ui, filter)));
+    if (classic)
+        return { map: classic, route: "classic" };
+    const variable = typeof ui?.findVar === "function" ? accept(attempt(() => ui.findVar((value) => accept(value) !== undefined))) : undefined;
+    if (variable)
+        return { map: variable, route: "findVar" };
+    const scope = typeof ui?.findModuleScopeByVar === "function"
+        ? attempt(() => ui.findModuleScopeByVar((value) => accept(value) !== undefined)) : undefined;
+    if (scope && typeof scope === "object") {
+        for (const value of attempt(() => Object.values(scope)) ?? []) {
+            const hit = accept(value);
+            if (hit)
+                return { map: hit, route: "scope" };
+        }
+    }
+    return { route: "missing" };
+}
+const CORE_UI_CANDIDATE_KEYS = 120;
+function signatureKeys(signature) {
+    return [...new Set([...signature.all, ...(signature.any ?? []).flat()])];
+}
+function looksLikeClassMap(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value))
+        return false;
+    const entries = attempt(() => Object.entries(value)) ?? [];
+    return entries.length > 0 && entries.length <= 600 && entries.every(([, v]) => typeof v === "string");
+}
+function scoreCandidate(map, signature) {
+    if (!looksLikeClassMap(map))
+        return undefined;
+    const wanted = signatureKeys(signature);
+    const matched = wanted.filter(key => has(map, key));
+    if (!matched.length)
+        return undefined;
+    const keys = (attempt(() => Object.keys(map)) ?? []).slice(0, CORE_UI_CANDIDATE_KEYS);
+    return { score: Math.round(matched.length / wanted.length * 100) / 100, matched, missing: wanted.filter(key => !matched.includes(key)), keys };
+}
+// One walk over every class map the loader exposes (the filter never accepts, so the search visits them all), scoring
+// each against every missing signature.
+function closestCoreUiCandidates(ui, names) {
+    const best = {};
+    if (!names.length)
+        return best;
+    const seen = new Set();
+    const visit = (value) => {
+        if (!value || typeof value !== "object" || seen.has(value))
+            return false;
+        seen.add(value);
+        for (const name of names) {
+            const found = attempt(() => scoreCandidate(value, CORE_UI_MAP_SIGNATURES[name]));
+            if (found && (!best[name] || found.score > best[name].score))
+                best[name] = found;
+        }
+        return false;
+    };
+    attempt(() => findClassModule(ui, visit));
+    if (typeof ui?.findVar === "function")
+        attempt(() => ui.findVar(visit));
+    if (typeof ui?.findModuleScopeByVar === "function")
+        attempt(() => ui.findModuleScopeByVar((value) => { visit(value); return false; }));
+    return best;
+}
+// 3.3.10: how well a matching module fits its signature: its `prefer` keys first (keys only the right module has), then
+// how many of the signature's keys it carries. Used only to choose between two modules that both match.
+function signatureFit(map, signature) {
+    const prefer = (signature.prefer ?? []).filter(key => has(map, key)).length;
+    return prefer * 1000 + signatureKeys(signature).filter(key => has(map, key)).length;
+}
+// Every distinct module that matches each signature, in one walk over every class map the loader exposes (the walk
+// never accepts, so it visits them all). Two references to equal maps count once.
+function allCoreUiMatches(ui, names) {
+    const out = {};
+    if (!names.length)
+        return out;
+    const seen = new Set();
+    const visit = (value) => {
+        if (!value || typeof value !== "object" || seen.has(value) || !looksLikeClassMap(value))
+            return false;
+        seen.add(value);
+        for (const name of names) {
+            if (attempt(() => CORE_UI_MAP_FILTERS[name](value)) !== true)
+                continue;
+            const list = out[name] ?? (out[name] = []);
+            if (!list.some(other => sameMap(other, value)) && list.length < 8)
+                list.push(value);
+        }
+        return false;
+    };
+    attempt(() => findClassModule(ui, visit));
+    if (typeof ui?.findVar === "function")
+        attempt(() => ui.findVar(visit));
+    if (typeof ui?.findModuleScopeByVar === "function")
+        attempt(() => ui.findModuleScopeByVar((value) => { visit(value); return false; }));
+    return out;
+}
+function sameMap(a, b) {
+    if (a === b)
+        return true;
+    const ka = attempt(() => Object.keys(a)) ?? [], kb = attempt(() => Object.keys(b)) ?? [];
+    return ka.length === kb.length && ka.every(key => a[key] === b[key]);
+}
+const uniqueKeys = (map, signature) => (signature.prefer ?? []).filter(key => has(map, key));
+function findCoreUiMapsDetailed(ui, options = {}) {
+    const maps = {}, routes = {};
+    const missing = [], found = [];
+    for (const name of Object.keys(CORE_UI_MAP_FILTERS)) {
+        const hit = findCoreUiMapRoute(ui, CORE_UI_MAP_FILTERS[name]);
+        routes[name] = hit.route;
+        if (hit.map) {
+            maps[name] = hit.map;
+            found.push(name);
+        }
+        else
+            missing.push(name);
+    }
+    // The first module a search answers is not always the one on screen: every found map is checked for a second
+    // module that matches the same signature, and the better fit wins.
+    const ambiguous = {};
+    if (options.ambiguity !== false) {
+        const all = allCoreUiMatches(ui, found);
+        for (const name of found) {
+            const list = all[name] ?? [];
+            if (list.length < 2)
+                continue;
+            const signature = CORE_UI_MAP_SIGNATURES[name];
+            const first = maps[name];
+            let best = first, bestFit = signatureFit(first, signature);
+            for (const map of list) {
+                const fit = signatureFit(map, signature);
+                if (fit > bestFit) {
+                    best = map;
+                    bestFit = fit;
+                }
+            }
+            // Every module as good as the best one is merged (Steam's duplicate copies); a worse fit is passed over.
+            const ties = [best, ...list.filter(map => !sameMap(map, best) && signatureFit(map, signature) === bestFit)];
+            maps[name] = ties.length > 1 ? mergeMaps(ties) : best;
+            ambiguous[name] = { matches: list.length, switched: !sameMap(best, first), chosen: uniqueKeys(best, signature),
+                passedOver: list.filter(map => !ties.some(tie => sameMap(tie, map))).map(map => uniqueKeys(map, signature)), merged: ties.length };
+        }
+    }
+    const candidates = options.candidates === false ? {} : closestCoreUiCandidates(ui, missing);
+    return { maps, routes, candidates, ambiguous };
+}
+const CLASS_NAME = /^-?[A-Za-z_][\w-]*$/;
+// 3.3.4: every target also carries an id-level boost, `:not(#core-ui-boost)` (no element has that id, so it matches
+// everything and adds an id's weight). A CSS Loader theme left on (the old Core theme was) used class selectors with
+// !important; with the boost Core UI's !important rules out-rank any of them, however many classes deep.
+const CORE_UI_BOOST = ":not(#core-ui-boost)";
+// ".hashed.hashed:not(#core-ui-boost)": the class from the map, repeated once, plus the boost. Undefined when the key
+// is missing or its value is not a plain class list.
+// 3.3.11: a merged map (mergeMaps: Steam ships the same module twice, either copy may be the one on screen) holds a
+// key's alternatives separated by "|"; the selector is then :is(one, other), which keeps a single compound's weight.
+const ALTERNATIVES = "|";
+function classAlternatives(value) {
+    const out = String(value).split(ALTERNATIVES).map(part => part.trim().split(/\s+/).filter(Boolean)).filter(names => names.length);
+    return out.length && out.every(names => names.every(name => CLASS_NAME.test(name))) ? out : undefined;
+}
+function classSelector(map, key) {
+    if (!has(map, key))
+        return undefined;
+    const alternatives = classAlternatives(map[key]);
+    if (!alternatives)
+        return undefined;
+    const one = (names) => "." + names.join(".") + "." + names[0];
+    return (alternatives.length === 1 ? one(alternatives[0]) : `:is(${alternatives.map(one).join(",")})`) + CORE_UI_BOOST;
+}
+// ---- The selector table (3.3.4) ----
+//
+// Every element Core UI aims at, by name, with each way of finding it, best first. A strategy is a selector
+// template: `{map.Key}` stands for that class map's class (dropped when the map or key is missing), anything else is
+// plain CSS (Steam's unhashed globals, attributes, links). Rules and the snapshot (coreUiSnapshot.ts) read this one
+// table, so fixing a selector after the snapshot is one line here.
+const CORE_UI_TARGETS = {
+    header: ["{header.Header}"],
+    footer: ["{footer.BasicFooter}"],
+    menu: ["{mainmenu.Menu}"],
+    menuItem: ["{mainmenu.Item}"],
+    qamMenu: ["{quickaccess.Menu}"],
+    qamPanel: ["{quickaccess.Container}", "{quickaccess.QuickAccessMenu}", "{quickaccess.ViewPlaceholder}"],
+    qamRail: ["{quickaccess.Tabs}", "{quickaccess.TabsWithFooter}", "{quickaccess.TabList}", "{quickaccess.BottomTabs}"],
+    qamTab: ["{quickaccess.Tab}"],
+    qamTabSelected: ["{quickaccess.Tab}{quickaccess.Selected}", '{quickaccess.Tab}[aria-selected="true"]', "{quickaccess.Tab}.Selected", "{quickaccess.Tab}.Active"],
+    qamTitle: ["{quickaccess.Title}", "{quickaccess.HeaderContainer}"],
+    qamContent: ["{quickaccess.TabContentColumn}", "{quickaccess.AllTabContents}", "{quickaccess.ContentTransition}"],
+    // Decky's plugin list and every ButtonItem: Steam's dialog field rows and their DialogButton.
+    // 3.3.8: each also under QuickAccessMenu and Container, so one missing key never drops the rows.
+    qamRowField: ["{quickaccess.Menu} {gamepaddialog.Field}", "{quickaccess.QuickAccessMenu} {gamepaddialog.Field}", "{quickaccess.Container} {gamepaddialog.Field}"],
+    qamRowButton: ['{quickaccess.Menu} .DialogButton:not([style*="background"])', "{quickaccess.Menu} {dropdown.DropDownControlButton}",
+        '{quickaccess.QuickAccessMenu} .DialogButton:not([style*="background"])', "{quickaccess.QuickAccessMenu} {dropdown.DropDownControlButton}",
+        '{quickaccess.Container} .DialogButton:not([style*="background"])'],
+    qamTitleButton: ["{quickaccess.Title} .DialogButton"],
+    context: ["{contextmenu.contextMenuContents}"],
+    home: ["{gamepadui.BasicHome}"],
+    library: ["{library.GamepadLibrary}"],
+    libraryTabRow: ["{tabbedpage.TabRow}", "{tabbedpage.TabHeaderRowWrapper}"],
+    libraryTab: ["{tabbedpage.Tab}"],
+    libraryTabSelected: ["{tabbedpage.Tab}{tabbedpage.Selected}", '{tabbedpage.Tab}[aria-selected="true"]'],
+    libraryTabTitle: ["{tabbedpage.TabTitle}"],
+    // Home's tab row (3.3.8): Steam's tabbed page that holds Core Home's tab content (CoreHomeTabs marks each tab's
+    // content with data-core-home-tab), so the Library's and a game page's tab bars are not touched.
+    homeTabPage: ["{tabbedpage.GamepadTabbedPage}:has([data-core-home-tab])", "{gamepadui.BasicHome}:has([data-core-home-tab])"],
+    // 3.3.15: on the TV neither AppGrid nor LibraryAppGrid matches an element (the snapshot fell back to the whole Library,
+    // tab row first): the grid is also found as the element whose children are the tiles (portrait.LibraryItemBox).
+    libraryGrid: ["{library.GamepadLibrary} {appgrid.AppGrid}", "{library.GamepadLibrary} {appgrid.LibraryAppGrid}",
+        "{library.GamepadLibrary} :has(> {portrait.LibraryItemBox})", "{library.GamepadLibrary} :has(> * > {portrait.LibraryItemBox})", "{library.GamepadLibrary}"],
+    libraryCapsule: ["{library.GamepadLibrary} {portrait.LibraryItemBox}"],
+    collectionTile: ['a[href*="/library/collection/"]', "[data-collection-id]"],
+    // 3.3.11: the game page's parts, for the snapshot (it recorded none of them, so a missing match could not be told
+    // from a missing capture).
+    gameHeader: ["{appheader.TopCapsule}"],
+    gamePlayBar: ["{appdetails.PlaySection}"],
+    gameScreenTwo: ["{appdetails.AppDetailsContainer} {tabbedpage.GamepadTabbedPage}", "{appdetails.AppDetailsContainer}"],
+    gameSection: ["{appsection.AppDetailsSectionContainer}", "{appsection.AppDetailsSection}"],
+    // Hosts from other plugins (3.3.7): The Collector's ROM game page (CORE_UI_HOSTS, "collector-rom-page").
+    collectorRomPage: [".romm-core-page"],
+    // 3.3.13: Settings for the snapshot: the dialog by its class map, else the page under Settings' route (coreUi.ts marks
+    // every Steam document with data-core-route while Steam's route is /routes/settings).
+    // 3.3.15: snapshot surfaces for the rest-of-pages review (toggles, Settings' rows, Downloads, Media).
+    toggleRail: ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"],
+    settingsRow: ['html[data-core-route="settings"] .DialogControlsSection > [class]'],
+    downloadsPage: ["{downloads.DownloadsPage}"],
+    mediaPage: ['html[data-core-page="media"] [data-react-nav-root]'],
+    // 3.3.15 (K5): Media's tiles, one by one (the page's own tree runs out of nodes before the grid).
+    // 3.3.17 (K5): the innermost focusable holding a picture (113853: `.Focusable:has(img)` caught the top bar's avatar and
+    // the page's own wrappers, never a tile), never the top bar.
+    mediaTile: ['html[data-core-page="media"] [data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img)):not([data-core-ui-chrome] *)'],
+    settingsPage: ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}", "{settings.PagedSettingsDialog_PageListColumn}"],
+    // 3.3.13 (item 17): Steam's controller configurator, for the snapshot (overlay-configurator styles it when its maps are found).
+    configurator: ["{configurator.ControllerConfiguratorMain}", "{overlay.ControllerConfiguratorWrapper}", "{configsummary.ControllerConfiguratorSummary}"],
+    // 3.3.13 (item 23): a Steam page Core styles only with the fallback look, for the snapshot.
+    // 3.3.14: the page itself, not Home's nav root (it stays mounted under Settings and was recorded instead in 161749).
+    fallbackPage: ["html[data-core-fallback] [data-react-nav-root]:not({gamepadui.BasicHome})", "html[data-core-fallback] [data-react-nav-root]"],
+    settingsRoute: ['html[data-core-route="settings"] [data-react-nav-root]', 'html[data-core-route="settings"] body'],
+    // 3.3.12 (second pass): the Discord plugin's page; Steam's notification rows and toasts; Core's game view parts.
+    assemblePage: [".assemble-core-page"],
+    notificationRow: ["{toasttemplates.StandardTemplateContainer}", "{toasttemplates.StandardTemplate}"],
+    toast: ["{toasttemplates.ShortTemplate}"],
+    gameBadges: ["{appheader.TopCapsule} {appheader.Features}"],
+    gameHltb: [".core-hltb-card"],
+    gameFavorite: [".core-favorite-btn"],
+};
+const TOKEN$1 = /\{([a-z]+)\.([A-Za-z0-9_]+)\}/g;
+// One template against the maps: the strong form (with Core UI's specificity) and the plain form (querySelector).
+// Undefined when any {map.Key} in it is missing on this client.
+function resolveTemplate(maps, template, plain = false) {
+    let missing = false;
+    const out = template.replace(TOKEN$1, (_all, map, key) => {
+        const value = plain ? plainSelector(maps[map], key) : classSelector(maps[map], key);
+        if (!value)
+            missing = true;
+        return value ?? "";
+    });
+    return missing ? undefined : out;
+}
+// Every strategy of a target that resolves on this client, best first.
+function targetSelectors(maps, id, plain = false) {
+    return (CORE_UI_TARGETS[id] ?? []).map(template => resolveTemplate(maps, template, plain)).filter((value) => !!value);
+}
+// The whole table resolved, for the snapshot: per target, each strategy and whether it resolved.
+function resolvedTargetTable(maps) {
+    const out = {};
+    for (const [id, list] of Object.entries(CORE_UI_TARGETS))
+        out[id] = list.map(strategy => ({ strategy, selector: resolveTemplate(maps, strategy, true) }));
+    return out;
+}
+const imp = (block) => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";");
+const CLEAR = { "background-color": "transparent", "background-image": "none", "box-shadow": "none" };
+// Pure black, opaque: no translucency, no tint, no blur behind, no gradient or shadow (item 6 of the TV list).
+const SOLID_BLACK = { "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", filter: "none", opacity: "1" };
+// 3.3.13 (item 21, TV: in a game Quick Access covered the whole screen): in a game's overlay Steam draws Quick Access and
+// the Steam menu inside the overlay's full-screen window, where their Menu / Container can be a full-screen wrapper.
+// coreUi.ts marks such a wrapper (wider than 75% of the screen: Big Picture's own popups are 240 and 855 of 1348 px)
+// with data-core-wide, and the panel rules leave it alone:
+// no black fill, no reversed row; Steam keeps the panel docked at its edge, and the Starfield host logic already skips
+// full-screen wrappers. In Big Picture's own popup windows nothing is wide and nothing changes.
+const CORE_WIDE_ATTRIBUTE = "data-core-wide";
+const NOT_WIDE = `:not([${CORE_WIDE_ATTRIBUTE}])`;
+const WIDE_SHARE = 0.75;
+// 3.3.14: on the document of Big Picture's main window (as wide as the screen), set by coreUi.ts.
+const CORE_MAIN_WINDOW_ATTRIBUTE = "data-core-main-window";
+const MAIN_WINDOW_SHARE = 0.9;
+function isMainWindow(width, screenWidth) { return screenWidth > 0 && width >= screenWidth * MAIN_WINDOW_SHARE; }
+// 3.3.14 (item 8): a document whose title is Steam's Quick Access window (QuickAccess, QuickAccess_uid2...): Steam gives
+// it a header only while a game runs. The top bar's date leaves that header on exactly this test (main.py,
+// _topbar_date_script: /^QuickAccess(?:_|$)/ on document.title); the weather reading follows it (rule "weather-in-game").
+const CORE_IN_GAME_HEADER_ATTRIBUTE = "data-core-in-game-header";
+const IN_GAME_HEADER_TITLE = /^QuickAccess(?:_|$)/;
+// 3.3.15 (in-game I3, I4, I5): a game's overlay document ("SP Overlay: <pid>/..."), full screen over the game. Its page
+// hosts are never painted (the game shows through), and its own route decides its page (Guides, Achievements).
+const CORE_OVERLAY_ATTRIBUTE = "data-core-overlay";
+const OVERLAY_TITLE = /^SP Overlay(?::|$)/;
+// Weather-Project's top-bar reading: its badge (the id the date script places itself before), else the element that
+// holds its icon and temperature (its own classes). Never matched by its text.
+const WEATHER_BADGE_SELECTORS = ["#decky-weather-topbar-badge", ":has(> .decky-weather-topbar-temp)", ":has(> .decky-weather-topbar-icon)"];
+// 3.3.14 (item 5): Decky's own settings (coreChromeState.ts routePage; equal to its CORE_PAGE_ATTRIBUTE, a test keeps them
+// equal).
+const CORE_PAGE_ATTRIBUTE$1 = "data-core-page";
+// 3.3.14 (item 11): the avatar's geometry. 3.3.15 (Home review F3): everything inside the 32 px box, which sits 4 px
+// below the 40 px bar's top: a 2 px ring (the box's border) around a 28 px picture, Core's arc on the ring, the battery
+// pip 6 px below the picture (it ends on the bar's bottom edge), focus brightens the picture by focusBrightness.
+// 3.3.14 (item 7): in a game's Steam menu the icon column is drawn above the game's column.
+const INGAME_LAYERS = { nav: 3, app: 1 };
+const AVATAR_RING = { sizePx: 32, widthPx: 2, pipBelowPx: 6, focusBrightness: 1.12 };
+function isWideWrapper(width, screenWidth) { return screenWidth > 0 && width > screenWidth * WIDE_SHARE; }
+// 3.3.15: the Steam menu is open while its Menu holds the gamepad focus (gpfocuswithin in the open snapshots, gone in the
+// closed ones, where the Menu sits at -240 px); this follows the close at once, unlike data-core-side-open (a 150 ms watch).
+const MENU_OPEN = ":is(.gpfocuswithin)";
+const MENU_OPEN_HAS = (menu) => menu ? `:has(${menu}${MENU_OPEN})` : "";
+// 3.3.13: equal to coreChromeState.ts CORE_SIDE_OPEN_ATTRIBUTE (a test keeps them equal; this module has one import).
+const CORE_SIDE_OPEN_ATTRIBUTE$1 = "data-core-side-open";
+// 3.3.13: elements whose focus is a lift (Core's tiles, Steam's library capsules and buttons): no ring in their
+// pseudo-elements either.
+const FOCUS_RING_TILES = ".core-tile,.core-ctile,.core-favorite,.core-hltb-card,.core-favorite-btn,.DialogButton,[role=button],img";
+// 3.3.12: the footer has no edge (the thin white line where it starts).
+const FOOTER_NO_EDGE = { "border-top": "0", "border-bottom": "0", "border-image": "none", outline: "none", "box-shadow": "none" };
+// 3.3.12 (second pass): focus is a lift with no outline ring; icon buttons are plain glyphs over whatever is behind them.
+// 3.3.14 (the user: the long white line under the top bar's search must go; with focus a short crimson underline under
+// the field only): a 2 px crimson strip, at most SEARCH_UNDERLINE_PX long, from the field's left edge.
+const SEARCH_UNDERLINE_PX = 240;
+// 3.3.15 (approved): 3 px, the height of Core's crimson focus bar on buttons (was 2).
+const SEARCH_UNDERLINE_HEIGHT_PX = 3;
+// 3.3.15 (approved): the search field with focus (the top bar's on Home and the Library, the search page's own).
+// 3.3.15 (B2, TV screenshots): the raised fill alone was too close to the idle field as the TV showed it (Media and Core's
+// collection pages drew the idle field at rgb(50, 54, 61), focused rgb(58, 64, 72)): focus also draws Core's 3 px crimson
+// bar along the field's whole bottom edge, and the magnifier turns white.
+const SEARCH_FOCUS = { "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" };
+// Idle is gunmetal whatever Steam layers over it: no hover tint, nothing drawn in ::before.
+const SEARCH_IDLE = { "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none" };
+// Written before the focus rules (same weight), so a focused field under the pointer still shows its focus.
+function searchIdleCss(field, fill = C.gunmetal) {
+    return `${field}:hover{${imp({ ...SEARCH_IDLE, "background-color": fill })}}` +
+        `${field}::before{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}`;
+}
+function searchFocusIconCss(field) {
+    return `${SEARCH_FOCUSED(field).map(sel => `${sel} svg,${sel} svg *`).join(",")}{${imp({ color: C.white, fill: C.white })}}`;
+}
+const SEARCH_FOCUSED = (field) => [`${field}:focus-within`, `${field}:is(.gpfocuswithin)`, `${field}:has(input:focus)`, `${field}:has(input:is(.gpfocus))`];
+function searchUnderline(focused, field) {
+    return `${field}{${imp({ position: "relative" })}}${field}::after{${imp({ content: '""', position: "absolute", left: "0", bottom: "0", width: `min(${SEARCH_UNDERLINE_PX}px, 100%)`,
+        height: `${SEARCH_UNDERLINE_HEIGHT_PX}px`, "background-color": C.crimson, "pointer-events": "none", display: "none" })}}` +
+        `${focused.map(sel => `${sel}::after`).join(",")}{${imp({ display: "block" })}}`;
+}
+const LIFT = { outline: "none", "outline-offset": "0", "box-shadow": "none", filter: "none", animation: "none", transform: "translateY(-2px)" };
+const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", outline: "none", border: "0" };
+const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "none", "box-shadow": "none", filter: "none", transform: "translateY(-2px)" };
+// 3.3.13 (TV: Play was 324 of the bar's 1348 px, then the stats, the icons and empty space): one clean line. Play sized
+// to its content (icon and label, 24 px each side, 140 to 170 px), crimson, square, the same 48 px height, focus a lift;
+// right after it the stats as one quiet line in hint grey (Steam's own playtime, last played and achievements, no boxes
+// or dividers); the icon group (Favorite star, cloud, controller, settings) at the far right, plain glyphs evenly spaced.
+// The same rule is published for The Collector's ROM play bar (coreGameView.ts, CORE_PLAYBAR_LAYOUT; a test keeps the
+// numbers equal).
+const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 170, playPadPx: 24, statsGapPx: 24, glyphPx: 26, iconGapPx: 8, barGapPx: 28 };
+const CORE_PLAY_MIN_WIDTH = `${CORE_PLAYBAR.playMinPx}px`;
+// Quick Access > Notifications (Steam's rows and Decky's): gunmetal cards with no dividers, the tag-and-time line in
+// hint grey, a bold white title, one steel line of detail, a black icon tile; unread is the crimson dot; focus is the
+// raised card and the square crimson bar.
+function notificationsCss(s) {
+    const t = (key) => s("toasttemplates", key);
+    const row = [t("StandardTemplateContainer"), t("StandardTemplate")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
+    const container = t("StandardTemplateContainer") ? `${ROOT} ${t("StandardTemplateContainer")}` : row[0];
+    const inside = (key) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
+    const detail = [inside("StandardNotificationDescription"), inside("Body"), inside("StandardNotificationSubText")].filter(Boolean).join(",");
+    return `${row.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", color: C.steel })}}` +
+        `${container}{${imp({ margin: "0 0 10px", position: "relative", transition: "transform 120ms ease-out" })}}` +
+        `${row.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "border-top": "0", "border-bottom": "0", "background-image": "none" })}}` +
+        `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 4px 0 0 ${C.crimson}`, outline: "none", filter: "none", transform: "translateY(-2px)" })}}` +
+        (t("StandardTemplate") && t("StandardTemplateContainer") ? `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible) ${t("StandardTemplate")}{${imp({ "background-color": "transparent" })}}` : "") +
+        (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600" })}}` : "") +
+        (inside("Timestamp") ? `${inside("Timestamp")}{${imp({ color: C.hint })}}` : "") +
+        (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.steel })}}` : "") +
+        (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "background-color": C.black, "border-radius": SQUARE })}}` : "") +
+        (detail ? `${detail}{${imp({ color: C.steel })}}` : "") +
+        (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "");
+}
+// The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
+// the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
+function toastCss(s) {
+    const t = (key) => s("toasttemplates", key);
+    const toast = `${ROOT} ${t("ShortTemplate")}`;
+    const inside = (key) => t(key) ? `${toast} ${t(key)}` : "";
+    const detail = [inside("Body"), inside("StandardNotificationDescription")].filter(Boolean).join(",");
+    return `${toast}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": `inset 4px 0 0 ${C.crimson}`,
+        border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
+        (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
+        (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
+        // 3.3.15 (N1, TV 000029: a lone (i) stayed on screen after the text faded): no icon in a toast, so nothing of it
+        // outlives its text; the toast is the card, its crimson edge and its words.
+        (inside("Icon") ? `${inside("Icon")}{${imp({ display: "none" })}}` : "") +
+        (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "border-radius": "6px", "background-color": C.black })}}` : "") +
+        (detail ? `${detail}{${imp({ color: C.steel })}}` : "");
+}
+function rules(mark) {
+    // Rule-local helper: one ROOT-prefixed list for a target.
+    const under = (list, tail = "") => list.map(sel => `${ROOT} ${sel}${tail}`).join(",");
+    const list = [
+        // The float radius token, inherited by everything in the page; Steam's global confirm dialogs use it.
+        { id: "corners", needs: [], css: () => `${ROOT} body{${imp({ [CORE_RADIUS_FLOAT_VAR]: CORE_RADIUS_FLOAT })}}${ROOT} .GenericConfirmDialog{${imp({ "border-radius": FLOAT })}}` },
+        // Global chrome: the top bar and the button-hint bar are clear over game art and pure black anywhere else
+        // (the runtime says which: data-core-ui-chrome), and whenever Steam paints them opaque.
+        // 3.3.9 (TV: "either fully black or fully transparent, including search"): the top bar is fully transparent
+        // everywhere, over art and over black alike: no bar, no blur, no gradient, whatever Steam marks it (HeaderOpaque
+        // included). Clock, icons and avatar steel or white, with one soft text shadow so they read over bright art.
+        { id: "chrome-header", needs: [["header", "Header"]], css: s => {
+                const header = `${ROOT} ${s("header", "Header")}`;
+                const opaque = s("header", "HeaderOpaque") ? `${ROOT} ${s("header", "HeaderOpaque")}` : "";
+                const all = [header, ...(opaque ? [opaque] : [])];
+                return `${all.flatMap(sel => [sel, `${sel}::before`, `${sel}::after`, `${sel}[${CORE_UI_CHROME_ATTRIBUTE}]`]).join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none", filter: "none",
+                    "border-bottom-color": "transparent", "border-radius": SQUARE, opacity: "1" })}}` +
+                    `${header}{${imp({ color: C.steel })}}${header} :is(svg,span,div){${imp({ "text-shadow": CORE_HEADER_TEXT_SHADOW })}}` +
+                    // 3.3.10 (TV photo: the clock, weather and search sat over the tiles): past the page's first screen the bar
+                    // slides up and fades out, whole (never a partial background); back near the top it returns.
+                    `${header}{${imp({ transition: `opacity ${CORE_HEADER_HIDE_MS}ms ease-out, translate ${CORE_HEADER_HIDE_MS}ms ease-out` })}}` +
+                    `${header}[${CORE_UI_HEADER_ATTRIBUTE}="hidden"]{${imp({ opacity: "0", translate: "0 -100%", "pointer-events": "none" })}}` +
+                    // 3.3.15 (Home review I4): the clock and the weather reading in steel (the date keeps its hint grey).
+                    (s("header", "Clock") ? `${ROOT} ${s("header", "Clock")}{${imp({ color: C.steel })}}` : "") +
+                    `${header} :is([data-playhub-clock-left],[data-decky-weather-clock]),${header} :is(.decky-weather-topbar-temp,.decky-weather-topbar-icon){${imp({ color: C.steel })}}` +
+                    `@media (prefers-reduced-motion: reduce){${header}{${imp({ transition: "none" })}}}`;
+            } },
+        { id: "chrome-footer", needs: [["footer", "BasicFooter"]], css: s => {
+                const footer = `${ROOT} ${s("footer", "BasicFooter")}`;
+                return `${footer},${footer}::before,${footer}::after{${imp({ ...CLEAR, "backdrop-filter": "none", filter: "none", "border-top-color": "transparent" })}}` +
+                    `${footer}[${CORE_UI_CHROME_ATTRIBUTE}="black"]{${imp(SOLID_BLACK)}}${footer}{${imp({ "border-radius": SQUARE })}}` +
+                    // 3.3.12 (TV: a thin white line where the footer starts): no edge of any kind on the footer, its pseudo-elements
+                    // or its inner rows (border, outline or a shadow drawn as a line); the hints' own pills keep their look.
+                    `${[footer, `${footer}::before`, `${footer}::after`, `${footer} > *`, `${footer} > *::before`, `${footer} > *::after`].join(",")}{${imp(FOOTER_NO_EDGE)}}` +
+                    // 3.3.15 (Home review I5, I3, N1, N2, N4): Steam's inherited text colours go: the footer, its hint labels and
+                    // their glyph boxes are steel (the labels were white, Home's tab names on the same line steel); the hint buttons
+                    // are square (were 6 px); the hints start at Home's inset (3.33vw, where the row, the page names and the tab row
+                    // start) instead of Steam's 23 px.
+                    `${footer}{${imp({ color: C.steel, "padding-left": "0", "padding-right": "0" })}}` +
+                    `${footer} > :not(canvas){${imp({ "margin-left": EDGE, "margin-right": EDGE, "padding-left": "0", "padding-right": "0", "box-sizing": "border-box" })}}` +
+                    `${footer} > :not(canvas) > div,${footer} > :not(canvas) > div::before,${footer} > :not(canvas) > div::after{${imp({ "border-radius": SQUARE })}}` +
+                    `${footer} > :not(canvas) > div,${footer} > :not(canvas) > div > div{${imp({ color: C.steel })}}` +
+                    // Library review (nitpick): every glyph at one size (Steam drew the Options glyph 1.125 times larger).
+                    `${footer} > :not(canvas) > div > div:first-child,${footer} > :not(canvas) > div > div:first-child *{${imp({ transform: "none", scale: "none" })}}`;
+            } },
+        { id: "chrome-footer-opaque", needs: [["footer", "Opaque"]], css: s => {
+                const opaque = `${ROOT} ${s("footer", "Opaque")}`;
+                return `${opaque}{${imp({ ...SOLID_BLACK, ...FOOTER_NO_EDGE })}}${opaque}::before,${opaque}::after{${imp({ ...CLEAR, "backdrop-filter": "none", ...FOOTER_NO_EDGE })}}`;
+            } },
+        // 3.3.15 (Home review P1, Library L4/L8/LP5): black bands that fade, drawn as black boxes whose lower (or upper) part
+        // is masked away (the sheet paints no gradient colour; the mask is the one gradient allowed, as for the hero):
+        // - behind the top bar while Home's page is scrolled (coreUi.ts marks the bar "backed"): solid under the bar, fading
+        //   out CORE_BACKING.fadePx below it, so the scrolled-up row and the tiles never sit under the clock;
+        // - behind the footer on the Library: solid under the hints, fading out CORE_BACKING.footerFadePx above them, so the
+        //   last row of tiles never runs into the hints (the grid also scrolls CORE_BACKING.gridClearPx clear of them,
+        //   coreUi.ts marks its scroller);
+        // - under the Library's tab row: its black band ends in a CORE_BACKING.tabFadePx fade instead of a hard edge.
+        { id: "chrome-backing", needs: [["header", "Header"]], css: s => {
+                const header = `${ROOT} ${s("header", "Header")}`;
+                const b = CORE_BACKING;
+                const mask = (share) => ({ "-webkit-mask-image": `linear-gradient(180deg, #000000 ${share}%, transparent 100%)`, "mask-image": `linear-gradient(180deg, #000000 ${share}%, transparent 100%)` });
+                const band = { content: '""', display: "block", position: "absolute", left: "0", right: "0", "z-index": "-1", "pointer-events": "none", opacity: "1", "background-color": C.black, "background-image": "none" };
+                const library = s("library", "GamepadLibrary"), footer = s("footer", "BasicFooter");
+                // 3.3.15 (M5): the Media page gets the same band behind the footer (its last row ran under the hints).
+                const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`].filter(Boolean);
+                const onLibrary = fadeScopes.length ? "x" : "";
+                const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
+                const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
+                return `${header}[${CORE_UI_HEADER_ATTRIBUTE}="backed"]::before{${imp({ ...band, top: "0", height: `${b.barPx + b.fadePx}px`, ...mask(Math.round(b.barPx / (b.barPx + b.fadePx) * 100)) })}}` +
+                    (onLibrary && footer ? `${atFooter()}{${imp({ isolation: "isolate" })}}` +
+                        `${atFooter("::before")}{${imp({ ...band, top: "auto", bottom: "0", height: `calc(100% + ${b.footerFadePx}px)`, transform: "rotate(180deg)", ...mask(Math.round(b.footerPx / (b.footerPx + b.footerFadePx) * 100)) })}}` : "") +
+                    (rows ? `${rows}{${imp({ position: "relative" })}}${rows}::after{${imp({ ...band, top: "100%", height: `${b.tabFadePx}px`, "z-index": "0", ...mask(0) })}}` : "") +
+                    `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "padding-bottom": `${b.gridClearPx}px`, "scroll-padding-bottom": `${b.gridClearPx}px`, "box-sizing": "border-box" })}}` +
+                    // 3.3.15 (Home review I1): on Home's screen one (the page at its top, the bar not backed) the footer's own stars are
+                    // not drawn over the hero's fade; on screen two the footer is black with its stars again.
+                    (footer ? `${ROOT} body:has([data-core-home-one]):not(:has([${CORE_UI_HEADER_ATTRIBUTE}="backed"])) ${footer}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ visibility: "hidden" })}}` : "");
+            } },
+        // The top bar's universal search (3.3.8, TV: "the search bar is ugly"). Found through the header's class map plus
+        // structure only (the field is the header's element that holds the <input>), never a hashed class: a square
+        // gunmetal field with steel text, a #9AA4AE placeholder and a steel magnifier; focused, a 2px crimson underline and
+        // no glow. Its height is the top bar's (Steam already sizes it to the bar); Steam's blue is gone.
+        // 3.3.9: transparent like the bar: the steel magnifier and text over a 1px steel underline, 2px crimson when focused.
+        { id: "search-field", needs: [["header", "Header"]], css: s => {
+                const header = `${ROOT} ${s("header", "Header")}`;
+                const field = `${header} div:has(> input)`;
+                // 3.3.14 (TV photo, Decky's settings: a long light line along the top bar's bottom edge): no line at rest. The
+                // field's holder spans the bar's middle (969 of 1348 px on the TV), so its 1px steel underline read as a line
+                // under the whole top bar. The crimson underline while the field has focus stays.
+                // 3.3.15 (decision: one search on every page): a gunmetal field at rest, at most CORE_SEARCH_MAX_PX wide (Steam's
+                // holder spans the bar's middle), steel text instead of Steam's inherited #0E141B / #ACB2B8 (Library review L9).
+                // 3.3.17 (decision): no fill at rest, so only the magnifier and placeholder show on the black bar; the raised
+                // fill and crimson bar still appear with focus.
+                return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
+                    "max-width": `${CORE_SEARCH_MAX_PX}px`, color: C.steel })}}` +
+                    `${field} > input{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none", "caret-color": C.crimson })}}` +
+                    `${field} > input::placeholder{${imp({ color: C.hint, opacity: "1" })}}` +
+                    `${field} > svg,${field} > svg *{${imp({ color: C.steel, fill: C.steel })}}` +
+                    // 3.3.14: with focus, a short crimson underline under the field's start only (SEARCH_UNDERLINE), never the
+                    // holder's full width.
+                    // 3.3.15 (approved: the focused field looked like the idle one): with focus, Core's raised fill and white text,
+                    // over the crimson underline (idle has none), so focus is never ambiguous. The input itself takes the gamepad's
+                    // focus (gpfocus on the <input>, gpfocuswithin on the holder, in the snapshots).
+                    searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
+                    `${SEARCH_FOCUSED(field).map(sel => `${sel} > input`).join(",")}{${imp({ color: C.white })}}` +
+                    searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field) + topBarLayoutCss(header, field);
+            } },
+        // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
+        // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
+        // (more specific) row rules.
+        { id: "dialog-fields", needs: [["gamepaddialog", "Field"]], css: s => {
+                const field = `${ROOT} ${s("gamepaddialog", "Field")}`;
+                const focus = `${field}:is(.gpfocus,.gpfocuswithin,:focus-visible)`;
+                return `${field}::before,${field}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
+                    `${focus}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-radius": SQUARE, filter: "none", animation: "none", outline: "none" })}}` +
+                    `${focus}::before,${focus}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+                    `${focus} ${s("gamepaddialog", "FieldLabel")}{${imp({ color: C.white })}}`;
+            } },
+        // Steam menu: AMOLED black panel (stars drawn behind the rows by coreUi.ts). Core's ring mark sits top left in a
+        // band of its own: an in-flow block before every row, so no row and no focus fill can ever overlap it (the
+        // runtime also checks the first row starts below it; coreUiDom.ts, keepBelowLogo).
+        { id: "menu-panel", needs: [["mainmenu", "Menu"]], css: s => {
+                const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
+                // 3.3.10: the menu window's outer box (Container, around Menu) is black too, never Steam's blue around the rows.
+                // 3.3.14 (TV video: a large dark panel stayed over the left of Home after the menu closed, then went): only in the
+                // menu's own window. In Big Picture's main window (data-core-main-window) Steam's menu wrapper spans much of the
+                // screen and plays the close animation; painted black it lingered as an empty dark panel. Steam draws it there.
+                // 3.3.15 (TV, the menu still lingered after closing): Steam closes the menu by sliding the Menu out of its window
+                // (transform -240 px in the closed snapshots) and leaves the window up; the wrapper around it, painted black, stayed
+                // as an empty black panel. The wrapper is black only while the Menu holds the focus (open), so it goes with the
+                // close itself, and the Menu (black, with its stars) slides out in Steam's own motion.
+                const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)${MENU_OPEN_HAS(s("mainmenu", "Menu"))}`);
+                return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
+                    `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
+                    (mark ? `${menu}::before{${imp({ content: '""', display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
+                        "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0", padding: "0",
+                        background: `url(${JSON.stringify(mark)}) 24px center / ${CORE_MENU_LOGO_SIZE}px ${CORE_MENU_LOGO_SIZE}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
+            } },
+        // One inset and a fixed-width icon cell for every row, so icons and labels line up. No transforms: the
+        // rows must not drift sideways.
+        { id: "menu-rows", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"], ["mainmenu", "ItemIcon"], ["mainmenu", "ItemLabel"]], css: s => {
+                const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
+                // 3.3.15 (in-game I2, TV screenshots 001527/001544/001553: the collapsed icon column clipped at the screen's left
+                // edge; 3.3.14: covered by the game's column): in a game's Steam menu the icon column keeps Steam's own geometry,
+                // all of it. Core's row inset, icon cell and label rules stop at the navigation column (Steam knows where its
+                // collapsed strip shows an icon; every inset Core tried there was wrong for one state or the other).
+                const navKeys = ["NavigationColumn", "NavigationBox"].map(key => s("mainmenu", key)).filter(Boolean);
+                const x = navKeys.length ? `:not(:is(${navKeys.join(",")}) *)` : "";
+                const outer = s("mainmenu", "ItemOuter") === "" ? "" : `${menu} ${s("mainmenu", "ItemOuter")}${x}{${imp({ "margin-left": "0", "padding-left": "0", transform: "none", left: "auto" })}}`;
+                return outer +
+                    `${menu} ${s("mainmenu", "Item")}${x}{${imp({ display: "flex", "align-items": "center", "box-sizing": "border-box", "min-height": "48px", "margin-left": "0",
+                        "padding-left": "24px", "padding-right": "16px", transform: "none", left: "auto", "background-color": "transparent", "background-image": "none",
+                        "box-shadow": "none", "border-radius": "0", outline: "none", animation: "none" })}}` +
+                    `${menu} ${s("mainmenu", "Item")}${x}::before,${menu} ${s("mainmenu", "Item")}${x}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
+                    `${menu} ${s("mainmenu", "ItemIcon")}${x}{${imp({ flex: "0 0 32px", width: "32px", "min-width": "32px", "max-width": "32px", margin: "0 16px 0 0", padding: "0",
+                        display: "flex", "align-items": "center", "justify-content": "center", transform: "none", position: "static" })}}` +
+                    `${menu} ${s("mainmenu", "ItemIcon")}${x} :is(svg,img){${imp({ width: "24px", height: "24px", "max-width": "24px", "max-height": "24px" })}}` +
+                    // 3.3.13 (TV photo: Awesome Mix's icon smaller than the rest; snapshot 16 px against Steam's 24): a plugin's icon
+                    // wrapper (a 1em span or div) takes Steam's 24 px box too, its svg or image filling it, aspect kept, centred.
+                    `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div){${imp({ width: "24px", height: "24px", "min-width": "24px", "min-height": "24px", "max-width": "24px", "max-height": "24px",
+                        display: "flex", "align-items": "center", "justify-content": "center", "font-size": "24px", "line-height": "1", margin: "0", padding: "0" })}}` +
+                    `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div) :is(svg,img){${imp({ width: "100%", height: "100%", "object-fit": "contain" })}}` +
+                    `${menu} ${s("mainmenu", "ItemLabel")}${x}{${imp({ margin: "0", padding: "0", "text-align": "left", transform: "none", color: C.steel, "font-size": "16px" })}}`;
+            } },
+        // Focused row: gunmetal with a 3px crimson bar on its left edge. No glow, no underline.
+        { id: "menu-focus", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"]], css: s => {
+                const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
+                const item = s("mainmenu", "Item");
+                // 3.3.15 (TV photo of the Steam menu): the focused row raised (#2A2F36) with the crimson bar (was gunmetal, which
+                // the snapshot confirms it was drawing: the photo's light blue is the camera lifting dark greys), and while the menu
+                // is open the page behind it under the game pages' scrim (CORE_GAME_VIEW_STYLE.backdrop.scrim), drawn as the open
+                // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
+                return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, "background-image": "none",
+                    "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", animation: "none", filter: "none", "border-radius": SQUARE })}}` +
+                    // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
+                    // side-menu watch (up to 150 ms later).
+                    `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE$1}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
+                    `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within) *{${imp({ color: C.white, "text-shadow": "none" })}}`;
+            } },
+        // The page you are on (Home's marker): crimson, not Steam's blue. 3.3.10: the item Steam marks Active (the page you
+        // are on) keeps no fill of Steam's; only the dot says it, and its label is white.
+        // 3.3.13 (TV photo: a long crimson line down the menu's left edge, from above the logo to Store): Steam's ActiveDot is
+        // drawn inside the focused row and placed with inline top/bottom offsets Steam computes for its own layout; with
+        // Core's logo band and the full-height panel those offsets stretched it to 379 px (snapshot: top 157.7px,
+        // bottom 221.8px). Only the focused row's square crimson bar (menu-focus) marks a row now; the dot is not drawn.
+        { id: "menu-active", needs: [["mainmenu", "ActiveDot"]], css: s => `${ROOT} ${s("mainmenu", "ActiveDot")}{${imp({ display: "none", "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent" })}}` +
+                (s("mainmenu", "Item") && s("mainmenu", "Active") ? `${ROOT} ${s("mainmenu", "Item")}${s("mainmenu", "Active")}:not(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+                    `${ROOT} ${s("mainmenu", "Item")}${s("mainmenu", "Active")} ${s("mainmenu", "ItemLabel")}{${imp({ color: C.white })}}` : "") },
+        // The "MENU" footer under the panel: black.
+        { id: "menu-footer", needs: [["mainmenu", "FooterBoxShadow"]], css: s => `${ROOT} ${s("mainmenu", "FooterBoxShadow")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` },
+        { id: "menu-footer-bar", needs: [["mainmenu", "Menu"], ["footer", "BasicFooter"]], css: s => `${ROOT} ${s("mainmenu", "Menu")} ${s("footer", "BasicFooter")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` },
+        // Quick Access: one black panel with the Starfield behind everything. Which element is the real panel differs
+        // between clients (Menu, QuickAccessMenu or Container): each is a candidate, the runtime picks the outermost one
+        // that is panel-sized (CORE_UI_HOSTS) and only that one is painted black; the others go clear.
+        { id: "qam-panel", needs: [], needsAny: [["quickaccess", "Menu"], ["quickaccess", "QuickAccessMenu"], ["quickaccess", "Container"]], css: s => {
+                const candidates = ["Container", "QuickAccessMenu", "ViewPlaceholder"].filter(key => s("quickaccess", key) !== "")
+                    .map(key => `${ROOT} ${s("quickaccess", key)}`);
+                return (s("quickaccess", "Menu") ? `${ROOT} ${s("quickaccess", "Menu")}${NOT_WIDE}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` : "") +
+                    (candidates.length ? `${candidates.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none", "border-radius": SQUARE })}}` +
+                        `${candidates.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}="1"]`).join(",")}{${imp({ "background-color": C.black, "background-image": "none" })}}` : "");
+            } },
+        // Everything over the stars is clear: the content column, plugin panels (Decky's and every plugin's own,
+        // CSS Loader's included), and any large opaque layer the runtime finds inside the panel.
+        // 3.3.8: TabContentColumn is gone on the November 2026 client; any one of the content layers is enough.
+        { id: "qam-clear", needs: [], needsAny: [["quickaccess", "TabContentColumn"], ["quickaccess", "AllTabContents"], ["quickaccess", "ContentTransition"], ["quickaccess", "TabGroupPanel"]], css: s => {
+                const keys = ["TabContentColumn", "AllTabContents", "ContentTransition", "TabGroupPanel", "PanelSection", "PanelOuterNav", "PopupBody", "FriendsListTabPanel"];
+                const list = keys.filter(key => s("quickaccess", key) !== "").map(key => `${ROOT} ${s("quickaccess", key)}`);
+                if (s("controls", "PanelSection") !== "")
+                    list.push(`${ROOT} ${s("controls", "PanelSection")}`);
+                list.push(`${ROOT} [${CORE_UI_CLEAR_ATTRIBUTE}]`);
+                return `${list.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}`;
+            } },
+        // The title strip: clear over the panel's black and stars (no gradient bars above or under it, no logo).
+        { id: "qam-title", needs: [["quickaccess", "Title"]], css: s => {
+                const keys = ["Title", "HeaderContainer"].filter(key => s("quickaccess", key) !== "").map(key => `${ROOT} ${s("quickaccess", key)}`);
+                const pseudo = keys.flatMap(key => [`${key}::before`, `${key}::after`]);
+                // 3.3.15 (QAM review Q3, Q6): one title style for every tab, Steam's own size and weight (22 px, bold), left-aligned
+                // (a plugin's own title box that centred or right-aligned its name starts at the left too); the title's buttons
+                // (TabMaster's three, Decky's Store and Settings) shrink and wrap instead of running off the panel's right edge.
+                const title = s("quickaccess", "Title") ? `${ROOT} ${s("quickaccess", "Title")}` : "";
+                return `${keys.join(",")}{${imp({ ...CLEAR, "border-color": "transparent", "backdrop-filter": "none" })}}` +
+                    `${pseudo.join(",")}{${imp({ "background-image": "none", "background-color": "transparent", "box-shadow": "none" })}}` +
+                    // 3.3.15 (in-game review I1, TV photos of Forge's and The Collector's pages): the title is Steam's sticky strip
+                    // (position sticky, z-index 5 in the snapshot) and was clear, so the page scrolled under it and its text sat over
+                    // the plugin's name. It is black (the panel's own black), so content passes behind it.
+                    (title ? `${title}{${imp({ "background-color": C.black, "background-image": "none" })}}` : "") +
+                    (title ? `${title}{${imp({ "justify-content": "flex-start", "text-align": "left", "font-size": "22px", "font-weight": "700", "min-width": "0", "max-width": "100%", "box-sizing": "border-box", "flex-wrap": "wrap", "row-gap": "4px" })}}` +
+                        `${title} > :first-child{${imp({ "text-align": "left", "justify-content": "flex-start", "margin-left": "0", "font-weight": "700" })}}` +
+                        `${title} .DialogButton{${imp({ "min-width": "0", width: "auto", flex: "0 1 auto", "padding-left": "8px", "padding-right": "8px", "box-sizing": "border-box" })}}` : "");
+            } },
+        // The tab rail: clear over the panel's black and stars, a thin gunmetal divider; the open tab gunmetal (its
+        // crimson bar is Core's own).
+        // 3.3.8: the rail's inner list and bottom group (TabList, BottomTabs; new on the November 2026 client) go clear too.
+        { id: "qam-tabs", needs: [["quickaccess", "Tab"]], needsAny: [["quickaccess", "Tabs"], ["quickaccess", "TabsWithFooter"], ["quickaccess", "TabList"]], css: s => (s("quickaccess", "Tabs") ? `${ROOT} ${s("quickaccess", "Tabs")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": `inset 1px 0 0 ${C.gunmetal}` })}}` : "") +
+                (["TabList", "BottomTabs"].filter(key => s("quickaccess", key)).map(key => `${ROOT} ${s("quickaccess", key)}`).join(",") || `${ROOT} [data-core-ui-none]`) +
+                `{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+                `${ROOT} ${s("quickaccess", "Tab")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
+                `${ROOT} ${s("quickaccess", "Tab")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": SQUARE })}}` },
+        // 3.3.10 (the approved board, QAMDecky): the rail on the RIGHT of the panel, the content to its left. Steam's Menu
+        // holds the rail and the content column side by side; its row is reversed. The D-pad follows the picture
+        // (coreQamRail.ts: left from the rail goes into the content, right from the content's edge into the rail).
+        { id: "qam-rail-right", needs: [["quickaccess", "Menu"]], needsAny: [["quickaccess", "Tabs"], ["quickaccess", "TabsWithFooter"]], css: s => `${ROOT} ${s("quickaccess", "Menu")}${NOT_WIDE}{${imp({ display: "flex", "flex-direction": "row-reverse" })}}` +
+                // 3.3.11: Steam's Quick Access window is wider than the part of it on screen (855 px, about 350 px visible on
+                // the TV), so the reversed row put the rail off screen. coreQamRail.ts measures the visible width and the Menu
+                // takes exactly that: the rail sits at the right edge of what the user sees.
+                `${ROOT} ${s("quickaccess", "Menu")}[${CORE_QAM_VISIBLE_ATTRIBUTE}]{${imp({ width: `var(${CORE_QAM_VISIBLE_VAR})`, "max-width": `var(${CORE_QAM_VISIBLE_VAR})`, "min-width": "0", "box-sizing": "border-box", overflow: "hidden" })}}` },
+        { id: "panels-full-height", needs: [], needsAny: [["quickaccess", "ViewPlaceholder"], ["mainmenu", "ViewPlaceholder"]], css: s => {
+                // 3.3.12: only with "Full-height Steam menu and Quick Access" on (coreUi.ts sets CORE_FULL_PANELS_ATTRIBUTE).
+                const on = `html[${CORE_UI_ATTRIBUTE}][${CORE_FULL_PANELS_ATTRIBUTE}]`;
+                const holders = [s("quickaccess", "ViewPlaceholder"), s("mainmenu", "ViewPlaceholder")].filter(Boolean).map(sel => `${on} ${sel}`);
+                // 3.3.12 stopped the panels above the footer band (the footer cannot be raised over a popup window).
+                // 3.3.13 (the user's choice, TV): top to bottom again, and the footer's button hints are hidden while the Steam
+                // menu or Quick Access is open (coreUi.ts sets data-core-side-open from Steam's MenuStore), back when they close.
+                const footer = s("footer", "BasicFooter");
+                return `${holders.join(",")}{${imp({ top: "0", bottom: "0", "max-height": "none" })}}` +
+                    // 3.3.14: the hints only (the footer's children other than a Starfield canvas), never the footer itself: the
+                    // footer band keeps its look and its place, so nothing shows through where it should be.
+                    (footer ? `${on}[${CORE_SIDE_OPEN_ATTRIBUTE$1}] ${footer} > :not(canvas){${imp({ opacity: "0", "pointer-events": "none", transition: "opacity 120ms ease-out" })}}` : "") +
+                    (s("quickaccess", "Menu") ? `${on} ${s("quickaccess", "Menu")}[${CORE_QAM_FULL_ATTRIBUTE}]{${imp({ "padding-top": `${CORE_PANEL_SAFE_TOP}px`, "box-sizing": "border-box" })}}` : "");
+            } },
+        // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
+        // selector table (qamTabSelected).
+        // 3.3.10: the fill is the tab's own box (48 x 64, square); any fill Steam draws in a pseudo-element goes.
+        { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) => `${under(t("qamTabSelected"))}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": SQUARE })}}` +
+                `${under(t("qamTabSelected"), "::before")},${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` },
+        // Rail icons. 3.3.10 (TV photo: plugin icons sat ~17px high, off the selected fill): live geometry, every tab is
+        // 48 x 64; Steam's own svg icons are 24px centred by a 20px 12px margin, plugin icons a 30px span pinned to the
+        // tab's top. Now every tab is a flex box that centres its child both ways, every icon (Steam's svg, a plugin's span,
+        // Core's glyph) is CORE_RAIL_ICON_PX square with no margin, and the selected fill is the whole square tab.
+        { id: "qam-rail-icons", needs: [], targets: ["qamTab"], css: (_s, t) => {
+                const px = `${CORE_RAIL_ICON_PX}px`;
+                const box = { width: px, height: px, "min-width": px, "min-height": px, "max-width": px, "max-height": px, margin: "0", padding: "0", flex: `0 0 ${px}` };
+                return `${under(t("qamTab"))}{${imp({ display: "flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", padding: "0", "border-radius": SQUARE })}}` +
+                    `${under(t("qamTab"), " > *")}{${imp({ margin: "0", "align-self": "center" })}}` +
+                    `${under(t("qamTab"), " > svg")},${under(t("qamTab"), " > :is(span,div):has(> :is(svg,img))")},${under(t("qamTab"), " [data-core-rail-icon]")}{${imp({ ...box, display: "flex", "align-items": "center", "justify-content": "center", position: "static", top: "auto", transform: "none" })}}` +
+                    // 3.3.11: icons that set no fill drew black; they take the tab's colour.
+                    `${under(t("qamTab"), " svg:not([fill])")}{${imp({ fill: "currentColor" })}}` +
+                    `${under(t("qamTab"), " > :is(span,div):has(> :is(svg,img)) > :is(svg,img)")},${under(t("qamTab"), " [data-core-rail-icon] svg")}{${imp({ width: "100%", height: "100%", margin: "0", "max-width": "100%", "max-height": "100%", "shape-rendering": "geometricPrecision" })}}`;
+            } },
+        { id: "qam-tabs-footer", needs: [["quickaccess", "TabsWithFooter"]], css: s => `${ROOT} ${s("quickaccess", "TabsWithFooter")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` },
+        // The footer bar: black.
+        { id: "qam-footer", needs: [["footer", "QuickAccessFooter"]], css: s => `${ROOT} ${s("footer", "QuickAccessFooter")},${ROOT} ${s("footer", "QuickAccessFooter")}::before{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` },
+        { id: "qam-footer-shadow", needs: [["quickaccess", "FooterBoxShadow"]], css: s => `${ROOT} ${s("quickaccess", "FooterBoxShadow")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` },
+        // Plugin content: Steam's buttons and dropdowns inside Quick Access lose the grey-blue gradient. Gunmetal,
+        // raised plus a 2px crimson ring when focused. DialogButton and gpfocus are Steam's unhashed global classes.
+        // 3.3.4 (TV photo of Decky's main page): rows are gunmetal with steel text, a focused row raised gunmetal with the
+        // square crimson left bar (never Steam's white); the title's Store / Settings buttons gunmetal with the same bar.
+        // A button that sets its own background inline (Jarvis's crimson "listening" buttons) keeps it.
+        { id: "qam-controls", needs: [], targets: ["qamRowButton"], css: (_s, t) => qamRowCss(t("qamRowButton"), t("qamRowField")) },
+        // Context menus and their submenus (a game's Options / "..." menu, Manage, and the menus the Steam menu and
+        // Quick Access open). The Context board: black panel with a 1px gunmetal edge and 10px corners, 8px top and
+        // bottom, 48px rows with a 22px inset and 16px text, a 13px hint-grey header, hairline gunmetal separators.
+        { id: "context-panel", needs: [["contextmenu", "contextMenuContents"]], css: s => `${ROOT} ${s("contextmenu", "contextMenuContents")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", outline: "none", border: "0",
+                "border-radius": FLOAT, overflow: "hidden", "padding-top": "8px", "padding-bottom": "8px", filter: "none", "backdrop-filter": "none" })}}` +
+                (s("contextmenu", "contextMenu") ? `${ROOT} ${s("contextmenu", "contextMenu")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` : "") },
+        { id: "context-header", needs: [["contextmenu", "BasicContextMenuHeader"]], css: s => {
+                const headers = ["BasicContextMenuHeader", "MenuSectionHeader"].filter(key => s("contextmenu", key)).map(key => `${ROOT} ${s("contextmenu", key)}`);
+                return `${headers.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "font-size": "13px", padding: "12px 22px 10px" })}}`;
+            } },
+        { id: "context-separator", needs: [["contextmenu", "ContextMenuSeparator"]], css: s => `${ROOT} ${s("contextmenu", "ContextMenuSeparator")}{${imp({ "background-color": C.gunmetal, "background-image": "none", height: "1px", "min-height": "1px", margin: "6px 0", border: "0", opacity: "1" })}}` },
+        { id: "context-items", needs: [["contextmenu", "contextMenuItem"]], css: s => {
+                const item = `${ROOT} ${s("contextmenu", "contextMenuItem")}`;
+                return `${item}{${imp({ display: "flex", "align-items": "center", "box-sizing": "border-box", "min-height": "48px", padding: "0 22px", "font-size": "16px",
+                    color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": "0", "text-shadow": "none", animation: "none" })}}` +
+                    `${item} svg{${imp({ flex: "0 0 auto", "margin-right": "12px", fill: "currentColor" })}}` +
+                    `${item}:is([disabled],[aria-disabled="true"])${s("contextmenu", "Disabled") ? `,${item}${s("contextmenu", "Disabled")}` : ""}{${imp({ color: C.hint })}}`;
+            } },
+        // Focused (and an open submenu's item): gunmetal with the Steam menu's crimson left bar. No glow.
+        { id: "context-focus", needs: [["contextmenu", "contextMenuItem"], ["contextmenu", "Focused"]], css: s => {
+                const item = `${ROOT} ${s("contextmenu", "contextMenuItem")}`;
+                const open = s("contextmenu", "SubMenu") && s("contextmenu", "active") ? `,${item}${s("contextmenu", "SubMenu")}${s("contextmenu", "active")}` : "";
+                return `${item}${s("contextmenu", "Focused")},${item}:is(.gpfocus,:focus-visible)${open}{${imp({ "background-color": C.gunmetal, "background-image": "none",
+                    "box-shadow": `inset 3px 0 0 ${C.crimson}`, color: C.white, filter: "none", outline: "none", "border-radius": SQUARE })}}`;
+            } },
+        // Danger items (Steam marks them Destructive: Uninstall, Remove...): crimson text, focused or not.
+        { id: "context-danger", needs: [["contextmenu", "contextMenuItem"], ["contextmenu", "Destructive"]], css: s => `${ROOT} ${s("contextmenu", "contextMenuItem")}${s("contextmenu", "Destructive")}{${imp({ color: C.crimsonText })}}` },
+        // 3.3.12: Steam's power menu in Core's look (TV photo: Steam's blue-grey panel). powerMenuPatch.ts trims it to Sleep,
+        // Restart, Turn Off and Switch to Desktop Mode and leaves a marker in it ([data-core-power-menu]); the context menu
+        // holding the marker is black with the Starfield (CORE_UI_HOSTS "power-menu"), a 1px gunmetal edge and the float
+        // radius; its rows steel (no danger red here: every row is a power action), the focused one raised gunmetal with the
+        // square crimson bar and white text.
+        { id: "power-menu", needs: [["contextmenu", "contextMenuContents"], ["contextmenu", "contextMenuItem"]], css: s => {
+                const panel = `${ROOT} ${s("contextmenu", "contextMenuContents")}${POWER_MENU_HAS}`;
+                const item = `${panel} ${s("contextmenu", "contextMenuItem")}`;
+                const danger = s("contextmenu", "Destructive") ? `,${item}${s("contextmenu", "Destructive")}` : "";
+                const focused = s("contextmenu", "Focused") ? `,${item}${s("contextmenu", "Focused")}` : "";
+                const headers = ["BasicContextMenuHeader", "MenuSectionHeader"].filter(key => s("contextmenu", key)).map(key => `${panel} ${s("contextmenu", key)}`);
+                // 3.3.15 (Home review I7): the panel is as tall as its rows (Steam sized it for its own taller rows, which left
+                // 48 px empty under Cancel); N6: every row steel, Destructive ones included, the focused one raised with the bar
+                // (a menu row brightens instead of lifting: the panel clips).
+                // 3.3.15 (TV photo of the power menu, Vonn's 3.3.12 decision): a floating Core panel: gunmetal, the float radius (it
+                // floats), a gunmetal edge (never Steam's white), no Starfield; the "Power" title in Core's title style (white,
+                // bold, left-aligned); each row a small steel icon before its name. Steam's Cancel, which the menu draws after the
+                // items Core gives it, is not shown (B closes the menu): every row or separator after Core's marker, or after the
+                // box holding Core's rows. Only what comes after Core's list is hidden, never a row of it.
+                const separator = s("contextmenu", "ContextMenuSeparator");
+                const rows = [s("contextmenu", "contextMenuItem"), separator].filter(Boolean).join(",");
+                const marker = `[${CORE_POWER_MENU_ATTRIBUTE}]`;
+                const afterOurs = rows ? [`${panel} ${marker} ~ :is(${rows})`, `${panel} ${marker} ~ :is(${rows}) *`, `${panel} :has(> ${marker}) ~ :is(${rows})`, `${panel} :has(> ${marker}) ~ *`] : [];
+                return `${panel}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", border: `1px solid ${C.gunmetal}`, outline: "none",
+                    "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-bottom": "8px" })}}` +
+                    `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+                    `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
+                        "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none", "border-radius": SQUARE })}}` +
+                    `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
+                    `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
+                    (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
+                    (headers.length ? `${headers.join(",")}{${imp({ color: C.white, "font-size": "16px", "font-weight": "700", "text-align": "left", "justify-content": "flex-start", "text-transform": "none", "letter-spacing": "0", padding: "12px 22px 8px" })}}` : "");
+            } },
+        // ---- Phase 2: Home (the Home board: more art, less chrome, black with stars behind the shelves). ----
+        { id: "home-page", needs: [["gamepadui", "BasicHome"]], css: s => {
+                const home = `${ROOT} ${s("gamepadui", "BasicHome")}`;
+                return `${home}{${imp({ "background-color": C.black, "background-image": "none", color: C.steel })}}` +
+                    // 3.3.15 (in-game I3, snapshot 001512): a game's overlay document (SP Overlay) has the same root; painted black
+                    // with the Starfield it hid the game behind Quick Access and the Steam menu. There it stays clear.
+                    `${home}:is(html[${CORE_OVERLAY_ATTRIBUTE}] *){${imp({ "background-color": "transparent", "background-image": "none" })}}` +
+                    (s("home", "TabbedContent") ? `${ROOT} ${s("home", "TabbedContent")}{${imp(CLEAR)}}` : "");
+            } },
+        // Home is first about the art (3.3.9, TV: "more inspiration from the Art Hero theme", with the user's Art Hero options:
+        // Expanded Hero, Linear Gradient, carousel height 5, larger carousel font, font height -4, cover/center). The focused
+        // game's hero fills Home (the recent section is one screen tall) at full brightness, with a short fade at the bottom
+        // only; the carousel sits low over the art, the focused game's name in larger type above its capsule; Steam's
+        // "Recent games" header and the green play triangle are hidden. The tabs and shelves are below the fold, on black
+        // with stars (the home host). Measures: CORE_HOME_ART.
+        { id: "home-hero", needs: [["recentgames", "RecentGamesBackgroundContainer"]], css: s => {
+                const a = CORE_HOME_ART;
+                const r = (key) => s("recentgames", key) ? `${ROOT} ${s("recentgames", key)}` : "";
+                const k = (key) => s("carousel", key) ? `${ROOT} ${s("carousel", key)}` : "";
+                const mask = `linear-gradient(180deg, #000000 ${a.fadeFrom}%, transparent 100%)`;
+                const art = [r("RecentGamesBackgroundContainer"), r("RecentGamesBackgroundImages")].filter(Boolean);
+                const headers = [r("RecentGamesHeader"), r("RecentGamesHeaderLabel")].filter(Boolean);
+                const label = k("CarouselGameLabelWrapper");
+                const shown = label ? [`${ROOT} .gpfocuswithin > ${s("carousel", "CarouselGameLabelWrapper")}`,
+                    ...(s("carousel", "ShowAsHovered") ? [`${label}${s("carousel", "ShowAsHovered")}`] : [])] : [];
+                // 3.3.10 (TV photo: the Collector's shelf showed through the Favorites grid): screen one is exactly one screen and
+                // its own stacking context; the art is exactly one screen tall (it was a minimum, so it could run on under the
+                // next rows) and the carousel row is taken out of the flow (it was moved down 50vh relatively inside a 70vh box, so
+                // it reached 120vh, over whatever came next). The rows after screen one start at 100vh, in their own space.
+                return (s("home", "RecentSection") ? `${ROOT} ${s("home", "RecentSection")}{${imp({ position: "relative", height: `calc(100vh - var(--core-home-cut, ${CORE_HOME_SCREEN_CUT_PX}px))`, "min-height": `calc(100vh - var(--core-home-cut, ${CORE_HOME_SCREEN_CUT_PX}px))`, "max-height": `calc(100vh - var(--core-home-cut, ${CORE_HOME_SCREEN_CUT_PX}px))`,
+                    padding: "0", isolation: "isolate", "z-index": "0", overflow: "visible" })}}` : "") +
+                    `${art.join(",")}{${imp({ "-webkit-mask-image": mask, "mask-image": mask, height: "100vh", "min-height": "0", "max-height": "100vh", "z-index": "0" })}}` +
+                    (r("RecentGamesBackground") ? `${r("RecentGamesBackground")}{${imp({ position: "absolute", left: "0", width: "100vw", "min-width": "100vw", height: "100vh", "max-height": "none",
+                        opacity: "1", filter: "none", "border-radius": SQUARE })}}` : "") +
+                    (r("RecentGamesBackgroundImage") ? `${r("RecentGamesBackgroundImage")}{${imp({ "object-fit": "cover", "object-position": "center", opacity: "1", filter: "none" })}}` : "") +
+                    (headers.length ? `${headers.join(",")}{${imp({ display: "none" })}}` : "") +
+                    (r("RecentGamesContainer") ? `${r("RecentGamesContainer")}{${imp({ "margin-top": "-1vh", "padding-top": "0" })}}` : "") +
+                    (r("RecentGamesInnerContainer") ? `${r("RecentGamesInnerContainer")}{${imp({ position: "absolute", left: "0", right: "0", top: `${a.carouselTop}vh`, bottom: "auto",
+                        height: "auto", "max-height": `${100 - a.carouselTop}vh`, "z-index": "1" })}}` : "") +
+                    // 3.3.10 (the approved board): no game name and no status line on screen one, Steam's own included.
+                    (shown.length || label ? `${[...shown, ...(label ? [label] : [])].join(",")}{${imp({ display: "none" })}}` : "") +
+                    (k("Play") && s("carousel", "ActionIcon") ? `${k("Play")} ${s("carousel", "ActionIcon")}{${imp({ display: "none" })}}` : "");
+            } },
+        { id: "home-glow", needs: [["carousel", "CarouselCapsuleBackgroundGlow"]], css: s => `${ROOT} ${s("carousel", "CarouselCapsuleBackgroundGlow")}{${imp({ opacity: "0" })}}` },
+        // ---- Phase 2: the Library (the Library board: black grid, tabs like Quick Access, crimson focus ring). ----
+        { id: "library-page", needs: [["library", "GamepadLibrary"]], css: s => {
+                const library = `${ROOT} ${s("library", "GamepadLibrary")}`;
+                return `${library}{${imp({ "background-color": C.black, "background-image": "none" })}}` +
+                    (s("library", "CollectionHeader") ? `${ROOT} ${s("library", "CollectionHeader")}{${imp({ color: C.steel, "font-size": "12px", "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "");
+            } },
+        { id: "library-grid", needs: [["appgrid", "AppGridSectionLabel"]], css: s => (s("appgrid", "LibraryImageBackgroundGlow") ? `${ROOT} ${s("appgrid", "LibraryImageBackgroundGlow")}{${imp({ opacity: "0" })}}` : "") +
+                `${ROOT} ${s("appgrid", "AppGridSectionLabel")}{${imp({ color: C.steel, "font-size": "12px", "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` +
+                (s("appgrid", "Rule") ? `${ROOT} ${s("appgrid", "Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") },
+        // Focused capsule. 3.3.10 (TV photo: the ring sat offset from Fight Night's tile, in Steam's accent colour): no
+        // ring at all, Core's or Steam's, on the Library or Home; Steam's own focus lift says which capsule has focus. No
+        // glow (Steam's capsule glow is off in home-glow and library-grid). Home keeps the 3.3.8 overflow fix: capsules
+        // drawn at CORE_HOME_CAPSULE_SCALE inside their slots, so Steam's focus growth stays inside the row and the screen.
+        { id: "capsule-focus", needs: [["portrait", "LibraryItemBox"]], css: s => {
+                const box = s("portrait", "LibraryItemBox");
+                const libraryScopes = [s("library", "GamepadLibrary")].filter(Boolean);
+                const homeScopes = [s("home", "TabbedContent"), s("recentgames", "RecentGamesContainer"), s("gamepadui", "BasicHome")].filter(Boolean);
+                if (!libraryScopes.length && !homeScopes.length)
+                    return "";
+                // Never a Library capsule (Steam may nest the Library inside BasicHome's tree).
+                const notLibrary = libraryScopes.length ? `:not(${libraryScopes[0]} *)` : "";
+                const home = homeScopes.map(scope => `${ROOT} ${scope} ${box}${notLibrary}`);
+                const all = [...libraryScopes.map(scope => `${ROOT} ${scope} ${box}`), ...home];
+                const focused = all.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`);
+                const ring = { outline: "none", "outline-offset": "0", "box-shadow": "none", animation: "none", filter: "none" };
+                // 3.3.15 (Library review LP1: a focused tile showed no focus at all): a Library tile lifts and draws the 4 px crimson
+                // bar along its bottom edge, like Home's row; IMPROVE 1: every tile is one 2:3 box with the cover letterboxed in
+                // black (Steam drew each cover at its own shape; covers that carry their own bars, like Scarface's, stay as drawn).
+                const lib = libraryScopes.map(scope => `${ROOT} ${scope} ${box}`);
+                const libFocused = lib.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`);
+                const bar = (sel) => sel.map(item => `${item}::after`).join(",");
+                return `${focused.join(",")}{${imp(ring)}}` +
+                    `${focused.flatMap(item => [`${item}::before`, `${item} *`]).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
+                    (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` : "") +
+                    (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
+                        `${lib.map(item => `${item} img`).join(",")}{${imp({ "object-fit": "contain", "object-position": "center" })}}` +
+                        `${libFocused.join(",")}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}` +
+                        `${bar(lib)}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`, "background-color": C.crimson,
+                            "background-image": "none", opacity: "0", "z-index": "3", "pointer-events": "none", outline: "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
+                        `${bar(libFocused)}{${imp({ opacity: "1" })}}` : "") +
+                    (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
+            } },
+        // The Library's tab bar (the game page has its own rule since 3.3.9, game-screen-two). 3.3.4, from the TV photos: one marker
+        // per tab and no more. Built by libraryTabCss (below), from the selector table.
+        { id: "library-tabs", needs: [["library", "GamepadLibrary"]], targets: ["libraryTab"], css: (s, t) => {
+                const lib = s("library", "GamepadLibrary");
+                const page = s("tabbedpage", "GamepadTabbedPage");
+                const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
+                return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
+                    row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t);
+            } },
+        // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
+        // single marker as the Library, over a clear row so Home's stars show through it.
+        // 3.3.10 (TV photo: Favorites / Consoles / Club sat over the grid): Steam pins the row (its wrapper is absolute at the
+        // tabbed page's top), and with the row clear the tiles scrolled under it showed through. The row is now in the flow,
+        // so the tab content starts below it and scrolls with it; no fill is added.
+        { id: "home-tabs", needs: [], targets: ["homeTabPage", "libraryTab"], css: (s, t) => {
+                const scopes = t("homeTabPage").map(sel => `${ROOT} ${sel}`);
+                const wrapper = s("tabbedpage", "TabHeaderRowWrapper");
+                return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
+                    (wrapper ? `${scopes.map(scope => `${scope} ${wrapper}`).join(",")}{${imp({ position: "relative", top: "auto", bottom: "auto", "z-index": "1" })}}` : "") +
+                    tabRowExtrasCss(scopes, t, "");
+            } },
+        // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
+        // (The Collector's family shelf, which also needed this, left Home in Collector win.36.)
+        { id: "home-layers", needs: [["gamepadui", "BasicHome"]], targets: ["homeTabPage"], css: (s, t) => {
+                const rows = t("homeTabPage").filter(sel => !sel.startsWith(s("gamepadui", "BasicHome"))).map(sel => `${ROOT} ${sel}`);
+                // 3.3.15 (Home review P2, I6): Home's screen two is at least a screen tall, so the page can scroll until screen two
+                // starts at the top. Favorites with two rows was shorter: Steam stopped the scroll early, the bottom of screen one's
+                // row stayed under the top bar and the page could rest mid-way.
+                return rows.length ? `${rows.join(",")}{${imp({ position: "relative", "z-index": "1", "background-color": "transparent", "background-image": "none" })}}` +
+                    `${rows.join(",")}{${imp({ "min-height": "100vh" })}}` : "";
+            } },
+        // 3.3.10 (the approved board): while Core's Home pages are on screen (screen one carries data-core-home-one), the top
+        // bar's clock goes back to the right (the left belongs to L1 HOME CONSOLES R1) and the search field leaves the bar.
+        // (Families appear nowhere on Home: The Collector's family shelf left Home in Collector win.36.)
+        { id: "home-pages", needs: [["header", "Header"]], css: s => {
+                const home = `${ROOT} body:has([data-core-home-one])`;
+                const header = `${home} ${s("header", "Header")}`;
+                // 3.3.15 (decision, Library review L10): the search field is the same on every page, Home included (it was hidden
+                // here); only the clock's order stays Home's.
+                return `${header} [data-playhub-clock-left]{${imp({ order: "0" })}}`;
+            } },
+        // ---- 3.3.9: Steam's game page as the clean game view (CORE-UI.md, "The game view"), matching The Collector's ROM
+        // page. Screen one: the art fills the view above the footer (cover, 60% brightness, Steam's top gradient cleared),
+        // the logo locked bottom-left at most 120px, an 80px transparent play bar. Measures: CORE_GAME_VIEW.
+        { id: "game-hero", needs: [["appheader", "TopCapsule"], ["appheader", "ImgSrc"]], css: s => {
+                const g = CORE_GAME_VIEW, screen = `calc(100vh - ${g.playbar + g.footer}px)`;
+                const backdrop = s("appheader", "ImgBlurBackdrop") ? `${ROOT} ${s("appheader", "ImgBlurBackdrop")}`
+                    : s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")} > img${s("appheader", "ImgSrc")} ~ img${s("appheader", "ImgSrc")}` : "";
+                const cap = `${ROOT} ${s("appheader", "TopCapsule")}`;
+                const state = (key) => s("appheader", key) ? `${cap}${s("appheader", key)}` : "";
+                const full = ["FullscreenEnterActive", "FullscreenEnterDone", "FullscreenExitStart"].map(state).filter(Boolean);
+                const back = ["FullscreenExitActive", "FullscreenExitDone"].map(state).filter(Boolean);
+                // Steam's fullscreen enter (Play pressed): Clean Gameview's fix as a transition from screen one's height to the
+                // full screen and back, so the art grows instead of jumping (transitions out-rank !important in the cascade).
+                return `${cap}{${imp({ height: screen, transition: `height ${g.enterMs}ms ease-out` })}}` +
+                    (full.length ? `${full.join(",")}{${imp({ height: "100vh" })}}` : "") +
+                    (back.length ? `${back.join(",")}{${imp({ height: screen })}}` : "") +
+                    (s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")}{${imp({ height: "100vh" })}}` : "") +
+                    `${ROOT} ${s("appheader", "ImgSrc")}{${imp({ "object-fit": "cover", "object-position": "center", filter: `brightness(${g.brightness})` })}}` +
+                    // 3.3.15 (game pages photos, the "white hue"): Steam's backdrop for screen two is a second copy of the art
+                    // (ImgBlurBackdrop: twice the size, mirrored, 20% opacity, blurred by Steam's own filter, which the brightness
+                    // above replaced) spread over the whole of screen two once the page scrolls, over the sections: their gunmetal read
+                    // light blue-grey and the empty page showed the art's blobs, on Steam's and The Collector's pages alike. It is
+                    // not drawn: screen two is black with Core's Starfield (CORE_GAME_VIEW_STYLE.backdrop). Without the class key,
+                    // the same image is the header's second ImgSrc image after the first.
+                    (backdrop ? `${backdrop}{${imp({ display: "none", opacity: "0" })}}` : "") +
+                    (s("appheader", "TopGradient") ? `${ROOT} ${s("appheader", "TopGradient")}{${imp({ "background-color": "transparent", "background-image": "none", background: "transparent" })}}` : "") +
+                    (s("appheader", "BoxSizer") ? `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ top: `calc(100vh - ${g.logo}px * 1.3 - ${g.playbar + g.footer}px)`, "max-height": `${g.logo}px`, "z-index": "2" })}}` +
+                        // 3.3.15 (game pages review G18): the logo starts at the page's left margin (CORE_GAME_VIEW.logoLeftPx, where
+                        // the tabs and sections start), on Steam's page as on The Collector's; Steam centred it in its box (x 262).
+                        `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ left: `${g.logoLeftPx - g.headerInsetPx}px`, right: "auto", "margin-left": "0" })}}` +
+                        `${ROOT} ${s("appheader", "BoxSizer")} img{${imp({ left: "0", right: "auto", "margin-left": "0", "object-position": "left bottom" })}}` : "") +
+                    heroFallbackCss(cap, `${ROOT} ${s("appheader", "ImgSrc")}`) +
+                    `@media (prefers-reduced-motion: reduce){${cap}{${imp({ transition: "none" })}}}`;
+            } },
+        { id: "game-playbar", needs: [["appdetails", "PlaySection"]], css: s => {
+                const g = CORE_GAME_VIEW;
+                const bar = `${ROOT} ${s("appdetails", "PlaySection")}`;
+                const play = s("appdetails", "AppActionButton") ? `${ROOT} ${s("appdetails", "AppActionButton")}` : "";
+                const buttons = s("appdetails", "AppButtons") ? `${ROOT} ${s("appdetails", "AppButtons")}` : "";
+                const square = buttons ? [`${buttons} > *`, `${buttons} .DialogButton`] : [];
+                return `${bar}{${imp({ height: `${g.playbar + g.footer}px`, "min-height": `${g.playbar + g.footer}px`, "padding-bottom": `${g.footer}px`, "box-sizing": "border-box",
+                    "background-color": "transparent", "background-image": "none", "backdrop-filter": "none", "box-shadow": "none", color: C.steel })}}` +
+                    (s("appdetails", "AppDetailsRoot") ? `${ROOT} ${s("appdetails", "AppDetailsRoot")}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` : "") +
+                    (play ? `${play}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
+                        `${play} *{${imp({ color: C.white })}}` +
+                        `${play}:is(.gpfocus,:focus-visible,:focus){${imp(LIFT)}}` : "") +
+                    (square.length ? `${square.join(",")}{${imp({ "min-width": `${g.button}px`, height: `${g.button}px`, ...PLAIN_ICON })}}` +
+                        `${square.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(ICON_FOCUS)}}` : "");
+            } },
+        // The cloud as a button (Clean Gameview's "cloud as a button"): the status text hidden, its holder a 48px square.
+        { id: "game-cloud", needs: [["playsection", "CloudStatusLabel"]], css: s => {
+                const label = s("playsection", "CloudStatusLabel");
+                const holder = `${ROOT} :has(> ${label})`;
+                return `${ROOT} ${label}{${imp({ display: "none" })}}` +
+                    `${holder}{${imp({ width: `${CORE_GAME_VIEW.button}px`, height: `${CORE_GAME_VIEW.button}px`, "box-sizing": "border-box", display: "flex", "align-items": "center",
+                        "justify-content": "center", ...PLAIN_ICON })}}` +
+                    `${holder}::before,${holder}::after{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
+                    `${holder}:is(.gpfocus,:focus-visible){${imp(ICON_FOCUS)}}`;
+            } },
+        // Screen two: Steam's sections and tabs over black and the Starfield ("game-page" host, stars only below the play
+        // bar). The container itself stays clear, so the art behind the play bar is never covered.
+        { id: "game-screen-two", needs: [["appdetails", "AppDetailsContainer"]], targets: ["libraryTab"], css: (s, t) => {
+                const box = `${ROOT} ${s("appdetails", "AppDetailsContainer")}`;
+                // 3.3.15 (game pages photos, item 5): Steam's white L1 / R1 pills at the page's corners are hidden and Core's
+                // outlined L1 / R1 keys sit beside the tab names, as on Home and the Library (tabRowExtrasCss).
+                return `${box}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
+                    libraryTabCss({ scopes: [box], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
+                    tabRowExtrasCss([box], t, s("tabbedpage", "GamepadTabbedPage") || undefined);
+            } },
+        { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
+                const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
+                // 3.3.15 (game pages review G13): square, and focus raised with the crimson bar (was a 2 px crimson outline ring).
+                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
+                    `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none" })}}`;
+            } },
+        // ---- 3.3.11: the game view, one look for Steam's page and The Collector's ROM page (CORE-UI.md, "The game view
+        // in 3.3.11"). The Collector draws its play bar with Steam's own classes (ActionRow, ActionButtonAndStatusPanel,
+        // AppButtons, StatusAndStats, GameStatsSection), so one set of rules styles both; its own parts are reached by its
+        // fixed classes (.romm-game-view, .romm-tab, .romm-core-card).
+        // Screen two: Steam's tinted panels clear. Glassy (the light blue under the description and behind Steam's tabs),
+        // the overview panel and the scroll container are transparent on both pages; Steam's own page is black under them
+        // (The Collector already paints its page), the Starfield showing where the game-page host is live.
+        { id: "game-view-clear", needs: [["appview", "InnerContainer"]], css: s => {
+                const v = (key) => s("appview", key) ? `${ROOT} ${s("appview", key)}` : "";
+                const d = (key) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+                const clear = [v("Glassy"), v("AppDetailsOverviewPanel"), v("ScrollContainer"), v("PlayBar"), d("AppDetailsContent"), d("AppDetailSectionList")].filter(Boolean);
+                const box = s("appdetails", "AppDetailsContainer");
+                const tabbed = box ? ["GamepadTabbedPage", "TabContents", "TabContentsScroll", "ContentTransition"].filter(key => s("tabbedpage", key))
+                    .map(key => `${ROOT} ${box} ${s("tabbedpage", key)}`) : [];
+                const all = [...clear, ...tabbed];
+                return (all.length ? `${all.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none", "box-shadow": "none" })}}` : "") +
+                    `${v("InnerContainer")}:not(:has(.romm-game-view)){${imp({ "background-color": C.black, "background-image": "none" })}}`;
+            } },
+        // Screen two's cards on Steam's page: gunmetal, the crimson focus bar (the sections' own cards are in game-sections).
+        { id: "game-info-cards", needs: [["appdetails", "GameInfoContainer"]], css: s => {
+                const cards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].filter(key => s("appdetails", key)).map(key => `${ROOT} ${s("appdetails", key)}`);
+                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}`;
+            } },
+        // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
+        // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
+        // gradient, shadow or corner, blue text steel, Steam's greys hint grey. Focused panels raised with the crimson bar.
+        { id: "game-palette", needs: [], css: () => {
+                const at = (attribute, value) => `${ROOT} [${attribute}${value ? `="${value}"` : ""}]`;
+                // 3.3.15 (items 2 to 4 of the game pages photos): Steam's buttons (Game Info's row, Manage my media, View all my
+                // reviews) and the floating "Scroll to top" pill raised and square with steel text; focused, the brighter raised
+                // fill and a 3 px crimson bar along the bottom, never a ring. A panel shows focus only for itself (.gpfocus), so
+                // nested panels draw one bar, not one each. Any other element Core read that takes the focus (a row, a link) loses
+                // Steam's ring and border colour for the crimson bar. Steel SVG icons are painted steel through their parts.
+                const focus = ":is(.gpfocus,:focus-visible)";
+                return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "button")} *{${imp({ color: C.steel })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", "border-color": "transparent" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ "background-color": C.raisedFocus, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", "border-color": "transparent", transform: "none", scale: "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
+                    `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
+                    `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-color": "transparent" })}}` +
+                    `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
+                    `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
+                    `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}` +
+                    // 3.3.15 (QAM review Q1, Q9): Steam's blue or light rules gunmetal; Decky's "Unsupported Installation!" row not shown.
+                    `${ROOT} [data-core-rule]{${imp({ "border-color": C.gunmetal })}}` +
+                    `${ROOT} [data-core-hidden]{${imp({ display: "none" })}}`;
+            } },
+        // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
+        // row style (hint label over a steel value); the icon buttons square black right after the stats, never pushed to
+        // the far right.
+        { id: "game-actions", needs: [["appdetails", "ActionRow"]], css: s => {
+                const g = CORE_GAME_VIEW;
+                const d = (key) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+                const p = (key) => s("playsection", key) ? `${ROOT} ${s("playsection", key)}` : "";
+                const a = (key) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+                const row = d("ActionRow"), panel = d("ActionButtonAndStatusPanel"), buttons = d("AppButtons");
+                // 3.3.14 (TV: Play's focus did not look like Core's): the container (PlayButtonContainer) is only a holder,
+                // clear and unpadded; the button inside it is the crimson part and lifts on focus. 3.3.13 painted both, so the
+                // focused button lifted inside a crimson frame 24 px wider than itself.
+                const holder = [a("PlayButtonContainer")].filter(Boolean);
+                const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+                    `${ROOT} .romm-game-view :is(.romm-native-play,.romm-btn-play)`].filter(Boolean);
+                const green = s("actionbutton", "Green") ? play.map(sel => `${sel}${s("actionbutton", "Green")}`) : [];
+                const stats = [p("StatusAndStats"), p("GameStatsSection")].filter(Boolean);
+                const label = [p("PlayBarDetailLabel"), p("PlayBarLabel")].filter(Boolean);
+                const icons = [buttons ? `${buttons} > *` : "", buttons ? `${buttons} .DialogButton` : "", p("MenuButton"), p("GameInfoButton"), p("FavoriteButton"), p("ControllerConfigButton"),
+                    `${ROOT} .romm-game-view .romm-core-playbar .romm-native-menu-btn`, `${ROOT} .core-favorite-btn.core-favorite-btn`].filter(Boolean);
+                const side = [buttons, p("RightControls"), p("AppButtonsContainer")].filter(Boolean);
+                return `${row}{${imp({ display: "flex", "align-items": "center", "justify-content": "flex-start", gap: `${CORE_PLAYBAR.barGapPx}px`, width: "100%", "box-sizing": "border-box" })}}` +
+                    `${row} > *{${imp({ "flex-grow": "0" })}}` +
+                    (holder.length ? `${holder.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", padding: "0", "min-width": "0", width: "auto",
+                        "max-width": "none", outline: "none", filter: "none", transform: "none", "border-radius": SQUARE })}}` : "") +
+                    `${[...play, ...green].join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none",
+                        outline: "none", filter: "none", height: `${g.button}px`, "min-height": `${g.button}px`, "min-width": CORE_PLAY_MIN_WIDTH, width: "auto", "max-width": `${CORE_PLAYBAR.playMaxPx}px`,
+                        "padding-left": `${CORE_PLAYBAR.playPadPx}px`, "padding-right": `${CORE_PLAYBAR.playPadPx}px`, flex: "0 0 auto", "font-size": "18px", "font-weight": "600",
+                        transition: "transform 120ms ease-out" })}}` +
+                    `${play.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white })}}` +
+                    // 3.3.12 (second pass): focus is a lift, never a ring (no white outline or box-shadow; The Collector's own ring too).
+                    `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp(LIFT)}}` +
+                    // 3.3.14 (TV: "the text looks bad"): Steam's own typography in the stats (its sizes, weights, letter-spacing,
+                    // capitals and line height), Core's colours only: the values steel, the labels hint grey. 3.3.13 set 14 px hint
+                    // grey, no capitals and no letter-spacing on every element inside them and put a "·" inside each stat block
+                    // (GameStatsSection sits inside StatusAndStats), which flattened Steam's label over value into one grey line.
+                    (stats.length ? `${stats.join(",")}{${imp({ display: "flex", "align-items": "center", gap: `${CORE_PLAYBAR.statsGapPx}px`, flex: "0 1 auto", "min-width": "0", "background-color": "transparent", "background-image": "none", color: C.steel })}}` +
+                        `${stats.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", "border-radius": SQUARE })}}` : "") +
+                    (label.length ? `${label.join(",")}{${imp({ color: C.hint })}}` : "") +
+                    (side.length ? `${side.join(",")}{${imp({ "margin-left": "auto", flex: "0 0 auto", display: "flex", gap: `${CORE_PLAYBAR.iconGapPx}px`, "justify-content": "flex-end" })}}` : "") +
+                    // 3.3.12 (second pass, board_game_steam / board_game_rom): plain transparent icons, no black box behind the cloud,
+                    // the controller or the cog; focus gives the gunmetal fill and the lift.
+                    `${icons.join(",")}{${imp({ width: `${g.button}px`, "min-width": `${g.button}px`, height: `${g.button}px`, padding: "0", ...PLAIN_ICON })}}` +
+                    `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ width: `${CORE_PLAYBAR.glyphPx}px`, height: `${CORE_PLAYBAR.glyphPx}px`, color: "inherit" })}}` +
+                    `${icons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(ICON_FOCUS)}}` +
+                    `${ROOT} .core-favorite-btn.core-favorite-btn[data-core-favorite="on"]{${imp({ color: C.crimsonText })}}`;
+            } },
+        // The logo locked bottom-left on both pages, and still art only (no header video).
+        { id: "game-still-art", needs: [["appheader", "TopCapsule"]], css: s => {
+                const h = (key) => s("appheader", key) ? `${ROOT} ${s("appheader", key)}` : "";
+                return `${h("TopCapsule")} video{${imp({ display: "none" })}}` +
+                    (h("BoxSizer") ? `${h("BoxSizer")}{${imp({ left: "2.8vw", right: "auto", transform: "none" })}}` : "") +
+                    (h("TitleLogo") ? `${h("TitleLogo")}{${imp({ "object-position": "left bottom" })}}` : "");
+            } },
+        // The Collector's screen two: tabs without Steam's focus box (the crimson underline marks the open tab), gunmetal
+        // cards.
+        { id: "rom-screen-two", needs: [["appdetails", "ActionRow"]], css: () => {
+                const view = `${ROOT} .romm-game-view`;
+                const tab = `${view} .romm-tab.romm-tab`;
+                return `${tab},${tab}.gpfocus,${tab}:focus,${tab}:focus-visible{${imp({ outline: "none", "outline-offset": "0", border: "0", filter: "none", animation: "none", "border-radius": SQUARE })}}` +
+                    `${tab}::before,${tab}::after{${imp({ content: "none", display: "none" })}}` +
+                    `${tab}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "box-shadow": "inset 0 -3px 0 transparent" })}}` +
+                    `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, color: C.white })}}` +
+                    `${tab}.romm-tab-active{${imp({ color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` +
+                    `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none" })}}` +
+                    `${view} .romm-core-card:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}`;
+            } },
+        // ---- 3.3.12 (second pass): the game view per board_game_steam / board_game_rom (CORE-UI.md, "3.3.12: the game view,
+        // second pass"). No floating badges over the art (Steam's "VR required" sits in the header's Features box; Game Info
+        // keeps "Hardware: VR"), no chips on The Collector's screen two.
+        { id: "game-no-badges", needs: [["appheader", "TopCapsule"], ["appheader", "Features"]], css: s => `${ROOT} ${s("appheader", "TopCapsule")} ${s("appheader", "Features")}{${imp({ display: "none" })}}` +
+                `${ROOT} .romm-game-view .romm-core-chips{${imp({ display: "none" })}}` },
+        // Core's How long to beat card (coreGamePage.tsx): gunmetal, the float radius, hint label, a big white number, steel
+        // rows and the crimson-text progress line; focus is the raised fill and the lift. In Steam's Activity it sits above
+        // Steam's sections, in Game Info below them, on a ROM page among The Collector's Overview cards.
+        { id: "game-hltb", needs: [["appdetails", "AppDetailsContainer"]], css: () => {
+                const card = `${ROOT} .core-hltb-card.core-hltb-card`;
+                return `${card}{${imp({ display: "flex", "flex-direction": "column", gap: "6px", "box-sizing": "border-box", padding: "22px 24px", "background-color": C.gunmetal,
+                    "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", outline: "none", color: C.steel, "font-size": "16px", transition: "transform 120ms ease-out" })}}` +
+                    `${card}.core-hltb-activity,${card}.core-hltb-info{${imp({ width: "min(440px, 100%)", margin: "0 0 16px" })}}` +
+                    `${card}.core-hltb-info{${imp({ margin: "16px 0 0" })}}` +
+                    `${card}:is(.gpfocus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, transform: "translateY(-2px)", outline: "none", "box-shadow": "none" })}}` +
+                    `${card} .core-hltb-label{${imp({ color: C.hint, "font-size": "13px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` +
+                    `${card} .core-hltb-big{${imp({ color: C.white, "font-size": "30px", "font-weight": "600" })}}` +
+                    `${card} .core-hltb-row{${imp({ display: "flex", "justify-content": "space-between", gap: "16px" })}}` +
+                    `${card} .core-hltb-progress{${imp({ color: C.crimsonText })}}` +
+                    // On a ROM page The Collector's card slot is the card already: Core's fills it without a second box.
+                    `${ROOT} .romm-ext-card ${card.slice(ROOT.length + 1)}{${imp({ "background-color": "transparent", padding: "0", width: "100%", margin: "0" })}}`;
+            } },
+        // ---- 3.3.12 (second pass): notifications and toasts per the Notifications board. Steam's notification templates
+        // (the module Decky's own toasts use: ShortTemplate for the pop-up toast, StandardTemplateContainer / StandardTemplate
+        // for the rows in Quick Access's Notifications tab).
+        { id: "notifications", needs: [["toasttemplates", "StandardTemplate"]], css: s => notificationsCss(s) },
+        { id: "toasts", needs: [["toasttemplates", "ShortTemplate"]], css: s => toastCss(s) },
+        // ---- 3.3.9: the surfaces still in Steam's blue (CORE-UI.md, "Steam's other pages"): black pages, gunmetal rows,
+        // the square crimson focus bar, steel text.
+        { id: "settings-pages", needs: [], needsAny: [["settings", "PagedSettingsDialog_PageListColumn"], ["settings", "PageListColumn"]], css: s => {
+                const pick = (...keys) => keys.map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
+                // 3.3.10: the responsive variants (Steam swaps to them at the TV's width) are black too.
+                // 3.3.12 (TV: Settings had no stars): black means starfield. The dialog and its two columns are Starfield hosts
+                // (CORE_UI_HOSTS "settings*", outermost first; an inner one inside an outer host is marked nested and goes clear);
+                // every other layer of the page is clear, so the stars show behind the list and the page.
+                const black = pick(...SETTINGS_HOST_KEYS);
+                const clear = pick("PagedSettingsDialog_PageContent", "ResponsivePageList", "ResponsiveActivePage", "PagedSettingsDialog_PageList", "PageList", "PageListColumn");
+                const title = pick("PagedSettingsDialog_Title");
+                const separators = pick("PageListSeparator");
+                const disabled = pick("DisabledItem");
+                const items = pick("PagedSettingsDialog_PageListItem", "PageListItem");
+                const active = s("settings", "Active") ? items.map(item => `${item}${s("settings", "Active")}`) : [];
+                const focus = items.map(item => `${item}:is(.gpfocus,:focus-visible)`);
+                return (black.length ? `${black.join(",")}{${imp(SOLID_BLACK)}}` : "") +
+                    (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
+                    (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+                        `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
+                    (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}` : "") +
+                    (focus.length ? `${focus.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none" })}}` : "") +
+                    (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
+                    (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
+                    (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "");
+            } },
+        // 3.3.13 (TV: Settings still Steam's blue on client 1794536281, no Settings surface in any snapshot): while Steam's
+        // route is Settings (coreUi.ts, data-core-route), Steam's unhashed dialog layers are black and its focused fields get
+        // Core's bar, whatever the class map found. The snapshot now records the page ("settings" surface) to confirm.
+        { id: "settings-route", needs: [], css: () => {
+                const on = (sel) => `${ROOT} :where([data-core-route="settings"] ${sel})`;
+                // 3.3.15 (rest-of-pages review S1, TV photo of Settings > System: About's values one row below their labels, the
+                // 24-hour clock's switch below its text). The 47 px rows (the snapshot: System Settings, About, Steam) are Steam's
+                // inline fields whose control wraps under the label when the row is too narrow, and the row keeps its 47 px, so a
+                // wrapped value lands on the next row. Their label and control stay on one line: the label column shrinks (its
+                // text may wrap inside it), the control keeps its width at the right. Settings only.
+                const fieldRow = on(".DialogBody .DialogControlsSection > [class]:is(.Panel, .Focusable)");
+                const layers = [".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".DialogContentTransition", ".ModalPosition_Content", ".PagedSettingsDialog", ".PagedSettingsDialog_PageListColumn", ".PagedSettingsDialog_PageContent"];
+                return `${layers.map(on).join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` +
+                    `${fieldRow}{${imp({ "flex-wrap": "nowrap", "align-items": "center" })}}` +
+                    // 3.3.15 (S2): Core's line under the Updates heading (coreSteamSettingsGuard.ts): steel, Core's medium size.
+                    `${ROOT} .core-settings-update-line{${imp({ display: "block", color: C.steel, "font-size": "13.6px", "line-height": "20px", padding: "8px 16px", "background-color": C.gunmetal })}}` +
+                    `${fieldRow} > :first-child:not(:last-child){${imp({ flex: "1 1 auto", "min-width": "0" })}}` +
+                    `${fieldRow} > :last-child:not(:first-child){${imp({ flex: "0 0 auto", width: "auto", "max-width": "60%", "margin-left": "auto", "margin-top": "0" })}}` +
+                    `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
+                    `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}`;
+            } },
+        // 3.3.14 (item 8): the weather reading (Weather-Project's badge) leaves the top bar while a game runs, on the same
+        // signal as Core's date (Steam's Quick Access header, which exists only then); it comes back when the game ends.
+        { id: "weather-in-game", needs: [], css: () => `${WEATHER_BADGE_SELECTORS.map(sel => `${ROOT} ${sel}:is([${CORE_IN_GAME_HEADER_ATTRIBUTE}] *)`).join(",")}{${imp({ display: "none" })}}` },
+        // 3.3.14 (item 5, TV photo of Decky's General page: light blue-grey rows): Decky's own settings (General, Plugins,
+        // Developer, Testing) are Steam's unhashed dialog parts (DialogBody, DialogControlsSection, Field) inside Steam's
+        // settings sidebar, under /decky/settings (data-core-page="decky-settings"): neither Settings' route rule nor the
+        // fallback reached them. Black page (the Starfield shows through: the settings hosts), gunmetal square rows, the
+        // focused row raised with the square crimson bar, section headers steel small caps; buttons and dropdowns raised;
+        // switches stay crimson (toggles).
+        { id: "decky-settings", needs: [], css: s => {
+                // The page condition sits on the target (":is([data-core-page] *)"): every selector starts with the root, and it
+                // out-ranks Steam's own two-class rules for these parts.
+                const on = (sel) => `${ROOT} ${sel}:is([${CORE_PAGE_ATTRIBUTE$1}="decky-settings"] *)`;
+                const clear = [".DialogBody", ".DialogContent", ".DialogContent_InnerWidth", ".DialogContentTransition", ".DialogControlsSection", ".PagedSettingsDialog_PageContent"].map(on);
+                // Rows: Steam's dialog field (its class map), else the unhashed Field class.
+                const rows = [s("gamepaddialog", "Field"), ".Field"].filter(Boolean).map(sel => on(`.DialogBody ${sel}`));
+                const controls = [".DialogButton", ".DialogDropDown", ".DialogInput"].map(on);
+                return `${clear.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", "backdrop-filter": "none" })}}` +
+                    `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
+                    `${rows.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0" })}}` +
+                    `${rows.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none", animation: "none" })}}` +
+                    `${on(".DialogControlsSectionHeader")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase", "background-color": "transparent", "border-color": C.gunmetal })}}` +
+                    `${controls.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
+                    `${controls.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none" })}}`;
+            } },
+        // 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring (the Core logo's), with the download
+        // arc, Jarvis's listening glow, the Canon Events colour hook and the low-battery pip (coreAvatarRing.ts). Steam's
+        // online dot is steel, never Steam's blue.
+        { id: "avatar-ring", needs: [["header", "Header"]], css: s => {
+                const avatar = `${s("header", "Header")} .avatarHolder`;
+                const when = (attribute, tail = "") => `${ROOT} :where([${attribute}] ${avatar})${tail}`;
+                // 3.3.14 (TV photo: the avatar in a light rectangular box, its square picture showing behind a dark ring that sat
+                // off centre): every top-bar element holding the avatar (Steam's account button and its wrappers) has no fill,
+                // frame or focus box; the picture fills the 32 px holder and is clipped to a circle on the picture itself (the
+                // holder does not clip, so Core's arc and the battery pip outside it stay whole); the ring is centred on that
+                // circle. Focus: the avatar lifts and its ring turns steel (no box).
+                const holders = `${ROOT} ${s("header", "Header")} :is(.Panel,.Focusable,button,div):has(.avatarHolder)`;
+                const picture = `${ROOT} ${avatar} :is(img,picture,video)`;
+                const focused = `${ROOT} ${s("header", "Header")} :is(.gpfocus,:focus-visible):has(.avatarHolder) .avatarHolder,${ROOT} ${s("header", "Header")} .avatarHolder:is(.gpfocus,:focus-visible)`;
+                // 3.3.15 (Home review F3/F4): the ring is drawn inside the 32 px box (a 2 px border around a 28 px picture), so
+                // nothing reaches outside the 40 px bar that Steam's GamepadMode layer clips; no lift (it pushed the ring out of
+                // the bar). Focus: the ring turns crimson and the picture brightens (never a white outline ring).
+                // Library review (nitpick): Steam's account button inherits a salmon text colour (#EF806C, its persona state),
+                // which the ring's currentColor parts picked up; steel now.
+                return `${holders},${holders}::before,${holders}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", border: "0", filter: "none", color: C.steel })}}` +
+                    `${ROOT} ${avatar}{${imp({ position: "relative", width: `${AVATAR_RING.sizePx}px`, height: `${AVATAR_RING.sizePx}px`, "min-width": `${AVATAR_RING.sizePx}px`, "box-sizing": "border-box",
+                        "border-radius": "50%", "background-color": "transparent", "background-image": "none", "box-shadow": "none", padding: "0", margin: "0",
+                        border: `${AVATAR_RING.widthPx}px solid var(--core-event-ring, ${C.gunmetal})`, outline: "none", translate: "none", transform: "none", transition: "border-color 120ms ease-out" })}}` +
+                    `${ROOT} ${avatar} :not(svg):not(svg *):not(img):not(picture):not(video){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", "border-radius": "50%" })}}` +
+                    `${picture}{${imp({ position: "absolute", inset: "0", width: "100%", height: "100%", "max-width": "100%", "max-height": "100%", margin: "0", padding: "0", border: "0",
+                        "box-shadow": "none", "border-radius": "50%", "object-fit": "cover", transform: "none", "clip-path": "circle(50% at 50% 50%)", transition: "filter 120ms ease-out" })}}` +
+                    `${focused}{${imp({ translate: "none", transform: "none", outline: "none", "border-color": C.crimson })}}` +
+                    `${ROOT} ${s("header", "Header")} :is(.gpfocus,:focus-visible):has(.avatarHolder) .avatarHolder :is(img,picture,video),${ROOT} ${s("header", "Header")} .avatarHolder:is(.gpfocus,:focus-visible) :is(img,picture,video){${imp({ filter: `brightness(${AVATAR_RING.focusBrightness})` })}}` +
+                    // The download arc is Core's own svg inside the avatar (coreAvatarRing.ts draws its length), shown only while
+                    // something downloads; it lies on the ring, inside the box.
+                    `${ROOT} ${avatar} [data-core-avatar-arc]{${imp({ position: "absolute", inset: `-${AVATAR_RING.widthPx}px`, width: `calc(100% + ${2 * AVATAR_RING.widthPx}px)`, height: `calc(100% + ${2 * AVATAR_RING.widthPx}px)`, "pointer-events": "none", display: "none", overflow: "visible", "z-index": "1" })}}` +
+                    `${when("data-core-dl", " [data-core-avatar-arc]")}{${imp({ display: "block" })}}` +
+                    // Jarvis listening: the ring turns crimson (Core's sheet draws no blurred glow; Jarvis's orb in the top bar is
+                    // hidden while Jarvis is idle, so the ring is the listening sign).
+                    `${when("data-core-listening")}{${imp({ "border-color": C.crimson })}}` +
+                    `${ROOT} ${avatar}::before{${imp({ content: '""', position: "absolute", left: "50%", bottom: `-${AVATAR_RING.pipBelowPx}px`, width: "10px", height: "3px", translate: "-50% 0", "background-color": C.crimson, "border-radius": SQUARE, display: "none", "pointer-events": "none" })}}` +
+                    `${when("data-core-battery-low", "::before")}{${imp({ display: "block" })}}` +
+                    // 3.3.15 (Home review P4): Steam's online-status strip beside the avatar (a 3 x 32 px blue bar) is hidden.
+                    `${ROOT} ${s("header", "Header")} .avatarStatus{${imp({ display: "none" })}}` +
+                    // 3.3.15 (F3): nothing in the top bar lifts on focus (a lift pushes it out of the clipped bar); it brightens.
+                    `${ROOT} ${s("header", "Header")} .Focusable:is(.gpfocus,:focus-visible):not(input):not(:has(input)):not(:has(.avatarHolder)){${imp({ translate: "none", transform: "none", filter: `brightness(${AVATAR_RING.focusBrightness})` })}}`;
+            } },
+        // 3.3.13 (item 23): the base look for Steam's pages without a rule of their own (coreChromeState.ts, needsFallback):
+        // the layers coreUi.ts marks are black; Steam's unhashed buttons, inputs and dropdowns gunmetal, raised with the
+        // crimson bar on focus; links crimson text. Toggles are crimson-on everywhere already (toggles).
+        { id: "fallback-pages", needs: [], css: () => {
+                const on = (sel) => `${ROOT} :where([data-core-fallback] ${sel})`;
+                return `${ROOT} [data-core-fallback-layer]{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", "border-color": C.gunmetal })}}` +
+                    `${[".DialogButton", ".DialogInput", ".DialogDropDown", "input[type=text]", "input[type=search]"].map(on).join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-color": C.gunmetal, "box-shadow": "none", "border-radius": SQUARE })}}` +
+                    `${[".DialogButton:is(.gpfocus)", ".DialogDropDown:is(.gpfocus)", ".DialogInput:focus"].map(on).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none" })}}` +
+                    `${on("a")}{${imp({ color: C.crimsonText })}}`;
+            } },
+        // 3.3.10: Settings' text (its own module): sub-headers steel small caps, body steel, descriptions hint grey, links
+        // crimson text; Settings' own buttons gunmetal with the square crimson bar on focus.
+        { id: "settings-text", needs: [["settingstext", "SettingsDialogSubHeader"]], css: s => {
+                const k = (key) => s("settingstext", key) ? `${ROOT} ${s("settingstext", key)}` : "";
+                const button = k("SettingsDialogButton");
+                return `${k("SettingsDialogSubHeader")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase", "background-color": "transparent", "background-image": "none" })}}` +
+                    [k("SettingsDialogBodyText")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
+                    [k("SettingsDialogDescriptionText")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
+                    [k("SettingsDialogLink")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.crimsonText })}}`).join("") +
+                    (button ? `${button}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+                        `${button}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "");
+            } },
+        // 3.3.10: Steam's global dialogs (unhashed classes: confirm dialogs, the modal box around them) gunmetal with the float
+        // radius, never the grey-blue gradient; their DialogButtons follow the Quick Access row look.
+        { id: "steam-dialogs", needs: [], css: () => {
+                const box = [".GenericConfirmDialog", ".ModalPosition_Content .DialogContent"].map(sel => `${ROOT} ${sel}${CORE_UI_BOOST}`);
+                const buttons = box.map(sel => `${sel} .DialogButton:not([style*="background"])`);
+                return `${box.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 0 0 0 1px ${C.raised}`, "border-radius": FLOAT, color: C.steel })}}` +
+                    `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}`;
+            } },
+        // 3.3.12: Steam's own updater controls in Settings > System (Check For Updates, the client beta / channel picker) are
+        // hidden: Steam's updater bypasses Core's SteamUpdateHold gate. coreSteamSettingsGuard.ts finds them by what they do
+        // (their handlers call Steam's update or beta functions), never by their text, and marks their rows. Core's own
+        // Steam update card (Quick Access) is not in Settings and is never marked.
+        { id: "steam-updater-hidden", needs: [], css: () => `${ROOT} [${CORE_STEAM_UPDATER_ATTRIBUTE}]{${imp({ display: "none" })}}` },
+        // Toggles (gamepaddialog's copy with On, and the small toggle map): the rail gunmetal, crimson when on, a white knob.
+        { id: "toggles", needs: [], needsAny: [["gamepaddialog", "ToggleRail"], ["toggle", "ToggleRail"]], css: s => {
+                const out = [];
+                for (const map of ["gamepaddialog", "toggle"]) {
+                    if (!s(map, "ToggleRail"))
+                        continue;
+                    const rail = `${ROOT} ${s(map, "ToggleRail")}`;
+                    out.push(`${rail}{${imp({ "background-color": C.raised, "background-image": "none", "box-shadow": "none" })}}`);
+                    if (s(map, "ToggleSwitch"))
+                        out.push(`${ROOT} ${s(map, "ToggleSwitch")}{${imp({ "background-color": C.white, "background-image": "none", "box-shadow": "none" })}}`);
+                    // 3.3.13 (TV: Quick Access's switches still Steam's blue when on): the On class of either map (the small toggle
+                    // module carries its own), on the toggle or the rail, and Steam's fill in the rail's pseudo-elements too.
+                    for (const on of [...new Set([s("gamepaddialog", "On"), s(map, "On")].filter(Boolean))]) {
+                        const lit = [...(s(map, "Toggle") ? [`${ROOT} ${s(map, "Toggle")}${on} ${s(map, "ToggleRail")}`] : []), `${rail}${on}`];
+                        out.push(`${lit.join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", "border-color": C.crimson })}}`);
+                        out.push(`${lit.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}`);
+                    }
+                    out.push(`${rail}::before,${rail}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}`);
+                }
+                return out.join("");
+            } },
+        { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
+                const d = (key) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
+                const item = d("SectionItem");
+                const page = d("DownloadsPage");
+                // 3.3.12 (TV: Downloads still in Steam's blue): the page is a Starfield host (CORE_UI_HOSTS "downloads"); every layer
+                // between it and the items is clear; the items gunmetal; Steam's focus animations off; the page's buttons (pause,
+                // remove, patch notes...) gunmetal with the crimson bar on focus; headers steel, counts hint grey, rules gunmetal.
+                const clear = ["TopSection", "ItemLists", "SectionList", "ItemListWrapper", "Section", "SectionItemWrapper", "SectionItemContent", "SectionItemCenter",
+                    "SectionItemColumn", "SectionItemButtons", "Empty", "EmptyQueue"].map(d).filter(Boolean);
+                const anims = ["ItemFocusAnim-darkerGrey", "ItemFocusAnim-darkGrey"].map(d).filter(Boolean);
+                const buttons = [`${page} .DialogButton:not([style*="background"])`, d("Button"), d("PauseResumeButton"), d("RemoveAllButton"), d("RemoveFromQueue"), d("AutoUpdateSettings"), d("PatchNotes"), d("Throttle")].filter(Boolean);
+                return `${page}{${imp(SOLID_BLACK)}}` +
+                    // 3.4.0 (UI Tour 29-downloads.png: an empty black screen): with nothing downloading and nothing queued, Core's
+                    // one message in the page's middle, over its stars (coreDownloads.ts syncDownloadsEmpty).
+                    `${page}:has(> .${DOWNLOADS_EMPTY_CLASS$1}){${imp({ position: "relative", "min-height": "100vh" })}}` +
+                    `${page} > .${DOWNLOADS_EMPTY_CLASS$1}{${imp({ position: "absolute", inset: "0", "z-index": "1", display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center",
+                        gap: "10px", "pointer-events": "none", "text-align": "center", padding: "0 10vw" })}}` +
+                    `${page} > .${DOWNLOADS_EMPTY_CLASS$1}::before{${imp({ content: '""', display: "block", width: "48px", height: "48px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
+                    `${page} > .${DOWNLOADS_EMPTY_CLASS$1} > span{${imp({ "font-family": "var(--core-font-display, inherit)", "font-size": "28px", "font-weight": "600", "letter-spacing": "0.04em", color: C.steel, "line-height": "1.2" })}}` +
+                    (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
+                    (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
+                    `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
+                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` +
+                    (d("Title") ? `${d("Title")}{${imp({ color: C.white })}}` : "") +
+                    [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
+                    [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
+                    (d("Rule") ? `${d("Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
+                    (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
+                        `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+                    (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
+                    (d("SectionTitle") ? `${d("SectionTitle")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "") +
+                    (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "") +
+                    // 3.3.15 (rest-of-pages review, approved): D1 nothing downloading: Steam's empty top area shrinks to Core's one
+                    // line (coreDownloads.ts); D2 a queued or scheduled row on one line (name and size, then the date and its icon at
+                    // the right, the size on Core's small text, not Steam's tiny one); D3 "Auto-updates enabled" clear of the
+                    // divider and of the right edge (its own black ground over the rule, the page's 38 px margin, never cut).
+                    // 3.3.15 (K3, TV 000121: the line sat at the very top left, under the top bar): the page starts at the screen's
+                    // top, so the line clears the bar (CORE_BACKING.barPx) before its own 16 px.
+                    (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: `${CORE_BACKING.barPx + 16}px 38px 12px` })}}` +
+                        `${d("TopSection")}[data-core-downloads-idle] > :not(.core-downloads-line){${imp({ display: "none" })}}` +
+                        `${d("TopSection")} .core-downloads-line{${imp({ display: "block", color: C.steel, "font-size": "16px", "line-height": "24px" })}}` : "") +
+                    (d("SectionItemContent") ? `${d("SectionItemContent")}{${imp({ display: "flex", "flex-wrap": "nowrap", "align-items": "center" })}}` : "") +
+                    (d("SectionItemColumn") ? `${d("SectionItemColumn")}{${imp({ "flex-direction": "row", "align-items": "center", gap: "12px", "white-space": "nowrap" })}}` : "") +
+                    (d("SectionItemStatus") ? `${d("SectionItemStatus")}{${imp({ "white-space": "nowrap", "font-size": "13.6px" })}}` : "") +
+                    (d("ContentType") ? `${d("ContentType")}{${imp({ "font-size": "12px" })}}` : "") +
+                    (d("AutoUpdateSettings") ? `${d("AutoUpdateSettings")}{${imp({ position: "relative", "z-index": "1", "margin-right": "38px", "padding-left": "12px", "padding-right": "12px",
+                        "white-space": "nowrap", "max-width": "calc(100% - 76px)", overflow: "visible", "box-sizing": "border-box", "flex-shrink": "0" })}}` : "");
+            } },
+        { id: "download-bar", needs: [["downloadbar", "BottomBar"]], css: s => {
+                const b = (key) => s("downloadbar", key) ? `${ROOT} ${s("downloadbar", key)}` : "";
+                return `${b("BottomBar")}{${imp(SOLID_BLACK)}}` +
+                    (b("ProgressBar") ? `${b("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${b("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "");
+            } },
+        // 3.3.15 (rest-of-pages review M3 to M5, approved): Steam's Media page (data-core-page="media"; no class map). Tiles are
+        // painted from their own colours (coreUi.ts markMediaPage: frames gunmetal, the cyan REC badge crimson, its duration
+        // steel); the focused tile loses Steam's white ring and blue glow for Core's focus (lifted, a 4 px crimson bar along
+        // its bottom edge); the footer gets the Library's black band fading out above the hints (chrome-backing).
+        { id: "media-page", needs: [], css: () => {
+                const media = `${ROOT} :is([data-core-page="media"] *)`;
+                const tile = `${ROOT} .Focusable:is([data-core-page="media"] *):has(img)`;
+                const focused = `${tile}:is(.gpfocus,:focus-visible)`;
+                return `${focused}{${imp({ outline: "none", "box-shadow": "none", filter: "none", translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, position: "relative" })}}` +
+                    `${focused}::before{${imp({ content: "none", display: "none" })}}` +
+                    // 3.3.17 (K5, 113853): the blue glow around a focused tile is drawn inside it (a shadow or filter on what it holds).
+                    `${focused} :not(img,video,canvas){${imp({ "box-shadow": "none", filter: "none" })}}` +
+                    `${focused}::after{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`,
+                        "background-color": C.crimson, "background-image": "none", "border-radius": SQUARE, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
+                    `${tile}{${imp({ "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
+                    `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}` +
+                    // 3.3.15 (in-game review I4): on Guides, a guide row's embedded player (a video or a frame) stays inside its row:
+                    // rows Core read clip what they hold, players are at most their row's width.
+                    `${ROOT} :is([data-core-page="guides"] *)[data-core-pal]{${imp({ overflow: "hidden", contain: "paint" })}}` +
+                    `${ROOT} :is([data-core-page="guides"] *):is(iframe,video){${imp({ "max-width": "100%", "max-height": "100%" })}}`;
+            } },
+        // The Steam menu while a game runs: its three columns black, the rows gunmetal on focus with the crimson bar.
+        // The Steam menu's own module (3.3.11: the in-game keys are part of it; 3.3.10's separate map never matched).
+        { id: "ingame-menu", needs: [], needsAny: [["mainmenu", "AppColumn"], ["mainmenu", "NavigationColumn"]], css: s => {
+                const m = (key) => s("mainmenu", key) ? `${ROOT} ${s("mainmenu", key)}` : "";
+                const black = ["AppRunningControls", "NavigationColumn", "NavigationBox", "AppColumn", "AppColumnContent", "FocusedColumn", "NavColumnFocused", "ControllerColumnFocused", "ActiveContent"].map(m).filter(Boolean);
+                const rows = [m("NavigationMenuItem"), m("SelectableAppWindow")].filter(Boolean);
+                // 3.3.13 (item 22, TV photo in Persona 3 Reload): in a game the Steam menu is a collapsed icon column beside the
+                // game's panel. Core's row inset (24 px, the 32 px icon cell and its 16 px gap) widened that column's rows, so the
+                // game's panel covered half of every icon. Inside the navigation column the rows keep Steam's geometry: no inset,
+                // the icon centred, Core's logo centred too. The columns' edges are gunmetal, never a light line.
+                const nav = [m("NavigationColumn"), m("NavigationBox")].filter(Boolean);
+                // The game's column by its own keys only (FocusedColumn marks whichever column has focus, the icon column too).
+                const app = [m("AppColumn"), m("AppColumnContent")].filter(Boolean);
+                s("mainmenu", "Item"); s("mainmenu", "ItemIcon"); const menu = s("mainmenu", "Menu");
+                const inNav = (tail) => nav.map(column => `${column} ${tail}`).join(",");
+                return (black.length ? `${black.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", "border-color": C.gunmetal, "outline-color": C.gunmetal })}}` : "") +
+                    // 3.3.15 (in-game I2): the icon column's rows keep Steam's own geometry (menu-rows stops at this column; the
+                    // 3.3.13 centring and the 3.3.15 left inset each clipped the collapsed strip's icons in one state or another).
+                    (nav.length && menu ? `${inNav(`${menu}::before`)}{${imp({ "background-position": "center center" })}}` : "") +
+                    // 3.3.14 (TV: with a row of the game's panel focused, the panel covered half of every icon again): Steam lets the
+                    // game's column (AppColumn, and its focused state) run under the collapsed icon column's right edge behind a
+                    // soft edge; Core paints that column opaque black, so it hid the icons. The icon column is layered above the
+                    // game's column in every state. 3.3.15 (I2): Steam moves its rows itself (no Core transform or margin there).
+                    (nav.length ? `${nav.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.nav), overflow: "visible" })}}` : "") +
+                    // 3.3.15 (I2): the game's column clips what it holds, so a focused row's fill ends at its edge (it ran past it).
+                    (app.length ? `${app.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.app), overflow: "hidden", "box-sizing": "border-box" })}}` +
+                        (rows.length ? `${app.flatMap(column => rows.map(row => `${column} ${row}`)).join(",")}{${imp({ "box-sizing": "border-box", "max-width": "100%" })}}` : "") : "") +
+                    (m("CurrentGameBackground") ? `${m("CurrentGameBackground")}{${imp({ opacity: "0.35", filter: "none" })}}` : "") +
+                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+                        `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+                    (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` : "");
+            } },
+        { id: "overlay-configurator", needs: [], needsAny: [["overlay", "OverlayPopup"], ["configurator", "ControllerConfiguratorMain"], ["configsummary", "ControllerConfiguratorSummary"]], css: s => {
+                const k = (map, key) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
+                const black = [k("overlay", "OverlayPopup"), k("overlay", "OverlayPopupBody"), k("overlay", "Toolbar"), k("overlay", "SettingsModalRoot"),
+                    k("configurator", "ControllerConfiguratorBackgroundContainer"), k("configurator", "ControllerConfiguratorMain"), k("configsummary", "ControllerConfiguratorSummary")].filter(Boolean);
+                const rows = [k("overlay", "ToolbarButton"), k("overlay", "BackToGame"), k("overlay", "ExitGameBtn"), k("configurator", "CurrentConfigurationButton"),
+                    k("configurator", "MainOptionsButton"), k("configsummary", "StandardControl")].filter(Boolean);
+                return (black.length ? `${black.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" })}}` : "") +
+                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+                        `${rows.map(row => `${row}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+                    // 3.3.15 (in-game review I6): the layout's "Controller settings" button was Steam's rgb(35, 38, 46) (the snapshot;
+                    // its label chips are already gunmetal): a raised square button, the crimson bar along its bottom with focus.
+                    (k("configsummary", "SettingsDialogButton") ? `${k("configsummary", "SettingsDialogButton")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
+                        `${k("configsummary", "SettingsDialogButton")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" })}}` : "");
+            } },
+        // Search: the field by its own map now (the 3.3.8 structural rule stays as the fallback), results and suggestions.
+        { id: "search-pages", needs: [], needsAny: [["searchbar", "SearchFieldBackground"], ["searchresults", "GamepadSearch"], ["suggestions", "Suggestions"]], css: (s, t) => {
+                const k = (map, key) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
+                const field = k("searchbar", "SearchFieldBackground");
+                const results = [k("searchresults", "ResultTemplate"), k("suggestions", "Suggestion")].filter(Boolean);
+                // 3.3.14: no resting underline here either (search-field); crimson only while the field has focus.
+                return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
+                    searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
+                    `${SEARCH_FOCUSED(field).map(sel => `${sel} input`).join(",")}{${imp({ color: C.white })}}` + searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field) : "") +
+                    (k("searchbar", "SearchBox") ? `${k("searchbar", "SearchBox")}{${imp({ color: C.steel, "background-color": "transparent", "caret-color": C.crimson })}}` : "") +
+                    [k("searchbar", "SearchIconLeft"), k("searchbar", "SearchIconRight")].filter(Boolean).map(sel => `${sel},${sel} *{${imp({ color: C.steel, fill: C.steel })}}`).join("") +
+                    ([k("searchresults", "GamepadSearch"), k("suggestions", "Suggestions")].filter(Boolean).map(sel => `${sel}{${imp(SOLID_BLACK)}}`).join("")) +
+                    (results.length ? `${results.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+                        `${results.map(row => `${row}:is(.gpfocus,:focus-visible,:hover)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+                    // 3.3.15 (in-game review I7, approved): a result without art (Steam's bright blue placeholder with the title) is a
+                    // gunmetal tile with the title in steel; the category row (ALL, LIBRARY, FRIENDS, STORE, TOOLS) in Core's tab
+                    // style (no pill: the open one white over its crimson marker) and without its counts, as the Library's tabs.
+                    (k("searchresults", "LibraryImageWithName") ? `${k("searchresults", "LibraryImageWithName")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+                        `${k("searchresults", "LibraryImageWithName")} *{${imp({ color: C.steel, "text-shadow": "none" })}}` : "") +
+                    (() => {
+                        const scopes = [k("searchresults", "GamepadSearch") ? `${ROOT} :is(${s("searchresults", "GamepadSearch")} *, [data-core-route="search"] *)` : `${ROOT} :is([data-core-route="search"] *)`];
+                        return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent", count: s("tabbedpage", "TabCount") || undefined });
+                    })();
+            } },
+        // 3.3.15 (in-game review I8): the on-screen keyboard keeps Steam's layout; its keys gunmetal, square, steel; a pressed
+        // or focused key raised with the crimson bar along its bottom; the board itself black.
+        { id: "osk", needs: [["keyboard", "KeyboardKey"]], css: s => {
+                const k = (key) => s("keyboard", key) ? `${ROOT} ${s("keyboard", key)}` : "";
+                const board = [k("Keyboard"), k("VirtualKeyboardContainer")].filter(Boolean);
+                const key = k("KeyboardKey");
+                return (board.length ? `${board.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` : "") +
+                    `${key}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
+                    `${key}:is(.gpfocus,:focus-visible,:hover,:active){${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" })}}` +
+                    (k("KeyboardKeyDeadKeyActive") ? `${k("KeyboardKeyDeadKeyActive")}{${imp({ "background-color": C.raised, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` : "");
+            } },
+        // Library grid (3.3.4): capsules drawn about 16% smaller inside their slots, so even black gutters (and the stars)
+        // show between them. Steam's slots and focus order are untouched; art stays art (no stars behind it).
+        { id: "library-capsules", needs: [], targets: ["libraryCapsule"], css: (_s, t) => libraryCapsuleCss(t("libraryCapsule")) },
+        // 3.3.13 (TV: Steam's square focus outline still around rounded tiles and buttons outside Home's row): focus is a lift
+        // with no ring, everywhere Core UI is on. Every focused element (Steam's gpfocus, the keyboard's :focus-visible)
+        // loses its outline; a ring Steam draws in ::before / ::after follows the element's own radius and is not drawn;
+        // Steam's separate focus-ring element (the focusring map, when this client has it) is hidden. Core's own focus fills
+        // and crimson bars are on more specific selectors and stay.
+        { id: "focus-no-ring", needs: [], css: s => {
+                const focused = `${ROOT} :is(.gpfocus,:focus-visible)`;
+                const ring = s("focusring", "FocusRing");
+                return `${focused}{${imp({ outline: "none", "outline-offset": "0" })}}` +
+                    `${focused}::before,${focused}::after{${imp({ outline: "none", "border-radius": "inherit" })}}` +
+                    `${ROOT} :is(.gpfocus,:focus-visible):is(${FOCUS_RING_TILES})::before,${ROOT} :is(.gpfocus,:focus-visible):is(${FOCUS_RING_TILES})::after{${imp({ "box-shadow": "none", border: "0" })}}` +
+                    (ring ? `${ROOT} ${ring}{${imp({ display: "none" })}}` : "");
+            } },
+    ];
+    return list;
+}
+// Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
+const ALWAYS_ON = new Set(["game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
+const HEADER_BATTERY_KEY = /^(Controller|Battery)/i;
+// 3.3.15 (Home review F5): the hide no longer waits for the pip. 3.3.14 hid Steam's indicator only under
+// data-core-battery-known, which was never set (the pip read the controller list, which carries no battery level), so
+// the indicator stayed. The keys are the header map's own; no key, nothing hidden.
+function headerBatteryParts(maps) {
+    const header = plainSelector(maps.header, "Header");
+    if (!header)
+        return undefined;
+    const keys = Object.keys(maps.header ?? {}).filter(key => HEADER_BATTERY_KEY.test(key)).sort();
+    const selectors = keys.map(key => plainSelector(maps.header, key)).filter((sel) => !!sel);
+    return selectors.length ? { header, keys, selectors } : undefined;
+}
+// The top-bar button holding one of `parts` (the smallest focusable: never the avatar's, never the search field's).
+function headerButtonSelector(header, parts, tail = "") {
+    return parts.map(sel => `${ROOT} ${header} .Focusable:has(${sel}):not(:has(.Focusable)):not(:has(.avatarHolder)):not(:has(input))${tail}`);
+}
+function headerBatteryCss(maps) {
+    const found = headerBatteryParts(maps);
+    if (!found)
+        return undefined;
+    return { css: `/* header-battery */${headerButtonSelector(found.header, found.selectors).join(",")}{${imp({ display: "none" })}}`, keys: found.keys };
+}
+// 3.3.15 (Home review P10): Steam's network (globe) icon in the top bar is hidden only while it shows Steam's ordinary
+// connected state: the runtime marks html with CORE_NET_OK_ATTRIBUTE while the browser reports it is online, and a
+// button holding one of the header map's problem keys (offline, disconnected, limited, error, warning) is never hidden.
+// Found by the header map's own key names only; none: the icon stays as Steam draws it.
+const CORE_NET_OK_ATTRIBUTE = "data-core-net-ok";
+const HEADER_NETWORK_KEY = /^(Network|Wifi|WiFi|Wireless|Ethernet|Connection|Connectivity|Internet|Globe)/;
+const HEADER_NETWORK_PROBLEM_KEY = /(Offline|Disconnected|NoConnection|NoInternet|Limited|Error|Warning|Failed|Unavailable)/i;
+function headerNetworkCss(maps) {
+    const header = plainSelector(maps.header, "Header");
+    if (!header)
+        return undefined;
+    const all = Object.keys(maps.header ?? {});
+    const problems = all.filter(key => HEADER_NETWORK_PROBLEM_KEY.test(key)).sort();
+    const keys = all.filter(key => HEADER_NETWORK_KEY.test(key) && !HEADER_NETWORK_PROBLEM_KEY.test(key)).sort();
+    const parts = keys.map(key => plainSelector(maps.header, key)).filter((sel) => !!sel);
+    if (!parts.length)
+        return undefined;
+    const bad = problems.map(key => plainSelector(maps.header, key)).filter((sel) => !!sel);
+    const tail = `${bad.length ? `:not(:has(${bad.join(",")}))` : ""}:is([${CORE_NET_OK_ATTRIBUTE}] *)`;
+    return { css: `/* header-network */${headerButtonSelector(header, parts, tail).join(",")}{${imp({ display: "none" })}}`, keys, problems };
+}
+// 3.3.10: 24px, the size of Steam's own rail icons (were 30, which sat off-centre in the 48 x 64 tab).
+const CORE_RAIL_ICON_PX = 24;
+// 3.3.11: the measured visible width of the Quick Access panel (coreQamRail.ts, measureQamVisible).
+const CORE_QAM_VISIBLE_ATTRIBUTE = "data-core-qam-visible";
+const CORE_QAM_VISIBLE_VAR = "--core-qam-visible";
+// 3.3.11: the Steam menu and Quick Access fill the screen top to bottom. Steam lays each popup window over its
+// ViewPlaceholder in the main window, which it inset by the top bar and the footer (top 40px, bottom 40px on the TV);
+// Core sets the placeholder to the full height. A Quick Access window that came out full height (coreUi.ts, sizeQam)
+// gets CORE_PANEL_SAFE_TOP of room at its top.
+const CORE_QAM_FULL_ATTRIBUTE = "data-core-qam-full";
+const CORE_PANEL_SAFE_TOP = 40;
+// 3.3.12: the full-height rule is a switch of its own, off by default (coreUiSetting.ts, fullPanelsSetting).
+const CORE_FULL_PANELS_ATTRIBUTE = "data-core-full-panels";
+// 3.3.12: the marker powerMenuPatch.ts (POWER_MENU_MARKER) leaves inside Steam's power menu; the context menu holding it
+// is the power menu.
+const CORE_POWER_MENU_ATTRIBUTE = "data-core-power-menu";
+const POWER_MENU_HAS = `:has([${CORE_POWER_MENU_ATTRIBUTE}])`;
+// 3.3.12: set by coreSteamSettingsGuard.ts on Steam's own updater rows in Settings (hidden while Core UI is on).
+const CORE_STEAM_UPDATER_ATTRIBUTE = "data-core-steam-updater";
+// 3.3.12: Settings' Starfield hosts, outermost first (CORE_UI_HOSTS); settings-pages paints these black.
+const SETTINGS_HOST_KEYS = ["PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PagedSettingDialog_ContentColumn"];
+// 3.3.9: Home after Art Hero with the user's options: the art fades out over its last 12%, the carousel 50vh down in a
+// 70vh row (carousel height 5), the focused game's name 4em above its capsule (font height -4) at 22px (larger).
+// 3.3.10: carouselHeight is gone: the row is out of the flow at carouselTop and sized by Steam (its box ran past screen
+// one). The row's position and size wait for the approved Home row design.
+// 3.3.11: screen one ends this far above the bottom; equal to coreHomePages.ts HOME_SCREEN_CUT_PX (a test keeps them
+// equal). 3.3.12: 50 (half the footer band and half screen two's tab row: the tab names sit inside the footer band).
+const CORE_HOME_SCREEN_CUT_PX = 50;
+const CORE_HOME_ART = { fadeFrom: 88, carouselTop: 50};
+// 3.3.10: how long the top bar takes to slide out and back.
+const CORE_HEADER_HIDE_MS = 200;
+// 3.3.15 (Home review P1, Library review): the black bands behind the top bar (Home scrolled) and the footer (Library),
+// and the fade under the Library's tab row (chrome-backing).
+const CORE_BACKING = { barPx: 40, fadePx: 32, footerPx: 41, footerFadePx: 48, tabFadePx: 16, gridClearPx: 72 };
+// 3.3.15: set by coreUi.ts on the element that scrolls the Library's grid (its padding keeps the last row above the hints).
+const CORE_LIBRARY_SCROLLER_ATTRIBUTE = "data-core-library-scroller";
+// 3.3.15 (Library review: one left edge): the left edge of the Library's first tile, measured by coreUi.ts while the
+// Library is shown; the footer's hints and the tab rows start there (Home's inset otherwise).
+const CORE_EDGE_VAR = "--core-edge";
+// 3.3.15 (N4): Home's left and right inset in vw (equal to coreHomePages.ts HOME_ROW.insetVw; a test keeps them equal):
+// the row, the page names, the tab row and the footer's hints all start here.
+const CORE_HOME_INSET_VW = 3.33;
+// 3.3.15 (P3): the L1 / R1 keys beside Home's page names (screen one) and tab names (screen two): one look, beside the
+// names they switch. Equal to coreHomeScreen.tsx's .core-key (a test keeps them equal).
+// 3.4.0: equal to coreEmptyStates.ts's TAB_DENSITY, TAB_CLIPPED_ATTRIBUTE, HERO_FALLBACK_ATTRIBUTE, HERO_COVER_VAR and
+// HERO_COVER, and to coreDownloads.ts's DOWNLOADS_EMPTY_CLASS (kept here so the sheet imports nothing new; a test keeps
+// them equal).
+const TAB_DENSITY = [{ from: 1, padPx: 16, gapPx: 8 }, { from: 6, padPx: 12, gapPx: 8 }, { from: 8, padPx: 9, gapPx: 6 }, { from: 10, padPx: 6, gapPx: 6 }];
+const TAB_CLIPPED_ATTRIBUTE$1 = "data-core-tab-clipped";
+const HERO_FALLBACK_ATTRIBUTE$1 = "data-core-hero";
+const HERO_COVER_VAR$1 = "--core-hero-cover";
+const HERO_COVER = { blurPx: 28, brightness: 0.45, scale: 1.12 };
+const DOWNLOADS_EMPTY_CLASS$1 = "core-downloads-empty";
+// 3.3.15: the top bar's search field is at most this wide.
+const CORE_SEARCH_MAX_PX = 320;
+// 3.4.0 (UI Tour 06-library.png): at rest the field is its magnifier alone, this wide; it opens to CORE_SEARCH_MAX_PX
+// only while it holds the focus.
+const CORE_SEARCH_ICON_PX = 40;
+const CORE_SEARCH_OPEN_MS = 120;
+// 3.4.0 (UI Tour: the top bar differed by page): one top bar everywhere. The clock group keeps Steam's own place at the
+// right on every page (the date script's "Clock on the left" order is overridden while Core UI is on: on the Library
+// it put the clock before a full-width search field, near the middle of the screen), and the search field is the
+// magnifier at the right end of its holder until it takes the focus (Steam's Library drew its full field with "Search
+// for games or profiles..." there, Home an icon). The input keeps a box at rest, so the D-pad still reaches it.
+function topBarLayoutCss(header, field) {
+    const focused = SEARCH_FOCUSED(field);
+    return `${header} [data-playhub-clock-left]{${imp({ order: "0" })}}` +
+        `${header} :has(> div > input){${imp({ "justify-content": "flex-end" })}}` +
+        `${field}{${imp({ "margin-left": "auto", "max-width": `${CORE_SEARCH_ICON_PX}px`, "min-width": `${CORE_SEARCH_ICON_PX}px`, overflow: "hidden", "flex-shrink": "0",
+            transition: `max-width ${CORE_SEARCH_OPEN_MS}ms ease-out` })}}` +
+        `${field} > input{${imp({ opacity: "0", "caret-color": "transparent" })}}` +
+        `${focused.join(",")}{${imp({ "max-width": `${CORE_SEARCH_MAX_PX}px`, width: `${CORE_SEARCH_MAX_PX}px` })}}` +
+        `${focused.map(sel => `${sel} > input`).join(",")}{${imp({ opacity: "1", "caret-color": C.crimson })}}` +
+        `@media (prefers-reduced-motion: reduce){${field}{${imp({ transition: "none" })}}}`;
+}
+const CORE_PAGE_KEY = { heightPx: 17, padPx: 5, gapPx: 12, borderPx: 1.5, fontPx: 9 };
+// 3.3.15 (B1): never past 15% of the screen, whatever was measured (coreUi.ts LIBRARY_EDGE_MAX_SHARE).
+const EDGE = `min(var(${"--core-edge"}, ${CORE_HOME_INSET_VW}vw), 15vw)`;
+// 3.3.10: whether the top bar is hidden for a page scrolled this far. Hidden once the page's first screen has scrolled
+// under the bar (the content below the fold would reach it: the viewport less two bar heights, at least 80px); shown
+// again once back above that line by more than HYSTERESIS, so a small scroll at the line does not flicker it.
+const CORE_HEADER_HYSTERESIS = 48;
+function headerHidden(scrollTop, viewportHeight, headerHeight, wasHidden) {
+    if (!(scrollTop > 0) || !(viewportHeight > 0))
+        return false;
+    const line = Math.max(80, viewportHeight - 2 * Math.max(0, headerHeight || 0));
+    if (scrollTop > line)
+        return true;
+    if (scrollTop < line - CORE_HEADER_HYSTERESIS)
+        return false;
+    return wasHidden;
+}
+// 3.3.9: the top bar's only shadow, for text over bright art (soft, dark, no glow colour).
+const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
+// 3.3.9: the clean game view's measures (Clean Gameview v1.8 Lz's defaults, as The Collector's GAME_VIEW): an 80px play bar
+// over the 40px footer, the logo at most 120px, the art at 60% brightness, 48px square buttons, a 600ms fullscreen enter.
+// 3.3.15: logoLeftPx, the page's left margin (the tabs, the sections, the play bar start there; 38 px on the TV);
+// headerInsetPx, the inset of Steam's header box that holds the logo (26 px on the TV, 3.3.14 snapshot).
+const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600, logoLeftPx: 38, headerInsetPx: 26 };
+// 3.3.15: equal to coreUiDom.ts's CORE_PALETTE_ATTRIBUTE / CORE_FLAT_ATTRIBUTE / CORE_INK_ATTRIBUTE (a test keeps them equal).
+// 3.3.15: the dark scrim over a page behind a floating panel or behind a game page's own art (equal to coreGameView.ts
+// CORE_GAME_VIEW_STYLE.backdrop.scrim; a test keeps them equal).
+const CORE_PAGE_SCRIM = "rgba(0,0,0,0.72)";
+const CORE_PAL_ATTRIBUTE = "data-core-pal";
+const CORE_FLAT_ATTR = "data-core-flat";
+const CORE_INK_ATTR = "data-core-ink";
+// 3.3.15: equal to coreUiDom.ts's PALETTE_SEEN_ATTRIBUTE (a test keeps them equal).
+const PALETTE_SEEN_ATTR = "data-core-pal-seen";
+const CORE_LIBRARY_CAPSULE_SCALE = 0.84;
+// 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
+// (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
+const CORE_TILE_FOCUS = { liftPx: 7, barPx: 4 };
+// Home's capsules (3.3.8): smaller at the TV's 1348 x 758 viewport, so Steam's focus growth stays inside the row.
+const CORE_HOME_CAPSULE_SCALE = 0.8;
+const CORE_TAB_ICON_PX = 24;
+// Quick Access rows (Decky's plugin list, every ButtonItem, dropdowns) and their dialog fields.
+function qamRowCss(buttons, fields = []) {
+    if (!buttons.length)
+        return "";
+    const at = (list, tail = "") => list.map(sel => `${ROOT} ${sel}${tail}`).join(",");
+    const focus = ":is(.gpfocus,:focus-visible,:focus)";
+    return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": SQUARE, filter: "none" })}}` +
+        `${at(buttons, focus)}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", animation: "none", "border-radius": SQUARE, outline: "none" })}}` +
+        `${at(buttons, `${focus} *`)}{${imp({ color: C.white })}}` +
+        // 3.3.15 (QAM review Q5, Q10): a disabled button is the same gunmetal with hint-grey text (Steam dimmed it to a blue
+        // grey); Decky's plugin rows put the name right after the icon (Decky spreads them to the two ends).
+        `${at(buttons, ":is(:disabled,[disabled],.Disabled)")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.hint, opacity: "1" })}}` +
+        `${at(buttons, ' [style*="space-between"]')}{${imp({ "justify-content": "flex-start", gap: "12px" })}}` +
+        (fields.length ? `${at(fields)},${at(fields, "::before")},${at(fields, "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+            `${at(fields, ":is(.gpfocuswithin,:focus-within)")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` : "");
+}
+// The Library's tab bar: icon (24px) and label on one line with even spacing; transparent tabs in steel; one marker
+// per tab, a short 3px underline centred under the label, shown only on hover or focus (the family's tone) and on
+// the open tab (crimson, which wins). Steam's or another theme's own underlines and markers on the tab are removed.
+function libraryTabCss(parts) {
+    const { scopes, tab } = parts;
+    if (!scopes.length || !tab.length)
+        return "";
+    const each = (inner, tail = "") => scopes.flatMap(scope => inner.map(sel => `${scope} ${sel}${tail}`)).join(",");
+    const title = parts.title ?? [], selected = parts.selected ?? [], row = parts.row ?? [];
+    const tagged = tab.map(sel => `${sel}[${CORE_UI_TAB_ATTRIBUTE}]`);
+    const label = title.length ? tab.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : tab;
+    const hover = tab.map(sel => `${sel}:is(:hover,.gpfocus,:focus-visible)`);
+    const hoverLabel = title.length ? hover.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : hover;
+    const activeLabel = title.length ? selected.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : selected;
+    const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": SQUARE,
+        "background-image": "none", "pointer-events": "none", opacity: "0" };
+    return (row.length ? `${each(row)},${each(row, "::before")},${each(row, "::after")}{${imp({ "background-color": parts.rowFill ?? C.black, "background-image": "none", "backdrop-filter": "none", "box-shadow": "none" })}}` : "") +
+        `${each(tab)}{${imp({ position: "relative", "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none",
+            "border-radius": SQUARE, "border-bottom-color": "transparent", "text-decoration": "none" })}}` +
+        // Nothing else draws on the tab: no second underline, no per-icon marker.
+        `${each(tab, "::before")},${each(tab, "::after")}{${imp({ content: "none", display: "none" })}}` +
+        `${each(label)}{${imp({ position: "relative", display: "inline-flex", "align-items": "center", gap: "8px", "line-height": `${CORE_TAB_ICON_PX}px`, "vertical-align": "middle",
+            "border-bottom-color": "transparent", "text-decoration": "none", "box-shadow": "none", "background-image": "none" })}}` +
+        `${each(label, "::after")}{${imp({ ...marker, "background-color": `var(--core-tone, ${C.steel})` })}}` +
+        `${each(hoverLabel, "::after")}{${imp({ opacity: "1" })}}` +
+        `${each(hover)}{${imp({ "background-color": C.gunmetal, color: C.white })}}` +
+        (activeLabel.length ? `${each(selected)}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none" })}}` +
+            `${each(activeLabel, "::after")}{${imp({ opacity: "1", "background-color": C.crimson })}}` : "") +
+        // The icon (the tagged tab's --core-icon) before the label, on the same line.
+        (title.length ? `${each(tagged.flatMap(sel => title.map(inner => `${sel}[${CORE_UI_ICON_ATTRIBUTE}] ${inner}::before`)))}` : `${each(tagged.map(sel => `${sel}[${CORE_UI_ICON_ATTRIBUTE}]::before`))}`) +
+        `{${imp({ content: '""', display: "inline-block", flex: `0 0 ${CORE_TAB_ICON_PX}px`, width: `${CORE_TAB_ICON_PX}px`, height: `${CORE_TAB_ICON_PX}px`, margin: "0", position: "static",
+            background: "var(--core-icon) center / contain no-repeat" })}}` +
+        toneVariables(scopes.flatMap(scope => tagged.map(sel => `${scope} ${sel}`))) +
+        (parts.count ? `${each([parts.count])}{${imp({ display: "none" })}}` : "");
+}
+// 3.3.15 (Home review I2, P3, N4; Library review L3, L6/LP6, L7, nitpick): what Home's and the Library's tab rows share
+// (their designs otherwise stay separate: Home's names centred on the footer's line, the Library's with icons and the
+// console tones). The open tab's name is white over its crimson bar; Steam's own L1 / R1 pictures (white pills, the L1
+// cut off at the left edge of the Library) are hidden and Core's L1 / R1 keys sit beside the tab names, the same outlined
+// keys as Home's page names (CORE_PAGE_KEY); the tabs sit edge to edge (Steam left 1 to 3 px between them); the row
+// starts at the page's left edge (EDGE).
+// 3.3.15 (Vonn: the L1 / R1 keys only once you are at the tabs): `reveal` hides the keys beside the tab names until the
+// focus is in the tabbed page (Home's Favorites / Achievements / Club, a game page's tabs): at the top of the page, in
+// the hero or Home's row, they are not drawn; they fade in over KEYS_FADE_MS. "" is the scope itself; a selector is an
+// element inside it (a game page's tabbed page, inside the page that also holds the hero and the play bar).
+const KEYS_FADE_MS = 120;
+function tabRowExtrasCss(scopes, t, reveal) {
+    const each = (list, tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
+    const tabs = t("libraryTab"), titles = t("libraryTabTitle"), selected = t("libraryTabSelected"), rows = t("libraryTabRow");
+    if (!scopes.length || !tabs.length)
+        return "";
+    const selectedTitles = titles.length ? selected.flatMap(sel => titles.map(inner => `${sel} ${inner}`)) : selected;
+    // The tabs' scroller (Steam's: overflow-x auto, it holds the tabs and two 24 px spacers) and the box around it.
+    const groups = tabs.map(tab => `:has(> ${tab})`);
+    const holders = tabs.map(tab => `:has(> * > ${tab})`);
+    const key = (label) => imp({ content: `"${label}"`, display: "inline-flex", "align-items": "center", "justify-content": "center", "align-self": "center", flex: "none",
+        height: `${CORE_PAGE_KEY.heightPx}px`, padding: `0 ${CORE_PAGE_KEY.padPx}px`, margin: `0 ${CORE_PAGE_KEY.gapPx}px`, border: `${CORE_PAGE_KEY.borderPx}px solid ${C.hint}`, "border-radius": SQUARE,
+        "font-size": `${CORE_PAGE_KEY.fontPx}px`, "font-weight": "700", color: C.hint, "line-height": "1", "letter-spacing": "0", "text-transform": "none", "background-color": "transparent", position: "static", opacity: "1" });
+    // 3.4.0 (UI Tour 06-library.png: a wide gap after L1, no R1, COMPLETED cut mid-word): the keys sit on the box around
+    // the scroller, outside it, so they never scroll away; the scroller may shrink (min-width 0) and scrolls its tabs
+    // between them (coreUi.ts keeps the selected tab in view and hides a tab the edges would cut, TAB_CLIPPED_ATTRIBUTE);
+    // Steam's two 24 px spacers inside the scroller are gone; the tabs tighten as they are added (TAB_DENSITY).
+    const density = TAB_DENSITY.map(step => {
+        const at = step.from <= 1 ? groups : groups.map((group, i) => `${group}:has(> :nth-child(n + ${step.from} of ${tabs[i]}))`);
+        return `${each(at.flatMap((group, i) => [`${group} > ${tabs[i]}`]))}{${imp({ "padding-left": `${step.padPx}px`, "padding-right": `${step.padPx}px` })}}` +
+            (titles.length ? `${each(at.flatMap((group, i) => titles.map(title => `${group} > ${tabs[i]} ${title}`)))}{${imp({ gap: `${step.gapPx}px` })}}` : "");
+    }).join("");
+    return (selectedTitles.length ? `${each(selectedTitles)}{${imp({ color: C.white })}}` : "") +
+        (rows.length ? `${each(rows.map(row => `${row} > :has(> img:only-child)`))}{${imp({ display: "none" })}}` +
+            `${each(rows)}{${imp({ "padding-left": EDGE, "padding-right": EDGE, "box-sizing": "border-box", "max-width": "100%" })}}` +
+            // Steam's wrapper between the row and the box around the scroller may not grow past the row either.
+            `${each(rows.flatMap(row => tabs.map(tab => `${row} > :has(> * > * > ${tab})`)))}{${imp({ "min-width": "0", "max-width": "100%" })}}` : "") +
+        `${each(tabs)}{${imp({ "margin-left": "0", "margin-right": "0", flex: "none", "white-space": "nowrap" })}}` +
+        `${each(holders)}{${imp({ display: "flex", "align-items": "center", "min-width": "0", "max-width": "100%" })}}` +
+        `${each(groups)}{${imp({ display: "flex", "align-items": "center", gap: "0", flex: "0 1 auto", "min-width": "0", "max-width": "100%", "overflow-x": "auto", "overflow-y": "hidden",
+            "scrollbar-width": "none", "scroll-behavior": "smooth" })}}` +
+        `${each(groups, "::-webkit-scrollbar")}{${imp({ display: "none" })}}` +
+        `${each(groups.map((group, i) => `${group} > :not(${tabs[i]})`))}{${imp({ flex: "0 0 0px", width: "0", "min-width": "0", margin: "0", padding: "0" })}}` +
+        `${each(tabs.map(tab => `${tab}[${TAB_CLIPPED_ATTRIBUTE$1}]`))}{${imp({ visibility: "hidden" })}}` +
+        density +
+        `${each(holders, "::before")}{${key("L1")}}${each(holders, "::after")}{${key("R1")}}` +
+        (reveal === undefined ? "" :
+            `${each(holders, "::before")},${each(holders, "::after")}{${imp({ opacity: "0", transition: `opacity ${KEYS_FADE_MS}ms ease-out` })}}` +
+                `${scopes.flatMap(scope => holders.flatMap(holder => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => {
+                    const at = reveal ? `${scope} ${reveal}${state}` : `${scope}${state}`;
+                    return [`${at} ${holder}::before`, `${at} ${holder}::after`];
+                }))).join(",")}{${imp({ opacity: "1" })}}`);
+}
+// 3.4.0 (UI Tour 22-game-rom.png: "Nuvio", a shortcut with no art, was a black page with its title): a game page whose
+// header shows no art (coreUi.ts marks it, HERO_FALLBACK_ATTRIBUTE) shows the game's cover blurred and dimmed in its
+// place ("cover", the cover's URL in HERO_COVER_VAR), else black with the Starfield ("stars": the header is then a
+// Starfield host, CORE_UI_HOSTS "game-hero-stars"). Steam's broken images are not drawn; Steam's title or logo stays where
+// Steam places a hero's logo (bottom left, over the play bar).
+function heroFallbackCss(cap, img) {
+    const marked = `${cap}[${HERO_FALLBACK_ATTRIBUTE$1}]`;
+    return `${marked}{${imp({ position: "relative", overflow: "hidden", "background-color": C.black })}}` +
+        `${marked} ${img.replace(`${ROOT} `, "")}{${imp({ visibility: "hidden" })}}` +
+        `${cap}[${HERO_FALLBACK_ATTRIBUTE$1}="cover"]::before{${imp({ content: '""', position: "absolute", inset: "0", "z-index": "0", "pointer-events": "none",
+            background: `var(${HERO_COVER_VAR$1}) center / cover no-repeat`, filter: `blur(${HERO_COVER.blurPx}px) brightness(${HERO_COVER.brightness})`, transform: `scale(${HERO_COVER.scale})` })}}`;
+}
+// Library capsules drawn smaller inside Steam's slots (about 16%), so the gutters are even and black.
+function libraryCapsuleCss(capsules, factor = CORE_LIBRARY_CAPSULE_SCALE) {
+    if (!capsules.length)
+        return "";
+    const list = capsules.map(sel => `${ROOT} ${sel}`).join(",");
+    return `${list}{${imp({ scale: String(factor), "transform-origin": "50% 50%" })}}`;
+}
+// --core-tone per family, on any element the runtime tagged with data-core-tone.
+function toneVariables(prefix) {
+    const prefixes = Array.isArray(prefix) ? prefix : [prefix];
+    if (!prefixes.length)
+        return "";
+    return Object.entries(CORE_FAMILY_TONES).map(([family, tone]) => `${prefixes.map(p => `${p}[${CORE_UI_TONE_ATTRIBUTE}="${family}"]`).join(",")}{${imp({ "--core-tone": tone })}}`).join("");
+}
+// Collection tiles in Steam's Collections view (tagged by coreLibraryIcons.ts by collection name). 3.3.4: one card shape
+// for every console tile: gunmetal, the console's icon centred, its name below (data-core-name, set by the decorator),
+// the family tone as a short bar along the bottom, a crimson ring on focus. Steam's collage and its own label are
+// hidden only on a tile Core draws an icon for; a tile without one keeps Steam's look plus the tone bar.
+function collectionTileCss(tiles = [""]) {
+    const all = (tail = "") => tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]${CORE_UI_BOOST}${tail}`).join(",");
+    const iconed = (tail = "") => tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}][${CORE_UI_ICON_ATTRIBUTE}]${CORE_UI_BOOST}${tail}`).join(",");
+    const toned = tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]${CORE_UI_BOOST}`);
+    return `/* library-collection-tiles */${all()}{${imp({ position: "relative", "border-radius": FLOAT, overflow: "hidden", "box-shadow": "none" })}}` +
+        `${iconed()}{${imp({ "background-color": C.gunmetal, "background-image": "none", "min-height": "160px" })}}` +
+        `${iconed(" > *")}{${imp({ opacity: "0" })}}` +
+        `${iconed("::before")}{${imp({ content: '""', position: "absolute", left: "50%", top: "18%", width: "44%", height: "44%", "max-width": "112px", "max-height": "112px", translate: "-50% 0",
+            background: "var(--core-icon) center / contain no-repeat", "pointer-events": "none", "z-index": "2" })}}` +
+        `${iconed("[data-core-name]::after")}{${imp({ content: "attr(data-core-name)", position: "absolute", left: "8px", right: "8px", top: "68%", "text-align": "center", color: C.steel,
+            "font-size": "15px", "line-height": "20px", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "pointer-events": "none", "z-index": "2" })}}` +
+        // The tone: a 3px bar along the bottom edge (a background layer, so ::before and ::after stay free for icon and name).
+        `${toned.map(sel => `${sel}[${CORE_UI_TONE_ATTRIBUTE}]`).join(",")}{${imp({ "box-shadow": "inset 0 -3px 0 var(--core-tone)" })}}` +
+        `${all(":is(.gpfocus,:focus)")}{${imp({ outline: `3px solid ${C.crimson}`, "outline-offset": "0", filter: "none", animation: "none" })}}` + toneVariables(toned);
+}
+const CORE_UI_HOSTS = [
+    { id: "menu", map: "mainmenu", key: "Menu", minArea: 0, fullHeight: true, panel: true },
+    { id: "qam-container", map: "quickaccess", key: "Container", minArea: 0, fullHeight: true, panel: true },
+    { id: "qam-panel", map: "quickaccess", key: "QuickAccessMenu", minArea: 0, fullHeight: true, panel: true },
+    { id: "qam", map: "quickaccess", key: "Menu", minArea: 0, fullHeight: true, panel: true },
+    { id: "menu-footer", map: "mainmenu", key: "FooterBoxShadow", minArea: 24000 },
+    { id: "qam-footer", map: "footer", key: "QuickAccessFooter", minArea: 24000 },
+    { id: "qam-footer-shadow", map: "quickaccess", key: "FooterBoxShadow", minArea: 24000 },
+    { id: "footer-opaque", map: "footer", key: "Opaque", minArea: 24000 },
+    // 3.3.9: the top bar is never black any more (chrome-header), so it is never a Starfield host.
+    // Phase 2 pages: the canvas covers the visible part of the page only.
+    { id: "home", map: "gamepadui", key: "BasicHome", minArea: 0, page: true },
+    { id: "library", map: "library", key: "GamepadLibrary", minArea: 0, page: true },
+    // 3.3.9: Steam's game page, screen two (CORE-UI.md, "The game view"): the app details container, below the play bar,
+    // never a ROM page (The Collector's page is its own host).
+    // 3.4.0: a game page whose header has no art and no cover (coreUi.ts, HERO_FALLBACK_ATTRIBUTE "stars").
+    { id: "game-hero-stars", map: "appheader", key: "TopCapsule", minArea: 0, page: true, alone: true, when: '[data-core-hero="stars"]' },
+    { id: "game-page", map: "appdetails", key: "AppDetailsContainer", minArea: 0, page: true, viewport: true, exclude: ".romm-core-page", below: "{appdetails.PlaySection}" },
+    // Hosts from other plugins (3.3.7). The Collector's ROM game page (Eternal-Collector, corePageStyles.ts): the
+    // wrapper in place of Steam's overview panel, below the hero art.
+    // 3.3.12: black means starfield. Settings (the dialog, else its list and content columns) and Downloads.
+    { id: "settings", map: "settings", key: "PagedSettingsDialog", minArea: 0, page: true },
+    { id: "settings-list", map: "settings", key: "PagedSettingsDialog_PageListColumn", minArea: 0, page: true },
+    { id: "settings-content", map: "settings", key: "PagedSettingDialog_ContentColumn", minArea: 0, page: true },
+    { id: "downloads", map: "downloads", key: "DownloadsPage", minArea: 0, page: true, viewport: true },
+    // 3.3.12: the power menu (a context menu holding powerMenuPatch.ts's marker). Never nested: it floats over whatever
+    // page is behind it, and inside a page host it would otherwise go clear.
+    // 3.3.15: the power menu is a floating gunmetal panel now (no Starfield host).
+    { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
+    { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
+    // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
+    // 3.3.15 (Assemble's request): never marked nested, so its full-page view always gets Core's animated Starfield.
+    { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true, alone: true },
+];
+// A plugin host's selector: one or more plain class names, nothing else (no combinators, attributes or ids).
+const PLUGIN_HOST_SELECTOR = /^(\.[A-Za-z_][\w-]*)+$/;
+// Where a host is found: plain (querySelector) and strong (stylesheet: the class repeated plus the boost). Undefined
+// when its class map or key is missing on this client, or a plugin host's selector is not a plain class list.
+function resolveHostSelector(maps, host) {
+    if ("selector" in host) {
+        const plain = String(host.selector ?? "").trim();
+        if (!PLUGIN_HOST_SELECTOR.test(plain))
+            return undefined;
+        const first = plain.slice(0, plain.indexOf(".", 1) > 0 ? plain.indexOf(".", 1) : undefined);
+        return { plain, strong: plain + first + CORE_UI_BOOST };
+    }
+    const plain = plainSelector(maps[host.map], host.key), strong = classSelector(maps[host.map], host.key);
+    const when = host.when ?? "";
+    return plain && strong ? { plain: plain + when, strong: strong + when } : undefined;
+}
+// source: "steam" (a class map) or "plugin" (a fixed selector from a cooperating plugin). viewport: the canvas covers
+// only the part of the element on screen (a plugin page scrolls inside Steam's page, not inside itself).
+// 3.3.15 (in-game review I3, approved): while a game runs, Quick Access is an overlay: only the panel itself (Steam's
+// Menu, the visible part) is black with the Starfield, and the window's wrappers around it (the outer panel candidates,
+// wider than the panel: coreUi.ts, attach, isQamOverlayWrapper) are marked nested and dim the game behind instead of
+// hiding it. Only the outermost one dims, so two wrappers never stack into black.
+const CORE_GAME_RUNNING_ATTRIBUTE = "data-core-game-running";
+const QAM_OVERLAY_HOSTS = ["qam-container", "qam-panel"];
+const QAM_OVERLAY_DIM = "rgba(0, 0, 0, 0.5)";
+// A wrapper wider than the panel by more than this is not the panel (the rail's 1 px divider and rounding stay inside).
+const QAM_OVERLAY_SLACK_PX = 24;
+function isQamOverlayWrapper(width, panelWidth) {
+    return panelWidth > 0 && width > panelWidth + QAM_OVERLAY_SLACK_PX;
+}
+function qamOverlayCss(hosts) {
+    const wrappers = hosts.filter(host => QAM_OVERLAY_HOSTS.includes(host.id)).map(host => `${host.strong}[${CORE_UI_HOST_ATTRIBUTE}="nested"]`);
+    if (!wrappers.length)
+        return "";
+    const inner = wrappers.map(sel => `${sel} *`).join(",");
+    return `/* qam-overlay */${wrappers.map(sel => `${ROOT} ${sel}:is(html[${CORE_GAME_RUNNING_ATTRIBUTE}] *):not(${inner})`).join(",")}{${imp({ "background-color": QAM_OVERLAY_DIM, "background-image": "none" })}}`;
+}
+// Jarvis's presence orb in the top bar, next to Steam's clock (jarvisPresence.ts decides its state). Hidden when idle
+// (3.3.15), a slow crimson pulse (opacity only, no glow) while listening or thinking, a crimson ring when an answer
+// is ready. Still under reduced motion.
+const CORE_UI_ORB_ID = "core-jarvis-orb";
+function orbCss() {
+    const orb = `${ROOT} #${CORE_UI_ORB_ID}`;
+    return `/* jarvis-orb */${orb}{${imp({ display: "inline-block", width: "12px", height: "12px", margin: "0 10px", "border-radius": "50%", "box-sizing": "border-box",
+        "vertical-align": "middle", flex: "none", border: `2px solid ${C.steel}`, "background-color": "transparent", opacity: "0.45", "box-shadow": "none", animation: "none" })}}` +
+        // 3.3.15 (Home review F6, the user's call): hidden while Jarvis is idle (the avatar's ring already says when Jarvis
+        // listens); shown only while busy or with an answer ready.
+        `${orb}:not([data-state="busy"]):not([data-state="ready"]){${imp({ display: "none" })}}` +
+        `${orb}[data-state="busy"]{${imp({ "border-color": C.crimson, "background-color": C.crimson, opacity: "1", animation: "core-jarvis-pulse 1.6s ease-in-out infinite" })}}` +
+        `${orb}[data-state="ready"]{${imp({ "border-color": C.crimson, "background-color": "transparent", opacity: "1" })}}` +
+        `@keyframes core-jarvis-pulse{0%,100%{opacity:0.4}50%{opacity:1}}` +
+        `@media (prefers-reduced-motion: reduce){${orb}[data-state="busy"]{animation:none !important}}`;
+}
+// The stylesheet for the maps found, plus where the Starfield goes. `skipped` names each rule whose map or
+// class is missing on this client. `mark` is the Steam menu's logo (Core's ring mark by default; `wordmark`, the
+// phase 1 name, is accepted too).
+function buildCoreUiCss(maps, options = {}) {
+    const applied = [], skipped = [], parts = [];
+    const candidate = options.mark ?? options.wordmark ?? CORE_RING_MARK;
+    const mark = typeof candidate === "string" && /^(https?:|data:image\/)/.test(candidate) ? candidate : undefined;
+    const target = (id) => targetSelectors(maps, id);
+    for (const rule of rules(mark)) {
+        const anyOk = !rule.needsAny?.length || rule.needsAny.some(([map, key]) => classSelector(maps[map], key));
+        if (!anyOk || !rule.needs.every(([map, key]) => classSelector(maps[map], key)) || !(rule.targets ?? []).every(id => target(id).length > 0)) {
+            skipped.push(rule.id);
+            continue;
+        }
+        const select = (map, key) => classSelector(maps[map], key) ?? "";
+        let css;
+        try {
+            css = rule.css(select, target);
+        }
+        catch {
+            css = undefined;
+        }
+        if (!css) {
+            skipped.push(rule.id);
+            continue;
+        }
+        parts.push(`/* ${rule.id} */${css}`);
+        applied.push(rule.id);
+    }
+    // Nothing of Steam found (no class map at all): no stylesheet, not even the always-on parts.
+    if (applied.every(id => ALWAYS_ON.has(id))) {
+        parts.length = 0;
+        applied.length = 0;
+    }
+    const hosts = [];
+    for (const host of CORE_UI_HOSTS) {
+        const plugin = "selector" in host;
+        // A plugin's page is a host only next to Steam's own surfaces: without any class map there is no Core UI.
+        if (plugin && !applied.length)
+            continue;
+        const found = resolveHostSelector(maps, host);
+        if (!found)
+            continue;
+        hosts.push({ id: host.id, selector: found.plain, strong: found.strong, minArea: host.minArea,
+            fullHeight: !plugin && host.fullHeight === true, panel: !plugin && host.panel === true,
+            page: host.page === true, source: plugin ? "plugin" : "steam", viewport: plugin || host.viewport === true,
+            ...(!plugin && host.exclude ? { exclude: host.exclude } : {}),
+            // 3.3.15: a plugin page may be alone too (Assemble's full page).
+            ...(host.alone ? { alone: true } : {}),
+            ...(!plugin && host.below ? { below: resolveTemplate(maps, host.below, true) } : {}) });
+    }
+    // Black means starfield: every black surface above is a host. The runtime puts one canvas in each (the
+    // shared field), behind the surface's content; a host inside another host stays clear instead.
+    if (hosts.length) {
+        const all = hosts.map(host => `${ROOT} ${host.selector}`);
+        const strong = hosts.map(host => `${ROOT} ${host.strong}`);
+        // 3.3.14 (TV: stars took over the bottom of the screen): every Starfield canvas is out of the flow and inside its
+        // parent's box, whatever its parent is now. A canvas whose parent stopped matching its host (the footer without
+        // Opaque) used to sit in the flow at its drawn size, the footer grew around it and pushed its hints off screen.
+        // The host rules below are more specific and place a live host's canvas as before.
+        parts.push(`/* starfield-base */${ROOT} canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ position: "absolute", left: "0", top: "0", width: "100%", height: "100%",
+            "z-index": "-1", "pointer-events": "none", margin: "0", padding: "0", border: "0" })}}`);
+        parts.push(`/* starfield-hosts */${all.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}]`).join(",")}{${imp({ isolation: "isolate" })}}` +
+            `${all.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]`).join(",")}{${imp({ position: "absolute", left: "0", right: "auto", bottom: "auto", width: "100%",
+                // The canvas follows the surface's scroll position and, for full-height surfaces, reaches the screen's edges.
+                top: "calc(var(--core-ui-scroll, 0px) - var(--core-ui-extend-top, 0px))",
+                height: "calc(100% + var(--core-ui-extend-top, 0px) + var(--core-ui-extend-bottom, 0px))",
+                "z-index": "-1", "pointer-events": "none", margin: "0", padding: "0", border: "0", "border-radius": "inherit", "background-color": C.black })}}` +
+            // A page host's canvas covers only what is on screen (--core-ui-page-height, 0 until measured), never more than
+            // its host (max-height 100% of the host, its containing block): 3.3.8, no viewport-tall fallback.
+            `${hosts.filter(host => host.page).map(host => `${ROOT} ${host.selector}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]`).join(",") || `${ROOT} [data-core-ui-none]`}{${imp({ height: "var(--core-ui-page-height, 0px)", "max-height": "100%" })}}` +
+            // 3.3.8: a canvas whose surface is not on screen (or that belongs to no live surface) is never drawn.
+            `${ROOT} canvas[${CORE_UI_STARS_ATTRIBUTE}]:not([${CORE_UI_LIVE_ATTRIBUTE}]){${imp({ display: "none" })}}` +
+            // A host inside another host (and a panel candidate that is not the panel) stays clear: the outer surface's
+            // stars show through it. Repeats the host's class so it out-ranks the host's own black rule.
+            `${strong.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}="nested"]`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
+            qamOverlayCss(hosts));
+    }
+    if (applied.length)
+        parts.push(collectionTileCss());
+    // 3.3.14 (item 12): Steam's controller / battery indicator in the top bar, while Core's avatar pip knows the level.
+    const battery = applied.length ? headerBatteryCss(maps) : undefined;
+    if (battery) {
+        parts.push(battery.css);
+        applied.push("header-battery");
+    }
+    const network = applied.length ? headerNetworkCss(maps) : undefined;
+    if (network) {
+        parts.push(network.css);
+        applied.push("header-network");
+    }
+    const clock = plainSelector(maps.header, "Clock");
+    if (clock)
+        parts.push(orbCss());
+    const dom = {
+        header: plainSelector(maps.header, "Header"), footer: plainSelector(maps.footer, "BasicFooter"),
+        menu: plainSelector(maps.mainmenu, "Menu"), menuItem: plainSelector(maps.mainmenu, "Item"), qamTab: plainSelector(maps.quickaccess, "Tab"),
+        tab: plainSelector(maps.tabbedpage, "Tab"), tabTitle: plainSelector(maps.tabbedpage, "TabTitle"), tabSelected: plainSelector(maps.tabbedpage, "Selected"),
+        library: plainSelector(maps.library, "GamepadLibrary"), tabbedPage: plainSelector(maps.tabbedpage, "GamepadTabbedPage"),
+        playSection: plainSelector(maps.appdetails, "PlaySection"), appContainer: plainSelector(maps.appdetails, "AppDetailsContainer"), tabRow: plainSelector(maps.tabbedpage, "TabRow"),
+        contextMenu: plainSelector(maps.contextmenu, "contextMenuContents"),
+        qamPlaceholder: plainSelector(maps.quickaccess, "ViewPlaceholder") ?? plainSelector(maps.quickaccess, "Container"),
+        qamTitle: plainSelector(maps.quickaccess, "Title"),
+        toast: plainSelector(maps.toasttemplates, "ShortTemplate"),
+        qamMenu: plainSelector(maps.quickaccess, "Menu"), qamRail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
+        qamTabSelected: plainSelector(maps.quickaccess, "Tab") && plainSelector(maps.quickaccess, "Selected") ? `${plainSelector(maps.quickaccess, "Tab")}${plainSelector(maps.quickaccess, "Selected")}` : undefined,
+        gameHeader: plainSelector(maps.appheader, "TopCapsule"), gameHeaderImage: plainSelector(maps.appheader, "ImgSrc"),
+        settingsPage: settingsPageSelector(maps), field: plainSelector(maps.gamepaddialog, "Field"), capsule: plainSelector(maps.portrait, "LibraryItemBox"),
+        downloads: { page: plainSelector(maps.downloads, "DownloadsPage"), top: plainSelector(maps.downloads, "TopSection"), section: plainSelector(maps.downloads, "Section"),
+            item: plainSelector(maps.downloads, "SectionItem"), name: plainSelector(maps.downloads, "Name"), status: plainSelector(maps.downloads, "SectionItemStatus") },
+        panelWrappers: [plainSelector(maps.quickaccess, "Menu"), plainSelector(maps.quickaccess, "Container"), plainSelector(maps.quickaccess, "QuickAccessMenu"),
+            plainSelector(maps.mainmenu, "Menu"), plainSelector(maps.mainmenu, "Container"), plainSelector(maps.mainmenu, "MainMenuEmbedded")].filter(Boolean).join(",") || undefined,
+    };
+    const css = parts.join("\n");
+    return { css, applied, skipped, hosts, clock, dom, maps, ruleTargets: ruleTargetsFromCss(css) };
+}
+const STATE = /^(\.gpfocus|\.gpfocuswithin|:hover|:focus|:focus-visible|:focus-within)$/;
+// Splits a selector list on its top-level commas (not those inside :is(), :not() or :has()).
+function splitTopLevel(list) {
+    const out = [];
+    let depth = 0, current = "";
+    for (const ch of list) {
+        if (ch === "(")
+            depth++;
+        else if (ch === ")")
+            depth = Math.max(0, depth - 1);
+        if (ch === "," && depth === 0) {
+            out.push(current);
+            current = "";
+        }
+        else
+            current += ch;
+    }
+    if (current.trim())
+        out.push(current);
+    return out;
+}
+// Per rule (the `/* id */` that starts each part of the stylesheet), one selector list Element.matches can test:
+// pseudo-elements and the state pseudo-classes dropped, @media / @keyframes skipped. For the snapshot only.
+function ruleTargetsFromCss(css) {
+    const out = {};
+    for (const part of String(css).split("\n")) {
+        const head = /^\/\* ([\w-]+) \*\//.exec(part);
+        if (!head)
+            continue;
+        const found = new Set();
+        let depth = 0, selector = "";
+        const body = part.slice(head[0].length);
+        for (let i = 0; i < body.length; i++) {
+            const ch = body[i];
+            if (ch === "{") {
+                if (depth === 0 && !selector.trim().startsWith("@")) {
+                    for (const one of splitTopLevel(selector)) {
+                        const clean = one.replace(/::?(before|after|placeholder|-webkit-[\w-]+)/g, "")
+                            .replace(/:is\(([^()]*)\)/g, (all, inner) => inner.split(",").every(part => STATE.test(part.trim())) ? "" : all)
+                            .replace(/:(hover|focus|focus-visible|focus-within)(?![\w-])/g, "").trim();
+                        if (clean && !clean.startsWith("@"))
+                            found.add(clean);
+                    }
+                }
+                depth++;
+                selector = "";
+            }
+            else if (ch === "}") {
+                depth = Math.max(0, depth - 1);
+                selector = "";
+            }
+            else if (depth === 0)
+                selector += ch;
+        }
+        if (found.size)
+            out[head[1]] = [...found].join(",");
+    }
+    return out;
+}
+// 3.3.12: Settings' page (where Steam's updater rows are looked for): every content layer the settings map names.
+function settingsPageSelector(maps) {
+    const list = ["PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent", "ResponsiveActivePage", "PagedSettingsDialog"]
+        .map(key => plainSelector(maps.settings, key)).filter((value) => !!value);
+    return list.length ? list.join(",") : undefined;
+}
+// The same class without the specificity repeat, for querySelector.
+function plainSelector(map, key) {
+    if (!has(map, key))
+        return undefined;
+    const alternatives = classAlternatives(map[key]);
+    if (!alternatives)
+        return undefined;
+    const one = (names) => "." + names.join(".");
+    return alternatives.length === 1 ? one(alternatives[0]) : `:is(${alternatives.map(one).join(",")})`;
+}
+// 3.3.11 (TV: the Steam menu, Settings and Downloads stayed Steam's although every rule was emitted): Steam ships some
+// class modules twice, with the same keys and different hashed classes, and either copy may be the one a window draws
+// (the Steam menu's MainMenu_uid2 window drew the copy that was not picked). Every module that fits a signature as well
+// as the best one is merged: each key holds every copy's class, and each rule targets them all.
+function mergeMaps(maps) {
+    const out = {};
+    for (const map of maps) {
+        for (const key of attempt(() => Object.keys(map)) ?? []) {
+            const value = map[key];
+            if (typeof value !== "string" || !value)
+                continue;
+            const parts = out[key] ? out[key].split(ALTERNATIVES) : [];
+            if (!parts.includes(value))
+                out[key] = [...parts, value].join(ALTERNATIVES);
+        }
+    }
+    return out;
+}
+
+// Eternal Core 3.4.0 (UI Tour findings, 3 December; docs/eternal/CORE-UI.md, "3.4.0: the UI Tour findings"): nothing
+// in Core is ever blank, art is never shown blown up, and a tab row always fits between its L1 and R1 keys. The pure
+// decisions behind those rules; the glue is coreHomeScreen.tsx and coreHome.tsx (tiles, Home's hero), coreUi.ts (the
+// game page's hero, the tab rows, Downloads) and coreUiStyles.ts (the sheet).
+//
+// Self-contained (no imports): tests load it alone.
+// ---- A tile with no art at all (TV: "Nuvio HTPC", a non-Steam shortcut Steam never fetches art for) ----
+// The name tile: gunmetal, the game's name in Core's type, Core's ring mark faintly behind it.
+const NAME_TILE_CLASS = "core-name-tile";
+const NAME_TILE = { markOpacity: 0.08, markShare: 0.62, fontPx: 15, lineClamp: 4 };
+function tileShowsName(layers) {
+    return layers.kind === "fallback" && !layers.hero && !layers.logo;
+}
+// The name tile's rules under `scope` (a class selector of the tile). `mark` is Core's ring mark as a data: URL.
+function nameTileCss(scope, mark) {
+    const t = `${scope} .${NAME_TILE_CLASS}`;
+    return `${t}{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:12px;box-sizing:border-box;background:#1A1D21;overflow:hidden}` +
+        `${t}::before{content:"";position:absolute;left:50%;top:42%;width:${Math.round(NAME_TILE.markShare * 100)}%;aspect-ratio:1;translate:-50% -50%;background:url("${mark}") center/contain no-repeat;opacity:${NAME_TILE.markOpacity};pointer-events:none}` +
+        `${t} span{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${NAME_TILE.lineClamp};overflow:hidden;font-size:${NAME_TILE.fontPx}px;font-weight:700;line-height:1.25;color:#C9D1D9;text-align:left;overflow-wrap:anywhere;padding:0;background:transparent;text-shadow:none}`;
+}
+// ---- A game page with no hero art ----
+// On Steam's game header (appheader.TopCapsule): "cover" (the game's cover, blurred and dimmed, stands in) or "stars"
+// (no art at all: black with the Starfield; Steam's own title stays where it places a hero logo).
+const HERO_FALLBACK_ATTRIBUTE = "data-core-hero";
+const HERO_COVER_VAR = "--core-hero-cover";
+// Whether Steam's header shows any art: an image with a box that has loaded (a broken or missing image has no natural
+// size). Images still loading count as art (decided again on the next pass).
+function heroHasArt(images) {
+    return images.some(image => image.width > 0 && image.height > 0 && (!image.complete || image.naturalWidth > 0));
+}
+function heroFallback(hasArt, covers) {
+    if (hasArt)
+        return undefined;
+    if (covers.loaded)
+        return "cover";
+    return covers.tried >= covers.total ? "stars" : "pending";
+}
+// ---- Art far below the screen's size (TV: Home > Consoles, a 1280 px hero across a 3840 px screen) ----
+// Softened (blurred and dimmed, as a backdrop) instead of shown sharp when the art has fewer than 1 / minScale of the
+// screen's pixels across: on the 4K TV, art under 1600 px wide (Steam's 1920 px heroes and its 3840 px ones stay sharp).
+// Measured across, not by object-fit's cover scale: a wide hero is always scaled up to fill a 16:9 screen's height, by
+// design, and that crop is not what looks pixelated.
+const ART_SOFT = { minScale: 2.4, blurPx: 18, brightness: 0.55, scale: 1.06 };
+// box: the element's CSS size; dpr: device pixels per CSS pixel. How many times the art is stretched across.
+function artScale(natural, box, dpr = 1) {
+    const nw = Number(natural.width), nh = Number(natural.height), bw = Number(box.width) * (Number(dpr) > 0 ? Number(dpr) : 1);
+    if (!(nw > 0 && nh > 0 && bw > 0))
+        return 1;
+    return bw / nw;
+}
+function artNeedsSoftening(natural, box, dpr = 1) {
+    return artScale(natural, box, dpr) >= ART_SOFT.minScale;
+}
+const ART_SOFT_FILTER = `blur(${ART_SOFT.blurPx}px) brightness(${ART_SOFT.brightness})`;
+const TAB_CLIPPED_ATTRIBUTE = "data-core-tab-clipped";
+// The tab row's scroller keeps this much room beside the selected tab when it scrolls it into view.
+const TAB_REVEAL_PAD_PX = 24;
+// The scroll position that shows `tab` whole inside `view` (both in the same coordinates, the scroller's box), moving as
+// little as possible; the same position when it already shows.
+function revealScrollLeft(scrollLeft, view, tab, pad = TAB_REVEAL_PAD_PX, max = Infinity) {
+    const width = view.right - view.left;
+    let next = scrollLeft;
+    if (tab.right - tab.left + 2 * pad > width)
+        next = scrollLeft + (tab.left - view.left) - Math.max(0, (width - (tab.right - tab.left)) / 2);
+    else if (tab.left < view.left + pad)
+        next = scrollLeft - (view.left + pad - tab.left);
+    else if (tab.right > view.right - pad)
+        next = scrollLeft + (tab.right - (view.right - pad));
+    return Math.round(Math.min(Math.max(0, next), Math.max(0, max)));
+}
+// Which tabs are cut by the scroller's edges (never drawn half: hidden until scrolled fully into view). 1 px of
+// tolerance for sub-pixel layout.
+function clippedTabs(view, tabs) {
+    const out = [];
+    tabs.forEach((tab, index) => {
+        const inside = tab.right > view.left + 1 && tab.left < view.right - 1;
+        const whole = tab.left >= view.left - 1 && tab.right <= view.right + 1;
+        if (inside && !whole)
+            out.push(index);
+    });
+    return out;
+}
+
 // Eternal Core: the Club tab's shared state. The backend (quick_settings/club_feed.py) owns fetching, caching and
 // politeness; this only asks it for the cached feed (cheap), or for a refresh when the user presses Refresh.
 let state$1 = { settings: null, feed: null, loading: false, failed: false };
@@ -20473,6 +22853,7 @@ const homeScreenCss = `
 @keyframes core-hero-in{from{opacity:0}to{opacity:1}}
 .core-screen-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .core-screen-hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.core-screen-hero img.core-art-soft{filter:${ART_SOFT_FILTER};transform:scale(${ART_SOFT.scale})}
 .core-screen-fade{position:absolute;left:0;right:0;top:0;height:100vh;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1}
@@ -20503,6 +22884,7 @@ const homeScreenCss = `
 .core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:0 -${R.liftPx}px}
 .core-two .core-tile img{object-fit:cover;object-position:center}
 .core-two .core-two-empty{font-size:16px;color:#9AA4AE}
+${nameTileCss(".core-tile", CORE_RING_MARK)}
 @media (prefers-reduced-motion: reduce){.core-tile{transition:none}.core-screen-layer.core-fade-in{animation:none}}
 `;
 // L1 HOME CONSOLES R1, top left. Not focusable: the bumpers switch pages.
@@ -20510,21 +22892,42 @@ function PageTabs({ page, locale }) {
     const text = coreHomeCopy(locale);
     return SP_JSX.jsxs("div", { className: "core-pages", "aria-hidden": "true", children: [SP_JSX.jsx("span", { className: "core-key", children: "L1" }), SP_JSX.jsx("span", { className: `core-page${page === "home" ? " active" : ""}`, children: text.home }), SP_JSX.jsx("span", { className: `core-page${page === "consoles" ? " active" : ""}`, children: text.consoles }), SP_JSX.jsx("span", { className: "core-key", children: "R1" })] });
 }
-// One image from a list of sources, the next on each failure; nothing when all fail.
-function Art({ sources, className }) {
+// One image from a list of sources, the next on each failure; nothing when all fail. `soften` (Home's full-screen art,
+// 3.4.0 TV: Home > Consoles stretched a small hero across the 4K screen): art that filling its box would scale up
+// ART_SOFT.minScale times or more is blurred and dimmed (coreEmptyStates.ts) instead of shown sharp and pixelated.
+function Art({ sources, className, soften }) {
     const [failed, setFailed] = _global_SP_REACT.useState(0);
-    _global_SP_REACT.useEffect(() => setFailed(0), [sources.join("|")]);
+    const [soft, setSoft] = _global_SP_REACT.useState(false);
+    _global_SP_REACT.useEffect(() => { setFailed(0); setSoft(false); }, [sources.join("|")]);
     const src = sources[failed];
-    return src ? SP_JSX.jsx("img", { className: className, alt: "", src: src, onError: () => setFailed(n => n + 1) }, src) : null;
+    const loaded = (event) => {
+        if (!soften)
+            return;
+        try {
+            const image = event.currentTarget, view = image.ownerDocument?.defaultView;
+            const rect = image.getBoundingClientRect();
+            setSoft(artNeedsSoftening({ width: image.naturalWidth, height: image.naturalHeight }, { width: rect.width}, Number(view?.devicePixelRatio) || 1));
+        }
+        catch {
+            setSoft(false);
+        }
+    };
+    const classes = [className, soft ? "core-art-soft" : ""].filter(Boolean).join(" ") || undefined;
+    return src ? SP_JSX.jsx("img", { className: classes, alt: "", src: src, onLoad: loaded, onError: () => { setSoft(false); setFailed(n => n + 1); } }, src) : null;
 }
 function GameTile({ appid, autoFocus, onFocus }) {
     const art = _global_SP_REACT.useMemo(() => favoriteArt(appid, steamWindow$2().appStore), [appid]);
     const [failed, setFailed] = _global_SP_REACT.useState({ portrait: 0, hero: 0, logo: 0 });
     const layers = favoriteLayers(art, failed);
     const fail = (kind) => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
+    // The name is drawn only in place of art, never beside it (the name tile, 3.4.0).
+    const fallbackName = tileShowsName(layers) ? appName(appid) : "";
     return SP_JSX.jsx(Focusable$i, { className: "core-tile", focusable: true, noFocusRing: true, "aria-label": appName(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait") }, layers.src)
-            : SP_JSX.jsxs(SP_JSX.Fragment, { children: [layers.hero && SP_JSX.jsx("img", { alt: "", src: layers.hero, onError: fail("hero") }, layers.hero), layers.logo && SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: layers.logo, onError: fail("logo") }, layers.logo)] }) });
+            : tileShowsName(layers)
+                // 3.4.0 (TV: Nuvio HTPC, a shortcut with no art at all, was a bare grey box): Core's name tile.
+                ? SP_JSX.jsx("div", { className: NAME_TILE_CLASS, children: SP_JSX.jsx("span", { children: fallbackName }) })
+                : SP_JSX.jsxs(SP_JSX.Fragment, { children: [layers.hero && SP_JSX.jsx("img", { alt: "", src: layers.hero, onError: fail("hero") }, layers.hero), layers.logo && SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: layers.logo, onError: fail("logo") }, layers.logo)] }) });
 }
 // A console's tile: its ColorGrade hero with its logo; without the hero, gunmetal with the logo, else the console's
 // icon (the user's Library icon set or Core's own drawing), else its name. Never an empty box. A club pick held by this
@@ -20572,7 +22975,7 @@ function Hero({ sources }) {
         return () => window.clearTimeout(timer);
     }, [key]);
     const top = layers[layers.length - 1];
-    return SP_JSX.jsxs("div", { className: "core-screen-hero", children: [!top?.sources.length ? SP_JSX.jsx(CoreStars, {}) : null, layers.filter(layer => layer.sources.length).map((layer, i, all) => SP_JSX.jsx("div", { className: `core-screen-layer${i === all.length - 1 && layers.length > 1 ? " core-fade-in" : ""}`, children: SP_JSX.jsx(Art, { sources: layer.sources }) }, layer.id))] });
+    return SP_JSX.jsxs("div", { className: "core-screen-hero", children: [!top?.sources.length ? SP_JSX.jsx(CoreStars, {}) : null, layers.filter(layer => layer.sources.length).map((layer, i, all) => SP_JSX.jsx("div", { className: `core-screen-layer${i === all.length - 1 && layers.length > 1 ? " core-fade-in" : ""}`, children: SP_JSX.jsx(Art, { sources: layer.sources, soften: true }) }, layer.id))] });
 }
 // Loads images ahead (the art of the neighbouring tiles); the browser keeps them for the crossfade.
 function preload(urls) {
@@ -21129,6 +23532,7 @@ const css$5 = `
 .core-home .core-home-empty{font-size:15px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
 .core-home .core-home-prompt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #C9D1D9;border-radius:50%;font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){.core-home .core-home-tile,.core-home .core-favorite{transition:none}.core-home .core-home-tile.gpfocus{translate:none}}
+${nameTileCss(".core-home .core-favorite", CORE_RING_MARK)}
 `;
 const steamWindow$1 = () => window;
 // 3.3.9: the first Home render after the update opens Favorites (the new default) once, whatever tab Steam remembers.
@@ -21164,7 +23568,10 @@ function FavoriteTile({ app }) {
     catch { /* Stay on Home. */ } };
     return SP_JSX.jsx(Focusable$g, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait") }, layers.src)
-            : SP_JSX.jsxs(SP_JSX.Fragment, { children: [layers.hero && SP_JSX.jsx("img", { className: "core-favorite-hero", alt: "", loading: "lazy", src: layers.hero, onError: fail("hero") }, layers.hero), layers.logo ? SP_JSX.jsx("img", { className: "core-favorite-logo", alt: "", loading: "lazy", src: layers.logo, onError: fail("logo") }, layers.logo) : SP_JSX.jsx("span", { children: app.name })] }) });
+            : tileShowsName(layers)
+                // 3.4.0: no art at all (a shortcut Steam never fetched art for): Core's name tile, never a bare box.
+                ? SP_JSX.jsx("div", { className: NAME_TILE_CLASS, children: SP_JSX.jsx("span", { children: app.name }) })
+                : SP_JSX.jsxs(SP_JSX.Fragment, { children: [layers.hero && SP_JSX.jsx("img", { className: "core-favorite-hero", alt: "", loading: "lazy", src: layers.hero, onError: fail("hero") }, layers.hero), layers.logo ? SP_JSX.jsx("img", { className: "core-favorite-logo", alt: "", loading: "lazy", src: layers.logo, onError: fail("logo") }, layers.logo) : SP_JSX.jsx("span", { children: app.name })] }) });
 }
 function Favorites({ locale }) {
     const text = coreHomeCopy(locale);
@@ -54343,2126 +56750,6 @@ function coreUiPackCopy(locale) {
     return packCopy[language] ?? packCopy.en;
 }
 
-// Eternal Core: Core UI (docs/eternal/CORE-UI.md). Builds the one stylesheet Core's plugin injects: phase 1 (the
-// global chrome, the Steam menu, Quick Access, context menus) and phase 2 (Home, the Library's tab bar, grid and
-// collection tiles).
-//
-// Steam's class names are hashed and change between builds, so no hashed name is written here. Every
-// selector comes from one of Steam's class maps (readable key -> hashed class string), found through
-// steamModules.ts: the classic class-map search on Decky 3, then the ES-module client's variables and module
-// scopes (findVar / findModuleScopeByVar) on Decky 4. A rule whose map or key is missing on the running
-// client is left out (and reported, so the runtime can log it once); the rest still apply.
-//
-// Every selector starts with html[data-core-ui] (set only while the "Core UI" setting is on) and repeats its
-// target class, and every declaration is !important: Core UI wins over a CSS Loader theme on the areas it
-// styles (see CORE-UI.md, "CSS Loader").
-//
-// Some rules key on attributes the runtime sets after looking at the live page (coreUi.ts, coreUiDom.ts,
-// coreLibraryIcons.ts): which Quick Access element is the real panel, which large layers inside it are opaque,
-// whether the top bar sits over art, which Library tab or collection tile is which console family.
-//
-// Pure on purpose (one import, steamModules.ts, itself pure): tests run it against fake Decky 3 and Decky 4
-// libraries.
-const CORE_UI_ATTRIBUTE = "data-core-ui";
-const CORE_UI_STYLE_ID = "core-ui-style";
-const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";
-const CORE_UI_HOST_ATTRIBUTE = "data-core-ui-host";
-// 3.3.8: set by the runtime on a Starfield canvas only while its surface is on screen; without it the canvas is hidden.
-const CORE_UI_LIVE_ATTRIBUTE = "data-core-ui-live";
-// Set by the runtime on large opaque layers inside a black panel (they would hide the stars).
-const CORE_UI_CLEAR_ATTRIBUTE = "data-core-ui-clear";
-// Set by the runtime on the top bar and the button-hint bar: "black" when Steam paints them over a plain page,
-// "clear" over game art.
-const CORE_UI_CHROME_ATTRIBUTE = "data-core-ui-chrome";
-// 3.3.10: set by the runtime on the top bar while the page under it has scrolled past its first screen ("hidden").
-const CORE_UI_HEADER_ATTRIBUTE = "data-core-ui-header";
-// Library decoration (coreLibraryIcons.ts): the tab or tile's family and key; the icon arrives as --core-icon.
-const CORE_UI_TAB_ATTRIBUTE = "data-core-tab";
-const CORE_UI_TILE_ATTRIBUTE = "data-core-collection";
-const CORE_UI_TONE_ATTRIBUTE = "data-core-tone";
-const CORE_UI_ICON_ATTRIBUTE = "data-core-icon";
-const ROOT = `html[${CORE_UI_ATTRIBUTE}]`;
-// The corner rule (CORE-UI.md, "Corners"): square (0) for the full-height side panels, the top bar, the footer and
-// every focus or selection highlight; one token for floating things only (context menus, submenus, dialogs, modals,
-// toasts, cards). Capsules and art keep Steam's own radius.
-const CORE_RADIUS_FLOAT_VAR = "--core-radius-float";
-const CORE_RADIUS_FLOAT = "10px";
-const FLOAT = `var(${CORE_RADIUS_FLOAT_VAR}, ${CORE_RADIUS_FLOAT})`;
-const SQUARE = "0";
-// Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
-const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#C9D1D9", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#D7263D", crimsonText: "#EA5A68" };
-// Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
-// VR and Completed are steel with no tone.
-const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
-// Core's ring mark (assets/playhub-logo-decky.svg): the only logo on the Steam menu, top left, in its own space.
-const CORE_RING_MARK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 450"><g transform="translate(225,225) scale(3.24812)"><circle r="62" fill="none" stroke="#3A3F46" stroke-width="9"/><circle r="62" fill="none" stroke="#D7263D" stroke-width="9" stroke-linecap="round" transform="rotate(180)" stroke-dasharray="389.6" stroke-dashoffset="194.8"/><g stroke="#C9D1D9" stroke-width="5" stroke-linecap="round"><line x1="0" y1="-48" x2="0" y2="-38"/><line x1="0" y1="38" x2="0" y2="48"/><line x1="-48" y1="0" x2="-38" y2="0"/><line x1="38" y1="0" x2="48" y2="0"/><line x1="-33.9" y1="-33.9" x2="-26.9" y2="-26.9"/><line x1="26.9" y1="26.9" x2="33.9" y2="33.9"/><line x1="33.9" y1="-33.9" x2="26.9" y2="-26.9"/><line x1="-26.9" y1="26.9" x2="-33.9" y2="33.9"/></g><circle r="22" fill="#C9D1D9"/><circle r="9" fill="#D7263D"/></g></svg>';
-const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
-// The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
-const CORE_MENU_LOGO_BAND = 80;
-const CORE_MENU_LOGO_SIZE = 44;
-// Keys only the Steam menu's own module has (webpack 56461 on the November 2026 client, read live; "Runnning" is
-// Steam's spelling).
-const MAIN_MENU_UNIQUE = ["mainMenuCloseDurationMS", "MainMenuEmbedded", "RunnningAppSeparator", "RunningAppIcon", "CurrentUserAvatar"];
-const CORE_UI_MAP_SIGNATURES = {
-    // The Steam menu and its in-game variant (AppRunningControls, NavigationColumn, AppColumn...) are one module
-    // (3.3.11 snapshot: one module carries mainMenuCloseDurationMS and AppRunningControls together). It needs one of the
-    // menu's own keys; Steam ships it twice (3.3.11: identical key lists), and the copies are merged (mergeMaps).
-    mainmenu: { all: ["Menu", "ItemIcon", "ItemLabel"], any: [MAIN_MENU_UNIQUE], prefer: MAIN_MENU_UNIQUE },
-    // @decky/ui's quickAccessMenuClasses (webpack 34544 on the November 2026 client: no TabContentColumn any more).
-    quickaccess: { all: ["TabGroupPanel", "Tab", "Title"],
-        any: [["Tabs", "TabsWithFooter", "BottomTabs", "TabList"], ["TabContentColumn", "AllTabContents", "ContentTransition"], ["QuickAccessMenu", "Menu", "Container"]],
-        prefer: ["QuickAccessMenu", "QuickAccessMenuEmbedded", "AllTabContents", "TabGroupPanel"] },
-    controls: { all: ["PanelSection"], any: [["PanelSectionTitle", "PanelSectionRow"]], none: ["TabGroupPanel", "QuickAccessMenu"] },
-    footer: { all: ["BasicFooter"], any: [["QuickAccessFooter", "Opaque"]], prefer: ["QuickAccessFooter", "Opaque"] },
-    header: { all: ["Header"], any: [["HeaderDownloadContainer", "HeaderOpaque"]], prefer: ["HeaderOpaque", "Clock"] },
-    dropdown: { all: ["DropDownControlButton"], none: ["GamepadDialogContent"] },
-    // Big Picture's context menus (gamepadcontextmenu_*), not the desktop client's (no BasicContextMenuHeader).
-    contextmenu: { all: ["contextMenuContents", "contextMenuItem", "BasicContextMenuHeader"], any: [["Focused", "active"]] },
-    // Phase 2 (readable names from the retired Core CSS Loader theme and @decky/ui's static class maps).
-    gamepadui: { all: ["BasicHome"], any: [["MainNavMenuAnchor", "OpaqueBackground"]] },
-    tabbedpage: { all: ["TabRow", "Tab", "TabTitle"], any: [["TabHeaderRowWrapper", "GamepadTabbedPage"]] },
-    library: { all: ["GamepadLibrary"] },
-    appgrid: { all: ["AppGridSectionLabel"], any: [["LibraryImageBackgroundGlow", "AppGrid", "LibraryAppGrid"]] },
-    portrait: { all: ["LibraryItemBox"], none: ["TabRow"] },
-    recentgames: { all: ["RecentGamesContainer"], any: [["RecentGamesBackgroundContainer", "RecentGamesBackgroundImages"]] },
-    carousel: { all: ["CarouselCapsuleBackgroundGlow"] },
-    home: { all: ["TabbedContent"], none: ["TabRow", "Tab", "BasicHome"] },
-    // 3.3.4: Steam's dialog fields (@decky/ui's gamepadDialogClasses): the rows ButtonItem draws, Decky's plugin list too.
-    // Webpack 2053 on the November 2026 client: no FieldChildren (FieldChildrenInner / FieldChildrenWithIcon instead).
-    gamepaddialog: { all: ["Field", "FieldLabel"],
-        any: [["FieldChildren", "FieldChildrenInner", "FieldChildrenWithIcon"], ["FieldDescription", "FieldLeftColumn", "FieldRightColumn"]],
-        prefer: ["FieldChildrenInner", "FieldLeftColumn", "On", "ToggleRail"] },
-    // 3.3.9, from the coordinator's live read (steam-class-signatures-2026-11-27; tests/fixtures/steam-class-maps.json).
-    // The game page: Steam's header (sharedappdetailsheader), the page root and play bar (basicappdetailssectionstyler),
-    // its sections (appdetailssection) and the play section's cloud status (appdetailsplaysection; key names from Clean
-    // Gameview's readable class names, not yet read live: CORE-UI.md says how to confirm them from the snapshot).
-    appheader: { all: ["TopCapsule", "HeaderBackgroundImage", "ImgSrc"], any: [["TopGradient", "BoxSizer"], ["FullscreenEnterStart", "FullscreenEnterDone"]] },
-    appdetails: { all: ["AppDetailsContainer", "PlaySection"], any: [["AppActionButton", "ActionRow", "AppButtons"], ["AppDetailsRoot", "AppDetailsContent", "AppDetailSectionList"]] },
-    appsection: { all: ["AppDetailsSection", "AppDetailsSectionContainer"], any: [["RightColumnSection", "AppDetailsSectionHasLabel", "Body"]] },
-    playsection: { all: ["CloudStatusLabel"], any: [["CloudSyncProblem", "CloudSyncProblemIcon"]] },
-    // 3.3.11 (the keys @decky/ui's appDetailsClasses and appActionButtonClasses find these modules by): the page's
-    // outer view (AppDetailsOverviewPanel, InnerContainer, Glassy: Steam's tinted panel, the light blue under the
-    // description and behind screen two) and the Play / Install button (green PlayButton, its container).
-    appview: { all: ["HeaderLoaded", "InnerContainer"], any: [["AppDetailsOverviewPanel", "ScrollContainer", "Glassy", "ShowPlayBar"]] },
-    actionbutton: { all: ["PlayButtonContainer", "PlayButton"], any: [["Green", "ButtonText", "ShowStreaming", "ButtonChild"]] },
-    // 3.3.12 (second pass): the notification templates module, by the keys Decky Loader's own toasts read from it
-    // (decky-loader frontend/src/components/Toast.tsx: findClassModule(m => m.ShortTemplate), then StandardTemplate,
-    // StandardTemplateContainer, Header, Title, Body, Timestamp, NewIndicator...). Not yet read live: TV check.
-    focusring: { all: ["FocusRing"], none: ["Menu", "TabRow", "Field"] },
-    toasttemplates: { all: ["ShortTemplate"], any: [["StandardTemplate", "StandardTemplateContainer"], ["Title", "Body", "Header"]],
-        prefer: ["StandardTemplateContainer", "StandardNotificationDescription", "NewIndicator"] },
-    // Settings (the paged settings dialog; an older module has the keys without the PagedSettingsDialog_ prefix).
-    // 3.3.10: Settings stayed Steam's: the signature also matches an older module (PageListColumn / PageListItem without
-    // the prefix) that is not the one on screen; the prefixed module is preferred.
-    settings: { all: [], any: [["PagedSettingsDialog_PageListColumn", "PageListColumn"], ["PagedSettingsDialog_PageListItem", "PageListItem"],
-            ["PageListItem_Title", "PagedSettingsDialog_PageList", "PageList"]],
-        prefer: ["PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PagedSettingsDialog_PageListItem", "PagedSettingsDialog_PageContent", "PagedSettingDialog_ContentColumn"] },
-    // Settings' text (the coordinator's live read): sub-headers, body and description text, links.
-    settingstext: { all: ["SettingsDialogSubHeader"], any: [["SettingsDialogBodyText", "SettingsDialogDescriptionText", "SettingsDialogButton"]] },
-    // The small toggle map (Toggle, ToggleRail, ToggleSwitch, ToggleRow); gamepaddialog carries its own copy plus On.
-    toggle: { all: ["Toggle", "ToggleRail", "ToggleSwitch"], any: [["ToggleRow"]], none: ["Field"] },
-    downloads: { all: ["DownloadsPage", "SectionItem"], any: [["SectionTitle", "ItemLists"], ["ProgressBar", "SectionItemStatus"]] },
-    downloadbar: { all: ["BottomBar", "DownloadStatus"], any: [["DetailedDownloadProgress", "ProgressBarWrapper"]] },
-    overlay: { all: ["OverlayPopup", "ControllerConfiguratorWrapper"], any: [["BackToGame", "ExitGameBtn", "Toolbar"]] },
-    configurator: { all: ["ControllerConfiguratorMain", "ControllerConfiguratorGamepadPage"], any: [["TopSectionHeader", "ConfigurationName", "MainOptionsButton"]] },
-    configsummary: { all: ["ControllerConfiguratorSummary", "ControllerLayout"], any: [["ControlsListSection", "StandardControl"]] },
-    searchbar: { all: ["SearchBox", "SearchFieldBackground"], any: [["SearchIconLeft", "SearchIconRight"], ["ShowingSearch", "SearchAndTitleContainer"]] },
-    searchresults: { all: ["GamepadSearch", "ResultsRow"], any: [["ResultTemplate", "ResultsGridWrapper"]] },
-    suggestions: { all: ["Suggestions", "Suggestion"] },
-    keyboard: { all: ["Keyboard", "KeyboardKey", "KeyboardRow"], any: [["KeyboardSpacebar", "KeyboardEnter", "KeyboardBackspace"]] },
-};
-function matchesSignature(map, signature) {
-    return signature.all.every(key => has(map, key)) && (signature.any ?? []).every(group => group.some(key => has(map, key)))
-        && !(signature.none ?? []).some(key => has(map, key));
-}
-const CORE_UI_MAP_FILTERS = Object.fromEntries(Object.keys(CORE_UI_MAP_SIGNATURES).map(name => [name, (map) => matchesSignature(map, CORE_UI_MAP_SIGNATURES[name])]));
-function has(map, key) {
-    try {
-        return !!map && typeof map === "object" && typeof map[key] === "string" && map[key].length > 0;
-    }
-    catch {
-        return false;
-    }
-}
-function attempt(run) {
-    try {
-        return run();
-    }
-    catch {
-        return undefined;
-    }
-}
-// One class map: the class-map search (Decky 3's findClassModule / classMap, then findModule, which on Decky 4
-// walks module scopes and variables), then Decky 4's findVar and findModuleScopeByVar directly.
-function findCoreUiMapRoute(ui, filter) {
-    const accept = (value) => (value && typeof value === "object" && attempt(() => filter(value)) === true ? value : undefined);
-    const classic = accept(attempt(() => findClassModule(ui, filter)));
-    if (classic)
-        return { map: classic, route: "classic" };
-    const variable = typeof ui?.findVar === "function" ? accept(attempt(() => ui.findVar((value) => accept(value) !== undefined))) : undefined;
-    if (variable)
-        return { map: variable, route: "findVar" };
-    const scope = typeof ui?.findModuleScopeByVar === "function"
-        ? attempt(() => ui.findModuleScopeByVar((value) => accept(value) !== undefined)) : undefined;
-    if (scope && typeof scope === "object") {
-        for (const value of attempt(() => Object.values(scope)) ?? []) {
-            const hit = accept(value);
-            if (hit)
-                return { map: hit, route: "scope" };
-        }
-    }
-    return { route: "missing" };
-}
-const CORE_UI_CANDIDATE_KEYS = 120;
-function signatureKeys(signature) {
-    return [...new Set([...signature.all, ...(signature.any ?? []).flat()])];
-}
-function looksLikeClassMap(value) {
-    if (!value || typeof value !== "object" || Array.isArray(value))
-        return false;
-    const entries = attempt(() => Object.entries(value)) ?? [];
-    return entries.length > 0 && entries.length <= 600 && entries.every(([, v]) => typeof v === "string");
-}
-function scoreCandidate(map, signature) {
-    if (!looksLikeClassMap(map))
-        return undefined;
-    const wanted = signatureKeys(signature);
-    const matched = wanted.filter(key => has(map, key));
-    if (!matched.length)
-        return undefined;
-    const keys = (attempt(() => Object.keys(map)) ?? []).slice(0, CORE_UI_CANDIDATE_KEYS);
-    return { score: Math.round(matched.length / wanted.length * 100) / 100, matched, missing: wanted.filter(key => !matched.includes(key)), keys };
-}
-// One walk over every class map the loader exposes (the filter never accepts, so the search visits them all), scoring
-// each against every missing signature.
-function closestCoreUiCandidates(ui, names) {
-    const best = {};
-    if (!names.length)
-        return best;
-    const seen = new Set();
-    const visit = (value) => {
-        if (!value || typeof value !== "object" || seen.has(value))
-            return false;
-        seen.add(value);
-        for (const name of names) {
-            const found = attempt(() => scoreCandidate(value, CORE_UI_MAP_SIGNATURES[name]));
-            if (found && (!best[name] || found.score > best[name].score))
-                best[name] = found;
-        }
-        return false;
-    };
-    attempt(() => findClassModule(ui, visit));
-    if (typeof ui?.findVar === "function")
-        attempt(() => ui.findVar(visit));
-    if (typeof ui?.findModuleScopeByVar === "function")
-        attempt(() => ui.findModuleScopeByVar((value) => { visit(value); return false; }));
-    return best;
-}
-// 3.3.10: how well a matching module fits its signature: its `prefer` keys first (keys only the right module has), then
-// how many of the signature's keys it carries. Used only to choose between two modules that both match.
-function signatureFit(map, signature) {
-    const prefer = (signature.prefer ?? []).filter(key => has(map, key)).length;
-    return prefer * 1000 + signatureKeys(signature).filter(key => has(map, key)).length;
-}
-// Every distinct module that matches each signature, in one walk over every class map the loader exposes (the walk
-// never accepts, so it visits them all). Two references to equal maps count once.
-function allCoreUiMatches(ui, names) {
-    const out = {};
-    if (!names.length)
-        return out;
-    const seen = new Set();
-    const visit = (value) => {
-        if (!value || typeof value !== "object" || seen.has(value) || !looksLikeClassMap(value))
-            return false;
-        seen.add(value);
-        for (const name of names) {
-            if (attempt(() => CORE_UI_MAP_FILTERS[name](value)) !== true)
-                continue;
-            const list = out[name] ?? (out[name] = []);
-            if (!list.some(other => sameMap(other, value)) && list.length < 8)
-                list.push(value);
-        }
-        return false;
-    };
-    attempt(() => findClassModule(ui, visit));
-    if (typeof ui?.findVar === "function")
-        attempt(() => ui.findVar(visit));
-    if (typeof ui?.findModuleScopeByVar === "function")
-        attempt(() => ui.findModuleScopeByVar((value) => { visit(value); return false; }));
-    return out;
-}
-function sameMap(a, b) {
-    if (a === b)
-        return true;
-    const ka = attempt(() => Object.keys(a)) ?? [], kb = attempt(() => Object.keys(b)) ?? [];
-    return ka.length === kb.length && ka.every(key => a[key] === b[key]);
-}
-const uniqueKeys = (map, signature) => (signature.prefer ?? []).filter(key => has(map, key));
-function findCoreUiMapsDetailed(ui, options = {}) {
-    const maps = {}, routes = {};
-    const missing = [], found = [];
-    for (const name of Object.keys(CORE_UI_MAP_FILTERS)) {
-        const hit = findCoreUiMapRoute(ui, CORE_UI_MAP_FILTERS[name]);
-        routes[name] = hit.route;
-        if (hit.map) {
-            maps[name] = hit.map;
-            found.push(name);
-        }
-        else
-            missing.push(name);
-    }
-    // The first module a search answers is not always the one on screen: every found map is checked for a second
-    // module that matches the same signature, and the better fit wins.
-    const ambiguous = {};
-    if (options.ambiguity !== false) {
-        const all = allCoreUiMatches(ui, found);
-        for (const name of found) {
-            const list = all[name] ?? [];
-            if (list.length < 2)
-                continue;
-            const signature = CORE_UI_MAP_SIGNATURES[name];
-            const first = maps[name];
-            let best = first, bestFit = signatureFit(first, signature);
-            for (const map of list) {
-                const fit = signatureFit(map, signature);
-                if (fit > bestFit) {
-                    best = map;
-                    bestFit = fit;
-                }
-            }
-            // Every module as good as the best one is merged (Steam's duplicate copies); a worse fit is passed over.
-            const ties = [best, ...list.filter(map => !sameMap(map, best) && signatureFit(map, signature) === bestFit)];
-            maps[name] = ties.length > 1 ? mergeMaps(ties) : best;
-            ambiguous[name] = { matches: list.length, switched: !sameMap(best, first), chosen: uniqueKeys(best, signature),
-                passedOver: list.filter(map => !ties.some(tie => sameMap(tie, map))).map(map => uniqueKeys(map, signature)), merged: ties.length };
-        }
-    }
-    const candidates = options.candidates === false ? {} : closestCoreUiCandidates(ui, missing);
-    return { maps, routes, candidates, ambiguous };
-}
-const CLASS_NAME = /^-?[A-Za-z_][\w-]*$/;
-// 3.3.4: every target also carries an id-level boost, `:not(#core-ui-boost)` (no element has that id, so it matches
-// everything and adds an id's weight). A CSS Loader theme left on (the old Core theme was) used class selectors with
-// !important; with the boost Core UI's !important rules out-rank any of them, however many classes deep.
-const CORE_UI_BOOST = ":not(#core-ui-boost)";
-// ".hashed.hashed:not(#core-ui-boost)": the class from the map, repeated once, plus the boost. Undefined when the key
-// is missing or its value is not a plain class list.
-// 3.3.11: a merged map (mergeMaps: Steam ships the same module twice, either copy may be the one on screen) holds a
-// key's alternatives separated by "|"; the selector is then :is(one, other), which keeps a single compound's weight.
-const ALTERNATIVES = "|";
-function classAlternatives(value) {
-    const out = String(value).split(ALTERNATIVES).map(part => part.trim().split(/\s+/).filter(Boolean)).filter(names => names.length);
-    return out.length && out.every(names => names.every(name => CLASS_NAME.test(name))) ? out : undefined;
-}
-function classSelector(map, key) {
-    if (!has(map, key))
-        return undefined;
-    const alternatives = classAlternatives(map[key]);
-    if (!alternatives)
-        return undefined;
-    const one = (names) => "." + names.join(".") + "." + names[0];
-    return (alternatives.length === 1 ? one(alternatives[0]) : `:is(${alternatives.map(one).join(",")})`) + CORE_UI_BOOST;
-}
-// ---- The selector table (3.3.4) ----
-//
-// Every element Core UI aims at, by name, with each way of finding it, best first. A strategy is a selector
-// template: `{map.Key}` stands for that class map's class (dropped when the map or key is missing), anything else is
-// plain CSS (Steam's unhashed globals, attributes, links). Rules and the snapshot (coreUiSnapshot.ts) read this one
-// table, so fixing a selector after the snapshot is one line here.
-const CORE_UI_TARGETS = {
-    header: ["{header.Header}"],
-    footer: ["{footer.BasicFooter}"],
-    menu: ["{mainmenu.Menu}"],
-    menuItem: ["{mainmenu.Item}"],
-    qamMenu: ["{quickaccess.Menu}"],
-    qamPanel: ["{quickaccess.Container}", "{quickaccess.QuickAccessMenu}", "{quickaccess.ViewPlaceholder}"],
-    qamRail: ["{quickaccess.Tabs}", "{quickaccess.TabsWithFooter}", "{quickaccess.TabList}", "{quickaccess.BottomTabs}"],
-    qamTab: ["{quickaccess.Tab}"],
-    qamTabSelected: ["{quickaccess.Tab}{quickaccess.Selected}", '{quickaccess.Tab}[aria-selected="true"]', "{quickaccess.Tab}.Selected", "{quickaccess.Tab}.Active"],
-    qamTitle: ["{quickaccess.Title}", "{quickaccess.HeaderContainer}"],
-    qamContent: ["{quickaccess.TabContentColumn}", "{quickaccess.AllTabContents}", "{quickaccess.ContentTransition}"],
-    // Decky's plugin list and every ButtonItem: Steam's dialog field rows and their DialogButton.
-    // 3.3.8: each also under QuickAccessMenu and Container, so one missing key never drops the rows.
-    qamRowField: ["{quickaccess.Menu} {gamepaddialog.Field}", "{quickaccess.QuickAccessMenu} {gamepaddialog.Field}", "{quickaccess.Container} {gamepaddialog.Field}"],
-    qamRowButton: ['{quickaccess.Menu} .DialogButton:not([style*="background"])', "{quickaccess.Menu} {dropdown.DropDownControlButton}",
-        '{quickaccess.QuickAccessMenu} .DialogButton:not([style*="background"])', "{quickaccess.QuickAccessMenu} {dropdown.DropDownControlButton}",
-        '{quickaccess.Container} .DialogButton:not([style*="background"])'],
-    qamTitleButton: ["{quickaccess.Title} .DialogButton"],
-    context: ["{contextmenu.contextMenuContents}"],
-    home: ["{gamepadui.BasicHome}"],
-    library: ["{library.GamepadLibrary}"],
-    libraryTabRow: ["{tabbedpage.TabRow}", "{tabbedpage.TabHeaderRowWrapper}"],
-    libraryTab: ["{tabbedpage.Tab}"],
-    libraryTabSelected: ["{tabbedpage.Tab}{tabbedpage.Selected}", '{tabbedpage.Tab}[aria-selected="true"]'],
-    libraryTabTitle: ["{tabbedpage.TabTitle}"],
-    // Home's tab row (3.3.8): Steam's tabbed page that holds Core Home's tab content (CoreHomeTabs marks each tab's
-    // content with data-core-home-tab), so the Library's and a game page's tab bars are not touched.
-    homeTabPage: ["{tabbedpage.GamepadTabbedPage}:has([data-core-home-tab])", "{gamepadui.BasicHome}:has([data-core-home-tab])"],
-    // 3.3.15: on the TV neither AppGrid nor LibraryAppGrid matches an element (the snapshot fell back to the whole Library,
-    // tab row first): the grid is also found as the element whose children are the tiles (portrait.LibraryItemBox).
-    libraryGrid: ["{library.GamepadLibrary} {appgrid.AppGrid}", "{library.GamepadLibrary} {appgrid.LibraryAppGrid}",
-        "{library.GamepadLibrary} :has(> {portrait.LibraryItemBox})", "{library.GamepadLibrary} :has(> * > {portrait.LibraryItemBox})", "{library.GamepadLibrary}"],
-    libraryCapsule: ["{library.GamepadLibrary} {portrait.LibraryItemBox}"],
-    collectionTile: ['a[href*="/library/collection/"]', "[data-collection-id]"],
-    // 3.3.11: the game page's parts, for the snapshot (it recorded none of them, so a missing match could not be told
-    // from a missing capture).
-    gameHeader: ["{appheader.TopCapsule}"],
-    gamePlayBar: ["{appdetails.PlaySection}"],
-    gameScreenTwo: ["{appdetails.AppDetailsContainer} {tabbedpage.GamepadTabbedPage}", "{appdetails.AppDetailsContainer}"],
-    gameSection: ["{appsection.AppDetailsSectionContainer}", "{appsection.AppDetailsSection}"],
-    // Hosts from other plugins (3.3.7): The Collector's ROM game page (CORE_UI_HOSTS, "collector-rom-page").
-    collectorRomPage: [".romm-core-page"],
-    // 3.3.13: Settings for the snapshot: the dialog by its class map, else the page under Settings' route (coreUi.ts marks
-    // every Steam document with data-core-route while Steam's route is /routes/settings).
-    // 3.3.15: snapshot surfaces for the rest-of-pages review (toggles, Settings' rows, Downloads, Media).
-    toggleRail: ["{gamepaddialog.ToggleRail}", "{toggle.ToggleRail}"],
-    settingsRow: ['html[data-core-route="settings"] .DialogControlsSection > [class]'],
-    downloadsPage: ["{downloads.DownloadsPage}"],
-    mediaPage: ['html[data-core-page="media"] [data-react-nav-root]'],
-    // 3.3.15 (K5): Media's tiles, one by one (the page's own tree runs out of nodes before the grid).
-    // 3.3.17 (K5): the innermost focusable holding a picture (113853: `.Focusable:has(img)` caught the top bar's avatar and
-    // the page's own wrappers, never a tile), never the top bar.
-    mediaTile: ['html[data-core-page="media"] [data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img)):not([data-core-ui-chrome] *)'],
-    settingsPage: ["{settings.PagedSettingsDialog}", "{settings.PagedSettingDialog_ContentColumn}", "{settings.PagedSettingsDialog_PageListColumn}"],
-    // 3.3.13 (item 17): Steam's controller configurator, for the snapshot (overlay-configurator styles it when its maps are found).
-    configurator: ["{configurator.ControllerConfiguratorMain}", "{overlay.ControllerConfiguratorWrapper}", "{configsummary.ControllerConfiguratorSummary}"],
-    // 3.3.13 (item 23): a Steam page Core styles only with the fallback look, for the snapshot.
-    // 3.3.14: the page itself, not Home's nav root (it stays mounted under Settings and was recorded instead in 161749).
-    fallbackPage: ["html[data-core-fallback] [data-react-nav-root]:not({gamepadui.BasicHome})", "html[data-core-fallback] [data-react-nav-root]"],
-    settingsRoute: ['html[data-core-route="settings"] [data-react-nav-root]', 'html[data-core-route="settings"] body'],
-    // 3.3.12 (second pass): the Discord plugin's page; Steam's notification rows and toasts; Core's game view parts.
-    assemblePage: [".assemble-core-page"],
-    notificationRow: ["{toasttemplates.StandardTemplateContainer}", "{toasttemplates.StandardTemplate}"],
-    toast: ["{toasttemplates.ShortTemplate}"],
-    gameBadges: ["{appheader.TopCapsule} {appheader.Features}"],
-    gameHltb: [".core-hltb-card"],
-    gameFavorite: [".core-favorite-btn"],
-};
-const TOKEN = /\{([a-z]+)\.([A-Za-z0-9_]+)\}/g;
-// One template against the maps: the strong form (with Core UI's specificity) and the plain form (querySelector).
-// Undefined when any {map.Key} in it is missing on this client.
-function resolveTemplate(maps, template, plain = false) {
-    let missing = false;
-    const out = template.replace(TOKEN, (_all, map, key) => {
-        const value = plain ? plainSelector(maps[map], key) : classSelector(maps[map], key);
-        if (!value)
-            missing = true;
-        return value ?? "";
-    });
-    return missing ? undefined : out;
-}
-// Every strategy of a target that resolves on this client, best first.
-function targetSelectors(maps, id, plain = false) {
-    return (CORE_UI_TARGETS[id] ?? []).map(template => resolveTemplate(maps, template, plain)).filter((value) => !!value);
-}
-// The whole table resolved, for the snapshot: per target, each strategy and whether it resolved.
-function resolvedTargetTable(maps) {
-    const out = {};
-    for (const [id, list] of Object.entries(CORE_UI_TARGETS))
-        out[id] = list.map(strategy => ({ strategy, selector: resolveTemplate(maps, strategy, true) }));
-    return out;
-}
-const imp = (block) => Object.entries(block).map(([key, value]) => `${key}:${value} !important`).join(";");
-const CLEAR = { "background-color": "transparent", "background-image": "none", "box-shadow": "none" };
-// Pure black, opaque: no translucency, no tint, no blur behind, no gradient or shadow (item 6 of the TV list).
-const SOLID_BLACK = { "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", filter: "none", opacity: "1" };
-// 3.3.13 (item 21, TV: in a game Quick Access covered the whole screen): in a game's overlay Steam draws Quick Access and
-// the Steam menu inside the overlay's full-screen window, where their Menu / Container can be a full-screen wrapper.
-// coreUi.ts marks such a wrapper (wider than 75% of the screen: Big Picture's own popups are 240 and 855 of 1348 px)
-// with data-core-wide, and the panel rules leave it alone:
-// no black fill, no reversed row; Steam keeps the panel docked at its edge, and the Starfield host logic already skips
-// full-screen wrappers. In Big Picture's own popup windows nothing is wide and nothing changes.
-const CORE_WIDE_ATTRIBUTE = "data-core-wide";
-const NOT_WIDE = `:not([${CORE_WIDE_ATTRIBUTE}])`;
-const WIDE_SHARE = 0.75;
-// 3.3.14: on the document of Big Picture's main window (as wide as the screen), set by coreUi.ts.
-const CORE_MAIN_WINDOW_ATTRIBUTE = "data-core-main-window";
-const MAIN_WINDOW_SHARE = 0.9;
-function isMainWindow(width, screenWidth) { return screenWidth > 0 && width >= screenWidth * MAIN_WINDOW_SHARE; }
-// 3.3.14 (item 8): a document whose title is Steam's Quick Access window (QuickAccess, QuickAccess_uid2...): Steam gives
-// it a header only while a game runs. The top bar's date leaves that header on exactly this test (main.py,
-// _topbar_date_script: /^QuickAccess(?:_|$)/ on document.title); the weather reading follows it (rule "weather-in-game").
-const CORE_IN_GAME_HEADER_ATTRIBUTE = "data-core-in-game-header";
-const IN_GAME_HEADER_TITLE = /^QuickAccess(?:_|$)/;
-// 3.3.15 (in-game I3, I4, I5): a game's overlay document ("SP Overlay: <pid>/..."), full screen over the game. Its page
-// hosts are never painted (the game shows through), and its own route decides its page (Guides, Achievements).
-const CORE_OVERLAY_ATTRIBUTE = "data-core-overlay";
-const OVERLAY_TITLE = /^SP Overlay(?::|$)/;
-// Weather-Project's top-bar reading: its badge (the id the date script places itself before), else the element that
-// holds its icon and temperature (its own classes). Never matched by its text.
-const WEATHER_BADGE_SELECTORS = ["#decky-weather-topbar-badge", ":has(> .decky-weather-topbar-temp)", ":has(> .decky-weather-topbar-icon)"];
-// 3.3.14 (item 5): Decky's own settings (coreChromeState.ts routePage; equal to its CORE_PAGE_ATTRIBUTE, a test keeps them
-// equal).
-const CORE_PAGE_ATTRIBUTE$1 = "data-core-page";
-// 3.3.14 (item 11): the avatar's geometry. 3.3.15 (Home review F3): everything inside the 32 px box, which sits 4 px
-// below the 40 px bar's top: a 2 px ring (the box's border) around a 28 px picture, Core's arc on the ring, the battery
-// pip 6 px below the picture (it ends on the bar's bottom edge), focus brightens the picture by focusBrightness.
-// 3.3.14 (item 7): in a game's Steam menu the icon column is drawn above the game's column.
-const INGAME_LAYERS = { nav: 3, app: 1 };
-const AVATAR_RING = { sizePx: 32, widthPx: 2, pipBelowPx: 6, focusBrightness: 1.12 };
-function isWideWrapper(width, screenWidth) { return screenWidth > 0 && width > screenWidth * WIDE_SHARE; }
-// 3.3.15: the Steam menu is open while its Menu holds the gamepad focus (gpfocuswithin in the open snapshots, gone in the
-// closed ones, where the Menu sits at -240 px); this follows the close at once, unlike data-core-side-open (a 150 ms watch).
-const MENU_OPEN = ":is(.gpfocuswithin)";
-const MENU_OPEN_HAS = (menu) => menu ? `:has(${menu}${MENU_OPEN})` : "";
-// 3.3.13: equal to coreChromeState.ts CORE_SIDE_OPEN_ATTRIBUTE (a test keeps them equal; this module has one import).
-const CORE_SIDE_OPEN_ATTRIBUTE$1 = "data-core-side-open";
-// 3.3.13: elements whose focus is a lift (Core's tiles, Steam's library capsules and buttons): no ring in their
-// pseudo-elements either.
-const FOCUS_RING_TILES = ".core-tile,.core-ctile,.core-favorite,.core-hltb-card,.core-favorite-btn,.DialogButton,[role=button],img";
-// 3.3.12: the footer has no edge (the thin white line where it starts).
-const FOOTER_NO_EDGE = { "border-top": "0", "border-bottom": "0", "border-image": "none", outline: "none", "box-shadow": "none" };
-// 3.3.12 (second pass): focus is a lift with no outline ring; icon buttons are plain glyphs over whatever is behind them.
-// 3.3.14 (the user: the long white line under the top bar's search must go; with focus a short crimson underline under
-// the field only): a 2 px crimson strip, at most SEARCH_UNDERLINE_PX long, from the field's left edge.
-const SEARCH_UNDERLINE_PX = 240;
-// 3.3.15 (approved): 3 px, the height of Core's crimson focus bar on buttons (was 2).
-const SEARCH_UNDERLINE_HEIGHT_PX = 3;
-// 3.3.15 (approved): the search field with focus (the top bar's on Home and the Library, the search page's own).
-// 3.3.15 (B2, TV screenshots): the raised fill alone was too close to the idle field as the TV showed it (Media and Core's
-// collection pages drew the idle field at rgb(50, 54, 61), focused rgb(58, 64, 72)): focus also draws Core's 3 px crimson
-// bar along the field's whole bottom edge, and the magnifier turns white.
-const SEARCH_FOCUS = { "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" };
-// Idle is gunmetal whatever Steam layers over it: no hover tint, nothing drawn in ::before.
-const SEARCH_IDLE = { "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none" };
-// Written before the focus rules (same weight), so a focused field under the pointer still shows its focus.
-function searchIdleCss(field, fill = C.gunmetal) {
-    return `${field}:hover{${imp({ ...SEARCH_IDLE, "background-color": fill })}}` +
-        `${field}::before{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}`;
-}
-function searchFocusIconCss(field) {
-    return `${SEARCH_FOCUSED(field).map(sel => `${sel} svg,${sel} svg *`).join(",")}{${imp({ color: C.white, fill: C.white })}}`;
-}
-const SEARCH_FOCUSED = (field) => [`${field}:focus-within`, `${field}:is(.gpfocuswithin)`, `${field}:has(input:focus)`, `${field}:has(input:is(.gpfocus))`];
-function searchUnderline(focused, field) {
-    return `${field}{${imp({ position: "relative" })}}${field}::after{${imp({ content: '""', position: "absolute", left: "0", bottom: "0", width: `min(${SEARCH_UNDERLINE_PX}px, 100%)`,
-        height: `${SEARCH_UNDERLINE_HEIGHT_PX}px`, "background-color": C.crimson, "pointer-events": "none", display: "none" })}}` +
-        `${focused.map(sel => `${sel}::after`).join(",")}{${imp({ display: "block" })}}`;
-}
-const LIFT = { outline: "none", "outline-offset": "0", "box-shadow": "none", filter: "none", animation: "none", transform: "translateY(-2px)" };
-const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", outline: "none", border: "0" };
-const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "none", "box-shadow": "none", filter: "none", transform: "translateY(-2px)" };
-// 3.3.13 (TV: Play was 324 of the bar's 1348 px, then the stats, the icons and empty space): one clean line. Play sized
-// to its content (icon and label, 24 px each side, 140 to 170 px), crimson, square, the same 48 px height, focus a lift;
-// right after it the stats as one quiet line in hint grey (Steam's own playtime, last played and achievements, no boxes
-// or dividers); the icon group (Favorite star, cloud, controller, settings) at the far right, plain glyphs evenly spaced.
-// The same rule is published for The Collector's ROM play bar (coreGameView.ts, CORE_PLAYBAR_LAYOUT; a test keeps the
-// numbers equal).
-const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 170, playPadPx: 24, statsGapPx: 24, glyphPx: 26, iconGapPx: 8, barGapPx: 28 };
-const CORE_PLAY_MIN_WIDTH = `${CORE_PLAYBAR.playMinPx}px`;
-// Quick Access > Notifications (Steam's rows and Decky's): gunmetal cards with no dividers, the tag-and-time line in
-// hint grey, a bold white title, one steel line of detail, a black icon tile; unread is the crimson dot; focus is the
-// raised card and the square crimson bar.
-function notificationsCss(s) {
-    const t = (key) => s("toasttemplates", key);
-    const row = [t("StandardTemplateContainer"), t("StandardTemplate")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
-    const container = t("StandardTemplateContainer") ? `${ROOT} ${t("StandardTemplateContainer")}` : row[0];
-    const inside = (key) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
-    const detail = [inside("StandardNotificationDescription"), inside("Body"), inside("StandardNotificationSubText")].filter(Boolean).join(",");
-    return `${row.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", color: C.steel })}}` +
-        `${container}{${imp({ margin: "0 0 10px", position: "relative", transition: "transform 120ms ease-out" })}}` +
-        `${row.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "border-top": "0", "border-bottom": "0", "background-image": "none" })}}` +
-        `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 4px 0 0 ${C.crimson}`, outline: "none", filter: "none", transform: "translateY(-2px)" })}}` +
-        (t("StandardTemplate") && t("StandardTemplateContainer") ? `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible) ${t("StandardTemplate")}{${imp({ "background-color": "transparent" })}}` : "") +
-        (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600" })}}` : "") +
-        (inside("Timestamp") ? `${inside("Timestamp")}{${imp({ color: C.hint })}}` : "") +
-        (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.steel })}}` : "") +
-        (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "background-color": C.black, "border-radius": SQUARE })}}` : "") +
-        (detail ? `${detail}{${imp({ color: C.steel })}}` : "") +
-        (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "");
-}
-// The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
-// the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
-function toastCss(s) {
-    const t = (key) => s("toasttemplates", key);
-    const toast = `${ROOT} ${t("ShortTemplate")}`;
-    const inside = (key) => t(key) ? `${toast} ${t(key)}` : "";
-    const detail = [inside("Body"), inside("StandardNotificationDescription")].filter(Boolean).join(",");
-    return `${toast}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": `inset 4px 0 0 ${C.crimson}`,
-        border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
-        (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
-        (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
-        // 3.3.15 (N1, TV 000029: a lone (i) stayed on screen after the text faded): no icon in a toast, so nothing of it
-        // outlives its text; the toast is the card, its crimson edge and its words.
-        (inside("Icon") ? `${inside("Icon")}{${imp({ display: "none" })}}` : "") +
-        (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "border-radius": "6px", "background-color": C.black })}}` : "") +
-        (detail ? `${detail}{${imp({ color: C.steel })}}` : "");
-}
-function rules(mark) {
-    // Rule-local helper: one ROOT-prefixed list for a target.
-    const under = (list, tail = "") => list.map(sel => `${ROOT} ${sel}${tail}`).join(",");
-    const list = [
-        // The float radius token, inherited by everything in the page; Steam's global confirm dialogs use it.
-        { id: "corners", needs: [], css: () => `${ROOT} body{${imp({ [CORE_RADIUS_FLOAT_VAR]: CORE_RADIUS_FLOAT })}}${ROOT} .GenericConfirmDialog{${imp({ "border-radius": FLOAT })}}` },
-        // Global chrome: the top bar and the button-hint bar are clear over game art and pure black anywhere else
-        // (the runtime says which: data-core-ui-chrome), and whenever Steam paints them opaque.
-        // 3.3.9 (TV: "either fully black or fully transparent, including search"): the top bar is fully transparent
-        // everywhere, over art and over black alike: no bar, no blur, no gradient, whatever Steam marks it (HeaderOpaque
-        // included). Clock, icons and avatar steel or white, with one soft text shadow so they read over bright art.
-        { id: "chrome-header", needs: [["header", "Header"]], css: s => {
-                const header = `${ROOT} ${s("header", "Header")}`;
-                const opaque = s("header", "HeaderOpaque") ? `${ROOT} ${s("header", "HeaderOpaque")}` : "";
-                const all = [header, ...(opaque ? [opaque] : [])];
-                return `${all.flatMap(sel => [sel, `${sel}::before`, `${sel}::after`, `${sel}[${CORE_UI_CHROME_ATTRIBUTE}]`]).join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none", filter: "none",
-                    "border-bottom-color": "transparent", "border-radius": SQUARE, opacity: "1" })}}` +
-                    `${header}{${imp({ color: C.steel })}}${header} :is(svg,span,div){${imp({ "text-shadow": CORE_HEADER_TEXT_SHADOW })}}` +
-                    // 3.3.10 (TV photo: the clock, weather and search sat over the tiles): past the page's first screen the bar
-                    // slides up and fades out, whole (never a partial background); back near the top it returns.
-                    `${header}{${imp({ transition: `opacity ${CORE_HEADER_HIDE_MS}ms ease-out, translate ${CORE_HEADER_HIDE_MS}ms ease-out` })}}` +
-                    `${header}[${CORE_UI_HEADER_ATTRIBUTE}="hidden"]{${imp({ opacity: "0", translate: "0 -100%", "pointer-events": "none" })}}` +
-                    // 3.3.15 (Home review I4): the clock and the weather reading in steel (the date keeps its hint grey).
-                    (s("header", "Clock") ? `${ROOT} ${s("header", "Clock")}{${imp({ color: C.steel })}}` : "") +
-                    `${header} :is([data-playhub-clock-left],[data-decky-weather-clock]),${header} :is(.decky-weather-topbar-temp,.decky-weather-topbar-icon){${imp({ color: C.steel })}}` +
-                    `@media (prefers-reduced-motion: reduce){${header}{${imp({ transition: "none" })}}}`;
-            } },
-        { id: "chrome-footer", needs: [["footer", "BasicFooter"]], css: s => {
-                const footer = `${ROOT} ${s("footer", "BasicFooter")}`;
-                return `${footer},${footer}::before,${footer}::after{${imp({ ...CLEAR, "backdrop-filter": "none", filter: "none", "border-top-color": "transparent" })}}` +
-                    `${footer}[${CORE_UI_CHROME_ATTRIBUTE}="black"]{${imp(SOLID_BLACK)}}${footer}{${imp({ "border-radius": SQUARE })}}` +
-                    // 3.3.12 (TV: a thin white line where the footer starts): no edge of any kind on the footer, its pseudo-elements
-                    // or its inner rows (border, outline or a shadow drawn as a line); the hints' own pills keep their look.
-                    `${[footer, `${footer}::before`, `${footer}::after`, `${footer} > *`, `${footer} > *::before`, `${footer} > *::after`].join(",")}{${imp(FOOTER_NO_EDGE)}}` +
-                    // 3.3.15 (Home review I5, I3, N1, N2, N4): Steam's inherited text colours go: the footer, its hint labels and
-                    // their glyph boxes are steel (the labels were white, Home's tab names on the same line steel); the hint buttons
-                    // are square (were 6 px); the hints start at Home's inset (3.33vw, where the row, the page names and the tab row
-                    // start) instead of Steam's 23 px.
-                    `${footer}{${imp({ color: C.steel, "padding-left": "0", "padding-right": "0" })}}` +
-                    `${footer} > :not(canvas){${imp({ "margin-left": EDGE, "margin-right": EDGE, "padding-left": "0", "padding-right": "0", "box-sizing": "border-box" })}}` +
-                    `${footer} > :not(canvas) > div,${footer} > :not(canvas) > div::before,${footer} > :not(canvas) > div::after{${imp({ "border-radius": SQUARE })}}` +
-                    `${footer} > :not(canvas) > div,${footer} > :not(canvas) > div > div{${imp({ color: C.steel })}}` +
-                    // Library review (nitpick): every glyph at one size (Steam drew the Options glyph 1.125 times larger).
-                    `${footer} > :not(canvas) > div > div:first-child,${footer} > :not(canvas) > div > div:first-child *{${imp({ transform: "none", scale: "none" })}}`;
-            } },
-        { id: "chrome-footer-opaque", needs: [["footer", "Opaque"]], css: s => {
-                const opaque = `${ROOT} ${s("footer", "Opaque")}`;
-                return `${opaque}{${imp({ ...SOLID_BLACK, ...FOOTER_NO_EDGE })}}${opaque}::before,${opaque}::after{${imp({ ...CLEAR, "backdrop-filter": "none", ...FOOTER_NO_EDGE })}}`;
-            } },
-        // 3.3.15 (Home review P1, Library L4/L8/LP5): black bands that fade, drawn as black boxes whose lower (or upper) part
-        // is masked away (the sheet paints no gradient colour; the mask is the one gradient allowed, as for the hero):
-        // - behind the top bar while Home's page is scrolled (coreUi.ts marks the bar "backed"): solid under the bar, fading
-        //   out CORE_BACKING.fadePx below it, so the scrolled-up row and the tiles never sit under the clock;
-        // - behind the footer on the Library: solid under the hints, fading out CORE_BACKING.footerFadePx above them, so the
-        //   last row of tiles never runs into the hints (the grid also scrolls CORE_BACKING.gridClearPx clear of them,
-        //   coreUi.ts marks its scroller);
-        // - under the Library's tab row: its black band ends in a CORE_BACKING.tabFadePx fade instead of a hard edge.
-        { id: "chrome-backing", needs: [["header", "Header"]], css: s => {
-                const header = `${ROOT} ${s("header", "Header")}`;
-                const b = CORE_BACKING;
-                const mask = (share) => ({ "-webkit-mask-image": `linear-gradient(180deg, #000000 ${share}%, transparent 100%)`, "mask-image": `linear-gradient(180deg, #000000 ${share}%, transparent 100%)` });
-                const band = { content: '""', display: "block", position: "absolute", left: "0", right: "0", "z-index": "-1", "pointer-events": "none", opacity: "1", "background-color": C.black, "background-image": "none" };
-                const library = s("library", "GamepadLibrary"), footer = s("footer", "BasicFooter");
-                // 3.3.15 (M5): the Media page gets the same band behind the footer (its last row ran under the hints).
-                const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`].filter(Boolean);
-                const onLibrary = fadeScopes.length ? "x" : "";
-                const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
-                const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
-                return `${header}[${CORE_UI_HEADER_ATTRIBUTE}="backed"]::before{${imp({ ...band, top: "0", height: `${b.barPx + b.fadePx}px`, ...mask(Math.round(b.barPx / (b.barPx + b.fadePx) * 100)) })}}` +
-                    (onLibrary && footer ? `${atFooter()}{${imp({ isolation: "isolate" })}}` +
-                        `${atFooter("::before")}{${imp({ ...band, top: "auto", bottom: "0", height: `calc(100% + ${b.footerFadePx}px)`, transform: "rotate(180deg)", ...mask(Math.round(b.footerPx / (b.footerPx + b.footerFadePx) * 100)) })}}` : "") +
-                    (rows ? `${rows}{${imp({ position: "relative" })}}${rows}::after{${imp({ ...band, top: "100%", height: `${b.tabFadePx}px`, "z-index": "0", ...mask(0) })}}` : "") +
-                    `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "padding-bottom": `${b.gridClearPx}px`, "scroll-padding-bottom": `${b.gridClearPx}px`, "box-sizing": "border-box" })}}` +
-                    // 3.3.15 (Home review I1): on Home's screen one (the page at its top, the bar not backed) the footer's own stars are
-                    // not drawn over the hero's fade; on screen two the footer is black with its stars again.
-                    (footer ? `${ROOT} body:has([data-core-home-one]):not(:has([${CORE_UI_HEADER_ATTRIBUTE}="backed"])) ${footer}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ visibility: "hidden" })}}` : "");
-            } },
-        // The top bar's universal search (3.3.8, TV: "the search bar is ugly"). Found through the header's class map plus
-        // structure only (the field is the header's element that holds the <input>), never a hashed class: a square
-        // gunmetal field with steel text, a #9AA4AE placeholder and a steel magnifier; focused, a 2px crimson underline and
-        // no glow. Its height is the top bar's (Steam already sizes it to the bar); Steam's blue is gone.
-        // 3.3.9: transparent like the bar: the steel magnifier and text over a 1px steel underline, 2px crimson when focused.
-        { id: "search-field", needs: [["header", "Header"]], css: s => {
-                const header = `${ROOT} ${s("header", "Header")}`;
-                const field = `${header} div:has(> input)`;
-                // 3.3.14 (TV photo, Decky's settings: a long light line along the top bar's bottom edge): no line at rest. The
-                // field's holder spans the bar's middle (969 of 1348 px on the TV), so its 1px steel underline read as a line
-                // under the whole top bar. The crimson underline while the field has focus stays.
-                // 3.3.15 (decision: one search on every page): a gunmetal field at rest, at most CORE_SEARCH_MAX_PX wide (Steam's
-                // holder spans the bar's middle), steel text instead of Steam's inherited #0E141B / #ACB2B8 (Library review L9).
-                // 3.3.17 (decision): no fill at rest, so only the magnifier and placeholder show on the black bar; the raised
-                // fill and crimson bar still appear with focus.
-                return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
-                    "max-width": `${CORE_SEARCH_MAX_PX}px`, color: C.steel })}}` +
-                    `${field} > input{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none", "caret-color": C.crimson })}}` +
-                    `${field} > input::placeholder{${imp({ color: C.hint, opacity: "1" })}}` +
-                    `${field} > svg,${field} > svg *{${imp({ color: C.steel, fill: C.steel })}}` +
-                    // 3.3.14: with focus, a short crimson underline under the field's start only (SEARCH_UNDERLINE), never the
-                    // holder's full width.
-                    // 3.3.15 (approved: the focused field looked like the idle one): with focus, Core's raised fill and white text,
-                    // over the crimson underline (idle has none), so focus is never ambiguous. The input itself takes the gamepad's
-                    // focus (gpfocus on the <input>, gpfocuswithin on the holder, in the snapshots).
-                    searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
-                    `${SEARCH_FOCUSED(field).map(sel => `${sel} > input`).join(",")}{${imp({ color: C.white })}}` +
-                    searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field);
-            } },
-        // Steam's dialog field rows everywhere (3.3.8: Settings rows, Downloads, any page built from DialogField): no blue
-        // band; the focused row gunmetal with the square crimson left bar, like the Steam menu. Quick Access keeps its own
-        // (more specific) row rules.
-        { id: "dialog-fields", needs: [["gamepaddialog", "Field"]], css: s => {
-                const field = `${ROOT} ${s("gamepaddialog", "Field")}`;
-                const focus = `${field}:is(.gpfocus,.gpfocuswithin,:focus-visible)`;
-                return `${field}::before,${field}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
-                    `${focus}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-radius": SQUARE, filter: "none", animation: "none", outline: "none" })}}` +
-                    `${focus}::before,${focus}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
-                    `${focus} ${s("gamepaddialog", "FieldLabel")}{${imp({ color: C.white })}}`;
-            } },
-        // Steam menu: AMOLED black panel (stars drawn behind the rows by coreUi.ts). Core's ring mark sits top left in a
-        // band of its own: an in-flow block before every row, so no row and no focus fill can ever overlap it (the
-        // runtime also checks the first row starts below it; coreUiDom.ts, keepBelowLogo).
-        { id: "menu-panel", needs: [["mainmenu", "Menu"]], css: s => {
-                const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
-                // 3.3.10: the menu window's outer box (Container, around Menu) is black too, never Steam's blue around the rows.
-                // 3.3.14 (TV video: a large dark panel stayed over the left of Home after the menu closed, then went): only in the
-                // menu's own window. In Big Picture's main window (data-core-main-window) Steam's menu wrapper spans much of the
-                // screen and plays the close animation; painted black it lingered as an empty dark panel. Steam draws it there.
-                // 3.3.15 (TV, the menu still lingered after closing): Steam closes the menu by sliding the Menu out of its window
-                // (transform -240 px in the closed snapshots) and leaves the window up; the wrapper around it, painted black, stayed
-                // as an empty black panel. The wrapper is black only while the Menu holds the focus (open), so it goes with the
-                // close itself, and the Menu (black, with its stars) slides out in Steam's own motion.
-                const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)${MENU_OPEN_HAS(s("mainmenu", "Menu"))}`);
-                return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
-                    `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
-                    (mark ? `${menu}::before{${imp({ content: '""', display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
-                        "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0", padding: "0",
-                        background: `url(${JSON.stringify(mark)}) 24px center / ${CORE_MENU_LOGO_SIZE}px ${CORE_MENU_LOGO_SIZE}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
-            } },
-        // One inset and a fixed-width icon cell for every row, so icons and labels line up. No transforms: the
-        // rows must not drift sideways.
-        { id: "menu-rows", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"], ["mainmenu", "ItemIcon"], ["mainmenu", "ItemLabel"]], css: s => {
-                const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
-                // 3.3.15 (in-game I2, TV screenshots 001527/001544/001553: the collapsed icon column clipped at the screen's left
-                // edge; 3.3.14: covered by the game's column): in a game's Steam menu the icon column keeps Steam's own geometry,
-                // all of it. Core's row inset, icon cell and label rules stop at the navigation column (Steam knows where its
-                // collapsed strip shows an icon; every inset Core tried there was wrong for one state or the other).
-                const navKeys = ["NavigationColumn", "NavigationBox"].map(key => s("mainmenu", key)).filter(Boolean);
-                const x = navKeys.length ? `:not(:is(${navKeys.join(",")}) *)` : "";
-                const outer = s("mainmenu", "ItemOuter") === "" ? "" : `${menu} ${s("mainmenu", "ItemOuter")}${x}{${imp({ "margin-left": "0", "padding-left": "0", transform: "none", left: "auto" })}}`;
-                return outer +
-                    `${menu} ${s("mainmenu", "Item")}${x}{${imp({ display: "flex", "align-items": "center", "box-sizing": "border-box", "min-height": "48px", "margin-left": "0",
-                        "padding-left": "24px", "padding-right": "16px", transform: "none", left: "auto", "background-color": "transparent", "background-image": "none",
-                        "box-shadow": "none", "border-radius": "0", outline: "none", animation: "none" })}}` +
-                    `${menu} ${s("mainmenu", "Item")}${x}::before,${menu} ${s("mainmenu", "Item")}${x}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
-                    `${menu} ${s("mainmenu", "ItemIcon")}${x}{${imp({ flex: "0 0 32px", width: "32px", "min-width": "32px", "max-width": "32px", margin: "0 16px 0 0", padding: "0",
-                        display: "flex", "align-items": "center", "justify-content": "center", transform: "none", position: "static" })}}` +
-                    `${menu} ${s("mainmenu", "ItemIcon")}${x} :is(svg,img){${imp({ width: "24px", height: "24px", "max-width": "24px", "max-height": "24px" })}}` +
-                    // 3.3.13 (TV photo: Awesome Mix's icon smaller than the rest; snapshot 16 px against Steam's 24): a plugin's icon
-                    // wrapper (a 1em span or div) takes Steam's 24 px box too, its svg or image filling it, aspect kept, centred.
-                    `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div){${imp({ width: "24px", height: "24px", "min-width": "24px", "min-height": "24px", "max-width": "24px", "max-height": "24px",
-                        display: "flex", "align-items": "center", "justify-content": "center", "font-size": "24px", "line-height": "1", margin: "0", padding: "0" })}}` +
-                    `${menu} ${s("mainmenu", "ItemIcon")}${x} > :is(span,div) :is(svg,img){${imp({ width: "100%", height: "100%", "object-fit": "contain" })}}` +
-                    `${menu} ${s("mainmenu", "ItemLabel")}${x}{${imp({ margin: "0", padding: "0", "text-align": "left", transform: "none", color: C.steel, "font-size": "16px" })}}`;
-            } },
-        // Focused row: gunmetal with a 3px crimson bar on its left edge. No glow, no underline.
-        { id: "menu-focus", needs: [["mainmenu", "Menu"], ["mainmenu", "Item"]], css: s => {
-                const menu = `${ROOT} ${s("mainmenu", "Menu")}`;
-                const item = s("mainmenu", "Item");
-                // 3.3.15 (TV photo of the Steam menu): the focused row raised (#2A2F36) with the crimson bar (was gunmetal, which
-                // the snapshot confirms it was drawing: the photo's light blue is the camera lifting dark greys), and while the menu
-                // is open the page behind it under the game pages' scrim (CORE_GAME_VIEW_STYLE.backdrop.scrim), drawn as the open
-                // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
-                return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, "background-image": "none",
-                    "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", animation: "none", filter: "none", "border-radius": SQUARE })}}` +
-                    // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
-                    // side-menu watch (up to 150 ms later).
-                    `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE$1}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
-                    `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within) *{${imp({ color: C.white, "text-shadow": "none" })}}`;
-            } },
-        // The page you are on (Home's marker): crimson, not Steam's blue. 3.3.10: the item Steam marks Active (the page you
-        // are on) keeps no fill of Steam's; only the dot says it, and its label is white.
-        // 3.3.13 (TV photo: a long crimson line down the menu's left edge, from above the logo to Store): Steam's ActiveDot is
-        // drawn inside the focused row and placed with inline top/bottom offsets Steam computes for its own layout; with
-        // Core's logo band and the full-height panel those offsets stretched it to 379 px (snapshot: top 157.7px,
-        // bottom 221.8px). Only the focused row's square crimson bar (menu-focus) marks a row now; the dot is not drawn.
-        { id: "menu-active", needs: [["mainmenu", "ActiveDot"]], css: s => `${ROOT} ${s("mainmenu", "ActiveDot")}{${imp({ display: "none", "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent" })}}` +
-                (s("mainmenu", "Item") && s("mainmenu", "Active") ? `${ROOT} ${s("mainmenu", "Item")}${s("mainmenu", "Active")}:not(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
-                    `${ROOT} ${s("mainmenu", "Item")}${s("mainmenu", "Active")} ${s("mainmenu", "ItemLabel")}{${imp({ color: C.white })}}` : "") },
-        // The "MENU" footer under the panel: black.
-        { id: "menu-footer", needs: [["mainmenu", "FooterBoxShadow"]], css: s => `${ROOT} ${s("mainmenu", "FooterBoxShadow")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` },
-        { id: "menu-footer-bar", needs: [["mainmenu", "Menu"], ["footer", "BasicFooter"]], css: s => `${ROOT} ${s("mainmenu", "Menu")} ${s("footer", "BasicFooter")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` },
-        // Quick Access: one black panel with the Starfield behind everything. Which element is the real panel differs
-        // between clients (Menu, QuickAccessMenu or Container): each is a candidate, the runtime picks the outermost one
-        // that is panel-sized (CORE_UI_HOSTS) and only that one is painted black; the others go clear.
-        { id: "qam-panel", needs: [], needsAny: [["quickaccess", "Menu"], ["quickaccess", "QuickAccessMenu"], ["quickaccess", "Container"]], css: s => {
-                const candidates = ["Container", "QuickAccessMenu", "ViewPlaceholder"].filter(key => s("quickaccess", key) !== "")
-                    .map(key => `${ROOT} ${s("quickaccess", key)}`);
-                return (s("quickaccess", "Menu") ? `${ROOT} ${s("quickaccess", "Menu")}${NOT_WIDE}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` : "") +
-                    (candidates.length ? `${candidates.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none", "border-radius": SQUARE })}}` +
-                        `${candidates.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}="1"]`).join(",")}{${imp({ "background-color": C.black, "background-image": "none" })}}` : "");
-            } },
-        // Everything over the stars is clear: the content column, plugin panels (Decky's and every plugin's own,
-        // CSS Loader's included), and any large opaque layer the runtime finds inside the panel.
-        // 3.3.8: TabContentColumn is gone on the November 2026 client; any one of the content layers is enough.
-        { id: "qam-clear", needs: [], needsAny: [["quickaccess", "TabContentColumn"], ["quickaccess", "AllTabContents"], ["quickaccess", "ContentTransition"], ["quickaccess", "TabGroupPanel"]], css: s => {
-                const keys = ["TabContentColumn", "AllTabContents", "ContentTransition", "TabGroupPanel", "PanelSection", "PanelOuterNav", "PopupBody", "FriendsListTabPanel"];
-                const list = keys.filter(key => s("quickaccess", key) !== "").map(key => `${ROOT} ${s("quickaccess", key)}`);
-                if (s("controls", "PanelSection") !== "")
-                    list.push(`${ROOT} ${s("controls", "PanelSection")}`);
-                list.push(`${ROOT} [${CORE_UI_CLEAR_ATTRIBUTE}]`);
-                return `${list.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}`;
-            } },
-        // The title strip: clear over the panel's black and stars (no gradient bars above or under it, no logo).
-        { id: "qam-title", needs: [["quickaccess", "Title"]], css: s => {
-                const keys = ["Title", "HeaderContainer"].filter(key => s("quickaccess", key) !== "").map(key => `${ROOT} ${s("quickaccess", key)}`);
-                const pseudo = keys.flatMap(key => [`${key}::before`, `${key}::after`]);
-                // 3.3.15 (QAM review Q3, Q6): one title style for every tab, Steam's own size and weight (22 px, bold), left-aligned
-                // (a plugin's own title box that centred or right-aligned its name starts at the left too); the title's buttons
-                // (TabMaster's three, Decky's Store and Settings) shrink and wrap instead of running off the panel's right edge.
-                const title = s("quickaccess", "Title") ? `${ROOT} ${s("quickaccess", "Title")}` : "";
-                return `${keys.join(",")}{${imp({ ...CLEAR, "border-color": "transparent", "backdrop-filter": "none" })}}` +
-                    `${pseudo.join(",")}{${imp({ "background-image": "none", "background-color": "transparent", "box-shadow": "none" })}}` +
-                    // 3.3.15 (in-game review I1, TV photos of Forge's and The Collector's pages): the title is Steam's sticky strip
-                    // (position sticky, z-index 5 in the snapshot) and was clear, so the page scrolled under it and its text sat over
-                    // the plugin's name. It is black (the panel's own black), so content passes behind it.
-                    (title ? `${title}{${imp({ "background-color": C.black, "background-image": "none" })}}` : "") +
-                    (title ? `${title}{${imp({ "justify-content": "flex-start", "text-align": "left", "font-size": "22px", "font-weight": "700", "min-width": "0", "max-width": "100%", "box-sizing": "border-box", "flex-wrap": "wrap", "row-gap": "4px" })}}` +
-                        `${title} > :first-child{${imp({ "text-align": "left", "justify-content": "flex-start", "margin-left": "0", "font-weight": "700" })}}` +
-                        `${title} .DialogButton{${imp({ "min-width": "0", width: "auto", flex: "0 1 auto", "padding-left": "8px", "padding-right": "8px", "box-sizing": "border-box" })}}` : "");
-            } },
-        // The tab rail: clear over the panel's black and stars, a thin gunmetal divider; the open tab gunmetal (its
-        // crimson bar is Core's own).
-        // 3.3.8: the rail's inner list and bottom group (TabList, BottomTabs; new on the November 2026 client) go clear too.
-        { id: "qam-tabs", needs: [["quickaccess", "Tab"]], needsAny: [["quickaccess", "Tabs"], ["quickaccess", "TabsWithFooter"], ["quickaccess", "TabList"]], css: s => (s("quickaccess", "Tabs") ? `${ROOT} ${s("quickaccess", "Tabs")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": `inset 1px 0 0 ${C.gunmetal}` })}}` : "") +
-                (["TabList", "BottomTabs"].filter(key => s("quickaccess", key)).map(key => `${ROOT} ${s("quickaccess", key)}`).join(",") || `${ROOT} [data-core-ui-none]`) +
-                `{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
-                `${ROOT} ${s("quickaccess", "Tab")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-                `${ROOT} ${s("quickaccess", "Tab")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": SQUARE })}}` },
-        // 3.3.10 (the approved board, QAMDecky): the rail on the RIGHT of the panel, the content to its left. Steam's Menu
-        // holds the rail and the content column side by side; its row is reversed. The D-pad follows the picture
-        // (coreQamRail.ts: left from the rail goes into the content, right from the content's edge into the rail).
-        { id: "qam-rail-right", needs: [["quickaccess", "Menu"]], needsAny: [["quickaccess", "Tabs"], ["quickaccess", "TabsWithFooter"]], css: s => `${ROOT} ${s("quickaccess", "Menu")}${NOT_WIDE}{${imp({ display: "flex", "flex-direction": "row-reverse" })}}` +
-                // 3.3.11: Steam's Quick Access window is wider than the part of it on screen (855 px, about 350 px visible on
-                // the TV), so the reversed row put the rail off screen. coreQamRail.ts measures the visible width and the Menu
-                // takes exactly that: the rail sits at the right edge of what the user sees.
-                `${ROOT} ${s("quickaccess", "Menu")}[${CORE_QAM_VISIBLE_ATTRIBUTE}]{${imp({ width: `var(${CORE_QAM_VISIBLE_VAR})`, "max-width": `var(${CORE_QAM_VISIBLE_VAR})`, "min-width": "0", "box-sizing": "border-box", overflow: "hidden" })}}` },
-        { id: "panels-full-height", needs: [], needsAny: [["quickaccess", "ViewPlaceholder"], ["mainmenu", "ViewPlaceholder"]], css: s => {
-                // 3.3.12: only with "Full-height Steam menu and Quick Access" on (coreUi.ts sets CORE_FULL_PANELS_ATTRIBUTE).
-                const on = `html[${CORE_UI_ATTRIBUTE}][${CORE_FULL_PANELS_ATTRIBUTE}]`;
-                const holders = [s("quickaccess", "ViewPlaceholder"), s("mainmenu", "ViewPlaceholder")].filter(Boolean).map(sel => `${on} ${sel}`);
-                // 3.3.12 stopped the panels above the footer band (the footer cannot be raised over a popup window).
-                // 3.3.13 (the user's choice, TV): top to bottom again, and the footer's button hints are hidden while the Steam
-                // menu or Quick Access is open (coreUi.ts sets data-core-side-open from Steam's MenuStore), back when they close.
-                const footer = s("footer", "BasicFooter");
-                return `${holders.join(",")}{${imp({ top: "0", bottom: "0", "max-height": "none" })}}` +
-                    // 3.3.14: the hints only (the footer's children other than a Starfield canvas), never the footer itself: the
-                    // footer band keeps its look and its place, so nothing shows through where it should be.
-                    (footer ? `${on}[${CORE_SIDE_OPEN_ATTRIBUTE$1}] ${footer} > :not(canvas){${imp({ opacity: "0", "pointer-events": "none", transition: "opacity 120ms ease-out" })}}` : "") +
-                    (s("quickaccess", "Menu") ? `${on} ${s("quickaccess", "Menu")}[${CORE_QAM_FULL_ATTRIBUTE}]{${imp({ "padding-top": `${CORE_PANEL_SAFE_TOP}px`, "box-sizing": "border-box" })}}` : "");
-            } },
-        // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
-        // selector table (qamTabSelected).
-        // 3.3.10: the fill is the tab's own box (48 x 64, square); any fill Steam draws in a pseudo-element goes.
-        { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) => `${under(t("qamTabSelected"))}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": SQUARE })}}` +
-                `${under(t("qamTabSelected"), "::before")},${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` },
-        // Rail icons. 3.3.10 (TV photo: plugin icons sat ~17px high, off the selected fill): live geometry, every tab is
-        // 48 x 64; Steam's own svg icons are 24px centred by a 20px 12px margin, plugin icons a 30px span pinned to the
-        // tab's top. Now every tab is a flex box that centres its child both ways, every icon (Steam's svg, a plugin's span,
-        // Core's glyph) is CORE_RAIL_ICON_PX square with no margin, and the selected fill is the whole square tab.
-        { id: "qam-rail-icons", needs: [], targets: ["qamTab"], css: (_s, t) => {
-                const px = `${CORE_RAIL_ICON_PX}px`;
-                const box = { width: px, height: px, "min-width": px, "min-height": px, "max-width": px, "max-height": px, margin: "0", padding: "0", flex: `0 0 ${px}` };
-                return `${under(t("qamTab"))}{${imp({ display: "flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", padding: "0", "border-radius": SQUARE })}}` +
-                    `${under(t("qamTab"), " > *")}{${imp({ margin: "0", "align-self": "center" })}}` +
-                    `${under(t("qamTab"), " > svg")},${under(t("qamTab"), " > :is(span,div):has(> :is(svg,img))")},${under(t("qamTab"), " [data-core-rail-icon]")}{${imp({ ...box, display: "flex", "align-items": "center", "justify-content": "center", position: "static", top: "auto", transform: "none" })}}` +
-                    // 3.3.11: icons that set no fill drew black; they take the tab's colour.
-                    `${under(t("qamTab"), " svg:not([fill])")}{${imp({ fill: "currentColor" })}}` +
-                    `${under(t("qamTab"), " > :is(span,div):has(> :is(svg,img)) > :is(svg,img)")},${under(t("qamTab"), " [data-core-rail-icon] svg")}{${imp({ width: "100%", height: "100%", margin: "0", "max-width": "100%", "max-height": "100%", "shape-rendering": "geometricPrecision" })}}`;
-            } },
-        { id: "qam-tabs-footer", needs: [["quickaccess", "TabsWithFooter"]], css: s => `${ROOT} ${s("quickaccess", "TabsWithFooter")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` },
-        // The footer bar: black.
-        { id: "qam-footer", needs: [["footer", "QuickAccessFooter"]], css: s => `${ROOT} ${s("footer", "QuickAccessFooter")},${ROOT} ${s("footer", "QuickAccessFooter")}::before{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` },
-        { id: "qam-footer-shadow", needs: [["quickaccess", "FooterBoxShadow"]], css: s => `${ROOT} ${s("quickaccess", "FooterBoxShadow")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` },
-        // Plugin content: Steam's buttons and dropdowns inside Quick Access lose the grey-blue gradient. Gunmetal,
-        // raised plus a 2px crimson ring when focused. DialogButton and gpfocus are Steam's unhashed global classes.
-        // 3.3.4 (TV photo of Decky's main page): rows are gunmetal with steel text, a focused row raised gunmetal with the
-        // square crimson left bar (never Steam's white); the title's Store / Settings buttons gunmetal with the same bar.
-        // A button that sets its own background inline (Jarvis's crimson "listening" buttons) keeps it.
-        { id: "qam-controls", needs: [], targets: ["qamRowButton"], css: (_s, t) => qamRowCss(t("qamRowButton"), t("qamRowField")) },
-        // Context menus and their submenus (a game's Options / "..." menu, Manage, and the menus the Steam menu and
-        // Quick Access open). The Context board: black panel with a 1px gunmetal edge and 10px corners, 8px top and
-        // bottom, 48px rows with a 22px inset and 16px text, a 13px hint-grey header, hairline gunmetal separators.
-        { id: "context-panel", needs: [["contextmenu", "contextMenuContents"]], css: s => `${ROOT} ${s("contextmenu", "contextMenuContents")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", outline: "none", border: "0",
-                "border-radius": FLOAT, overflow: "hidden", "padding-top": "8px", "padding-bottom": "8px", filter: "none", "backdrop-filter": "none" })}}` +
-                (s("contextmenu", "contextMenu") ? `${ROOT} ${s("contextmenu", "contextMenu")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` : "") },
-        { id: "context-header", needs: [["contextmenu", "BasicContextMenuHeader"]], css: s => {
-                const headers = ["BasicContextMenuHeader", "MenuSectionHeader"].filter(key => s("contextmenu", key)).map(key => `${ROOT} ${s("contextmenu", key)}`);
-                return `${headers.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "font-size": "13px", padding: "12px 22px 10px" })}}`;
-            } },
-        { id: "context-separator", needs: [["contextmenu", "ContextMenuSeparator"]], css: s => `${ROOT} ${s("contextmenu", "ContextMenuSeparator")}{${imp({ "background-color": C.gunmetal, "background-image": "none", height: "1px", "min-height": "1px", margin: "6px 0", border: "0", opacity: "1" })}}` },
-        { id: "context-items", needs: [["contextmenu", "contextMenuItem"]], css: s => {
-                const item = `${ROOT} ${s("contextmenu", "contextMenuItem")}`;
-                return `${item}{${imp({ display: "flex", "align-items": "center", "box-sizing": "border-box", "min-height": "48px", padding: "0 22px", "font-size": "16px",
-                    color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": "0", "text-shadow": "none", animation: "none" })}}` +
-                    `${item} svg{${imp({ flex: "0 0 auto", "margin-right": "12px", fill: "currentColor" })}}` +
-                    `${item}:is([disabled],[aria-disabled="true"])${s("contextmenu", "Disabled") ? `,${item}${s("contextmenu", "Disabled")}` : ""}{${imp({ color: C.hint })}}`;
-            } },
-        // Focused (and an open submenu's item): gunmetal with the Steam menu's crimson left bar. No glow.
-        { id: "context-focus", needs: [["contextmenu", "contextMenuItem"], ["contextmenu", "Focused"]], css: s => {
-                const item = `${ROOT} ${s("contextmenu", "contextMenuItem")}`;
-                const open = s("contextmenu", "SubMenu") && s("contextmenu", "active") ? `,${item}${s("contextmenu", "SubMenu")}${s("contextmenu", "active")}` : "";
-                return `${item}${s("contextmenu", "Focused")},${item}:is(.gpfocus,:focus-visible)${open}{${imp({ "background-color": C.gunmetal, "background-image": "none",
-                    "box-shadow": `inset 3px 0 0 ${C.crimson}`, color: C.white, filter: "none", outline: "none", "border-radius": SQUARE })}}`;
-            } },
-        // Danger items (Steam marks them Destructive: Uninstall, Remove...): crimson text, focused or not.
-        { id: "context-danger", needs: [["contextmenu", "contextMenuItem"], ["contextmenu", "Destructive"]], css: s => `${ROOT} ${s("contextmenu", "contextMenuItem")}${s("contextmenu", "Destructive")}{${imp({ color: C.crimsonText })}}` },
-        // 3.3.12: Steam's power menu in Core's look (TV photo: Steam's blue-grey panel). powerMenuPatch.ts trims it to Sleep,
-        // Restart, Turn Off and Switch to Desktop Mode and leaves a marker in it ([data-core-power-menu]); the context menu
-        // holding the marker is black with the Starfield (CORE_UI_HOSTS "power-menu"), a 1px gunmetal edge and the float
-        // radius; its rows steel (no danger red here: every row is a power action), the focused one raised gunmetal with the
-        // square crimson bar and white text.
-        { id: "power-menu", needs: [["contextmenu", "contextMenuContents"], ["contextmenu", "contextMenuItem"]], css: s => {
-                const panel = `${ROOT} ${s("contextmenu", "contextMenuContents")}${POWER_MENU_HAS}`;
-                const item = `${panel} ${s("contextmenu", "contextMenuItem")}`;
-                const danger = s("contextmenu", "Destructive") ? `,${item}${s("contextmenu", "Destructive")}` : "";
-                const focused = s("contextmenu", "Focused") ? `,${item}${s("contextmenu", "Focused")}` : "";
-                const headers = ["BasicContextMenuHeader", "MenuSectionHeader"].filter(key => s("contextmenu", key)).map(key => `${panel} ${s("contextmenu", key)}`);
-                // 3.3.15 (Home review I7): the panel is as tall as its rows (Steam sized it for its own taller rows, which left
-                // 48 px empty under Cancel); N6: every row steel, Destructive ones included, the focused one raised with the bar
-                // (a menu row brightens instead of lifting: the panel clips).
-                // 3.3.15 (TV photo of the power menu, Vonn's 3.3.12 decision): a floating Core panel: gunmetal, the float radius (it
-                // floats), a gunmetal edge (never Steam's white), no Starfield; the "Power" title in Core's title style (white,
-                // bold, left-aligned); each row a small steel icon before its name. Steam's Cancel, which the menu draws after the
-                // items Core gives it, is not shown (B closes the menu): every row or separator after Core's marker, or after the
-                // box holding Core's rows. Only what comes after Core's list is hidden, never a row of it.
-                const separator = s("contextmenu", "ContextMenuSeparator");
-                const rows = [s("contextmenu", "contextMenuItem"), separator].filter(Boolean).join(",");
-                const marker = `[${CORE_POWER_MENU_ATTRIBUTE}]`;
-                const afterOurs = rows ? [`${panel} ${marker} ~ :is(${rows})`, `${panel} ${marker} ~ :is(${rows}) *`, `${panel} :has(> ${marker}) ~ :is(${rows})`, `${panel} :has(> ${marker}) ~ *`] : [];
-                return `${panel}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", border: `1px solid ${C.gunmetal}`, outline: "none",
-                    "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-bottom": "8px" })}}` +
-                    `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
-                    `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
-                        "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none", "border-radius": SQUARE })}}` +
-                    `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
-                    `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
-                    (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
-                    (headers.length ? `${headers.join(",")}{${imp({ color: C.white, "font-size": "16px", "font-weight": "700", "text-align": "left", "justify-content": "flex-start", "text-transform": "none", "letter-spacing": "0", padding: "12px 22px 8px" })}}` : "");
-            } },
-        // ---- Phase 2: Home (the Home board: more art, less chrome, black with stars behind the shelves). ----
-        { id: "home-page", needs: [["gamepadui", "BasicHome"]], css: s => {
-                const home = `${ROOT} ${s("gamepadui", "BasicHome")}`;
-                return `${home}{${imp({ "background-color": C.black, "background-image": "none", color: C.steel })}}` +
-                    // 3.3.15 (in-game I3, snapshot 001512): a game's overlay document (SP Overlay) has the same root; painted black
-                    // with the Starfield it hid the game behind Quick Access and the Steam menu. There it stays clear.
-                    `${home}:is(html[${CORE_OVERLAY_ATTRIBUTE}] *){${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-                    (s("home", "TabbedContent") ? `${ROOT} ${s("home", "TabbedContent")}{${imp(CLEAR)}}` : "");
-            } },
-        // Home is first about the art (3.3.9, TV: "more inspiration from the Art Hero theme", with the user's Art Hero options:
-        // Expanded Hero, Linear Gradient, carousel height 5, larger carousel font, font height -4, cover/center). The focused
-        // game's hero fills Home (the recent section is one screen tall) at full brightness, with a short fade at the bottom
-        // only; the carousel sits low over the art, the focused game's name in larger type above its capsule; Steam's
-        // "Recent games" header and the green play triangle are hidden. The tabs and shelves are below the fold, on black
-        // with stars (the home host). Measures: CORE_HOME_ART.
-        { id: "home-hero", needs: [["recentgames", "RecentGamesBackgroundContainer"]], css: s => {
-                const a = CORE_HOME_ART;
-                const r = (key) => s("recentgames", key) ? `${ROOT} ${s("recentgames", key)}` : "";
-                const k = (key) => s("carousel", key) ? `${ROOT} ${s("carousel", key)}` : "";
-                const mask = `linear-gradient(180deg, #000000 ${a.fadeFrom}%, transparent 100%)`;
-                const art = [r("RecentGamesBackgroundContainer"), r("RecentGamesBackgroundImages")].filter(Boolean);
-                const headers = [r("RecentGamesHeader"), r("RecentGamesHeaderLabel")].filter(Boolean);
-                const label = k("CarouselGameLabelWrapper");
-                const shown = label ? [`${ROOT} .gpfocuswithin > ${s("carousel", "CarouselGameLabelWrapper")}`,
-                    ...(s("carousel", "ShowAsHovered") ? [`${label}${s("carousel", "ShowAsHovered")}`] : [])] : [];
-                // 3.3.10 (TV photo: the Collector's shelf showed through the Favorites grid): screen one is exactly one screen and
-                // its own stacking context; the art is exactly one screen tall (it was a minimum, so it could run on under the
-                // next rows) and the carousel row is taken out of the flow (it was moved down 50vh relatively inside a 70vh box, so
-                // it reached 120vh, over whatever came next). The rows after screen one start at 100vh, in their own space.
-                return (s("home", "RecentSection") ? `${ROOT} ${s("home", "RecentSection")}{${imp({ position: "relative", height: `calc(100vh - var(--core-home-cut, ${CORE_HOME_SCREEN_CUT_PX}px))`, "min-height": `calc(100vh - var(--core-home-cut, ${CORE_HOME_SCREEN_CUT_PX}px))`, "max-height": `calc(100vh - var(--core-home-cut, ${CORE_HOME_SCREEN_CUT_PX}px))`,
-                    padding: "0", isolation: "isolate", "z-index": "0", overflow: "visible" })}}` : "") +
-                    `${art.join(",")}{${imp({ "-webkit-mask-image": mask, "mask-image": mask, height: "100vh", "min-height": "0", "max-height": "100vh", "z-index": "0" })}}` +
-                    (r("RecentGamesBackground") ? `${r("RecentGamesBackground")}{${imp({ position: "absolute", left: "0", width: "100vw", "min-width": "100vw", height: "100vh", "max-height": "none",
-                        opacity: "1", filter: "none", "border-radius": SQUARE })}}` : "") +
-                    (r("RecentGamesBackgroundImage") ? `${r("RecentGamesBackgroundImage")}{${imp({ "object-fit": "cover", "object-position": "center", opacity: "1", filter: "none" })}}` : "") +
-                    (headers.length ? `${headers.join(",")}{${imp({ display: "none" })}}` : "") +
-                    (r("RecentGamesContainer") ? `${r("RecentGamesContainer")}{${imp({ "margin-top": "-1vh", "padding-top": "0" })}}` : "") +
-                    (r("RecentGamesInnerContainer") ? `${r("RecentGamesInnerContainer")}{${imp({ position: "absolute", left: "0", right: "0", top: `${a.carouselTop}vh`, bottom: "auto",
-                        height: "auto", "max-height": `${100 - a.carouselTop}vh`, "z-index": "1" })}}` : "") +
-                    // 3.3.10 (the approved board): no game name and no status line on screen one, Steam's own included.
-                    (shown.length || label ? `${[...shown, ...(label ? [label] : [])].join(",")}{${imp({ display: "none" })}}` : "") +
-                    (k("Play") && s("carousel", "ActionIcon") ? `${k("Play")} ${s("carousel", "ActionIcon")}{${imp({ display: "none" })}}` : "");
-            } },
-        { id: "home-glow", needs: [["carousel", "CarouselCapsuleBackgroundGlow"]], css: s => `${ROOT} ${s("carousel", "CarouselCapsuleBackgroundGlow")}{${imp({ opacity: "0" })}}` },
-        // ---- Phase 2: the Library (the Library board: black grid, tabs like Quick Access, crimson focus ring). ----
-        { id: "library-page", needs: [["library", "GamepadLibrary"]], css: s => {
-                const library = `${ROOT} ${s("library", "GamepadLibrary")}`;
-                return `${library}{${imp({ "background-color": C.black, "background-image": "none" })}}` +
-                    (s("library", "CollectionHeader") ? `${ROOT} ${s("library", "CollectionHeader")}{${imp({ color: C.steel, "font-size": "12px", "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "");
-            } },
-        { id: "library-grid", needs: [["appgrid", "AppGridSectionLabel"]], css: s => (s("appgrid", "LibraryImageBackgroundGlow") ? `${ROOT} ${s("appgrid", "LibraryImageBackgroundGlow")}{${imp({ opacity: "0" })}}` : "") +
-                `${ROOT} ${s("appgrid", "AppGridSectionLabel")}{${imp({ color: C.steel, "font-size": "12px", "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` +
-                (s("appgrid", "Rule") ? `${ROOT} ${s("appgrid", "Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") },
-        // Focused capsule. 3.3.10 (TV photo: the ring sat offset from Fight Night's tile, in Steam's accent colour): no
-        // ring at all, Core's or Steam's, on the Library or Home; Steam's own focus lift says which capsule has focus. No
-        // glow (Steam's capsule glow is off in home-glow and library-grid). Home keeps the 3.3.8 overflow fix: capsules
-        // drawn at CORE_HOME_CAPSULE_SCALE inside their slots, so Steam's focus growth stays inside the row and the screen.
-        { id: "capsule-focus", needs: [["portrait", "LibraryItemBox"]], css: s => {
-                const box = s("portrait", "LibraryItemBox");
-                const libraryScopes = [s("library", "GamepadLibrary")].filter(Boolean);
-                const homeScopes = [s("home", "TabbedContent"), s("recentgames", "RecentGamesContainer"), s("gamepadui", "BasicHome")].filter(Boolean);
-                if (!libraryScopes.length && !homeScopes.length)
-                    return "";
-                // Never a Library capsule (Steam may nest the Library inside BasicHome's tree).
-                const notLibrary = libraryScopes.length ? `:not(${libraryScopes[0]} *)` : "";
-                const home = homeScopes.map(scope => `${ROOT} ${scope} ${box}${notLibrary}`);
-                const all = [...libraryScopes.map(scope => `${ROOT} ${scope} ${box}`), ...home];
-                const focused = all.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`);
-                const ring = { outline: "none", "outline-offset": "0", "box-shadow": "none", animation: "none", filter: "none" };
-                // 3.3.15 (Library review LP1: a focused tile showed no focus at all): a Library tile lifts and draws the 4 px crimson
-                // bar along its bottom edge, like Home's row; IMPROVE 1: every tile is one 2:3 box with the cover letterboxed in
-                // black (Steam drew each cover at its own shape; covers that carry their own bars, like Scarface's, stay as drawn).
-                const lib = libraryScopes.map(scope => `${ROOT} ${scope} ${box}`);
-                const libFocused = lib.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`);
-                const bar = (sel) => sel.map(item => `${item}::after`).join(",");
-                return `${focused.join(",")}{${imp(ring)}}` +
-                    `${focused.flatMap(item => [`${item}::before`, `${item} *`]).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
-                    (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` : "") +
-                    (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
-                        `${lib.map(item => `${item} img`).join(",")}{${imp({ "object-fit": "contain", "object-position": "center" })}}` +
-                        `${libFocused.join(",")}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}` +
-                        `${bar(lib)}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`, "background-color": C.crimson,
-                            "background-image": "none", opacity: "0", "z-index": "3", "pointer-events": "none", outline: "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
-                        `${bar(libFocused)}{${imp({ opacity: "1" })}}` : "") +
-                    (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
-            } },
-        // The Library's tab bar (the game page has its own rule since 3.3.9, game-screen-two). 3.3.4, from the TV photos: one marker
-        // per tab and no more. Built by libraryTabCss (below), from the selector table.
-        { id: "library-tabs", needs: [["library", "GamepadLibrary"]], targets: ["libraryTab"], css: (s, t) => {
-                const lib = s("library", "GamepadLibrary");
-                const page = s("tabbedpage", "GamepadTabbedPage");
-                const scopes = [`${ROOT} ${lib}`, ...(page ? [`${ROOT} ${page}:has(${lib})`] : [])];
-                return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"),
-                    row: t("libraryTabRow"), count: s("tabbedpage", "TabCount") || undefined }) + tabRowExtrasCss(scopes, t);
-            } },
-        // Home's tab row (3.3.8, TV: Steam's pill still showed on Jarvis brief / Consoles / Club / On this day): the same
-        // single marker as the Library, over a clear row so Home's stars show through it.
-        // 3.3.10 (TV photo: Favorites / Consoles / Club sat over the grid): Steam pins the row (its wrapper is absolute at the
-        // tabbed page's top), and with the row clear the tiles scrolled under it showed through. The row is now in the flow,
-        // so the tab content starts below it and scrolls with it; no fill is added.
-        { id: "home-tabs", needs: [], targets: ["homeTabPage", "libraryTab"], css: (s, t) => {
-                const scopes = t("homeTabPage").map(sel => `${ROOT} ${sel}`);
-                const wrapper = s("tabbedpage", "TabHeaderRowWrapper");
-                return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
-                    (wrapper ? `${scopes.map(scope => `${scope} ${wrapper}`).join(",")}{${imp({ position: "relative", top: "auto", bottom: "auto", "z-index": "1" })}}` : "") +
-                    tabRowExtrasCss(scopes, t, "");
-            } },
-        // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
-        // (The Collector's family shelf, which also needed this, left Home in Collector win.36.)
-        { id: "home-layers", needs: [["gamepadui", "BasicHome"]], targets: ["homeTabPage"], css: (s, t) => {
-                const rows = t("homeTabPage").filter(sel => !sel.startsWith(s("gamepadui", "BasicHome"))).map(sel => `${ROOT} ${sel}`);
-                // 3.3.15 (Home review P2, I6): Home's screen two is at least a screen tall, so the page can scroll until screen two
-                // starts at the top. Favorites with two rows was shorter: Steam stopped the scroll early, the bottom of screen one's
-                // row stayed under the top bar and the page could rest mid-way.
-                return rows.length ? `${rows.join(",")}{${imp({ position: "relative", "z-index": "1", "background-color": "transparent", "background-image": "none" })}}` +
-                    `${rows.join(",")}{${imp({ "min-height": "100vh" })}}` : "";
-            } },
-        // 3.3.10 (the approved board): while Core's Home pages are on screen (screen one carries data-core-home-one), the top
-        // bar's clock goes back to the right (the left belongs to L1 HOME CONSOLES R1) and the search field leaves the bar.
-        // (Families appear nowhere on Home: The Collector's family shelf left Home in Collector win.36.)
-        { id: "home-pages", needs: [["header", "Header"]], css: s => {
-                const home = `${ROOT} body:has([data-core-home-one])`;
-                const header = `${home} ${s("header", "Header")}`;
-                // 3.3.15 (decision, Library review L10): the search field is the same on every page, Home included (it was hidden
-                // here); only the clock's order stays Home's.
-                return `${header} [data-playhub-clock-left]{${imp({ order: "0" })}}`;
-            } },
-        // ---- 3.3.9: Steam's game page as the clean game view (CORE-UI.md, "The game view"), matching The Collector's ROM
-        // page. Screen one: the art fills the view above the footer (cover, 60% brightness, Steam's top gradient cleared),
-        // the logo locked bottom-left at most 120px, an 80px transparent play bar. Measures: CORE_GAME_VIEW.
-        { id: "game-hero", needs: [["appheader", "TopCapsule"], ["appheader", "ImgSrc"]], css: s => {
-                const g = CORE_GAME_VIEW, screen = `calc(100vh - ${g.playbar + g.footer}px)`;
-                const backdrop = s("appheader", "ImgBlurBackdrop") ? `${ROOT} ${s("appheader", "ImgBlurBackdrop")}`
-                    : s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")} > img${s("appheader", "ImgSrc")} ~ img${s("appheader", "ImgSrc")}` : "";
-                const cap = `${ROOT} ${s("appheader", "TopCapsule")}`;
-                const state = (key) => s("appheader", key) ? `${cap}${s("appheader", key)}` : "";
-                const full = ["FullscreenEnterActive", "FullscreenEnterDone", "FullscreenExitStart"].map(state).filter(Boolean);
-                const back = ["FullscreenExitActive", "FullscreenExitDone"].map(state).filter(Boolean);
-                // Steam's fullscreen enter (Play pressed): Clean Gameview's fix as a transition from screen one's height to the
-                // full screen and back, so the art grows instead of jumping (transitions out-rank !important in the cascade).
-                return `${cap}{${imp({ height: screen, transition: `height ${g.enterMs}ms ease-out` })}}` +
-                    (full.length ? `${full.join(",")}{${imp({ height: "100vh" })}}` : "") +
-                    (back.length ? `${back.join(",")}{${imp({ height: screen })}}` : "") +
-                    (s("appheader", "HeaderBackgroundImage") ? `${ROOT} ${s("appheader", "HeaderBackgroundImage")}{${imp({ height: "100vh" })}}` : "") +
-                    `${ROOT} ${s("appheader", "ImgSrc")}{${imp({ "object-fit": "cover", "object-position": "center", filter: `brightness(${g.brightness})` })}}` +
-                    // 3.3.15 (game pages photos, the "white hue"): Steam's backdrop for screen two is a second copy of the art
-                    // (ImgBlurBackdrop: twice the size, mirrored, 20% opacity, blurred by Steam's own filter, which the brightness
-                    // above replaced) spread over the whole of screen two once the page scrolls, over the sections: their gunmetal read
-                    // light blue-grey and the empty page showed the art's blobs, on Steam's and The Collector's pages alike. It is
-                    // not drawn: screen two is black with Core's Starfield (CORE_GAME_VIEW_STYLE.backdrop). Without the class key,
-                    // the same image is the header's second ImgSrc image after the first.
-                    (backdrop ? `${backdrop}{${imp({ display: "none", opacity: "0" })}}` : "") +
-                    (s("appheader", "TopGradient") ? `${ROOT} ${s("appheader", "TopGradient")}{${imp({ "background-color": "transparent", "background-image": "none", background: "transparent" })}}` : "") +
-                    (s("appheader", "BoxSizer") ? `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ top: `calc(100vh - ${g.logo}px * 1.3 - ${g.playbar + g.footer}px)`, "max-height": `${g.logo}px`, "z-index": "2" })}}` +
-                        // 3.3.15 (game pages review G18): the logo starts at the page's left margin (CORE_GAME_VIEW.logoLeftPx, where
-                        // the tabs and sections start), on Steam's page as on The Collector's; Steam centred it in its box (x 262).
-                        `${ROOT} ${s("appheader", "BoxSizer")}{${imp({ left: `${g.logoLeftPx - g.headerInsetPx}px`, right: "auto", "margin-left": "0" })}}` +
-                        `${ROOT} ${s("appheader", "BoxSizer")} img{${imp({ left: "0", right: "auto", "margin-left": "0", "object-position": "left bottom" })}}` : "") +
-                    `@media (prefers-reduced-motion: reduce){${cap}{${imp({ transition: "none" })}}}`;
-            } },
-        { id: "game-playbar", needs: [["appdetails", "PlaySection"]], css: s => {
-                const g = CORE_GAME_VIEW;
-                const bar = `${ROOT} ${s("appdetails", "PlaySection")}`;
-                const play = s("appdetails", "AppActionButton") ? `${ROOT} ${s("appdetails", "AppActionButton")}` : "";
-                const buttons = s("appdetails", "AppButtons") ? `${ROOT} ${s("appdetails", "AppButtons")}` : "";
-                const square = buttons ? [`${buttons} > *`, `${buttons} .DialogButton`] : [];
-                return `${bar}{${imp({ height: `${g.playbar + g.footer}px`, "min-height": `${g.playbar + g.footer}px`, "padding-bottom": `${g.footer}px`, "box-sizing": "border-box",
-                    "background-color": "transparent", "background-image": "none", "backdrop-filter": "none", "box-shadow": "none", color: C.steel })}}` +
-                    (s("appdetails", "AppDetailsRoot") ? `${ROOT} ${s("appdetails", "AppDetailsRoot")}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` : "") +
-                    (play ? `${play}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
-                        `${play} *{${imp({ color: C.white })}}` +
-                        `${play}:is(.gpfocus,:focus-visible,:focus){${imp(LIFT)}}` : "") +
-                    (square.length ? `${square.join(",")}{${imp({ "min-width": `${g.button}px`, height: `${g.button}px`, ...PLAIN_ICON })}}` +
-                        `${square.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(ICON_FOCUS)}}` : "");
-            } },
-        // The cloud as a button (Clean Gameview's "cloud as a button"): the status text hidden, its holder a 48px square.
-        { id: "game-cloud", needs: [["playsection", "CloudStatusLabel"]], css: s => {
-                const label = s("playsection", "CloudStatusLabel");
-                const holder = `${ROOT} :has(> ${label})`;
-                return `${ROOT} ${label}{${imp({ display: "none" })}}` +
-                    `${holder}{${imp({ width: `${CORE_GAME_VIEW.button}px`, height: `${CORE_GAME_VIEW.button}px`, "box-sizing": "border-box", display: "flex", "align-items": "center",
-                        "justify-content": "center", ...PLAIN_ICON })}}` +
-                    `${holder}::before,${holder}::after{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-                    `${holder}:is(.gpfocus,:focus-visible){${imp(ICON_FOCUS)}}`;
-            } },
-        // Screen two: Steam's sections and tabs over black and the Starfield ("game-page" host, stars only below the play
-        // bar). The container itself stays clear, so the art behind the play bar is never covered.
-        { id: "game-screen-two", needs: [["appdetails", "AppDetailsContainer"]], targets: ["libraryTab"], css: (s, t) => {
-                const box = `${ROOT} ${s("appdetails", "AppDetailsContainer")}`;
-                // 3.3.15 (game pages photos, item 5): Steam's white L1 / R1 pills at the page's corners are hidden and Core's
-                // outlined L1 / R1 keys sit beside the tab names, as on Home and the Library (tabRowExtrasCss).
-                return `${box}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-                    libraryTabCss({ scopes: [box], tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
-                    tabRowExtrasCss([box], t, s("tabbedpage", "GamepadTabbedPage") || undefined);
-            } },
-        { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
-                const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
-                // 3.3.15 (game pages review G13): square, and focus raised with the crimson bar (was a 2 px crimson outline ring).
-                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
-                    `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none" })}}`;
-            } },
-        // ---- 3.3.11: the game view, one look for Steam's page and The Collector's ROM page (CORE-UI.md, "The game view
-        // in 3.3.11"). The Collector draws its play bar with Steam's own classes (ActionRow, ActionButtonAndStatusPanel,
-        // AppButtons, StatusAndStats, GameStatsSection), so one set of rules styles both; its own parts are reached by its
-        // fixed classes (.romm-game-view, .romm-tab, .romm-core-card).
-        // Screen two: Steam's tinted panels clear. Glassy (the light blue under the description and behind Steam's tabs),
-        // the overview panel and the scroll container are transparent on both pages; Steam's own page is black under them
-        // (The Collector already paints its page), the Starfield showing where the game-page host is live.
-        { id: "game-view-clear", needs: [["appview", "InnerContainer"]], css: s => {
-                const v = (key) => s("appview", key) ? `${ROOT} ${s("appview", key)}` : "";
-                const d = (key) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
-                const clear = [v("Glassy"), v("AppDetailsOverviewPanel"), v("ScrollContainer"), v("PlayBar"), d("AppDetailsContent"), d("AppDetailSectionList")].filter(Boolean);
-                const box = s("appdetails", "AppDetailsContainer");
-                const tabbed = box ? ["GamepadTabbedPage", "TabContents", "TabContentsScroll", "ContentTransition"].filter(key => s("tabbedpage", key))
-                    .map(key => `${ROOT} ${box} ${s("tabbedpage", key)}`) : [];
-                const all = [...clear, ...tabbed];
-                return (all.length ? `${all.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none", "box-shadow": "none" })}}` : "") +
-                    `${v("InnerContainer")}:not(:has(.romm-game-view)){${imp({ "background-color": C.black, "background-image": "none" })}}`;
-            } },
-        // Screen two's cards on Steam's page: gunmetal, the crimson focus bar (the sections' own cards are in game-sections).
-        { id: "game-info-cards", needs: [["appdetails", "GameInfoContainer"]], css: s => {
-                const cards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].filter(key => s("appdetails", key)).map(key => `${ROOT} ${s("appdetails", key)}`);
-                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}`;
-            } },
-        // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
-        // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
-        // gradient, shadow or corner, blue text steel, Steam's greys hint grey. Focused panels raised with the crimson bar.
-        { id: "game-palette", needs: [], css: () => {
-                const at = (attribute, value) => `${ROOT} [${attribute}${value ? `="${value}"` : ""}]`;
-                // 3.3.15 (items 2 to 4 of the game pages photos): Steam's buttons (Game Info's row, Manage my media, View all my
-                // reviews) and the floating "Scroll to top" pill raised and square with steel text; focused, the brighter raised
-                // fill and a 3 px crimson bar along the bottom, never a ring. A panel shows focus only for itself (.gpfocus), so
-                // nested panels draw one bar, not one each. Any other element Core read that takes the focus (a row, a link) loses
-                // Steam's ring and border colour for the crimson bar. Steel SVG icons are painted steel through their parts.
-                const focus = ":is(.gpfocus,:focus-visible)";
-                return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "button")} *{${imp({ color: C.steel })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", "border-color": "transparent" })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ "background-color": C.raisedFocus, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", "border-color": "transparent", transform: "none", scale: "none" })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
-                    `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
-                    `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-color": "transparent" })}}` +
-                    `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
-                    `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
-                    `${ROOT} svg[${CORE_INK_ATTR}="steel"],${ROOT} svg[${CORE_INK_ATTR}="steel"] *{${imp({ fill: C.steel, color: C.steel })}}` +
-                    // 3.3.15 (QAM review Q1, Q9): Steam's blue or light rules gunmetal; Decky's "Unsupported Installation!" row not shown.
-                    `${ROOT} [data-core-rule]{${imp({ "border-color": C.gunmetal })}}` +
-                    `${ROOT} [data-core-hidden]{${imp({ display: "none" })}}`;
-            } },
-        // Screen one, both pages: Play / Install crimson with white text, square, one size; the stats right after it in one
-        // row style (hint label over a steel value); the icon buttons square black right after the stats, never pushed to
-        // the far right.
-        { id: "game-actions", needs: [["appdetails", "ActionRow"]], css: s => {
-                const g = CORE_GAME_VIEW;
-                const d = (key) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
-                const p = (key) => s("playsection", key) ? `${ROOT} ${s("playsection", key)}` : "";
-                const a = (key) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
-                const row = d("ActionRow"), panel = d("ActionButtonAndStatusPanel"), buttons = d("AppButtons");
-                // 3.3.14 (TV: Play's focus did not look like Core's): the container (PlayButtonContainer) is only a holder,
-                // clear and unpadded; the button inside it is the crimson part and lifts on focus. 3.3.13 painted both, so the
-                // focused button lifted inside a crimson frame 24 px wider than itself.
-                const holder = [a("PlayButtonContainer")].filter(Boolean);
-                const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
-                    `${ROOT} .romm-game-view :is(.romm-native-play,.romm-btn-play)`].filter(Boolean);
-                const green = s("actionbutton", "Green") ? play.map(sel => `${sel}${s("actionbutton", "Green")}`) : [];
-                const stats = [p("StatusAndStats"), p("GameStatsSection")].filter(Boolean);
-                const label = [p("PlayBarDetailLabel"), p("PlayBarLabel")].filter(Boolean);
-                const icons = [buttons ? `${buttons} > *` : "", buttons ? `${buttons} .DialogButton` : "", p("MenuButton"), p("GameInfoButton"), p("FavoriteButton"), p("ControllerConfigButton"),
-                    `${ROOT} .romm-game-view .romm-core-playbar .romm-native-menu-btn`, `${ROOT} .core-favorite-btn.core-favorite-btn`].filter(Boolean);
-                const side = [buttons, p("RightControls"), p("AppButtonsContainer")].filter(Boolean);
-                return `${row}{${imp({ display: "flex", "align-items": "center", "justify-content": "flex-start", gap: `${CORE_PLAYBAR.barGapPx}px`, width: "100%", "box-sizing": "border-box" })}}` +
-                    `${row} > *{${imp({ "flex-grow": "0" })}}` +
-                    (holder.length ? `${holder.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", padding: "0", "min-width": "0", width: "auto",
-                        "max-width": "none", outline: "none", filter: "none", transform: "none", "border-radius": SQUARE })}}` : "") +
-                    `${[...play, ...green].join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none",
-                        outline: "none", filter: "none", height: `${g.button}px`, "min-height": `${g.button}px`, "min-width": CORE_PLAY_MIN_WIDTH, width: "auto", "max-width": `${CORE_PLAYBAR.playMaxPx}px`,
-                        "padding-left": `${CORE_PLAYBAR.playPadPx}px`, "padding-right": `${CORE_PLAYBAR.playPadPx}px`, flex: "0 0 auto", "font-size": "18px", "font-weight": "600",
-                        transition: "transform 120ms ease-out" })}}` +
-                    `${play.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white })}}` +
-                    // 3.3.12 (second pass): focus is a lift, never a ring (no white outline or box-shadow; The Collector's own ring too).
-                    `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp(LIFT)}}` +
-                    // 3.3.14 (TV: "the text looks bad"): Steam's own typography in the stats (its sizes, weights, letter-spacing,
-                    // capitals and line height), Core's colours only: the values steel, the labels hint grey. 3.3.13 set 14 px hint
-                    // grey, no capitals and no letter-spacing on every element inside them and put a "·" inside each stat block
-                    // (GameStatsSection sits inside StatusAndStats), which flattened Steam's label over value into one grey line.
-                    (stats.length ? `${stats.join(",")}{${imp({ display: "flex", "align-items": "center", gap: `${CORE_PLAYBAR.statsGapPx}px`, flex: "0 1 auto", "min-width": "0", "background-color": "transparent", "background-image": "none", color: C.steel })}}` +
-                        `${stats.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", "border-radius": SQUARE })}}` : "") +
-                    (label.length ? `${label.join(",")}{${imp({ color: C.hint })}}` : "") +
-                    (side.length ? `${side.join(",")}{${imp({ "margin-left": "auto", flex: "0 0 auto", display: "flex", gap: `${CORE_PLAYBAR.iconGapPx}px`, "justify-content": "flex-end" })}}` : "") +
-                    // 3.3.12 (second pass, board_game_steam / board_game_rom): plain transparent icons, no black box behind the cloud,
-                    // the controller or the cog; focus gives the gunmetal fill and the lift.
-                    `${icons.join(",")}{${imp({ width: `${g.button}px`, "min-width": `${g.button}px`, height: `${g.button}px`, padding: "0", ...PLAIN_ICON })}}` +
-                    `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ width: `${CORE_PLAYBAR.glyphPx}px`, height: `${CORE_PLAYBAR.glyphPx}px`, color: "inherit" })}}` +
-                    `${icons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp(ICON_FOCUS)}}` +
-                    `${ROOT} .core-favorite-btn.core-favorite-btn[data-core-favorite="on"]{${imp({ color: C.crimsonText })}}`;
-            } },
-        // The logo locked bottom-left on both pages, and still art only (no header video).
-        { id: "game-still-art", needs: [["appheader", "TopCapsule"]], css: s => {
-                const h = (key) => s("appheader", key) ? `${ROOT} ${s("appheader", key)}` : "";
-                return `${h("TopCapsule")} video{${imp({ display: "none" })}}` +
-                    (h("BoxSizer") ? `${h("BoxSizer")}{${imp({ left: "2.8vw", right: "auto", transform: "none" })}}` : "") +
-                    (h("TitleLogo") ? `${h("TitleLogo")}{${imp({ "object-position": "left bottom" })}}` : "");
-            } },
-        // The Collector's screen two: tabs without Steam's focus box (the crimson underline marks the open tab), gunmetal
-        // cards.
-        { id: "rom-screen-two", needs: [["appdetails", "ActionRow"]], css: () => {
-                const view = `${ROOT} .romm-game-view`;
-                const tab = `${view} .romm-tab.romm-tab`;
-                return `${tab},${tab}.gpfocus,${tab}:focus,${tab}:focus-visible{${imp({ outline: "none", "outline-offset": "0", border: "0", filter: "none", animation: "none", "border-radius": SQUARE })}}` +
-                    `${tab}::before,${tab}::after{${imp({ content: "none", display: "none" })}}` +
-                    `${tab}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "box-shadow": "inset 0 -3px 0 transparent" })}}` +
-                    `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, color: C.white })}}` +
-                    `${tab}.romm-tab-active{${imp({ color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` +
-                    `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none" })}}` +
-                    `${view} .romm-core-card:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}`;
-            } },
-        // ---- 3.3.12 (second pass): the game view per board_game_steam / board_game_rom (CORE-UI.md, "3.3.12: the game view,
-        // second pass"). No floating badges over the art (Steam's "VR required" sits in the header's Features box; Game Info
-        // keeps "Hardware: VR"), no chips on The Collector's screen two.
-        { id: "game-no-badges", needs: [["appheader", "TopCapsule"], ["appheader", "Features"]], css: s => `${ROOT} ${s("appheader", "TopCapsule")} ${s("appheader", "Features")}{${imp({ display: "none" })}}` +
-                `${ROOT} .romm-game-view .romm-core-chips{${imp({ display: "none" })}}` },
-        // Core's How long to beat card (coreGamePage.tsx): gunmetal, the float radius, hint label, a big white number, steel
-        // rows and the crimson-text progress line; focus is the raised fill and the lift. In Steam's Activity it sits above
-        // Steam's sections, in Game Info below them, on a ROM page among The Collector's Overview cards.
-        { id: "game-hltb", needs: [["appdetails", "AppDetailsContainer"]], css: () => {
-                const card = `${ROOT} .core-hltb-card.core-hltb-card`;
-                return `${card}{${imp({ display: "flex", "flex-direction": "column", gap: "6px", "box-sizing": "border-box", padding: "22px 24px", "background-color": C.gunmetal,
-                    "background-image": "none", "border-radius": FLOAT, "box-shadow": "none", outline: "none", color: C.steel, "font-size": "16px", transition: "transform 120ms ease-out" })}}` +
-                    `${card}.core-hltb-activity,${card}.core-hltb-info{${imp({ width: "min(440px, 100%)", margin: "0 0 16px" })}}` +
-                    `${card}.core-hltb-info{${imp({ margin: "16px 0 0" })}}` +
-                    `${card}:is(.gpfocus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, transform: "translateY(-2px)", outline: "none", "box-shadow": "none" })}}` +
-                    `${card} .core-hltb-label{${imp({ color: C.hint, "font-size": "13px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` +
-                    `${card} .core-hltb-big{${imp({ color: C.white, "font-size": "30px", "font-weight": "600" })}}` +
-                    `${card} .core-hltb-row{${imp({ display: "flex", "justify-content": "space-between", gap: "16px" })}}` +
-                    `${card} .core-hltb-progress{${imp({ color: C.crimsonText })}}` +
-                    // On a ROM page The Collector's card slot is the card already: Core's fills it without a second box.
-                    `${ROOT} .romm-ext-card ${card.slice(ROOT.length + 1)}{${imp({ "background-color": "transparent", padding: "0", width: "100%", margin: "0" })}}`;
-            } },
-        // ---- 3.3.12 (second pass): notifications and toasts per the Notifications board. Steam's notification templates
-        // (the module Decky's own toasts use: ShortTemplate for the pop-up toast, StandardTemplateContainer / StandardTemplate
-        // for the rows in Quick Access's Notifications tab).
-        { id: "notifications", needs: [["toasttemplates", "StandardTemplate"]], css: s => notificationsCss(s) },
-        { id: "toasts", needs: [["toasttemplates", "ShortTemplate"]], css: s => toastCss(s) },
-        // ---- 3.3.9: the surfaces still in Steam's blue (CORE-UI.md, "Steam's other pages"): black pages, gunmetal rows,
-        // the square crimson focus bar, steel text.
-        { id: "settings-pages", needs: [], needsAny: [["settings", "PagedSettingsDialog_PageListColumn"], ["settings", "PageListColumn"]], css: s => {
-                const pick = (...keys) => keys.map(key => s("settings", key)).filter(Boolean).map(sel => `${ROOT} ${sel}`);
-                // 3.3.10: the responsive variants (Steam swaps to them at the TV's width) are black too.
-                // 3.3.12 (TV: Settings had no stars): black means starfield. The dialog and its two columns are Starfield hosts
-                // (CORE_UI_HOSTS "settings*", outermost first; an inner one inside an outer host is marked nested and goes clear);
-                // every other layer of the page is clear, so the stars show behind the list and the page.
-                const black = pick(...SETTINGS_HOST_KEYS);
-                const clear = pick("PagedSettingsDialog_PageContent", "ResponsivePageList", "ResponsiveActivePage", "PagedSettingsDialog_PageList", "PageList", "PageListColumn");
-                const title = pick("PagedSettingsDialog_Title");
-                const separators = pick("PageListSeparator");
-                const disabled = pick("DisabledItem");
-                const items = pick("PagedSettingsDialog_PageListItem", "PageListItem");
-                const active = s("settings", "Active") ? items.map(item => `${item}${s("settings", "Active")}`) : [];
-                const focus = items.map(item => `${item}:is(.gpfocus,:focus-visible)`);
-                return (black.length ? `${black.join(",")}{${imp(SOLID_BLACK)}}` : "") +
-                    (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
-                    (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
-                    (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}` : "") +
-                    (focus.length ? `${focus.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none" })}}` : "") +
-                    (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
-                    (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
-                    (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "");
-            } },
-        // 3.3.13 (TV: Settings still Steam's blue on client 1794536281, no Settings surface in any snapshot): while Steam's
-        // route is Settings (coreUi.ts, data-core-route), Steam's unhashed dialog layers are black and its focused fields get
-        // Core's bar, whatever the class map found. The snapshot now records the page ("settings" surface) to confirm.
-        { id: "settings-route", needs: [], css: () => {
-                const on = (sel) => `${ROOT} :where([data-core-route="settings"] ${sel})`;
-                // 3.3.15 (rest-of-pages review S1, TV photo of Settings > System: About's values one row below their labels, the
-                // 24-hour clock's switch below its text). The 47 px rows (the snapshot: System Settings, About, Steam) are Steam's
-                // inline fields whose control wraps under the label when the row is too narrow, and the row keeps its 47 px, so a
-                // wrapped value lands on the next row. Their label and control stay on one line: the label column shrinks (its
-                // text may wrap inside it), the control keeps its width at the right. Settings only.
-                const fieldRow = on(".DialogBody .DialogControlsSection > [class]:is(.Panel, .Focusable)");
-                const layers = [".DialogContent", ".DialogContent_InnerWidth", ".DialogBody", ".DialogContentTransition", ".ModalPosition_Content", ".PagedSettingsDialog", ".PagedSettingsDialog_PageListColumn", ".PagedSettingsDialog_PageContent"];
-                return `${layers.map(on).join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none" })}}` +
-                    `${fieldRow}{${imp({ "flex-wrap": "nowrap", "align-items": "center" })}}` +
-                    // 3.3.15 (S2): Core's line under the Updates heading (coreSteamSettingsGuard.ts): steel, Core's medium size.
-                    `${ROOT} .core-settings-update-line{${imp({ display: "block", color: C.steel, "font-size": "13.6px", "line-height": "20px", padding: "8px 16px", "background-color": C.gunmetal })}}` +
-                    `${fieldRow} > :first-child:not(:last-child){${imp({ flex: "1 1 auto", "min-width": "0" })}}` +
-                    `${fieldRow} > :last-child:not(:first-child){${imp({ flex: "0 0 auto", width: "auto", "max-width": "60%", "margin-left": "auto", "margin-top": "0" })}}` +
-                    `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
-                    `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}`;
-            } },
-        // 3.3.14 (item 8): the weather reading (Weather-Project's badge) leaves the top bar while a game runs, on the same
-        // signal as Core's date (Steam's Quick Access header, which exists only then); it comes back when the game ends.
-        { id: "weather-in-game", needs: [], css: () => `${WEATHER_BADGE_SELECTORS.map(sel => `${ROOT} ${sel}:is([${CORE_IN_GAME_HEADER_ATTRIBUTE}] *)`).join(",")}{${imp({ display: "none" })}}` },
-        // 3.3.14 (item 5, TV photo of Decky's General page: light blue-grey rows): Decky's own settings (General, Plugins,
-        // Developer, Testing) are Steam's unhashed dialog parts (DialogBody, DialogControlsSection, Field) inside Steam's
-        // settings sidebar, under /decky/settings (data-core-page="decky-settings"): neither Settings' route rule nor the
-        // fallback reached them. Black page (the Starfield shows through: the settings hosts), gunmetal square rows, the
-        // focused row raised with the square crimson bar, section headers steel small caps; buttons and dropdowns raised;
-        // switches stay crimson (toggles).
-        { id: "decky-settings", needs: [], css: s => {
-                // The page condition sits on the target (":is([data-core-page] *)"): every selector starts with the root, and it
-                // out-ranks Steam's own two-class rules for these parts.
-                const on = (sel) => `${ROOT} ${sel}:is([${CORE_PAGE_ATTRIBUTE$1}="decky-settings"] *)`;
-                const clear = [".DialogBody", ".DialogContent", ".DialogContent_InnerWidth", ".DialogContentTransition", ".DialogControlsSection", ".PagedSettingsDialog_PageContent"].map(on);
-                // Rows: Steam's dialog field (its class map), else the unhashed Field class.
-                const rows = [s("gamepaddialog", "Field"), ".Field"].filter(Boolean).map(sel => on(`.DialogBody ${sel}`));
-                const controls = [".DialogButton", ".DialogDropDown", ".DialogInput"].map(on);
-                return `${clear.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", "backdrop-filter": "none" })}}` +
-                    `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
-                    `${rows.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0" })}}` +
-                    `${rows.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none", animation: "none" })}}` +
-                    `${on(".DialogControlsSectionHeader")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase", "background-color": "transparent", "border-color": C.gunmetal })}}` +
-                    `${controls.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
-                    `${controls.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none" })}}`;
-            } },
-        // 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring (the Core logo's), with the download
-        // arc, Jarvis's listening glow, the Canon Events colour hook and the low-battery pip (coreAvatarRing.ts). Steam's
-        // online dot is steel, never Steam's blue.
-        { id: "avatar-ring", needs: [["header", "Header"]], css: s => {
-                const avatar = `${s("header", "Header")} .avatarHolder`;
-                const when = (attribute, tail = "") => `${ROOT} :where([${attribute}] ${avatar})${tail}`;
-                // 3.3.14 (TV photo: the avatar in a light rectangular box, its square picture showing behind a dark ring that sat
-                // off centre): every top-bar element holding the avatar (Steam's account button and its wrappers) has no fill,
-                // frame or focus box; the picture fills the 32 px holder and is clipped to a circle on the picture itself (the
-                // holder does not clip, so Core's arc and the battery pip outside it stay whole); the ring is centred on that
-                // circle. Focus: the avatar lifts and its ring turns steel (no box).
-                const holders = `${ROOT} ${s("header", "Header")} :is(.Panel,.Focusable,button,div):has(.avatarHolder)`;
-                const picture = `${ROOT} ${avatar} :is(img,picture,video)`;
-                const focused = `${ROOT} ${s("header", "Header")} :is(.gpfocus,:focus-visible):has(.avatarHolder) .avatarHolder,${ROOT} ${s("header", "Header")} .avatarHolder:is(.gpfocus,:focus-visible)`;
-                // 3.3.15 (Home review F3/F4): the ring is drawn inside the 32 px box (a 2 px border around a 28 px picture), so
-                // nothing reaches outside the 40 px bar that Steam's GamepadMode layer clips; no lift (it pushed the ring out of
-                // the bar). Focus: the ring turns crimson and the picture brightens (never a white outline ring).
-                // Library review (nitpick): Steam's account button inherits a salmon text colour (#EF806C, its persona state),
-                // which the ring's currentColor parts picked up; steel now.
-                return `${holders},${holders}::before,${holders}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", outline: "none", border: "0", filter: "none", color: C.steel })}}` +
-                    `${ROOT} ${avatar}{${imp({ position: "relative", width: `${AVATAR_RING.sizePx}px`, height: `${AVATAR_RING.sizePx}px`, "min-width": `${AVATAR_RING.sizePx}px`, "box-sizing": "border-box",
-                        "border-radius": "50%", "background-color": "transparent", "background-image": "none", "box-shadow": "none", padding: "0", margin: "0",
-                        border: `${AVATAR_RING.widthPx}px solid var(--core-event-ring, ${C.gunmetal})`, outline: "none", translate: "none", transform: "none", transition: "border-color 120ms ease-out" })}}` +
-                    `${ROOT} ${avatar} :not(svg):not(svg *):not(img):not(picture):not(video){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", "border-radius": "50%" })}}` +
-                    `${picture}{${imp({ position: "absolute", inset: "0", width: "100%", height: "100%", "max-width": "100%", "max-height": "100%", margin: "0", padding: "0", border: "0",
-                        "box-shadow": "none", "border-radius": "50%", "object-fit": "cover", transform: "none", "clip-path": "circle(50% at 50% 50%)", transition: "filter 120ms ease-out" })}}` +
-                    `${focused}{${imp({ translate: "none", transform: "none", outline: "none", "border-color": C.crimson })}}` +
-                    `${ROOT} ${s("header", "Header")} :is(.gpfocus,:focus-visible):has(.avatarHolder) .avatarHolder :is(img,picture,video),${ROOT} ${s("header", "Header")} .avatarHolder:is(.gpfocus,:focus-visible) :is(img,picture,video){${imp({ filter: `brightness(${AVATAR_RING.focusBrightness})` })}}` +
-                    // The download arc is Core's own svg inside the avatar (coreAvatarRing.ts draws its length), shown only while
-                    // something downloads; it lies on the ring, inside the box.
-                    `${ROOT} ${avatar} [data-core-avatar-arc]{${imp({ position: "absolute", inset: `-${AVATAR_RING.widthPx}px`, width: `calc(100% + ${2 * AVATAR_RING.widthPx}px)`, height: `calc(100% + ${2 * AVATAR_RING.widthPx}px)`, "pointer-events": "none", display: "none", overflow: "visible", "z-index": "1" })}}` +
-                    `${when("data-core-dl", " [data-core-avatar-arc]")}{${imp({ display: "block" })}}` +
-                    // Jarvis listening: the ring turns crimson (Core's sheet draws no blurred glow; Jarvis's orb in the top bar is
-                    // hidden while Jarvis is idle, so the ring is the listening sign).
-                    `${when("data-core-listening")}{${imp({ "border-color": C.crimson })}}` +
-                    `${ROOT} ${avatar}::before{${imp({ content: '""', position: "absolute", left: "50%", bottom: `-${AVATAR_RING.pipBelowPx}px`, width: "10px", height: "3px", translate: "-50% 0", "background-color": C.crimson, "border-radius": SQUARE, display: "none", "pointer-events": "none" })}}` +
-                    `${when("data-core-battery-low", "::before")}{${imp({ display: "block" })}}` +
-                    // 3.3.15 (Home review P4): Steam's online-status strip beside the avatar (a 3 x 32 px blue bar) is hidden.
-                    `${ROOT} ${s("header", "Header")} .avatarStatus{${imp({ display: "none" })}}` +
-                    // 3.3.15 (F3): nothing in the top bar lifts on focus (a lift pushes it out of the clipped bar); it brightens.
-                    `${ROOT} ${s("header", "Header")} .Focusable:is(.gpfocus,:focus-visible):not(input):not(:has(input)):not(:has(.avatarHolder)){${imp({ translate: "none", transform: "none", filter: `brightness(${AVATAR_RING.focusBrightness})` })}}`;
-            } },
-        // 3.3.13 (item 23): the base look for Steam's pages without a rule of their own (coreChromeState.ts, needsFallback):
-        // the layers coreUi.ts marks are black; Steam's unhashed buttons, inputs and dropdowns gunmetal, raised with the
-        // crimson bar on focus; links crimson text. Toggles are crimson-on everywhere already (toggles).
-        { id: "fallback-pages", needs: [], css: () => {
-                const on = (sel) => `${ROOT} :where([data-core-fallback] ${sel})`;
-                return `${ROOT} [data-core-fallback-layer]{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", "border-color": C.gunmetal })}}` +
-                    `${[".DialogButton", ".DialogInput", ".DialogDropDown", "input[type=text]", "input[type=search]"].map(on).join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-color": C.gunmetal, "box-shadow": "none", "border-radius": SQUARE })}}` +
-                    `${[".DialogButton:is(.gpfocus)", ".DialogDropDown:is(.gpfocus)", ".DialogInput:focus"].map(on).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none" })}}` +
-                    `${on("a")}{${imp({ color: C.crimsonText })}}`;
-            } },
-        // 3.3.10: Settings' text (its own module): sub-headers steel small caps, body steel, descriptions hint grey, links
-        // crimson text; Settings' own buttons gunmetal with the square crimson bar on focus.
-        { id: "settings-text", needs: [["settingstext", "SettingsDialogSubHeader"]], css: s => {
-                const k = (key) => s("settingstext", key) ? `${ROOT} ${s("settingstext", key)}` : "";
-                const button = k("SettingsDialogButton");
-                return `${k("SettingsDialogSubHeader")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase", "background-color": "transparent", "background-image": "none" })}}` +
-                    [k("SettingsDialogBodyText")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
-                    [k("SettingsDialogDescriptionText")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
-                    [k("SettingsDialogLink")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.crimsonText })}}`).join("") +
-                    (button ? `${button}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${button}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "");
-            } },
-        // 3.3.10: Steam's global dialogs (unhashed classes: confirm dialogs, the modal box around them) gunmetal with the float
-        // radius, never the grey-blue gradient; their DialogButtons follow the Quick Access row look.
-        { id: "steam-dialogs", needs: [], css: () => {
-                const box = [".GenericConfirmDialog", ".ModalPosition_Content .DialogContent"].map(sel => `${ROOT} ${sel}${CORE_UI_BOOST}`);
-                const buttons = box.map(sel => `${sel} .DialogButton:not([style*="background"])`);
-                return `${box.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 0 0 0 1px ${C.raised}`, "border-radius": FLOAT, color: C.steel })}}` +
-                    `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}`;
-            } },
-        // 3.3.12: Steam's own updater controls in Settings > System (Check For Updates, the client beta / channel picker) are
-        // hidden: Steam's updater bypasses Core's SteamUpdateHold gate. coreSteamSettingsGuard.ts finds them by what they do
-        // (their handlers call Steam's update or beta functions), never by their text, and marks their rows. Core's own
-        // Steam update card (Quick Access) is not in Settings and is never marked.
-        { id: "steam-updater-hidden", needs: [], css: () => `${ROOT} [${CORE_STEAM_UPDATER_ATTRIBUTE}]{${imp({ display: "none" })}}` },
-        // Toggles (gamepaddialog's copy with On, and the small toggle map): the rail gunmetal, crimson when on, a white knob.
-        { id: "toggles", needs: [], needsAny: [["gamepaddialog", "ToggleRail"], ["toggle", "ToggleRail"]], css: s => {
-                const out = [];
-                for (const map of ["gamepaddialog", "toggle"]) {
-                    if (!s(map, "ToggleRail"))
-                        continue;
-                    const rail = `${ROOT} ${s(map, "ToggleRail")}`;
-                    out.push(`${rail}{${imp({ "background-color": C.raised, "background-image": "none", "box-shadow": "none" })}}`);
-                    if (s(map, "ToggleSwitch"))
-                        out.push(`${ROOT} ${s(map, "ToggleSwitch")}{${imp({ "background-color": C.white, "background-image": "none", "box-shadow": "none" })}}`);
-                    // 3.3.13 (TV: Quick Access's switches still Steam's blue when on): the On class of either map (the small toggle
-                    // module carries its own), on the toggle or the rail, and Steam's fill in the rail's pseudo-elements too.
-                    for (const on of [...new Set([s("gamepaddialog", "On"), s(map, "On")].filter(Boolean))]) {
-                        const lit = [...(s(map, "Toggle") ? [`${ROOT} ${s(map, "Toggle")}${on} ${s(map, "ToggleRail")}`] : []), `${rail}${on}`];
-                        out.push(`${lit.join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", "border-color": C.crimson })}}`);
-                        out.push(`${lit.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}`);
-                    }
-                    out.push(`${rail}::before,${rail}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}`);
-                }
-                return out.join("");
-            } },
-        { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
-                const d = (key) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
-                const item = d("SectionItem");
-                const page = d("DownloadsPage");
-                // 3.3.12 (TV: Downloads still in Steam's blue): the page is a Starfield host (CORE_UI_HOSTS "downloads"); every layer
-                // between it and the items is clear; the items gunmetal; Steam's focus animations off; the page's buttons (pause,
-                // remove, patch notes...) gunmetal with the crimson bar on focus; headers steel, counts hint grey, rules gunmetal.
-                const clear = ["TopSection", "ItemLists", "SectionList", "ItemListWrapper", "Section", "SectionItemWrapper", "SectionItemContent", "SectionItemCenter",
-                    "SectionItemColumn", "SectionItemButtons", "Empty", "EmptyQueue"].map(d).filter(Boolean);
-                const anims = ["ItemFocusAnim-darkerGrey", "ItemFocusAnim-darkGrey"].map(d).filter(Boolean);
-                const buttons = [`${page} .DialogButton:not([style*="background"])`, d("Button"), d("PauseResumeButton"), d("RemoveAllButton"), d("RemoveFromQueue"), d("AutoUpdateSettings"), d("PatchNotes"), d("Throttle")].filter(Boolean);
-                return `${page}{${imp(SOLID_BLACK)}}` +
-                    (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
-                    (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
-                    `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
-                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` +
-                    (d("Title") ? `${d("Title")}{${imp({ color: C.white })}}` : "") +
-                    [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
-                    [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
-                    (d("Rule") ? `${d("Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
-                    (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
-                        `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
-                    (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
-                    (d("SectionTitle") ? `${d("SectionTitle")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "") +
-                    (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "") +
-                    // 3.3.15 (rest-of-pages review, approved): D1 nothing downloading: Steam's empty top area shrinks to Core's one
-                    // line (coreDownloads.ts); D2 a queued or scheduled row on one line (name and size, then the date and its icon at
-                    // the right, the size on Core's small text, not Steam's tiny one); D3 "Auto-updates enabled" clear of the
-                    // divider and of the right edge (its own black ground over the rule, the page's 38 px margin, never cut).
-                    // 3.3.15 (K3, TV 000121: the line sat at the very top left, under the top bar): the page starts at the screen's
-                    // top, so the line clears the bar (CORE_BACKING.barPx) before its own 16 px.
-                    (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: `${CORE_BACKING.barPx + 16}px 38px 12px` })}}` +
-                        `${d("TopSection")}[data-core-downloads-idle] > :not(.core-downloads-line){${imp({ display: "none" })}}` +
-                        `${d("TopSection")} .core-downloads-line{${imp({ display: "block", color: C.steel, "font-size": "16px", "line-height": "24px" })}}` : "") +
-                    (d("SectionItemContent") ? `${d("SectionItemContent")}{${imp({ display: "flex", "flex-wrap": "nowrap", "align-items": "center" })}}` : "") +
-                    (d("SectionItemColumn") ? `${d("SectionItemColumn")}{${imp({ "flex-direction": "row", "align-items": "center", gap: "12px", "white-space": "nowrap" })}}` : "") +
-                    (d("SectionItemStatus") ? `${d("SectionItemStatus")}{${imp({ "white-space": "nowrap", "font-size": "13.6px" })}}` : "") +
-                    (d("ContentType") ? `${d("ContentType")}{${imp({ "font-size": "12px" })}}` : "") +
-                    (d("AutoUpdateSettings") ? `${d("AutoUpdateSettings")}{${imp({ position: "relative", "z-index": "1", "margin-right": "38px", "padding-left": "12px", "padding-right": "12px",
-                        "white-space": "nowrap", "max-width": "calc(100% - 76px)", overflow: "visible", "box-sizing": "border-box", "flex-shrink": "0" })}}` : "");
-            } },
-        { id: "download-bar", needs: [["downloadbar", "BottomBar"]], css: s => {
-                const b = (key) => s("downloadbar", key) ? `${ROOT} ${s("downloadbar", key)}` : "";
-                return `${b("BottomBar")}{${imp(SOLID_BLACK)}}` +
-                    (b("ProgressBar") ? `${b("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${b("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "");
-            } },
-        // 3.3.15 (rest-of-pages review M3 to M5, approved): Steam's Media page (data-core-page="media"; no class map). Tiles are
-        // painted from their own colours (coreUi.ts markMediaPage: frames gunmetal, the cyan REC badge crimson, its duration
-        // steel); the focused tile loses Steam's white ring and blue glow for Core's focus (lifted, a 4 px crimson bar along
-        // its bottom edge); the footer gets the Library's black band fading out above the hints (chrome-backing).
-        { id: "media-page", needs: [], css: () => {
-                const media = `${ROOT} :is([data-core-page="media"] *)`;
-                const tile = `${ROOT} .Focusable:is([data-core-page="media"] *):has(img)`;
-                const focused = `${tile}:is(.gpfocus,:focus-visible)`;
-                return `${focused}{${imp({ outline: "none", "box-shadow": "none", filter: "none", translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, position: "relative" })}}` +
-                    `${focused}::before{${imp({ content: "none", display: "none" })}}` +
-                    // 3.3.17 (K5, 113853): the blue glow around a focused tile is drawn inside it (a shadow or filter on what it holds).
-                    `${focused} :not(img,video,canvas){${imp({ "box-shadow": "none", filter: "none" })}}` +
-                    `${focused}::after{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`,
-                        "background-color": C.crimson, "background-image": "none", "border-radius": SQUARE, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
-                    `${tile}{${imp({ "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
-                    `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}` +
-                    // 3.3.15 (in-game review I4): on Guides, a guide row's embedded player (a video or a frame) stays inside its row:
-                    // rows Core read clip what they hold, players are at most their row's width.
-                    `${ROOT} :is([data-core-page="guides"] *)[data-core-pal]{${imp({ overflow: "hidden", contain: "paint" })}}` +
-                    `${ROOT} :is([data-core-page="guides"] *):is(iframe,video){${imp({ "max-width": "100%", "max-height": "100%" })}}`;
-            } },
-        // The Steam menu while a game runs: its three columns black, the rows gunmetal on focus with the crimson bar.
-        // The Steam menu's own module (3.3.11: the in-game keys are part of it; 3.3.10's separate map never matched).
-        { id: "ingame-menu", needs: [], needsAny: [["mainmenu", "AppColumn"], ["mainmenu", "NavigationColumn"]], css: s => {
-                const m = (key) => s("mainmenu", key) ? `${ROOT} ${s("mainmenu", key)}` : "";
-                const black = ["AppRunningControls", "NavigationColumn", "NavigationBox", "AppColumn", "AppColumnContent", "FocusedColumn", "NavColumnFocused", "ControllerColumnFocused", "ActiveContent"].map(m).filter(Boolean);
-                const rows = [m("NavigationMenuItem"), m("SelectableAppWindow")].filter(Boolean);
-                // 3.3.13 (item 22, TV photo in Persona 3 Reload): in a game the Steam menu is a collapsed icon column beside the
-                // game's panel. Core's row inset (24 px, the 32 px icon cell and its 16 px gap) widened that column's rows, so the
-                // game's panel covered half of every icon. Inside the navigation column the rows keep Steam's geometry: no inset,
-                // the icon centred, Core's logo centred too. The columns' edges are gunmetal, never a light line.
-                const nav = [m("NavigationColumn"), m("NavigationBox")].filter(Boolean);
-                // The game's column by its own keys only (FocusedColumn marks whichever column has focus, the icon column too).
-                const app = [m("AppColumn"), m("AppColumnContent")].filter(Boolean);
-                s("mainmenu", "Item"); s("mainmenu", "ItemIcon"); const menu = s("mainmenu", "Menu");
-                const inNav = (tail) => nav.map(column => `${column} ${tail}`).join(",");
-                return (black.length ? `${black.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", "border-color": C.gunmetal, "outline-color": C.gunmetal })}}` : "") +
-                    // 3.3.15 (in-game I2): the icon column's rows keep Steam's own geometry (menu-rows stops at this column; the
-                    // 3.3.13 centring and the 3.3.15 left inset each clipped the collapsed strip's icons in one state or another).
-                    (nav.length && menu ? `${inNav(`${menu}::before`)}{${imp({ "background-position": "center center" })}}` : "") +
-                    // 3.3.14 (TV: with a row of the game's panel focused, the panel covered half of every icon again): Steam lets the
-                    // game's column (AppColumn, and its focused state) run under the collapsed icon column's right edge behind a
-                    // soft edge; Core paints that column opaque black, so it hid the icons. The icon column is layered above the
-                    // game's column in every state. 3.3.15 (I2): Steam moves its rows itself (no Core transform or margin there).
-                    (nav.length ? `${nav.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.nav), overflow: "visible" })}}` : "") +
-                    // 3.3.15 (I2): the game's column clips what it holds, so a focused row's fill ends at its edge (it ran past it).
-                    (app.length ? `${app.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.app), overflow: "hidden", "box-sizing": "border-box" })}}` +
-                        (rows.length ? `${app.flatMap(column => rows.map(row => `${column} ${row}`)).join(",")}{${imp({ "box-sizing": "border-box", "max-width": "100%" })}}` : "") : "") +
-                    (m("CurrentGameBackground") ? `${m("CurrentGameBackground")}{${imp({ opacity: "0.35", filter: "none" })}}` : "") +
-                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
-                    (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` : "");
-            } },
-        { id: "overlay-configurator", needs: [], needsAny: [["overlay", "OverlayPopup"], ["configurator", "ControllerConfiguratorMain"], ["configsummary", "ControllerConfiguratorSummary"]], css: s => {
-                const k = (map, key) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
-                const black = [k("overlay", "OverlayPopup"), k("overlay", "OverlayPopupBody"), k("overlay", "Toolbar"), k("overlay", "SettingsModalRoot"),
-                    k("configurator", "ControllerConfiguratorBackgroundContainer"), k("configurator", "ControllerConfiguratorMain"), k("configsummary", "ControllerConfiguratorSummary")].filter(Boolean);
-                const rows = [k("overlay", "ToolbarButton"), k("overlay", "BackToGame"), k("overlay", "ExitGameBtn"), k("configurator", "CurrentConfigurationButton"),
-                    k("configurator", "MainOptionsButton"), k("configsummary", "StandardControl")].filter(Boolean);
-                return (black.length ? `${black.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" })}}` : "") +
-                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${rows.map(row => `${row}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
-                    // 3.3.15 (in-game review I6): the layout's "Controller settings" button was Steam's rgb(35, 38, 46) (the snapshot;
-                    // its label chips are already gunmetal): a raised square button, the crimson bar along its bottom with focus.
-                    (k("configsummary", "SettingsDialogButton") ? `${k("configsummary", "SettingsDialogButton")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
-                        `${k("configsummary", "SettingsDialogButton")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" })}}` : "");
-            } },
-        // Search: the field by its own map now (the 3.3.8 structural rule stays as the fallback), results and suggestions.
-        { id: "search-pages", needs: [], needsAny: [["searchbar", "SearchFieldBackground"], ["searchresults", "GamepadSearch"], ["suggestions", "Suggestions"]], css: (s, t) => {
-                const k = (map, key) => s(map, key) ? `${ROOT} ${s(map, key)}` : "";
-                const field = k("searchbar", "SearchFieldBackground");
-                const results = [k("searchresults", "ResultTemplate"), k("suggestions", "Suggestion")].filter(Boolean);
-                // 3.3.14: no resting underline here either (search-field); crimson only while the field has focus.
-                return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
-                    searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
-                    `${SEARCH_FOCUSED(field).map(sel => `${sel} input`).join(",")}{${imp({ color: C.white })}}` + searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field) : "") +
-                    (k("searchbar", "SearchBox") ? `${k("searchbar", "SearchBox")}{${imp({ color: C.steel, "background-color": "transparent", "caret-color": C.crimson })}}` : "") +
-                    [k("searchbar", "SearchIconLeft"), k("searchbar", "SearchIconRight")].filter(Boolean).map(sel => `${sel},${sel} *{${imp({ color: C.steel, fill: C.steel })}}`).join("") +
-                    ([k("searchresults", "GamepadSearch"), k("suggestions", "Suggestions")].filter(Boolean).map(sel => `${sel}{${imp(SOLID_BLACK)}}`).join("")) +
-                    (results.length ? `${results.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${results.map(row => `${row}:is(.gpfocus,:focus-visible,:hover)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
-                    // 3.3.15 (in-game review I7, approved): a result without art (Steam's bright blue placeholder with the title) is a
-                    // gunmetal tile with the title in steel; the category row (ALL, LIBRARY, FRIENDS, STORE, TOOLS) in Core's tab
-                    // style (no pill: the open one white over its crimson marker) and without its counts, as the Library's tabs.
-                    (k("searchresults", "LibraryImageWithName") ? `${k("searchresults", "LibraryImageWithName")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${k("searchresults", "LibraryImageWithName")} *{${imp({ color: C.steel, "text-shadow": "none" })}}` : "") +
-                    (() => {
-                        const scopes = [k("searchresults", "GamepadSearch") ? `${ROOT} :is(${s("searchresults", "GamepadSearch")} *, [data-core-route="search"] *)` : `${ROOT} :is([data-core-route="search"] *)`];
-                        return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent", count: s("tabbedpage", "TabCount") || undefined });
-                    })();
-            } },
-        // 3.3.15 (in-game review I8): the on-screen keyboard keeps Steam's layout; its keys gunmetal, square, steel; a pressed
-        // or focused key raised with the crimson bar along its bottom; the board itself black.
-        { id: "osk", needs: [["keyboard", "KeyboardKey"]], css: s => {
-                const k = (key) => s("keyboard", key) ? `${ROOT} ${s("keyboard", key)}` : "";
-                const board = [k("Keyboard"), k("VirtualKeyboardContainer")].filter(Boolean);
-                const key = k("KeyboardKey");
-                return (board.length ? `${board.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` : "") +
-                    `${key}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
-                    `${key}:is(.gpfocus,:focus-visible,:hover,:active){${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" })}}` +
-                    (k("KeyboardKeyDeadKeyActive") ? `${k("KeyboardKeyDeadKeyActive")}{${imp({ "background-color": C.raised, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` : "");
-            } },
-        // Library grid (3.3.4): capsules drawn about 16% smaller inside their slots, so even black gutters (and the stars)
-        // show between them. Steam's slots and focus order are untouched; art stays art (no stars behind it).
-        { id: "library-capsules", needs: [], targets: ["libraryCapsule"], css: (_s, t) => libraryCapsuleCss(t("libraryCapsule")) },
-        // 3.3.13 (TV: Steam's square focus outline still around rounded tiles and buttons outside Home's row): focus is a lift
-        // with no ring, everywhere Core UI is on. Every focused element (Steam's gpfocus, the keyboard's :focus-visible)
-        // loses its outline; a ring Steam draws in ::before / ::after follows the element's own radius and is not drawn;
-        // Steam's separate focus-ring element (the focusring map, when this client has it) is hidden. Core's own focus fills
-        // and crimson bars are on more specific selectors and stay.
-        { id: "focus-no-ring", needs: [], css: s => {
-                const focused = `${ROOT} :is(.gpfocus,:focus-visible)`;
-                const ring = s("focusring", "FocusRing");
-                return `${focused}{${imp({ outline: "none", "outline-offset": "0" })}}` +
-                    `${focused}::before,${focused}::after{${imp({ outline: "none", "border-radius": "inherit" })}}` +
-                    `${ROOT} :is(.gpfocus,:focus-visible):is(${FOCUS_RING_TILES})::before,${ROOT} :is(.gpfocus,:focus-visible):is(${FOCUS_RING_TILES})::after{${imp({ "box-shadow": "none", border: "0" })}}` +
-                    (ring ? `${ROOT} ${ring}{${imp({ display: "none" })}}` : "");
-            } },
-    ];
-    return list;
-}
-// Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
-const HEADER_BATTERY_KEY = /^(Controller|Battery)/i;
-// 3.3.15 (Home review F5): the hide no longer waits for the pip. 3.3.14 hid Steam's indicator only under
-// data-core-battery-known, which was never set (the pip read the controller list, which carries no battery level), so
-// the indicator stayed. The keys are the header map's own; no key, nothing hidden.
-function headerBatteryParts(maps) {
-    const header = plainSelector(maps.header, "Header");
-    if (!header)
-        return undefined;
-    const keys = Object.keys(maps.header ?? {}).filter(key => HEADER_BATTERY_KEY.test(key)).sort();
-    const selectors = keys.map(key => plainSelector(maps.header, key)).filter((sel) => !!sel);
-    return selectors.length ? { header, keys, selectors } : undefined;
-}
-// The top-bar button holding one of `parts` (the smallest focusable: never the avatar's, never the search field's).
-function headerButtonSelector(header, parts, tail = "") {
-    return parts.map(sel => `${ROOT} ${header} .Focusable:has(${sel}):not(:has(.Focusable)):not(:has(.avatarHolder)):not(:has(input))${tail}`);
-}
-function headerBatteryCss(maps) {
-    const found = headerBatteryParts(maps);
-    if (!found)
-        return undefined;
-    return { css: `/* header-battery */${headerButtonSelector(found.header, found.selectors).join(",")}{${imp({ display: "none" })}}`, keys: found.keys };
-}
-// 3.3.15 (Home review P10): Steam's network (globe) icon in the top bar is hidden only while it shows Steam's ordinary
-// connected state: the runtime marks html with CORE_NET_OK_ATTRIBUTE while the browser reports it is online, and a
-// button holding one of the header map's problem keys (offline, disconnected, limited, error, warning) is never hidden.
-// Found by the header map's own key names only; none: the icon stays as Steam draws it.
-const CORE_NET_OK_ATTRIBUTE = "data-core-net-ok";
-const HEADER_NETWORK_KEY = /^(Network|Wifi|WiFi|Wireless|Ethernet|Connection|Connectivity|Internet|Globe)/;
-const HEADER_NETWORK_PROBLEM_KEY = /(Offline|Disconnected|NoConnection|NoInternet|Limited|Error|Warning|Failed|Unavailable)/i;
-function headerNetworkCss(maps) {
-    const header = plainSelector(maps.header, "Header");
-    if (!header)
-        return undefined;
-    const all = Object.keys(maps.header ?? {});
-    const problems = all.filter(key => HEADER_NETWORK_PROBLEM_KEY.test(key)).sort();
-    const keys = all.filter(key => HEADER_NETWORK_KEY.test(key) && !HEADER_NETWORK_PROBLEM_KEY.test(key)).sort();
-    const parts = keys.map(key => plainSelector(maps.header, key)).filter((sel) => !!sel);
-    if (!parts.length)
-        return undefined;
-    const bad = problems.map(key => plainSelector(maps.header, key)).filter((sel) => !!sel);
-    const tail = `${bad.length ? `:not(:has(${bad.join(",")}))` : ""}:is([${CORE_NET_OK_ATTRIBUTE}] *)`;
-    return { css: `/* header-network */${headerButtonSelector(header, parts, tail).join(",")}{${imp({ display: "none" })}}`, keys, problems };
-}
-// 3.3.10: 24px, the size of Steam's own rail icons (were 30, which sat off-centre in the 48 x 64 tab).
-const CORE_RAIL_ICON_PX = 24;
-// 3.3.11: the measured visible width of the Quick Access panel (coreQamRail.ts, measureQamVisible).
-const CORE_QAM_VISIBLE_ATTRIBUTE = "data-core-qam-visible";
-const CORE_QAM_VISIBLE_VAR = "--core-qam-visible";
-// 3.3.11: the Steam menu and Quick Access fill the screen top to bottom. Steam lays each popup window over its
-// ViewPlaceholder in the main window, which it inset by the top bar and the footer (top 40px, bottom 40px on the TV);
-// Core sets the placeholder to the full height. A Quick Access window that came out full height (coreUi.ts, sizeQam)
-// gets CORE_PANEL_SAFE_TOP of room at its top.
-const CORE_QAM_FULL_ATTRIBUTE = "data-core-qam-full";
-const CORE_PANEL_SAFE_TOP = 40;
-// 3.3.12: the full-height rule is a switch of its own, off by default (coreUiSetting.ts, fullPanelsSetting).
-const CORE_FULL_PANELS_ATTRIBUTE = "data-core-full-panels";
-// 3.3.12: the marker powerMenuPatch.ts (POWER_MENU_MARKER) leaves inside Steam's power menu; the context menu holding it
-// is the power menu.
-const CORE_POWER_MENU_ATTRIBUTE = "data-core-power-menu";
-const POWER_MENU_HAS = `:has([${CORE_POWER_MENU_ATTRIBUTE}])`;
-// 3.3.12: set by coreSteamSettingsGuard.ts on Steam's own updater rows in Settings (hidden while Core UI is on).
-const CORE_STEAM_UPDATER_ATTRIBUTE = "data-core-steam-updater";
-// 3.3.12: Settings' Starfield hosts, outermost first (CORE_UI_HOSTS); settings-pages paints these black.
-const SETTINGS_HOST_KEYS = ["PagedSettingsDialog", "PagedSettingsDialog_PageListColumn", "PagedSettingDialog_ContentColumn"];
-// 3.3.9: Home after Art Hero with the user's options: the art fades out over its last 12%, the carousel 50vh down in a
-// 70vh row (carousel height 5), the focused game's name 4em above its capsule (font height -4) at 22px (larger).
-// 3.3.10: carouselHeight is gone: the row is out of the flow at carouselTop and sized by Steam (its box ran past screen
-// one). The row's position and size wait for the approved Home row design.
-// 3.3.11: screen one ends this far above the bottom; equal to coreHomePages.ts HOME_SCREEN_CUT_PX (a test keeps them
-// equal). 3.3.12: 50 (half the footer band and half screen two's tab row: the tab names sit inside the footer band).
-const CORE_HOME_SCREEN_CUT_PX = 50;
-const CORE_HOME_ART = { fadeFrom: 88, carouselTop: 50};
-// 3.3.10: how long the top bar takes to slide out and back.
-const CORE_HEADER_HIDE_MS = 200;
-// 3.3.15 (Home review P1, Library review): the black bands behind the top bar (Home scrolled) and the footer (Library),
-// and the fade under the Library's tab row (chrome-backing).
-const CORE_BACKING = { barPx: 40, fadePx: 32, footerPx: 41, footerFadePx: 48, tabFadePx: 16, gridClearPx: 72 };
-// 3.3.15: set by coreUi.ts on the element that scrolls the Library's grid (its padding keeps the last row above the hints).
-const CORE_LIBRARY_SCROLLER_ATTRIBUTE = "data-core-library-scroller";
-// 3.3.15 (Library review: one left edge): the left edge of the Library's first tile, measured by coreUi.ts while the
-// Library is shown; the footer's hints and the tab rows start there (Home's inset otherwise).
-const CORE_EDGE_VAR = "--core-edge";
-// 3.3.15 (N4): Home's left and right inset in vw (equal to coreHomePages.ts HOME_ROW.insetVw; a test keeps them equal):
-// the row, the page names, the tab row and the footer's hints all start here.
-const CORE_HOME_INSET_VW = 3.33;
-// 3.3.15 (P3): the L1 / R1 keys beside Home's page names (screen one) and tab names (screen two): one look, beside the
-// names they switch. Equal to coreHomeScreen.tsx's .core-key (a test keeps them equal).
-// 3.3.15: the top bar's search field is at most this wide.
-const CORE_SEARCH_MAX_PX = 320;
-const CORE_PAGE_KEY = { heightPx: 17, padPx: 5, gapPx: 12, borderPx: 1.5, fontPx: 9 };
-// 3.3.15 (B1): never past 15% of the screen, whatever was measured (coreUi.ts LIBRARY_EDGE_MAX_SHARE).
-const EDGE = `min(var(${"--core-edge"}, ${CORE_HOME_INSET_VW}vw), 15vw)`;
-// 3.3.10: whether the top bar is hidden for a page scrolled this far. Hidden once the page's first screen has scrolled
-// under the bar (the content below the fold would reach it: the viewport less two bar heights, at least 80px); shown
-// again once back above that line by more than HYSTERESIS, so a small scroll at the line does not flicker it.
-const CORE_HEADER_HYSTERESIS = 48;
-function headerHidden(scrollTop, viewportHeight, headerHeight, wasHidden) {
-    if (!(scrollTop > 0) || !(viewportHeight > 0))
-        return false;
-    const line = Math.max(80, viewportHeight - 2 * Math.max(0, headerHeight || 0));
-    if (scrollTop > line)
-        return true;
-    if (scrollTop < line - CORE_HEADER_HYSTERESIS)
-        return false;
-    return wasHidden;
-}
-// 3.3.9: the top bar's only shadow, for text over bright art (soft, dark, no glow colour).
-const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
-// 3.3.9: the clean game view's measures (Clean Gameview v1.8 Lz's defaults, as The Collector's GAME_VIEW): an 80px play bar
-// over the 40px footer, the logo at most 120px, the art at 60% brightness, 48px square buttons, a 600ms fullscreen enter.
-// 3.3.15: logoLeftPx, the page's left margin (the tabs, the sections, the play bar start there; 38 px on the TV);
-// headerInsetPx, the inset of Steam's header box that holds the logo (26 px on the TV, 3.3.14 snapshot).
-const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600, logoLeftPx: 38, headerInsetPx: 26 };
-// 3.3.15: equal to coreUiDom.ts's CORE_PALETTE_ATTRIBUTE / CORE_FLAT_ATTRIBUTE / CORE_INK_ATTRIBUTE (a test keeps them equal).
-// 3.3.15: the dark scrim over a page behind a floating panel or behind a game page's own art (equal to coreGameView.ts
-// CORE_GAME_VIEW_STYLE.backdrop.scrim; a test keeps them equal).
-const CORE_PAGE_SCRIM = "rgba(0,0,0,0.72)";
-const CORE_PAL_ATTRIBUTE = "data-core-pal";
-const CORE_FLAT_ATTR = "data-core-flat";
-const CORE_INK_ATTR = "data-core-ink";
-// 3.3.15: equal to coreUiDom.ts's PALETTE_SEEN_ATTRIBUTE (a test keeps them equal).
-const PALETTE_SEEN_ATTR = "data-core-pal-seen";
-const CORE_LIBRARY_CAPSULE_SCALE = 0.84;
-// 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
-// (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
-const CORE_TILE_FOCUS = { liftPx: 7, barPx: 4 };
-// Home's capsules (3.3.8): smaller at the TV's 1348 x 758 viewport, so Steam's focus growth stays inside the row.
-const CORE_HOME_CAPSULE_SCALE = 0.8;
-const CORE_TAB_ICON_PX = 24;
-// Quick Access rows (Decky's plugin list, every ButtonItem, dropdowns) and their dialog fields.
-function qamRowCss(buttons, fields = []) {
-    if (!buttons.length)
-        return "";
-    const at = (list, tail = "") => list.map(sel => `${ROOT} ${sel}${tail}`).join(",");
-    const focus = ":is(.gpfocus,:focus-visible,:focus)";
-    return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": SQUARE, filter: "none" })}}` +
-        `${at(buttons, focus)}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", animation: "none", "border-radius": SQUARE, outline: "none" })}}` +
-        `${at(buttons, `${focus} *`)}{${imp({ color: C.white })}}` +
-        // 3.3.15 (QAM review Q5, Q10): a disabled button is the same gunmetal with hint-grey text (Steam dimmed it to a blue
-        // grey); Decky's plugin rows put the name right after the icon (Decky spreads them to the two ends).
-        `${at(buttons, ":is(:disabled,[disabled],.Disabled)")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.hint, opacity: "1" })}}` +
-        `${at(buttons, ' [style*="space-between"]')}{${imp({ "justify-content": "flex-start", gap: "12px" })}}` +
-        (fields.length ? `${at(fields)},${at(fields, "::before")},${at(fields, "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
-            `${at(fields, ":is(.gpfocuswithin,:focus-within)")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` : "");
-}
-// The Library's tab bar: icon (24px) and label on one line with even spacing; transparent tabs in steel; one marker
-// per tab, a short 3px underline centred under the label, shown only on hover or focus (the family's tone) and on
-// the open tab (crimson, which wins). Steam's or another theme's own underlines and markers on the tab are removed.
-function libraryTabCss(parts) {
-    const { scopes, tab } = parts;
-    if (!scopes.length || !tab.length)
-        return "";
-    const each = (inner, tail = "") => scopes.flatMap(scope => inner.map(sel => `${scope} ${sel}${tail}`)).join(",");
-    const title = parts.title ?? [], selected = parts.selected ?? [], row = parts.row ?? [];
-    const tagged = tab.map(sel => `${sel}[${CORE_UI_TAB_ATTRIBUTE}]`);
-    const label = title.length ? tab.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : tab;
-    const hover = tab.map(sel => `${sel}:is(:hover,.gpfocus,:focus-visible)`);
-    const hoverLabel = title.length ? hover.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : hover;
-    const activeLabel = title.length ? selected.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : selected;
-    const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": SQUARE,
-        "background-image": "none", "pointer-events": "none", opacity: "0" };
-    return (row.length ? `${each(row)},${each(row, "::before")},${each(row, "::after")}{${imp({ "background-color": parts.rowFill ?? C.black, "background-image": "none", "backdrop-filter": "none", "box-shadow": "none" })}}` : "") +
-        `${each(tab)}{${imp({ position: "relative", "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none",
-            "border-radius": SQUARE, "border-bottom-color": "transparent", "text-decoration": "none" })}}` +
-        // Nothing else draws on the tab: no second underline, no per-icon marker.
-        `${each(tab, "::before")},${each(tab, "::after")}{${imp({ content: "none", display: "none" })}}` +
-        `${each(label)}{${imp({ position: "relative", display: "inline-flex", "align-items": "center", gap: "8px", "line-height": `${CORE_TAB_ICON_PX}px`, "vertical-align": "middle",
-            "border-bottom-color": "transparent", "text-decoration": "none", "box-shadow": "none", "background-image": "none" })}}` +
-        `${each(label, "::after")}{${imp({ ...marker, "background-color": `var(--core-tone, ${C.steel})` })}}` +
-        `${each(hoverLabel, "::after")}{${imp({ opacity: "1" })}}` +
-        `${each(hover)}{${imp({ "background-color": C.gunmetal, color: C.white })}}` +
-        (activeLabel.length ? `${each(selected)}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none" })}}` +
-            `${each(activeLabel, "::after")}{${imp({ opacity: "1", "background-color": C.crimson })}}` : "") +
-        // The icon (the tagged tab's --core-icon) before the label, on the same line.
-        (title.length ? `${each(tagged.flatMap(sel => title.map(inner => `${sel}[${CORE_UI_ICON_ATTRIBUTE}] ${inner}::before`)))}` : `${each(tagged.map(sel => `${sel}[${CORE_UI_ICON_ATTRIBUTE}]::before`))}`) +
-        `{${imp({ content: '""', display: "inline-block", flex: `0 0 ${CORE_TAB_ICON_PX}px`, width: `${CORE_TAB_ICON_PX}px`, height: `${CORE_TAB_ICON_PX}px`, margin: "0", position: "static",
-            background: "var(--core-icon) center / contain no-repeat" })}}` +
-        toneVariables(scopes.flatMap(scope => tagged.map(sel => `${scope} ${sel}`))) +
-        (parts.count ? `${each([parts.count])}{${imp({ display: "none" })}}` : "");
-}
-// 3.3.15 (Home review I2, P3, N4; Library review L3, L6/LP6, L7, nitpick): what Home's and the Library's tab rows share
-// (their designs otherwise stay separate: Home's names centred on the footer's line, the Library's with icons and the
-// console tones). The open tab's name is white over its crimson bar; Steam's own L1 / R1 pictures (white pills, the L1
-// cut off at the left edge of the Library) are hidden and Core's L1 / R1 keys sit beside the tab names, the same outlined
-// keys as Home's page names (CORE_PAGE_KEY); the tabs sit edge to edge (Steam left 1 to 3 px between them); the row
-// starts at the page's left edge (EDGE).
-// 3.3.15 (Vonn: the L1 / R1 keys only once you are at the tabs): `reveal` hides the keys beside the tab names until the
-// focus is in the tabbed page (Home's Favorites / Achievements / Club, a game page's tabs): at the top of the page, in
-// the hero or Home's row, they are not drawn; they fade in over KEYS_FADE_MS. "" is the scope itself; a selector is an
-// element inside it (a game page's tabbed page, inside the page that also holds the hero and the play bar).
-const KEYS_FADE_MS = 120;
-function tabRowExtrasCss(scopes, t, reveal) {
-    const each = (list, tail = "") => scopes.flatMap(scope => list.map(sel => `${scope} ${sel}${tail}`)).join(",");
-    const tabs = t("libraryTab"), titles = t("libraryTabTitle"), selected = t("libraryTabSelected"), rows = t("libraryTabRow");
-    if (!scopes.length || !tabs.length)
-        return "";
-    const selectedTitles = titles.length ? selected.flatMap(sel => titles.map(inner => `${sel} ${inner}`)) : selected;
-    const groups = tabs.map(tab => `:has(> ${tab})`);
-    const key = (label) => imp({ content: `"${label}"`, display: "inline-flex", "align-items": "center", "justify-content": "center", "align-self": "center", flex: "none",
-        height: `${CORE_PAGE_KEY.heightPx}px`, padding: `0 ${CORE_PAGE_KEY.padPx}px`, margin: `0 ${CORE_PAGE_KEY.gapPx}px`, border: `${CORE_PAGE_KEY.borderPx}px solid ${C.hint}`, "border-radius": SQUARE,
-        "font-size": `${CORE_PAGE_KEY.fontPx}px`, "font-weight": "700", color: C.hint, "line-height": "1", "letter-spacing": "0", "text-transform": "none", "background-color": "transparent", position: "static", opacity: "1" });
-    return (selectedTitles.length ? `${each(selectedTitles)}{${imp({ color: C.white })}}` : "") +
-        (rows.length ? `${each(rows.map(row => `${row} > :has(> img:only-child)`))}{${imp({ display: "none" })}}` +
-            `${each(rows)}{${imp({ "padding-left": EDGE, "padding-right": EDGE, "box-sizing": "border-box" })}}` : "") +
-        `${each(tabs)}{${imp({ "margin-left": "0", "margin-right": "0" })}}` +
-        `${each(groups)}{${imp({ display: "flex", "align-items": "center", gap: "0" })}}` +
-        `${each(groups, "::before")}{${key("L1")}}${each(groups, "::after")}{${key("R1")}}` +
-        (reveal === undefined ? "" :
-            `${each(groups, "::before")},${each(groups, "::after")}{${imp({ opacity: "0", transition: `opacity ${KEYS_FADE_MS}ms ease-out` })}}` +
-                `${scopes.flatMap(scope => groups.flatMap(group => [":is(.gpfocuswithin,:focus-within)"].flatMap(state => {
-                    const at = reveal ? `${scope} ${reveal}${state}` : `${scope}${state}`;
-                    return [`${at} ${group}::before`, `${at} ${group}::after`];
-                }))).join(",")}{${imp({ opacity: "1" })}}`);
-}
-// Library capsules drawn smaller inside Steam's slots (about 16%), so the gutters are even and black.
-function libraryCapsuleCss(capsules, factor = CORE_LIBRARY_CAPSULE_SCALE) {
-    if (!capsules.length)
-        return "";
-    const list = capsules.map(sel => `${ROOT} ${sel}`).join(",");
-    return `${list}{${imp({ scale: String(factor), "transform-origin": "50% 50%" })}}`;
-}
-// --core-tone per family, on any element the runtime tagged with data-core-tone.
-function toneVariables(prefix) {
-    const prefixes = Array.isArray(prefix) ? prefix : [prefix];
-    if (!prefixes.length)
-        return "";
-    return Object.entries(CORE_FAMILY_TONES).map(([family, tone]) => `${prefixes.map(p => `${p}[${CORE_UI_TONE_ATTRIBUTE}="${family}"]`).join(",")}{${imp({ "--core-tone": tone })}}`).join("");
-}
-// Collection tiles in Steam's Collections view (tagged by coreLibraryIcons.ts by collection name). 3.3.4: one card shape
-// for every console tile: gunmetal, the console's icon centred, its name below (data-core-name, set by the decorator),
-// the family tone as a short bar along the bottom, a crimson ring on focus. Steam's collage and its own label are
-// hidden only on a tile Core draws an icon for; a tile without one keeps Steam's look plus the tone bar.
-function collectionTileCss(tiles = [""]) {
-    const all = (tail = "") => tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]${CORE_UI_BOOST}${tail}`).join(",");
-    const iconed = (tail = "") => tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}][${CORE_UI_ICON_ATTRIBUTE}]${CORE_UI_BOOST}${tail}`).join(",");
-    const toned = tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]${CORE_UI_BOOST}`);
-    return `/* library-collection-tiles */${all()}{${imp({ position: "relative", "border-radius": FLOAT, overflow: "hidden", "box-shadow": "none" })}}` +
-        `${iconed()}{${imp({ "background-color": C.gunmetal, "background-image": "none", "min-height": "160px" })}}` +
-        `${iconed(" > *")}{${imp({ opacity: "0" })}}` +
-        `${iconed("::before")}{${imp({ content: '""', position: "absolute", left: "50%", top: "18%", width: "44%", height: "44%", "max-width": "112px", "max-height": "112px", translate: "-50% 0",
-            background: "var(--core-icon) center / contain no-repeat", "pointer-events": "none", "z-index": "2" })}}` +
-        `${iconed("[data-core-name]::after")}{${imp({ content: "attr(data-core-name)", position: "absolute", left: "8px", right: "8px", top: "68%", "text-align": "center", color: C.steel,
-            "font-size": "15px", "line-height": "20px", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "pointer-events": "none", "z-index": "2" })}}` +
-        // The tone: a 3px bar along the bottom edge (a background layer, so ::before and ::after stay free for icon and name).
-        `${toned.map(sel => `${sel}[${CORE_UI_TONE_ATTRIBUTE}]`).join(",")}{${imp({ "box-shadow": "inset 0 -3px 0 var(--core-tone)" })}}` +
-        `${all(":is(.gpfocus,:focus)")}{${imp({ outline: `3px solid ${C.crimson}`, "outline-offset": "0", filter: "none", animation: "none" })}}` + toneVariables(toned);
-}
-const CORE_UI_HOSTS = [
-    { id: "menu", map: "mainmenu", key: "Menu", minArea: 0, fullHeight: true, panel: true },
-    { id: "qam-container", map: "quickaccess", key: "Container", minArea: 0, fullHeight: true, panel: true },
-    { id: "qam-panel", map: "quickaccess", key: "QuickAccessMenu", minArea: 0, fullHeight: true, panel: true },
-    { id: "qam", map: "quickaccess", key: "Menu", minArea: 0, fullHeight: true, panel: true },
-    { id: "menu-footer", map: "mainmenu", key: "FooterBoxShadow", minArea: 24000 },
-    { id: "qam-footer", map: "footer", key: "QuickAccessFooter", minArea: 24000 },
-    { id: "qam-footer-shadow", map: "quickaccess", key: "FooterBoxShadow", minArea: 24000 },
-    { id: "footer-opaque", map: "footer", key: "Opaque", minArea: 24000 },
-    // 3.3.9: the top bar is never black any more (chrome-header), so it is never a Starfield host.
-    // Phase 2 pages: the canvas covers the visible part of the page only.
-    { id: "home", map: "gamepadui", key: "BasicHome", minArea: 0, page: true },
-    { id: "library", map: "library", key: "GamepadLibrary", minArea: 0, page: true },
-    // 3.3.9: Steam's game page, screen two (CORE-UI.md, "The game view"): the app details container, below the play bar,
-    // never a ROM page (The Collector's page is its own host).
-    { id: "game-page", map: "appdetails", key: "AppDetailsContainer", minArea: 0, page: true, viewport: true, exclude: ".romm-core-page", below: "{appdetails.PlaySection}" },
-    // Hosts from other plugins (3.3.7). The Collector's ROM game page (Eternal-Collector, corePageStyles.ts): the
-    // wrapper in place of Steam's overview panel, below the hero art.
-    // 3.3.12: black means starfield. Settings (the dialog, else its list and content columns) and Downloads.
-    { id: "settings", map: "settings", key: "PagedSettingsDialog", minArea: 0, page: true },
-    { id: "settings-list", map: "settings", key: "PagedSettingsDialog_PageListColumn", minArea: 0, page: true },
-    { id: "settings-content", map: "settings", key: "PagedSettingDialog_ContentColumn", minArea: 0, page: true },
-    { id: "downloads", map: "downloads", key: "DownloadsPage", minArea: 0, page: true, viewport: true },
-    // 3.3.12: the power menu (a context menu holding powerMenuPatch.ts's marker). Never nested: it floats over whatever
-    // page is behind it, and inside a page host it would otherwise go clear.
-    // 3.3.15: the power menu is a floating gunmetal panel now (no Starfield host).
-    { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
-    { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
-    // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
-    // 3.3.15 (Assemble's request): never marked nested, so its full-page view always gets Core's animated Starfield.
-    { id: "assemble-page", selector: ".assemble-core-page", minArea: 0, page: true, alone: true },
-];
-// A plugin host's selector: one or more plain class names, nothing else (no combinators, attributes or ids).
-const PLUGIN_HOST_SELECTOR = /^(\.[A-Za-z_][\w-]*)+$/;
-// Where a host is found: plain (querySelector) and strong (stylesheet: the class repeated plus the boost). Undefined
-// when its class map or key is missing on this client, or a plugin host's selector is not a plain class list.
-function resolveHostSelector(maps, host) {
-    if ("selector" in host) {
-        const plain = String(host.selector ?? "").trim();
-        if (!PLUGIN_HOST_SELECTOR.test(plain))
-            return undefined;
-        const first = plain.slice(0, plain.indexOf(".", 1) > 0 ? plain.indexOf(".", 1) : undefined);
-        return { plain, strong: plain + first + CORE_UI_BOOST };
-    }
-    const plain = plainSelector(maps[host.map], host.key), strong = classSelector(maps[host.map], host.key);
-    const when = host.when ?? "";
-    return plain && strong ? { plain: plain + when, strong: strong + when } : undefined;
-}
-// source: "steam" (a class map) or "plugin" (a fixed selector from a cooperating plugin). viewport: the canvas covers
-// only the part of the element on screen (a plugin page scrolls inside Steam's page, not inside itself).
-// 3.3.15 (in-game review I3, approved): while a game runs, Quick Access is an overlay: only the panel itself (Steam's
-// Menu, the visible part) is black with the Starfield, and the window's wrappers around it (the outer panel candidates,
-// wider than the panel: coreUi.ts, attach, isQamOverlayWrapper) are marked nested and dim the game behind instead of
-// hiding it. Only the outermost one dims, so two wrappers never stack into black.
-const CORE_GAME_RUNNING_ATTRIBUTE = "data-core-game-running";
-const QAM_OVERLAY_HOSTS = ["qam-container", "qam-panel"];
-const QAM_OVERLAY_DIM = "rgba(0, 0, 0, 0.5)";
-// A wrapper wider than the panel by more than this is not the panel (the rail's 1 px divider and rounding stay inside).
-const QAM_OVERLAY_SLACK_PX = 24;
-function isQamOverlayWrapper(width, panelWidth) {
-    return panelWidth > 0 && width > panelWidth + QAM_OVERLAY_SLACK_PX;
-}
-function qamOverlayCss(hosts) {
-    const wrappers = hosts.filter(host => QAM_OVERLAY_HOSTS.includes(host.id)).map(host => `${host.strong}[${CORE_UI_HOST_ATTRIBUTE}="nested"]`);
-    if (!wrappers.length)
-        return "";
-    const inner = wrappers.map(sel => `${sel} *`).join(",");
-    return `/* qam-overlay */${wrappers.map(sel => `${ROOT} ${sel}:is(html[${CORE_GAME_RUNNING_ATTRIBUTE}] *):not(${inner})`).join(",")}{${imp({ "background-color": QAM_OVERLAY_DIM, "background-image": "none" })}}`;
-}
-// Jarvis's presence orb in the top bar, next to Steam's clock (jarvisPresence.ts decides its state). Hidden when idle
-// (3.3.15), a slow crimson pulse (opacity only, no glow) while listening or thinking, a crimson ring when an answer
-// is ready. Still under reduced motion.
-const CORE_UI_ORB_ID = "core-jarvis-orb";
-function orbCss() {
-    const orb = `${ROOT} #${CORE_UI_ORB_ID}`;
-    return `/* jarvis-orb */${orb}{${imp({ display: "inline-block", width: "12px", height: "12px", margin: "0 10px", "border-radius": "50%", "box-sizing": "border-box",
-        "vertical-align": "middle", flex: "none", border: `2px solid ${C.steel}`, "background-color": "transparent", opacity: "0.45", "box-shadow": "none", animation: "none" })}}` +
-        // 3.3.15 (Home review F6, the user's call): hidden while Jarvis is idle (the avatar's ring already says when Jarvis
-        // listens); shown only while busy or with an answer ready.
-        `${orb}:not([data-state="busy"]):not([data-state="ready"]){${imp({ display: "none" })}}` +
-        `${orb}[data-state="busy"]{${imp({ "border-color": C.crimson, "background-color": C.crimson, opacity: "1", animation: "core-jarvis-pulse 1.6s ease-in-out infinite" })}}` +
-        `${orb}[data-state="ready"]{${imp({ "border-color": C.crimson, "background-color": "transparent", opacity: "1" })}}` +
-        `@keyframes core-jarvis-pulse{0%,100%{opacity:0.4}50%{opacity:1}}` +
-        `@media (prefers-reduced-motion: reduce){${orb}[data-state="busy"]{animation:none !important}}`;
-}
-// The stylesheet for the maps found, plus where the Starfield goes. `skipped` names each rule whose map or
-// class is missing on this client. `mark` is the Steam menu's logo (Core's ring mark by default; `wordmark`, the
-// phase 1 name, is accepted too).
-function buildCoreUiCss(maps, options = {}) {
-    const applied = [], skipped = [], parts = [];
-    const candidate = options.mark ?? options.wordmark ?? CORE_RING_MARK;
-    const mark = typeof candidate === "string" && /^(https?:|data:image\/)/.test(candidate) ? candidate : undefined;
-    const target = (id) => targetSelectors(maps, id);
-    for (const rule of rules(mark)) {
-        const anyOk = !rule.needsAny?.length || rule.needsAny.some(([map, key]) => classSelector(maps[map], key));
-        if (!anyOk || !rule.needs.every(([map, key]) => classSelector(maps[map], key)) || !(rule.targets ?? []).every(id => target(id).length > 0)) {
-            skipped.push(rule.id);
-            continue;
-        }
-        const select = (map, key) => classSelector(maps[map], key) ?? "";
-        let css;
-        try {
-            css = rule.css(select, target);
-        }
-        catch {
-            css = undefined;
-        }
-        if (!css) {
-            skipped.push(rule.id);
-            continue;
-        }
-        parts.push(`/* ${rule.id} */${css}`);
-        applied.push(rule.id);
-    }
-    // Nothing of Steam found (no class map at all): no stylesheet, not even the always-on parts.
-    if (applied.every(id => ALWAYS_ON.has(id))) {
-        parts.length = 0;
-        applied.length = 0;
-    }
-    const hosts = [];
-    for (const host of CORE_UI_HOSTS) {
-        const plugin = "selector" in host;
-        // A plugin's page is a host only next to Steam's own surfaces: without any class map there is no Core UI.
-        if (plugin && !applied.length)
-            continue;
-        const found = resolveHostSelector(maps, host);
-        if (!found)
-            continue;
-        hosts.push({ id: host.id, selector: found.plain, strong: found.strong, minArea: host.minArea,
-            fullHeight: !plugin && host.fullHeight === true, panel: !plugin && host.panel === true,
-            page: host.page === true, source: plugin ? "plugin" : "steam", viewport: plugin || host.viewport === true,
-            ...(!plugin && host.exclude ? { exclude: host.exclude } : {}),
-            // 3.3.15: a plugin page may be alone too (Assemble's full page).
-            ...(host.alone ? { alone: true } : {}),
-            ...(!plugin && host.below ? { below: resolveTemplate(maps, host.below, true) } : {}) });
-    }
-    // Black means starfield: every black surface above is a host. The runtime puts one canvas in each (the
-    // shared field), behind the surface's content; a host inside another host stays clear instead.
-    if (hosts.length) {
-        const all = hosts.map(host => `${ROOT} ${host.selector}`);
-        const strong = hosts.map(host => `${ROOT} ${host.strong}`);
-        // 3.3.14 (TV: stars took over the bottom of the screen): every Starfield canvas is out of the flow and inside its
-        // parent's box, whatever its parent is now. A canvas whose parent stopped matching its host (the footer without
-        // Opaque) used to sit in the flow at its drawn size, the footer grew around it and pushed its hints off screen.
-        // The host rules below are more specific and place a live host's canvas as before.
-        parts.push(`/* starfield-base */${ROOT} canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ position: "absolute", left: "0", top: "0", width: "100%", height: "100%",
-            "z-index": "-1", "pointer-events": "none", margin: "0", padding: "0", border: "0" })}}`);
-        parts.push(`/* starfield-hosts */${all.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}]`).join(",")}{${imp({ isolation: "isolate" })}}` +
-            `${all.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]`).join(",")}{${imp({ position: "absolute", left: "0", right: "auto", bottom: "auto", width: "100%",
-                // The canvas follows the surface's scroll position and, for full-height surfaces, reaches the screen's edges.
-                top: "calc(var(--core-ui-scroll, 0px) - var(--core-ui-extend-top, 0px))",
-                height: "calc(100% + var(--core-ui-extend-top, 0px) + var(--core-ui-extend-bottom, 0px))",
-                "z-index": "-1", "pointer-events": "none", margin: "0", padding: "0", border: "0", "border-radius": "inherit", "background-color": C.black })}}` +
-            // A page host's canvas covers only what is on screen (--core-ui-page-height, 0 until measured), never more than
-            // its host (max-height 100% of the host, its containing block): 3.3.8, no viewport-tall fallback.
-            `${hosts.filter(host => host.page).map(host => `${ROOT} ${host.selector}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]`).join(",") || `${ROOT} [data-core-ui-none]`}{${imp({ height: "var(--core-ui-page-height, 0px)", "max-height": "100%" })}}` +
-            // 3.3.8: a canvas whose surface is not on screen (or that belongs to no live surface) is never drawn.
-            `${ROOT} canvas[${CORE_UI_STARS_ATTRIBUTE}]:not([${CORE_UI_LIVE_ATTRIBUTE}]){${imp({ display: "none" })}}` +
-            // A host inside another host (and a panel candidate that is not the panel) stays clear: the outer surface's
-            // stars show through it. Repeats the host's class so it out-ranks the host's own black rule.
-            `${strong.map(sel => `${sel}[${CORE_UI_HOST_ATTRIBUTE}="nested"]`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-            qamOverlayCss(hosts));
-    }
-    if (applied.length)
-        parts.push(collectionTileCss());
-    // 3.3.14 (item 12): Steam's controller / battery indicator in the top bar, while Core's avatar pip knows the level.
-    const battery = applied.length ? headerBatteryCss(maps) : undefined;
-    if (battery) {
-        parts.push(battery.css);
-        applied.push("header-battery");
-    }
-    const network = applied.length ? headerNetworkCss(maps) : undefined;
-    if (network) {
-        parts.push(network.css);
-        applied.push("header-network");
-    }
-    const clock = plainSelector(maps.header, "Clock");
-    if (clock)
-        parts.push(orbCss());
-    const dom = {
-        header: plainSelector(maps.header, "Header"), footer: plainSelector(maps.footer, "BasicFooter"),
-        menu: plainSelector(maps.mainmenu, "Menu"), menuItem: plainSelector(maps.mainmenu, "Item"), qamTab: plainSelector(maps.quickaccess, "Tab"),
-        tab: plainSelector(maps.tabbedpage, "Tab"), tabTitle: plainSelector(maps.tabbedpage, "TabTitle"), tabSelected: plainSelector(maps.tabbedpage, "Selected"),
-        library: plainSelector(maps.library, "GamepadLibrary"), tabbedPage: plainSelector(maps.tabbedpage, "GamepadTabbedPage"),
-        playSection: plainSelector(maps.appdetails, "PlaySection"), appContainer: plainSelector(maps.appdetails, "AppDetailsContainer"), tabRow: plainSelector(maps.tabbedpage, "TabRow"),
-        contextMenu: plainSelector(maps.contextmenu, "contextMenuContents"),
-        qamPlaceholder: plainSelector(maps.quickaccess, "ViewPlaceholder") ?? plainSelector(maps.quickaccess, "Container"),
-        qamTitle: plainSelector(maps.quickaccess, "Title"),
-        toast: plainSelector(maps.toasttemplates, "ShortTemplate"),
-        qamMenu: plainSelector(maps.quickaccess, "Menu"), qamRail: plainSelector(maps.quickaccess, "Tabs") ?? plainSelector(maps.quickaccess, "TabsWithFooter"),
-        qamTabSelected: plainSelector(maps.quickaccess, "Tab") && plainSelector(maps.quickaccess, "Selected") ? `${plainSelector(maps.quickaccess, "Tab")}${plainSelector(maps.quickaccess, "Selected")}` : undefined,
-        settingsPage: settingsPageSelector(maps), field: plainSelector(maps.gamepaddialog, "Field"), capsule: plainSelector(maps.portrait, "LibraryItemBox"),
-        downloads: { page: plainSelector(maps.downloads, "DownloadsPage"), top: plainSelector(maps.downloads, "TopSection"), section: plainSelector(maps.downloads, "Section"),
-            item: plainSelector(maps.downloads, "SectionItem"), name: plainSelector(maps.downloads, "Name"), status: plainSelector(maps.downloads, "SectionItemStatus") },
-        panelWrappers: [plainSelector(maps.quickaccess, "Menu"), plainSelector(maps.quickaccess, "Container"), plainSelector(maps.quickaccess, "QuickAccessMenu"),
-            plainSelector(maps.mainmenu, "Menu"), plainSelector(maps.mainmenu, "Container"), plainSelector(maps.mainmenu, "MainMenuEmbedded")].filter(Boolean).join(",") || undefined,
-    };
-    const css = parts.join("\n");
-    return { css, applied, skipped, hosts, clock, dom, maps, ruleTargets: ruleTargetsFromCss(css) };
-}
-const STATE = /^(\.gpfocus|\.gpfocuswithin|:hover|:focus|:focus-visible|:focus-within)$/;
-// Splits a selector list on its top-level commas (not those inside :is(), :not() or :has()).
-function splitTopLevel(list) {
-    const out = [];
-    let depth = 0, current = "";
-    for (const ch of list) {
-        if (ch === "(")
-            depth++;
-        else if (ch === ")")
-            depth = Math.max(0, depth - 1);
-        if (ch === "," && depth === 0) {
-            out.push(current);
-            current = "";
-        }
-        else
-            current += ch;
-    }
-    if (current.trim())
-        out.push(current);
-    return out;
-}
-// Per rule (the `/* id */` that starts each part of the stylesheet), one selector list Element.matches can test:
-// pseudo-elements and the state pseudo-classes dropped, @media / @keyframes skipped. For the snapshot only.
-function ruleTargetsFromCss(css) {
-    const out = {};
-    for (const part of String(css).split("\n")) {
-        const head = /^\/\* ([\w-]+) \*\//.exec(part);
-        if (!head)
-            continue;
-        const found = new Set();
-        let depth = 0, selector = "";
-        const body = part.slice(head[0].length);
-        for (let i = 0; i < body.length; i++) {
-            const ch = body[i];
-            if (ch === "{") {
-                if (depth === 0 && !selector.trim().startsWith("@")) {
-                    for (const one of splitTopLevel(selector)) {
-                        const clean = one.replace(/::?(before|after|placeholder|-webkit-[\w-]+)/g, "")
-                            .replace(/:is\(([^()]*)\)/g, (all, inner) => inner.split(",").every(part => STATE.test(part.trim())) ? "" : all)
-                            .replace(/:(hover|focus|focus-visible|focus-within)(?![\w-])/g, "").trim();
-                        if (clean && !clean.startsWith("@"))
-                            found.add(clean);
-                    }
-                }
-                depth++;
-                selector = "";
-            }
-            else if (ch === "}") {
-                depth = Math.max(0, depth - 1);
-                selector = "";
-            }
-            else if (depth === 0)
-                selector += ch;
-        }
-        if (found.size)
-            out[head[1]] = [...found].join(",");
-    }
-    return out;
-}
-// 3.3.12: Settings' page (where Steam's updater rows are looked for): every content layer the settings map names.
-function settingsPageSelector(maps) {
-    const list = ["PagedSettingDialog_ContentColumn", "PagedSettingsDialog_PageContent", "ResponsiveActivePage", "PagedSettingsDialog"]
-        .map(key => plainSelector(maps.settings, key)).filter((value) => !!value);
-    return list.length ? list.join(",") : undefined;
-}
-// The same class without the specificity repeat, for querySelector.
-function plainSelector(map, key) {
-    if (!has(map, key))
-        return undefined;
-    const alternatives = classAlternatives(map[key]);
-    if (!alternatives)
-        return undefined;
-    const one = (names) => "." + names.join(".");
-    return alternatives.length === 1 ? one(alternatives[0]) : `:is(${alternatives.map(one).join(",")})`;
-}
-// 3.3.11 (TV: the Steam menu, Settings and Downloads stayed Steam's although every rule was emitted): Steam ships some
-// class modules twice, with the same keys and different hashed classes, and either copy may be the one a window draws
-// (the Steam menu's MainMenu_uid2 window drew the copy that was not picked). Every module that fits a signature as well
-// as the best one is merged: each key holds every copy's class, and each rule targets them all.
-function mergeMaps(maps) {
-    const out = {};
-    for (const map of maps) {
-        for (const key of attempt(() => Object.keys(map)) ?? []) {
-            const value = map[key];
-            if (typeof value !== "string" || !value)
-                continue;
-            const parts = out[key] ? out[key].split(ALTERNATIVES) : [];
-            if (!parts.includes(value))
-                out[key] = [...parts, value].join(ALTERNATIVES);
-        }
-    }
-    return out;
-}
-
 // Eternal Core: Quick Access rail icons at Steam's own size (docs/eternal/CORE-UI.md, "Plugin logos", 3.3.4). Core's
 // tab, Jarvis's tab and the Eternal plugins' glyphs were drawn at 1em (about 16px, half of Steam's own icons); with
 // Core UI on they fill the rail cell at CORE_RAIL_ICON_PX (24px in the 48 x 64 tab, Steam's own icon size, 3.3.10). Core UI off: 1em, as before.
@@ -57998,6 +58285,40 @@ function syncDownloadsLine(doc, parts, words) {
         line.textContent = text;
     if (!top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE))
         top.setAttribute(DOWNLOADS_IDLE_ATTRIBUTE, "");
+    return true;
+}
+// 3.4.0 (UI Tour 29-downloads.png): with nothing downloading and nothing queued Steam drew nothing at all (no top area
+// for the idle line either): an empty black page. Core then shows one message in the page's middle, over its stars,
+// in Core's display face ("Nothing downloading", the same words as the idle line, so every language Core has). It goes
+// as soon as Steam shows anything of its own: an item, or the idle line's top area. Answers whether it is shown.
+const DOWNLOADS_EMPTY_CLASS = "core-downloads-empty";
+function syncDownloadsEmpty(doc, parts, words) {
+    if (!parts.page)
+        return false;
+    const page = doc.querySelector(parts.page);
+    if (!page)
+        return false;
+    let empty = page.querySelector(`:scope > .${DOWNLOADS_EMPTY_CLASS}`);
+    const busy = !!(parts.item && page.querySelector(parts.item));
+    const line = !!page.querySelector(`.${DOWNLOADS_LINE_CLASS}`);
+    if (busy || line) {
+        try {
+            empty?.remove();
+        }
+        catch { /* Gone with the page. */ }
+        return false;
+    }
+    if (!empty) {
+        empty = doc.createElement("div");
+        empty.className = DOWNLOADS_EMPTY_CLASS;
+        empty.setAttribute("aria-hidden", "true");
+        const text = doc.createElement("span");
+        empty.appendChild(text);
+        page.appendChild(empty);
+    }
+    const text = empty.querySelector("span") ?? empty;
+    if (text.textContent !== words.idle)
+        text.textContent = words.idle;
     return true;
 }
 
@@ -59594,6 +59915,115 @@ function createCoreUi(deps) {
             syncDownloadsLine(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en")));
         }
         catch { /* Steam's page as it is. */ }
+        // 3.4.0: nothing at all on the page (no top area, no item): Core's message in its middle.
+        try {
+            syncDownloadsEmpty(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en")));
+        }
+        catch { /* Steam's page as it is. */ }
+    }
+    // 3.4.0 (UI Tour 06-library.png): every Core-styled tab row (the Library's, Home's, a game page's) fits between its
+    // L1 and R1 keys (coreUiStyles.ts tabRowExtrasCss). When its tabs are wider than the row, the row's scroller keeps the
+    // selected tab whole in view (as Steam's own rows do) and a tab its edges would cut is not drawn until scrolled in.
+    function markTabRows(doc, dom) {
+        if (!dom.tabRow || !dom.tab)
+            return;
+        let rows = [];
+        try {
+            rows = Array.from(doc.querySelectorAll(dom.tabRow)).slice(0, 4);
+        }
+        catch {
+            rows = [];
+        }
+        for (const row of rows) {
+            try {
+                const tabs = Array.from(row.querySelectorAll(dom.tab)).slice(0, 40);
+                const scroller = tabs[0]?.parentElement;
+                if (!scroller)
+                    continue;
+                const own = tabs.filter(tab => tab.parentElement === scroller);
+                const overflowing = scroller.scrollWidth > scroller.clientWidth + 1;
+                const box = scroller.getBoundingClientRect();
+                const view = { left: box.left, right: box.left + scroller.clientWidth };
+                if (overflowing) {
+                    const selected = dom.tabSelected ? own.find(tab => tab.matches(`${dom.tab}${dom.tabSelected}`) || tab.getAttribute("aria-selected") === "true") : undefined;
+                    if (selected) {
+                        const rect = selected.getBoundingClientRect();
+                        const next = revealScrollLeft(scroller.scrollLeft, view, { left: rect.left, right: rect.right }, undefined, scroller.scrollWidth - scroller.clientWidth);
+                        if (Math.abs(next - scroller.scrollLeft) > 1)
+                            scroller.scrollLeft = next;
+                    }
+                }
+                const cut = new Set(overflowing ? clippedTabs(view, own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left, right: r.right }; })) : []);
+                own.forEach((tab, index) => {
+                    if (cut.has(index) !== tab.hasAttribute(TAB_CLIPPED_ATTRIBUTE))
+                        tab.toggleAttribute(TAB_CLIPPED_ATTRIBUTE, cut.has(index));
+                });
+            }
+            catch { /* Steam's row as it is. */ }
+        }
+    }
+    // 3.4.0 (UI Tour 22-game-rom.png): a game page whose header shows no art at all (a non-Steam shortcut Steam never
+    // fetched art for) gets the game's cover blurred and dimmed in its place, else black with the Starfield
+    // (coreUiStyles.ts heroFallbackCss, the "game-hero-stars" host). Covers are tried once per app, one at a time.
+    const heroCovers = new Map();
+    function markGameHero(doc, dom, path) {
+        if (!dom.gameHeader)
+            return;
+        let header = null;
+        try {
+            header = doc.querySelector(dom.gameHeader);
+        }
+        catch {
+            header = null;
+        }
+        if (!header)
+            return;
+        const appid = appIdFromPath(path);
+        try {
+            const images = (dom.gameHeaderImage ? Array.from(header.querySelectorAll(dom.gameHeaderImage)) : Array.from(header.querySelectorAll("img"))).slice(0, 6);
+            const hasArt = heroHasArt(images.map(image => { const r = image.getBoundingClientRect(); return { naturalWidth: image.naturalWidth, complete: image.complete, width: r.width, height: r.height }; }));
+            let covers = appid ? heroCovers.get(appid) : undefined;
+            if (!hasArt && appid && !covers) {
+                let urls = [];
+                try {
+                    urls = favoriteArt(appid, globalThis.appStore).portrait.slice(0, 6);
+                }
+                catch {
+                    urls = [];
+                }
+                covers = { urls, tried: 0 };
+                heroCovers.set(appid, covers);
+                if (heroCovers.size > 40)
+                    heroCovers.delete(heroCovers.keys().next().value);
+            }
+            const state = heroFallback(hasArt, covers ? { tried: covers.tried, total: covers.urls.length, loaded: covers.loaded } : { tried: 0, total: 0 });
+            if (state === "pending" && covers && !covers.loading) {
+                const entry = covers, url = entry.urls[entry.tried];
+                entry.loading = true;
+                const probe = new (doc.defaultView?.Image ?? Image)();
+                probe.onload = () => { entry.loading = false; if (probe.naturalWidth > 0)
+                    entry.loaded = url;
+                else
+                    entry.tried++; };
+                probe.onerror = () => { entry.loading = false; entry.tried++; };
+                probe.src = url;
+            }
+            const shown = state === "cover" || state === "stars" ? state : undefined;
+            if (shown) {
+                if (header.getAttribute(HERO_FALLBACK_ATTRIBUTE) !== shown)
+                    header.setAttribute(HERO_FALLBACK_ATTRIBUTE, shown);
+            }
+            else if (header.hasAttribute(HERO_FALLBACK_ATTRIBUTE))
+                header.removeAttribute(HERO_FALLBACK_ATTRIBUTE);
+            const cover = state === "cover" && covers?.loaded ? `url("${covers.loaded.replace(/["\\\n]/g, "")}")` : "";
+            if (cover) {
+                if (header.style.getPropertyValue(HERO_COVER_VAR) !== cover)
+                    header.style.setProperty(HERO_COVER_VAR, cover);
+            }
+            else if (header.style.getPropertyValue(HERO_COVER_VAR))
+                header.style.removeProperty(HERO_COVER_VAR);
+        }
+        catch { /* Steam's header as it is. */ }
     }
     // Settings guard notes: the largest finding of this pass (pages/controls/hidden rows), noted only when it changes.
     function noteSettingsGuard(seen) {
@@ -60720,6 +61150,9 @@ function createCoreUi(deps) {
                 markWide(doc, dom, screenWidth);
                 markLibrary(doc, dom, route);
                 markGamePage(doc, dom, route);
+                markTabRows(doc, dom);
+                if (route === "library")
+                    markGameHero(doc, dom, String(read$2(() => deps.route?.()) ?? ""));
                 markMediaPage(doc, dom);
                 markQuickAccess(doc, dom);
                 // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
@@ -61362,29 +61795,80 @@ const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS
 function planTabs(prefix, live, fallback) {
     const taken = new Set();
     if (live.length)
-        return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.title || tab.id, index), taken), title: tab.title || `${prefix} ${index + 1}`, index, id: tab.id }));
+        return live.slice(0, 24).map((tab, index) => {
+            // A title that is still a token (a model built without tabTitle) is never shown or keyed as it is.
+            const title = tabTitle(tab.title, tab.id);
+            return { key: uniqueKey(prefixed(prefix, title || tab.id, index), taken), title: title || `${prefix} ${index + 1}`, index, id: tab.id };
+        });
     return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true, ...(tab.id !== undefined ? { id: String(tab.id) } : {}) }));
 }
-// Finds a tabbed page's model among the props of a tab row's React ancestors (nearest first): Steam's tabbed pages
-// carry `tabs` (each with an id and a title) and either `onShowTab` / `activeTab` or `setActiveTab` / `strActiveTab`.
-// Undefined when none is found: the tour then does not switch that row's tabs at all.
-function tabsOf(list) {
+const TOKEN = /^#[A-Za-z0-9_]+$/;
+// "#LibraryTab_AllGames" -> "All games"; "#LibraryTab_VR" -> "VR"; "CoreFavorites" -> "Core favorites".
+function readableName(raw) {
+    let text = String(raw ?? "").trim().replace(/^#/, "");
+    if (/_/.test(text))
+        text = text.slice(text.lastIndexOf("_") + 1) || text.replace(/_/g, " ");
+    const words = text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/[-_\s]+/g, " ").trim().split(" ").filter(Boolean);
+    return words.map((word, i) => i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : /^[A-Z0-9]{2,}$/.test(word) ? word : word.toLowerCase()).join(" ");
+}
+// The text of a title Steam gave as an element (a localized-string component or a span): its string children, else a
+// token in its props. Bounded: a title is small.
+function elementText(node, depth = 0) {
+    if (node === null || node === undefined || typeof node === "boolean" || depth > 4)
+        return "";
+    if (typeof node === "string" || typeof node === "number")
+        return String(node);
+    if (Array.isArray(node))
+        return node.slice(0, 8).map(child => elementText(child, depth + 1)).join("");
+    if (typeof node !== "object")
+        return "";
+    const props = node.props;
+    if (!props || typeof props !== "object")
+        return "";
+    const children = elementText(props.children, depth + 1);
+    if (children.trim())
+        return children;
+    for (const name of ["token", "strToken", "label", "title"])
+        if (typeof props[name] === "string" && props[name].trim())
+            return props[name];
+    return "";
+}
+function tabTitle(raw, id, localize) {
+    let text = elementText(raw).replace(/\s+/g, " ").trim();
+    const fromId = !text;
+    if (fromId)
+        text = /^\d+$/.test(id) ? "" : id;
+    if (TOKEN.test(text)) {
+        let localized;
+        try {
+            localized = localize?.(text);
+        }
+        catch {
+            localized = undefined;
+        }
+        const shown = typeof localized === "string" ? localized.replace(/\s+/g, " ").trim() : "";
+        text = shown && !shown.startsWith("#") ? shown : readableName(text);
+    }
+    else if (fromId && text)
+        text = readableName(text);
+    return text.slice(0, 40);
+}
+function tabsOf(list, localize) {
     const tabs = [];
     for (const tab of list.slice(0, 24)) {
         const id = tab?.id ?? tab?.key ?? tab?.tab;
         if (id === undefined || id === null || typeof id === "object" || typeof id === "function")
             continue;
-        const title = typeof tab?.title === "string" ? tab.title : typeof tab?.title === "number" ? String(tab.title) : String(id);
-        tabs.push({ id: String(id), title: title.replace(/\s+/g, " ").trim().slice(0, 40) });
+        tabs.push({ id: String(id), title: tabTitle(tab?.title, String(id), localize) });
     }
     return tabs;
 }
 // The tab list alone (Quick Access's rail: its tabs are opened through Steam's MenuStore, not a setter of the rail's).
-function tabListFromProps(chain) {
+function tabListFromProps(chain, localize) {
     for (const props of chain.slice(0, 60)) {
         if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
             continue;
-        const tabs = tabsOf(props.tabs);
+        const tabs = tabsOf(props.tabs, localize);
         if (tabs.length)
             return tabs;
     }
@@ -61453,14 +61937,14 @@ function fiberPropsChain(element, limit = 40) {
     catch { /* Not React's. */ }
     return out;
 }
-function tabModelFromProps(chain) {
+function tabModelFromProps(chain, localize) {
     for (const props of chain.slice(0, 60)) {
         if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length)
             continue;
         const setter = typeof props.onShowTab === "function" ? props.onShowTab : typeof props.setActiveTab === "function" ? props.setActiveTab : undefined;
         if (!setter)
             continue;
-        const tabs = tabsOf(props.tabs);
+        const tabs = tabsOf(props.tabs, localize);
         if (!tabs.length)
             continue;
         const activeKey = "activeTab" in props ? "activeTab" : "strActiveTab";
@@ -61758,6 +62242,18 @@ function domSample(docs, reached, roots = []) {
     }
     return { reached, pendingImages, animations, nodes };
 }
+// 3.4.0: a toast is on screen when its card has a box inside its window's viewport (wholly: Steam slides it in from
+// the right), nothing hides it (its own or an ancestor's opacity, visibility, display) and its window is shown.
+const TOAST_SHOWN_MS = 8000;
+function toastOnScreen(box, view, visible, docHidden = false) {
+    if (!box || !visible || docHidden)
+        return false;
+    if (!(box.width > 0 && box.height > 0))
+        return false;
+    if (!(view.width > 0 && view.height > 0))
+        return true;
+    return box.left >= -1 && box.top >= -1 && box.right <= view.width + 1 && box.bottom <= view.height + 1;
+}
 // The pages' own names (the results page shows them; CoreUiTour.tsx passes them in the user's language).
 const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
     searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" };
@@ -61924,7 +62420,7 @@ async function runTour(deps) {
             // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
             // TAB_RETRY_MS, before it is Failed.
             const lookUp = () => (safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
-                .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, live.title || live.id, index) === tab.key);
+                .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, tabTitle(live.title, live.id) || live.id, index) === tab.key);
             if (tab.missing)
                 await until(() => !!lookUp(), TAB_RETRY_MS);
             const found = tab.missing ? lookUp() : undefined;
@@ -61935,8 +62431,13 @@ async function runTour(deps) {
             }
             // The model is read again at the moment of the switch and at every check (Steam hands its tabbed page new props on
             // each render); a switch Steam dropped is made once more after TAB_RETRY_MS.
-            await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, enter: () => switchTab(deps.dom.tabModel(scope), id),
-                expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id } });
+            // 3.4.0: a game page's tab is captured on screen two (its row and content in view), never on the hero.
+            const reveal = scope === "game" && deps.dom.revealTabs ? () => safe(() => deps.dom.revealTabs("game"), undefined) : undefined;
+            const inView = scope === "game" && deps.dom.tabsInView ? () => safe(() => deps.dom.tabsInView("game"), false) : () => true;
+            await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS,
+                enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok)
+                    reveal?.(); return verdict; },
+                expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
         }
     };
     try {
@@ -62022,7 +62523,11 @@ async function runTour(deps) {
         await qamSteps(deps, runStep, missing, move, t);
         // A toast: Core's own test toast (harmless; nothing in it can be pressed).
         if (deps.steam.toast) {
-            await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); }, expect: { visible: ["toast"] } });
+            // 3.4.0 (57-toast.png showed Home): reached only once this toast (by its own text) is on screen in the toast's
+            // window: a toast element existing somewhere is not enough.
+            const shown = deps.dom.toastShown;
+            await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); },
+                expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) } });
         }
     }
     catch (error) {
@@ -62267,6 +62772,14 @@ function first(list, within) {
 // The props of an element's React fiber and its ancestors (nearest first), from React's current tree: where Steam's
 // tabbed page keeps its tabs (fiberPropsChain; the plain walk read every other commit's props, 3.3.18 TV).
 const fiberChain = (element, limit = 40) => fiberPropsChain(element, limit);
+// Steam's own label for a tab whose title is a localization token ("#LibraryTab_AllGames"); undefined when Steam lacks it
+// (the tour then shows a readable name, coreUiTour.ts tabTitle).
+const steamLocalize = (token) => {
+    const host = window;
+    const manager = host.LocalizationManager;
+    const text = typeof manager?.LocalizeString === "function" ? manager.LocalizeString(token) : typeof host.LocalizeString === "function" ? host.LocalizeString(token) : undefined;
+    return typeof text === "string" && text && text !== token && !text.startsWith("#") ? text : undefined;
+};
 // A tab row's model, never its elements: Home's from Core Home (Steam's setActiveTab); the Library's and a game page's
 // from their tabbed page's props (onShowTab); Quick Access's tab ids from its rail, opened through Steam's MenuStore.
 function tabModel(scope) {
@@ -62284,7 +62797,7 @@ function tabModel(scope) {
             catch {
                 content = undefined;
             }
-            const found = content ? tabModelFromProps(fiberChain(content, 60)) : undefined;
+            const found = content ? tabModelFromProps(fiberChain(content, 60), steamLocalize) : undefined;
             if (found)
                 return found;
         }
@@ -62292,7 +62805,7 @@ function tabModel(scope) {
     }
     if (scope === "qam") {
         const rail = first(selectors("qamRail"));
-        const tabs = rail ? tabListFromProps(fiberChain(rail)).filter(tab => Number.isFinite(Number(tab.id))) : [];
+        const tabs = rail ? tabListFromProps(fiberChain(rail), steamLocalize).filter(tab => Number.isFinite(Number(tab.id))) : [];
         if (!tabs.length)
             return undefined;
         return { tabs, active: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return tab === undefined ? undefined : String(tab); },
@@ -62313,7 +62826,7 @@ function tabModel(scope) {
         if (row)
             break;
     }
-    return row ? tabModelFromProps(fiberChain(row)) : undefined;
+    return row ? tabModelFromProps(fiberChain(row), steamLocalize) : undefined;
 }
 // The open surface a menu step settles on: every visible root of it, in whichever window holds it.
 const SURFACE_TARGETS = { menu: "menu", context: "context", qam: "qamMenu", toast: "toast" };
@@ -62330,6 +62843,70 @@ function surface(kind) {
             catch { /* Next. */ }
         }
     return out.slice(0, 8);
+}
+// 3.4.0: a game page's tab row and its content (screen two), brought into view by scrolling its page (never a focus or a
+// click), and whether the row is in the upper half of its window (the content under it on screen).
+function gameTabRow() {
+    const page = first([...selectors("gameScreenTwo"), ...selectors("collectorRomPage")]);
+    if (!page)
+        return undefined;
+    for (const selector of selectors("libraryTabRow")) {
+        try {
+            const row = Array.from(page.querySelectorAll(selector)).find(visibleElement);
+            if (row)
+                return row;
+        }
+        catch { /* Next. */ }
+    }
+    return undefined;
+}
+function revealTabs() {
+    const row = gameTabRow();
+    try {
+        row?.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "auto" });
+    }
+    catch { /* Left where it is. */ }
+}
+function tabsInView() {
+    const row = gameTabRow();
+    if (!row)
+        return false;
+    try {
+        const r = row.getBoundingClientRect(), height = Number(row.ownerDocument?.defaultView?.innerHeight) || 0;
+        return r.bottom > 0 && (!(height > 0) || r.top < height * 0.5);
+    }
+    catch {
+        return false;
+    }
+}
+// 3.4.0: the toast carrying `text` on screen in its own window (Steam's toast window is a BrowserView document of its own).
+function toastShown(text) {
+    const want = String(text ?? "").trim();
+    if (!want)
+        return false;
+    for (const doc of lookupDocs())
+        for (const selector of selectors("toast")) {
+            let cards = [];
+            try {
+                cards = Array.from(doc.querySelectorAll(selector)).slice(0, 8);
+            }
+            catch {
+                cards = [];
+            }
+            for (const card of cards) {
+                if (!String(card.textContent ?? "").includes(want))
+                    continue;
+                try {
+                    const view = card.ownerDocument?.defaultView;
+                    const check = card.checkVisibility;
+                    const visible = typeof check === "function" ? check.call(card, { checkOpacity: true, checkVisibilityCSS: true }) !== false : true;
+                    if (toastOnScreen(card.getBoundingClientRect(), { width: Number(view?.innerWidth) || 0, height: Number(view?.innerHeight) || 0 }, visible, card.ownerDocument?.visibilityState === "hidden"))
+                        return true;
+                }
+                catch { /* Next. */ }
+            }
+        }
+    return false;
 }
 function searchInput() {
     return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
@@ -62566,7 +63143,8 @@ async function startUiTour(locale, resumeRun) {
             closeDeckyPlugin: () => deckyState()?.closeActivePlugin?.(),
             steamGame: () => lastPlayed(1),
             romGame: () => lastPlayed(SHORTCUT_TYPE$1),
-            toast: body => toaster?.toast?.({ title: "Core", body }),
+            // 3.4.0: long enough to be captured (TOAST_SHOWN_MS), Core's own toast.
+            toast: body => toaster?.toast?.({ title: "Core", body, duration: TOAST_SHOWN_MS }),
         };
         const stamp = new Date().toTimeString().slice(0, 8);
         const summary = await runTour({
@@ -62587,6 +63165,9 @@ async function startUiTour(locale, resumeRun) {
                 surface,
                 look: () => lookSection,
                 searchInput,
+                revealTabs,
+                tabsInView,
+                toastShown,
             },
             capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
             overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
@@ -62632,20 +63213,20 @@ const STATUS_STYLE = {
     failed: { background: CORE.crimson, color: CORE.white },
 };
 const resultsCss = `
-.core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;box-sizing:border-box;font-size:13.6px}
+.core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;font-size:13.6px}
 .core-tour>canvas{position:absolute;inset:0;z-index:-1}
 .core-tour h1{margin:0 0 4px;font-family:var(--core-font-display, inherit);font-size:16px;font-weight:600;color:${CORE.white};text-transform:uppercase;letter-spacing:.14em}
 .core-tour .core-tour-sub{font-size:12px;color:${CORE.hint};margin-bottom:16px;overflow-wrap:anywhere}
 .core-tour .core-tour-counts{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.core-tour .core-tour-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-radius:0;white-space:nowrap}
-.core-tour .core-tour-list{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow-y:auto;margin-bottom:16px}
-.core-tour .core-tour-row{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 14px;background:${CORE.gunmetal};border-radius:0;transition:transform 120ms ease-out}
+.core-tour .core-tour-chip{display:inline-flex;flex-shrink:0;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-radius:0;white-space:nowrap}
+.core-tour .core-tour-list{display:flex;flex-direction:column;gap:4px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;max-height:52vh;overflow-y:auto;overflow-x:hidden;margin-bottom:16px}
+.core-tour .core-tour-row{display:flex;align-items:center;gap:12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;min-height:40px;padding:0 14px;background:${CORE.gunmetal};border-radius:0;transition:transform 120ms ease-out}
 .core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{background:${CORE.gunmetalRaised};color:${CORE.white};box-shadow:inset 3px 0 0 ${CORE.crimson};outline:none}
 .core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.6px}
-.core-tour .core-tour-row .core-tour-why{font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-note{font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-score{font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
-.core-tour .core-tour-actions{display:flex;gap:8px}
+.core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-note{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
+.core-tour .core-tour-actions{display:flex;flex-wrap:wrap;gap:8px}
 .core-tour .core-tour-actions .DialogButton{min-width:160px!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
 .core-tour .core-tour-actions .DialogButton.gpfocus,.core-tour .core-tour-actions .DialogButton:focus{background:#3A4048!important;color:${CORE.white}!important;transform:translateY(-4px);box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 `;
@@ -62666,7 +63247,10 @@ function TourResults({ summary, text, closeModal }) {
             setFolderLine(text.folderFailed);
     };
     const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$5(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
-    return (SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "80vw", maxWidth: "80vw", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
+    return (
+    // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
+    // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
+    SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
     if (!summary.ok || typeof showModal$2 !== "function" || !ModalRoot)
@@ -62838,6 +63422,9 @@ function update(next, locale) {
 // Downloads (only while a store download runs), Look, System. Square gunmetal rows, the crimson focus bar, section
 // headers with a hairline under them and a chevron. The Decky sub-tab is gone (Decky keeps Steam's own rail tab), and
 // so are News and Club (Club lives on Home). Everything else the old tabs held is here.
+// 3.4.0: Core tab's top fade while scrolled (watchTopFade, below).
+const TOP_FADE_PX = 20;
+const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
 const css$1 = `
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
 /* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
@@ -62892,7 +63479,41 @@ const css$1 = `
 .ph-chevron{transition:transform 120ms ease-out;transform:rotate(0deg)}
 .ph-chevron.open{transform:rotate(90deg)}
 .ph-core-subhead{margin:12px 2px 6px;font-size:11px;font-weight:600;letter-spacing:.14em!important;text-transform:uppercase;color:${CORE.hint}}
+/* 3.4.0 (UI Tour 54-qam-core.png): the "+" rows of the plugins not on the rail (QamShortcutsView, AvailableRow) on Core's
+   row rhythm: Steam's empty label row of a ButtonItem laid out "below" is gone, and so are the field's paddings; 4 px
+   between rows, as .ph-quick (they stood 44 px apart). */
+.ph-controls [data-ph-available-row]{margin-bottom:4px!important}
+.ph-controls [data-ph-available-row] [class*="FieldLabelRow"]{display:none!important}
+.ph-controls [data-ph-available-row] [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;min-height:0!important}
+.ph-controls [class*="PanelSectionRow"]:has(> [data-ph-available-row]){padding-top:0!important;padding-bottom:0!important;margin:0!important}
+[${SCROLLED_ATTRIBUTE}]:has(.ph-controls){-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
 `;
+// 3.4.0 (UI Tour 54-qam-core.png: an empty gunmetal strip under the title): with Core's tab scrolled, the row above the
+// first whole one showed as a 16 px sliver at the scroller's top edge, under the title (there, the button of the "+"
+// row above CSS Loader). While the tab is scrolled its scroller (Steam's tab column) fades its top TOP_FADE_PX out
+// (data-ph-scrolled), so a row passing under the title fades instead of standing as a strip.
+function watchTopFade(element) {
+    let scroller = null;
+    try {
+        const view = element.ownerDocument?.defaultView;
+        for (let node = element.parentElement; node && !scroller; node = node.parentElement) {
+            const overflow = view?.getComputedStyle?.(node).overflowY ?? "";
+            if (/auto|scroll/.test(overflow) && node.scrollHeight > node.clientHeight + 1 && !node.closest?.(".ph-controls"))
+                scroller = node;
+        }
+    }
+    catch {
+        scroller = null;
+    }
+    if (!scroller)
+        return () => { };
+    const target = scroller;
+    const sync = () => { const on = target.scrollTop > 2; if (on !== target.hasAttribute(SCROLLED_ATTRIBUTE))
+        target.toggleAttribute(SCROLLED_ATTRIBUTE, on); };
+    sync();
+    target.addEventListener("scroll", sync, { passive: true });
+    return () => { target.removeEventListener("scroll", sync); target.removeAttribute(SCROLLED_ATTRIBUTE); };
+}
 // Steam's own power calls (the same the Steam menu's Power entry makes).
 const steamSystem = () => window.SteamClient?.System;
 const powerAction = (name) => () => { try {
@@ -62920,7 +63541,8 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
             const stopOnboarding = registerOnboardingQamDocument(doc);
             const stopVisibility = registerQamVisibilityDocument(doc);
             const stopPin = pinScrollLeft(onboardingRoot.current);
-            return () => { stopPin(); stopVisibility(); stopOnboarding(); };
+            const stopFade = watchTopFade(onboardingRoot.current);
+            return () => { stopFade(); stopPin(); stopVisibility(); stopOnboarding(); };
         }
     }, [origin]);
     const [ready, setReady] = _global_SP_REACT.useState(loaded);
@@ -69733,10 +70355,19 @@ function controlsRows(locale) {
     rows.push({ label: text.jarvisOpen, buttons: text.jarvisOpenHow, group: "other" });
     return rows;
 }
+const RETIRED_LAUNCHERS = ["gog", "amazon"];
+function launcherSwitches(answer) {
+    const list = answer?.launchers;
+    if (!Array.isArray(list))
+        return [];
+    return list.slice(0, 12).filter((item) => item && typeof item.id === "string" && /^[a-z]{2,12}$/.test(item.id) && typeof item.name === "string" && item.name.trim()
+        && !RETIRED_LAUNCHERS.includes(item.id)).map((item) => ({ id: item.id, name: item.name.trim().slice(0, 48), on: item.on !== false }));
+}
 
 // Eternal Core 3.3.5: Quick Access > Core > Controls. The one controller reference (the shared emulator hotkeys,
 // exiting through Steam, the back paddles, Jarvis), Core's Exit for a game Steam lost track of, and the
 // per-launcher switches for closing store launchers after a game (GamingMode.Services/MarkIIIHost.Emulators.cs).
+// 3.4.1 (Steam only): a switch per launcher a Steam game starts that is installed on this PC; none installed, no section.
 const { PanelSection: PanelSection$4, PanelSectionRow: PanelSectionRow$4, Focusable: Focusable$5, ToggleField: ToggleField$2, ButtonItem: ButtonItem$2 } = CompatUI;
 const { crimson: CRIMSON$3, steel: STEEL$3, gunmetal: GUNMETAL$3, white: WHITE$3 } = CORE;
 const style$3 = `
@@ -69783,8 +70414,9 @@ function ControlsSection({ locale }) {
         }
     };
     const rows = controlsRows(locale);
+    const launchers = launcherSwitches(answer);
     const untracked = typeof answer?.untracked === "string" && answer.untracked ? answer.untracked.slice(0, 64) : "";
-    return (SP_JSX.jsxs(PanelSection$4, { title: text.title, children: [SP_JSX.jsx("style", { children: style$3 }), untracked && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-hint", children: fillControls(text.exitUntracked, { title: untracked }) }), SP_JSX.jsx(ButtonItem$2, { layout: "below", disabled: busy, onClick: () => void exitNow(), children: fillControls(text.exitNow, { title: untracked }) })] })), SP_JSX.jsx(PanelSectionRow$4, { children: SP_JSX.jsx(Focusable$5, { className: "core-controls", "flow-children": "column", children: ["emulators", "other"].map(group => (SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: group === "emulators" ? text.emulators : text.other }), rows.filter(row => row.group === group).map(row => (SP_JSX.jsxs(Focusable$5, { className: "core-controls-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-controls-label", children: row.label }), SP_JSX.jsx("span", { className: "core-controls-buttons", children: row.buttons })] }, row.label)))] }, group))) }) }), answer?.launchers && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: text.launchers }), SP_JSX.jsx("div", { className: "core-controls-hint", children: text.launchersHelp }), answer.launchers.map(launcher => (SP_JSX.jsx(ToggleField$2, { label: launcher.name, bottomSeparator: "none", checked: launcher.on, disabled: busy, onChange: (enabled) => void toggle(launcher.id, enabled) }, launcher.id)))] }))] }));
+    return (SP_JSX.jsxs(PanelSection$4, { title: text.title, children: [SP_JSX.jsx("style", { children: style$3 }), untracked && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-hint", children: fillControls(text.exitUntracked, { title: untracked }) }), SP_JSX.jsx(ButtonItem$2, { layout: "below", disabled: busy, onClick: () => void exitNow(), children: fillControls(text.exitNow, { title: untracked }) })] })), SP_JSX.jsx(PanelSectionRow$4, { children: SP_JSX.jsx(Focusable$5, { className: "core-controls", "flow-children": "column", children: ["emulators", "other"].map(group => (SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: group === "emulators" ? text.emulators : text.other }), rows.filter(row => row.group === group).map(row => (SP_JSX.jsxs(Focusable$5, { className: "core-controls-row", noFocusRing: true, onActivate: () => { }, children: [SP_JSX.jsx("span", { className: "core-controls-label", children: row.label }), SP_JSX.jsx("span", { className: "core-controls-buttons", children: row.buttons })] }, row.label)))] }, group))) }) }), launchers.length > 0 && (SP_JSX.jsxs(PanelSectionRow$4, { children: [SP_JSX.jsx("div", { className: "core-controls-head", children: text.launchers }), SP_JSX.jsx("div", { className: "core-controls-hint", children: text.launchersHelp }), launchers.map(launcher => (SP_JSX.jsx(ToggleField$2, { label: launcher.name, bottomSeparator: "none", checked: launcher.on, disabled: busy, onChange: (enabled) => void toggle(launcher.id, enabled) }, launcher.id)))] }))] }));
 }
 
 // Eternal Core batch 2 (B7, docs/eternal/BATCH-2.md): swipe typing, word suggestions and autocorrect on Steam's own

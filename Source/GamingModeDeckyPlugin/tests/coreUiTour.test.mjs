@@ -71,6 +71,46 @@ test("tabs: live tabs are discovered from the tab model; without it the fallback
   assert.ok(tour.FALLBACK_PAGES.qam.includes("qam-core-look"));
 });
 
+test("tab titles: a localization token or an element is never shown raw (3.4.0 TV: #LibraryTab_AllGames)", () => {
+  const raw = [{ id: "AllGames", title: "#LibraryTab_AllGames" }, { id: "#LibraryTab_Installed" }, { id: "VR", title: "#LibraryTab_VR" },
+    { id: "PS", title: { props: { children: ["Play", "Station"] } } }, { id: "Retro", title: { props: { token: "#LibraryTab_Retro" } } }, { id: "CoreFavorites" }];
+  const chain = [{ tabs: raw, activeTab: "AllGames", onShowTab: () => {} }];
+  // Steam's label when it has one.
+  const steam = { "#LibraryTab_AllGames": "Tutti i giochi", "#LibraryTab_Installed": "#LibraryTab_Installed" };
+  const localized = JSON.parse(JSON.stringify(tour.tabModelFromProps(chain, token => steam[token]).tabs.map(tab => tab.title)));
+  assert.deepEqual(localized, ["Tutti i giochi", "Installed", "VR", "PlayStation", "Retro", "Core favorites"]);
+  // No localizer, or one that throws: a readable name.
+  assert.deepEqual(JSON.parse(JSON.stringify(tour.tabModelFromProps(chain).tabs.map(tab => tab.title))), ["All games", "Installed", "VR", "PlayStation", "Retro", "Core favorites"]);
+  assert.deepEqual(tour.tabModelFromProps(chain, () => { throw new Error("x"); }).tabs[0].title, "All games");
+  // A numeric Quick Access id is not a name (the tour names it by Steam's tab id).
+  assert.deepEqual(JSON.parse(JSON.stringify(tour.tabListFromProps([{ tabs: [{ key: 0 }, { key: 7, title: "Music" }] }]))), [{ id: "0", title: "" }, { id: "7", title: "Music" }]);
+  // planTabs never keys or shows a token a model passed through.
+  const plan = tour.planTabs("library", [{ id: "AllGames", title: "#LibraryTab_AllGames" }, { id: "x", title: "" }], []);
+  assert.deepEqual(JSON.parse(JSON.stringify(plan.map(tab => [tab.key, tab.title]))), [["library-all-games", "All games"], ["library-x", "X"]]);
+  for (const tab of [...localized, ...plan.map(item => item.title)]) assert.ok(!/^#|_/.test(tab), tab);
+  assert.equal(tour.readableName("#LibraryTab_AllGames"), "All games");
+});
+
+test("results page: the rows fit inside Steam's dialog frame at any resolution (3.4.0 TV: rows ran past the frame)", () => {
+  const wiring = readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8");
+  const css = wiring.slice(wiring.indexOf("export const resultsCss"), wiring.indexOf("function statusWord"));
+  const rule = selector => (css.match(new RegExp(`^\\.core-tour${selector}\\{(.*)\\}\\r?$`, "m")) ?? [])[1] ?? "";
+  for (const selector of ["", " \\.core-tour-list", " \\.core-tour-row"]) {
+    const body = rule(selector);
+    assert.match(body, /box-sizing:border-box/, selector);
+    assert.match(body, /max-width:100%/, selector);
+    assert.match(body, /min-width:0/, selector);
+  }
+  assert.match(rule(" \\.core-tour-list"), /overflow-x:hidden/);
+  assert.match(rule(" \\.core-tour-row \\.core-tour-name"), /flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis/);
+  // Nothing in the results page is sized by the viewport's width.
+  const results = wiring.slice(wiring.indexOf("function TourResults"), wiring.indexOf("function showResults"));
+  assert.ok(!/\d+vw/.test(css + results), "no vw widths");
+  assert.match(results, /<ModalRoot [^>]*width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box"/);
+  // Rows say a page's title through tabTitle, and Steam's localizer reaches every tab model.
+  assert.equal((wiring.match(/FromProps\(fiberChain\([^)]*\)(, steamLocalize)?\)/g) ?? []).filter(call => !call.includes("steamLocalize")).length, 0);
+});
+
 test("tab models: Steam's tabbed page props (onShowTab / setActiveTab), switched through the setter only", () => {
   const shown = [];
   const chain = [{ className: "row" }, { children: [] }, { tabs: [{ id: "AllGames", title: "All Games" }, { id: "Installed", title: "Installed" }, { title: "no id" }], activeTab: "AllGames", onShowTab: id => shown.push(id) }];

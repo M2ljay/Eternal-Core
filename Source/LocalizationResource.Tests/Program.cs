@@ -407,7 +407,7 @@ Check(jarvis.All(key => LocalizationService.Translate("it", key) == key), "Jarvi
 string[] coreFiveFive =
 {
     "Chiudi i launcher dei negozi dopo un gioco",
-    "Quando un gioco ha aperto Epic, EA app, Ubisoft Connect, Battle.net, GOG Galaxy, Rockstar o Amazon Games, Core lo chiude con garbo alla fine del gioco, a meno che fosse già aperto, un altro suo gioco sia in corso o stia scaricando. Si può spegnere per ogni launcher.",
+    "Quando un gioco di Steam apre EA app, Ubisoft Connect, Rockstar, Battle.net o Epic, Core lo chiude con garbo alla fine del gioco, a meno che fosse già aperto, un altro suo gioco sia in corso o stia scaricando. Compaiono solo i launcher installati; si può spegnere per ognuno.",
     "Aggiornamenti degli emulatori",
     "Core aggiorna gli emulatori di EmuDeck che hanno un progetto ufficiale su GitHub: ogni versione aspetta 10 giorni, poi si installa di notte con backup, prova di avvio e ripristino automatico. I tuoi salvataggi e le impostazioni non vengono toccati. Se un progetto non pubblica un'impronta (hash) del file, va confermato qui una volta per versione, perché altrimenti solo GitHub garantisce che il file sia quello caricato.",
     "Controlla le conferme",

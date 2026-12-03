@@ -39,6 +39,8 @@
     <Compile Include="../Shared/CouchRegistryWindows.cs" Link="CouchRegistryWindows.cs" />
     <Compile Include="../Shared/BitLockerGuard.cs" Link="BitLockerGuard.cs" />
     <Compile Include="../Shared/BitLockerGuard.Windows.cs" Link="BitLockerGuard.Windows.cs" />
+    <Compile Include="../Shared/StoreLaunchers.cs" Link="StoreLaunchers.cs" />
+    <Compile Include="../Shared/StoreLaunchers.Windows.cs" Link="StoreLaunchers.Windows.cs" />
     <Compile Include="../Shared/DeckySteamPairing.cs" Link="DeckySteamPairing.cs" />
     <Compile Include="../Shared/GauntletLine.cs" Link="GauntletLine.cs" />
     <Compile Include="../Shared/SteamClientKindProbe.cs" Link="SteamClientKindProbe.cs" />
