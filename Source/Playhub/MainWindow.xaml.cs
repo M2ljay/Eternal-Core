@@ -383,6 +383,13 @@ public sealed partial class MainWindow : Window
                 await _settingsService.SaveAsync();
             }
 
+            // Mark IV: Playhub 3.0's persisted update repository becomes the fork's, once.
+            if (PlayhubUpdatePolicy.MigratePersisted(_settings.PlayhubUpdateRepository) is { } updateRepository)
+            {
+                _settings.PlayhubUpdateRepository = updateRepository;
+                await _settingsService.SaveAsync();
+            }
+
             StartPlayhubUpdateChecks();
 
             // Il plugin Decky si aggiorna da solo, senza chiedere niente:

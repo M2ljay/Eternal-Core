@@ -34,9 +34,9 @@ WPF. The installer (`PlayhubSetup`) and the Gaming Mode agent are WPF.
      `https://github.com/{repo}/releases/expanded_assets/{tag}`.
    - "latest" means the newest non-draft, **non-prerelease** release.
 5. **Asset selection.** `:179-182` accepts only names matching `^Playhub[ ._-]Setup(?:[ ._-]v?\d+(\.\d+){1,3})?\.exe$`
-   (case-insensitive; from 3.3.0 `Core` or `Playhub`). It prefers a `Core` name, then the exact name `Core Setup.exe`,
-   then a name containing the version. The release build script produces `Core-Setup.exe` and a `Playhub-Setup.exe`
-   copy, which Mark I/II updaters (regex `^Playhub[ ._-]Setup`) still find.
+   (case-insensitive; 3.3.x accepted `Core` or `Playhub`, Mark IV accepts only `^Core[ ._-]Setup`). It prefers the exact
+   name `Core Setup.exe`, then a name containing the version. The release build script produces `Core-Setup.exe` only;
+   Mark IV dropped the `Playhub-Setup.exe` copy that Mark I/II updaters (regex `^Playhub[ ._-]Setup`) needed.
 6. **Version comparison.** `:358-389` `ParseVersion`: strips a leading `v`, keeps the leading digits-and-dots
    (`3.1.0-beta` becomes `3.1.0`), pads to `System.Version`. Newer means `latest > current`. **A tag such as `mark-i`
    does not parse, so it is never offered as an update.** Tags must stay numeric (`v3.1.0`).
@@ -54,11 +54,11 @@ WPF. The installer (`PlayhubSetup`) and the Gaming Mode agent are WPF.
      GitHub account becomes the trust root, just as upstream's was. The `.sha256` file that the release script writes
      next to the installer is not read by the app.
 8. **Install.** `MainWindow.xaml.cs:9030`: launches the downloaded installer with `--update` and closes Playhub.
-   `PlayhubSetup/App.xaml.cs:19-21` handles `--update`. The setup installs per user into
-   `%LOCALAPPDATA%\Programs\Playhub`, replacing the previous files in place, and rewrites
-   `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub` (`Installer.cs:353-367`) with
-   `DisplayVersion = Installer.AppVersion`. A fork build installs over a Playhub 3.0 install with the same key and
-   folder: it is an in-place upgrade, and settings and data are kept.
+   `PlayhubSetup/App.xaml.cs:19-21` handles `--update`. Upstream installed per user into
+   `%LOCALAPPDATA%\Programs\Playhub` and wrote `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub`
+   with `DisplayVersion = Installer.AppVersion`; Mark I to III kept both. Since Mark IV the folder and key are Core's
+   (`Programs\Eternal\Core`, `Uninstall\EternalCore`); see "What Mark IV (the door) changed" below. The update
+   replaces the previous files in place, and settings and data are kept.
 
 ### Second checker: the Gaming Mode agent
 
@@ -95,8 +95,8 @@ Upstream v3.0.0 (line numbers) and, after the arrow, the fork since the Phase 1 
   `MainWindow.UpdateDialog.cs`) → `"Core {0} disponibile"`.
 - Setup window: `PlayhubSetup/MainWindow.xaml.cs:112` → title `Core Setup`.
 - Windows "Installed apps": `DisplayName = "Playhub"`, `DisplayVersion`, `Publisher = "Andrea Sgarro (LoZazaMastro)"`
-  → `DisplayName = "Core"` and `Publisher = "Eternal"` (`EternalRelease.DisplayName` / `MakerName`); the key path
-  `Uninstall\Playhub` is unchanged.
+  → `DisplayName = "Core"` and `Publisher = "Eternal"` (`EternalRelease.DisplayName` / `MakerName`); the key path is
+  `Uninstall\EternalCore` since Mark IV (`Uninstall\Playhub` before).
 - Diagnostics report: `Services/DiagnosticsService.cs:159` (full assembly version).
 
 ### What `mark-i` changed
@@ -110,6 +110,39 @@ Upstream v3.0.0 (line numbers) and, after the arrow, the fork since the Phase 1 
 - The agent's update notice uses the same constants.
 - Display: the About card and the setup window show `Mark I (3.1.0)`.
 - Download and verification logic is untouched.
+
+### What Mark IV (the door) changed
+
+The first Phase 2 layer: installing and updating. One file names the install for every component,
+`Source/Shared/CoreInstallLocation.cs` (linked into the setup, the app, the agent and the tests): Core's folder
+`%LOCALAPPDATA%\Programs\Eternal\Core` and uninstall key `EternalCore`, then the Playhub folder and key as the
+fallback. The executable is still `Playhub.exe`.
+
+- Setup (`PlayhubSetup`): assembly `Core Setup` (`Core Setup.exe`). It writes `Uninstall\EternalCore` and then deletes
+  `Uninstall\Playhub`, so Installed apps shows one entry. `Installer.InitialInstallDir` decides the folder: Core's
+  registered folder, else an existing `Programs\Playhub` install (updated in place), else Core's folder. Uninstall
+  reads either key and deletes both, and removes the empty `Programs\Eternal` with Core's folder.
+- Moving an existing install (`Installer.RelocateLegacyInstall`) is written but **off**. With it on, an update installs
+  into Core's folder, stops the old folder's store host and agent package, points `.lnk` files in the Start menu,
+  desktop, Startup and the user-pinned taskbar/Start folders that start a file in the old folder at the same file in
+  the new one (`ShellIdentity.RetargetShortcut`; arguments, hotkey and AppUserModelID kept), rewrites HKCU `Run`
+  values the same way, and only after the new install is registered renames the old folder aside and deletes it (a
+  file in use makes the rename fail, the old folder stays whole, and the next update retries). It is off because
+  Core's Steam shortcuts for store-library and Xbox games run `<install>\Playhub.GameSession.exe` by absolute path,
+  the store library's ownership file (`%LOCALAPPDATA%\Playhub\StoreLibrary\steam-library-v1.json`) records that
+  path, and StoreHost authorizes its clients by exact image path. Steam owns `shortcuts.vdf`; only Big Picture can
+  change a shortcut, and changing its exe may change its app ID (artwork, collections, playtime). That repoint is its
+  own change; the move is turned on with it.
+- Readers look in Core's place first and Playhub's second: the agent (`MarkIIIHost.FindCoreAppExe`,
+  `ShellFreeOverlayTrialPolicy.FindApplicationRoot`, `UwpSteamSessionAssociation.ReadInstalledImages`,
+  `ChainFreeEngineDescriptor.DefaultInstallRoots`), the Decky plugin (`store_library.installed_root`,
+  `support_report._installed_app`, `club_feed.core_version`) and the app's UI review guard.
+- Update repository: the app rewrites a persisted `LoZazaMastro/Playhub` to the fork once at start
+  (`PlayhubUpdatePolicy.MigratePersisted`). The mapping in `PlayhubUpdatePolicy.Repository` stays for this release and
+  can go in the next one. The agent's notice never read the setting (it uses `EternalRelease.UpdateRepository`), so
+  only its asset rule changed, through the shared `PlayhubUpdateService`.
+- Release: `Core-Setup.exe` only (`build-update-preview.ps1`, the `.bat` scripts, the workflow). Mark III's updater
+  prefers that name already.
 
 ## 2. Other remote sources tied to upstream
 
@@ -161,7 +194,8 @@ There is **no `.sln`**. There are about 130 independent `.csproj` files under `S
   hooks run `Restore;Rebuild;Publish` on `Playhub.GameSession`, `Playhub.DeckyHost` and `Playhub.XboxSession`
   (includes native pieces), then copy their single-file exes into the app output. (`Playhub.StoreHost` was the fourth
   until Mark IV: [STEAM-ONLY.md](STEAM-ONLY.md).)
-- `PlayhubSetup/PlayhubSetup.csproj`: the installer (WPF, single-file self-contained, assembly name `Playhub Setup`).
+- `PlayhubSetup/PlayhubSetup.csproj`: the installer (WPF, single-file self-contained, assembly name `Core Setup` since
+  Mark IV, `Playhub Setup` before).
 - `GamingModeAgent/GamingMode.csproj`: the Big Picture agent (WPF + ASP.NET Core minimal API).
 - `GamingModeDeckyPlugin/`: the Decky plugin (TypeScript + Rollup, Python backend), built by `build-plugin.bat`.
 
@@ -177,7 +211,7 @@ and the zip is **appended** to the setup exe followed by an 8-byte little-endian
 - `build-installer.bat` and `build-installer-fast.bat`: subsets of the above.
 - `build-release-verified.ps1` → `build-update-preview.ps1` (PowerShell 7): **the real release path.** Runs the update
   and catalog tests, optionally a native UI review, publishes app, agent and stub, verifies dozens of pinned hashes and
-  payload entries, writes `Output\Core-Setup.exe` and `.sha256`, plus the `Playhub-Setup.exe` copy and its `.sha256`.
+  payload entries, writes `Output\Core-Setup.exe` and `.sha256`.
 
 Needs Windows: `powershell`/`pwsh`, `Get-AuthenticodeSignature`, `robocopy`, `copy /b`, `build-plugin.bat` (Node,
 `pnpm`/`npm`), WindowsAppSDK restore, `net8.0-windows` targeting.

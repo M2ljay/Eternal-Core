@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../GamingModeAgent/GamingMode.Services/UwpSteamSessionAssociation.cs" Link="UwpSteamSessionAssociation.cs" />
+    <Compile Include="../Shared/CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamGameIdentityPolicy.cs" Link="SteamGameIdentityPolicy.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamInstallationPath.cs" Link="SteamInstallationPath.cs" />
     <Compile Include="../Shared/UwpSessionIdentity.cs" Link="UwpSessionIdentity.cs" />

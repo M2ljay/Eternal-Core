@@ -46,8 +46,8 @@ shows `3.2.0`.
 ## How updates flow
 
 1. A release on `M2ljay/Eternal-Core` that is published, not a draft and not a prerelease, has a numeric tag
-   (`v3.1.0`) and an asset named `Core-Setup.exe` (from 3.3.0; releases also carry a `Playhub-Setup.exe` copy for
-   Mark I and II updaters, which look only for that name).
+   (`v3.1.0`) and an asset named `Core-Setup.exe` (from 3.3.0; Mark IV dropped the `Playhub-Setup.exe` copy that Mark I
+   and II updaters needed).
 2. Core checks `releases/latest` of the fork every few minutes. Installs that still store upstream's repository in
    `settings.json` are redirected automatically.
 3. The download is checked against GitHub's SHA-256 digest of the asset, its size and the `MZ` header. Then the
@@ -85,7 +85,7 @@ npm install -g pnpm@9; pnpm install --frozen-lockfile
 cd ..\EternalRelease.Tests; dotnet run -c Release
 cd ..\..
 pwsh -File Source\PlayhubSetup\build-update-preview.ps1
-# -> Source\PlayhubSetup\Output\Core-Setup.exe (+ .sha256, and the Playhub-Setup.exe copy)
+# -> Source\PlayhubSetup\Output\Core-Setup.exe (+ .sha256)
 ```
 
 ### Linux (checks only)

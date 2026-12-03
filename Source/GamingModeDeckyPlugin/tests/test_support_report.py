@@ -60,3 +60,26 @@ class SupportReportTests(unittest.TestCase):
             runner.assert_not_called()
         finally:
             support_report._gate.release()
+
+    def test_install_lookup_prefers_core_key_and_folder_then_playhub(self):
+        local = self.root / "local"
+        core, legacy = local / "Programs" / "Eternal" / "Core", local / "Programs" / "Playhub"
+        legacy.mkdir(parents=True)
+        (legacy / "Playhub.exe").write_bytes(b"placeholder")
+        unregistered = lambda name: None
+        self.assertEqual(support_report._installed_app(read=unregistered, local_appdata=local), legacy / "Playhub.exe")
+        # An update made before the folder move: Core's key names the old folder.
+        self.assertEqual(support_report._installed_app(read={"EternalCore": str(legacy)}.get, local_appdata=local),
+                         legacy / "Playhub.exe")
+        core.mkdir(parents=True)
+        (core / "Playhub.exe").write_bytes(b"placeholder")
+        self.assertEqual(support_report._installed_app(read={"Playhub": str(legacy)}.get, local_appdata=local),
+                         core / "Playhub.exe")
+        self.assertEqual(support_report._installed_app(read=unregistered, local_appdata=local), core / "Playhub.exe")
+
+    def test_missing_install_points_at_cores_folder_and_is_reported(self):
+        local = self.root / "empty"
+        app = support_report._installed_app(read=lambda name: None, local_appdata=local)
+        self.assertEqual(app, local / "Programs" / "Eternal" / "Core" / "Playhub.exe")
+        result = support_report.generate(app=app, local_root=self.root, runner=Mock())
+        self.assertFalse(result["ok"])

@@ -11,7 +11,7 @@ namespace PlayhubSetup;
 public partial class MainWindow : Window
 {
     private readonly SetupMode _mode;
-    private string _installDir = Installer.DefaultInstallDir;
+    private string _installDir = Installer.InitialInstallDir();
     private readonly SetupSession _session = new();
     private readonly bool _automaticUpdate;
     private readonly bool _rollback;
@@ -56,7 +56,7 @@ public partial class MainWindow : Window
         else if (_automaticUpdate)
         {
             Loc.Lang = savedLanguage;
-            _installDir = Installer.ReadInstallDir();
+            _installDir = Installer.InitialInstallDir();
             PathText.Text = _installDir;
             PanelLanguage.Visibility = Visibility.Collapsed;
             PanelReady.Visibility = Visibility.Visible;
@@ -163,11 +163,11 @@ public partial class MainWindow : Window
         };
         if (dialog.ShowDialog(this) == true)
         {
-            // Installa in una sottocartella "Playhub" se l'utente sceglie una cartella generica.
+            // Installs into a "Core" subfolder when the user picks a general folder.
             var chosen = dialog.FolderName;
-            _installDir = chosen.TrimEnd('\\').EndsWith("Playhub", StringComparison.OrdinalIgnoreCase)
+            _installDir = chosen.TrimEnd('\\').EndsWith("Core", StringComparison.OrdinalIgnoreCase)
                 ? chosen
-                : System.IO.Path.Combine(chosen, "Playhub");
+                : System.IO.Path.Combine(chosen, "Core");
             PathText.Text = _installDir;
         }
     }

@@ -35,7 +35,9 @@ public sealed record ChainFreeEngineDescriptor(string ExecutablePath, IReadOnlyL
     public static IEnumerable<string> DefaultInstallRoots(string agentDirectory)
     {
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        yield return Path.Combine(local, "Programs", "Playhub");
+        // Core's folder first, then the pre-Mark IV Playhub one (Shared/CoreInstallLocation.cs).
+        yield return global::Playhub.Shared.CoreInstallLocation.DefaultDirectory(local);
+        yield return global::Playhub.Shared.CoreInstallLocation.LegacyDefaultDirectory(local);
         yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Playhub");
         yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Playhub");
         yield return Path.Combine(local, "GamingMode");

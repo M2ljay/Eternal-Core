@@ -9,8 +9,7 @@ Fork of Playhub v3.0.0 (`2f60fb0`). Fork docs: `docs/eternal/README.md`, `docs/e
 - App (`Source/Playhub`, WinUI 3), setup (`Source/PlayhubSetup`, WPF) and agent (`Source/GamingModeAgent`) build only
   on Windows or in CI (NuGet: WindowsAppSDK, Windows ref packs).
 - Installer: `pwsh -File Source/PlayhubSetup/build-update-preview.ps1` produces `Source/PlayhubSetup/Output/Core-Setup.exe`
-  (plus a `Playhub-Setup.exe` copy: Mark I/II updaters only look for that name, so releases carry both).
-  CI: `.github/workflows/eternal-release.yml`.
+  (the setup program is `Core Setup.exe`; releases carry `Core-Setup.exe` only). CI: `.github/workflows/eternal-release.yml`.
 - Linux, offline: plain `net8.0` projects run with `dotnet run -c Release -p:NuGetAudit=false`. The fork's own gate is
   `Source/EternalRelease.Tests`.
 - Decky plugin (`Source/GamingModeDeckyPlugin`): `pnpm install --frozen-lockfile`, `tsc --noEmit`, `rollup -c`,
@@ -23,8 +22,14 @@ Fork of Playhub v3.0.0 (`2f60fb0`). Fork docs: `docs/eternal/README.md`, `docs/e
   literal in `Installer.cs` or the agent's `AssemblyInfo.cs`.
 - Mark N = `3.N.x`. Tags must be numeric (`v3.1.0`): `PlayhubUpdateService.ParseVersion` ignores anything else, and
   the workflow refuses a tag that differs from `EternalRelease.Version`.
-- The update repository is a persisted setting. 3.0 installs store `LoZazaMastro/Playhub`, and
-  `PlayhubUpdatePolicy.Repository` maps it to the fork. Don't "simplify" that mapping away.
+- The update repository is a persisted setting. 3.0 installs stored `LoZazaMastro/Playhub`; Mark IV rewrites it once
+  (`PlayhubUpdatePolicy.MigratePersisted`) and `PlayhubUpdatePolicy.Repository` still maps it to the fork. The upstream
+  mapping may go only in the release after the first Mark IV release.
+- Install location (`Shared/CoreInstallLocation.cs`): Core's folder `Programs\Eternal\Core` and uninstall key
+  `EternalCore`, with `Programs\Playhub` and the `Playhub` key as the fallback. An update keeps an existing
+  `Programs\Playhub` install in place (`Installer.RelocateLegacyInstall` is off) because Core's Steam shortcuts launch
+  `Playhub.GameSession.exe` there by absolute path. Turn it on only with a change that repoints those shortcuts.
+  New code that finds the installed app goes through `CoreInstallLocation`, never a hardcoded path or key.
 - Two update checkers exist: the app (`PlayhubUpdatePolicy`) and the Gaming Mode agent (`PlayhubUpdateNotice.cs`).
   Change both together.
 - The agent's file version gates startup payload sync (`GamingModePayloadSync`): never lower it.
@@ -57,9 +62,10 @@ Fork of Playhub v3.0.0 (`2f60fb0`). Fork docs: `docs/eternal/README.md`, `docs/e
 
 - Keep the original copyright, the SPDX headers and the "Andrea Sgarro (LoZazaMastro)" credits. The user-visible
   name is **Core** and the maker brand is **Eternal** ("Core by Eternal"), both from `Source/Shared/EternalRelease.cs`
-  (`DisplayName`, `MakerName`); "Eternal Core" only in About/credits and docs. Identifiers (install and data folders,
-  uninstall key, AppUserModelID `LoZazaMastro.Playhub`, exe/assembly names, namespaces, plugin names and IDs, pipes,
-  persisted keys) stay "Playhub" until a Phase 2 migration. Deliberate exceptions and the asset inventory:
-  `docs/eternal/REBRAND.md`. New UI text says Core; `LocalizationResource.Tests` fails on a stray product "Playhub".
+  (`DisplayName`, `MakerName`); "Eternal Core" only in About/credits and docs. Phase 2 retires the remaining "Playhub"
+  identifiers layer by layer; the door (install folder, uninstall key, setup name, release asset, update repository)
+  is done. Still "Playhub" until their layer: data folders, AppUserModelID `LoZazaMastro.Playhub`, the app's exe and
+  assembly names, namespaces, plugin names and IDs, pipes, persisted keys. Deliberate exceptions, the layers and the
+  asset inventory: `docs/eternal/REBRAND.md`. New UI text says Core; `LocalizationResource.Tests` fails on a stray product "Playhub".
 - Work on branches. `main` mirrors upstream v3.0.0 plus README commits.
 - Releases are drafts created by CI from a tag. Publishing the draft is what ships an update to installed copies.

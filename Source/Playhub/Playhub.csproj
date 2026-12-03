@@ -64,6 +64,7 @@
 
   <ItemGroup>
     <Compile Include="..\Shared\ShellIdentity.cs" Link="Services\ShellIdentity.cs" />
+    <Compile Include="..\Shared\CoreInstallLocation.cs" Link="Services\CoreInstallLocation.cs" />
 <Compile Remove="MainWindow.PawnIo.cs;Services/PawnIoService.cs;Services/PawnIoInstallService.cs" />
     <Compile Remove="Assets\GamingModeDeckyPlugin\**\*.cs" />
     <Content Include="Assets\**\*.*" Exclude="Assets\GamingModeDeckyPlugin\**\quick_settings\bin\libryzenadj.dll;Assets\GamingModeDeckyPlugin\**\cpu_power\**;Assets\**\__pycache__\**;Assets\**\*.pyc">

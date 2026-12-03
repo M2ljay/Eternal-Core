@@ -15,6 +15,7 @@ Source/GamingModeAgent/publish_tmp/
 Source/GamingModeDeckyPlugin/dist/
 Source/Playhub/Plugins/Gaming Mode/gaming-mode-win-x64/GamingMode.exe
 Playhub-Setup*.exe
+Core-Setup*.exe
 
 # ===== Log =====
 *_log.txt

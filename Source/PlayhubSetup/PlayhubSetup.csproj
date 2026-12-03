@@ -7,7 +7,8 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <RootNamespace>PlayhubSetup</RootNamespace>
-    <AssemblyName>Playhub Setup</AssemblyName>
+    <!-- Mark IV: the setup program is "Core Setup.exe" (release asset Core-Setup.exe). -->
+    <AssemblyName>Core Setup</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -35,6 +36,7 @@
     <Compile Include="../Shared/ShellIdentity.cs" Link="ShellIdentity.cs" />
     <!-- Mark IV safety net: the previous installer kept for Core Repair's one-step rollback (docs/eternal/SAFETY-NET.md). -->
     <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
+    <Compile Include="../Shared/CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />
     <Compile Include="../Playhub/Services/DeckyPluginService.cs" Link="BundledPlugins/DeckyPluginService.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="BundledPlugins/PluginForkProtection.cs" />
     <EmbeddedResource Include="../Shared/ProtectedPluginForks.json" LogicalName="Playhub.ProtectedPluginForks.json" />

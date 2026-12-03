@@ -8,7 +8,7 @@ set APP_OUT=..\Playhub\dist_publish
 set PLUGIN_BAT=..\GamingModeDeckyPlugin\build-plugin.bat
 set PAYLOAD=Payload\payload.zip
 set STUB_DIR=Output\stub
-set FINAL=Output\Playhub-Setup.exe
+set FINAL=Output\Core-Setup.exe
 
 echo ===== PLAYHUB INSTALLER BUILD %DATE% %TIME% ===== > "%LOG%" 2>&1
 echo Log completo in: %~dp0%LOG%
@@ -47,7 +47,7 @@ echo [5/6] Appendo il payload in coda all'exe...
 echo. >> "%LOG%" & echo ===== [5/6] APPEND ===== >> "%LOG%"
 powershell -NoProfile -Command "$len=(Get-Item '%PAYLOAD%').Length; $b=[System.BitConverter]::GetBytes([int64]$len); $m=[System.Text.Encoding]::ASCII.GetBytes('PLHB'); [System.IO.File]::WriteAllBytes('Output\footer.bin', $b + $m)" >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
-copy /b "%STUB_DIR%\Playhub Setup.exe"+"%PAYLOAD%"+"Output\footer.bin" "%FINAL%" >> "%LOG%" 2>&1
+copy /b "%STUB_DIR%\Core Setup.exe"+"%PAYLOAD%"+"Output\footer.bin" "%FINAL%" >> "%LOG%" 2>&1
 if errorlevel 1 goto :fail
 
 echo [6/6] Pulizia...

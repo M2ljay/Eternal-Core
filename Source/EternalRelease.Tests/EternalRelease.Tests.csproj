@@ -10,5 +10,6 @@
   <ItemGroup>
     <Compile Include="..\Playhub\Services\PlayhubUpdateService.cs" Link="PlayhubUpdateService.cs" />
     <Compile Include="..\Playhub\Services\PlayhubUpdatePolicy.cs" Link="PlayhubUpdatePolicy.cs" />
+    <Compile Include="..\Shared\CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />
   </ItemGroup>
 </Project>

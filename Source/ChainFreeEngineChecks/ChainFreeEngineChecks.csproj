@@ -6,5 +6,6 @@
   <ItemGroup>
     <!-- The production file is compiled unchanged; only the process boundary is replaced. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/ChainFreeEngineService.cs" Link="ChainFreeEngineService.cs" />
+    <Compile Include="../Shared/CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />
   </ItemGroup>
 </Project>

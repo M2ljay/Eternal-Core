@@ -757,11 +757,17 @@ def core_version():
     EternalRelease.Version). Empty when unknown: the version is never written here."""
     try:
         import winreg  # Windows only
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub") as key:
-            value = str(winreg.QueryValueEx(key, "DisplayVersion")[0])
-            return value if re.fullmatch(r"\d+\.\d+\.\d+(?:\.\d+)?", value) else ""
-    except Exception:
+    except ImportError:
         return ""
+    # Core's key first, then the pre-Mark IV Playhub key.
+    for name in ("EternalCore", "Playhub"):
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + name) as key:
+                value = str(winreg.QueryValueEx(key, "DisplayVersion")[0])
+                return value if re.fullmatch(r"\d+\.\d+\.\d+(?:\.\d+)?", value) else ""
+        except Exception:
+            continue
+    return ""
 
 
 def user_agent(version):
