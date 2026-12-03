@@ -68,7 +68,7 @@ test("tabs: live tabs are discovered from the tab model; without it the fallback
   assert.deepEqual(fallback.map(tab => [tab.key, tab.missing]), [["home-favorites", true], ["home-club", true]]);
   // The fixed list covers every group the tour visits.
   for (const group of tour.TOUR_GROUPS) assert.ok(tour.FALLBACK_PAGES[group]?.length, group);
-  assert.ok(tour.FALLBACK_PAGES.qam.includes("qam-core-look"));
+  assert.ok(tour.FALLBACK_PAGES.qam.includes("qam-core"));
 });
 
 test("tab titles: a localization token or an element is never shown raw (3.4.0 TV: #LibraryTab_AllGames)", () => {
@@ -404,24 +404,28 @@ function surfaceRoot(images = []) {
 // homeModelAt: Home's tab model exists only from that time on (Core Home records it when its tab row renders).
 // qamKnown: the Quick Access tab ids Steam can open (others leave the open tab as it was). qamRail: the rail's ids.
 // toastAt / toastFor: the toast shows that long after it is sent, for that long.
-function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, behind = [], surfaces = false, qamImages = [], homeModelAt = 0, qamKnown, qamRail, toastAt = 0, toastFor = Infinity } = {}) {
+// 3.4.3: offRail: Quick Access tab ids not on Core's trimmed rail (Skipped); the Consoles page's tabs are Recents and Club;
+// the Core Dashboard opens at a section through Core's opener.
+function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, behind = [], surfaces = false, qamImages = [], homeModelAt = 0, qamKnown, qamRail, toastAt = 0, toastFor = Infinity, offRail = [], noDashboard = false } = {}) {
   let now = 0;
   const state = { route: "/library/app/440", side: 0, qam: undefined, home: "home", decky: "Awesome Mix", power: false, toast: false, look: false, cancelled: false };
   const events = [];
   const pages = [];
   const tabSets = {
-    home: [{ label: "Favorites" }, { label: "Achievements" }, { label: "Club" }],
+    home: [{ label: "Favorites" }, { label: "Achievements" }],
+    consoles: [{ label: "Recents" }, { label: "Club" }],
     library: [{ label: "All Games" }, { label: "Installed" }, { label: "Collections" }, { label: "PlayStation 2" }, { label: "Play Next" }],
     game: [{ label: "Activity" }, { label: "Your Stuff" }, { label: "Game Info" }],
     qam: (qamRail ?? [0, 3, 0x50484B, 999]).map(id => ({ label: id === 3 ? "Friends" : id === 999 ? "Decky" : "", id })),
   };
-  const active = { home: "Favorites", library: "All Games", game: "Activity" };
+  const active = { home: "Favorites", consoles: "Recents", library: "All Games", game: "Activity" };
   // Steam's tab models: the setter Steam's own tab row calls. No element is ever clicked.
   const tabModel = scope => {
     if (scope === "qam") return noRail || state.side !== 2 ? undefined
       : { tabs: tabSets.qam.map(tab => ({ id: String(tab.id), title: tab.label })), active: () => String(state.qam), show: id => { state.qam = Number(id); } };
     if (scope === "home" && now < homeModelAt) return undefined;
-    return { tabs: tabSets[scope].map(tab => ({ id: tab.label, title: tab.label })), active: () => active[scope], show: id => { active[scope] = id; events.push(`show ${scope}:${id}`); } };
+    const set = scope === "home" && state.home === "consoles" ? "consoles" : scope;
+    return { tabs: tabSets[set].map(tab => ({ id: tab.label, title: tab.label })), active: () => active[set], show: id => { active[set] = id; events.push(`show ${scope}:${id}`); } };
   };
   const look = { open: () => state.look, set: open => { state.look = open; events.push(`look ${open}`); } };
   Object.defineProperty(state, "toast", { get: () => state.toastSent !== undefined && now >= state.toastSent + toastAt && now < state.toastSent + toastAt + toastFor });
@@ -432,7 +436,7 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
     wait: async ms => { now += ms; },
     backend: {
       start: async () => ({ ok: true, run: "ui-tour-3.3.16-20261202-101500", version: "3.3.16", folder: "C:/diag/ui-tour-3.3.16-20261202-101500" }),
-      page: async (run, index, key, title, route, snapshot, failure, warning) => { pages.push({ index, key, title, route, snapshot, failure, warning: warning ?? null }); events.push(`page ${key}`); if (pages.length >= cancelAfter) state.cancelled = true; return { ok: true }; },
+      page: async (run, index, key, title, route, snapshot, failure, warning, skipped) => { pages.push({ index, key, title, route, snapshot, failure, warning: warning ?? null, skipped: skipped ?? null }); events.push(`page ${key}`); if (pages.length >= cancelAfter) state.cancelled = true; return { ok: true }; },
       step: async (run, index, key, title) => { steps.push({ index, key, title }); events.push(`step ${index} ${key}`); },
       finish: async (run, cancelled) => { events.push(`finish ${cancelled}`); return { ok: true, run, cancelled, counts: { unchanged: 0, changed: 0, new: pages.length, failed: 0 }, pages: [] }; },
     },
@@ -449,7 +453,12 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
       escape: () => { state.power = false; events.push("escape"); },
       homePage: () => state.home,
       setHomePage: page => { state.home = page; events.push(`home ${page}`); },
-      homeTabs: () => [{ key: "favorites", title: "Favorites" }],
+      homeTabs: page => page === "consoles" ? [{ key: "recents", title: "Recents", id: "Recents" }, { key: "club", title: "Club", id: "Club" }] : [{ key: "favorites", title: "Favorites" }],
+      qamTabShown: id => !offRail.includes(id),
+      ...(noDashboard ? {} : {
+        openDashboard: (section, category) => { state.dash = { section, category }; state.route = "/playhub-dashboard"; events.push(`dashboard ${section}${category ? `:${category}` : ""}`); },
+        closeDashboard: () => { state.dash = undefined; events.push("dashboard close"); },
+      }),
       deckyPlugins: () => ["Awesome Mix", "The Collector"],
       deckyActive: () => state.decky,
       openDeckyPlugin: name => { state.decky = name; },
@@ -471,6 +480,7 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
       tabModel,
       visible: targets => (targets.includes("context") && state.power) || (targets.includes("toast") && state.toast),
       look: () => (state.side === 2 && state.qam === 0x50484B ? look : undefined),
+      dashboardShows: (section, category) => state.dash?.section === section && state.dash?.category === category,
       searchInput: () => (state.route === "/search" ? searchField : undefined),
     },
     capture: reason => JSON.stringify({ kind: "core-ui-snapshot", reason }),
@@ -487,12 +497,14 @@ test("a whole run: every group in order, tabs switched through their models, the
   assert.equal(summary.ok, true);
   const keys = pages.map(page => page.key);
   assert.deepEqual(keys, [
-    "home", "home-favorites", "home-achievements", "home-club", "home-consoles",
+    "home", "home-favorites", "home-achievements", "home-consoles", "consoles-recents", "consoles-club",
     "library", "library-all-games", "library-installed", "library-collections", "library-playstation-2", "library-play-next",
     "game-steam", "game-steam-activity", "game-steam-your-stuff", "game-steam-game-info",
     "game-rom", "game-rom-activity", "game-rom-your-stuff", "game-rom-game-info",
     "media", "downloads", "settings", "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
-    "qam-notifications", "qam-friends", "qam-core", "qam-core-look", "qam-decky", "qam-decky-awesome-mix", "qam-decky-the-collector", "toast"]);
+    "qam-notifications", "qam-friends", "qam-core", "qam-decky", "qam-decky-awesome-mix", "qam-decky-the-collector",
+    ...tour.DASHBOARD_TOUR.map(tour.dashboardKey), "toast"]);
+  assert.deepEqual(tour.DASHBOARD_TOUR.map(tour.dashboardKey), tour.FALLBACK_PAGES.dashboard, "every Dashboard section and Settings category");
   // Numbered in order, from 1.
   assert.deepEqual(pages.map(page => page.index), keys.map((_, i) => i + 1));
   // A tab is switched through Steam's own setter, whatever its name ("Play Next" is a collection, not a button).
@@ -506,13 +518,17 @@ test("a whole run: every group in order, tabs switched through their models, the
     const recorded = events.slice(0, i).reverse().find(e => e.startsWith("step "));
     assert.ok(recorded.endsWith(` ${key}`) || recorded.includes(" step-"), `${key} recorded first (${recorded})`);
   }
-  assert.ok(events.indexOf("step 4 home-club") < events.indexOf("show home:Club"), "the Club step is on disk before the tab switches");
+  assert.ok(events.indexOf("step 6 consoles-club") < events.indexOf("show home:Club"), "the Club step is on disk before the tab switches");
+  // 3.4.3: the Consoles page's tabs are visited on the Consoles page; the Dashboard through Core's opener, then closed.
+  assert.ok(events.indexOf("home consoles") < events.indexOf("show home:Club"));
+  assert.ok(events.includes("dashboard settings:sound") && events.includes("dashboard system") && events.includes("dashboard close"));
   // Every capture happened with the progress panel hidden and shown again after.
   for (let i = 0; i < events.length; i++) if (events[i].startsWith("page ")) { assert.equal(events[i - 1], "hide", events[i]); assert.equal(events[i + 1], "show", events[i]); }
   // The store: allowlisted pages only.
   assert.deepEqual(events.filter(e => e.startsWith("web ")), ["web https://store.steampowered.com/", "web https://store.steampowered.com/app/2161700/"]);
-  // Look was opened for its capture and closed again; the search field focused then blurred; the power menu escaped.
-  assert.deepEqual(events.filter(e => e.startsWith("look")), ["look true", "look false"]);
+  // 3.4.3: Quick Access > Core is the Quick panel: no Look section to open. The search field focused then blurred; the
+  // power menu escaped.
+  assert.deepEqual(events.filter(e => e.startsWith("look")), []);
   assert.ok(events.indexOf("search blur") > events.indexOf("search focus"));
   assert.ok(events.includes("escape"));
   // Restored: menus closed, Decky's open plugin back, Home's page back, the starting route.
@@ -539,7 +555,7 @@ test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with 
   // With the surface known, the menus settle on their own content: no failure, no note.
   const { deps, pages } = fakeSteam({ behind: [stuckImage(100)], surfaces: true, brokenRoutes: ["/media"] });
   await tour.runTour(deps);
-  for (const key of ["steam-menu", "power-menu", "qam-notifications", "qam-friends", "qam-core", "qam-core-look", "qam-decky", "qam-decky-awesome-mix", "toast"]) {
+  for (const key of ["steam-menu", "power-menu", "qam-notifications", "qam-friends", "qam-core", "qam-decky", "qam-decky-awesome-mix", "toast"]) {
     const page = pages.find(item => item.key === key);
     assert.deepEqual([page.failure, page.warning], [null, null], key);
   }
@@ -561,24 +577,26 @@ test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with 
 });
 
 test("3.3.18 TV: Home's tab model recorded after the route; Club and the other Home tabs are found, not failed", async () => {
-  const homeTabs = () => [{ key: "favorites", title: "Favorites", id: "Favorites" }, { key: "achievements", title: "Achievements", id: "Achievements" }, { key: "club", title: "Club", id: "Club" }];
-  const homePages = pages => pages.filter(page => /^home-(favorites|achievements|club)$/.test(page.key)).map(page => [page.key, page.failure]);
+  // 3.4.3: Club is the Consoles page's second tab.
+  const homeTabs = page => page === "consoles" ? [{ key: "recents", title: "Recents", id: "Recents" }, { key: "club", title: "Club", id: "Club" }]
+    : [{ key: "favorites", title: "Favorites", id: "Favorites" }, { key: "achievements", title: "Achievements", id: "Achievements" }];
+  const homePages = pages => pages.filter(page => /^(home-(favorites|achievements)|consoles-club)$/.test(page.key)).map(page => [page.key, page.failure]);
   // The model comes 1.5 s after Home: waited for, every tab visited through it.
   const late = fakeSteam({ homeModelAt: 1500 });
   late.deps.steam.homeTabs = homeTabs;
   await tour.runTour(late.deps);
-  assert.deepEqual(homePages(late.pages), [["home-favorites", null], ["home-achievements", null], ["home-club", null]]);
+  assert.deepEqual(homePages(late.pages), [["home-favorites", null], ["home-achievements", null], ["consoles-club", null]]);
   // Later than the wait: planned from Core's list of Home's tabs (with their ids), each found again at its own step.
   const later = fakeSteam({ homeModelAt: tour.HOME_TABS_WAIT_MS + 1000 });
   later.deps.steam.homeTabs = homeTabs;
   await tour.runTour(later.deps);
-  assert.deepEqual(homePages(later.pages), [["home-favorites", null], ["home-achievements", null], ["home-club", null]]);
+  assert.deepEqual(homePages(later.pages), [["home-favorites", null], ["home-achievements", null], ["consoles-club", null]]);
   assert.ok(later.events.includes("show home:Club"));
   // Never there: each expected tab is still Failed (a real failure stays one), and nothing is switched.
   const never = fakeSteam({ homeModelAt: Infinity });
   never.deps.steam.homeTabs = homeTabs;
   await tour.runTour(never.deps);
-  assert.deepEqual(homePages(never.pages), [["home-favorites", "tab not found on screen"], ["home-achievements", "tab not found on screen"], ["home-club", "tab not found on screen"]]);
+  assert.deepEqual(homePages(never.pages), [["home-favorites", "tab not found on screen"], ["home-achievements", "tab not found on screen"], ["consoles-club", "tab not found on screen"]]);
   assert.ok(!never.events.some(e => e.startsWith("show home:")));
   // planTabs keeps a fallback entry's id.
   assert.deepEqual(tour.planTabs("home", [], [{ key: "home-club", title: "Club", id: "club" }]).map(tab => [tab.key, tab.id, tab.missing]), [["home-club", "club", true]]);
@@ -597,19 +615,86 @@ test("3.3.18 TV: Jarvis's Quick Access tab is opened by the id it carries now", 
   fallback.deps.steam.ownQamTabs = () => bridged;
   fallback.deps.dom.look = () => (fallback.state.side === 2 && fallback.state.qam === bridged.core ? fallback.look : undefined);
   await tour.runTour(fallback.deps);
-  for (const key of ["qam-core", "qam-core-look", "qam-jarvis"]) assert.equal(fallback.pages.find(page => page.key === key)?.failure, null, key);
+  for (const key of ["qam-core", "qam-jarvis"]) assert.equal(fallback.pages.find(page => page.key === key)?.failure, null, key);
   const rail = fakeSteam({ qamKnown: known, qamRail: [0, 3, bridged.core, bridged.jarvis, 999] });
   rail.deps.steam.ownQamTabs = () => bridged;
   rail.deps.dom.look = () => (rail.state.side === 2 && rail.state.qam === bridged.core ? rail.look : undefined);
   await tour.runTour(rail.deps);
   const qam = rail.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]);
-  assert.deepEqual(qam.slice(0, 5), [["qam-notifications", null], ["qam-friends", null], ["qam-core", null], ["qam-core-look", null], ["qam-jarvis", null]]);
+  assert.deepEqual(qam.slice(0, 4), [["qam-notifications", null], ["qam-friends", null], ["qam-core", null], ["qam-jarvis", null]]);
   // Without the bridge Core's own ids stand.
   const plain = fakeSteam({ qamRail: [0, 0x50484B, 0x4A5256] });
   plain.deps.steam.ownQamTabs = () => ({});
   await tour.runTour(plain.deps);
   assert.deepEqual(plain.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]),
-    [["qam-notifications", null], ["qam-core", null], ["qam-core-look", null], ["qam-jarvis", null]]);
+    [["qam-notifications", null], ["qam-core", null], ["qam-jarvis", null]]);
+});
+
+// ---- 3.4.3 (the 3.4.2 TV tour) ----
+
+test("3.4.3: Quick Access tabs not on Core's rail are Skipped, never saved as another page", async () => {
+  const { deps, pages } = fakeSteam({ qamRail: [0, 3, 4, 0x50484B, 999], offRail: [3, 4] });
+  await tour.runTour(deps);
+  for (const key of ["qam-friends", "qam-settings"]) {
+    const page = pages.find(item => item.key === key);
+    assert.deepEqual([page.skipped, page.failure, page.snapshot], ["not on the rail", null, ""], key);
+  }
+  assert.equal(pages.find(item => item.key === "qam-core").skipped, null);
+  // On the rail but landing on another tab's page (3.4.2: the Jarvis page): never reached, nothing captured.
+  const wrong = fakeSteam({ qamRail: [0, 5, 0x50484B, 999] });
+  wrong.deps.dom.qamPageIs = id => id !== 5;
+  await tour.runTour(wrong.deps);
+  const performance = wrong.pages.find(item => item.key === "qam-performance");
+  assert.deepEqual([performance.failure, performance.snapshot], ["timeout: page not reached", ""]);
+});
+
+test("3.4.3: the ROM page's tabs are waited for once its screen two is revealed, else looked for by the Steam game's", async () => {
+  const { deps, pages, state } = fakeSteam();
+  const tabModel = deps.dom.tabModel;
+  let revealed = false;
+  deps.dom.revealTabs = scope => { if (scope === "game") revealed = true; };
+  deps.dom.tabsInView = () => true;
+  deps.dom.tabModel = scope => (scope === "game" && state.route === "/library/app/2656731421" && !revealed ? undefined : tabModel(scope));
+  deps.steam.navigate = (route => { const go = deps.steam.navigate; return value => { if (value.startsWith("/library/app/")) revealed = false; go(value); }; })(deps.steam.navigate);
+  await tour.runTour(deps);
+  for (const key of ["game-rom-activity", "game-rom-your-stuff", "game-rom-game-info"]) assert.equal(pages.find(item => item.key === key)?.failure, null, key);
+  assert.deepEqual([...tour.GAME_TAB_FALLBACK], ["Activity", "Your stuff", "Community", "Game info"]);
+});
+
+test("3.4.3: Home's and the Consoles page's tabs are captured on screen two", async () => {
+  const { deps, events } = fakeSteam();
+  let shown = false;
+  deps.dom.revealTabs = scope => { events.push(`reveal ${scope}`); shown = true; };
+  deps.dom.tabsInView = () => shown;
+  await tour.runTour(deps);
+  const reveal = events.indexOf("reveal home"), achievements = events.indexOf("page home-achievements");
+  assert.ok(reveal >= 0 && reveal < achievements, "screen two brought into view before the tab's capture");
+});
+
+test("3.4.3: Media and Downloads are captured once their content (or empty state) is drawn", async () => {
+  const { deps, pages } = fakeSteam();
+  const at = { media: 3000, downloads: 2500 };
+  const page = deps.backend.page;
+  const when = {};
+  deps.backend.page = async (...args) => { when[args[2]] = deps.now(); return page(...args); };
+  let mediaFrom, downloadsFrom;
+  const navigate = deps.steam.navigate;
+  deps.steam.navigate = route => { if (route === "/media") mediaFrom = deps.now(); if (route === "/downloads") downloadsFrom = deps.now(); navigate(route); };
+  deps.dom.pageReady = name => deps.now() - (name === "media" ? mediaFrom : downloadsFrom) >= at[name];
+  await tour.runTour(deps);
+  assert.equal(pages.find(item => item.key === "media").failure, null);
+  assert.ok(when.media - mediaFrom >= at.media);
+  assert.ok(when.downloads - downloadsFrom >= at.downloads);
+});
+
+test("3.4.3: every Core Dashboard section and Settings category is captured through Core's opener", async () => {
+  const { deps, pages, events } = fakeSteam();
+  await tour.runTour(deps);
+  for (const key of tour.FALLBACK_PAGES.dashboard) assert.equal(pages.find(item => item.key === key)?.failure, null, key);
+  assert.ok(!events.some(e => e.startsWith("click")));
+  const none = fakeSteam({ noDashboard: true });
+  await tour.runTour(none.deps);
+  assert.equal(none.pages.find(item => item.key === "dashboard").failure, "unavailable");
 });
 
 test("the toast: found once its window is scanned, captured within the few seconds it shows", async () => {
@@ -745,21 +830,24 @@ test("wiring: surfaces, the rail and toasts are looked for in Steam's BrowserVie
 
 test("page titles come in the user's language", async () => {
   const { deps, pages } = fakeSteam();
-  deps.words.pages = { library: "Libreria", quickAccess: "Accesso rapido", look: "Aspetto" };
+  deps.words.pages = { library: "Libreria", quickAccess: "Accesso rapido", dashboard: "Dashboard di Core" };
+  deps.words.dashboard = { sound: "Audio", updates: "Aggiornamenti" };
   await tour.runTour(deps);
   assert.equal(pages.find(page => page.key === "library").title, "Libreria");
-  assert.equal(pages.find(page => page.key === "qam-core-look").title, "Accesso rapido: Core › Aspetto");
+  assert.equal(pages.find(page => page.key === "qam-core").title, "Accesso rapido: Core");
+  assert.equal(pages.find(page => page.key === "dashboard-settings-sound").title, "Dashboard di Core: Audio");
+  assert.equal(pages.find(page => page.key === "dashboard-updates").title, "Dashboard di Core: Aggiornamenti");
   assert.equal(pages.find(page => page.key === "media").title, "Media");
 });
 
 test("resume: steps up to the one that reloaded Steam's interface are skipped, numbering goes on", async () => {
   const { deps, pages, steps } = fakeSteam();
-  deps.resume = { after: 4, keys: ["home", "home-favorites", "home-achievements", "home-club"] };
+  deps.resume = { after: 4, keys: ["home", "home-favorites", "home-achievements", "home-consoles"] };
   await tour.runTour(deps);
-  assert.equal(pages[0].key, "home-consoles");
+  assert.equal(pages[0].key, "consoles-recents");
   assert.equal(pages[0].index, 5);
   assert.equal(steps[0].index, 5);
-  assert.ok(!pages.some(page => /^home(-favorites|-achievements|-club)?$/.test(page.key)));
+  assert.ok(!pages.some(page => /^home(-favorites|-achievements|-consoles)?$/.test(page.key)));
   // Keys the run already holds stay unique.
   assert.ok(pages.every(page => !deps.resume.keys.includes(page.key)));
 });
@@ -787,7 +875,8 @@ test("no Quick Access rail found: the fixed tab list by id", async () => {
   await tour.runTour(deps);
   const qam = pages.filter(page => page.key.startsWith("qam-")).map(page => page.key);
   assert.deepEqual(qam.slice(0, 4), ["qam-notifications", "qam-friends", "qam-settings", "qam-performance"]);
-  assert.ok(qam.includes("qam-core-look") && qam.includes("qam-jarvis") && qam.includes("qam-decky-the-collector"));
+  assert.ok(qam.includes("qam-core") && qam.includes("qam-jarvis") && qam.includes("qam-decky-the-collector"));
+  assert.ok(!qam.includes("qam-core-look"), "3.4.3: no Look step (Quick Access > Core is the Quick panel)");
 });
 
 test("start refused: nothing is visited", async () => {
@@ -832,8 +921,10 @@ test("snapshot probe: captureNow records only what is on screen now and writes n
 
 test("wiring: the System row, the backend methods and the progress panel's hiding", () => {
   const center = readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8");
-  const system = center.slice(center.indexOf('group("group/system"'));
-  assert.ok(system.includes("<UiTourRow locale={locale} />"));
+  // 3.4.3: the UI Tour row is on the Core Dashboard's System page.
+  const dashboard = readFileSync(new URL("../src/DashboardPage.tsx", import.meta.url), "utf8");
+  assert.ok(dashboard.includes("<UiTourRow locale={locale} />"));
+  void center;
   const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
   const methods = ["ui_tour_start", "ui_tour_step", "ui_tour_page", "ui_tour_finish", "ui_tour_open_folder", "ui_tour_recover", "ui_tour_resume"];
   for (const method of methods) assert.match(main, new RegExp(`async def ${method}\\(`), method);

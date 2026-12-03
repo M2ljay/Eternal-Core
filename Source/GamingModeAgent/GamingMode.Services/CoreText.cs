@@ -39,18 +39,19 @@ internal static class CoreText
 		// 3.3.12: the startup curtain steps aside and says why (StartupStall.cs).
 		["startup.deckyLoaderMissing"] = new[]
 		{
-			"Gaming Mode non è partita: manca il loader di Decky in homebrew\\services. Forse l'ha rimosso Sicurezza di Windows. Per sistemare: sul desktop apri Core > Decky > Installa / Aggiorna, poi aggiungi in Sicurezza di Windows un'esclusione per la cartella homebrew.",
-			"Gaming Mode didn't start: Decky's loader is missing from homebrew\\services. Windows Security may have removed it. To fix it: on the desktop open Core > Decky > Install / Update, then add an exclusion for the homebrew folder in Windows Security.",
-			"Gaming Mode no se inició: falta el cargador de Decky en homebrew\\services. Puede que Seguridad de Windows lo haya quitado. Para arreglarlo: en el escritorio abre Core > Decky > Instalar / Actualizar y añade una exclusión para la carpeta homebrew en Seguridad de Windows.",
-			"Le Gaming Mode n'a pas démarré : le chargeur de Decky manque dans homebrew\\services. La Sécurité Windows l'a peut-être supprimé. Pour réparer : sur le bureau, ouvre Core > Decky > Installer / Mettre à jour, puis ajoute une exclusion pour le dossier homebrew dans la Sécurité Windows.",
-			"Der Gaming Mode ist nicht gestartet: Deckys Loader fehlt in homebrew\\services. Möglicherweise hat Windows-Sicherheit ihn entfernt. So behebst du es: Öffne auf dem Desktop Core > Decky > Installieren / Aktualisieren und füge in Windows-Sicherheit eine Ausnahme für den Ordner homebrew hinzu.",
-			"O Gaming Mode não iniciou: o carregador do Decky está faltando em homebrew\\services. A Segurança do Windows pode tê-lo removido. Para corrigir: na área de trabalho abra Core > Decky > Instalar / Atualizar e adicione uma exclusão para a pasta homebrew na Segurança do Windows.",
-			"Gaming Mode не запустився: у homebrew\\services немає завантажувача Decky. Можливо, його видалила Безпека Windows. Щоб виправити: на робочому столі відкрийте Core > Decky > Установити / Оновити, а потім додайте в Безпеці Windows виняток для папки homebrew.",
-			"Gaming Mode 未能启动：homebrew\\services 中缺少 Decky 加载器，可能已被 Windows 安全中心删除。修复方法：在桌面打开 Core > Decky > 安装 / 更新，然后在 Windows 安全中心为 homebrew 文件夹添加排除项。",
-			"Gaming Mode を開始できませんでした: homebrew\\services に Decky のローダーがありません。Windows セキュリティが削除した可能性があります。直すには、デスクトップで Core > Decky > インストール / 更新 を開き、Windows セキュリティで homebrew フォルダーを除外に追加してください。",
-			"Gaming Mode가 시작되지 않았습니다: homebrew\\services에 Decky 로더가 없습니다. Windows 보안이 제거했을 수 있습니다. 해결하려면 데스크톱에서 Core > Decky > 설치 / 업데이트를 연 다음 Windows 보안에서 homebrew 폴더를 제외 항목에 추가하세요.",
-			"Gaming Mode शुरू नहीं हुआ: homebrew\\services में Decky का लोडर नहीं है। हो सकता है Windows सुरक्षा ने उसे हटा दिया हो। ठीक करने के लिए: डेस्कटॉप पर Core > Decky > इंस्टॉल / अपडेट खोलें, फिर Windows सुरक्षा में homebrew फ़ोल्डर के लिए एक अपवाद जोड़ें।",
-			"Gaming Mode не запустился: в homebrew\\services нет загрузчика Decky. Возможно, его удалила Безопасность Windows. Чтобы исправить: на рабочем столе откройте Core > Decky > Установить / Обновить, затем добавьте в Безопасности Windows исключение для папки homebrew.",
+			// 3.4.3 (docs/eternal/UPDATES.md): the fix is on the TV, in Core Repair (a tile in Steam's library), never the desktop.
+			"Gaming Mode si è avviata senza i plugin di Core: manca il loader di Decky in homebrew\\services (forse l'ha rimosso Sicurezza di Windows). Apri Riparazione di Core dalla Libreria e scegli Aggiorna Decky: lo rimette al suo posto.",
+			"Gaming Mode started without Core's plugins: Decky's loader is missing from homebrew\\services (Windows Security may have removed it). Open Core Repair from the Library and choose Update Decky: it puts the loader back.",
+			"Gaming Mode se inició sin los plugins de Core: falta el cargador de Decky en homebrew\\services (puede que Seguridad de Windows lo haya quitado). Abre Reparación de Core desde la Biblioteca y elige Actualizar Decky: lo vuelve a poner.",
+			"Le Gaming Mode a démarré sans les plugins de Core : le chargeur de Decky manque dans homebrew\\services (la Sécurité Windows l'a peut-être supprimé). Ouvre Réparation de Core depuis la Bibliothèque et choisis Mettre à jour Decky : il le remet en place.",
+			"Der Gaming Mode ist ohne die Plugins von Core gestartet: Deckys Loader fehlt in homebrew\\services (möglicherweise hat Windows-Sicherheit ihn entfernt). Öffne Core-Reparatur in der Bibliothek und wähle Decky aktualisieren: Das stellt den Loader wieder her.",
+			"O Gaming Mode iniciou sem os plugins do Core: falta o carregador do Decky em homebrew\\services (a Segurança do Windows pode tê-lo removido). Abra a Reparação do Core na Biblioteca e escolha Atualizar o Decky: ele volta ao lugar.",
+			"Gaming Mode запустився без плагінів Core: у homebrew\\services немає завантажувача Decky (можливо, його видалила Безпека Windows). Відкрийте «Відновлення Core» у Бібліотеці й виберіть «Оновити Decky»: це поверне завантажувач.",
+			"Gaming Mode 已启动，但没有 Core 的插件：homebrew\\services 中缺少 Decky 加载器（可能被 Windows 安全中心删除）。请在库中打开“Core 修复”并选择“更新 Decky”，即可恢复加载器。",
+			"Gaming Mode は Core のプラグインなしで起動しました: homebrew\\services に Decky のローダーがありません (Windows セキュリティが削除した可能性があります)。ライブラリから「Core の修復」を開いて「Decky を更新」を選ぶと元に戻ります。",
+			"Gaming Mode가 Core 플러그인 없이 시작되었습니다: homebrew\\services에 Decky 로더가 없습니다(Windows 보안이 제거했을 수 있습니다). 라이브러리에서 Core 복구를 열고 Decky 업데이트를 선택하면 로더가 다시 설치됩니다.",
+			"Gaming Mode Core के प्लगइन के बिना शुरू हुआ: homebrew\\services में Decky का लोडर नहीं है (हो सकता है Windows सुरक्षा ने उसे हटा दिया हो)। लाइब्रेरी से Core मरम्मत खोलें और Decky अपडेट करें चुनें: इससे लोडर वापस आ जाएगा।",
+			"Gaming Mode запустился без плагинов Core: в homebrew\\services нет загрузчика Decky (возможно, его удалила Безопасность Windows). Откройте «Восстановление Core» в Библиотеке и выберите «Обновить Decky»: загрузчик вернётся на место.",
 		},
 		["startup.deckyNotRunning"] = new[]
 		{

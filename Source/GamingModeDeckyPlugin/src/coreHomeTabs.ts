@@ -62,7 +62,30 @@ let tabModel: HomeTabModel | undefined;
 export function setHomeTabModel(model: HomeTabModel | undefined) { tabModel = model; }
 export const homeTabModel = () => tabModel;
 
-export const HOME_TAB_ORDER = { favorites: 10, achievements: 20, club: 30 } as const;
+export const HOME_TAB_ORDER = { favorites: 10, achievements: 20, club: 30, recents: 5 } as const;
+
+// 3.4.3 (the owner's decision): Home and Consoles share one shape: a row at the top (screen one), two tabs at the bottom
+// (screen two). Home: Favorites and Achievements. Consoles: Recents (the consoles' recently played) and Club. The Club
+// left Home. Each page remembers its own active tab (Steam keeps one value for its Home tab row).
+export const RECENTS_ID = "CoreConsoleRecents";
+export const CLUB_TAB_ID = "club";
+export const CONSOLE_PAGE_TABS = new Set<string>([RECENTS_ID, CLUB_TAB_ID]);
+export type HomePageId = "home" | "consoles";
+// Which of Core's tabs (by id) a page shows: Consoles only its own two; Home every other (Favorites, Achievements and any
+// other registered tab that is not the Club).
+export function tabsForPage<T extends { id: unknown }>(page: HomePageId, tabs: T[]): T[] {
+  return tabs.filter(tab => page === "consoles" ? CONSOLE_PAGE_TABS.has(String(tab.id)) : !CONSOLE_PAGE_TABS.has(String(tab.id)));
+}
+const pageActive: Partial<Record<HomePageId, string>> = {};
+export function rememberPageTab(page: HomePageId, id: unknown) { if (typeof id === "string" && id) pageActive[page] = id; }
+export const pageTab = (page: HomePageId) => pageActive[page];
+// The active tab on `page`: the one it last showed, else Steam's remembered one when it belongs here, else the first.
+export function activeForPage(page: HomePageId, steamActive: unknown, tabs: Tab[], migrate = false): unknown {
+  const own = pageActive[page];
+  if (own && tabs.some(tab => tab.id === own)) return own;
+  if (page === "home") return activeHomeTab(steamActive, tabs, migrate);
+  return tabs.some(tab => tab.id === steamActive) ? steamActive : tabs[0]?.id ?? steamActive;
+}
 export const FAVORITES_ID = "CoreFavorites";
 export const ACHIEVEMENTS_ID = "CoreAchievements";
 export const CONSOLES_ID = "CoreConsoles";

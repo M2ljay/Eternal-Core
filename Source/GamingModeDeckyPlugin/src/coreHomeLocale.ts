@@ -119,6 +119,16 @@ const copy: Record<string, Omit<HomeCopy, keyof HomeCopy3310 | keyof HomeCopy331
 
 export const coreHomeLanguages = Object.keys(copy);
 
+// 3.4.3 (Home and Consoles share one shape): the Consoles page's first tab, the consoles' recently played games.
+const recents: Record<string, string> = {
+  en: "Recents", it: "Recenti", es: "Recientes", fr: "Récents", de: "Zuletzt", pt: "Recentes", uk: "Нещодавні", ru: "Недавние",
+  zh: "最近", ja: "最近", ko: "최근", hi: "हाल के",
+};
+export function recentsLabel(locale: string): string {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return recents[language === "ua" ? "uk" : language] ?? recents.en;
+}
+
 export function coreHomeCopy(locale: string): HomeCopy {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
   const key = language === "ua" ? "uk" : language;

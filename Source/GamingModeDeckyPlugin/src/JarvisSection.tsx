@@ -17,6 +17,8 @@ export const JARVIS_ROUTE = "/core-jarvis";
 
 let runtime: JarvisRuntime | undefined;
 export function setJarvisRuntime(value: JarvisRuntime | undefined) { runtime = value; }
+// 3.4.3: the Quick panel's "Talk to Jarvis" row.
+export const jarvisRuntime = () => runtime;
 let presence: Presence | undefined;
 export function setJarvisPresence(value: Presence | undefined) { presence = value; }
 
@@ -63,6 +65,58 @@ function useJarvisState(): [JarvisState | null | undefined, () => void] {
     return () => { window.clearInterval(timer); unsubscribe?.(); };
   }, [load]);
   return [state, load];
+}
+
+// 3.4.3 (E4, the owner's 3.4.2 review): Jarvis is set up from the TV, never the desktop. While the Home Assistant token
+// (or, for the Claude backend and the screen helper, the Anthropic key) is missing or refused, a field takes it: A opens
+// Steam's on-screen keyboard. Saved through the agent (sealed, never shown again); the field goes once it is saved.
+const SETUP_WORDS: Record<string, { token: string; key: string; save: string; failed: string }> = {
+  en: { token: "Home Assistant token", key: "Anthropic key", save: "Save", failed: "Couldn't save it. Check Core's service is running, then try again." },
+  it: { token: "Token di Home Assistant", key: "Chiave di Anthropic", save: "Salva", failed: "Impossibile salvarlo. Controlla che il servizio di Core sia attivo, poi riprova." },
+  es: { token: "Token de Home Assistant", key: "Clave de Anthropic", save: "Guardar", failed: "No se pudo guardar. Comprueba que el servicio de Core esté en marcha e inténtalo de nuevo." },
+  fr: { token: "Jeton Home Assistant", key: "Clé Anthropic", save: "Enregistrer", failed: "Impossible de l'enregistrer. Vérifie que le service de Core tourne, puis réessaie." },
+  de: { token: "Home-Assistant-Token", key: "Anthropic-Schlüssel", save: "Speichern", failed: "Konnte nicht gespeichert werden. Prüfe, ob der Core-Dienst läuft, und versuche es erneut." },
+  pt: { token: "Token do Home Assistant", key: "Chave da Anthropic", save: "Salvar", failed: "Não foi possível salvar. Verifique se o serviço do Core está em execução e tente de novo." },
+  uk: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Зберегти", failed: "Не вдалося зберегти. Перевірте, чи працює служба Core, і спробуйте ще раз." },
+  ru: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Сохранить", failed: "Не удалось сохранить. Проверьте, что служба Core запущена, и повторите." },
+  zh: { token: "Home Assistant 令牌", key: "Anthropic 密钥", save: "保存", failed: "无法保存。请确认 Core 的服务正在运行，然后重试。" },
+  ja: { token: "Home Assistant のトークン", key: "Anthropic のキー", save: "保存", failed: "保存できませんでした。Core のサービスが動作しているか確認して、もう一度お試しください。" },
+  ko: { token: "Home Assistant 토큰", key: "Anthropic 키", save: "저장", failed: "저장하지 못했습니다. Core 서비스가 실행 중인지 확인한 뒤 다시 시도하세요." },
+  hi: { token: "Home Assistant टोकन", key: "Anthropic कुंजी", save: "सहेजें", failed: "सहेजा नहीं जा सका। देखें कि Core की सेवा चल रही है, फिर कोशिश करें।" },
+};
+export function jarvisSetupWords(locale: string) {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return SETUP_WORDS[language === "ua" ? "uk" : language] ?? SETUP_WORDS.en;
+}
+// Which secret the panel asks for now, if any: the token (Home Assistant backend) or the key (Claude backend, or the
+// screen helper without one).
+export function jarvisSetupNeeds(state: { status?: string; backend?: string; screenHelper?: boolean } | null | undefined): Array<"haToken" | "anthropicKey"> {
+  if (!state) return [];
+  const out: Array<"haToken" | "anthropicKey"> = [];
+  const missing = state.status === "not-set-up" || state.status === "token-refused" || state.status === "key-refused";
+  if (missing && state.backend !== "claude") out.push("haToken");
+  if ((missing && state.backend === "claude") || state.screenHelper !== true) out.push("anthropicKey");
+  return out;
+}
+function SetupField({ name, locale, onSaved }: { name: "haToken" | "anthropicKey"; locale: string; onSaved: () => void }) {
+  const words = jarvisSetupWords(locale);
+  const [value, setValue] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const save = async () => {
+    if (!value.trim() || busy) return;
+    setBusy(true); setFailed(false);
+    const answer = await call<[string, string], { ok?: boolean }>("core_jarvis_secret", name, value.trim()).catch(() => undefined);
+    setBusy(false);
+    if (answer?.ok) { setValue(""); onSaved(); } else setFailed(true);
+  };
+  return <Focusable className="core-jarvis-setup" flow-children="column" data-core-jarvis-setup={name}>
+    <TextField label={name === "haToken" ? words.token : words.key} bIsPassword={true} value={value} disabled={busy}
+      onChange={(event: any) => setValue(String(event?.target?.value ?? "").slice(0, 4096))}
+      onKeyDown={(event: any) => { if (event?.key === "Enter") void save(); }} />
+    <DialogButton disabled={busy || !value.trim()} onClick={() => void save()}>{words.save}</DialogButton>
+    {failed ? <div className="core-jarvis-hint" role="status">{words.failed}</div> : null}
+  </Focusable>;
 }
 
 // layout: "section" (inside Quick Access > Core), "page" (the full page) or "tab" (Jarvis's own Quick Access tab:
@@ -147,6 +201,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
       <Focusable className="core-jarvis tab" flow-children="column">
         <style>{jarvisStyle()}</style>
         <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{statusLine(state, locale)}</div>
+        {jarvisSetupNeeds(state).filter(name => name === "haToken" || state?.backend === "claude").map(name => <SetupField key={name} name={name} locale={locale} onSaved={reload} />)}
         <div className="core-jarvis-label">{text.placeholder}</div>
         <Focusable className="core-jarvis-ask" flow-children="row">
           {input}
@@ -160,6 +215,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
         {(pending || live?.working) && <div className="core-jarvis-hint">{text.thinking}</div>}
         {tapLine && <div className="core-jarvis-hint">{tapLine}</div>}
         {state?.screenHelper !== true && <div className="core-jarvis-hint">{text.helperOff}</div>}
+        {state?.screenHelper !== true && state?.backend !== "claude" && <SetupField name="anthropicKey" locale={locale} onSaved={reload} />}
         {lastAnswer && (
           <Focusable className="core-jarvis-turn core-jarvis-last" noFocusRing={true} onActivate={() => speak(lastAnswer)}>
             <span className="core-jarvis-who">{tabText.last}</span>{lastAnswer}
@@ -192,6 +248,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
     <Focusable className={`core-jarvis${full ? " full" : ""}`} flow-children="column">
       <style>{jarvisStyle()}</style>
       <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{statusLine(state, locale)}</div>
+      {jarvisSetupNeeds(state).map(name => <SetupField key={name} name={name} locale={locale} onSaved={reload} />)}
       {listening && <div className="core-jarvis-live" role="status"><span className="core-jarvis-dot" />{text.listening}</div>}
       {(pending || live?.working) && <div className="core-jarvis-hint">{text.thinking}</div>}
       <div className="core-jarvis-log">

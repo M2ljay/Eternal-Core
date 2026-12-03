@@ -8,9 +8,9 @@
 
 import { SP_REACT as React, DFL } from "./decky";
 import { coreUiSetting } from "./coreUiSetting";
-import { coreHomeCopy } from "./coreHomeLocale";
+import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import {
-  activeHomeTab, availableHomeTabs, composeHomeTabs, homeTabsRevision, registerHomeTab, setHomeTabModel,
+  activeForPage, availableHomeTabs, composeHomeTabs, homeTabsRevision, registerHomeTab, rememberPageTab, setHomeTabModel, tabsForPage, RECENTS_ID,
   subscribeHomeTabs, ACHIEVEMENTS_ID, FAVORITES_ID, HOME_TAB_ORDER, favoriteApps, favoritesCollection, collectorFavorites, type HomeApp,
 } from "./coreHomeTabs";
 import { type CoreIconSet } from "./coreLibraryIcons";
@@ -136,29 +136,34 @@ export function CoreHomeTabs({ native, getLocale, render }: { native: any; getLo
   const page = React.useSyncExternalStore(subscribeHomePage, homePage, homePage);
   const fallback = render(native);
   if (!on) return fallback;
-  // 3.3.10: on the Consoles page, screen two is the focused console's recent games, in place of the tabs.
-  if (page === "consoles") return <HomeBoundary fallback={fallback}><ConsoleScreenTwo getLocale={getLocale} /></HomeBoundary>;
+  // 3.4.3: both pages have the same shape: Home's tabs are Favorites and Achievements, the Consoles page's are Recents
+  // (the focused console's recent games, 3.3.10's screen two) and Club.
   let tree: any;
   try {
     const locale = getLocale();
     const text = coreHomeCopy(locale);
     const tabs: any[] = native.props.tabs;
-    const core: any[] = [
+    const all: any[] = [
       { id: FAVORITES_ID, title: text.favorites, content: <Favorites locale={locale} />, order: HOME_TAB_ORDER.favorites },
       { id: ACHIEVEMENTS_ID, title: text.achievements, content: <CoreAchievementsTab locale={locale} />, order: HOME_TAB_ORDER.achievements },
+      { id: RECENTS_ID, title: recentsLabel(locale), content: <ConsoleScreenTwo getLocale={getLocale} asTab={true} />, order: HOME_TAB_ORDER.recents },
       ...availableHomeTabs().map(tab => {
         const Component = tab.component as any;
         const content = tab.render ? tab.render({ locale, getLocale }) : Component ? <Component locale={locale} getLocale={getLocale} /> : null;
         return { id: tab.id, title: typeof tab.label === "function" ? tab.label(locale) : tab.label, content, order: tab.order };
       }),
     ];
+    const core = tabsForPage(page, all);
     // Each tab's content carries data-core-home-tab (display: contents, so no box), the Core UI stylesheet's scope for
     // Home's tab row ("home-tabs" in coreUiStyles.ts): the Library's and a game page's tab bars stay out of it.
-    const next = composeHomeTabs(tabs, core).map(tab => ({ ...tab, content: <div data-core-home-tab={String(tab.id)} style={{ display: "contents" }}>{tab.content}</div> }));
+    // Steam's own extra tabs (none once Core removed What's new, Recommended and Friends) stay on Home only.
+    const next = (page === "consoles" ? composeHomeTabs([], core) : composeHomeTabs(tabs, core)).map(tab => ({ ...tab, content: <div data-core-home-tab={String(tab.id)} style={{ display: "contents" }}>{tab.content}</div> }));
     const props: any = { tabs: next };
-    if ("strActiveTab" in native.props) props.strActiveTab = activeHomeTab(native.props.strActiveTab, next, favoritesMigration());
-    // UI Tour: Steam's own tab setter, for switching tabs without touching the tab row.
-    const setActive = native.props.setActiveTab;
+    if ("strActiveTab" in native.props) props.strActiveTab = activeForPage(page, native.props.strActiveTab, next, page === "home" && favoritesMigration());
+    // Each page keeps its own tab: Steam's setter is wrapped so the choice is remembered for this page.
+    const steamSetActive = native.props.setActiveTab;
+    const setActive = typeof steamSetActive === "function" ? (id: string) => { rememberPageTab(page, id); steamSetActive(id); } : undefined;
+    if (setActive) props.setActiveTab = setActive;
     setHomeTabModel(typeof setActive === "function" ? { ids: next.map((tab: any) => String(tab.id)), titles: next.map((tab: any) => String(tab.title ?? tab.id)),
       active: props.strActiveTab ?? native.props.strActiveTab, show: (id: string) => setActive(id) } : undefined);
     tree = React.cloneElement(native, props);

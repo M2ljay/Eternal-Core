@@ -31,8 +31,12 @@ internal static class CoreRollback
 	internal const string ManifestName = "rollback.json";
 	internal const string IncomingPrefix = ".incoming-";
 	internal const string RollbackFlag = "--rollback";
-	// What Core Repair passes to the kept installer: no questions (automatic update mode) and the explicit rollback.
-	internal const string RollbackArguments = "--update --rollback";
+	// What Core Repair passes to the kept installer: no questions (automatic update mode), the explicit rollback, and (3.4.3)
+	// no window at all. A kept setup older than 3.4.3 does not know --unattended and shows its window: the agent then hides
+	// it and closes it once the install is done (MarkIIIHost.CoreUpdate.cs, LegacySetupWatcher).
+	internal const string RollbackArguments = "--update --rollback --unattended";
+	// The first setup that runs with no window under --unattended.
+	internal const string FirstUnattendedVersion = "3.4.3";
 	// Room left on the drive after the copy: a rollback copy must never be what fills the disk.
 	internal const long MinimumFreeAfterCopy = 2L * 1024 * 1024 * 1024;
 

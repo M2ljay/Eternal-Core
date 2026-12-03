@@ -42,8 +42,9 @@ function fixture(source, visible, active, width) {
 // 3.3.11 (the QAMCore board): one list; the inner icon tab row and its gear are gone.
 test('Quick Access > Core has no inner tab row and no gear', () => {
   assert.doesNotMatch(source, /ph-control-tabs|ph-tab-editor|setCustomizing\(true\)/);
-  // 3.3.13: no Quick block either; Power is a section (core3313.test.mjs).
-  assert.doesNotMatch(source, /className="ph-quick-row"/);
+  // 3.4.3: Quick Access > Core is the Quick panel (coreQuickPanel.ts); its rows are Core's square rows.
+  assert.match(source, /function QuickPanel\(/);
+  assert.match(source, /data-core-quick-panel="true"/);
 });
 
 test('native-width tab tracks stay equal through hiding, selection and hover', {

@@ -42,7 +42,8 @@ IMAGE_THRESHOLD = 0.02
 PIXEL_DELTA = 24
 DOM_THRESHOLD = 0.12
 
-STATUSES = ("unchanged", "changed", "new", "failed")
+# 3.4.3: "skipped": a page the tour chose not to capture (a Quick Access tab that is not on Core's rail), with its reason.
+STATUSES = ("unchanged", "changed", "new", "failed", "skipped")
 
 
 def safe_version(version):
@@ -280,9 +281,11 @@ def image_distance(a, b, delta=PIXEL_DELTA):
 def classify(previous, current, image_threshold=IMAGE_THRESHOLD, dom_threshold=DOM_THRESHOLD):
     """A page against the same key in the previous run. Answers (status, score, image score, structure score); score is
     the larger of the two measures (None when neither could be measured)."""
+    if isinstance(current, dict) and current.get("skipped"):
+        return "skipped", None, None, None
     if not isinstance(current, dict) or current.get("status") == "failed" or current.get("captured") is False:
         return "failed", None, None, None
-    if not isinstance(previous, dict) or previous.get("status") == "failed" or previous.get("captured") is False:
+    if not isinstance(previous, dict) or previous.get("status") in ("failed", "skipped") or previous.get("captured") is False or previous.get("skipped"):
         return "new", None, None, None
     image = image_distance(previous.get("thumb"), current.get("thumb"))
     dom = None
@@ -329,11 +332,12 @@ def counts(pages):
 
 # ---- The run's files ----
 
-def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure=None, warning=None):
+def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure=None, warning=None, skipped=None):
     """Writes <nn>-<key>.json (the Core UI snapshot with the tour's own block). Answers the page's entry for the index:
     key, title, route, the file names, the structure shape and hash; `failure` marks the page Failed (its files are
     still kept when there are any); `warning` is a note on a page that arrived but did not fully settle (images still
-    loading): it does not change the page's status."""
+    loading): it does not change the page's status. `skipped` (3.4.3): the page was deliberately not captured (its reason,
+    "not on the rail"); no files are written for it."""
     if not TOUR_FOLDER.match(str(run or "")):
         return {"ok": False, "error": "bad_run"}
     if not valid_key(key):
@@ -356,7 +360,10 @@ def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure
                 failure = failure or "no snapshot"
     entry = {"ok": True, "index": int(index), "key": key, "title": str(title or key)[:80], "route": str(route or "")[:120],
              "json": None, "png": None, "failure": str(failure)[:200] if failure else None,
-             "warning": str(warning)[:200] if warning and not failure else None}
+             "warning": str(warning)[:200] if warning and not failure else None,
+             "skipped": str(skipped)[:120] if skipped and not failure else None}
+    if entry["skipped"]:
+        return entry
     if snapshot is not None:
         shape = dom_shape(snapshot)
         snapshot["tour"] = {"run": run, "index": int(index), "key": key, "title": entry["title"], "route": entry["route"], "failure": entry["failure"],
@@ -378,22 +385,22 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     for page in (pages or [])[:PAGES_MAX]:
         if not isinstance(page, dict) or not valid_key(page.get("key")):
             continue
-        item = {key: page.get(key) for key in ("index", "key", "title", "route", "json", "png", "failure", "warning", "shape", "domHash", "thumb")}
-        item["status"] = "failed" if item.get("failure") else "captured"
-        item["captured"] = not item.get("failure")
+        item = {key: page.get(key) for key in ("index", "key", "title", "route", "json", "png", "failure", "warning", "skipped", "shape", "domHash", "thumb")}
+        item["status"] = "failed" if item.get("failure") else "skipped" if item.get("skipped") else "captured"
+        item["captured"] = not item.get("failure") and not item.get("skipped")
         clean.append(item)
     previous_name, previous_index = previous_run(diagnostics, run)
     compared = compare_runs(previous_index.get("pages") if previous_index else [], clean)
     stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now if now is not None else time.time()))
     index = {"kind": "core-ui-tour", "format": 1, "version": safe_version(version), "run": run, "finishedAt": stamp,
              "startedAt": started, "cancelled": bool(cancelled), "interrupted": bool(interrupted), "previous": previous_name,
-             "counts": counts(compared), "warnings": sum(1 for page in compared if page.get("warning") and page.get("status") != "failed"),
+             "counts": counts(compared), "warnings": sum(1 for page in compared if page.get("warning") and page.get("status") not in ("failed", "skipped")),
              "pages": compared}
     write_json(os.path.join(folder, "index.json"), index)
     if not keep_progress:
         clear_progress(diagnostics, run)
     removed = prune_tours(diagnostics, TOUR_KEEP, protect=run)
-    summary = [{key: page.get(key) for key in ("index", "key", "title", "route", "status", "diffScore", "json", "png", "failure", "warning")} for page in compared]
+    summary = [{key: page.get(key) for key in ("index", "key", "title", "route", "status", "diffScore", "json", "png", "failure", "warning", "skipped")} for page in compared]
     return {"ok": True, "run": run, "folder": folder, "previous": previous_name, "cancelled": bool(cancelled), "interrupted": bool(interrupted),
             "counts": index["counts"], "warnings": index["warnings"], "pages": summary, "pruned": removed}
 

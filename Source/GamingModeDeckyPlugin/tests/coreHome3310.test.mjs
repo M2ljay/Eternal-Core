@@ -110,7 +110,9 @@ test("one route patch draws both Core parts of Home (the tabs and screen one), t
   assert.match(news, /\(node: any\) => isTabs\(node\?\.props\) \|\| isRecents\(node\?\.props\)/);
   assert.match(news, /<CoreHomeScreen native=\{tree\} games=\{recentGamesIn\(tree, sourceProps\)\}/);
   const home = source("coreHome.tsx");
-  assert.match(home, /if \(page === "consoles"\) return <HomeBoundary fallback=\{fallback\}><ConsoleScreenTwo/, "Consoles: its games in place of the tabs");
+  // 3.4.3 (Home and Consoles share one shape): the Consoles page's games are its Recents tab, beside Club.
+  assert.match(home, /id: RECENTS_ID, title: recentsLabel\(locale\), content: <ConsoleScreenTwo getLocale=\{getLocale\} asTab=\{true\} \/>/, "Consoles: its games are the Recents tab");
+  assert.match(home, /const core = tabsForPage\(page, all\);/);
   assert.match(home, /id: ACHIEVEMENTS_ID, title: text\.achievements, content: <CoreAchievementsTab/);
   assert.doesNotMatch(home, /CONSOLES_ID, title/, "Consoles is no longer a tab");
 });

@@ -56,6 +56,18 @@ import {
   FiTrash2,
 } from "react-icons/fi";
 import { SiSteam } from "react-icons/si";
+import { TbSettings, TbDownload, TbPuzzle, TbHeartbeat, TbInfoCircle, TbRestore, TbChartLine } from "react-icons/tb";
+import {
+  DASHBOARD_SECTIONS, DEFAULT_SECTION, SETTINGS_CATEGORIES, dashboardPanes, hubCopy, sectionForBumper, subscribeSectionRequests, takeRequestedSection,
+  type DashboardSection, type SettingsCategory,
+} from "./dashboardSections";
+import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
+import { ForkUpdatesSection } from "./ForkUpdatesSection";
+import { forkUpdatesCopy } from "./forkUpdatesLocale";
+import { UiTourRow } from "./CoreUiTourPanel";
+import { call as backendCall } from "./controlBackend";
+import { getOnboardingExtraCopy } from "./onboardingLocale";
+import { replayPlayhubOnboarding } from "./onboardingIntegration";
 
 const { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } = React;
 const { Focusable, GamepadButton, Navigation, TextField, ToggleField } = DFL as any;
@@ -345,7 +357,8 @@ function currentDashboardFocus(): HTMLElement | null {
   return active.closest<HTMLElement>("[data-ph-focusable='true']");
 }
 
-type TabId = "switcher" | "apps" | "system";
+// 3.4.3: the Dashboard's sections (dashboardSections.ts); "switcher" is Task manager, "usage" the usage report.
+type TabId = DashboardSection;
 type IconType = (props: any) => any;
 
 interface Copy {
@@ -733,6 +746,41 @@ const STYLE = `
     .ph-system-page .ph-process-heading { padding-bottom:6px; }
     .ph-system-page .ph-process-row { padding-block:5px; }
   }
+  /* 3.4.3 (CORE-UI.md, "The Core Dashboard: one system hub"): a left column of sections, the section's page on the right;
+     the header keeps the brand, the section's name and the clock. Square rows, Core's lift and crimson underline. */
+  .ph-header { grid-template-columns: 200px minmax(0, 1fr) minmax(170px, auto); }
+  .ph-section-name { font-size: 26px; font-weight: 700; color: ${CORE.white}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ph-body { position: absolute; top: 108px; left: 0; right: 0; bottom: 0; display: flex; min-height: 0; }
+  .ph-nav { flex: 0 0 292px; height: 100%; padding: 10px 18px var(--ph-footer, 64px) 54px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; scrollbar-width: none; }
+  .ph-nav::-webkit-scrollbar { display: none; }
+  .ph-nav .ph-tab { flex: 0 0 auto; height: 52px; padding: 0 18px; justify-content: flex-start; border-radius: 0; font-size: 18px; background: transparent; }
+  .ph-nav .ph-tab.ph-active { background: ${CORE.gunmetal}; box-shadow: inset 3px 0 0 ${CORE.crimson}; }
+  .ph-nav .ph-tab.ph-focus, .ph-nav .ph-tab:focus { transform: translateY(-2px); background: ${CORE.gunmetalRaised}; color: ${CORE.white}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
+  .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus { box-shadow: inset 3px 0 0 ${CORE.crimson}, inset 0 -3px 0 ${CORE.crimson}; }
+  .ph-body .ph-main { flex: 1 1 auto; min-width: 0; height: 100%; padding: 10px 54px var(--ph-footer, 64px) 22px; }
+  .ph-body .ph-switcher-page { margin-inline: -22px -54px; width: calc(100% + 76px); }
+  .ph-taskman { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  .ph-taskman > .ph-switcher-page { flex: 1 1 56%; height: auto; min-height: 0; }
+  .ph-taskman > .ph-system-page { flex: 1 1 44%; height: auto; min-height: 0; }
+  .ph-pane { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 6px 28px; scrollbar-width: none; animation: phPageIn 260ms cubic-bezier(.2,.8,.2,1); }
+  .ph-pane::-webkit-scrollbar { display: none; }
+  .ph-pane-narrow { max-width: 980px; }
+  .ph-settings { height: 100%; min-height: 0; display: flex; gap: 22px; }
+  .ph-settings-cats { flex: 0 0 300px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; scrollbar-width: none; padding: 8px 0 24px; }
+  .ph-settings-cat { height: 50px; padding: 0 16px; display: flex; align-items: center; color: ${CORE.steel}; font-size: 17px; font-weight: 600; background: transparent; border-radius: 0; transition: transform 150ms ease, background 150ms ease; }
+  .ph-settings-cat.ph-active { background: ${CORE.gunmetal}; color: ${CORE.white}; box-shadow: inset 3px 0 0 ${CORE.crimson}; }
+  .ph-settings-cat.ph-focus, .ph-settings-cat:focus { transform: translateY(-2px); background: ${CORE.gunmetalRaised}; color: ${CORE.white}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
+  .ph-settings-body { flex: 1 1 auto; min-width: 0; max-width: 860px; overflow-y: auto; overflow-x: hidden; padding: 8px 6px 28px; scrollbar-width: none; }
+  .ph-settings-body::-webkit-scrollbar { display: none; }
+  .ph-system-block { background: ${CORE.gunmetal}; padding: 20px 24px; margin-bottom: 16px; }
+  .ph-system-block h3 { margin: 0 0 10px; font-size: 19px; font-weight: 650; color: ${CORE.white}; }
+  .ph-system-block p { margin: 6px 0; color: ${CORE.steel}; font-size: 15px; line-height: 1.45; }
+  .ph-system-action { min-height: 50px; padding: 0 18px; margin: 6px 0; display: flex; align-items: center; gap: 10px; color: ${CORE.steel}; background: ${CORE.gunmetalRaised}; font-size: 16px; font-weight: 600; transition: transform 150ms ease; }
+  .ph-system-action.ph-focus, .ph-system-action:focus { color: ${CORE.white}; transform: translateY(-2px); box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
+  .ph-system-action svg { width: 20px; height: 20px; }
+  .ph-pane .DialogButton, .ph-settings-body .DialogButton { border-radius: 0 !important; }
+  @media (max-width: 1180px) { .ph-nav { flex-basis: 236px; padding-left: 34px; } .ph-body .ph-main { padding-right: 34px; } .ph-settings-cats { flex-basis: 240px; } }
+  @media (max-height: 760px) { .ph-body { top: 92px; } .ph-nav .ph-tab { height: 44px; font-size: 16px; } .ph-settings-cat { height: 44px; } }
   @media (prefers-reduced-motion: reduce) { .ph-dashboard *, .ph-dashboard::before { animation: none !important; transition-duration: 1ms !important; } }
 `;
 
@@ -949,52 +997,45 @@ function useClock() {
   return now;
 }
 
-function Header({ tab, setTab, copy, locale, logo }: { tab: TabId; setTab: (tab: TabId) => void; copy: Copy; locale: string; logo: string }) {
+// 3.4.3: the header names the section; the sections are the left column (SectionNav).
+function Header({ tab, locale, logo }: { tab: TabId; locale: string; logo: string }) {
   const now = useClock();
   const localeTag = STEAM_LOCALE_TAGS[locale] ?? STEAM_LOCALE_TAGS.en;
   const use24HourClock = steamUses24HourClock(localeTag);
-  const tabs = useMemo(() => {
-    return [
-      { id: "switcher", label: copy.switcher, icon: FiMonitor },
-      { id: "apps", label: copy.apps, icon: FiGrid },
-      { id: "system", label: copy.system, icon: FiCpu },
-    ] as Array<{ id: TabId; label: string; icon: IconType }>;
-  }, [copy]);
   return (
     <header className="ph-header">
       <div className="ph-brand">
         {logo ? <img src={logo} alt="Core" /> : <div className="ph-brand-fallback">core</div>}
       </div>
-      <Focusable className="ph-tabs" flow-children="horizontal">
-        {tabs.map((item) => {
-          const Icon = item.icon;
-          return (
-            <FocusItem
-              key={item.id}
-              className={`ph-tab ${tab === item.id ? "ph-active" : ""}`}
-              onPress={() => setTab(item.id)}
-              onButtonDown={(event: any) => {
-                if (item.id !== "system" || tab !== "system" || Number(event?.detail?.button) !== GamepadButton?.DIR_DOWN) return;
-                stopDirectionalEvent(event);
-                focusSystemMetric(0);
-              }}
-              onKeyDown={(event: any) => {
-                if (item.id !== "system" || tab !== "system" || gridDirectionFromKey(event.key) !== "down") return;
-                stopDirectionalEvent(event);
-                focusSystemMetric(0);
-              }}
-              onOKActionDescription={item.label}
-            >
-              <Icon /><span>{item.label}</span>
-            </FocusItem>
-          );
-        })}
-      </Focusable>
+      <div className="ph-section-name" role="heading" aria-level={1}>{hubCopy(locale)[tab]}</div>
       <div className="ph-clock">
         <span className="ph-clock-date">{now.toLocaleDateString(localeTag, { weekday: "short", day: "numeric", month: "short" })}</span>
         <span className="ph-clock-time">{now.toLocaleTimeString(localeTag, { hour: "2-digit", minute: "2-digit", hour12: !use24HourClock })}</span>
       </div>
     </header>
+  );
+}
+
+const SECTION_ICONS: Record<TabId, IconType> = {
+  settings: TbSettings as IconType, updates: TbDownload as IconType, plugins: TbPuzzle as IconType, health: TbHeartbeat as IconType,
+  apps: FiGrid, switcher: FiMonitor, usage: TbChartLine as IconType, system: FiCpu,
+};
+
+// The left column: one row per section (Core's square rows, the lift and the crimson underline on focus).
+function SectionNav({ tab, setTab, locale }: { tab: TabId; setTab: (tab: TabId) => void; locale: string }) {
+  const words = hubCopy(locale);
+  return (
+    <Focusable className="ph-nav" flow-children="vertical" data-ph-nav="true">
+      {DASHBOARD_SECTIONS.map((id) => {
+        const Icon = SECTION_ICONS[id];
+        return (
+          <FocusItem key={id} className={`ph-tab ${tab === id ? "ph-active" : ""}`} data-ph-section={id}
+            onPress={() => setTab(id)} onOKActionDescription={words[id]}>
+            <Icon /><span>{words[id]}</span>
+          </FocusItem>
+        );
+      })}
+    </Focusable>
   );
 }
 
@@ -1588,7 +1629,10 @@ function HistoryMetric({ title, value, detail, series, fixedPeak, index, active 
   );
 }
 
-function SystemTab({ copy, extra, onConfirm }: { copy: Copy; extra: ExtraCopy; onConfirm: (title: string, name: string, action: () => void) => void }) {
+// 3.4.3: `part` "usage" is the Usage section (the history cards), "processes" the lower half of Task manager (the process
+// list and Restart Decky); "all" is the whole page as it was.
+function SystemTab({ copy, extra, onConfirm, part = "all" }: { copy: Copy; extra: ExtraCopy; onConfirm: (title: string, name: string, action: () => void) => void; part?: "all" | "usage" | "processes" }) {
+  const focusAbove = () => part === "processes" ? focusDashboard(".ph-window-card") || focusDashboard(".ph-nav .ph-tab.ph-active") : focusSystemMetric(0);
   const [usage, setUsage] = useState<UsageReport | null>(null);
   const [processes, setProcesses] = useState<ProcessEntry[]>([]);
   const [selectedProcess, setSelectedProcess] = useState<ProcessEntry | null>(null);
@@ -1703,16 +1747,16 @@ function SystemTab({ copy, extra, onConfirm }: { copy: Copy; extra: ExtraCopy; o
   }, []);
 
   return (
-    <div ref={surfaceRef} className="ph-page ph-page-scroll ph-system-page">
+    <div ref={surfaceRef} className={`ph-page ph-page-scroll ph-system-page ph-system-${part}`}>
       <div className="ph-system-stack">
-        <FocusGrid className="ph-metrics-rail" onWheel={(event: any) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) event.currentTarget.scrollLeft += event.deltaY; }}>
+        {part !== "processes" ? <FocusGrid className="ph-metrics-rail" onWheel={(event: any) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) event.currentTarget.scrollLeft += event.deltaY; }}>
           <HistoryMetric active={active} index={0} title={copy.cpu} value={`${Math.round(usage?.cpuPercent ?? 0)}%`} detail={`${navigator.hardwareConcurrency || "--"} core`} series={history.cpu ?? []} fixedPeak={100} />
           <HistoryMetric active={active} index={1} title={copy.gpu} value={usage?.gpuAvailable ? `${Math.round(usage.gpuPercent)}%` : "--"} detail={usage?.gpuAvailable ? "GPU" : "--"} series={history.gpu ?? []} fixedPeak={100} />
           <HistoryMetric active={active} index={2} title={copy.memory} value={`${Math.round(usage?.memoryPercent ?? 0)}%`} detail={`${((usage?.memoryUsedMb ?? 0) / 1024).toFixed(1)} / ${((usage?.memoryTotalMb ?? 0) / 1024).toFixed(1)} GB`} series={history.memory ?? []} fixedPeak={100} />
           <HistoryMetric active={active} index={3} title={extra.network} value={formatRate(usage?.networkBytesPerSecond ?? 0)} detail={extra.network} series={history.network ?? []} />
           {(usage?.disks ?? []).map((disk, diskIndex) => <HistoryMetric active={active} index={4 + diskIndex} key={disk.name} title={`${extra.disk} ${disk.name}`} value={formatRate(disk.bytesPerSecond)} detail={disk.kind ? disk.kind.toUpperCase() : extra.disk} series={history[`disk:${disk.name}`] ?? []} />)}
-        </FocusGrid>
-        <div className="ph-system-lower">
+        </FocusGrid> : null}
+        {part !== "usage" ? <div className="ph-system-lower">
         <div className="ph-tile ph-process-panel">
           <div className="ph-process-heading">
             <div className="ph-device-list-head" style={{ padding: 0 }}>{copy.processes}</div>
@@ -1726,12 +1770,12 @@ function SystemTab({ copy, extra, onConfirm }: { copy: Copy; extra: ExtraCopy; o
               }}
               onButtonDown={(event: any) => {
                 const direction = gridDirectionFromGamepad(event?.detail?.button);
-                if (direction === "up") { stopDirectionalEvent(event); focusSystemMetric(0); }
+                if (direction === "up") { stopDirectionalEvent(event); focusAbove(); }
                 if (direction === "down") { stopDirectionalEvent(event); focusDashboard(".ph-process-row"); }
               }}
               onKeyDown={(event: any) => {
                 const direction = gridDirectionFromKey(event.key);
-                if (direction === "up") { stopDirectionalEvent(event); focusSystemMetric(0); }
+                if (direction === "up") { stopDirectionalEvent(event); focusAbove(); }
                 if (direction === "down") { stopDirectionalEvent(event); focusDashboard(".ph-process-row"); }
               }}
             ><FiRefreshCw /><span>{copy.restartDecky}</span></FocusItem>
@@ -1767,7 +1811,7 @@ function SystemTab({ copy, extra, onConfirm }: { copy: Copy; extra: ExtraCopy; o
             ))}
           </Focusable>
         </div>
-        </div>
+        </div> : null}
       </div>
       {selectedProcess ? (
         <ProcessOptionsSheet
@@ -1870,7 +1914,10 @@ function AppOptionsSheet({ shortcut, copy, extra, onCancel, onRemove, onSave }: 
 function DashboardSurface() {
   const [environment, setEnvironment] = useState<DashboardEnvironment | null>(null);
   const [logo, setLogo] = useState("");
-  const [tab, setTab] = useState<TabId>("switcher");
+  // 3.4.3: the section "All settings", "Health" or the update notice asked for; the shortcut opens Task manager.
+  const [initial] = useState(() => takeRequestedSection());
+  const [tab, setTab] = useState<TabId>(initial?.section ?? DEFAULT_SECTION);
+  const [category, setCategory] = useState<SettingsCategory>(initial?.category ?? SETTINGS_CATEGORIES[0]);
   const [appsLibrary, setAppsLibrary] = useState(false);
   const [confirm, setConfirm] = useState<{ title: string; name: string; action: () => void } | null>(null);
   const [appOptions, setAppOptions] = useState<{ shortcut: ShortcutEntry; refresh: () => Promise<void> } | null>(null);
@@ -1919,7 +1966,14 @@ function DashboardSurface() {
     };
   }, []);
 
-  const tabs = useMemo<TabId[]>(() => ["switcher", "apps", "system"], []);
+  const tabs = useMemo<TabId[]>(() => [...DASHBOARD_SECTIONS], []);
+  // A request while the Dashboard is on screen (the update notice pressed): that section opens.
+  useEffect(() => subscribeSectionRequests(() => {
+    const next = takeRequestedSection();
+    if (!next) return;
+    if (next.category) setCategory(next.category);
+    changeTab(next.section);
+  }), []);
   // Steam's footer overlays the page: reserve exactly its height, never a guessed one.
   const mainRef = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
@@ -2026,7 +2080,10 @@ function DashboardSurface() {
     if (appOptions) { dismissAppOptions(); return true; }
     if (confirm) { dismissConfirm(); return true; }
     if (tab === "apps" && appsLibrary) { setAppsLibrary(false); return true; }
-    if (tab !== "switcher") { changeTab("switcher"); return true; }
+    // 3.4.3: one level at a time: a setting goes back to its category, a page to the section column, the column out.
+    const active = currentDashboardFocus();
+    if (active?.closest?.(".ph-settings-body")) { focusDashboard(".ph-settings-cat.ph-active") || focusDashboard(".ph-nav .ph-tab.ph-active"); return true; }
+    if (active?.closest?.(".ph-main")) { focusDashboard(".ph-nav .ph-tab.ph-active"); return true; }
     closeDashboard();
     return true;
   }, [appOptions, confirm, tab, appsLibrary, closeDashboard, dismissAppOptions, dismissConfirm]);
@@ -2038,36 +2095,13 @@ function DashboardSurface() {
       // and immediately close it again when Steam was not initially focused.
       const direction = gridDirectionFromKey(event.key);
       const active = currentDashboardFocus();
-      if (direction === "up" && active?.classList.contains("ph-tab")) {
+      // 3.4.3: the section column: right enters the page, up and down move between sections.
+      if (direction === "right" && active?.closest?.(".ph-nav")) {
         stopDirectionalEvent(event);
+        focusDashboard(".ph-main [data-ph-focusable='true']") || focusDashboard(".ph-main .gpfocusable, .ph-main button, .ph-main [tabindex]");
         return;
       }
-      if (tab === "system" && direction === "down" && active?.classList.contains("ph-tab")) {
-        stopDirectionalEvent(event);
-        focusSystemMetric(0);
-        return;
-      }
-      if (tab === "system" && direction === "up" && active?.classList.contains("ph-history-card")) {
-        stopDirectionalEvent(event);
-        focusDashboard(".ph-tab.ph-active");
-        return;
-      }
-      if (tab === "system" && direction === "down" && active?.classList.contains("ph-history-card")) {
-        stopDirectionalEvent(event);
-        focusDashboard(".ph-restart-decky");
-        return;
-      }
-      if (tab === "system" && direction === "up" && active?.classList.contains("ph-restart-decky")) {
-        stopDirectionalEvent(event);
-        focusSystemMetric(0);
-        return;
-      }
-      if (tab === "system" && direction === "down" && active?.classList.contains("ph-restart-decky")) {
-        stopDirectionalEvent(event);
-        focusDashboard(".ph-process-row");
-        return;
-      }
-      if (tab === "system" && direction === "up" && active?.classList.contains("ph-process-row") && active === dashboardRoot()?.querySelector(".ph-process-row")) {
+      if (tab === "switcher" && direction === "up" && active?.classList.contains("ph-process-row") && active === dashboardRoot()?.querySelector(".ph-process-row")) {
         stopDirectionalEvent(event);
         focusDashboard(".ph-restart-decky");
         return;
@@ -2102,41 +2136,12 @@ function DashboardSurface() {
           return;
         }
         const active = currentDashboardFocus();
-        if (button === GamepadButton?.DIR_UP && active?.classList.contains("ph-tab")) {
-          stopDirectionalEvent(event);
-          return;
-        }
-        if (tab === "system" && button === GamepadButton?.DIR_DOWN && active?.classList.contains("ph-tab")) {
-          stopDirectionalEvent(event);
-          focusSystemMetric(0);
-          return;
-        }
-        if (tab === "system" && button === GamepadButton?.DIR_UP && active?.classList.contains("ph-history-card")) {
-          stopDirectionalEvent(event);
-          focusDashboard(".ph-tab.ph-active");
-          return;
-        }
-        if (tab === "system" && button === GamepadButton?.DIR_DOWN && active?.classList.contains("ph-history-card")) {
+        if (tab === "switcher" && button === GamepadButton?.DIR_UP && active?.classList.contains("ph-process-row") && active === dashboardRoot()?.querySelector(".ph-process-row")) {
           stopDirectionalEvent(event);
           focusDashboard(".ph-restart-decky");
           return;
         }
-        if (tab === "system" && button === GamepadButton?.DIR_UP && active?.classList.contains("ph-restart-decky")) {
-          stopDirectionalEvent(event);
-          focusSystemMetric(0);
-          return;
-        }
-        if (tab === "system" && button === GamepadButton?.DIR_DOWN && active?.classList.contains("ph-restart-decky")) {
-          stopDirectionalEvent(event);
-          focusDashboard(".ph-process-row");
-          return;
-        }
-        if (tab === "system" && button === GamepadButton?.DIR_UP && active?.classList.contains("ph-process-row") && active === dashboardRoot()?.querySelector(".ph-process-row")) {
-          stopDirectionalEvent(event);
-          focusDashboard(".ph-restart-decky");
-          return;
-        }
-        if (tab === "system" && active?.classList.contains("ph-history-card")) {
+        if (tab === "usage" && active?.classList.contains("ph-history-card")) {
           const direction = gridDirectionFromGamepad(button);
           if (direction === "left" || direction === "right") {
             moveGridFocus(event, direction);
@@ -2152,8 +2157,8 @@ function DashboardSurface() {
         if (button !== 5 && button !== 6) return;
         stopEvent(event, true);
         if (confirm || appOptions) return;
-        const current = Math.max(0, tabs.indexOf(tab));
-        changeTab(tabs[(current + (button === 5 ? -1 : 1) + tabs.length) % tabs.length]);
+        const next = sectionForBumper(tab, button, tabs);
+        if (next) changeTab(next);
       }}
       onButtonUp={(event: any) => {
         const button = Number(event?.detail?.button);
@@ -2169,13 +2174,23 @@ function DashboardSurface() {
       onCancelActionDescription={copy.close}
     >
       <style>{STYLE}</style>
-      <Header tab={tab} setTab={changeTab} copy={copy} locale={steamLocale} logo={logo} />
-      {tab === "system" ? <FocusItem className="ph-system-focus-bridge" onPress={() => {}} onFocus={() => window.requestAnimationFrame(() => focusSystemMetric(0))} /> : null}
-      <main className="ph-main" key={tab} ref={mainRef}>
-        {tab === "switcher" ? <TaskSwitcher copy={copy} onReady={focusInitialSwitcher} onSelectWindow={selectWindow} /> : null}
-        {tab === "apps" ? <AppsTab copy={copy} extra={extra} onOptions={(shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }} onLaunch={launchShortcut} library={appsLibrary} setLibrary={setAppsLibrary} /> : null}
-        {tab === "system" ? <SystemTab copy={copy} extra={extra} onConfirm={ask} /> : null}
-      </main>
+      <Header tab={tab} locale={steamLocale} logo={logo} />
+      <Focusable className="ph-body" flow-children="horizontal">
+        <SectionNav tab={tab} setTab={changeTab} locale={steamLocale} />
+        <main className="ph-main" key={tab} ref={mainRef} data-ph-section-page={tab}>
+          {tab === "settings" ? <SettingsPane locale={steamLocale} category={category} setCategory={setCategory} /> : null}
+          {tab === "updates" ? <div className="ph-pane ph-pane-narrow"><CoreUpdatesPanel locale={steamLocale} /></div> : null}
+          {tab === "plugins" ? <PluginsPane locale={steamLocale} /> : null}
+          {tab === "health" ? <PanePlaceholder render={dashboardPanes().health} locale={steamLocale} /> : null}
+          {tab === "apps" ? <AppsTab copy={copy} extra={extra} onOptions={(shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }} onLaunch={launchShortcut} library={appsLibrary} setLibrary={setAppsLibrary} /> : null}
+          {tab === "switcher" ? <div className="ph-taskman">
+            <TaskSwitcher copy={copy} onReady={focusInitialSwitcher} onSelectWindow={selectWindow} />
+            <SystemTab copy={copy} extra={extra} onConfirm={ask} part="processes" />
+          </div> : null}
+          {tab === "usage" ? <SystemTab copy={copy} extra={extra} onConfirm={ask} part="usage" /> : null}
+          {tab === "system" ? <SystemPane locale={steamLocale} onConfirm={ask} /> : null}
+        </main>
+      </Focusable>
       {confirm ? (
         <ConfirmSheet
           title={confirm.title}
@@ -2203,6 +2218,90 @@ function DashboardSurface() {
           }}
         />
       ) : null}
+    </Focusable>
+  );
+}
+
+// ---- 3.4.3: the hub's own sections (dashboardSections.ts) ----
+
+// A section that throws draws nothing instead of taking the Dashboard down. Made on first use (React's Component is
+// only there inside Steam).
+let paneBoundary: any;
+function PaneBoundary({ children }: { children?: any }) {
+  if (!paneBoundary) {
+    const Base = (React as any).Component;
+    paneBoundary = typeof Base === "function" ? class extends Base {
+      state = { failed: false };
+      static getDerivedStateFromError() { return { failed: true }; }
+      componentDidCatch(error: unknown) { console.warn("[Core Dashboard] a section failed to draw", error); }
+      render() { return (this as any).state.failed ? null : (this as any).props.children; }
+    } : ({ children: inner }: { children?: any }) => inner ?? null;
+  }
+  return React.createElement(paneBoundary, null, children);
+}
+
+function PanePlaceholder({ render, locale }: { render?: (props: { locale: string }) => unknown; locale: string }) {
+  return <Focusable className="ph-pane ph-pane-narrow" flow-children="vertical"><PaneBoundary>{(render?.({ locale }) ?? null) as any}</PaneBoundary></Focusable>;
+}
+
+// Settings: the categories on the left of the page, the chosen category's controls on the right. Every control is the
+// one Quick Access held, unchanged (ControlCenter in its page view, registered by index.tsx).
+function SettingsPane({ locale, category, setCategory }: { locale: string; category: SettingsCategory; setCategory: (category: SettingsCategory) => void }) {
+  const words = hubCopy(locale);
+  const render = dashboardPanes().settings;
+  return (
+    <div className="ph-settings" data-ph-settings-category={category}>
+      <Focusable className="ph-settings-cats" flow-children="vertical" aria-label={words.categories}>
+        {SETTINGS_CATEGORIES.map((id) => (
+          <FocusItem key={id} className={`ph-settings-cat ${category === id ? "ph-active" : ""}`} data-ph-category={id}
+            onPress={() => { setCategory(id); window.requestAnimationFrame(() => focusDashboard(".ph-settings-body [data-ph-focusable='true']")); }}
+            onFocus={() => setCategory(id)} onOKActionDescription={words[id]}>{words[id]}</FocusItem>
+        ))}
+      </Focusable>
+      <Focusable className="ph-settings-body" flow-children="vertical" key={category}>
+        <PaneBoundary>{(render?.({ category, onCategory: setCategory, locale }) ?? null) as any}</PaneBoundary>
+      </Focusable>
+    </div>
+  );
+}
+
+function PluginsPane({ locale }: { locale: string }) {
+  const text = forkUpdatesCopy(locale);
+  return (
+    <Focusable className="ph-pane ph-pane-narrow" flow-children="vertical">
+      <div className="ph-system-block"><h3>{text.title}</h3><p>{text.hint}</p><PaneBoundary><ForkUpdatesSection locale={locale} /></PaneBoundary></div>
+    </Focusable>
+  );
+}
+
+// System: the UI Tour, Core Repair's actions that are safe from the TV, and About.
+function SystemPane({ locale, onConfirm }: { locale: string; onConfirm: (title: string, name: string, action: () => void) => void }) {
+  const words = hubCopy(locale);
+  const copy = COPY[locale] ?? COPY.en;
+  const [version, setVersion] = useState("");
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    let alive = true;
+    void backendCall<[], any>("core_update_state").then((state) => { if (alive && typeof state?.current === "string" && /^\d+\.\d+\.\d+$/.test(state.current)) setVersion(state.current); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return (
+    <Focusable className="ph-pane ph-pane-narrow" flow-children="vertical">
+      <div className="ph-system-block" data-ph-system="settings"><PaneBoundary>{(dashboardPanes().settings?.({ category: "system", onCategory: () => {}, locale }) ?? null) as any}</PaneBoundary></div>
+      <div className="ph-system-block" data-ph-system="tour"><PaneBoundary><UiTourRow locale={locale} /></PaneBoundary></div>
+      <div className="ph-system-block" data-ph-system="repair">
+        <h3>{words.repair}</h3>
+        <FocusItem className="ph-system-action" onPress={() => onConfirm(copy.confirmAction, words.restartPlugins, () => {
+          void backendCall<[], any>("core_repair_restart_plugins").then((answer) => setNote(answer?.ok === false ? "" : words.restartPluginsHint)).catch(() => {});
+        })}><FiRefreshCw /><span>{words.restartPlugins}</span></FocusItem>
+        <p>{note || words.restartPluginsHint}</p>
+        <FocusItem className="ph-system-action" onPress={() => replayPlayhubOnboarding()}><TbRestore /><span>{getOnboardingExtraCopy(locale).replay}</span></FocusItem>
+      </div>
+      <div className="ph-system-block" data-ph-system="about">
+        <h3><TbInfoCircle /> {words.about}</h3>
+        {version ? <p>{words.version.replace("{version}", version)}</p> : null}
+        <p>{words.credit}</p>
+      </div>
     </Focusable>
   );
 }

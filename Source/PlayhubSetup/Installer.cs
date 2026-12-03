@@ -22,7 +22,10 @@ public sealed record InstallOptions(
     bool Rollback = false,
     // Mark IV door: --move-install asks for the folder move while RelocateLegacyInstall is off (a TV trial). The move
     // still happens only when every condition holds (Shared/CoreInstallMove.cs, docs/eternal/IDENTITY.md).
-    bool MoveInstall = false);
+    bool MoveInstall = false,
+    // 3.4.3 (docs/eternal/UPDATES.md): --update --unattended, started by the agent from the TV: no window and nothing
+    // that waits for the desktop (no permission prompt for the controller driver).
+    bool Unattended = false);
 
 // An older setup run over a newer Core without --rollback (docs/eternal/SAFETY-NET.md).
 public sealed class OlderVersionException(string installed) : Exception("Core " + installed + " is newer than this setup.")
@@ -117,7 +120,7 @@ public static class Installer
             Playhub.Shared.EditorialPhotoMigration.Prune(options.InstallDir, message => Debug.WriteLine(message));
 
             var controller = ControllerDriverDependency.Ensure(options.InstallDir,
-                () => progress.Report((0.85, Loc.T("InstallingControllerSupport"))));
+                () => progress.Report((0.85, Loc.T("InstallingControllerSupport"))), allowElevation: !options.Unattended);
 
             progress.Report((0.89, Loc.T("InstallingGamingMode")));
             PreserveChainFreeOptIn();
@@ -936,6 +939,41 @@ public static class Installer
                 CreateNoWindow = true,
                 WindowStyle = ProcessWindowStyle.Hidden
             }), restartRequired: restartRequired);
+    }
+
+    // %APPDATA%\GamingMode: the agent's settings folder, where the unattended update leaves its outcome.
+    internal static string GamingModeConfigDirectory() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GamingMode");
+
+    // 3.4.3: after an unattended update or rollback, Gaming Mode's agent runs, hidden, whatever happened to the install
+    // (InstallOrUpdateGamingModeSilently starts it on success; a failure may have stopped it). Never a window.
+    internal static void EnsureGamingModeAgentRunning()
+    {
+        try
+        {
+            string exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GamingMode", "GamingMode.exe");
+            if (!File.Exists(exe)) return;
+            if (!Playhub.Shared.GamingModeInstallationPolicy.ShouldMaintainInstallation(exe, Playhub.Shared.GamingModeInstallationPolicy.DisabledMarker)) return;
+            using var own = Process.GetCurrentProcess();
+            foreach (var process in Process.GetProcessesByName("GamingMode"))
+            {
+                using (process)
+                {
+                    try { if (process.SessionId == own.SessionId && !process.HasExited) return; }
+                    catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+                }
+            }
+            using var started = Process.Start(new ProcessStartInfo(exe, "agent")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden,
+                WorkingDirectory = Path.GetDirectoryName(exe)!,
+            });
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException
+            or System.ComponentModel.Win32Exception or System.Security.SecurityException)
+        { Debug.WriteLine("Unattended update: the agent could not be started: " + error.Message); }
     }
 
     private static void RemoveUWPHook()

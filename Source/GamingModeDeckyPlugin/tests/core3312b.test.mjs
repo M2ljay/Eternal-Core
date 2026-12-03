@@ -348,8 +348,8 @@ test("Quick Access > Core: Quick is Display, Sound and Power (Sleep, Restart, St
   assert.deepEqual(groups, [...groups].sort((a, b) => a - b));
   const display = order(['id="performance-profile"', "{parts.sections.display}", 'id="measurement"', 'id="game-graphics"', "{parts.sections.nvidia}", "{parts.sections.radeon}", "{parts.sections.lossless}"]);
   assert.deepEqual(display, [...display].sort((a, b) => a - b), "Performance profile, display, Frame timing, This game's graphics, NVIDIA, AMD, Lossless Scaling");
-  assert.ok(center.indexOf("<MenuInputToggle") > center.indexOf('group("group/controller"') && center.indexOf("<MenuInputToggle") < center.indexOf('group("group/voice"'),
-    "menu back buttons and trackpads under Controller");
+  // 3.4.3: the categories' bodies are built once (bodies.controller holds it) and shown by Settings > Controller.
+  assert.match(center, /controller: <>\{controller\}<MenuInputToggle /, "menu back buttons and trackpads under Controller");
   const copy = load("coreQamLocale.ts").coreQamCopy("en");
   assert.equal(copy.displayPerformance, "Display & performance"); assert.equal(copy.gameGraphics, "This game's graphics");
   assert.equal(copy.voice, "Voice"); assert.equal(copy.homeAssistant, "Home Assistant"); assert.equal(copy.steamUpdates, "Steam updates");

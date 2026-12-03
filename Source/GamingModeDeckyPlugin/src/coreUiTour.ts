@@ -51,11 +51,12 @@ export function prefixed(prefix: string, label: unknown, index: number): string 
 
 // ---- The fixed fallback list (the order a tour visits Core in) ----
 
-export type PageGroup = "home" | "library" | "game-steam" | "game-rom" | "media" | "downloads" | "settings" | "search" | "store" | "steam-menu" | "power-menu" | "qam" | "toast";
-export const TOUR_GROUPS: PageGroup[] = ["home", "library", "game-steam", "game-rom", "media", "downloads", "settings", "search", "store", "steam-menu", "power-menu", "qam", "toast"];
+export type PageGroup = "home" | "library" | "game-steam" | "game-rom" | "media" | "downloads" | "settings" | "search" | "store" | "steam-menu" | "power-menu" | "qam" | "dashboard" | "toast";
+export const TOUR_GROUPS: PageGroup[] = ["home", "library", "game-steam", "game-rom", "media", "downloads", "settings", "search", "store", "steam-menu", "power-menu", "qam", "dashboard", "toast"];
 // Used where the live UI cannot be read (no tab row found, an API missing): the pages a tour expects there.
 export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
-  home: ["home-favorites", "home-achievements", "home-club", "home-consoles"],
+  // 3.4.3: Home and Consoles share one shape: each page's row, then its two tabs on screen two.
+  home: ["home-favorites", "home-achievements", "home-consoles", "consoles-recents", "consoles-club"],
   library: ["library"],
   "game-steam": ["game-steam"],
   "game-rom": ["game-rom"],
@@ -66,7 +67,12 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   store: ["store-front", "store-app"],
   "steam-menu": ["steam-menu"],
   "power-menu": ["power-menu"],
-  qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-decky", "qam-core", "qam-core-look", "qam-jarvis"],
+  // 3.4.3: Quick Access > Core is the Quick panel (no Look section there any more); tabs not on Core's rail are skipped.
+  qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-decky", "qam-core", "qam-jarvis"],
+  // 3.4.3: the Core Dashboard, the one system hub: each section, and each Settings category.
+  dashboard: ["dashboard-settings-sound", "dashboard-settings-display", "dashboard-settings-power", "dashboard-settings-controller", "dashboard-settings-voice",
+    "dashboard-settings-home-assistant", "dashboard-settings-look", "dashboard-updates", "dashboard-plugins", "dashboard-health", "dashboard-apps",
+    "dashboard-switcher", "dashboard-usage", "dashboard-system"],
   toast: ["toast"],
 };
 // Steam's Quick Access tabs by id (Decky's enum) and Core's own, for names when a rail tab carries no label.
@@ -312,6 +318,13 @@ export const SETTLE_MENU: SettleOptions = { timeoutMs: 6_000, quietMs: 500, minM
 // A toast is on screen for a few seconds only: captured as soon as it has held still briefly.
 export const SETTLE_TOAST: SettleOptions = { timeoutMs: 6_000, quietMs: 300, minMs: 300, pollMs: 100 };
 export const HOME_TABS_WAIT_MS = 4000;
+// 3.4.3: how long a game page's tab row is waited for (screen two revealed) before its tabs are planned.
+export const GAME_TABS_WAIT_MS = 5000;
+// The game view's tabs, by name, when no row can be read (the ROM page's are the same as a Steam game's).
+export const GAME_TAB_FALLBACK = ["Activity", "Your stuff", "Community", "Game info"];
+// 3.4.3: Media and Downloads fill in after their route: a longer minimum, and their content (or empty state) required.
+export const SETTLE_CONTENT: SettleOptions = { timeoutMs: 15_000, quietMs: 900, minMs: 1500, pollMs: 200 };
+export const QAM_NOT_ON_RAIL = "not on the rail";
 
 export type SettleVerdict = { state: "wait" } | { state: "settled"; waitedMs: number } | { state: "timeout"; waitedMs: number; reason: string; imagesOnly: boolean };
 // A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
@@ -421,10 +434,11 @@ export function toastOnScreen(box: ToastBox | undefined, view: { width: number; 
 
 // ---- The run ----
 
-export type PageStatus = "unchanged" | "changed" | "new" | "failed";
+// 3.4.3: "skipped": not captured on purpose (a Quick Access tab that is not on Core's rail), with its reason.
+export type PageStatus = "unchanged" | "changed" | "new" | "failed" | "skipped";
 // `warning`: a page that arrived and was captured but did not fully settle (images still loading, a tab that took a second
 // switch); it keeps its Unchanged / Changed / New status.
-export type TourPageResult = { index?: number; key: string; title: string; route?: string; status: PageStatus; diffScore?: number | null; json?: string | null; png?: string | null; failure?: string | null; warning?: string | null };
+export type TourPageResult = { index?: number; key: string; title: string; route?: string; status: PageStatus; diffScore?: number | null; json?: string | null; png?: string | null; failure?: string | null; warning?: string | null; skipped?: string | null };
 export type TourSummary = { ok: boolean; run?: string; folder?: string; previous?: string | null; cancelled?: boolean; counts?: Record<PageStatus, number>; pages?: TourPageResult[]; error?: string };
 
 export type Expect = { route?: RegExp; routeChanged?: string; sideMenu?: number; qamTab?: number; deckyPlugin?: string; homePage?: string; selected?: () => boolean; visible?: string[] };
@@ -432,7 +446,7 @@ export type Expect = { route?: RegExp; routeChanged?: string; sideMenu?: number;
 export type TourDeps = Clock & {
   backend: {
     start: () => Promise<{ ok?: boolean; run?: string; version?: string; folder?: string; error?: string } | undefined>;
-    page: (run: string, index: number, key: string, title: string, route: string, snapshot: string, failure: string | null, warning?: string | null) => Promise<{ ok?: boolean; error?: string } | undefined>;
+    page: (run: string, index: number, key: string, title: string, route: string, snapshot: string, failure: string | null, warning?: string | null, skipped?: string | null) => Promise<{ ok?: boolean; error?: string } | undefined>;
     finish: (run: string, cancelled: boolean) => Promise<TourSummary | undefined>;
     // Records the step about to run (its number, key and title) before anything on screen changes, so a reload of
     // Steam's interface on that step is found at the next start (ui_tour_step).
@@ -454,8 +468,14 @@ export type TourDeps = Clock & {
     escape: () => void;
     homePage?: () => string;
     setHomePage?: (page: string) => void;
-    // Home's tabs as Core composes them (Favorites, Achievements, then the registered ones such as Club), with their ids.
-    homeTabs?: () => Array<{ key: string; title: string; id?: string }>;
+    // A page's tabs as Core composes them, with their ids: Home's Favorites and Achievements, the Consoles page's
+    // Recents and Club (3.4.3).
+    homeTabs?: (page?: "home" | "consoles") => Array<{ key: string; title: string; id?: string }>;
+    // 3.4.3: whether a Quick Access tab is on Core's trimmed rail (its rail button shown). Undefined: not known.
+    qamTabShown?: (id: number) => boolean | undefined;
+    // 3.4.3: the Core Dashboard at a section (and, for Settings, a category), and closing it.
+    openDashboard?: (section: string, category?: string) => void;
+    closeDashboard?: () => void;
     // The ids Core's and Jarvis's Quick Access tabs carry now (through the Shortcuts bridge they are not Core's own).
     ownQamTabs?: () => { core?: number; jarvis?: number };
     deckyPlugins?: () => string[];
@@ -480,8 +500,16 @@ export type TourDeps = Clock & {
     searchInput: () => any;
     // 3.4.0 (UI Tour: every game page "tab" capture was byte-identical to the page's own): brings a page's tab row and
     // tab content (screen two) into view, a scroll only (nothing focused or clicked), and says whether it is in view.
-    revealTabs?: (scope: "game") => void;
-    tabsInView?: (scope: "game") => boolean;
+    // 3.4.3: Home's and the Consoles page's tabs too (screen two, where the tab's content is).
+    revealTabs?: (scope: "game" | "home") => void;
+    tabsInView?: (scope: "game" | "home") => boolean;
+    // 3.4.3 (3.4.2 TV: every Steam tab off Core's rail was saved as the Jarvis page): the Quick Access page on screen is
+    // the tab asked for. False: another tab's page shows; undefined: not known.
+    qamPageIs?: (id: number) => boolean | undefined;
+    // 3.4.3 (3.4.2 TV: Downloads and Media saved blank): the page's own content (or its empty state) is drawn.
+    pageReady?: (page: "media" | "downloads") => boolean;
+    // 3.4.3: the Core Dashboard shows this section (and Settings category).
+    dashboardShows?: (section: string, category?: string) => boolean;
     // 3.4.0 (UI Tour 57-toast.png showed Home): whether the toast carrying `text` is on screen in its own window.
     toastShown?: (text: string) => boolean;
     // 3.4.2 (3.4.1 TV: still "page not reached"): why a toast was not seen. "hidden": Steam's toast card carries it but
@@ -492,13 +520,14 @@ export type TourDeps = Clock & {
   capture: (reason: string) => string;
   overlay: { progress: (done: number, title: string) => void; hide: () => Promise<void>; show: () => void };
   cancelled: () => boolean;
-  words: { toast: string; steamGame: string; romGame: string; pages?: Partial<typeof PAGE_TITLES>; qamTabs?: Partial<Record<string, string>> };
+  words: { toast: string; steamGame: string; romGame: string; pages?: Partial<typeof PAGE_TITLES>; qamTabs?: Partial<Record<string, string>>; dashboard?: Partial<Record<string, string>> };
   log?: (line: string) => void;
 };
 
 // The pages' own names (the results page shows them; CoreUiTour.tsx passes them in the user's language).
 export const PAGE_TITLES = { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search",
-  searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" };
+  searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast",
+  dashboard: "Core Dashboard" };
 
 export type SurfaceKind = "menu" | "context" | "qam" | "toast";
 // `surface`: only that surface's elements, images and animations count for the settle. `retryMs`: when the page has not
@@ -521,6 +550,8 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   const startHome = safe(() => deps.steam.homePage?.(), undefined);
   const startPlugin = safe(() => deps.steam.deckyActive?.(), undefined);
   let index = resumeAfter;
+  // The Steam game's tabs (ids and titles), the ROM page's fallback.
+  let steamGameTabs: Array<{ title: string; id?: string }> = [];
   const log = (line: string) => { try { deps.log?.(`[Core UI Tour] ${line}`); } catch { /* Quiet. */ } };
   const t = { ...PAGE_TITLES, ...(deps.words.pages ?? {}) };
 
@@ -601,6 +632,16 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   };
 
   const missing = async (key: string, title: string, why: string) => { if (!deps.cancelled() && await begin(key, title)) await record(key, title, why, false); };
+  // 3.4.3: a page not captured on purpose: recorded as Skipped with its reason, no snapshot, no screenshot.
+  const skip = async (key: string, title: string, why: string) => {
+    if (deps.cancelled() || !(await begin(key, title))) return;
+    const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
+    index = stepNo;
+    const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), "", null, null, why).catch(() => undefined);
+    if (!answer?.ok) log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
+    log(`${finalKey}: skipped (${why})`);
+    deps.overlay.progress(index, title);
+  };
   // A way between pages (back to Home after the store, Quick Access opened before its rail is read): waited for like
   // a page, never recorded.
   const move = async (enter: () => void, expect: Expect, settle: SettleOptions = SETTLE_MENU, surface?: SurfaceKind) => {
@@ -615,6 +656,12 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     while (!deps.cancelled() && !safe(test, false) && deps.now() - started < ms) await deps.wait(150);
   };
   const tabSteps = async (scope: "home" | "library" | "game" | "qam", prefix: string, fallback: Array<{ key: string; title: string; id?: string }>, expectBase: Expect, settle?: SettleOptions) => {
+    // 3.4.3 (3.4.2 TV: the ROM page's Activity, Your stuff, Community and Game info were no longer captured): a game
+    // page's tab row may be drawn only once screen two is in view; it is revealed and waited for before the plan.
+    if (scope === "game") {
+      safe(() => deps.dom.revealTabs?.("game"), undefined);
+      await until(() => (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0, GAME_TABS_WAIT_MS);
+    }
     const plan = planTabs(prefix, safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
     for (const tab of plan) {
       if (deps.cancelled()) return;
@@ -629,8 +676,10 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       // The model is read again at the moment of the switch and at every check (Steam hands its tabbed page new props on
       // each render); a switch Steam dropped is made once more after TAB_RETRY_MS.
       // 3.4.0: a game page's tab is captured on screen two (its row and content in view), never on the hero.
-      const reveal = scope === "game" && deps.dom.revealTabs ? () => safe(() => deps.dom.revealTabs!("game"), undefined) : undefined;
-      const inView = scope === "game" && deps.dom.tabsInView ? () => safe(() => deps.dom.tabsInView!("game"), false) : () => true;
+      // 3.4.3 (3.4.2 TV: Home's tab captures showed screen one): Home's and the Consoles page's tabs too.
+      const revealScope = scope === "game" || scope === "home" ? scope : undefined;
+      const reveal = revealScope && deps.dom.revealTabs ? () => safe(() => deps.dom.revealTabs!(revealScope), undefined) : undefined;
+      const inView = revealScope && deps.dom.tabsInView ? () => safe(() => deps.dom.tabsInView!(revealScope), false) : () => true;
       await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS,
         enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok) reveal?.(); return verdict; },
         expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
@@ -644,11 +693,19 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // tour read none, planned the fallback list and failed Club ("tab not found on screen") without visiting Favorites or
     // Achievements. The model is waited for (bounded) before the tabs are planned.
     await until(() => (safe(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
-    const homeFallback = (safe(() => deps.steam.homeTabs?.(), undefined) ?? []).map(tab => ({ key: prefixed("home", tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
-    await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/ });
+    const pageFallback = (page: "home" | "consoles") => (safe(() => deps.steam.homeTabs?.(page), undefined) ?? [])
+      .map(tab => ({ key: prefixed(page, tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
+    const homeFallback = pageFallback("home");
+    await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("home-") && key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "home" });
+    // 3.4.3: the Consoles page: its row (screen one), then Recents and Club on screen two.
     if (deps.steam.setHomePage) {
-      await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage!("consoles"); }, expect: { route: /^\/library\/home/, homePage: "consoles" },
-        after: () => deps.steam.setHomePage!("home") });
+      await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage!("consoles"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/, homePage: "consoles" } });
+      // A resumed run may have skipped that step: the Consoles page is on screen before its tabs are planned.
+      if (!deps.cancelled()) safe(() => deps.steam.setHomePage!("consoles"), undefined);
+      await until(() => (safe(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).some(tab => (deps.steam.homeTabs?.("consoles") ?? []).some(own => own.id === tab.id)), HOME_TABS_WAIT_MS);
+      const consolesFallback = pageFallback("consoles");
+      await tabSteps("home", "consoles", consolesFallback.length ? consolesFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("consoles-")).map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "consoles" });
+      safe(() => deps.steam.setHomePage!("home"), undefined);
     }
 
     // The Library: every tab of its tab row (collections and console tabs included).
@@ -661,16 +718,23 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       const route = new RegExp(`^/library/app/${steamGame}(?:/|$)`);
       await runStep({ key: "game-steam", title: deps.words.steamGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${steamGame}`), expect: { route } });
       await tabSteps("game", "game-steam", [], { route }, SETTLE_SLOW);
+      steamGameTabs = (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
     }
     const romGame = safe(() => deps.steam.romGame?.(), undefined);
     if (romGame) {
       const route = new RegExp(`^/library/app/${romGame}(?:/|$)`);
       await runStep({ key: "game-rom", title: deps.words.romGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${romGame}`), expect: { route } });
-      await tabSteps("game", "game-rom", [], { route }, SETTLE_SLOW);
+      // The ROM page's tabs are the game view's own (Activity, Your stuff, Community, Game info): when its row is not
+      // read, they are looked for by the Steam game's ids, else by their names, and a tab never found is Failed.
+      const romFallback = (steamGameTabs.length ? steamGameTabs : GAME_TAB_FALLBACK.map(title => ({ title, id: undefined as string | undefined })))
+        .map((tab, i) => ({ key: prefixed("game-rom", tab.title || tab.id, i), title: tab.title || String(tab.id), ...(tab.id !== undefined ? { id: tab.id } : {}) }));
+      await tabSteps("game", "game-rom", romFallback, { route }, SETTLE_SLOW);
     }
 
-    await runStep({ key: "media", title: t.media, enter: navigate("/media"), expect: { route: /^\/media/ } });
-    await runStep({ key: "downloads", title: t.downloads, enter: navigate("/downloads"), expect: { route: /^\/downloads/ } });
+    // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
+    const ready = (page: "media" | "downloads") => () => !deps.dom.pageReady || safe(() => deps.dom.pageReady!(page), false);
+    await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") } });
+    await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") } });
     await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
 
     // Search, idle and with its field focused (focus only: nothing is typed or submitted).
@@ -708,8 +772,11 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // Whatever the power menu left behind is gone before Quick Access.
     if (!deps.cancelled()) { deps.steam.closeMenus(); await deps.wait(400); }
 
-    // Quick Access: every tab on the rail (Core's with Look open too), and each Decky plugin's panel.
-    await qamSteps(deps, runStep, missing, move, t);
+    // Quick Access: every tab on Core's rail (others are Skipped), and each Decky plugin's panel.
+    await qamSteps(deps, runStep, missing, skip, move, t);
+
+    // 3.4.3: the Core Dashboard, the one system hub: each Settings category, then every other section.
+    await dashboardSteps(deps, runStep, missing, t);
 
     // A toast: Core's own test toast (harmless; nothing in it can be pressed).
     if (deps.steam.toast) {
@@ -750,25 +817,38 @@ export function restoreRoute(route: string): string {
   return /^\/(?!steamweb|externalweb)[a-z0-9]/i.test(text) && !/[?#]/.test(text) ? text : "/library/home";
 }
 
+// 3.4.3: the Core Dashboard's sections, through Core's own opener (dashboardSections.ts openDashboardAt), never a click.
+export const DASHBOARD_TOUR: Array<{ section: string; category?: string }> = [
+  ...["sound", "display", "power", "controller", "voice", "home-assistant", "look"].map(category => ({ section: "settings", category })),
+  ...["updates", "plugins", "health", "apps", "switcher", "usage", "system"].map(section => ({ section })),
+];
+export const dashboardKey = (entry: { section: string; category?: string }) => entry.category ? `dashboard-${entry.section}-${entry.category}` : `dashboard-${entry.section}`;
+async function dashboardSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>, t: typeof PAGE_TITLES) {
+  if (!deps.steam.openDashboard) { await missing("dashboard", t.dashboard, "unavailable"); return; }
+  for (const entry of DASHBOARD_TOUR) {
+    if (deps.cancelled()) break;
+    const label = deps.words.dashboard?.[entry.category ?? entry.section] ?? readableName(entry.category ?? entry.section);
+    await runStep({ key: dashboardKey(entry), title: `${t.dashboard}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
+      enter: () => { safe(() => deps.steam.closeMenus(), undefined); deps.steam.openDashboard!(entry.section, entry.category); },
+      expect: { selected: () => !deps.dom.dashboardShows || safe(() => deps.dom.dashboardShows!(entry.section, entry.category), false) } });
+  }
+  safe(() => deps.steam.closeDashboard?.(), undefined);
+}
+
 async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>,
+  skip: (key: string, title: string, why: string) => Promise<void>,
   move: (enter: () => void, expect: Expect, settle?: SettleOptions, surface?: SurfaceKind) => Promise<void>, t: typeof PAGE_TITLES) {
   if (!deps.steam.openQam) { await missing("qam", t.quickAccess, "unavailable"); return; }
-  const lookTitle = `${t.quickAccess}: Core › ${t.look}`;
   // Core's and Jarvis's tab ids as they are now (the Shortcuts bridge gives them its own), named like Core's own.
   const own = safe(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
   const coreId = Number.isSafeInteger(own.core) ? own.core! : CORE_QAM_TAB;
   const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis! : JARVIS_QAM_TAB;
   const names: Record<number, string> = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
-  const lookOpenAfter = async () => {
-    // Core's tab: Look expanded through Core's own section state (closed again if the tour opened it).
-    const look = safe(() => deps.dom.look(), undefined);
-    if (!look) { await missing("qam-core-look", lookTitle, "Look section not found"); return; }
-    const wasOpen = safe(() => look.open(), false);
-    await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU, surface: "qam",
-      enter: () => { if (!wasOpen) look.set(true); },
-      expect: { qamTab: coreId, selected: () => safe(() => look.open(), false) === true },
-      after: () => { if (!wasOpen) look.set(false); } });
-  };
+  // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music were each saved as the Jarvis page): a tab that is
+  // not on Core's trimmed rail is Skipped ("not on the rail"); one that is must land on its own page (qamPageIs), else it
+  // never counts as reached and nothing wrong is saved.
+  const onRail = (id: number) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe(() => deps.steam.qamTabShown?.(id), undefined) !== false;
+  const isPage = (id: number) => safe(() => deps.dom.qamPageIs?.(id), undefined) !== false;
   const decky = async () => {
     const plugins = (safe(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
     if (!deps.steam.openDeckyPlugin) return;
@@ -791,9 +871,11 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       const id = Number(tab.id);
       if (!Number.isFinite(id)) continue;
       const known = names[id];
-      await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${(tab.title && tab.title.toLowerCase() !== known ? tab.title : qamTabLabel(known, deps.words.qamTabs)) || tab.title || i + 1}`, settle: SETTLE_MENU, surface: "qam",
-        enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
-      if (id === coreId) await lookOpenAfter();
+      const key = known ? `qam-${known}` : prefixed("qam", tab.title, i);
+      const title = `${t.quickAccess}: ${(tab.title && tab.title.toLowerCase() !== known ? tab.title : qamTabLabel(known, deps.words.qamTabs)) || tab.title || i + 1}`;
+      if (!onRail(id)) { await skip(key, title, QAM_NOT_ON_RAIL); continue; }
+      await runStep({ key, title, settle: SETTLE_MENU, surface: "qam",
+        enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
       if (id === DECKY_QAM_TAB) await decky();
     }
   } else {
@@ -801,8 +883,9 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       if (deps.cancelled()) return;
       const id = fixed === CORE_QAM_TAB ? coreId : fixed === JARVIS_QAM_TAB ? jarvisId : fixed;
       const name = names[id] ?? `tab-${id}`;
-      await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${qamTabLabel(names[id], deps.words.qamTabs) || name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
-      if (id === coreId) await lookOpenAfter();
+      const title = `${t.quickAccess}: ${qamTabLabel(names[id], deps.words.qamTabs) || name}`;
+      if (!onRail(id)) { await skip(`qam-${name}`, title, QAM_NOT_ON_RAIL); continue; }
+      await runStep({ key: `qam-${name}`, title, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
       if (id === DECKY_QAM_TAB) await decky();
     }
   }

@@ -2,7 +2,7 @@ import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbHeartbeat } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -23,12 +23,19 @@ import { coreQamCopy } from "./coreQamLocale";
 import { menuInputSetting } from "./coreMenuInput";
 import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { CoreUiSection } from "./CoreUiSection";
-import { UiTourRow, setUiTourLookSection } from "./CoreUiTourPanel";
+import { setUiTourLookSection } from "./CoreUiTourPanel";
 import { pinScrollLeft } from "./coreQamScroll";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
-import { ForkUpdatesSection } from "./ForkUpdatesSection";
-import { forkUpdatesCopy } from "./forkUpdatesLocale";
+import { quickCopy, quickRows } from "./coreQuickPanel";
+import { ClubSettings } from "./club";
+import { clubCopy } from "./club/clubLocale";
+import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
+import { itemList, parseCoreUpdate, waitingItems, type WaitingItem } from "./coreUpdates";
+import { parseForkRows } from "./forkUpdates";
+import { healthSummary, type HealthAnswer } from "./healthReport";
+import { openDashboardAt } from "./dashboardSections";
+import { jarvisRuntime } from "./JarvisSection";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
 let prefs = normalizeControlPreferences({});
@@ -167,6 +174,16 @@ const css = `
 .ph-controls [data-ph-available-row] [class*="FieldLabelRow"]{display:none!important}
 .ph-controls [data-ph-available-row] [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;min-height:0!important}
 .ph-controls [class*="PanelSectionRow"]:has(> [data-ph-available-row]){padding-top:0!important;padding-bottom:0!important;margin:0!important}
+/* 3.4.3 (coreQuickPanel.ts): the Quick panel's control blocks (sound output and volume, the performance profile) on
+   the rows' gunmetal, so the panel reads as one column of Core rows. */
+.ph-quick-controls{background:${CORE.gunmetal};padding:4px 14px}
+.ph-quick-controls:empty{display:none}
+.ph-quick-controls [class*="PanelSection"],.ph-quick-controls [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+.ph-quick .ph-power-actions{margin:0}
+/* The Core Dashboard's Settings page: the same controls, a wider column. */
+.ph-controls.ph-controls-page{padding:0 0 24px}
+.ph-controls-page .ph-settings-page{display:flex;flex-direction:column;gap:6px}
+.ph-controls-page .ph-control-section-title{min-height:52px!important}
 [${SCROLLED_ATTRIBUTE}]:has(.ph-controls){-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
 `;
 
@@ -195,6 +212,61 @@ function watchTopFade(element: HTMLElement): () => void {
 const steamSystem = () => (window as any).SteamClient?.System;
 const powerAction = (name: "SuspendPC" | "RestartPC" | "ShutdownPC") => () => { try { steamSystem()?.[name]?.(); } catch { /* Steam keeps running. */ } };
 
+function PowerActions({ text }: { text: ReturnType<typeof coreQamCopy> }) {
+  return <Focusable className="ph-power-actions" flow-children="row">
+    <DialogButton onClick={powerAction("SuspendPC")}>{text.sleep}</DialogButton>
+    <DialogButton onClick={powerAction("RestartPC")}>{text.restart}</DialogButton>
+    <DialogButton onClick={powerAction("ShutdownPC")}>{text.shutDown}</DialogButton>
+  </Focusable>;
+}
+
+// 3.4.3 (coreQuickPanel.ts): Quick Access > Core, one screen, no scrolling. Status lines only when something needs
+// attention; the controls people change during play; "All settings" and "Health" open the Core Dashboard there.
+function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts: any; text: ReturnType<typeof coreQamCopy>; gameAppId: number }) {
+  const words = quickCopy(locale);
+  const updateWords = coreUpdatesCopy(locale);
+  const [waiting, setWaiting] = React.useState<WaitingItem[]>([]);
+  const [attention, setAttention] = React.useState<{ line: string; count: number } | undefined>(undefined);
+  const jarvis = jarvisRuntime();
+  const listening = React.useSyncExternalStore(jarvis?.subscribe ?? noSubscribe, () => jarvis?.snapshot().listening ?? null, () => null);
+  React.useEffect(() => {
+    let alive = true;
+    void Promise.all([call<[], unknown>("core_update_state").catch(() => undefined), call<[boolean], unknown>("core_plugin_updates", false).catch(() => undefined)])
+      .then(([core, forks]) => { if (alive) setWaiting(waitingItems(parseCoreUpdate(core), parseForkRows(forks))); });
+    void call<[], HealthAnswer>("core_health").then(answer => {
+      if (!alive) return;
+      const summary = healthSummary(answer, locale);
+      setAttention(summary.attention > 0 ? { line: summary.line, count: summary.attention } : undefined);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [locale]);
+  const rows = quickRows({ updates: waiting.length > 0, health: !!attention, jarvis: !!jarvis, performance: true });
+  const row = (key: string, icon: React.ReactNode, label: string, onClick: () => void, value?: string) =>
+    <DialogButton key={key} className="ph-quick-row" data-core-quick={key} onClick={onClick}>{icon}<span>{label}</span>{value ? <span className="ph-quick-value">{value}</span> : null}</DialogButton>;
+  return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")}>
+    {rows.includes("updates") && row("updates", <TbDownload />, fillCopy(updateWords.notice, { list: itemList(waiting) }), () => openDashboardAt("updates"))}
+    {rows.includes("health") && attention && row("health", <TbHeartbeat />, attention.line, () => openDashboardAt("health"))}
+    <div className="ph-quick-controls" data-core-quick="sound">{parts.quick.sound}{parts.quick.volume}</div>
+    <div className="ph-quick-controls" data-core-quick="performance">{parts.quick.profile}</div>
+    {row("controller", <TbDeviceGamepad2 />, words.controllerLayout, () => openControllerLayout(gameAppId))}
+    {rows.includes("jarvis") && jarvis && row("jarvis", <TbMicrophone />, listening ? words.jarvisListening : words.jarvisTalk,
+      () => { void (listening ? jarvis.stop() : jarvis.start("talk")); })}
+    <PowerActions text={text} />
+    {row("all-settings", <TbSettings />, words.allSettings, () => openDashboardAt("settings"))}
+    {row("health-entry", <TbHeartbeat />, words.health, () => openDashboardAt("health"), attention ? String(attention.count) : undefined)}
+  </div>;
+}
+const noSubscribe = () => () => {};
+
+// The controller layout: the running game's (Steam's own configurator), else Steam's controller settings.
+function openControllerLayout(appId: number) {
+  const apps = (window as any).SteamClient?.Apps;
+  try {
+    if (appId > 0 && typeof apps?.ShowControllerConfigurator === "function") { apps.ShowControllerConfigurator(appId); return; }
+  } catch { /* Steam's settings below. */ }
+  try { (DFL as any).Navigation?.Navigate?.("/settings/controller"); (DFL as any).Navigation?.CloseSideMenus?.(); } catch { /* Stay. */ }
+}
+
 // 3.3.12: a switch for one experimental Core UI piece (coreUiSetting.ts).
 function SettingToggle({ setting, label, hint }: { setting: { get(): boolean; set(on: boolean): void; subscribe(listener: () => void): () => void }; label: string; hint: string }) {
   const on = React.useSyncExternalStore(setting.subscribe, setting.get, setting.get);
@@ -219,8 +291,10 @@ function MenuInputToggle({ label, hint }: { label: string; hint: string }) {
 // The group ids each old tab showed (the onboarding tour still names tabs; it is pointed at their groups).
 const groupFor = (tab: ControlTab): CoreGroup | undefined => TAB_GROUP[tab];
 
-export function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates }: {
+export function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates, view = "qam", category = "sound" }: {
   locale: string; origin: "qam" | "decky"; session: React.ReactNode; store: React.ReactNode; controller: React.ReactNode; settings: React.ReactNode; homeTitle?: string; gameAppId?: number; frameTiming?: React.ReactNode; gamingMode?: boolean;
+  // 3.4.3: "qam" is Quick Access > Core (the Quick panel); "page" is one Settings category in the Core Dashboard.
+  view?: "qam" | "page"; category?: string;
   // 3.3.12 (second pass): the parts that have their own place now (they were inside `session`).
   voice?: React.ReactNode; homeAssistant?: React.ReactNode; steamUpdates?: React.ReactNode;
 }) {
@@ -277,71 +351,80 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
     data-onboarding-visible-tabs={JSON.stringify(visible.filter(id => id !== "decky"))}
     data-onboarding-content-ready={ready}>
     <OnboardingInputCapture active={origin === "qam" && showcasing} />
-    <div className="ph-controls" ref={onboardingRoot}><style>{((DFL as any).coreClassSelectors?.(css) ?? css)}</style>
+    <div className={`ph-controls${view === "page" ? " ph-controls-page" : ""}`} ref={onboardingRoot}><style>{((DFL as any).coreClassSelectors?.(css) ?? css)}</style>
     <ScrollPanel><Focusable flow-children="column">
       <QuickSettingsContent page="core" locale={locale} expanded={expanded} onToggle={toggleSection} gameAppId={gameAppId} gamingMode={gamingMode}
-        layout={parts => <>
-          {parts.status}
-          {group("group/sound", text.sound, <TbVolume />, <>{parts.sections.mixer}{parts.sections.devices}</>, "performance")}
-          {group("group/display", text.displayPerformance, <TbDeviceTv />, <>
-            <ControlSection id="performance-profile" title={text.performanceProfile} icon={<TbBolt />} locale={locale}
-              collapsed={!expanded.includes("performance-profile")} onToggle={toggleSection}><div className="qsCardBody">{parts.quick.power}</div></ControlSection>
-            {parts.sections.display}
-            {frameTiming && <ControlSection id="measurement" title={quickSettingsGroups(locale).measurement} icon={<TbGauge />} locale={locale}
-              collapsed={!expanded.includes("measurement")} onToggle={toggleSection}>{frameTiming}</ControlSection>}
-            {parts.sections.shaders && <ControlSection id="game-graphics" title={text.gameGraphics} icon={<TbPhoto />} locale={locale}
-              collapsed={!expanded.includes("game-graphics")} onToggle={toggleSection}>{parts.sections.shaders}</ControlSection>}
-            {/* NVIDIA's controls hide themselves without an NVIDIA GPU; AMD's show only with a Radeon (the RX 9070 XT). */}
-            {parts.sections.nvidia}
-            {parts.sections.radeon}
-            {parts.sections.lossless}
-          </>, "audio")}
-          {/* 3.3.13: Power is a section of its own (it was the Quick block's third row): Steam's Sleep, Restart and Shut
-              down, then Core's Steam update card. */}
-          {group("group/power", text.power, <TbPower />, <>
-            <Focusable className="ph-power-actions" flow-children="row">
-              <DialogButton onClick={powerAction("SuspendPC")}>{text.sleep}</DialogButton>
-              <DialogButton onClick={powerAction("RestartPC")}>{text.restart}</DialogButton>
-              <DialogButton onClick={powerAction("ShutdownPC")}>{text.shutDown}</DialogButton>
-            </Focusable>
-            {steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
-          </>)}
-          {group("group/controller", text.controller, <TbDeviceGamepad2 />, <>
-            {controller}
-            <MenuInputToggle label={text.menuInput} hint={text.menuInputHint} />
-          </>, "controller")}
-          {voice && group("group/voice", text.voice, <TbMicrophone />, voice)}
-          {homeAssistant && group("group/home-assistant", text.homeAssistant, <TbHome />, homeAssistant)}
-          {group("group/look", text.look, <TbEye />, <>
-            <CoreUiSection locale={locale} bare={true} />
-            <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />
-            {/* 3.3.15: off by default until the TV checklist passes (CORE-UI.md, "Store theme"). */}
-            <SettingToggle setting={storeThemeSetting} label={text.storeTheme} hint={text.storeThemeHint} />
-            {TOAST_POSITION_READY && <ToastPositionRow locale={locale} />}
-            <ControlSection id="topbar-date" title={topbarDateCopy(locale).title} locale={locale} icon={<TbSettings/>} collapsed={!expanded.includes('topbar-date')} onToggle={toggleSection}>
-              <TopbarDateSettings state={state} update={update} locale={locale} /></ControlSection>
-          </>)}
-          {group("group/system", text.system, <TbSettings />, <>
-            {!showcasing && <ControlSection id="device" title={copy.device} locale={locale} icon={<TbDeviceGamepad2/>} collapsed={!expanded.includes('device')} onToggle={toggleSection}>
-              <DeviceSettings locale={locale} openVideo={() => openGroup("group/display")} openPerformance={() => { openGroup("group/display"); if (!expanded.includes("performance-profile")) toggleSection("performance-profile"); }}
-                detailsOpen={expanded.includes("device/details")} onDetailsToggle={() => toggleSection("device/details")} />
-              <MsiChargeLimit locale={locale} />
-            </ControlSection>}
-            {parts.sections.agent}
-            <div data-playhub-onboarding-content={origin === "qam" ? "home" : undefined}>{session}</div>
-            <div className="ph-core-subhead">{text.stores}</div>
-            <div data-playhub-onboarding-content={origin === "qam" ? "store" : undefined}>{store}</div>
-            {/* 3.4.2: the user's own plugins, updated by Core from their releases (ForkUpdatesSection.tsx). */}
-            {!showcasing && <><div className="ph-core-subhead">{forkUpdatesCopy(locale).title}</div><ForkUpdatesSection locale={locale} /></>}
-            <div className="ph-core-subhead" data-playhub-onboarding={origin === "qam" ? "customize" : undefined}>{text.shortcuts}</div>
-            <QamSettings locale={locale}>{settings}</QamSettings>
-            <DialogButton className="ph-settings-action" onClick={() => replayPlayhubOnboarding()}>
-              <TbRestore /> {getOnboardingExtraCopy(locale).replay}
-            </DialogButton>
-            {/* UI Tour (CoreUiTour.tsx): walks Core's pages and saves a screenshot and snapshot of each. */}
-            {!showcasing && <UiTourRow locale={locale} />}
-          </>, "home")}
-        </>} />
+        layout={parts => {
+          // 3.4.3: every control of the old accordions, by Settings category (the Core Dashboard's Settings page), plus
+          // "system", the general settings the Dashboard's System page shows. Nothing changed in behaviour or keys.
+          const bodies: Record<string, React.ReactNode> = {
+            sound: <>{parts.sections.mixer}{parts.sections.devices}</>,
+            display: <>
+              <ControlSection id="performance-profile" title={text.performanceProfile} icon={<TbBolt />} locale={locale}
+                collapsed={!expanded.includes("performance-profile")} onToggle={toggleSection}><div className="qsCardBody">{parts.quick.power}</div></ControlSection>
+              {parts.sections.display}
+              {frameTiming && <ControlSection id="measurement" title={quickSettingsGroups(locale).measurement} icon={<TbGauge />} locale={locale}
+                collapsed={!expanded.includes("measurement")} onToggle={toggleSection}>{frameTiming}</ControlSection>}
+              {parts.sections.shaders && <ControlSection id="game-graphics" title={text.gameGraphics} icon={<TbPhoto />} locale={locale}
+                collapsed={!expanded.includes("game-graphics")} onToggle={toggleSection}>{parts.sections.shaders}</ControlSection>}
+              {/* NVIDIA's controls hide themselves without an NVIDIA GPU; AMD's show only with a Radeon (the RX 9070 XT). */}
+              {parts.sections.nvidia}
+              {parts.sections.radeon}
+              {parts.sections.lossless}
+            </>,
+            // 3.3.13: Power: Steam's Sleep, Restart and Shut down, then Core's Steam update card. 3.4.3: the device's own
+            // panel (and the MSI charge limit) moved here from System.
+            power: <>
+              <PowerActions text={text} />
+              {steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
+              {!showcasing && <ControlSection id="device" title={copy.device} locale={locale} icon={<TbDeviceGamepad2/>} collapsed={!expanded.includes('device')} onToggle={toggleSection}>
+                <DeviceSettings locale={locale} openVideo={() => openGroup("group/display")} openPerformance={() => { openGroup("group/display"); if (!expanded.includes("performance-profile")) toggleSection("performance-profile"); }}
+                  detailsOpen={expanded.includes("device/details")} onDetailsToggle={() => toggleSection("device/details")} />
+                <MsiChargeLimit locale={locale} />
+              </ControlSection>}
+            </>,
+            controller: <>{controller}<MenuInputToggle label={text.menuInput} hint={text.menuInputHint} /></>,
+            voice: voice ?? null,
+            "home-assistant": homeAssistant ?? null,
+            look: <>
+              <CoreUiSection locale={locale} bare={true} />
+              <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />
+              {/* 3.3.15: off by default until the TV checklist passes (CORE-UI.md, "Store theme"). */}
+              <SettingToggle setting={storeThemeSetting} label={text.storeTheme} hint={text.storeThemeHint} />
+              {TOAST_POSITION_READY && <ToastPositionRow locale={locale} />}
+              <ControlSection id="topbar-date" title={topbarDateCopy(locale).title} locale={locale} icon={<TbSettings/>} collapsed={!expanded.includes('topbar-date')} onToggle={toggleSection}>
+                <TopbarDateSettings state={state} update={update} locale={locale} /></ControlSection>
+              {/* 3.4.3: the Club tab (on the Consoles page) and the club name; the name can also be typed on the Club card. */}
+              <ControlSection id="club" title={clubCopy(locale).tab} locale={locale} icon={<TbHome/>} collapsed={!expanded.includes('club')} onToggle={toggleSection}>
+                <ClubSettings locale={locale} /></ControlSection>
+            </>,
+            system: <>
+              {parts.sections.agent}
+              <div data-playhub-onboarding-content={origin === "qam" ? "home" : undefined}>{session}</div>
+              <div className="ph-core-subhead">{text.stores}</div>
+              <div data-playhub-onboarding-content={origin === "qam" ? "store" : undefined}>{store}</div>
+              <div className="ph-core-subhead" data-playhub-onboarding={origin === "qam" ? "customize" : undefined}>{text.shortcuts}</div>
+              <QamSettings locale={locale}>{settings}</QamSettings>
+              {view !== "page" && <DialogButton className="ph-settings-action" onClick={() => replayPlayhubOnboarding()}>
+                <TbRestore /> {getOnboardingExtraCopy(locale).replay}
+              </DialogButton>}
+            </>,
+          };
+          if (view === "page") return <div className="ph-settings-page" data-core-settings-category={category}>{bodies[category] ?? null}</div>;
+          // The onboarding tour shows the old accordion list (its anchors live there) while it runs; otherwise Quick.
+          if (!showcasing) return <QuickPanel locale={locale} parts={parts} text={text} gameAppId={gameAppId} />;
+          return <>
+            {parts.status}
+            {group("group/sound", text.sound, <TbVolume />, bodies.sound, "performance")}
+            {group("group/display", text.displayPerformance, <TbDeviceTv />, bodies.display, "audio")}
+            {group("group/power", text.power, <TbPower />, bodies.power)}
+            {group("group/controller", text.controller, <TbDeviceGamepad2 />, bodies.controller, "controller")}
+            {voice && group("group/voice", text.voice, <TbMicrophone />, voice)}
+            {homeAssistant && group("group/home-assistant", text.homeAssistant, <TbHome />, homeAssistant)}
+            {group("group/look", text.look, <TbEye />, bodies.look)}
+            {group("group/system", text.system, <TbSettings />, bodies.system, "home")}
+          </>;
+        }} />
     </Focusable></ScrollPanel>
     </div>
   </Focusable>;

@@ -3298,3 +3298,133 @@ from their own releases ([PLUGIN-UPDATES.md](PLUGIN-UPDATES.md)).
 4. Run the UI Tour: the toast page is captured and is a warning ("toast not observable ...") or a normal page, never
    Failed; Quick Access pages read "Quick Access: Core", "Quick Access: Jarvis".
 5. Tour results: Down moves from Open folder to Close; A on Close closes; B closes from anywhere in the window.
+
+## 3.4.3: one system hub, one shape for Home, updates from the TV, the polish pass
+
+### The Core Dashboard: one system hub
+
+The Core Dashboard (`src/DashboardPage.tsx`) is Core's one full-screen system hub, console-style: the brand, the
+section's name and the clock across the top; a **left column of sections**; the section's page on the right. Sections
+(`src/dashboardSections.ts`), in order:
+
+| Section | What it holds |
+| --- | --- |
+| Settings | Categories on the left of the page, the category's controls on the right: Sound, Display & performance, Power (Sleep, Restart, Shut down; Steam's update and channel cards; the device panel and the MSI charge limit, moved from System), Controller, Voice, Home Assistant, Look (Core UI, full panels, store theme, where pop-ups appear, the top bar's date, the Club tab and name). |
+| Updates | Core's update and the owner's plugins ([UPDATES.md](UPDATES.md)). |
+| Plugins | Your plugins ([PLUGIN-UPDATES.md](PLUGIN-UPDATES.md)). |
+| Health | Core Health (`HealthSection`). |
+| Apps | Today's programs and shortcuts launcher (unchanged). |
+| Task manager | The open windows (the shortcut's page, unchanged), with the processes and Restart Decky below. |
+| Usage | The usage history cards (CPU, GPU, memory, network, disks). |
+| System | The general settings that were Quick Access > Core > System (Core's agent, Stream mode, swipe typing, update night, the Gaming / Desktop mode and default startup, the stores, Quick Access shortcuts), the UI Tour, Core Repair's *Restart Core's plugins* and *Replay the tour*, About (version and credits). |
+
+Every control is the one Quick Access held, unchanged in behaviour and settings keys: `ControlCenter` builds each
+category's body once (`bodies`) and the Dashboard shows one (`view="page"`, registered from `index.tsx` through
+`registerDashboardPanes`, so `DashboardPage.tsx` imports no part of `index.tsx`). The Dashboard keeps everything it did:
+opening over a running game (Steam's overlay portal), focus capture and restore, closing windows and processes,
+launching and arranging shortcuts, Restart Decky.
+
+**Navigation.** D-pad and stick reach everything (the column, then right into the page). **L1 / R1** move between
+sections (wrapping). **B** goes back one level: a sheet closes; a setting returns to its category; a page returns to the
+section column; on the column, B leaves the Dashboard. The Dashboard shortcut opens it at Task manager, as before;
+Quick Access's **All settings** at Settings, **Health** at Health, the update notice at Updates
+(`openDashboardAt`, `requestDashboardSection`; a Dashboard already open follows a new request).
+
+### Quick Access > Core: the Quick panel
+
+Quick Access > Core fits on one screen with no scrolling at 1080p and at 4K (`src/coreQuickPanel.ts`; Big Picture lays
+Quick Access out at 1080 logical rows on both): status lines only when something needs attention (**Updates available:
+...**, **Health: n need attention**), sound output and volume, the performance profile, **Controller layout** (Steam's
+configurator for the running game, else Steam's controller settings), **Talk to Jarvis** (when Jarvis is on), Sleep /
+Restart / Shut down, then **All settings** and **Health**. The tallest panel is 640 logical px against 960 available (row heights: Core's own 52 px rows and 44 px power buttons; the dropdown, slider and performance rows are estimates the TV check confirms).
+While the first-run onboarding tour runs, the old section list stays (its anchors live there).
+
+### Home and Consoles share one shape
+
+The owner's decision: each page is a row at the top (screen one) and **two tabs** at the bottom (screen two). Home:
+the recently played row; tabs **Favorites** and **Achievements**. Consoles: the console row; tabs **Recents** (the
+focused console's recently played, 3.3.10's screen two) and **Club**. The Club left Home. Each page remembers its own
+tab (`coreHomeTabs.ts` `tabsForPage`, `activeForPage`, `rememberPageTab`: Steam keeps one value for its Home tab row).
+Screen two's top row is the tab row on both pages, so B or up from it returns to screen one as on Home.
+
+### The Club: Play only when it can play
+
+A on a pick (`club/ClubTab.tsx` `pickAction`): **Play** when installed; **Install** when it is in the library but not
+installed (a Steam game: Steam's install dialog, `SteamClient.Installs.OpenInstallWizard`; a ROM: its game page, where
+The Collector's Download is: The Collector offers no bridge to start a download); **Open** (the pick's page on the
+club's own site, in Steam's browser) when it is not in the library. Never a launch of something that cannot start. A
+ROM is installed when it is in The Collector's *Installed ROMs* collection (any of its names); without that collection
+it counts as not installed. The chip says *In your library · Not installed* for the second case. With no club name,
+the Standing card asks for it: a field (A opens Steam's on-screen keyboard) and Save. The Club's switch and name are
+also in Settings > Look (there was no Quick Access > Core > Club: the old hint pointed nowhere).
+
+### UI Tour (3.4.3)
+
+- **Quick Access tabs not on Core's rail** (Friends, Settings, Performance, Help, Music on the 3.4.2 TV were each saved
+  as the Jarvis page) are **Skipped** ("not on the rail"; a new status, no snapshot and no screenshot). A tab on the
+  rail must land on its own page (`qamPageIs`: Core's tab shows the Quick panel, Jarvis's his tab, any other tab
+  neither), else it is never reached and nothing is saved.
+- **The ROM page's tabs** are captured again: screen two is revealed and the tab row waited for (5 s) before they are
+  planned; if no row can be read, they are looked for by the Steam game's tab ids, else by name.
+- **Home's and the Consoles page's tabs** are captured on screen two (revealed like a game page's).
+- **Media and Downloads** are captured once their content or their empty state is drawn (no throbber, enough text or
+  items; `SETTLE_CONTENT`).
+- **The Core Dashboard**: every Settings category and every section, opened through Core's own opener. The Look step of
+  Quick Access is gone (Look is a Settings category now).
+
+### The polish pass
+
+- **Steam's blue-grey panels** on a game page's tabs, Search and Settings: the palette reader (`markGamePalette`) now
+  reads Search, Settings and a game's whole page (its floating *Scroll to top* pill included), and reads an element
+  again when its classes change (it was read once, sometimes before Steam gave it its loaded classes).
+- **One focus style**: in the Library, a focus wrapper around a capsule (the tile without portrait art on Sega showed
+  a 1 px red box) draws nothing of its own; the capsule inside lifts and draws the crimson bar.
+- **Plugin pages in Quick Access**: native checkboxes square, raised, crimson with a tick when on; range sliders
+  crimson; a fill drawn as a gradient of Steam's blue is the accent; a plugin title's own buttons (Assemble's blank
+  white square) raised with steel; panels square.
+- **Names**: Quick Access's Decky heading reads **Plugins** (in the user's language; `renameDeckyTitle`). Settings >
+  System's Updates line is one sentence: *Steam is up to date. Core looks after Steam's updates: Core Dashboard ›
+  Settings › Power.*
+- **Search**: Steam's *In library* badge leaves library results; the Store tab keeps it. The badge is found by its
+  words in Core's 12 languages (no class key tells a library result from a store result), so on the All tab it goes
+  from every result, store results included.
+- **Media**: with nothing in it, *No screenshots yet: during a game, press the Steam button and R1 together to take
+  one* (12 languages), shown after two empty passes, never over a page still loading.
+- **Jarvis**: set up from the TV ([JARVIS.md](JARVIS.md)); his words never send anyone to the desktop.
+- **Armory's "The SteamGridDB response could not be read."** is Armory's own text (`src/hooks/useSGDB.tsx`
+  `apiRequest`): SteamGridDB answered with a body that is not JSON (an HTML error page: an outage, Cloudflare, a 5xx),
+  so the parse failed and the raw sentence reached the toast. Core is not involved (it makes no SteamGridDB request and
+  does not rewrite Armory's toasts). The fix belongs in Armory: read `res.status` first and say what to do, e.g.
+  401/403 *SteamGridDB didn't accept your key. Enter a new one in Armory's settings.*; 429 *SteamGridDB is busy. Try
+  again in a minute.*; 5xx or a body that is not JSON *SteamGridDB is having trouble right now. Try again in a few
+  minutes.*; and keep the technical detail in Armory's log only.
+
+### Tests
+
+`tests/core343.test.mjs` (the notice, the update screen, the acceptance check, the hub's sections and navigation, every
+old setting in a category, the Quick panel fitting at 1080p and 4K, Home and Consoles, the Club, the polish pieces,
+Jarvis's setup), `tests/coreUiTour.test.mjs` (Skipped tabs, landed page, ROM tabs, screen two, Media and Downloads, the
+Dashboard), `tests/test_ui_tour.py` (the Skipped status), and the earlier suites updated for the new structure.
+
+### TV checklist (3.4.3)
+
+1. Quick Access > Core: one screen, no scroll bar, at the TV's resolution; *All settings* opens the Core Dashboard at
+   Settings > Sound; *Health* at Health. With an update waiting, its line is at the top.
+2. Core Dashboard: the left column lists Settings, Updates, Plugins, Health, Apps, Task manager, Usage, System. L1/R1
+   move between them; B from a setting goes to its category, then to the column, then out. Every setting that was in
+   Quick Access is in a category or on System, and changing it behaves as before.
+3. The Dashboard shortcut over a game still opens Task manager over the game; leaving returns focus to the game.
+4. Home: the recently played row, then tabs Favorites and Achievements (no Club). Consoles (R1): the console row, then
+   tabs Recents and Club; each page keeps its own tab when switching pages.
+5. Club: an installed pick says Play and plays; a Steam game not installed says Install and opens Steam's install
+   dialog; a ROM not installed opens its page (The Collector's Download); a pick not in the library opens its club page.
+   With no name set, the Standing card takes the name with the on-screen keyboard.
+6. UI Tour: Friends, Settings, Performance, Help and Music (when hidden) are *Skipped: not on the rail*; the ROM page's
+   Activity, Your stuff, Community and Game info are captured; Home's and Consoles' tabs show their content; Media and
+   Downloads are not blank; every Dashboard section is captured.
+7. A game page's Activity / Your Stuff / Community / Game Info, Search and Settings: no Steam blue-grey panels, the
+   *Scroll to top* pill in Core's button style. Library > Sega: the tile without art lifts with the crimson bar.
+8. Quick Access: the Decky tab is headed *Plugins*; plugin pages' checkboxes and sliders are Core's; Assemble's header
+   button is not a white square. Settings > System > Updates reads as one sentence.
+9. Search: library results without *In library*; Store results keep it. Media with no screenshots: the hint.
+10. Jarvis with no token: a field, typed with the on-screen keyboard, Save; the setup text goes once connected.

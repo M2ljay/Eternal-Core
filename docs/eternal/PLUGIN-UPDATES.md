@@ -58,9 +58,13 @@ installing it is also the move to the new folder.
 
 ## Where Core offers it
 
-- **Big Picture:** Quick Access > Core > System > **Your plugins**: one row per installed fork, its version and what its
-  releases offer (*1.2.0 available*, *Up to date*, *No release yet*, *Not checked yet*); **Update Awesome Mix to 1.2.0**
-  when there is one; **Check for updates**. Code: `src/ForkUpdatesSection.tsx`, `src/forkUpdates.ts` (pure),
+- **Big Picture (3.4.3):** the Core Dashboard's **Plugins** section (*Your plugins*: one row per installed fork, its
+  version and what its releases offer: *1.2.0 available*, *Up to date*, *No release yet*, *Not checked yet*; **Update
+  Awesome Mix to 1.2.0** when there is one; **Check for updates**), and its **Updates** section, which lists the same
+  forks beside Core's own update and can install everything waiting (**Install all**: the plugins first, then Core).
+  A waiting fork is also in the combined notice (*Updates available: Core 3.4.3, The Collector 0.34.0*, once per
+  version per product, never during a game; UPDATES.md), which opens the Dashboard at Updates. Before 3.4.3 the list
+  was Quick Access > Core > System > Your plugins. Code: `src/ForkUpdatesSection.tsx`, `src/forkUpdates.ts` (pure),
   `src/forkUpdatesLocale.ts` (12 languages); backend relays `core_plugin_updates`, `core_plugin_update_prepare`
   (`main.py`); agent `GET /plugins/forks` and `POST /plugins/forks/prepare` (`MarkIIIHost.PluginUpdates.cs`).
 - **Desktop app:** the plugin page lists each fork with its state ("Fork personale (Awesome Mix): Core lo aggiorna dalle
@@ -106,7 +110,7 @@ desktop catalogue offers a fork's own release, hides the retired plugins), `Sour
 
 ## TV checks
 
-1. Quick Access > Core > System > Your plugins lists The Collector, Awesome Mix, Forge, Assemble and Armory with their
+1. Core Dashboard > Plugins lists The Collector, Awesome Mix, Forge, Assemble and Armory with their
    versions; before any fork publishes a release each says *No release yet* (no error).
 2. After a fork publishes a release that follows the contract: *Check for updates*, the row offers **Update ... to X.Y.Z**;
    Decky's confirmation names the plugin and version; afterwards the row says *Up to date*.

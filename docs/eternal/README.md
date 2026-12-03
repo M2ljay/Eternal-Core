@@ -24,6 +24,9 @@ the list of what deliberately still says Playhub, and the image inventory: [REBR
 - **Eternal-Gauntlet (Mark IV):** [GAUNTLET.md](GAUNTLET.md) covers Core's own Decky loader: both lines built from
   source in the release workflow, which line a Steam client gets (and the override), the switches, the fallback to
   upstream 3.3.1, and Health's *Plugin problems* row.
+- **Updates from the TV (Mark IV, 3.4.3):** [UPDATES.md](UPDATES.md) covers how Core and your plugins update from Big
+  Picture with the controller: one notice for everything waiting, the Core Dashboard's Updates page, the unattended
+  setup, going back to the previous Core, and failures in plain words.
 - **Plugin updates (Mark IV, 3.4.2):** [PLUGIN-UPDATES.md](PLUGIN-UPDATES.md) covers how Core updates your own
   plugin forks from their own releases (the release contract, the check, the install, the renamed folders).
 - **Identity (Mark IV):** [IDENTITY.md](IDENTITY.md) covers leaving the Playhub names behind layer by layer: the

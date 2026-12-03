@@ -1638,6 +1638,47 @@ function rules(mark: string | undefined): Rule[] {
     // loses its outline; a ring Steam draws in ::before / ::after follows the element's own radius and is not drawn;
     // Steam's separate focus-ring element (the focusring map, when this client has it) is hidden. Core's own focus fills
     // and crimson bars are on more specific selectors and stay.
+    // 3.4.3 (the owner's 3.4.2 review, E2, E5, F; CORE-UI.md, "3.4.3: the polish pass"): one focus style everywhere
+    // (the lift and the crimson underline) and Core's look on what plugin pages draw themselves.
+    { id: "polish-343", needs: [], css: s => {
+      const out: string[] = [];
+      const focus = ":is(.gpfocus,:focus-visible)";
+      // E2 (Library > Sega: a 1 px red box around a tile without portrait art): Steam's focus sits on a wrapper around
+      // the capsule there. The wrapper shows no box of its own; the capsule inside lifts and draws the bar.
+      const box = s("portrait", "LibraryItemBox"), library = s("library", "GamepadLibrary");
+      if (box && library) {
+        const wrapper = `${ROOT} ${library} .Focusable${focus}:has(${box}):not(${box})`;
+        out.push(`${wrapper},${wrapper}::before,${wrapper}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent", border: "0" })}}`);
+        out.push(`${wrapper} ${box}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}${wrapper} ${box}::after{${imp({ opacity: "1" })}}`);
+      }
+      // E5: plugin pages in Quick Access. Native checkboxes square, raised, crimson when ticked; range sliders crimson;
+      // a plugin title's own buttons (Assemble's blank white square) raised with steel, never white.
+      const panels = [s("quickaccess", "Menu"), s("quickaccess", "QuickAccessMenu"), s("quickaccess", "Container")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
+      if (panels.length) {
+        const inPanel = (sel: string) => panels.map(panel => `${panel} ${sel}`).join(",");
+        const tick = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#FFFFFF" stroke-width="2.2"/></svg>')}")`;
+        out.push(`${inPanel('input[type="checkbox"]')}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", margin: "0 8px 0 0", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SQUARE, "box-shadow": "none", "vertical-align": "middle", "flex": "none" })}}`);
+        out.push(`${inPanel('input[type="checkbox"]:checked')}{${imp({ "background-color": C.crimson, "background-image": tick, "background-size": "16px 16px", "background-position": "center", "background-repeat": "no-repeat" })}}`);
+        out.push(`${inPanel(`input[type="checkbox"]${focus}`)}{${imp({ outline: "none", "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}`);
+        out.push(`${inPanel('input[type="range"]')}{${imp({ "accent-color": C.crimson })}}`);
+        const title = s("quickaccess", "Title");
+        if (title) {
+          const buttons = panels.map(panel => `${panel} ${title} :is(.DialogButton,button)`).join(",");
+          out.push(`${buttons}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}`);
+          out.push(`${panels.map(panel => `${panel} ${title} :is(.DialogButton,button)${focus}`).join(",")}{${imp({ "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none" })}}`);
+          out.push(`${panels.map(panel => `${panel} ${title} :is(.DialogButton,button) svg`).join(",")}{${imp({ fill: "currentColor", color: "inherit" })}}`);
+        }
+        // Panels a plugin draws on its page: square, no Steam blue border (the palette reader paints their fill).
+        out.push(`${inPanel(`[data-core-pal="panel"]`)}{${imp({ "border-radius": SQUARE })}}`);
+      }
+      // F: Search's "In library" badge on library results (coreUiDom.ts markSearchBadges); the Store tab keeps it.
+      out.push(`${ROOT} [data-core-search-badge]:not([data-core-search-store] *){${imp({ display: "none" })}}`);
+      // F: Media's empty state (coreUiDom.ts syncMediaEmpty), in the middle of the page.
+      out.push(`${ROOT} .core-media-empty{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", "max-width": "560px", "text-align": "center", color: C.steel, "z-index": "2", "pointer-events": "none" })}}` +
+        `${ROOT} .core-media-empty-title{${imp({ "font-size": "22px", "font-weight": "600", color: C.white, "margin-bottom": "8px" })}}` +
+        `${ROOT} .core-media-empty-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.steel })}}`);
+      return out.join("");
+    } },
     { id: "focus-no-ring", needs: [], css: s => {
       const focused = `${ROOT} :is(.gpfocus,:focus-visible)`;
       const ring = s("focusring", "FocusRing");
@@ -1651,7 +1692,7 @@ function rules(mark: string | undefined): Rule[] {
 }
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
+const ALWAYS_ON = new Set(["polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
 
 // ---- Builders (pure; tests call them directly) ----
 

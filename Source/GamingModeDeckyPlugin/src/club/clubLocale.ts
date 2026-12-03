@@ -193,6 +193,25 @@ const copy: Record<string, Omit<ClubCopy, keyof ClubCopy3310 | keyof ClubCopy331
     logOpened: "Assemble में खुल गया: विकल्प चुनें और वहीं से भेजें।", logFailed: "Assemble थ्रेड नहीं खोल सका।" },
 };
 
+// 3.4.3: Play only when it can play (Install for a game in the library but not installed, Open for one not in the
+// library), and the club name typed on the Club card itself (Steam's on-screen keyboard).
+export type ClubCopy343 = { install: string; open: string; notInstalled: string; enterName: string; nameHere: string; nameSaved: string };
+const extra343: Record<string, ClubCopy343> = {
+  en: { install: "Install", open: "Open", notInstalled: "In your library · Not installed", enterName: "Enter your club name", nameHere: "Enter your club name to see your standing.", nameSaved: "Saved. Your standing appears at the next refresh." },
+  it: { install: "Installa", open: "Apri", notInstalled: "Nella tua libreria · Non installato", enterName: "Inserisci il tuo nome nel club", nameHere: "Inserisci il tuo nome nel club per vedere la tua posizione.", nameSaved: "Salvato. La tua posizione compare al prossimo aggiornamento." },
+  es: { install: "Instalar", open: "Abrir", notInstalled: "En tu biblioteca · Sin instalar", enterName: "Escribe tu nombre del club", nameHere: "Escribe tu nombre del club para ver tu posición.", nameSaved: "Guardado. Tu posición aparecerá en la próxima actualización." },
+  fr: { install: "Installer", open: "Ouvrir", notInstalled: "Dans votre bibliothèque · Non installé", enterName: "Saisissez votre nom au club", nameHere: "Saisissez votre nom au club pour voir votre classement.", nameSaved: "Enregistré. Votre classement apparaîtra à la prochaine actualisation." },
+  de: { install: "Installieren", open: "Öffnen", notInstalled: "In deiner Bibliothek · Nicht installiert", enterName: "Club-Namen eingeben", nameHere: "Gib deinen Club-Namen ein, um deine Platzierung zu sehen.", nameSaved: "Gespeichert. Deine Platzierung erscheint bei der nächsten Aktualisierung." },
+  pt: { install: "Instalar", open: "Abrir", notInstalled: "Na sua biblioteca · Não instalado", enterName: "Digite seu nome no clube", nameHere: "Digite seu nome no clube para ver sua posição.", nameSaved: "Salvo. Sua posição aparece na próxima atualização." },
+  uk: { install: "Встановити", open: "Відкрити", notInstalled: "У вашій бібліотеці · Не встановлено", enterName: "Введіть своє ім'я в клубі", nameHere: "Введіть своє ім'я в клубі, щоб побачити свою позицію.", nameSaved: "Збережено. Позиція з'явиться після наступного оновлення." },
+  ru: { install: "Установить", open: "Открыть", notInstalled: "В вашей библиотеке · Не установлено", enterName: "Введите своё имя в клубе", nameHere: "Введите своё имя в клубе, чтобы увидеть свою позицию.", nameSaved: "Сохранено. Позиция появится после следующего обновления." },
+  zh: { install: "安装", open: "打开", notInstalled: "在你的库中 · 未安装", enterName: "输入你的俱乐部名称", nameHere: "输入你的俱乐部名称即可查看你的排名。", nameSaved: "已保存。下次刷新时会显示你的排名。" },
+  ja: { install: "インストール", open: "開く", notInstalled: "ライブラリにあります · 未インストール", enterName: "クラブ名を入力", nameHere: "クラブ名を入力すると順位が表示されます。", nameSaved: "保存しました。次の更新で順位が表示されます。" },
+  ko: { install: "설치", open: "열기", notInstalled: "라이브러리에 있음 · 설치 안 됨", enterName: "클럽 이름 입력", nameHere: "클럽 이름을 입력하면 순위를 볼 수 있습니다.", nameSaved: "저장했습니다. 다음 새로 고침 때 순위가 표시됩니다." },
+  hi: { install: "इंस्टॉल करें", open: "खोलें", notInstalled: "आपकी लाइब्रेरी में · इंस्टॉल नहीं", enterName: "अपना क्लब नाम लिखें", nameHere: "अपनी रैंक देखने के लिए अपना क्लब नाम लिखें।", nameSaved: "सहेजा गया। अगली रीफ़्रेश पर आपकी रैंक दिखेगी।" },
+};
+export function clubCopy343(locale: string): ClubCopy343 { return extra343[clubLanguage(locale)] ?? extra343.en; }
+
 export const clubLanguages = Object.keys(copy);
 
 export function clubLanguage(locale: string): string {
@@ -202,7 +221,8 @@ export function clubLanguage(locale: string): string {
 
 export function clubCopy(locale: string): ClubCopy {
   const language = clubLanguage(locale);
-  return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy[language] } as ClubCopy;
+  // 3.4.3: the name is entered on the Club card itself (there is no Quick Access > Core > Club any more).
+  return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy[language], setName: clubCopy343(language).nameHere } as ClubCopy;
 }
 
 export function fill(template: string, values: Record<string, string | number>): string {
