@@ -5883,7 +5883,7 @@ const state$2 = () => { var _a; return ((_a = window)[KEY] || (_a[KEY] = { entri
 const ownedItem = (item) => String(item?.key || "").startsWith("necro-menu:")
     || (item?.key === "steamcord" && item?.props?.route === "/discord");
 const isItem = (item) => item?.props?.label && (item.props.onFocus || item.props.onGamepadFocus) && item.props.route;
-function surface() {
+function surface$1() {
     const root = document.getElementById("root");
     if (!root)
         return null;
@@ -5961,7 +5961,7 @@ function hiddenMenuItems(items, hiders) {
     return out;
 }
 function install(s) {
-    const found = surface();
+    const found = surface$1();
     if (!found)
         return false;
     const { parent, memo, owner } = found;
@@ -6057,7 +6057,7 @@ function install(s) {
     // component, so Core's wrapper on it is the answer.
     s.current = () => owner.type === wrapper;
     s.dispose = () => {
-        const active = surface();
+        const active = surface$1();
         if (active && active.owner === owner) {
             if (active.memo.type === wrapper)
                 active.memo.type = original;
@@ -8268,7 +8268,7 @@ function deviceInfoLocale(locale) {
         profile: profile[0], auto: profile[1], pc: profile[2], handheld: profile[3], experimental: profile[4], profileHint: profile[5], battery: profile[6], ac: profile[7], primaryDisplay: profile[8], video: profile[9], power: profile[10], details: profile[11], saveError: profile[12], retry: profile[13], batteryHealth: batteryHealth[language] ?? batteryHealth.en };
 }
 
-const copy$m = {
+const copy$l = {
     "en": {
         "StoreLibrary.WindowsManaged": "Installation managed by Microsoft Store",
         "StoreLibrary.Stores": "Digital stores",
@@ -9350,7 +9350,7 @@ const copy$m = {
         "StoreLibrary.ConfirmCancelDownload": "Вы действительно хотите отменить загрузку?"
     }
 };
-function storeLibraryLocale(locale) { return copy$m[deviceLanguage(locale)] ?? copy$m.en; }
+function storeLibraryLocale(locale) { return copy$l[deviceLanguage(locale)] ?? copy$l.en; }
 
 const { PanelSection: PanelSection$d, PanelSectionRow: PanelSectionRow$f, DropdownItem: DropdownItem$4, ConfirmModal: ConfirmModal$4, showModal: showModal$5 } = CompatUI;
 const danger = `.ph-store-download-cancel:is(:hover,:focus-visible,:focus-within,.gpfocus,.gpfocuswithin,[aria-selected=true]) {
@@ -9941,7 +9941,7 @@ function pollStatus(read, update) {
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
 }
 
-const copy$l = {
+const copy$k = {
     "en": {
         "Title": "Gaming Mode optional",
         "Description": "Start in Big Picture, switch to the desktop and open the Core Dashboard with a controller.",
@@ -10111,7 +10111,7 @@ const copy$l = {
         "Ready": "Gaming Mode तैयार है।"
     }
 };
-function optionalAgentCopy(locale) { return copy$l[locale] ?? copy$l.en; }
+function optionalAgentCopy(locale) { return copy$k[locale] ?? copy$k.en; }
 
 // Backend client for Quick Settings.
 //   * call(...)  -> Decky Python backend (main.py)
@@ -10274,7 +10274,7 @@ function gameSettingsLabel(_language) {
     return "Core Game Settings";
 }
 
-const copy$k = {
+const copy$j = {
     en: ["Session", "Audio", "Display", "Performance", "Graphics", "Controller", "System", "Settings", "Customize your panel", "Show tabs", "Move up", "Move down", "Restore defaults", "Back", "Hide a tab without changing its settings or disabling its features.", "Expand", "Collapse", "Switch tab", "Settings could not be saved. Try again."],
     it: ["Sessione", "Audio", "Schermo", "Prestazioni", "Grafica", "Controller", "Sistema", "Impostazioni", "Personalizza il pannello", "Mostra le schede", "Sposta su", "Sposta giù", "Ripristina predefiniti", "Indietro", "Nascondere una scheda non modifica le impostazioni e non disattiva le sue funzioni.", "Espandi", "Comprimi", "Cambia scheda", "Impossibile salvare le impostazioni. Riprova."],
     de: ["Sitzung", "Audio", "Bildschirm", "Leistung", "Grafik", "Controller", "System", "Einstellungen", "Panel anpassen", "Tabs anzeigen", "Nach oben", "Nach unten", "Standard wiederherstellen", "Zurück", "Das Ausblenden eines Tabs ändert keine Einstellungen und deaktiviert keine Funktionen.", "Ausklappen", "Einklappen", "Tab wechseln", "Einstellungen konnten nicht gespeichert werden. Erneut versuchen."],
@@ -10291,7 +10291,7 @@ const copy$k = {
 function controlLocale(locale) {
     const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", japanese: "ja", koreana: "ko", schinese: "zh", tchinese: "zh", hindi: "hi" };
     const key = aliases[locale] ?? locale.split(/[-_]/)[0];
-    const row = copy$k[key] ?? copy$k.en;
+    const row = copy$j[key] ?? copy$j.en;
     const tabs = tabCopy[key] ?? tabCopy.en;
     const video = { en: "Video", it: "Video", de: "Video", es: "Vídeo", fr: "Vidéo", pt: "Vídeo", ru: "Видео", uk: "Відео", ja: "映像", ko: "비디오", zh: "视频", hi: "वीडियो" };
     return { home: row[0], audio: video[key] ?? video.en, display: row[2], performance: row[1], graphics: row[3], controller: row[5], tools: row[6], store: 'Plugin Store', decky: 'Decky', settings: row[7], customize: tabs[1], show: tabs[4], up: tabs[2], down: tabs[3], reset: row[12], back: row[13], hint: row[14], expand: row[15], collapse: row[16], switchTab: row[17], saveError: row[18], device: tabs[5], unavailable: tabs[6], loading: tabs[7], retry: tabs[8] };
@@ -12610,7 +12610,7 @@ function bounded$1(operation) {
         operation.then(value => { window.clearTimeout(timer); resolve(value); }, error => { window.clearTimeout(timer); reject(error); });
     });
 }
-const copy$j = {
+const copy$i = {
     en: ["Check shader support", "Graphics requirements met", "Requirements unmet", "Needs verification", "Listed by Intel · cache unverified", "Graphics adapter unavailable"],
     it: ["Verifica supporto shader", "Requisiti grafici soddisfatti", "Fuori requisiti", "Da verificare", "Nel catalogo Intel · cache da verificare", "Scheda grafica da rilevare"],
     de: ["Shader-Unterstützung prüfen", "Grafikanforderungen erfüllt", "Nicht unterstützt", "Nicht geprüft", "Bei Intel gelistet · Cache nicht geprüft", "Keine Grafikkarte erkannt"],
@@ -12649,7 +12649,7 @@ function ShaderCompatibility({ appId, locale, renderSection }) {
         return () => { mounted.current = false; ++epoch.current; window.removeEventListener("focus", onFocus); };
     }, [appId]);
     const text = shaderCacheCopy(locale);
-    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$j[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$j.en;
+    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$i[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$i.en;
     const labels = { eligible, unsupported, unverified: unknown };
     const current = (generation) => mounted.current && epoch.current === generation;
     function accept(next, generation) {
@@ -14148,7 +14148,7 @@ function createSteamDownloadPower(read, send) {
     };
 }
 
-const copy$i = {
+const copy$h = {
     en: ["Finish Steam download", "Stop keeping awake", "On AC power, Windows can turn off the display while Steam finishes the current download.", "PC stays awake for this download.", "Could not start download power mode."],
     it: ["Completa il download Steam", "Termina modalità download", "Con l’alimentazione collegata, Windows può spegnere lo schermo mentre Steam completa il download.", "Il PC resta sveglio per questo download.", "Impossibile avviare la modalità download."],
     de: ["Steam-Download abschließen", "Wachhalten beenden", "Am Netz kann Windows den Bildschirm ausschalten, während Steam den Download beendet.", "Der PC bleibt für diesen Download wach.", "Downloadmodus konnte nicht gestartet werden."],
@@ -14216,7 +14216,7 @@ function SteamDownloadPower({ locale }) {
     }, []);
     if (!state.available && !state.active)
         return null;
-    const [start, stop, detail, active, failed] = copy$i[locale.split(/[-_]/)[0]] ?? copy$i.en;
+    const [start, stop, detail, active, failed] = copy$h[locale.split(/[-_]/)[0]] ?? copy$h.en;
     return SP_JSX.jsxs("div", { className: "qsCardBody", "aria-busy": state.busy, children: [SP_JSX.jsx(CompatUI.DialogButton, { disabled: state.busy, onClick: () => void (state.active ? downloadPower.stop() : downloadPower.start()), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: state.active ? stop : start }) }), SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: state.failed ? failed : state.active ? active : detail })] });
 }
 
@@ -24010,7 +24010,7 @@ const en$b = {
     talk: "Talk to Jarvis", mods: "{count} mods have updates in Forge", modsOne: "1 mod has an update in Forge",
     updates: "News and updates for your games", empty: "No games in this collection yet", vr: "VR", retro: "Retro",
 };
-const copy$h = {
+const copy$g = {
     en: en$b,
     it: { brief: "Oggi", consoles: "Console", favorites: "Preferiti", favoritesEmpty: "Aggiungi una stella a un gioco per vederlo qui", morning: "Buongiorno", afternoon: "Buon pomeriggio", evening: "Buonasera", night: "Ancora sveglio",
         lastPlayed: "L'ultima volta giocavi a {game}.", nothingYet: "Ancora niente in corso. Scegli un gioco e ne terrò traccia.", talk: "Parla con Jarvis",
@@ -24049,7 +24049,7 @@ const copy$h = {
 function coreHomeCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const key = language === "ua" ? "uk" : language;
-    return { ...extra$1.en, ...extra3315$1.en, ...(copy$h[key] ? extra$1[key] ?? {} : {}), ...(copy$h[key] ? extra3315$1[key] ?? {} : {}), ...(copy$h[key] ?? en$b) };
+    return { ...extra$1.en, ...extra3315$1.en, ...(copy$g[key] ? extra$1[key] ?? {} : {}), ...(copy$g[key] ? extra3315$1[key] ?? {} : {}), ...(copy$g[key] ?? en$b) };
 }
 
 // Eternal Core 3.3.11: Steam's own game context menu for Core's tiles (Home's row, Favorites, the Achievements rows,
@@ -26708,7 +26708,7 @@ const en$a = {
     logAssemble: "Assemble opens the game's thread on the club's Discord with /completed ready. Choose the options there and send it yourself.", logButton: "Log completion", logOpening: "Opening Assemble…",
     logOpened: "Opened in Assemble: choose the options and send it there.", logFailed: "Assemble could not open the thread.",
 };
-const copy$g = {
+const copy$f = {
     en: en$a,
     it: { ...en$a, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
         notInLibrary: "Non è nella tua libreria", play: "Gioca", details: "Pagina del gioco", standing: "La tua posizione", beaten: "giochi completati", streak: "serie", rank: "posizione",
@@ -26844,18 +26844,18 @@ const copy$g = {
 };
 function clubLanguage(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return language === "ua" ? "uk" : language in copy$g ? language : "en";
+    return language === "ua" ? "uk" : language in copy$f ? language : "en";
 }
 function clubCopy(locale) {
     const language = clubLanguage(locale);
-    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$g[language] };
+    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$f[language] };
 }
 function fill$6(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 }
 function daysLeftText(locale, days) {
     const language = clubLanguage(locale);
-    const forms = copy$g[language].daysLeft;
+    const forms = copy$f[language].daysLeft;
     let category = "other";
     try {
         category = new Intl.PluralRules(language).select(days);
@@ -57112,7 +57112,7 @@ function normalizeControlPreferences(value) {
 // Testi della sezione "Barra superiore" nelle impostazioni del plugin.
 // Ordine: titolo, data accanto all'ora, descrizione, sposta a sinistra,
 // descrizione, formato della data, automatico.
-const copy$f = {
+const copy$e = {
     en: ["Top bar", "Date next to the time", "Shows the date in Steam's top bar, before the weather and the current track.", "Move time and date to the left", "Moves the clock group, together with weather and music when shown.", "Date format", "Automatic"],
     it: ["Barra superiore", "Data accanto all'ora", "Mostra la data nella barra superiore di Steam, prima di meteo e brano corrente.", "Sposta ora e data a sinistra", "Sposta il gruppo dell’orologio, insieme a meteo e musica se presenti.", "Formato della data", "Automatico"],
     de: ["Obere Leiste", "Datum neben der Uhrzeit", "Zeigt das Datum in der oberen Leiste von Steam, vor Wetter und aktuellem Titel.", "Uhrzeit und Datum nach links", "Verschiebt die Uhrgruppe, zusammen mit Wetter und Musik, falls vorhanden.", "Datumsformat", "Automatisch"],
@@ -57131,10 +57131,10 @@ const tags = { en: "en-US", it: "it-IT", de: "de-DE", es: "es-ES", fr: "fr-FR", 
 function key(locale) {
     const lower = String(locale || "").toLowerCase();
     const k = aliases[lower] ?? lower.split(/[-_]/)[0];
-    return copy$f[k] ? k : "en";
+    return copy$e[k] ? k : "en";
 }
 function topbarDateCopy(locale) {
-    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$f[key(locale)];
+    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$e[key(locale)];
     return { title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic };
 }
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
@@ -57181,7 +57181,7 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
         // 3.3.15 (top bar variant A): automatic is the short weekday, a middle dot, the short month and day ("Mon · Nov 30"),
         // as main.py's date script writes it.
         if (data === "auto")
-            label = `${copy$f[k][6]} (${autoLabel(tag, sample)})`;
+            label = `${copy$e[k][6]} (${autoLabel(tag, sample)})`;
         return { data, label };
     });
 }
@@ -57217,6 +57217,19 @@ function currentPlayhubTabId() {
     }
     catch { /* Unknown owner falls back to Playhub's own identifier. */ }
     return PLAYHUB_TAB_ID;
+}
+// Eternal Core (UI Tour): Core's tab id under Core's name, and Jarvis's (through the Shortcuts bridge it carries the id
+// Shortcuts gave it; undefined when Core owns it, under JARVIS_TAB_ID).
+const currentCoreQamTabId = () => currentPlayhubTabId();
+function currentJarvisTabId() {
+    try {
+        const hook = host$1.DeckyPluginLoader?.tabsHook ?? host$1.__TABS_HOOK_INSTANCE;
+        const registered = hook?.tabs?.find((tab) => tab?.__shortcutsPlugin === "Jarvis");
+        if (registered && Number.isSafeInteger(Number(registered.id)))
+            return Number(registered.id);
+    }
+    catch { /* Core's own id. */ }
+    return undefined;
 }
 const tabKey = (tab) => String(tab?.key ?? tab?.id);
 function filterNativeDeckyTabs(tabs) {
@@ -57620,7 +57633,7 @@ function initDeckyHost(readPreferences) {
     return stop;
 }
 
-const copy$e = {
+const copy$d = {
     en: ["Discover the new Core experience", "Open Quick Access to discover Core.", "Everything is here: your Core, in Quick Access.", "Decky is available here. You can restore its Quick Access tab in Core settings.", "Decky integration is optional. You can enable it in Core settings and restore its Quick Access tab at any time.", "Continue", "Pause guide", "Finish"],
     it: ["Scopri la nuova esperienza Core", "Apri l'accesso rapido per scoprire Core.", "Trovi tutto qui: il tuo Core, nell'accesso rapido.", "Decky è accessibile qui. Puoi ripristinare la sua scheda nell'accesso rapido dalle impostazioni di Core.", "L'integrazione di Decky è facoltativa. Puoi attivarla nelle impostazioni di Core e ripristinare la sua scheda nell'accesso rapido in qualsiasi momento.", "Continua", "Sospendi la guida", "Concludi"],
     es: ["Descubre la nueva experiencia Core", "Abre el acceso rápido para descubrir Core.", "Todo está aquí: tu Core, en el acceso rápido.", "Decky está disponible aquí. Puedes restaurar su pestaña de acceso rápido en los ajustes de Core.", "La integración de Decky es opcional. Puedes activarla en los ajustes de Core y restaurar su pestaña de acceso rápido cuando quieras.", "Continuar", "Pausar la guía", "Finalizar"],
@@ -57635,7 +57648,7 @@ const copy$e = {
     ru: ["Откройте новый Core", "Откройте быстрый доступ, чтобы познакомиться с Core.", "Всё здесь: ваш Core в быстром доступе.", "Decky доступен здесь. Его вкладку быстрого доступа можно восстановить в настройках Core.", "Интеграция Decky необязательна. Её можно включить в настройках Core и в любой момент восстановить вкладку быстрого доступа.", "Продолжить", "Приостановить руководство", "Завершить"],
 };
 function getOnboardingCopy(locale) {
-    const [, open, , decky, , next, pause, finish] = copy$e[normalizeStoreLocale(locale)];
+    const [, open, , decky, , next, pause, finish] = copy$d[normalizeStoreLocale(locale)];
     nativeDeckyCopy[normalizeStoreLocale(locale)];
     const [title] = welcome[normalizeStoreLocale(locale)];
     const text = presentation[normalizeStoreLocale(locale)];
@@ -60224,7 +60237,7 @@ const en$8 = {
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
     screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus Core's and Decky's logs in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
 };
-const copy$d = {
+const copy$c = {
     en: en$8,
     it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e di Decky. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
     es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y Decky. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
@@ -60240,7 +60253,7 @@ const copy$d = {
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$d[language === "ua" ? "uk" : language] ?? en$8;
+    return copy$c[language === "ua" ? "uk" : language] ?? en$8;
 }
 const packCopy = {
     en: { pack: "Re-import icon pack", packHint: "Reads colorgrade-icons-heroes-logos.zip from Downloads again for the Consoles tab.", packDone: "Imported: {count} consoles.", packMissing: "colorgrade-icons-heroes-logos.zip is not in Downloads.", packFailed: "The icon pack could not be imported." },
@@ -66923,11 +66936,12 @@ function steamUiDocuments(host, router, popups) {
 // BrowserView popups, re-discovered every POPUP_RESCAN_MS: Steam creates them lazily and can recreate them, and the
 // owner cache only notices a closed one, never a new one.
 const POPUP_RESCAN_MS = 3000;
-function popupDocuments(now = () => Date.now(), find = browserViewDocuments, invalidate = invalidateOnboardingBrowserViewOwners) {
+// `interval`: the UI Tour rescans every second (a toast's BrowserView lives only a few seconds).
+function popupDocuments(now = () => Date.now(), find = browserViewDocuments, invalidate = invalidateOnboardingBrowserViewOwners, interval = POPUP_RESCAN_MS) {
     const scanned = new WeakMap();
     return (main) => {
         const at = now(), last = scanned.get(main);
-        if (last === undefined || at - last >= POPUP_RESCAN_MS) {
+        if (last === undefined || at - last >= interval) {
             try {
                 invalidate(main);
             }
@@ -67136,7 +67150,7 @@ const en$7 = {
     reloaded: "UI Tour stopped: Steam's interface reloaded on {title}.", resume: "Resume tour (skips that page)",
     pages: { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search", searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast" },
 };
-const copy$c = {
+const copy$b = {
     en: en$7,
     it: { run: "Avvia UI Tour", runHint: "Core apre da solo ognuna delle sue pagine, salva di ciascuna uno screenshot e un'istantanea e le confronta con l'ultimo tour. Nulla viene avviato, installato o acquistato. B annulla.",
         running: "UI Tour", progress: "{done} salvate · {title}", cancelHint: "B Annulla", title: "UI Tour", unchanged: "Invariata", changed: "Cambiata", added: "Nuova", failed: "Non riuscita",
@@ -67207,7 +67221,7 @@ const copy$c = {
 };
 function coreUiTourCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$c[language === "ua" ? "uk" : language] ?? en$7;
+    return copy$b[language === "ua" ? "uk" : language] ?? en$7;
 }
 function fill$5(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
@@ -67273,11 +67287,12 @@ const FALLBACK_PAGES = {
 const QAM_TAB_NAMES = { 0: "notifications", 1: "remote-play-together", 2: "voice-chat", 3: "friends", 4: "settings", 5: "performance",
     6: "help", 7: "music", [DECKY_QAM_TAB]: "decky", [CORE_QAM_TAB]: "core", [JARVIS_QAM_TAB]: "jarvis" };
 const QAM_FALLBACK_TABS = [0, 3, 4, 5, 6, 7, DECKY_QAM_TAB, CORE_QAM_TAB, JARVIS_QAM_TAB];
+// A fallback entry may carry the tab's id (Home's tabs: Core knows them); the tour looks for it again at its step.
 function planTabs(prefix, live, fallback) {
     const taken = new Set();
     if (live.length)
         return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.title || tab.id, index), taken), title: tab.title || `${prefix} ${index + 1}`, index, id: tab.id }));
-    return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true }));
+    return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true, ...(tab.id !== undefined ? { id: String(tab.id) } : {}) }));
 }
 // Finds a tabbed page's model among the props of a tab row's React ancestors (nearest first): Steam's tabbed pages
 // carry `tabs` (each with an id and a title) and either `onShowTab` / `activeTab` or `setActiveTab` / `strActiveTab`.
@@ -67303,6 +67318,69 @@ function tabListFromProps(chain) {
             return tabs;
     }
     return [];
+}
+// React keeps two fibers per element (the current one and its alternate) and swaps them on every commit, but a DOM
+// node's `__reactFiber$` key keeps pointing at the fiber that created it. Walking `.return` from there reads the props
+// of every other commit: after one tab switch the tab row's tabbed page still says the old tab is active, after the next
+// it is current again. That is why the 3.3.18 TV run failed every second Library tab (Installed, PlayStation, Sega,
+// Retro) on "page not reached". The current path is found from the top instead: the fiber root's `current` HostRoot,
+// then down through the children, at each level the child that is the node's ancestor or that ancestor's alternate.
+// Undefined when the fiber is not attached to a root (the caller then keeps the plain walk).
+function currentFiberPath(fiber, limit = 4000) {
+    const up = [];
+    try {
+        for (let node = fiber; node && up.length < limit; node = node.return)
+            up.push(node);
+        const top = up[up.length - 1];
+        let node = top?.stateNode?.current;
+        if (!node || (node !== top && node !== top.alternate))
+            return undefined;
+        const path = [node];
+        for (let i = up.length - 2; i >= 0; i--) {
+            const want = up[i], twin = up[i].alternate;
+            let child = node.child, found, count = 0;
+            while (child && count++ < 5000) {
+                if (child === want || (twin && child === twin)) {
+                    found = child;
+                    break;
+                }
+                child = child.sibling;
+            }
+            if (!found)
+                return undefined;
+            node = found;
+            path.push(node);
+        }
+        return path.reverse();
+    }
+    catch {
+        return undefined;
+    }
+}
+// The props of an element's React fiber and its ancestors (nearest first), from the current tree (currentFiberPath),
+// else from the plain walk up.
+function fiberPropsChain(element, limit = 40) {
+    const out = [];
+    try {
+        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
+        const fiber = key ? element[key] : undefined;
+        const path = currentFiberPath(fiber);
+        if (path) {
+            for (const node of path) {
+                if (out.length >= limit)
+                    break;
+                if (node.memoizedProps && typeof node.memoizedProps === "object")
+                    out.push(node.memoizedProps);
+            }
+            return out;
+        }
+        let node = fiber;
+        for (let depth = 0; node && depth < limit; depth++, node = node.return)
+            if (node.memoizedProps && typeof node.memoizedProps === "object")
+                out.push(node.memoizedProps);
+    }
+    catch { /* Not React's. */ }
+    return out;
 }
 function tabModelFromProps(chain) {
     for (const props of chain.slice(0, 60)) {
@@ -67462,9 +67540,13 @@ const SETTLE_SLOW = { timeoutMs: 15000, quietMs: 900, minMs: 1200, pollMs: 200 }
 // The store's page lives in another process: its images and animations are out of reach, so a longer minimum stands in.
 const SETTLE_STORE = { timeoutMs: 20000, quietMs: 1500, minMs: 5000, pollMs: 250 };
 const SETTLE_MENU = { timeoutMs: 6000, quietMs: 500, minMs: 500, pollMs: 100 };
+// A toast is on screen for a few seconds only: captured as soon as it has held still briefly.
+const SETTLE_TOAST = { timeoutMs: 6000, quietMs: 300, minMs: 300, pollMs: 100 };
+const HOME_TABS_WAIT_MS = 4000;
 // A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
 // finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
-// names what was still missing.
+// names what was still missing; `imagesOnly` says the page had arrived and held still and images still loading were
+// the one thing missing (3.3.18 TV: artwork that never finishes loading is a note on an arrived page, not a failure).
 function createSettle(options, startedAt) {
     let stableSince, lastNodes = -1, last;
     return {
@@ -67482,7 +67564,8 @@ function createSettle(options, startedAt) {
             if (sample.reached && sample.pendingImages <= 0 && sample.animations <= 0 && quiet && waited >= options.minMs)
                 return { state: "settled", waitedMs: waited };
             if (waited >= options.timeoutMs)
-                return { state: "timeout", waitedMs: waited, reason: settleReason(last) };
+                return { state: "timeout", waitedMs: waited, reason: settleReason(last),
+                    imagesOnly: sample.reached && sample.pendingImages > 0 && sample.animations <= 0 && quiet };
             return { state: "wait" };
         },
     };
@@ -67513,39 +67596,80 @@ async function waitForSettle(sample, options, clock, cancelled = () => false) {
         if (verdict.state === "settled")
             return { ok: true, waitedMs: verdict.waitedMs };
         if (verdict.state === "timeout")
-            return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs };
+            return { ok: false, reason: verdict.reason, waitedMs: verdict.waitedMs, imagesOnly: verdict.imagesOnly };
         await clock.wait(options.pollMs);
     }
 }
-// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test).
-function domSample(docs, reached) {
-    let pendingImages = 0, animations = 0, nodes = 0;
-    for (const doc of docs.slice(0, 48)) {
+// Whether an image still loading counts: it has a box and that box is inside its window's viewport. 3.3.18 TV: Home's
+// lazy artwork below the fold (`loading="lazy"`, never started until scrolled to) stayed `complete === false` for good,
+// so every menu and Quick Access tab opened over Home timed out on "3 image(s) still loading".
+function imageInView(image) {
+    let r;
+    try {
+        r = image.getBoundingClientRect();
+    }
+    catch {
+        return true;
+    }
+    if (!r || !(r.width > 0 && r.height > 0))
+        return false;
+    let width = NaN, height = NaN;
+    try {
+        const view = image.ownerDocument?.defaultView;
+        width = Number(view?.innerWidth);
+        height = Number(view?.innerHeight);
+    }
+    catch { /* Unknown window. */ }
+    // A window of unknown size: the box alone decides (as before).
+    if (!(width > 0 && height > 0))
+        return true;
+    const top = Number(r.top ?? 0), left = Number(r.left ?? 0);
+    const bottom = Number(r.bottom ?? top + r.height), right = Number(r.right ?? left + r.width);
+    return bottom > 0 && right > 0 && top < height && left < width;
+}
+function contains$1(roots, node) {
+    for (const root of roots) {
         try {
-            nodes += Number(doc.getElementsByTagName?.("*")?.length ?? 0);
+            if (root === node || root.contains?.(node))
+                return true;
+        }
+        catch { /* Gone. */ }
+    }
+    return false;
+}
+// What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test). With
+// `roots` (the open menu, Quick Access panel or toast, found by the step's `surface`) only what is inside them counts:
+// elements, images and animations of the page behind a menu say nothing about the menu.
+function domSample(docs, reached, roots = []) {
+    let pendingImages = 0, animations = 0, nodes = 0;
+    const scoped = Array.isArray(roots) && roots.length > 0;
+    const areas = scoped ? roots.slice(0, 16) : docs.slice(0, 48);
+    const animationDocs = [];
+    for (const area of areas) {
+        try {
+            nodes += Number(area.getElementsByTagName?.("*")?.length ?? 0);
         }
         catch { /* Closed. */ }
         try {
-            const images = Array.from(doc.images ?? doc.getElementsByTagName?.("img") ?? []).slice(0, 2000);
-            for (const image of images) {
-                if (image.complete !== false)
-                    continue;
-                let shown = true;
-                try {
-                    const r = image.getBoundingClientRect();
-                    shown = r.width > 0 && r.height > 0;
-                }
-                catch {
-                    shown = true;
-                }
-                if (shown)
+            const images = Array.from((scoped ? undefined : area.images) ?? area.getElementsByTagName?.("img") ?? []).slice(0, 2000);
+            for (const image of images)
+                if (image.complete === false && imageInView(image))
                     pendingImages++;
-            }
         }
         catch { /* No images. */ }
         try {
+            const doc = scoped ? (area.ownerDocument ?? area) : area;
+            if (!scoped || !animationDocs.includes(doc))
+                animationDocs.push(doc);
+        }
+        catch { /* Gone. */ }
+    }
+    for (const doc of animationDocs) {
+        try {
             for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400)) {
                 if (animation.playState !== "running")
+                    continue;
+                if (scoped && !contains$1(roots, animation.effect?.target))
                     continue;
                 let end = Infinity;
                 try {
@@ -67610,7 +67734,7 @@ async function runTour(deps) {
             return false;
         }
     };
-    const record = async (wanted, title, failure, capture) => {
+    const record = async (wanted, title, failure, capture, warning = null) => {
         const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
         index = stepNo;
@@ -67625,7 +67749,7 @@ async function runTour(deps) {
                     failure = failure ?? `snapshot: ${String(error?.message ?? error).slice(0, 80)}`;
                 }
             }
-            const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure).catch(() => undefined);
+            const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
             if (!answer?.ok)
                 log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
         }
@@ -67663,22 +67787,47 @@ async function runTour(deps) {
             await record(step.key, step.title, entered.reason, false);
             return;
         }
-        const settled = await waitForSettle(() => domSample(deps.dom.docs(), reached(step.expect)), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
+        const settled = await waitForSettle(stepSample(step), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
         if (settled.cancelled) {
             safe(() => step.after?.(), undefined);
             return;
         }
         // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
-        // capture kept (the files say what was on screen).
+        // capture kept (the files say what was on screen). One exception: a page that arrived and held still, with images
+        // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
         const arrived = reached(step.expect);
-        await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived);
+        const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
+        if (!settled.ok && arrived && settled.imagesOnly) {
+            notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
+            await record(step.key, step.title, null, true, notes.join("; "));
+        }
+        else
+            await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
         safe(() => step.after?.(), undefined);
+    };
+    // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
+    const retried = new WeakSet();
+    const stepSample = (step) => {
+        const started = deps.now();
+        return () => {
+            const now = reached(step.expect);
+            if (!now && step.retryMs !== undefined && !retried.has(step) && deps.now() - started >= step.retryMs) {
+                retried.add(step);
+                log(`${typeof step.key === "string" ? step.key : "step"}: not reached after ${step.retryMs} ms, entering again`);
+                try {
+                    step.enter();
+                }
+                catch { /* The settle decides. */ }
+            }
+            const roots = step.surface ? safe(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
+            return domSample(deps.dom.docs(), now, roots);
+        };
     };
     const missing = async (key, title, why) => { if (!deps.cancelled() && await begin(key, title))
         await record(key, title, why, false); };
     // A way between pages (back to Home after the store, Quick Access opened before its rail is read): waited for like
     // a page, never recorded.
-    const move = async (enter, expect, settle = SETTLE_MENU) => {
+    const move = async (enter, expect, settle = SETTLE_MENU, surface) => {
         if (deps.cancelled())
             return;
         try {
@@ -67687,28 +67836,46 @@ async function runTour(deps) {
         catch {
             return;
         }
-        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect)), settle, deps, deps.cancelled);
+        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
     };
     const navigate = (route) => () => { deps.steam.navigate(route); return { ok: true }; };
+    // Polls `test` until it holds or `ms` passed (or the tour is cancelled).
+    const until = async (test, ms) => {
+        const started = deps.now();
+        while (!deps.cancelled() && !safe(test, false) && deps.now() - started < ms)
+            await deps.wait(150);
+    };
     const tabSteps = async (scope, prefix, fallback, expectBase, settle) => {
         const plan = planTabs(prefix, safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
         for (const tab of plan) {
             if (deps.cancelled())
                 return;
-            if (tab.missing || tab.id === undefined) {
+            // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
+            // TAB_RETRY_MS, before it is Failed.
+            const lookUp = () => (safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
+                .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, live.title || live.id, index) === tab.key);
+            if (tab.missing)
+                await until(() => !!lookUp(), TAB_RETRY_MS);
+            const found = tab.missing ? lookUp() : undefined;
+            const id = found ? found.id : tab.missing ? undefined : tab.id;
+            if (id === undefined) {
                 await missing(tab.key, tab.title, "tab not found on screen");
                 continue;
             }
-            const id = tab.id;
-            // The model is read again at the moment of the switch (Steam hands its tabbed page new props on each render).
-            await runStep({ key: tab.key, title: tab.title, settle, enter: () => switchTab(deps.dom.tabModel(scope), id),
+            // The model is read again at the moment of the switch and at every check (Steam hands its tabbed page new props on
+            // each render); a switch Steam dropped is made once more after TAB_RETRY_MS.
+            await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, enter: () => switchTab(deps.dom.tabModel(scope), id),
                 expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id } });
         }
     };
     try {
         // Home: each tab of screen two, then Consoles.
         await runStep({ key: "home", title: t.home, enter: () => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/ } });
-        const homeFallback = (safe(() => deps.steam.homeTabs?.(), undefined) ?? []).map(tab => ({ key: prefixed("home", tab.key || tab.title, 0), title: tab.title }));
+        // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
+        // tour read none, planned the fallback list and failed Club ("tab not found on screen") without visiting Favorites or
+        // Achievements. The model is waited for (bounded) before the tabs are planned.
+        await until(() => (safe(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
+        const homeFallback = (safe(() => deps.steam.homeTabs?.(), undefined) ?? []).map(tab => ({ key: prefixed("home", tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
         await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/ });
         if (deps.steam.setHomePage) {
             await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage("consoles"); }, expect: { route: /^\/library\/home/, homePage: "consoles" },
@@ -67767,11 +67934,11 @@ async function runTour(deps) {
             await missing("store-front", t.store, "store navigation unavailable");
         // The Steam menu and the power menu.
         if (deps.steam.openSteamMenu)
-            await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, enter: () => { deps.steam.openSteamMenu(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
+            await runStep({ key: "steam-menu", title: t.steamMenu, settle: SETTLE_MENU, surface: "menu", enter: () => { deps.steam.openSteamMenu(); }, expect: { sideMenu: 1 }, after: () => deps.steam.closeMenus() });
         else
             await missing("steam-menu", t.steamMenu, "unavailable");
         if (deps.steam.openPowerMenu)
-            await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu(); }, expect: { visible: ["context"] },
+            await runStep({ key: "power-menu", title: t.powerMenu, settle: SETTLE_MENU, surface: "context", enter: () => { deps.steam.closeMenus(); deps.steam.openPowerMenu(); }, expect: { visible: ["context"] },
                 after: () => { deps.steam.escape(); deps.steam.closeMenus(); } });
         else
             await missing("power-menu", t.powerMenu, "unavailable");
@@ -67784,7 +67951,7 @@ async function runTour(deps) {
         await qamSteps(deps, runStep, missing, move, t);
         // A toast: Core's own test toast (harmless; nothing in it can be pressed).
         if (deps.steam.toast) {
-            await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_MENU, enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); }, expect: { visible: ["toast"] } });
+            await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); }, expect: { visible: ["toast"] } });
         }
     }
     catch (error) {
@@ -67814,6 +67981,11 @@ async function qamSteps(deps, runStep, missing, move, t) {
         return;
     }
     const lookTitle = `${t.quickAccess}: Core › ${t.look}`;
+    // Core's and Jarvis's tab ids as they are now (the Shortcuts bridge gives them its own), named like Core's own.
+    const own = safe(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
+    const coreId = Number.isSafeInteger(own.core) ? own.core : CORE_QAM_TAB;
+    const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis : JARVIS_QAM_TAB;
+    const names = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
     const lookOpenAfter = async () => {
         // Core's tab: Look expanded through Core's own section state (closed again if the tour opened it).
         const look = safe(() => deps.dom.look(), undefined);
@@ -67822,10 +67994,10 @@ async function qamSteps(deps, runStep, missing, move, t) {
             return;
         }
         const wasOpen = safe(() => look.open(), false);
-        await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU,
+        await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU, surface: "qam",
             enter: () => { if (!wasOpen)
                 look.set(true); },
-            expect: { qamTab: CORE_QAM_TAB, selected: () => safe(() => look.open(), false) === true },
+            expect: { qamTab: coreId, selected: () => safe(() => look.open(), false) === true },
             after: () => { if (!wasOpen)
                 look.set(false); } });
     };
@@ -67838,13 +68010,13 @@ async function qamSteps(deps, runStep, missing, move, t) {
             if (deps.cancelled())
                 return;
             const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
-            await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openDeckyPlugin(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
+            await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
                 after: () => deps.steam.closeDeckyPlugin?.() });
         }
     };
     // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
     // (a rail tab is often an icon without a label), else by its label.
-    await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 });
+    await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
     const rail = safe(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
     if (rail.length) {
         for (let i = 0; i < rail.length && i < 24; i++) {
@@ -67854,22 +68026,23 @@ async function qamSteps(deps, runStep, missing, move, t) {
             const id = Number(tab.id);
             if (!Number.isFinite(id))
                 continue;
-            const known = QAM_TAB_NAMES[id];
-            await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU,
+            const known = names[id];
+            await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU, surface: "qam",
                 enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
-            if (id === CORE_QAM_TAB)
+            if (id === coreId)
                 await lookOpenAfter();
             if (id === DECKY_QAM_TAB)
                 await decky();
         }
     }
     else {
-        for (const id of QAM_FALLBACK_TABS) {
+        for (const fixed of QAM_FALLBACK_TABS) {
             if (deps.cancelled())
                 return;
-            const name = QAM_TAB_NAMES[id] ?? `tab-${id}`;
-            await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
-            if (id === CORE_QAM_TAB)
+            const id = fixed === CORE_QAM_TAB ? coreId : fixed === JARVIS_QAM_TAB ? jarvisId : fixed;
+            const name = names[id] ?? `tab-${id}`;
+            await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam(id); }, expect: { sideMenu: 2, qamTab: id } });
+            if (id === coreId)
                 await lookOpenAfter();
             if (id === DECKY_QAM_TAB)
                 await decky();
@@ -67877,12 +68050,20 @@ async function qamSteps(deps, runStep, missing, move, t) {
     }
     safe(() => deps.steam.closeMenus(), undefined);
 }
+// A tab switch not seen by the tab model after this long is made once more.
+const TAB_RETRY_MS = 2000;
 // Switches a tab row through its own model (what Steam's tab row calls when a tab is chosen). Never touches an element.
+// A tab already active is left as it is (no second call into Steam's setter).
 function switchTab(model, id) {
     if (!model)
         return { ok: false, reason: "tab row not found" };
     if (!model.tabs.some(tab => tab.id === id))
         return { ok: false, reason: "tab no longer there" };
+    try {
+        if (String(model.active()) === id)
+            return { ok: true };
+    }
+    catch { /* Switch below. */ }
     try {
         model.show(id);
         return { ok: true };
@@ -67957,11 +68138,23 @@ async function resumeUiTour(locale) {
 // ---- Steam ----
 const steamWindow = () => window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance ?? CompatUI.Router?.WindowStore?.GamepadUIMainWindowInstance;
 const menuStore = () => steamWindow()?.MenuStore;
+// Big Picture's own documents: what a page step samples.
 const docs = () => { try {
     return steamUiDocuments(window, CompatUI.Router);
 }
 catch {
     return [window.document];
+} };
+// Those plus Steam's BrowserView documents (Quick Access, the Steam menu, toasts and context menus each live in one),
+// rescanned every second: where the tour looks for a surface, Quick Access's rail, a toast and Home's tab row. 3.3.18 TV:
+// without them the rail was never read (the fixed tab list ran instead) and the toast was never seen ("page not
+// reached").
+const tourPopups = popupDocuments(undefined, undefined, undefined, 1000);
+const lookupDocs = () => { try {
+    return steamUiDocuments(window, CompatUI.Router, tourPopups);
+}
+catch {
+    return docs();
 } };
 const deckyState = () => window.DeckyPluginLoader?.deckyState;
 // The class maps Core UI resolved on this client (coreUi.ts publishes them for cooperating plugins).
@@ -67989,7 +68182,7 @@ function visibleElement(element) {
     }
 }
 function first(list, within) {
-    for (const doc of within ?? docs())
+    for (const doc of within ?? lookupDocs())
         for (const selector of list) {
             try {
                 const found = Array.from(doc.querySelectorAll(selector)).find(visibleElement);
@@ -68000,27 +68193,31 @@ function first(list, within) {
         }
     return undefined;
 }
-// The props of an element's React fiber and its ancestors (nearest first): where Steam's tabbed page keeps its tabs.
-function fiberChain(element, limit = 40) {
-    const out = [];
-    try {
-        const key = Object.keys(element ?? {}).find(name => name.startsWith("__reactFiber$"));
-        let fiber = key ? element[key] : undefined;
-        for (let depth = 0; fiber && depth < limit; depth++, fiber = fiber.return)
-            if (fiber.memoizedProps && typeof fiber.memoizedProps === "object")
-                out.push(fiber.memoizedProps);
-    }
-    catch { /* Not React's. */ }
-    return out;
-}
+// The props of an element's React fiber and its ancestors (nearest first), from React's current tree: where Steam's
+// tabbed page keeps its tabs (fiberPropsChain; the plain walk read every other commit's props, 3.3.18 TV).
+const fiberChain = (element, limit = 40) => fiberPropsChain(element, limit);
 // A tab row's model, never its elements: Home's from Core Home (Steam's setActiveTab); the Library's and a game page's
 // from their tabbed page's props (onShowTab); Quick Access's tab ids from its rail, opened through Steam's MenuStore.
 function tabModel(scope) {
     if (scope === "home") {
         const model = homeTabModel();
-        if (!model)
-            return undefined;
-        return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
+        if (model)
+            return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
+        // Not recorded (yet): Steam's tabbed page itself, above the content of Home's active tab (Core Home marks it with
+        // data-core-home-tab; display: contents, so it has no box of its own), read from React's current tree.
+        for (const doc of docs()) {
+            let content;
+            try {
+                content = doc.querySelector("[data-core-home-tab]");
+            }
+            catch {
+                content = undefined;
+            }
+            const found = content ? tabModelFromProps(fiberChain(content, 60)) : undefined;
+            if (found)
+                return found;
+        }
+        return undefined;
     }
     if (scope === "qam") {
         const rail = first(selectors("qamRail"));
@@ -68046,6 +68243,22 @@ function tabModel(scope) {
             break;
     }
     return row ? tabModelFromProps(fiberChain(row)) : undefined;
+}
+// The open surface a menu step settles on: every visible root of it, in whichever window holds it.
+const SURFACE_TARGETS = { menu: "menu", context: "context", qam: "qamMenu", toast: "toast" };
+function surface(kind) {
+    const out = [];
+    const list = selectors(SURFACE_TARGETS[kind]);
+    for (const doc of lookupDocs())
+        for (const selector of list) {
+            try {
+                for (const found of Array.from(doc.querySelectorAll(selector)).slice(0, 8))
+                    if (visibleElement(found) && !out.some(root => root.contains?.(found)))
+                        out.push(found);
+            }
+            catch { /* Next. */ }
+        }
+    return out.slice(0, 8);
 }
 function searchInput() {
     return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
@@ -68073,17 +68286,39 @@ function lastPlayed(type) {
     }
     return best?.appid;
 }
+// Home's tabs as Core Home composes them: Favorites and Achievements (always there), then the registered ones (Club).
 function homeTabList(locale) {
+    const out = [];
     try {
-        return availableHomeTabs().map(tab => {
+        const text = coreHomeCopy(locale);
+        out.push({ key: "favorites", title: text.favorites, id: FAVORITES_ID }, { key: "achievements", title: text.achievements, id: ACHIEVEMENTS_ID });
+    }
+    catch { /* The registered ones. */ }
+    try {
+        for (const tab of availableHomeTabs()) {
             const title = typeof tab.label === "function" ? tab.label(locale) : String(tab.label ?? tab.id);
             const key = tab.id === FAVORITES_ID ? "favorites" : tab.id === ACHIEVEMENTS_ID ? "achievements" : String(tab.id).replace(/^Core/, "");
-            return { key, title };
-        });
+            if (!out.some(item => item.id === tab.id))
+                out.push({ key, title, id: String(tab.id) });
+        }
     }
-    catch {
-        return [];
-    }
+    catch { /* What there is. */ }
+    return out;
+}
+// Core's and Jarvis's Quick Access tab ids: through the Shortcuts bridge each carries the id Shortcuts gave it
+// (`__shortcutsPlugin` in Decky's tabs hook), else Core's own.
+function ownQamTabs() {
+    return { core: (() => { try {
+            return currentCoreQamTabId();
+        }
+        catch {
+            return undefined;
+        } })(), jarvis: (() => { try {
+            return currentJarvisTabId();
+        }
+        catch {
+            return undefined;
+        } })() };
 }
 // Escape only in the window that holds a context menu (the power menu): Escape on Big Picture's page itself would be a
 // Back.
@@ -68176,7 +68411,7 @@ function installCancel(onCancel) {
         removers.push(() => { doc.removeEventListener("vgp_onbuttondown", down, true); doc.removeEventListener("vgp_onbuttonup", up, true); doc.removeEventListener("keydown", key, true); });
     };
     const seen = new Set();
-    const sweep = () => { for (const doc of docs())
+    const sweep = () => { for (const doc of lookupDocs())
         if (!seen.has(doc)) {
             seen.add(doc);
             try {
@@ -68249,6 +68484,7 @@ async function startUiTour(locale, resumeRun) {
             homePage: () => homePage(),
             setHomePage: page => setHomePage(page),
             homeTabs: () => homeTabList(locale),
+            ownQamTabs,
             deckyPlugins: () => {
                 const state = deckyState()?.publicState?.();
                 const hidden = new Set(Array.isArray(state?.hiddenPlugins) ? state.hiddenPlugins : []);
@@ -68268,7 +68504,7 @@ async function startUiTour(locale, resumeRun) {
             backend: {
                 start: () => resumed ? Promise.resolve(resumed) : call("ui_tour_start"),
                 step: (run, index, key, title) => call("ui_tour_step", run, index, key, title),
-                page: (run, index, key, title, route, snapshot, failure) => call("ui_tour_page", run, index, key, title, route, snapshot, failure),
+                page: (run, index, key, title, route, snapshot, failure, warning) => call("ui_tour_page", run, index, key, title, route, snapshot, failure, warning ?? null),
                 finish: (run, wasCancelled) => call("ui_tour_finish", run, wasCancelled),
             },
             steam,
@@ -68277,6 +68513,7 @@ async function startUiTour(locale, resumeRun) {
                 docs,
                 tabModel,
                 visible: targets => !!first(targets.flatMap(selectors)),
+                surface,
                 look: () => lookSection,
                 searchInput,
             },
@@ -68335,6 +68572,7 @@ const resultsCss = `
 .core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{background:${CORE.gunmetalRaised};color:${CORE.white};box-shadow:inset 3px 0 0 ${CORE.crimson};outline:none}
 .core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.6px}
 .core-tour .core-tour-row .core-tour-why{font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-note{font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .core-tour .core-tour-row .core-tour-score{font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
 .core-tour .core-tour-actions{display:flex;gap:8px}
 .core-tour .core-tour-actions .DialogButton{min-width:160px!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
@@ -68357,7 +68595,7 @@ function TourResults({ summary, text, closeModal }) {
             setFolderLine(text.folderFailed);
     };
     const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$5(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
-    return (SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "80vw", maxWidth: "80vw", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
+    return (SP_JSX.jsxs(ModalRoot, { closeModal: closeModal, onCancel: closeModal, style: { width: "80vw", maxWidth: "80vw", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed"].map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$a, { className: "core-tour-list", "flow-children": "column", children: pages.map(page => (SP_JSX.jsxs(Focusable$a, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$a, { className: "core-tour-actions", "flow-children": "row", children: [summary.run ? SP_JSX.jsx(DialogButton$4, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$4, { onClick: () => closeModal?.(), children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
     if (!summary.ok || typeof showModal$2 !== "function" || !ModalRoot)
@@ -68417,12 +68655,11 @@ function pinScrollLeft(element, levels = 6) {
 // Self-contained (no imports): tests/coreToastPosition.test.mjs loads it alone.
 const TOAST_POSITIONS = ["bottom-right", "bottom-center", "bottom-left", "top-right", "top-center", "top-left"];
 const DEFAULT_TOAST_POSITION = "bottom-right";
+// 3.3.19: off for Mark III. On Vonn's TV (3.3.18) the toast window stayed in Steam's place: moving the toast window's
+// BrowserView did not move the toasts. The setting is hidden, the mover is not installed, and a saved position goes
+// back to Steam's own until this is debugged on a live client in Mark IV.
+const TOAST_POSITION_READY = false;
 const TOAST_POSITION_KEY = "core.ui.toastPosition";
-// Steam's own gap under the toast window (snapshot 125504: 758 - 648 - 80) and the fallbacks when the top bar or the
-// footer cannot be measured (Core's top bar is 40 px plus 16 at 1348 x 758; the footer's hints 41 px).
-const STEAM_BOTTOM_GAP = 30;
-const FALLBACK_INSETS = { top: 56, bottom: 41 };
-const EDGE_GAP = 8;
 const isToastPosition = (value) => TOAST_POSITIONS.includes(value);
 function createToastPositionSetting(storage) {
     const read = () => { try {
@@ -68464,145 +68701,6 @@ function defaultStorage() {
     }
 }
 const toastPositionSetting = createToastPositionSetting(defaultStorage());
-// Where the toast window goes, in Big Picture's CSS px. Top positions sit EDGE_GAP under the top bar, bottom ones
-// above the footer's hints (never closer to the bottom than Steam's own 30 px); left and right flush with the edge as
-// Steam does (the card has its own 20 px inside the window); top-center and bottom-center centred (bottom-center above
-// the footer's hints like the other bottom places). Always inside the window: when the
-// space between the bars is too small, the toast is clamped to the window itself.
-function toastBounds(position, view, size, insets = FALLBACK_INSETS) {
-    const W = Math.max(0, Number(view.width) || 0), H = Math.max(0, Number(view.height) || 0);
-    const w = Math.max(1, Math.min(Number(size.width) || 0, W || Number(size.width) || 1)), h = Math.max(1, Math.min(Number(size.height) || 0, H || Number(size.height) || 1));
-    const top = Math.max(0, Number(insets.top) || 0) + EDGE_GAP;
-    const bottom = Math.max(STEAM_BOTTOM_GAP, Math.max(0, Number(insets.bottom) || 0));
-    let x = position.endsWith("left") ? 0 : position.endsWith("center") ? Math.round((W - w) / 2) : W - w;
-    let y = position.startsWith("top") ? top : H - bottom - h;
-    const clamp = (value, max) => Math.round(Math.min(Math.max(0, value), Math.max(0, max)));
-    x = clamp(x, W - w);
-    y = clamp(y, H - h);
-    return { x, y, width: w, height: h };
-}
-const close = (a, b) => !!a && !!b && Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1 && Math.abs(a.width - b.width) <= 1 && Math.abs(a.height - b.height) <= 1;
-const TOAST_POSITION_POLL_MS = 250;
-// The toast window's owner: its view window's document is Steam's notificationtoasts popup.
-function toastOwner(owners) {
-    for (const owner of owners) {
-        try {
-            const view = owner?.GetViewWindow?.();
-            const title = String(view?.document?.title ?? view?.name ?? "");
-            if (view && !view.closed && /^notificationtoasts/i.test(title))
-                return owner;
-        }
-        catch { /* A replaced view. */ }
-    }
-    return undefined;
-}
-// One pass: answers what it did ("steam", "placed", "restored", "kept", "none").
-function applyToastPosition(deps, memory) {
-    const main = deps.main();
-    if (!main)
-        return "none";
-    const owner = toastOwner(deps.owners(main));
-    const view = owner?.GetBrowserView?.();
-    if (!view || typeof view.GetBounds !== "function" || typeof view.SetBounds !== "function")
-        return "none";
-    let now;
-    try {
-        const b = view.GetBounds();
-        if (b && [b.x, b.y, b.width, b.height].every(Number.isFinite) && b.width > 0 && b.height > 0)
-            now = { x: b.x, y: b.y, width: b.width, height: b.height };
-    }
-    catch {
-        now = undefined;
-    }
-    if (!now)
-        return "none";
-    // Anything that is not the place Core set is Steam's own placement: remembered for going back to bottom-right.
-    if (!close(now, memory.ours))
-        memory.steam = now;
-    const position = deps.setting.get();
-    if (position === DEFAULT_TOAST_POSITION) {
-        if (memory.ours && memory.steam && close(now, memory.ours)) {
-            try {
-                view.SetBounds(memory.steam.x, memory.steam.y, memory.steam.width, memory.steam.height);
-            }
-            catch {
-                return "none";
-            }
-            memory.ours = undefined;
-            return "restored";
-        }
-        memory.ours = undefined;
-        return "steam";
-    }
-    const win = main.defaultView;
-    const measured = (() => { try {
-        return deps.insets(main) ?? {};
-    }
-    catch {
-        return {};
-    } })();
-    const target = toastBounds(position, { width: Number(win?.innerWidth) || 0, height: Number(win?.innerHeight) || 0 }, memory.steam ?? now, { top: Number.isFinite(measured.top) ? measured.top : FALLBACK_INSETS.top, bottom: Number.isFinite(measured.bottom) ? measured.bottom : FALLBACK_INSETS.bottom });
-    if (close(now, target)) {
-        memory.ours = target;
-        return "kept";
-    }
-    try {
-        view.SetBounds(target.x, target.y, target.width, target.height);
-    }
-    catch {
-        return "none";
-    }
-    memory.ours = target;
-    return "placed";
-}
-function installToastPosition(deps) {
-    const memory = {};
-    let last = "";
-    const tick = () => {
-        let did = "none";
-        try {
-            did = applyToastPosition(deps, memory);
-        }
-        catch {
-            did = "none";
-        }
-        if (did !== last && did !== "none" && did !== "kept") {
-            last = did;
-            try {
-                deps.log?.(`[Core] toast window: ${did} (${deps.setting.get()})`);
-            }
-            catch { /* Quiet. */ }
-        }
-    };
-    const handle = deps.every.start(tick, TOAST_POSITION_POLL_MS);
-    const stop = deps.setting.subscribe(tick);
-    tick();
-    return () => { try {
-        deps.every.stop(handle);
-    }
-    catch { /* Gone. */ } stop(); };
-}
-
-// Eternal Core 3.3.18: the "Notifications appear" setting's text in Core's 12 languages (Quick Access > Core > Look;
-// coreToastPosition.ts). Self-contained: tests/coreToastPosition.test.mjs loads it alone.
-const copy$b = {
-    en: { label: "Notifications appear", hint: "Where pop-up notifications show: Steam's, Decky's and Core's. Always clear of the top bar and the button hints.", options: { "bottom-right": "Bottom right", "bottom-center": "Bottom centre", "bottom-left": "Bottom left", "top-right": "Top right", "top-left": "Top left", "top-center": "Top centre" } },
-    it: { label: "Posizione delle notifiche", hint: "Dove compaiono le notifiche a comparsa di Steam, Decky e Core. Sempre lontano dalla barra in alto e dai suggerimenti dei tasti.", options: { "bottom-right": "In basso a destra", "bottom-center": "In basso al centro", "bottom-left": "In basso a sinistra", "top-right": "In alto a destra", "top-left": "In alto a sinistra", "top-center": "In alto al centro" } },
-    es: { label: "Posición de las notificaciones", hint: "Dónde aparecen las notificaciones emergentes de Steam, Decky y Core. Siempre lejos de la barra superior y de las indicaciones de botones.", options: { "bottom-right": "Abajo a la derecha", "bottom-center": "Abajo en el centro", "bottom-left": "Abajo a la izquierda", "top-right": "Arriba a la derecha", "top-left": "Arriba a la izquierda", "top-center": "Arriba en el centro" } },
-    fr: { label: "Position des notifications", hint: "Où s'affichent les notifications de Steam, de Decky et de Core. Toujours à l'écart de la barre du haut et des indications de boutons.", options: { "bottom-right": "En bas à droite", "bottom-center": "En bas au centre", "bottom-left": "En bas à gauche", "top-right": "En haut à droite", "top-left": "En haut à gauche", "top-center": "En haut au centre" } },
-    de: { label: "Position der Benachrichtigungen", hint: "Wo Pop-up-Benachrichtigungen von Steam, Decky und Core erscheinen. Immer frei von der oberen Leiste und den Tastenhinweisen.", options: { "bottom-right": "Unten rechts", "bottom-center": "Unten mittig", "bottom-left": "Unten links", "top-right": "Oben rechts", "top-left": "Oben links", "top-center": "Oben mittig" } },
-    pt: { label: "Posição das notificações", hint: "Onde aparecem as notificações do Steam, do Decky e do Core. Sempre longe da barra superior e das dicas de botões.", options: { "bottom-right": "Embaixo à direita", "bottom-center": "Embaixo ao centro", "bottom-left": "Embaixo à esquerda", "top-right": "Em cima à direita", "top-left": "Em cima à esquerda", "top-center": "Em cima ao centro" } },
-    uk: { label: "Розташування сповіщень", hint: "Де з'являються спливні сповіщення Steam, Decky та Core. Завжди осторонь верхньої панелі та підказок кнопок.", options: { "bottom-right": "Унизу праворуч", "bottom-center": "Унизу посередині", "bottom-left": "Унизу ліворуч", "top-right": "Угорі праворуч", "top-left": "Угорі ліворуч", "top-center": "Угорі посередині" } },
-    ru: { label: "Положение уведомлений", hint: "Где появляются всплывающие уведомления Steam, Decky и Core. Всегда в стороне от верхней панели и подсказок кнопок.", options: { "bottom-right": "Внизу справа", "bottom-center": "Внизу по центру", "bottom-left": "Внизу слева", "top-right": "Вверху справа", "top-left": "Вверху слева", "top-center": "Вверху по центру" } },
-    zh: { label: "通知位置", hint: "Steam、Decky 和 Core 的弹出通知显示的位置。始终避开顶部栏和按键提示。", options: { "bottom-right": "右下", "bottom-center": "底部居中", "bottom-left": "左下", "top-right": "右上", "top-left": "左上", "top-center": "顶部居中" } },
-    ja: { label: "通知の表示位置", hint: "Steam・Decky・Core のポップアップ通知を表示する場所。上部バーとボタンのヒントには重なりません。", options: { "bottom-right": "右下", "bottom-center": "下部中央", "bottom-left": "左下", "top-right": "右上", "top-left": "左上", "top-center": "上部中央" } },
-    ko: { label: "알림 위치", hint: "Steam, Decky, Core의 팝업 알림이 표시되는 위치입니다. 항상 상단 막대와 버튼 안내를 피합니다.", options: { "bottom-right": "오른쪽 아래", "bottom-center": "아래쪽 가운데", "bottom-left": "왼쪽 아래", "top-right": "오른쪽 위", "top-left": "왼쪽 위", "top-center": "위쪽 가운데" } },
-    hi: { label: "सूचनाओं की जगह", hint: "Steam, Decky और Core की पॉप-अप सूचनाएँ कहाँ दिखें। हमेशा ऊपर की पट्टी और बटन संकेतों से दूर।", options: { "bottom-right": "नीचे दाएँ", "bottom-center": "नीचे बीच में", "bottom-left": "नीचे बाएँ", "top-right": "ऊपर दाएँ", "top-left": "ऊपर बाएँ", "top-center": "ऊपर बीच में" } },
-};
-function toastPlaceCopy(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$b[language === "ua" ? "uk" : language] ?? copy$b.en;
-}
 
 const { Focusable: Focusable$9, DialogButton: DialogButton$3, ToggleField: ToggleField$5, DropdownItem: DropdownItem$2, ScrollPanel} = CompatUI;
 let prefs = normalizeControlPreferences({});
@@ -68735,12 +68833,6 @@ function SettingToggle({ setting, label, hint }) {
     const on = _global_SP_REACT.useSyncExternalStore(setting.subscribe, setting.get, setting.get);
     return SP_JSX.jsx(ToggleField$5, { bottomSeparator: "none", label: label, description: hint, checked: on, onChange: (value) => setting.set(value) });
 }
-// 3.3.18 (Vonn's decision): where pop-up notifications appear (coreToastPosition.ts); bottom right is Steam's own place.
-function ToastPositionRow({ locale }) {
-    const position = _global_SP_REACT.useSyncExternalStore(toastPositionSetting.subscribe, toastPositionSetting.get, toastPositionSetting.get);
-    const text = toastPlaceCopy(locale);
-    return SP_JSX.jsx(DropdownItem$2, { label: text.label, description: text.hint, layout: "below", bottomSeparator: "none", selectedOption: position, rgOptions: TOAST_POSITIONS.map(value => ({ data: value, label: text.options[value] })), onChange: (option) => toastPositionSetting.set(option.data) });
-}
 // 3.3.11: L4/R4 as A/B and the trackpads as a mouse outside games (coreMenuInput.ts).
 function MenuInputToggle({ label, hint }) {
     const on = _global_SP_REACT.useSyncExternalStore(menuInputSetting.subscribe, menuInputSetting.get, menuInputSetting.get);
@@ -68799,7 +68891,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, d
     const openGroup = (group) => { if (!expanded.includes(group))
         toggleSection(group); };
     const group = (id, title, icon, children, onboarding) => SP_JSX.jsx("div", { className: "ph-core-group", "data-core-group": id, "data-playhub-onboarding": origin === "qam" ? onboarding : undefined, children: SP_JSX.jsx(ControlSection, { id: id, title: title, icon: icon, locale: locale, collapsed: !isOpen(id), onToggle: toggleSection, children: SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" && onboarding ? onboarding : undefined, children: children }) }) });
-    return SP_JSX.jsxs(Focusable$9, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$9, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$9, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), SP_JSX.jsx(ToastPositionRow, { locale: locale }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
+    return SP_JSX.jsxs(Focusable$9, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: "ph-controls", ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$9, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }), "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }), "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsxs(Focusable$9, { className: "ph-power-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: powerAction("SuspendPC"), children: text.sleep }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("RestartPC"), children: text.restart }), SP_JSX.jsx(DialogButton$3, { onClick: powerAction("ShutdownPC"), children: text.shutDown })] }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates })] })), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }), "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), downloadsRunning && group("group/downloads", text.downloads, SP_JSX.jsx(TbDownload, {}), downloads), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), TOAST_POSITION_READY, SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) })] })), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), SP_JSX.jsxs(SP_JSX.Fragment, { children: [!showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
                                                                 toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$3, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] }), !showcasing && SP_JSX.jsx(UiTourRow, { locale: locale })] }), "home")] }) }) }) })] })] });
 }
 
@@ -78445,37 +78537,14 @@ var index = definePlugin(() => {
     // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
     // not kept (coreToastFilter.ts).
     // 3.3.18: where pop-up notifications appear (Quick Access > Core > Look); Steam's toast window moves with the setting.
-    const stopToastPosition = installOptionalHook("Toast position", () => installToastPosition({
-        setting: toastPositionSetting,
-        main: () => { try {
-            return window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined;
+    // 3.3.19: off until it works on a live client (coreToastPosition.ts TOAST_POSITION_READY); a saved place goes back to Steam's.
+    {
+        try {
+            toastPositionSetting.set(DEFAULT_TOAST_POSITION);
         }
-        catch {
-            return undefined;
-        } },
-        owners: main => onboardingBrowserViewOwners(main),
-        insets: main => {
-            const maps = (() => { try {
-                return window[CORE_UI_CLASS_MAPS_KEY]?.() ?? {};
-            }
-            catch {
-                return {};
-            } })();
-            const box = (target) => { for (const selector of targetSelectors(maps, target, true)) {
-                try {
-                    const el = main.querySelector(selector);
-                    const r = el?.getBoundingClientRect();
-                    if (r && r.height > 0)
-                        return r;
-                }
-                catch { /* Next. */ }
-            } return undefined; };
-            const header = box("header"), footer = box("footer"), height = main.defaultView?.innerHeight ?? 0;
-            return { top: header ? Math.max(0, header.bottom) : undefined, bottom: footer && height ? Math.max(0, height - footer.top) : undefined };
-        },
-        every: { start: (callback, ms) => window.setInterval(callback, ms), stop: handle => window.clearInterval(handle) },
-        log: line => console.info(line),
-    }));
+        catch { /* Quiet. */ }
+    }
+    const stopToastPosition = (() => { }) ;
     const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try {
         return window.localStorage;
     }

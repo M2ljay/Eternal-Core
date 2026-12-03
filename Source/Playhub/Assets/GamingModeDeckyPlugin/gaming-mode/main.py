@@ -2211,7 +2211,7 @@ class Plugin(QuickSettingsPlugin):
         reason = shot.get("reason") if isinstance(shot, dict) else None
         return None, None, "screenshot: " + str(reason or "no agent")
 
-    def _ui_tour_page_sync(self, run, index, key, title, route, snapshot, failure):
+    def _ui_tour_page_sync(self, run, index, key, title, route, snapshot, failure, warning=None):
         tour = self._ui_tour_module()
         state = (getattr(self, "_ui_tour_runs", None) or {}).get(run)
         diagnostics = self._ui_tour_diagnostics()
@@ -2219,7 +2219,7 @@ class Plugin(QuickSettingsPlugin):
             return {"ok": False, "error": "no_run"}
         if len(state["pages"]) >= tour.PAGES_MAX:
             return {"ok": False, "error": "too_many_pages"}
-        entry = tour.save_page(diagnostics, run, index, key, title, route, snapshot, failure)
+        entry = tour.save_page(diagnostics, run, index, key, title, route, snapshot, failure, warning)
         if not entry.get("ok"):
             return entry
         png, thumb, problem = self._ui_tour_screenshot(diagnostics, run, tour.page_stem(index, key))
@@ -2228,12 +2228,12 @@ class Plugin(QuickSettingsPlugin):
         state["pages"].append(entry)
         if state.get("progress") is not None:
             tour.write_progress(diagnostics, run, state["progress"])
-        return {"ok": True, "key": key, "json": entry.get("json"), "png": png, "screenshotError": problem, "failure": entry.get("failure")}
+        return {"ok": True, "key": key, "json": entry.get("json"), "png": png, "screenshotError": problem, "failure": entry.get("failure"), "warning": entry.get("warning")}
 
-    async def ui_tour_page(self, run, index, key, title="", route="", snapshot="", failure=None):
+    async def ui_tour_page(self, run, index, key, title="", route="", snapshot="", failure=None, warning=None):
         try:
             return await asyncio.to_thread(self._ui_tour_page_sync, str(run or ""), int(index), str(key or ""), str(title or ""), str(route or ""),
-                                           snapshot if isinstance(snapshot, str) else "", str(failure) if failure else None)
+                                           snapshot if isinstance(snapshot, str) else "", str(failure) if failure else None, str(warning) if warning else None)
         except Exception:
             logging.exception("UI Tour page not saved")
             return {"ok": False, "error": "failed"}

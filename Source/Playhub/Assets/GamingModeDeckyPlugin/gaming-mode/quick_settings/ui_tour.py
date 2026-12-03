@@ -329,10 +329,11 @@ def counts(pages):
 
 # ---- The run's files ----
 
-def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure=None):
+def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure=None, warning=None):
     """Writes <nn>-<key>.json (the Core UI snapshot with the tour's own block). Answers the page's entry for the index:
     key, title, route, the file names, the structure shape and hash; `failure` marks the page Failed (its files are
-    still kept when there are any)."""
+    still kept when there are any); `warning` is a note on a page that arrived but did not fully settle (images still
+    loading): it does not change the page's status."""
     if not TOUR_FOLDER.match(str(run or "")):
         return {"ok": False, "error": "bad_run"}
     if not valid_key(key):
@@ -354,10 +355,12 @@ def save_page(diagnostics, run, index, key, title, route, snapshot_text, failure
                 snapshot = None
                 failure = failure or "no snapshot"
     entry = {"ok": True, "index": int(index), "key": key, "title": str(title or key)[:80], "route": str(route or "")[:120],
-             "json": None, "png": None, "failure": str(failure)[:200] if failure else None}
+             "json": None, "png": None, "failure": str(failure)[:200] if failure else None,
+             "warning": str(warning)[:200] if warning and not failure else None}
     if snapshot is not None:
         shape = dom_shape(snapshot)
-        snapshot["tour"] = {"run": run, "index": int(index), "key": key, "title": entry["title"], "route": entry["route"], "failure": entry["failure"]}
+        snapshot["tour"] = {"run": run, "index": int(index), "key": key, "title": entry["title"], "route": entry["route"], "failure": entry["failure"],
+                            "warning": entry["warning"]}
         write_json(os.path.join(folder, stem + ".json"), snapshot)
         entry.update({"json": stem + ".json", "shape": shape, "domHash": dom_hash(shape)})
     return entry
@@ -375,7 +378,7 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     for page in (pages or [])[:PAGES_MAX]:
         if not isinstance(page, dict) or not valid_key(page.get("key")):
             continue
-        item = {key: page.get(key) for key in ("index", "key", "title", "route", "json", "png", "failure", "shape", "domHash", "thumb")}
+        item = {key: page.get(key) for key in ("index", "key", "title", "route", "json", "png", "failure", "warning", "shape", "domHash", "thumb")}
         item["status"] = "failed" if item.get("failure") else "captured"
         item["captured"] = not item.get("failure")
         clean.append(item)
@@ -384,14 +387,15 @@ def finish_run(diagnostics, run, version, pages, cancelled=False, started=None, 
     stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now if now is not None else time.time()))
     index = {"kind": "core-ui-tour", "format": 1, "version": safe_version(version), "run": run, "finishedAt": stamp,
              "startedAt": started, "cancelled": bool(cancelled), "interrupted": bool(interrupted), "previous": previous_name,
-             "counts": counts(compared), "pages": compared}
+             "counts": counts(compared), "warnings": sum(1 for page in compared if page.get("warning") and page.get("status") != "failed"),
+             "pages": compared}
     write_json(os.path.join(folder, "index.json"), index)
     if not keep_progress:
         clear_progress(diagnostics, run)
     removed = prune_tours(diagnostics, TOUR_KEEP, protect=run)
-    summary = [{key: page.get(key) for key in ("index", "key", "title", "route", "status", "diffScore", "json", "png", "failure")} for page in compared]
+    summary = [{key: page.get(key) for key in ("index", "key", "title", "route", "status", "diffScore", "json", "png", "failure", "warning")} for page in compared]
     return {"ok": True, "run": run, "folder": folder, "previous": previous_name, "cancelled": bool(cancelled), "interrupted": bool(interrupted),
-            "counts": index["counts"], "pages": summary, "pruned": removed}
+            "counts": index["counts"], "warnings": index["warnings"], "pages": summary, "pruned": removed}
 
 
 def version_from_health(value, depth=0):
