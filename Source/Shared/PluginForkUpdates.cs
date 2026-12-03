@@ -121,7 +121,8 @@ public static class PluginForkUpdates
     public const long MaxZipBytes = 512L * 1024 * 1024;
     public const long MaxUnpackedBytes = 2L * 1024 * 1024 * 1024;
     public const int MaxEntries = 50_000;
-    public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(6);
+    // 3.4.4 (3.4.3 tour): six hours left releases published that afternoon unseen until night; a 304 costs no quota.
+    public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(1);
     // "Check now" asks again at most this often per fork.
     public static readonly TimeSpan ForcedInterval = TimeSpan.FromMinutes(2);
     public static readonly TimeSpan RateLimitFallback = TimeSpan.FromHours(1);

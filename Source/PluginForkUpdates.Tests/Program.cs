@@ -185,9 +185,10 @@ try
 	Check(statuses.Single(status => status.Fork.Id == "eternal-collector").State == "no-release", "check: a repository without a release is 'no release yet'");
 	Check(statuses.Single(status => status.Fork.Id == "eternal-forge").State == "not-installed", "check: an uninstalled fork is not asked");
 	http.Requests.Clear();
-	now = now.AddHours(1);
+	now = now.AddMinutes(50);
 	await checker.RefreshAsync(plugins);
-	Check(http.Requests.Count == 0, "check: within six hours nothing is asked again");
+	Check(http.Requests.Count == 0, "check: within the hour nothing is asked again");
+	Check(PluginForkUpdates.CheckInterval == TimeSpan.FromHours(1), "check: forks are asked again every hour");
 	Check(new PluginForkUpdateChecker(new FakeHttp(), cache, () => now).Status(plugins).Single(status => status.Fork.Id == "eternal-mix").State == "update",
 		"check: another process (the app or the agent) reads the shared cache");
 	now = now.AddMinutes(5);

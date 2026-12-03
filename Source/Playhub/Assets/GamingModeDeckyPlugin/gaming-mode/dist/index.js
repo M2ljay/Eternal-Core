@@ -28855,6 +28855,19 @@ function syncMediaEmpty(doc, hasTiles, loading, words) {
         return "none";
     }
 }
+// Off Media: the empty state and its pass count go. Answers whether a box was removed.
+function clearMediaEmpty(doc) {
+    try {
+        doc.documentElement?.removeAttribute?.(MEDIA_EMPTY_PASSES);
+        const boxes = Array.from(doc.querySelectorAll?.(`[${MEDIA_EMPTY_ATTRIBUTE}]`) ?? []);
+        for (const box of boxes)
+            box.remove();
+        return boxes.length > 0;
+    }
+    catch {
+        return false;
+    }
+}
 const MEDIA_EMPTY_WORDS = {
     en: { title: "No screenshots yet", body: "During a game, press the Steam button and R1 together to take one. It shows up here." },
     it: { title: "Ancora nessuno screenshot", body: "Durante un gioco premi insieme il tasto Steam e R1 per scattarne uno. Comparirà qui." },
@@ -31280,6 +31293,10 @@ function createCoreUi(deps) {
     function markMediaPage(doc, dom) {
         const page = String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE));
         const settings = doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) === "settings";
+        // 3.4.4 (3.4.3 tour): Media's empty state is Media's alone. It hangs off the nav root, so leaving Media took it
+        // along over every page (Home, the Steam menu, toasts): any other page removes it first.
+        if (page !== "media")
+            clearMediaEmpty(doc);
         if (!READER_PAGES.has(page) && !settings)
             return;
         try {
@@ -68646,7 +68663,7 @@ const css$1 = `
 .ph-quick-row .ph-quick-value svg{width:14px;height:14px}
 .ph-quick-panel{padding:6px 4px 10px 14px}
 .ph-power-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;border-radius:0!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .ph-power-updates{margin-top:8px}
 .ph-controls .ph-power-actions .DialogButton.gpfocus{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
 .ph-control-section{width:100%;min-width:0;margin:0;border:0!important}

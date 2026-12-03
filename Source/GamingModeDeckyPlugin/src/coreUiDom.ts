@@ -380,6 +380,15 @@ export function syncMediaEmpty(doc: any, hasTiles: boolean, loading: boolean, wo
     return "shown";
   } catch { return "none"; }
 }
+// Off Media: the empty state and its pass count go. Answers whether a box was removed.
+export function clearMediaEmpty(doc: any): boolean {
+  try {
+    doc.documentElement?.removeAttribute?.(MEDIA_EMPTY_PASSES);
+    const boxes = Array.from(doc.querySelectorAll?.(`[${MEDIA_EMPTY_ATTRIBUTE}]`) ?? []) as any[];
+    for (const box of boxes) box.remove();
+    return boxes.length > 0;
+  } catch { return false; }
+}
 export const MEDIA_EMPTY_WORDS: Record<string, { title: string; body: string }> = {
   en: { title: "No screenshots yet", body: "During a game, press the Steam button and R1 together to take one. It shows up here." },
   it: { title: "Ancora nessuno screenshot", body: "Durante un gioco premi insieme il tasto Steam e R1 per scattarne uno. Comparirà qui." },

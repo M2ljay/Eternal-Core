@@ -18,7 +18,7 @@ import {
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
 import { hubCopy } from "./dashboardSections";
-import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, isStoreTabTitle, syncMediaEmpty, mediaEmptyWords,
+import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, isStoreTabTitle, syncMediaEmpty, clearMediaEmpty, mediaEmptyWords,
   SEARCH_BADGE_ATTRIBUTE, SEARCH_STORE_ATTRIBUTE, MEDIA_EMPTY_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
@@ -347,6 +347,9 @@ export function createCoreUi(deps: CoreUiDeps) {
   function markMediaPage(doc: Document, dom: CoreUiSheet["dom"]) {
     const page = String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE));
     const settings = doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) === "settings";
+    // 3.4.4 (3.4.3 tour): Media's empty state is Media's alone. It hangs off the nav root, so leaving Media took it
+    // along over every page (Home, the Steam menu, toasts): any other page removes it first.
+    if (page !== "media") clearMediaEmpty(doc);
     if (!READER_PAGES.has(page) && !settings) return;
     try {
       const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;

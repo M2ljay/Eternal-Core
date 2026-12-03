@@ -134,7 +134,7 @@ const css = `
 .ph-quick-row .ph-quick-value svg{width:14px;height:14px}
 .ph-quick-panel{padding:6px 4px 10px 14px}
 .ph-power-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;border-radius:0!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .ph-power-updates{margin-top:8px}
 .ph-controls .ph-power-actions .DialogButton.gpfocus{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
 .ph-control-section{width:100%;min-width:0;margin:0;border:0!important}

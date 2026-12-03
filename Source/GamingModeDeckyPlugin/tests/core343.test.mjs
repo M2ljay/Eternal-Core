@@ -376,6 +376,21 @@ test("F. Media's empty state teaches the screenshot button, in 12 languages, nev
   for (const [language, copy] of Object.entries(dom.MEDIA_EMPTY_WORDS)) assert.ok(copy.title && copy.body.includes("R1"), language);
 });
 
+test("3.4.4: Media's empty state never leaves Media (the 3.4.3 tour found it over every page)", () => {
+  const appended = [];
+  const html = el("html");
+  const doc = { documentElement: html, querySelector: selector => selector.includes(dom.MEDIA_EMPTY_ATTRIBUTE) ? appended[0] ?? null : { appendChild: node => appended.push(node) },
+    querySelectorAll: selector => selector.includes(dom.MEDIA_EMPTY_ATTRIBUTE) ? [...appended] : [],
+    createElement: tag => { const node = el(tag); node.append = (...kids) => kids.forEach(k => node.children.push(k)); node.remove = () => appended.splice(appended.indexOf(node), 1); return node; }, body: {} };
+  const words = dom.mediaEmptyWords("en");
+  dom.syncMediaEmpty(doc, false, false, words); dom.syncMediaEmpty(doc, false, false, words);
+  assert.equal(appended.length, 1);
+  assert.equal(dom.clearMediaEmpty(doc), true);
+  assert.equal(appended.length, 0);
+  assert.equal(dom.clearMediaEmpty(doc), false);
+  assert.match(source("coreUi.ts"), /if \(page !== "media"\) clearMediaEmpty\(doc\);\s*\n\s*if \(!READER_PAGES\.has\(page\)/);
+});
+
 test("E1, E2. reader pages: Search and a game's own page; the Library's focus wrapper shows the lift and the bar", () => {
   const chrome = load("coreChromeState.ts");
   assert.equal(chrome.routePage("/routes/search/results"), "search");

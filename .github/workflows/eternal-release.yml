@@ -388,14 +388,21 @@ jobs:
         run: |
           $tag = 'v${{ steps.release.outputs.version }}'
           $assets = @('Source/PlayhubSetup/Output/Core-Setup.exe', 'Source/PlayhubSetup/Output/Core-Setup.exe.sha256')
+          # 3.4.4: the release's notes are docs/eternal/releases/<version>.md when it exists (Core Dashboard > Updates
+          # shows them), followed by the credit line; otherwise the credit line alone.
+          $credit = 'Eternal Core ${{ steps.release.outputs.mark }}, a fork of Playhub 3.0.0 by Andrea Sgarro (MIT).'
+          $notesPath = 'docs/eternal/releases/${{ steps.release.outputs.version }}.md'
+          $notes = if (Test-Path $notesPath) { ((Get-Content -Raw -Encoding UTF8 $notesPath).TrimEnd() + "`n`n" + $credit) } else { $credit }
+          $notesFile = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          Set-Content -Path $notesFile -Value $notes -Encoding utf8NoBOM
           $isDraft = gh release view $tag --json isDraft --jq .isDraft 2>$null
           if ($LASTEXITCODE -ne 0) {
             gh release create $tag @assets --draft --target '${{ github.sha }}' `
               --title 'Eternal Core ${{ steps.release.outputs.mark }} (${{ steps.release.outputs.version }})' `
-              --notes 'Eternal Core ${{ steps.release.outputs.mark }}, a fork of Playhub 3.0.0 by Andrea Sgarro (MIT).'
+              --notes-file $notesFile
           } elseif ($isDraft -eq 'true') {
             gh release upload $tag @assets --clobber
-            gh release edit $tag --target '${{ github.sha }}'
+            gh release edit $tag --target '${{ github.sha }}' --notes-file $notesFile
           } else {
             Write-Host "$tag is already published; leaving it alone."
           }
