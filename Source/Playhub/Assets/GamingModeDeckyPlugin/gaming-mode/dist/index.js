@@ -18191,8 +18191,8 @@ function gameMenuBoundary(onError) {
             this.state = { failed: false };
         }
         static getDerivedStateFromError() { return { failed: true }; }
-        componentDidCatch(error) { try {
-            onError(error);
+        componentDidCatch(error, info) { try {
+            onError(error, info);
         }
         catch { /* Logged where possible. */ } }
         render() {
@@ -18214,19 +18214,85 @@ function note(key, line) { try {
 catch {
     console.warn(line);
 } }
-// The element Steam's menu is shown with: its overview (what the Library hands it), for one app, inside the boundary.
-function gameMenuElement(menu, overview, boundary = undefined) {
+// 3.4.0 (TV, 3 December: Options on Persona 3 Reload, "failed to render ... reading 'display_status'"; a ROM opened):
+// the cause, read in Steam's own client code (SteamDatabase/SteamTracking, ClientExtracted/steamui/ui.js, December 2026).
+// The Library's game menu class (the one with GetTargetApps and BuildManageSubmenu) renders
+//   BuildManageSubmenu(apps, this.props.client, ...) -> appActions(app, client) -> app.GetPerClientData(client).display_status
+// for every game app type, and SteamAppOverview.GetPerClientData treats any client that is not "selected", "local",
+// "mostavailable" or "0" as a remote client id, so with no `client` prop it looks up the remote client `undefined`, finds
+// none and reads display_status of undefined. A shortcut (a ROM) takes another branch that never reads display_status,
+// which is why ROMs opened and Steam games never did. Every caller in Steam passes `client`: the Library capsule and the
+// grid `client: "mostavailable"`, the game page `client: "selected"`, together with `bInGamepadUI` (without it the menu
+// adds desktop-only rows such as Backup game files), `launchSource` and `ownerWindow`. Core now passes the same props.
+const MENU_CLIENTS = ["mostavailable", "selected", "local"];
+const MENU_LAUNCH_SOURCE = 100; // What Steam's game page hands the same menu.
+// The client key Steam's menu should read the app's per-client record with: the first one this Steam build resolves
+// for the overview (an older build without "mostavailable" falls back to "selected"). Undefined: none resolves.
+function gameMenuClient(overview) {
+    const lookup = read$3(() => overview?.GetPerClientData);
+    if (typeof lookup !== "function")
+        return MENU_CLIENTS[0];
+    for (const client of MENU_CLIENTS) {
+        const record = read$3(() => lookup.call(overview, client));
+        if (record && typeof record === "object")
+            return client;
+    }
+    return undefined;
+}
+// Steam's shortcut app type (k_EAppType_Shortcut): its menu never reads display_status, so it opens without a record.
+const SHORTCUT_APP_TYPE = 1073741824;
+function isShortcutOverview(overview) {
+    return Number(read$3(() => overview?.app_type)) === SHORTCUT_APP_TYPE || !!read$3(() => overview?.BIsShortcut?.());
+}
+// The element Steam's menu is shown with: the props Steam's Library hands it, for one app, inside the boundary.
+function gameMenuElement(menu, overview, boundary = undefined, ownerWindow = undefined) {
     if (!menu || gameMenuReady(overview))
         return undefined;
-    const props = { overview, appid: overview.appid };
+    const props = {
+        overview, appid: overview.appid,
+        client: gameMenuClient(overview) ?? MENU_CLIENTS[0],
+        bInGamepadUI: true,
+        launchSource: MENU_LAUNCH_SOURCE,
+    };
+    if (ownerWindow)
+        props.ownerWindow = ownerWindow;
     return boundary ? _global_SP_REACT.createElement(boundary, { menu, menuProps: props }) : _global_SP_REACT.createElement(menu, props);
 }
+// 3.4.0: what a render failure names. React's component stack (componentDidCatch's info) gives the components, the
+// error's own stack the functions (Steam's are minified, but the names still tell builds apart). Kept short for a note.
+function describeRenderError(error, info) {
+    const message = String(read$3(() => error?.message) ?? error).slice(0, 160);
+    const names = (text, pattern, limit) => {
+        const found = [];
+        for (const match of String(text ?? "").matchAll(pattern)) {
+            const name = match[1];
+            if (name && !found.includes(name))
+                found.push(name);
+            if (found.length >= limit)
+                break;
+        }
+        return found;
+    };
+    const components = names(read$3(() => info?.componentStack), /(?:^|\n)\s*(?:at|in)\s+([A-Za-z_$][\w$.]*)/g, 6);
+    const functions = names(read$3(() => error?.stack), /\n\s*at\s+(?:new\s+)?([A-Za-z_$][\w$.<>]*)(?:\s+\[as [^\]]+\])?\s+\(/g, 6);
+    let text = message;
+    if (functions.length)
+        text += `; at ${functions.join(" < ")}`;
+    if (components.length)
+        text += `; in ${components.join(" < ")}`;
+    return text;
+}
+// 3.4.0: called once when Steam's menu for the latest open fails to render (Core's own menu is shown in its place).
+let renderFailed;
 function openGameMenu(appid, event) {
     if (!(Number(appid) > 0))
         return false;
     const overview = steamOverview(Number(appid));
     const menu = steamGameMenu();
-    const reason = menu ? gameMenuReady(overview) : "no-menu";
+    let reason = menu ? gameMenuReady(overview) : "no-menu";
+    // A game whose per-client record no client key resolves would throw in Steam's menu: Core's own menu instead.
+    if (!reason && !gameMenuClient(overview) && !isShortcutOverview(overview))
+        reason = "no-client-record";
     if (reason) {
         note(`skip:${Number(appid)}`, `[Core] Steam's game menu not opened for ${Number(appid)}: ${reason}`);
         return false;
@@ -18234,23 +18300,31 @@ function openGameMenu(appid, event) {
     const notes = gameMenuNotes(overview);
     if (notes.length)
         note(`notes:${Number(appid)}`, `[Core] Steam's game menu for ${Number(appid)} (${notes.join(", ")}); opened inside Core's guard`);
-    Boundary ?? (Boundary = gameMenuBoundary(error => {
-        note("render", `[Core] Steam's game menu failed to render and was closed (${String(error?.message ?? error).slice(0, 160)})`);
+    Boundary ?? (Boundary = gameMenuBoundary((error, info) => {
+        note("render", `[Core] Steam's game menu failed to render and was closed (${describeRenderError(error, info)})`);
         const hide = hideOpen;
         hideOpen = undefined;
         try {
             hide?.();
         }
         catch { /* Already closed. */ }
+        const failed = renderFailed;
+        renderFailed = undefined;
+        try {
+            failed?.();
+        }
+        catch { /* Core's menu not shown. */ }
     }));
-    const element = gameMenuElement(menu, overview, Boundary);
+    const target = event?.currentTarget ?? event?.target;
+    const ownerWindow = read$3(() => target?.ownerDocument?.defaultView);
+    const element = gameMenuElement(menu, overview, Boundary, ownerWindow);
     const show = CompatUI?.showContextMenu;
     if (!element || typeof show !== "function")
         return false;
     try {
         event?.preventDefault?.();
         event?.stopPropagation?.();
-        const instance = show(element, event?.currentTarget ?? event?.target ?? window);
+        const instance = show(element, target ?? window);
         hideOpen = typeof instance?.Hide === "function" ? () => instance.Hide() : undefined;
         return true;
     }
@@ -18319,30 +18393,46 @@ catch {
     return [];
 } };
 function setGameMenuDocuments(source) { menuDocuments = source; }
-// What is on screen now: rows per document (by title), and whether focus is in a row.
-function menusOnScreen(docs) {
+function visibleRows(doc) {
+    let rows = [];
+    try {
+        rows = Array.from(doc.querySelectorAll?.(MENU_ROW) ?? []);
+    }
+    catch {
+        rows = [];
+    }
+    return rows.filter(row => { try {
+        const r = row.getBoundingClientRect?.();
+        return !r || (r.width > 0 && r.height > 0);
+    }
+    catch {
+        return true;
+    } });
+}
+function menuRowsBefore(docs) {
+    const before = new Map();
+    for (const doc of docs.slice(0, 24)) {
+        const rows = visibleRows(doc);
+        before.set(doc, { rows: new Set(rows), count: rows.length });
+    }
+    return before;
+}
+// What is on screen now: rows per document (by title), and whether focus is in a row. With `before`, only the rows that
+// appeared since (a document whose count did not grow adds none).
+function menusOnScreen(docs, before) {
     const seen = { rows: 0, where: [], focused: false };
     for (const doc of docs.slice(0, 24)) {
-        let rows = [];
-        try {
-            rows = Array.from(doc.querySelectorAll?.(MENU_ROW) ?? []);
-        }
-        catch {
-            rows = [];
-        }
-        const visible = rows.filter(row => { try {
-            const r = row.getBoundingClientRect?.();
-            return !r || (r.width > 0 && r.height > 0);
-        }
-        catch {
-            return true;
-        } });
-        if (!visible.length)
+        const visible = visibleRows(doc);
+        const old = before?.get(doc);
+        const fresh = old ? visible.filter(row => !old.rows.has(row)) : visible;
+        const count = old ? Math.min(fresh.length, Math.max(0, visible.length - old.count)) : fresh.length;
+        if (!count)
             continue;
-        seen.rows += visible.length;
-        seen.where.push(`${String(doc.title || "untitled").slice(0, 40)} (${visible.length})`);
+        seen.rows += count;
+        seen.where.push(`${String(doc.title || "untitled").slice(0, 40)} (${count})`);
         try {
-            if (doc.activeElement?.closest?.(MENU_ROW))
+            const row = doc.activeElement?.closest?.(MENU_ROW);
+            if (row && !old?.rows.has(row))
                 seen.focused = true;
         }
         catch { /* Focus unknown. */ }
@@ -18384,6 +18474,8 @@ function showCoreMenu(appid, target) {
     }
 }
 // Opens the menu once the app's details are in. The target is taken before waiting (the event is Steam's, reused).
+// 3.4.0: Core's own menu also comes at once when Steam's menu is not opened at all (no menu, no client record) or fails
+// to render (the boundary), instead of waiting for the first check.
 async function openGameMenuWhenReady(appid, event, timer = (run, ms) => { setTimeout(run, ms); }) {
     if (!(Number(appid) > 0))
         return false;
@@ -18409,21 +18501,34 @@ async function openGameMenuWhenReady(appid, event, timer = (run, ms) => { setTim
     catch {
         return [];
     } };
+    const before = menuRowsBefore(docs());
+    let fallback = false, failed = false;
+    const fallBack = () => { if (!fallback)
+        fallback = showCoreMenu(id, target); };
+    const onFailure = () => { failed = true; timer(fallBack, 0); };
+    renderFailed = onFailure;
     const opened = openGameMenu(appid, target ? { currentTarget: target } : undefined);
     const head = `[Core] Steam's game menu for ${id}: ${opened ? "shown" : "not shown"} (details ${details}, menu ${steamGameMenu() ? "found" : "not found"})`;
-    note(`open:${id}`, head);
-    if (!opened)
+    if (!opened) {
+        renderFailed = undefined;
+        fallBack();
+        note(`open:${id}`, `${head}${fallback ? "; Core's own menu shown instead" : ""}`);
         return false;
-    let first, fallback = false;
+    }
+    note(`open:${id}`, head);
+    let first;
     timer(() => {
-        first = menusOnScreen(docs());
-        if (!first.rows)
-            fallback = showCoreMenu(id, target);
+        first = menusOnScreen(docs(), before);
+        if (!first.rows && !fallback)
+            fallBack();
     }, MENU_CHECKS_MS[0]);
     timer(() => {
-        const second = menusOnScreen(docs());
+        if (renderFailed === onFailure)
+            renderFailed = undefined;
+        const second = menusOnScreen(docs(), before);
         const at = (ms) => `${ms >= 1000 ? `${ms / 1000} s` : `${ms} ms`}`;
-        note(`seen:${id}`, `${head}; at ${at(MENU_CHECKS_MS[0])}: ${first ? describeSeen(first) : "not checked"}${fallback ? "; Core's own menu shown instead" : ""}; ` +
+        note(`seen:${id}`, `${head}; at ${at(MENU_CHECKS_MS[0])}: ${first ? describeSeen(first) : "not checked"}` +
+            `${fallback ? `; Core's own menu shown instead${failed ? " (Steam's failed to render)" : ""}` : ""}; ` +
             `at ${at(MENU_CHECKS_MS[1])}: ${first?.rows && !second.rows ? "closed" : describeSeen(second)}`);
     }, MENU_CHECKS_MS[1]);
     return opened;
