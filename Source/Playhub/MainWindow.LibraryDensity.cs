@@ -23,7 +23,7 @@ public sealed partial class MainWindow
         if (!_densityReady) return;
         _settings.GameCoverSizeStep = GameCardLayout.SizeStep;
         // Reflow existing data only. Never scan or refetch artwork on a size change.
-        RenderUwpGames(); RenderExecutableGames(); RenderEpicGames(); RenderGogGames();
+        RenderExecutableGames();
         await SaveSettingsSilentlyAsync();
     }
     private void CloseLibraryDensity()

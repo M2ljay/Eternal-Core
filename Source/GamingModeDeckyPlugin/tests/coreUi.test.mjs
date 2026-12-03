@@ -220,7 +220,7 @@ test("the Starfield: the screensaver's field, one shared clock, readable text ov
   assert.ok(field.depth() <= starfield.STARFIELD_MAX_STEP * starfield.STARFIELD_SPEED + 1e-9, "a long pause does not jump the field");
 });
 
-test("Steam menu: Awesome Mix replaces Digital stores, only while the plugin is loaded", () => {
+test("Steam menu: Awesome Mix, only while the plugin is loaded; no Digital stores (Mark IV)", () => {
   assert.deepEqual(JSON.parse(JSON.stringify(entries.coreSteamMenuEntries({ plugins: [{ name: "Discord" }, { name: "Awesome Mix" }] }))),
     [{ id: "awesome-mix", label: "Awesome Mix", route: "/awesome-mix/youtube-music-big-picture", order: 15 }]);
   assert.deepEqual(entries.coreSteamMenuEntries({ plugins: [{ name: "Discord" }] }).length, 0, "absent: no entry");
@@ -230,8 +230,8 @@ test("Steam menu: Awesome Mix replaces Digital stores, only while the plugin is 
   assert.equal(entries.coreSteamMenuEntries(undefined).length, 0);
   assert.ok(entries.coreSteamMenuEntries({ plugins: ["Awesome Mix"] }).every(entry => entry.id !== "store-digital"));
 
-  // The portal registers what coreSteamMenuEntries answers, and never Digital stores.
-  const portal = load("StoreDigitalPortal.tsx", { "./decky": { SP_REACT: { createElement: (type, props) => ({ type, props }) } } });
+  // Core's Steam menu registers what coreSteamMenuEntries answers, and never Digital stores.
+  const portal = load("coreSteamMenu.tsx", { "./decky": { SP_REACT: { createElement: (type, props) => ({ type, props }) } } });
   const registered = [], removed = [];
   const register = entry => { registered.push(entry.id); return () => removed.push(entry.id); };
   const menu = new Map();
@@ -240,12 +240,14 @@ test("Steam menu: Awesome Mix replaces Digital stores, only while the plugin is 
   assert.deepEqual(registered, ["awesome-mix"], "registered once");
   portal.syncCoreSteamMenu(menu, entries.coreSteamMenuEntries({ plugins: [] }), register);
   assert.deepEqual(removed, ["awesome-mix"], "removed when the plugin goes");
-  const source = readFileSync(new URL("../src/StoreDigitalPortal.tsx", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../src/coreSteamMenu.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /id:"store-digital"/);
+  // Mark IV (docs/eternal/STEAM-ONLY.md): Digital stores is gone from Quick Access > Core and has no route.
   const section = readFileSync(new URL("../src/CoreUiSection.tsx", import.meta.url), "utf8");
-  assert.match(section, /Navigate\?\.\(STORE_DIGITAL_ROUTE\)/, "Digital stores opens from Quick Access > Core");
+  assert.doesNotMatch(section, /STORE_DIGITAL_ROUTE|DigitalStoresEntry/);
+  assert.doesNotMatch(source, /routerHook|STORE_DIGITAL/);
   const index = readFileSync(new URL("../src/index.tsx", import.meta.url), "utf8");
-  assert.match(index, /<DigitalStoresEntry locale=\{locale\} \/>/);
+  assert.doesNotMatch(index, /DigitalStoresEntry|StoreDownloadsQam|installStoreLibrary/);
   // 3.3.12 (second pass): Core UI's switch lives in Quick Access > Core > Look only.
   assert.match(readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8"), /<CoreUiSection locale=\{locale\}(?: bare=\{true\})? \/>/);
 });

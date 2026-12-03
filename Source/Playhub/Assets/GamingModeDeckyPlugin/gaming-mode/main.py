@@ -251,6 +251,8 @@ _HEALTH_ACTIONS = ("display-restore", "display-save", "sound-restore", "sound-sa
 _EMULATOR_ACTION = r"game-exit-now|paddles-setup|emu-(?:fix|hotkeys|update)-[a-z0-9]{2,20}"
 # 3.3.12: move the stale or duplicate plugins the user confirmed (agent PluginTidy.cs checks the token against the disk).
 _PLUGIN_TIDY_ACTION = r"plugins-tidy-[0-9a-f]{8}"
+# Mark IV: the clean-up of the Steam shortcuts Core made for store games (agent StoreShortcutCleanup.cs checks the token).
+_STORE_SHORTCUTS_ACTION = r"store-shortcuts-[0-9a-f]{8}"
 
 
 def _plugin_tidy_loaded_query(loaded):
@@ -871,38 +873,6 @@ def _core_icon_set(folder):
 
 
 class Plugin(QuickSettingsPlugin):
-    def _store_sign_in_launcher(self):
-        launcher = getattr(self, '_store_sign_in_helper', None)
-        if launcher is None:
-            module = getattr(self, '_store_library_module', None)
-            if module is None:
-                spec = importlib.util.spec_from_file_location('playhub_store_library', os.path.join(os.path.dirname(__file__), 'store_library.py'))
-                module = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(module)
-                self._store_library_module = module
-            spec = importlib.util.spec_from_file_location('playhub_store_sign_in', os.path.join(os.path.dirname(__file__), 'store_sign_in.py'))
-            auth = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(auth)
-            launcher = auth.StoreSignInLauncher(module.installed_root)
-            self._store_sign_in_helper = launcher
-        return launcher
-
-    async def open_store_sign_in(self, store):
-        return await asyncio.to_thread(self._store_sign_in_launcher().open, store)
-
-    async def store_sign_in_state(self, store):
-        return await asyncio.to_thread(self._store_sign_in_launcher().status, store)
-
-    async def store_library_request(self, method, args):
-        # Lazy loading keeps an unavailable store runtime isolated from QAM startup.
-        module = getattr(self, "_store_library_module", None)
-        if module is None:
-            spec = importlib.util.spec_from_file_location("playhub_store_library", os.path.join(os.path.dirname(__file__), "store_library.py"))
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            self._store_library_module = module
-        return await module.request(method, args)
-
     # Eternal Core Mark III: Decky health heartbeat and the Core Repair tile (see src/coreHealth.ts).
     async def core_heartbeat(self, input_ago=None):
         # Batch 2: seconds since Steam last reported controller input here (sleep after streaming, agent StreamPower.cs).
@@ -966,6 +936,20 @@ class Plugin(QuickSettingsPlugin):
         if re.fullmatch(_PLUGIN_TIDY_ACTION, action):
             path += _plugin_tidy_loaded_query(loaded)
         return await asyncio.to_thread(self._agent_local, "POST", path, timeout=60, maximum=131072)
+
+    # Mark IV (docs/eternal/STEAM-ONLY.md; src/storeShortcutCleanup.ts, agent StoreShortcutCleanup.cs): the Steam shortcuts
+    # Core made for store games. Begin (after the user confirmed in Quick Access) backs up the ownership file and answers
+    # the shortcuts; Big Picture removes them; forget drops the ones that are gone from the file.
+    async def core_store_shortcuts_begin(self, action):
+        if not isinstance(action, str) or not re.fullmatch(_STORE_SHORTCUTS_ACTION, action):
+            return {}
+        return await asyncio.to_thread(self._agent_local, "POST", "/health/store-shortcuts/begin?id=" + action, timeout=15, maximum=8 * 1024 * 1024)
+
+    async def core_store_shortcuts_forget(self, action, gone):
+        if (not isinstance(action, str) or not re.fullmatch(_STORE_SHORTCUTS_ACTION, action) or not isinstance(gone, list)
+                or len(gone) > 50000 or any(isinstance(app_id, bool) or not isinstance(app_id, int) or not 0 < app_id <= 0xFFFFFFFF for app_id in gone)):
+            return {}
+        return await asyncio.to_thread(self._agent_local_json, "/health/store-shortcuts/forget?id=" + action, {"gone": gone}, timeout=30, maximum=262144)
 
     # 3.3.5 (src/EmulatorSection.tsx, src/gameExit.ts; agent MarkIIIHost.Emulators.cs): the hotkey table, the store-launcher
     # switches, Steam's app lifetime and Exit Game. Titles are trimmed to 64 printable characters.

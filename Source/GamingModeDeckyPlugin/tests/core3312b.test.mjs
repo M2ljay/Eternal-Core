@@ -344,7 +344,7 @@ test("Quick Access > Core: Quick is Display, Sound and Power (Sleep, Restart, St
   assert.doesNotMatch(center, /<QuickRow /);
   assert.match(center, /\{steamUpdates && <div className="ph-power-updates"/);
   const groups = order(['group("group/sound"', 'group("group/display", text.displayPerformance', 'group("group/power"', 'group("group/controller"', 'group("group/voice"', 'group("group/home-assistant"',
-    'group("group/downloads"', 'group("group/look"', 'group("group/system"']);
+    'group("group/look"', 'group("group/system"']);
   assert.deepEqual(groups, [...groups].sort((a, b) => a - b));
   const display = order(['id="performance-profile"', "{parts.sections.display}", 'id="measurement"', 'id="game-graphics"', "{parts.sections.nvidia}", "{parts.sections.radeon}", "{parts.sections.lossless}"]);
   assert.deepEqual(display, [...display].sort((a, b) => a - b), "Performance profile, display, Frame timing, This game's graphics, NVIDIA, AMD, Lossless Scaling");
@@ -361,10 +361,10 @@ test("Quick Access > Core: nothing lost; every control of the old list has a pla
   for (const piece of ["parts.quick.power", "parts.sections.mixer", "parts.sections.devices", "parts.sections.display",
     "parts.sections.shaders", "parts.sections.nvidia", "parts.sections.radeon", "parts.sections.lossless", "parts.sections.agent", "parts.status", "frameTiming",
     "SuspendPC", "RestartPC", "ShutdownPC", "<CoreUiSection", "<MenuInputToggle", "setting={fullPanelsSetting}", "<TopbarDateSettings", "<DeviceSettings", "<MsiChargeLimit",
-    "{session}", "{store}", "<QamSettings", "replayPlayhubOnboarding", "{controller}", "downloads)", "text.voice, <TbMicrophone />, voice)", "homeAssistant)", "{steamUpdates}"])
+    "{session}", "{store}", "<QamSettings", "replayPlayhubOnboarding", "{controller}", "text.voice, <TbMicrophone />, voice)", "homeAssistant)", "{steamUpdates}"])
     assert.ok(center.includes(piece), piece);
   for (const piece of ["<VoiceSection", "<JarvisSection", "<StreamSection", "<AutomationsSection", "<SwipeTypingSection", "<UpdateNightCard", "<SteamUpdateCard",
-    "<ControlsSection", "<HealthSection", "Core Dashboard", "defaultStartup", "<TranslationControllerToggle", "local.haptics", "<DigitalStoresEntry", "Plugin Store"])
+    "<ControlsSection", "<HealthSection", "Core Dashboard", "defaultStartup", "<TranslationControllerToggle", "local.haptics", "Plugin Store"])
     assert.ok(index.includes(piece), piece);
   assert.match(index, /voice=\{status \? <>\{<VoiceSection/);
   assert.match(index, /homeAssistant=\{status \? <AutomationsSection/);

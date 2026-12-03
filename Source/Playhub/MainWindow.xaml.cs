@@ -51,18 +51,13 @@ public sealed partial class MainWindow : Window
     private readonly GamingModeService _gamingMode = new();
     private readonly UwpXboxService _uwpXbox = new();
     private readonly ExecutableGameService _executableGameService = new();
-    private readonly EpicGamesService _epicService = new();
-    private readonly GogService _gogService = new();
     private readonly CssLoaderInstallService _cssLoaderInstaller = new();
     private readonly ExtraService _extra = new();
     private readonly SteamService _steam = new();
     private readonly PlayhubUpdateService _updateService = new();
 
     private readonly ObservableCollection<DeckyPluginInfo> _plugins = new();
-    private readonly ObservableCollection<UwpGameEntry> _uwpGames = new();
     private readonly ObservableCollection<UwpGameEntry> _executableGames = new();
-    private readonly ObservableCollection<UwpGameEntry> _epicGames = new();
-    private readonly ObservableCollection<UwpGameEntry> _gogGames = new();
     private readonly Dictionary<string, ToggleSwitch> _gamingToggles = new();
     private readonly List<WeakReference<Button>> _primaryButtons = new();
     // Weak keys so rebuilt UI elements (e.g. plugin cards) can be garbage-collected.
@@ -175,11 +170,8 @@ public sealed partial class MainWindow : Window
     private readonly List<TutorialVideoSession> _tutorialVideos = new();
     private string _currentPageTag = "welcome";
     private bool _mediaPlaybackReady;
-    private StackPanel _uwpGamesPanel = new();
     private StackPanel _executableGamesPanel = new();
     private StackPanel _executableSourcesPanel = new();
-    private StackPanel _epicGamesPanel = new();
-    private StackPanel _gogGamesPanel = new();
     private TextBlock _cssLoaderStatusText = new();
     private Button _cssLoaderInstallButton = new();
     private Button _cssLoaderRemoveButton = new();
@@ -187,16 +179,10 @@ public sealed partial class MainWindow : Window
     private ProgressBar _cssLoaderInstallBar = new();
     private bool _cssLoaderInstallBusy;
     private bool _executableScanInProgress;
-    private int _uwpCardColumnCount = 3;
     private StackPanel? _coverFormatSelectorHost;
     private StackPanel? _localArtworkAssetsHost;
     private int _executableCardColumnCount = 3;
-    private int _epicCardColumnCount = 3;
-    private int _gogCardColumnCount = 3;
-    private Button _uwpChevron = new();
     private Button _executableChevron = new();
-    private Button _epicChevron = new();
-    private Button _gogChevron = new();
     private StackPanel _startupAppsPanel = new();
     private Border _deckyQuickAccessCard = new();
     private Border _deckyBigPictureCard = new();
@@ -487,9 +473,6 @@ public sealed partial class MainWindow : Window
             _ = EnableMediaPlaybackAfterColdStartAsync();
         }
 
-        // Settings and their saved language are loaded before presenting migration UI.
-        _ = InitializeStoreMigrationAsync();
-
         // Re-check DeckyLoader state whenever the window regains focus
         // (e.g. after enabling Developer Mode in Windows Settings).
         Activated += async (_, _) =>
@@ -640,7 +623,6 @@ public sealed partial class MainWindow : Window
         navigation.MenuItems.Add(NavItem("Plugin Store", "plugins", Symbol.Shop));
         navigation.MenuItems.Add(NavItem("Gaming Mode", "gaming", Symbol.Play));
         navigation.MenuItems.Add(NavItem("Importa Giochi", "xbox", VectorIcon(LayerDiagonalAddPath)));
-        navigation.MenuItems.Add(NavItem("StoreLibrary.Stores", "digital-stores", Symbol.Shop));
         navigation.MenuItems.Add(NavItem("Big Picture Styler", "styler", ((char)0xE771).ToString()));
         navigation.MenuItems.Add(NavItem("Impostazioni", "settings", Symbol.Setting));
         navigation.SelectionChanged += (_, args) =>
@@ -679,9 +661,8 @@ public sealed partial class MainWindow : Window
         _pageHost.Children.Add(BuildPluginsPage());
         Diag.Step("BuildShell: Gaming");
         _pageHost.Children.Add(BuildGamingPage());
-        Diag.Step("BuildShell: Xbox");
-        _pageHost.Children.Add(BuildXboxPage());
-        _pageHost.Children.Add(BuildStoreLibraryPage());
+        Diag.Step("BuildShell: Import");
+        _pageHost.Children.Add(BuildImportPage());
         Diag.Step("BuildShell: BigPictureStyler");
         _pageHost.Children.Add(BuildBigPictureStylerPage());
         Diag.Step("BuildShell: Settings");
@@ -968,7 +949,6 @@ public sealed partial class MainWindow : Window
             }
         }
         _currentPageTag = tag;
-        SetStoreLibraryActive(tag);
         if (tag is not ("plugins" or "plugin-detail")) CancelPluginPublicationRefresh();
         if (changed && tag == "plugins" && _pluginCatalogRefreshDeferred)
             _ = RefreshRemoteAwarePluginsAsync(queueRemote: false);
@@ -2540,44 +2520,6 @@ public sealed partial class MainWindow : Window
         return toggle;
     }
 
-    // Come IconHeader, ma con un logo PNG (Assets\ServiceLogos\<file>) al posto della glifo.
-    private Grid ImageHeader(string logoFile, string title, string subtitle)
-    {
-        var header = new Grid { ColumnSpacing = 14, Tag = "import-store-header" };
-        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        header.ColumnDefinitions.Add(new ColumnDefinition());
-        var copy = new StackPanel { Spacing = 8 };
-        var logo = new Image
-        {
-            Height = 54,
-            MaxWidth = 100,
-            Stretch = Stretch.Uniform,
-            VerticalAlignment = VerticalAlignment.Center,
-            RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5)
-        };
-        try
-        {
-            logo.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(
-                new Uri(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "ServiceLogos", logoFile)));
-        }
-        catch
-        {
-        }
-        header.Children.Add(logo);
-        copy.Children.Add(new TextBlock { Text = title, Style = StyleResource("PlayhubSectionTitleStyle"), TextWrapping = TextWrapping.Wrap });
-        if (!string.IsNullOrWhiteSpace(subtitle))
-        {
-            copy.Children.Add(Body(subtitle));
-        }
-        copy.SizeChanged += (_, args) =>
-        {
-            if (args.NewSize.Height > 0) logo.Height = args.NewSize.Height;
-        };
-        Grid.SetColumn(copy, 1);
-        header.Children.Add(copy);
-        return header;
-    }
-
     private FluentCard BuildQuickAccessTutorialCard(
         string pageTag,
         string title,
@@ -3113,88 +3055,11 @@ public sealed partial class MainWindow : Window
     }
 
 
-    private UIElement BuildXboxPage()
+    // Mark IV (docs/eternal/STEAM-ONLY.md): the Xbox, Epic Games Store and GOG sections went with the store
+    // integrations; games and apps from the PC (any .exe) stay. The page keeps its "xbox" tag (saved navigation).
+    private UIElement BuildImportPage()
     {
         var panel = Page("xbox", "Importa Giochi", "Riunisci i tuoi giochi in Steam e completa automaticamente copertine, sfondi e loghi.");
-
-        var import = Card();
-        _uwpChevron = AddCollapsibleHeader(import, ImageHeader("Xbox.png", "Importa giochi Xbox e Microsoft Store",
-            "Trova i giochi Xbox, Game Pass e Microsoft Store installati e aggiungili a Steam."), () => _uwpGamesPanel);
-        import.Children.Add(ImportActionRow(
-            Button("Scansiona", async () => await ScanUwpGamesAsync()),
-            Button("Importa in Steam", async () => await ExportUwpGamesAsync(), primary: true),
-            Button("Ricollega giochi", async () => await RelinkUwpGamesAsync()),
-            Button("Riavvia Steam", async () => { await _steam.RestartSteamAsync(); SetStatus("Steam riavviato.", InfoBarSeverity.Success); })));
-
-        _uwpGamesPanel = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
-        _uwpGamesPanel.SizeChanged += (_, args) =>
-        {
-            if (_uwpGames.Count == 0)
-            {
-                return;
-            }
-
-            var columns = GetUwpCardColumnCount(args.NewSize.Width);
-            if (columns != _uwpCardColumnCount)
-            {
-                _uwpCardColumnCount = columns;
-                DispatcherQueue.TryEnqueue(RenderUwpGames);
-            }
-        };
-        import.Children.Add(_uwpGamesPanel);
-        panel.Children.Add(import);
-
-        // ---------- Epic Games Store ----------
-        var epicImport = Card();
-        _epicChevron = AddCollapsibleHeader(epicImport, ImageHeader("Epic.png", "Importa giochi da Epic Games Store",
-            "Trova i giochi installati con Epic Games Launcher e aggiungili a Steam."), () => _epicGamesPanel);
-        epicImport.Children.Add(ImportActionRow(
-            Button("Scansiona", async () => await ScanEpicGamesAsync()),
-            Button("Importa in Steam", async () => await ExportEpicGamesAsync(), primary: true),
-            Button("Riavvia Steam", async () => { await _steam.RestartSteamAsync(); SetStatus("Steam riavviato.", InfoBarSeverity.Success); })));
-        _epicGamesPanel = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
-        _epicGamesPanel.SizeChanged += (_, args) =>
-        {
-            if (_epicGames.Count == 0)
-            {
-                return;
-            }
-
-            var columns = GetUwpCardColumnCount(args.NewSize.Width);
-            if (columns != _epicCardColumnCount)
-            {
-                _epicCardColumnCount = columns;
-                DispatcherQueue.TryEnqueue(RenderEpicGames);
-            }
-        };
-        epicImport.Children.Add(_epicGamesPanel);
-        panel.Children.Add(epicImport);
-
-        // ---------- GOG ----------
-        var gogImport = Card();
-        _gogChevron = AddCollapsibleHeader(gogImport, ImageHeader("Gog.png", "Importa giochi da GOG",
-            "Trova i giochi GOG installati con Galaxy o da un installer offline e aggiungili a Steam."), () => _gogGamesPanel);
-        gogImport.Children.Add(ImportActionRow(
-            Button("Scansiona", async () => await ScanGogGamesAsync()),
-            Button("Importa in Steam", async () => await ExportGogGamesAsync(), primary: true),
-            Button("Riavvia Steam", async () => { await _steam.RestartSteamAsync(); SetStatus("Steam riavviato.", InfoBarSeverity.Success); })));
-        _gogGamesPanel = new StackPanel { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
-        _gogGamesPanel.SizeChanged += (_, args) =>
-        {
-            if (_gogGames.Count == 0)
-            {
-                return;
-            }
-
-            var columns = GetUwpCardColumnCount(args.NewSize.Width);
-            if (columns != _gogCardColumnCount)
-            {
-                _gogCardColumnCount = columns;
-                DispatcherQueue.TryEnqueue(RenderGogGames);
-            }
-        };
-        gogImport.Children.Add(_gogGamesPanel);
-        panel.Children.Add(gogImport);
 
         var executableImport = Card();
         _executableChevron = AddCollapsibleHeader(executableImport, IconHeader(((char)0xE8B7).ToString(), "Aggiungi giochi e app dal PC",
@@ -3367,20 +3232,14 @@ public sealed partial class MainWindow : Window
     // Ridisegna le griglie con il nuovo rapporto e rilancia il fetch delle cover.
     private void ReloadCoversForCoverFormat()
     {
-        foreach (var game in _uwpGames.Concat(_executableGames).Concat(_epicGames).Concat(_gogGames))
+        foreach (var game in _executableGames)
         {
             ImportedArtworkSelection.ClearAutomatic(game, "cover");
         }
 
-        RenderUwpGames();
         RenderExecutableGames();
-        RenderEpicGames();
-        RenderGogGames();
 
-        if (_uwpGames.Count > 0) _ = LoadGameCoversAsync(_uwpGames.ToList(), _uwpGames, RenderUwpGames);
         if (_executableGames.Count > 0) _ = LoadGameCoversAsync(_executableGames.ToList(), _executableGames, RenderExecutableGames);
-        if (_epicGames.Count > 0) _ = LoadGameCoversAsync(_epicGames.ToList(), _epicGames, RenderEpicGames);
-        if (_gogGames.Count > 0) _ = LoadGameCoversAsync(_gogGames.ToList(), _gogGames, RenderGogGames);
     }
 
     private UIElement BuildPluginRestartCard()
@@ -7153,100 +7012,6 @@ by Valve.";
     }
 
 
-    private async Task ScanUwpGamesAsync()
-    {
-        _uwpGames.Clear();
-        SetStatus("Cerco i giochi Xbox...", InfoBarSeverity.Informational);
-        var scannedGames = await _uwpXbox.ScanAsync();
-        _uwpXbox.RefreshLibraryState(scannedGames);
-        ApplySteamGridDbPreferences(scannedGames);
-        foreach (var game in scannedGames)
-        {
-            _uwpGames.Add(game);
-        }
-
-        RenderUwpGames();
-        var inLibrary = _uwpGames.Count(game => game.InSteamLibrary);
-        SetStatus(string.Format(T("Ho trovato {0} giochi. {1} sono già in libreria."), _uwpGames.Count, inLibrary), InfoBarSeverity.Success);
-        _ = LoadUwpCoversAsync(_uwpGames.ToList());
-    }
-
-    private async Task ExportUwpGamesAsync()
-    {
-        int pendingArtwork = 0;
-        var preparedGames = _uwpGames.Where(game => game.Selected).ToList();
-        var result = await _uwpXbox.ExportSelectedToSteamAsync(_uwpGames, _settings.SteamGridDbApiKey);
-        _uwpXbox.RefreshLibraryState(_uwpGames);
-        if (result.StartsWith("Ho aggiunto", StringComparison.OrdinalIgnoreCase))
-        {
-            pendingArtwork = await DeliverPreparedImportedArtworkAsync(preparedGames);
-            foreach (var game in _uwpGames.Where(game => game.InSteamLibrary))
-            {
-                game.Selected = false;
-            }
-        }
-        RenderUwpGames();
-        SetStatus(T(result) + (pendingArtwork > 0 ? "\n" + string.Format(T("ImportGames.ArtworkPending"), pendingArtwork) : ""), pendingArtwork == 0 && result.StartsWith("Ho aggiunto", StringComparison.OrdinalIgnoreCase)
-            ? InfoBarSeverity.Success
-            : InfoBarSeverity.Warning);
-    }
-
-    private async Task RelinkUwpGamesAsync()
-    {
-        var confirmed = await ConfirmAsync(
-            "Ricollegare tutti i giochi Xbox?",
-            "Questa operazione potrebbe far riapparire i giochi fuori da eventuali collezioni create o reimpostare alcuni parametri dei plugin legati al gioco, come Launch Curtain, Playhub Metadata e ThemeDeck. Questi parametri dovranno essere configurati nuovamente.");
-        if (!confirmed)
-        {
-            return;
-        }
-
-        SetStatus("Cerco i giochi Xbox...", InfoBarSeverity.Informational);
-        var scannedGames = await _uwpXbox.ScanAsync();
-        _uwpXbox.RefreshLibraryState(scannedGames);
-        ApplySteamGridDbPreferences(scannedGames);
-
-        var linkedGames = scannedGames.Where(game => game.InSteamLibrary).ToList();
-        if (linkedGames.Count == 0)
-        {
-            SetStatus("Non ci sono giochi Xbox da ricollegare.", InfoBarSeverity.Warning);
-            return;
-        }
-
-        foreach (var game in linkedGames)
-        {
-            game.Selected = true;
-        }
-
-        SetStatus("Sto aggiornando i collegamenti e applicando gli artwork mancanti…", InfoBarSeverity.Informational);
-        await Task.Yield();
-        var result = await _uwpXbox.ExportSelectedToSteamAsync(linkedGames, _settings.SteamGridDbApiKey);
-        _uwpXbox.RefreshLibraryState(scannedGames);
-        foreach (var game in linkedGames)
-        {
-            game.Selected = false;
-        }
-
-        _uwpGames.Clear();
-        foreach (var game in scannedGames)
-        {
-            _uwpGames.Add(game);
-        }
-
-        RenderUwpGames();
-        _ = LoadUwpCoversAsync(_uwpGames.ToList());
-
-        if (result.StartsWith("Ho aggiunto", StringComparison.OrdinalIgnoreCase))
-        {
-            SetStatus(
-                string.Format(T("Ho ricollegato {0} giochi Xbox. Riavvia Steam per applicare le modifiche."), linkedGames.Count),
-                InfoBarSeverity.Success);
-            return;
-        }
-
-        SetStatus(result, InfoBarSeverity.Warning);
-    }
-
     private async Task ChooseExecutableFolderAsync()
     {
         var picker = new Windows.Storage.Pickers.FolderPicker
@@ -7502,94 +7267,9 @@ by Valve.";
         }
     }
 
-    private void RenderUwpGames()
-    {
-        RenderGameCollection(_uwpGames, _uwpGamesPanel);
-    }
-
     private void RenderExecutableGames()
     {
         RenderGameCollection(_executableGames, _executableGamesPanel);
-    }
-
-    private void RenderEpicGames() => RenderGameCollection(_epicGames, _epicGamesPanel);
-
-    private void RenderGogGames() => RenderGameCollection(_gogGames, _gogGamesPanel);
-
-    private int _epicCatalogScanVersion;
-
-    private async Task ScanEpicGamesAsync()
-    {
-        int version = ++_epicCatalogScanVersion;
-        SetStatus("Cerco i giochi dell'Epic Games Store...", InfoBarSeverity.Informational);
-        var scanned = (await _epicService.ScanAsync()).ToList();
-        if (version != _epicCatalogScanVersion) return;
-        _uwpXbox.RefreshLibraryState(scanned);
-        ApplySteamGridDbPreferences(scanned);
-        bool changed = Importing.InstalledGameCatalogReconciliation.Apply(_epicGames, scanned);
-        if (changed) RenderEpicGames();
-        var inLibrary = _epicGames.Count(game => game.InSteamLibrary);
-        SetStatus(string.Format(T("Ho trovato {0} giochi. {1} sono già in libreria."), _epicGames.Count, inLibrary), InfoBarSeverity.Success);
-        if (changed) _ = LoadGameCoversAsync(_epicGames.ToList(), _epicGames, RenderEpicGames);
-    }
-
-    private async Task ExportEpicGamesAsync()
-    {
-        int pendingArtwork = 0;
-        var preparedGames = _epicGames.Where(game => game.Selected).ToList();
-        var result = await _uwpXbox.ExportSelectedToSteamAsync(_epicGames, _settings.SteamGridDbApiKey);
-        _uwpXbox.RefreshLibraryState(_epicGames);
-        if (result.StartsWith("Ho aggiunto", StringComparison.OrdinalIgnoreCase))
-        {
-            pendingArtwork = await DeliverPreparedImportedArtworkAsync(preparedGames);
-            foreach (var game in _epicGames.Where(game => game.InSteamLibrary))
-            {
-                game.Selected = false;
-            }
-        }
-
-        RenderEpicGames();
-        SetStatus(T(result) + (pendingArtwork > 0 ? "\n" + string.Format(T("ImportGames.ArtworkPending"), pendingArtwork) : ""), pendingArtwork == 0 && result.StartsWith("Ho aggiunto", StringComparison.OrdinalIgnoreCase)
-            ? InfoBarSeverity.Success
-            : InfoBarSeverity.Warning);
-    }
-
-    private int _gogCatalogScanVersion;
-
-    private async Task ScanGogGamesAsync()
-    {
-        int version = ++_gogCatalogScanVersion;
-        SetStatus("Cerco i giochi di GOG...", InfoBarSeverity.Informational);
-        var scanned = (await _gogService.ScanAsync()).ToList();
-        if (version != _gogCatalogScanVersion) return;
-        _uwpXbox.RefreshLibraryState(scanned);
-        ApplySteamGridDbPreferences(scanned);
-        bool changed = Importing.InstalledGameCatalogReconciliation.Apply(_gogGames, scanned);
-        if (changed) RenderGogGames();
-        var inLibrary = _gogGames.Count(game => game.InSteamLibrary);
-        SetStatus(string.Format(T("Ho trovato {0} giochi. {1} sono già in libreria."), _gogGames.Count, inLibrary), InfoBarSeverity.Success);
-        if (changed) _ = LoadGameCoversAsync(_gogGames.ToList(), _gogGames, RenderGogGames);
-    }
-
-    private async Task ExportGogGamesAsync()
-    {
-        int pendingArtwork = 0;
-        var preparedGames = _gogGames.Where(game => game.Selected).ToList();
-        var result = await _uwpXbox.ExportSelectedToSteamAsync(_gogGames, _settings.SteamGridDbApiKey);
-        _uwpXbox.RefreshLibraryState(_gogGames);
-        if (result.StartsWith("Ho aggiunto", StringComparison.OrdinalIgnoreCase))
-        {
-            pendingArtwork = await DeliverPreparedImportedArtworkAsync(preparedGames);
-            foreach (var game in _gogGames.Where(game => game.InSteamLibrary))
-            {
-                game.Selected = false;
-            }
-        }
-
-        RenderGogGames();
-        SetStatus(T(result) + (pendingArtwork > 0 ? "\n" + string.Format(T("ImportGames.ArtworkPending"), pendingArtwork) : ""), pendingArtwork == 0 && result.StartsWith("Ho aggiunto", StringComparison.OrdinalIgnoreCase)
-            ? InfoBarSeverity.Success
-            : InfoBarSeverity.Warning);
     }
 
     private void RenderGameCollection(IReadOnlyList<UwpGameEntry> games, StackPanel panel)
@@ -7602,11 +7282,7 @@ by Valve.";
         LocalizeElement(panel);
 
         // La freccia comprimi/espandi compare solo quando ci sono giochi scansionati.
-        var chevron = ReferenceEquals(panel, _uwpGamesPanel) ? _uwpChevron
-            : ReferenceEquals(panel, _executableGamesPanel) ? _executableChevron
-            : ReferenceEquals(panel, _epicGamesPanel) ? _epicChevron
-            : ReferenceEquals(panel, _gogGamesPanel) ? _gogChevron
-            : null;
+        var chevron = ReferenceEquals(panel, _executableGamesPanel) ? _executableChevron : null;
         if (chevron is not null)
         {
             chevron.Visibility = games.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -7616,14 +7292,7 @@ by Valve.";
     private void RenderGameCards(IReadOnlyList<UwpGameEntry> games, StackPanel panel)
     {
         var columns = GetUwpCardColumnCount(panel.ActualWidth);
-        if (ReferenceEquals(panel, _uwpGamesPanel))
-        {
-            _uwpCardColumnCount = columns;
-        }
-        else
-        {
-            _executableCardColumnCount = columns;
-        }
+        _executableCardColumnCount = columns;
         var viewport = new Playhub.Importing.GameCardViewport<UwpGameEntry>(games,
             game => { var card = BuildUwpGameCard(game); LocalizeElement(card); return card; },
             _ => { }, () => global::Playhub.Services.CoverFormat.CoverAspectRatio(_settings.CoverFormat), panel.ActualWidth);
@@ -8119,10 +7788,7 @@ by Valve.";
                 appliedImmediately |= await _uwpXbox.DownloadAndApplySteamGridDbArtworkAsync(game, category.Type, selectedArtwork);
             }
         }
-        RenderUwpGames();
         RenderExecutableGames();
-        RenderEpicGames();
-        RenderGogGames();
         SetStatus(
             appliedImmediately
                 ? "Artwork aggiornati. Riavvia Steam per vederli ovunque."
@@ -8144,11 +7810,6 @@ by Valve.";
             "icon" => (130, 130),
             _ => cover
         };
-    }
-
-    private async Task LoadUwpCoversAsync(IReadOnlyList<UwpGameEntry> scannedGames)
-    {
-        await LoadGameCoversAsync(scannedGames, _uwpGames, RenderUwpGames);
     }
 
     private async Task LoadGameCoversAsync(
@@ -8548,7 +8209,6 @@ by Valve.";
             "decky" => "decky-installation-onboarding.png",
             "gaming" => "gaming-mode-page-header.png",
             "xbox" => "import-games-onboarding.png",
-            "digital-stores" => "digital-stores-page-header.png",
             "styler" => "big-picture-styler-page-header.png",
             "settings" => "settings-page-header.png",
             _ => string.Empty
@@ -8577,20 +8237,19 @@ by Valve.";
             });
         }
 
-        bool compactHeader = tag == "digital-stores";
         var grid = new Grid
         {
             ColumnSpacing = 0,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            MinHeight = compactHeader ? 200 : 300,
+            MinHeight = 300,
             Tag = "page-mascot-header"
         };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(compactHeader ? 200 : 260) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
         grid.ColumnDefinitions.Add(new ColumnDefinition());
         grid.SizeChanged += (_, args) =>
         {
             if (args.NewSize.Width > 0)
-                grid.ColumnDefinitions[0].Width = new GridLength(Math.Clamp(args.NewSize.Width * 0.3, compactHeader ? 150 : 200, compactHeader ? 200 : 260));
+                grid.ColumnDefinitions[0].Width = new GridLength(Math.Clamp(args.NewSize.Width * 0.3, 200, 260));
         };
         Grid.SetColumn(text, 1);
         grid.Children.Add(text);
@@ -8601,8 +8260,8 @@ by Valve.";
             var image = new Image
             {
                 Source = new BitmapImage(new Uri(path)),
-                MaxWidth = compactHeader ? 200 : 300,
-                Height = compactHeader ? 200 : 300,
+                MaxWidth = 300,
+                Height = 300,
                 Stretch = Stretch.Uniform,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(-36, 0, 0, 0),
@@ -9527,8 +9186,6 @@ by Valve.";
         // Aggiorna la slide di benvenuto: la prima è costruita prima del load della
         // lingua, quindi senza questo resterebbe nella lingua di default.
         _refreshWelcomeSlide?.Invoke();
-        _storeLibraryPage?.Relocalize(_settings.Language);
-        RenderStoreMigration();
     }
 
     private string FriendlyError(Exception ex)

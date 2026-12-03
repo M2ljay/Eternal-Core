@@ -1,6 +1,7 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE, CORE_STATUS } from "./corePalette";
+import { cleanUpStoreShortcuts, steamShortcutAccess, STORE_SHORTCUTS_ACTION } from "./storeShortcutCleanup";
 import { fill, healthCopy, healthLines, healthSummary, loadedPluginNames, tidySkipped, type HealthAction, type HealthAnswer, type HealthLine } from "./healthReport";
 
 // 3.3.18: the plugins Decky has loaded (Decky's own state), for moving stale plugin folders.
@@ -89,10 +90,28 @@ export function HealthSection({ locale }: { locale: string }) {
         strDescription={<div>{confirm.text}{confirm.items.map((item, index) => <div key={index}>{`• ${item}`}</div>)}</div>} />
     );
   };
+  // Mark IV: the store shortcuts are removed here, in Big Picture (only it can change Steam's shortcuts); the agent
+  // backs up its list first and forgets the ones that are gone (storeShortcutCleanup.ts).
+  const cleanStoreShortcuts = async (action: HealthAction) => {
+    const steam = steamShortcutAccess(window as any);
+    if (!steam) { setResult({ text: `${action.label}: ${text.aFailed}`, problem: true }); return; }
+    const outcome = await cleanUpStoreShortcuts<HealthAnswer>(action.id, {
+      begin: id => call<[string], { ok?: boolean; result?: string; shortcuts?: unknown }>("core_store_shortcuts_begin", id),
+      forget: (id, gone) => call<[string, number[]], ActionAnswer>("core_store_shortcuts_forget", id, gone),
+    }, steam);
+    if (outcome.health && Array.isArray(outcome.health.rows)) setAnswer(outcome.health);
+    const parts = [] as string[];
+    if (outcome.result === "changed") parts.push(text.scChanged);
+    else if (outcome.result === "failed" && outcome.gone === 0) parts.push(`${action.label}: ${text.aFailed}`);
+    else parts.push(fill(text.scDone, { n: outcome.removed }));
+    if (outcome.kept.length) parts.push(fill(text.scKept, { names: outcome.kept.slice(0, 8).join(", ") }));
+    setResult({ text: parts.join(" "), problem: !outcome.ok });
+  };
   const act = async (action: HealthAction) => {
     setBusy(true);
     setResult(null);
     try {
+      if (STORE_SHORTCUTS_ACTION.test(action.id)) { await cleanStoreShortcuts(action); return; }
       // 3.3.18: moving stale plugin folders sends the plugins Decky has loaded; the agent leaves their folders alone.
       const tidy = /^plugins-tidy-[0-9a-f]{8}$/.test(action.id);
       const value = tidy ? await call<[string, string[]], ActionAnswer>("core_health_action", action.id, deckyLoadedPlugins())

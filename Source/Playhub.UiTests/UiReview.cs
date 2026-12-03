@@ -1335,7 +1335,6 @@ public sealed partial class MainWindow
                         textBounds.Right <= header.ActualWidth + 1,
                         tag + " header fits the available responsive width at " + width);
                     await ReviewCaptureAsync(page, Path.Combine(output, "header-" + tag + "-" + width + ".png"));
-                    if (tag == "xbox") ReviewImportStoreHeaders(page, check, width);
                 }
             }
         }
@@ -1344,33 +1343,6 @@ public sealed partial class MainWindow
             AppWindow.Resize(originalSize);
             if (originalState == OverlappedPresenterState.Maximized) presenter?.Maximize();
         }
-    }
-
-    private static void ReviewImportStoreHeaders(DependencyObject page, Action<bool, string> check, int width)
-    {
-        var headers = ReviewDescendants(page).OfType<Grid>().Where(grid => Equals(grid.Tag, "import-store-header")).ToArray();
-        check(headers.Length == 3, "only Xbox, Epic and GOG use import store image headers at " + width);
-        var assets = new List<string>();
-        foreach (var header in headers)
-        {
-            var image = header.Children.OfType<Image>().SingleOrDefault();
-            var copy = header.Children.OfType<StackPanel>().SingleOrDefault();
-            check(image is not null && copy is not null && copy.ActualHeight > 0 &&
-                Math.Abs(image.Height - copy.ActualHeight) < 1 && (image is not null && ReviewHasIdentityTransform(image)),
-                "import logo follows title-plus-subtitle height without scaling at " + width);
-            if (image?.Source is BitmapImage bitmap && bitmap.UriSource is not null)
-                assets.Add(Path.GetFileName(bitmap.UriSource.LocalPath));
-            if (image is not null && copy is not null)
-            {
-                var imageBounds = ReviewBounds(image, header);
-                var copyBounds = ReviewBounds(copy, header);
-                check(imageBounds.Right <= copyBounds.Left && copyBounds.Right <= header.ActualWidth + 1,
-                    "import logo and text do not overlap or overflow at " + width);
-            }
-        }
-        check(assets.OrderBy(value => value, StringComparer.OrdinalIgnoreCase).SequenceEqual(
-            new[] { "Epic.png", "Gog.png", "Xbox.png" }, StringComparer.OrdinalIgnoreCase),
-            "import store headers retain Xbox, Epic and GOG assets");
     }
 
     private static Windows.Foundation.Rect ReviewBounds(FrameworkElement element, UIElement relativeTo) =>

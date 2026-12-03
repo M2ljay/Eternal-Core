@@ -79,13 +79,8 @@ public partial class App : Application
 #endif
         try
         {
-            if (!await _singleInstance.RegisterAsync(instanceKey, (_, activation) =>
-                dispatcher.TryEnqueue(async () =>
-                {
-                    ActivateMainWindow();
-                    if (activation.Data is Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs launch)
-                        await HandleStoreLibraryActivationAsync(launch.Arguments);
-                }), Diag.Step))
+            if (!await _singleInstance.RegisterAsync(instanceKey, (_, _) =>
+                dispatcher.TryEnqueue(() => ActivateMainWindow()), Diag.Step))
             {
                 Exit();
                 return;
@@ -111,7 +106,6 @@ public partial class App : Application
             };
             _window.Activate();
             Diag.Step("Main-window startup complete");
-            await HandleStoreLibraryActivationAsync(args.Arguments);
         }
         catch (Exception error)
         {
@@ -144,12 +138,6 @@ public partial class App : Application
         var parsed = string.IsNullOrWhiteSpace(arguments)
             ? Environment.GetCommandLineArgs().Skip(1).ToList()
             : CommandLine.Parse(arguments);
-        if (parsed.Count > 0 && parsed[0] == "--store-sign-in")
-        {
-            Environment.ExitCode = Playhub.StoreLibrary.StoreSignInLaunchRequest.TryParse(parsed, out var store)
-                ? await Playhub.StoreLibrary.StoreSignInCommand.RunAsync(store) : 2;
-            return true;
-        }
         if (parsed.Count > 0 && string.Equals(parsed[0], "diagnostics-report", StringComparison.OrdinalIgnoreCase))
         {
             if (parsed.Count == 2 && Guid.TryParseExact(parsed[1], "N", out var requestId))
@@ -203,20 +191,8 @@ public partial class App : Application
             }
             return true;
         }
-        if (parsed.Count >= 3 && string.Equals(parsed[0], "uwp-launch", StringComparison.OrdinalIgnoreCase))
-        {
-            var extraArgs = parsed.Count > 3 ? string.Join(' ', parsed.GetRange(3, parsed.Count - 3)) : string.Empty;
-            await UwpLauncher.LaunchAsync(parsed[1], extraArgs);
-            return true;
-        }
-
-        if (parsed.Count < 2 || !parsed[0].Contains('!', StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        var uwpHookCompatibleExtraArgs = parsed.Count > 2 ? string.Join(' ', parsed.GetRange(2, parsed.Count - 2)) : string.Empty;
-        await UwpLauncher.LaunchAsync(parsed[0], uwpHookCompatibleExtraArgs);
-        return true;
+        // Mark IV (docs/eternal/STEAM-ONLY.md): the Xbox launch forms ("uwp-launch <AUMID>" and a bare AUMID, as UWPHook
+        // passed them) went with the Xbox integration; Core then opens normally.
+        return false;
     }
 }

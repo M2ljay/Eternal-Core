@@ -47,8 +47,8 @@ test("no gold and no third-party brand blue anywhere in the plugin's screens", (
 
 test("the restyled screens use tokens, not colour literals", () => {
   for (const name of ["HealthSection.tsx", "VoiceSection.tsx", "StreamSection.tsx", "UpdateNightCard.tsx", "ControlCenter.tsx",
-    "DashboardPage.tsx", "PluginStorePage.tsx", "StoreDigitalStyles.tsx", "DailyHistory.tsx", "HomeNews.tsx",
-    "DeviceSettings.tsx", "DeviceCapabilities.tsx", "ControllerSettings.tsx", "storeDownloadMenu.tsx", "storeLibrarySteam.tsx",
+    "DashboardPage.tsx", "PluginStorePage.tsx", "DailyHistory.tsx", "HomeNews.tsx",
+    "DeviceSettings.tsx", "DeviceCapabilities.tsx", "ControllerSettings.tsx",
     "QamShortcutsView.tsx", "quickSettings/losslessProfiles.tsx"]) {
     const source = read(name);
     assert.match(source, /corePalette"|corePalette'/, `${name} imports the palette`);

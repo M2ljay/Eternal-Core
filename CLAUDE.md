@@ -30,9 +30,12 @@ Fork of Playhub v3.0.0 (`2f60fb0`). Fork docs: `docs/eternal/README.md`, `docs/e
 - The agent's file version gates startup payload sync (`GamingModePayloadSync`): never lower it.
 - Release packaging pins SHA-256 of bundled text files in **CRLF** form. Check out with `core.autocrlf=true`.
 - `.cs`, `.csproj` and `.xaml` are `eol=crlf`; several files carry a UTF-8 BOM. Preserve both when editing.
-- `PlayhubUpdate.Tests` does not compile at v3.0.0 (pre-existing). Five Linux test failures are Windows-only
-  behaviour: `ControlledQamFocusChecks`, `DeckyArtifactComparison`, `BundledDecky`, `ImportCatalog`,
-  `PluginUninstall`.
+- `PlayhubUpdate.Tests` does not compile at v3.0.0 (pre-existing). Four Linux test failures are Windows-only
+  behaviour: `ControlledQamFocusChecks`, `DeckyArtifactComparison`, `BundledDecky`, `PluginUninstall`.
+- **Steam only (Mark IV):** the Epic, GOG, Amazon, Xbox and Game Pass integrations are gone (store host, store CLIs,
+  store pages, store launch modes). Don't add store code back piecemeal; `docs/eternal/STEAM-ONLY.md` lists what was
+  removed, what stayed (`Playhub.GameSession --game`, the Steam companion family in `Playhub.XboxSession`) and how to
+  restore a store. `build-update-preview.ps1` refuses a release that carries store payload.
 - The store must never update or overwrite the user's own plugin forks. They are listed in
   `Source/Shared/ProtectedPluginForks.json`, which both the app (embedded resource) and the Decky plugin read. Any
   project that links `DeckyPluginService.cs` or `PluginCatalogService.cs` must also link

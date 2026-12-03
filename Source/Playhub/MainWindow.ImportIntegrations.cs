@@ -49,8 +49,7 @@ public sealed partial class MainWindow
         finally{context.DisposeResources?.Invoke();}
     }
     private bool IsImportedGameCurrent(UwpGameEntry game) =>
-        _uwpGames.Any(item=>ReferenceEquals(item,game))||_executableGames.Any(item=>ReferenceEquals(item,game))||
-        _epicGames.Any(item=>ReferenceEquals(item,game))||_gogGames.Any(item=>ReferenceEquals(item,game));
+        _executableGames.Any(item=>ReferenceEquals(item,game));
 
     private GameInfoContext CreateImportedGameContext(UwpGameEntry game)
     {

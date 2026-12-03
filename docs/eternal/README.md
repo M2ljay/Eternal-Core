@@ -93,6 +93,12 @@ pwsh -File Source\PlayhubSetup\build-update-preview.ps1
 The app, setup and agent target Windows and need NuGet packages, so they only build on Windows or in CI. The
 portable test projects run on Linux; see `CLAUDE.md` at the repo root.
 
+## Mark IV: Steam only
+
+Core keeps only Steam: the Epic Games, GOG, Amazon Games, Xbox and Game Pass integrations, their store pages and the
+store download tools are gone, and Core Health offers to remove the Steam shortcuts Core had made for store games.
+What was removed and what stayed: [STEAM-ONLY.md](STEAM-ONLY.md).
+
 ## Mark III (3.3.0)
 
 How to use it, the TV and BIOS setup, and what to test on the PC: [MARK-III-GUIDE.md](MARK-III-GUIDE.md).

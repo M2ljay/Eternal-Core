@@ -47,7 +47,7 @@ const part = (css, id) => css.split("\n").find(line => line.startsWith(`/* ${id}
 // ---- 1. The lost controller cursor ----
 
 test("1. the Steam menu's wrappers are made once per Steam component: a re-install changes no element type", () => {
-  const code = source("StoreDigitalMenuRegistry.ts");
+  const code = source("steamMenuRegistry.ts");
   assert.match(code, /const wrappersByOwner = new WeakMap<object, Wrappers>\(\);/);
   assert.match(code, /if \(reuse\) wrapper = reuse\.wrapper;/, "the kept wrapper is reused");
   assert.match(code, /const menus = menusByNative;/, "the menu wrapper is kept across installs");
@@ -177,7 +177,7 @@ test("4. Friends & Chat is found by its route, its action, its own component or 
   const labels = entries.friendsLabels({ LocalizationManager: { LocalizeString: token => token === "#MainMenu_Friends" ? "Freunde & Chat" : token } });
   assert.ok(labels.has("freunde & chat") && labels.has("friends & chat"));
   // The registry ignores a hider that matches more than one item.
-  const registry = load("StoreDigitalMenuRegistry.ts");
+  const registry = load("steamMenuRegistry.ts");
   const hider = { id: "h", hide: (item) => item.key !== "home" };
   assert.equal(registry.hiddenMenuItems(items, [hider]).size, 0, "a wrong match never empties the menu");
   const friends = row("friends-entry", { onActivate: () => "OpenFriendsList" });
@@ -187,7 +187,7 @@ test("4. Friends & Chat is found by its route, its action, its own component or 
 });
 
 test("4. both registry copies: Core's draws without Friends & Chat; Assemble 1.0.5 needs the route-free test too", () => {
-  const code = source("StoreDigitalMenuRegistry.ts");
+  const code = source("steamMenuRegistry.ts");
   assert.match(code, /const hidable = \(item: any\) => !!item && typeof item === "object" && !!item\.props && !ownedItem\(item\);/, "a hider sees items without a route");
   assert.match(code, /entry\.hide!\(item, items\)/, "the list goes with the item (the component test)");
   assert.match(code, /const IMPLEMENTATION = 6;/, "the contract Assemble 1.0.5 defers to (numeric, 5 or later)");

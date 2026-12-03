@@ -3,15 +3,11 @@ import { coreUiSetting } from "./coreUiSetting";
 import { coreUiCopy, coreUiPackCopy } from "./coreUiLocale";
 import { loadConsolePack } from "./coreConsolePack";
 import { coreScreensaverControl } from "./circlesScreensaver";
-import { storeDigitalCopy } from "./StoreDigitalLocale";
-import { StoreDigitalStoreIcon } from "./StoreDigitalPage";
-import { STORE_DIGITAL_ROUTE } from "./StoreDigitalNavigation";
 import { railGlyphHtml, railIconBox, CORE_RAIL_ICON_ATTRIBUTE } from "./coreRailIcons";
 import { coreUiSnapshotControl } from "./coreUiSnapshot";
 
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
-// - DigitalStoresEntry: Digital stores now opens from here (the Steam menu entry became Awesome Mix).
 const { PanelSection, PanelSectionRow, ToggleField, ButtonItem, Navigation, showModal, ConfirmModal } = DFL as any;
 
 // 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
@@ -110,29 +106,6 @@ function ScreensaverRow({ locale }: { locale: string }) {
     <PanelSectionRow>
       <ToggleField bottomSeparator="none" label={text.screensaver} description={text.screensaverHint} checked={coreScreensaverControl.get()}
         onChange={(value: boolean) => { coreScreensaverControl.set(value); }} />
-    </PanelSectionRow>
-  );
-}
-
-export function openDigitalStores() {
-  try {
-    Navigation?.CloseSideMenus?.();
-    window.setTimeout(() => Navigation?.Navigate?.(STORE_DIGITAL_ROUTE), 40);
-  } catch (error) {
-    console.warn("Core Digital stores: route not reachable", error);
-  }
-}
-
-export function DigitalStoresEntry({ locale }: { locale: string }) {
-  const text = storeDigitalCopy(locale);
-  return (
-    <PanelSectionRow>
-      <ButtonItem bottomSeparator="none" layout="below" description={text.subtitle} onClick={openDigitalStores}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
-          <span style={{ display: "inline-flex", width: "1em", height: "1em" }}><StoreDigitalStoreIcon /></span>
-          <span>{text.title}</span>
-        </span>
-      </ButtonItem>
     </PanelSectionRow>
   );
 }

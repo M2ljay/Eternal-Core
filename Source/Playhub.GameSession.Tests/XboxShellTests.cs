@@ -25,26 +25,15 @@ internal static class XboxShellTests
         Check(broker.RequestShell(IPAddress.Loopback, token) && starts == 1,
             "Existing desktop shell causes no process launch");
 
+        // Mark IV: the helper's Xbox shell bootstrap is gone; only the Win32 return hand-off talks to the broker.
         File.WriteAllText(Path.Combine(directory, "config.json"), "{\"safety\":{\"apiPort\":49234}}");
         using var handler = new Handler();
         using var client = new HttpClient(handler);
-        XboxShellBrokerClient.Ensure(directory, client);
-        Check(handler.Method == HttpMethod.Post && handler.Url == "http://127.0.0.1:49234/xbox/shell/ensure" && handler.Token == token,
-            "Helper sends the session token to the configured local broker and does not create Explorer");
-        handler.Code = HttpStatusCode.Unauthorized;
-        var denied = false;
-        try { XboxShellBrokerClient.Ensure(directory, client); }
-        catch (InvalidOperationException ex) { denied = ex.InnerException is HttpRequestException; }
-        Check(denied, "Rejected broker request fails launch before activation");
-        Check(XboxShellBrokerClient.ShortcutAppId("10674787038353424384") == 2485417537
-            && XboxShellBrokerClient.ShortcutAppId("620") == 0
-            && XboxShellBrokerClient.ShortcutAppId("bad") == 0, "Only canonical Steam shortcut identities arm Xbox game return");
-        handler.Code = HttpStatusCode.OK;
         handler.WaitOnce = true;
         int sentBefore = handler.Sent;
         XboxShellBrokerClient.ArmGameReturnAsync(directory, client, 2485417537, 12345, CancellationToken.None).GetAwaiter().GetResult();
         Check(handler.Sent == sentBefore + 2 && handler.Url == "http://127.0.0.1:49234/session/steam/arm-return?appId=2485417537&gamePid=12345"
-            && handler.Token == token, "Game return waits for an exact active Xbox game without requiring Decky");
+            && handler.Token == token && handler.Method == HttpMethod.Post, "Game return waits for the exact active game without requiring Decky");
         handler.Code = HttpStatusCode.Unauthorized;
         sentBefore = handler.Sent;
         XboxShellBrokerClient.ArmGameReturnAsync(directory, client, 2485417537, 12345, CancellationToken.None).GetAwaiter().GetResult();

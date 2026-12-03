@@ -40,7 +40,7 @@ internal static class SessionTests
         Check(Win32LaunchCommand.TryReadRawArguments("\"C:\\Playhub App\\Playhub.GameSession.exe\" --game \"C:\\Game folder\\Game.exe\" " + rawFixture,
             @"C:\Game folder\Game.exe", out string opaque) && opaque == rawFixture,
             "Win32 launch prefix preserves opaque game quotes, empty arguments and spacing");
-        foreach (string prefix in new[] { "wrapper.exe --uwp \"C:\\Game.exe\"", "wrapper.exe --game", "wrapper.exe --game \"C:\\Other.exe\"" })
+        foreach (string prefix in new[] { "wrapper.exe --store-library \"C:\\Game.exe\"", "wrapper.exe --game", "wrapper.exe --game \"C:\\Other.exe\"" })
             Check(!Win32LaunchCommand.TryReadRawArguments(prefix, @"C:\Game.exe", out _),
                 "Unrelated or incomplete wrapper prefix is not treated as raw game arguments");
         var timer = Stopwatch.StartNew();
@@ -123,10 +123,7 @@ internal static class SessionTests
                 "Raw Win32 launch retains cwd, relative files, environment and actual Windows argument values");
         }
         UnrealDisplayTests.Run(folder);
-        UwpCompanionPreparationTests.Run();
-        StoreXboxCompanionTests.Run(folder);
-        UwpTests.Run(folder);
-        GdkProofTests.Run(folder);
+        XboxShellTests.Run(folder);
         Console.WriteLine("All checks passed. Native Windows process handoff exercised.");
         return 0;
     }

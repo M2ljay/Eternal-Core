@@ -1108,6 +1108,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		app.MapPost("/tv/off", (Func<HttpContext, Task<IResult>>)(async context =>
 			Local(context) ? Tv(await _tv.TurnOffNowAsync(context.RequestAborted).ConfigureAwait(false)) : Results.StatusCode(403)));
 		MapHealth(app);
+		MapStoreShortcuts(app);
 		MapVoice(app);
 		MapStream(app);
 		MapConsole(app);

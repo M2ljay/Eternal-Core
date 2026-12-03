@@ -171,8 +171,6 @@ public static class Loc
         ["OptRemoveUWPHook"] = new[]
         { "Also uninstall UWPHook", "Disinstalla anche UWPHook", "Desinstalar también UWPHook", "Désinstaller aussi UWPHook", "UWPHook ebenfalls deinstallieren", "Desinstalar também o UWPHook", "Також видалити UWPHook", "同时卸载 UWPHook", "UWPHook もアンインストールする", "UWPHook도 제거", "UWPHook को भी अनइंस्टॉल करें", "Также удалить UWPHook" },
 
-        ["InstallingUWPHook"] = new[]
-        { "Installing UWPHook…", "Installazione di UWPHook…", "Instalando UWPHook…", "Installation de UWPHook…", "UWPHook wird installiert…", "Instalando o UWPHook…", "Встановлення UWPHook…", "正在安装 UWPHook…", "UWPHook をインストール中…", "UWPHook 설치 중…", "UWPHook इंस्टॉल हो रहा है…", "Установка UWPHook…" },
 
         ["InstallingGamingMode"] = new[]
         { "Installing Gaming Mode…", "Installazione di Gaming Mode…", "Instalando Gaming Mode…", "Installation de Gaming Mode…", "Gaming Mode wird installiert…", "Instalando o Gaming Mode…", "Встановлення Gaming Mode…", "正在安装 Gaming Mode…", "Gaming Mode をインストール中…", "Gaming Mode 설치 중…", "Gaming Mode इंस्टॉल हो रहा है…", "Установка Gaming Mode…" },

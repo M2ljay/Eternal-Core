@@ -88,16 +88,14 @@ public static class Installer
             // the update.
             if (Playhub.Shared.CoreRollback.ShouldKeep(installed, AppVersion, options.Rollback))
                 KeepPreviousInstaller(installed!);
-            using var storeMaintenance = StoreLibraryUpdate.Quiesce(options.InstallDir);
+            using var storeMaintenance = RetiredStoreLibrary.Quiesce(options.InstallDir);
             bool agentStopped = StopRunningGamingModeForPayload(options.InstallDir);
             ExtractPayload(options.InstallDir, progress);
+            RetiredStoreLibrary.RemovePayload(options.InstallDir, message => Debug.WriteLine(message));
             Playhub.Shared.EditorialPhotoMigration.Prune(options.InstallDir, message => Debug.WriteLine(message));
 
             var controller = ControllerDriverDependency.Ensure(options.InstallDir,
                 () => progress.Report((0.85, Loc.T("InstallingControllerSupport"))));
-
-            progress.Report((0.87, Loc.T("InstallingUWPHook")));
-            InstallUWPHookSilently(options.InstallDir);
 
             progress.Report((0.89, Loc.T("InstallingGamingMode")));
             PreserveChainFreeOptIn();
@@ -467,7 +465,7 @@ public static class Installer
         await Task.Run(() =>
         {
             var installDir = ReadInstallDir();
-            using var storeMaintenance = StoreLibraryUpdate.Quiesce(installDir);
+            using var storeMaintenance = RetiredStoreLibrary.Quiesce(installDir);
 
             progress.Report((0.15, Loc.T("RemovingShortcuts")));
             SafeDelete(StartMenuShortcut);
@@ -655,40 +653,6 @@ public static class Installer
             }
         }
         return stopped;
-    }
-
-    private static void InstallUWPHookSilently(string installDir)
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        var installedExe = Path.Combine(appData, "Briano", "UWPHook", "UWPHook.exe");
-        if (File.Exists(installedExe)) return;
-
-        var setup = Path.Combine(installDir, "UWPHook", "UWPHook-Setup.exe");
-        if (!File.Exists(setup)) return;
-
-        try
-        {
-            using var process = Process.Start(new ProcessStartInfo
-            {
-                FileName = setup,
-                Arguments = "/S",
-                WorkingDirectory = Path.GetDirectoryName(setup)!,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden
-            });
-            process?.WaitForExit(120000);
-
-            // L'installazione è un componente interno di Playhub: non deve
-            // aggiungere un'icona UWPHook separata sul desktop dell'utente.
-            SafeDelete(Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-                "UWPHook.lnk"));
-        }
-        catch
-        {
-            // Il launcher completo è comunque incluso in Playhub e rimane il fallback.
-        }
     }
 
     // Gaming Mode è parte integrante di Playhub: quando Playhub viene installato

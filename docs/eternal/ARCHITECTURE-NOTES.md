@@ -137,7 +137,8 @@ keeps publishing.
 - Official Decky plugin store: `RemotePluginCatalogService.Decky.cs:21-22` (`plugins.deckbrew.xyz`,
   `SteamDeckHomebrew/decky-plugin-database`).
 - CSS Loader (`CssLoaderInstallService.cs:563`, `DeckThemes/SDH-CssLoader`), PawnIO (`PawnIoInstallService.cs:59`,
-  compiled out), SteamGridDB, store CLIs (legendary, gogdl, bundled and hash-pinned).
+  compiled out), SteamGridDB. The store CLIs (legendary, gogdl, nile) were bundled until Mark IV
+  ([STEAM-ONLY.md](STEAM-ONLY.md)).
 
 ### Identity constants (not URLs, intentionally unchanged)
 
@@ -157,8 +158,9 @@ There is **no `.sln`**. There are about 130 independent `.csproj` files under `S
 `*Checks` projects are console executables (`dotnet run`), not xUnit/NUnit. The main graph:
 
 - `Playhub/Playhub.csproj`: the app (WinUI 3, `Microsoft.WindowsAppSDK` 1.6.250205002). `BeforeTargets="PrepareForBuild"`
-  hooks run `Restore;Rebuild;Publish` on `Playhub.GameSession`, `Playhub.DeckyHost`, `Playhub.XboxSession`
-  (includes native pieces) and `Playhub.StoreHost`, then copy their single-file exes into the app output.
+  hooks run `Restore;Rebuild;Publish` on `Playhub.GameSession`, `Playhub.DeckyHost` and `Playhub.XboxSession`
+  (includes native pieces), then copy their single-file exes into the app output. (`Playhub.StoreHost` was the fourth
+  until Mark IV: [STEAM-ONLY.md](STEAM-ONLY.md).)
 - `PlayhubSetup/PlayhubSetup.csproj`: the installer (WPF, single-file self-contained, assembly name `Playhub Setup`).
 - `GamingModeAgent/GamingMode.csproj`: the Big Picture agent (WPF + ASP.NET Core minimal API).
 - `GamingModeDeckyPlugin/`: the Decky plugin (TypeScript + Rollup, Python backend), built by `build-plugin.bat`.
@@ -198,13 +200,13 @@ hand. The `mark-i` branch adds `.github/workflows/eternal-release.yml` (windows-
 - The Decky plugin builds on Linux (`pnpm install --frozen-lockfile`, `tsc --noEmit`, `rollup -c`; the npm registry
   is reachable). Its `node --test tests/*.test.mjs` suite has 1,327 tests: 1,273 pass and 38 fail at v3.0.0. The
   failures are Windows Steam paths, `controller_porting/parent-integration.patch` (missing from the repo) and the
-  Digital Stores UI suites.
+  Digital Stores UI suites (removed in Mark IV).
 - **Line-ending trap:** the release packager's SHA-256 pins on bundled text files (for example
   `Assets/DeckyRuntime/Official-3.3.1/PACKAGE-MANIFEST.json` and `Assets/SpatialAudio/Svcl/readme.txt`) match the
   **CRLF** form. The repository stores LF (`* text=auto`). A checkout without `core.autocrlf=true`, such as a Linux
   checkout or a CI checkout left at defaults, fails `build-update-preview.ps1`.
 - `PlayhubUpdate.Tests` (the update-flow tests) **does not compile at upstream v3.0.0**: `Installer.cs` gained
-  dependencies (`StoreLibraryUpdate`, `BundledPlayhubMaintenance`, `ShellIdentity`, `GamingModeAgentUpdate`, …) that
+  dependencies (`StoreLibraryUpdate`, now `RetiredStoreLibrary`, `BundledPlayhubMaintenance`, `ShellIdentity`, `GamingModeAgentUpdate`, …) that
   the test project does not link. Upstream's release script runs it, so upstream either built it in a different
   state or the script was not re-run before 3.0.0.
 
@@ -513,3 +515,10 @@ User guide, detection research (verified vs inferred) and Apollo findings: `docs
   `stream-settings.json`, `stream-audio.json` in `%APPDATA%\GamingMode`, written only by the agent.
 - Plugin: `src/streamMode.ts` (`SteamClient.RemotePlay.RegisterForDevicesChanges`, community-typed, undocumented by
   Valve), `src/StreamSection.tsx`, `src/streamReport.ts`; `main.py` `core_stream_*`.
+
+## 8. Mark IV: Steam only
+
+Core keeps only Steam. The Epic Games, GOG, Amazon Games, Xbox and Game Pass integrations are gone: the store host
+(`Playhub.StoreHost`) and its CLIs, the store pages in the app and in Big Picture, the store launch modes of
+`Playhub.GameSession` and the Epic protocol broker. What was removed, what stayed and why, the store shortcut clean-up
+in Core Health, and how to bring a store back: [STEAM-ONLY.md](STEAM-ONLY.md).

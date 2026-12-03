@@ -9,7 +9,7 @@ namespace Playhub.Services;
 internal static class XboxSteamShortcut
 {
     internal static VDFEntry Create(VDFEntry? existing, int appId, string name, string sessionExe,
-        string startDir, string icon, string launchOptions, bool localExecutable, int lastPlayTime) => new()
+        string startDir, string icon, string launchOptions, int lastPlayTime) => new()
     {
         appid = existing?.appid ?? appId,
         Index = existing?.Index ?? 0,
@@ -20,15 +20,15 @@ internal static class XboxSteamShortcut
         ShortcutPath = existing?.ShortcutPath ?? "",
         LaunchOptions = launchOptions,
         IsHidden = existing?.IsHidden ?? 0,
-        // Steam otherwise applies its desktop layout to COM-activated UWP
-        // windows outside the tracked launcher tree. Keep the game's layout.
+        // Steam otherwise applies its desktop layout to game windows outside
+        // the tracked launcher tree. Keep the game's layout.
         AllowDesktopConfig = 0,
         AllowOverlay = 1,
         OpenVR = existing?.OpenVR ?? 0,
         Devkit = existing?.Devkit ?? 0,
         DevkitGameID = existing?.DevkitGameID ?? "",
         LastPlayTime = existing?.LastPlayTime ?? lastPlayTime,
-        Tags = existing?.Tags?.ToArray() ?? new[] { localExecutable ? "Playhub" : "Xbox" }
+        Tags = existing?.Tags?.ToArray() ?? new[] { "Playhub" }
     };
 
     internal static bool HasAmbiguousMatches(IEnumerable<VDFEntry[]> profiles, Func<VDFEntry, bool> matches)
