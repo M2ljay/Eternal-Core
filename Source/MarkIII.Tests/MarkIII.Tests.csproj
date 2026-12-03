@@ -34,6 +34,8 @@
     <Compile Include="../Shared/GauntletPackage.cs" Link="GauntletPackage.cs" />
     <Compile Include="../Shared/GauntletSwitches.cs" Link="GauntletSwitches.cs" />
     <None Include="../Playhub/Assets/DeckyRuntime/gauntlet.json" Link="gauntlet.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The WPF splash is not compiled here; BootTests reads its source for the crimson and the last key frame. -->
+    <None Include="../GamingModeAgent/GamingMode.Services/BootSequenceVisual.cs" Link="BootSequenceVisual.cs.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../Shared/SteamClientKindProbe.cs" Link="SteamClientKindProbe.cs" />
   </ItemGroup>
 </Project>

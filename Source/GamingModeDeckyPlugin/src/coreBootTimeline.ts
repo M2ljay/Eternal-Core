@@ -5,9 +5,11 @@
 //   glint 0.9   black, a pink glint where Eternal's diamond will be
 //   eternal 1.4 the mark rises out of the glint, the glint shrinks into the diamond, a streak runs once round the orbit
 //   family 1.6  the branches' worlds ride the orbit (behind and in front of the lock), slowing so Core's settles front
-//   dive 0.8    the other worlds fade, the camera dives into Core's world until crimson fills the screen
-//   core 3.0    out of the crimson onto Core's mark with the reactor dark; the blades light in a slow sweep; the core
-//               ignites white-hot; crimson light floods down the stem; one breath at full power
+//   dive 0.8    the other worlds fade, the camera dives into Core's world until crimson fills the screen (the last
+//               fifth of the beat is solid #E0314A, the colour the agent's prelude hands over on)
+//   core 3.0    out of the crimson onto Core's mark (centred, its final size from the first frame) with the reactor
+//               dark; the blades light in a slow sweep; the core ignites white-hot; crimson light floods down the
+//               stem; one breath at full power
 //   home 1.0    the mark gives way to the starfield and Home (no cut)
 // Variants: "full" (all of it), "handoff" (Core and Home only: the agent's prelude, drawn before Big Picture exists,
 // ends on crimson and Core's plugin takes it from there), "wake" (the Core beat alone, out of black, about 1.5 s).
@@ -53,6 +55,14 @@ export function bootDuration(variant: BootVariant, reduced = false): number {
 
 export const ease = (t: number) => { const v = Math.min(1, Math.max(0, t)); return v * v * (3 - 2 * v); };
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
+// The dive (3.4.3 review of the rendered frames): the camera goes all the way into Core's world. At DIVE_ZOOM the
+// world (radius 7 at the orbit's front) covers the whole 16:9 scene from where it sits (the farthest corner is about
+// 423 units away), and the crimson veil is opaque from DIVE_CRIMSON_FULL of the beat on, so the dive's last frames are
+// exactly #E0314A and nothing pale shows through. The agent's prelude (BootPreludeTimeline.cs) uses the same numbers.
+export const DIVE_ZOOM = 64;
+export const DIVE_CRIMSON_START = 0.35, DIVE_CRIMSON_FULL = 0.8;
+export const diveCamera = (u: number) => Math.pow(DIVE_ZOOM, ease(u));
+export const diveCrimson = (u: number) => ease((u - DIVE_CRIMSON_START) / (DIVE_CRIMSON_FULL - DIVE_CRIMSON_START));
 
 export type WorldFrame = { branch: keyof typeof FAMILY_COLOURS; t: number; alpha: number; scale: number };
 export type BootFrame = {
@@ -87,7 +97,10 @@ function coreBeat(frame: BootFrame, c: number, length: number, fromBlack: boolea
   const p = s * 2.6 / 3.0;           // the preview's own clock (anim.py compresses its 2.6 s beat into 3.0)
   frame.core.alpha = fromBlack ? ease(s / 0.35) : 1;
   frame.crimson = fromBlack ? 0 : 1 - ease(s / 0.35);
-  frame.core.scale = 1.7 - 0.7 * ease(p / 1.0);
+  // One position and one size from the beat's first frame (centred, as it stands lit and at full power): the mark is
+  // already in place under the crimson and the crimson lifts off it. No zoom of its own, so nothing jumps between the
+  // dark reactor, the sweep and the ignition (3.4.3 review: the dark frame stood larger and off to one side).
+  frame.core.scale = 1;
   frame.core.sweep = ease((p - 0.35) / 1.05);
   frame.core.ignite = ease((p - 1.5) / 0.6);
   frame.core.flash = Math.max(0, 1 - Math.abs(p - 1.45) / 0.25);
@@ -135,8 +148,8 @@ export function bootFrame(variant: BootVariant, time: number, reduced = false): 
     case "dive": {
       frame.stars = 0.6 * (1 - ease(u)); frame.eternal.alpha = 1;
       frame.worlds = worlds(FRONT, 1, 1 - ease(u / 0.45));
-      frame.camera = { scale: 1 + ease(u) * 14, focus: "front" };
-      frame.crimson = ease((u - 0.4) / 0.6);
+      frame.camera = { scale: diveCamera(u), focus: "front" };
+      frame.crimson = diveCrimson(u);
       break;
     }
     case "core":

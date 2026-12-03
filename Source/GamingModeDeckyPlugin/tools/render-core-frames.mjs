@@ -21,7 +21,7 @@ const png = (name, svg, width = 1920, height = 1080) => {
   rmSync(file);
 };
 
-const frames = [["boot-1-glint", "full", 0.7], ["boot-2-eternal", "full", 1.7], ["boot-3-family", "full", 3.2], ["boot-4-dive", "full", 4.45],
+const frames = [["boot-1-glint", "full", 0.7], ["boot-2-eternal", "full", 1.7], ["boot-3-family", "full", 3.2], ["boot-4-dive", "full", 4.5], ["boot-4b-dive-end", "full", 4.69],
   ["boot-5-core-dark", "full", 5.2], ["boot-6-core-sweep", "full", 5.9], ["boot-7-core-ignite", "full", 6.45], ["boot-8-core-full", "full", 7.4], ["boot-9-home", "full", 8.2]];
 for (const [name, variant, t] of frames) {
   const dom = new JSDOM("<!doctype html><body></body>");

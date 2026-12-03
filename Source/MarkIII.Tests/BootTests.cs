@@ -29,6 +29,15 @@ static class BootTests
 			Check(Math.Abs(Math.Sin(settled.Worlds[0].T) - 1) < 1e-3 && settled.Worlds.Count == 5, "Core's world settles front and centre");
 			var crimson = BootPreludeTimeline.At(4.7);
 			Check(Math.Abs(crimson.Crimson - 1) < 1e-9 && crimson.Camera > 14, "the dive ends on full crimson");
+			// 3.4.3 review: the dive ended pale pink. It now ends inside Core's world on solid crimson, and stays solid for the
+			// last fifth of the beat (the plugin's handoff holds that same frame).
+			bool solid = true;
+			for (double t = 3.9 + 0.8 * BootPreludeTimeline.DiveCrimsonFull; t <= 4.7 + 1e-9; t += 0.005) solid &= BootPreludeTimeline.At(t).Crimson == 1;
+			Check(solid, "the dive's last fifth is solid crimson (#E0314A), nothing pale shows through");
+			Check(BootPreludeTimeline.WorldColours[0] == "#E0314A" && BootPreludeTimeline.At(4.7).Camera == BootPreludeTimeline.DiveZoom
+				&& 7 * BootPreludeTimeline.DiveZoom > 423, "the camera ends inside Core's world: the world covers the whole scene");
+			var visual = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "BootSequenceVisual.cs.txt"));
+			Check(visual.Contains("Color.FromRgb(0xE0, 0x31, 0x4A)") && visual.Contains("yield return to;"), "the splash's crimson is #E0314A and its last key frame is the dive's last frame");
 			bool smooth = true;
 			for (double t = 0; t < 4.7; t += 0.01)
 			{
@@ -36,6 +45,13 @@ static class BootTests
 				if (Math.Abs(a.EternalAlpha - b.EternalAlpha) > 0.1 || Math.Abs(a.Crimson - b.Crimson) > 0.1 || Math.Abs(a.Stars - b.Stars) > 0.1) smooth = false;
 			}
 			Check(smooth, "every hand-off flows: no jump between beats");
+			bool zoomSmooth = true;
+			for (double t = 3.9; t < 4.7; t += 0.01)
+			{
+				double a = BootPreludeTimeline.At(t).Camera, b = BootPreludeTimeline.At(t + 0.01).Camera;
+				if (b < a || b / a > 1.2) zoomSmooth = false;
+			}
+			Check(zoomSmooth, "the dive's zoom is one continuous move in, never a jump");
 			Check(BootPreludeTimeline.At(0.2, reduced: true).Camera == 1 && Math.Abs(BootPreludeTimeline.At(1.6, reduced: true).Crimson - 1) < 1e-9, "reduced motion: no zoom, a fade to crimson");
 			Check(BootPreludeArt.EternalHeart.Length == 4 && BootPreludeArt.Lock.StartsWith("M") && BootPreludeArt.Back.StartsWith("M"), "Eternal's mark comes from the brand masters");
 			var json = System.Text.Json.JsonDocument.Parse(BootHandoff.Json("boot", "id-1", 1700000000000, "prelude", false)).RootElement;

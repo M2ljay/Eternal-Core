@@ -110,8 +110,74 @@ test("every hand-off flows: no jump between frames, in every variant", () => {
       const seen = f => [f.eternal.alpha * (1 - f.crimson), f.core.alpha * (1 - f.crimson)];
       const [ea, ca] = seen(a), [eb, cb] = seen(b);
       assert.ok(Math.abs(ea - eb) < 0.2 && Math.abs(ca - cb) < 0.2, `${variant} alpha at ${t.toFixed(3)}`);
+      // A visible Core mark never changes size in a jump (the dark frame used to stand larger than the lit ones).
+      if (ca > 0.01 && cb > 0.01) assert.ok(Math.abs(a.core.scale - b.core.scale) < 0.01, `${variant} core size at ${t.toFixed(3)}`);
+      // A visible zoom is one continuous move.
+      if (a.crimson < 1 && b.crimson < 1 && a.beat === b.beat) assert.ok(b.camera.scale / a.camera.scale < 1.25, `${variant} camera at ${t.toFixed(3)}`);
     }
   }
+});
+
+// 3.4.3 review of the rendered frames (docs/eternal/brand/mockups/3.4.3): boot-4 ended pale pink, and boot-5 stood the
+// mark larger and off to one side of boots 6 to 8.
+test("the dive ends inside Core's world on solid crimson, the same frame in the agent's prelude and the plugin", () => {
+  const diveStart = 3.9, diveEnd = 4.7;
+  for (let t = diveStart + 0.8 * timeline.DIVE_CRIMSON_FULL; t < diveEnd; t += 0.005) {
+    assert.equal(timeline.bootFrame("full", t).crimson, 1, `solid crimson at ${t.toFixed(3)}`);
+  }
+  const last = timeline.bootFrame("full", diveEnd - 1e-6);
+  assert.ok(Math.abs(last.camera.scale - timeline.DIVE_ZOOM) < 1e-3 && last.camera.focus === "front");
+  // Core's world (radius 7 at the orbit's front) covers the whole scene from where it sits: the dive is "into" it.
+  const front = geometry.orbitPoint(Math.PI / 2), vb = player.BOOT_VIEWBOX;
+  const corner = Math.max(...[[vb.x, vb.y], [vb.x + vb.width, vb.y], [vb.x, vb.y + vb.height], [vb.x + vb.width, vb.y + vb.height]]
+    .map(([x, y]) => Math.hypot(x - front.x, y - front.y)));
+  assert.ok(7 * timeline.DIVE_ZOOM > corner, `the world (${7 * timeline.DIVE_ZOOM}) covers the farthest corner (${corner.toFixed(1)})`);
+  assert.equal(geometry.CRIMSON, "#E0314A");
+  // The drawn frame: the veil is fully opaque and #E0314A.
+  const host = new JSDOM("<!doctype html><body></body>").window.document.createElement("div");
+  host.innerHTML = player.bootSceneMarkup();
+  player.drawBootFrame(host, last);
+  const veil = host.querySelector('[data-boot="crimson"]');
+  assert.equal(veil.getAttribute("opacity"), "1.000"); assert.equal(veil.getAttribute("fill"), "#E0314A");
+  // The handoff's held frame and its first frame are that same solid crimson.
+  assert.equal(timeline.bootFrame("handoff", 0).crimson, 1);
+  // The agent's prelude uses the very same numbers and curves (BootPreludeTimeline.cs), so the hand-over cannot flash.
+  const agent = readFileSync(new URL("../../GamingModeAgent/GamingMode.Services/BootPreludeTimeline.cs", import.meta.url), "utf8");
+  const m = /DiveZoom = ([\d.]+), DiveCrimsonStart = ([\d.]+), DiveCrimsonFull = ([\d.]+);/.exec(agent);
+  assert.ok(m, "the agent declares the dive's numbers");
+  assert.deepEqual(m.slice(1).map(Number), [timeline.DIVE_ZOOM, timeline.DIVE_CRIMSON_START, timeline.DIVE_CRIMSON_FULL]);
+  assert.match(agent, /DiveCamera\(double u\) => Math\.Pow\(DiveZoom, Ease\(u\)\);/);
+  assert.match(agent, /DiveCrimson\(double u\) => Ease\(\(u - DiveCrimsonStart\) \/ \(DiveCrimsonFull - DiveCrimsonStart\)\);/);
+  assert.match(agent, /Worlds\(front, 1, 1 - Ease\(u \/ 0\.45\)\), DiveCamera\(u\), DiveCrimson\(u\)\)/);
+  const visual = readFileSync(new URL("../../GamingModeAgent/GamingMode.Services/BootSequenceVisual.cs", import.meta.url), "utf8");
+  assert.match(visual, /CoreCrimson = Color\.FromRgb\(0xE0, 0x31, 0x4A\)/);
+  assert.match(visual, /yield return to;/, "the splash's last key frame is the dive's last frame");
+});
+
+test("the Core beat keeps one position and one size from its first frame: no jump between dark, sweep, ignite, full", () => {
+  for (const variant of ["full", "handoff", "wake"]) {
+    const beat = timeline.bootBeats(variant).find(b => b.name === "core");
+    const transforms = new Set();
+    const host = new JSDOM("<!doctype html><body></body>").window.document.createElement("div");
+    host.innerHTML = player.bootSceneMarkup();
+    for (let t = beat.start; t < beat.start + beat.duration; t += 1 / 120) {
+      const f = timeline.bootFrame(variant, t);
+      assert.equal(f.core.scale, 1, `${variant} core scale at ${t.toFixed(3)}`);
+      player.drawBootFrame(host, { ...f, core: { ...f.core, breath: 0 } });
+      transforms.add(host.querySelector('[data-boot="core"]').getAttribute("transform"));
+    }
+    assert.equal(transforms.size, 1, `${variant}: one place for Core's mark through the whole beat`);
+  }
+  // The rendered key frames (tools/render-core-frames.mjs): boot-5 (dark) stands exactly where 6 to 8 stand.
+  const at = t => timeline.bootFrame("full", t).core.scale;
+  assert.deepEqual([5.2, 5.9, 6.45].map(at), [1, 1, 1]);
+  assert.ok(Math.abs(at(7.4) - 1) < 1e-9);
+  // Into Home the mark shrinks continuously from that same size.
+  for (let t = 7.7; t + 1 / 120 < 8.7; t += 1 / 120) {
+    const a = timeline.bootFrame("full", t).core.scale, b = timeline.bootFrame("full", t + 1 / 120).core.scale;
+    assert.ok(Math.abs(a - b) < 0.01, `home at ${t.toFixed(3)}`);
+  }
+  assert.equal(timeline.bootFrame("full", 7.7).core.scale, 1);
 });
 
 test("handoff starts from the agent's crimson; wake starts from black; reduced motion has no movement", () => {

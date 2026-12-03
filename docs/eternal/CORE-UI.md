@@ -60,7 +60,10 @@ where it naturally hands over, at full crimson:
    of it with a streak once round the orbit, the five worlds riding the orbit (behind and in front of the lock) until
    Core's settles front and centre. There it waits, Core's world breathing, until Big Picture is ready
    (`SplashScreenService.ProceedBootSequence`, called by `SteamThemeStartupCover` on Ready); then it dives into Core's
-   world until crimson fills the screen. Every key frame is sampled at 30 fps from `BootPreludeTimeline.cs` (the same
+   world until crimson fills the screen: the camera zooms 64x into Core's world (radius 7 at the orbit's front, so it
+   covers the whole scene) and the crimson veil is opaque from 80 % of the beat on, so the prelude's last frames are
+   solid `#E0314A` (`DIVE_ZOOM` / `diveCrimson` in `coreBootTimeline.ts`, `DiveZoom` / `DiveCrimson` in
+   `BootPreludeTimeline.cs`; the last WPF key frame is the dive's last frame exactly). Every key frame is sampled at 30 fps from `BootPreludeTimeline.cs` (the same
    numbers as the plugin; `MarkIII.Tests/BootTests.cs`), geometry from `BootPreludeArt.cs` (vector, sharp at 4K).
 2. **The hand-off cue:** `%APPDATA%\GamingMode\core-boot-cue.json` (`BootHandoffWriter`): `{kind: boot|wake, id, at,
    state: prelude|handedOff|skipped, reducedMotion}`. The agent writes `prelude` when the prelude starts, `handedOff`
@@ -69,7 +72,8 @@ where it naturally hands over, at full crimson:
    (`core_boot_cue`, `quick_settings/core_boot_cue.py`, read-only, fresh for 3 min), puts up the same crimson as one
    SVG overlay over Big Picture's main window, holds it until the cue says `handedOff` (at most 25 s, then it fades
    away), and plays Core's beat and Home (variant `handoff`, 4.0 s): out of the crimson onto Core's mark with the
-   reactor dark, the six blades lighting clockwise, the core igniting white-hot, crimson light flooding down the stem,
+   reactor dark (the mark is centred at its final size from the beat's first frame, under the crimson, and the crimson
+   lifts off it: no zoom of its own, so the dark, sweep, ignite and full frames never jump), the six blades lighting clockwise, the core igniting white-hot, crimson light flooding down the stem,
    one breath, then the mark gives way to the starfield and Home. A cue is played once (ids kept on Steam's window).
 4. **Wake from sleep:** the agent no longer draws the wake sequence; after the TV gate it writes a `wake` cue and the
    plugin plays the Core beat alone, out of black (1.5 s). Ending the screensaver with a button plays the same beat.
@@ -105,16 +109,21 @@ so a sound cut to the new one is a separate brand task. The wake beat has no sou
   artist?, art?, playing?}` (**Awesome Mix does not publish it yet**: until it does, no music card) and
   `__eternalJarvisNotices = [{title, body?}]` (no publisher yet either). Only `https:` images reach the page.
 
+Key frames: `node tools/render-core-frames.mjs` renders `docs/eternal/brand/mockups/3.4.3/boot-*.png` from the same
+code (boot-4 the dive inside Core's world, boot-4b its solid crimson end, boot-5 to 8 Core's mark in one place).
+
 Tests: `tests/coreForm.test.mjs` (marks, generator check, components, the boot timeline, continuity across every beat
-and variant, the player in jsdom, skip, the hand-off hold and timeout, cues, bounce physics, colour cycling, corners,
+and variant (the visible mark's size and the camera never jump; the dive's last fifth is solid crimson and the agent's
+numbers match; the Core beat keeps one transform), the player in jsdom, skip, the hand-off hold and timeout, cues, bounce physics, colour cycling, corners,
 burn-in, drift, cards, the mode setting, 12 languages), `tests/circlesScreensaver.test.mjs` (the saver page in a vm:
 drawing, walls, colours, Orbit, text, burn-in, cards), `tests/test_core_boot_cue.py`, `MarkIII.Tests` (the prelude's
 timeline, the cue's JSON and writer).
 
 ### TV checklist (3.4.3)
 
-1. Cold boot: glint, Eternal, the worlds, Core's world front and centre (breathing while Steam loads), the dive to
-   crimson, then Core's beat over Big Picture with no black or flash between them, and Home. `agent.log`: *Boot sequence
+1. Cold boot: glint, Eternal, the worlds, Core's world front and centre (breathing while Steam loads), the dive into
+   Core's world ending on solid crimson (no pale pink), then Core's mark coming out of the crimson already centred at its
+   final size (no jump between the dark reactor and the lit one), then Core's beat over Big Picture with no black or flash between them, and Home. `agent.log`: *Boot sequence
    finished*; console: `[Core] Boot sequence: boot cue (handedOff), playing handoff` then `finished`.
 2. Press A during the prelude: black, then Big Picture with no crimson. Press A during Core's beat: Home at once.
 3. Sleep and wake in Gaming Mode: the Core beat alone (about 1.5 s) over Home; none with a game open.

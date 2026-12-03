@@ -189,8 +189,8 @@ internal sealed class BootSequencePlayer
 	{
 		if (target.RenderTransform is not MatrixTransform) target.RenderTransform = new MatrixTransform(value(from));
 		var animation = new MatrixAnimationUsingKeyFrames { FillBehavior = FillBehavior.HoldEnd };
-		for (double t = from; t <= to + 1e-9; t += 1 / Fps)
-			animation.KeyFrames.Add(new DiscreteMatrixKeyFrame(value(Math.Min(t, to)), KeyTime.FromTimeSpan(TimeSpan.FromSeconds(t - from))));
+		foreach (double t in Samples(from, to))
+			animation.KeyFrames.Add(new DiscreteMatrixKeyFrame(value(t), KeyTime.FromTimeSpan(TimeSpan.FromSeconds(t - from))));
 		Storyboard.SetTarget(animation, target);
 		Storyboard.SetTargetProperty(animation, new PropertyPath("(UIElement.RenderTransform).(MatrixTransform.Matrix)"));
 		board.Children.Add(animation);
@@ -199,14 +199,23 @@ internal sealed class BootSequencePlayer
 	private void Frames(Storyboard board, UIElement target, PropertyPath path, double from, double to, Func<double, double> value, Func<KeyTime, double, DoubleKeyFrame> frame)
 	{
 		var animation = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.HoldEnd };
-		for (double t = from; t <= to + 1e-9; t += 1 / Fps)
-			animation.KeyFrames.Add(frame(KeyTime.FromTimeSpan(TimeSpan.FromSeconds(Math.Min(t, to) - from)), value(Math.Min(t, to))));
+		foreach (double t in Samples(from, to))
+			animation.KeyFrames.Add(frame(KeyTime.FromTimeSpan(TimeSpan.FromSeconds(t - from)), value(t)));
 		Storyboard.SetTarget(animation, target);
 		Storyboard.SetTargetProperty(animation, path);
 		board.Children.Add(animation);
 	}
 
 	private BootPreludeTimeline.Frame At(double t) => BootPreludeTimeline.At(t, _reduced);
+
+	// Key-frame times from `from` to `to` at Fps, always ending exactly on `to`: the dive's last key frame is the
+	// prelude's last frame (solid crimson), never one a float step short of it.
+	private static IEnumerable<double> Samples(double from, double to)
+	{
+		int count = Math.Max(1, (int)Math.Ceiling((to - from) * Fps - 1e-9));
+		for (int i = 0; i < count; i++) yield return from + i / Fps;
+		yield return to;
+	}
 
 	// Both storyboards are built over the same elements: the intro from 0 to the family's end, the dive after it.
 	private void Both(Action<Storyboard, double, double> build)

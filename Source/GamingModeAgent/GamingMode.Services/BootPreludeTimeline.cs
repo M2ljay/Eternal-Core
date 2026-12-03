@@ -21,6 +21,12 @@ internal static class BootPreludeTimeline
 	internal static readonly string[] WorldColours = { "#E0314A", "#8B6CFF", "#FF8A1F", "#8CE43A", "#39D0FF" };
 	// The family mark's orbit (viewBox 0 -2 200 200), measured from the brand masters.
 	internal const double OrbitCx = 100, OrbitCy = 64, OrbitRx = 86, OrbitRy = 20, OrbitRotation = -16, HeartX = 100, HeartY = 57.6;
+	// The dive goes all the way into Core's world: at DiveZoom the world (radius 7 at the orbit's front) covers the whole
+	// scene, and the crimson is opaque from DiveCrimsonFull of the beat on, so the prelude ends on solid #E0314A, the
+	// frame Core's plugin holds and comes "out of the crimson" from (coreBootTimeline.ts: DIVE_ZOOM, diveCrimson).
+	internal const double DiveZoom = 64, DiveCrimsonStart = 0.35, DiveCrimsonFull = 0.8;
+	internal static double DiveCamera(double u) => Math.Pow(DiveZoom, Ease(u));
+	internal static double DiveCrimson(double u) => Ease((u - DiveCrimsonStart) / (DiveCrimsonFull - DiveCrimsonStart));
 
 	internal readonly record struct World(double T, double Alpha, double Scale);
 	internal sealed record Frame(double Stars, double GlintAlpha, double GlintSize, double EternalAlpha, double Rise, double EternalScale,
@@ -73,7 +79,7 @@ internal static class BootPreludeTimeline
 		}
 		{
 			double u = Math.Min(1, (t - Glint - Eternal - Family) / Dive);
-			return new Frame(0.6 * (1 - Ease(u)), 0, 0, 1, 0, 1, null, 0, Worlds(front, 1, 1 - Ease(u / 0.45)), 1 + Ease(u) * 14, Ease((u - 0.4) / 0.6));
+			return new Frame(0.6 * (1 - Ease(u)), 0, 0, 1, 0, 1, null, 0, Worlds(front, 1, 1 - Ease(u / 0.45)), DiveCamera(u), DiveCrimson(u));
 		}
 	}
 }
