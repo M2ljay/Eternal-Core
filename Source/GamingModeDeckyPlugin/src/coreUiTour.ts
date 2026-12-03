@@ -400,6 +400,17 @@ export function domSample(docs: any[], reached: boolean, roots: any[] = []): Set
   return { reached, pendingImages, animations, nodes };
 }
 
+// 3.4.0: a toast is on screen when its card has a box inside its window's viewport (wholly: Steam slides it in from
+// the right), nothing hides it (its own or an ancestor's opacity, visibility, display) and its window is shown.
+export const TOAST_SHOWN_MS = 8000;
+export type ToastBox = { left: number; top: number; right: number; bottom: number; width: number; height: number };
+export function toastOnScreen(box: ToastBox | undefined, view: { width: number; height: number }, visible: boolean, docHidden = false): boolean {
+  if (!box || !visible || docHidden) return false;
+  if (!(box.width > 0 && box.height > 0)) return false;
+  if (!(view.width > 0 && view.height > 0)) return true;
+  return box.left >= -1 && box.top >= -1 && box.right <= view.width + 1 && box.bottom <= view.height + 1;
+}
+
 // ---- The run ----
 
 export type PageStatus = "unchanged" | "changed" | "new" | "failed";
@@ -459,6 +470,12 @@ export type TourDeps = Clock & {
     // Quick Access > Core > Look, through Core's own section state (never its header element).
     look: () => { open: () => boolean; set: (open: boolean) => void } | undefined;
     searchInput: () => any;
+    // 3.4.0 (UI Tour: every game page "tab" capture was byte-identical to the page's own): brings a page's tab row and
+    // tab content (screen two) into view, a scroll only (nothing focused or clicked), and says whether it is in view.
+    revealTabs?: (scope: "game") => void;
+    tabsInView?: (scope: "game") => boolean;
+    // 3.4.0 (UI Tour 57-toast.png showed Home): whether the toast carrying `text` is on screen in its own window.
+    toastShown?: (text: string) => boolean;
   };
   capture: (reason: string) => string;
   overlay: { progress: (done: number, title: string) => void; hide: () => Promise<void>; show: () => void };
@@ -593,8 +610,12 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       if (id === undefined) { await missing(tab.key, tab.title, "tab not found on screen"); continue; }
       // The model is read again at the moment of the switch and at every check (Steam hands its tabbed page new props on
       // each render); a switch Steam dropped is made once more after TAB_RETRY_MS.
-      await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, enter: () => switchTab(deps.dom.tabModel(scope), id),
-        expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id } });
+      // 3.4.0: a game page's tab is captured on screen two (its row and content in view), never on the hero.
+      const reveal = scope === "game" && deps.dom.revealTabs ? () => safe(() => deps.dom.revealTabs!("game"), undefined) : undefined;
+      const inView = scope === "game" && deps.dom.tabsInView ? () => safe(() => deps.dom.tabsInView!("game"), false) : () => true;
+      await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS,
+        enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok) reveal?.(); return verdict; },
+        expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
     }
   };
 
@@ -674,7 +695,11 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
 
     // A toast: Core's own test toast (harmless; nothing in it can be pressed).
     if (deps.steam.toast) {
-      await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); }, expect: { visible: ["toast"] } });
+      // 3.4.0 (57-toast.png showed Home): reached only once this toast (by its own text) is on screen in the toast's
+      // window: a toast element existing somewhere is not enough.
+      const shown = deps.dom.toastShown;
+      await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); },
+        expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) } });
     }
   } catch (error) {
     log(`stopped: ${String((error as any)?.message ?? error).slice(0, 120)}`);

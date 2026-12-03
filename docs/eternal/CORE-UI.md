@@ -3131,3 +3131,111 @@ through `history.pushState`.
 6. In a game, press the Steam button: "Walkthrough on YouTube" right under the game's row; focus it: raised with the
    crimson bar; select it: a YouTube search for the game opens over it, and the menu is where it was. Outside a game the
    row is not there.
+
+## 3.4.0: the UI Tour findings (TV, 3 December)
+
+The first UI Tour on the 4K TV (`ui-tour-3.4.0-20261203-123134`, 57 pages) and the snapshots of that session. No
+version change (3.4.0). Tests: `tests/coreUi340.test.mjs`. The pure decisions are in `src/coreEmptyStates.ts`; the
+constants the sheet needs are repeated in `coreUiStyles.ts` (so the sheet imports nothing new) and a test keeps them
+equal.
+
+### 1. One top bar on every page
+
+On Home the clock group sat at the right after the magnifier and the globe; on the Library (06-library.png), a game
+page and Downloads it sat near the middle, before a full-width field reading "Search for games or profiles...". Two
+causes: the date script's "Clock on the left" order (`[data-playhub-clock-left]{order:-2}`, `main.py`) was undone on
+Home only (`home-pages`), and Steam draws its search as a full field on the Library and as an icon on Home. Now, while
+Core UI is on (`search-field`, `topBarLayoutCss`):
+
+- the clock group keeps Steam's own place at the right on every page (`order: 0`; the switch still works with Core UI
+  off);
+- the search field is its magnifier alone at the right end of its holder (`CORE_SEARCH_ICON_PX`, 40 px; the input is
+  transparent but keeps a box, so the D-pad still reaches it) and opens to 320 px (`CORE_SEARCH_MAX_PX`) only while it
+  holds the focus, over `CORE_SEARCH_OPEN_MS` (120 ms; none under reduced motion).
+
+Bell: neither capture nor the Home snapshot holds a notification bell (Home: search, globe, clock, avatar; the Library:
+clock, search, globe, avatar), and no Core rule hides one. The difference was the order and the open field, both fixed;
+if a bell shows on one page and not another on the TV, a snapshot of each names its element.
+
+### 2. Tab rows fit between L1 and R1
+
+06-library.png: a wide gap after the L1 key, no R1, COMPLETED cut mid-word. The keys were drawn on Steam's tab
+scroller (the element holding the tabs), so they scrolled with it, and the scroller itself grew past the screen; Steam's
+two 24 px spacers sat inside it. Now (`tabRowExtrasCss`, every Core-styled tab row: the Library, Home's tabs, a game
+page's tabs):
+
+- L1 / R1 sit on the box around the scroller, outside it; the scroller may shrink (`min-width: 0`) and scrolls its tabs
+  between the keys (no scroll bar); Steam's spacers are gone; a tab never wraps or shrinks (`white-space: nowrap`).
+- The tabs tighten as they are added (`TAB_DENSITY`: 16 px side padding up to 5 tabs, 12 from 6, 9 from 8, 6 from 10;
+  the icon gap 8, then 6), by count (`:nth-child(n + N of <tab>)`).
+- When the tabs are still wider than the row, `coreUi.ts` (`markTabRows`) keeps the selected tab whole in view, moving
+  the scroller as little as possible with 24 px of room beside it (`revealScrollLeft`), and hides any tab the edges
+  would cut (`data-core-tab-clipped`, `clippedTabs`) until it is scrolled fully in.
+
+### 3. Nothing is ever blank
+
+- **(a) A tile with no art** (02-home-favorites.png, the first tile). Confirmed on the TV: **Nuvio HTPC**, a non-Steam
+  shortcut with no artwork at all (Steam never fetches art for shortcuts). Every portrait, hero and logo URL failed and
+  the tile kept only its gradient. Such a tile (Home's row and the Favorites tab; `tileShowsName`) is now Core's name
+  tile: gunmetal, the game's name in steel (up to four lines), Core's ring mark faintly behind it (8%). Stremio's purple
+  tile is its own art (a portrait with its logo), not a fallback: left as it is.
+- **(b) A game page with no hero** (22-game-rom.png, Nuvio). `coreUi.ts` (`markGameHero`) reads Steam's header
+  (`appheader.TopCapsule`): no image with a loaded picture (`heroHasArt`) and the game's covers are tried one at a time
+  (the Favorites sources, `favoriteArt`): the first that loads is shown blurred (28 px) and dimmed (45%) in the hero's
+  place (`data-core-hero="cover"`, `--core-hero-cover`); none loads: the header is black with the Starfield
+  (`data-core-hero="stars"`, host `game-hero-stars`). Steam's broken images are not drawn; Steam's title (or logo) stays
+  where Steam places a hero's logo, bottom left over the play bar. For Nuvio (no art at all) this is the Starfield.
+- **(c) Downloads with nothing downloading** (29-downloads.png). Steam drew nothing at all, not even the top area the
+  idle line (3.3.15 D1) goes into. Core now shows one message in the page's middle over its stars: Core's mark at half
+  strength and "Nothing downloading" in Core's display face, 28 px, steel (`syncDownloadsEmpty`, the idle line's words,
+  so all 12 languages). It goes as soon as Steam shows an item or its top area.
+
+### 4. Low-resolution art is softened
+
+05-home-consoles.png: the console art (Punch-Out!!) stretched across the 4K screen read pixelated. Home's full-screen
+art (both pages) is measured once loaded: art stretched 2.4 times or more across the screen (`ART_SOFT.minScale`;
+under 1600 px wide on the 4K TV) is drawn blurred (18 px) and dimmed (55%), scaled 1.06 so the blur has no edge
+(`artNeedsSoftening`). Measured across, not by the cover scale: Steam's 1920 px and 3840 px heroes are always scaled to
+fill the screen's height (the crop), and stay sharp.
+
+### 5. Quick Access > Core
+
+54-qam-core.png was taken with Core's tab scrolled to its end (the tour opens the tab where its focus was, on Run UI
+Tour). The "empty strip" under the title is the bottom 16 px of the "+" row above CSS Loader (a ButtonItem of the
+Shortcuts editor's list of plugins not on the rail, `QamShortcutsView.tsx`, AvailableRow), cut by the tab's scroller
+at its top edge: its button ended 16 px below the scroller's top. Those rows stood 90 px apart for a 46 px button:
+Steam's empty label row of a ButtonItem laid out "below", the field's paddings and a 10 px margin. Now:
+
+- the rows are on Core's rhythm: no label row, no field padding, 4 px between rows (`data-ph-available-row`);
+- while the tab is scrolled, its scroller fades its top 20 px out (`data-ph-scrolled`, `watchTopFade`, a mask), so a
+  row passing under the title fades instead of standing as a strip. At the top of the tab nothing is masked.
+
+### 6. UI Tour blind spots
+
+- **(a) Game page tabs.** 16 and 20 (and 22 and 26) were byte-identical: switching a tab re-renders screen two, but
+  the page stays on screen one (the hero). A game page's tab step now scrolls the tab row to the top of the window after
+  the switch (`revealTabs`: `scrollIntoView`, never a focus or a click) and counts as reached only once the row is in
+  the window's upper half (`tabsInView`); a tab whose content never comes into view fails ("page not reached") instead
+  of capturing screen one again. The page's own step still captures screen one; Home's and the Library's tabs are not
+  scrolled.
+- **(b) The toast.** 57-toast.png showed Home: the step counted any toast element with a box as shown, including a card
+  still sliding in from the right outside its 320 px window. Core's test toast now lasts 8 s (`TOAST_SHOWN_MS`), and the
+  step is reached only once a toast card carrying the test toast's own text is wholly inside its window's viewport,
+  visible (Chromium's `checkVisibility`: opacity, visibility, display) and its window shown (`toastShown`,
+  `toastOnScreen`), in whichever BrowserView document holds it.
+
+### TV checklist (3.4.0 UI Tour findings)
+
+1. Home, the Library, a game page, Downloads, Settings: the clock, date and weather at the right, after the magnifier
+   and the globe, the avatar last; no search field at rest. Focus the magnifier: the field opens to the left with the
+   crimson underline; leave it: it closes.
+2. The Library with all its tabs: L1 left of the first tab, R1 right of the last, no wide gap; with more tabs than fit,
+   RB to COMPLETED: the row scrolls, COMPLETED whole, no tab cut at either edge.
+3. Home: Nuvio HTPC's tile is gunmetal with its name and a faint Core mark. Open Nuvio: the Starfield behind its title,
+   not a black page. A shortcut with a cover but no hero: the cover blurred behind the title.
+4. Downloads with nothing queued: "Nothing downloading" with Core's mark in the middle, over the stars.
+5. Home > Consoles on Punch-Out!!: the art soft and dim, not pixelated; a game with a Steam hero on Home stays sharp.
+6. Quick Access > Core: scroll to the end: the "+" rows 4 px apart; no strip under the title (rows fade as they pass
+   under it).
+7. Run the UI Tour: each game page tab capture shows its tab's content (differs from the page's capture); the toast
+   capture shows Core's test toast.

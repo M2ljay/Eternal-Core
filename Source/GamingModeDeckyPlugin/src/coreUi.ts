@@ -20,7 +20,10 @@ import {
 import { InlineEdits, chromeState, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
-import { syncDownloadsLine, coreDownloadsWords } from "./coreDownloads";
+import { syncDownloadsLine, syncDownloadsEmpty, coreDownloadsWords } from "./coreDownloads";
+import { clippedTabs, heroFallback, heroHasArt, revealScrollLeft, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE } from "./coreEmptyStates";
+import { favoriteArt } from "./coreFavoriteArt";
+import { appIdFromPath } from "./coreGameView";
 import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield";
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
@@ -359,6 +362,79 @@ export function createCoreUi(deps: CoreUiDeps) {
   function markDownloadsIdle(doc: Document, dom: CoreUiSheet["dom"]) {
     if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page)) return;
     try { syncDownloadsLine(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en"))); } catch { /* Steam's page as it is. */ }
+    // 3.4.0: nothing at all on the page (no top area, no item): Core's message in its middle.
+    try { syncDownloadsEmpty(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en"))); } catch { /* Steam's page as it is. */ }
+  }
+
+  // 3.4.0 (UI Tour 06-library.png): every Core-styled tab row (the Library's, Home's, a game page's) fits between its
+  // L1 and R1 keys (coreUiStyles.ts tabRowExtrasCss). When its tabs are wider than the row, the row's scroller keeps the
+  // selected tab whole in view (as Steam's own rows do) and a tab its edges would cut is not drawn until scrolled in.
+  function markTabRows(doc: Document, dom: CoreUiSheet["dom"]) {
+    if (!dom.tabRow || !dom.tab) return;
+    let rows: Element[] = [];
+    try { rows = Array.from(doc.querySelectorAll(dom.tabRow)).slice(0, 4); } catch { rows = []; }
+    for (const row of rows) {
+      try {
+        const tabs = Array.from(row.querySelectorAll(dom.tab)).slice(0, 40) as HTMLElement[];
+        const scroller = tabs[0]?.parentElement as HTMLElement | null;
+        if (!scroller) continue;
+        const own = tabs.filter(tab => tab.parentElement === scroller);
+        const overflowing = scroller.scrollWidth > scroller.clientWidth + 1;
+        const box = scroller.getBoundingClientRect();
+        const view = { left: box.left, right: box.left + scroller.clientWidth };
+        if (overflowing) {
+          const selected = dom.tabSelected ? own.find(tab => tab.matches(`${dom.tab}${dom.tabSelected}`) || tab.getAttribute("aria-selected") === "true") : undefined;
+          if (selected) {
+            const rect = selected.getBoundingClientRect();
+            const next = revealScrollLeft(scroller.scrollLeft, view, { left: rect.left, right: rect.right }, undefined, scroller.scrollWidth - scroller.clientWidth);
+            if (Math.abs(next - scroller.scrollLeft) > 1) scroller.scrollLeft = next;
+          }
+        }
+        const cut = new Set(overflowing ? clippedTabs(view, own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left, right: r.right }; })) : []);
+        own.forEach((tab, index) => {
+          if (cut.has(index) !== tab.hasAttribute(TAB_CLIPPED_ATTRIBUTE)) tab.toggleAttribute(TAB_CLIPPED_ATTRIBUTE, cut.has(index));
+        });
+      } catch { /* Steam's row as it is. */ }
+    }
+  }
+
+  // 3.4.0 (UI Tour 22-game-rom.png): a game page whose header shows no art at all (a non-Steam shortcut Steam never
+  // fetched art for) gets the game's cover blurred and dimmed in its place, else black with the Starfield
+  // (coreUiStyles.ts heroFallbackCss, the "game-hero-stars" host). Covers are tried once per app, one at a time.
+  const heroCovers = new Map<number, { urls: string[]; tried: number; loaded?: string; loading?: boolean }>();
+  function markGameHero(doc: Document, dom: CoreUiSheet["dom"], path: string) {
+    if (!dom.gameHeader) return;
+    let header: HTMLElement | null = null;
+    try { header = doc.querySelector(dom.gameHeader) as HTMLElement | null; } catch { header = null; }
+    if (!header) return;
+    const appid = appIdFromPath(path);
+    try {
+      const images = (dom.gameHeaderImage ? Array.from(header.querySelectorAll(dom.gameHeaderImage)) : Array.from(header.querySelectorAll("img"))).slice(0, 6) as HTMLImageElement[];
+      const hasArt = heroHasArt(images.map(image => { const r = image.getBoundingClientRect(); return { naturalWidth: image.naturalWidth, complete: image.complete, width: r.width, height: r.height }; }));
+      let covers = appid ? heroCovers.get(appid) : undefined;
+      if (!hasArt && appid && !covers) {
+        let urls: string[] = [];
+        try { urls = favoriteArt(appid, (globalThis as any).appStore).portrait.slice(0, 6); } catch { urls = []; }
+        covers = { urls, tried: 0 };
+        heroCovers.set(appid, covers);
+        if (heroCovers.size > 40) heroCovers.delete(heroCovers.keys().next().value as number);
+      }
+      const state = heroFallback(hasArt, covers ? { tried: covers.tried, total: covers.urls.length, loaded: covers.loaded } : { tried: 0, total: 0 });
+      if (state === "pending" && covers && !covers.loading) {
+        const entry = covers, url = entry.urls[entry.tried];
+        entry.loading = true;
+        const probe = new (doc.defaultView?.Image ?? Image)();
+        probe.onload = () => { entry.loading = false; if (probe.naturalWidth > 0) entry.loaded = url; else entry.tried++; };
+        probe.onerror = () => { entry.loading = false; entry.tried++; };
+        probe.src = url;
+      }
+      const shown = state === "cover" || state === "stars" ? state : undefined;
+      if (shown) { if (header.getAttribute(HERO_FALLBACK_ATTRIBUTE) !== shown) header.setAttribute(HERO_FALLBACK_ATTRIBUTE, shown); }
+      else if (header.hasAttribute(HERO_FALLBACK_ATTRIBUTE)) header.removeAttribute(HERO_FALLBACK_ATTRIBUTE);
+      const cover = state === "cover" && covers?.loaded ? `url("${covers.loaded.replace(/["\\\n]/g, "")}")` : "";
+      if (cover) { if (header.style.getPropertyValue(HERO_COVER_VAR) !== cover) header.style.setProperty(HERO_COVER_VAR, cover); }
+      else if (header.style.getPropertyValue(HERO_COVER_VAR)) header.style.removeProperty(HERO_COVER_VAR);
+    } catch { /* Steam's header as it is. */ }
   }
 
   // Settings guard notes: the largest finding of this pass (pages/controls/hidden rows), noted only when it changes.
@@ -1084,6 +1160,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         markWide(doc, dom, screenWidth);
         markLibrary(doc, dom, route);
         markGamePage(doc, dom, route);
+        markTabRows(doc, dom);
+        if (route === "library") markGameHero(doc, dom, String(read(() => deps.route?.()) ?? ""));
         markMediaPage(doc, dom);
         markQuickAccess(doc, dom);
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.

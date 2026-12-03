@@ -22,6 +22,8 @@ import { collectionDestination, collectionRoute, consoleCards, looksLikeCollecti
 import { coreNote } from "./coreNotes";
 import { collectionIcon, matchCollection } from "./coreLibraryIcons";
 import { CoreStars } from "./CoreStars";
+import { CORE_RING_MARK } from "./coreUiStyles";
+import { ART_SOFT, ART_SOFT_FILTER, NAME_TILE_CLASS, artNeedsSoftening, nameTileCss, tileShowsName } from "./coreEmptyStates";
 import { gameMenuProps } from "./coreGameMenu";
 import { clubState, loadClub, subscribeClub } from "./club/clubStore";
 import { assembleEventFor } from "./club/clubAssemble";
@@ -89,6 +91,7 @@ export const homeScreenCss = `
 @keyframes core-hero-in{from{opacity:0}to{opacity:1}}
 .core-screen-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .core-screen-hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.core-screen-hero img.core-art-soft{filter:${ART_SOFT_FILTER};transform:scale(${ART_SOFT.scale})}
 .core-screen-fade{position:absolute;left:0;right:0;top:0;height:100vh;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1}
@@ -119,6 +122,7 @@ export const homeScreenCss = `
 .core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:0 -${R.liftPx}px}
 .core-two .core-tile img{object-fit:cover;object-position:center}
 .core-two .core-two-empty{font-size:16px;color:#9AA4AE}
+${nameTileCss(".core-tile", CORE_RING_MARK)}
 @media (prefers-reduced-motion: reduce){.core-tile{transition:none}.core-screen-layer.core-fade-in{animation:none}}
 `;
 
@@ -133,12 +137,24 @@ function PageTabs({ page, locale }: { page: HomePage; locale: string }) {
   </div>;
 }
 
-// One image from a list of sources, the next on each failure; nothing when all fail.
-function Art({ sources, className }: { sources: string[]; className?: string }) {
+// One image from a list of sources, the next on each failure; nothing when all fail. `soften` (Home's full-screen art,
+// 3.4.0 TV: Home > Consoles stretched a small hero across the 4K screen): art that filling its box would scale up
+// ART_SOFT.minScale times or more is blurred and dimmed (coreEmptyStates.ts) instead of shown sharp and pixelated.
+function Art({ sources, className, soften }: { sources: string[]; className?: string; soften?: boolean }) {
   const [failed, setFailed] = React.useState(0);
-  React.useEffect(() => setFailed(0), [sources.join("|")]);
+  const [soft, setSoft] = React.useState(false);
+  React.useEffect(() => { setFailed(0); setSoft(false); }, [sources.join("|")]);
   const src = sources[failed];
-  return src ? <img key={src} className={className} alt="" src={src} onError={() => setFailed(n => n + 1)} /> : null;
+  const loaded = (event: any) => {
+    if (!soften) return;
+    try {
+      const image = event.currentTarget, view = image.ownerDocument?.defaultView;
+      const rect = image.getBoundingClientRect();
+      setSoft(artNeedsSoftening({ width: image.naturalWidth, height: image.naturalHeight }, { width: rect.width, height: rect.height }, Number(view?.devicePixelRatio) || 1));
+    } catch { setSoft(false); }
+  };
+  const classes = [className, soft ? "core-art-soft" : ""].filter(Boolean).join(" ") || undefined;
+  return src ? <img key={src} className={classes} alt="" src={src} onLoad={loaded} onError={() => { setSoft(false); setFailed(n => n + 1); }} /> : null;
 }
 
 function GameTile({ appid, autoFocus, onFocus }: { appid: number; autoFocus?: boolean; onFocus: () => void }) {
@@ -146,12 +162,17 @@ function GameTile({ appid, autoFocus, onFocus }: { appid: number; autoFocus?: bo
   const [failed, setFailed] = React.useState({ portrait: 0, hero: 0, logo: 0 });
   const layers = favoriteLayers(art, failed);
   const fail = (kind: "portrait" | "hero" | "logo") => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
+  // The name is drawn only in place of art, never beside it (the name tile, 3.4.0).
+  const fallbackName = tileShowsName(layers) ? appName(appid) : "";
   return <Focusable className="core-tile" focusable={true} noFocusRing={true} aria-label={appName(appid)} autoFocus={autoFocus}
     onActivate={() => openGame(appid)} onClick={() => openGame(appid)} onGamepadFocus={onFocus} onFocus={onFocus} {...gameMenuProps(appid)}>
     {layers.kind === "portrait"
       ? <img key={layers.src} alt="" loading="lazy" src={layers.src} onError={fail("portrait")} />
-      : <>{layers.hero && <img key={layers.hero} alt="" src={layers.hero} onError={fail("hero")} />}
-        {layers.logo && <img key={layers.logo} className="core-tile-logo" alt="" src={layers.logo} onError={fail("logo")} />}</>}
+      : tileShowsName(layers)
+        // 3.4.0 (TV: Nuvio HTPC, a shortcut with no art at all, was a bare grey box): Core's name tile.
+        ? <div className={NAME_TILE_CLASS}><span>{fallbackName}</span></div>
+        : <>{layers.hero && <img key={layers.hero} alt="" src={layers.hero} onError={fail("hero")} />}
+          {layers.logo && <img key={layers.logo} className="core-tile-logo" alt="" src={layers.logo} onError={fail("logo")} />}</>}
   </Focusable>;
 }
 
@@ -212,7 +233,7 @@ function Hero({ sources }: { sources: string[] }) {
   return <div className="core-screen-hero">
     {!top?.sources.length ? <CoreStars /> : null}
     {layers.filter(layer => layer.sources.length).map((layer, i, all) => <div key={layer.id} className={`core-screen-layer${i === all.length - 1 && layers.length > 1 ? " core-fade-in" : ""}`}>
-      <Art sources={layer.sources} /></div>)}
+      <Art sources={layer.sources} soften={true} /></div>)}
   </div>;
 }
 

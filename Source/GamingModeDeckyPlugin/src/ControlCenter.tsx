@@ -101,6 +101,9 @@ function update(next: ControlPreferences, locale: string) {
 // Downloads (only while a store download runs), Look, System. Square gunmetal rows, the crimson focus bar, section
 // headers with a hairline under them and a chevron. The Decky sub-tab is gone (Decky keeps Steam's own rail tab), and
 // so are News and Club (Club lives on Home). Everything else the old tabs held is here.
+// 3.4.0: Core tab's top fade while scrolled (watchTopFade, below).
+export const TOP_FADE_PX = 20;
+export const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
 const css = `
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
 /* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
@@ -155,7 +158,36 @@ const css = `
 .ph-chevron{transition:transform 120ms ease-out;transform:rotate(0deg)}
 .ph-chevron.open{transform:rotate(90deg)}
 .ph-core-subhead{margin:12px 2px 6px;font-size:11px;font-weight:600;letter-spacing:.14em!important;text-transform:uppercase;color:${CORE.hint}}
+/* 3.4.0 (UI Tour 54-qam-core.png): the "+" rows of the plugins not on the rail (QamShortcutsView, AvailableRow) on Core's
+   row rhythm: Steam's empty label row of a ButtonItem laid out "below" is gone, and so are the field's paddings; 4 px
+   between rows, as .ph-quick (they stood 44 px apart). */
+.ph-controls [data-ph-available-row]{margin-bottom:4px!important}
+.ph-controls [data-ph-available-row] [class*="FieldLabelRow"]{display:none!important}
+.ph-controls [data-ph-available-row] [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;min-height:0!important}
+.ph-controls [class*="PanelSectionRow"]:has(> [data-ph-available-row]){padding-top:0!important;padding-bottom:0!important;margin:0!important}
+[${SCROLLED_ATTRIBUTE}]:has(.ph-controls){-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
 `;
+
+// 3.4.0 (UI Tour 54-qam-core.png: an empty gunmetal strip under the title): with Core's tab scrolled, the row above the
+// first whole one showed as a 16 px sliver at the scroller's top edge, under the title (there, the button of the "+"
+// row above CSS Loader). While the tab is scrolled its scroller (Steam's tab column) fades its top TOP_FADE_PX out
+// (data-ph-scrolled), so a row passing under the title fades instead of standing as a strip.
+function watchTopFade(element: HTMLElement): () => void {
+  let scroller: HTMLElement | null = null;
+  try {
+    const view = element.ownerDocument?.defaultView;
+    for (let node = element.parentElement; node && !scroller; node = node.parentElement) {
+      const overflow = view?.getComputedStyle?.(node).overflowY ?? "";
+      if (/auto|scroll/.test(overflow) && node.scrollHeight > node.clientHeight + 1 && !node.closest?.(".ph-controls")) scroller = node;
+    }
+  } catch { scroller = null; }
+  if (!scroller) return () => {};
+  const target = scroller;
+  const sync = () => { const on = target.scrollTop > 2; if (on !== target.hasAttribute(SCROLLED_ATTRIBUTE)) target.toggleAttribute(SCROLLED_ATTRIBUTE, on); };
+  sync();
+  target.addEventListener("scroll", sync, { passive: true });
+  return () => { target.removeEventListener("scroll", sync); target.removeAttribute(SCROLLED_ATTRIBUTE); };
+}
 
 // Steam's own power calls (the same the Steam menu's Power entry makes).
 const steamSystem = () => (window as any).SteamClient?.System;
@@ -198,7 +230,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
       const stopOnboarding=registerOnboardingQamDocument(doc);
       const stopVisibility=registerQamVisibilityDocument(doc);
       const stopPin=pinScrollLeft(onboardingRoot.current);
-      return ()=>{stopPin();stopVisibility();stopOnboarding();};
+      const stopFade=watchTopFade(onboardingRoot.current);
+      return ()=>{stopFade();stopPin();stopVisibility();stopOnboarding();};
     }
   }, [origin]);
   const [ready, setReady] = React.useState(loaded);

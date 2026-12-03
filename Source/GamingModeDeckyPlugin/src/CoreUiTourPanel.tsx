@@ -11,7 +11,7 @@ import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID } from "
 import { coreHomeCopy } from "./coreHomeLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
-import { runTour, tabModelFromProps, tabListFromProps, fiberPropsChain, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
+import { runTour, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
 // - UiTourRow: Quick Access > Core > System > Run UI Tour.
@@ -153,6 +153,45 @@ function surface(kind: SurfaceKind): any[] {
     try { for (const found of Array.from(doc.querySelectorAll(selector)).slice(0, 8)) if (visibleElement(found) && !out.some(root => root.contains?.(found))) out.push(found); } catch { /* Next. */ }
   }
   return out.slice(0, 8);
+}
+// 3.4.0: a game page's tab row and its content (screen two), brought into view by scrolling its page (never a focus or a
+// click), and whether the row is in the upper half of its window (the content under it on screen).
+function gameTabRow(): any {
+  const page = first([...selectors("gameScreenTwo"), ...selectors("collectorRomPage")]);
+  if (!page) return undefined;
+  for (const selector of selectors("libraryTabRow")) { try { const row = Array.from(page.querySelectorAll(selector)).find(visibleElement); if (row) return row; } catch { /* Next. */ } }
+  return undefined;
+}
+function revealTabs(): void {
+  const row = gameTabRow();
+  try { row?.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "auto" }); } catch { /* Left where it is. */ }
+}
+function tabsInView(): boolean {
+  const row = gameTabRow();
+  if (!row) return false;
+  try {
+    const r = row.getBoundingClientRect(), height = Number(row.ownerDocument?.defaultView?.innerHeight) || 0;
+    return r.bottom > 0 && (!(height > 0) || r.top < height * 0.5);
+  } catch { return false; }
+}
+// 3.4.0: the toast carrying `text` on screen in its own window (Steam's toast window is a BrowserView document of its own).
+function toastShown(text: string): boolean {
+  const want = String(text ?? "").trim();
+  if (!want) return false;
+  for (const doc of lookupDocs()) for (const selector of selectors("toast")) {
+    let cards: any[] = [];
+    try { cards = Array.from(doc.querySelectorAll(selector)).slice(0, 8); } catch { cards = []; }
+    for (const card of cards) {
+      if (!String(card.textContent ?? "").includes(want)) continue;
+      try {
+        const view = card.ownerDocument?.defaultView;
+        const check = (card as any).checkVisibility;
+        const visible = typeof check === "function" ? check.call(card, { checkOpacity: true, checkVisibilityCSS: true }) !== false : true;
+        if (toastOnScreen(card.getBoundingClientRect(), { width: Number(view?.innerWidth) || 0, height: Number(view?.innerHeight) || 0 }, visible, card.ownerDocument?.visibilityState === "hidden")) return true;
+      } catch { /* Next. */ }
+    }
+  }
+  return false;
 }
 function searchInput(): any {
   return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
@@ -314,7 +353,8 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       closeDeckyPlugin: () => deckyState()?.closeActivePlugin?.(),
       steamGame: () => lastPlayed(1),
       romGame: () => lastPlayed(SHORTCUT_TYPE),
-      toast: body => toaster?.toast?.({ title: "Core", body }),
+      // 3.4.0: long enough to be captured (TOAST_SHOWN_MS), Core's own toast.
+      toast: body => toaster?.toast?.({ title: "Core", body, duration: TOAST_SHOWN_MS }),
     };
     const stamp = new Date().toTimeString().slice(0, 8);
     const summary = await runTour({
@@ -335,6 +375,9 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         surface,
         look: () => lookSection,
         searchInput,
+        revealTabs,
+        tabsInView,
+        toastShown,
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
       overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
