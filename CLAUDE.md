@@ -27,8 +27,10 @@ Fork of Playhub v3.0.0 (`2f60fb0`). Fork docs: `docs/eternal/README.md`, `docs/e
   mapping may go only in the release after the first Mark IV release.
 - Install location (`Shared/CoreInstallLocation.cs`): Core's folder `Programs\Eternal\Core` and uninstall key
   `EternalCore`, with `Programs\Playhub` and the `Playhub` key as the fallback. An update keeps an existing
-  `Programs\Playhub` install in place (`Installer.RelocateLegacyInstall` is off) because Core's Steam shortcuts launch
-  `Playhub.GameSession.exe` there by absolute path. Turn it on only with a change that repoints those shortcuts.
+  `Programs\Playhub` install in place (`Installer.RelocateLegacyInstall` is off; `--move-install` moves it on demand,
+  leaving a junction): Steam shortcuts of imported games launch `Playhub.GameSession.exe` there by exact path, and
+  whether the wrapper's image-path checks pass through the junction is unproven. Turn it on only after the TV checks
+  in `docs/eternal/IDENTITY.md`. The `Playhub` uninstall key is kept as a hidden copy for one release.
   New code that finds the installed app goes through `CoreInstallLocation`, never a hardcoded path or key.
 - Two update checkers exist: the app (`PlayhubUpdatePolicy`) and the Gaming Mode agent (`PlayhubUpdateNotice.cs`).
   Change both together.

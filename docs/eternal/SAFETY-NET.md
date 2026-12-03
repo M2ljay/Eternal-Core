@@ -12,6 +12,7 @@ migration moves it.
 | Data backup and restore (`Shared/CoreDataBackup.cs`) | Implemented and tested on Linux; not wired into any migration yet |
 | Health row / Quick Access entry for the rollback | Designed only |
 | Restore of a data backup offered together with the rollback | Designed only (comes with the first migration) |
+| Install folder move gated on a kept rollback copy (Mark IV door, [IDENTITY.md](IDENTITY.md)) | Implemented, off by default; tested on Linux |
 
 Tests: `Source/SafetyNet.Tests` (`dotnet run -c Release`, Linux), in the release workflow.
 
@@ -29,7 +30,8 @@ the old release.
 
 `Installer.InstallAsync`, before `StopRunningPlayhub` and the payload extraction:
 
-1. Reads the installed version (Installed apps' `DisplayVersion`). `CoreRollback.Gate(installed, setup, rollbackFlag)`:
+1. Reads the installed version: the installed `unins-playhub.exe`'s own product version (the setup that actually ran
+   last), else Installed apps' `DisplayVersion` under `EternalCore`, else under the pre-Mark IV `Playhub` key. `CoreRollback.Gate(installed, setup, rollbackFlag)`:
    a setup older than the installed Core stops with "A newer version of Core is already installed. To go back to an
    earlier version, use Core Repair." unless it was launched with `--rollback`. Fresh installs, repairs (same version),
    updates and unknown versions install as before.
@@ -43,6 +45,12 @@ the old release.
    than 2 GB left on the drive after the copy. Any failure is logged (`Debug`) and never stops the update.
 
 During a rollback nothing is kept: the store holds the version being installed and the running setup lives in it.
+
+**With the Mark IV install folder.** The copy is taken from the folder Core is installed in now, before the folder move
+(IDENTITY.md) can run, and the move runs only when the store holds a copy Core Repair will offer afterwards. A kept
+setup from before the door reads only the `Playhub` uninstall key; every setup now writes that key as a hidden copy
+naming the real folder, so going back installs over the install wherever it is (and a moved install's old path is a
+junction to it).
 
 ### Going back (Core Repair)
 

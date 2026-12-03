@@ -199,9 +199,11 @@ void InstallMove(string work)
 	Check(Only(CoreInstallMove.Plan(Facts() with { InstalledIsLink = true }), CoreInstallMoveBlocker.AlreadyMoved), "move: an old folder that is already a link is not moved again");
 	Check(Only(CoreInstallMove.Plan(Facts() with { TargetHasEntries = true }), CoreInstallMoveBlocker.TargetInUse), "move: never into a Core folder that already holds files");
 	Check(Only(CoreInstallMove.Plan(Facts() with { KeptVersion = null }), CoreInstallMoveBlocker.NoRollbackCopy)
-		&& Only(CoreInstallMove.Plan(Facts() with { KeptVersion = "3.3.20" }), CoreInstallMoveBlocker.NoRollbackCopy)
+		&& Only(CoreInstallMove.Plan(Facts() with { KeptVersion = "3.4.1" }), CoreInstallMoveBlocker.NoRollbackCopy)
+		&& Only(CoreInstallMove.Plan(Facts() with { KeptVersion = "x" }), CoreInstallMoveBlocker.NoRollbackCopy)
 		&& Only(CoreInstallMove.Plan(Facts() with { InstalledVersion = null }), CoreInstallMoveBlocker.NoRollbackCopy),
-		"move: only when the rollback store holds exactly the installed version (a failed move can be undone with Core Repair)");
+		"move: never without a kept copy Core Repair would offer afterwards (none, unreadable, or newer than the installed Core)");
+	Check(CoreInstallMove.Plan(Facts() with { KeptVersion = "3.3.20" }).Move, "move: a repair over 3.4.0 with 3.3.20 kept may move (Core Repair still goes back to 3.3.20)");
 	Check(CoreInstallMove.MoveFlag == "--move-install" && CoreRollback.HasFlag(new[] { "--update", "/move-install" }, CoreInstallMove.MoveFlag), "move: --move-install or /move-install");
 
 	// ---------- execution ----------

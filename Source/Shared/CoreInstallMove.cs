@@ -40,7 +40,8 @@ internal enum CoreInstallMoveBlocker
     TargetInUse,
     // The two folders are on different drives: a rename cannot move them in one step.
     OtherVolume,
-    // The safety net does not hold the installed version, so a failed move could not be undone with Core Repair.
+    // The safety net holds no copy Core Repair would offer after this setup (none, or one newer than the installed
+    // version), so a failed move could not be undone with Core Repair.
     NoRollbackCopy
 }
 
@@ -114,7 +115,10 @@ internal static class CoreInstallMove
         if (facts.TargetHasEntries) blockers.Add(CoreInstallMoveBlocker.TargetInUse);
         if (target is null || !char.ToUpperInvariant(target[0]).Equals(char.ToUpperInvariant(installed[0])))
             blockers.Add(CoreInstallMoveBlocker.OtherVolume);
-        if (CoreRollback.Normalize(facts.InstalledVersion) is not { } version || CoreRollback.Normalize(facts.KeptVersion) != version)
+        // Core Repair offers the kept copy when it is older than the running Core. After this setup the running Core is at
+        // least the installed version, so a kept copy no newer than that one is always offered (an update keeps the
+        // installed version itself; a repair keeps whatever the last update kept).
+        if (CoreRollback.Compare(facts.KeptVersion, facts.InstalledVersion) is not <= 0)
             blockers.Add(CoreInstallMoveBlocker.NoRollbackCopy);
         return new(installed, to, blockers);
     }

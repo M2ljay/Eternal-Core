@@ -118,25 +118,19 @@ The first Phase 2 layer: installing and updating. One file names the install for
 `%LOCALAPPDATA%\Programs\Eternal\Core` and uninstall key `EternalCore`, then the Playhub folder and key as the
 fallback. The executable is still `Playhub.exe`.
 
-- Setup (`PlayhubSetup`): assembly `Core Setup` (`Core Setup.exe`). It writes `Uninstall\EternalCore` and then deletes
-  `Uninstall\Playhub`, so Installed apps shows one entry. `Installer.InitialInstallDir` decides the folder: Core's
+- Setup (`PlayhubSetup`): assembly `Core Setup` (`Core Setup.exe`). It writes `Uninstall\EternalCore` and rewrites
+  `Uninstall\Playhub` as a hidden copy (`SystemComponent=1`, one release), so Installed apps shows one entry. `Installer.InitialInstallDir` decides the folder: Core's
   registered folder, else an existing `Programs\Playhub` install (updated in place), else Core's folder. Uninstall
   reads either key and deletes both, and removes the empty `Programs\Eternal` with Core's folder.
-- Moving an existing install (`Installer.RelocateLegacyInstall`) is written but **off**. With it on, an update installs
-  into Core's folder, stops the old folder's store host and agent package, points `.lnk` files in the Start menu,
-  desktop, Startup and the user-pinned taskbar/Start folders that start a file in the old folder at the same file in
-  the new one (`ShellIdentity.RetargetShortcut`; arguments, hotkey and AppUserModelID kept), rewrites HKCU `Run`
-  values the same way, and only after the new install is registered renames the old folder aside and deletes it (a
-  file in use makes the rename fail, the old folder stays whole, and the next update retries). It is off because
-  Core's Steam shortcuts for store-library and Xbox games run `<install>\Playhub.GameSession.exe` by absolute path,
-  the store library's ownership file (`%LOCALAPPDATA%\Playhub\StoreLibrary\steam-library-v1.json`) records that
-  path, and StoreHost authorizes its clients by exact image path. Steam owns `shortcuts.vdf`; only Big Picture can
-  change a shortcut, and changing its exe may change its app ID (artwork, collections, playtime). That repoint is its
-  own change; the move is turned on with it.
+- Moving an existing install (`Shared/CoreInstallMove.cs`) is implemented but **off** (`Installer.RelocateLegacyInstall`;
+  `--move-install` runs it on demand). When every condition holds it renames `Programs\Playhub` to Core's folder
+  before the payload, leaves a junction at the old path, repoints shortcuts, `Run` values and per-exe settings, and
+  writes `%LOCALAPPDATA%\Playhub\install-move\move.json`. It stays off until the TV checks show that a game wrapper
+  launched by Steam through the junction still passes the agent's and companion's image-path checks. Details, the
+  install-path inventory and the later layers: [IDENTITY.md](IDENTITY.md).
 - Readers look in Core's place first and Playhub's second: the agent (`MarkIIIHost.FindCoreAppExe`,
   `ShellFreeOverlayTrialPolicy.FindApplicationRoot`, `UwpSteamSessionAssociation.ReadInstalledImages`,
-  `ChainFreeEngineDescriptor.DefaultInstallRoots`), the Decky plugin (`store_library.installed_root`,
-  `support_report._installed_app`, `club_feed.core_version`) and the app's UI review guard.
+  `ChainFreeEngineDescriptor.DefaultInstallRoots`), the Decky plugin (`support_report._installed_app`, `club_feed.core_version`) and the app's UI review guard.
 - Update repository: the app rewrites a persisted `LoZazaMastro/Playhub` to the fork once at start
   (`PlayhubUpdatePolicy.MigratePersisted`). The mapping in `PlayhubUpdatePolicy.Repository` stays for this release and
   can go in the next one. The agent's notice never read the setting (it uses `EternalRelease.UpdateRepository`), so
