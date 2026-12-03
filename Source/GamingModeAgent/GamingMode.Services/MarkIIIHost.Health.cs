@@ -234,7 +234,27 @@ internal sealed partial class MarkIIIHost
 		app.MapGet("/health", (Func<HttpContext, Task<IResult>>)(async context =>
 		{
 			if (!Local(context)) return Results.StatusCode(403);
-			return Results.Json(HealthView(await GatherHealthAsync(fresh: false).ConfigureAwait(false)));
+			// 3.3.20: on Vonn's PC (3.3.18 and 3.3.19) GET /health answered an empty 500, so Quick Access said "Core's
+			// service is not answering" while every other route worked and the alert check (fresh: true) still ran. The
+			// cause was not in agent.log. The failure is now logged with its stack and Health answers a single row
+			// saying so, instead of an empty 500.
+			try
+			{
+				HealthReport report = await GatherHealthAsync(fresh: false).ConfigureAwait(false);
+				object view = HealthView(report);
+				// Serialised here so a value the serialiser rejects is caught and logged too.
+				return Results.Text(System.Text.Json.JsonSerializer.Serialize(view, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)), "application/json");
+			}
+			catch (Exception error)
+			{
+				_logger.Error("Core Health: GET /health failed.", error);
+				return Results.Json(new
+				{
+					attention = 1, alertsEnabled = false,
+					rows = new[] { new { id = "health-error", level = "attention", state = "error", data = (object)new { error = error.GetType().Name, message = error.Message } } },
+					alerts = Array.Empty<object>(),
+				});
+			}
 		}));
 		app.MapPost("/health/dismiss", (Func<HttpContext, Task<IResult>>)(async context =>
 		{
