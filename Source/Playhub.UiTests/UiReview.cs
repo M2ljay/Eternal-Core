@@ -210,9 +210,13 @@ public sealed partial class MainWindow
         }
         try
         {
-            var installedDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Playhub");
-            var isolated = !string.Equals(Path.GetFullPath(AppContext.BaseDirectory).TrimEnd(Path.DirectorySeparatorChar),
-                Path.GetFullPath(installedDirectory).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase);
+            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var isolated = new[]
+            {
+                global::Playhub.Shared.CoreInstallLocation.DefaultDirectory(localAppData),
+                global::Playhub.Shared.CoreInstallLocation.LegacyDefaultDirectory(localAppData)
+            }.All(installedDirectory => !string.Equals(Path.GetFullPath(AppContext.BaseDirectory).TrimEnd(Path.DirectorySeparatorChar),
+                Path.GetFullPath(installedDirectory).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase));
             Check(isolated, "UI review runs outside the installed production directory");
             if (!isolated) throw new InvalidOperationException("Publish UI review to an isolated directory; do not replace the installed Playhub.");
             if (_appWindow?.Presenter is OverlappedPresenter presenter) presenter.Maximize();

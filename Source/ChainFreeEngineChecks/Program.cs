@@ -90,6 +90,14 @@ Check("the engine is looked for where Playhub actually installs it", () =>
     Require(ChainFreeEngineDescriptor.Discover(roots, profile) is not null, "the engine installed under the app should be found");
 });
 
+Check("Mark IV: Core's install folder is searched before Playhub's", () =>
+{
+    string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    var roots = ChainFreeEngineDescriptor.DefaultInstallRoots(Path.Combine(workspace, "agent")).ToList();
+    int core = roots.IndexOf(Path.Combine(local, "Programs", "Eternal", "Core")), playhub = roots.IndexOf(Path.Combine(local, "Programs", "Playhub"));
+    Require(core >= 0 && playhub > core, "Core's folder first, Playhub's as the fallback, got: " + string.Join(", ", roots));
+});
+
 Check("the engine starts with Steam and stops with it", () =>
 {
     started.Clear();

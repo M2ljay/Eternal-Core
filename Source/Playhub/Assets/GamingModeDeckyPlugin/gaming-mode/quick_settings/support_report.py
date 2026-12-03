@@ -7,19 +7,28 @@ import threading
 import uuid
 
 _gate = threading.Lock()
+_UNINSTALL = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
 
 
-def _installed_app():
-    import winreg
+def _registered(name):
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
-                r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub") as key:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _UNINSTALL + name) as key:
             location, _ = winreg.QueryValueEx(key, "InstallLocation")
-            if isinstance(location, str) and Path(location).is_absolute():
-                return Path(location) / "Playhub.exe"
-    except OSError:
-        pass
-    return Path(os.environ.get("LOCALAPPDATA", "")) / "Playhub" / "Playhub.exe"
+            return location if isinstance(location, str) and Path(location).is_absolute() else None
+    except (ImportError, OSError):
+        return None
+
+
+def _installed_app(read=_registered, local_appdata=None):
+    # Core's key and folder first, then the pre-Mark IV Playhub ones (Shared/CoreInstallLocation.cs).
+    local = Path(local_appdata if local_appdata is not None else os.environ.get("LOCALAPPDATA", ""))
+    candidates = [Path(root) for root in (read("EternalCore"), local / "Programs" / "Eternal" / "Core",
+                                          read("Playhub"), local / "Programs" / "Playhub") if root]
+    for root in candidates:
+        if (root / "Playhub.exe").is_file():
+            return root / "Playhub.exe"
+    return candidates[0] / "Playhub.exe"
 
 
 def generate(*, app=None, local_root=None, runner=subprocess.run):

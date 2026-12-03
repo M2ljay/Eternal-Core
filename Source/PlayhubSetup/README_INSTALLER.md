@@ -18,11 +18,13 @@ Lo script:
 3. ne crea un `Payload\payload.zip`;
 4. compila l'installer **single-file** con il payload incorporato.
 
-Risultato: **`Output\Playhub-Setup.exe`**.
+Risultato: **`Output\Core-Setup.exe`** (il programma di setup si chiama `Core Setup.exe`).
 
 ## Cosa fa l'installer
 
-- Installazione dell'app **per-utente** in `%LOCALAPPDATA%\Programs\Playhub`.
+- Installazione dell'app **per-utente** in `%LOCALAPPDATA%\Programs\Eternal\Core` (chiave di disinstallazione
+  `EternalCore`). Un'installazione precedente in `%LOCALAPPDATA%\Programs\Playhub` viene aggiornata dove si trova;
+  la sua chiave `Playhub` viene sostituita da `EternalCore` (vedi `docs/eternal/REBRAND.md`).
 - Le build con il relay controller includono il setup ViGEmBus ufficiale firmato.
   Il driver viene riutilizzato quando compatibile; solo un PC privo del driver
   riceve la richiesta di autorizzazione Windows per installare la dipendenza.

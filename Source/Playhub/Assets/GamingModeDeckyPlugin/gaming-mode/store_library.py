@@ -20,14 +20,24 @@ _ALLOWED = _ALLOWED | frozenset(("xbox-achievements", "store-achievements"))
 _MAX_RESPONSE = 8 * 1024 * 1024
 
 
-def installed_root():
-    import winreg
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
-            r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub") as key:
-        root = os.path.abspath(winreg.QueryValueEx(key, "InstallLocation")[0])
-    if not os.path.isfile(os.path.join(root, "Playhub.exe")):
-        raise RuntimeError("store_runtime_missing")
-    return root
+def _registered(name):
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + name) as key:
+            location = winreg.QueryValueEx(key, "InstallLocation")[0]
+            return location if isinstance(location, str) and location else None
+    except (ImportError, OSError):
+        return None
+
+
+def installed_root(read=_registered):
+    # The registered install: Core's key first, then the pre-Mark IV Playhub key.
+    for name in ("EternalCore", "Playhub"):
+        location = read(name)
+        if location and os.path.isfile(os.path.join(os.path.abspath(location), "Playhub.exe")):
+            return os.path.abspath(location)
+    raise RuntimeError("store_runtime_missing")
 
 
 def _sid():

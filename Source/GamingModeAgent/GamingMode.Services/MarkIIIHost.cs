@@ -751,17 +751,11 @@ internal sealed partial class MarkIIIHost : IDisposable
 		catch (Exception error) { _logger.Error("Steam update hold state could not be saved.", error); }
 	}
 
+	// Core's key and folder first, then the pre-Mark IV Playhub ones (Shared/CoreInstallLocation.cs).
 	private static string? FindCoreAppExe()
 	{
-		try
-		{
-			using RegistryKey? key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub");
-			if (key?.GetValue("InstallLocation") is string location && File.Exists(Path.Combine(location, "Playhub.exe")))
-				return Path.Combine(location, "Playhub.exe");
-		}
-		catch { }
-		string fallback = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Playhub", "Playhub.exe");
-		return File.Exists(fallback) ? fallback : null;
+		string? root = global::Playhub.Shared.CoreInstallLocation.FindInstalledRoot();
+		return root is null ? null : Path.Combine(root, global::Playhub.Shared.CoreInstallLocation.AppExeName);
 	}
 
 	// ---------- Steam host for the update and rollback jobs ----------

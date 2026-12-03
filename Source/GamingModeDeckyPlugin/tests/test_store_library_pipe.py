@@ -59,4 +59,16 @@ class Checks(unittest.TestCase):
             self.assertIn(method,m._ALLOWED)
         # OVERLAPPED's layout is Windows' (LLP64: ULONG_PTR, DWORD); on LP64 Linux ctypes widens it.
         if sys.platform == 'win32': self.assertEqual(ctypes.sizeof(m._Overlapped),32 if ctypes.sizeof(ctypes.c_void_p)==8 else 20)
+class InstalledRoot(unittest.TestCase):
+    def test_core_key_first_then_playhub_key(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            core,legacy=os.path.join(folder,'Core'),os.path.join(folder,'Playhub')
+            for root in (core,legacy):
+                os.makedirs(root);open(os.path.join(root,'Playhub.exe'),'wb').close()
+            self.assertEqual(m.installed_root({'EternalCore':core,'Playhub':legacy}.get),os.path.abspath(core))
+            self.assertEqual(m.installed_root({'Playhub':legacy}.get),os.path.abspath(legacy))
+            # A key whose folder no longer holds Core is skipped.
+            self.assertEqual(m.installed_root({'EternalCore':os.path.join(folder,'gone'),'Playhub':legacy}.get),os.path.abspath(legacy))
+            with self.assertRaisesRegex(RuntimeError,'store_runtime_missing'):m.installed_root(lambda name:None)
 if __name__=='__main__':unittest.main()

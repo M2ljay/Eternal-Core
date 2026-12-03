@@ -74,6 +74,30 @@ internal static class Program
             Check(!ShellIdentity.MoveOwnedShortcut(owned, renamed, executable), "existing destination never overwritten");
             Check(File.Exists(owned) && File.Exists(renamed), "both shortcuts kept when the new name is taken");
             Check(!ShellIdentity.MoveOwnedShortcut(Path.Combine(scratch, "absent.lnk"), Path.Combine(scratch, "x.lnk"), executable), "missing shortcut not created");
+
+            // Mark IV install move: a shortcut into the old folder follows the file to the new one.
+            string oldDir = Path.Combine(scratch, "old"), newDir = Path.Combine(scratch, "new");
+            Directory.CreateDirectory(oldDir); Directory.CreateDirectory(newDir);
+            File.WriteAllBytes(Path.Combine(oldDir, "Playhub.exe"), [1]);
+            File.WriteAllBytes(Path.Combine(newDir, "Playhub.exe"), [1]);
+            File.WriteAllBytes(Path.Combine(newDir, "Playhub.ico"), [1]);
+            string? Map(string path) => path.Equals(oldDir, StringComparison.OrdinalIgnoreCase) ? newDir
+                : path.StartsWith(oldDir + "\\", StringComparison.OrdinalIgnoreCase) ? Path.Combine(newDir, path[(oldDir.Length + 1)..]) : null;
+            string moved = Path.Combine(scratch, "moved.lnk");
+            shortcut = ((dynamic)shell).CreateShortcut(moved);
+            shortcut.TargetPath = Path.Combine(oldDir, "Playhub.exe"); shortcut.Arguments = "--keep";
+            shortcut.WorkingDirectory = oldDir; shortcut.IconLocation = Path.Combine(oldDir, "Playhub.ico") + ",0";
+            shortcut.Save(); Marshal.ReleaseComObject(shortcut);
+            Check(ShellIdentity.RetargetShortcut(moved, Map, Console.WriteLine), "shortcut into the old folder moved");
+            shortcut = ((dynamic)shell).CreateShortcut(moved);
+            Check(((string)shortcut.TargetPath).Equals(Path.Combine(newDir, "Playhub.exe"), StringComparison.OrdinalIgnoreCase), "target follows the file");
+            Check((string)shortcut.Arguments == "--keep", "arguments kept when moved");
+            Check(((string)shortcut.WorkingDirectory).Equals(newDir, StringComparison.OrdinalIgnoreCase), "working directory follows");
+            Check(((string)shortcut.IconLocation).Equals(Path.Combine(newDir, "Playhub.ico") + ",0", StringComparison.OrdinalIgnoreCase), "icon follows");
+            Marshal.ReleaseComObject(shortcut);
+            byte[] foreignBytes = SHA256.HashData(File.ReadAllBytes(foreign));
+            Check(!ShellIdentity.RetargetShortcut(foreign, Map), "shortcut outside the old folder not moved");
+            Check(foreignBytes.SequenceEqual(SHA256.HashData(File.ReadAllBytes(foreign))), "foreign shortcut bytes preserved by the move");
         }
         finally { Marshal.ReleaseComObject(shell); }
     }

@@ -104,13 +104,14 @@ internal static class ShellFreeOverlayTrialPolicy
         }
         return new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.Read);
     }
+    // Core's key and folder first, then the pre-Mark IV Playhub ones (Shared/CoreInstallLocation.cs).
     private static string? FindApplicationRoot()
     {
-        using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub");
-        if (key?.GetValue("InstallLocation") is string configured && Path.IsPathFullyQualified(configured)
-            && Directory.Exists(configured)) return Path.GetFullPath(configured);
-        string fallback = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Playhub");
-        return Directory.Exists(fallback) ? fallback : null;
+        string? root = global::Playhub.Shared.CoreInstallLocation.FindRoot(
+            global::Playhub.Shared.CoreInstallLocation.ReadRegistered(legacy: false),
+            global::Playhub.Shared.CoreInstallLocation.ReadRegistered(legacy: true),
+            global::Playhub.Shared.CoreInstallLocation.LocalAppData(), Directory.Exists);
+        return root is null ? null : Path.GetFullPath(root);
     }
     private sealed class Pins(IEnumerable<IDisposable> values) : IDisposable
     {

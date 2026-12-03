@@ -5,6 +5,7 @@
     <Compile Include="../Shared/UwpSessionIdentity.cs" Link="UwpSessionIdentity.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/XboxShellBroker.cs" Link="XboxShellBroker.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/UwpSteamSessionAssociation.cs" Link="UwpSteamSessionAssociation.cs" />
+    <Compile Include="../Shared/CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/GameBarGuideService.cs" Link="GameBarGuideService.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamGameIdentityPolicy.cs" Link="SteamGameIdentityPolicy.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/SteamInstallationPath.cs" Link="SteamInstallationPath.cs" />

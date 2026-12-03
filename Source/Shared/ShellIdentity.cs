@@ -105,6 +105,40 @@ internal static class ShellIdentity
         finally { if (link is not null) Marshal.ReleaseComObject(link); }
     }
 
+    // Mark IV install move: a shortcut whose target lies in the old install folder is pointed at
+    // the same file in the new one (map answers null for anything outside the old folder). The
+    // target must exist. Arguments, hotkey, show command and the property store (AppUserModelID)
+    // are kept; the working directory and icon change only when they too were in the old folder.
+    internal static bool RetargetShortcut(string path, Func<string, string?> map, Action<string>? log = null)
+    {
+        object? link = null;
+        try
+        {
+            if (!File.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return false;
+            link = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046"), true)!)!;
+            var file = (IPersistFile)link;
+            file.Load(Path.GetFullPath(path), 2);
+            var shell = (IShellLink)link;
+            var text = new StringBuilder(32768);
+            Marshal.ThrowExceptionForHR(shell.GetPath(text, text.Capacity, 0, 4));
+            string? target = map(Environment.ExpandEnvironmentVariables(text.ToString()));
+            if (target is null || !File.Exists(target)) return false;
+            Marshal.ThrowExceptionForHR(shell.SetPath(target));
+            text.Clear();
+            if (shell.GetWorkingDirectory(text, text.Capacity) == 0
+                && map(Environment.ExpandEnvironmentVariables(text.ToString())) is { } directory)
+                Marshal.ThrowExceptionForHR(shell.SetWorkingDirectory(directory));
+            text.Clear();
+            if (shell.GetIconLocation(text, text.Capacity, out int index) == 0
+                && map(Environment.ExpandEnvironmentVariables(text.ToString())) is { } icon && File.Exists(icon))
+                Marshal.ThrowExceptionForHR(shell.SetIconLocation(icon, index));
+            file.Save(Path.GetFullPath(path), true);
+            return true;
+        }
+        catch (Exception error) { log?.Invoke("Shell shortcut move: " + error.Message); return false; }
+        finally { if (link is not null) Marshal.ReleaseComObject(link); }
+    }
+
     private static bool ValidMainFiles(string executable, string icon) => IsMainTarget(executable, executable)
         && File.Exists(executable) && Path.IsPathFullyQualified(icon) && File.Exists(icon);
 

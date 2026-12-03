@@ -26,8 +26,8 @@ public sealed record InstallOptions(
 /// </summary>
 public static class Installer
 {
-    // Internal name: install folder, uninstall key, process name. Unchanged so that
-    // updates land on existing installs (see docs/eternal/REBRAND.md).
+    // Internal name: process name and the pre-Mark IV shortcut names. The install folder and the
+    // uninstall key are Core's since Mark IV (Shared/CoreInstallLocation.cs, docs/eternal/REBRAND.md).
     public const string AppName = "Playhub";
     // Name the user sees in Installed apps, the Start menu and on the desktop.
     public const string DisplayName = global::Playhub.Shared.EternalRelease.DisplayName;
@@ -38,12 +38,22 @@ public static class Installer
     public const string AppExeName = "Playhub.exe";
     public const string UninstallerName = "unins-playhub.exe";
 
-    private const string UninstallKey =
-        @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub";
+    private const string UninstallKey = Playhub.Shared.CoreInstallLocation.UninstallKey;
+    private const string LegacyUninstallKey = Playhub.Shared.CoreInstallLocation.LegacyUninstallKey;
 
+    // %LOCALAPPDATA%\Programs\Eternal\Core: where a new install goes.
     public static string DefaultInstallDir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Programs", AppName);
+        Playhub.Shared.CoreInstallLocation.DefaultDirectory(Playhub.Shared.CoreInstallLocation.LocalAppData());
+
+    // Moving an existing install out of Programs\Playhub is implemented (RelocateLegacyInstall below)
+    // but off. Steam's non-Steam shortcuts that Core made for store-library and Xbox games launch
+    // <install>\Playhub.GameSession.exe by absolute path, and the store library's ownership file and
+    // StoreHost's client checks compare those exact paths. Only Big Picture can change a Steam
+    // shortcut (Steam owns shortcuts.vdf), and changing a shortcut's exe may change its app ID
+    // (artwork, collections, playtime). Until a later layer repoints them, an update keeps an
+    // existing install where it is; only its uninstall key moves to Core's name. A new install
+    // goes to Core's folder. Turn this on in the release that repoints the Steam shortcuts.
+    internal static readonly bool RelocateLegacyInstall = false;
 
     // A shortcut's file name is the name Windows shows for it.
     private static string StartMenuShortcut =>
@@ -69,9 +79,12 @@ public static class Installer
         {
             progress.Report((0.02, Loc.T("Preparing")));
             StopRunningPlayhub();
+            // An install in Programs\Playhub that this update moves to Core's folder (null when none,
+            // or while RelocateLegacyInstall is off). Its store host and agent package are stopped too.
+            string? legacyDir = RelocateLegacyInstall ? FindLegacyInstall(options.InstallDir) : null;
             Directory.CreateDirectory(options.InstallDir);
-            using var storeMaintenance = StoreLibraryUpdate.Quiesce(options.InstallDir);
-            bool agentStopped = StopRunningGamingModeForPayload(options.InstallDir);
+            using var storeMaintenance = StoreLibraryUpdate.Quiesce(legacyDir ?? options.InstallDir);
+            bool agentStopped = StopRunningGamingModeForPayload(options.InstallDir, legacyDir);
             ExtractPayload(options.InstallDir, progress);
             Playhub.Shared.EditorialPhotoMigration.Prune(options.InstallDir, message => Debug.WriteLine(message));
 
@@ -96,6 +109,9 @@ public static class Installer
             if (!File.Exists(iconPath)) iconPath = exePath;
 
             progress.Report((0.90, Loc.T("CreatingShortcuts")));
+            // A moved install: shortcuts and Run entries that start something in the old folder now
+            // start the same file in the new one, before the identity steps below look for exePath.
+            if (legacyDir is not null) RetargetLegacyLaunchers(legacyDir, options.InstallDir);
             // Rename our own old "Playhub" shortcuts (arguments and pins inside them are kept).
             // A shortcut that points elsewhere is not ours and is left alone.
             Playhub.Shared.ShellIdentity.MoveOwnedShortcut(LegacyStartMenuShortcut, StartMenuShortcut, exePath, message => Debug.WriteLine(message));
@@ -114,7 +130,14 @@ public static class Installer
             progress.Report((0.95, Loc.T("Registering")));
             CopySelfAsUninstaller(options.InstallDir);
             WriteUninstallRegistry(options.InstallDir, exePath);
+            // Core's key is written: Playhub's would be a second Installed apps entry.
+            try { Registry.CurrentUser.DeleteSubKeyTree(LegacyUninstallKey, throwOnMissingSubKey: false); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            { Debug.WriteLine("Legacy uninstall key: " + error.Message); }
             SetAppLanguage(options.Language);
+
+            // Only now, with the new install complete and registered, the old folder goes.
+            if (legacyDir is not null) RemoveLegacyFolder(legacyDir);
 
             progress.Report((1.0, Loc.T("DoneTitle")));
             return controller;
@@ -410,9 +433,120 @@ public static class Installer
         }
     }
 
+    // ------------------------------------------------- INSTALL FOLDER (Mark IV)
+    // Folder the setup window proposes and an update installs into: Core's registered folder; else
+    // an existing pre-Mark IV install, which stays where it is while RelocateLegacyInstall is off;
+    // else Core's default folder.
+    public static string InitialInstallDir()
+    {
+        if (Playhub.Shared.CoreInstallLocation.ReadRegistered(legacy: false) is { } registered && Directory.Exists(registered))
+            return registered;
+        if (!RelocateLegacyInstall && FindLegacyInstall(DefaultInstallDir) is { } legacy)
+            return legacy;
+        return DefaultInstallDir;
+    }
+
+    // A pre-Mark IV install (Playhub's registered folder, else Programs\Playhub) holding Playhub.exe,
+    // that is neither the target folder nor inside it or around it; null when there is none.
+    private static string? FindLegacyInstall(string installDir)
+    {
+        string target = Path.GetFullPath(installDir).TrimEnd('\\');
+        string?[] candidates =
+        {
+            Playhub.Shared.CoreInstallLocation.ReadRegistered(legacy: true),
+            Playhub.Shared.CoreInstallLocation.LegacyDefaultDirectory(Playhub.Shared.CoreInstallLocation.LocalAppData())
+        };
+        foreach (string? candidate in candidates)
+        {
+            string? root = Playhub.Shared.CoreInstallLocation.Normalize(candidate);
+            if (root is null) continue;
+            string full = Path.GetFullPath(root).TrimEnd('\\');
+            if (full.Equals(target, StringComparison.OrdinalIgnoreCase)
+                || target.StartsWith(full + "\\", StringComparison.OrdinalIgnoreCase)
+                || full.StartsWith(target + "\\", StringComparison.OrdinalIgnoreCase)) continue;
+            try
+            {
+                if (File.Exists(Path.Combine(full, AppExeName))
+                    && (File.GetAttributes(full) & FileAttributes.ReparsePoint) == 0) return full;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        }
+        return null;
+    }
+
+    // Shortcuts (Start menu, desktop, Startup, taskbar pins) and HKCU Run values that start a file
+    // in the old folder are pointed at the same file in the new one. Arguments, hotkeys and pins
+    // inside a shortcut are kept. Anything that points elsewhere is not ours and is left alone.
+    private static void RetargetLegacyLaunchers(string legacyDir, string installDir)
+    {
+        string? Map(string path) => Playhub.Shared.CoreInstallLocation.MapIntoNewRoot(path, legacyDir, installDir);
+        string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        string[] folders =
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+            Environment.GetFolderPath(Environment.SpecialFolder.Startup),
+            Path.Combine(appData, "Microsoft", "Internet Explorer", "Quick Launch", "User Pinned", "TaskBar"),
+            Path.Combine(appData, "Microsoft", "Internet Explorer", "Quick Launch", "User Pinned", "StartMenu")
+        };
+        foreach (string folder in folders)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) continue;
+                foreach (string link in Directory.GetFiles(folder, "*.lnk", SearchOption.TopDirectoryOnly))
+                    if (Playhub.Shared.ShellIdentity.RetargetShortcut(link, Map, message => Debug.WriteLine(message)))
+                        Debug.WriteLine("Shortcut moved to the new install folder: " + link);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Debug.WriteLine("Shortcut move: " + error.Message); }
+        }
+
+        try
+        {
+            using var run = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
+            if (run is null) return;
+            foreach (string name in run.GetValueNames())
+            {
+                if (run.GetValueKind(name) is not (RegistryValueKind.String or RegistryValueKind.ExpandString)) continue;
+                string command = Environment.ExpandEnvironmentVariables(run.GetValue(name) as string ?? "");
+                string? moved = Playhub.Shared.CoreInstallLocation.RetargetCommand(command, legacyDir, installDir);
+                if (moved is null) continue;
+                run.SetValue(name, moved, RegistryValueKind.String);
+                Debug.WriteLine("Startup entry moved to the new install folder: " + name);
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        { Debug.WriteLine("Startup entry move: " + error.Message); }
+    }
+
+    // The last step of a move, after the new install is complete and registered. The folder is
+    // renamed first, so the removal is all or nothing: if any file in it is still in use, the rename
+    // fails, the old folder stays whole and the next update tries again (FindLegacyInstall finds it).
+    // The renamed copy is deleted now, or by a detached cmd once this setup has exited.
+    private static void RemoveLegacyFolder(string legacyDir)
+    {
+        try
+        {
+            if (!Directory.Exists(legacyDir) || (File.GetAttributes(legacyDir) & FileAttributes.ReparsePoint) != 0) return;
+            string parent = Path.GetDirectoryName(legacyDir)!;
+            // Copies an earlier move renamed but could not delete.
+            foreach (string stale in Directory.GetDirectories(parent, ".core-retired-*"))
+                if ((File.GetAttributes(stale) & FileAttributes.ReparsePoint) == 0) DeleteDir(stale);
+            string retired = Path.Combine(parent, ".core-retired-" + Guid.NewGuid().ToString("N"));
+            Directory.Move(legacyDir, retired);
+            try { Directory.Delete(retired, recursive: true); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { ScheduleFolderRemoval(retired); }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        { Debug.WriteLine("Old install folder kept for the next update: " + error.Message); }
+    }
+
     // --------------------------------------------------------------- UNINSTALL
+    // Core's registered folder; else a pre-Mark IV install; else Core's default folder.
     public static string ReadInstallDir() =>
-        Registry.CurrentUser.OpenSubKey(UninstallKey)?.GetValue("InstallLocation") as string
+        Playhub.Shared.CoreInstallLocation.ReadRegistered(legacy: false)
+            ?? Playhub.Shared.CoreInstallLocation.ReadRegistered(legacy: true)
+            ?? FindLegacyInstall(DefaultInstallDir)
             ?? DefaultInstallDir;
 
     public static async Task UninstallAsync(
@@ -434,6 +568,7 @@ public static class Installer
 
             progress.Report((0.35, Loc.T("RemovingRegistration")));
             try { Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree(LegacyUninstallKey, throwOnMissingSubKey: false); } catch { }
 
             // Gaming Mode è integrato in Playhub: va SEMPRE rimosso (agente,
             // avvio automatico, scorciatoie), come faceva il suo uninstaller.
@@ -483,7 +618,7 @@ public static class Installer
             var psi = new ProcessStartInfo
             {
                 FileName = "cmd.exe",
-                Arguments = $"/c timeout /t 2 /nobreak >nul & rmdir /s /q \"{installDir}\"",
+                Arguments = $"/c timeout /t 2 /nobreak >nul & rmdir /s /q \"{installDir}\"{RemoveEmptyParent(installDir)}",
                 CreateNoWindow = true,
                 UseShellExecute = false,
                 WindowStyle = ProcessWindowStyle.Hidden
@@ -493,6 +628,16 @@ public static class Installer
         catch
         {
         }
+    }
+
+    // Core's default folder is Programs\Eternal\Core: the empty Eternal folder goes with it.
+    // rmdir without /s removes a folder only when it is empty.
+    private static string RemoveEmptyParent(string installDir)
+    {
+        string? parent = Path.GetDirectoryName(Path.GetFullPath(installDir).TrimEnd('\\'));
+        return parent is not null && string.Equals(Path.GetFullPath(installDir).TrimEnd('\\'), Path.GetFullPath(DefaultInstallDir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
+            ? $" & rmdir \"{parent}\" 2>nul"
+            : "";
     }
 
     // Rimozione SEMPRE eseguita del companion Gaming Mode (è parte di Playhub),
@@ -578,10 +723,12 @@ public static class Installer
         }
     }
 
-    private static bool StopRunningGamingModeForPayload(string installDir)
+    private static bool StopRunningGamingModeForPayload(string installDir, string? legacyDir = null)
     {
         string installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GamingMode");
         string bundled = Path.Combine(installDir, "Plugins", "Gaming Mode", "gaming-mode-win-x64");
+        // A moved install: the agent package in the old folder is stopped too, before that folder goes.
+        string legacyBundled = legacyDir is null ? bundled : Path.Combine(legacyDir, "Plugins", "Gaming Mode", "gaming-mode-win-x64");
         using var own = Process.GetCurrentProcess();
         bool stopped = false;
         foreach (var process in Process.GetProcessesByName("GamingMode"))
@@ -592,7 +739,8 @@ public static class Installer
                 {
                     bool Owned() => process.Id != Environment.ProcessId && process.SessionId == own.SessionId
                         && (Playhub.Shared.GamingModeInstallationPolicy.OwnsExecutable(process.MainModule?.FileName, installed)
-                            || Playhub.Shared.GamingModeInstallationPolicy.OwnsExecutable(process.MainModule?.FileName, bundled));
+                            || Playhub.Shared.GamingModeInstallationPolicy.OwnsExecutable(process.MainModule?.FileName, bundled)
+                            || Playhub.Shared.GamingModeInstallationPolicy.OwnsExecutable(process.MainModule?.FileName, legacyBundled));
                     if (!Owned() || process.HasExited) continue;
                     process.CloseMainWindow();
                     if (!process.WaitForExit(3000))

@@ -21,7 +21,8 @@ namespace GamingMode.Services;
 // published by the exact live installed wrapper Steam currently tracks.
 internal static class UwpSteamSessionAssociation
 {
-    private const string InstallerKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub";
+    // Core's key first, then the pre-Mark IV Playhub key (Shared/CoreInstallLocation.cs).
+    private static readonly string[] InstallerKeys = { CoreInstallLocation.UninstallKey, CoreInstallLocation.LegacyUninstallKey };
     private const string InstallLocation = "InstallLocation";
     internal sealed record InstalledImages(string Wrapper, string Companion);
     internal sealed record Tracked(uint Pid, ulong GameId, DateTime Started, string Image, string Aumid, string Executable);
@@ -46,12 +47,18 @@ internal static class UwpSteamSessionAssociation
     {
         try
         {
-            using var key = Registry.CurrentUser.OpenSubKey(InstallerKey);
-            bool registered = key is not null && key.GetValueNames().Contains(InstallLocation, StringComparer.OrdinalIgnoreCase);
-            string? location = registered && key!.GetValueKind(InstallLocation) == RegistryValueKind.String
-                ? key.GetValue(InstallLocation, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string : null;
-            string defaultLocation = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Playhub");
-            return ResolveInstalledImages(registered, location, defaultLocation);
+            foreach (string installerKey in InstallerKeys)
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(installerKey);
+                if (key is null || !key.GetValueNames().Contains(InstallLocation, StringComparer.OrdinalIgnoreCase)) continue;
+                string? location = key.GetValueKind(InstallLocation) == RegistryValueKind.String
+                    ? key.GetValue(InstallLocation, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string : null;
+                return ResolveInstalledImages(true, location, "");
+            }
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string defaultLocation = CoreInstallLocation.DefaultDirectory(local);
+            if (!Directory.Exists(defaultLocation)) defaultLocation = CoreInstallLocation.LegacyDefaultDirectory(local);
+            return ResolveInstalledImages(false, null, defaultLocation);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or SecurityException)
         {
