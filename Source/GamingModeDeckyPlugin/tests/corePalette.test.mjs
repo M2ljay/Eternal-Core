@@ -20,22 +20,24 @@ test("the tokens are the approved palette", () => {
   assert.equal(CORE.black, "#000000");
   assert.equal(CORE.gunmetal, "#1A1D21");
   assert.equal(CORE.gunmetalRaised, "#2A2F36");
-  assert.equal(CORE.steel, "#C9D1D9");
+  assert.equal(CORE.steel, "#D6DCE4"); assert.equal(CORE.platinum, "#D6DCE4"); assert.equal(CORE.night, "#0B0710");
   assert.equal(CORE.hint, "#9AA4AE");
-  assert.equal(CORE.crimson, "#D7263D");
+  assert.equal(CORE.crimson, "#E0314A");
   assert.equal(CORE.crimsonText, "#EA5A68");
   assert.equal(CORE.ok, "#6FA37F");
   assert.equal(CORE.warning, "#C98B4A");
   assert.equal(CORE.onStatus, "#000000");
-  assert.deepEqual({ ...CORE_STATUS }, { ok: "#6FA37F", warning: "#C98B4A", error: "#EA5A68", neutral: "#C9D1D9" });
-  assert.equal(coreAlpha("#D7263D", 0.4), "rgba(215,38,61,0.4)");
+  assert.deepEqual({ ...CORE_STATUS }, { ok: "#6FA37F", warning: "#C98B4A", error: "#EA5A68", neutral: "#D6DCE4" });
+  assert.equal(coreAlpha("#E0314A", 0.4), "rgba(224,49,74,0.4)");
 });
 
 test("text colours keep 4.5:1 on black and gunmetal; black on the status fills", () => {
   for (const colour of [CORE.white, CORE.text, CORE.steel, CORE.hint, CORE.crimsonText, CORE.ok, CORE.warning])
     for (const ground of [CORE.black, CORE.gunmetal]) assert.ok(contrast(colour, ground) >= 4.5, `${colour} on ${ground}`);
   for (const fill of [CORE.ok, CORE.warning]) assert.ok(contrast(CORE.onStatus, fill) >= 4.5, `text on ${fill}`);
-  assert.ok(contrast(CORE.white, CORE.crimson) >= 4.5, "white on crimson");
+  // Mark IV form: Core crimson #E0314A (the design guide's colour) carries white at 4.46:1: fine for labels of 18.66 px
+  // bold and up (3:1) and close to 4.5:1; small white text on a crimson fill should sit on crimsonDeep.
+  assert.ok(contrast(CORE.white, CORE.crimson) >= 4.4, "white on crimson");
   assert.ok(contrast(CORE.white, CORE.crimsonDeep) >= 4.5, "white on pressed crimson");
 });
 

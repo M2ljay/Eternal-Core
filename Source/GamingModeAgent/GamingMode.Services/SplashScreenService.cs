@@ -75,6 +75,13 @@ public sealed class SplashScreenService : IDisposable
 		});
 	}
 
+	// Mark IV: Big Picture is ready; the boot prelude may dive into Core's world (BootSequencePlayer.Proceed).
+	internal void ProceedBootSequence()
+	{
+		Surface? surface; lock (_sync) surface = _surface;
+		try { surface?.Player?.Proceed(); } catch (Exception error) { _logger.Error("Boot sequence could not proceed.", error); }
+	}
+
 	// Resolves when the boot sequence on the current surface ended, was skipped or failed,
 	// or after BootSequencePolicy.HardLimit since the surface appeared, whichever is first.
 	// No sequence: resolves at once. Never throws.
@@ -86,6 +93,8 @@ public sealed class SplashScreenService : IDisposable
 			await Task.Delay(50).ConfigureAwait(false);
 		if (surface.Player is not { } player) return;
 		long remaining = (long)BootSequencePolicy.HardLimit.TotalMilliseconds - (Environment.TickCount64 - surface.Started);
+		// Mark IV: once Big Picture is ready the prelude still dives into crimson (0.8 s), however long Steam took.
+		if (player.Proceeded) remaining = Math.Max(remaining, (long)BootSequencePolicy.DiveAllowance.TotalMilliseconds);
 		if (remaining <= 0) return;
 		try { await player.Completion.WaitAsync(TimeSpan.FromMilliseconds(remaining), surface.Cancellation.Token).ConfigureAwait(false); }
 		catch (TimeoutException) { _logger.Info("Boot sequence reached its time box; the splash continues without it."); }

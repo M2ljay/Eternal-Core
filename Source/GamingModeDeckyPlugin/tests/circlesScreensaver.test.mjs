@@ -2,42 +2,75 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync(new URL('../screensaver/main.js',import.meta.url),'utf8');
+const read=name=>fs.readFileSync(new URL('../screensaver/'+name,import.meta.url),'utf8');
 
-// Core Starfield: a canvas-only screensaver. The fake context records what each frame draws.
-function load(){
- const events={},log={fills:0,arcs:[],translates:[],strokes:0};let frame,cancelled=false;
- const ctx={setTransform(){},clearRect(){log.fills=0;log.arcs.length=0;log.translates.length=0;log.strokes=0},beginPath(){},arc(...a){log.arcs.push(a)},fill(){log.fills++},stroke(){log.strokes++},
-  moveTo(){},lineTo(){},save(){},restore(){},translate(x,y){log.translates.push([x,y])},scale(){},set fillStyle(v){},set strokeStyle(v){},set lineWidth(v){},set lineCap(v){},set shadowColor(v){},set shadowBlur(v){}};
- const canvas={getContext:()=>ctx};const window={addEventListener:(name,fn)=>events[name]=fn};
- vm.runInNewContext(source,{document:{getElementById:id=>id==='circles'?canvas:null},window,navigator:{language:'en-US'},innerWidth:1280,innerHeight:720,devicePixelRatio:3,
-  performance:{now:()=>0},matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame:()=>{cancelled=true},Intl,Date,Math});
- return{canvas,log,events,api:window.__playhubCircles,step:t=>frame(t),cancelled:()=>cancelled};
+// Core Starfield (Mark IV form): the page's three scripts (logic.js, marks.js, main.js) in a vm with a fake canvas,
+// fake DOM nodes for the text, and a clock the test drives.
+function load({mode='bounce',reduced=false}={}){
+ const events={},log={fills:0,images:[],arcs:0};let frame,cancelled=false,clock=0;
+ const ctx={setTransform(){},clearRect(){log.fills=0;log.images.length=0;log.arcs=0},beginPath(){},arc(){log.arcs++},fill(){log.fills++},stroke(){},moveTo(){},lineTo(){},save(){},restore(){},
+  drawImage(img,x,y,w,h){log.images.push({src:img.src,x,y,w,h})},createRadialGradient:()=>({addColorStop(){}}),set fillStyle(v){},set strokeStyle(v){},set lineWidth(v){},set globalAlpha(v){}};
+ const canvas={getContext:()=>ctx};const nodes={};
+ const node=id=>nodes[id]??=({id,textContent:'',style:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}});
+ const window={addEventListener:(name,fn)=>events[name]=fn};
+ class Image{constructor(){this.complete=true;this.naturalWidth=10;}}
+ const store=new Map();
+ const context={document:{getElementById:id=>id==='circles'?canvas:node(id)},window,navigator:{language:'en-US'},innerWidth:1280,innerHeight:720,devicePixelRatio:2,
+  performance:{now:()=>clock},matchMedia:()=>({matches:reduced}),requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame:()=>{cancelled=true},Intl,Date,Math,Image,
+  localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))},encodeURIComponent,Number,String,Array,Map,Object,JSON};
+ context.globalThis=context;
+ vm.createContext(context);
+ for(const name of ['logic.js','marks.js','main.js'])vm.runInContext(read(name),context);
+ window.__playhubCircles.update({mode});
+ return{log,events,nodes,api:window.__playhubCircles,step:ms=>{clock+=ms;frame(clock)},cancelled:()=>cancelled,store};
 }
 
-test('Core Starfield draws stars and the Core mark, and the mark moves',()=>{
+test('Core Starfield draws stars and Core\'s emblem, and the emblem moves',()=>{
  const s=load();
- assert.equal(s.canvas.width,2560);assert.equal(s.canvas.height,1440);
- s.step(0);s.step(20);
+ s.step(40);s.step(40);
  assert.ok(s.log.fills>100,'stars are drawn');
- assert.ok(s.log.arcs.some(a=>a[2]===62),'the ring is drawn');
- const first=JSON.stringify(s.log.translates);
+ const emblem=s.log.images.find(i=>decodeURIComponent(i.src).includes('viewBox="-6 -6 212 212"'));
+ assert.ok(emblem,'the emblem is drawn from the brand master');
  s.step(40);
- assert.notEqual(JSON.stringify(s.log.translates),first,'the mark moves between frames');
+ const next=s.log.images.find(i=>decodeURIComponent(i.src).includes('viewBox="-6 -6 212 212"'));
+ assert.notDeepEqual([next.x,next.y],[emblem.x,emblem.y],'it moves between frames');
 });
 
-test('the mark stays on screen and bounces off the walls',()=>{
- const s=load();
- let t=0;s.step(t);
- for(let i=0;i<3000;i++){t+=20;s.step(t);
-  const [x,y]=s.log.translates.at(-1);
-  assert.ok(x>=0&&x<=1280&&y>=0&&y<=720,`mark off screen at ${x},${y}`);}
+test('the emblem stays on screen, and each wall gives its world the next family colour',()=>{
+ const s=load();const seen=new Set();
+ for(let i=0;i<3000;i++){s.step(33);
+  const img=s.log.images.at(-1);if(!img)continue;
+  assert.ok(img.x>=-img.w*0.05&&img.x+img.w<=1280+img.w*0.05&&img.y+img.h*0.14>=0&&img.y+img.h*0.86<=720,`off screen at ${img.x},${img.y}`);
+  const world=/fill="(#[0-9A-F]{6})"\/><\/svg>/.exec(decodeURIComponent(img.src));if(world)seen.add(world[1]);}
+ assert.deepEqual([...seen].sort(),['#39D0FF','#8B6CFF','#8CE43A','#E0314A','#FF8A1F'],'every family colour in turn');
 });
 
-test('the time is Steam\'s own clock without AM/PM, and the page releases its frame on exit',()=>{
+test('Orbit draws Eternal\'s lock and five worlds; the mode follows the plugin',()=>{
+ const s=load({mode:'orbit'});s.step(40);s.step(40);
+ assert.ok(s.log.images.some(i=>decodeURIComponent(i.src).includes('viewBox="0 -2 200 200"')),'Eternal\'s family mark');
+ assert.equal(s.nodes.corners.style.display,'none','no corner count in Orbit');
+ s.api.update({mode:'bounce'});s.step(40);
+ assert.ok(s.log.images.some(i=>decodeURIComponent(i.src).includes('viewBox="-6 -6 212 212"')));
+ s.api.update({mode:'nonsense'});s.step(40);
+ assert.ok(s.log.images.some(i=>decodeURIComponent(i.src).includes('viewBox="-6 -6 212 212"')),'anything unknown is Bounce');
+});
+
+test('clock, date and weather in the page; the time is Steam\'s own clock; the frame is released on exit',()=>{
  const s=load();
- s.api.update({clockText:'12:55 AM'});assert.equal(s.api.timeText(),'12:55');
+ s.api.update({clockText:'12:55 AM',dateText:'Thursday · December 3',weatherTemp:'52°',weatherText:'Cloudy'});s.step(40);
+ assert.equal(s.nodes.time.textContent,'12:55');assert.equal(s.nodes.period.textContent,'AM');
+ assert.equal(s.nodes.date.textContent,'Thursday · December 3');assert.equal(s.nodes.weather.textContent,'52°  Cloudy');
+ assert.equal(s.api.timeText(),'12:55');
  s.api.update({clockText:'21:07'});assert.equal(s.api.timeText(),'21:07');
  s.api.update({clockText:''});assert.match(s.api.timeText(),/^\d{1,2}:\d{2}$/);
  s.events.pagehide();assert.equal(s.cancelled(),true);
+});
+
+test('burn-in: dims after ten minutes, black after thirty (nothing drawn), cards fade in and out',()=>{
+ const s=load();
+ s.api.update({cards:[{kind:'Now playing',title:'Mr. Blue Sky',subtitle:'ELO'}]});
+ s.step(40);assert.equal(s.nodes.dim.style.opacity,'0');assert.equal(s.nodes.card.style.opacity,'0');
+ s.step(13000);assert.ok(Number(s.nodes.card.style.opacity)>0,'the card shows');assert.equal(s.nodes['card-title'].textContent,'Mr. Blue Sky');
+ s.step(11*60e3);assert.ok(Number(s.nodes.dim.style.opacity)>0.5,'dimmed');
+ s.step(21*60e3);assert.equal(s.nodes.dim.style.opacity,'1');assert.equal(s.log.fills,0,'black: nothing drawn');
 });

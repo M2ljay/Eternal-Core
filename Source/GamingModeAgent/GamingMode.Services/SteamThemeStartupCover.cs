@@ -141,10 +141,13 @@ internal sealed class SteamThemeStartupCover : IDisposable
                     {
                         // Mark III: let the boot sequence finish (or be skipped) before Big Picture
                         // shows. Time-boxed by BootSequencePolicy.HardLimit; Steam is already up.
+                        // Mark IV form: the prelude dives into crimson, then Core's plugin takes over from that crimson.
+                        _splash.ProceedBootSequence();
                         await _splash.WaitForBootSequenceAsync().ConfigureAwait(false);
+                        BootHandoffWriter.HandedOff();
                         await _splash.HideAsync(fade: true, fadeMs: 300).ConfigureAwait(false);
                     }
-                    else _splash.CancelImmediately();
+                    else { BootHandoffWriter.Skipped(); _splash.CancelImmediately(); }
                     return result;
                 }
                 await Task.Delay(80, _cancel.Token).ConfigureAwait(false);
@@ -152,6 +155,7 @@ internal sealed class SteamThemeStartupCover : IDisposable
         }
         catch (OperationCanceledException) { }
         catch (Exception error) { _logger.Error("Steam theme readiness could not be confirmed; closing only the startup curtain.", error); }
+        BootHandoffWriter.Skipped();
         _splash.CancelImmediately();
         return Volatile.Read(ref _stallDone) != 0 ? SteamThemeStartupResult.SteppedAside : SteamThemeStartupResult.Cancelled;
     }

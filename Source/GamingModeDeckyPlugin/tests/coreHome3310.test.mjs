@@ -173,7 +173,7 @@ test("achievements: Steam's unlocks and progress, The Collector's bridge read de
   assert.match(tab, /window\.addEventListener\(COLLECTOR_ACHIEVEMENTS_READY, ready\)/, "a bridge that registers later is read");
   // 3.3.15 (HomeAchievementsV2): the source named in full on the cover, a gunmetal track with a crimson fill.
   assert.match(tab, /export const sourceName = \(source: string\) => source === "ra" \? "RetroAchievements" : "Steam"/, "the source in full");
-  assert.match(tab, /\.core-ach-track i\{display:block;height:\$\{L\.trackPx\}px;background:#D7263D !important\}/, "crimson progress");
+  assert.match(tab, /\.core-ach-track i\{display:block;height:\$\{L\.trackPx\}px;background:#E0314A !important\}/, "crimson progress");
   assert.deepEqual([...source("coreAchievements.ts").matchAll(/export const (\w+_KEY) = "([^"]+)"/g)].map(m => m[2]), ["core.home.achievementRarity.v1", "core.home.achievements.v1"],
     "the only storage: the rarity cache and the last model");
 });

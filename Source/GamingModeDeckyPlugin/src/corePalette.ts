@@ -13,12 +13,17 @@ export const CORE = {
   gunmetal: "#1A1D21",
   // The lighter step for nested surfaces, focused rows and borders.
   gunmetalRaised: "#2A2F36",
-  steel: "#C9D1D9",
+  // Mark IV form (design guide): platinum replaces the old steel #C9D1D9 for secondary text, marks and outlines;
+  // the key keeps its name so every surface follows.
+  steel: "#D6DCE4",
+  platinum: "#D6DCE4",
+  night: "#0B0710",
   hint: "#9AA4AE",
   white: "#FFFFFF",
   text: "#E6EAEE",
-  crimson: "#D7263D",
-  // Crimson as text on black/gunmetal: #D7263D is only 3.4:1 on gunmetal, this tint is 5:1.
+  // Mark IV form: Core crimson #E0314A (was #D7263D): focus, action and the reactor only.
+  crimson: "#E0314A",
+  // Crimson as text on black/gunmetal: #E0314A is only 3.8:1 on gunmetal, this tint is 5:1.
   // Fills, bars, dots, rings and underlines use crimson itself.
   crimsonText: "#EA5A68",
   // Crimson pressed/hovered under white text (white keeps 6:1).

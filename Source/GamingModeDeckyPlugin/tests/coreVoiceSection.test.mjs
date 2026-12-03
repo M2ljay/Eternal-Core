@@ -150,7 +150,7 @@ test("backend: the mic action is validated and the top-bar mark is Core crimson"
   const backend = readFileSync(new URL("../main.py", import.meta.url), "utf8");
   assert.match(backend, /_VOICE_MIC_ACTIONS = \("mute", "unmute", "toggle"\)/);
   assert.match(backend, /if action not in _VOICE_MIC_ACTIONS:/);
-  assert.match(backend, /color:#D7263D/);
+  assert.match(backend, /color:#E0314A/);
   assert.match(backend, /mic\.get\("state"\) in \("muted", "partial"\)/, "the mark shows a partly muted microphone too");
   assert.match(backend, /"\/voice\/party"/);
   assert.match(backend, /_VOICE_MUTE_SCOPES = \("all", "calls"\)/);

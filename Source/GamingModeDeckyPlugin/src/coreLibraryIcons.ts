@@ -16,7 +16,7 @@ import { CORE_ORIGINAL_ICONS, svgDataUrl } from "./coreArtwork";
 
 export type CoreFamily = "playstation" | "nintendo" | "sega" | "xbox" | "retro";
 export const CORE_FAMILY_TONES: Record<CoreFamily, string> = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
-export const CORE_STEEL = "#C9D1D9";
+export const CORE_STEEL = "#D6DCE4";
 
 export type CoreMatch = { key: string; family?: CoreFamily; tone: string };
 

@@ -51,12 +51,12 @@ test("F3/F4/P4: the avatar's ring lies inside its box, focus turns it crimson an
   assert.ok(4 + R.sizePx <= 40 && 4 + R.widthPx + R.pictureVisiblePx + R.pipBelowPx <= 40);
   assert.match(css, /\.avatarHolder\{[^}]*border:2px solid var\(--core-event-ring, #1A1D21\) !important;outline:none !important;translate:none !important;transform:none/);
   assert.doesNotMatch(css, /outline:2px|outline-offset:2px|translate:0 -2px/, "no outline ring, no lift");
-  assert.match(css, /\.avatarHolder:is\(\.gpfocus,:focus-visible\)\{translate:none !important;transform:none !important;outline:none !important;border-color:#D7263D/, "focus: crimson ring");
+  assert.match(css, /\.avatarHolder:is\(\.gpfocus,:focus-visible\)\{translate:none !important;transform:none !important;outline:none !important;border-color:#E0314A/, "focus: crimson ring");
   assert.match(css, /:is\(img,picture,video\)\{filter:brightness\(1\.12\) !important\}/, "focus: brighter picture");
   assert.match(css, /\.avatarStatus\{display:none !important\}/, "Steam's online strip");
   assert.match(css, /\.Focusable:is\(\.gpfocus,:focus-visible\):not\(input\):not\(:has\(input\)\):not\(:has\(\.avatarHolder\)\)\{translate:none !important;transform:none !important;filter:brightness\(1\.12\)/,
     "every top-bar item brightens instead of lifting (a lift leaves the clipped bar)");
-  assert.match(css, /:has\(\.avatarHolder\)[^{]*\{[^}]*color:#C9D1D9 !important\}/, "no salmon persona colour on the account button");
+  assert.match(css, /:has\(\.avatarHolder\)[^{]*\{[^}]*color:#D6DCE4 !important\}/, "no salmon persona colour on the account button");
 });
 
 test("F6: Jarvis's orb is hidden while Jarvis is idle; shown busy or with an answer ready", () => {
@@ -133,13 +133,13 @@ test("P1/L8: black bands that fade, drawn with the one allowed mask: behind the 
 test("I3/I4/I5/N1/N2/N4/L7: steel text, square hints, one glyph size, one left edge; the clock steel", () => {
   const css = sheet({ header, footer: { BasicFooter: "_F" }, gamepadui: { BasicHome: "_BH" }, mainmenu: { Menu: "_MM" } }).css;
   const footer = part(css, "chrome-footer");
-  assert.match(footer, /\._F\._F:not\(#core-ui-boost\)\{color:#C9D1D9 !important;padding-left:0/);
+  assert.match(footer, /\._F\._F:not\(#core-ui-boost\)\{color:#D6DCE4 !important;padding-left:0/);
   assert.match(footer, /> :not\(canvas\)\{margin-left:min\(var\(--core-edge, 3\.33vw\), 15vw\) !important;margin-right:min\(var\(--core-edge, 3\.33vw\), 15vw\)/);
   assert.match(footer, /> :not\(canvas\) > div::after\{border-radius:0/);
   assert.match(footer, /> div > div:first-child \*\{transform:none !important;scale:none/);
-  assert.match(part(css, "chrome-header"), /\._C\._C:not\(#core-ui-boost\)\{color:#C9D1D9/);
-  assert.match(part(css, "chrome-header"), /decky-weather-topbar-temp[^{]*\{color:#C9D1D9/);
-  assert.match(part(css, "home-page"), /color:#C9D1D9/);
+  assert.match(part(css, "chrome-header"), /\._C\._C:not\(#core-ui-boost\)\{color:#D6DCE4/);
+  assert.match(part(css, "chrome-header"), /decky-weather-topbar-temp[^{]*\{color:#D6DCE4/);
+  assert.match(part(css, "home-page"), /color:#D6DCE4/);
   const pages = load("coreHomePages.ts");
   assert.equal(styles.CORE_HOME_INSET_VW, pages.HOME_ROW.insetVw);
   assert.deepEqual([styles.CORE_TILE_FOCUS.liftPx, styles.CORE_TILE_FOCUS.barPx], [pages.HOME_ROW.liftPx, pages.HOME_ROW.focusBarPx]);
@@ -177,7 +177,7 @@ test("P2/I6/P7/P9: screen two is a screen tall; the focused tile lifts with a cr
   assert.match(part(css, "home-layers"), /\{min-height:100vh !important\}/);
   const screen = source("coreHomeScreen.tsx");
   assert.match(screen, /\.core-two\{position:relative;box-sizing:border-box;[\s\S]{0,80}min-height:100vh\}/);
-  assert.match(screen, /\.core-row \.core-tile::after,\.core-two-row \.core-tile::after\{content:"" !important;[^}]*height:\$\{R\.focusBarPx\}px;background:#D7263D;opacity:0/);
+  assert.match(screen, /\.core-row \.core-tile::after,\.core-two-row \.core-tile::after\{content:"" !important;[^}]*height:\$\{R\.focusBarPx\}px;background:#E0314A;opacity:0/);
   assert.match(screen, /:is\(\.gpfocus,:focus-visible,:focus\)::after[^{]*\{opacity:1\}/);
   assert.match(screen, /\.core-two \.core-tile\{flex:0 0 auto;height:\$\{R\.twoTileVh\}vh;width:auto;aspect-ratio:2\/3/);
   assert.equal(load("coreHomePages.ts").HOME_ROW.focusBarPx, 4);
@@ -188,19 +188,19 @@ test("LP1/IMPROVE 1: a Library tile lifts with the crimson bar; every tile one 2
   assert.match(css, /_L\._L:not\(#core-ui-boost\) \._B\._B:not\(#core-ui-boost\)\{position:relative !important;aspect-ratio:2 \/ 3 !important;background-color:#000000/);
   assert.match(css, /\._B:not\(#core-ui-boost\) img\{object-fit:contain/);
   assert.match(css, /:focus-within\)\{translate:0 -7px !important\}/);
-  assert.match(css, /::after\{content:"" !important;[^}]*height:4px !important;background-color:#D7263D/);
+  assert.match(css, /::after\{content:"" !important;[^}]*height:4px !important;background-color:#E0314A/);
 });
 
 test("P8/I7/N6: the power menu as tall as its rows; every row steel", () => {
   const css = part(sheet({ header, contextmenu: { contextMenuContents: "_CM", contextMenuItem: "_CI", BasicContextMenuHeader: "_CH", Destructive: "_D" }, mainmenu: { Menu: "_MM" } }).css, "power-menu");
   assert.match(css, /height:auto !important;min-height:0 !important;padding-bottom:8px/);
-  assert.match(css, /\._CI\._CI:not\(#core-ui-boost\)\._D\._D:not\(#core-ui-boost\)\{color:#C9D1D9/);
+  assert.match(css, /\._CI\._CI:not\(#core-ui-boost\)\._D\._D:not\(#core-ui-boost\)\{color:#D6DCE4/);
 });
 
 test("search: the same field on every page, Home included: no fill at rest (3.3.17), at most 320 px, steel", () => {
   const css = sheet({ header, mainmenu: { Menu: "_MM" } }).css;
   assert.doesNotMatch(part(css, "home-pages"), /input\)\{display:none/);
-  assert.match(part(css, "search-field"), /background-color:transparent !important;[^}]*max-width:320px !important;color:#C9D1D9/);
+  assert.match(part(css, "search-field"), /background-color:transparent !important;[^}]*max-width:320px !important;color:#D6DCE4/);
 });
 
 // ---- F1: Options on Steam games ----
@@ -267,7 +267,7 @@ test("Achievements v2: five closest (Steam and RetroAchievements), six recent, t
   assert.match(tab, /<div className="core-ach-art"><Cover sources=\{coverOf\(entry\.appId\)\} \/><\/div>/);
   assert.match(tab, /<div className="core-ach-left"><SourceChip source=\{entry\.source\} \/>/);
   assert.match(tab, /<div className="core-ach-sub"><SourceChip source=\{unlock\.source\} \/>/);
-  assert.match(tab, /\.core-ach-chip\{[^}]*height:18px;[^}]*background:#2A2F36;color:#C9D1D9;font-size:12px;[^}]*text-transform:uppercase;border-radius:0\}/);
+  assert.match(tab, /\.core-ach-chip\{[^}]*height:18px;[^}]*background:#2A2F36;color:#D6DCE4;font-size:12px;[^}]*text-transform:uppercase;border-radius:0\}/);
   assert.match(tab, /source === "ra"\s*\? <span className="core-ach-chip" aria-label=\{sourceName\(source\)\} data-source="ra">RA<\/span>/);
   assert.match(tab, /data-source="steam"><SiSteam aria-hidden="true" \/><\/span>/);
   assert.match(tab, /text\.leftPct\.replace\("\{n\}", String\(entry\.total - entry\.unlocked\)\)\.replace\("\{pct\}", String\(pct\)\)/, "68 left · 10%");
@@ -377,7 +377,7 @@ test("G8/G14/G15: Steam's own palette on a game page's sections is read and mark
   assert.equal(dom.markGamePalette(root, view), 0, "read once");
   assert.deepEqual([dom.CORE_PALETTE_ATTRIBUTE, dom.CORE_FLAT_ATTRIBUTE, dom.CORE_INK_ATTRIBUTE], [styles.CORE_PAL_ATTRIBUTE, styles.CORE_FLAT_ATTR, styles.CORE_INK_ATTR]);
   const css = part(sheet({ header, mainmenu: { Menu: "_MM" } }).css, "game-palette");
-  assert.match(css, /\[data-core-pal="accent"\]\{background-color:#D7263D/);
+  assert.match(css, /\[data-core-pal="accent"\]\{background-color:#E0314A/);
   assert.match(css, /\[data-core-pal="panel"\]\{background-color:#1A1D21/);
   assert.match(css, /\[data-core-pal="track"\]\{background-color:#2A2F36/);
   assert.match(css, /\[data-core-flat\]\{background-image:none !important;box-shadow:none !important;border-radius:0/);
@@ -390,7 +390,7 @@ test("G8/G14/G15: Steam's own palette on a game page's sections is read and mark
 
 test("G13/G18: Core's sections and info cards square, focus without a ring; the logo at the page's left margin", () => {
   const css = sheet({ header, appsection: { AppDetailsSectionContainer: "_AS" }, appdetails: { GameInfoContainer: "_GI" }, appheader: { TopCapsule: "_TC", ImgSrc: "_IS", BoxSizer: "_BS" }, mainmenu: { Menu: "_MM" } }).css;
-  assert.match(part(css, "game-sections"), /border-radius:0 !important;[^}]*\}[^{]*:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#2A2F36 !important;outline:none !important;box-shadow:inset 3px 0 0 #D7263D/);
+  assert.match(part(css, "game-sections"), /border-radius:0 !important;[^}]*\}[^{]*:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#2A2F36 !important;outline:none !important;box-shadow:inset 3px 0 0 #E0314A/);
   assert.match(part(css, "game-info-cards"), /border-radius:0 !important/);
   assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\)\{left:12px !important;right:auto/);
   assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\) img\{left:0 !important;right:auto !important;margin-left:0 !important;object-position:left bottom/);
@@ -451,11 +451,11 @@ test("the game view contract (version 2): one look for Steam's page and The Coll
   const view = load("coreGameView.ts");
   const S = JSON.parse(JSON.stringify(view.CORE_GAME_VIEW_STYLE));
   assert.equal(S.version, 2);
-  assert.deepEqual(S.tabs.fontPx + "/" + S.tabs.fontWeight + "/" + S.tabs.textTransform + "/" + S.tabs.letterSpacingPx + "/" + S.tabs.color, "12/700/uppercase/0.5/#C9D1D9");
-  assert.deepEqual([S.stats.layout, S.stats.label.fontPx, S.stats.label.color, S.stats.value.fontPx, S.stats.value.color], ["stacked", 12, "#9AA4AE", 16, "#C9D1D9"]);
+  assert.deepEqual(S.tabs.fontPx + "/" + S.tabs.fontWeight + "/" + S.tabs.textTransform + "/" + S.tabs.letterSpacingPx + "/" + S.tabs.color, "12/700/uppercase/0.5/#D6DCE4");
+  assert.deepEqual([S.stats.layout, S.stats.label.fontPx, S.stats.label.color, S.stats.value.fontPx, S.stats.value.color], ["stacked", 12, "#9AA4AE", 16, "#D6DCE4"]);
   assert.deepEqual([S.page.marginXPx, S.page.logoLeftPx], [38, styles.CORE_GAME_VIEW.logoLeftPx]);
   assert.deepEqual([S.card.radiusPx, S.card.focus.liftPx, S.card.focus.bottomBarPx, S.panel.radiusPx, S.panel.focus.insetBarPx], [0, 7, 4, 0, 3]);
-  assert.deepEqual([S.progress.track, S.progress.fill, S.progress.radiusPx], ["#2A2F36", "#D7263D", 0]);
+  assert.deepEqual([S.progress.track, S.progress.fill, S.progress.radiusPx], ["#2A2F36", "#E0314A", 0]);
   assert.deepEqual([S.hltb.activity, S.hltb.info, S.hltb.hideWhenEmpty], ["first", "last", true]);
   assert.deepEqual([S.text.large, S.text.medium, S.text.small], [16, 13.6, 12]);
   assert.match(source("coreGamePage.tsx"), /version: 2, style: CORE_GAME_VIEW_STYLE,\s*tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,/,

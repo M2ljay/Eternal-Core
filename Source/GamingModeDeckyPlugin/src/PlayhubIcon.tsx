@@ -1,20 +1,24 @@
 import { SP_REACT as React } from "./decky";
 
-// The Core mark (docs/eternal/brand/core-logo-mark.svg) in one colour: ring, dial ticks
-// and core. It inherits Steam's normal, focused and theme colours through currentColor.
-export const CORE_MARK_CRIMSON = "#D7263D";
+// Core's Quick Access tab icon (Mark IV form): the plain reactor, Core's emblem at rail size (the orbit is left out below
+// 32 px; docs/eternal/brand/marks/core/emblem/core-emblem-plain.svg). One colour, so it takes Steam's normal, focused
+// and theme colours through currentColor, with the reactor's heart in Core crimson.
+export const CORE_MARK_CRIMSON = "#E0314A";
+const BLADES = [
+  "M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z",
+  "M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z",
+  "M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z",
+  "M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z",
+  "M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z",
+  "M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z",
+];
 export function PlayhubIcon() {
-  const ticks = [0, 45, 90, 135, 180, 225, 270, 315];
   return (
-    <svg viewBox="-80 -80 160 160" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false">
-      <circle r="66" fill="none" stroke="currentColor" strokeWidth="11" />
-      <g stroke="currentColor" strokeWidth="7" strokeLinecap="round">
-        {ticks.map((angle) => <line key={angle} x1="0" y1="-49" x2="0" y2="-38" transform={`rotate(${angle})`} />)}
-      </g>
-      <path fillRule="evenodd" d="M0 -24A24 24 0 1 1 0 24A24 24 0 1 1 0 -24ZM0 -9A9 9 0 1 0 0 9A9 9 0 1 0 0 -9Z" />
-      {/* 3.3.13 (item 25): a touch of crimson, like the Core logo in the Steam menu: one arc of the ring and the core's centre. */}
-      <path d="M-46.67 -46.67A66 66 0 0 1 66 0" fill="none" stroke={CORE_MARK_CRIMSON} strokeWidth="11" data-core-mark-accent="arc" />
-      <circle r="9" fill={CORE_MARK_CRIMSON} data-core-mark-accent="dot" />
+    <svg viewBox="20 20 160 160" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false" data-core-emblem="plain">
+      {/* The housing: a ring round the reactor. */}
+      <path fillRule="evenodd" d="M100 26A74 74 0 1 1 100 174A74 74 0 1 1 100 26ZM100 38A62 62 0 1 0 100 162A62 62 0 1 0 100 38Z" />
+      {BLADES.map((d, i) => <path key={i} d={d} />)}
+      <circle cx="100" cy="100" r="15.5" fill={CORE_MARK_CRIMSON} data-core-mark-accent="dot" />
     </svg>
   );
 }

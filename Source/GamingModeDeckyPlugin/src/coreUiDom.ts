@@ -207,7 +207,7 @@ export type PaletteHint = { tag?: string; classes?: string; role?: string | null
 const steamBlue = (c: { r: number; g: number; b: number }) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c: { r: number; g: number; b: number }) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
 const whiteish = (c: { r: number; g: number; b: number }) => Math.min(c.r, c.g, c.b) >= 235;
-const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "58,64,72", "215,38,61"]);
+const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "58,64,72", "215,38,61", "224,49,74"]);
 export const PILL_MAX_HEIGHT_PX = 56;
 export function isButtonLike(hint: PaletteHint | undefined): boolean {
   if (!hint) return false;

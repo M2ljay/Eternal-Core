@@ -12,9 +12,31 @@ section "Mark IV form". These files are the source of truth for the Mark IV form
 | `boot/` | `Core-boot-preview.mp4` (8.7 s, timing and feel only) and `layers/`, the separate SVG layers the real boot is built from |
 | `mockups/` | Core UI mockups (Home, Control Center, Update, About), family sheets, app icon, lockup |
 | `source/` | The Python scripts that drew everything (Pillow, numpy, rsvg-convert, ffmpeg; font Rajdhani, OFL) |
+| `mockups/3.4.3/` | Key frames of the shipped boot sequence, the progress ring, the family row, both screensaver styles and the icons, rendered headless from Core's code |
+| `tools/render_icons.py` | Core's app and setup icons (ICO 16 to 256) from `marks/core/core-mark.svg` (48 px up) and the plain reactor (16 to 32 px) |
 
 Colours: Platinum #D6DCE4 (locks, orbits, text), Night #0B0710, Eternal diamond #FF4FB4 (facets #FF9AD4, #FF4FB4,
 #F0379F, #A0166A), Core #E0314A, Aincrad #8B6CFF, Log Pose #FF8A1F, Netrunner #8CE43A, Jarvis #39D0FF. A branch's
 colour lives only in its heart and its world.
 
 All designs are original. Core's reactor is Core's own design, not Marvel's arc reactor.
+
+## In the interface (Mark IV form, 3.4.3)
+
+Core's code copies these masters, it does not redraw them: `Source/GamingModeDeckyPlugin/tools/gen-core-marks.mjs`
+writes the plugin's `src/coreMarkArt.ts`, the screensaver's `marks.js` and the agent's `BootPreludeArt.cs`, and a test
+fails when a master changes and the copies do not. After editing a master: run `node tools/gen-core-marks.mjs` in
+`Source/GamingModeDeckyPlugin`, rebuild the plugin and copy the shipped files (see CORE-UI.md, "Mark IV form").
+
+- Family mark: boot (Eternal's, then Core's), About, the update screen (`OrbitProgress`: the orbit fills with crimson),
+  the app, setup and agent icons (`tools/render_icons.py --write`).
+- Emblem alone: the Steam menu's logo; the plain reactor (no orbit) for the Quick Access tab icon and anything under
+  32 px; the bouncing screensaver.
+- Boot: the agent draws glint, Eternal, the family and the dive (WPF, from `BootPreludeArt.cs`); Core's plugin draws
+  Core's beat and Home over Big Picture from the same crimson (SVG). Timing as approved, 8.7 s; wake 1.5 s.
+- `boot/layers/` were the reference for the split (the lock, the orbit's halves, the world and its gap, the chamber,
+  blades and core); the code takes the same shapes from `marks/family/*-clear.svg`, which carry every branch.
+- Colours in the interface: crimson `#E0314A` replaces the old `#D7263D`, platinum `#D6DCE4` the old steel `#C9D1D9`.
+  The old ring-and-ticks Core logo files stay in this folder (`core-logo*.svg`); the agent's mode-switch transitions
+  still draw it (`CoreMarkDrawing.cs`).
+

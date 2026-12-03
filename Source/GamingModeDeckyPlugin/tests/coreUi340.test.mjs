@@ -113,7 +113,7 @@ test("3a: a tile with no art at all is Core's name tile (gunmetal, the name, the
   const css = empty.nameTileCss(".core-tile", "data:image/svg+xml,mark");
   assert.match(css, /\.core-tile \.core-name-tile\{position:absolute;inset:0;[^}]*background:#1A1D21/);
   assert.match(css, /\.core-name-tile::before\{content:"";[^}]*background:url\("data:image\/svg\+xml,mark"\) center\/contain no-repeat;opacity:0\.08/);
-  assert.match(css, /\.core-name-tile span\{[^}]*-webkit-line-clamp:4;[^}]*color:#C9D1D9/);
+  assert.match(css, /\.core-name-tile span\{[^}]*-webkit-line-clamp:4;[^}]*color:#D6DCE4/);
   for (const file of ["coreHomeScreen.tsx", "coreHome.tsx"]) {
     const text = source(file);
     assert.match(text, /tileShowsName\(layers\)/, `${file}: the decision`);
