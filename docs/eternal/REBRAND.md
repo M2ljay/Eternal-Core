@@ -37,19 +37,56 @@ regex. `ShellIdentityChecks` (Windows only, not in CI) covers the shortcut renam
 | Decky `plugin.json` description | Only shown by a Decky store, which does not list this bundled plugin. |
 | `ChainFreeEngine/Plugin` | Suspended plugin, not shipped. |
 
+## Phase 2, layer 1: the door (Mark IV)
+
+Phase 2 retires the Playhub identifiers layer by layer. The first layer is installing and updating. One file names the
+install for every component: `Source/Shared/CoreInstallLocation.cs`.
+
+| Identifier | Before | Now |
+| ---------- | ------ | --- |
+| Install folder | `%LOCALAPPDATA%\Programs\Playhub` | New installs: `%LOCALAPPDATA%\Programs\Eternal\Core`. An existing `Programs\Playhub` install is updated where it is (see below). |
+| Uninstall key | `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Playhub` | `…\Uninstall\EternalCore` (display name `Core`, publisher `Eternal`). The setup deletes the `Playhub` key after writing it. |
+| Setup program | `Playhub Setup.exe` | `Core Setup.exe` (assembly `Core Setup`). |
+| Release asset | `Core-Setup.exe` plus a `Playhub-Setup.exe` copy | `Core-Setup.exe` only. The app accepts only `Core` installer names. |
+| Update repository setting | `LoZazaMastro/Playhub` persisted by 3.0 installs, mapped to the fork on every check | Rewritten once to `M2ljay/Eternal-Core` at app start (`PlayhubUpdatePolicy.MigratePersisted`). The mapping stays this release and can go in the next. |
+
+What an update from Mark III does on the owner's PC (folder `Programs\Playhub`, key `Playhub`):
+
+1. Mark III's updater downloads `Core-Setup.exe` (it already preferred that name) and runs it with `--update`.
+2. The setup finds no `EternalCore` key and finds the `Programs\Playhub` install, so it updates that folder in place,
+   as every update before it did.
+3. It writes the `EternalCore` key (install location `Programs\Playhub`), then deletes the `Playhub` key.
+   Installed apps shows one entry, `Core`.
+4. On its first start the app rewrites the persisted `LoZazaMastro/Playhub` update repository to the fork's.
+5. Everything that finds the app (agent, Decky plugin, app) reads `EternalCore` first, so it keeps finding
+   `Programs\Playhub`. Readers still fall back to the `Playhub` key and folder, for a component that is a version behind
+   during the update.
+
+The folder move itself is written but off (`Installer.RelocateLegacyInstall`). Turned on, an update would install into
+`Programs\Eternal\Core`, point the Start menu, desktop, Startup and pinned shortcuts and HKCU `Run` values that start a
+file in the old folder at the new one, and only after the new install is registered rename the old folder aside and
+delete it. It stays off because Core's Steam shortcuts for store-library and Xbox games launch
+`Programs\Playhub\Playhub.GameSession.exe` by absolute path, the store library's ownership file records that path,
+and StoreHost authorizes clients by exact image path. Only Big Picture can change a Steam shortcut (Steam owns
+`shortcuts.vdf`), and changing its exe may change its app ID. Before turning the move on:
+
+- repoint those Steam shortcuts and the ownership file (`steam-library-v1.json`) to the new folder, keeping app IDs;
+- check that the agent's Gaming Mode config entries the app writes (`Playhub Desktop Safety`, `Playhub Focus Rescue`,
+  scripts under `<install>\Assets\GamingMode`) are rewritten by the app's first start from the new folder;
+- remove the old-folder fallbacks one release later.
+
 ## Identifiers kept (Phase 2 candidates)
 
 Each one is read by an installed copy, by Windows or by another component. Renaming it needs a migration.
 
 | Identifier | Where | What breaks if renamed alone |
 | ---------- | ----- | ---------------------------- |
-| Install folder `%LOCALAPPDATA%\Programs\Playhub` | `Installer.DefaultInstallDir`, agent fallbacks (`ChainFreeEngineService`, `UwpSteamSessionAssociation`, `ShellFreeOverlayTrialPolicy`), `support_report.py` | Updates install a second copy; the agent and plugin cannot find the app. |
-| Uninstall key `HKCU\…\Uninstall\Playhub` | `Installer.UninstallKey`, agent, `support_report.py` | A second Installed apps entry; the old one is orphaned. |
+| Existing install folder `%LOCALAPPDATA%\Programs\Playhub` | Updated in place while `Installer.RelocateLegacyInstall` is off; readers fall back to it (`CoreInstallLocation`) | Core's Steam shortcuts (store library, Xbox) and the store library's ownership file point into it. |
 | Data folders `%APPDATA%\Playhub`, `%LOCALAPPDATA%\Playhub` (settings, logs, caches, `CurtainDisplay`, `HudDisplay`, `StoreLibrary`) | `AppPaths`, agent, setup | Settings, library state and logs are lost. |
 | AppUserModelID `LoZazaMastro.Playhub` | `ShellIdentity.AppId` | Taskbar pins and Start entries split from the running app. |
-| Executables and assemblies: `Playhub.exe`, `Playhub Setup.exe`, `Playhub.GameSession.exe`, `Playhub.XboxSession.exe`, `Playhub.StoreHost.exe`, `Playhub-DeckyHost.exe`, `Playhub*.dll` | csproj files, process-name checks (`Installer.StopRunningPlayhub`, anti-cheat exclusion list), release script pins | Process detection, shortcut ownership (`ShellIdentity.IsMainTarget` requires `Playhub.exe`), payload hash pins. |
-| Release asset `Playhub-Setup.exe` | Mark I/II updaters' asset regex | 3.3.0 ships `Core-Setup.exe` and keeps this name as a copy, so Mark I/II still update. |
-| Update repository setting and its `LoZazaMastro/Playhub` mapping | `PlayhubUpdatePolicy`, `EternalRelease.UpstreamUpdateRepository` | 3.0 installs stop updating. |
+| Executables and assemblies: `Playhub.exe`, `Playhub.GameSession.exe`, `Playhub.XboxSession.exe`, `Playhub.StoreHost.exe`, `Playhub-DeckyHost.exe`, `Playhub*.dll` | csproj files, process-name checks (`Installer.StopRunningPlayhub`, anti-cheat exclusion list), release script pins | Process detection, shortcut ownership (`ShellIdentity.IsMainTarget` requires `Playhub.exe`), payload hash pins. |
+| The update repository's `LoZazaMastro/Playhub` mapping | `PlayhubUpdatePolicy.Repository`, `EternalRelease.UpstreamUpdateRepository` | Nothing once Mark IV has rewritten the setting; delete it in the release after. |
+| Uninstaller file `unins-playhub.exe` in the install folder | `Installer.UninstallerName`, the uninstall key's `UninstallString` | Nothing visible; not part of the door layer. |
 | Namespaces `Playhub.*`, `PlayhubSetup`, XAML style keys `Playhub*Style` | Source | Nothing for users; pure churn. |
 | Decky plugin name `Playhub`, author `LoZazaMastro`, folder `gaming-mode`, QAM tab `shortcut:Playhub` | `plugin.json`, `GamingModeService` (author check), `BundledPlayhubMaintenance`, `qam.ts`, `QamSettings.tsx`, `deckyHost*.ts`, `controlBackend.ts` | Decky reloads, the desktop app's detection and the saved QAM layout. |
 | Other plugin IDs: Playhub Metadata, Playhub-Artworks, playhub-notifications, Playhub-Discord | Catalogue, `ProtectedPluginForks.json` | Upstream updates and fork protection. |
