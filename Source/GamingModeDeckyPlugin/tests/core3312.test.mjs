@@ -63,7 +63,7 @@ test("1. the footer has no edge line, and the full-height panels stop at the foo
 // ---- 2. The Steam menu: no blank row, Friends & Chat hidden even when Discord's registry drew the menu ----
 
 test("2. a hiding entry never enters the shared entries (Discord's copy drew it as a blank row); Core takes the menu back", () => {
-  const registry = load("StoreDigitalMenuRegistry.ts");
+  const registry = load("steamMenuRegistry.ts");
   const entries = load("coreMenuEntries.ts");
   const state = sandboxWindow.__necroSteamMenuV1 = { entries: new Map(), implementation: "decky-patch-v1", revision: 3 };
   let disposed = 0;
@@ -83,10 +83,10 @@ test("2. a hiding entry never enters the shared entries (Discord's copy drew it 
   stop();
   assert.equal(state.hiders.size, 0);
   assert.equal(registry.reclaimSteamMenu(), false, "nothing hidden: Discord may keep the menu");
-  const code = source("StoreDigitalMenuRegistry.ts");
+  const code = source("steamMenuRegistry.ts");
   assert.match(code, /const hiders = \[\.\.\.all, \.\.\.\(s\.hiders\?\.values\(\) \?\? \[\]\)\]\.filter\(entry => typeof entry\.hide === "function"\);/);
   assert.match(code, /const entries = all\.filter\(entry => typeof entry\.hide !== "function"\)/);
-  assert.match(source("StoreDigitalPortal.tsx"), /try\{reclaimSteamMenu\(\);\}catch\{\}/, "Core's 5 s refresh reclaims the menu");
+  assert.match(source("coreSteamMenu.tsx"), /try\{reclaimSteamMenu\(\);\}catch\{\}/, "Core's 5 s refresh reclaims the menu");
   delete sandboxWindow.__necroSteamMenuV1;
 });
 

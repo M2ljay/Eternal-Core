@@ -2,7 +2,7 @@ import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbDownload, TbMicrophone, TbHome, TbPhoto } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -27,7 +27,6 @@ import { UiTourRow, setUiTourLookSection } from "./CoreUiTourPanel";
 import { pinScrollLeft } from "./coreQamScroll";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
-import { useStoreDownloadsRunning } from "./storeDownloadMenu";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
 let prefs = normalizeControlPreferences({});
@@ -186,8 +185,8 @@ function MenuInputToggle({ label, hint }: { label: string; hint: string }) {
 // The group ids each old tab showed (the onboarding tour still names tabs; it is pointed at their groups).
 const groupFor = (tab: ControlTab): CoreGroup | undefined => TAB_GROUP[tab];
 
-export function ControlCenter({ locale, origin, session, store, controller, settings, downloads, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates }: {
-  locale: string; origin: "qam" | "decky"; session: React.ReactNode; store: React.ReactNode; controller: React.ReactNode; settings: React.ReactNode; downloads?: React.ReactNode; homeTitle?: string; gameAppId?: number; frameTiming?: React.ReactNode; gamingMode?: boolean;
+export function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates }: {
+  locale: string; origin: "qam" | "decky"; session: React.ReactNode; store: React.ReactNode; controller: React.ReactNode; settings: React.ReactNode; homeTitle?: string; gameAppId?: number; frameTiming?: React.ReactNode; gamingMode?: boolean;
   // 3.3.12 (second pass): the parts that have their own place now (they were inside `session`).
   voice?: React.ReactNode; homeAssistant?: React.ReactNode; steamUpdates?: React.ReactNode;
 }) {
@@ -206,7 +205,6 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
   const copy = controlLocale(locale);
   const text = coreQamCopy(locale);
   const deckyHost = React.useSyncExternalStore(subscribeDeckyHost, getDeckyHostSnapshot);
-  const downloadsRunning = useStoreDownloadsRunning();
   React.useEffect(() => {
     // 3.3.11: no Decky inside Core: Decky's own tab on Steam's rail stays visible and nothing is hosted here.
     if (origin === "qam" && ready) { setDeckyNativeHidden(false); setDeckyHostEnabled(false); }
@@ -279,7 +277,6 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
           </>, "controller")}
           {voice && group("group/voice", text.voice, <TbMicrophone />, voice)}
           {homeAssistant && group("group/home-assistant", text.homeAssistant, <TbHome />, homeAssistant)}
-          {downloadsRunning && group("group/downloads", text.downloads, <TbDownload />, downloads)}
           {group("group/look", text.look, <TbEye />, <>
             <CoreUiSection locale={locale} bare={true} />
             <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />

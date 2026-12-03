@@ -38,6 +38,8 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/StreamProfiles.cs" Link="StreamProfiles.cs" />
     <!-- 3.3.12: stale or duplicate plugins, against the real protected fork list. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/PluginTidy.cs" Link="PluginTidy.cs" />
+    <!-- Mark IV (Steam only): the clean-up of the Steam shortcuts Core made for store games. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/StoreShortcutCleanup.cs" Link="StoreShortcutCleanup.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />
     <None Include="../Shared/ProtectedPluginForks.json" Link="ProtectedPluginForks.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The full schema 1 shape (every optional section filled). -->

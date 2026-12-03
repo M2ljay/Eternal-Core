@@ -1,9 +1,6 @@
 import { readOwnedGameApp, resolveOwnedGameApp } from "./steamOwnedLaunchDispatcher";
 import { installCirclesScreensaver } from "./circlesScreensaver";
-import { installStoreLibraryRuntime } from "./storeLibraryRuntime";
-import { installStoreDigitalPortal } from "./StoreDigitalPortal";
-import { installStoreLibrarySteamUi } from "./storeLibrarySteam";
-import { StoreDownloadsQam } from "./storeDownloadMenu";
+import { installCoreSteamMenu } from "./coreSteamMenu";
 import { TranslationControllerToggle } from "./TranslationControllerToggle";
 import { pollStatus } from "./statusPoll";
 import { agentAvailability } from "./agentAvailability";
@@ -75,7 +72,7 @@ import { CORE_COLLECTION_ROUTE } from "./coreConsoles";
 import { coreNote, coreNotes } from "./coreNotes";
 import { installConfiguratorReturn } from "./coreConfiguratorReturn";
 import { installAvatarRing } from "./coreAvatarRing";
-import { STEAM_MENU_ITEMS_KEY } from "./StoreDigitalMenuRegistry";
+import { STEAM_MENU_ITEMS_KEY } from "./steamMenuRegistry";
 import { humanToastBody } from "./coreToasts";
 import { CORE_UI_STYLE_ID, targetSelectors } from "./coreUiStyles";
 import { createSnapshotProbe, setCoreUiSnapshotControl } from "./coreUiSnapshot";
@@ -90,7 +87,7 @@ import { setCoreHomeIcons } from "./coreHome";
 import { setAchievementProgressSource } from "./CoreAchievementsTab";
 import { setGameMenuDocuments, setGameMenuWords } from "./coreGameMenu";
 import { coreHomeCopy } from "./coreHomeLocale";
-import { CoreRailIcon, CoreUiSection, DigitalStoresEntry } from "./CoreUiSection";
+import { CoreRailIcon, CoreUiSection } from "./CoreUiSection";
 import { installUiTourRecovery } from "./CoreUiTourPanel";
 import { installToastPosition, toastPositionSetting, TOAST_POSITION_READY, DEFAULT_TOAST_POSITION } from "./coreToastPosition";
 import { onboardingBrowserViewOwners } from "./onboardingAnchors";
@@ -1027,7 +1024,7 @@ function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
 
   const gameAppId = steamAppId((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID);
   return (
-    <><ControlCenter locale={locale} origin={origin} homeTitle={local.controlCentre} gameAppId={gameAppId} gamingMode={status?.currentMode === "Gaming"} downloads={<StoreDownloadsQam locale={locale} />}
+    <><ControlCenter locale={locale} origin={origin} homeTitle={local.controlCentre} gameAppId={gameAppId} gamingMode={status?.currentMode === "Gaming"}
       frameTiming={origin === "qam" && status && gameAppId !== 0 ? <GameFrameTiming key={gameAppId} appId={gameAppId} locale={locale} /> : null}
       // 3.3.12 (second pass, the QAMCore board): Voice and Home Assistant are sections of their own, Steam updates sit
       // under Quick > Power; Core UI's switch is in Look only (it was also here).
@@ -1128,7 +1125,6 @@ function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
       </PanelSection>
 
     </>} store={<PanelSection>
-        <DigitalStoresEntry locale={locale} />
         <PanelSectionRow>
           <PluginStoreIntro description={getPlayhubDiscoverCopy(locale)[1]} button={<ButtonItem bottomSeparator="none" layout="below" onClick={openPluginStore}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
@@ -1204,8 +1200,8 @@ function installOptionalHook(name: string, install: () => () => void): () => voi
 }
 
 export default definePlugin(() => {
-  const stopStoreLibrary = installOptionalHook("Store library", installStoreLibraryRuntime);
-  const stopStoreDigitalPortal = installOptionalHook("Digital stores portal", () => installStoreDigitalPortal(() => currentLocale));
+  // Mark IV (docs/eternal/STEAM-ONLY.md): Core's Steam menu entries, formerly beside the retired Digital stores route.
+  const stopCoreSteamMenu = installOptionalHook("Core Steam menu", () => installCoreSteamMenu(() => currentLocale));
   // Core UI phase 1 (docs/eternal/CORE-UI.md): Core's look for the global chrome, the Steam menu and Quick Access,
   // with Jarvis's presence orb next to the clock (src/jarvisPresence.ts; fed by the Jarvis hook below).
   const presence = createPresence();
@@ -1280,7 +1276,6 @@ export default definePlugin(() => {
     const stopRailIcons = coreUiSetting.subscribe(() => { setQamPluginIconFallback(railIcon); void coreIcons.refresh(true); });
     return () => { stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
   });
-  const stopStoreLibraryUi = installOptionalHook("Store game actions", () => installStoreLibrarySteamUi(() => currentLocale));
   // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
   const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
   // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx).
@@ -1604,7 +1599,7 @@ export default definePlugin(() => {
     icon: <PlayhubIcon />,
     onDismount() {
       const cleanups = [
-        stopStoreDigitalPortal, stopStoreLibraryUi, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopStoreLibrary, stopUiTourRecovery,
+        stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopUiTourRecovery,
         stopUpdateNotice,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,

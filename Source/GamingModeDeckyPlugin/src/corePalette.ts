@@ -1,5 +1,5 @@
 // Eternal Core: the Core palette, in one place. Every colour the plugin's own surfaces use comes
-// from here (Quick Access sections, the Dashboard, Digital Stores, the Plugin Store, On this day,
+// from here (Quick Access sections, the Dashboard, the Plugin Store, On this day,
 // Lossless profiles, device settings). Approved 2026-11-26:
 // - black background, gunmetal surfaces, steel secondary text, white primary text;
 // - crimson is the one accent: selected/focused/active, and also problems and errors;

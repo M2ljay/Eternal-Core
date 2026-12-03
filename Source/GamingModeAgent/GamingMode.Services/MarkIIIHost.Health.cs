@@ -156,6 +156,7 @@ internal sealed partial class MarkIIIHost
 			// Batch 1: the save backup before update night, and Decky with the plugins whose logs report errors.
 			SaveBackup = SaveBackupHealth(),
 			PluginTidy = PluginTidyRow(),
+			StoreShortcuts = StoreShortcutsRow(),
 			DeckyPlugins = new DeckyPluginInputs(_decky.Verdict.ToString(), DeckyLogs()),
 			BatchTwoRows = BatchTwoRows().Append(JarvisRow()).ToList(),
 			EmulatorRows = emulatorRows,
@@ -211,6 +212,73 @@ internal sealed partial class MarkIIIHost
 			+ (move.Failed.Count == 0 ? "." : $"; could not move {string.Join(", ", move.Failed)} (in use? restart Decky and try again)."));
 		string result = move.Skipped.Count > 0 ? move.Result + ":" + string.Join("|", move.Skipped) : move.Result;
 		return (move.Result == "moved", result);
+	}
+
+	// ---------- Mark IV: the Steam shortcuts Core made for store games (StoreShortcutCleanup.cs) ----------
+
+	private HealthRow? StoreShortcutsRow()
+	{
+		try { return StoreShortcutCleanupPolicy.Row(StoreShortcutCleanupPolicy.Read(StoreShortcutCleanupPolicy.DefaultPath())); }
+		catch (Exception error) { _logger.Error("Core Health: the store shortcut list could not be read; no store shortcut row this round.", error); return null; }
+	}
+
+	// Called only from Quick Access after the user confirmed the list (HealthSection.tsx, storeShortcutCleanup.ts): begin
+	// copies the ownership file aside and answers the shortcuts; Big Picture removes them (only it can change Steam
+	// shortcuts); forget drops the ones that are gone from the file.
+	private void MapStoreShortcuts(WebApplication app)
+	{
+		app.MapPost("/health/store-shortcuts/begin", (Func<HttpContext, IResult>)(context =>
+		{
+			if (!Local(context)) return Results.StatusCode(403);
+			string id = context.Request.Query["id"].ToString();
+			if (!StoreShortcutCleanupPolicy.IsAction(id)) return Results.Json(new { ok = false, result = "unknown-action" }, statusCode: 400);
+			try
+			{
+				StoreShortcutBegin begin = StoreShortcutCleanupPolicy.Begin(StoreShortcutCleanupPolicy.DefaultPath(), id, DateTimeOffset.Now);
+				_logger.Info(begin.Ok
+					? $"Core Health: store shortcut clean-up confirmed for {begin.Shortcuts.Count} shortcuts; ownership file copied to {begin.Backup}."
+					: $"Core Health: store shortcut clean-up not started ({begin.Result}).");
+				return Results.Json(new
+				{
+					ok = begin.Ok, result = begin.Result,
+					shortcuts = begin.Shortcuts.Select(item => new { appId = item.AppId, title = item.Title, executable = item.Executable, arguments = item.Arguments, startDirectory = item.StartDirectory }).ToArray(),
+				});
+			}
+			catch (Exception error)
+			{
+				_logger.Error("Core Health: the store shortcut clean-up could not start; nothing changed.", error);
+				return Results.Json(new { ok = false, result = "failed", shortcuts = Array.Empty<object>() });
+			}
+		}));
+		app.MapPost("/health/store-shortcuts/forget", (Func<HttpContext, Task<IResult>>)(async context =>
+		{
+			if (!Local(context)) return Results.StatusCode(403);
+			string id = context.Request.Query["id"].ToString();
+			if (!StoreShortcutCleanupPolicy.IsAction(id)) return Results.Json(new { ok = false, result = "unknown-action" }, statusCode: 400);
+			// The body is {"gone":[appId,...]}: the shortcuts Big Picture removed, or that Steam no longer showed.
+			var gone = new List<uint>();
+			try
+			{
+				using var body = new MemoryStream();
+				await context.Request.Body.CopyToAsync(body, context.RequestAborted).ConfigureAwait(false);
+				if (body.Length > 1024 * 1024) return Results.Json(new { ok = false, result = "too-large" }, statusCode: 400);
+				using JsonDocument document = JsonDocument.Parse(body.ToArray());
+				if (document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("gone", out JsonElement list) && list.ValueKind == JsonValueKind.Array)
+					foreach (JsonElement item in list.EnumerateArray())
+						if (item.ValueKind == JsonValueKind.Number && item.TryGetUInt32(out uint appId) && appId != 0) gone.Add(appId);
+			}
+			catch (JsonException) { return Results.Json(new { ok = false, result = "bad-request" }, statusCode: 400); }
+			(bool ok, string result) = (false, "failed");
+			try
+			{
+				StoreShortcutForget forget = StoreShortcutCleanupPolicy.Forget(StoreShortcutCleanupPolicy.DefaultPath(), id, gone);
+				_logger.Info($"Core Health: store shortcut clean-up: {forget.Result}; {forget.Forgotten} removed from Steam and from the ownership file, {forget.Left} left.");
+				(ok, result) = (forget.Ok, $"{forget.Result}:{forget.Forgotten}:{forget.Left}");
+			}
+			catch (Exception error) { _logger.Error("Core Health: the store shortcut list could not be updated.", error); }
+			HealthReport report = await GatherHealthAsync(fresh: false).ConfigureAwait(false);
+			return Results.Json(new { ok, action = id, result, health = HealthView(report) });
+		}));
 	}
 
 	private object HealthView(HealthReport report)

@@ -190,5 +190,8 @@ EmulatorTests.Run(Check);
 // ---------- 3.3.12: stale or duplicate plugins (PluginTidyTests.cs) ----------
 PluginTidyTests.Run(Check);
 
+// ---------- Mark IV: the store shortcuts Core made (StoreShortcutCleanupTests.cs) ----------
+StoreShortcutCleanupTests.Run(Check);
+
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;

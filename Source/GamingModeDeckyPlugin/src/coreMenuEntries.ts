@@ -1,8 +1,8 @@
 // Eternal Core: which entries Core adds to the Steam menu (Core UI phase 1, docs/eternal/CORE-UI.md).
 //
 // Awesome Mix (the Eternal-Mix Decky plugin, folder and name "Awesome Mix") gets a Steam menu entry that opens
-// its full-screen YouTube Music page, only while Decky has the plugin loaded. Digital stores no longer has a
-// Steam menu entry: it opens from Quick Access > Core (CoreUiSection.tsx).
+// its full-screen YouTube Music page, only while Decky has the plugin loaded. Digital stores, which this entry
+// replaced, was retired with the store integrations in Mark IV (docs/eternal/STEAM-ONLY.md).
 //
 // Pure on purpose (no imports): tests/coreUi.test.mjs checks the swap with and without the plugin.
 

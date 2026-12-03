@@ -68,8 +68,6 @@ copy /y "package.json"  "%ASSETS%\package.json"  >> "%LOG%" 2>&1
 copy /y "LICENSE-Shortcuts" "%ASSETS%\LICENSE-Shortcuts" >> "%LOG%" 2>&1
 copy /y "main.py" "%ASSETS%\main.py" >> "%LOG%" 2>&1
 copy /y "decky_ipc_health.py" "%ASSETS%\decky_ipc_health.py" >> "%LOG%" 2>&1
-copy /y "store_library.py" "%ASSETS%\store_library.py" >> "%LOG%" 2>&1
-copy /y "store_sign_in.py" "%ASSETS%\store_sign_in.py" >> "%LOG%" 2>&1
 if errorlevel 1 exit /b 1
 if not exist "%ASSETS%\screensaver" mkdir "%ASSETS%\screensaver"
 copy /y "screensaver\index.html" "%ASSETS%\screensaver\index.html" >> "%LOG%" 2>&1
@@ -133,9 +131,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$name=(Get-Content -Raw -LiteralPath 'plugin.json' | ConvertFrom-Json).name;" ^
   "$head=Get-Content -LiteralPath $b.FullName -TotalCount 1; if ($head -notmatch [regex]::Escape($name)) { exit 1 };" ^
   "$bytecode=Get-ChildItem -LiteralPath '%ASSETS%' -Recurse -File | Where-Object { $_.Extension -in @('.pyc','.pyo') }; if ($bytecode) { exit 1 };" ^
-  "$helpers=Get-ChildItem -Path 'screensaver\index.html','screensaver\main.js','LICENSE-Shortcuts','main.py','decky_ipc_health.py','store_library.py','THIRD-PARTY-NOTICES.md','rgb\LICENSE-ClawConfigurator.txt','quick_settings\history_images.json','quick_settings\history_editorial.json','quick_settings\history_days.json','quick_settings\history_imported.json','quick_settings\*.py','quick_settings\LICENSE','quick_settings\NOTICE','quick_settings\LEGAL.md','quick_settings\THIRD-PARTY-NOTICES.md','quick_settings\licenses\*.txt','quick_settings\helper\*.ps1','quick_settings\bin\QuickSettingsAgent.exe','quick_settings\amd\adlx_helper.exe','quick_settings\amd\ADLXCSharpBind.dll','quick_settings\amd\LICENSES.txt','quick_settings\amd\build_amd.bat' -File -ErrorAction Stop;" ^
+  "$helpers=Get-ChildItem -Path 'screensaver\index.html','screensaver\main.js','LICENSE-Shortcuts','main.py','decky_ipc_health.py','THIRD-PARTY-NOTICES.md','rgb\LICENSE-ClawConfigurator.txt','quick_settings\history_images.json','quick_settings\history_editorial.json','quick_settings\history_days.json','quick_settings\history_imported.json','quick_settings\*.py','quick_settings\LICENSE','quick_settings\NOTICE','quick_settings\LEGAL.md','quick_settings\THIRD-PARTY-NOTICES.md','quick_settings\licenses\*.txt','quick_settings\helper\*.ps1','quick_settings\bin\QuickSettingsAgent.exe','quick_settings\amd\adlx_helper.exe','quick_settings\amd\ADLXCSharpBind.dll','quick_settings\amd\LICENSES.txt','quick_settings\amd\build_amd.bat' -File -ErrorAction Stop;" ^
   "foreach ($file in $helpers) { $relative=$file.FullName.Substring((Get-Location).Path.Length+1); $target=Join-Path '%ASSETS%' $relative; if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { exit 1 }; if ((Get-FileHash -LiteralPath $file.FullName).Hash -cne (Get-FileHash -LiteralPath $target).Hash) { exit 1 } };" ^
-  "$s=Get-ChildItem -Path 'src','assets','screensaver','quick_settings','main.py','decky_ipc_health.py','store_library.py','rollup.config.js','tsconfig.json' -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -notin @('.pyc','.pyo') -and $_.FullName -notmatch '[\\/]__pycache__[\\/]' };" ^
+  "$s=Get-ChildItem -Path 'src','assets','screensaver','quick_settings','main.py','decky_ipc_health.py','rollup.config.js','tsconfig.json' -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -notin @('.pyc','.pyo') -and $_.FullName -notmatch '[\\/]__pycache__[\\/]' };" ^
   "$newest=($s | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1);" ^
   "if ($newest -and $newest.LastWriteTimeUtc -gt $b.LastWriteTimeUtc) { exit 1 } else { exit 0 }" >> "%LOG%" 2>&1
 if errorlevel 1 (

@@ -102,6 +102,9 @@ internal sealed record CoreHealthInputs
 	public DeckyPluginInputs? DeckyPlugins { get; init; }
 	// 3.3.12: stale or duplicate plugins in homebrew\plugins, already judged by PluginTidyPolicy. Null leaves the row out.
 	public HealthRow? PluginTidy { get; init; }
+	// Mark IV (docs/eternal/STEAM-ONLY.md): the Steam shortcuts Core made for store games, already judged by
+	// StoreShortcutCleanupPolicy. Null leaves the row out (the usual case: nothing left to clean up).
+	public HealthRow? StoreShortcuts { get; init; }
 	// Batch 2 (docs/eternal/BATCH-2.md): sleep after streaming, Wake-on-LAN readiness and the Home Assistant bridge, already
 	// judged by their own policies (StreamPower.cs, HomeAssistantBridge.cs); shown after the Streaming row. Null leaves them out.
 	public IReadOnlyList<HealthRow>? BatchTwoRows { get; init; }
@@ -127,7 +130,7 @@ internal static class CoreHealthPolicy
 	internal const long PcMinFreeBytes = 20L * 1000 * 1000 * 1000;
 
 	// The order the Quick Access section shows the rows in.
-	internal static readonly string[] RowOrder = { "server-backup", "restore-check", "server-drive", "romm", "windows-restart", "update-night", "save-backup", "steam-update", "decky-plugins", "plugin-tidy", "tv", "streaming", "stream-sleep", "wake-on-lan", "home-assistant", "jarvis", "microphone", "pc-disk", "core-update" };
+	internal static readonly string[] RowOrder = { "server-backup", "restore-check", "server-drive", "romm", "windows-restart", "update-night", "save-backup", "steam-update", "decky-plugins", "plugin-tidy", "store-shortcuts", "tv", "streaming", "stream-sleep", "wake-on-lan", "home-assistant", "jarvis", "microphone", "pc-disk", "core-update" };
 
 	// The home server running Aincrad: "serverv3", "192.168.1.109", "serverv3:8123" or a full http(s) URL.
 	// Its nightly backup writes core-status.json into Home Assistant's www/ folder, served without a
@@ -335,6 +338,7 @@ internal static class CoreHealthPolicy
 		// Decky: the heartbeat's verdict, and the plugins whose logs reported errors lately ("Decky: Forge is reporting errors").
 		if (input.DeckyPlugins is { } decky) rows.Add(DeckyLogPolicy.Row(decky.Verdict, decky.Logs, input.Now, problems));
 		if (input.PluginTidy is { } tidy) rows.Add(tidy);
+		if (input.StoreShortcuts is { } storeShortcuts) rows.Add(storeShortcuts);
 
 		// TV: read only; never woken for this.
 		var tv = new Dictionary<string, object?> { ["enabled"] = input.TvEnabled, ["paired"] = input.TvPaired, ["reachable"] = input.TvReachable };

@@ -34,9 +34,7 @@ function fixture(failing, runtime = {}) {
   const noop = () => {};
   const modules = {
     './decky': {definePlugin: value => {factory=value;return value;},DFL:{},SP_REACT:{createElement:(type,props,...children)=>({type,props,children})}, routerHook:{addRoute:noop,removeRoute:noop}},
-    './storeLibraryRuntime':{installStoreLibraryRuntime:install('store library')},
-    './StoreDigitalPortal':{installStoreDigitalPortal:install('digital stores portal')},
-    './storeLibrarySteam':{installStoreLibrarySteamUi:locale=>{assert.equal(typeof locale,'function');return install('store game actions')();}},
+    './coreSteamMenu':{installCoreSteamMenu:locale=>{assert.equal(typeof locale,'function');return install('core steam menu')();}},
     './circlesScreensaver':{installCirclesScreensaver:install('screensaver')},
     './onboardingIntegration':{installPlayhubOnboarding:install('onboarding')},
     './deckyHost':{initDeckyHost:install('decky host')},
@@ -118,8 +116,8 @@ function fixture(failing, runtime = {}) {
   vm.runInNewContext(compiled,{exports:{},require:name=>modules[name]??{}, window,document:{documentElement:{lang:'en'}},navigator:{language:'en'},console:{warn:(...items)=>warnings.push(items),log:noop,debug:noop},Promise,Set,performance,Date:{now:runtime.now??Date.now}});
   return {factory,calls,disposed,warnings,tick:()=>tick()};
 }
-const integrations = ['toast position','ui tour recovery','menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch','configurator return','avatar ring'];
-for (const name of ['toast position','ui tour recovery','menu input','store library','digital stores portal','core ui','store game actions','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','haptics','virtual controller name','power menu','game exit watch','configurator return','avatar ring']) {
+const integrations = ['toast position','ui tour recovery','menu input','core steam menu','core ui','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','home news','haptics','virtual controller name','qam','power menu','game exit watch','configurator return','avatar ring'];
+for (const name of ['toast position','ui tour recovery','menu input','core steam menu','core ui','game view','update notice','core heartbeat','auto completed','local input watch','swipe typing','jarvis combos','stream watch','ipc recovery','screensaver','onboarding','decky host','quick settings','qam focus','performance monitor','haptics','virtual controller name','power menu','game exit watch','configurator return','avatar ring']) {
   test(`Unavailable ${name} hook does not prevent the real plugin and QAM from loading`, async () => {
     const f = fixture(name);
     const plugin = f.factory();
@@ -142,7 +140,7 @@ test('Successful startup keeps all integrations and releases every hook',async()
   assert.ok(f.calls.includes('update notice') && f.disposed.includes('update notice'));
 });
 
-for(const name of ['store library','digital stores portal','store game actions']) {
+for(const name of ['core steam menu','game view']) {
  test(`Failing ${name} cleanup cannot prevent the remaining real plugin cleanup`,async()=>{
   const f=fixture(undefined,{failCleanup:name});const plugin=f.factory();await Promise.resolve();plugin.onDismount();
   assert.deepEqual([...f.disposed].sort(),[...integrations].sort(),'each real registration is attempted exactly once');

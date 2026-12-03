@@ -874,6 +874,24 @@ const tidyCopy: Record<string, Copy> = {
 };
 for (const [language, table] of Object.entries(tidyCopy)) Object.assign(copy[language] ?? {}, table);
 
+// Mark IV (docs/eternal/STEAM-ONLY.md): the Steam shortcuts Core made for store games (agent StoreShortcutCleanup.cs) and the
+// confirmation before removing them (src/storeShortcutCleanup.ts).
+const storeShortcutCopy: Record<string, Copy> = {
+  en: { r_storeShortcuts: "Store shortcuts", scFound: "Not working: {n}", scWhy: "Core made these Steam shortcuts for Epic, GOG, Amazon and Xbox games. Core is Steam only now, so they no longer start.", aStoreShortcuts: "Remove store shortcuts", scConfirmTitle: "Remove store shortcuts?", scConfirm: "These Steam shortcuts no longer start. Only shortcuts Core made, still as Core made them, are removed; a copy of Core's list is kept. The games stay installed.", scRemove: "Remove", scCancel: "Cancel", scDone: "Removed: {n}", scKept: "Left alone (changed since Core made them): {names}", scChanged: "The list changed. Open Health again, then try again." },
+  it: { r_storeShortcuts: "Collegamenti dei negozi", scFound: "Non funzionano: {n}", scWhy: "Core ha creato questi collegamenti Steam per giochi Epic, GOG, Amazon e Xbox. Ora Core è solo Steam, quindi non si avviano più.", aStoreShortcuts: "Rimuovi i collegamenti dei negozi", scConfirmTitle: "Rimuovere i collegamenti dei negozi?", scConfirm: "Questi collegamenti Steam non si avviano più. Si rimuovono solo quelli creati da Core, ancora come Core li ha creati; una copia dell'elenco di Core viene conservata. I giochi restano installati.", scRemove: "Rimuovi", scCancel: "Annulla", scDone: "Rimossi: {n}", scKept: "Lasciati stare (modificati dopo che Core li ha creati): {names}", scChanged: "L'elenco è cambiato. Riapri Salute, poi riprova." },
+  es: { r_storeShortcuts: "Accesos de tiendas", scFound: "No funcionan: {n}", scWhy: "Core creó estos accesos directos de Steam para juegos de Epic, GOG, Amazon y Xbox. Ahora Core es solo Steam, así que ya no se inician.", aStoreShortcuts: "Quitar los accesos de tiendas", scConfirmTitle: "¿Quitar los accesos de tiendas?", scConfirm: "Estos accesos directos de Steam ya no se inician. Solo se quitan los que creó Core, tal como los creó; se guarda una copia de la lista de Core. Los juegos siguen instalados.", scRemove: "Quitar", scCancel: "Cancelar", scDone: "Quitados: {n}", scKept: "Sin tocar (cambiados después de que Core los creara): {names}", scChanged: "La lista cambió. Vuelve a abrir Salud y reinténtalo." },
+  fr: { r_storeShortcuts: "Raccourcis des boutiques", scFound: "Ne fonctionnent plus : {n}", scWhy: "Core a créé ces raccourcis Steam pour des jeux Epic, GOG, Amazon et Xbox. Core est désormais Steam uniquement : ils ne se lancent plus.", aStoreShortcuts: "Retirer les raccourcis des boutiques", scConfirmTitle: "Retirer les raccourcis des boutiques ?", scConfirm: "Ces raccourcis Steam ne se lancent plus. Seuls ceux créés par Core, encore tels que Core les a créés, sont retirés ; une copie de la liste de Core est conservée. Les jeux restent installés.", scRemove: "Retirer", scCancel: "Annuler", scDone: "Retirés : {n}", scKept: "Laissés tels quels (modifiés depuis leur création par Core) : {names}", scChanged: "La liste a changé. Rouvre Santé, puis réessaie." },
+  de: { r_storeShortcuts: "Shop-Verknüpfungen", scFound: "Funktionieren nicht: {n}", scWhy: "Core hat diese Steam-Verknüpfungen für Epic-, GOG-, Amazon- und Xbox-Spiele angelegt. Core ist jetzt nur noch Steam, deshalb starten sie nicht mehr.", aStoreShortcuts: "Shop-Verknüpfungen entfernen", scConfirmTitle: "Shop-Verknüpfungen entfernen?", scConfirm: "Diese Steam-Verknüpfungen starten nicht mehr. Entfernt werden nur Verknüpfungen, die Core angelegt hat und die noch so sind, wie Core sie angelegt hat; eine Kopie von Cores Liste bleibt erhalten. Die Spiele bleiben installiert.", scRemove: "Entfernen", scCancel: "Abbrechen", scDone: "Entfernt: {n}", scKept: "Nicht angetastet (seit Core sie angelegt hat geändert): {names}", scChanged: "Die Liste hat sich geändert. Öffne Zustand erneut und versuche es noch einmal." },
+  pt: { r_storeShortcuts: "Atalhos das lojas", scFound: "Não funcionam: {n}", scWhy: "O Core criou estes atalhos do Steam para jogos da Epic, GOG, Amazon e Xbox. Agora o Core é só Steam, por isso eles já não iniciam.", aStoreShortcuts: "Remover os atalhos das lojas", scConfirmTitle: "Remover os atalhos das lojas?", scConfirm: "Estes atalhos do Steam já não iniciam. Só são removidos os que o Core criou, ainda como o Core os criou; uma cópia da lista do Core é guardada. Os jogos continuam instalados.", scRemove: "Remover", scCancel: "Cancelar", scDone: "Removidos: {n}", scKept: "Deixados como estão (alterados depois de o Core os criar): {names}", scChanged: "A lista mudou. Abra a Saúde de novo e tente outra vez." },
+  uk: { r_storeShortcuts: "Ярлики магазинів", scFound: "Не працюють: {n}", scWhy: "Core створив ці ярлики Steam для ігор Epic, GOG, Amazon і Xbox. Тепер Core лише для Steam, тож вони більше не запускаються.", aStoreShortcuts: "Видалити ярлики магазинів", scConfirmTitle: "Видалити ярлики магазинів?", scConfirm: "Ці ярлики Steam більше не запускаються. Видаляються лише ярлики, які створив Core, і лише якщо вони не змінені; копія списку Core зберігається. Ігри залишаються встановленими.", scRemove: "Видалити", scCancel: "Скасувати", scDone: "Видалено: {n}", scKept: "Не чіпали (змінені після створення Core): {names}", scChanged: "Список змінився. Відкрийте Стан ще раз і спробуйте знову." },
+  ru: { r_storeShortcuts: "Ярлыки магазинов", scFound: "Не работают: {n}", scWhy: "Core создал эти ярлыки Steam для игр Epic, GOG, Amazon и Xbox. Теперь Core только для Steam, поэтому они больше не запускаются.", aStoreShortcuts: "Удалить ярлыки магазинов", scConfirmTitle: "Удалить ярлыки магазинов?", scConfirm: "Эти ярлыки Steam больше не запускаются. Удаляются только ярлыки, созданные Core, и только если они не изменены; копия списка Core сохраняется. Игры остаются установленными.", scRemove: "Удалить", scCancel: "Отмена", scDone: "Удалено: {n}", scKept: "Оставлены (изменены после создания Core): {names}", scChanged: "Список изменился. Откройте Состояние ещё раз и повторите." },
+  zh: { r_storeShortcuts: "商店快捷方式", scFound: "已失效：{n}", scWhy: "这些 Steam 快捷方式是 Core 为 Epic、GOG、Amazon 和 Xbox 游戏创建的。Core 现在只支持 Steam，它们已无法启动。", aStoreShortcuts: "移除商店快捷方式", scConfirmTitle: "移除商店快捷方式？", scConfirm: "这些 Steam 快捷方式已无法启动。只移除 Core 创建且未被修改的快捷方式；Core 的列表会保留一份副本。游戏仍保持安装。", scRemove: "移除", scCancel: "取消", scDone: "已移除：{n}", scKept: "未处理（Core 创建后已被修改）：{names}", scChanged: "列表已变化。请重新打开“健康”后再试。" },
+  ja: { r_storeShortcuts: "ストアのショートカット", scFound: "動作しないもの: {n}", scWhy: "これらの Steam ショートカットは Core が Epic、GOG、Amazon、Xbox のゲーム用に作成したものです。Core は Steam 専用になったため、起動できなくなりました。", aStoreShortcuts: "ストアのショートカットを削除", scConfirmTitle: "ストアのショートカットを削除しますか？", scConfirm: "これらの Steam ショートカットはもう起動できません。Core が作成し、変更されていないものだけを削除します。Core のリストのコピーは残ります。ゲームはインストールされたままです。", scRemove: "削除", scCancel: "キャンセル", scDone: "削除済み: {n}", scKept: "そのまま（Core の作成後に変更あり）: {names}", scChanged: "リストが変わりました。ヘルスを開き直してから、もう一度お試しください。" },
+  ko: { r_storeShortcuts: "스토어 바로가기", scFound: "작동 안 함: {n}", scWhy: "Core가 Epic, GOG, Amazon, Xbox 게임용으로 만든 Steam 바로가기입니다. 이제 Core는 Steam 전용이라 더 이상 실행되지 않습니다.", aStoreShortcuts: "스토어 바로가기 제거", scConfirmTitle: "스토어 바로가기를 제거할까요?", scConfirm: "이 Steam 바로가기들은 더 이상 실행되지 않습니다. Core가 만들었고 바뀌지 않은 바로가기만 제거하며, Core 목록의 사본은 보관됩니다. 게임은 설치된 채로 남습니다.", scRemove: "제거", scCancel: "취소", scDone: "제거함: {n}", scKept: "그대로 둠 (Core가 만든 뒤 변경됨): {names}", scChanged: "목록이 바뀌었습니다. 상태를 다시 연 다음 다시 시도하세요." },
+  hi: { r_storeShortcuts: "स्टोर शॉर्टकट", scFound: "काम नहीं करते: {n}", scWhy: "ये Steam शॉर्टकट Core ने Epic, GOG, Amazon और Xbox गेम के लिए बनाए थे। Core अब सिर्फ़ Steam के लिए है, इसलिए ये अब नहीं खुलते।", aStoreShortcuts: "स्टोर शॉर्टकट हटाएँ", scConfirmTitle: "स्टोर शॉर्टकट हटाएँ?", scConfirm: "ये Steam शॉर्टकट अब नहीं खुलते। सिर्फ़ वही हटाए जाते हैं जो Core ने बनाए और जो बदले नहीं गए; Core की सूची की एक कॉपी रखी जाती है। गेम इंस्टॉल रहते हैं।", scRemove: "हटाएँ", scCancel: "रद्द करें", scDone: "हटाए गए: {n}", scKept: "छोड़ दिए (Core के बनाने के बाद बदले गए): {names}", scChanged: "सूची बदल गई। Health फिर से खोलें, फिर दोबारा कोशिश करें।" },
+};
+for (const [language, table] of Object.entries(storeShortcutCopy)) Object.assign(copy[language] ?? {}, table);
+
 export const healthLanguages = Object.keys(copy);
 
 export function healthCopy(locale: string): Copy {
@@ -916,7 +934,7 @@ function formatTime(value: unknown, locale: string, hour: unknown): string {
 
 const titles: Record<string, string> = {
   "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
+  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
   // Console guards (ConsoleGuards.cs).
   display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
   "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -1045,6 +1063,11 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
         return { value: names.length === 1 ? fill(text.dkErrOne, { name: names[0] }) : fill(text.dkErrMany, { names: names.join(", ") }), details };
       const states: Record<string, string> = { healthy: text.dkOk, waiting: text.dkWaiting, "not-applicable": text.dkNa, "not-loaded": text.dkNotLoaded };
       return { value: states[row.state] ?? text.unknown, details };
+    }
+    case "store-shortcuts": {
+      details.push(text.scWhy);
+      for (const line of storeShortcutItems(data)) details.push(line);
+      return { value: fill(text.scFound, { n: Math.max(0, Number(data.count) || 0) }), details };
     }
     case "plugin-tidy": {
       for (const line of tidyItems(data, text, locale)) details.push(line);
@@ -1321,6 +1344,16 @@ function tidyItems(data: Record<string, unknown>, text: Copy, locale = "en"): st
   }).filter(Boolean);
 }
 
+// Mark IV: "Witcher 3 · GOG", one line per store shortcut (at most 12 shown; the count says how many in all).
+const storeNames: Record<string, string> = { epic: "Epic Games", gog: "GOG", amazon: "Amazon Games", xbox: "Xbox" };
+function storeShortcutItems(data: Record<string, unknown>): string[] {
+  const items = Array.isArray(data.items) ? data.items as Array<Record<string, unknown>> : [];
+  return items.slice(0, 12).map(item => {
+    const title = clean(item?.title, 60), store = storeNames[String(item?.store)] ?? "";
+    return title ? (store ? `${title} · ${store}` : title) : "";
+  }).filter(Boolean);
+}
+
 // 3.3.18: the agent's answer when it left folders where they are because Decky has their plugin loaded
 // ("skipped-loaded:<a>|<b>" or "partial:<a>"): the folders, for the line that says why.
 // The plugins Decky has loaded right now (their plugin.json names), sent with the move so their folders stay.
@@ -1340,6 +1373,14 @@ export function tidySkipped(result: unknown): string[] {
 function rowActions(row: HealthRowData, text: Copy, locale = "en"): HealthAction[] {
   const data = row.data ?? {};
   const actions: HealthAction[] = [];
+  if (row.id === "store-shortcuts") {
+    const items = storeShortcutItems(data);
+    const count = Math.max(0, Number(data.count) || 0);
+    if (count > items.length) items.push(`+${count - items.length}`);
+    if (typeof data.fix === "string" && /^store-shortcuts-[0-9a-f]{8}$/.test(data.fix) && count > 0)
+      actions.push({ id: data.fix, label: text.aStoreShortcuts, fix: true, confirm: { title: text.scConfirmTitle, text: text.scConfirm, items, ok: text.scRemove, cancel: text.scCancel } });
+    return actions;
+  }
   if (row.id === "plugin-tidy") {
     const items = tidyItems(data, text, locale);
     if (typeof data.fix === "string" && /^plugins-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)

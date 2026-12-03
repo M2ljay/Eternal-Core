@@ -101,7 +101,7 @@ test("the Steam update row shows in Quick Access again", () => {
 test("action labels and results exist in every language", () => {
   const en = healthCopy("en");
   const keys = Object.keys({ ...en }).filter(key => /^(a[A-Z]|r_(display|sound|controllers|steamSign|autoSign|bitlocker|prompts|updPolicy|launchUpd|launchFocus|wake))/.test(key));
-  assert.equal(keys.length, 28, "11 row titles, 8 actions, 3 results, the 5 actions of 3.3.5 (CoreHealth emulator rows) and 3.3.12's plugin tidy");
+  assert.equal(keys.length, 29, "11 row titles, 8 actions, 3 results, the 5 actions of 3.3.5 (CoreHealth emulator rows), 3.3.12's plugin tidy and Mark IV's store shortcuts");
   for (const language of healthLanguages) {
     const table = healthCopy(language);
     for (const key of keys) {

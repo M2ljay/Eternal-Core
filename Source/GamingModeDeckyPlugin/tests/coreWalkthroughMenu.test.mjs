@@ -35,7 +35,7 @@ test("the row exists only while a game runs, under the game's row (Steam keys it
 });
 
 test("the registry puts an anchored entry right after its native item; no match, no row", () => {
-  const registry = source("StoreDigitalMenuRegistry.ts");
+  const registry = source("steamMenuRegistry.ts");
   assert.match(registry, /anchored = entries\.filter\(entry => typeof entry\.after === "function"\)/);
   assert.match(registry, /if \(at >= 0\) clean\.splice\(at \+ 1, 0, element\(entry\)\);/);
   assert.match(registry, /const IMPLEMENTATION = 6;/, "the shared contract is unchanged (copies without `after` draw it at the position)");
@@ -83,7 +83,7 @@ test("the game's name: Steam's display name; a shortcut's platform suffix droppe
 });
 
 test("wired: the label in every language Core ships, the row from the portal's refresh, the watch from index", () => {
-  const portal = source("StoreDigitalPortal.tsx");
+  const portal = source("coreSteamMenu.tsx");
   assert.match(portal, /coreSteamMenuEntries\(state,coreUi,game\?\{appId:game\.appId,label:walkthroughLabel\(locale\(\)\)\}:undefined\)/);
   assert.match(source("index.tsx"), /installWalkthroughMenu\(\(\) => steamUiDocuments\(window, \(DFL as any\)\.Router, popups\), window\)/);
   const words = source("coreGuides.tsx");
