@@ -84,28 +84,72 @@ export type PlannedTab = { key: string; title: string; index: number; id?: strin
 // A fallback entry may carry the tab's id (Home's tabs: Core knows them); the tour looks for it again at its step.
 export function planTabs(prefix: string, live: TourTab[], fallback: Array<{ key: string; title: string; id?: string }>): PlannedTab[] {
   const taken = new Set<string>();
-  if (live.length) return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.title || tab.id, index), taken), title: tab.title || `${prefix} ${index + 1}`, index, id: tab.id }));
+  if (live.length) return live.slice(0, 24).map((tab, index) => {
+    // A title that is still a token (a model built without tabTitle) is never shown or keyed as it is.
+    const title = tabTitle(tab.title, tab.id);
+    return { key: uniqueKey(prefixed(prefix, title || tab.id, index), taken), title: title || `${prefix} ${index + 1}`, index, id: tab.id };
+  });
   return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true, ...(tab.id !== undefined ? { id: String(tab.id) } : {}) }));
 }
 
 // Finds a tabbed page's model among the props of a tab row's React ancestors (nearest first): Steam's tabbed pages
 // carry `tabs` (each with an id and a title) and either `onShowTab` / `activeTab` or `setActiveTab` / `strActiveTab`.
 // Undefined when none is found: the tour then does not switch that row's tabs at all.
-function tabsOf(list: any[]): TourTab[] {
+//
+// A tab's title is what the page shows, never its id: 3.4.0 TV listed the Library's first tab as "#LibraryTab_AllGames"
+// (Steam hands that tab a localization token, or an element, where the other tabs carry their label). A token is
+// localized through `localize` (the panel passes Steam's LocalizationManager), else made readable ("All games"); a title
+// that is an element gives its text; a tab with no title at all gets its id made readable, or "" for a numeric id (the
+// Quick Access rail: the tour names those by Steam's tab id).
+export type Localize = (token: string) => unknown;
+const TOKEN = /^#[A-Za-z0-9_]+$/;
+// "#LibraryTab_AllGames" -> "All games"; "#LibraryTab_VR" -> "VR"; "CoreFavorites" -> "Core favorites".
+export function readableName(raw: unknown): string {
+  let text = String(raw ?? "").trim().replace(/^#/, "");
+  if (/_/.test(text)) text = text.slice(text.lastIndexOf("_") + 1) || text.replace(/_/g, " ");
+  const words = text.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/[-_\s]+/g, " ").trim().split(" ").filter(Boolean);
+  return words.map((word, i) => i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : /^[A-Z0-9]{2,}$/.test(word) ? word : word.toLowerCase()).join(" ");
+}
+// The text of a title Steam gave as an element (a localized-string component or a span): its string children, else a
+// token in its props. Bounded: a title is small.
+function elementText(node: unknown, depth = 0): string {
+  if (node === null || node === undefined || typeof node === "boolean" || depth > 4) return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.slice(0, 8).map(child => elementText(child, depth + 1)).join("");
+  if (typeof node !== "object") return "";
+  const props = (node as any).props;
+  if (!props || typeof props !== "object") return "";
+  const children = elementText(props.children, depth + 1);
+  if (children.trim()) return children;
+  for (const name of ["token", "strToken", "label", "title"]) if (typeof props[name] === "string" && props[name].trim()) return props[name];
+  return "";
+}
+export function tabTitle(raw: unknown, id: string, localize?: Localize): string {
+  let text = elementText(raw).replace(/\s+/g, " ").trim();
+  const fromId = !text;
+  if (fromId) text = /^\d+$/.test(id) ? "" : id;
+  if (TOKEN.test(text)) {
+    let localized: unknown;
+    try { localized = localize?.(text); } catch { localized = undefined; }
+    const shown = typeof localized === "string" ? localized.replace(/\s+/g, " ").trim() : "";
+    text = shown && !shown.startsWith("#") ? shown : readableName(text);
+  } else if (fromId && text) text = readableName(text);
+  return text.slice(0, 40);
+}
+function tabsOf(list: any[], localize?: Localize): TourTab[] {
   const tabs: TourTab[] = [];
   for (const tab of list.slice(0, 24)) {
     const id = tab?.id ?? tab?.key ?? tab?.tab;
     if (id === undefined || id === null || typeof id === "object" || typeof id === "function") continue;
-    const title = typeof tab?.title === "string" ? tab.title : typeof tab?.title === "number" ? String(tab.title) : String(id);
-    tabs.push({ id: String(id), title: title.replace(/\s+/g, " ").trim().slice(0, 40) });
+    tabs.push({ id: String(id), title: tabTitle(tab?.title, String(id), localize) });
   }
   return tabs;
 }
 // The tab list alone (Quick Access's rail: its tabs are opened through Steam's MenuStore, not a setter of the rail's).
-export function tabListFromProps(chain: any[]): TourTab[] {
+export function tabListFromProps(chain: any[], localize?: Localize): TourTab[] {
   for (const props of chain.slice(0, 60)) {
     if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length) continue;
-    const tabs = tabsOf(props.tabs);
+    const tabs = tabsOf(props.tabs, localize);
     if (tabs.length) return tabs;
   }
   return [];
@@ -151,12 +195,12 @@ export function fiberPropsChain(element: any, limit = 40): any[] {
   } catch { /* Not React's. */ }
   return out;
 }
-export function tabModelFromProps(chain: any[]): TourTabModel | undefined {
+export function tabModelFromProps(chain: any[], localize?: Localize): TourTabModel | undefined {
   for (const props of chain.slice(0, 60)) {
     if (!props || typeof props !== "object" || !Array.isArray(props.tabs) || !props.tabs.length) continue;
     const setter = typeof props.onShowTab === "function" ? props.onShowTab : typeof props.setActiveTab === "function" ? props.setActiveTab : undefined;
     if (!setter) continue;
-    const tabs = tabsOf(props.tabs);
+    const tabs = tabsOf(props.tabs, localize);
     if (!tabs.length) continue;
     const activeKey = "activeTab" in props ? "activeTab" : "strActiveTab";
     let active = props[activeKey];
@@ -542,7 +586,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
       // TAB_RETRY_MS, before it is Failed.
       const lookUp = () => (safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
-        .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, live.title || live.id, index) === tab.key);
+        .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, tabTitle(live.title, live.id) || live.id, index) === tab.key);
       if (tab.missing) await until(() => !!lookUp(), TAB_RETRY_MS);
       const found = tab.missing ? lookUp() : undefined;
       const id = found ? found.id : tab.missing ? undefined : tab.id;

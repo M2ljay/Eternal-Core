@@ -107,6 +107,14 @@ function first(list: string[], within?: any[]): any {
 // The props of an element's React fiber and its ancestors (nearest first), from React's current tree: where Steam's
 // tabbed page keeps its tabs (fiberPropsChain; the plain walk read every other commit's props, 3.3.18 TV).
 const fiberChain = (element: any, limit = 40): any[] => fiberPropsChain(element, limit);
+// Steam's own label for a tab whose title is a localization token ("#LibraryTab_AllGames"); undefined when Steam lacks it
+// (the tour then shows a readable name, coreUiTour.ts tabTitle).
+const steamLocalize = (token: string): string | undefined => {
+  const host = window as any;
+  const manager = host.LocalizationManager;
+  const text = typeof manager?.LocalizeString === "function" ? manager.LocalizeString(token) : typeof host.LocalizeString === "function" ? host.LocalizeString(token) : undefined;
+  return typeof text === "string" && text && text !== token && !text.startsWith("#") ? text : undefined;
+};
 // A tab row's model, never its elements: Home's from Core Home (Steam's setActiveTab); the Library's and a game page's
 // from their tabbed page's props (onShowTab); Quick Access's tab ids from its rail, opened through Steam's MenuStore.
 function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | undefined {
@@ -118,14 +126,14 @@ function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | un
     for (const doc of docs()) {
       let content: any;
       try { content = doc.querySelector("[data-core-home-tab]"); } catch { content = undefined; }
-      const found = content ? tabModelFromProps(fiberChain(content, 60)) : undefined;
+      const found = content ? tabModelFromProps(fiberChain(content, 60), steamLocalize) : undefined;
       if (found) return found;
     }
     return undefined;
   }
   if (scope === "qam") {
     const rail = first(selectors("qamRail"));
-    const tabs = rail ? tabListFromProps(fiberChain(rail)).filter(tab => Number.isFinite(Number(tab.id))) : [];
+    const tabs = rail ? tabListFromProps(fiberChain(rail), steamLocalize).filter(tab => Number.isFinite(Number(tab.id))) : [];
     if (!tabs.length) return undefined;
     return { tabs, active: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return tab === undefined ? undefined : String(tab); },
       show: id => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function") store.OpenQuickAccessMenu(Number(id)); } };
@@ -134,7 +142,7 @@ function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | un
   if (!page) return undefined;
   let row: any;
   for (const selector of selectors("libraryTabRow")) { try { row = Array.from(page.querySelectorAll(selector)).find(visibleElement); } catch { row = undefined; } if (row) break; }
-  return row ? tabModelFromProps(fiberChain(row)) : undefined;
+  return row ? tabModelFromProps(fiberChain(row), steamLocalize) : undefined;
 }
 // The open surface a menu step settles on: every visible root of it, in whichever window holds it.
 const SURFACE_TARGETS: Record<SurfaceKind, string> = { menu: "menu", context: "context", qam: "qamMenu", toast: "toast" };
@@ -369,20 +377,20 @@ const STATUS_STYLE: Record<PageStatus, { background: string; color: string }> = 
   failed: { background: CORE.crimson, color: CORE.white },
 };
 export const resultsCss = `
-.core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;box-sizing:border-box;font-size:13.6px}
+.core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;font-size:13.6px}
 .core-tour>canvas{position:absolute;inset:0;z-index:-1}
 .core-tour h1{margin:0 0 4px;font-family:var(--core-font-display, inherit);font-size:16px;font-weight:600;color:${CORE.white};text-transform:uppercase;letter-spacing:.14em}
 .core-tour .core-tour-sub{font-size:12px;color:${CORE.hint};margin-bottom:16px;overflow-wrap:anywhere}
 .core-tour .core-tour-counts{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.core-tour .core-tour-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-radius:0;white-space:nowrap}
-.core-tour .core-tour-list{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow-y:auto;margin-bottom:16px}
-.core-tour .core-tour-row{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 14px;background:${CORE.gunmetal};border-radius:0;transition:transform 120ms ease-out}
+.core-tour .core-tour-chip{display:inline-flex;flex-shrink:0;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-radius:0;white-space:nowrap}
+.core-tour .core-tour-list{display:flex;flex-direction:column;gap:4px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;max-height:52vh;overflow-y:auto;overflow-x:hidden;margin-bottom:16px}
+.core-tour .core-tour-row{display:flex;align-items:center;gap:12px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;min-height:40px;padding:0 14px;background:${CORE.gunmetal};border-radius:0;transition:transform 120ms ease-out}
 .core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{background:${CORE.gunmetalRaised};color:${CORE.white};box-shadow:inset 3px 0 0 ${CORE.crimson};outline:none}
 .core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.6px}
-.core-tour .core-tour-row .core-tour-why{font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-note{font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.core-tour .core-tour-row .core-tour-score{font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
-.core-tour .core-tour-actions{display:flex;gap:8px}
+.core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-note{flex:0 1 auto;min-width:0;font-size:12px;color:${CORE.hint};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:12px;color:${CORE.hint};min-width:44px;text-align:right}
+.core-tour .core-tour-actions{display:flex;flex-wrap:wrap;gap:8px}
 .core-tour .core-tour-actions .DialogButton{min-width:160px!important;height:44px!important;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;transform:none;transition:transform 120ms ease-out}
 .core-tour .core-tour-actions .DialogButton.gpfocus,.core-tour .core-tour-actions .DialogButton:focus{background:#3A4048!important;color:${CORE.white}!important;transform:translateY(-4px);box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 `;
@@ -405,7 +413,9 @@ function TourResults({ summary, text, closeModal }: { summary: TourSummary; text
   };
   const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
   return (
-    <ModalRoot closeModal={closeModal} onCancel={closeModal} style={{ width: "80vw", maxWidth: "80vw", padding: 0, background: CORE.black, borderRadius: 10 }}>
+    // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
+    // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
+    <ModalRoot closeModal={closeModal} onCancel={closeModal} style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }}>
       <style>{resultsCss}</style>
       <div className="core-tour">
         <CoreStars />
