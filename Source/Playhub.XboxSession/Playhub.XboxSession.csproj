@@ -44,7 +44,6 @@
   <ItemGroup><Compile Include="../Shared/EpicLaunchWindows.cs" Link="EpicLaunchWindows.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../Shared/EpicLaunchCatalog.cs" Link="EpicLaunchCatalog.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../Shared/EpicLaunchPayload.cs" Link="EpicLaunchPayload.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="../Shared/StoreGdkLaunchDefinition.cs" Link="StoreGdkLaunchDefinition.cs" /></ItemGroup>
   <ItemGroup>
     <Content Include="Native\InputFencePrototype\PlayhubInputFence.dll" Link="PlayhubInputFence.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="Native\InputFencePrototype\MinHook\LICENSE.txt" Link="XboxSession\licenses\InputFence-MinHook.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
@@ -54,5 +53,4 @@
     <Error Condition="'%(_InputFenceHash.FileHash)' != '56B3CAA72A789E00DA92DFE04C4B1B4E116188E54909803A3ACDCF49194F260C'" Text="The input fence prototype DLL is not the reviewed pinned build." />
   </Target>
 
-  <ItemGroup><Compile Include="../Playhub.GameSession/UwpStoreCompanionBinding.cs" Link="UwpStoreCompanionBinding.cs" /><Compile Include="../Shared/StoreLibraryModels.cs" Link="StoreLibraryModels.cs" /><Compile Include="../Shared/StorePrivateLaunchModels.cs" Link="StorePrivateLaunchModels.cs" /><Compile Include="../Playhub.StoreHost/StoreLibraryService.cs" Link="StoreLibraryService.cs" /></ItemGroup>
 </Project>

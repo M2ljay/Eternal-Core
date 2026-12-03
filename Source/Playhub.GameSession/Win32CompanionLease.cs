@@ -11,10 +11,10 @@ using Microsoft.Win32.SafeHandles;
 namespace Playhub.GameSession;
 
 // The live wrapper retains this exact game handle. Direct children keep
-// their parent proof; protocol games carry a separately sealed launch witness.
+// their parent proof (the Epic protocol witness went with the Epic integration in Mark IV).
 // Consumers also authenticate the pipe server PID and process birth.
 internal sealed record Win32CompanionIdentity(uint WrapperPid, long WrapperBirth, uint GamePid,
-    long GameBirth, ulong GameId, string Executable, Playhub.Shared.EpicLaunchProvenance? Epic = null)
+    long GameBirth, ulong GameId, string Executable)
 {
     internal byte[]? SerializeBounded()
     {
@@ -33,11 +33,11 @@ internal sealed class Win32CompanionLease : IDisposable
     private readonly Task _publication;
     private readonly Task _returnArm;
 
-    private Win32CompanionLease(SafeFileHandle game, Process sidecar, Win32CompanionIdentity identity, byte[] payload, Func<bool>? provenanceCurrent)
+    private Win32CompanionLease(SafeFileHandle game, Process sidecar, Win32CompanionIdentity identity, byte[] payload)
     {
         _game = game; // Borrowed from the launch owner; disposed after this lease.
         _sidecar = sidecar;
-        _publication = Publish(identity, payload, provenanceCurrent);
+        _publication = Publish(identity, payload);
         _returnArm = Task.Run(async () =>
         {
             try
@@ -49,12 +49,11 @@ internal sealed class Win32CompanionLease : IDisposable
                     identity.GamePid, _stop.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
-            catch (Exception error) { UwpSessionLog.Write("Win32 return handoff unavailable: " + error.Message); }
+            catch (Exception error) { GameSessionLog.Write("Win32 return handoff unavailable: " + error.Message); }
         });
     }
 
-    internal static Win32CompanionLease? TryStart(SafeFileHandle game, uint pid, string executable,
-        Playhub.Shared.EpicLaunchProvenance? epic = null, Func<bool>? provenanceCurrent = null)
+    internal static Win32CompanionLease? TryStart(SafeFileHandle game, uint pid, string executable)
     {
         bool enabled = typeof(Win32CompanionLease).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .Any(metadata => metadata.Key == "PlayhubWin32SteamCompanion" && metadata.Value == "true");
@@ -71,10 +70,7 @@ internal sealed class Win32CompanionLease : IDisposable
                 || !GetProcessTimes(game, out long birth, out _, out _, out _)) return null;
             string image = ReadImage(game);
             if (!image.Equals(Path.GetFullPath(executable), StringComparison.OrdinalIgnoreCase)) return null;
-            if (epic is not null && (provenanceCurrent?.Invoke() != true || epic.WrapperPid != wrapper.Id
-                || epic.WrapperBirth != wrapper.StartTime.ToFileTimeUtc() || epic.GamePid != pid || epic.GameBirth != birth
-                || !epic.GameExecutable.Equals(image, StringComparison.OrdinalIgnoreCase))) return null;
-            var identity = new Win32CompanionIdentity((uint)wrapper.Id, wrapper.StartTime.ToFileTimeUtc(), pid, birth, gameId, image, epic);
+            var identity = new Win32CompanionIdentity((uint)wrapper.Id, wrapper.StartTime.ToFileTimeUtc(), pid, birth, gameId, image);
             var payload = identity.SerializeBounded();
             if (payload is null) return null;
             child = Process.Start(new ProcessStartInfo(helper, "--win32-companion-sidecar")
@@ -88,14 +84,14 @@ internal sealed class Win32CompanionLease : IDisposable
             bool allowed = AllowSetForegroundWindow((uint)child.Id);
             child.StandardInput.Write(Encoding.UTF8.GetString(payload));
             child.StandardInput.Close();
-            UwpSessionLog.Write($"Win32 companion handoff wrapper={identity.WrapperPid} game={pid} birth={birth} gameId={gameId} foreground-allowed={allowed}");
-            return new Win32CompanionLease(game, child, identity, payload, provenanceCurrent);
+            GameSessionLog.Write($"Win32 companion handoff wrapper={identity.WrapperPid} game={pid} birth={birth} gameId={gameId} foreground-allowed={allowed}");
+            return new Win32CompanionLease(game, child, identity, payload);
         }
         catch (Exception error) when (error is Win32Exception or IOException or InvalidOperationException or UnauthorizedAccessException)
         {
             try { child?.StandardInput.Close(); } catch (IOException) { }
             child?.Dispose();
-            UwpSessionLog.Write("Win32 companion unavailable: " + error.Message);
+            GameSessionLog.Write("Win32 companion unavailable: " + error.Message);
             return null;
         }
     }
@@ -104,16 +100,16 @@ internal sealed class Win32CompanionLease : IDisposable
         ulong.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out gameId)
         && (uint)gameId == 0x02000000 && (gameId >> 32) >= 0x80000000;
 
-    private async Task Publish(Win32CompanionIdentity identity, byte[] payload, Func<bool>? provenanceCurrent)
+    private async Task Publish(Win32CompanionIdentity identity, byte[] payload)
     {
         try
         {
-            while (!_stop.IsCancellationRequested && WaitForSingleObject(_game, 0) == 258 && (provenanceCurrent?.Invoke() ?? true))
+            while (!_stop.IsCancellationRequested && WaitForSingleObject(_game, 0) == 258)
             {
                 using var pipe = new NamedPipeServerStream(identity.PipeName, PipeDirection.Out, 1,
                     PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
                 await pipe.WaitForConnectionAsync(_stop.Token).ConfigureAwait(false);
-                if (WaitForSingleObject(_game, 0) != 258 || !(provenanceCurrent?.Invoke() ?? true)) return;
+                if (WaitForSingleObject(_game, 0) != 258) return;
                 using var bounded = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
                 bounded.CancelAfter(300);
                 try { await pipe.WriteAsync(payload, bounded.Token).ConfigureAwait(false); }
@@ -122,7 +118,7 @@ internal sealed class Win32CompanionLease : IDisposable
         }
         catch (OperationCanceledException) when (_stop.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        { UwpSessionLog.Write("Win32 identity publication unavailable: " + error.Message); }
+        { GameSessionLog.Write("Win32 identity publication unavailable: " + error.Message); }
     }
 
     private static string ReadImage(SafeFileHandle game)

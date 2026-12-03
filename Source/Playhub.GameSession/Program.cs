@@ -12,46 +12,12 @@ internal static class Program
     {
         try
         {
-            if (Playhub.StoreLibrary.StoreLibraryLaunchRequest.TryParse(args, "--store-library", out var storeGame))
-                return StoreLibraryGameLaunch.Run(storeGame!);
-            if (args.Length > 0 && args[0] == "--epic")
-            {
-                if (!EpicShortcutArguments.TryRead(args, out var request) || request is null)
-                    throw new ArgumentException("Invalid installed Epic game launch identity.");
-                var launch = Playhub.Shared.EpicLaunchCatalog.ResolveInstalled(request.Namespace, request.CatalogItemId,
-                    request.AppName, request.GameExecutable) ?? throw new InvalidOperationException("Epic installed game metadata is unavailable.");
-                using var epicRuntime = new WindowsEpicProtocolRuntime(launch);
-                return EpicProtocolSession.Run(launch, epicRuntime);
-            }
-            if (args.Length >= 3 && args[0] == "--gdk-game-proof")
-            {
-                var plan = GdkLaunchProof.Resolve(args[1], args[2], new RegisteredPackageCatalog(physicalPaths: true));
-                var rawArguments = args.Length > 3 ? args[3] : "";
-                if (args.Length > 4) rawArguments += " " + string.Join(" ", args.Skip(4).Select(GameLifetime.Quote));
-                GdkLaunchProof.RejectRunningGame(plan);
-                UwpSessionLog.Write($"gdk-game-proof validated package={plan.PackageFullName} helper={plan.Helper} game={plan.Game}");
-                return GameLifetime.Run(plan.Game, Array.Empty<string>(), plan.Directory, rawArguments);
-            }
-            if (args.Length >= 3 && args[0] == "--gdk-proof")
-            {
-                var plan = GdkLaunchProof.Resolve(args[1], args[2], new RegisteredPackageCatalog());
-                var rawArguments = args.Length > 3 ? args[3] : "";
-                if (args.Length > 4) rawArguments += " " + string.Join(" ", args.Skip(4).Select(GameLifetime.Quote));
-                using var running = new WindowsUwpRuntime().FindGame(args[1].Split('!')[0], Path.GetFileName(plan.Game));
-                if (running is not null) throw new InvalidOperationException("This Xbox game is already running; another launch was not started.");
-                UwpSessionLog.Write($"gdk-proof validated package={plan.PackageFullName} helper={plan.Helper} game={plan.Game}");
-                return GameLifetime.Run(plan.Helper, Array.Empty<string>(), plan.Directory, rawArguments);
-            }
-            if (args.Length >= 3 && args[0] == "--uwp")
-            {
-                var arguments = args.Length > 3 ? args[3] : "";
-                if (args.Length > 4) arguments += " " + string.Join(" ", args.Skip(4).Select(GameLifetime.Quote));
-                return UwpLifetime.Run(args[1], args[2], arguments, new WindowsUwpRuntime());
-            }
+            // Mark IV (docs/eternal/STEAM-ONLY.md): --game is the only mode left. The store modes (--store-library,
+            // --epic, --uwp, --gdk-proof, --gdk-game-proof) went with the Epic, GOG, Amazon and Xbox integrations.
             if (args.Length < 2 || args[0] != "--game")
                 throw new ArgumentException("Expected --game followed by the game executable.");
             string executable = Path.GetFullPath(args[1]);
-            using var display = UnrealDisplayLease.TryAcquire(executable, UwpSessionLog.Write);
+            using var display = UnrealDisplayLease.TryAcquire(executable, GameSessionLog.Write);
             if (Win32LaunchCommand.TryReadRawArguments(Win32LaunchCommand.ReadProcessCommandLine(), args[1], out string raw))
                 return GameLifetime.Run(executable, Array.Empty<string>(), rawArguments: raw, steamCompanion: true);
             return GameLifetime.Run(executable, args.Skip(2), steamCompanion: true);
@@ -84,7 +50,7 @@ internal static class GameLifetime
     // Never attach unrelated processes or set KILL_ON_JOB_CLOSE: closing this
     // helper must not terminate the game or other applications.
     internal static int Run(string executable, IEnumerable<string> arguments, string? directory = null,
-        string? rawArguments = null, bool steamCompanion = false, IReadOnlyDictionary<string, string>? environment = null)
+        string? rawArguments = null, bool steamCompanion = false)
     {
         if (!File.Exists(executable)) throw new FileNotFoundException("Game executable not found.", executable);
         using var job = new SafeFileHandle(CreateJobObject(IntPtr.Zero, null), true);
@@ -93,16 +59,13 @@ internal static class GameLifetime
         var command = new StringBuilder(string.Join(" ", new[] { executable }.Concat(arguments).Select(Quote)));
         if (!string.IsNullOrEmpty(rawArguments)) command.Append(' ').Append(rawArguments);
         var startup = new StartupInfo { Size = Marshal.SizeOf<StartupInfo>() };
-        using var storeEnvironment = StoreLaunchEnvironment.Create(environment);
-        uint creationFlags = storeEnvironment.Pointer == IntPtr.Zero ? 4u : 4u | 0x400u;
-        if (!CreateProcess(executable, command, IntPtr.Zero, IntPtr.Zero, false, creationFlags,
-                storeEnvironment.Pointer, directory ?? Environment.CurrentDirectory, ref startup, out var process))
+        if (!CreateProcess(executable, command, IntPtr.Zero, IntPtr.Zero, false, 4u,
+                IntPtr.Zero, directory ?? Environment.CurrentDirectory, ref startup, out var process))
             throw new Win32Exception(Marshal.GetLastWin32Error());
         using var handle = new Microsoft.Win32.SafeHandles.SafeFileHandle(process.Process, true);
         using var thread = new Microsoft.Win32.SafeHandles.SafeFileHandle(process.Thread, true);
         // Assignment before ResumeThread prevents losing a fast bootstrapper's child.
         var assigned = AssignProcessToJobObject(job, handle);
-        if (rawArguments is not null && !steamCompanion) UwpSessionLog.Write($"gdk-proof bootstrap pid={process.ProcessId} assigned-job={assigned} package={PackageIdentity(handle)}");
         if (ResumeThread(thread) == uint.MaxValue)
             throw new Win32Exception(Marshal.GetLastWin32Error());
         using var companion = steamCompanion ? Win32CompanionLease.TryStart(handle, process.ProcessId, executable) : null;
@@ -170,16 +133,6 @@ internal static class GameLifetime
         return result.Append('\\', slashes * 2).Append('"').ToString();
     }
 
-    private static string PackageIdentity(Microsoft.Win32.SafeHandles.SafeFileHandle handle)
-    {
-        uint length = 0;
-        var error = GetPackageFullName(handle, ref length, null);
-        if (error != 122 || length > 32768) return "query-error-" + error;
-        var name = new StringBuilder((int)length);
-        error = GetPackageFullName(handle, ref length, name);
-        return error == 0 ? name.ToString() : "query-error-" + error;
-    }
-
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct StartupInfo
     {
@@ -223,6 +176,4 @@ internal static class GameLifetime
     private static extern uint WaitForSingleObject(Microsoft.Win32.SafeHandles.SafeFileHandle handle, uint milliseconds);
     [DllImport("kernel32.dll")]
     private static extern bool GetExitCodeProcess(Microsoft.Win32.SafeHandles.SafeFileHandle process, out uint code);
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-    private static extern int GetPackageFullName(Microsoft.Win32.SafeHandles.SafeFileHandle process, ref uint length, StringBuilder? name);
 }

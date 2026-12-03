@@ -356,7 +356,6 @@ public static class AgentHost
                     return Results.Json(new { protocol = 1, ok = true,
                         route = direct.Value == XboxShellBroker.ActivationRoute.DirectAam ? "direct-aam" : "shell-required" });
                 }));
-				EpicProtocolLaunchBroker.Map(app, xboxShell);
 				PlayhubUpdateNotice.Map(app, xboxShell);
 				var gameBarGuide = new GameBarGuideService(WindowsXboxGameBar.ToggleVerified, () => Environment.TickCount64);
 				var frameCollector = new PresentMonFrameCollector(Path.Combine(AppContext.BaseDirectory, "PresentMon", "PresentMon.exe"));

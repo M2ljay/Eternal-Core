@@ -313,11 +313,10 @@ function Get-PrivateArtworkFiles {
 
 function Get-ReleaseSourceManifest {
     $sourceRoot = [IO.Path]::GetFullPath((Join-Path $setupRoot '..'))
-    $files = foreach ($folder in @('GamingModeAgent', 'Playhub.GameSession', 'Playhub.XboxSession', 'Playhub.DeckyHost', 'Playhub.StoreHost', 'Playhub', 'Shared', 'ApplicationIntegrations', 'PerfectArtwork')) {
+    $files = foreach ($folder in @('GamingModeAgent', 'Playhub.GameSession', 'Playhub.XboxSession', 'Playhub.DeckyHost', 'Playhub', 'Shared', 'ApplicationIntegrations', 'PerfectArtwork')) {
         Get-ChildItem -LiteralPath (Join-Path $sourceRoot $folder) -Recurse -File |
             Where-Object { $_.Extension -in '.cs', '.csproj', '.ps1', '.xaml' -and $_.FullName -notmatch '[\\/](bin|obj|dist_publish|Assets|Plugins)[\\/]' }
     }
-    $files += Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'Playhub.StoreHost/Runtime') -Recurse -File
     $files += Get-XboxSessionSources (Join-Path $sourceRoot 'Playhub.XboxSession')
     $files += Get-Item -LiteralPath (Join-Path $sourceRoot 'Playhub\Assets\GamingMode\desktop-safety.ps1')
     $files += Get-Item -LiteralPath (Join-Path $sourceRoot '..\catalog\plugins.json'), (Join-Path $sourceRoot 'Playhub\THIRD-PARTY-NOTICES.txt')
@@ -358,7 +357,7 @@ function Get-ReleaseSourceManifest {
     $files += Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'GamingModeDeckyPlugin\src') -Recurse -File |
         Where-Object { $_.Extension -in '.ts', '.tsx' }
     $files += Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'GamingModeDeckyPlugin\quick_settings') -File -Filter '*.py'
-    $files += Get-Item -LiteralPath (Join-Path $sourceRoot 'GamingModeDeckyPlugin\main.py'), (Join-Path $sourceRoot 'GamingModeDeckyPlugin\decky_ipc_health.py'), (Join-Path $sourceRoot 'GamingModeDeckyPlugin\store_library.py'), (Join-Path $sourceRoot 'GamingModeDeckyPlugin\store_sign_in.py'), (Join-Path $sourceRoot 'GamingModeDeckyPlugin\package.json'), (Join-Path $sourceRoot 'GamingModeDeckyPlugin\rollup.config.js')
+    $files += Get-Item -LiteralPath (Join-Path $sourceRoot 'GamingModeDeckyPlugin\main.py'), (Join-Path $sourceRoot 'GamingModeDeckyPlugin\decky_ipc_health.py'), (Join-Path $sourceRoot 'GamingModeDeckyPlugin\package.json'), (Join-Path $sourceRoot 'GamingModeDeckyPlugin\rollup.config.js')
     foreach ($config in @('plugin.json', 'build-plugin.bat', 'tsconfig.json')) {
         $files += Get-Item -LiteralPath (Join-Path $sourceRoot ('GamingModeDeckyPlugin\' + $config))
     }
@@ -570,16 +569,6 @@ try {
     $publish = Join-Path $stage 'normal'
     & dotnet publish $appProject -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:WindowsAppSDKSelfContained=true -p:PlayhubUiReview=false -p:PlayhubUpdatePreview=false "-p:PlayhubAppContainerBridgeSha256=$bridgeHash" "-p:PlayhubSteamCompanionSha256=$companionHash" "-p:PlayhubSteamBandCallbackSha256=$bandCallbackHash" "-p:PlayhubUwpSteamCompanion=$uwpSteamCompanion" "-p:PlayhubSteamControllerProbe=$controllerProbe" "-p:PlayhubSteamControllerLayoutTrial=$controllerLayout" "-p:PlayhubSteamInputReaderSha256=$inputReaderHash" "-p:PlayhubSteamInputRelayDriverSha256=$relayDriverHash" "-p:PlayhubCupheadWindowedPreference=$cupheadWindowedPreference" -o $publish
     if ($LASTEXITCODE) { throw 'App normal build failed.' }
-    $storeBundle = Join-Path $publish 'StoreLibrary'
-    $storeManifestScript = Join-Path $setupRoot '../Playhub.StoreHost/WriteStoreRuntimeManifest.ps1'
-    $storeDecky = @(
-        (Join-Path $publish 'Assets/DeckyRuntime/Official-3.3.1/PluginLoader.exe'),
-        (Join-Path $publish 'Assets/DeckyRuntime/Official-3.3.1/PluginLoader_noconsole.exe')
-    ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
-    if ($storeDecky.Count -lt 1) { throw 'A verified official Decky client is required for store downloads.' }
-    & $storeManifestScript -BundleDirectory $storeBundle -AppDirectory $publish -DeckyBinaryPaths $storeDecky
-    $storeRuntime = Get-Content -LiteralPath (Join-Path $storeBundle 'store-runtime.json') -Raw | ConvertFrom-Json
-    if ($storeRuntime.protocol -ne 1 -or $storeRuntime.finalized -ne $true) { throw 'Store runtime client pins are incomplete.' }
 
     foreach ($helper in 'Playhub.GameSession', 'Playhub.XboxSession') {
         Assert-UwpCompanionMetadata (Join-Path $setupRoot ("../$helper/bin/Release/net8.0-windows/win-x64/$helper.dll"))
@@ -698,7 +687,7 @@ try {
         foreach ($required in @('Playhub.exe', 'Playhub.dll', 'Assets/Brand/cube.png', 'Assets/Brand/playhub-wordmark-white.png', 'Assets/Welcome/Mascots/final-onboarding.png')) {
             if ($null -eq $archive.GetEntry($required)) { throw "Missing payload entry: $required" }
         }
-        $runtimeEntries = @('StoreLibrary/store-runtime.json', 'StoreLibrary/Playhub.StoreHost.exe', 'StoreLibrary/legendary_windows_x64.exe', 'StoreLibrary/gogdl_windows_x86_64.exe', 'StoreLibrary/THIRD-PARTY-NOTICES.txt', 'StoreLibrary/source-provenance.json', 'Assets/GamingModeDeckyPlugin/gaming-mode/store_library.py', 'Plugins/Gaming Mode/gaming-mode-win-x64/GamingMode.exe', 'Assets/GamingModeDeckyPlugin/gaming-mode/main.py', 'Playhub.GameSession.exe', 'Playhub.XboxSession.exe', 'XboxSession/source/LICENSE', 'XboxSession/source/NOTICE.md', 'XboxSession/source/BUILD.md', 'XboxSession/source/Playhub.XboxSession.csproj', 'XboxSession/source/Runtime/MIT-LICENSE')
+        $runtimeEntries = @('Plugins/Gaming Mode/gaming-mode-win-x64/GamingMode.exe', 'Assets/GamingModeDeckyPlugin/gaming-mode/main.py', 'Playhub.GameSession.exe', 'Playhub.XboxSession.exe', 'XboxSession/source/LICENSE', 'XboxSession/source/NOTICE.md', 'XboxSession/source/BUILD.md', 'XboxSession/source/Playhub.XboxSession.csproj', 'XboxSession/source/Runtime/MIT-LICENSE')
         if ($ShellFreeOverlayTrial) {
             $runtimeEntries += 'Assets/OverlayPresentation/standalone-trial.json',
                 'Plugins/Gaming Mode/gaming-mode-win-x64/assets/OverlayPresentation/standalone-trial.json'
@@ -741,7 +730,12 @@ try {
         if (@($archive.Entries | Where-Object { $_.FullName -match '^(Emulation/|Assets/Emulation/|Assets/Emulators/|RecompCore\.|Quiver-|Vendor/(QUIVER|SHARPCOMPRESS))' }).Count) {
             throw 'Removed feature payload found in the release.'
         }
-        $runtimeEntries += 'Assets/GamingModeDeckyPlugin/gaming-mode/store_sign_in.py'
+        # Mark IV (docs/eternal/STEAM-ONLY.md): Core is Steam only. No store host, store download tools, UWPHook or
+        # store bridge for the Decky plugin may reach a release.
+        if (@($archive.Entries | Where-Object { $_.FullName -match '^(StoreLibrary/|UWPHook/|Assets/ServiceLogos/)' -or
+            $_.FullName -match '^Assets/GamingModeDeckyPlugin/gaming-mode/store_(library|sign_in)\.py$' -or $_.FullName -match '(?i)(legendary|gogdl|nile)_windows' }).Count) {
+            throw 'Retired store payload found in the release.'
+        }
         $runtimeEntries += 'Assets/GamingModeDeckyPlugin/gaming-mode/third-party/steam-menu/LICENSE'
         foreach ($required in $runtimeEntries) {
             if ($null -eq $archive.GetEntry($required)) { throw "Missing runtime payload entry: $required" }
@@ -773,8 +767,6 @@ try {
             'Assets/DeckyRuntime/Playhub-DeckyHost.exe' = Join-Path $setupRoot '..\Playhub.DeckyHost\bin\Release\net8.0-windows\win-x64\publish\Playhub-DeckyHost.exe'
             'Assets/GamingModeDeckyPlugin/gaming-mode/dist/index.js' = Join-Path $setupRoot '..\GamingModeDeckyPlugin\dist\index.js'
             'Assets/GamingModeDeckyPlugin/gaming-mode/main.py' = Join-Path $setupRoot '..\GamingModeDeckyPlugin\main.py'
-            'Assets/GamingModeDeckyPlugin/gaming-mode/store_library.py' = Join-Path $setupRoot '..\GamingModeDeckyPlugin\store_library.py'
-            'Assets/GamingModeDeckyPlugin/gaming-mode/store_sign_in.py' = Join-Path $setupRoot '..\GamingModeDeckyPlugin\store_sign_in.py'
             'Assets/GamingModeDeckyPlugin/gaming-mode/third-party/steam-menu/LICENSE' = Join-Path $setupRoot '..\GamingModeDeckyPlugin\third-party\steam-menu\LICENSE'
             'Assets/GamingModeDeckyPlugin/gaming-mode/decky_ipc_health.py' = Join-Path $setupRoot '..\GamingModeDeckyPlugin\decky_ipc_health.py'
             'Assets/GamingModeDeckyPlugin/gaming-mode/plugin.json' = Join-Path $setupRoot '..\GamingModeDeckyPlugin\plugin.json'
@@ -824,14 +816,11 @@ try {
             $xboxSourceEntries += $entryName
         }
         $xboxSharedSourceEntries = @()
-        foreach ($name in @('EpicLaunchWindows.cs', 'EpicLaunchCatalog.cs', 'EpicLaunchPayload.cs', 'EpicProtocolLaunchRequest.cs', 'StoreGdkLaunchDefinition.cs', 'StoreLibraryModels.cs', 'StorePrivateLaunchModels.cs')) {
+        foreach ($name in @('EpicLaunchWindows.cs', 'EpicLaunchCatalog.cs', 'EpicLaunchPayload.cs')) {
             $entryName = 'XboxSession/Shared/' + $name
             $dataAssets[$entryName] = Join-Path $setupRoot ('..\Shared\' + $name)
             $xboxSharedSourceEntries += $entryName
         }
-        # Preserve the linked source layout used by the companion project.
-        $dataAssets['XboxSession/Playhub.GameSession/UwpStoreCompanionBinding.cs'] = Join-Path $setupRoot '..\Playhub.GameSession\UwpStoreCompanionBinding.cs'
-        $dataAssets['XboxSession/Playhub.StoreHost/StoreLibraryService.cs'] = Join-Path $setupRoot '..\Playhub.StoreHost\StoreLibraryService.cs'
         foreach ($entry in $archive.Entries) {
             if ($entry.FullName.StartsWith('XboxSession/source/') -and !$entry.FullName.EndsWith('/') -and $entry.FullName -notin $xboxSourceEntries) {
                 throw "Unexpected Xbox corresponding source payload: $($entry.FullName)"
@@ -842,10 +831,6 @@ try {
         }
         if (@($archive.Entries | Where-Object { $_.FullName.StartsWith('Plugins/Discord/', [StringComparison]::OrdinalIgnoreCase) }).Count) {
             throw 'Retired Discord content must not be bundled.'
-        }
-        foreach ($storeFile in (Get-ChildItem -LiteralPath (Join-Path $publish 'StoreLibrary') -Recurse -File)) {
-            $relativeStoreFile = [IO.Path]::GetRelativePath($publish, $storeFile.FullName).Replace('\', '/')
-            $dataAssets[$relativeStoreFile] = $storeFile.FullName
         }
         foreach ($file in (Get-ChildItem -LiteralPath (Join-Path $setupRoot '..\Playhub\Assets\PluginImages') -File | Where-Object { $_.Extension -in '.jpg', '.png', '.txt' })) {
             $dataAssets["Assets/PluginImages/$($file.Name)"] = $file.FullName

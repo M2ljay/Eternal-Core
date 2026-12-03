@@ -97,6 +97,10 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <!-- The Xbox session helper's corresponding source also needs the shared Epic proof files it links. -->
+    <Content Include="..\Shared\EpicLaunchWindows.cs;..\Shared\EpicLaunchCatalog.cs;..\Shared\EpicLaunchPayload.cs"
+             Link="XboxSession\Shared\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\Playhub.XboxSession\**\PublicSteamContext.md"
              Link="XboxSession\source\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

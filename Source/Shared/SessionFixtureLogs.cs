@@ -1,5 +1,10 @@
-// Included only by the owned session fixture projects.
-using Playhub.GameSession;
+// Included only by the owned session fixture projects. Playhub.GameSession calls its log GameSessionLog (Mark IV);
+// the Xbox session helper keeps its own copy named UwpSessionLog.
+#if PLAYHUB_XBOX_FIXTURE
+using SessionLog = Playhub.GameSession.UwpSessionLog;
+#else
+using SessionLog = Playhub.GameSession.GameSessionLog;
+#endif
 
 internal sealed class SessionFixtureLogs : IDisposable
 {
@@ -12,8 +17,8 @@ internal sealed class SessionFixtureLogs : IDisposable
         string marker = "playhub-session-fixture-" + Guid.NewGuid().ToString("N");
         string directory = Directory.CreateTempSubdirectory(marker + "-").FullName;
         var fixture = new SessionFixtureLogs(directory, marker);
-        UwpSessionLog.FixtureDirectory = directory;
-        UwpSessionLog.Write(marker);
+        SessionLog.FixtureDirectory = directory;
+        SessionLog.Write(marker);
 #if PLAYHUB_XBOX_FIXTURE
         WSGM.PackagedLaunch.PackagedLaunchLog.FixtureDirectory = directory;
         WSGM.PackagedLaunch.PackagedLaunchLog.Info(marker);
@@ -25,7 +30,7 @@ internal sealed class SessionFixtureLogs : IDisposable
     private void Verify()
     {
         if (!File.ReadAllText(Path.Combine(_directory, "game-session.log")).Contains(_marker, StringComparison.Ordinal))
-            throw new InvalidOperationException("The UWP fixture did not use its owned log destination.");
+            throw new InvalidOperationException("The session fixture did not use its owned log destination.");
 #if PLAYHUB_XBOX_FIXTURE
         if (!File.ReadAllText(Path.Combine(_directory, "xbox-session.log")).Contains(_marker, StringComparison.Ordinal))
             throw new InvalidOperationException("The Xbox fixture did not use its owned log destination.");
@@ -48,7 +53,7 @@ internal sealed class SessionFixtureLogs : IDisposable
         try { Verify(); }
         finally
         {
-            UwpSessionLog.FixtureDirectory = null;
+            SessionLog.FixtureDirectory = null;
 #if PLAYHUB_XBOX_FIXTURE
             WSGM.PackagedLaunch.PackagedLaunchLog.FixtureDirectory = null;
 #endif
