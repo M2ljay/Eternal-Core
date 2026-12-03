@@ -34,6 +34,17 @@ export function currentPlayhubTabId(): number | undefined {
   } catch { /* Unknown owner falls back to Playhub's own identifier. */ }
   return PLAYHUB_TAB_ID;
 }
+// Eternal Core (UI Tour): Core's tab id under Core's name, and Jarvis's (through the Shortcuts bridge it carries the id
+// Shortcuts gave it; undefined when Core owns it, under JARVIS_TAB_ID).
+export const currentCoreQamTabId = () => currentPlayhubTabId();
+export function currentJarvisTabId(): number | undefined {
+  try {
+    const hook = host.DeckyPluginLoader?.tabsHook ?? host.__TABS_HOOK_INSTANCE;
+    const registered = hook?.tabs?.find((tab: any) => tab?.__shortcutsPlugin === "Jarvis");
+    if (registered && Number.isSafeInteger(Number(registered.id))) return Number(registered.id);
+  } catch { /* Core's own id. */ }
+  return undefined;
+}
 const tabKey = (tab: ProjectedTab) => String(tab?.key ?? tab?.id);
 
 export function filterNativeDeckyTabs<T extends ProjectedTab>(tabs: T[]): T[] {

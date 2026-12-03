@@ -361,7 +361,10 @@ function stuckImage(top = 100) {
 function surfaceRoot(images = []) {
   return { getElementsByTagName: tag => (tag === "img" ? images : { length: 5 }), contains: node => images.includes(node), ownerDocument: null };
 }
-function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, behind = [], surfaces = false, qamImages = [] } = {}) {
+// homeModelAt: Home's tab model exists only from that time on (Core Home records it when its tab row renders).
+// qamKnown: the Quick Access tab ids Steam can open (others leave the open tab as it was). qamRail: the rail's ids.
+// toastAt / toastFor: the toast shows that long after it is sent, for that long.
+function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, behind = [], surfaces = false, qamImages = [], homeModelAt = 0, qamKnown, qamRail, toastAt = 0, toastFor = Infinity } = {}) {
   let now = 0;
   const state = { route: "/library/app/440", side: 0, qam: undefined, home: "home", decky: "Awesome Mix", power: false, toast: false, look: false, cancelled: false };
   const events = [];
@@ -370,16 +373,18 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
     home: [{ label: "Favorites" }, { label: "Achievements" }, { label: "Club" }],
     library: [{ label: "All Games" }, { label: "Installed" }, { label: "Collections" }, { label: "PlayStation 2" }, { label: "Play Next" }],
     game: [{ label: "Activity" }, { label: "Your Stuff" }, { label: "Game Info" }],
-    qam: [{ label: "", id: 0 }, { label: "Friends", id: 3 }, { label: "", id: 0x50484B }, { label: "Decky", id: 999 }],
+    qam: (qamRail ?? [0, 3, 0x50484B, 999]).map(id => ({ label: id === 3 ? "Friends" : id === 999 ? "Decky" : "", id })),
   };
   const active = { home: "Favorites", library: "All Games", game: "Activity" };
   // Steam's tab models: the setter Steam's own tab row calls. No element is ever clicked.
   const tabModel = scope => {
     if (scope === "qam") return noRail || state.side !== 2 ? undefined
       : { tabs: tabSets.qam.map(tab => ({ id: String(tab.id), title: tab.label })), active: () => String(state.qam), show: id => { state.qam = Number(id); } };
+    if (scope === "home" && now < homeModelAt) return undefined;
     return { tabs: tabSets[scope].map(tab => ({ id: tab.label, title: tab.label })), active: () => active[scope], show: id => { active[scope] = id; events.push(`show ${scope}:${id}`); } };
   };
   const look = { open: () => state.look, set: open => { state.look = open; events.push(`look ${open}`); } };
+  Object.defineProperty(state, "toast", { get: () => state.toastSent !== undefined && now >= state.toastSent + toastAt && now < state.toastSent + toastAt + toastFor });
   const searchField = { ...element({ tag: "input" }), focus() { searchField.ownerDocument.activeElement = searchField; events.push("search focus"); }, blur() { searchField.ownerDocument.activeElement = null; events.push("search blur"); }, ownerDocument: { activeElement: null } };
   const steps = [];
   const deps = {
@@ -399,7 +404,7 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
       qamTab: () => state.qam,
       openSteamMenu: () => { state.side = 1; },
       openPowerMenu: () => { state.power = true; },
-      openQam: tab => { state.side = 2; if (tab !== undefined) state.qam = tab; },
+      openQam: tab => { state.side = 2; if (tab !== undefined && (!qamKnown || qamKnown.includes(tab))) state.qam = tab; },
       closeMenus: () => { state.side = 0; },
       escape: () => { state.power = false; events.push("escape"); },
       homePage: () => state.home,
@@ -411,7 +416,7 @@ function fakeSteam({ brokenRoutes = [], cancelAfter = Infinity, noRail = false, 
       closeDeckyPlugin: () => { state.decky = undefined; },
       steamGame: () => 2161700,
       romGame: () => 2656731421,
-      toast: body => { state.toast = true; events.push(`toast ${body}`); },
+      toast: body => { state.toastSent = now; events.push(`toast ${body}`); },
     },
     dom: {
       // `behind`: images of Big Picture's own page (Home's artwork), there whatever menu is open over it.
@@ -513,6 +518,87 @@ test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with 
   const lazy = fakeSteam({ behind: [stuckImage(2400)] });
   await tour.runTour(lazy.deps);
   assert.ok(lazy.pages.every(page => page.failure === null && page.warning === null), JSON.stringify(lazy.pages.filter(page => page.failure || page.warning).map(page => page.key)));
+});
+
+test("3.3.18 TV: Home's tab model recorded after the route; Club and the other Home tabs are found, not failed", async () => {
+  const homeTabs = () => [{ key: "favorites", title: "Favorites", id: "Favorites" }, { key: "achievements", title: "Achievements", id: "Achievements" }, { key: "club", title: "Club", id: "Club" }];
+  const homePages = pages => pages.filter(page => /^home-(favorites|achievements|club)$/.test(page.key)).map(page => [page.key, page.failure]);
+  // The model comes 1.5 s after Home: waited for, every tab visited through it.
+  const late = fakeSteam({ homeModelAt: 1500 });
+  late.deps.steam.homeTabs = homeTabs;
+  await tour.runTour(late.deps);
+  assert.deepEqual(homePages(late.pages), [["home-favorites", null], ["home-achievements", null], ["home-club", null]]);
+  // Later than the wait: planned from Core's list of Home's tabs (with their ids), each found again at its own step.
+  const later = fakeSteam({ homeModelAt: tour.HOME_TABS_WAIT_MS + 1000 });
+  later.deps.steam.homeTabs = homeTabs;
+  await tour.runTour(later.deps);
+  assert.deepEqual(homePages(later.pages), [["home-favorites", null], ["home-achievements", null], ["home-club", null]]);
+  assert.ok(later.events.includes("show home:Club"));
+  // Never there: each expected tab is still Failed (a real failure stays one), and nothing is switched.
+  const never = fakeSteam({ homeModelAt: Infinity });
+  never.deps.steam.homeTabs = homeTabs;
+  await tour.runTour(never.deps);
+  assert.deepEqual(homePages(never.pages), [["home-favorites", "tab not found on screen"], ["home-achievements", "tab not found on screen"], ["home-club", "tab not found on screen"]]);
+  assert.ok(!never.events.some(e => e.startsWith("show home:")));
+  // planTabs keeps a fallback entry's id.
+  assert.deepEqual(tour.planTabs("home", [], [{ key: "home-club", title: "Club", id: "club" }]).map(tab => [tab.key, tab.id, tab.missing]), [["home-club", "club", true]]);
+});
+
+test("3.3.18 TV: Jarvis's Quick Access tab is opened by the id it carries now", async () => {
+  // Through the Shortcuts bridge Core's and Jarvis's tabs carry the ids Shortcuts gave them; Steam cannot open 0x4A5256.
+  const bridged = { core: 0x7001, jarvis: 0x7002 };
+  const known = [0, 3, 4, 5, 6, 7, 999, bridged.core, bridged.jarvis];
+  // Before: the fixed id, never reached.
+  const before = fakeSteam({ noRail: true, qamKnown: known });
+  await tour.runTour(before.deps);
+  assert.equal(before.pages.find(page => page.key === "qam-jarvis").failure, "timeout: page not reached");
+  // Now: the ids from Decky's tabs hook, with no rail read and with one.
+  const fallback = fakeSteam({ noRail: true, qamKnown: known });
+  fallback.deps.steam.ownQamTabs = () => bridged;
+  fallback.deps.dom.look = () => (fallback.state.side === 2 && fallback.state.qam === bridged.core ? fallback.look : undefined);
+  await tour.runTour(fallback.deps);
+  for (const key of ["qam-core", "qam-core-look", "qam-jarvis"]) assert.equal(fallback.pages.find(page => page.key === key)?.failure, null, key);
+  const rail = fakeSteam({ qamKnown: known, qamRail: [0, 3, bridged.core, bridged.jarvis, 999] });
+  rail.deps.steam.ownQamTabs = () => bridged;
+  rail.deps.dom.look = () => (rail.state.side === 2 && rail.state.qam === bridged.core ? rail.look : undefined);
+  await tour.runTour(rail.deps);
+  const qam = rail.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]);
+  assert.deepEqual(qam.slice(0, 5), [["qam-notifications", null], ["qam-friends", null], ["qam-core", null], ["qam-core-look", null], ["qam-jarvis", null]]);
+  // Without the bridge Core's own ids stand.
+  const plain = fakeSteam({ qamRail: [0, 0x50484B, 0x4A5256] });
+  plain.deps.steam.ownQamTabs = () => ({});
+  await tour.runTour(plain.deps);
+  assert.deepEqual(plain.pages.filter(page => page.key.startsWith("qam-")).map(page => [page.key, page.failure]),
+    [["qam-notifications", null], ["qam-core", null], ["qam-core-look", null], ["qam-jarvis", null]]);
+});
+
+test("the toast: found once its window is scanned, captured within the few seconds it shows", async () => {
+  // Seen a second after it is sent (the tour rescans Steam's BrowserViews every second), on screen for three.
+  const { deps, pages } = fakeSteam({ surfaces: true, toastAt: 1000, toastFor: 3000 });
+  await tour.runTour(deps);
+  assert.deepEqual([pages.at(-1).key, pages.at(-1).failure], ["toast", null]);
+  // Never seen: still Failed.
+  const gone = fakeSteam({ toastAt: Infinity });
+  await tour.runTour(gone.deps);
+  assert.equal(gone.pages.at(-1).failure, "timeout: page not reached");
+});
+
+test("wiring: surfaces, the rail and toasts are looked for in Steam's BrowserView documents too", () => {
+  const wiring = readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  assert.match(wiring, /const tourPopups = popupDocuments\(undefined, undefined, undefined, 1000\);/);
+  assert.match(wiring, /const lookupDocs = \(\) => \{ try \{ return steamUiDocuments\(window, \(DFL as any\)\.Router, tourPopups\);/);
+  assert.match(wiring, /function first\(list: string\[\], within\?: any\[\]\): any \{\n  for \(const doc of within \?\? lookupDocs\(\)\)/);
+  assert.match(wiring, /function surface\(kind: SurfaceKind\): any\[\] \{[\s\S]*?for \(const doc of lookupDocs\(\)\)/);
+  // Every button is swallowed in those windows as well (Quick Access is one).
+  assert.match(wiring, /const sweep = \(\) => \{ for \(const doc of lookupDocs\(\)\)/);
+  // A page step still samples Big Picture's own documents.
+  assert.match(wiring, /\n        docs,\n/);
+  // Tab rows are read from React's current tree, and Core's and Jarvis's tab ids from Decky's tabs hook.
+  assert.match(wiring, /const fiberChain = \(element: any, limit = 40\): any\[\] => fiberPropsChain\(element, limit\);/);
+  assert.match(wiring, /currentCoreQamTabId\(\)/);
+  assert.match(wiring, /currentJarvisTabId\(\)/);
+  const preference = readFileSync(new URL("../src/deckyNativeTabPreference.ts", import.meta.url), "utf8");
+  assert.match(preference, /__shortcutsPlugin === "Jarvis"/);
 });
 
 test("page titles come in the user's language", async () => {

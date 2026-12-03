@@ -81,10 +81,11 @@ export type TourTabModel = { tabs: TourTab[]; active: () => unknown; show: (id: 
 // The tabs of one page as the tour visits them: the live tabs when found (each keyed by its label), else the fallback
 // names, each marked `missing` so the run says which expected tab was not on screen.
 export type PlannedTab = { key: string; title: string; index: number; id?: string; missing?: boolean };
-export function planTabs(prefix: string, live: TourTab[], fallback: Array<{ key: string; title: string }>): PlannedTab[] {
+// A fallback entry may carry the tab's id (Home's tabs: Core knows them); the tour looks for it again at its step.
+export function planTabs(prefix: string, live: TourTab[], fallback: Array<{ key: string; title: string; id?: string }>): PlannedTab[] {
   const taken = new Set<string>();
   if (live.length) return live.slice(0, 24).map((tab, index) => ({ key: uniqueKey(prefixed(prefix, tab.title || tab.id, index), taken), title: tab.title || `${prefix} ${index + 1}`, index, id: tab.id }));
-  return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true }));
+  return fallback.map((tab, index) => ({ key: uniqueKey(tab.key, taken), title: tab.title, index, missing: true, ...(tab.id !== undefined ? { id: String(tab.id) } : {}) }));
 }
 
 // Finds a tabbed page's model among the props of a tab row's React ancestors (nearest first): Steam's tabbed pages
@@ -256,6 +257,9 @@ export const SETTLE_SLOW: SettleOptions = { timeoutMs: 15_000, quietMs: 900, min
 // The store's page lives in another process: its images and animations are out of reach, so a longer minimum stands in.
 export const SETTLE_STORE: SettleOptions = { timeoutMs: 20_000, quietMs: 1500, minMs: 5000, pollMs: 250 };
 export const SETTLE_MENU: SettleOptions = { timeoutMs: 6_000, quietMs: 500, minMs: 500, pollMs: 100 };
+// A toast is on screen for a few seconds only: captured as soon as it has held still briefly.
+export const SETTLE_TOAST: SettleOptions = { timeoutMs: 6_000, quietMs: 300, minMs: 300, pollMs: 100 };
+export const HOME_TABS_WAIT_MS = 4000;
 
 export type SettleVerdict = { state: "wait" } | { state: "settled"; waitedMs: number } | { state: "timeout"; waitedMs: number; reason: string; imagesOnly: boolean };
 // A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
@@ -387,7 +391,10 @@ export type TourDeps = Clock & {
     escape: () => void;
     homePage?: () => string;
     setHomePage?: (page: string) => void;
-    homeTabs?: () => Array<{ key: string; title: string }>;
+    // Home's tabs as Core composes them (Favorites, Achievements, then the registered ones such as Club), with their ids.
+    homeTabs?: () => Array<{ key: string; title: string; id?: string }>;
+    // The ids Core's and Jarvis's Quick Access tabs carry now (through the Shortcuts bridge they are not Core's own).
+    ownQamTabs?: () => { core?: number; jarvis?: number };
     deckyPlugins?: () => string[];
     deckyActive?: () => string | undefined;
     openDeckyPlugin?: (name: string) => void;
@@ -523,12 +530,23 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
   };
   const navigate = (route: string) => (): GuardVerdict => { deps.steam.navigate(route); return { ok: true }; };
-  const tabSteps = async (scope: "home" | "library" | "game" | "qam", prefix: string, fallback: Array<{ key: string; title: string }>, expectBase: Expect, settle?: SettleOptions) => {
+  // Polls `test` until it holds or `ms` passed (or the tour is cancelled).
+  const until = async (test: () => boolean, ms: number) => {
+    const started = deps.now();
+    while (!deps.cancelled() && !safe(test, false) && deps.now() - started < ms) await deps.wait(150);
+  };
+  const tabSteps = async (scope: "home" | "library" | "game" | "qam", prefix: string, fallback: Array<{ key: string; title: string; id?: string }>, expectBase: Expect, settle?: SettleOptions) => {
     const plan = planTabs(prefix, safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
     for (const tab of plan) {
       if (deps.cancelled()) return;
-      if (tab.missing || tab.id === undefined) { await missing(tab.key, tab.title, "tab not found on screen"); continue; }
-      const id = tab.id;
+      // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
+      // TAB_RETRY_MS, before it is Failed.
+      const lookUp = () => (safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
+        .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, live.title || live.id, index) === tab.key);
+      if (tab.missing) await until(() => !!lookUp(), TAB_RETRY_MS);
+      const found = tab.missing ? lookUp() : undefined;
+      const id = found ? found.id : tab.missing ? undefined : tab.id;
+      if (id === undefined) { await missing(tab.key, tab.title, "tab not found on screen"); continue; }
       // The model is read again at the moment of the switch and at every check (Steam hands its tabbed page new props on
       // each render); a switch Steam dropped is made once more after TAB_RETRY_MS.
       await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, enter: () => switchTab(deps.dom.tabModel(scope), id),
@@ -539,7 +557,11 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   try {
     // Home: each tab of screen two, then Consoles.
     await runStep({ key: "home", title: t.home, enter: () => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/ } });
-    const homeFallback = (safe(() => deps.steam.homeTabs?.(), undefined) ?? []).map(tab => ({ key: prefixed("home", tab.key || tab.title, 0), title: tab.title }));
+    // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
+    // tour read none, planned the fallback list and failed Club ("tab not found on screen") without visiting Favorites or
+    // Achievements. The model is waited for (bounded) before the tabs are planned.
+    await until(() => (safe(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
+    const homeFallback = (safe(() => deps.steam.homeTabs?.(), undefined) ?? []).map(tab => ({ key: prefixed("home", tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
     await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/ });
     if (deps.steam.setHomePage) {
       await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage!("consoles"); }, expect: { route: /^\/library\/home/, homePage: "consoles" },
@@ -608,7 +630,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
 
     // A toast: Core's own test toast (harmless; nothing in it can be pressed).
     if (deps.steam.toast) {
-      await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_MENU, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); }, expect: { visible: ["toast"] } });
+      await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); }, expect: { visible: ["toast"] } });
     }
   } catch (error) {
     log(`stopped: ${String((error as any)?.message ?? error).slice(0, 120)}`);
@@ -634,6 +656,11 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
   move: (enter: () => void, expect: Expect, settle?: SettleOptions, surface?: SurfaceKind) => Promise<void>, t: typeof PAGE_TITLES) {
   if (!deps.steam.openQam) { await missing("qam", t.quickAccess, "unavailable"); return; }
   const lookTitle = `${t.quickAccess}: Core › ${t.look}`;
+  // Core's and Jarvis's tab ids as they are now (the Shortcuts bridge gives them its own), named like Core's own.
+  const own = safe(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
+  const coreId = Number.isSafeInteger(own.core) ? own.core! : CORE_QAM_TAB;
+  const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis! : JARVIS_QAM_TAB;
+  const names: Record<number, string> = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
   const lookOpenAfter = async () => {
     // Core's tab: Look expanded through Core's own section state (closed again if the tour opened it).
     const look = safe(() => deps.dom.look(), undefined);
@@ -641,7 +668,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     const wasOpen = safe(() => look.open(), false);
     await runStep({ key: "qam-core-look", title: lookTitle, settle: SETTLE_MENU, surface: "qam",
       enter: () => { if (!wasOpen) look.set(true); },
-      expect: { qamTab: CORE_QAM_TAB, selected: () => safe(() => look.open(), false) === true },
+      expect: { qamTab: coreId, selected: () => safe(() => look.open(), false) === true },
       after: () => { if (!wasOpen) look.set(false); } });
   };
   const decky = async () => {
@@ -665,18 +692,19 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       const tab = rail[i];
       const id = Number(tab.id);
       if (!Number.isFinite(id)) continue;
-      const known = QAM_TAB_NAMES[id];
+      const known = names[id];
       await runStep({ key: known ? `qam-${known}` : prefixed("qam", tab.title, i), title: `${t.quickAccess}: ${tab.title || known || i + 1}`, settle: SETTLE_MENU, surface: "qam",
         enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
-      if (id === CORE_QAM_TAB) await lookOpenAfter();
+      if (id === coreId) await lookOpenAfter();
       if (id === DECKY_QAM_TAB) await decky();
     }
   } else {
-    for (const id of QAM_FALLBACK_TABS) {
+    for (const fixed of QAM_FALLBACK_TABS) {
       if (deps.cancelled()) return;
-      const name = QAM_TAB_NAMES[id] ?? `tab-${id}`;
+      const id = fixed === CORE_QAM_TAB ? coreId : fixed === JARVIS_QAM_TAB ? jarvisId : fixed;
+      const name = names[id] ?? `tab-${id}`;
       await runStep({ key: `qam-${name}`, title: `${t.quickAccess}: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id } });
-      if (id === CORE_QAM_TAB) await lookOpenAfter();
+      if (id === coreId) await lookOpenAfter();
       if (id === DECKY_QAM_TAB) await decky();
     }
   }

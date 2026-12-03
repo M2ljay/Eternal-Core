@@ -3,11 +3,13 @@ import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
 import { CoreStars } from "./CoreStars";
 import { coreUiSnapshotControl } from "./coreUiSnapshot";
-import { steamUiDocuments, CORE_UI_CLASS_MAPS_KEY } from "./coreUi";
+import { steamUiDocuments, popupDocuments, CORE_UI_CLASS_MAPS_KEY } from "./coreUi";
 import { targetSelectors, type CoreUiMaps } from "./coreUiStyles";
 import { mainPath } from "./coreConfiguratorReturn";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
 import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID } from "./coreHomeTabs";
+import { coreHomeCopy } from "./coreHomeLocale";
+import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { runTour, tabModelFromProps, tabListFromProps, fiberPropsChain, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
@@ -79,7 +81,14 @@ export async function resumeUiTour(locale: string) {
 
 const steamWindow = () => (window as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance ?? (DFL as any).Router?.WindowStore?.GamepadUIMainWindowInstance;
 const menuStore = () => steamWindow()?.MenuStore;
+// Big Picture's own documents: what a page step samples.
 const docs = () => { try { return steamUiDocuments(window, (DFL as any).Router); } catch { return [window.document]; } };
+// Those plus Steam's BrowserView documents (Quick Access, the Steam menu, toasts and context menus each live in one),
+// rescanned every second: where the tour looks for a surface, Quick Access's rail, a toast and Home's tab row. 3.3.18 TV:
+// without them the rail was never read (the fixed tab list ran instead) and the toast was never seen ("page not
+// reached").
+const tourPopups = popupDocuments(undefined, undefined, undefined, 1000);
+const lookupDocs = () => { try { return steamUiDocuments(window, (DFL as any).Router, tourPopups); } catch { return docs(); } };
 const deckyState = () => (window as any).DeckyPluginLoader?.deckyState;
 // The class maps Core UI resolved on this client (coreUi.ts publishes them for cooperating plugins).
 function maps(): CoreUiMaps {
@@ -90,7 +99,7 @@ function visibleElement(element: any): boolean {
   try { const r = element.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch { return false; }
 }
 function first(list: string[], within?: any[]): any {
-  for (const doc of within ?? docs()) for (const selector of list) {
+  for (const doc of within ?? lookupDocs()) for (const selector of list) {
     try { const found = Array.from(doc.querySelectorAll(selector)).find(visibleElement); if (found) return found; } catch { /* Next. */ }
   }
   return undefined;
@@ -103,8 +112,16 @@ const fiberChain = (element: any, limit = 40): any[] => fiberPropsChain(element,
 function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | undefined {
   if (scope === "home") {
     const model = homeTabModel();
-    if (!model) return undefined;
-    return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
+    if (model) return { tabs: model.ids.map((id, i) => ({ id, title: model.titles[i] ?? id })), active: () => homeTabModel()?.active, show: id => model.show(id) };
+    // Not recorded (yet): Steam's tabbed page itself, above the content of Home's active tab (Core Home marks it with
+    // data-core-home-tab; display: contents, so it has no box of its own), read from React's current tree.
+    for (const doc of docs()) {
+      let content: any;
+      try { content = doc.querySelector("[data-core-home-tab]"); } catch { content = undefined; }
+      const found = content ? tabModelFromProps(fiberChain(content, 60)) : undefined;
+      if (found) return found;
+    }
+    return undefined;
   }
   if (scope === "qam") {
     const rail = first(selectors("qamRail"));
@@ -124,7 +141,7 @@ const SURFACE_TARGETS: Record<SurfaceKind, string> = { menu: "menu", context: "c
 function surface(kind: SurfaceKind): any[] {
   const out: any[] = [];
   const list = selectors(SURFACE_TARGETS[kind]);
-  for (const doc of docs()) for (const selector of list) {
+  for (const doc of lookupDocs()) for (const selector of list) {
     try { for (const found of Array.from(doc.querySelectorAll(selector)).slice(0, 8)) if (visibleElement(found) && !out.some(root => root.contains?.(found))) out.push(found); } catch { /* Next. */ }
   }
   return out.slice(0, 8);
@@ -146,14 +163,23 @@ function lastPlayed(type: number): number | undefined {
   }
   return best?.appid;
 }
-function homeTabList(locale: string): Array<{ key: string; title: string }> {
+// Home's tabs as Core Home composes them: Favorites and Achievements (always there), then the registered ones (Club).
+function homeTabList(locale: string): Array<{ key: string; title: string; id: string }> {
+  const out: Array<{ key: string; title: string; id: string }> = [];
+  try { const text = coreHomeCopy(locale); out.push({ key: "favorites", title: text.favorites, id: FAVORITES_ID }, { key: "achievements", title: text.achievements, id: ACHIEVEMENTS_ID }); } catch { /* The registered ones. */ }
   try {
-    return availableHomeTabs().map(tab => {
+    for (const tab of availableHomeTabs()) {
       const title = typeof tab.label === "function" ? tab.label(locale) : String(tab.label ?? tab.id);
       const key = tab.id === FAVORITES_ID ? "favorites" : tab.id === ACHIEVEMENTS_ID ? "achievements" : String(tab.id).replace(/^Core/, "");
-      return { key, title };
-    });
-  } catch { return []; }
+      if (!out.some(item => item.id === tab.id)) out.push({ key, title, id: String(tab.id) });
+    }
+  } catch { /* What there is. */ }
+  return out;
+}
+// Core's and Jarvis's Quick Access tab ids: through the Shortcuts bridge each carries the id Shortcuts gave it
+// (`__shortcutsPlugin` in Decky's tabs hook), else Core's own.
+function ownQamTabs(): { core?: number; jarvis?: number } {
+  return { core: (() => { try { return currentCoreQamTabId(); } catch { return undefined; } })(), jarvis: (() => { try { return currentJarvisTabId(); } catch { return undefined; } })() };
 }
 // Escape only in the window that holds a context menu (the power menu): Escape on Big Picture's page itself would be a
 // Back.
@@ -226,7 +252,7 @@ function installCancel(onCancel: () => void): () => void {
     removers.push(() => { doc.removeEventListener("vgp_onbuttondown", down, true); doc.removeEventListener("vgp_onbuttonup", up, true); doc.removeEventListener("keydown", key, true); });
   };
   const seen = new Set<Document>();
-  const sweep = () => { for (const doc of docs()) if (!seen.has(doc)) { seen.add(doc); try { attach(doc); } catch { /* Closed. */ } } };
+  const sweep = () => { for (const doc of lookupDocs()) if (!seen.has(doc)) { seen.add(doc); try { attach(doc); } catch { /* Closed. */ } } };
   sweep();
   // Quick Access, the Steam menu and the power menu are windows of their own that appear during the tour.
   const timer = window.setInterval(sweep, 250);
@@ -269,6 +295,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       homePage: () => homePage(),
       setHomePage: page => setHomePage(page as HomePage),
       homeTabs: () => homeTabList(locale),
+      ownQamTabs,
       deckyPlugins: () => {
         const state = deckyState()?.publicState?.();
         const hidden = new Set<string>(Array.isArray(state?.hiddenPlugins) ? state.hiddenPlugins : []);
