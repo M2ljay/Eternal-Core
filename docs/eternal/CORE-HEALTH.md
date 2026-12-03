@@ -43,6 +43,7 @@ shows its other actions (for example **Save current display as normal**).
 | Hotkeys · *each emulator* | 3.3.5 | never (amber when its hotkeys drifted from the shared table; **Re-apply hotkeys**; says what it can't do) |
 | PC disk space | this PC | under 10% or under 20 GB free on the Windows drive |
 | Core update | Core's last update check | (information only: "Core 3.4.0 available") |
+| Store shortcuts | Mark IV: the retired store library's list | only while it lists Steam shortcuts Core made for Epic, GOG, Amazon or Xbox games ("Not working: 12"; no notice). **Remove store shortcuts**. See [Store shortcuts](#store-shortcuts-mark-iv) |
 
 ## Notices
 
@@ -146,3 +147,31 @@ confirmation.
 Code: `GamingModeAgent/GamingMode.Services/PluginTidy.cs` (tested with real folders in `Source/CoreHealth.Tests`),
 `src/healthReport.ts` and `src/HealthSection.tsx` (`tests/coreHealthSection.test.mjs`), main.py's relay of the loaded
 names (`tests/test_plugin_tidy_relay.py`).
+
+## Store shortcuts (Mark IV)
+
+Core is Steam only from Mark IV ([STEAM-ONLY.md](STEAM-ONLY.md)). The Steam shortcuts Core made for store games start
+`Playhub.GameSession.exe --store-library ...`, a mode that no longer exists, so they do nothing. The store library
+recorded each one it made in `%LOCALAPPDATA%\Playhub\StoreLibrary\steam-library-v1.json`; while that file lists any,
+Health shows *Store shortcuts: Not working: N* with the games and their store in the details. Only shortcuts that
+start Core's own `Playhub.GameSession.exe` are listed. A PC that never used the stores has no file and no row.
+
+**Remove store shortcuts** shows Steam's confirmation dialog with the list; only *Remove* goes on:
+
+1. The agent checks that the list is still the one shown (a token of it, as for the plugin folders; otherwise nothing
+   happens and the result line asks to try again) and copies the file to
+   `steam-library-v1.json.before-cleanup-<yyyyMMdd-HHmmss>` next to it.
+2. Big Picture removes each listed shortcut (`SteamClient.Apps.RemoveShortcut`; only Big Picture can change Steam's
+   shortcuts), and only while Steam still shows it exactly as Core made it: same app ID, target, launch options and
+   start folder. A shortcut you edited since is left alone and named in the result line. One Steam no longer shows is
+   counted as gone.
+3. The agent drops the gone ones from the file's `owned` list; everything else in the file stays. The row shrinks, or
+   goes when none is left. The file itself, the store accounts and history in the same folder are never deleted.
+
+Restart Steam if Big Picture's library still shows a removed tile. Shortcuts made by the desktop app's former Xbox and
+Epic imports are not in that file and are not touched (see [STEAM-ONLY.md](STEAM-ONLY.md#follow-ups)).
+
+Code: `GamingModeAgent/GamingMode.Services/StoreShortcutCleanup.cs` (tested with a real file in
+`Source/CoreHealth.Tests/StoreShortcutCleanupTests.cs`), `MarkIIIHost.Health.cs` (`POST /health/store-shortcuts/begin`
+and `/forget`), main.py's `core_store_shortcuts_*` relays, `src/storeShortcutCleanup.ts`, `src/HealthSection.tsx`,
+`src/healthReport.ts` (`tests/storeShortcutCleanup.test.mjs`).

@@ -723,7 +723,8 @@ longer flips the hints, and that mouse clicks still land.
   entry. It opens Awesome Mix's full-screen YouTube Music page (`/awesome-mix/youtube-music-big-picture`, registered
   by Awesome Mix). The entry exists only while Decky has the plugin loaded (checked at start, on Decky's plugin
   updates and every 5 seconds): no plugin, no entry (`src/coreMenuEntries.ts`).
-- **Digital stores** opens from Quick Access > Core > the store section (*Digital stores*, above the Plugin Store).
+- **Digital stores** opened from Quick Access > Core > the store section until Mark IV, which retired it with the store
+  integrations ([STEAM-ONLY.md](STEAM-ONLY.md)). The Steam menu code is `src/coreSteamMenu.tsx` since then.
 - No Jarvis entry in the Steam menu (decided 2026-11-27): Jarvis has its own Quick Access tab instead.
 
 The registry is the shared Steam menu contract also used by the Discord plugin (`src/StoreDigitalMenuRegistry.ts`);
@@ -1182,8 +1183,8 @@ Stable Steam, Decky 3.3.1, every CSS Loader theme off, Core 3.3.1 installed.
    Downloads, Settings, Power). Move down: the focused row is gunmetal with a crimson bar on its left, no underline,
    no glow. Home's marker is crimson. The "MENU" footer is black.
 2. Awesome Mix in the Steam menu opens its YouTube Music page. Disable Awesome Mix in Decky: the entry disappears
-   within 5 seconds; enable it: it comes back. *Digital stores* is gone from the Steam menu and opens from Quick Access
-   > Core > store section.
+   within 5 seconds; enable it: it comes back. *Digital stores* is gone from the Steam menu (and, from Mark IV, from
+   Core altogether: [STEAM-ONLY.md](STEAM-ONLY.md)).
 3. Quick Access: black with stars from top to bottom, no grey or blue-grey bars around the title, the open tab
    gunmetal with the crimson bar, black footer with readable A / B hints. Discord's tab: the *Servers* dropdown and the
    buttons are gunmetal; focused ones get the crimson ring.
@@ -1748,7 +1749,7 @@ control went (3.3.11 place -> 3.3.12 place):
 | Full-height Steam menu and Quick Access, the top bar date and clock | Look | Look |
 | Device and details, MSI charge limit, the agent and diagnostics | System | System |
 | Stream mode, swipe typing, update night, Controls (hotkeys, Exit), Health, Core Dashboard, mode switch and default startup | System (old Core page) | System |
-| Stores (Digital stores, Plugin Store), Quick Access shortcuts, replay the introduction | System | System |
+| Stores (Digital stores until Mark IV, Plugin Store), Quick Access shortcuts, replay the introduction | System | System |
 
 New section ids `performance-profile`, `game-graphics`, `group/voice`, `group/home-assistant` (saved open state like the
 others). The board's Display row value (TV · 4K HDR) and Sound row value are Core's current output labels.
