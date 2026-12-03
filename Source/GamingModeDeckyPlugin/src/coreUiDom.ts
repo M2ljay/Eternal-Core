@@ -242,6 +242,9 @@ export function paletteMarks(computed: any, hint?: PaletteHint, options: Palette
     if (steamBlue(bg)) out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
     else if (greyish(bg) || bg.b >= bg.r) out.pal = isButtonLike(hint) ? "button" : height > 0 && height <= 12 ? "track" : "panel";
   } else if (isButtonLike(hint) && /gradient/i.test(image) && !/url\(/i.test(image)) out.pal = "button";
+  // 3.4.3 (E5: plugin sliders still Steam's blue): a fill drawn as a gradient of Steam's blue (a slider's track fill,
+  // a progress bar) is the accent; a knob keeps its own.
+  else if (!knob && /gradient/i.test(image) && !/url\(/i.test(image) && gradientColors(image).some(steamBlue)) out.pal = height > 0 && height <= 12 ? "accent" : isButtonLike(hint) ? "button" : "accent";
   if (/gradient/i.test(image) && !/url\(/i.test(image)) out.flat = true;
   if (shadow !== "none" && shadow !== "") out.flat = true;
   if (radius !== "0px" && radius !== "" && !radius.includes("%")) out.flat = true;
@@ -276,6 +279,17 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
     if (skip) { let skipped = false; try { skipped = element.matches?.(skip) === true; } catch { skipped = false; } if (skipped) continue; }
     let seen = false;
     try { seen = element.hasAttribute?.(SEEN_PALETTE) === true; } catch { seen = false; }
+    // 3.4.3 (E1, 3.4.2 tour: a game page tab's panels still Steam's blue-grey): an element read before Steam gave it its
+    // loaded classes is read again once its classes change (focus classes aside); its old marks go first.
+    const key = paletteClassKey(classes);
+    if (seen) {
+      let before: string | null = null;
+      try { before = element.getAttribute?.(PALETTE_KEY_ATTRIBUTE) ?? null; } catch { before = null; }
+      if (before !== null && before !== key) {
+        seen = false;
+        try { for (const name of [CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, CORE_RULE_ATTRIBUTE]) element.removeAttribute?.(name); } catch { /* Read below. */ }
+      }
+    }
     if (!seen) {
       looked++;
       let role: string | null = null;
@@ -283,6 +297,7 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
       const marks = paletteMarks(style(view, element), { tag, classes, role }, options);
       try {
         element.setAttribute(SEEN_PALETTE, "");
+        element.setAttribute(PALETTE_KEY_ATTRIBUTE, key);
         if (marks.pal) element.setAttribute(CORE_PALETTE_ATTRIBUTE, marks.pal);
         if (marks.flat) element.setAttribute(CORE_FLAT_ATTRIBUTE, "");
         if (marks.ink) element.setAttribute(CORE_INK_ATTRIBUTE, marks.ink);
@@ -297,6 +312,120 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
   return marked;
 }
 export const PALETTE_SEEN_ATTRIBUTE = SEEN_PALETTE;
+export const PALETTE_KEY_ATTRIBUTE = "data-core-pal-key";
+// The colours a CSS gradient names (rgb()/rgba() only: that is how a computed style writes them).
+export function gradientColors(image: string): Array<{ r: number; g: number; b: number; a: number }> {
+  const out: Array<{ r: number; g: number; b: number; a: number }> = [];
+  for (const match of String(image ?? "").matchAll(/rgba?\(([^)]*)\)/gi)) {
+    const parts = match[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+    if (parts.length >= 3 && parts.slice(0, 3).every(Number.isFinite)) out.push({ r: parts[0], g: parts[1], b: parts[2], a: Number.isFinite(parts[3]) ? parts[3] : 1 });
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+// 3.4.3 (F, approved): Search drops Steam's "In library" badge from library results; the Store tab keeps it (a store
+// result already in the library is worth saying). The badge is found by its words (Steam's, in Core's 12 languages) on an
+// element with no element children, and its row (the element holding it and the library icon) is marked.
+export const SEARCH_BADGE_ATTRIBUTE = "data-core-search-badge";
+export const SEARCH_STORE_ATTRIBUTE = "data-core-search-store";
+export const IN_LIBRARY_WORDS = ["in library", "nella libreria", "in libreria", "en la biblioteca", "dans la bibliothèque", "in der bibliothek", "na biblioteca",
+  "у бібліотеці", "в библиотеке", "已在库中", "在库中", "ライブラリ内", "ライブラリにあり", "라이브러리에 있음", "लाइब्रेरी में"];
+const STORE_TAB_WORDS = /^(store|negozio|tienda|boutique|magasin|shop|loja|магазин|商店|ストア|상점|स्टोर)$/i;
+export const isInLibraryText = (text: unknown) => IN_LIBRARY_WORDS.includes(String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase());
+export const isStoreTabTitle = (text: unknown) => STORE_TAB_WORDS.test(String(text ?? "").replace(/\s+/g, " ").trim());
+export function markSearchBadges(root: any, limit = 400): number {
+  if (!root) return 0;
+  let marked = 0;
+  let nodes: any[] = [];
+  try { nodes = Array.from(root.querySelectorAll("span,div")).slice(0, 4000); } catch { return 0; }
+  for (const node of nodes) {
+    if (marked >= limit) break;
+    try {
+      if (node.children?.length) continue;
+      if (!isInLibraryText(node.textContent)) continue;
+      const row = node.parentElement && node.parentElement.children.length <= 3 ? node.parentElement : node;
+      if (!row.hasAttribute(SEARCH_BADGE_ATTRIBUTE)) { row.setAttribute(SEARCH_BADGE_ATTRIBUTE, ""); marked++; }
+    } catch { /* Next. */ }
+  }
+  return marked;
+}
+
+// 3.4.3 (F, approved): Media with nothing in it teaches the screenshot button, in Core's look. Shown only after the
+// page has held no tile for two passes (never over a page still loading), gone as soon as a tile appears.
+export const MEDIA_EMPTY_ATTRIBUTE = "data-core-media-empty";
+const MEDIA_EMPTY_PASSES = "data-core-media-empty-passes";
+export function syncMediaEmpty(doc: any, hasTiles: boolean, loading: boolean, words: { title: string; body: string }): "shown" | "removed" | "waiting" | "none" {
+  try {
+    const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+    const existing = doc.querySelector(`[${MEDIA_EMPTY_ATTRIBUTE}]`);
+    const html = doc.documentElement;
+    if (hasTiles || loading) {
+      html.removeAttribute(MEDIA_EMPTY_PASSES);
+      if (existing) { existing.remove(); return "removed"; }
+      return "none";
+    }
+    if (existing) return "shown";
+    const passes = Number(html.getAttribute(MEDIA_EMPTY_PASSES) ?? 0) + 1;
+    html.setAttribute(MEDIA_EMPTY_PASSES, String(passes));
+    if (passes < 2) return "waiting";
+    const box = doc.createElement("div");
+    box.setAttribute(MEDIA_EMPTY_ATTRIBUTE, "");
+    box.className = "core-media-empty";
+    box.setAttribute("role", "status");
+    const title = doc.createElement("div"); title.className = "core-media-empty-title"; title.textContent = words.title;
+    const body = doc.createElement("div"); body.className = "core-media-empty-body"; body.textContent = words.body;
+    box.append(title, body);
+    root.appendChild(box);
+    return "shown";
+  } catch { return "none"; }
+}
+export const MEDIA_EMPTY_WORDS: Record<string, { title: string; body: string }> = {
+  en: { title: "No screenshots yet", body: "During a game, press the Steam button and R1 together to take one. It shows up here." },
+  it: { title: "Ancora nessuno screenshot", body: "Durante un gioco premi insieme il tasto Steam e R1 per scattarne uno. Comparirà qui." },
+  es: { title: "Aún no hay capturas", body: "Durante una partida, pulsa a la vez el botón Steam y R1 para hacer una. Aparecerá aquí." },
+  fr: { title: "Pas encore de captures d'écran", body: "En jeu, appuie en même temps sur le bouton Steam et R1 pour en prendre une. Elle apparaîtra ici." },
+  de: { title: "Noch keine Screenshots", body: "Drücke im Spiel die Steam-Taste und R1 gleichzeitig, um einen aufzunehmen. Er erscheint dann hier." },
+  pt: { title: "Ainda sem capturas de tela", body: "Durante um jogo, aperte o botão Steam e R1 juntos para tirar uma. Ela aparece aqui." },
+  uk: { title: "Ще немає знімків екрана", body: "Під час гри натисніть разом кнопку Steam і R1, щоб зробити знімок. Він з'явиться тут." },
+  ru: { title: "Скриншотов пока нет", body: "Во время игры нажмите одновременно кнопку Steam и R1, чтобы сделать снимок. Он появится здесь." },
+  zh: { title: "还没有截图", body: "游戏中同时按下 Steam 键和 R1 即可截图，截图会显示在这里。" },
+  ja: { title: "スクリーンショットはまだありません", body: "ゲーム中に Steam ボタンと R1 を同時に押すと撮影できます。ここに表示されます。" },
+  ko: { title: "아직 스크린샷이 없습니다", body: "게임 중에 Steam 버튼과 R1을 함께 누르면 찍을 수 있습니다. 여기에 표시됩니다." },
+  hi: { title: "अभी कोई स्क्रीनशॉट नहीं", body: "गेम खेलते समय Steam बटन और R1 एक साथ दबाकर स्क्रीनशॉट लें। वह यहाँ दिखेगा।" },
+};
+export function mediaEmptyWords(locale: string) {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return MEDIA_EMPTY_WORDS[language === "ua" ? "uk" : language] ?? MEDIA_EMPTY_WORDS.en;
+}
+// An element's classes without Steam's focus classes: what decides whether it is read again.
+export function paletteClassKey(classes: string): string {
+  return String(classes ?? "").split(/\s+/).filter(name => name && !/^gpfocus|^Focusable$|focus/i.test(name)).sort().join(" ").slice(0, 160);
+}
+
+// 3.4.3 (E5, the owner's 3.4.2 review): Quick Access's Decky tab is headed "Plugins" (Core's word, in the user's
+// language), never "Decky". Only a text node that reads exactly "Decky" inside Quick Access's title is rewritten (the
+// gear button beside it is left alone); React restoring it is answered on the next pass. Answers whether it wrote.
+export const CORE_RENAMED_ATTRIBUTE = "data-core-renamed";
+export function renameDeckyTitle(root: any, titleSelector: string | undefined, word: string): boolean {
+  if (!root || !titleSelector || !word) return false;
+  let titles: any[] = [];
+  try { titles = Array.from(root.querySelectorAll(titleSelector)).slice(0, 4); } catch { return false; }
+  for (const title of titles) {
+    const stack: Array<{ node: any; depth: number }> = [{ node: title, depth: 0 }];
+    while (stack.length) {
+      const { node, depth } = stack.pop()!;
+      for (const child of Array.from((node?.childNodes ?? []) as any[]).slice(0, 12)) {
+        if (child?.nodeType === 3) {
+          if (String(child.nodeValue ?? "").trim() === "Decky") {
+            try { child.nodeValue = word; title.setAttribute?.(CORE_RENAMED_ATTRIBUTE, "plugins"); return true; } catch { return false; }
+          }
+        } else if (child?.nodeType === 1 && depth < 3 && !/^(BUTTON|svg|SVG)$/.test(String(child.tagName ?? "")) && !child.classList?.contains?.("DialogButton")) stack.push({ node: child, depth: depth + 1 });
+      }
+    }
+  }
+  return false;
+}
 
 // 3.3.17 (K5, snapshot 113853): the palette reader reads an element once, but a Media tile's focus glow and its REC badge
 // are drawn only once the tile holds the focus, after the tile was read: the focused tile kept Steam's blue glow. The

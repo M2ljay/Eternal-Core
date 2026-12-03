@@ -314,7 +314,12 @@ test("Core Home: registered tabs (Club) in order; the brief, On this day, What's
   assert.doesNotMatch(source, /CoreBriefHero|JarvisBrief|HistoryTabs/, "no brief and no On this day on Home (3.3.8)");
   assert.match(source, /class HomeBoundary/); assert.match(source, /return fallback;/);
   // 3.3.11: the Club lives on Home only; Quick Access > Core has no Club section.
-  assert.doesNotMatch(readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8"), /ClubSettings|id="club"/);
+  // 3.4.3: the Club's own switch and name sit in the Core Dashboard's Settings > Look (never in the Quick panel); the name
+  // can also be typed on the Club card itself.
+  const center = readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8");
+  const look = center.slice(center.indexOf("look: <>"), center.indexOf("system: <>"));
+  assert.match(look, /<ClubSettings locale=\{locale\} \/>/);
+  assert.doesNotMatch(center.slice(center.indexOf("function QuickPanel"), center.indexOf("const noSubscribe")), /ClubSettings/);
 });
 
 test("Core Home data: console shelves by family, last played, Forge's updates, greetings in 12 languages", () => {
@@ -406,7 +411,7 @@ test("Favorites: first and the default (3.3.10: then Achievements and Club), Ste
   assert.equal(homeTabs.activeHomeTab("CoreAchievements", next), "CoreAchievements", "a chosen tab stays");
   assert.equal(homeTabs.activeHomeTab("CoreConsoles", next, true), "CoreFavorites", "a remembered Consoles tab opens Favorites");
   assert.equal(homeTabs.activeHomeTab("CoreClub", next, true), "CoreClub");
-  assert.deepEqual({ ...homeTabs.HOME_TAB_ORDER }, { favorites: 10, achievements: 20, club: 30 });
+  assert.deepEqual({ ...homeTabs.HOME_TAB_ORDER }, { favorites: 10, achievements: 20, club: 30, recents: 5 });
 
   const app = (appid, name, last) => ({ appid, display_name: name, rt_last_time_played: last });
   const favorite = { id: "favorite", allApps: [app(10, "Steam game", 5), app(2147483650, "ROM shortcut", 9), app(10, "Steam game", 5), app(3, "Never", 0), app(4, "Alpha", 0)] };

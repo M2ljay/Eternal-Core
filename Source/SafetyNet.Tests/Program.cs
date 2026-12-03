@@ -19,6 +19,7 @@ try
 	Rollback(Path.Combine(work, "rollback"));
 	DataBackup(Path.Combine(work, "data"));
 	InstallMove(Path.Combine(work, "move"));
+	CoreUpdate(Path.Combine(work, "update"));
 	Wiring();
 }
 finally { Directory.Delete(work, recursive: true); }
@@ -55,7 +56,7 @@ void Rollback(string root)
 	Check(CoreRollback.HasFlag(new[] { "--update", "--rollback" }, CoreRollback.RollbackFlag) && CoreRollback.HasFlag(new[] { "/ROLLBACK" }, CoreRollback.RollbackFlag)
 		&& !CoreRollback.HasFlag(new[] { "--rollbackx", "--update" }, CoreRollback.RollbackFlag) && !CoreRollback.HasFlag(Array.Empty<string>(), CoreRollback.RollbackFlag),
 		"rollback: --rollback or /rollback, nothing that only looks like it");
-	Check(CoreRollback.RollbackArguments.Split(' ').SequenceEqual(new[] { "--update", "--rollback" }), "rollback: Core Repair runs the kept setup with --update --rollback (no questions, explicit downgrade)");
+	Check(CoreRollback.RollbackArguments.Split(' ').SequenceEqual(new[] { "--update", "--rollback", "--unattended" }), "rollback: Core Repair and the TV run the kept setup with --update --rollback --unattended (no questions, explicit downgrade, no window)");
 	Check(CoreRollback.Gate("3.3.21", "3.3.20", rollbackFlag: false) == CoreSetupGate.RefuseOlder, "gate: an older setup over a newer Core is refused without the flag");
 	Check(CoreRollback.Gate("3.3.21", "3.3.20", rollbackFlag: true) == CoreSetupGate.Rollback, "gate: with --rollback it installs the older version");
 	Check(CoreRollback.Gate("3.3.20", "3.3.21", false) == CoreSetupGate.Install && CoreRollback.Gate("3.3.20", "3.3.20", false) == CoreSetupGate.Install
@@ -267,8 +268,9 @@ void Wiring()
 		stop = installer.IndexOf("StopRunningPlayhub();", StringComparison.Ordinal), extract = installer.IndexOf("ExtractPayload(options.InstallDir", StringComparison.Ordinal);
 	Check(gate > 0 && keep > gate && gate < stop && keep < extract, "wiring: the downgrade gate runs before anything is stopped, and the previous installer is kept before the payload replaces it");
 	string host = File.ReadAllText(Path.Combine(source, "GamingModeAgent", "GamingMode.Services", "MarkIIIHost.Rollback.cs"));
-	int verify = host.IndexOf("CoreRollback.Verify(", StringComparison.Ordinal), start = host.IndexOf("Process.Start(", StringComparison.Ordinal);
-	Check(verify > 0 && start > verify && host.Contains("CoreRollback.RollbackArguments", StringComparison.Ordinal), "wiring: Core Repair checks the SHA-256 right before it runs the kept setup with --update --rollback");
+	int verify = host.IndexOf("CoreRollback.Verify(", StringComparison.Ordinal), start = host.IndexOf("StartSetup(", StringComparison.Ordinal);
+	Check(verify > 0 && start > verify && host.Contains("CoreRollback.RollbackArguments", StringComparison.Ordinal), "wiring: Core Repair checks the SHA-256 right before it runs the kept setup with --update --rollback --unattended");
+	CoreUpdateWiring(source, app, installer);
 	string csproj = File.ReadAllText(Path.Combine(source, "PlayhubSetup", "PlayhubSetup.csproj")) + File.ReadAllText(Path.Combine(source, "GamingModeAgent", "GamingMode.csproj"));
 	Check(System.Text.RegularExpressions.Regex.Matches(csproj, "Shared/CoreRollback.cs").Count == 2, "wiring: the setup and the agent compile the same store");
 
@@ -286,6 +288,103 @@ void Wiring()
 		&& installer.IndexOf("DeleteSubKeyTree(LegacyUninstallKey", uninstall, StringComparison.Ordinal) > 0, "wiring: uninstall removes the forwarding junction and both keys");
 	Check(app.Contains("CoreRollback.HasFlag(e.Args, CoreInstallMove.MoveFlag)", StringComparison.Ordinal) && csproj.Contains("Shared/CoreInstallMove.cs", StringComparison.Ordinal),
 		"wiring: the setup reads --move-install and compiles the move");
+}
+
+
+// 3.4.3 (docs/eternal/UPDATES.md): Core updates itself from the TV. What may be installed, the check of the download,
+// the setup's outcome file, and (wiring) that nothing in the path can open a window, a prompt or a console.
+void CoreUpdate(string root)
+{
+	const string repo = "M2ljay/Eternal-Core";
+	string url = "https://github.com/M2ljay/Eternal-Core/releases/download/v3.4.3/Core-Setup.exe";
+	string digest = "sha256:" + new string('a', 64);
+	Check(CoreUpdateFlow.UpdateArguments == "--update --unattended" && CoreRollback.HasFlag(CoreUpdateFlow.UpdateArguments.Split(' '), CoreUpdateFlow.UnattendedFlag),
+		"update: the agent runs the setup with --update --unattended");
+	Check(CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.4.3", url, 90_000_000, digest) is null, "update: a newer published release with a size and a SHA-256 installs from the TV");
+	Check(CoreUpdateFlow.CanInstall(repo, "3.4.3", "3.4.3", url, 90_000_000, digest) == "not-newer" && CoreUpdateFlow.CanInstall(repo, "3.4.3", "3.4.2", url, 90_000_000, digest) == "not-newer"
+		&& CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.4.3-beta", url, 90_000_000, digest) == "not-newer", "update: never the same, an older or a prerelease version (the downgrade guard stays the setup's)");
+	Check(CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.4.3", url, 90_000_000, null) == "no-digest" && CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.4.3", url, 90_000_000, "sha256:xyz") == "no-digest",
+		"update: no SHA-256, no TV install (nobody watches the download)");
+	Check(CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.4.3", url, 0, digest) == "size" && CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.4.3", url, 3L * 1024 * 1024 * 1024, digest) == "size",
+		"update: the release's size is required and plausible");
+	foreach (string bad in new[] { "http://github.com/M2ljay/Eternal-Core/releases/download/v3.4.3/Core-Setup.exe", "https://example.com/M2ljay/Eternal-Core/releases/download/v3.4.3/Core-Setup.exe",
+		"https://github.com/Someone/Else/releases/download/v3.4.3/Core-Setup.exe", "https://github.com/M2ljay/Eternal-Core/releases/download/v3.4.3/Core-Setup.zip",
+		"https://github.com/M2ljay/Eternal-Core/releases/download/v3.4.3/Core-Setup.exe?x=1", "https://github.com/M2ljay/Eternal-Core/releases/download/../../x/Core-Setup.exe" })
+		Check(CoreUpdateFlow.CanInstall(repo, "3.4.2", "3.4.3", bad, 90_000_000, digest) == "no-installer", "update: refused URL " + bad);
+	Check(CoreUpdateFlow.Digest("sha256:" + new string('A', 64)) == new string('a', 64) && CoreUpdateFlow.Digest(new string('b', 64)) == new string('b', 64) && CoreUpdateFlow.Digest("sha1:abc") is null,
+		"update: GitHub's asset digest read as lower-case hex");
+
+	// The download right before it runs.
+	string setup = Path.Combine(root, "Core-Setup.exe");
+	FakeSetup(setup, 7, 1_200_000);
+	long size = new FileInfo(setup).Length;
+	string sha;
+	using (FileStream stream = File.OpenRead(setup)) sha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)).ToLowerInvariant();
+	Check(CoreUpdateFlow.Verify(setup, size, "sha256:" + sha) is null, "update: the right file passes (size, SHA-256, Core's setup shape)");
+	Check(CoreUpdateFlow.Verify(setup, size + 1, sha) == "size", "update: a different size is refused");
+	Check(CoreUpdateFlow.Verify(setup, size, new string('0', 64)) == "sha256", "update: a different SHA-256 is refused");
+	Check(CoreUpdateFlow.Verify(setup, size, null) == "no-digest", "update: no SHA-256, not run");
+	string notSetup = Path.Combine(root, "other.exe");
+	File.WriteAllBytes(notSetup, new byte[size]);
+	Check(CoreUpdateFlow.Verify(notSetup, size, sha) == "not-setup", "update: a file that is not Core's setup is refused");
+	Check(CoreUpdateFlow.Verify(Path.Combine(root, "missing.exe"), size, sha) == "size", "update: a missing file is refused");
+
+	// The setup's outcome.
+	string config = Path.Combine(root, "GamingMode");
+	DateTimeOffset at = new(2026, 12, 3, 22, 0, 0, TimeSpan.Zero);
+	Check(CoreUpdateFlow.Read(config) is null, "result: none before an update");
+	CoreUpdateFlow.Write(config, new CoreUpdateResult("3.4.3", "3.4.2", true, "ignored", at));
+	var ok = CoreUpdateFlow.Read(config);
+	Check(ok is not null && ok.Ok && ok.Version == "3.4.3" && ok.From == "3.4.2" && ok.Error is null && !ok.Rollback, "result: a success is read back (no error on a success)");
+	Check(CoreUpdateFlow.Fresh(ok!, "3.4.3", at.AddMinutes(3)) && !CoreUpdateFlow.Fresh(ok!, "3.4.2", at.AddMinutes(3)) && !CoreUpdateFlow.Fresh(ok!, "3.4.3", at.AddHours(7)),
+		"result: a success is news only while it is the running version, for six hours");
+	CoreUpdateFlow.Write(config, new CoreUpdateResult("3.4.3", "3.4.2", false, "C:\\secret path\\boom", at));
+	var failed = CoreUpdateFlow.Read(config);
+	Check(failed is not null && !failed.Ok && failed.Error == "unexpected" && CoreUpdateFlow.Fresh(failed, "3.4.2", at.AddMinutes(1)), "result: a failure keeps only a known code (never raw text)");
+	CoreUpdateFlow.Write(config, new CoreUpdateResult("3.4.2", "3.4.3", true, null, at, Rollback: true));
+	Check(CoreUpdateFlow.Read(config)!.Rollback, "result: a rollback says so");
+	File.WriteAllText(CoreUpdateFlow.ResultPath(config), "{ not json");
+	Check(CoreUpdateFlow.Read(config) is null, "result: a damaged file is no outcome");
+	Check(!Directory.GetFiles(config).Any(file => file.EndsWith(".tmp", StringComparison.Ordinal)), "result: written through a staging file, none left behind");
+	Check(CoreUpdateFlow.ErrorCode(new IOException("x")) == "files-in-use" && CoreUpdateFlow.ErrorCode(new UnauthorizedAccessException()) == "access-denied"
+		&& CoreUpdateFlow.ErrorCode(new InvalidDataException()) == "package" && CoreUpdateFlow.ErrorCode(new Exception()) == "unexpected", "result: the setup's failures as codes");
+}
+
+// The update path never needs the desktop: the setup has a no-window mode that writes its outcome and starts the agent
+// again; the agent starts setups with no window and no shell; the controller driver never asks for elevation then.
+void CoreUpdateWiring(string source, string app, string installer)
+{
+	int unattended = app.IndexOf("CoreUpdateFlow.UnattendedFlag", StringComparison.Ordinal), window = app.IndexOf("new MainWindow(", StringComparison.Ordinal);
+	Check(unattended > 0 && window > unattended && app.Contains("RunUnattendedUpdate(rollback, moveInstall);\r\n            return;", StringComparison.Ordinal),
+		"wiring: --update --unattended returns before any window is created");
+	int run = app.IndexOf("private async void RunUnattendedUpdate", StringComparison.Ordinal);
+	string body = app[run..app.IndexOf("private async void RunSilentUninstall", StringComparison.Ordinal)];
+	Check(body.Contains("Unattended: true", StringComparison.Ordinal) && body.Contains("CoreUpdateFlow.Write(", StringComparison.Ordinal)
+		&& body.Contains("Installer.EnsureGamingModeAgentRunning();", StringComparison.Ordinal) && !body.Contains("MessageBox", StringComparison.Ordinal)
+		&& !body.Contains(".Show(", StringComparison.Ordinal) && !body.Contains("LaunchApp", StringComparison.Ordinal),
+		"wiring: the unattended run writes its outcome, starts the agent again, and never shows anything or launches the desktop app");
+	Check(installer.Contains("allowElevation: !options.Unattended", StringComparison.Ordinal), "wiring: no permission prompt for the controller driver during an unattended update");
+	string driver = File.ReadAllText(Path.Combine(source, "PlayhubSetup", "ControllerDriverDependency.cs"));
+	int refuse = driver.IndexOf("if (!allowElevation) return", StringComparison.Ordinal), runas = driver.IndexOf("Verb = \"runas\"", StringComparison.Ordinal);
+	Check(refuse > 0 && runas > refuse, "wiring: the driver's elevated install is skipped before it can start");
+	int ensure = installer.IndexOf("internal static void EnsureGamingModeAgentRunning()", StringComparison.Ordinal);
+	string ensureBody = installer[ensure..installer.IndexOf("private static void RemoveUWPHook()", StringComparison.Ordinal)];
+	Check(ensureBody.Contains("UseShellExecute = false", StringComparison.Ordinal) && ensureBody.Contains("CreateNoWindow = true", StringComparison.Ordinal),
+		"wiring: the agent is started again hidden");
+	string update = File.ReadAllText(Path.Combine(source, "GamingModeAgent", "GamingMode.Services", "MarkIIIHost.CoreUpdate.cs"));
+	int start = update.IndexOf("private bool StartSetup(", StringComparison.Ordinal);
+	string startBody = update[start..update.IndexOf("private void LegacySetupWatcher(", StringComparison.Ordinal)];
+	Check(startBody.Contains("UseShellExecute = false", StringComparison.Ordinal) && startBody.Contains("CreateNoWindow = true", StringComparison.Ordinal)
+		&& !update.Contains("UseShellExecute = true", StringComparison.Ordinal) && !update.Contains("runas", StringComparison.Ordinal), "wiring: the agent starts setups with no shell, no window and no elevation");
+	int game = update.IndexOf("if (GameRunning()) return Results.Json(new { ok = false, error = \"game-running\" });", StringComparison.Ordinal),
+		download = update.IndexOf("Task.Run(() => InstallCoreUpdateAsync(info))", StringComparison.Ordinal);
+	Check(game > 0 && download > game && update.Contains("CoreUpdateFlow.Verify(path, info.DownloadSize, info.Sha256Digest)", StringComparison.Ordinal)
+		&& update.Contains("CoreUpdateFlow.UpdateArguments", StringComparison.Ordinal), "wiring: never during a game; size and SHA-256 checked again before the unattended setup runs");
+	Check(update.Contains("-WindowStyle Hidden", StringComparison.Ordinal) && update.Contains("ShowWindow($h, 0)", StringComparison.Ordinal),
+		"wiring: an older kept setup's window is moved off screen, hidden and closed");
+	string csproj = File.ReadAllText(Path.Combine(source, "PlayhubSetup", "PlayhubSetup.csproj")) + File.ReadAllText(Path.Combine(source, "GamingModeAgent", "GamingMode.csproj"));
+	Check(System.Text.RegularExpressions.Regex.Matches(csproj, "Shared/CoreUpdateFlow.cs").Count == 2, "wiring: the setup and the agent compile the same update flow");
+	Check(File.ReadAllText(Path.Combine(source, "GamingModeAgent", "GamingMode.Services", "MarkIIIHost.cs")).Contains("MapCoreUpdate(app);", StringComparison.Ordinal), "wiring: the agent maps /core/update");
 }
 
 static string SourceRoot()

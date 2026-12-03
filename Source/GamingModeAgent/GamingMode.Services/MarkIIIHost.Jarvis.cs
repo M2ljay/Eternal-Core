@@ -538,6 +538,27 @@ internal sealed partial class MarkIIIHost
 			if (_antiCheat.Engaged) return Results.Json(new { ok = false, error = "anti-cheat" });
 			return Results.Json(new { ok = JarvisTyper.Type(text) });
 		}));
+		// 3.4.3 (docs/eternal/JARVIS.md, set up from the TV): Big Picture saves the Home Assistant token or the Anthropic key
+		// typed with Steam's on-screen keyboard. The value is sealed like the desktop app's (JarvisSecretStore) and never
+		// answered back; the status is probed again.
+		app.MapPost("/jarvis/secret", (Func<HttpContext, Task<IResult>>)(async context =>
+		{
+			if (!Local(context)) return Results.StatusCode(403);
+			JsonElement? body = await ReadJarvisBodyAsync(context).ConfigureAwait(false);
+			string? name = BodyText(body, "name"), value = BodyText(body, "value");
+			if (name is not (JarvisSecretStore.HaToken or JarvisSecretStore.AnthropicKey) || value is null || value.Length > 4096)
+				return Results.Json(new { ok = false, error = "bad-request" }, statusCode: 400);
+			try { JarvisSecretStore.Save(_paths.ConfigDirectory, name, value); }
+			catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
+			{
+				_logger.Error("Jarvis: a secret typed in Big Picture could not be saved.", error);
+				return Results.Json(new { ok = false, error = "save-failed" });
+			}
+			lock (_jarvisSync) { _jarvisLastError = null; _jarvisEverAnswered = false; }
+			_jarvisProbedAt = DateTimeOffset.MinValue;
+			_logger.Info($"Jarvis: {name} saved from Big Picture.");
+			return Results.Json(new { ok = true, saved = JarvisSecretStore.Has(_paths.ConfigDirectory, name) });
+		}));
 		// The desktop app saved new Jarvis settings or secrets: forget the old status and probe again soon.
 		app.MapPost("/jarvis/reload", (Func<HttpContext, IResult>)(context =>
 		{

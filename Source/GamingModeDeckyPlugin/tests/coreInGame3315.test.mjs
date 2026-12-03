@@ -113,7 +113,11 @@ test("I5, I9. Guides, Achievements, the account page, Decky's store and Forge ar
   assert.equal(chrome.routePage("/routes/account"), "account");
   assert.equal(chrome.routePage("/routes/decky/store"), "decky-store");
   assert.equal(chrome.routePage("/routes/nexus-mods"), "forge");
-  assert.match(source("coreUi.ts"), /READER_PAGES = new Set\(\["media", "guides", "achievements", "account", "decky-store", "forge"\]\)/);
+  // 3.4.3 (E1): Search and a game's own page are read too.
+  assert.match(source("coreUi.ts"), /READER_PAGES = new Set\(\["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game"\]\)/);
+  assert.equal(chrome.routePage("/routes/search"), "search");
+  assert.equal(chrome.routePage("/routes/library/app/2161700"), "game");
+  assert.equal(chrome.routePage("/library/app/2161700/activity"), "game");
 });
 
 // ---- I7 and the search field's focus ----

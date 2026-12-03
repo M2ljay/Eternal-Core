@@ -10,7 +10,9 @@ migration moves it.
 | Downgrade guard, `--rollback` flag (setup) | Implemented; compiles in CI; needs a TV check |
 | Core Repair: *Go back to the previous Core* (agent + window) | Implemented; compiles in CI; needs a TV check |
 | Data backup and restore (`Shared/CoreDataBackup.cs`) | Implemented and tested on Linux; not wired into any migration yet |
-| Health row / Quick Access entry for the rollback | Designed only |
+| Going back from Big Picture: Core Dashboard > Updates, *Go back to Core X.Y.Z* (3.4.3) | Implemented; compiles in CI; needs a TV check |
+| Unattended setup (`--update --unattended`): no window, outcome file, agent started again (3.4.3) | Implemented; tested on Linux (wiring); needs a TV check |
+| Health row / Quick Access entry for the rollback | The Dashboard's Updates page offers it (3.4.3); a Health row is still designed only |
 | Restore of a data backup offered together with the rollback | Designed only (comes with the first migration) |
 | Install folder move gated on a kept rollback copy (Mark IV door, [IDENTITY.md](IDENTITY.md)) | Implemented, off by default; tested on Linux |
 
@@ -61,8 +63,9 @@ agent (`POST /core/repair/run?action=rollback-core`, `MarkIIIHost.Rollback.cs`):
   Core) and the window asks "Press A again to go back to Core 3.3.20. Your settings and games stay as they are; Core
   restarts when it is done." Or it says no earlier version is kept yet. Moving to another row cancels the question.
 - Second press (`confirm=1`): the agent checks the copy again (size, `MZ`/`PLHB`, SHA-256 against `rollback.json`) and
-  starts it detached with `--update --rollback` (automatic update mode: no questions, the install folder from the
-  registry). A copy that fails the check is never run ("The kept copy of Core 3.3.20 is damaged, so nothing was
+  starts it detached with `--update --rollback --unattended` (automatic update mode: no questions, the install folder
+  from the registry; since 3.4.3 no window either, UPDATES.md). A kept setup from before 3.4.3 does not know
+  `--unattended`: the agent hides its window and closes it once the install is done (`LegacySetupWatcher`). A copy that fails the check is never run ("The kept copy of Core 3.3.20 is damaged, so nothing was
   changed."). The window closes 2.5 s later, because the setup replaces `GamingMode.exe`.
 - The setup stops Core (the app and the agent), installs the older payload over the newer one and starts the agent
   again. The Gaming Mode agent is installed explicitly by the setup, so the startup sync's "never replace a newer agent
@@ -109,5 +112,5 @@ data. Not wired into a migration yet.
   read `CoreRollback.Read` cheaply.
 - When the first data migration lands: the rollback action asks once more and also restores that migration's data
   backup (a newer Core's migrated data may not be readable by the older one).
-- The setup window in automatic update mode waits for *Finish* on the desktop; on the TV a rollback should finish on
-  its own (an `--update` that closes itself when done).
+- Done in 3.4.3: `--update --unattended` finishes on its own, with no window, writes `core-update-result.json` and starts
+  the agent again (UPDATES.md). The TV's update and both ways of going back use it.

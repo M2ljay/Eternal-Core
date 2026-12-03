@@ -34,6 +34,9 @@ export function routePage(path: unknown): string {
   if (/^\/decky\/store(\/|$)/i.test(text)) return "decky-store";
   if (/^\/nexus-mods(\/|$)/i.test(text)) return "forge";
   if (/^\/downloads(\/|$)/i.test(text)) return "downloads";
+  // 3.4.3 (E1): Search, and a game's own page (its tabs: Activity, Your stuff, Community, Game info), read for Core's palette.
+  if (/^\/search(\/|$)/i.test(text)) return "search";
+  if (/^\/library\/app\/\d+(\/(?!guides|achievements)[^/]*)?\/?$/i.test(text)) return "game";
   return "";
 }
 

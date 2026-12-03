@@ -122,6 +122,9 @@ export const homeScreenCss = `
 .core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:0 -${R.liftPx}px}
 .core-two .core-tile img{object-fit:cover;object-position:center}
 .core-two .core-two-empty{font-size:16px;color:#9AA4AE}
+/* 3.4.3: as the Consoles page's Recents tab, it sits under the tab row like Favorites' grid (Steam's tab content
+   already has the page's padding and height). */
+.core-two.core-two-tab{padding:8px 2px 12px;min-height:0}
 ${nameTileCss(".core-tile", CORE_RING_MARK)}
 @media (prefers-reduced-motion: reduce){.core-tile{transition:none}.core-screen-layer.core-fade-in{animation:none}}
 `;
@@ -333,15 +336,17 @@ subscribeConsoleHeroes(() => { heroRevision++; });
 const consoleHeroRevision = () => heroRevision;
 
 // The Consoles page's screen two: the focused console's recently played games as a portrait row; nothing else.
-export function ConsoleScreenTwo({ getLocale }: { getLocale: () => string }) {
+// 3.4.3: `asTab`: the Consoles page's Recents tab (Home and Consoles share one shape). The tab's name says what it is,
+// so no label; the tab row above it is screen two's top row (coreUi.ts finds it as Home's tabbed page).
+export function ConsoleScreenTwo({ getLocale, asTab = false }: { getLocale: () => string; asTab?: boolean }) {
   React.useSyncExternalStore(subscribeHomePage, focusedConsoleId, focusedConsoleId);
   const cards = useConsoleCards();
   const text = coreHomeCopy(getLocale());
   const card = cards.find(item => item.id === focusedConsoleId()) ?? cards[0];
   const games = (card?.games ?? []).slice(0, 16);
-  return <div className="core-two" data-core-home-two="consoles">
+  return <div className={`core-two${asTab ? " core-two-tab" : ""}`} data-core-home-two={asTab ? undefined : "consoles"} data-core-console-recents={asTab ? "true" : undefined}>
     <style>{homeScreenCss}</style>
-    <p className="core-two-label">{text.recentlyPlayed}</p>
+    {asTab ? null : <p className="core-two-label">{text.recentlyPlayed}</p>}
     {games.length ? <Focusable className="core-two-row" flow-children="row">
       {games.map(game => <GameTile key={game.appid} appid={game.appid} onFocus={() => {}} />)}
       {card ? <Focusable className="core-tile core-plain core-all" focusable={true} noFocusRing={true} aria-label={text.all}

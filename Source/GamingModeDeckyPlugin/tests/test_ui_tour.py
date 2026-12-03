@@ -201,7 +201,7 @@ class ClassifierTests(unittest.TestCase):
         current = [self.page("home"), self.page("media"), self.page("library", picture=thumb(255)), self.page("downloads", failure="route not reached")]
         out = tour.compare_runs(previous, current)
         self.assertEqual([page["status"] for page in out], ["unchanged", "new", "changed", "failed"])
-        self.assertEqual(tour.counts(out), {"unchanged": 1, "changed": 1, "new": 1, "failed": 1})
+        self.assertEqual(tour.counts(out), {"unchanged": 1, "changed": 1, "new": 1, "failed": 1, "skipped": 0})
 
 
 class RunTests(unittest.TestCase):
@@ -235,7 +235,7 @@ class RunTests(unittest.TestCase):
 
     def test_two_runs_compared_and_indexed(self):
         run1, first = self.run_tour(STAMP, [("home", snapshot(), thumb(), None), ("library", snapshot(), thumb(), None)])
-        self.assertEqual(first["counts"], {"unchanged": 0, "changed": 0, "new": 2, "failed": 0})
+        self.assertEqual(first["counts"], {"unchanged": 0, "changed": 0, "new": 2, "failed": 0, "skipped": 0})
         self.assertIsNone(first["previous"])
         run2, second = self.run_tour(STAMP + 60, [("home", snapshot(), thumb(), None), ("library", snapshot(), thumb(255), None),
                                                   ("media", snapshot(), thumb(), None), ("downloads", None, None, "timeout: images pending")])
@@ -269,7 +269,7 @@ class RunTests(unittest.TestCase):
         self.assertIsNone(entries[2]["warning"], "a Failed page carries its failure, not a note")
         summary = tour.finish_run(self.diag, run, "3.3.16", entries, now=STAMP)
         self.assertEqual([p["status"] for p in summary["pages"]], ["new", "new", "failed"])
-        self.assertEqual(summary["counts"], {"unchanged": 0, "changed": 0, "new": 2, "failed": 1})
+        self.assertEqual(summary["counts"], {"unchanged": 0, "changed": 0, "new": 2, "failed": 1, "skipped": 0})
         self.assertEqual(summary["warnings"], 1)
         self.assertEqual(summary["pages"][0]["warning"], note)
         index = tour.read_json(os.path.join(self.diag, run, "index.json"))
@@ -282,6 +282,25 @@ class RunTests(unittest.TestCase):
         entry["thumb"] = thumb()
         again = tour.finish_run(self.diag, run2, "3.3.16", [entry], now=STAMP + 60)
         self.assertEqual(again["pages"][0]["status"], "unchanged")
+
+    def test_a_skipped_page_has_no_files_and_its_own_status(self):
+        # 3.4.3 (3.4.2 TV: Quick Access tabs not on Core's rail were saved as the Jarvis page): such a tab is Skipped.
+        run = tour.start_run(self.diag, "3.4.3", STAMP)
+        skipped = tour.save_page(self.diag, run, 1, "qam-friends", "Friends", "/library/home", json.dumps(snapshot()), None, None, "not on the rail")
+        self.assertEqual(skipped["skipped"], "not on the rail")
+        self.assertIsNone(skipped["json"])
+        self.assertFalse(os.path.exists(os.path.join(self.diag, run, "01-qam-friends.json")))
+        kept = tour.save_page(self.diag, run, 2, "qam-core", "Core", "/library/home", json.dumps(snapshot()))
+        kept["thumb"] = thumb()
+        summary = tour.finish_run(self.diag, run, "3.4.3", [skipped, kept], now=STAMP)
+        self.assertEqual([p["status"] for p in summary["pages"]], ["skipped", "new"])
+        self.assertEqual(summary["counts"], {"unchanged": 0, "changed": 0, "new": 1, "failed": 0, "skipped": 1})
+        self.assertEqual(summary["pages"][0]["skipped"], "not on the rail")
+        # Next run, captured: new (there was nothing to compare with).
+        run2 = tour.start_run(self.diag, "3.4.3", STAMP + 60)
+        entry = tour.save_page(self.diag, run2, 1, "qam-friends", "Friends", "/", json.dumps(snapshot()))
+        entry["thumb"] = thumb()
+        self.assertEqual(tour.finish_run(self.diag, run2, "3.4.3", [entry], now=STAMP + 60)["pages"][0]["status"], "new")
 
     def test_finishing_prunes_to_three_and_cancelled_runs_still_index(self):
         for i in range(4):
@@ -446,6 +465,16 @@ class BackendTests(unittest.TestCase):
         summary = asyncio.run(self.plugin.ui_tour_finish(start["run"], False))
         self.assertEqual(summary["pages"][0]["status"], "new")
         self.assertEqual(summary["warnings"], 1)
+
+    def test_a_skipped_page_takes_no_screenshot(self):
+        self.agent(new=True)
+        start = asyncio.run(self.plugin.ui_tour_start())
+        page = asyncio.run(self.plugin.ui_tour_page(start["run"], 1, "qam-help", "Help", "/library/home", "", None, None, "not on the rail"))
+        self.assertEqual(page["skipped"], "not on the rail")
+        self.assertIsNone(page["png"])
+        self.assertEqual(self.calls, [], "nothing on screen is that page")
+        summary = asyncio.run(self.plugin.ui_tour_finish(start["run"], False))
+        self.assertEqual(summary["counts"]["skipped"], 1)
 
     def test_no_agent_keeps_the_page_and_says_why(self):
         self.plugin._native_session_post = lambda *a, **kw: {}

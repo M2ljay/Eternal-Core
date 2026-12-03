@@ -113,8 +113,11 @@ test("2. no Quick block; Power (Sleep, Restart, Shut down, Steam updates) is a s
   const at = text => { const index = center.indexOf(text); assert.ok(index > 0, text); return index; };
   const order = [at('group("group/display"'), at('group("group/power", text.power, <TbPower />'), at('group("group/controller"')];
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
-  const power = center.slice(order[1], order[2]);
-  for (const piece of ['powerAction("SuspendPC")', 'powerAction("RestartPC")', 'powerAction("ShutdownPC")', "{steamUpdates}"]) assert.ok(power.includes(piece), piece);
+  // 3.4.3: the Power body (bodies.power) is PowerActions and the Steam update card; the Quick panel shows PowerActions too.
+  const body = center.slice(center.indexOf("power: <>"), center.indexOf("controller: <>"));
+  for (const piece of ["<PowerActions", "{steamUpdates}"]) assert.ok(body.includes(piece), piece);
+  const actions = center.slice(center.indexOf("function PowerActions"), center.indexOf("function QuickPanel"));
+  for (const piece of ['powerAction("SuspendPC")', 'powerAction("RestartPC")', 'powerAction("ShutdownPC")']) assert.ok(actions.includes(piece), piece);
   // The Quick rows' controls are the same elements the sections show.
   const qs = source("quickSettings/index.tsx");
   assert.match(qs, /\{outputControl\}/); assert.match(qs, /\{resolutionControl\}/); assert.match(qs, /\{hdrControl\}/);

@@ -116,7 +116,8 @@ test("12 languages, every place named, and the setting is in Quick Access > Core
     assert.ok(!/playhub/i.test(JSON.stringify(text)), language);
   }
   const center = readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8");
-  const look = center.slice(center.indexOf('group("group/look"'), center.indexOf('group("group/system"'));
+  // 3.4.3: Look's body (bodies.look), shown by the Core Dashboard's Settings > Look.
+  const look = center.slice(center.indexOf("look: <>"), center.indexOf("system: <>"));
   assert.match(look, /<ToastPositionRow locale=\{locale\} \/>/);
   const index = readFileSync(new URL("../src/index.tsx", import.meta.url), "utf8");
   assert.match(index, /installOptionalHook\("Toast position", \(\) => installToastPosition\(/);

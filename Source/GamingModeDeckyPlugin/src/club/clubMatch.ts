@@ -7,7 +7,8 @@
 
 export type LibraryEntry = { appId: number; name: string; shortcut: boolean; platforms: string[] };
 export type PickRef = { title: string; platform?: string };
-export type Match = { appId: number; name: string; score: number };
+// 3.4.3: `shortcut` (a ROM from The Collector) decides how the pick installs (clubLibrary.ts installApp).
+export type Match = { appId: number; name: string; score: number; shortcut?: boolean };
 
 const ROMAN: Record<string, string> = { ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8", ix: "9", x: "10", xi: "11", xii: "12" };
 // ROM-set and region tags in brackets: dropped whole.
@@ -95,7 +96,7 @@ export function matchPick(pick: PickRef, library: LibraryEntry[]): Match | null 
       weight = 1;
     }
     const score = weight + similarity;
-    if (!best || score > best.score) best = { appId: entry.appId, name: entry.name, score };
+    if (!best || score > best.score) best = { appId: entry.appId, name: entry.name, score, shortcut: entry.shortcut };
   }
   return best;
 }

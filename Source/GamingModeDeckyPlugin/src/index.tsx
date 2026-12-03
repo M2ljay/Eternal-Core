@@ -40,7 +40,10 @@ import { installDeckyIpcRecovery, type IpcFailure } from "./deckyIpcRecovery";
 import { installControlledQamFocus } from "./controlledQamIntegration";
 import { createSteamConfiguratorReturn, type SteamConfiguratorReturn } from "./steamConfiguratorReturn";
 import { installLivePerformance } from "./quickSettings/livePerformanceRuntime";
-import { installPlayhubUpdateNotice, updateNoticeBody, type UpdateNotice } from "./playhubUpdateNotice";
+import { installUpdateNotice, itemList, parseCoreUpdate, type WaitingItem } from "./coreUpdates";
+import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
+import { parseForkRows } from "./forkUpdates";
+import { openDashboardAt, registerDashboardOpener, registerDashboardPanes, settingsUpdateSentence, type DashboardSection } from "./dashboardSections";
 import { installCoreHeartbeat, ensureCoreRepairTile, heartbeatToast, type CoreRepairShortcut } from "./coreHealth";
 import { installAutoCompleted, isComplete, progressFrom, recentGames, settingsFrom, type CompletedOutcome, type CompletedSettings } from "./autoCompleted";
 import { findModule, findExport, findClassModule, steamClientKind } from "./steamModules";
@@ -476,7 +479,9 @@ async function post(path: string): Promise<AgentResult> {
 // Il plugin Decky disegna la Dashboard e possiede navigazione e input. Non
 // vengono create finestre native o mirror DWM: se Steam non puo' mostrare la
 // route, la richiesta termina senza sovrapporre superfici al gioco.
-async function openDashboard(reason = "richiesta") {
+// 3.4.3: `section` is where the Core Dashboard opens (dashboardSections.ts): "All settings", "Health", the update notice.
+async function openDashboard(reason = "richiesta", section?: DashboardSection) {
+  void section; // Already requested by openDashboardAt; the Dashboard reads it when it mounts.
   logToAgent("apertura richiesta");
   const environmentRequest = readEnvironment();
   const dashboardWindowsReady = preloadDashboardWindows();
@@ -952,7 +957,8 @@ function startOpenRequestWatcher(configuratorReturn: SteamConfiguratorReturn): (
 // Pannello del Quick Access Menu
 // ---------------------------------------------------------------------------
 
-function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
+// 3.4.3: `view` "page" is one Settings category in the Core Dashboard (dashboardSections.ts); Quick Access is "qam".
+function Content({ origin = "decky", view = "qam", category = "sound" }: { origin?: "qam" | "decky"; view?: "qam" | "page"; category?: string }) {
   const [locale, setLocale] = useState(currentLocale);
   const local = strings[locale] ?? strings.en;
   const optional = optionalAgentCopy(locale);
@@ -1025,7 +1031,7 @@ function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
 
   const gameAppId = steamAppId((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID);
   return (
-    <><ControlCenter locale={locale} origin={origin} homeTitle={local.controlCentre} gameAppId={gameAppId} gamingMode={status?.currentMode === "Gaming"}
+    <><ControlCenter locale={locale} origin={origin} view={view} category={category} homeTitle={local.controlCentre} gameAppId={gameAppId} gamingMode={status?.currentMode === "Gaming"}
       frameTiming={origin === "qam" && status && gameAppId !== 0 ? <GameFrameTiming key={gameAppId} appId={gameAppId} locale={locale} /> : null}
       // 3.3.12 (second pass, the QAMCore board): Voice and Home Assistant are sections of their own, Steam updates sit
       // under Quick > Power; Core UI's switch is in Look only (it was also here).
@@ -1037,7 +1043,8 @@ function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
       {status && <SwipeTypingSection locale={locale} />}
       {status && <UpdateNightCard locale={locale} />}
       {status && <ControlsSection locale={locale} />}
-      {status && <HealthSection locale={locale} />}
+      {/* 3.4.3: Health has its own section in the Core Dashboard. */}
+      {status && view !== "page" && <HealthSection locale={locale} />}
       {!status && <PanelSection><PanelSectionRow>
         <div role="status" style={{ margin: "8px 0 16px", padding: "16px", borderRadius: 10,
           background: CORE.gunmetal, border: `1px solid ${CORE.gunmetalRaised}`, borderLeft: `3px solid ${CORE.warning}` }}>
@@ -1045,7 +1052,7 @@ function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
           <div style={{ fontSize: 13, lineHeight: 1.5, opacity: .8 }}>{optional.AgentRequired}</div>
         </div>
       </PanelSectionRow></PanelSection>}
-      <PanelSection>
+      {view !== "page" && <PanelSection>
         <PanelSectionRow>
           <ButtonItem
             disabled={!dashboardEnabled || !status}
@@ -1092,7 +1099,7 @@ function Content({ origin = "decky" }: { origin?: "qam" | "decky" }) {
             <div className="ph-dashboard-shortcut-copy">{local.dashboardSteamInput}</div>
           </div>
         </PanelSectionRow>
-      </PanelSection>
+      </PanelSection>}
 
       <PanelSection title={local.mode}>
         <PanelSectionRow>
@@ -1294,24 +1301,74 @@ export default definePlugin(() => {
   const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
   // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
   const stopAvatarRing = installOptionalHook("Avatar ring", () => installAvatarRing(window, () => steamUiDocuments(window, (DFL as any).Router), () => !!jarvisLive?.snapshot()?.listening || jarvisLive?.snapshot()?.working === true));
-  const stopUpdateNotice = installOptionalHook("Update notice", () => installPlayhubUpdateNotice({
-    main: () => {
+  // 3.4.3 (docs/eternal/UPDATES.md, coreUpdates.ts): one notice for everything waiting (Core and the owner's plugins),
+  // checked while Core runs (start, every few hours, wake, back from a game), never during a game. Pressing it opens the
+  // Core Dashboard at Updates. Nothing in it sends anyone to the desktop.
+  const stopUpdateNotice = installOptionalHook("Update notice", () => installUpdateNotice({
+    core: () => controlCall<[], unknown>("core_update_state"),
+    forks: () => controlCall<[boolean], unknown>("core_plugin_updates", false),
+    parseForks: parseForkRows,
+    inGame: () => {
       const steam = (window as any).SteamUIStore;
-      if (steam?.IsAnyAppRunning?.() !== false) return undefined;
+      return Number(steam?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0) > 0 || steam?.IsAnyAppRunning?.() === true;
+    },
+    ready: () => {
+      const steam = (window as any).SteamUIStore;
       const store = steam?.WindowStore ?? (DFL as any).Router?.WindowStore;
       const main = store?.GamepadUIMainWindowInstance;
       const browser = main?.BrowserWindow ?? main?.m_BrowserWindow;
-      try { return main?.IsMainGamepadUIWindow?.() === true && main?.IsGamepadUIOverlayWindow?.() !== true
-        && browser?.closed !== true && browser?.document?.hidden === false ? main : undefined; }
-      catch { return undefined; }
+      try { return main?.IsMainGamepadUIWindow?.() === true && main?.IsGamepadUIOverlayWindow?.() !== true && browser?.closed !== true; }
+      catch { return false; }
     },
-    check: () => controlCall<[], UpdateNotice>("get_playhub_update_notice"),
-    read: () => window.localStorage.getItem("playhub.update-notice.version"),
-    write: version => window.localStorage.setItem("playhub.update-notice.version", version),
-    notify: version => { toaster.toast({ title: "Core", body: updateNoticeBody(currentLocale, version) }); },
+    read: () => window.localStorage.getItem("core.update-notice.seen"),
+    write: value => window.localStorage.setItem("core.update-notice.seen", value),
+    notify: (items: WaitingItem[]) => {
+      toaster.toast({ title: "Core", body: fillCopy(coreUpdatesCopy(currentLocale).notice, { list: itemList(items) }),
+        onClick: () => { openDashboardAt("updates"); } } as any);
+    },
+    now: () => Date.now(),
+    random: () => Math.random(),
     schedule: (callback, delay) => window.setTimeout(callback, delay),
     cancel: timer => window.clearTimeout(timer as number),
+    onWake: listener => {
+      try {
+        const registration = (window as any).SteamClient?.System?.RegisterForOnResumeFromSuspend?.(listener);
+        return () => { try { registration?.unregister?.(); } catch { /* Gone. */ } };
+      } catch { return undefined; }
+    },
+    log: line => console.info(line),
   }));
+  // 3.4.3: after Core updated (or went back) from the TV, Big Picture returns to Home and says how it went, once.
+  const stopUpdateReturn = installOptionalHook("Update return", () => {
+    let alive = true;
+    const timer = window.setTimeout(() => {
+      void controlCall<[], unknown>("core_update_state").then(answer => {
+        const view = parseCoreUpdate(answer);
+        const result = view?.result;
+        if (!alive || !result) return;
+        const key = `${result.version}|${result.ok}|${result.rollback}|${result.error ?? ""}|${(answer as any)?.result?.at ?? ""}`;
+        try { if (window.localStorage.getItem("core.update-return") === key) return; window.localStorage.setItem("core.update-return", key); } catch { /* Shown once this session. */ }
+        const text = coreUpdatesCopy(currentLocale);
+        const body = result.ok ? fillCopy(result.rollback ? text.rolledBack : text.updated, { version: result.version })
+          : fillCopy((text as any)[`error_${String(result.error ?? "unexpected").replace(/-([a-z])/g, (_: string, c: string) => c.toUpperCase())}`] ?? text.error_unexpected, { version: result.version });
+        try { if (Number((window as any).SteamUIStore?.MainRunningAppID ?? 0) === 0) Navigation?.Navigate?.("/library/home"); } catch { /* Stay. */ }
+        // A plain update is announced by the UI Tour prompt ("Core updated to 3.4.3. Run the UI Tour?", coreUpdatePrompt.ts).
+        if (result.ok && !result.rollback) return;
+        toaster.toast({ title: "Core", body, ...(result.ok ? {} : { onClick: () => { openDashboardAt("updates"); } }) } as any);
+      }).catch(() => {});
+    }, 6000);
+    return () => { alive = false; window.clearTimeout(timer); };
+  });
+  // 3.4.3: the Core Dashboard is the one system hub (dashboardSections.ts): Quick Access's "All settings" and "Health"
+  // and the update notice open it at their section; the Settings and Health pages reuse Quick Access's own parts.
+  const stopDashboardHub = installOptionalHook("Dashboard hub", () => {
+    const stopOpener = registerDashboardOpener(section => { void openDashboard("hub", section); });
+    const stopPanes = registerDashboardPanes({
+      settings: ({ category }) => <Content origin="decky" view="page" category={category} />,
+      health: ({ locale }) => <HealthSection locale={locale} />,
+    });
+    return () => { stopOpener(); stopPanes(); };
+  });
   // Mark III: prove to the agent that Decky's UI loaded, and keep a Core Repair tile in the library.
   // Batch 1: the beat's answer may carry a bedtime reminder, shown once with Steam's toaster (it appears over games).
   const seenToasts = new Set<string>();
@@ -1352,7 +1409,8 @@ export default definePlugin(() => {
   // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
   const stopUpdateLine = installOptionalHook("Settings update line", () => {
     const read = () => { try { void Promise.resolve(controlCall<[], SteamUpdateState>("core_steam_update")).then((state: SteamUpdateState | undefined) => {
-      setCoreUpdateLine(state ? `${steamUpdateCopy(currentLocale).title}: ${steamUpdateLine(state, currentLocale)} · Quick Access › Core` : "");
+      // 3.4.3 (E5): one proper sentence (was "Steam updates: Steam is up to date · Quick Access › Core").
+      setCoreUpdateLine(state ? settingsUpdateSentence(currentLocale, steamUpdateLine(state, currentLocale)) : "");
     }).catch(() => undefined); } catch { /* No backend yet: the next minute's read. */ } };
     let timer: number | undefined;
     const loop = () => { read(); timer = window.setTimeout(loop, 60000); };
@@ -1610,7 +1668,7 @@ export default definePlugin(() => {
     onDismount() {
       const cleanups = [
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopClassSelectors, stopUiTourRecovery,
-        stopUpdateNotice,
+        stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
         uninstallCircles, disposeDisplayConfirmation, uninstallOnboarding,

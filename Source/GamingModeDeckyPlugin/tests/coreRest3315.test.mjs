@@ -82,7 +82,12 @@ test("S2: the beta picker section after the update check goes; Core's update lin
   const buttonRow = el("div"); buttonRow.closest = () => beta; beta.nextElementSibling = other;
   assert.equal(guard.betaSectionAfter(buttonRow), undefined, "a section with a button is not a picker");
   assert.match(source("coreSteamSettingsGuard.ts"), /if \(target\.getAttribute\(CORE_STEAM_UPDATER_ATTRIBUTE\) !== "check"\) continue;\s*const beta = betaSectionAfter\(target\);/);
-  assert.match(source("index.tsx"), /setCoreUpdateLine\(state \? `\$\{steamUpdateCopy\(currentLocale\)\.title\}: \$\{steamUpdateLine\(state, currentLocale\)\} · Quick Access › Core` : ""\)/);
+  // 3.4.3 (E5): one proper sentence: where Steam stands, then where Core keeps its updates.
+  assert.match(source("index.tsx"), /setCoreUpdateLine\(state \? settingsUpdateSentence\(currentLocale, steamUpdateLine\(state, currentLocale\)\) : ""\)/);
+  const hub = load("dashboardSections.ts");
+  assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Core Dashboard › Settings › Power.");
+  assert.equal(hub.settingsUpdateSentence("en", ""), "");
+  for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Quick Access|·/);
   assert.match(part(sheet({ mainmenu: { Menu: "_MM" } }).css, "settings-route"), /\.core-settings-update-line\{display:block !important;color:#C9D1D9/);
 });
 

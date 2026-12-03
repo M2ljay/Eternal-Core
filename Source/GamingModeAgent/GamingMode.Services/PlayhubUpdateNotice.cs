@@ -25,6 +25,11 @@ internal sealed class PlayhubUpdateNotice
             return pending;
         }
     }
+    // 3.4.3 (the TV's update screen, "Check again"): the next Read asks GitHub again. The caller limits how often.
+    internal void Invalidate()
+    {
+        lock (gate) { if (pending is null || pending.IsCompleted) pending = null; }
+    }
     // Core Health: the last finished check, without waiting. Starts a check only when Read would
     // (none yet, or the last one is over 30 minutes old), so opening Quick Access costs no request.
     internal (bool Known, PlayhubUpdateService.UpdateInfo? Info) Peek()

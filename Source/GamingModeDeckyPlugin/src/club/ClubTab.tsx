@@ -1,11 +1,11 @@
 import { SP_REACT as React, DFL } from "../decky";
 import { CORE, coreAlpha } from "../corePalette";
 import { CoreStars } from "../CoreStars";
-import { clubCopy, daysLeftText, fill, type ClubCopy } from "./clubLocale";
+import { clubCopy, clubCopy343, daysLeftText, fill, type ClubCopy, type ClubCopy343 } from "./clubLocale";
 import { formatClubDate, nominationTitle, timeLeft } from "./clubTime";
 import { matchPick, type LibraryEntry, type Match } from "./clubMatch";
-import { openGamePage, playApp, readLibrary, steamArtFor } from "./clubLibrary";
-import { clubState, loadClub, subscribeClub, type ClubMember, type ClubNomination, type ClubPick, type ClubRow, type ClubScheduleItem } from "./clubStore";
+import { installApp, installState, openClubPage, openGamePage, playApp, readLibrary, steamArtFor } from "./clubLibrary";
+import { clubState, loadClub, saveClubSettings, subscribeClub, type ClubMember, type ClubNomination, type ClubPick, type ClubRow, type ClubScheduleItem } from "./clubStore";
 import { CLUB_COMPLETION_COMMAND, assembleBridge, assembleEventFor, openClubCompletion, subscribeAssemble } from "./clubAssemble";
 
 // Eternal Core: the Club tab on Core's Home: Play Retro Games Club's current picks (matched to the Steam library, A plays),
@@ -13,7 +13,18 @@ import { CLUB_COMPLETION_COMMAND, assembleBridge, assembleEventFor, openClubComp
 // Library (Y), the user's standing with the top three, what is coming up, and nominations.
 // Core palette: black with the Starfield, square gunmetal cards, focus lifts with the crimson bar, steel text.
 
-const { Focusable, DialogButton, Navigation } = DFL as any;
+const { Focusable, DialogButton, Navigation, TextField } = DFL as any;
+
+// 3.4.3 (Play only when it can play): A on a pick plays it only when it is installed; Install when it is in the library
+// but not installed (a Steam game: Steam's install dialog; a ROM: its game page, The Collector's Download); Open (the
+// pick's page on the club's site) when it is not in the library. Never a launch of something that cannot start.
+export type PickAction = "play" | "install" | "open";
+export function pickAction(match: { appId: number; shortcut?: boolean } | null, state: (appId: number, shortcut?: boolean) => "installed" | "not-installed"): PickAction {
+  if (!match) return "open";
+  let installed = false;
+  try { installed = state(match.appId, match.shortcut) === "installed"; } catch { installed = false; }
+  return installed ? "play" : "install";
+}
 
 // 3.3.8 (the user's call, TV pass): a pick not in the library shows the club's own box art (the home page's
 // /img/<id>.png, read by the parser). Steam's artwork still wins for a matched game; the platform badge is the fallback
@@ -81,6 +92,10 @@ const css = `
 .ph-club-noms div{display:flex;justify-content:space-between;gap:12px}
 .ph-club-noms span{color:${CORE.steel}}
 .ph-club-noms b{color:${CORE.hint};font-weight:400;white-space:nowrap}
+.ph-club-box-name{height:auto;min-height:${CLUB_LAYOUT.boxVh}vh}
+.ph-club-name{display:flex;flex-direction:column;gap:8px}
+.ph-club-name .DialogButton{border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
+.ph-club-name .DialogButton.gpfocus{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 .ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:13.6px;text-align:left;outline:none}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;
@@ -101,7 +116,7 @@ function hoursText(hours: number | null | undefined): string {
   return typeof hours === "number" && hours > 0 ? `${Math.round(hours * 10) / 10} h` : "";
 }
 
-function PickCard({ pick, match, copy, locale, now, first, onFocus, onLog, onOpen }: { pick: ClubPick; match: Match | null; copy: ClubCopy; locale: string; now: number;
+function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog, onOpen }: { pick: ClubPick; match: Match | null; copy: ClubCopy; more: ClubCopy343; locale: string; now: number;
   first: boolean; onFocus: () => void; onLog: () => void; onOpen: () => void }) {
   const art = match ? steamArtFor(match.appId) : "";
   const candidate = art || (CLUB_SITE_ART_ALLOWED ? clubArtUrl(pick) : "");
@@ -111,11 +126,18 @@ function PickCard({ pick, match, copy, locale, now, first, onFocus, onLog, onOpe
   const platform = pick.platform ? (pick.romhack ? `${pick.platform} romhack` : pick.platform) : "";
   const meta = [platform, hoursText(pick.hours)].filter(Boolean).join(" · ");
   const beaten = typeof pick.beaten === "number" ? fill(copy.beatenCount, { n: pick.beaten }) : "";
-  const play = () => { if (match) playApp(match.appId); };
-  return <Focusable className="ph-club-card ph-club-lift" focusable={true} role="button" autoFocus={first}
-    aria-label={`${pick.label}: ${pick.title}. ${left.text}. ${match ? copy.inLibrary : copy.notInLibrary}`}
+  const action = pickAction(match, installState);
+  const navigate = (path: string) => Navigation?.Navigate?.(path);
+  const act = () => {
+    if (action === "play" && match) { if (installState(match.appId, match.shortcut) === "installed") playApp(match.appId); else installApp(match.appId, navigate, match.shortcut); }
+    else if (action === "install" && match) installApp(match.appId, navigate, match.shortcut);
+    else openClubPage(pick.url, url => Navigation?.NavigateToExternalWeb?.(url));
+  };
+  const chip = !match ? copy.notInLibrary : action === "play" ? `✓ ${copy.inLibrary}` : more.notInstalled;
+  return <Focusable className="ph-club-card ph-club-lift" focusable={true} role="button" autoFocus={first} data-club-action={action}
+    aria-label={`${pick.label}: ${pick.title}. ${left.text}. ${chip}`}
     onGamepadFocus={onFocus} onFocus={onFocus}
-    onActivate={match ? play : undefined} onClick={match ? play : undefined} onOKActionDescription={match ? copy.play : undefined}
+    onActivate={act} onClick={act} onOKActionDescription={action === "play" ? copy.play : action === "install" ? more.install : more.open}
     onSecondaryButton={(event: any) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }} onSecondaryActionDescription={copy.logButton}
     onOptionsButton={match ? (event: any) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined}
     onOptionsActionDescription={match ? copy.openInLibrary : undefined}>
@@ -129,15 +151,39 @@ function PickCard({ pick, match, copy, locale, now, first, onFocus, onLog, onOpe
       <div className="ph-club-title">{pick.title}</div>
       {meta && <div className="ph-club-meta">{meta}</div>}
       <div className={`ph-club-left${left.soon ? " soon" : ""}`}>{[left.text, beaten].filter(Boolean).join(" · ")}</div>
-      <span className={`ph-club-chip${match ? " owned" : ""}`}>{match ? `✓ ${copy.inLibrary}` : copy.notInLibrary}</span>
+      <span className={`ph-club-chip${action === "play" ? " owned" : ""}`}>{chip}</span>
     </div>
   </Focusable>;
 }
 
-function Standing({ member, name, top, copy }: { member: ClubMember | null; name: string; top: ClubRow[]; copy: ClubCopy }) {
+// 3.4.3: with no club name yet, the Standing card asks for it: A on the field opens Steam's on-screen keyboard.
+function NameEntry({ copy, more }: { copy: ClubCopy; more: ClubCopy343 }) {
+  const state = React.useSyncExternalStore(subscribeClub, clubState, clubState);
+  const [value, setValue] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [note, setNote] = React.useState("");
+  const save = async () => {
+    const name = value.trim().slice(0, 64);
+    if (!name || busy) return;
+    setBusy(true);
+    try { await saveClubSettings({ enabled: state.settings?.enabled !== false, display_name: name }); setNote(more.nameSaved); }
+    catch { setNote(copy.saveFailed); }
+    finally { setBusy(false); }
+  };
+  return <Focusable className="ph-club-name" flow-children="column" data-club-name-entry="true">
+    <p className="ph-club-note">{more.nameHere}</p>
+    <TextField label={more.enterName} value={value} disabled={busy}
+      onChange={(event: any) => setValue(String(event?.target?.value ?? "").slice(0, 64))}
+      onKeyDown={(event: any) => { if (event?.key === "Enter") void save(); }} />
+    <DialogButton disabled={busy || !value.trim()} onClick={() => void save()}>{copy.nameSave}</DialogButton>
+    {note ? <p className="ph-club-line" role="status">{note}</p> : null}
+  </Focusable>;
+}
+
+function Standing({ member, name, top, copy, more }: { member: ClubMember | null; name: string; top: ClubRow[]; copy: ClubCopy; more: ClubCopy343 }) {
   const leaders = top.slice(0, 3).map(row => `${row.name} ${row.beaten}`).join(" · ");
   return <>
-    {!name ? <p className="ph-club-note">{copy.setName}</p>
+    {!name ? <NameEntry copy={copy} more={more} />
       : !member ? <p className="ph-club-note">{fill(copy.notFound, { name })}</p>
         : <>
           <div className="ph-club-big">{[member.rank ? `#${member.rank}` : "", member.beaten !== null ? fill(copy.beatenCount, { n: member.beaten }) : ""].filter(Boolean).join(" · ") || "—"}</div>
@@ -186,6 +232,7 @@ function useLog(copy: ClubCopy, now: number) {
 export function ClubTab({ locale, getLocale }: { locale?: string; getLocale?: () => string }) {
   const resolved = locale ?? getLocale?.() ?? browserLocale();
   const copy = clubCopy(resolved);
+  const more = clubCopy343(resolved);
   const state = useClub();
   const [now, setNow] = React.useState(() => Date.now());
   const [library, setLibrary] = React.useState<LibraryEntry[]>(() => readLibrary());
@@ -212,15 +259,18 @@ export function ClubTab({ locale, getLocale }: { locale?: string; getLocale?: ()
     <CoreStars />
     {!snapshot ? <Focusable className="ph-club-empty" focusable={true} role="status">{state.loading && !feed ? copy.loading : copy.unreachable}</Focusable> : <>
       <Focusable className="ph-club-picks" flow-children="row">
-        {picks.map((item, index) => <PickCard key={`${item.kind}-${item.slug}`} pick={item} match={matches.get(item) ?? null} copy={copy} locale={resolved} now={now}
+        {picks.map((item, index) => <PickCard key={`${item.kind}-${item.slug}`} pick={item} match={matches.get(item) ?? null} copy={copy} more={more} locale={resolved} now={now}
           first={index === 0} onFocus={() => setFocused(index)} onLog={() => void log(item)} onOpen={() => open(matches.get(item) ?? null)} />)}
       </Focusable>
       {status && <div className={`ph-club-status${status.error ? " error" : ""}`} role="status">{status.text}</div>}
       <Focusable className="ph-club-boxes" flow-children="row">
-        <Focusable className="ph-club-box ph-club-lift" focusable={true} role="group" aria-label={copy.standing} onActivate={() => {}}>
+        {name ? <Focusable className="ph-club-box ph-club-lift" focusable={true} role="group" aria-label={copy.standing} onActivate={() => {}}>
           <h3>{copy.standing}</h3>
-          <Standing member={snapshot.member} name={name} top={snapshot.top} copy={copy} />
-        </Focusable>
+          <Standing member={snapshot.member} name={name} top={snapshot.top} copy={copy} more={more} />
+        </Focusable> : <Focusable className="ph-club-box ph-club-box-name" flow-children="column" role="group" aria-label={copy.standing}>
+          <h3>{copy.standing}</h3>
+          <Standing member={snapshot.member} name={name} top={snapshot.top} copy={copy} more={more} />
+        </Focusable>}
         <Focusable className="ph-club-box ph-club-lift" focusable={true} role="group" aria-label={copy.comingUp} onActivate={() => {}}>
           <h3>{copy.comingUp}</h3>
           <ComingUp items={snapshot.schedule} locale={resolved} />

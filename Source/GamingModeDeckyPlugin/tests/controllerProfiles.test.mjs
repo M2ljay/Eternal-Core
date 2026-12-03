@@ -91,7 +91,7 @@ test("production panel does not expose the synthetic profile editor", () => {
   const visit = node => { if (ts.isJsxAttribute(node) && node.name.getText(ast) === "controller") controller = node; ts.forEachChild(node, visit); };
   visit(ast); assert.ok(controller?.initializer, "the production controller surface must exist");
   assert.doesNotMatch(controller.initializer.getText(ast), /localStorage|ControllerProfileEditor|previewControllerProfile/);
-  assert.match(source, /localStorage\.getItem\("playhub\.update-notice\.version"\)/);
+  assert.match(source, /localStorage\.getItem\("core\.update-notice\.seen"\)/);
   assert.match(source, /controller=\{<PanelSection>/);
   assert.doesNotMatch(source, /<ControllerSettings\b/);
 });

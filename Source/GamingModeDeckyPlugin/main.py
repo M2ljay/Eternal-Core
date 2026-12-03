@@ -890,6 +890,10 @@ class Plugin(QuickSettingsPlugin):
     async def core_repair_shortcut(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/core/repair/shortcut")
 
+    # 3.4.3 (the Core Dashboard's System page): Core Repair's "Restart plugins", from Big Picture.
+    async def core_repair_restart_plugins(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/repair/run?action=restart-plugins", timeout=8)
+
     # Mark III: update night (src/UpdateNightCard.tsx, agent UpdateNight.cs).
     async def core_update_night(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/windows/update-night")
@@ -933,6 +937,24 @@ class Plugin(QuickSettingsPlugin):
     async def core_plugin_updates(self, refresh=False):
         path = "/plugins/forks" + ("?refresh=1" if refresh is True else "")
         return await asyncio.to_thread(self._agent_local, "GET", path, timeout=45 if refresh is True else 6, maximum=65536)
+
+    # 3.4.3 (docs/eternal/UPDATES.md; src/coreUpdates.ts, agent MarkIIIHost.CoreUpdate.cs): Core updates itself from the
+    # TV. state: what is waiting and where an install stands; check: the release read again (force: Check again);
+    # install: the agent downloads, checks and runs the setup unattended; rollback: the previous Core (confirm 0, then 1).
+    async def core_update_state(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/update/state", timeout=4, maximum=65536)
+
+    async def core_update_check(self, force=False):
+        path = "/core/update/check" + ("?force=1" if force is True else "")
+        return await asyncio.to_thread(self._agent_local, "POST", path, timeout=40, maximum=65536)
+
+    async def core_update_install(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/update/install", timeout=40, maximum=4096)
+
+    async def core_update_rollback(self, confirm=0):
+        if isinstance(confirm, bool) or not isinstance(confirm, int) or confirm not in (0, 1):
+            return {}
+        return await asyncio.to_thread(self._agent_local, "POST", "/core/update/rollback?confirm=" + str(confirm), timeout=20, maximum=4096)
 
     # Downloads and checks one fork's release ZIP (its .sha256, single top folder and plugin.json); answers the file's
     # path and SHA-256 for Decky's install route.
@@ -1036,6 +1058,13 @@ class Plugin(QuickSettingsPlugin):
         if not text:
             return {"ok": False, "error": "empty"}
         return await asyncio.to_thread(self._agent_local_json, "/jarvis/chat", {"text": text, "speak": speak is True}, timeout=40, maximum=65536)
+
+    # 3.4.3: Jarvis set up from the TV: the Home Assistant token or the Anthropic key, typed with Steam's on-screen keyboard.
+    # Never logged, never answered back (the agent seals it, MarkIIIHost.Jarvis.cs /jarvis/secret).
+    async def core_jarvis_secret(self, name, value):
+        if name not in ("haToken", "anthropicKey") or not isinstance(value, str) or not value.strip() or len(value) > 4096:
+            return {"ok": False, "error": "bad-request"}
+        return await asyncio.to_thread(self._agent_local_json, "/jarvis/secret", {"name": name, "value": value.strip()}, timeout=8, maximum=1024)
 
     async def core_jarvis_clear(self):
         return await asyncio.to_thread(self._agent_local, "POST", "/jarvis/clear", timeout=4)
@@ -2276,7 +2305,7 @@ class Plugin(QuickSettingsPlugin):
         reason = shot.get("reason") if isinstance(shot, dict) else None
         return None, None, "screenshot: " + str(reason or "no agent")
 
-    def _ui_tour_page_sync(self, run, index, key, title, route, snapshot, failure, warning=None):
+    def _ui_tour_page_sync(self, run, index, key, title, route, snapshot, failure, warning=None, skipped=None):
         tour = self._ui_tour_module()
         state = (getattr(self, "_ui_tour_runs", None) or {}).get(run)
         diagnostics = self._ui_tour_diagnostics()
@@ -2284,21 +2313,23 @@ class Plugin(QuickSettingsPlugin):
             return {"ok": False, "error": "no_run"}
         if len(state["pages"]) >= tour.PAGES_MAX:
             return {"ok": False, "error": "too_many_pages"}
-        entry = tour.save_page(diagnostics, run, index, key, title, route, snapshot, failure, warning)
+        entry = tour.save_page(diagnostics, run, index, key, title, route, snapshot, failure, warning, skipped)
         if not entry.get("ok"):
             return entry
-        png, thumb, problem = self._ui_tour_screenshot(diagnostics, run, tour.page_stem(index, key))
+        # 3.4.3: a skipped page (not on Core's rail) gets no screenshot: what is on screen is not that page.
+        png, thumb, problem = (None, None, None) if entry.get("skipped") else self._ui_tour_screenshot(diagnostics, run, tour.page_stem(index, key))
         entry["png"], entry["thumb"] = png, thumb
         entry["screenshotError"] = problem
         state["pages"].append(entry)
         if state.get("progress") is not None:
             tour.write_progress(diagnostics, run, state["progress"])
-        return {"ok": True, "key": key, "json": entry.get("json"), "png": png, "screenshotError": problem, "failure": entry.get("failure"), "warning": entry.get("warning")}
+        return {"ok": True, "key": key, "json": entry.get("json"), "png": png, "screenshotError": problem, "failure": entry.get("failure"), "warning": entry.get("warning"), "skipped": entry.get("skipped")}
 
-    async def ui_tour_page(self, run, index, key, title="", route="", snapshot="", failure=None, warning=None):
+    async def ui_tour_page(self, run, index, key, title="", route="", snapshot="", failure=None, warning=None, skipped=None):
         try:
             return await asyncio.to_thread(self._ui_tour_page_sync, str(run or ""), int(index), str(key or ""), str(title or ""), str(route or ""),
-                                           snapshot if isinstance(snapshot, str) else "", str(failure) if failure else None, str(warning) if warning else None)
+                                           snapshot if isinstance(snapshot, str) else "", str(failure) if failure else None, str(warning) if warning else None,
+                                           str(skipped) if skipped else None)
         except Exception:
             logging.exception("UI Tour page not saved")
             return {"ok": False, "error": "failed"}

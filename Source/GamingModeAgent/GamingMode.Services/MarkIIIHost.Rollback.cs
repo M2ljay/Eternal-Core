@@ -30,21 +30,12 @@ internal sealed partial class MarkIIIHost
 			_logger.Info($"Core Repair: the kept installer of Core {entry.Version} does not match its SHA-256; nothing was run.");
 			return Results.Json(new { ok = false, reason = "damaged", version = entry.Version });
 		}
-		try
-		{
-			using Process? setup = Process.Start(new ProcessStartInfo(entry.Installer, CoreRollback.RollbackArguments)
-			{
-				UseShellExecute = true,
-				WorkingDirectory = Path.GetDirectoryName(entry.Installer) ?? "",
-			});
-			if (setup is null) throw new InvalidOperationException("The setup did not start.");
-			_logger.Info($"Core Repair: going back from Core {EternalRelease.Version} to {entry.Version} (kept installer verified, {entry.Sha256}).");
-			return Results.Json(new { ok = true, started = "rollback-core", version = entry.Version }, statusCode: 202);
-		}
-		catch (Exception error) when (error is Win32Exception or InvalidOperationException or IOException)
-		{
-			_logger.Error($"Core Repair: the installer of Core {entry.Version} could not be started.", error);
+		// 3.4.3 (docs/eternal/UPDATES.md): unattended, no window; a kept setup from before 3.4.3 still shows its own, which
+		// the agent hides and closes once the install is done (MarkIIIHost.CoreUpdate.cs).
+		bool legacy = CoreRollback.Compare(entry.Version, CoreRollback.FirstUnattendedVersion) is < 0;
+		if (!StartSetup(entry.Installer, CoreRollback.RollbackArguments, entry.Version, legacy))
 			return Results.Json(new { ok = false, reason = "start-failed", version = entry.Version });
-		}
+		_logger.Info($"Core Repair: going back from Core {EternalRelease.Version} to {entry.Version} (kept installer verified, {entry.Sha256}).");
+		return Results.Json(new { ok = true, started = "rollback-core", version = entry.Version }, statusCode: 202);
 	}
 }

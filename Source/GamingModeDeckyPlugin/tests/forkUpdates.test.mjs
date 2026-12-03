@@ -143,9 +143,11 @@ test("locale: every language has every line with the same placeholders, and no o
 });
 
 test("wiring: Quick Access > Core > System shows Your plugins; the backend relays and the agent's routes exist", () => {
-  const center = readFileSync(new URL("../src/ControlCenter.tsx", import.meta.url), "utf8");
-  const system = center.slice(center.indexOf('group("group/system"'));
-  assert.ok(system.includes("<ForkUpdatesSection locale={locale} />"));
+  // 3.4.3: Your plugins is the Core Dashboard's Plugins section (and the Updates page lists them too).
+  const dashboard = readFileSync(new URL("../src/DashboardPage.tsx", import.meta.url), "utf8");
+  assert.ok(dashboard.includes("<ForkUpdatesSection locale={locale} />"));
+  const updates = readFileSync(new URL("../src/CoreUpdatesPanel.tsx", import.meta.url), "utf8");
+  assert.match(updates, /installForkUpdate\(row,/);
   const section = readFileSync(new URL("../src/ForkUpdatesSection.tsx", import.meta.url), "utf8");
   assert.match(section, /call<\[boolean\], unknown>\("core_plugin_updates", refresh\)/);
   assert.match(section, /call<\[string\], unknown>\("core_plugin_update_prepare", id\)/);

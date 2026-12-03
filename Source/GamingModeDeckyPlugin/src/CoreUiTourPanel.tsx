@@ -7,8 +7,10 @@ import { steamUiDocuments, popupDocuments, CORE_UI_CLASS_MAPS_KEY } from "./core
 import { targetSelectors, type CoreUiMaps } from "./coreUiStyles";
 import { mainPath } from "./coreConfiguratorReturn";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
-import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID } from "./coreHomeTabs";
-import { coreHomeCopy } from "./coreHomeLocale";
+import { availableHomeTabs, homeTabModel, FAVORITES_ID, ACHIEVEMENTS_ID, RECENTS_ID, CLUB_TAB_ID, CONSOLE_PAGE_TABS } from "./coreHomeTabs";
+import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
+import { openDashboardAt, hubCopy, isDashboardSection, isSettingsCategory } from "./dashboardSections";
+import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
@@ -179,12 +181,26 @@ function gameTabRow(): any {
   for (const selector of selectors("libraryTabRow")) { try { const row = Array.from(page.querySelectorAll(selector)).find(visibleElement); if (row) return row; } catch { /* Next. */ } }
   return undefined;
 }
-function revealTabs(): void {
-  const row = gameTabRow();
+// 3.4.3: Home's (and the Consoles page's) tab row: Steam's tabbed page above Core's tab content (data-core-home-tab).
+function homeTabRow(): any {
+  for (const doc of docs()) {
+    let content: any;
+    try { content = doc.querySelector("[data-core-home-tab]"); } catch { content = undefined; }
+    if (!content) continue;
+    let page: any;
+    for (const selector of selectors("homeTabPage")) { try { page = content.closest(selector); } catch { page = undefined; } if (page) break; }
+    const scope = page ?? content.parentElement;
+    for (const selector of selectors("libraryTabRow")) { try { const row = scope?.querySelector?.(selector); if (row && visibleElement(row)) return row; } catch { /* Next. */ } }
+    if (page && visibleElement(page)) return page;
+  }
+  return undefined;
+}
+function revealTabs(scope: "game" | "home" = "game"): void {
+  const row = scope === "home" ? homeTabRow() : gameTabRow();
   try { row?.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "auto" }); } catch { /* Left where it is. */ }
 }
-function tabsInView(): boolean {
-  const row = gameTabRow();
+function tabsInView(scope: "game" | "home" = "game"): boolean {
+  const row = scope === "home" ? homeTabRow() : gameTabRow();
   if (!row) return false;
   try {
     const r = row.getBoundingClientRect(), height = Number(row.ownerDocument?.defaultView?.innerHeight) || 0;
@@ -243,6 +259,63 @@ function toastState(text: string): "shown" | "hidden" | "absent" {
   if (want && toastShown(want)) return "shown";
   return want && toastCards(want).length > 0 ? "hidden" : "absent";
 }
+// 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music saved as the Jarvis page): a Quick Access tab is on
+// Core's rail unless its rail button is hidden (qamTabVisibility.ts writes display: none on #quickaccess_tab_<id>).
+function qamTabShown(id: number): boolean | undefined {
+  for (const doc of lookupDocs()) {
+    let node: any;
+    try { node = doc.getElementById(`quickaccess_tab_${id}`); } catch { node = null; }
+    if (!node) continue;
+    try {
+      const style = node.ownerDocument?.defaultView?.getComputedStyle?.(node);
+      if (node.style?.getPropertyValue?.("display") === "none" || style?.display === "none" || style?.visibility === "hidden") return false;
+    } catch { /* Shown. */ }
+    return true;
+  }
+  return undefined;
+}
+// The page Quick Access shows is the tab asked for: Core's is the Quick panel, Jarvis's his tab; any other tab must show
+// neither (the wrong page those tabs landed on was always Core's or Jarvis's).
+function qamPageIs(id: number): boolean | undefined {
+  const roots = surface("qam");
+  if (!roots.length) return undefined;
+  const has = (selector: string) => roots.some(root => { try { const found = root.querySelector(selector); return !!found && visibleElement(found); } catch { return false; } });
+  const core = has("[data-core-quick-panel], .ph-controls"), jarvis = has(".core-jarvis.tab");
+  const own = ownQamTabs();
+  const coreId = Number.isSafeInteger(own.core) ? own.core! : 0x50484B, jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis! : 0x4A5256;
+  if (id === coreId) return core;
+  if (id === jarvisId) return jarvis;
+  return !core && !jarvis;
+}
+// 3.4.3 (3.4.2 TV: Downloads and Media saved blank, though both work when opened): their own content, or their empty
+// state, is drawn: enough text and boxes in the page's area under the top bar, no loading throbber.
+function pageReady(page: "media" | "downloads"): boolean {
+  for (const doc of docs()) {
+    try {
+      if (doc.querySelector(`[data-core-${page}-empty]`)) return true;
+      const throbber = Array.from(doc.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"], [class*="throbber"]')).some(visibleElement);
+      if (throbber) continue;
+      const area = doc.querySelector('[class*="ContentFrame"], [class*="MainContent"], [class*="gamepaddialog_ScrollPanel"]') ?? doc.body;
+      const text = String((area as any)?.innerText ?? area?.textContent ?? "").replace(/\s+/g, " ").trim();
+      const boxes = Array.from(area?.querySelectorAll?.("img, [class*='Item'], [class*='Row'], [class*='Card']") ?? []).filter(visibleElement).length;
+      if (text.length >= 24 || boxes >= 2) return true;
+    } catch { /* Next window. */ }
+  }
+  return false;
+}
+// 3.4.3: the Core Dashboard shows `section` (and `category` on Settings).
+function dashboardShows(section: string, category?: string): boolean {
+  for (const doc of lookupDocs()) {
+    try {
+      const page = doc.querySelector(`[data-ph-section-page="${section}"]`);
+      if (!page || !visibleElement(page)) continue;
+      if (!category) return true;
+      if (page.querySelector(`[data-ph-settings-category="${category}"]`)) return true;
+    } catch { /* Next. */ }
+  }
+  return false;
+}
+
 function searchInput(): any {
   return first(['[data-react-nav-root] input[type="search"]', '[data-react-nav-root] input[type="text"]', 'input[type="search"]']);
 }
@@ -260,12 +333,19 @@ function lastPlayed(type: number): number | undefined {
   }
   return best?.appid;
 }
-// Home's tabs as Core Home composes them: Favorites and Achievements (always there), then the registered ones (Club).
-function homeTabList(locale: string): Array<{ key: string; title: string; id: string }> {
+// A page's tabs as Core Home composes them (3.4.3): Home's Favorites and Achievements (always there) and any registered tab
+// that is not the Club; the Consoles page's Recents and Club.
+function homeTabList(locale: string, page: "home" | "consoles" = "home"): Array<{ key: string; title: string; id: string }> {
   const out: Array<{ key: string; title: string; id: string }> = [];
+  if (page === "consoles") {
+    try { out.push({ key: "recents", title: recentsLabel(locale), id: RECENTS_ID }); } catch { /* The Club below. */ }
+    try { const club = availableHomeTabs().find(tab => tab.id === CLUB_TAB_ID); if (club) out.push({ key: "club", title: typeof club.label === "function" ? club.label(locale) : String(club.label ?? club.id), id: CLUB_TAB_ID }); } catch { /* Recents only. */ }
+    return out;
+  }
   try { const text = coreHomeCopy(locale); out.push({ key: "favorites", title: text.favorites, id: FAVORITES_ID }, { key: "achievements", title: text.achievements, id: ACHIEVEMENTS_ID }); } catch { /* The registered ones. */ }
   try {
     for (const tab of availableHomeTabs()) {
+      if (CONSOLE_PAGE_TABS.has(String(tab.id))) continue;
       const title = typeof tab.label === "function" ? tab.label(locale) : String(tab.label ?? tab.id);
       const key = tab.id === FAVORITES_ID ? "favorites" : tab.id === ACHIEVEMENTS_ID ? "achievements" : String(tab.id).replace(/^Core/, "");
       if (!out.some(item => item.id === tab.id)) out.push({ key, title, id: String(tab.id) });
@@ -391,7 +471,11 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       escape: escapeMenus,
       homePage: () => homePage(),
       setHomePage: page => setHomePage(page as HomePage),
-      homeTabs: () => homeTabList(locale),
+      homeTabs: page => homeTabList(locale, page),
+      qamTabShown,
+      // 3.4.3: the Core Dashboard through Core's own opener (never a click); left with Steam's Back to Home.
+      openDashboard: (section, category) => { if (isDashboardSection(section)) openDashboardAt(section, isSettingsCategory(category) ? category : undefined); },
+      closeDashboard: () => { try { Navigation.Navigate("/library/home"); } catch { /* Stays. */ } },
       ownQamTabs,
       deckyPlugins: () => {
         const state = deckyState()?.publicState?.();
@@ -413,7 +497,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       backend: {
         start: () => resumed ? Promise.resolve(resumed) : call<[], any>("ui_tour_start"),
         step: (run, index, key, title) => call<any[], any>("ui_tour_step", run, index, key, title),
-        page: (run, index, key, title, route, snapshot, failure, warning) => call<any[], any>("ui_tour_page", run, index, key, title, route, snapshot, failure, warning ?? null),
+        page: (run, index, key, title, route, snapshot, failure, warning, skipped) => call<any[], any>("ui_tour_page", run, index, key, title, route, snapshot, failure, warning ?? null, skipped ?? null),
         finish: (run, wasCancelled) => call<any[], any>("ui_tour_finish", run, wasCancelled),
       },
       steam,
@@ -427,6 +511,9 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         searchInput,
         revealTabs,
         tabsInView,
+        qamPageIs,
+        pageReady,
+        dashboardShows,
         toastShown,
         toastState,
       },
@@ -434,7 +521,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
       cancelled: () => cancelled,
       // The toast's body carries the time: Core's toast filter drops the same title and body within six hours.
-      words: { toast: `${text.toast} · ${stamp}`, steamGame: text.steamGame, romGame: text.romGame, pages: text.pages },
+      words: { toast: `${text.toast} · ${stamp}`, steamGame: text.steamGame, romGame: text.romGame, pages: text.pages, dashboard: hubCopy(locale) as any },
       log: line => console.info(line),
     });
     overlay.remove(); overlay = undefined;
@@ -456,7 +543,7 @@ export const uiTourRunning = () => running;
 
 function announce(summary: TourSummary, text: TourCopy) {
   if (!summary.ok) { toaster?.toast?.({ title: "Core", body: text.failedStart }); return; }
-  const counts = summary.counts ?? { unchanged: 0, changed: 0, new: 0, failed: 0 };
+  const counts = summary.counts ?? { unchanged: 0, changed: 0, new: 0, failed: 0, skipped: 0 };
   const body = summary.cancelled ? fill(text.cancelled, { count: summary.pages?.length ?? 0 }) : fill(text.finished, { changed: counts.changed, failed: counts.failed });
   // The time in the title: the toast filter would drop a second tour's identical line within six hours.
   toaster?.toast?.({ title: `Core · ${new Date().toTimeString().slice(0, 5)}`, body });
@@ -469,6 +556,7 @@ const STATUS_STYLE: Record<PageStatus, { background: string; color: string }> = 
   changed: { background: CORE.gunmetalRaised, color: CORE.white },
   new: { background: CORE.gunmetalRaised, color: CORE.steel },
   failed: { background: CORE.crimson, color: CORE.white },
+  skipped: { background: CORE.gunmetal, color: CORE.hint },
 };
 export const resultsCss = `
 .core-tour{position:relative;isolation:isolate;background:${CORE.black};color:${CORE.steel};padding:28px 38px;min-height:100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;font-size:13.6px}
@@ -492,7 +580,7 @@ export const resultsCss = `
 `;
 
 function statusWord(status: PageStatus, text: TourCopy) {
-  return status === "unchanged" ? text.unchanged : status === "changed" ? text.changed : status === "new" ? text.added : text.failed;
+  return status === "unchanged" ? text.unchanged : status === "changed" ? text.changed : status === "new" ? text.added : status === "skipped" ? tourSkippedWord(text) : text.failed;
 }
 export function Chip({ status, text, count }: { status: PageStatus; text: TourCopy; count?: number }) {
   const style = STATUS_STYLE[status];
@@ -504,7 +592,7 @@ function TourResults({ summary, text, closeModal, close }: { summary: TourSummar
   // 3.4.2: B and Close always close it: Steam's closeModal when the modal was given one, else the handle showModal
   // returned (3.4.1 TV: B did nothing on the results window).
   const done = () => { if (closeModal) closeModal(); else close?.(); };
-  const counts = summary.counts ?? { unchanged: 0, changed: 0, new: 0, failed: 0 };
+  const counts: Partial<Record<PageStatus, number>> = summary.counts ?? { unchanged: 0, changed: 0, new: 0, failed: 0, skipped: 0 };
   const pages = summary.pages ?? [];
   const openFolder = async () => {
     const answer = await call<[string], any>("ui_tour_open_folder", summary.run ?? "").catch(() => undefined);
@@ -521,14 +609,14 @@ function TourResults({ summary, text, closeModal, close }: { summary: TourSummar
         <h1>{text.title}{summary.cancelled ? ` · ${fill(text.cancelled, { count: pages.length })}` : ""}</h1>
         <div className="core-tour-sub">{sub}</div>
         <div className="core-tour-counts">
-          {(["unchanged", "changed", "new", "failed"] as PageStatus[]).map(status => <Chip key={status} status={status} text={text} count={counts[status] ?? 0} />)}
+          {(["unchanged", "changed", "new", "failed", "skipped"] as PageStatus[]).filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => <Chip key={status} status={status} text={text} count={counts[status] ?? 0} />)}
         </div>
         <Focusable className="core-tour-list" flow-children="column" onCancelButton={done}>
           {pages.map(page => (
             <Focusable key={page.key} className="core-tour-row" onActivate={() => undefined} noFocusRing={true}>
               <Chip status={page.status} text={text} />
               <span className="core-tour-name">{page.title || page.key}</span>
-              {page.failure ? <span className="core-tour-why">{page.failure}</span> : page.warning ? <span className="core-tour-note">{page.warning}</span> : null}
+              {page.failure ? <span className="core-tour-why">{page.failure}</span> : page.skipped ? <span className="core-tour-note">{`${tourSkippedWord(text)}: ${page.skipped}`}</span> : page.warning ? <span className="core-tour-note">{page.warning}</span> : null}
               <span className="core-tour-score">{typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : ""}</span>
             </Focusable>
           ))}

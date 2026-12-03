@@ -185,6 +185,14 @@ the game.
    token, and for the screen helper your Anthropic API key. **Save token and keys**, then **Test connection**.
 3. Optional: change the combos, spoiler-safe mode, spoken answers.
 
+**From the TV (3.4.3).** While the token (or, for the Claude backend and the screen helper, the Anthropic key) is
+missing or refused, Jarvis's Quick Access tab and his page show a field for it: A opens Steam's on-screen keyboard,
+**Save** sends it to the agent (`POST /jarvis/secret`, `core_jarvis_secret`), which seals it like the desktop app
+(`JarvisSecretStore`, DPAPI) and never answers it back. The field and the setup line go once it is saved; Jarvis's
+words no longer send anyone to the desktop. A Home Assistant long-lived token is long (about 180 characters): typing it
+with the controller works but is slow; a keyboard connected to the PC is quicker. A QR code or phone link would need a page the phone can reach on the PC, which the agent does
+not serve (it listens on 127.0.0.1 only); that stays a follow-up.
+
 `config.json` keys (`gaming`): `jarvisEnabled`, `jarvisBackend` (`home-assistant` or `claude`), `jarvisHaUrl`,
 `jarvisHaAgent`, `jarvisModel`, `jarvisDictateCombo`, `jarvisTalkCombo`, `jarvisScreenCombo`, `jarvisSpoilerSafe`,
 `jarvisVoice`, `jarvisSpeakScreen`, `jarvisCloudWhisper`, `jarvisTapOpensQuickAccess`; config-only: `jarvisWyomingHost` (`serverv3`),

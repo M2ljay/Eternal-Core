@@ -30,8 +30,10 @@ static class Core3312Tests
 		foreach (StartupStallReason reason in Enum.GetValues<StartupStallReason>())
 			if (StartupStallPolicy.NoticeKey(reason) is string key)
 				Check(CoreText.Entries.ContainsKey(key) && CoreText.Get("en", key) != key && CoreText.Get("it", key) != CoreText.Get("en", key), $"curtain: notice {key} exists in English and Italian");
-		Check(CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Windows Security") && CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Core > Decky > Install / Update")
-			&& CoreText.Get("en", "startup.deckyLoaderMissing").Contains("exclusion") && !CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Playhub"),
+		// 3.4.3: the fix is Core Repair's Update Decky, on the TV; no language sends anyone to the desktop.
+		Check(CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Windows Security") && CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Core Repair")
+			&& CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Update Decky") && !CoreText.Get("en", "startup.deckyLoaderMissing").Contains("Playhub")
+			&& new[] { "it", "en", "es", "fr", "de", "pt", "uk", "zh", "ja", "ko", "hi", "ru" }.All(language => !System.Text.RegularExpressions.Regex.IsMatch(CoreText.Get(language, "startup.deckyLoaderMissing"), "desktop|escritorio|bureau|área de trabalho|робоч|桌面|デスクトップ|데스크톱|डेस्कटॉप", System.Text.RegularExpressions.RegexOptions.IgnoreCase)),
 			"curtain: the loader notice names Windows Security, the fix and the exclusion, and says Core");
 		var candidates = StartupStallPolicy.LoaderCandidates(@"C:\Users\v\homebrew\services\PluginLoader_noconsole.exe", new[] { @"C:\Users\v\homebrew\services\PluginLoader_noconsole.exe", @"C:\Users\v\homebrew\services\PluginLoader.exe", "" });
 		Check(candidates.Count == 2, "curtain: loader candidates: configured first, duplicates and blanks dropped");

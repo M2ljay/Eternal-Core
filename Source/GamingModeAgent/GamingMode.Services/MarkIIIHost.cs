@@ -1142,5 +1142,6 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapJarvis(app);
 		MapEmulators(app);
 		MapPluginUpdates(app);
+		MapCoreUpdate(app);
 	}
 }

@@ -17,7 +17,9 @@ import {
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
-import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
+import { hubCopy } from "./dashboardSections";
+import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, isStoreTabTitle, syncMediaEmpty, mediaEmptyWords,
+  SEARCH_BADGE_ATTRIBUTE, SEARCH_STORE_ATTRIBUTE, MEDIA_EMPTY_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, syncDownloadsEmpty, coreDownloadsWords } from "./coreDownloads";
@@ -129,7 +131,11 @@ export function libraryEdge(rects: Array<{ left: number; width: number; height: 
 // 3.3.15: how many of a Steam game page's elements Core reads for its palette marks per pass (new ones only).
 export const GAME_PALETTE_PER_PASS = 300;
 // 3.3.15: the Steam pages without a class map that the palette reader repaints by their route (coreChromeState.ts routePage).
-export const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge"]);
+// 3.4.3 (E1): Search and a game page's whole page too (the floating "Scroll to top" pill sits outside the tabs' content),
+// and Settings (by its route, data-core-route="settings").
+// The Media page's tiles (CORE_UI_TARGETS.mediaTile, which names no class map).
+const MEDIA_TILE_SELECTOR = '.Focusable:has(img):not(:has(.Focusable img)):not([data-core-ui-chrome] *)';
+export const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game"]);
 
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 export const HOME_BACKED_AFTER_PX = 4;
@@ -339,9 +345,30 @@ export function createCoreUi(deps: CoreUiDeps) {
   // 3.3.15 (in-game review I4, I5, I9): Guides, Achievements and the account page are read the same way (Steam's panels
   // gunmetal, its blue fills crimson, switches' blue rails crimson, its greys hint grey, rounded corners square).
   function markMediaPage(doc: Document, dom: CoreUiSheet["dom"]) {
-    if (!READER_PAGES.has(String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE)))) return;
+    const page = String(doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE));
+    const settings = doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) === "settings";
+    if (!READER_PAGES.has(page) && !settings) return;
     try {
       const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+      // 3.4.3 (F): Search: the "In library" badge goes from library results (the Store tab keeps it).
+      if (page === "search") {
+        let store = false;
+        try { const selected = dom.tabSelected ? doc.querySelector(dom.tabSelected) : null; store = isStoreTabTitle(selected?.textContent); } catch { store = false; }
+        if (store !== doc.documentElement.hasAttribute(SEARCH_STORE_ATTRIBUTE)) doc.documentElement.toggleAttribute(SEARCH_STORE_ATTRIBUTE, store);
+        markSearchBadges(root);
+      }
+      // 3.4.3 (F): Media with nothing in it: the screenshot button, taught in Core's look.
+      if (page === "media") {
+        let tiles = false, loading = false;
+        try { tiles = !!root.querySelector(MEDIA_TILE_SELECTOR); loading = Array.from(doc.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"]')).length > 0; } catch { tiles = true; }
+        syncMediaEmpty(doc, tiles, loading, mediaEmptyWords(String(doc.documentElement.lang || "en")));
+      }
+      // A game page: Core draws its tab row and play bar; The Collector's ROM page is its own (never read).
+      if (page === "game") {
+        if (root.querySelector?.(".romm-core-page, .romm-game-view")) return;
+        markGamePalette(root, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.header, dom.footer, dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined);
+        return;
+      }
       // 3.3.17 (K5): a Media tile's glow and badge appear with its focus, after it was read: read it again then.
       if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "media") rereadFocused(root);
       markGamePalette(root, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.header, dom.footer].filter(Boolean).join(",") || undefined);
@@ -356,6 +383,8 @@ export function createCoreUi(deps: CoreUiDeps) {
     try {
       const menu = doc.querySelector(dom.qamMenu);
       if (menu) { markGamePalette(menu, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false }); hideUnsupportedNotice(menu); }
+      // 3.4.3 (E5): the Decky tab's heading says Plugins.
+      if (menu) renameDeckyTitle(menu, dom.qamTitle, hubCopy(String(doc.documentElement.lang || "en")).plugins);
     } catch { /* Steam's colours stay. */ }
   }
   // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
@@ -1257,6 +1286,9 @@ export function createCoreUi(deps: CoreUiDeps) {
           CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE]) {
           for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
         }
+        for (const attribute of [PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, SEARCH_BADGE_ATTRIBUTE]) for (const element of Array.from(doc.querySelectorAll(`[${attribute}]`))) element.removeAttribute(attribute);
+        doc.documentElement.removeAttribute(SEARCH_STORE_ATTRIBUTE);
+        for (const element of Array.from(doc.querySelectorAll(`[${MEDIA_EMPTY_ATTRIBUTE}]`))) element.remove();
       } catch {}
     }
     styles.clear();

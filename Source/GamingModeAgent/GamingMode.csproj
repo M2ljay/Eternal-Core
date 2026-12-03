@@ -49,6 +49,7 @@
     <Compile Include="../Shared/CoreSecretStore.cs" Link="CoreSecretStore.cs" />
     <!-- Mark IV safety net: Core Repair's "Go back to the previous Core" (docs/eternal/SAFETY-NET.md). -->
     <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
+    <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />
     <!-- Jarvis: requests, prompts, audio, Wyoming and the DPAPI store for the token and keys (docs/eternal/JARVIS.md). -->
     <Compile Include="../Shared/JarvisCore.cs" Link="JarvisCore.cs" />
     <Compile Include="../Shared/JarvisClient.cs" Link="JarvisClient.cs" />

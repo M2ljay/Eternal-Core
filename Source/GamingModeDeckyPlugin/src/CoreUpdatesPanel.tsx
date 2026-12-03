@@ -1,0 +1,192 @@
+import { DFL, SP_REACT as React } from "./decky";
+import { call } from "./controlBackend";
+import { CORE } from "./corePalette";
+import { coreBusy, coreStatus, installPlan, parseCoreUpdate, type CoreUpdateView } from "./coreUpdates";
+import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
+import { forkUpdatesCopy } from "./forkUpdatesLocale";
+import { forkStatusLine, installForkUpdate, installResultLine, parseForkRows, fill, type ForkRow } from "./forkUpdates";
+import { readInstalledPlugins } from "./pluginStoreDecky";
+
+// Eternal Core 3.4.3 (docs/eternal/UPDATES.md): the Core Dashboard's Updates page. What is waiting (Core and the owner's
+// plugins, with Core's release notes), Install (the agent downloads, checks and runs the setup unattended; the page
+// follows the download and says when Core restarts), Install all (the plugins first, each through Decky's own install
+// route and its confirmation, then Core), Check again, Go back to the previous Core (two presses), and every failure in
+// plain words with Try again. Never during a game: the install buttons say why they wait instead.
+const { Focusable, DialogButton } = DFL as any;
+
+const css = `
+.core-updates{display:flex;flex-direction:column;gap:18px;max-width:1100px;color:${CORE.steel}}
+.core-updates-card{background:${CORE.gunmetal};padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.core-updates-card h3{margin:0;font-size:20px;font-weight:650;color:${CORE.white};display:flex;justify-content:space-between;gap:16px}
+.core-updates-card h3 small{font-size:14px;font-weight:500;color:${CORE.hint}}
+.core-updates-line{font-size:15px;line-height:1.45}
+.core-updates-line.problem{color:${CORE.crimsonText}}
+.core-updates-bar{height:6px;background:${CORE.black};overflow:hidden}
+.core-updates-bar i{display:block;height:100%;background:${CORE.crimson};transition:width .3s ease-out}
+.core-updates-notes{max-height:34vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};padding:14px 16px;outline:none}
+.core-updates-notes.gpfocus,.core-updates-notes:focus-visible{box-shadow:inset 3px 0 0 ${CORE.crimson}}
+.core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
+.core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.core-updates .DialogButton.gpfocus,.core-updates .DialogButton:focus-visible{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important;transform:translateY(-2px)}
+.core-updates .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
+.core-updates .DialogButton[disabled]{opacity:.45}
+.core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0}
+.core-updates-plugin b{color:${CORE.white};font-weight:600}
+`;
+
+const gameRunningNow = () => {
+  try { return Number((window as any).SteamUIStore?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0) > 0; } catch { return false; }
+};
+
+export function CoreUpdatesPanel({ locale }: { locale: string }) {
+  const text = coreUpdatesCopy(locale);
+  const forkText = forkUpdatesCopy(locale);
+  const [core, setCore] = React.useState<CoreUpdateView | undefined>(undefined);
+  const [forks, setForks] = React.useState<ForkRow[]>([]);
+  const [checking, setChecking] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [line, setLine] = React.useState<{ text: string; problem: boolean; retry?: () => void } | undefined>(undefined);
+  const [confirmBack, setConfirmBack] = React.useState(false);
+  const [lostAgent, setLostAgent] = React.useState(false);
+  const readCore = React.useCallback(async () => {
+    try {
+      const view = parseCoreUpdate(await call<[], unknown>("core_update_state"));
+      if (view) { setCore(view); setLostAgent(false); }
+      else setLostAgent(true);
+      return view;
+    } catch { setLostAgent(true); return undefined; }
+  }, []);
+  const readForks = React.useCallback(async (refresh = false) => {
+    try { setForks(parseForkRows(await call<[boolean], unknown>("core_plugin_updates", refresh)).filter(row => row.state !== "not-installed")); } catch { /* Keep the rows. */ }
+  }, []);
+  React.useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const first = await readCore();
+      if (alive && first && !first.known) { setChecking(true); try { setCore(parseCoreUpdate(await call<[boolean], unknown>("core_update_check", false)) ?? first); } finally { if (alive) setChecking(false); } }
+    })();
+    void readForks(false);
+    return () => { alive = false; };
+  }, [readCore, readForks]);
+  // While the agent downloads or starts the setup, the page follows it every second. Once the setup has stopped the
+  // agent, the page keeps saying Core restarts by itself (the plugin reloads when the new Core is up).
+  React.useEffect(() => {
+    if (!coreBusy(core) && !(lostAgent && core?.stage === "starting")) return;
+    const timer = window.setInterval(() => void readCore(), 1000);
+    return () => window.clearInterval(timer);
+  }, [core?.stage, lostAgent, readCore]);
+
+  const inGame = gameRunningNow() || core?.gameRunning === true;
+  const checkAgain = async () => {
+    setChecking(true); setLine(undefined);
+    try {
+      const view = parseCoreUpdate(await call<[boolean], unknown>("core_update_check", true));
+      if (view) setCore(view); else setLine({ text: text.error_offline, problem: true });
+      await readForks(true);
+    } catch { setLine({ text: text.error_offline, problem: true }); }
+    finally { setChecking(false); }
+  };
+  const installCore = async (): Promise<boolean> => {
+    if (gameRunningNow()) { setLine({ text: text.error_gameRunning, problem: true }); return false; }
+    let answer: any;
+    try { answer = await call<[], unknown>("core_update_install"); } catch { answer = undefined; }
+    if (answer?.ok !== true) {
+      const error = typeof answer?.error === "string" ? answer.error : "offline";
+      const status = coreStatus({ ...(core ?? parseCoreUpdate({ current: "0.0.0" })!), stage: "failed", error: error as any });
+      setLine({ text: status ? fillCopy((text as any)[status.key] ?? text.error_unexpected, status.values) : text.error_unexpected, problem: true, retry: () => void installCore() });
+      return false;
+    }
+    setLine(undefined);
+    await readCore();
+    return true;
+  };
+  const installFork = async (row: ForkRow): Promise<boolean> => {
+    if (gameRunningNow()) { setLine({ text: text.error_gameRunning, problem: true }); return false; }
+    setLine({ text: fill(forkText.updating, { name: row.name }), problem: false });
+    const outcome = await installForkUpdate(row, {
+      prepare: id => call<[string], unknown>("core_plugin_update_prepare", id),
+      decky: (route, ...args) => {
+        const router = (window as any).DeckyBackend;
+        if (typeof router?.call !== "function") return Promise.reject(new Error("unavailable"));
+        return router.call(route, ...args);
+      },
+      loaded: () => readInstalledPlugins().map(plugin => plugin.name),
+      log: entry => console.info(entry),
+    });
+    setLine({ text: installResultLine(row, outcome, forkText), problem: !outcome.ok, ...(outcome.ok ? {} : { retry: () => void installFork(row) }) });
+    return outcome.ok;
+  };
+  const installAll = async () => {
+    setBusy(true);
+    try {
+      for (const step of installPlan(core, forks)) {
+        if (gameRunningNow()) { setLine({ text: text.error_gameRunning, problem: true }); return; }
+        const ok = step.kind === "fork" ? await installFork(step.row) : await installCore();
+        if (!ok) return;
+      }
+      await readForks(false);
+    } finally { setBusy(false); }
+  };
+  const goBack = async () => {
+    if (!core?.previous) return;
+    if (!confirmBack) { setConfirmBack(true); return; }
+    setConfirmBack(false);
+    let answer: any;
+    try { answer = await call<[number], unknown>("core_update_rollback", 1); } catch { answer = undefined; }
+    if (answer?.ok === true) setLine({ text: fillCopy(text.previousStarting, { version: core.previous }), problem: false });
+    else {
+      const reason = typeof answer?.reason === "string" ? answer.reason : "start-failed";
+      const key = reason === "none" ? "error_none" : reason === "damaged" ? "error_damaged" : reason === "game-running" ? "error_gameRunning" : "error_startFailed";
+      setLine({ text: (text as any)[key], problem: true, ...(key === "error_startFailed" ? { retry: () => void goBack() } : {}) });
+    }
+  };
+
+  const status = coreStatus(core);
+  const statusText = status ? fillCopy((text as any)[status.key] ?? text.error_unexpected, status.values) : undefined;
+  const pending = installPlan(core, forks);
+  const working = busy || coreBusy(core);
+  return <Focusable className="core-updates" flow-children="column" data-core-updates="true">
+    <style>{css}</style>
+    <section className="core-updates-card" data-core-updates-core="true">
+      <h3><span>{text.core}</span><small>{core ? fillCopy(text.current, { version: core.current }) : ""}</small></h3>
+      <div className="core-updates-line" role="status">
+        {checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
+          + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate}
+      </div>
+      {statusText ? <div className={`core-updates-line${status!.problem ? " problem" : ""}`} role="status">{statusText}</div> : null}
+      {core?.stage === "downloading" ? <div className="core-updates-bar"><i style={{ width: `${Math.round(core.progress * 100)}%` }} /></div> : null}
+      {core?.available && core.blocked && !core.installable ? <div className="core-updates-line problem">{fillCopy((text as any)[`error_${core.blocked.replace(/-([a-z])/g, (_: string, c: string) => c.toUpperCase())}`] ?? text.error_unexpected, {})}</div> : null}
+      {inGame && core?.available ? <div className="core-updates-line problem">{text.gameRunning}</div> : null}
+      {core?.available && core.version ? <>
+        <div className="core-updates-line"><b>{fillCopy(text.whatsNew, { version: core.version })}</b></div>
+        <Focusable className="core-updates-notes" focusable={true} noFocusRing={true}>{core.notes || text.noNotes}</Focusable>
+      </> : null}
+      <Focusable className="core-updates-actions" flow-children="row">
+        {core?.available && core.version ? <DialogButton className="core-primary" disabled={working || inGame || !core.installable} onClick={() => void installCore()}>
+          {fillCopy(text.installCore, { version: core.version })}</DialogButton> : null}
+        {status?.retry && !working ? <DialogButton onClick={() => void installCore()}>{text.retry}</DialogButton> : null}
+        <DialogButton disabled={checking || working} onClick={() => void checkAgain()}>{text.checkAgain}</DialogButton>
+        {core?.previous ? <DialogButton disabled={working || inGame} onClick={() => void goBack()} onBlur={() => setConfirmBack(false)}>
+          {fillCopy(text.previous, { version: core.previous })}</DialogButton> : null}
+      </Focusable>
+      {confirmBack && core?.previous ? <div className="core-updates-line" role="status">{fillCopy(text.previousConfirm, { version: core.previous })}</div> : null}
+    </section>
+    <section className="core-updates-card" data-core-updates-plugins="true">
+      <h3><span>{text.plugins}</span></h3>
+      <div className="core-updates-line">{text.pluginsLine}</div>
+      {forks.length === 0 ? <div className="core-updates-line">{forkText.none}</div> : null}
+      <Focusable flow-children="column">
+        {forks.map(row => <div key={row.id} className="core-updates-plugin">
+          <span><b>{row.name}</b> · {forkStatusLine(row, forkText)}</span>
+          {row.state === "update" && row.latestVersion ? <DialogButton disabled={working || inGame} onClick={() => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }}>
+            {fill(forkText.update, { name: row.name, version: row.latestVersion })}</DialogButton> : null}
+        </div>)}
+      </Focusable>
+    </section>
+    {line ? <div className={`core-updates-line${line.problem ? " problem" : ""}`} role="status">{line.text}
+      {line.retry && !working ? <> <DialogButton onClick={() => { const retry = line.retry; setLine(undefined); retry?.(); }}>{text.retry}</DialogButton></> : null}</div> : null}
+    {pending.length > 1 ? <Focusable className="core-updates-actions" flow-children="row">
+      <DialogButton className="core-primary" disabled={working || inGame} onClick={() => void installAll()}>{text.installAll}</DialogButton>
+    </Focusable> : null}
+  </Focusable>;
+}

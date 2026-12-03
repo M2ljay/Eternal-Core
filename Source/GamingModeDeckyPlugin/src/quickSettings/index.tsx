@@ -401,7 +401,8 @@ export function disposeDisplayConfirmation() {
 // short pickers the Quick rows open and the current display and sound output for their labels.
 export type CoreQuickParts = {
   sections: Record<"power" | "shaders" | "mixer" | "devices" | "display" | "nvidia" | "radeon" | "lossless" | "agent", ReactNode>;
-  quick: { display: ReactNode; sound: ReactNode; power: ReactNode; displayLabel: string; soundLabel: string };
+  // 3.4.3: volume and profile are the Quick panel's own rows (the volume slider, the performance profile alone).
+  quick: { display: ReactNode; sound: ReactNode; power: ReactNode; displayLabel: string; soundLabel: string; volume: ReactNode; profile: ReactNode };
   status: ReactNode;
 };
 
@@ -1094,6 +1095,8 @@ export function QuickSettingsContent({ page, expanded = [], onToggle, locale, ga
   const outputControl = <QuickDropdown fullWidth label={local.audioOutput} options={outputOptions} value={audio.default_output_id || ""} disabled={!audio.ok || audio.outputs.length === 0} onChange={onOutput} />;
   const displayQuick = <div className="qsCardBody">{resolutionControl}{refreshControl}{hdrControl}</div>;
   const soundQuick = <div className="qsCardBody">{outputControl}</div>;
+  const volumeQuick = <QuickSlider label={local.volume} value={volume.level} min={0} max={100} suffix="%" disabled={!volume.available} onChange={onVolume} />;
+  const profileQuick = <PowerProfile locale={locale} />;
   const displayLabel = [display?.current?.width ? `${display.current.width} × ${display.current.height}` : "", display?.current?.hz ? `${display.current.hz} Hz` : "",
     hdr.enabled ? "HDR" : ""].filter(Boolean).join(" · ");
   const soundLabel = audio.outputs.find(device => device.id === audio.default_output_id)?.name ?? "";
@@ -1201,7 +1204,7 @@ export function QuickSettingsContent({ page, expanded = [], onToggle, locale, ga
         {core && layout ? layout({
           sections: { power: powerPart, shaders: shadersPart, mixer: mixerPart, devices: devicesPart, display: displayPart, nvidia: nvidiaPart,
             radeon: radeonPart, lossless: losslessPart, agent: agentPart },
-          quick: { display: displayQuick, sound: soundQuick, power: powerBody, displayLabel, soundLabel },
+          quick: { display: displayQuick, sound: soundQuick, power: powerBody, displayLabel, soundLabel, volume: volumeQuick, profile: profileQuick },
           status: statusPart,
         }) : <>
         {powerPart}

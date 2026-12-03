@@ -10,7 +10,9 @@ namespace PlayhubSetup;
 
 internal static class ControllerDriverDependency
 {
-    internal static ControllerDriverInstallResult Ensure(string installDirectory, Action installing)
+    // allowElevation false (3.4.3, the TV's unattended update): a driver that is missing is left for the next attended
+    // install instead of raising Windows' permission prompt, which no one at the TV could answer.
+    internal static ControllerDriverInstallResult Ensure(string installDirectory, Action installing, bool allowElevation = true)
     {
         bool required = ControllerDriverPolicy.IsRequired(typeof(ControllerDriverDependency).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
@@ -37,6 +39,7 @@ internal static class ControllerDriverDependency
                 || !ControllerDriverPayloadTrust.Verify(installer)) return new(ControllerDriverInstallStatus.InvalidPackage);
 
             if (ControllerDriverPolicy.BeforeInstall(InspectInstalled()) is { } existing) return existing;
+            if (!allowElevation) return new(ControllerDriverInstallStatus.PermissionRequired);
             using var transaction = DriverInstallLease.TryAcquire();
             if (transaction is null) return new(ControllerDriverInstallStatus.InstallationFailed, 1618);
             installing();
