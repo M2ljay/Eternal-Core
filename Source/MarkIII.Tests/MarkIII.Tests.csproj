@@ -28,6 +28,10 @@
     <Compile Include="../Shared/CouchHardening.cs" Link="CouchHardening.cs" />
     <Compile Include="../Shared/SteamStartupMovie.cs" Link="SteamStartupMovie.cs" />
     <Compile Include="../Shared/DeckySteamPairing.cs" Link="DeckySteamPairing.cs" />
+    <Compile Include="../Shared/GauntletLine.cs" Link="GauntletLine.cs" />
+    <Compile Include="../Shared/GauntletPackage.cs" Link="GauntletPackage.cs" />
+    <Compile Include="../Shared/GauntletSwitches.cs" Link="GauntletSwitches.cs" />
+    <None Include="../Playhub/Assets/DeckyRuntime/gauntlet.json" Link="gauntlet.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../Shared/SteamClientKindProbe.cs" Link="SteamClientKindProbe.cs" />
   </ItemGroup>
 </Project>

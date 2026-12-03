@@ -42,6 +42,8 @@ public sealed partial class PluginCatalogService
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["Playhub-Artworks"] = "artwork cover banner hero logo icone SteamGridDB libreria",
+            // Mark IV: Armory, Vonn's fork of Playhub Artworks (ProtectedPluginForks.json); found by the same words.
+            ["Eternal-Armory"] = "artwork cover banner hero logo icone SteamGridDB libreria Playhub Artworks",
             ["Playhub-Metadata"] = "metadata achievement RetroAchievements Xbox immagini giochi non Steam",
             ["ThemeDeck-Windows"] = "musica soundtrack YouTube yt-dlp audio personalizzazione",
             ["Launch-Curtain"] = "avvio curtain fullscreen overlay logo soundbites",
@@ -491,6 +493,7 @@ public sealed partial class PluginCatalogService
         var displayOrder = new[]
         {
             "Playhub-Artworks",
+            "Eternal-Armory",
             "Playhub-Metadata",
             "ThemeDeck-Windows",
             "Launch-Curtain",
@@ -508,7 +511,7 @@ public sealed partial class PluginCatalogService
         IReadOnlyList<DeckyPluginInfo> result = plugins
             .OrderBy(p =>
             {
-                if (!p.IsPlayhubPlugin)
+                if (!p.IsPlayhubPlugin && p.ProtectedForkId != "eternal-armory")
                 {
                     return int.MaxValue;
                 }
@@ -561,7 +564,8 @@ public sealed partial class PluginCatalogService
                     .Concat(fork.RepositoryAliases).Where(value => !string.IsNullOrWhiteSpace(value))
                     .Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
                 Category = InferInstalledCategory(metadata.Name, metadata.Description, metadata.Tags),
-                Keywords = string.Join(' ', metadata.Tags),
+                Keywords = string.Join(' ', metadata.Tags.Concat(PlayhubKeywords.GetValueOrDefault(repositoryName, "")
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)).Distinct(StringComparer.OrdinalIgnoreCase)),
                 IsPlayhubPlugin = false,
                 CatalogStatus = "github",
                 CatalogSource = "installed",

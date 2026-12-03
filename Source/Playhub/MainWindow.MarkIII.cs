@@ -27,6 +27,8 @@ public sealed partial class MainWindow
     private readonly TextBlock _tvStatus = new() { TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
     private readonly TextBlock _steamHoldStatus = new() { TextWrapping = TextWrapping.Wrap, Opacity = 0.8 };
     private ComboBox _steamSoakCombo = new();
+    // Mark IV: which Eternal-Gauntlet line Core installs (gaming.deckyLine; Shared/GauntletLine.cs, docs/eternal/GAUNTLET.md).
+    private ComboBox _deckyLineCombo = new();
     // "Update Steam now": how many times the user has confirmed the warning in front of them (agent SteamManualPolicy).
     private int _steamConfirmations;
     private DateTimeOffset _steamConfirmedAt;
@@ -35,6 +37,11 @@ public sealed partial class MainWindow
     private static readonly ComboOption[] SteamSoakOptions =
     {
         new("3", "3"), new("5", "5"), new("7", "7"), new("10", "10"), new("14", "14"), new("21", "21"), new("30", "30")
+    };
+
+    private static readonly ComboOption[] DeckyLineOptions =
+    {
+        new("auto", "Automatica (segue il client di Steam)"), new("3", "Decky 3 (Steam stabile)"), new("4", "Decky 4 (nuovo client di Steam)")
     };
 
     private static readonly ComboOption[] TvInputOptions =
@@ -117,6 +124,8 @@ public sealed partial class MainWindow
         gaming.AutoCompletedEnabled = GetToggle("autoCompleted");
         gaming.AutoCompletedCreate = GetToggle("autoCompletedCreate");
         if (int.TryParse(GetComboKey(_steamSoakCombo), NumberStyles.None, CultureInfo.InvariantCulture, out int soak)) gaming.SteamUpdateSoakDays = soak;
+        string deckyLine = GetComboKey(_deckyLineCombo) ?? "auto";
+        gaming.DeckyLine = deckyLine == "auto" ? null : deckyLine;
         ReadBatchTwoIntoConfig();
         ReadJarvisIntoConfig();
     }
@@ -148,6 +157,7 @@ public sealed partial class MainWindow
         int soakDays = gaming.SteamUpdateSoakDays is >= 1 and <= 60 ? gaming.SteamUpdateSoakDays : 10;
         string soakKey = SteamSoakOptions.Select(option => option.Key).OrderBy(key => Math.Abs(int.Parse(key, CultureInfo.InvariantCulture) - soakDays)).First();
         SelectComboKey(_steamSoakCombo, soakKey);
+        SelectComboKey(_deckyLineCombo, GauntletLine.OverrideText(GauntletLine.ParseOverride(gaming.DeckyLine)));
         RefreshQuietWindowsStatus();
         _tvAddressBox.Text = gaming.Tv.Address ?? "";
         _tvMacBox.Text = gaming.Tv.MacAddress ?? "";
@@ -220,6 +230,10 @@ public sealed partial class MainWindow
         _steamSoakCombo = ChoiceCombo(SteamSoakOptions);
         _steamSoakCombo.SelectionChanged += (_, _) => AutoSaveGaming();
         panel.Children.Add(Labeled("Giorni di attesa per una nuova versione di Steam", _steamSoakCombo));
+        _deckyLineCombo = ChoiceCombo(DeckyLineOptions);
+        _deckyLineCombo.SelectionChanged += (_, _) => AutoSaveGaming();
+        panel.Children.Add(Labeled("Versione di Decky installata da Core", _deckyLineCombo));
+        panel.Children.Add(Body("Core sceglie da solo la versione adatta al client di Steam. Cambiala solo se Decky non si carica; vale alla prossima installazione o riparazione di Decky."));
         panel.Children.Add(_steamHoldStatus);
         panel.Children.Add(ActionRow(
             Button("Aggiorna Steam ora", UpdateSteamNowAsync),

@@ -43,11 +43,14 @@ public sealed class PerfectArtworkState(ApplicationIntegrationDataStore store,
                     JsonNode? original=root["logoPosition"]?.DeepClone();
                     if(pluginsRoot is not null && original?["nWidthPct"] is JsonValue width && width.TryGetValue<double>(out var w) && w<1)
                     {
-                        var legacy=await ReadLegacySettingsAsync(pluginsRoot,ct);
-                        if(legacy?["logo_position_backup_"+appId] is JsonObject legacyPosition &&
-                            legacyPosition["nWidthPct"] is JsonValue pw && pw.TryGetValue<double>(out var savedWidth) && savedWidth>=1 &&
-                            legacyPosition["nHeightPct"] is JsonValue ph && ph.TryGetValue<double>(out var savedHeight) && savedHeight>=1)
-                            original=legacyPosition.DeepClone();
+                        foreach(string artworkFolder in ArtworkPluginFolders)
+                        {
+                            var legacy=await ReadLegacySettingsAsync(pluginsRoot,artworkFolder,ct);
+                            if(legacy?["logo_position_backup_"+appId] is JsonObject legacyPosition &&
+                                legacyPosition["nWidthPct"] is JsonValue pw && pw.TryGetValue<double>(out var savedWidth) && savedWidth>=1 &&
+                                legacyPosition["nHeightPct"] is JsonValue ph && ph.TryGetValue<double>(out var savedHeight) && savedHeight>=1)
+                            { original=legacyPosition.DeepClone(); break; }
+                        }
                     }
                     backups[key]=new JsonObject { ["file"]=file,["present"]=root.ContainsKey("logoPosition"),["position"]=original };
                 }
@@ -118,22 +121,40 @@ public sealed class PerfectArtworkState(ApplicationIntegrationDataStore store,
         string type=target=="banner"?"grid_l":target;
         if(type is not ("hero" or "grid_l")) throw new ArgumentException("Invalid composition target.");
         string home=Path.GetDirectoryName(Path.GetFullPath(pluginsRoot))!;
-        var data=await ReadLegacySettingsAsync(pluginsRoot,ct);
-        string? expected=data?["perfect_"+type+"_info_"+appId]?["sha256"]?.ToString();
-        if(string.IsNullOrEmpty(expected)) return null;
-        ApplicationIntegrationDataStore.GuardPath(actualPath);
-        if(new FileInfo(actualPath).Length>25*1024*1024) throw new IOException("Artwork exceeds the limit.");
-        string hash=Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(actualPath,ct)));
-        if(!hash.Equals(expected,StringComparison.OrdinalIgnoreCase)) return null;
-        string root=Path.Combine(home,"data","Playhub-Artworks","perfect_sources");
-        ApplicationIntegrationDataStore.GuardPath(root);
-        var paths=new[]{"png","jpg","webp"}.Select(ext=>Path.Combine(root,appId+"_"+type+"."+ext)).Where(File.Exists).ToArray();
-        if(paths.Length!=1) throw new IOException("The legacy composition original is unavailable or ambiguous.");
-        ApplicationIntegrationDataStore.GuardPath(paths[0]); return paths[0];
+        string? hash=null;
+        // Eternal Core Mark IV: Armory (eternal-armory) first, then the original Playhub-Artworks folder, same file names.
+        // The first folder whose marker matches the actual image decides; its originals are looked up there first.
+        foreach(string folder in ArtworkPluginFolders)
+        {
+            var data=await ReadLegacySettingsAsync(pluginsRoot,folder,ct);
+            string? expected=data?["perfect_"+type+"_info_"+appId]?["sha256"]?.ToString();
+            if(string.IsNullOrEmpty(expected)) continue;
+            if(hash is null)
+            {
+                ApplicationIntegrationDataStore.GuardPath(actualPath);
+                if(new FileInfo(actualPath).Length>25*1024*1024) throw new IOException("Artwork exceeds the limit.");
+                hash=Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(actualPath,ct)));
+            }
+            if(!hash.Equals(expected,StringComparison.OrdinalIgnoreCase)) continue;
+            // A copy-only migration may have left the originals in the old folder: look there next.
+            foreach(string sources in ArtworkPluginFolders.OrderBy(other=>other==folder?0:1))
+            {
+                string root=Path.Combine(home,"data",sources,"perfect_sources");
+                ApplicationIntegrationDataStore.GuardPath(root);
+                var paths=new[]{"png","jpg","webp"}.Select(ext=>Path.Combine(root,appId+"_"+type+"."+ext)).Where(File.Exists).ToArray();
+                if(paths.Length==0) continue;
+                if(paths.Length!=1) throw new IOException("The legacy composition original is unavailable or ambiguous.");
+                ApplicationIntegrationDataStore.GuardPath(paths[0]); return paths[0];
+            }
+            throw new IOException("The legacy composition original is unavailable or ambiguous.");
+        }
+        return null;
     }
-    private static async Task<JsonObject?> ReadLegacySettingsAsync(string pluginsRoot,CancellationToken ct)
+    // Armory (Vonn's fork of Playhub Artworks, M2ljay/Eternal-Armory) keeps the same file names in its own folder.
+    internal static readonly string[] ArtworkPluginFolders={"eternal-armory","Playhub-Artworks"};
+    private static async Task<JsonObject?> ReadLegacySettingsAsync(string pluginsRoot,string folder,CancellationToken ct)
     {
-        string settings=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(pluginsRoot))!,"settings","Playhub-Artworks","playhub_artworks.json");
+        string settings=Path.Combine(Path.GetDirectoryName(Path.GetFullPath(pluginsRoot))!,"settings",folder,"playhub_artworks.json");
         ApplicationIntegrationDataStore.GuardPath(settings);
         if(!File.Exists(settings))return null;
         if(new FileInfo(settings).Length>4*1024*1024)throw new IOException("Artwork settings exceed the limit.");

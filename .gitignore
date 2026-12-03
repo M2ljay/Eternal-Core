@@ -57,3 +57,5 @@ Source/GamingModeAgent/publish_verified_*/
 /Source/Playhub/Plugins/Discord/Discord_Installer-1.0.1.zip
 # TrailerHero updates are retrieved from the published plugin release.
 /Source/Playhub/Plugins/TrailerHero/*_Installer.zip
+# Eternal-Gauntlet builds: produced by the release workflow from Source/Playhub/Assets/DeckyRuntime/gauntlet.json.
+/Source/Playhub/Assets/DeckyRuntime/Gauntlet-*/

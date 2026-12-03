@@ -190,3 +190,51 @@ test("3.3.18: orphan plugin folders with sizes; the confirmation names each fold
   assert.match(main, /async def core_health_action\(self, action, loaded=None\)/);
   assert.match(main, /path \+= _plugin_tidy_loaded_query\(loaded\)/);
 });
+
+test("Mark IV: plugin failures recorded by the loader, named with their stage", () => {
+  const items = [
+    { plugin: "Awesome Mix", stage: "start", count: 2, error: "ModuleNotFoundError: No module named 'ytmusicapi'", time: "2026-12-03T17:52:24Z" },
+    { plugin: "Forge", stage: "install", count: 1, error: "", time: "2026-12-03T16:00:00Z" },
+    { plugin: "Odd", stage: "teleport", count: 1 },
+  ];
+  const [line] = healthLines({ attention: 1, rows: [{ id: "plugin-failures", level: "attention", state: "found", data: { read: "ok", count: 3, items } }] }, "en", now);
+  assert.equal(line.title, "Plugin problems");
+  assert.equal(line.value, "Not working: Awesome Mix, Forge · +1 more");
+  assert.deepEqual([...line.details], ["Awesome Mix: its background part did not start · ModuleNotFoundError: No module named 'ytmusicapi' · ×2", "Forge: install failed"]);
+  assert.equal(line.actions, undefined, "information only: no button");
+  const [none] = healthLines({ attention: 0, rows: [{ id: "plugin-failures", level: "ok", state: "none", data: { read: "missing" } }] }, "en", now);
+  assert.equal(none.value, "None recorded");
+  assert.deepEqual([...none.details], []);
+  const [unread] = healthLines({ attention: 0, rows: [{ id: "plugin-failures", level: "ok", state: "none", data: { read: "unreadable" } }] }, "en", now);
+  assert.equal(unread.value, "None recorded");
+  assert.equal(unread.details.length, 1, "an unreadable file is no data, said once");
+  for (const language of healthLanguages) {
+    const [translated] = healthLines({ attention: 1, rows: [{ id: "plugin-failures", level: "attention", state: "found", data: { items } }] }, language, now);
+    assert.ok(translated.title && !/^r_/.test(translated.title) && !/^(pf|st_)/.test(translated.value) && translated.details.every(item => !/^st_/.test(item)), language);
+  }
+});
+
+test("Mark IV: the old Playhub Artworks beside Armory, put away only after a confirmation", () => {
+  const items = [{ kind: "plugin", folder: "Playhub-Artworks" }, { kind: "settings", folder: "Playhub-Artworks" }, { kind: "data", folder: "Playhub-Artworks" }, { kind: "weird", folder: "x" }];
+  const [line] = healthLines({ attention: 1, rows: [{ id: "armory-tidy", level: "attention", state: "old-plugin", data: { items, keptUntilMigrated: [], fix: "armory-tidy-0a1b2c3d" } }] }, "en", now);
+  assert.equal(line.title, "Armory");
+  assert.equal(line.value, "Old Core Artworks still installed");
+  assert.deepEqual([...line.details], ["Playhub-Artworks: the old plugin (Armory replaces it)", "Playhub-Artworks: its settings", "Playhub-Artworks: its data (shortcut icons stay)"]);
+  const action = line.actions[0];
+  assert.equal(action.id, "armory-tidy-0a1b2c3d");
+  assert.ok(action.fix && action.confirm, "always asks first");
+  assert.match(action.confirm.text, /plugins-removed/);
+  assert.match(action.confirm.text, /Nothing is deleted/);
+  assert.deepEqual([...action.confirm.items], [...line.details]);
+  const [waiting] = healthLines({ attention: 1, rows: [{ id: "armory-tidy", level: "attention", state: "old-plugin", data: { items: items.slice(0, 1), keptUntilMigrated: ["settings\\Playhub-Artworks"], fix: "armory-tidy-0a1b2c3d" } }] }, "en", now);
+  assert.match(waiting.details.at(-1), /until Armory has finished/);
+  const [forged] = healthLines({ attention: 1, rows: [{ id: "armory-tidy", level: "attention", state: "old-plugin", data: { items, fix: "plugins-tidy-0a1b2c3d" } }] }, "en", now);
+  assert.equal(forged.actions, undefined, "only an armory-tidy id becomes the button");
+  for (const language of healthLanguages) {
+    const [translated] = healthLines({ attention: 1, rows: [{ id: "armory-tidy", level: "attention", state: "old-plugin", data: { items, fix: "armory-tidy-0a1b2c3d" } }] }, language, now);
+    assert.ok(translated.actions?.[0]?.confirm?.text && !/^ar/.test(translated.actions[0].confirm.text) && !/^ar/.test(translated.value), language);
+    if (language !== "en") assert.notEqual(translated.actions[0].confirm.text, action.confirm.text, `${language} is translated`);
+  }
+  const source = readFileSync(new URL("../src/HealthSection.tsx", import.meta.url), "utf8");
+  assert.match(source, /\(plugins\|armory\)-tidy-/, "the move carries the plugins Decky has loaded, as for the plugin tidy");
+});

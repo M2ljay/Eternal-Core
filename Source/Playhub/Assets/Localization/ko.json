@@ -1544,5 +1544,10 @@
   "Controlla le conferme": "확인할 항목 보기",
   "Conferma {0} {1}": "{0} {1} 확인",
   "Confermato. L'aggiornamento seguirà la sua attesa.": "확인했어요. 업데이트는 대기 기간 뒤에 진행돼요.",
-  "Nessun aggiornamento da confermare.": "확인할 업데이트가 없어요."
+  "Nessun aggiornamento da confermare.": "확인할 업데이트가 없어요.",
+  "Versione di Decky installata da Core": "Core가 설치하는 Decky 버전",
+  "Automatica (segue il client di Steam)": "자동 (Steam 클라이언트에 맞춤)",
+  "Decky 3 (Steam stabile)": "Decky 3 (안정 버전 Steam)",
+  "Decky 4 (nuovo client di Steam)": "Decky 4 (새 Steam 클라이언트)",
+  "Core sceglie da solo la versione adatta al client di Steam. Cambiala solo se Decky non si carica; vale alla prossima installazione o riparazione di Decky.": "Core가 Steam 클라이언트에 맞는 버전을 직접 고릅니다. Decky가 로드되지 않을 때만 바꾸세요. 다음에 Decky를 설치하거나 복구할 때 적용됩니다."
 }

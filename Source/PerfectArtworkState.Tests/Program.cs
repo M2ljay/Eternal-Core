@@ -48,6 +48,17 @@ try
  Check(await PerfectArtworkState.LegacyPristineAsync(Path.Combine(home,"plugins"),42,"hero",actual,default) is null,"Stale legacy marker cannot replace a manually selected image");
  await File.WriteAllBytesAsync(actual,[1,2,3]);await File.WriteAllBytesAsync(Path.Combine(sources,"42_hero.png"),[4,5,6]);
  await Refuses(async()=>{await PerfectArtworkState.LegacyPristineAsync(Path.Combine(home,"plugins"),42,"hero",actual,default);},"Ambiguous preserved originals refused");
+ // Eternal Core Mark IV: Armory (settings\eternal-armory, data\eternal-armory) first, the old Playhub-Artworks folder as the fallback.
+ File.Delete(Path.Combine(sources,"42_hero.png"));
+ string armorySettings=Path.Combine(home,"settings","eternal-armory","playhub_artworks.json"),armorySources=Path.Combine(home,"data","eternal-armory","perfect_sources");
+ Directory.CreateDirectory(Path.GetDirectoryName(armorySettings)!);await File.WriteAllTextAsync(armorySettings,marker.ToJsonString());
+ Check(await PerfectArtworkState.LegacyPristineAsync(Path.Combine(home,"plugins"),42,"hero",actual,default)==pristine,"Armory's marker with originals still in the old folder (copy-only migration) resolves the old original");
+ Directory.CreateDirectory(armorySources);string armoryPristine=Path.Combine(armorySources,"42_hero.png");await File.WriteAllBytesAsync(armoryPristine,[4,5,6]);
+ Check(await PerfectArtworkState.LegacyPristineAsync(Path.Combine(home,"plugins"),42,"hero",actual,default)==armoryPristine,"Armory's own original is read first");
+ await File.WriteAllTextAsync(armorySettings,new JsonObject{["perfect_hero_info_42"]=new JsonObject{["sha256"]=new string('0',64)}}.ToJsonString());
+ Check(await PerfectArtworkState.LegacyPristineAsync(Path.Combine(home,"plugins"),42,"hero",actual,default)==pristine,"A stale Armory marker falls back to the old folder's matching marker");
+ File.Delete(settings);
+ Check(await PerfectArtworkState.LegacyPristineAsync(Path.Combine(home,"plugins"),42,"hero",actual,default) is null,"No folder with a matching marker: no original");
  Console.WriteLine($"Perfect artwork state: {count} PASS");
 }
 finally{Directory.Delete(fixture,true);}

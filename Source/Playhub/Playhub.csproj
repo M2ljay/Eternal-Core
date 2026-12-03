@@ -37,6 +37,8 @@
     <Compile Include="../PerfectArtwork/*.cs" Link="Integrations/%(Filename)%(Extension)" />
     <Compile Include="../Shared/DeckyStartupGuard.cs" Link="DeckyStartupGuard.cs" />
     <Compile Include="../Shared/DeckySteamPairing.cs" Link="DeckySteamPairing.cs" />
+    <Compile Include="../Shared/GauntletLine.cs" Link="GauntletLine.cs" />
+    <Compile Include="../Shared/GauntletPackage.cs" Link="GauntletPackage.cs" />
     <Compile Include="../Shared/SteamClientKindProbe.cs" Link="SteamClientKindProbe.cs" />
     <Compile Include="../Shared/CouchHardening.cs" Link="CouchHardening.cs" />
     <Compile Include="../Shared/CouchRegistryWindows.cs" Link="CouchRegistryWindows.cs" />
@@ -74,6 +76,15 @@
     <Content Remove="Assets\DeckyRuntime\Compatibility-3.3.1\**\*" />
     <Content Remove="Assets\DeckyRuntime\Official-3.3.1\**\*" />
     <Content Include="Assets\DeckyRuntime\Official-3.3.1\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <!-- Eternal-Gauntlet (docs/eternal/GAUNTLET.md): built from source by the release workflow at the commits pinned in
+         Assets\DeckyRuntime\gauntlet.json and placed in Gauntlet-3 / Gauntlet-4 before packaging. The pin file is
+         build input only: it never enters the payload (the Decky runtime folder accepts only known files). -->
+    <Content Remove="Assets\DeckyRuntime\gauntlet.json" />
+    <Content Remove="Assets\DeckyRuntime\Gauntlet-*\**\*" />
+    <Content Include="Assets\DeckyRuntime\Gauntlet-*\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>

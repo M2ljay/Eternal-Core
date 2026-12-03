@@ -15,6 +15,7 @@ await StartupMovieTests.Run(Check);
 await TvTests.Run(Check);
 await SteamHoldTests.Run(Check);
 await DeckyTransitionTests.Run(Check);
+GauntletLineTests.Run(Check);
 await DeckyTests.Run(Check);
 await CouchTests.Run(Check);
 await Core3312Tests.Run(Check);

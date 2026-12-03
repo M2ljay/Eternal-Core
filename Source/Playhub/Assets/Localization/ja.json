@@ -1543,5 +1543,10 @@
   "Controlla le conferme": "確認待ちをチェック",
   "Conferma {0} {1}": "{0} {1} を確認",
   "Confermato. L'aggiornamento seguirà la sua attesa.": "確認しました。更新は待機期間の後に行われます。",
-  "Nessun aggiornamento da confermare.": "確認するものはありません。"
+  "Nessun aggiornamento da confermare.": "確認するものはありません。",
+  "Versione di Decky installata da Core": "Core がインストールする Decky のバージョン",
+  "Automatica (segue il client di Steam)": "自動（Steam クライアントに合わせる）",
+  "Decky 3 (Steam stabile)": "Decky 3（安定版 Steam）",
+  "Decky 4 (nuovo client di Steam)": "Decky 4（新しい Steam クライアント）",
+  "Core sceglie da solo la versione adatta al client di Steam. Cambiala solo se Decky non si carica; vale alla prossima installazione o riparazione di Decky.": "Core は Steam クライアントに合うバージョンを自動で選びます。Decky が読み込まれないときだけ変更してください。次に Decky をインストールまたは修復したときに反映されます。"
 }

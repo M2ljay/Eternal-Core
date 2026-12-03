@@ -1561,5 +1561,10 @@
   "Controlla le conferme": "Перевірити підтвердження",
   "Conferma {0} {1}": "Підтвердити {0} {1}",
   "Confermato. L'aggiornamento seguirà la sua attesa.": "Підтверджено. Оновлення пройде своє очікування.",
-  "Nessun aggiornamento da confermare.": "Нічого підтверджувати."
+  "Nessun aggiornamento da confermare.": "Нічого підтверджувати.",
+  "Versione di Decky installata da Core": "Версія Decky, яку встановлює Core",
+  "Automatica (segue il client di Steam)": "Автоматично (за клієнтом Steam)",
+  "Decky 3 (Steam stabile)": "Decky 3 (стабільний Steam)",
+  "Decky 4 (nuovo client di Steam)": "Decky 4 (новий клієнт Steam)",
+  "Core sceglie da solo la versione adatta al client di Steam. Cambiala solo se Decky non si carica; vale alla prossima installazione o riparazione di Decky.": "Core сам вибирає версію під клієнт Steam. Змінюйте лише, якщо Decky не завантажується; діє з наступного встановлення чи відновлення Decky."
 }

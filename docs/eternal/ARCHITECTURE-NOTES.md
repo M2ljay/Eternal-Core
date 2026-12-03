@@ -343,6 +343,7 @@ Result, verified with the real catalogue and the forks' real manifests:
 | Forge (`Nexus Mods`, `1.21.32-anygame.N`) | `RedRanger14/decky-nexus` by alias "Nexus Mods" | **Update to 1.21.40 offered now** on both front ends |
 | Eternal-Assemble (`Discord`, manifests identical to upstream, 1.0.3) | `LoZazaMastro/Playhub-Discord` | Offered as soon as upstream publishes > 1.0.3 |
 | Awesome Mix (declares `M2ljay/Eternal-Mix`) | nothing (own repository) | Safe; an old `Now Playing Plus` folder was also unmatched |
+| Armory (Mark IV, `eternal-armory`, supersedes `LoZazaMastro/Playhub-Artworks`) | listed from Mark IV | Protected; Health offers to put the old plugin away (CORE-HEALTH.md) |
 
 A fork deployed over an earlier store install of the upstream plugin can also keep the upstream
 `.playhub-release.json`, whose repository and version then override the fork's own manifests.

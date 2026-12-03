@@ -42,6 +42,12 @@ class PluginTidyRelayTests(unittest.TestCase):
         self.assertEqual(self.paths, ["/health/action?id=plugins-tidy-0a1b2c3d&loaded=Now%20Playing%20Plus", "/health/action?id=display-save"])
         self.assertEqual(asyncio.run(self.plugin.core_health_action("plugins-tidy-../x", [])), {})
 
+    # Mark IV: putting the old Playhub Artworks away beside Armory goes the same way.
+    def test_armory_action_carries_them_too(self):
+        asyncio.run(self.plugin.core_health_action("armory-tidy-0a1b2c3d", ["Playhub Artworks"]))
+        self.assertEqual(self.paths, ["/health/action?id=armory-tidy-0a1b2c3d&loaded=Playhub%20Artworks"])
+        self.assertEqual(asyncio.run(self.plugin.core_health_action("armory-tidy-zz", [])), {})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,9 @@
 # Decky 4 and the new Steam client
 
+> **Mark IV:** Core now bundles Eternal-Gauntlet, both lines (3.x for webpack Steam, 4.x for the ES-module client),
+> built from source at pinned commits, with upstream 3.3.1 kept only as the fallback. See [GAUNTLET.md](GAUNTLET.md);
+> the "official 4.0.0" plan below is superseded by it where they differ.
+
 ## Why this matters
 
 - Stable Steam (2026) builds its UI with webpack. Decky Loader 3.x, which Core bundles

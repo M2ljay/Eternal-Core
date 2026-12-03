@@ -73,12 +73,13 @@ public sealed partial class MainWindow
             orderedPlugins.Take(previewCount).ToList(), clickableHeading: true);
     }
 
-    private static string PluginDiscoveryCategory(DeckyPluginInfo plugin) => plugin.IsPlayhubPlugin
+    // Mark IV: Armory (Vonn's fork of Playhub Artworks, ProtectedPluginForks.json) sits where Playhub Artworks did.
+    private static string PluginDiscoveryCategory(DeckyPluginInfo plugin) => plugin.IsPlayhubPlugin || plugin.ProtectedForkId == "eternal-armory"
         ? plugin.Name switch
         {
             "Quick Settings" or "Shortcuts" or "Playhub Notifications" or "Weather" => "Strumenti e utilità",
             "Now Playing" or "Playhub Surround" => "Audio",
-            "Playhub Artworks" or "Launch Curtain" or "ThemeDeck" or "TrailerHero" => "Personalizzazione e media",
+            "Playhub Artworks" or "Armory" or "Launch Curtain" or "ThemeDeck" or "TrailerHero" => "Personalizzazione e media",
             "Playhub Metadata" => "Libreria e giochi",
             "News" => "Social e community",
             "Proton VPN" => "Sistema e hardware",

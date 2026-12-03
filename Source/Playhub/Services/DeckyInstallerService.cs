@@ -73,16 +73,22 @@ public sealed class DeckyInstallerService
 
     private async Task<string> InstallWindowsReleaseCoreAsync(string? tag, bool? console, bool reinstall)
     {
-        var release = await _releases.GetAsync(tag).ConfigureAwait(false);
         // Decky 3 needs webpack Steam, Decky 4 the ES-module client: refuse a wrong pair before
         // anything is downloaded or stopped (docs/eternal/DECKY-4.md).
         SteamClientKindReading steam;
         try { steam = await DetectSteamClient().ConfigureAwait(false); }
         catch (Exception error) { steam = new(SteamUiKind.Unknown, error.GetType().Name); }
+        // Eternal Core Mark IV: Install and Update take the bundled Eternal-Gauntlet line that matches this Steam
+        // (docs/eternal/GAUNTLET.md). A release the user picked by tag, or a Core without a usable Gauntlet build,
+        // keeps the upstream path below unchanged (online release, else the bundled official 3.3.1).
+        var gauntlet = tag is null ? SelectGauntlet(steam.Kind) : null;
+        var release = gauntlet?.Line.Release ?? await _releases.GetAsync(tag).ConfigureAwait(false);
         PairingLog(steam.Kind == SteamUiKind.Unknown
             ? $"Decky {release.Summary.Tag}: Steam's client could not be checked ({steam.Detail}); installing as before."
             : $"Decky {release.Summary.Tag}: Steam client {steam.Kind} ({steam.Detail}).");
-        DeckyWindowsReleaseClient.RequireSteamPairing(release.Summary, steam.Kind);
+        if (gauntlet?.Choice.Manual == true)
+            PairingLog($"Decky {release.Summary.Tag}: chosen by the manual override; the Steam pairing check is skipped.");
+        else DeckyWindowsReleaseClient.RequireSteamPairing(release.Summary, steam.Kind);
         var assets = release.Assets;
         var services = ServicesDir;
         var matches = await Task.Run(() => DeckyFileUpgrade.Matches(services, assets)).ConfigureAwait(false);
@@ -150,15 +156,63 @@ public sealed class DeckyInstallerService
                     Restore();
                     throw;
                 }
+                WriteInstalledMarker(services, release, gauntlet?.Line.Package);
                 return tag is null ? "La versione installata di Decky è già la più recente." :
                     "Decky è pronto. Riavvia Steam per attivarlo.";
             }
 
             if (payload is null) throw new IOException("I file di Decky sono cambiati durante l'aggiornamento. Riprova.");
             DeckyFileUpgrade.Apply(services, payload, Prepare, StopForReplacement, Start, StopOwnedLoaders, Restore);
+            WriteInstalledMarker(services, release, gauntlet?.Line.Package);
             RemoveLegacyDesktopShortcut();
             return "Decky è pronto. Riavvia Steam per attivarlo.";
         })).ConfigureAwait(false);
+    }
+
+    // The bundled Gauntlet line for this Steam: the manual override (gaming.deckyLine), else steamui\index.html and the
+    // running Steam (GauntletLine.Choose). Null, logged, when that line is not bundled or does not verify.
+    private (BundledGauntletRelease.Line Line, GauntletLineChoice Choice)? SelectGauntlet(SteamUiKind running)
+    {
+        try
+        {
+            var manual = GauntletLine.ReadOverride();
+            var (file, detail) = GauntletLine.ReadSteamUi(FindSteamPath());
+            var choice = GauntletLine.Choose(manual, file, running);
+            var line = _releases.Gauntlet.Get(choice.Major, RuntimeInformation.OSArchitecture, out var problem);
+            PairingLog(line is null
+                ? $"Eternal-Gauntlet {choice.Major}.x wanted ({choice.Reason}; {detail}) but {problem}: Decky is installed as before."
+                : $"Eternal-Gauntlet {line.Package.Version} ({line.Package.Commit[..7]}) for this Steam: {choice.Reason} ({detail}).");
+            return line is null ? null : (line, choice);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or OverflowException)
+        {
+            PairingLog($"Eternal-Gauntlet could not be read ({error.GetType().Name}: {error.Message}); Decky is installed as before.");
+            return null;
+        }
+    }
+
+    // homebrew\services\core-decky.json: which loader Core installed, for the agent (its line check after Steam
+    // updates, and the installed version when the loader has no version resource). Never fails an install.
+    private static void WriteInstalledMarker(string services, DeckyWindowsReleaseClient.Release release, GauntletPackage? gauntlet)
+    {
+        try
+        {
+            InstalledDeckyMarker marker;
+            if (gauntlet is not null)
+                marker = new(GauntletLine.GauntletSource, gauntlet.Major, gauntlet.Version, gauntlet.Commit, gauntlet.Repository);
+            else if (DeckySteamPairing.TryParseDeckyVersion(release.Summary.Tag, out var version))
+                marker = new(GauntletLine.UpstreamSource, version.Major, release.Summary.Tag.TrimStart('v'), null, "SteamDeckHomebrew/decky-loader");
+            else return;
+            string path = Path.Combine(services, GauntletLine.MarkerName);
+            DeckyFileUpgrade.RequireOrdinaryPath(path);
+            string temporary = path + ".tmp-" + Guid.NewGuid().ToString("N");
+            File.WriteAllText(temporary, GauntletLine.FormatMarker(marker), new UTF8Encoding(false));
+            File.Move(temporary, path, overwrite: true);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            PairingLog($"Decky's install marker could not be written ({error.Message}).");
+        }
     }
 
     public Task<string> RemoveAsync() =>

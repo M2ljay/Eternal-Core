@@ -43,6 +43,8 @@ shows its other actions (for example **Save current display as normal**).
 | Hotkeys · *each emulator* | 3.3.5 | never (amber when its hotkeys drifted from the shared table; **Re-apply hotkeys**; says what it can't do) |
 | PC disk space | this PC | under 10% or under 20 GB free on the Windows drive |
 | Core update | Core's last update check | (information only: "Core 3.4.0 available") |
+| Plugin problems | Mark IV: Eternal-Gauntlet's `gauntlet-failures.json` | a plugin failed to scan, load, start, show its screen, install or uninstall ("Not working: Awesome Mix"; each with its stage and one masked error line; no notice). See [GAUNTLET.md](GAUNTLET.md#core-health-plugin-problems) |
+| Armory | Mark IV: `homebrew\plugins`, Armory's migration marker | the old Playhub Artworks is installed beside Armory (shown as "Core Artworks"; amber for leftover settings only). **Put the old Core Artworks away**. See [Old Playhub Artworks](#old-playhub-artworks-mark-iv) |
 | Store shortcuts | Mark IV: the retired store library's list | only while it lists Steam shortcuts Core made for Epic, GOG, Amazon or Xbox games ("Not working: 12"; no notice). **Remove store shortcuts**. See [Store shortcuts](#store-shortcuts-mark-iv) |
 
 ## Notices
@@ -177,3 +179,32 @@ Code: `GamingModeAgent/GamingMode.Services/StoreShortcutCleanup.cs` (tested with
 `Source/CoreHealth.Tests/StoreShortcutCleanupTests.cs`), `MarkIIIHost.Health.cs` (`POST /health/store-shortcuts/begin`
 and `/forget`), main.py's `core_store_shortcuts_*` relays, `src/storeShortcutCleanup.ts`, `src/HealthSection.tsx`,
 `src/healthReport.ts` (`tests/storeShortcutCleanup.test.mjs`).
+
+## Old Playhub Artworks (Mark IV)
+
+Armory (`M2ljay/Eternal-Armory`, folder `eternal-armory`, in `Shared/ProtectedPluginForks.json`) is Vonn's fork of
+Playhub Artworks. With both installed, both patch Steam's library and artwork. While Armory is installed and an old
+Playhub Artworks folder is too (`Playhub-Artworks`, `playhub-artworks`, any case or spelling, or a `plugin.json` named
+"Playhub Artworks"; never a fork's folder), Health shows *Armory: Old Core Artworks still installed* with the folders.
+
+**Put the old Core Artworks away** shows Steam's confirmation with the list; only *Move* goes on:
+
+1. The agent checks the list is still the one shown (a token, as for the plugin folders) and skips the old plugin while
+   Decky has it loaded (turn it off in Decky first; the result line says so).
+2. The old plugin folder moves to `homebrew\plugins-removed\Playhub-Artworks-<yyyyMMdd-HHmmss>\plugin\`.
+3. Its `settings`, `data` and `logs` folders move too, into `settings\`, `data\` and `logs\` of the same dated folder,
+   **only** when Armory's copy-only migration says it is done (`settings\eternal-armory\.eternal-armory-migration.json`,
+   `"status": "done"`; `none`, `partial` or no marker keep them, and the details say they wait for Armory) and only once
+   no old plugin folder is left. `data\Playhub-Artworks\automatic_icons` is **never** moved: Steam's non-Steam
+   shortcut icons point at it by absolute path. That folder stays, holding it.
+4. `cleanup.json` in the dated folder lists every move. Nothing is deleted: the dated folder is the backup, and moving
+   the entries back undoes it. Restart Gaming Mode afterwards.
+
+Code: `GamingModeAgent/GamingMode.Services/ArmoryCleanup.cs` (tested with real folders in
+`Source/CoreHealth.Tests/GauntletHealthTests.cs`), `MarkIIIHost.Health.cs` / `.Console.cs` (`POST /health/action` with
+`armory-tidy-<token>`), main.py's relay, `src/healthReport.ts`, `src/HealthSection.tsx` (`tests/coreHealthSection.test.mjs`).
+
+Elsewhere Core now recognises Armory where it named Playhub Artworks: the Plugin Store (fork protection: the upstream
+entry is hidden and never offered over Armory), the desktop store's order, keywords and category, and Perfect Hero /
+Banner originals (`PerfectArtworkState`: `settings\eternal-armory` and `data\eternal-armory` first, then the old folder,
+same file names).

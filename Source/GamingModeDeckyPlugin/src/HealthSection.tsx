@@ -113,7 +113,8 @@ export function HealthSection({ locale }: { locale: string }) {
     try {
       if (STORE_SHORTCUTS_ACTION.test(action.id)) { await cleanStoreShortcuts(action); return; }
       // 3.3.18: moving stale plugin folders sends the plugins Decky has loaded; the agent leaves their folders alone.
-      const tidy = /^plugins-tidy-[0-9a-f]{8}$/.test(action.id);
+      // Mark IV: the same for putting the old Playhub Artworks away beside Armory.
+      const tidy = /^(plugins|armory)-tidy-[0-9a-f]{8}$/.test(action.id);
       const value = tidy ? await call<[string, string[]], ActionAnswer>("core_health_action", action.id, deckyLoadedPlugins())
         : await call<[string], ActionAnswer>("core_health_action", action.id);
       if (value?.health && Array.isArray(value.health.rows)) setAnswer(value.health);

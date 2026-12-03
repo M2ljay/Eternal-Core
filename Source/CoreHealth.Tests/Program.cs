@@ -196,5 +196,8 @@ HealthAnswerTests.Run(Check);
 // ---------- Mark IV: the store shortcuts Core made (StoreShortcutCleanupTests.cs) ----------
 StoreShortcutCleanupTests.Run(Check);
 
+// ---------- Mark IV: Eternal-Gauntlet plugin failures and the old Playhub Artworks beside Armory (GauntletHealthTests.cs) ----------
+GauntletHealthTests.Run(Check);
+
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;

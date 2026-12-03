@@ -21,6 +21,9 @@ the list of what deliberately still says Playhub, and the image inventory: [REBR
   a compatibility gate) and the backup, smoke test and rollback around every update.
 - **Safety net (Mark IV):** [SAFETY-NET.md](SAFETY-NET.md) covers the previous Core kept on every update, Core
   Repair's one-step *Go back to the previous Core*, and the data backup before a migration.
+- **Eternal-Gauntlet (Mark IV):** [GAUNTLET.md](GAUNTLET.md) covers Core's own Decky loader: both lines built from
+  source in the release workflow, which line a Steam client gets (and the override), the switches, the fallback to
+  upstream 3.3.1, and Health's *Plugin problems* row.
 - **Identity (Mark IV):** [IDENTITY.md](IDENTITY.md) covers leaving the Playhub names behind layer by layer: the
   install folder and its move, every place that stores the install path, and the plan for the layers after the door.
 

@@ -41,6 +41,16 @@
       "folders": ["Discord", "playhub-discord"],
       "pluginNames": ["Discord"],
       "versionMarkers": []
+    },
+    {
+      "id": "eternal-armory",
+      "displayName": "Armory",
+      "repository": "M2ljay/Eternal-Armory",
+      "repositoryAliases": [],
+      "supersedes": ["LoZazaMastro/Playhub-Artworks"],
+      "folders": ["eternal-armory"],
+      "pluginNames": ["Armory"],
+      "versionMarkers": []
     }
   ]
 }

@@ -186,6 +186,12 @@ internal sealed partial class MarkIIIHost
 			SaveBackup = HealthInput<SaveBackupInputs?>("save-backup", SaveBackupHealth, null),
 			PluginTidy = PluginTidyRow(),
 			StoreShortcuts = StoreShortcutsRow(),
+			PluginFailures = HealthInput<HealthRow?>("plugin-failures", () =>
+			{
+				(GauntletFailuresRead read, IReadOnlyList<GauntletFailure> failures) = GauntletFailuresPolicy.Read(GauntletFailuresPolicy.DefaultPath());
+				return GauntletFailuresPolicy.Row(read, failures);
+			}, null),
+			ArmoryTidy = HealthInput("armory-tidy", () => ArmoryCleanupPolicy.Row(ArmoryCleanupPolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks)), null),
 			DeckyPlugins = HealthInput<DeckyPluginInputs?>("decky-plugins", () => new DeckyPluginInputs(_decky.Verdict.ToString(), DeckyLogs()), null),
 			BatchTwoRows = batchTwo,
 			EmulatorRows = emulatorRows,
@@ -239,6 +245,22 @@ internal sealed partial class MarkIIIHost
 	// ---------- HTTP ----------
 
 	// ---------- 3.3.12: stale or duplicate plugins (PluginTidy.cs) ----------
+
+	private static string DeckyHomebrewFolder() =>
+		Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "homebrew");
+
+	// Mark IV: the old Playhub Artworks beside Armory (ArmoryCleanup.cs). Runs only from Quick Access after the user
+	// confirmed the list; the id carries its token; folders of plugins Decky has loaded stay where they are.
+	private (bool Ok, string Result) RunArmoryCleanup(string id, IReadOnlyCollection<string>? loaded = null)
+	{
+		ArmoryCleanupRun run = ArmoryCleanupPolicy.Run(DeckyHomebrewFolder(), id, PluginForkProtection.Forks, DateTimeOffset.Now, loaded);
+		_logger.Info($"Core Health: old Playhub Artworks beside Armory: {run.Result}; moved {(run.Moved.Count == 0 ? "nothing" : string.Join(", ", run.Moved))}"
+			+ (run.Backup is null ? "" : $" to {run.Backup}") + " (automatic_icons left in place)"
+			+ (run.Skipped.Count == 0 ? "" : $"; left {string.Join(", ", run.Skipped)} (Decky has the old plugin loaded, or Armory's migration is not done)")
+			+ (run.Failed.Count == 0 ? "." : $"; could not move {string.Join(", ", run.Failed)}."));
+		string result = run.Skipped.Count > 0 ? run.Result + ":" + string.Join("|", run.Skipped) : run.Result;
+		return (run.Result == "moved", result);
+	}
 
 	private static string DeckyPluginsFolder() =>
 		Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "homebrew", "plugins");

@@ -414,7 +414,36 @@ internal sealed partial class MarkIIIHost : IDisposable
 			}
 			catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException) { }
 		}
+		// Mark IV: PyInstaller loaders (Eternal-Gauntlet, upstream 3.3.1) carry no version resource. The marker Core writes
+		// when it installs one (homebrew\services\core-decky.json) says which version it is.
+		if (installed && GauntletLine.ReadMarker(DeckyServicesFolder()) is { } marker && DeckySteamPairing.TryParseDeckyVersion(marker.Version, out Version fromMarker))
+			return (true, fromMarker);
 		return (installed, null);
+	}
+
+	private static string DeckyServicesFolder() =>
+		Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "homebrew", "services");
+
+	// ---------- Mark IV: the Eternal-Gauntlet line follows the Steam client (docs/eternal/GAUNTLET.md) ----------
+
+	private string? _gauntletAttempt;
+
+	// After the Steam client changes kind (an update, a beta switch, the manual override), swap Core's Gauntlet to the
+	// other line through Core Repair's own "Update Decky" job (the app's verified installer stops Decky, swaps both loaders
+	// and starts it again, rolling back if it does not start). Only a Gauntlet Core installed; never during a game, a Steam
+	// update or another job; once per (installed, wanted, Steam version).
+	private void CheckGauntletLine()
+	{
+		if (GameRunning() || _coreUpdatingSteam) return;
+		InstalledDeckyMarker? installed = GauntletLine.ReadMarker(DeckyServicesFolder());
+		if (installed is null || installed.Source != GauntletLine.GauntletSource) return;
+		var (file, detail) = GauntletLine.ReadSteamUi(SteamRoot());
+		SteamUiKind running = _steamKind is { } cached && DateTimeOffset.Now - cached.At < SteamKindFor ? cached.Reading.Kind : SteamUiKind.Unknown;
+		GauntletLineChoice wanted = GauntletLine.Choose(GauntletLine.ReadOverride(), file, running);
+		if (!GauntletLine.ShouldSwap(installed, wanted, SteamVersion(), _gauntletAttempt, out string attempt)) return;
+		_logger.Info($"Eternal-Gauntlet: {installed.Version} is installed but this Steam wants {wanted.Major}.x ({wanted.Reason}; {detail}). Swapping through \"update-decky\".");
+		if (TryRunJob("update-decky", automatic: true)) _gauntletAttempt = attempt;
+		else _logger.Info("Eternal-Gauntlet: another Core Repair job is running; the swap is asked again next round.");
 	}
 
 	// Which UI the running Steam loads, asked at most every SteamKindFor (each ask opens a debug session).
@@ -527,6 +556,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 			}
 		}
 		if (next != state) SteamUpdateHoldPolicy.Save(_holdPath, next);
+		try { CheckGauntletLine(); }
+		catch (Exception error) { _logger.Error("Eternal-Gauntlet: the line check failed this round; nothing changed.", error); }
 	}
 
 	// The answer to "Update Steam now": go, or which confirmation is still needed.

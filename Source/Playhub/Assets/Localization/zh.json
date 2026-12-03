@@ -1539,5 +1539,10 @@
   "Controlla le conferme": "检查待确认项",
   "Conferma {0} {1}": "确认 {0} {1}",
   "Confermato. L'aggiornamento seguirà la sua attesa.": "已确认。更新会在等待期后进行。",
-  "Nessun aggiornamento da confermare.": "没有需要确认的更新。"
+  "Nessun aggiornamento da confermare.": "没有需要确认的更新。",
+  "Versione di Decky installata da Core": "Core 安装的 Decky 版本",
+  "Automatica (segue il client di Steam)": "自动（跟随 Steam 客户端）",
+  "Decky 3 (Steam stabile)": "Decky 3（稳定版 Steam）",
+  "Decky 4 (nuovo client di Steam)": "Decky 4（新版 Steam 客户端）",
+  "Core sceglie da solo la versione adatta al client di Steam. Cambiala solo se Decky non si carica; vale alla prossima installazione o riparazione di Decky.": "Core 会自行选择适合 Steam 客户端的版本。只有在 Decky 无法加载时才更改；下次安装或修复 Decky 时生效。"
 }

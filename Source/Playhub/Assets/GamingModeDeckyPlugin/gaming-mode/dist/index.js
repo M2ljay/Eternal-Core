@@ -50133,6 +50133,24 @@ var forks = [
 		],
 		versionMarkers: [
 		]
+	},
+	{
+		id: "eternal-armory",
+		displayName: "Armory",
+		repository: "M2ljay/Eternal-Armory",
+		repositoryAliases: [
+		],
+		supersedes: [
+			"LoZazaMastro/Playhub-Artworks"
+		],
+		folders: [
+			"eternal-armory"
+		],
+		pluginNames: [
+			"Armory"
+		],
+		versionMarkers: [
+		]
 	}
 ];
 var protectedForksData = {
@@ -67754,6 +67772,24 @@ const storeShortcutCopy = {
 };
 for (const [language, table] of Object.entries(storeShortcutCopy))
     Object.assign(copy$8[language] ?? {}, table);
+// Mark IV (docs/eternal/GAUNTLET.md): the plugin failures the loader records, and the old Playhub Artworks beside Armory
+// (named "Core Artworks", as coreLabels.ts shows it: no "Playhub" in what the user reads).
+const foundationCopy = {
+    en: { r_pfail: "Plugin problems", pfNone: "None recorded", pfFound: "Not working: {names}", pfMore: "+{n} more", pfUnread: "Could not be read this time; checked again next time.", st_scan: "{name}: not a plugin (no plugin.json)", st_load: "{name}: could not load", st_start: "{name}: its background part did not start", st_frontend: "{name}: its screen did not load", st_install: "{name}: install failed", st_uninstall: "{name}: uninstall failed", r_armory: "Armory", arOld: "Old Core Artworks still installed", arLeft: "Old Core Artworks files left", arPlugin: "{folder}: the old plugin (Armory replaces it)", arSettings: "{folder}: its settings", arData: "{folder}: its data (shortcut icons stay)", arLogs: "{folder}: its logs", arWait: "Its settings, data and logs stay until Armory has finished copying them.", aArmory: "Put the old Core Artworks away", arConfirmTitle: "Put the old Core Artworks away?", arConfirm: "These move to homebrew\\plugins-removed. Nothing is deleted, and the shortcut icons stay where Steam expects them. Restart Gaming Mode afterwards.", arMove: "Move", arCancel: "Cancel" },
+    it: { r_pfail: "Problemi dei plugin", pfNone: "Nessuno registrato", pfFound: "Non funzionano: {names}", pfMore: "+{n} altri", pfUnread: "Non leggibile questa volta; riprovo alla prossima.", st_scan: "{name}: non è un plugin (manca plugin.json)", st_load: "{name}: non si carica", st_start: "{name}: la sua parte in background non parte", st_frontend: "{name}: la sua schermata non si carica", st_install: "{name}: installazione non riuscita", st_uninstall: "{name}: rimozione non riuscita", r_armory: "Armory", arOld: "Il vecchio Core Artworks è ancora installato", arLeft: "Restano file del vecchio Core Artworks", arPlugin: "{folder}: il vecchio plugin (lo sostituisce Armory)", arSettings: "{folder}: le sue impostazioni", arData: "{folder}: i suoi dati (le icone dei collegamenti restano)", arLogs: "{folder}: i suoi log", arWait: "Impostazioni, dati e log restano finché Armory non ha finito di copiarli.", aArmory: "Metti via il vecchio Core Artworks", arConfirmTitle: "Mettere via il vecchio Core Artworks?", arConfirm: "Vanno in homebrew\\plugins-removed. Non si cancella niente e le icone dei collegamenti restano dove Steam le cerca. Dopo riavvia Gaming Mode.", arMove: "Sposta", arCancel: "Annulla" },
+    es: { r_pfail: "Problemas de plugins", pfNone: "Ninguno registrado", pfFound: "No funcionan: {names}", pfMore: "+{n} más", pfUnread: "No se pudo leer esta vez; se revisa la próxima.", st_scan: "{name}: no es un plugin (sin plugin.json)", st_load: "{name}: no se carga", st_start: "{name}: su parte en segundo plano no arrancó", st_frontend: "{name}: su pantalla no se cargó", st_install: "{name}: la instalación falló", st_uninstall: "{name}: la desinstalación falló", r_armory: "Armory", arOld: "El antiguo Core Artworks sigue instalado", arLeft: "Quedan archivos del antiguo Core Artworks", arPlugin: "{folder}: el plugin antiguo (lo sustituye Armory)", arSettings: "{folder}: sus ajustes", arData: "{folder}: sus datos (los iconos de accesos se quedan)", arLogs: "{folder}: sus registros", arWait: "Sus ajustes, datos y registros se quedan hasta que Armory termine de copiarlos.", aArmory: "Apartar el antiguo Core Artworks", arConfirmTitle: "¿Apartar el antiguo Core Artworks?", arConfirm: "Se mueven a homebrew\\plugins-removed. No se borra nada y los iconos de los accesos se quedan donde Steam los busca. Después reinicia Gaming Mode.", arMove: "Mover", arCancel: "Cancelar" },
+    fr: { r_pfail: "Problèmes des plugins", pfNone: "Aucun enregistré", pfFound: "Ne fonctionnent pas : {names}", pfMore: "+{n} autres", pfUnread: "Illisible cette fois ; nouvel essai la prochaine fois.", st_scan: "{name} : pas un plugin (pas de plugin.json)", st_load: "{name} : ne se charge pas", st_start: "{name} : sa partie en arrière-plan n'a pas démarré", st_frontend: "{name} : son écran ne s'est pas chargé", st_install: "{name} : échec de l'installation", st_uninstall: "{name} : échec de la désinstallation", r_armory: "Armory", arOld: "L'ancien Core Artworks est encore installé", arLeft: "Des fichiers de l'ancien Core Artworks restent", arPlugin: "{folder} : l'ancien plugin (Armory le remplace)", arSettings: "{folder} : ses réglages", arData: "{folder} : ses données (les icônes des raccourcis restent)", arLogs: "{folder} : ses journaux", arWait: "Ses réglages, données et journaux restent jusqu'à ce qu'Armory ait fini de les copier.", aArmory: "Écarter l'ancien Core Artworks", arConfirmTitle: "Écarter l'ancien Core Artworks ?", arConfirm: "Ils vont dans homebrew\\plugins-removed. Rien n'est supprimé et les icônes des raccourcis restent là où Steam les attend. Redémarre ensuite le Gaming Mode.", arMove: "Déplacer", arCancel: "Annuler" },
+    de: { r_pfail: "Plugin-Probleme", pfNone: "Keine erfasst", pfFound: "Funktionieren nicht: {names}", pfMore: "+{n} weitere", pfUnread: "Diesmal nicht lesbar; wird beim nächsten Mal geprüft.", st_scan: "{name}: kein Plugin (keine plugin.json)", st_load: "{name}: lädt nicht", st_start: "{name}: sein Hintergrundteil ist nicht gestartet", st_frontend: "{name}: seine Ansicht hat nicht geladen", st_install: "{name}: Installation fehlgeschlagen", st_uninstall: "{name}: Entfernen fehlgeschlagen", r_armory: "Armory", arOld: "Altes Core Artworks noch installiert", arLeft: "Dateien des alten Core Artworks übrig", arPlugin: "{folder}: das alte Plugin (Armory ersetzt es)", arSettings: "{folder}: seine Einstellungen", arData: "{folder}: seine Daten (Verknüpfungssymbole bleiben)", arLogs: "{folder}: seine Protokolle", arWait: "Einstellungen, Daten und Protokolle bleiben, bis Armory sie fertig kopiert hat.", aArmory: "Altes Core Artworks wegräumen", arConfirmTitle: "Altes Core Artworks wegräumen?", arConfirm: "Sie kommen nach homebrew\\plugins-removed. Nichts wird gelöscht, und die Verknüpfungssymbole bleiben, wo Steam sie erwartet. Starte danach den Gaming Mode neu.", arMove: "Verschieben", arCancel: "Abbrechen" },
+    pt: { r_pfail: "Problemas dos plugins", pfNone: "Nenhum registrado", pfFound: "Não funcionam: {names}", pfMore: "+{n} outros", pfUnread: "Não foi possível ler desta vez; verifica de novo na próxima.", st_scan: "{name}: não é um plugin (sem plugin.json)", st_load: "{name}: não carrega", st_start: "{name}: a parte em segundo plano não iniciou", st_frontend: "{name}: a tela não carregou", st_install: "{name}: a instalação falhou", st_uninstall: "{name}: a remoção falhou", r_armory: "Armory", arOld: "O antigo Core Artworks ainda está instalado", arLeft: "Restam arquivos do antigo Core Artworks", arPlugin: "{folder}: o plugin antigo (o Armory o substitui)", arSettings: "{folder}: as configurações", arData: "{folder}: os dados (os ícones dos atalhos ficam)", arLogs: "{folder}: os registros", arWait: "As configurações, os dados e os registros ficam até o Armory terminar de copiá-los.", aArmory: "Afastar o antigo Core Artworks", arConfirmTitle: "Afastar o antigo Core Artworks?", arConfirm: "Vão para homebrew\\plugins-removed. Nada é apagado e os ícones dos atalhos ficam onde o Steam os procura. Depois reinicie o Gaming Mode.", arMove: "Mover", arCancel: "Cancelar" },
+    uk: { r_pfail: "Проблеми плагінів", pfNone: "Не зафіксовано", pfFound: "Не працюють: {names}", pfMore: "+{n} ще", pfUnread: "Цього разу не вдалося прочитати; перевірка наступного разу.", st_scan: "{name}: не плагін (немає plugin.json)", st_load: "{name}: не завантажується", st_start: "{name}: фонова частина не запустилася", st_frontend: "{name}: його екран не завантажився", st_install: "{name}: не вдалося встановити", st_uninstall: "{name}: не вдалося видалити", r_armory: "Armory", arOld: "Старий Core Artworks досі встановлено", arLeft: "Залишилися файли старого Core Artworks", arPlugin: "{folder}: старий плагін (його замінює Armory)", arSettings: "{folder}: його налаштування", arData: "{folder}: його дані (значки ярликів лишаються)", arLogs: "{folder}: його журнали", arWait: "Налаштування, дані та журнали лишаються, доки Armory не завершить їх копіювання.", aArmory: "Прибрати старий Core Artworks", arConfirmTitle: "Прибрати старий Core Artworks?", arConfirm: "Їх буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а значки ярликів лишаються там, де їх шукає Steam. Потім перезапустіть Gaming Mode.", arMove: "Перенести", arCancel: "Скасувати" },
+    ru: { r_pfail: "Проблемы плагинов", pfNone: "Не зафиксировано", pfFound: "Не работают: {names}", pfMore: "+{n} ещё", pfUnread: "В этот раз не удалось прочитать; проверка в следующий раз.", st_scan: "{name}: не плагин (нет plugin.json)", st_load: "{name}: не загружается", st_start: "{name}: фоновая часть не запустилась", st_frontend: "{name}: его экран не загрузился", st_install: "{name}: не удалось установить", st_uninstall: "{name}: не удалось удалить", r_armory: "Armory", arOld: "Старый Core Artworks всё ещё установлен", arLeft: "Остались файлы старого Core Artworks", arPlugin: "{folder}: старый плагин (его заменяет Armory)", arSettings: "{folder}: его настройки", arData: "{folder}: его данные (значки ярлыков остаются)", arLogs: "{folder}: его журналы", arWait: "Настройки, данные и журналы остаются, пока Armory не закончит их копировать.", aArmory: "Убрать старый Core Artworks", arConfirmTitle: "Убрать старый Core Artworks?", arConfirm: "Они будут перемещены в homebrew\\plugins-removed. Ничего не удаляется, а значки ярлыков остаются там, где их ищет Steam. Затем перезапустите Gaming Mode.", arMove: "Переместить", arCancel: "Отмена" },
+    zh: { r_pfail: "插件问题", pfNone: "没有记录", pfFound: "无法运行：{names}", pfMore: "还有 {n} 个", pfUnread: "这次无法读取；下次再检查。", st_scan: "{name}：不是插件（没有 plugin.json）", st_load: "{name}：无法加载", st_start: "{name}：后台部分没有启动", st_frontend: "{name}：界面没有加载", st_install: "{name}：安装失败", st_uninstall: "{name}：卸载失败", r_armory: "Armory", arOld: "旧的 Core Artworks 仍已安装", arLeft: "旧的 Core Artworks 还留有文件", arPlugin: "{folder}：旧插件（已由 Armory 取代）", arSettings: "{folder}：它的设置", arData: "{folder}：它的数据（快捷方式图标保留）", arLogs: "{folder}：它的日志", arWait: "在 Armory 复制完成之前，设置、数据和日志会保留。", aArmory: "移走旧的 Core Artworks", arConfirmTitle: "移走旧的 Core Artworks？", arConfirm: "它们将移到 homebrew\\plugins-removed。不会删除任何内容，快捷方式图标仍留在 Steam 查找的位置。之后请重启 Gaming Mode。", arMove: "移动", arCancel: "取消" },
+    ja: { r_pfail: "プラグインの問題", pfNone: "記録なし", pfFound: "動作しないもの: {names}", pfMore: "ほか {n} 件", pfUnread: "今回は読み取れませんでした。次回もう一度確認します。", st_scan: "{name}: プラグインではありません（plugin.json なし）", st_load: "{name}: 読み込めません", st_start: "{name}: バックグラウンド部分が起動しませんでした", st_frontend: "{name}: 画面が読み込まれませんでした", st_install: "{name}: インストールに失敗しました", st_uninstall: "{name}: アンインストールに失敗しました", r_armory: "Armory", arOld: "古い Core Artworks がまだインストールされています", arLeft: "古い Core Artworks のファイルが残っています", arPlugin: "{folder}: 古いプラグイン（Armory が置き換えます）", arSettings: "{folder}: 設定", arData: "{folder}: データ（ショートカットのアイコンは残ります）", arLogs: "{folder}: ログ", arWait: "Armory がコピーを終えるまで、設定・データ・ログは残ります。", aArmory: "古い Core Artworks を片付ける", arConfirmTitle: "古い Core Artworks を片付けますか？", arConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、ショートカットのアイコンは Steam が探す場所に残ります。その後 Gaming Mode を再起動してください。", arMove: "移動", arCancel: "キャンセル" },
+    ko: { r_pfail: "플러그인 문제", pfNone: "기록 없음", pfFound: "작동 안 함: {names}", pfMore: "외 {n}개", pfUnread: "이번에는 읽지 못했습니다. 다음에 다시 확인합니다.", st_scan: "{name}: 플러그인이 아님 (plugin.json 없음)", st_load: "{name}: 로드되지 않음", st_start: "{name}: 백그라운드 부분이 시작되지 않음", st_frontend: "{name}: 화면이 로드되지 않음", st_install: "{name}: 설치 실패", st_uninstall: "{name}: 제거 실패", r_armory: "Armory", arOld: "이전 Core Artworks가 아직 설치되어 있음", arLeft: "이전 Core Artworks 파일이 남아 있음", arPlugin: "{folder}: 이전 플러그인 (Armory가 대체)", arSettings: "{folder}: 설정", arData: "{folder}: 데이터 (바로가기 아이콘은 유지)", arLogs: "{folder}: 로그", arWait: "Armory가 복사를 마칠 때까지 설정, 데이터, 로그는 그대로 둡니다.", aArmory: "이전 Core Artworks 치우기", arConfirmTitle: "이전 Core Artworks를 치울까요?", arConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 바로가기 아이콘은 Steam이 찾는 위치에 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", arMove: "옮기기", arCancel: "취소" },
+    hi: { r_pfail: "प्लगइन समस्याएँ", pfNone: "कोई दर्ज नहीं", pfFound: "काम नहीं कर रहे: {names}", pfMore: "+{n} और", pfUnread: "इस बार पढ़ा नहीं जा सका; अगली बार फिर जाँचा जाएगा।", st_scan: "{name}: प्लगइन नहीं (plugin.json नहीं)", st_load: "{name}: लोड नहीं हुआ", st_start: "{name}: इसका बैकग्राउंड हिस्सा शुरू नहीं हुआ", st_frontend: "{name}: इसकी स्क्रीन लोड नहीं हुई", st_install: "{name}: इंस्टॉल विफल", st_uninstall: "{name}: हटाना विफल", r_armory: "Armory", arOld: "पुराना Core Artworks अभी भी इंस्टॉल है", arLeft: "पुराने Core Artworks की फ़ाइलें बची हैं", arPlugin: "{folder}: पुराना प्लगइन (Armory इसकी जगह लेता है)", arSettings: "{folder}: इसकी सेटिंग्स", arData: "{folder}: इसका डेटा (शॉर्टकट आइकन बने रहते हैं)", arLogs: "{folder}: इसके लॉग", arWait: "जब तक Armory इन्हें कॉपी नहीं कर लेता, सेटिंग्स, डेटा और लॉग बने रहते हैं।", aArmory: "पुराना Core Artworks हटाकर रखें", arConfirmTitle: "पुराना Core Artworks हटाकर रखें?", arConfirm: "ये homebrew\\plugins-removed में चले जाते हैं। कुछ भी मिटाया नहीं जाता, और शॉर्टकट आइकन वहीं रहते हैं जहाँ Steam उन्हें ढूँढता है। इसके बाद Gaming Mode फिर से शुरू करें।", arMove: "ले जाएँ", arCancel: "रद्द करें" },
+};
+for (const [language, table] of Object.entries(foundationCopy))
+    Object.assign(copy$8[language] ?? {}, table);
 function healthCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const table = copy$8[language === "ua" ? "uk" : language] ?? en$6;
@@ -67806,7 +67842,7 @@ function formatTime(value, locale, hour) {
 }
 const titles = {
     "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-    "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
+    "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "armory-tidy": "r_armory", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
     // Console guards (ConsoleGuards.cs).
     display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
     "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -67962,6 +67998,26 @@ function rowValue(row, text, locale, now) {
             for (const line of storeShortcutItems(data))
                 details.push(line);
             return { value: fill$4(text.scFound, { n: Math.max(0, Number(data.count) || 0) }), details };
+        }
+        case "plugin-failures": {
+            // Mark IV: what the loader recorded (gauntlet-failures.json): each plugin with the stage it failed at, one masked line.
+            if (data.read === "unreadable")
+                details.push(text.pfUnread);
+            const items = failureItems(data, text);
+            for (const item of items)
+                details.push(item.line);
+            if (row.state !== "found" || items.length === 0)
+                return { value: text.pfNone, details };
+            const names = Array.from(new Set(items.map(item => item.name))).slice(0, 4);
+            const more = Math.max(0, (Number(data.count) || items.length) - items.length);
+            return { value: fill$4(text.pfFound, { names: names.join(", ") }) + (more > 0 ? ` · ${fill$4(text.pfMore, { n: more })}` : ""), details };
+        }
+        case "armory-tidy": {
+            for (const line of armoryItems(data, text))
+                details.push(line);
+            if (Array.isArray(data.keptUntilMigrated) && data.keptUntilMigrated.length)
+                details.push(text.arWait);
+            return { value: row.state === "old-plugin" ? text.arOld : text.arLeft, details };
         }
         case "plugin-tidy": {
             for (const line of tidyItems(data, text, locale))
@@ -68352,6 +68408,27 @@ function tidyItems(data, text, locale = "en") {
         return fill$4(template, { folder, kept }) + (Number.isFinite(bytes) && bytes >= 0 ? ` · ${formatBytes(bytes, locale)}` : "");
     }).filter(Boolean);
 }
+// Mark IV: "Awesome Mix: its background part did not start · ModuleNotFoundError: ... · ×2", at most 12.
+const failureStages = { scan: "st_scan", load: "st_load", start: "st_start", frontend: "st_frontend", install: "st_install", uninstall: "st_uninstall" };
+function failureItems(data, text) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 12).map(item => {
+        const name = clean$2(item?.plugin, 60), stage = failureStages[String(item?.stage)];
+        if (!name || !stage)
+            return undefined;
+        const error = clean$2(item?.error, 160), count = Number(item?.count) || 1;
+        return { name, line: [fill$4(text[stage], { name }), error, count > 1 ? `×${count}` : ""].filter(Boolean).join(" · ") };
+    }).filter((item) => !!item);
+}
+// Mark IV: "Playhub-Artworks: the old plugin (Armory replaces it)", one line per folder the agent will put away.
+const armoryKinds = { plugin: "arPlugin", settings: "arSettings", data: "arData", logs: "arLogs" };
+function armoryItems(data, text) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 12).map(item => {
+        const folder = clean$2(item?.folder, 60), kind = armoryKinds[String(item?.kind)];
+        return folder && kind ? fill$4(text[kind], { folder }) : "";
+    }).filter(Boolean);
+}
 // Mark IV: "Witcher 3 · GOG", one line per store shortcut (at most 12 shown; the count says how many in all).
 const storeNames = { epic: "Epic Games", gog: "GOG", amazon: "Amazon Games", xbox: "Xbox" };
 function storeShortcutItems(data) {
@@ -68386,6 +68463,12 @@ function rowActions(row, text, locale = "en") {
             items.push(`+${count - items.length}`);
         if (typeof data.fix === "string" && /^store-shortcuts-[0-9a-f]{8}$/.test(data.fix) && count > 0)
             actions.push({ id: data.fix, label: text.aStoreShortcuts, fix: true, confirm: { title: text.scConfirmTitle, text: text.scConfirm, items, ok: text.scRemove, cancel: text.scCancel } });
+        return actions;
+    }
+    if (row.id === "armory-tidy") {
+        const items = armoryItems(data, text);
+        if (typeof data.fix === "string" && /^armory-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
+            actions.push({ id: data.fix, label: text.aArmory, fix: true, confirm: { title: text.arConfirmTitle, text: text.arConfirm, items, ok: text.arMove, cancel: text.arCancel } });
         return actions;
     }
     if (row.id === "plugin-tidy") {
@@ -68943,7 +69026,8 @@ function HealthSection({ locale }) {
                 return;
             }
             // 3.3.18: moving stale plugin folders sends the plugins Decky has loaded; the agent leaves their folders alone.
-            const tidy = /^plugins-tidy-[0-9a-f]{8}$/.test(action.id);
+            // Mark IV: the same for putting the old Playhub Artworks away beside Armory.
+            const tidy = /^(plugins|armory)-tidy-[0-9a-f]{8}$/.test(action.id);
             const value = tidy ? await call("core_health_action", action.id, deckyLoadedPlugins())
                 : await call("core_health_action", action.id);
             if (value?.health && Array.isArray(value.health.rows))

@@ -45,7 +45,7 @@ const installedForks = [
 
 test("the shared fork list loads and every superseded repository is in the shipped catalogue", () => {
   const ids = forks.PROTECTED_FORKS.map((fork) => fork.id).sort();
-  assert.deepEqual(ids, ["eternal-assemble", "eternal-collector", "eternal-forge", "eternal-mix"]);
+  assert.deepEqual(ids, ["eternal-armory", "eternal-assemble", "eternal-collector", "eternal-forge", "eternal-mix"]);
   for (const fork of forks.PROTECTED_FORKS) {
     for (const upstream of fork.supersedes) assert.ok(entry(upstream), `${fork.id}: ${upstream} missing from catalog`);
   }

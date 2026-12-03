@@ -21,7 +21,158 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Mark IV (docs/eternal/GAUNTLET.md): Core bundles Eternal-Gauntlet (M2ljay/Eternal-Gauntlet, the owner's Decky Loader
+  # fork, GPLv2) instead of upstream Decky. Each line is built here from source at the commit pinned in
+  # Source/Playhub/Assets/DeckyRuntime/gauntlet.json, with the same steps as Gauntlet's own eternal-build-windows.yml,
+  # stamped with the pinned version and checked (version, PE subsystem, baked DECKY_CORE_MANAGED). package-gauntlet.ps1
+  # adds the licence, the source pointer and the source archive. If a line fails, the installer is still built and that
+  # line falls back to upstream Decky 3.3.1 (bundled), with a warning: a failed build never ships Core without a loader.
+  gauntlet:
+    name: Eternal-Gauntlet ${{ matrix.major }}.x
+    runs-on: windows-2025
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        major: [3, 4]
+    defaults:
+      run:
+        shell: bash
+    env:
+      HUSKY: '0'
+    steps:
+      - name: Check out the pin file and the packaging script
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          path: core
+          sparse-checkout: |
+            Source/Playhub/Assets/DeckyRuntime/gauntlet.json
+            Source/PlayhubSetup/package-gauntlet.ps1
+          sparse-checkout-cone-mode: false
+
+      - name: Read the pinned line
+        id: pin
+        shell: pwsh
+        run: |
+          $pins = Get-Content -Raw core/Source/Playhub/Assets/DeckyRuntime/gauntlet.json | ConvertFrom-Json
+          $line = @($pins.lines | Where-Object { $_.major -eq ${{ matrix.major }} })
+          if ($line.Count -ne 1 -or $line[0].commit -cnotmatch '^[0-9a-f]{40}$') { throw 'No valid pin for this line.' }
+          "repository=$($pins.repository)" >> $env:GITHUB_OUTPUT
+          "commit=$($line[0].commit)" >> $env:GITHUB_OUTPUT
+          "branch=$($line[0].branch)" >> $env:GITHUB_OUTPUT
+          "version=$($line[0].version)" >> $env:GITHUB_OUTPUT
+          "folder=$($line[0].folder)" >> $env:GITHUB_OUTPUT
+          Write-Host "Eternal-Gauntlet $($line[0].version) from $($pins.repository)@$($line[0].commit) ($($line[0].branch))"
+
+      - name: Check out Eternal-Gauntlet at the pinned commit
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pin.outputs.repository }}
+          ref: ${{ steps.pin.outputs.commit }}
+          path: gauntlet
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify the commit
+        run: |
+          head=$(git -C gauntlet rev-parse HEAD)
+          test "$head" = "${{ steps.pin.outputs.commit }}" || { echo "::error::Checked out $head, not the pinned commit"; exit 1; }
+          echo "POETRY_DYNAMIC_VERSIONING_BYPASS=${{ steps.pin.outputs.version }}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.8"
+
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+        with:
+          virtualenvs-create: false
+
+      - name: Install Python dependencies
+        working-directory: gauntlet/backend
+        run: |
+          poetry self add "poetry-dynamic-versioning[plugin]"
+          poetry install --no-interaction
+
+      - name: Build the frontend
+        working-directory: gauntlet/frontend
+        run: |
+          npm i -g pnpm
+          pnpm i --frozen-lockfile
+          pnpm run build
+
+      - name: Build both loaders
+        working-directory: gauntlet/backend
+        run: |
+          poetry dynamic-versioning
+          mkdir -p ../../out
+          for noconsole in 0 1; do
+            rm -rf build dist
+            # DECKY_PR must be set (empty = not a PR build): 4.x's spec writes os.environ['DECKY_PR'] = None otherwise.
+            DECKY_REPO="${{ steps.pin.outputs.repository }}" DECKY_BRANCH="${{ steps.pin.outputs.branch }}" DECKY_PR="" \
+              DECKY_NOCONSOLE=$noconsole DECKY_CORE_MANAGED=1 pyinstaller pyinstaller.spec
+            if [ "$noconsole" = 1 ]; then name=PluginLoader_noconsole.exe; else name=PluginLoader.exe; fi
+            cp dist/PluginLoader.exe "../../out/$name"
+            (cd ../../out && sha256sum "$name")
+          done
+
+      - name: Check both loaders (version, subsystem, baked switches)
+        run: |
+          for noconsole in 0 1; do
+            if [ "$noconsole" = 1 ]; then exe=out/PluginLoader_noconsole.exe; else exe=out/PluginLoader.exe; fi
+            python - "$exe" "$noconsole" "${{ steps.pin.outputs.version }}" <<'PY'
+          import marshal, os, re, sys, pefile
+          from packaging.version import Version
+          from PyInstaller.archive.readers import CArchiveReader
+          exe, noconsole, expected = sys.argv[1], sys.argv[2] == "1", sys.argv[3]
+          subsystem = pefile.PE(exe, fast_load=True).OPTIONAL_HEADER.Subsystem
+          assert subsystem == (2 if noconsole else 3), f"subsystem {subsystem}, noconsole={noconsole}"
+          archive = CArchiveReader(exe)
+          names = list(archive.toc)
+          metadata = [name for name in names if re.search(r"decky_loader-[^/\\]+\.dist-info[/\\]METADATA$", name)]
+          assert len(metadata) == 1, f"decky_loader metadata: {metadata}"
+          text = archive.extract(metadata[0]).decode("utf-8", "replace")
+          found = re.search(r"^Version: *(\S+)", text, re.M).group(1)
+          assert Version(found) == Version(expected), f"built version {found}, pinned {expected}"
+          hook = next(name for name in names if name.endswith("build_config"))
+          data = archive.extract(hook)
+          try:
+              code = marshal.loads(data)
+          except Exception:
+              code = compile(data, "build_config", "exec")
+          for name in ("DECKY_CORE_MANAGED", "DECKY_NOCONSOLE"):
+              os.environ.pop(name, None)
+          exec(code, {"__name__": "build_config"})  # only sets os.environ
+          assert os.environ["DECKY_CORE_MANAGED"] == "1", os.environ["DECKY_CORE_MANAGED"]
+          assert os.environ["DECKY_NOCONSOLE"] == ("1" if noconsole else "0"), os.environ["DECKY_NOCONSOLE"]
+          print("OK", exe, "version", found, "subsystem", subsystem, "DECKY_CORE_MANAGED 1")
+          PY
+          done
+
+      - name: Package with licence and source
+        shell: pwsh
+        run: |
+          ./core/Source/PlayhubSetup/package-gauntlet.ps1 -Pins core/Source/Playhub/Assets/DeckyRuntime/gauntlet.json `
+            -Major ${{ matrix.major }} -Source gauntlet -Console out/PluginLoader.exe -Background out/PluginLoader_noconsole.exe `
+            -Output package -BuildUrl '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+
+      - name: Upload the line
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pin.outputs.folder }}
+          path: package/${{ steps.pin.outputs.folder }}
+          if-no-files-found: error
+          retention-days: 7
+
   installer:
+    needs: gauntlet
+    # Runs even when a Gauntlet line failed: that line then falls back to upstream Decky 3.3.1 (see the gauntlet job).
+    if: ${{ !cancelled() }}
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -38,6 +189,25 @@ jobs:
           sparse-checkout: |
             Source
             catalog
+
+      - name: Place the Eternal-Gauntlet builds
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: Gauntlet-*
+          path: Source/Playhub/Assets/DeckyRuntime
+
+      - name: Check the Eternal-Gauntlet builds
+        shell: pwsh
+        run: |
+          foreach ($major in 3, 4) {
+            $folder = "Source/Playhub/Assets/DeckyRuntime/Gauntlet-$major"
+            if (Test-Path -LiteralPath $folder) {
+              Get-ChildItem -LiteralPath $folder -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize | Out-String | Write-Host
+            } else {
+              Write-Host "::warning::Eternal-Gauntlet $major.x was not built: this Core installs upstream Decky 3.3.1 instead for that Steam client."
+            }
+          }
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -153,6 +323,11 @@ jobs:
 
       # Mark IV safety net: the previous installer kept for Core Repair's one-step rollback (one version, SHA-256,
       # the --rollback downgrade gate) and the data backup before a migration (no secrets or caches, two kept, restore).
+      # Mark IV: Perfect Hero/Banner originals read from Armory first, then the old Playhub-Artworks folder.
+      - name: Perfect artwork state tests
+        working-directory: Source/PerfectArtworkState.Tests
+        run: dotnet run -c Release
+
       - name: Safety net tests
         working-directory: Source/SafetyNet.Tests
         run: dotnet run -c Release

@@ -350,11 +350,11 @@ internal sealed partial class MarkIIIHost
 		{
 			if (!Local(context)) return Results.StatusCode(403);
 			string id = context.Request.Query["id"].ToString();
-			if (!ActionId.IsMatch(id) || !(ConsoleGuardPolicy.Actions.Contains(id) || id == "normal-forget" || EmulatorActionAllowed(id) || PluginTidyPolicy.IsAction(id))) return Results.Json(new { ok = false, result = "unknown-action" }, statusCode: 400);
+			if (!ActionId.IsMatch(id) || !(ConsoleGuardPolicy.Actions.Contains(id) || id == "normal-forget" || EmulatorActionAllowed(id) || PluginTidyPolicy.IsAction(id) || ArmoryCleanupPolicy.IsAction(id))) return Results.Json(new { ok = false, result = "unknown-action" }, statusCode: 400);
 			(bool ok, string result) = (false, "failed");
 			// 3.3.18: the plugins Decky has loaded (names; at most 100, each at most 120 characters) for the plugin tidy.
 			var loaded = context.Request.Query["loaded"].Where(name => !string.IsNullOrWhiteSpace(name) && name!.Length <= 120).Take(100).Select(name => name!).ToList();
-			try { (ok, result) = PluginTidyPolicy.IsAction(id) ? RunPluginTidy(id, loaded) : EmulatorActionAllowed(id) ? await RunEmulatorActionAsync(id).ConfigureAwait(false) : await RunConsoleActionAsync(id).ConfigureAwait(false); }
+			try { (ok, result) = PluginTidyPolicy.IsAction(id) ? RunPluginTidy(id, loaded) : ArmoryCleanupPolicy.IsAction(id) ? RunArmoryCleanup(id, loaded) : EmulatorActionAllowed(id) ? await RunEmulatorActionAsync(id).ConfigureAwait(false) : await RunConsoleActionAsync(id).ConfigureAwait(false); }
 			catch (Exception error) { _logger.Error($"Console guards: action \"{id}\" failed; nothing else changed.", error); }
 			lock (_consoleSync) _consoleSlow = null;
 			HealthReport report = await GatherHealthAsync(fresh: false).ConfigureAwait(false);

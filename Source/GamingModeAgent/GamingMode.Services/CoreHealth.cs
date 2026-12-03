@@ -105,6 +105,10 @@ internal sealed record CoreHealthInputs
 	// Mark IV (docs/eternal/STEAM-ONLY.md): the Steam shortcuts Core made for store games, already judged by
 	// StoreShortcutCleanupPolicy. Null leaves the row out (the usual case: nothing left to clean up).
 	public HealthRow? StoreShortcuts { get; init; }
+	// Mark IV (docs/eternal/GAUNTLET.md): the plugin failures Eternal-Gauntlet records (GauntletFailuresPolicy), and the old
+	// Playhub Artworks beside Armory (ArmoryCleanupPolicy). Null leaves the row out.
+	public HealthRow? PluginFailures { get; init; }
+	public HealthRow? ArmoryTidy { get; init; }
 	// Batch 2 (docs/eternal/BATCH-2.md): sleep after streaming, Wake-on-LAN readiness and the Home Assistant bridge, already
 	// judged by their own policies (StreamPower.cs, HomeAssistantBridge.cs); shown after the Streaming row. Null leaves them out.
 	public IReadOnlyList<HealthRow>? BatchTwoRows { get; init; }
@@ -365,6 +369,8 @@ internal static class CoreHealthPolicy
 		if (input.DeckyPlugins is { } decky) Section("decky-plugins", (rows, problems) => rows.Add(DeckyLogPolicy.Row(decky.Verdict, decky.Logs, input.Now, problems)));
 		if (input.PluginTidy is { } tidy) Section("plugin-tidy", (rows, _) => rows.Add(tidy));
 		if (input.StoreShortcuts is { } storeShortcuts) Section("store-shortcuts", (rows, _) => rows.Add(storeShortcuts));
+		if (input.PluginFailures is { } pluginFailures) Section("plugin-failures", (rows, _) => rows.Add(pluginFailures));
+		if (input.ArmoryTidy is { } armoryTidy) Section("armory-tidy", (rows, _) => rows.Add(armoryTidy));
 
 		// TV: read only; never woken for this.
 		Section("tv", (rows, _) =>

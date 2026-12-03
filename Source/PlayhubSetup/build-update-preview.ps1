@@ -237,6 +237,54 @@ function Get-OfficialDeckyFiles {
     return $result.ToArray()
 }
 
+# Eternal Core Mark IV (docs/eternal/GAUNTLET.md): the Eternal-Gauntlet lines the release workflow built from source at
+# the commits in Assets\DeckyRuntime\gauntlet.json. Each Gauntlet-<major> folder must match its own PACKAGE-MANIFEST.json
+# exactly (the two loaders, LICENSE, NOTICE.txt, SOURCE.json, the source archive) and carry the pinned version and commit.
+# A line that is missing is left out with a warning: Core then installs upstream Decky 3.3.1 as before, so a failed
+# Gauntlet build never ships a Core without a loader. A line that is present but does not verify stops the build.
+$script:GauntletWarned = @{}
+function Get-GauntletDeckyFiles {
+    $runtimeRoot = [IO.Path]::GetFullPath((Join-Path $setupRoot '..\Playhub\Assets\DeckyRuntime'))
+    $pins = Get-Content -LiteralPath (Join-Path $runtimeRoot 'gauntlet.json') -Raw | ConvertFrom-Json
+    if ($pins.schema -ne 1 -or $pins.repository -cne 'M2ljay/Eternal-Gauntlet' -or @($pins.lines).Count -ne 2) { throw 'Unexpected Eternal-Gauntlet pin file.' }
+    $result = [Collections.Generic.List[IO.FileInfo]]::new()
+    foreach ($line in $pins.lines) {
+        $folderName = [string]$line.folder
+        if ($folderName -cnotmatch '^Gauntlet-[34]$' -or $folderName -cne ('Gauntlet-' + $line.major)) { throw 'Unexpected Eternal-Gauntlet line folder.' }
+        $folder = Join-Path $runtimeRoot $folderName
+        if (!(Test-Path -LiteralPath $folder)) {
+            if (!$script:GauntletWarned[$folderName]) {
+                Write-Warning "Eternal-Gauntlet $($line.major).x is not built ($folderName missing): this Core installs upstream Decky 3.3.1 instead."
+                $script:GauntletWarned[$folderName] = $true
+            }
+            continue
+        }
+        Assert-PackagingDirectory $folder $runtimeRoot
+        $manifestFile = Get-Item -LiteralPath (Join-Path $folder 'PACKAGE-MANIFEST.json')
+        if ($manifestFile.Length -gt 256KB) { throw "Eternal-Gauntlet $folderName manifest is too large." }
+        $package = Get-Content -LiteralPath $manifestFile.FullName -Raw | ConvertFrom-Json
+        if ($package.schema -ne 1 -or $package.major -ne $line.major -or $package.version -cne $line.version -or
+            $package.commit -cne $line.commit -or $package.branch -cne $line.branch -or $package.repository -cne 'M2ljay/Eternal-Gauntlet') {
+            throw "Eternal-Gauntlet $folderName does not match the pinned commit and version."
+        }
+        $expected = @('PluginLoader.exe', 'PluginLoader_noconsole.exe', 'LICENSE', 'NOTICE.txt', 'SOURCE.json', "sources/Eternal-Gauntlet-$($line.commit).zip")
+        $listed = @($package.files | ForEach-Object { [string]$_.path })
+        if ($listed.Count -ne $expected.Count -or @($expected | Where-Object { $listed -cnotcontains $_ }).Count) { throw "Eternal-Gauntlet $folderName lists unexpected files." }
+        $result.Add($manifestFile)
+        foreach ($item in $package.files) {
+            $file = Get-Item -LiteralPath (Join-Path $folder ([string]$item.path))
+            Assert-PackagingDirectory $file.FullName $folder
+            if ($file.PSIsContainer -or $file.Length -ne [long]$item.size -or $item.size -le 0 -or $item.size -gt 64MB -or
+                (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ine [string]$item.sha256) {
+                throw "Eternal-Gauntlet file failed verification: $folderName/$($item.path)"
+            }
+            $result.Add($file)
+        }
+        if (@(Get-ChildItem -LiteralPath $folder -Recurse -File -Force).Count -ne ($expected.Count + 1)) { throw "Unexpected files in Eternal-Gauntlet $folderName." }
+    }
+    return $result.ToArray()
+}
+
 function Get-ControllerDriverFiles {
     if (!$XboxSteamRelayClient) { return @() }
     $root = Join-Path $setupRoot 'Runtime\ViGEmBus'
@@ -345,6 +393,7 @@ function Get-ReleaseSourceManifest {
     $files += Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'Playhub\Plugins\Gaming Mode\gaming-mode-win-x64\PresentMon') -File
     $files += Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'GamingModeAgent\Native\PresentMon') -Recurse -File
     $files += Get-OfficialDeckyFiles
+    $files += Get-GauntletDeckyFiles
     foreach ($pluginName in @('Artwork', 'Metadata', 'ThemeDeck', 'Launch Curtain', 'Playhub Notifications', 'Now Playing', 'TrailerHero', 'Weather', 'CSS Loader')) {
         $bundleRoot = Join-Path $sourceRoot ('Playhub\Plugins\' + $pluginName)
         if ($pluginName -in @('Artwork', 'Metadata', 'Launch Curtain', 'Weather', 'CSS Loader')) {
@@ -748,6 +797,12 @@ try {
         foreach ($file in (Get-OfficialDeckyFiles)) {
             $relativeAsset = [IO.Path]::GetRelativePath($officialDeckyRoot, $file.FullName).Replace('\', '/')
             $officialDeckyAssets["Assets/DeckyRuntime/Official-3.3.1/$relativeAsset"] = $file.FullName
+        }
+        # Mark IV: the Eternal-Gauntlet lines, when built (Get-GauntletDeckyFiles), ride in the same runtime folder.
+        $gauntletRuntimeRoot = [IO.Path]::GetFullPath((Join-Path $setupRoot '..\Playhub\Assets\DeckyRuntime'))
+        foreach ($file in (Get-GauntletDeckyFiles)) {
+            $relativeAsset = [IO.Path]::GetRelativePath($gauntletRuntimeRoot, $file.FullName).Replace('\', '/')
+            $officialDeckyAssets["Assets/DeckyRuntime/$relativeAsset"] = $file.FullName
         }
         if (@($archive.Entries | Where-Object { $_.FullName.StartsWith('Assets/DeckyRuntime/') -and $_.FullName -ne 'Assets/DeckyRuntime/Playhub-DeckyHost.exe' -and !$officialDeckyAssets.ContainsKey($_.FullName) }).Count) {
             throw 'Unrelated application files found inside the Decky lifetime runtime.'

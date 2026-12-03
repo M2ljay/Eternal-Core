@@ -40,6 +40,9 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/PluginTidy.cs" Link="PluginTidy.cs" />
     <!-- Mark IV (Steam only): the clean-up of the Steam shortcuts Core made for store games. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/StoreShortcutCleanup.cs" Link="StoreShortcutCleanup.cs" />
+    <!-- Mark IV: Eternal-Gauntlet's plugin failures, and the old Playhub Artworks beside Armory. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/GauntletFailures.cs" Link="GauntletFailures.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/ArmoryCleanup.cs" Link="ArmoryCleanup.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />
     <None Include="../Shared/ProtectedPluginForks.json" Link="ProtectedPluginForks.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The full schema 1 shape (every optional section filled). -->

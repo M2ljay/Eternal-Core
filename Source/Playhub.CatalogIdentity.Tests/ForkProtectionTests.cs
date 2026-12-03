@@ -11,6 +11,7 @@ internal static class ForkProtectionTests
     private const string Forge = "M2ljay/Eternal-Forge";
     private const string Mix = "M2ljay/Eternal-Mix";
     private const string Assemble = "M2ljay/Eternal-Assemble";
+    private const string Armory = "M2ljay/Eternal-Armory";
 
     internal static async Task RunAll(RemotePluginCatalog catalog, Func<string, Func<Task>, Task> run)
     {
@@ -21,15 +22,16 @@ internal static class ForkProtectionTests
         var nowPlaying = Entry(catalog, "LoZazaMastro/Now-Playing");
         var tender = Entry(catalog, "danielcopper/romm-tender");
 
-        await run("Fork list: bundled JSON parses and names the four forks", () =>
+        await run("Fork list: bundled JSON parses and names the five forks", () =>
         {
             var forks = PluginForkProtection.Forks;
             Check(forks.Select(f => f.Repository).OrderBy(r => r, StringComparer.Ordinal)
-                    .SequenceEqual(new[] { Assemble, Collector, Forge, Mix }.OrderBy(r => r, StringComparer.Ordinal)),
+                    .SequenceEqual(new[] { Armory, Assemble, Collector, Forge, Mix }.OrderBy(r => r, StringComparer.Ordinal)),
                 "Unexpected protected fork list: " + string.Join(", ", forks.Select(f => f.Repository)));
             Check(forks.Single(f => f.Repository == Collector).Supersedes.Contains("Crimson3076/romm-dock") &&
                 forks.Single(f => f.Repository == Forge).Supersedes.Contains("RedRanger14/decky-nexus") &&
-                forks.Single(f => f.Repository == Assemble).Supersedes.Contains("LoZazaMastro/Playhub-Discord"),
+                forks.Single(f => f.Repository == Assemble).Supersedes.Contains("LoZazaMastro/Playhub-Discord") &&
+                forks.Single(f => f.Repository == Armory).Supersedes.Contains("LoZazaMastro/Playhub-Artworks"),
                 "A fork lost the upstream repository it replaces.");
             return Task.CompletedTask;
         });

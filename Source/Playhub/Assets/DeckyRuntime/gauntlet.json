@@ -1,0 +1,24 @@
+{
+  "$comment": "Eternal Core: the Eternal-Gauntlet commits Core bundles (docs/eternal/GAUNTLET.md). .github/workflows/eternal-release.yml builds each line from source at exactly this commit, stamps this version, checks it, and places the pair in Assets/DeckyRuntime/<folder>/ with its provenance. To move a line: change commit and version together.",
+  "schema": 1,
+  "repository": "M2ljay/Eternal-Gauntlet",
+  "license": "GPL-2.0",
+  "lines": [
+    {
+      "major": 3,
+      "client": "webpack",
+      "branch": "eternal/v3",
+      "commit": "5db23b0b1c864a388a11089374dab35e216a9c33",
+      "version": "3.3.1+eternal.3",
+      "folder": "Gauntlet-3"
+    },
+    {
+      "major": 4,
+      "client": "modules",
+      "branch": "eternal/main",
+      "commit": "0d41ec23be3224025a1741089962778713c320b5",
+      "version": "4.0.0-pre1+eternal.4",
+      "folder": "Gauntlet-4"
+    }
+  ]
+}

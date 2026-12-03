@@ -1542,5 +1542,10 @@
   "Controlla le conferme": "पुष्टियाँ देखें",
   "Conferma {0} {1}": "{0} {1} की पुष्टि करें",
   "Confermato. L'aggiornamento seguirà la sua attesa.": "पुष्टि हो गई। अपडेट अपने इंतज़ार के बाद होगा।",
-  "Nessun aggiornamento da confermare.": "पुष्टि के लिए कुछ नहीं।"
+  "Nessun aggiornamento da confermare.": "पुष्टि के लिए कुछ नहीं।",
+  "Versione di Decky installata da Core": "Core द्वारा इंस्टॉल किया जाने वाला Decky संस्करण",
+  "Automatica (segue il client di Steam)": "स्वचालित (Steam क्लाइंट के अनुसार)",
+  "Decky 3 (Steam stabile)": "Decky 3 (स्थिर Steam)",
+  "Decky 4 (nuovo client di Steam)": "Decky 4 (नया Steam क्लाइंट)",
+  "Core sceglie da solo la versione adatta al client di Steam. Cambiala solo se Decky non si carica; vale alla prossima installazione o riparazione di Decky.": "Core खुद Steam क्लाइंट के अनुसार सही संस्करण चुनता है। इसे तभी बदलें जब Decky लोड न हो; यह अगली बार Decky इंस्टॉल या ठीक करने पर लागू होगा।"
 }

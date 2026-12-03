@@ -251,6 +251,8 @@ _HEALTH_ACTIONS = ("display-restore", "display-save", "sound-restore", "sound-sa
 _EMULATOR_ACTION = r"game-exit-now|paddles-setup|emu-(?:fix|hotkeys|update)-[a-z0-9]{2,20}"
 # 3.3.12: move the stale or duplicate plugins the user confirmed (agent PluginTidy.cs checks the token against the disk).
 _PLUGIN_TIDY_ACTION = r"plugins-tidy-[0-9a-f]{8}"
+# Mark IV: put the old Playhub Artworks away beside Armory (agent ArmoryCleanup.cs checks the token against the disk).
+_ARMORY_TIDY_ACTION = r"armory-tidy-[0-9a-f]{8}"
 # Mark IV: the clean-up of the Steam shortcuts Core made for store games (agent StoreShortcutCleanup.cs checks the token).
 _STORE_SHORTCUTS_ACTION = r"store-shortcuts-[0-9a-f]{8}"
 
@@ -929,11 +931,12 @@ class Plugin(QuickSettingsPlugin):
     # Console guards (src/HealthSection.tsx, agent MarkIIIHost.Console.cs): the one-button fixes and the "save as
     # normal" actions. A display restore can take a few seconds while Windows re-applies the mode.
     async def core_health_action(self, action, loaded=None):
-        if action not in _HEALTH_ACTIONS and not (isinstance(action, str) and (re.fullmatch(_EMULATOR_ACTION, action) or re.fullmatch(_PLUGIN_TIDY_ACTION, action))):
+        if action not in _HEALTH_ACTIONS and not (isinstance(action, str) and (re.fullmatch(_EMULATOR_ACTION, action) or re.fullmatch(_PLUGIN_TIDY_ACTION, action) or re.fullmatch(_ARMORY_TIDY_ACTION, action))):
             return {}
         path = "/health/action?id=" + action
         # 3.3.18: moving stale plugin folders: the plugins Decky has loaded (names) go with it; the agent skips their folders.
-        if re.fullmatch(_PLUGIN_TIDY_ACTION, action):
+        # Mark IV: the same for the old Playhub Artworks beside Armory.
+        if re.fullmatch(_PLUGIN_TIDY_ACTION, action) or re.fullmatch(_ARMORY_TIDY_ACTION, action):
             path += _plugin_tidy_loaded_query(loaded)
         return await asyncio.to_thread(self._agent_local, "POST", path, timeout=60, maximum=131072)
 

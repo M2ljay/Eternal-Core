@@ -16,9 +16,12 @@ using System.Threading.Tasks;
 
 namespace Playhub.Services;
 
-internal sealed partial class DeckyWindowsReleaseClient(HttpClient http, Architecture architecture, string? bundledRoot = null)
+internal sealed partial class DeckyWindowsReleaseClient(HttpClient http, Architecture architecture, string? bundledRoot = null,
+    string? gauntletRoot = null)
 {
     private readonly BundledDeckyWindowsRelease _bundled = new(bundledRoot);
+    // Eternal Core Mark IV: the bundled Eternal-Gauntlet lines (BundledGauntletRelease.cs).
+    internal BundledGauntletRelease Gauntlet { get; } = new(gauntletRoot);
     private const string ApiRoot = "https://api.github.com/repos/SteamDeckHomebrew/decky-loader/releases";
     private const string AssetRoot = "https://github.com/SteamDeckHomebrew/decky-loader/releases/download/";
     private const int MaxAssetSize = 64 * 1024 * 1024;
@@ -96,7 +99,9 @@ internal sealed partial class DeckyWindowsReleaseClient(HttpClient http, Archite
 
     internal async Task<byte[]> DownloadAsync(Asset asset)
     {
-        if (asset.Url.IsFile) return await _bundled.ReadAsync(asset, architecture).ConfigureAwait(false);
+        if (asset.Url.IsFile) return Gauntlet.Owns(asset.Url)
+            ? await Gauntlet.ReadAsync(asset, architecture).ConfigureAwait(false)
+            : await _bundled.ReadAsync(asset, architecture).ConfigureAwait(false);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         Uri uri = asset.Url;
         for (int attempt = 0; attempt <= 3; attempt++)
@@ -225,7 +230,9 @@ internal sealed partial class DeckyWindowsReleaseClient(HttpClient http, Archite
         return new(installName, new Uri(expected), bytes, digest[7..]);
     }
 
-    private bool IsWindowsExecutable(byte[] bytes)
+    private bool IsWindowsExecutable(byte[] bytes) => IsWindowsExecutable(bytes, architecture);
+
+    internal static bool IsWindowsExecutable(byte[] bytes, Architecture architecture)
     {
         try
         {

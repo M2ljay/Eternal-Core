@@ -121,6 +121,10 @@ public sealed class GamingSettings
 	public string? CoreHealthServer { get; set; }
 	public bool CoreHealthAlertsEnabled { get; set; } = true;
 
+	// Mark IV (Shared/GauntletLine.cs, docs/eternal/GAUNTLET.md): which Eternal-Gauntlet line Core installs. "auto" (or
+	// empty) follows the Steam client; "3" or "4" is the manual override when the detection is wrong. The app reads it too.
+	public string? DeckyLine { get; set; }
+
 	// Steam updates (SteamUpdateHold.cs, docs/eternal/STEAM-UPDATES.md): how many days a pending Steam client
 	// version waits before Core updates Steam on an update night (1-60).
 	public int SteamUpdateSoakDays { get; set; } = 10;

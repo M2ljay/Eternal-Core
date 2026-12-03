@@ -253,6 +253,9 @@ internal sealed class DeckyLifetime : IDisposable
             if (name.StartsWith("_PYI", StringComparison.OrdinalIgnoreCase) || name.Equals("_MEIPASS2", StringComparison.OrdinalIgnoreCase)) start.Environment.Remove(name);
         start.Environment["PYINSTALLER_RESET_ENVIRONMENT"] = "1";
         start.Environment["TEMP"] = start.Environment["TMP"] = runtime;
+        // Eternal-Gauntlet: Core manages updates, the developer surfaces stay quiet, the store button is hidden
+        // (Shared/GauntletSwitches.cs, docs/eternal/GAUNTLET.md). Upstream Decky ignores them.
+        Playhub.Shared.GauntletSwitches.Apply(start.Environment);
         return start;
     }
 
