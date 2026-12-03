@@ -3134,8 +3134,8 @@ through `history.pushState`.
 
 ## 3.4.0: the UI Tour findings (TV, 3 December)
 
-The first UI Tour on the 4K TV (`ui-tour-3.4.0-20261203-123134`, 57 pages) and the snapshots of that session. No
-version change (3.4.0). Tests: `tests/coreUi340.test.mjs`. The pure decisions are in `src/coreEmptyStates.ts`; the
+The first UI Tour on the 4K TV (`ui-tour-3.4.0-20261203-123134`, 57 pages) and the snapshots of that session. Fixed
+in 3.4.1. Tests: `tests/coreUi340.test.mjs`. The pure decisions are in `src/coreEmptyStates.ts`; the
 constants the sheet needs are repeated in `coreUiStyles.ts` (so the sheet imports nothing new) and a test keeps them
 equal.
 
