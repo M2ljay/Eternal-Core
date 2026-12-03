@@ -120,6 +120,10 @@ static class PluginTidyTests
 				"plugins: a folder without plugin.json is read as such");
 			Check(PluginTidyPolicy.FolderSize(yes) == 3500, "plugins: the orphan's size counts its whole tree");
 			Check(PluginTidyPolicy.FolderSize(Path.Combine(plugins, "missing")) is null, "plugins: a missing folder has no size");
+			// 3.3.19: Health never waits long for a size: over budget answers null, the cached size comes on a later answer.
+			Check(PluginTidyPolicy.FolderSize(yes, TimeSpan.Zero) is null, "plugins: a tree over the time budget answers null, not a partial count");
+			Check(PluginTidyPolicy.CachedFolderSize(yes) == 3500, "plugins: a small tree is measured within the budget and cached");
+			Check(PluginTidyPolicy.CachedFolderSize(Path.Combine(plugins, "missing")) is null, "plugins: a missing folder has no cached size");
 			var orphanFound = PluginTidyPolicy.Find(withOrphan, forks);
 			Check(Kinds(orphanFound) == "yes:orphan>", "plugins: on disk, only yes is flagged: " + Kinds(orphanFound));
 

@@ -16,6 +16,10 @@
 export type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
 export const TOAST_POSITIONS: ToastPosition[] = ["bottom-right", "bottom-center", "bottom-left", "top-right", "top-center", "top-left"];
 export const DEFAULT_TOAST_POSITION: ToastPosition = "bottom-right";
+// 3.3.19: off for Mark III. On Vonn's TV (3.3.18) the toast window stayed in Steam's place: moving the toast window's
+// BrowserView did not move the toasts. The setting is hidden, the mover is not installed, and a saved position goes
+// back to Steam's own until this is debugged on a live client in Mark IV.
+export const TOAST_POSITION_READY = false;
 export const TOAST_POSITION_KEY = "core.ui.toastPosition";
 // Steam's own gap under the toast window (snapshot 125504: 758 - 648 - 80) and the fallbacks when the top bar or the
 // footer cannot be measured (Core's top bar is 40 px plus 16 at 1348 x 758; the footer's hints 41 px).

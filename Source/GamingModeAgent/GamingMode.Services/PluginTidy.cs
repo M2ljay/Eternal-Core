@@ -200,17 +200,46 @@ internal static class PluginTidyPolicy
 	// 3.3.18: a folder's size (bytes): its files, symbolic links and junctions not followed, at most MaxSizeEntries entries
 	// (a larger tree answers what was counted). Null when the folder cannot be read at all.
 	internal const int MaxSizeEntries = 200_000;
-	internal static long? FolderSize(string path)
+	// 3.3.19: Core Health answered "Core's service is not answering" on Vonn's PC: the leftover "yes" folder holds a
+	// large tree, and measuring it inside GET /health outlasted Quick Access's 8-second wait. The size is now measured
+	// within a short budget; a tree that needs longer is measured once in the background, and Health shows its size
+	// from the next answer on (cached until the folder changes).
+	internal static readonly TimeSpan SizeBudget = TimeSpan.FromMilliseconds(750);
+	private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime Stamp, long? Size)> SizeCache = new(StringComparer.OrdinalIgnoreCase);
+	private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> Measuring = new(StringComparer.OrdinalIgnoreCase);
+	internal static long? CachedFolderSize(string path)
+	{
+		DateTime stamp;
+		try { if (!Directory.Exists(path)) return null; stamp = Directory.GetLastWriteTimeUtc(path); }
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return null; }
+		if (SizeCache.TryGetValue(path, out var cached) && cached.Stamp == stamp) return cached.Size;
+		long? quick = FolderSize(path, SizeBudget);
+		if (quick is not null) { SizeCache[path] = (stamp, quick); return quick; }
+		if (Measuring.TryAdd(path, 0))
+		{
+			_ = Task.Run(() =>
+			{
+				try { SizeCache[path] = (stamp, FolderSize(path)); }
+				finally { Measuring.TryRemove(path, out _); }
+			});
+		}
+		return null;
+	}
+
+	// A budget, when given, makes a tree that takes longer answer null (not measured) instead of a partial count.
+	internal static long? FolderSize(string path, TimeSpan? budget = null)
 	{
 		try
 		{
 			if (!Directory.Exists(path)) return null;
+			var clock = System.Diagnostics.Stopwatch.StartNew();
 			long total = 0;
 			int seen = 0;
 			var pending = new Stack<string>();
 			pending.Push(path);
 			while (pending.Count > 0 && seen < MaxSizeEntries)
 			{
+				if (budget is { } limit && clock.Elapsed > limit) return null;
 				string folder = pending.Pop();
 				IEnumerable<string> entries;
 				try { entries = Directory.EnumerateFileSystemEntries(folder).ToList(); }

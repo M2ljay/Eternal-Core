@@ -25,7 +25,7 @@ import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { CoreUiSection } from "./CoreUiSection";
 import { UiTourRow, setUiTourLookSection } from "./CoreUiTourPanel";
 import { pinScrollLeft } from "./coreQamScroll";
-import { toastPositionSetting, TOAST_POSITIONS, type ToastPosition } from "./coreToastPosition";
+import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
 import { useStoreDownloadsRunning } from "./storeDownloadMenu";
 
@@ -285,7 +285,7 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />
             {/* 3.3.15: off by default until the TV checklist passes (CORE-UI.md, "Store theme"). */}
             <SettingToggle setting={storeThemeSetting} label={text.storeTheme} hint={text.storeThemeHint} />
-            <ToastPositionRow locale={locale} />
+            {TOAST_POSITION_READY && <ToastPositionRow locale={locale} />}
             <ControlSection id="topbar-date" title={topbarDateCopy(locale).title} locale={locale} icon={<TbSettings/>} collapsed={!expanded.includes('topbar-date')} onToggle={toggleSection}>
               <TopbarDateSettings state={state} update={update} locale={locale} /></ControlSection>
           </>)}

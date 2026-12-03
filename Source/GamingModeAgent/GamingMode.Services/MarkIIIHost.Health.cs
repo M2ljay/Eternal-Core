@@ -196,7 +196,7 @@ internal sealed partial class MarkIIIHost
 	private HealthRow? PluginTidyRow()
 	{
 		string plugins = DeckyPluginsFolder();
-		try { return PluginTidyPolicy.Row(PluginTidyPolicy.Find(PluginTidyPolicy.Read(plugins, PluginForkProtection.Forks), PluginForkProtection.Forks), folder => PluginTidyPolicy.FolderSize(Path.Combine(plugins, folder))); }
+		try { return PluginTidyPolicy.Row(PluginTidyPolicy.Find(PluginTidyPolicy.Read(plugins, PluginForkProtection.Forks), PluginForkProtection.Forks), folder => PluginTidyPolicy.CachedFolderSize(Path.Combine(plugins, folder))); }
 		catch (Exception error) { _logger.Error("Core Health: the plugins folder could not be read; no plugin row this round.", error); return null; }
 	}
 

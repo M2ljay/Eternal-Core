@@ -92,7 +92,7 @@ import { setGameMenuDocuments, setGameMenuWords } from "./coreGameMenu";
 import { coreHomeCopy } from "./coreHomeLocale";
 import { CoreRailIcon, CoreUiSection, DigitalStoresEntry } from "./CoreUiSection";
 import { installUiTourRecovery } from "./CoreUiTourPanel";
-import { installToastPosition, toastPositionSetting } from "./coreToastPosition";
+import { installToastPosition, toastPositionSetting, TOAST_POSITION_READY, DEFAULT_TOAST_POSITION } from "./coreToastPosition";
 import { onboardingBrowserViewOwners } from "./onboardingAnchors";
 import { createJarvisRuntime, type ListenMode } from "./jarvisRuntime";
 import { installJarvisCombos, type ComboKind } from "./jarvisCombos";
@@ -1327,7 +1327,9 @@ export default definePlugin(() => {
   // 3.3.15 (QAM review Q9): Decky's toasts in Steam's history: no "Unsupported Installation", no repeats, progress lines
   // not kept (coreToastFilter.ts).
   // 3.3.18: where pop-up notifications appear (Quick Access > Core > Look); Steam's toast window moves with the setting.
-  const stopToastPosition = installOptionalHook("Toast position", () => installToastPosition({
+  // 3.3.19: off until it works on a live client (coreToastPosition.ts TOAST_POSITION_READY); a saved place goes back to Steam's.
+  if (!TOAST_POSITION_READY) { try { toastPositionSetting.set(DEFAULT_TOAST_POSITION); } catch { /* Quiet. */ } }
+  const stopToastPosition = !TOAST_POSITION_READY ? (() => {}) : installOptionalHook("Toast position", () => installToastPosition({
     setting: toastPositionSetting,
     main: () => { try { return (window as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined; } catch { return undefined; } },
     owners: main => onboardingBrowserViewOwners(main),

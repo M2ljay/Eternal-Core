@@ -81,7 +81,7 @@ function fixture(failing, runtime = {}) {
     './coreUi':{installCoreUi:install('core ui'),popupDocuments:()=>()=>[],steamUiDocuments:()=>[]},
     // UI Tour (3.3.18): the check for a tour Steam's interface reloaded on is an optional integration like the others.
     // 3.3.18: where pop-up notifications appear.
-    './coreToastPosition':{installToastPosition:install('toast position'),toastPositionSetting:{get:()=>'bottom-right',set:()=>{},subscribe:()=>()=>{}}},
+    './coreToastPosition':{TOAST_POSITION_READY:true,DEFAULT_TOAST_POSITION:'bottom-right',installToastPosition:install('toast position'),toastPositionSetting:{get:()=>'bottom-right',set:()=>{},subscribe:()=>()=>{}}},
     './CoreUiTourPanel':{installUiTourRecovery:getLocale=>{assert.equal(typeof getLocale,'function');return install('ui tour recovery')();}},
     // 3.3.12 (second pass): Core's parts of the game view are an optional integration like the others.
     './coreGamePage':{installCoreGamePage:install('game view')},
