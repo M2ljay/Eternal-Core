@@ -304,12 +304,12 @@ test("styles: notifications and toasts per the Notifications board", () => {
   const sheet = styles.buildCoreUiCss({ ...gameMaps(), toasttemplates: templates }, {});
   const rows = part(sheet.css, "notifications");
   assert.match(rows, /_STC\._STC:not\(#core-ui-boost\),html\[data-core-ui\] \._STD\._STD:not\(#core-ui-boost\)\{background-color:#1A1D21 !important;background-image:none !important;border-radius:0/);
-  assert.match(rows, /:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#2A2F36 !important;box-shadow:inset 4px 0 0 #D7263D/, "focus: raised card, crimson bar");
-  assert.match(rows, /_NI\._NI:not\(#core-ui-boost\)\{color:#D7263D !important\}/, "unread: the crimson dot");
+  assert.match(rows, /:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#2A2F36 !important;box-shadow:inset 4px 0 0 #E0314A/, "focus: raised card, crimson bar");
+  assert.match(rows, /_NI\._NI:not\(#core-ui-boost\)\{color:#E0314A !important\}/, "unread: the crimson dot");
   assert.match(rows, /_TI\._TI:not\(#core-ui-boost\)\{color:#FFFFFF !important;font-weight:600/);
   assert.match(rows, /border-top:0 !important;border-bottom:0/, "no hairline dividers");
   const toast = part(sheet.css, "toasts");
-  assert.match(toast, /_ST\._ST:not\(#core-ui-boost\)\{background-color:#1A1D21 !important;background-image:none !important;border-radius:var\(--core-radius-float, 10px\) !important;box-shadow:inset 4px 0 0 #D7263D/);
+  assert.match(toast, /_ST\._ST:not\(#core-ui-boost\)\{background-color:#1A1D21 !important;background-image:none !important;border-radius:var\(--core-radius-float, 10px\) !important;box-shadow:inset 4px 0 0 #E0314A/);
   assert.match(toast, /_HD\._HD:not\(#core-ui-boost\)\{color:#EA5A68 !important/, "the tag in crimson text");
   assert.ok(!part(styles.buildCoreUiCss(gameMaps(), {}).css, "notifications"), "no templates module: nothing");
 });

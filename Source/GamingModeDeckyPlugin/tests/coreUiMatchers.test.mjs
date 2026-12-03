@@ -136,7 +136,7 @@ test("Home's tab row: one crimson marker on the open tab, no pill, a clear row, 
   assert.ok(part.includes(":has([data-core-home-tab])"));
   assert.ok(part.includes("._TpPage") && part.includes("._GuHome"));
   assert.ok(part.includes("background-color:transparent !important"));
-  assert.ok(part.includes("#D7263D"), "crimson marker");
+  assert.ok(part.includes("#E0314A"), "crimson marker");
   assert.ok(part.includes("border-radius:0 !important"), "no 64px pill");
   assert.ok(!/background-color:#000000/.test(part.split("{")[1] ?? ""), "the row is not painted black over Home's stars");
   // The Library keeps its own rule (black row) untouched.
@@ -151,10 +151,10 @@ test("the top bar's search: found through the header map and structure, transpar
   assert.ok(!part.includes("_2a1-sPpExCp24Q8dfImB0a"), "no hashed class written");
   // 3.3.14: no resting underline (it read as a light line under the whole top bar); crimson only with focus.
   // 3.3.15 (decision: one search on every page): a gunmetal field at rest, at most 320 px wide, steel text.
-  assert.match(part, /background-color:transparent !important;[^}]*border-radius:0 !important;box-shadow:none !important;[^}]*max-width:320px !important;color:#C9D1D9/);
+  assert.match(part, /background-color:transparent !important;[^}]*border-radius:0 !important;box-shadow:none !important;[^}]*max-width:320px !important;color:#D6DCE4/);
   assert.match(part, /::placeholder\{color:#9AA4AE !important/);
   // 3.3.14: a short crimson underline under the field's start with focus, never the holder's width.
-  assert.match(part, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#D7263D/);
+  assert.match(part, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#E0314A/);
   assert.doesNotMatch(part, /#1a9fff|blur|drop-shadow/i);
 });
 
@@ -163,7 +163,7 @@ test("Steam's dialog field rows (Settings and other pages): the focused row gunm
   assert.ok(sheet.applied.includes("dialog-fields"));
   const part = sheet.css.split("\n").find(line => line.startsWith("/* dialog-fields */"));
   assert.ok(part.includes(real.gamepaddialog.Field) && part.includes(real.gamepaddialog.FieldLabel));
-  assert.match(part, /background-color:#1A1D21 !important;background-image:none !important;box-shadow:inset 3px 0 0 #D7263D/);
+  assert.match(part, /background-color:#1A1D21 !important;background-image:none !important;box-shadow:inset 3px 0 0 #E0314A/);
 });
 
 test("3.3.9: with the live key lists every new surface's rule applies, in the Core look", () => {
@@ -184,7 +184,7 @@ test("3.3.9: with the live key lists every new surface's rule applies, in the Co
   assert.match(hero, /@media \(prefers-reduced-motion: reduce\)/);
   const bar = part("game-playbar");
   assert.match(bar, /height:120px !important;min-height:120px !important;padding-bottom:40px/);
-  assert.match(bar, /background-color:#D7263D !important;background-image:none !important;color:#FFFFFF/, "crimson Play");
+  assert.match(bar, /background-color:#E0314A !important;background-image:none !important;color:#FFFFFF/, "crimson Play");
   // 3.3.12 (second pass): focus is a lift with no ring; the icon buttons are plain glyphs (no black box).
   assert.match(bar, /:focus\)\{outline:none !important;outline-offset:0 !important;box-shadow:none !important;filter:none !important;animation:none !important;transform:translateY\(-2px\)/, "Play lifts on focus, no ring");
   assert.doesNotMatch(bar, /solid #FFFFFF/, "no white ring");
@@ -197,10 +197,10 @@ test("3.3.9: with the live key lists every new surface's rule applies, in the Co
   const screenTwo = part("game-screen-two");
   assert.ok(screenTwo.split("}")[0].includes(":has") === false && screenTwo.includes(live.appdetails.AppDetailsContainer));
   assert.ok(screenTwo.replace(/:has\(> [^{]*?\)(\)|(?=[{:]))/g, "").includes(":has") === false, "no other :has");
-  assert.match(part("settings-pages"), /inset 3px 0 0 #D7263D/);
+  assert.match(part("settings-pages"), /inset 3px 0 0 #E0314A/);
   assert.ok(part("settings-pages").includes(live.settings.Active));
-  assert.ok(part("toggles").includes(real.gamepaddialog.On) && part("toggles").includes("#D7263D"));
-  for (const id of ["downloads-page", "download-bar", "ingame-menu", "overlay-configurator", "search-pages"]) assert.doesNotMatch(part(id), /#1a9fff|gradient|drop-shadow/i, id);
+  assert.ok(part("toggles").includes(real.gamepaddialog.On) && part("toggles").includes("#E0314A"));
+  for (const id of ["downloads-page", "download-bar", "ingame-menu", "overlay-configurator", "search-pages"]) assert.doesNotMatch(part(id).replace(/url\("data:image\/svg\+xml,[^"]*"\)/g, ""), /#1a9fff|gradient|drop-shadow/i, id); // Core's emblem (an image) draws its own reactor gradient
   const host = sheet.hosts.find(item => item.id === "game-page");
   assert.equal(host.below, "." + live.appdetails.PlaySection);
 });
@@ -326,7 +326,7 @@ test("3.3.10: no focus ring on any capsule, Core's or Steam's; Home keeps its ov
   const part = sheet.css.split("\n").find(line => line.startsWith("/* capsule-focus */"));
   assert.doesNotMatch(part, /outline:\d|solid|translate:0 -6px/);
   // 3.3.15 (Library review LP1): the one crimson is the Library tile's focus bar (a box under the tile, never a ring).
-  assert.deepEqual([...part.matchAll(/#D7263D/g)].length, 1);
+  assert.deepEqual([...part.matchAll(/#E0314A/g)].length, 1);
   assert.match(part, /outline:none !important/);
   assert.match(part, new RegExp(`scale:${styles.CORE_HOME_CAPSULE_SCALE} !important`));
   const source = readFileSync(new URL("../src/coreHome.tsx", import.meta.url), "utf8");

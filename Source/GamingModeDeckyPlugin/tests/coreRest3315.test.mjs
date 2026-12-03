@@ -88,7 +88,7 @@ test("S2: the beta picker section after the update check goes; Core's update lin
   assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Core Dashboard › Settings › Power.");
   assert.equal(hub.settingsUpdateSentence("en", ""), "");
   for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Quick Access|·/);
-  assert.match(part(sheet({ mainmenu: { Menu: "_MM" } }).css, "settings-route"), /\.core-settings-update-line\{display:block !important;color:#C9D1D9/);
+  assert.match(part(sheet({ mainmenu: { Menu: "_MM" } }).css, "settings-route"), /\.core-settings-update-line\{display:block !important;color:#D6DCE4/);
 });
 
 test("M3 to M5: Media tiles read like a game page, Core's focus (lift and crimson bar), the footer's fade band", () => {
@@ -98,7 +98,7 @@ test("M3 to M5: Media tiles read like a game page, Core's focus (lift and crimso
   assert.equal(chrome.routePage("/routes/library/home"), "");
   const css = part(sheet({ mainmenu: { Menu: "_MM" } }).css, "media-page");
   assert.match(css, /\.Focusable:is\(\[data-core-page="media"\] \*\):has\(img\):is\(\.gpfocus,:focus-visible\)\{outline:none !important;box-shadow:none !important;filter:none !important;translate:0 -7px/);
-  assert.match(css, /::after\{content:"" !important;[^}]*height:4px !important;background-color:#D7263D/);
+  assert.match(css, /::after\{content:"" !important;[^}]*height:4px !important;background-color:#E0314A/);
   const band = part(sheet({ header: { Header: "_H" }, footer: { BasicFooter: "_F" }, mainmenu: { Menu: "_MM" } }).css, "chrome-backing");
   assert.match(band, /body:is\(\[data-core-page="media"\] \*\) \._F\._F:not\(#core-ui-boost\)::before\{[^}]*transform:rotate\(180deg\)/);
   const dom = load("coreUiDom.ts");

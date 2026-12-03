@@ -13,7 +13,7 @@
 // Self-contained (no imports): tests load it on its own.
 
 export const STARFIELD_SEED = 23;
-export const STARFIELD_COLOURS = { crimson: "215,38,61", steel: "201,209,217", white: "230,236,242" } as const;
+export const STARFIELD_COLOURS = { crimson: "224,49,74", steel: "214,220,228", white: "230,236,242" } as const;
 // Depth travelled per second (the screensaver's .035), and how many stars a surface gets.
 export const STARFIELD_SPEED = 0.035;
 export const STARFIELD_COUNT = 160;

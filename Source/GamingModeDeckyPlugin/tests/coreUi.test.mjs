@@ -120,7 +120,7 @@ function checkSheet(sheet) {
   assert.doesNotMatch(css.replace(/(-webkit-)?mask-image:linear-gradient\(180deg, #000000 \d+%, transparent 100%\) !important/g, "").replace(/text-shadow:0 1px 3px rgba\(0,0,0,0\.65\) !important/g, ""), /gradient|#1a9fff|#FFD700|#D4AF37|gold|drop-shadow|text-shadow:(?!none)/i);
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) assert.match(value, /^(none|inset [^,]*(, inset [^,]*)*) !important$/, `no glow: ${value}`);
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) for (const part of value.replace(" !important", "").split(",")) assert.doesNotMatch(part.trim(), /^inset \S+ \S+ [1-9]/, `no blur: ${value}`);
-  assert.match(css, /inset 3px 0 0 #D7263D/, "focused Steam menu row: crimson left bar");
+  assert.match(css, /inset 3px 0 0 #E0314A/, "focused Steam menu row: crimson left bar");
   assert.match(css, /_23IDiIFxX\._23IDiIFxX \._2w9TpItem\._2w9TpItem:is\(\.gpfocus/, "focus targets the menu's rows");
   // 3.3.13: Steam's ActiveDot is not drawn (it stretched into a long crimson line); the focused row's bar marks a row.
   assert.match(css, /_1uLVHdot\._1uLVHdot\{[^}]*display:none/, "Steam's active dot is not drawn");
@@ -138,8 +138,8 @@ function checkSheet(sheet) {
   // Context menus: the Context board, with the Steam menu's left bar for focus and crimson danger text.
   // 3.3.11 (TV: the menu showed no panel): solid gunmetal, no outline, the float corner token.
   assert.match(css, /_CmContents\._CmContents\{[^}]*background-color:#1A1D21[^}]*box-shadow:none[^}]*outline:none[^}]*border-radius:var\(--core-radius-float, 10px\)/, "gunmetal panel, no outline, the float corner token");
-  assert.match(css, /_CmItem\._CmItem\{[^}]*min-height:48px[^}]*padding:0 22px[^}]*font-size:16px[^}]*color:#C9D1D9/, "board rows, steel text");
-  assert.match(css, /_CmItem\._CmItem\._CmFocused\._CmFocused,[^{]*\{[^}]*background-color:#1A1D21[^}]*inset 3px 0 0 #D7263D/, "focused: gunmetal and crimson left bar");
+  assert.match(css, /_CmItem\._CmItem\{[^}]*min-height:48px[^}]*padding:0 22px[^}]*font-size:16px[^}]*color:#D6DCE4/, "board rows, steel text");
+  assert.match(css, /_CmItem\._CmItem\._CmFocused\._CmFocused,[^{]*\{[^}]*background-color:#1A1D21[^}]*inset 3px 0 0 #E0314A/, "focused: gunmetal and crimson left bar");
   assert.match(css, /_CmItem\._CmItem\._CmSub\._CmSub\._CmActive\._CmActive/, "an open submenu's item keeps the marker");
   assert.match(css, /_CmItem\._CmItem\._CmDanger\._CmDanger\{color:#EA5A68/, "danger items in crimson text");
   assert.match(css, /_CmItem\._CmItem:is\(\[disabled\],\[aria-disabled="true"\]\)\{color:#9AA4AE/, "disabled items in hint grey");
@@ -209,7 +209,7 @@ test("the Starfield: the screensaver's field, one shared clock, readable text ov
   let seed = 23; const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const stars = starfield.makeStars(3);
   for (const star of stars) { rand(); assert.equal(star.x, rand()); assert.equal(star.y, rand()); assert.equal(star.z, rand()); }
-  for (const text of ["#9AA4AE", "#C9D1D9", "#E6EAEE", "#FFFFFF"]) assert.ok(starfield.worstStarContrast(text) >= 4.5, `${text} ${starfield.worstStarContrast(text)}`);
+  for (const text of ["#9AA4AE", "#D6DCE4", "#E6EAEE", "#FFFFFF"]) assert.ok(starfield.worstStarContrast(text) >= 4.5, `${text} ${starfield.worstStarContrast(text)}`);
   assert.ok(starfield.starAlpha(0) <= starfield.STARFIELD_MAX_ALPHA);
   const field = starfield.createStarfield();
   const draws = [];

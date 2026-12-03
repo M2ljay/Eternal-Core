@@ -1001,13 +1001,14 @@ internal sealed partial class MarkIIIHost : IDisposable
 		if (decision.Play && (streamNow.Active || streamedAtSleep))
 			decision = decision with { Play = false, Reason = streamNow.Active ? "Stream mode is on" : "the PC slept while streaming" };
 		if (!decision.Play) { _logger.Info($"Wake sequence skipped: {decision.Reason}."); return; }
-		// A separate splash service: the boot splash's foreground guard belongs to the boot.
-		var splash = new SplashScreenService(_logger);
-		splash.ShowWakeSequence(decision.Sound, tvReady);
+		// Mark IV form: the wake beat (Core's beat alone, about 1.5 s) is drawn by Core's plugin over Big Picture; the
+		// agent leaves the cue once the TV shows a picture (BootHandoff, docs/eternal/CORE-UI.md "Boot sequence (Mark IV)").
 		_ = Task.Run(async () =>
 		{
-			await Task.Delay(BootSequencePolicy.HardLimit + TimeSpan.FromSeconds(5)).ConfigureAwait(false);
-			splash.Dispose();
+			try { await tvReady.WaitAsync(BootSequencePolicy.MaxStartDelay).ConfigureAwait(false); } catch { /* Timed out: play anyway. */ }
+			bool reduced = false;
+			try { reduced = !System.Windows.SystemParameters.ClientAreaAnimation; } catch { }
+			_logger.Info(BootHandoffWriter.Begin("wake", reduced, "handedOff") ? "Wake sequence: cue left for Core's plugin." : "Wake sequence: the cue could not be written.");
 		});
 	}
 

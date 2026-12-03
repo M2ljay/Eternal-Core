@@ -21,7 +21,7 @@ export function nameTileCss(scope: string, mark: string): string {
   const t = `${scope} .${NAME_TILE_CLASS}`;
   return `${t}{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:12px;box-sizing:border-box;background:#1A1D21;overflow:hidden}` +
     `${t}::before{content:"";position:absolute;left:50%;top:42%;width:${Math.round(NAME_TILE.markShare * 100)}%;aspect-ratio:1;translate:-50% -50%;background:url("${mark}") center/contain no-repeat;opacity:${NAME_TILE.markOpacity};pointer-events:none}` +
-    `${t} span{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${NAME_TILE.lineClamp};overflow:hidden;font-size:${NAME_TILE.fontPx}px;font-weight:700;line-height:1.25;color:#C9D1D9;text-align:left;overflow-wrap:anywhere;padding:0;background:transparent;text-shadow:none}`;
+    `${t} span{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${NAME_TILE.lineClamp};overflow:hidden;font-size:${NAME_TILE.fontPx}px;font-weight:700;line-height:1.25;color:#D6DCE4;text-align:left;overflow-wrap:anywhere;padding:0;background:transparent;text-shadow:none}`;
 }
 
 // ---- A game page with no hero art ----

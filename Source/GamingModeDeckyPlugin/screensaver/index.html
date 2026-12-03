@@ -1,4 +1,20 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Core Starfield</title><style>
+@font-face{font-family:"Core Display";src:url("core-display.woff") format("woff");font-weight:600}
 @font-face{font-family:"Motiva Sans";src:url("steam-ui-font.ttf") format("truetype");font-weight:500}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:appear 1.5s ease forwards}@keyframes appear{to{opacity:1}}@media(prefers-reduced-motion:reduce){canvas{animation-duration:.01s}}
-</style></head><body><canvas id="circles"></canvas><script src="main.js"></script></body></html>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#D6DCE4;font-family:"Core Display","Motiva Sans",Helvetica,sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:appear 1.5s ease forwards}@keyframes appear{to{opacity:1}}
+#clock{position:absolute;left:6vw;bottom:9vh;opacity:.72;line-height:1;will-change:transform}
+#time{font-size:11vh;letter-spacing:.01em}#period{font-size:3.4vh;margin-left:.6vh;opacity:.8}
+#date{font-size:3.6vh;margin-top:1.6vh;opacity:.9}#weather{font-size:2.9vh;margin-top:1.1vh;opacity:.75}
+#corners{position:absolute;right:6vw;top:5vh;font-size:2.6vh;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+#card{position:absolute;right:6vw;bottom:9vh;display:flex;gap:1.6vh;align-items:center;max-width:34vw;padding:1.4vh 1.8vh;border-radius:1vh;background:rgba(11,7,16,.72);opacity:0;transition:opacity .3s linear}
+#card-art{width:9vh;height:9vh;object-fit:cover;border-radius:.6vh;flex:none}#card-kind{font-size:1.7vh;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+#card-title{font-size:2.6vh;margin-top:.5vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#card-subtitle{font-size:2vh;margin-top:.4vh;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){canvas{animation-duration:.01s}#card{transition:none}}
+</style></head><body><canvas id="circles"></canvas>
+<div id="clock"><div><span id="time"></span><span id="period"></span></div><div id="date"></div><div id="weather"></div></div>
+<div id="corners"></div>
+<div id="card"><img id="card-art" alt=""><div style="min-width:0"><div id="card-kind"></div><div id="card-title"></div><div id="card-subtitle"></div></div></div>
+<div id="dim"></div>
+<script src="logic.js"></script><script src="marks.js"></script><script src="main.js"></script></body></html>

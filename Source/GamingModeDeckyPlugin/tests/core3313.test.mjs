@@ -146,8 +146,8 @@ test("2. Quick Access is 32 px wider: the placeholder grows to the left, or noth
 
 test("2. switches are crimson when on through either map's On class, never Steam's blue", () => {
   const css = part(styles.buildCoreUiCss({ gamepaddialog: { Field: "_F", FieldLabel: "_FL", ToggleRail: "_GR", Toggle: "_GT", On: "_GOn" }, toggle: { ToggleRail: "_TR", Toggle: "_TT", On: "_TOn" } }, {}).css, "toggles");
-  assert.match(css, /_TT\._TT:not\(#core-ui-boost\)\._TOn\._TOn:not\(#core-ui-boost\) \._TR\._TR:not\(#core-ui-boost\)[^{]*\{background-color:#D7263D/);
-  assert.match(css, /_GT\._GT:not\(#core-ui-boost\)\._GOn\._GOn:not\(#core-ui-boost\) \._GR\._GR:not\(#core-ui-boost\)[^{]*\{background-color:#D7263D/);
+  assert.match(css, /_TT\._TT:not\(#core-ui-boost\)\._TOn\._TOn:not\(#core-ui-boost\) \._TR\._TR:not\(#core-ui-boost\)[^{]*\{background-color:#E0314A/);
+  assert.match(css, /_GT\._GT:not\(#core-ui-boost\)\._GOn\._GOn:not\(#core-ui-boost\) \._GR\._GR:not\(#core-ui-boost\)[^{]*\{background-color:#E0314A/);
   assert.doesNotMatch(css, /#1a9fff|76, ?180, ?255/i);
 });
 
@@ -156,7 +156,7 @@ test("2. switches are crimson when on through either map's On class, never Steam
 test("3. Steam's ActiveDot (the stretched crimson line) is not drawn; the focused row keeps its bar", () => {
   const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", ActiveDot: "_AD", Active: "_MA", mainMenuCloseDurationMS: "1" } }, {}).css;
   assert.match(part(css, "menu-active"), /_AD\._AD:not\(#core-ui-boost\)\{display:none !important/);
-  assert.match(part(css, "menu-focus"), /box-shadow:inset 3px 0 0 #D7263D/);
+  assert.match(part(css, "menu-focus"), /box-shadow:inset 3px 0 0 #E0314A/);
 });
 
 // ---- 4. Friends & Chat ----
@@ -340,7 +340,7 @@ test("16. the play bar: compact Play, a quiet stats line, the icons at the far r
     playsection: { StatusAndStats: "_SS", CloudStatusLabel: "_CL" }, actionbutton: { PlayButtonContainer: "_PBC", PlayButton: "_PB" } }, {}).css, "game-actions");
   assert.match(css, /min-width:140px !important;width:auto !important;max-width:170px !important;padding-left:24px !important;padding-right:24px !important;flex:0 0 auto/);
   // 3.3.14: Steam's own typography in the stats, Core's colours only (core3314.test.mjs).
-  assert.match(css, /_SS\._SS:not\(#core-ui-boost\)\{display:flex !important;align-items:center !important;gap:24px !important;[^}]*color:#C9D1D9 !important\}/);
+  assert.match(css, /_SS\._SS:not\(#core-ui-boost\)\{display:flex !important;align-items:center !important;gap:24px !important;[^}]*color:#D6DCE4 !important\}/);
   assert.match(css, /_AB\._AB:not\(#core-ui-boost\)[^{]*\{margin-left:auto !important;flex:0 0 auto !important;display:flex !important;gap:8px !important;justify-content:flex-end/);
   // 3.3.14: the star leads the icon group in the tree (placeInRow), not by CSS order (core3314.test.mjs).
   assert.doesNotMatch(css, /\.core-favorite-btn\.core-favorite-btn\{order:-1 !important\}/, "the star leads the icon group by the tree");
@@ -495,7 +495,7 @@ test("11. the avatar's ring: the download arc, Jarvis's glow, the event hook and
   assert.equal(ring.arcDash(37.4), "37 100"); assert.equal(ring.arcDash(undefined), undefined);
   assert.match(css, /:where\(\[data-core-listening\] \._H/);
   assert.match(css, /:where\(\[data-core-battery-low\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\)::before\{display:block/);
-  assert.match(css, /:where\(\[data-core-listening\] [^{]*\{border-color:#D7263D !important/, "Jarvis listening: the ring turns crimson");
+  assert.match(css, /:where\(\[data-core-listening\] [^{]*\{border-color:#E0314A !important/, "Jarvis listening: the ring turns crimson");
 });
 
 // ---- 15. The top bar's date ----
@@ -531,8 +531,9 @@ test("24. the walkthrough search carries only the game's title (and a ROM's plat
 
 test("25. Core's rail mark has a crimson arc and centre, white elsewhere", () => {
   const icon = source("PlayhubIcon.tsx");
-  assert.match(icon, /data-core-mark-accent="arc"/); assert.match(icon, /data-core-mark-accent="dot"/);
-  assert.match(icon, /CORE_MARK_CRIMSON = "#D7263D"/);
+  // Mark IV form: the plain reactor (Core's emblem at rail size), one colour with a crimson heart.
+  assert.match(icon, /data-core-emblem="plain"/); assert.match(icon, /data-core-mark-accent="dot"/);
+  assert.match(icon, /CORE_MARK_CRIMSON = "#E0314A"/);
 });
 
 test("26. up and down wrap on Quick Access's rail and in the Steam menu", () => {
@@ -562,6 +563,6 @@ test("26. up and down wrap on Quick Access's rail and in the Steam menu", () => 
 test("27. the tab arrangement rows are square gunmetal rows with plain buttons and Core's focus", () => {
   const css = load("QamSettings.tsx").QAM_ARRANGE_CSS;
   assert.match(css, /\.core-arrange-card\{border-radius:0!important;background:#1A1D21!important/);
-  assert.match(css, /\.core-arrange-card \.DialogButton:is\(\.gpfocus,:focus-visible\)\{background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #D7263D!important;transform:translateY\(-2px\)\}/);
+  assert.match(css, /\.core-arrange-card \.DialogButton:is\(\.gpfocus,:focus-visible\)\{background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #E0314A!important;transform:translateY\(-2px\)\}/);
   assert.match(source("QamShortcutsView.tsx"), /className: "core-arrange-card"/);
 });

@@ -32,25 +32,25 @@ const SHORTCUT_BASE = 0x80000000; // non-Steam shortcuts have no Steam achieveme
 export const CORE_ACH_LAYOUT = { cardVh: 46.3, artShare: 68, gapVw: 1.04, stripVh: 10.4, iconVh: 6.67, stripGapVw: 0.94, liftPx: 7, barPx: 4, trackPx: 6 } as const;
 const L = CORE_ACH_LAYOUT;
 const css = `
-.core-ach{display:flex;flex-direction:column;gap:22px;padding:28px 2px 24px;color:#C9D1D9}
-.core-ach h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#C9D1D9}
+.core-ach{display:flex;flex-direction:column;gap:22px;padding:28px 2px 24px;color:#D6DCE4}
+.core-ach h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D6DCE4}
 .core-ach-head-row{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px}
 .core-ach-month{font-size:13.6px;color:#9AA4AE}
-.core-ach-month b{font-weight:500;color:#C9D1D9}
+.core-ach-month b{font-weight:500;color:#D6DCE4}
 .core-ach-cards{display:grid;grid-template-columns:repeat(${CLOSEST_LIMIT},minmax(0,1fr));gap:${L.gapVw}vw}
 .core-ach-card{position:relative;height:${L.cardVh}vh;box-sizing:border-box;background:#1A1D21;border-radius:0;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
 .core-ach-card.gpfocus,.core-ach-card:focus-visible{background:#2A2F36;translate:0 -${L.liftPx}px;box-shadow:0 10px 21px rgba(0,0,0,.75);outline:none}
-.core-ach-card::after,.core-ach-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${L.barPx}px;background:#D7263D;opacity:0;pointer-events:none}
+.core-ach-card::after,.core-ach-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${L.barPx}px;background:#E0314A;opacity:0;pointer-events:none}
 .core-ach-card.gpfocus::after,.core-ach-card:focus-visible::after,.core-ach-row.gpfocus::after,.core-ach-row:focus-visible::after{opacity:1}
 .core-ach-art{position:relative;height:${L.artShare}%;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#14171B 100%)}
 .core-ach-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.core-ach-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-width:18px;box-sizing:border-box;padding:0 6px;margin-right:8px;vertical-align:middle;background:#2A2F36;color:#C9D1D9;font-size:12px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-radius:0}
+.core-ach-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-width:18px;box-sizing:border-box;padding:0 6px;margin-right:8px;vertical-align:middle;background:#2A2F36;color:#D6DCE4;font-size:12px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-radius:0}
 .core-ach-chip svg{width:12px;height:12px;fill:currentColor;display:block}
 .core-ach-body{padding:14px 15px 0}
 .core-ach-name{font-size:16px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .core-ach-track{margin-top:12px;height:${L.trackPx}px;background:#2A2F36 !important;background-image:none !important}
 .core-ach-card.gpfocus .core-ach-track,.core-ach-card:focus-visible .core-ach-track{background:#3A4048 !important}
-.core-ach-track i{display:block;height:${L.trackPx}px;background:#D7263D !important}
+.core-ach-track i{display:block;height:${L.trackPx}px;background:#E0314A !important}
 .core-ach-left{margin-top:9px;font-size:13.6px;color:#9AA4AE}
 .core-ach-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:${L.stripGapVw}vw}
 .core-ach-row{position:relative;display:flex;align-items:center;gap:11px;height:${L.stripVh}vh;box-sizing:border-box;padding:0 ${L.stripGapVw}vw;min-width:0;background:#1A1D21;border-radius:0;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}

@@ -124,7 +124,7 @@ test("I5, I9. Guides, Achievements, the account page, Decky's store and Forge ar
 
 test("I7. search: art-less results gunmetal, category counts hidden (as the Library's tabs)", () => {
   const css = part(fullSheet({ searchresults: { GamepadSearch: "_GS", ResultsRow: "_RR", ResultTemplate: "_RT", LibraryImageWithName: "_LIN" }, libraryassetimage: {}, tabbedpage: { TabCount: "_TC" } }).css, "search-pages");
-  assert.match(css, /_LIN[^{]*\{background-color:#1A1D21 !important;background-image:none !important;color:#C9D1D9/);
+  assert.match(css, /_LIN[^{]*\{background-color:#1A1D21 !important;background-image:none !important;color:#D6DCE4/);
   assert.match(source("coreUiStyles.ts"), /count: s\("tabbedpage", "TabCount"\) \|\| undefined/, "the counts hidden through the Library tabs' own rule");
 });
 
@@ -132,8 +132,8 @@ test("search focus: the focused field is raised and white over the crimson under
   const sheet = fullSheet({ header: { Header: "_HdH" }, searchbar: { SearchFieldBackground: "_SFB" } });
   for (const id of ["search-field", "search-pages"]) {
     const css = part(sheet.css, id);
-    assert.match(css, /:is\(\.gpfocuswithin\)[^{]*:has\(input:is\(\.gpfocus\)\)\{background-color:#3A4048 !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #D7263D/, `${id}: raised with gamepad focus`);
-    assert.match(css, /height:3px !important;background-color:#D7263D !important;pointer-events:none !important;display:none !important\}/, `${id}: no underline at rest`);
+    assert.match(css, /:is\(\.gpfocuswithin\)[^{]*:has\(input:is\(\.gpfocus\)\)\{background-color:#3A4048 !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/, `${id}: raised with gamepad focus`);
+    assert.match(css, /height:3px !important;background-color:#E0314A !important;pointer-events:none !important;display:none !important\}/, `${id}: no underline at rest`);
     assert.match(css, /:has\(input:is\(\.gpfocus\)\)::after[^{]*\{display:block !important\}/, `${id}: the underline with gamepad focus`);
   }
   assert.match(part(sheet.css, "search-field"), /div:has\(> input\)\{background-color:transparent !important/, "idle has no fill (3.3.17)");
@@ -149,8 +149,8 @@ test("search focus: the focused field is raised and white over the crimson under
 test("I8. the on-screen keyboard: gunmetal square keys, raised with the crimson bar when focused or pressed", () => {
   const css = part(fullSheet({ keyboard: { Keyboard: "_KB", KeyboardKey: "_KK", KeyboardRow: "_KR", KeyboardSpacebar: "_KS" } }).css, "osk");
   assert.match(css, /_KB[^{]*\{background-color:#000000 !important/);
-  assert.match(css, /_KK[^{]*\{background-color:#1A1D21 !important;background-image:none !important;color:#C9D1D9 !important;border-radius:0 !important/);
-  assert.match(css, /:is\(\.gpfocus,:focus-visible,:hover,:active\)\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #D7263D/);
+  assert.match(css, /_KK[^{]*\{background-color:#1A1D21 !important;background-image:none !important;color:#D6DCE4 !important;border-radius:0 !important/);
+  assert.match(css, /:is\(\.gpfocus,:focus-visible,:hover,:active\)\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/);
 });
 
 // ---- TV screenshots 001512 to 001553 (Persona 3 Reload running) ----

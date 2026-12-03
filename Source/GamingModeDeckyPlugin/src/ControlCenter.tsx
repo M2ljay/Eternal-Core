@@ -1,4 +1,5 @@
 import { registerQamVisibilityDocument } from './qamTabVisibility';
+import { CoreLockup } from "./coreMarks";
 import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
@@ -353,6 +354,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
     <OnboardingInputCapture active={origin === "qam" && showcasing} />
     <div className={`ph-controls${view === "page" ? " ph-controls-page" : ""}`} ref={onboardingRoot}><style>{((DFL as any).coreClassSelectors?.(css) ?? css)}</style>
     <ScrollPanel><Focusable flow-children="column">
+      {/* Mark IV form: the Core lockup (mark, CORE, by Eternal) heads the panel. */}
+      {origin === "qam" && <div data-core-control-lockup="" style={{ padding: "14px 16px 10px" }}><CoreLockup size={44} /></div>}
       <QuickSettingsContent page="core" locale={locale} expanded={expanded} onToggle={toggleSection} gameAppId={gameAppId} gamingMode={gamingMode}
         layout={parts => {
           // 3.4.3: every control of the old accordions, by Settings category (the Core Dashboard's Settings page), plus

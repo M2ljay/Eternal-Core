@@ -104,7 +104,7 @@ function drawArc(root: any, progress: number | undefined) {
     svg.setAttribute(AVATAR_ARC_ATTRIBUTE, "1"); svg.setAttribute("viewBox", "0 0 36 36"); svg.setAttribute("aria-hidden", "true");
     const circle = doc.createElementNS("http://www.w3.org/2000/svg", "circle");
     circle.setAttribute("cx", "18"); circle.setAttribute("cy", "18"); circle.setAttribute("r", "17"); circle.setAttribute("fill", "none");
-    circle.setAttribute("stroke", "#D7263D"); circle.setAttribute("stroke-width", "2"); circle.setAttribute("pathLength", "100");
+    circle.setAttribute("stroke", "#E0314A"); circle.setAttribute("stroke-width", "2"); circle.setAttribute("pathLength", "100");
     circle.setAttribute("transform", "rotate(-90 18 18)");
     svg.appendChild(circle); holder.appendChild(svg);
   }

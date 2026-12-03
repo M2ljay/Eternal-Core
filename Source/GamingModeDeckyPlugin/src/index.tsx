@@ -1,5 +1,6 @@
 import { readOwnedGameApp, resolveOwnedGameApp } from "./steamOwnedLaunchDispatcher";
 import { installCirclesScreensaver } from "./circlesScreensaver";
+import { installCoreBoot, type BootCue } from "./coreBoot";
 import { installCoreSteamMenu } from "./coreSteamMenu";
 import { TranslationControllerToggle } from "./TranslationControllerToggle";
 import { pollStatus } from "./statusPoll";
@@ -1598,6 +1599,12 @@ export default definePlugin(() => {
     warn: error => console.warn("[Playhub] Decky IPC startup recovery unavailable", error),
   }));
   const uninstallCircles = installOptionalHook("Screensaver", () => installCirclesScreensaver(() => currentLocale));
+  // Mark IV form: the boot sequence's Core beat after the agent's prelude, and the wake beat (coreBoot.ts).
+  const stopCoreBoot = installOptionalHook("Boot sequence", () => installCoreBoot({
+    cue: () => controlCall<[], { cue?: BootCue | null }>("core_boot_cue").then(answer => answer?.cue ?? null),
+    doc: () => { try { return (window as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined; } catch { return undefined; } },
+    log: line => console.info(line),
+  }));
   const uninstallOnboarding = installOptionalHook("Onboarding", () => installPlayhubOnboarding(() => currentLocale));
   const uninstallDeckyHost = installOptionalHook("Decky host", () => initDeckyHost(() => controlCall<[], { deckyHostEnabled?: boolean }>("get_panel_preferences")));
   const uninstallQuickSettings = installOptionalHook("Quick settings", installQuickSettings);
@@ -1671,7 +1678,7 @@ export default definePlugin(() => {
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
         stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
-        uninstallCircles, disposeDisplayConfirmation, uninstallOnboarding,
+        uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
         clearDashboardChrome,
         stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName,

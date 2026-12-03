@@ -67,7 +67,7 @@ test("Steam menu: the ring mark alone, 44px, top left, in its own band; Quick Ac
   assert.ok(styles.CORE_MENU_LOGO_SIZE >= 40 && styles.CORE_MENU_LOGO_SIZE <= 48);
   const css = rule("menu-panel");
   assert.match(css, new RegExp(`::before\\{[^}]*display:block[^}]*order:-1[^}]*flex:0 0 ${styles.CORE_MENU_LOGO_BAND}px[^}]*height:${styles.CORE_MENU_LOGO_BAND}px[^}]*24px center / 44px 44px no-repeat`));
-  assert.ok(css.includes(encodeURIComponent('<circle r="62"')), "the ring mark, no wordmark");
+  assert.ok(css.includes(encodeURIComponent('viewBox="-6 -6 212 212"')) && css.includes(encodeURIComponent('fill="#E0314A"')), "Core's emblem (Mark IV form), no wordmark");
   assert.doesNotMatch(css, /wordmark|playhub-wordmark/);
   assert.doesNotMatch(rule("qam-title") + rule("qam-panel"), /url\(/, "no logo in Quick Access");
 });
@@ -196,7 +196,7 @@ test("Library tabs: matched by title, family tones, steel for the rest", () => {
   }
   for (const title of ["All Games", "Installed", "VR", "Completed", "  all   games ", "INSTALLED"]) {
     const found = icons.matchTab(title);
-    assert.ok(found, title); assert.equal(found.tone, "#C9D1D9"); assert.equal(found.family, undefined);
+    assert.ok(found, title); assert.equal(found.tone, "#D6DCE4"); assert.equal(found.family, undefined);
   }
   assert.equal(icons.matchTab("Soundtracks"), undefined, "unknown tabs keep Steam's look");
   assert.equal(icons.matchTab(""), undefined);
@@ -205,7 +205,7 @@ test("Library tabs: matched by title, family tones, steel for the rest", () => {
   const css = rule("library-tabs");
   assert.match(css, /\[data-core-tab\]\[data-core-icon\] \._TpTitle\._TpTitle::before\{[^}]*var\(--core-icon\)/, "the icon before the label");
   for (const [family, tone] of Object.entries(icons.CORE_FAMILY_TONES)) assert.ok(css.includes(`[data-core-tone="${family}"]{--core-tone:${tone} !important}`), family);
-  assert.match(css, /_TpTab\._TpTab\._TpSel\._TpSel \._TpTitle\._TpTitle::after[^{]*\{opacity:1 !important;background-color:#D7263D/, "the active tab: one crimson underline under the label");
+  assert.match(css, /_TpTab\._TpTab\._TpSel\._TpSel \._TpTitle\._TpTitle::after[^{]*\{opacity:1 !important;background-color:#E0314A/, "the active tab: one crimson underline under the label");
 });
 
 test("collections: matched by name (plain and RomM's prefixed form), with families", () => {
@@ -276,7 +276,7 @@ test("plugin logos: matched by Decky plugin name or repository; others keep thei
   for (const [name, logo] of Object.entries(cases)) assert.equal(logos.corePluginLogo(name), logo, name);
   for (const name of ["CSS Loader", "Discord Status", "", undefined, "Awesome Mixer"]) assert.equal(logos.corePluginLogo(name), undefined, String(name));
   const glyph = logos.corePluginGlyph("Discord");
-  assert.match(glyph, /currentColor/); assert.doesNotMatch(glyph, /#D7263D|url\(#chrome\)|<defs>/, "single colour");
+  assert.match(glyph, /currentColor/); assert.doesNotMatch(glyph, /#E0314A|url\(#chrome\)|<defs>/, "single colour");
   assert.match(logos.corePluginTile("M2ljay/Eternal-Mix"), /^data:image\/svg\+xml,/);
   assert.match(logos.corePluginTile("m2ljay/vibe-nexus"), /^data:image\/svg\+xml,/, "repository aliases");
   assert.equal(logos.corePluginTile("LoZazaMastro/Playhub-Discord"), undefined, "upstream keeps its own cover");

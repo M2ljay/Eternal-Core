@@ -154,9 +154,9 @@ test("3. the power menu's look (3.3.15): a floating gunmetal panel, gunmetal edg
   const sheet = styles.buildCoreUiCss({ contextmenu: { contextMenuContents: "_CmC", contextMenuItem: "_CmI", BasicContextMenuHeader: "_CmH", Focused: "_CmF", Destructive: "_CmD", ContextMenuSeparator: "_CmS" } }, {});
   const rule = part(sheet.css, "power-menu");
   assert.match(rule, /_CmC\._CmC:not\(#core-ui-boost\):has\(\[data-core-power-menu\]\)\{background-color:#1A1D21 !important;[^}]*border:1px solid #1A1D21 !important;outline:none !important;border-radius:var\(--core-radius-float, 10px\)/);
-  assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\)\._CmD\._CmD:not\(#core-ui-boost\)\{color:#C9D1D9/, "no danger red in the power menu");
-  assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\),[^{]*\{background-color:#2A2F36 !important;[^}]*color:#FFFFFF[^}]*box-shadow:inset 3px 0 0 #D7263D/);
-  assert.match(rule, /\.core-power-icon\{flex:0 0 18px !important;[^}]*color:#C9D1D9/);
+  assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\)\._CmD\._CmD:not\(#core-ui-boost\)\{color:#D6DCE4/, "no danger red in the power menu");
+  assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\),[^{]*\{background-color:#2A2F36 !important;[^}]*color:#FFFFFF[^}]*box-shadow:inset 3px 0 0 #E0314A/);
+  assert.match(rule, /\.core-power-icon\{flex:0 0 18px !important;[^}]*color:#D6DCE4/);
   assert.match(rule, /\[data-core-power-menu\] ~ :is\([^)]*_CmI[^{]*\{display:none/, "Cancel, after Core's rows, hidden");
   assert.match(rule, /_CmH\._CmH:not\(#core-ui-boost\)\{color:#FFFFFF !important;font-size:16px !important;font-weight:700 !important;text-align:left/, "the title in Core's title style");
   assert.equal(plain(sheet.hosts).find(entry => entry.id === "power-menu"), undefined, "no Starfield host: the panel is gunmetal");
@@ -248,7 +248,7 @@ test("5. Settings and Downloads are Starfield hosts; their inner layers are clea
   assert.match(downloads, /_DSectionList\._DSectionList:not\(#core-ui-boost\)[^{]*\{background-color:transparent/);
   assert.match(downloads, /_DItemFocusAnim-darkerGrey[^{]*\{animation:none/, "Steam's focus animation off");
   assert.match(downloads, /_DDownloadsPage\._DDownloadsPage:not\(#core-ui-boost\) \.DialogButton:not\(\[style\*="background"\]\)[^{]*\{background-color:#1A1D21/, "the page's buttons gunmetal");
-  assert.match(downloads, /:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #D7263D/);
+  assert.match(downloads, /:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #E0314A/);
   assert.match(downloads, /_DSectionItem\._DSectionItem:not\(#core-ui-boost\)\{background-color:#1A1D21/);
 });
 

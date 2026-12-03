@@ -729,6 +729,754 @@ function createScreensaverControl(store) {
     };
 }
 
+// Eternal Core 3.3.10: where a Favorites tile's art comes from (docs/eternal/CORE-UI.md, "Favorites"). TV: Street
+// Fighter 6 was an empty gunmetal box, because every portrait URL the tile tried failed. Now the tile tries Steam's own
+// portrait first (what the Library draws, GetVerticalCapsuleURLForApp included), and when no portrait loads it draws the
+// game's hero art with its logo on top, else the hero with the name, else the name over a gunmetal-to-black gradient:
+// never an empty box.
+//
+// Pure: tests hand it a fake appStore.
+const LOOPBACK = "https://steamloopback.host";
+function urls(value) {
+    if (typeof value === "string")
+        return value ? [value] : [];
+    return Array.isArray(value) ? value.filter((url) => typeof url === "string" && url.length > 0) : [];
+}
+function ask(store, names, overview, appid) {
+    const out = [];
+    for (const name of names) {
+        try {
+            if (typeof store?.[name] === "function")
+                out.push(...urls(store[name](overview ?? appid)));
+        }
+        catch { /* Next source. */ }
+    }
+    return out;
+}
+function favoriteArt(appid, store) {
+    let overview;
+    try {
+        overview = store?.GetAppOverviewByAppID?.(appid);
+    }
+    catch {
+        overview = undefined;
+    }
+    const id = Number.isInteger(appid) && appid > 0 ? appid : 0;
+    const portrait = [
+        ...ask(store, ["GetCustomVerticalCapsuleURLs", "GetVerticalCapsuleURLs", "GetCustomPortraitImageURLs", "GetCachedPortraitImageURLs"], overview, id),
+        ...ask(store, ["GetVerticalCapsuleURLForApp"], overview, id),
+        ...(id ? [`${LOOPBACK}/customimages/${id}p.png`, `${LOOPBACK}/customimages/${id}p.jpg`, `${LOOPBACK}/assets/${id}/library_600x900.jpg`] : []),
+    ];
+    const hero = [
+        ...ask(store, ["GetCustomHeroImageURLs", "GetHeroImageURLs", "GetCachedHeroImageURLs"], overview, id),
+        ...ask(store, ["GetHeroImageURLForApp"], overview, id),
+        ...(id ? [`${LOOPBACK}/customimages/${id}_hero.png`, `${LOOPBACK}/customimages/${id}_hero.jpg`, `${LOOPBACK}/assets/${id}/library_hero.jpg`] : []),
+    ];
+    const logo = [
+        ...ask(store, ["GetCustomLogoImageURLs", "GetLogoImageURLs", "GetCachedLogoImageURLs"], overview, id),
+        ...ask(store, ["GetLogoImageURLForApp"], overview, id),
+        ...(id ? [`${LOOPBACK}/customimages/${id}_logo.png`, `${LOOPBACK}/assets/${id}/logo.png`] : []),
+    ];
+    return { portrait: [...new Set(portrait)], hero: [...new Set(hero)], logo: [...new Set(logo)] };
+}
+function favoriteLayers(art, failed) {
+    if (failed.portrait < art.portrait.length)
+        return { kind: "portrait", src: art.portrait[failed.portrait] };
+    return { kind: "fallback", hero: art.hero[failed.hero], logo: art.logo[failed.logo] };
+}
+
+// Eternal Core (Mark IV form): the screensaver's mode setting and its cards (docs/eternal/CORE-UI.md, "Screensaver
+// (Mark IV)"). The cards fade in and out on the saver (screensaver/logic.js, cardAt): what Awesome Mix is playing,
+// Jarvis's notices, and now and then a recent game's art. Each source is optional: a plugin that does not publish its
+// global simply adds no card. Pure apart from the small localStorage-backed setting; tests drive it with fakes.
+const SAVER_MODE_KEY = "core.ui.saver-mode";
+// The DVD theme is the default and never goes away: anything unknown reads as Bounce.
+const normalizeSaverMode = (value) => (value === "orbit" ? "orbit" : "bounce");
+function createSaverModeSetting(storage) {
+    const listeners = new Set();
+    return {
+        get() { try {
+            return normalizeSaverMode(storage()?.getItem(SAVER_MODE_KEY));
+        }
+        catch {
+            return "bounce";
+        } },
+        set(mode) {
+            try {
+                storage()?.setItem(SAVER_MODE_KEY, normalizeSaverMode(mode));
+            }
+            catch { /* Kept for this session only. */ }
+            for (const listener of [...listeners]) {
+                try {
+                    listener();
+                }
+                catch { /* Others still hear it. */ }
+            }
+        },
+        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    };
+}
+const saverModeSetting = createSaverModeSetting(() => { try {
+    return window.localStorage;
+}
+catch {
+    return undefined;
+} });
+// The contracts other plugins publish on Steam's shared window (documented in CORE-UI.md):
+//   __eternalAwesomeMixNowPlaying: { title, artist?, art?, playing? }  (Awesome Mix; a paused track adds no card)
+//   __eternalJarvisNotices: [{ title, body? }]                         (Jarvis; newest first, at most two are shown)
+const text$8 = (value, max = 120) => typeof value === "string" ? value.trim().slice(0, max) : "";
+// Only https or Steam's own loopback images reach the saver page (never file:, data: or javascript:).
+const safeImage$1 = (value) => { const url = text$8(value, 2048); return /^https:\/\//i.test(url) ? url : undefined; };
+function recentGame(apps, store, now = Date.now()) {
+    if (!Array.isArray(apps))
+        return undefined;
+    let best;
+    for (const app of apps) {
+        const appid = Number(app?.appid ?? app?.unAppID);
+        const lastPlayed = Number(app?.rt_last_time_played ?? app?.rtLastTimePlayed ?? 0) || 0;
+        const name = text$8(app?.display_name ?? app?.strDisplayName ?? app?.name);
+        if (!appid || !name || !lastPlayed)
+            continue;
+        if (!best || lastPlayed > best.lastPlayed)
+            best = { appid, name, lastPlayed };
+    }
+    // Recent means the last 30 days.
+    if (!best || now / 1000 - best.lastPlayed > 30 * 86400)
+        return undefined;
+    const art = favoriteArt(best.appid, store);
+    return { kind: "game", title: best.name, image: [...art.hero, ...art.portrait].find(url => !!safeImage$1(url)) };
+}
+function saverCards(sources, labels) {
+    const cards = [];
+    const music = sources.nowPlaying;
+    if (music && music.playing !== false && text$8(music.title))
+        cards.push({ kind: labels.nowPlaying, title: text$8(music.title), subtitle: text$8(music.artist) || undefined, image: safeImage$1(music.art) });
+    if (Array.isArray(sources.notices))
+        for (const notice of sources.notices.slice(0, 2))
+            if (text$8(notice?.title))
+                cards.push({ kind: labels.jarvis, title: text$8(notice.title), subtitle: text$8(notice?.body, 160) || undefined });
+    const game = recentGame(sources.apps, sources.store, sources.now);
+    if (game)
+        cards.push({ ...game, kind: labels.recentGame });
+    return cards;
+}
+// What the plugin reads on Steam's window each time it pushes the saver's state.
+function readCardSources(host = globalThis) {
+    const store = host?.appStore;
+    let apps;
+    for (const key of ["allApps", "visibleApps"]) {
+        try {
+            const value = store?.[key];
+            if (Array.isArray(value)) {
+                apps = value;
+                break;
+            }
+        }
+        catch { /* Next. */ }
+    }
+    return { nowPlaying: host?.__eternalAwesomeMixNowPlaying, notices: host?.__eternalJarvisNotices, apps, store };
+}
+
+// Eternal Core (Mark IV form): text for the screensaver's style, the boot preview and About (Quick Access > Core >
+// Look), and for the saver's corner count and cards, in Core's 12 languages. "Core", "Eternal", the branch names and
+// the Playhub credit stay as they are in every language. Self-contained: tests/coreForm.test.mjs loads it alone.
+// The Playhub credit must stay (Andrea Sgarro's work, MIT): only "Based on" is translated.
+const CREDIT = "Playhub · Andrea Sgarro (LoZazaMastro)";
+const en$i = {
+    saverStyle: "Screensaver style", saverStyleHint: "Bounce: Core's reactor bounces round the stars and counts the corners it hits. Orbit: Eternal's lock with the family's worlds circling.",
+    bounce: "Bounce", orbit: "Orbit", corners: "Corners",
+    bootPreview: "Play the boot sequence", bootPreviewHint: "Eternal, the family, then Core, as at power-on. Any button skips.",
+    about: "About Core", aboutHint: "Version, credits and the Eternal family.",
+    maker: "by Eternal", tagline: "Your console, made for the couch.", credit: `Based on ${CREDIT}.`, family: "THE FAMILY", update: "Update {n}",
+    nowPlaying: "Now playing", jarvis: "Jarvis", recentGame: "Recently played",
+};
+const copy$q = {
+    en: en$i,
+    it: { saverStyle: "Stile del salvaschermo", saverStyleHint: "Rimbalzo: il reattore di Core rimbalza tra le stelle e conta gli angoli colpiti. Orbita: il lucchetto di Eternal con i mondi della famiglia in orbita.", bounce: "Rimbalzo", orbit: "Orbita", corners: "Angoli", bootPreview: "Riproduci la sequenza di avvio", bootPreviewHint: "Eternal, la famiglia, poi Core, come all'accensione. Qualsiasi tasto la salta.", about: "Informazioni su Core", aboutHint: "Versione, riconoscimenti e la famiglia Eternal.", maker: "by Eternal", tagline: "La tua console, fatta per il divano.", credit: `Basato su ${CREDIT}.`, family: "LA FAMIGLIA", update: "Aggiornamento {n}", nowPlaying: "In riproduzione", jarvis: "Jarvis", recentGame: "Giocato di recente" },
+    es: { saverStyle: "Estilo del salvapantallas", saverStyleHint: "Rebote: el reactor de Core rebota entre las estrellas y cuenta las esquinas que toca. Órbita: el candado de Eternal con los mundos de la familia girando.", bounce: "Rebote", orbit: "Órbita", corners: "Esquinas", bootPreview: "Reproducir la secuencia de inicio", bootPreviewHint: "Eternal, la familia y luego Core, como al encender. Cualquier botón la salta.", about: "Acerca de Core", aboutHint: "Versión, créditos y la familia Eternal.", maker: "by Eternal", tagline: "Tu consola, hecha para el sofá.", credit: `Basado en ${CREDIT}.`, family: "LA FAMILIA", update: "Actualización {n}", nowPlaying: "Sonando", jarvis: "Jarvis", recentGame: "Jugado recientemente" },
+    fr: { saverStyle: "Style de l'économiseur", saverStyleHint: "Rebond : le réacteur de Core rebondit parmi les étoiles et compte les coins touchés. Orbite : le cadenas d'Eternal avec les mondes de la famille en orbite.", bounce: "Rebond", orbit: "Orbite", corners: "Coins", bootPreview: "Lire la séquence de démarrage", bootPreviewHint: "Eternal, la famille, puis Core, comme à l'allumage. N'importe quel bouton la passe.", about: "À propos de Core", aboutHint: "Version, crédits et la famille Eternal.", maker: "by Eternal", tagline: "Votre console, faite pour le canapé.", credit: `D'après ${CREDIT}.`, family: "LA FAMILLE", update: "Mise à jour {n}", nowPlaying: "En lecture", jarvis: "Jarvis", recentGame: "Joué récemment" },
+    de: { saverStyle: "Bildschirmschoner-Stil", saverStyleHint: "Abprallen: Cores Reaktor prallt durch die Sterne und zählt die getroffenen Ecken. Orbit: Eternals Schloss, umkreist von den Welten der Familie.", bounce: "Abprallen", orbit: "Orbit", corners: "Ecken", bootPreview: "Startsequenz abspielen", bootPreviewHint: "Eternal, die Familie, dann Core, wie beim Einschalten. Jede Taste überspringt sie.", about: "Über Core", aboutHint: "Version, Danksagungen und die Eternal-Familie.", maker: "by Eternal", tagline: "Deine Konsole, gemacht fürs Sofa.", credit: `Basiert auf ${CREDIT}.`, family: "DIE FAMILIE", update: "Update {n}", nowPlaying: "Läuft gerade", jarvis: "Jarvis", recentGame: "Zuletzt gespielt" },
+    pt: { saverStyle: "Estilo do protetor de tela", saverStyleHint: "Quicar: o reator do Core quica entre as estrelas e conta os cantos que acerta. Órbita: o cadeado do Eternal com os mundos da família em órbita.", bounce: "Quicar", orbit: "Órbita", corners: "Cantos", bootPreview: "Reproduzir a sequência de início", bootPreviewHint: "Eternal, a família e depois o Core, como ao ligar. Qualquer botão pula.", about: "Sobre o Core", aboutHint: "Versão, créditos e a família Eternal.", maker: "by Eternal", tagline: "Seu console, feito para o sofá.", credit: `Baseado em ${CREDIT}.`, family: "A FAMÍLIA", update: "Atualização {n}", nowPlaying: "Tocando agora", jarvis: "Jarvis", recentGame: "Jogado recentemente" },
+    uk: { saverStyle: "Стиль заставки", saverStyleHint: "Відскок: реактор Core відскакує серед зірок і рахує кути, у які влучив. Орбіта: замок Eternal зі світами родини на орбіті.", bounce: "Відскок", orbit: "Орбіта", corners: "Кути", bootPreview: "Відтворити заставку запуску", bootPreviewHint: "Eternal, родина, потім Core, як під час увімкнення. Будь-яка кнопка пропускає.", about: "Про Core", aboutHint: "Версія, подяки та родина Eternal.", maker: "by Eternal", tagline: "Твоя консоль, створена для дивана.", credit: `На основі ${CREDIT}.`, family: "РОДИНА", update: "Оновлення {n}", nowPlaying: "Зараз грає", jarvis: "Jarvis", recentGame: "Нещодавно грали" },
+    ru: { saverStyle: "Стиль заставки", saverStyleHint: "Отскок: реактор Core отскакивает среди звёзд и считает углы, в которые попал. Орбита: замок Eternal с мирами семьи на орбите.", bounce: "Отскок", orbit: "Орбита", corners: "Углы", bootPreview: "Показать заставку запуска", bootPreviewHint: "Eternal, семья, затем Core, как при включении. Любая кнопка пропускает.", about: "О Core", aboutHint: "Версия, благодарности и семья Eternal.", maker: "by Eternal", tagline: "Твоя консоль, созданная для дивана.", credit: `На основе ${CREDIT}.`, family: "СЕМЬЯ", update: "Обновление {n}", nowPlaying: "Сейчас играет", jarvis: "Jarvis", recentGame: "Недавно играли" },
+    zh: { saverStyle: "屏幕保护样式", saverStyleHint: "弹跳：Core 的反应堆在星空中弹跳，并统计撞到的角。轨道：Eternal 的锁，家族的星球环绕运行。", bounce: "弹跳", orbit: "轨道", corners: "角", bootPreview: "播放启动动画", bootPreviewHint: "Eternal、家族，然后是 Core，与开机时相同。按任意键跳过。", about: "关于 Core", aboutHint: "版本、致谢和 Eternal 家族。", maker: "by Eternal", tagline: "为沙发打造的游戏机。", credit: `基于 ${CREDIT}。`, family: "家族", update: "更新 {n}", nowPlaying: "正在播放", jarvis: "Jarvis", recentGame: "最近玩过" },
+    ja: { saverStyle: "スクリーンセーバーのスタイル", saverStyleHint: "バウンス：Core のリアクターが星空を跳ね回り、当たった角を数えます。オービット：Eternal のロックの周りをファミリーの星が回ります。", bounce: "バウンス", orbit: "オービット", corners: "コーナー", bootPreview: "起動シーケンスを再生", bootPreviewHint: "電源投入時と同じく、Eternal、ファミリー、そして Core。どのボタンでもスキップします。", about: "Core について", aboutHint: "バージョン、クレジット、Eternal ファミリー。", maker: "by Eternal", tagline: "ソファのためのコンソール。", credit: `${CREDIT} をもとにしています。`, family: "ファミリー", update: "アップデート {n}", nowPlaying: "再生中", jarvis: "Jarvis", recentGame: "最近プレイ" },
+    ko: { saverStyle: "화면 보호기 스타일", saverStyleHint: "바운스: Core의 리액터가 별 사이를 튕기며 맞힌 모서리를 셉니다. 오빗: Eternal의 자물쇠 주위를 패밀리의 행성이 돕니다.", bounce: "바운스", orbit: "오빗", corners: "모서리", bootPreview: "부팅 시퀀스 재생", bootPreviewHint: "전원을 켤 때처럼 Eternal, 패밀리, 그리고 Core. 아무 버튼이나 누르면 건너뜁니다.", about: "Core 정보", aboutHint: "버전, 크레딧, Eternal 패밀리.", maker: "by Eternal", tagline: "소파를 위한 콘솔.", credit: `${CREDIT} 기반.`, family: "패밀리", update: "업데이트 {n}", nowPlaying: "재생 중", jarvis: "Jarvis", recentGame: "최근 플레이" },
+    hi: { saverStyle: "स्क्रीनसेवर शैली", saverStyleHint: "बाउंस: Core का रिएक्टर तारों के बीच उछलता है और टकराए कोने गिनता है। ऑर्बिट: Eternal का ताला, जिसके चारों ओर परिवार के ग्रह घूमते हैं।", bounce: "बाउंस", orbit: "ऑर्बिट", corners: "कोने", bootPreview: "बूट अनुक्रम चलाएँ", bootPreviewHint: "चालू करने जैसा ही: Eternal, परिवार, फिर Core। कोई भी बटन छोड़ देता है।", about: "Core के बारे में", aboutHint: "संस्करण, श्रेय और Eternal परिवार।", maker: "by Eternal", tagline: "सोफ़े के लिए बना आपका कंसोल।", credit: `${CREDIT} पर आधारित।`, family: "परिवार", update: "अपडेट {n}", nowPlaying: "अभी चल रहा है", jarvis: "Jarvis", recentGame: "हाल में खेला" },
+};
+function coreLookCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return copy$q[language === "ua" ? "uk" : language] ?? en$i;
+}
+
+// Generated by tools/gen-core-marks.mjs from docs/eternal/brand (marks/family, marks/emblems, boot/layers).
+// Do not edit by hand: change the masters and run `node tools/gen-core-marks.mjs`.
+/* eslint-disable */
+// viewBox 0 -2 200 200. back: the orbit's far half (masked by backMask, the keyhole's gap); lock: the keyhole (masked by
+// lockCut, where the near half of the orbit crosses it, and by the branch's socket); front: the orbit's near half.
+const FAMILY_LOCK = { "back": "M21.42,86.54 L21.38,86.53 L21.35,86.51 L21.32,86.48 L21.28,86.44 L21.25,86.39 L21.22,86.32 L21.20,86.25 L21.18,86.15 L21.17,86.05 L21.16,85.92 L21.17,85.79 L21.19,85.63 L21.21,85.46 L21.26,85.28 L21.31,85.09 L21.38,84.88 L21.46,84.66 L21.56,84.42 L21.67,84.18 L21.79,83.92 L21.94,83.66 L22.09,83.39 L22.27,83.10 L22.46,82.81 L22.66,82.52 L22.88,82.21 L23.12,81.90 L23.37,81.58 L23.64,81.26 L23.92,80.93 L24.22,80.59 L24.53,80.25 L24.86,79.91 L25.21,79.56 L25.56,79.21 L25.94,78.85 L26.32,78.49 L26.72,78.12 L27.14,77.75 L27.57,77.38 L28.02,77.01 L28.47,76.63 L28.94,76.25 L29.43,75.87 L29.93,75.48 L30.44,75.09 L30.97,74.70 L31.51,74.31 L32.06,73.92 L32.62,73.52 L33.20,73.13 L33.79,72.73 L34.39,72.33 L35.00,71.92 L35.63,71.52 L36.27,71.12 L36.92,70.71 L37.58,70.31 L38.25,69.90 L38.94,69.49 L39.64,69.08 L40.34,68.67 L41.06,68.26 L41.79,67.85 L42.53,67.44 L43.28,67.03 L44.04,66.62 L44.81,66.21 L45.59,65.80 L46.39,65.39 L47.19,64.98 L48.00,64.57 L48.82,64.16 L49.65,63.75 L50.49,63.34 L51.34,62.94 L52.19,62.53 L53.06,62.12 L53.93,61.72 L54.81,61.31 L55.71,60.91 L56.60,60.50 L57.51,60.10 L58.43,59.70 L59.35,59.30 L60.28,58.91 L61.21,58.51 L62.16,58.11 L63.11,57.72 L64.07,57.33 L65.03,56.94 L66.00,56.55 L66.98,56.17 L67.96,55.78 L68.95,55.40 L69.94,55.02 L70.94,54.64 L71.95,54.27 L72.96,53.89 L73.97,53.52 L74.99,53.15 L76.02,52.79 L77.05,52.42 L78.08,52.06 L79.12,51.70 L80.16,51.35 L81.20,51.00 L82.25,50.65 L83.30,50.30 L84.36,49.96 L85.42,49.62 L86.48,49.28 L87.54,48.94 L88.61,48.61 L89.67,48.28 L90.74,47.96 L91.82,47.64 L92.89,47.32 L93.96,47.01 L95.04,46.70 L96.12,46.39 L97.19,46.09 L98.27,45.79 L99.35,45.49 L100.43,45.20 L101.51,44.91 L102.59,44.63 L103.67,44.35 L104.74,44.07 L105.82,43.80 L106.90,43.53 L107.97,43.27 L109.05,43.01 L110.12,42.76 L111.19,42.51 L112.26,42.26 L113.33,42.02 L114.39,41.78 L115.46,41.55 L116.52,41.32 L117.58,41.10 L118.63,40.88 L119.68,40.67 L120.73,40.46 L121.77,40.25 L122.82,40.05 L123.85,39.86 L124.89,39.67 L125.91,39.48 L126.94,39.30 L127.96,39.13 L128.97,38.96 L129.98,38.79 L130.99,38.63 L131.99,38.47 L132.98,38.32 L133.97,38.18 L134.95,38.04 L135.92,37.90 L136.89,37.78 L137.86,37.65 L138.81,37.53 L139.76,37.42 L140.71,37.31 L141.64,37.21 L142.57,37.11 L143.49,37.02 L144.40,36.93 L145.31,36.85 L146.20,36.77 L147.09,36.70 L147.97,36.63 L148.84,36.57 L149.71,36.52 L150.56,36.47 L151.41,36.42 L152.24,36.38 L153.07,36.35 L153.88,36.32 L154.69,36.30 L155.49,36.28 L156.28,36.27 L157.05,36.26 L157.82,36.26 L158.57,36.27 L159.32,36.28 L160.05,36.29 L160.77,36.31 L161.49,36.34 L162.19,36.37 L162.87,36.41 L163.55,36.45 L164.21,36.50 L164.87,36.55 L165.51,36.60 L166.13,36.67 L166.75,36.73 L167.35,36.81 L167.94,36.88 L168.51,36.97 L169.07,37.05 L169.62,37.15 L170.16,37.24 L170.67,37.34 L171.18,37.45 L171.67,37.56 L172.15,37.67 L172.61,37.79 L173.05,37.91 L173.48,38.04 L173.90,38.17 L174.30,38.30 L174.68,38.44 L175.04,38.58 L175.39,38.72 L175.72,38.86 L176.04,39.01 L176.33,39.15 L176.61,39.30 L176.87,39.45 L177.12,39.60 L177.34,39.75 L177.55,39.89 L177.73,40.04 L177.90,40.18 L178.05,40.31 L178.18,40.45 L178.29,40.57 L178.39,40.69 L178.46,40.81 L178.53,40.91 L178.57,41.01 L178.61,41.09 L178.63,41.17 L178.64,41.24 L178.64,41.30 L178.63,41.35 L178.62,41.39 L178.60,41.43 L178.58,41.46 L186.76,39.13 L186.58,38.66 L186.37,38.21 L186.15,37.77 L185.90,37.34 L185.62,36.94 L185.33,36.55 L185.03,36.18 L184.71,35.82 L184.37,35.49 L184.02,35.17 L183.66,34.87 L183.29,34.59 L182.90,34.32 L182.51,34.06 L182.11,33.82 L181.70,33.60 L181.28,33.38 L180.85,33.18 L180.42,32.99 L179.98,32.80 L179.52,32.63 L179.06,32.47 L178.59,32.31 L178.11,32.17 L177.63,32.03 L177.13,31.90 L176.62,31.77 L176.11,31.66 L175.58,31.55 L175.05,31.44 L174.50,31.35 L173.95,31.26 L173.39,31.17 L172.81,31.10 L172.23,31.02 L171.64,30.96 L171.03,30.90 L170.42,30.84 L169.80,30.79 L169.16,30.75 L168.52,30.71 L167.86,30.68 L167.20,30.65 L166.53,30.63 L165.84,30.61 L165.15,30.60 L164.44,30.60 L163.73,30.60 L163.01,30.60 L162.27,30.61 L161.53,30.63 L160.78,30.65 L160.02,30.67 L159.24,30.70 L158.46,30.74 L157.67,30.78 L156.87,30.82 L156.07,30.87 L155.25,30.93 L154.42,30.99 L153.59,31.05 L152.74,31.12 L151.89,31.20 L151.03,31.28 L150.16,31.37 L149.29,31.46 L148.40,31.55 L147.51,31.65 L146.61,31.76 L145.70,31.86 L144.78,31.98 L143.86,32.10 L142.93,32.22 L141.99,32.35 L141.05,32.48 L140.10,32.62 L139.14,32.77 L138.17,32.91 L137.20,33.06 L136.23,33.22 L135.24,33.38 L134.25,33.55 L133.26,33.72 L132.26,33.89 L131.25,34.07 L130.24,34.25 L129.23,34.44 L128.20,34.63 L127.18,34.83 L126.15,35.03 L125.11,35.24 L124.07,35.45 L123.03,35.66 L121.98,35.88 L120.93,36.10 L119.88,36.32 L118.82,36.55 L117.76,36.79 L116.69,37.03 L115.62,37.27 L114.55,37.51 L113.48,37.76 L112.41,38.01 L111.33,38.27 L110.25,38.53 L109.17,38.80 L108.09,39.06 L107.00,39.33 L105.92,39.61 L104.83,39.89 L103.74,40.17 L102.65,40.45 L101.56,40.74 L100.47,41.04 L99.38,41.33 L98.29,41.63 L97.20,41.93 L96.11,42.23 L95.02,42.54 L93.94,42.85 L92.85,43.17 L91.76,43.48 L90.68,43.80 L89.59,44.12 L88.51,44.45 L87.43,44.78 L86.35,45.11 L85.27,45.44 L84.20,45.77 L83.13,46.11 L82.06,46.45 L80.99,46.79 L79.93,47.14 L78.87,47.48 L77.81,47.83 L76.76,48.18 L75.71,48.54 L74.66,48.89 L73.62,49.25 L72.58,49.61 L71.55,49.97 L70.52,50.33 L69.50,50.70 L68.48,51.06 L67.46,51.43 L66.46,51.80 L65.45,52.17 L64.45,52.54 L63.46,52.91 L62.48,53.29 L61.50,53.67 L60.52,54.04 L59.55,54.42 L58.59,54.80 L57.64,55.18 L56.69,55.56 L55.75,55.94 L54.81,56.33 L53.89,56.71 L52.97,57.09 L52.06,57.48 L51.15,57.87 L50.26,58.25 L49.37,58.64 L48.49,59.03 L47.62,59.41 L46.75,59.80 L45.90,60.19 L45.05,60.58 L44.22,60.96 L43.39,61.35 L42.57,61.74 L41.76,62.13 L40.96,62.52 L40.17,62.91 L39.38,63.29 L38.61,63.68 L37.85,64.07 L37.10,64.46 L36.35,64.84 L35.62,65.23 L34.90,65.62 L34.19,66.00 L33.48,66.39 L32.79,66.77 L32.11,67.15 L31.44,67.54 L30.78,67.92 L30.13,68.30 L29.50,68.68 L28.87,69.06 L28.25,69.44 L27.65,69.82 L27.06,70.20 L26.47,70.58 L25.90,70.95 L25.34,71.33 L24.79,71.70 L24.26,72.08 L23.73,72.45 L23.22,72.82 L22.71,73.20 L22.22,73.57 L21.74,73.94 L21.27,74.31 L20.82,74.68 L20.37,75.05 L19.94,75.42 L19.52,75.79 L19.11,76.16 L18.71,76.53 L18.32,76.90 L17.95,77.27 L17.58,77.64 L17.23,78.02 L16.89,78.39 L16.56,78.77 L16.25,79.15 L15.94,79.53 L15.65,79.92 L15.37,80.31 L15.10,80.70 L14.85,81.10 L14.61,81.50 L14.38,81.91 L14.17,82.33 L13.97,82.75 L13.79,83.18 L13.62,83.62 L13.47,84.06 L13.35,84.52 L13.24,84.98 L13.15,85.45 L13.09,85.92 L13.05,86.41 L13.03,86.90 L13.04,87.39 L13.08,87.88 L13.15,88.38 L13.24,88.87 Z", "backMask": "<path d=\"M123.403,107.054 A40.5,40.5 0 1 0 76.597,107.054 L64.430,180.5 L135.570,180.5 Z\" fill=\"#000\"/>", "lock": "M118.455,104.910 A36,36 0 1 0 81.545,104.910 L69.000,176 L131.000,176 Z", "front": "M178.62,41.38 L178.61,41.42 L178.59,41.45 L178.56,41.48 L178.54,41.51 L178.51,41.54 L178.49,41.57 L178.46,41.61 L178.43,41.65 L178.40,41.71 L178.36,41.77 L178.32,41.85 L178.27,41.93 L178.21,42.03 L178.15,42.14 L178.07,42.27 L177.99,42.40 L177.89,42.55 L177.78,42.71 L177.66,42.89 L177.52,43.07 L177.37,43.26 L177.21,43.47 L177.03,43.68 L176.84,43.90 L176.63,44.13 L176.41,44.37 L176.17,44.62 L175.92,44.87 L175.65,45.13 L175.37,45.40 L175.07,45.67 L174.75,45.95 L174.43,46.23 L174.08,46.52 L173.73,46.82 L173.35,47.12 L172.97,47.42 L172.56,47.73 L172.15,48.04 L171.72,48.36 L171.27,48.68 L170.82,49.01 L170.34,49.33 L169.86,49.67 L169.36,50.00 L168.84,50.34 L168.32,50.68 L167.78,51.02 L167.22,51.37 L166.66,51.72 L166.08,52.07 L165.48,52.42 L164.88,52.77 L164.26,53.13 L163.63,53.49 L162.99,53.85 L162.34,54.21 L161.67,54.58 L160.99,54.95 L160.30,55.31 L159.60,55.68 L158.89,56.05 L158.17,56.42 L157.43,56.80 L156.69,57.17 L155.93,57.54 L155.16,57.92 L154.39,58.29 L153.60,58.67 L152.80,59.05 L151.99,59.43 L151.17,59.80 L150.35,60.18 L149.51,60.56 L148.66,60.94 L147.81,61.32 L146.94,61.70 L146.07,62.08 L145.19,62.46 L144.30,62.84 L143.40,63.21 L142.49,63.59 L141.57,63.97 L140.65,64.35 L139.72,64.72 L138.78,65.10 L137.84,65.47 L136.88,65.85 L135.92,66.22 L134.96,66.59 L133.98,66.96 L133.00,67.33 L132.02,67.70 L131.03,68.07 L130.03,68.44 L129.02,68.80 L128.01,69.17 L127.00,69.53 L125.98,69.89 L124.96,70.25 L123.93,70.61 L122.89,70.96 L121.85,71.31 L120.81,71.67 L119.77,72.02 L118.72,72.36 L117.66,72.71 L116.60,73.05 L115.54,73.39 L114.48,73.73 L113.41,74.07 L112.34,74.40 L111.27,74.73 L110.20,75.06 L109.12,75.39 L108.05,75.71 L106.97,76.03 L105.89,76.35 L104.80,76.66 L103.72,76.98 L102.64,77.29 L101.55,77.59 L100.47,77.90 L99.38,78.20 L98.30,78.49 L97.21,78.79 L96.13,79.08 L95.04,79.36 L93.96,79.65 L92.88,79.93 L91.80,80.20 L90.72,80.47 L89.64,80.74 L88.56,81.01 L87.49,81.27 L86.41,81.53 L85.34,81.78 L84.28,82.03 L83.21,82.28 L82.15,82.52 L81.09,82.76 L80.03,83.00 L78.98,83.23 L77.93,83.45 L76.89,83.68 L75.85,83.89 L74.81,84.11 L73.78,84.32 L72.75,84.52 L71.73,84.72 L70.71,84.92 L69.70,85.11 L68.70,85.30 L67.69,85.48 L66.70,85.66 L65.71,85.83 L64.73,86.00 L63.75,86.17 L62.78,86.33 L61.82,86.49 L60.86,86.64 L59.91,86.78 L58.97,86.92 L58.04,87.06 L57.11,87.19 L56.19,87.32 L55.28,87.44 L54.38,87.56 L53.49,87.67 L52.60,87.78 L51.72,87.88 L50.86,87.98 L50.00,88.07 L49.15,88.16 L48.31,88.25 L47.48,88.32 L46.66,88.40 L45.85,88.47 L45.05,88.53 L44.26,88.59 L43.48,88.64 L42.71,88.69 L41.95,88.74 L41.21,88.77 L40.47,88.81 L39.75,88.84 L39.03,88.86 L38.33,88.88 L37.64,88.89 L36.97,88.90 L36.30,88.91 L35.65,88.91 L35.01,88.90 L34.38,88.90 L33.77,88.88 L33.17,88.86 L32.58,88.84 L32.00,88.81 L31.44,88.78 L30.90,88.74 L30.36,88.70 L29.85,88.66 L29.34,88.61 L28.85,88.55 L28.38,88.50 L27.92,88.44 L27.47,88.37 L27.04,88.31 L26.63,88.24 L26.23,88.16 L25.85,88.09 L25.49,88.01 L25.14,87.93 L24.81,87.84 L24.49,87.76 L24.19,87.68 L23.91,87.59 L23.65,87.50 L23.40,87.42 L23.17,87.33 L22.96,87.25 L22.77,87.17 L22.59,87.09 L22.43,87.02 L22.29,86.95 L22.16,86.88 L22.04,86.83 L21.94,86.77 L21.85,86.73 L21.78,86.68 L21.71,86.65 L21.66,86.62 L21.61,86.60 L21.56,86.59 L21.52,86.57 L21.48,86.56 L21.45,86.55 L21.41,86.54 L21.37,86.52 L21.34,86.50 L13.07,87.74 L13.13,88.24 L13.22,88.74 L13.34,89.24 L13.48,89.73 L13.66,90.22 L13.86,90.69 L14.09,91.15 L14.34,91.59 L14.61,92.02 L14.91,92.44 L15.22,92.84 L15.55,93.22 L15.89,93.59 L16.26,93.95 L16.63,94.28 L17.02,94.61 L17.42,94.92 L17.83,95.22 L18.25,95.50 L18.69,95.77 L19.13,96.03 L19.59,96.28 L20.06,96.52 L20.53,96.75 L21.02,96.97 L21.52,97.18 L22.03,97.39 L22.55,97.58 L23.08,97.77 L23.62,97.95 L24.17,98.12 L24.73,98.28 L25.30,98.44 L25.89,98.59 L26.48,98.73 L27.09,98.86 L27.70,98.99 L28.33,99.11 L28.97,99.23 L29.61,99.34 L30.27,99.44 L30.94,99.53 L31.62,99.62 L32.31,99.71 L33.01,99.78 L33.73,99.86 L34.45,99.92 L35.18,99.98 L35.93,100.03 L36.68,100.08 L37.44,100.12 L38.22,100.15 L39.00,100.18 L39.80,100.20 L40.60,100.22 L41.42,100.23 L42.24,100.23 L43.07,100.23 L43.92,100.22 L44.77,100.21 L45.63,100.19 L46.50,100.17 L47.38,100.14 L48.27,100.10 L49.17,100.06 L50.07,100.01 L50.99,99.96 L51.91,99.90 L52.84,99.83 L53.78,99.76 L54.73,99.68 L55.68,99.60 L56.64,99.51 L57.61,99.42 L58.59,99.32 L59.57,99.21 L60.56,99.10 L61.56,98.98 L62.57,98.86 L63.58,98.73 L64.59,98.60 L65.62,98.46 L66.65,98.32 L67.68,98.17 L68.72,98.01 L69.77,97.85 L70.82,97.69 L71.88,97.52 L72.94,97.34 L74.01,97.16 L75.08,96.97 L76.15,96.78 L77.23,96.59 L78.32,96.38 L79.41,96.18 L80.50,95.96 L81.59,95.75 L82.69,95.53 L83.79,95.30 L84.90,95.07 L86.00,94.83 L87.11,94.59 L88.22,94.34 L89.34,94.09 L90.46,93.84 L91.57,93.58 L92.69,93.31 L93.81,93.04 L94.94,92.77 L96.06,92.49 L97.18,92.21 L98.31,91.92 L99.43,91.63 L100.56,91.33 L101.68,91.03 L102.81,90.73 L103.93,90.42 L105.06,90.11 L106.18,89.79 L107.30,89.47 L108.43,89.15 L109.55,88.82 L110.66,88.49 L111.78,88.16 L112.90,87.82 L114.01,87.48 L115.12,87.13 L116.23,86.78 L117.33,86.43 L118.44,86.07 L119.54,85.71 L120.63,85.35 L121.73,84.98 L122.82,84.62 L123.90,84.24 L124.99,83.87 L126.06,83.49 L127.14,83.11 L128.21,82.73 L129.27,82.34 L130.33,81.95 L131.38,81.56 L132.43,81.17 L133.48,80.77 L134.51,80.37 L135.55,79.97 L136.57,79.57 L137.59,79.17 L138.61,78.76 L139.61,78.35 L140.61,77.94 L141.61,77.52 L142.59,77.11 L143.57,76.69 L144.55,76.27 L145.51,75.85 L146.47,75.43 L147.42,75.01 L148.36,74.58 L149.29,74.16 L150.22,73.73 L151.13,73.30 L152.04,72.87 L152.94,72.44 L153.83,72.01 L154.71,71.57 L155.59,71.14 L156.45,70.70 L157.30,70.27 L158.15,69.83 L158.98,69.40 L159.80,68.96 L160.62,68.52 L161.42,68.08 L162.22,67.64 L163.00,67.20 L163.77,66.76 L164.53,66.32 L165.29,65.88 L166.03,65.44 L166.76,65.00 L167.47,64.56 L168.18,64.12 L168.88,63.68 L169.56,63.24 L170.24,62.80 L170.90,62.36 L171.55,61.92 L172.19,61.48 L172.81,61.04 L173.43,60.60 L174.03,60.17 L174.62,59.73 L175.20,59.29 L175.77,58.85 L176.32,58.42 L176.86,57.98 L177.39,57.54 L177.91,57.11 L178.41,56.67 L178.91,56.24 L179.38,55.80 L179.85,55.37 L180.31,54.93 L180.75,54.50 L181.17,54.06 L181.59,53.63 L181.99,53.19 L182.38,52.75 L182.76,52.32 L183.12,51.88 L183.47,51.44 L183.81,51.00 L184.14,50.56 L184.45,50.12 L184.74,49.67 L185.03,49.22 L185.29,48.77 L185.55,48.32 L185.79,47.86 L186.01,47.40 L186.22,46.94 L186.41,46.47 L186.59,46.00 L186.75,45.52 L186.88,45.03 L187.00,44.54 L187.10,44.05 L187.18,43.55 L187.23,43.04 L187.26,42.53 L187.27,42.02 L187.24,41.51 L187.19,41.00 L187.12,40.50 L187.01,39.99 L186.88,39.50 L186.71,39.01 L186.52,38.54 L186.31,38.08 Z", "lockCut": "<path d=\"M174.49,43.15 L174.38,42.95 L174.28,42.74 L174.19,42.52 L174.11,42.30 L174.05,42.08 L174.00,41.86 L173.96,41.66 L173.93,41.46 L173.92,41.29 L173.90,41.13 L173.90,41.00 L173.89,40.89 L173.88,40.80 L173.87,40.73 L173.86,40.69 L173.83,40.67 L173.80,40.67 L173.76,40.70 L173.70,40.75 L173.63,40.81 L173.55,40.89 L173.45,41.00 L173.33,41.11 L173.20,41.25 L173.06,41.39 L172.90,41.56 L172.72,41.73 L172.52,41.92 L172.31,42.11 L172.08,42.32 L171.83,42.54 L171.57,42.77 L171.29,43.00 L171.00,43.25 L170.69,43.50 L170.36,43.76 L170.02,44.02 L169.66,44.29 L169.28,44.57 L168.89,44.86 L168.49,45.15 L168.07,45.44 L167.63,45.74 L167.18,46.05 L166.72,46.36 L166.24,46.67 L165.74,46.99 L165.24,47.31 L164.71,47.63 L164.18,47.96 L163.63,48.29 L163.06,48.63 L162.49,48.96 L161.90,49.30 L161.29,49.65 L160.68,49.99 L160.05,50.34 L159.41,50.69 L158.76,51.04 L158.09,51.39 L157.41,51.75 L156.72,52.11 L156.02,52.47 L155.31,52.83 L154.59,53.19 L153.85,53.55 L153.10,53.92 L152.35,54.28 L151.58,54.65 L150.80,55.02 L150.01,55.38 L149.21,55.75 L148.41,56.12 L147.59,56.49 L146.76,56.86 L145.92,57.23 L145.07,57.60 L144.22,57.98 L143.35,58.35 L142.48,58.72 L141.60,59.09 L140.71,59.46 L139.81,59.83 L138.90,60.20 L137.99,60.57 L137.06,60.94 L136.13,61.31 L135.20,61.68 L134.25,62.04 L133.30,62.41 L132.34,62.77 L131.38,63.14 L130.40,63.50 L129.43,63.86 L128.44,64.23 L127.46,64.59 L126.46,64.94 L125.46,65.30 L124.45,65.66 L123.44,66.01 L122.43,66.36 L121.41,66.71 L120.38,67.06 L119.36,67.41 L118.32,67.75 L117.29,68.10 L116.25,68.44 L115.20,68.78 L114.16,69.11 L113.11,69.45 L112.05,69.78 L111.00,70.11 L109.94,70.43 L108.88,70.76 L107.82,71.08 L106.75,71.40 L105.69,71.72 L104.62,72.03 L103.55,72.34 L102.48,72.65 L101.41,72.96 L100.34,73.26 L99.27,73.56 L98.20,73.85 L97.13,74.15 L96.05,74.44 L94.98,74.72 L93.91,75.01 L92.84,75.29 L91.77,75.56 L90.71,75.84 L89.64,76.11 L88.58,76.37 L87.51,76.63 L86.45,76.89 L85.39,77.15 L84.34,77.40 L83.28,77.64 L82.23,77.89 L81.19,78.13 L80.14,78.36 L79.10,78.59 L78.06,78.82 L77.03,79.04 L76.00,79.26 L74.97,79.48 L73.95,79.69 L72.94,79.90 L71.93,80.10 L70.92,80.30 L69.92,80.49 L68.92,80.68 L67.93,80.86 L66.95,81.04 L65.97,81.22 L65.00,81.39 L64.04,81.56 L63.08,81.72 L62.12,81.88 L61.18,82.03 L60.24,82.18 L59.31,82.32 L58.39,82.46 L57.47,82.60 L56.57,82.73 L55.67,82.85 L54.78,82.97 L53.90,83.09 L53.03,83.20 L52.16,83.30 L51.31,83.40 L50.46,83.50 L49.63,83.59 L48.80,83.68 L47.98,83.76 L47.18,83.83 L46.38,83.91 L45.60,83.97 L44.82,84.04 L44.06,84.09 L43.31,84.15 L42.57,84.19 L41.84,84.24 L41.12,84.27 L40.42,84.31 L39.73,84.34 L39.05,84.36 L38.38,84.38 L37.72,84.40 L37.08,84.41 L36.45,84.41 L35.84,84.41 L35.24,84.41 L34.65,84.40 L34.08,84.39 L33.52,84.38 L32.98,84.36 L32.45,84.33 L31.94,84.31 L31.44,84.28 L30.96,84.24 L30.49,84.20 L30.04,84.16 L29.61,84.12 L29.20,84.07 L28.80,84.03 L28.42,83.97 L28.06,83.92 L27.72,83.87 L27.40,83.82 L27.09,83.76 L26.81,83.71 L26.55,83.65 L26.30,83.60 L26.08,83.55 L25.88,83.50 L25.70,83.46 L25.54,83.42 L25.40,83.39 L25.29,83.36 L25.19,83.34 L25.12,83.34 L25.07,83.34 L25.04,83.36 L25.03,83.39 L25.04,83.43 L25.07,83.49 L25.11,83.58 L25.16,83.68 L25.23,83.80 L25.30,83.94 L25.38,84.10 L25.46,84.28 L25.53,84.47 L25.60,84.68 L25.67,84.90 L25.72,85.14 L25.76,85.37 L25.78,85.60 L25.79,85.83 L8.62,88.40 L8.72,89.16 L8.87,89.91 L9.06,90.66 L9.30,91.39 L9.57,92.11 L9.89,92.80 L10.24,93.47 L10.62,94.12 L11.02,94.74 L11.46,95.33 L11.91,95.89 L12.38,96.42 L12.87,96.92 L13.37,97.40 L13.88,97.85 L14.41,98.27 L14.94,98.67 L15.48,99.05 L16.02,99.41 L16.58,99.75 L17.14,100.06 L17.70,100.37 L18.27,100.65 L18.85,100.93 L19.44,101.18 L20.03,101.43 L20.62,101.66 L21.23,101.88 L21.84,102.09 L22.46,102.29 L23.08,102.48 L23.71,102.66 L24.36,102.84 L25.00,103.00 L25.66,103.15 L26.33,103.30 L27.00,103.44 L27.68,103.57 L28.37,103.69 L29.07,103.80 L29.78,103.91 L30.50,104.01 L31.22,104.11 L31.96,104.19 L32.70,104.27 L33.46,104.35 L34.22,104.41 L34.99,104.47 L35.77,104.53 L36.56,104.58 L37.36,104.62 L38.17,104.65 L38.99,104.68 L39.82,104.70 L40.65,104.72 L41.50,104.73 L42.35,104.73 L43.21,104.73 L44.09,104.72 L44.97,104.71 L45.85,104.69 L46.75,104.66 L47.66,104.63 L48.57,104.59 L49.49,104.55 L50.42,104.50 L51.36,104.44 L52.30,104.38 L53.26,104.31 L54.22,104.24 L55.19,104.16 L56.16,104.07 L57.15,103.98 L58.14,103.89 L59.13,103.78 L60.14,103.68 L61.15,103.56 L62.16,103.44 L63.19,103.32 L64.22,103.19 L65.25,103.05 L66.29,102.91 L67.34,102.76 L68.39,102.61 L69.45,102.46 L70.52,102.29 L71.58,102.12 L72.66,101.95 L73.74,101.77 L74.82,101.59 L75.91,101.40 L77.00,101.20 L78.09,101.00 L79.19,100.80 L80.29,100.59 L81.40,100.37 L82.51,100.15 L83.62,99.93 L84.74,99.70 L85.86,99.46 L86.98,99.22 L88.10,98.98 L89.23,98.73 L90.36,98.47 L91.49,98.21 L92.62,97.95 L93.76,97.68 L94.89,97.41 L96.03,97.13 L97.16,96.85 L98.30,96.57 L99.44,96.27 L100.58,95.98 L101.72,95.68 L102.86,95.38 L103.99,95.07 L105.13,94.76 L106.27,94.44 L107.41,94.12 L108.54,93.80 L109.68,93.47 L110.81,93.14 L111.94,92.81 L113.07,92.47 L114.20,92.12 L115.33,91.78 L116.45,91.43 L117.58,91.07 L118.70,90.72 L119.81,90.36 L120.93,89.99 L122.04,89.63 L123.14,89.26 L124.25,88.88 L125.35,88.51 L126.44,88.13 L127.53,87.75 L128.62,87.36 L129.70,86.97 L130.78,86.58 L131.85,86.19 L132.92,85.79 L133.99,85.39 L135.04,84.99 L136.10,84.59 L137.14,84.18 L138.18,83.77 L139.22,83.36 L140.25,82.95 L141.27,82.53 L142.29,82.11 L143.30,81.70 L144.30,81.27 L145.29,80.85 L146.28,80.42 L147.26,80.00 L148.24,79.57 L149.20,79.14 L150.16,78.71 L151.11,78.27 L152.05,77.84 L152.99,77.40 L153.91,76.96 L154.83,76.52 L155.74,76.08 L156.64,75.64 L157.53,75.20 L158.41,74.76 L159.28,74.31 L160.14,73.86 L161.00,73.42 L161.84,72.97 L162.68,72.52 L163.50,72.07 L164.32,71.62 L165.12,71.17 L165.92,70.72 L166.70,70.27 L167.48,69.81 L168.24,69.36 L168.99,68.91 L169.74,68.45 L170.47,68.00 L171.19,67.54 L171.90,67.09 L172.60,66.63 L173.29,66.17 L173.97,65.71 L174.64,65.26 L175.29,64.80 L175.94,64.34 L176.57,63.88 L177.19,63.42 L177.81,62.96 L178.41,62.50 L178.99,62.03 L179.57,61.57 L180.14,61.11 L180.69,60.64 L181.24,60.17 L181.77,59.71 L182.29,59.24 L182.80,58.77 L183.30,58.29 L183.78,57.82 L184.26,57.34 L184.72,56.86 L185.17,56.37 L185.62,55.88 L186.05,55.39 L186.46,54.90 L186.87,54.39 L187.26,53.89 L187.65,53.37 L188.02,52.85 L188.38,52.33 L188.72,51.79 L189.06,51.24 L189.37,50.69 L189.68,50.12 L189.97,49.54 L190.24,48.95 L190.50,48.35 L190.74,47.73 L190.96,47.09 L191.16,46.44 L191.33,45.78 L191.48,45.09 L191.60,44.39 L191.69,43.68 L191.74,42.95 L191.76,42.21 L191.74,41.46 L191.68,40.71 L191.58,39.95 L191.44,39.20 L191.25,38.45 L191.02,37.72 L190.75,37.00 L190.44,36.30 Z\" fill=\"#000\"/>" };
+const FAMILY_BRANCH_PARTS = {
+    "eternal": {
+        "socket": "<path d=\"M100.000,39.606 L106.746,48.975 L109.206,56.151 L106.978,65.264 L100.000,74.610 L93.022,65.264 L90.794,56.151 L93.254,48.975 Z\" fill=\"#000\"/>",
+        "heart": "<path d=\"M100.000,43.200 L95.140,49.950 L92.980,56.250 L100.000,56.250 Z\" fill=\"#FF9AD4\"/><path d=\"M100.000,43.200 L104.860,49.950 L107.020,56.250 L100.000,56.250 Z\" fill=\"#FF4FB4\"/><path d=\"M100.000,56.250 L92.980,56.250 L94.960,64.350 L100.000,71.100 Z\" fill=\"#F0379F\"/><path d=\"M100.000,56.250 L107.020,56.250 L105.040,64.350 L100.000,71.100 Z\" fill=\"#A0166A\"/>",
+        "world": ""
+    },
+    "core": {
+        "socket": "<circle cx=\"100\" cy=\"57.6\" r=\"12.9\" fill=\"#000\"/>",
+        "heart": "<circle cx=\"100\" cy=\"57.6\" r=\"11\" fill=\"#E0314A\"/><path d=\"M102.32,47.56 A10.299999999999999,10.299999999999999 0 0 1 109.85,60.61 L106.79,59.68 A7.1,7.1 0 0 0 101.60,50.68 Z\" fill=\"#9E1028\"/><path d=\"M107.53,64.62 A10.299999999999999,10.299999999999999 0 0 1 92.47,64.62 L94.81,62.44 A7.1,7.1 0 0 0 105.19,62.44 Z\" fill=\"#9E1028\"/><path d=\"M90.15,60.61 A10.299999999999999,10.299999999999999 0 0 1 97.68,47.56 L98.40,50.68 A7.1,7.1 0 0 0 93.21,59.68 Z\" fill=\"#9E1028\"/><path d=\"M106.43,56.12 A6.6000000000000005,6.6000000000000005 0 0 1 101.93,63.91 L101.23,61.62 A4.2,4.2 0 0 0 104.09,56.66 Z\" fill=\"#9E1028\"/><path d=\"M98.07,63.91 A6.6000000000000005,6.6000000000000005 0 0 1 93.57,56.12 L95.91,56.66 A4.2,4.2 0 0 0 98.77,61.62 Z\" fill=\"#9E1028\"/><path d=\"M95.50,52.77 A6.6000000000000005,6.6000000000000005 0 0 1 104.50,52.77 L102.86,54.53 A4.2,4.2 0 0 0 97.14,54.53 Z\" fill=\"#9E1028\"/><circle cx=\"100\" cy=\"57.6\" r=\"2.9\" fill=\"#FFE6EA\"/>",
+        "world": "<circle cx=\"175.58\" cy=\"52.10\" r=\"13.0\" fill=\"#0B0710\"/><circle cx=\"175.58\" cy=\"52.10\" r=\"8.5\" fill=\"#9E1028\"/><circle cx=\"174.68\" cy=\"51.20\" r=\"7.1\" fill=\"#E0314A\"/><circle cx=\"172.78\" cy=\"49.30\" r=\"2.8\" fill=\"#FF8A9A\"/>"
+    },
+    "aincrad": {
+        "socket": "<rect x=\"86.5\" y=\"51.800000000000004\" width=\"27\" height=\"11.6\" rx=\"5.8\" fill=\"#000\" stroke=\"#000\" stroke-width=\"4.2\" stroke-linejoin=\"round\"/>",
+        "heart": "<rect x=\"86.5\" y=\"51.800000000000004\" width=\"27\" height=\"11.6\" rx=\"5.8\" fill=\"#4A2FB8\"/><rect x=\"87.5\" y=\"52.4\" width=\"25\" height=\"7\" rx=\"3.5\" fill=\"#8B6CFF\"/><rect x=\"89\" y=\"53.300000000000004\" width=\"12\" height=\"2\" rx=\"1\" fill=\"#C6B6FF\"/><rect x=\"91\" y=\"59.2\" width=\"18\" height=\"1.5\" rx=\"0.75\" fill=\"#F1ECFF\"/>",
+        "world": "<circle cx=\"175.58\" cy=\"52.10\" r=\"13.0\" fill=\"#0B0710\"/><circle cx=\"175.58\" cy=\"52.10\" r=\"8.5\" fill=\"#4A2FB8\"/><circle cx=\"174.68\" cy=\"51.20\" r=\"7.1\" fill=\"#8B6CFF\"/><circle cx=\"172.78\" cy=\"49.30\" r=\"2.8\" fill=\"#C6B6FF\"/>"
+    },
+    "log-pose": {
+        "socket": "<circle cx=\"100\" cy=\"57.6\" r=\"13.1\" fill=\"#000\"/>",
+        "heart": "<circle cx=\"100\" cy=\"57.6\" r=\"11\" fill=\"#B4520A\"/><circle cx=\"99.2\" cy=\"56.7\" r=\"9.8\" fill=\"#FF8A1F\"/><ellipse cx=\"99.2\" cy=\"62.2\" rx=\"7.4\" ry=\"3.6\" fill=\"#B4520A\" opacity=\"0.35\"/><path d=\"M102.6,49.400000000000006 L101.1,58.800000000000004 L99.4,58.5 Z\" fill=\"#FFF3E2\"/><path d=\"M97.4,65.2 L99.4,58.5 L101.1,58.800000000000004 Z\" fill=\"#B4520A\"/><ellipse cx=\"95.6\" cy=\"52.4\" rx=\"3.4\" ry=\"2\" fill=\"#FFF6EC\" opacity=\"0.85\" transform=\"rotate(-35 95.6 52.4)\"/><path d=\"M107.6,55.1 A8.6,8.6 0 0 1 103,65.2\" stroke=\"#FFC98A\" stroke-width=\"1.1\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.8\"/>",
+        "world": "<circle cx=\"175.58\" cy=\"52.10\" r=\"13.0\" fill=\"#0B0710\"/><circle cx=\"175.58\" cy=\"52.10\" r=\"8.5\" fill=\"#B4520A\"/><circle cx=\"174.68\" cy=\"51.20\" r=\"7.1\" fill=\"#FF8A1F\"/><circle cx=\"172.78\" cy=\"49.30\" r=\"2.8\" fill=\"#FFC98A\"/>"
+    },
+    "netrunner": {
+        "socket": "<path d=\"M89.5,49.1 L97.5,57.6 L89.5,66.1\" stroke=\"#000\" stroke-width=\"8.600000000000001\" fill=\"none\" stroke-linejoin=\"miter\"/><path d=\"M100.5,49.1 L108.5,57.6 L100.5,66.1\" stroke=\"#000\" stroke-width=\"8.600000000000001\" fill=\"none\" stroke-linejoin=\"miter\"/>",
+        "heart": "<path d=\"M89.5,49.1 L97.5,57.6 L89.5,66.1\" stroke=\"#4A8512\" stroke-width=\"4.4\" fill=\"none\" stroke-linejoin=\"miter\"/><path d=\"M100.5,49.1 L108.5,57.6 L100.5,66.1\" stroke=\"#8CE43A\" stroke-width=\"4.4\" fill=\"none\" stroke-linejoin=\"miter\"/><path d=\"M101.6,51.0 L107.2,57.0\" stroke=\"#D4FFA0\" stroke-width=\"1.3\" fill=\"none\" stroke-linecap=\"round\"/>",
+        "world": "<circle cx=\"175.58\" cy=\"52.10\" r=\"13.0\" fill=\"#0B0710\"/><circle cx=\"175.58\" cy=\"52.10\" r=\"8.5\" fill=\"#4A8512\"/><circle cx=\"174.68\" cy=\"51.20\" r=\"7.1\" fill=\"#8CE43A\"/><circle cx=\"172.78\" cy=\"49.30\" r=\"2.8\" fill=\"#D4FFA0\"/>"
+    },
+    "jarvis": {
+        "socket": "<rect x=\"86.5\" y=\"54.6\" width=\"3.8\" height=\"6\" rx=\"1.9\" fill=\"#000\" stroke=\"#000\" stroke-width=\"4.2\" stroke-linejoin=\"round\"/><rect x=\"92.3\" y=\"51.6\" width=\"3.8\" height=\"12\" rx=\"1.9\" fill=\"#000\" stroke=\"#000\" stroke-width=\"4.2\" stroke-linejoin=\"round\"/><rect x=\"98.1\" y=\"48.1\" width=\"3.8\" height=\"19\" rx=\"1.9\" fill=\"#000\" stroke=\"#000\" stroke-width=\"4.2\" stroke-linejoin=\"round\"/><rect x=\"103.9\" y=\"51.6\" width=\"3.8\" height=\"12\" rx=\"1.9\" fill=\"#000\" stroke=\"#000\" stroke-width=\"4.2\" stroke-linejoin=\"round\"/><rect x=\"109.7\" y=\"54.6\" width=\"3.8\" height=\"6\" rx=\"1.9\" fill=\"#000\" stroke=\"#000\" stroke-width=\"4.2\" stroke-linejoin=\"round\"/>",
+        "heart": "<rect x=\"86.5\" y=\"54.6\" width=\"3.8\" height=\"6\" rx=\"1.9\" fill=\"#137FAA\"/><rect x=\"92.3\" y=\"51.6\" width=\"3.8\" height=\"12\" rx=\"1.9\" fill=\"#39D0FF\"/><rect x=\"98.1\" y=\"48.1\" width=\"3.8\" height=\"19\" rx=\"1.9\" fill=\"#B8F0FF\"/><rect x=\"103.9\" y=\"51.6\" width=\"3.8\" height=\"12\" rx=\"1.9\" fill=\"#39D0FF\"/><rect x=\"109.7\" y=\"54.6\" width=\"3.8\" height=\"6\" rx=\"1.9\" fill=\"#137FAA\"/>",
+        "world": "<circle cx=\"175.58\" cy=\"52.10\" r=\"13.0\" fill=\"#0B0710\"/><circle cx=\"175.58\" cy=\"52.10\" r=\"8.5\" fill=\"#137FAA\"/><circle cx=\"174.68\" cy=\"51.20\" r=\"7.1\" fill=\"#39D0FF\"/><circle cx=\"172.78\" cy=\"49.30\" r=\"2.8\" fill=\"#B8F0FF\"/>"
+    }
+};
+const CORE_REACTOR_BLADES = ["M102.32,47.56 A10.299999999999999,10.299999999999999 0 0 1 109.85,60.61 L106.79,59.68 A7.1,7.1 0 0 0 101.60,50.68 Z", "M107.53,64.62 A10.299999999999999,10.299999999999999 0 0 1 92.47,64.62 L94.81,62.44 A7.1,7.1 0 0 0 105.19,62.44 Z", "M90.15,60.61 A10.299999999999999,10.299999999999999 0 0 1 97.68,47.56 L98.40,50.68 A7.1,7.1 0 0 0 93.21,59.68 Z", "M106.43,56.12 A6.6000000000000005,6.6000000000000005 0 0 1 101.93,63.91 L101.23,61.62 A4.2,4.2 0 0 0 104.09,56.66 Z", "M98.07,63.91 A6.6000000000000005,6.6000000000000005 0 0 1 93.57,56.12 L95.91,56.66 A4.2,4.2 0 0 0 98.77,61.62 Z", "M95.50,52.77 A6.6000000000000005,6.6000000000000005 0 0 1 104.50,52.77 L102.86,54.53 A4.2,4.2 0 0 0 97.14,54.53 Z"];
+
+// Eternal Core (Mark IV form): the family mark's geometry and SVG builders, shared by the marks (coreMarks.tsx), the
+// boot sequence (coreBoot*.ts) and the screensaver's tests. Pure: no DOM, no React, no Decky (tests load it alone).
+//
+// The family mark is drawn on a viewBox of 0 -2 200 200 (docs/eternal/brand/marks/family). Its orbit is an ellipse
+// centred on (100, 64), radii 86 x 20, turned -16 degrees; the near (front) half is where sin(t) > 0. Core's world sits
+// on the orbit at t = WORLD_T. These numbers are measured from the masters (boot/layers/Lfront.svg, Lback.svg).
+const MARK_VIEWBOX = "0 -2 200 200";
+const ORBIT = { cx: 100, cy: 64, rx: 86, ry: 20, rotation: -16 };
+const HEART = { x: 100, y: 57.6 };
+const WORLD_T = 0.4887;
+const PLATINUM = "#D6DCE4";
+const CRIMSON$7 = "#E0314A";
+// The family's colours (design guide, Mark IV form). A branch's colour lives only in its heart and its world.
+const FAMILY_COLOURS = {
+    eternal: "#FF4FB4", core: "#E0314A", aincrad: "#8B6CFF", "log-pose": "#FF8A1F", netrunner: "#8CE43A", jarvis: "#39D0FF",
+};
+// The five worlds that ride Eternal's orbit, in the boot's and the screensaver's order (crimson first: Core's).
+const WORLD_ORDER = ["core", "aincrad", "log-pose", "netrunner", "jarvis"];
+const ROT = (ORBIT.rotation * Math.PI) / 180;
+function orbitPoint(t, scale = 1) {
+    const x = ORBIT.rx * scale * Math.cos(t), y = ORBIT.ry * scale * Math.sin(t);
+    return { x: ORBIT.cx + x * Math.cos(ROT) - y * Math.sin(ROT), y: ORBIT.cy + x * Math.sin(ROT) + y * Math.cos(ROT) };
+}
+const f = (value) => (Math.round(value * 100) / 100).toString();
+// The whole orbit as one path that starts (and ends) at t0 and runs the way the worlds travel (increasing t).
+function orbitPath(t0 = WORLD_T, scale = 1) {
+    const a = orbitPoint(t0, scale), b = orbitPoint(t0 + Math.PI, scale);
+    const arc = (p) => `A${f(ORBIT.rx * scale)},${f(ORBIT.ry * scale)} ${ORBIT.rotation} 0 1 ${f(p.x)},${f(p.y)}`;
+    return `M${f(a.x)},${f(a.y)} ${arc(b)} ${arc(a)}`;
+}
+// The progress ring: how much of the orbit, as stroke-dasharray on a path with pathLength="100".
+function orbitDash(progress) {
+    const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+    return `${f(p * 100)} ${f(100 - p * 100 + 0.01)}`;
+}
+const MASK$1 = (id, inner) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="320"><rect x="-60" y="-60" width="320" height="320" fill="#fff"/>${inner}</mask>`;
+// A family mark's inner SVG (no <svg> wrapper), built from the masters' parts.
+function familyMarkBody(branch, options) {
+    const p = FAMILY_BRANCH_PARTS[branch], id = options.id, lock = options.lock ?? PLATINUM;
+    const k = `${id}k`, b = `${id}b`;
+    let body = `<defs>${MASK$1(k, FAMILY_LOCK.lockCut + p.socket)}${MASK$1(b, FAMILY_LOCK.backMask)}`;
+    const progress = options.progress;
+    if (progress !== undefined) {
+        // The fill: the orbit's own band in crimson, shown only along the first `progress` of the orbit.
+        body += `<mask id="${id}p" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="320"><path d="${orbitPath()}" pathLength="100" fill="none" stroke="#fff" stroke-width="16" stroke-dasharray="${orbitDash(progress)}" data-core-orbit-progress="${f(Math.max(0, Math.min(1, progress)))}"/></mask>`;
+    }
+    body += `</defs>`;
+    const back = `<path d="${FAMILY_LOCK.back}" fill="${lock}" mask="url(#${b})"/>`;
+    const front = `<path d="${FAMILY_LOCK.front}" fill="${lock}"/>`;
+    const fill = options.progressColour ?? CRIMSON$7;
+    body += back;
+    if (progress !== undefined)
+        body += `<g mask="url(#${id}p)"><path d="${FAMILY_LOCK.back}" fill="${fill}" mask="url(#${b})"/></g>`;
+    body += `<path d="${FAMILY_LOCK.lock}" fill="${lock}" mask="url(#${k})"/>`;
+    if (options.heart !== false)
+        body += p.heart;
+    body += front;
+    if (progress !== undefined)
+        body += `<g mask="url(#${id}p)"><path d="${FAMILY_LOCK.front}" fill="${fill}"/></g>`;
+    if (options.world !== false)
+        body += p.world;
+    return body;
+}
+
+// Eternal Core (Mark IV form): the boot sequence's timeline (docs/eternal/CORE-UI.md, "Boot sequence (Mark IV)").
+// Pure: time in, a frame description out. coreBootPlayer.ts draws the frames; tests/coreBoot.test.mjs checks them.
+//
+// The approved timing (8.7 s, preview docs/eternal/brand/boot/Core-boot-preview.mp4, source/anim.py):
+//   glint 0.9   black, a pink glint where Eternal's diamond will be
+//   eternal 1.4 the mark rises out of the glint, the glint shrinks into the diamond, a streak runs once round the orbit
+//   family 1.6  the branches' worlds ride the orbit (behind and in front of the lock), slowing so Core's settles front
+//   dive 0.8    the other worlds fade, the camera dives into Core's world until crimson fills the screen
+//   core 3.0    out of the crimson onto Core's mark with the reactor dark; the blades light in a slow sweep; the core
+//               ignites white-hot; crimson light floods down the stem; one breath at full power
+//   home 1.0    the mark gives way to the starfield and Home (no cut)
+// Variants: "full" (all of it), "handoff" (Core and Home only: the agent's prelude, drawn before Big Picture exists,
+// ends on crimson and Core's plugin takes it from there), "wake" (the Core beat alone, out of black, about 1.5 s).
+// Reduced motion: no movement and no zoom, only cross-fades, shorter.
+const BOOT_BEATS = [
+    { name: "glint", start: 0, duration: 0.9 },
+    { name: "eternal", start: 0.9, duration: 1.4 },
+    { name: "family", start: 2.3, duration: 1.6 },
+    { name: "dive", start: 3.9, duration: 0.8 },
+    { name: "core", start: 4.7, duration: 3.0 },
+    { name: "home", start: 7.7, duration: 1.0 },
+];
+const WAKE_CORE = 1.1, WAKE_HOME = 0.4;
+const REDUCED = { full: [1.2, 1.2, 0.6], handoff: [0, 1.0, 0.5], wake: [0, 0.6, 0.4] };
+const SKIP_FADE = 0.25;
+function bootBeats(variant, reduced = false) {
+    if (reduced) {
+        const [eternal, core, home] = REDUCED[variant];
+        const beats = [];
+        let at = 0;
+        if (eternal) {
+            beats.push({ name: "eternal", start: 0, duration: eternal });
+            at = eternal;
+        }
+        beats.push({ name: "core", start: at, duration: core });
+        at += core;
+        beats.push({ name: "home", start: at, duration: home });
+        return beats;
+    }
+    if (variant === "full")
+        return BOOT_BEATS.map(beat => ({ ...beat }));
+    if (variant === "handoff")
+        return [{ name: "core", start: 0, duration: 3.0 }, { name: "home", start: 3.0, duration: 1.0 }];
+    return [{ name: "core", start: 0, duration: WAKE_CORE }, { name: "home", start: WAKE_CORE, duration: WAKE_HOME }];
+}
+function bootDuration(variant, reduced = false) {
+    const beats = bootBeats(variant, reduced), last = beats[beats.length - 1];
+    return Math.round((last.start + last.duration) * 1000) / 1000;
+}
+const ease = (t) => { const v = Math.min(1, Math.max(0, t)); return v * v * (3 - 2 * v); };
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const blank = (beat, time) => ({
+    beat, done: false, time, stars: 0, glint: { alpha: 0, size: 0 }, eternal: { alpha: 0, rise: 0, scale: 1 }, streak: null, worlds: [],
+    camera: { scale: 1, focus: "heart" }, crimson: 0, core: { alpha: 0, scale: 1, sweep: 0, ignite: 0, flash: 0, flood: 0, breath: 0 }, home: 0,
+});
+const FRONT = Math.PI / 2;
+function worlds(base, alpha, others = 1) {
+    return WORLD_ORDER.map((branch, j) => {
+        const t = base + (j * 2 * Math.PI) / WORLD_ORDER.length;
+        return { branch, t, alpha: alpha * (j === 0 ? 1 : others), scale: 0.75 + 0.25 * (Math.sin(t) + 1) / 2 };
+    });
+}
+// The Core beat, c in seconds from its start, over `length` seconds (3.0 normally, 1.1 on wake).
+function coreBeat(frame, c, length, fromBlack) {
+    const k = length / 3.0, s = c / k; // s runs 0..3 like the approved beat
+    const p = s * 2.6 / 3.0; // the preview's own clock (anim.py compresses its 2.6 s beat into 3.0)
+    frame.core.alpha = fromBlack ? ease(s / 0.35) : 1;
+    frame.crimson = fromBlack ? 0 : 1 - ease(s / 0.35);
+    frame.core.scale = 1.7 - 0.7 * ease(p / 1.0);
+    frame.core.sweep = ease((p - 0.35) / 1.05);
+    frame.core.ignite = ease((p - 1.5) / 0.6);
+    frame.core.flash = Math.max(0, 1 - Math.abs(p - 1.45) / 0.25);
+    frame.core.flood = ease((p - 1.6) / 0.6);
+    frame.core.breath = p > 2.1 ? Math.max(0, Math.sin(((p - 2.1) * Math.PI) / 0.5)) : 0;
+    frame.stars = fromBlack ? 0.6 * ease(s / 0.6) : 0.6 * ease((s - 0.2) / 0.6);
+}
+function bootFrame(variant, time, reduced = false) {
+    const beats = bootBeats(variant, reduced), total = bootDuration(variant, reduced);
+    const t = Math.max(0, time);
+    const beat = beats.find(b => t < b.start + b.duration) ?? beats[beats.length - 1];
+    const u = clamp((t - beat.start) / beat.duration);
+    const frame = blank(beat.name, t);
+    if (t >= total) {
+        frame.done = true;
+        frame.home = 1;
+        frame.stars = 0;
+        return frame;
+    }
+    if (reduced) {
+        // Cross-fades only: Eternal's mark, then Core's lit, then Home.
+        if (beat.name === "eternal") {
+            frame.eternal.alpha = ease(u / 0.4) * (1 - ease((u - 0.7) / 0.3));
+            frame.stars = 0.6;
+        }
+        else if (beat.name === "core") {
+            frame.core = { alpha: ease(u / 0.4), scale: 1, sweep: 1, ignite: 1, flash: 0, flood: 1, breath: 0 };
+            frame.crimson = variant === "handoff" ? 1 - ease(u / 0.4) : 0;
+            frame.stars = 0.6;
+        }
+        else {
+            frame.core = { alpha: 1 - ease(u), scale: 1, sweep: 1, ignite: 1, flash: 0, flood: 1, breath: 0 };
+            frame.home = ease(u);
+            frame.stars = 0.6 * (1 - ease(u));
+        }
+        return frame;
+    }
+    switch (beat.name) {
+        case "glint":
+            frame.stars = 0.6 * ease(u);
+            frame.glint = { alpha: ease(u / 0.6), size: 0.25 + 0.75 * ease(u) };
+            break;
+        case "eternal":
+            frame.stars = 0.6;
+            frame.eternal = { alpha: ease(u / 0.7), rise: 14 * (1 - ease(u / 0.8)), scale: 0.92 + 0.08 * ease(u / 0.8) };
+            frame.glint = { alpha: 1 - ease(u / 0.85), size: 1 - 0.65 * ease(u) };
+            frame.streak = { head: -Math.PI / 2 + u * 2 * Math.PI, alpha: Math.min(1, ease(u / 0.15)) * (1 - ease((u - 0.7) / 0.3)) };
+            break;
+        case "family": {
+            frame.stars = 0.6;
+            frame.eternal.alpha = 1;
+            // Two turns that slow to a stop with Core's world (index 0) at the orbit's front centre.
+            frame.worlds = worlds(FRONT + (1 - ease(u)) * -2 * Math.PI, ease(u / 0.4));
+            break;
+        }
+        case "dive": {
+            frame.stars = 0.6 * (1 - ease(u));
+            frame.eternal.alpha = 1;
+            frame.worlds = worlds(FRONT, 1, 1 - ease(u / 0.45));
+            frame.camera = { scale: 1 + ease(u) * 14, focus: "front" };
+            frame.crimson = ease((u - 0.4) / 0.6);
+            break;
+        }
+        case "core":
+            coreBeat(frame, t - beat.start, beat.duration, variant === "wake");
+            break;
+        case "home": {
+            const k = ease(u / 0.9);
+            frame.core = { alpha: 1 - k, scale: 1 - 0.08 * k, sweep: 1, ignite: 1, flash: 0, flood: 1, breath: 0 };
+            frame.stars = 0.6 * (1 - k);
+            frame.home = k;
+            break;
+        }
+    }
+    return frame;
+}
+// Any button skips: straight to Home with a short fade from wherever the sequence is.
+function skipPlan(variant, time, reduced = false) {
+    const total = bootDuration(variant, reduced);
+    return { from: Math.min(time, total), fade: time >= total ? 0 : SKIP_FADE };
+}
+
+// Eternal Core (Mark IV form): draws the boot sequence (coreBootTimeline.ts) over Big Picture, from the brand's own
+// SVG layers (coreMarkArt.ts): vectors, so it is sharp at 4K. One overlay element, one requestAnimationFrame loop,
+// removed when the sequence ends, is skipped, or the plugin unloads. Any button or key skips straight to Home.
+const BOOT_OVERLAY_ID = "core-boot-sequence";
+// The scene: the mark's 200-unit box in the middle of a 16:9 view twice its height, so the lock fills about half the
+// screen (the mockups); "slice" keeps it full-bleed on any aspect.
+const BOOT_VIEWBOX = { x: -255.6, y: -96, width: 711.1, height: 400 };
+const SVG = "http://www.w3.org/2000/svg";
+const FRONT_CENTRE = orbitPoint(Math.PI / 2);
+function seededStars(count) {
+    let seed = 7;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    return Array.from({ length: count }, () => ({ x: BOOT_VIEWBOX.x + rand() * BOOT_VIEWBOX.width, y: BOOT_VIEWBOX.y + rand() * BOOT_VIEWBOX.height,
+        r: [0.35, 0.55, 0.8][Math.floor(rand() * 3)], o: 0.25 + rand() * 0.6 }));
+}
+const MASK = (id, inner) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="320"><rect x="-60" y="-60" width="320" height="320" fill="#fff"/>${inner}</mask>`;
+// The overlay's markup. Every part the frames move has a data-boot attribute.
+function bootSceneMarkup() {
+    const eternal = FAMILY_BRANCH_PARTS.eternal, core = FAMILY_BRANCH_PARTS.core;
+    const stars = seededStars(260).map(s => `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r}" fill="#E8ECF2" opacity="${s.o.toFixed(2)}"/>`).join("");
+    // Each blade lights on its own as the sweep passes its angle (clockwise from twelve o'clock).
+    const blades = CORE_REACTOR_BLADES.map((d, i) => `<path data-boot-blade="${i}" d="${d}" fill="#3E0510"/>`).join("");
+    const vb = BOOT_VIEWBOX;
+    return `<svg xmlns="${SVG}" viewBox="${vb.x} ${vb.y} ${vb.width} ${vb.height}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">` +
+        `<defs>${MASK("cbk-e", FAMILY_LOCK.lockCut + eternal.socket)}${MASK("cbk-c", FAMILY_LOCK.lockCut + core.socket)}${MASK("cbb", FAMILY_LOCK.backMask)}` +
+        `<clipPath id="cblock"><path d="${FAMILY_LOCK.lock}"/></clipPath>` +
+        `<filter id="cbblur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2"/></filter>` +
+        `<filter id="cbbloom" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="6"/></filter>` +
+        `<radialGradient id="cbhot"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.35" stop-color="#FFE6EA"/><stop offset="1" stop-color="#FF8A9A" stop-opacity="0"/></radialGradient>` +
+        `<linearGradient id="cbflood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CRIMSON$7}" stop-opacity="0.55"/><stop offset="1" stop-color="${CRIMSON$7}" stop-opacity="0"/></linearGradient>` +
+        `</defs>` +
+        `<rect data-boot="night" x="${vb.x}" y="${vb.y}" width="${vb.width}" height="${vb.height}" fill="#000"/>` +
+        `<g data-boot="stars">${stars}</g>` +
+        `<g data-boot="camera">` +
+        `<g data-boot="eternal">` +
+        `<path d="${FAMILY_LOCK.back}" fill="${PLATINUM}" mask="url(#cbb)"/>` +
+        `<g data-boot="behind"></g>` +
+        `<path d="${FAMILY_LOCK.lock}" fill="${PLATINUM}" mask="url(#cbk-e)"/>${eternal.heart}` +
+        `<path d="${FAMILY_LOCK.front}" fill="${PLATINUM}"/>` +
+        `<g data-boot="before"></g>` +
+        `</g>` +
+        `<g data-boot="glint"><g filter="url(#cbblur)"><path d="M0,-1 L0.08,0 L0,1 L-0.08,0 Z M-0.75,0 L0,-0.08 L0.75,0 L0,0.08 Z" fill="#FFBEE6"/></g>` +
+        `<path d="M0,-1 L0.06,0 L0,1 L-0.06,0 Z M-0.75,0 L0,-0.06 L0.75,0 L0,0.06 Z" fill="#FFFFFF"/></g>` +
+        `</g>` +
+        `<g data-boot="core">` +
+        `<path d="${FAMILY_LOCK.back}" fill="${PLATINUM}" mask="url(#cbb)"/>` +
+        `<path d="${FAMILY_LOCK.lock}" fill="${PLATINUM}" mask="url(#cbk-c)"/>` +
+        `<rect data-boot="flood" x="60" y="70" width="80" height="0" fill="url(#cbflood)" clip-path="url(#cblock)" mask="url(#cbk-c)"/>` +
+        `<circle data-boot="chamber" cx="${HEART.x}" cy="${HEART.y}" r="11" fill="#2A0610"/>${blades}` +
+        `<circle data-boot="hot" cx="${HEART.x}" cy="${HEART.y}" r="2.9" fill="#3E0510"/>` +
+        `<circle data-boot="glow" cx="${HEART.x}" cy="${HEART.y}" r="18" fill="url(#cbhot)" opacity="0" filter="url(#cbbloom)"/>` +
+        `<path d="${FAMILY_LOCK.front}" fill="${PLATINUM}"/>${core.world}` +
+        `</g>` +
+        `<rect data-boot="crimson" x="${vb.x}" y="${vb.y}" width="${vb.width}" height="${vb.height}" fill="${CRIMSON$7}" opacity="0"/>` +
+        `</svg>`;
+}
+// The blades' order round the reactor: the angle of each blade's first point from the heart, clockwise from twelve.
+const BLADE_ORDER = CORE_REACTOR_BLADES.map(d => {
+    const m = /M([-\d.]+),([-\d.]+)/.exec(d);
+    const x = Number(m?.[1] ?? HEART.x) - HEART.x, y = Number(m?.[2] ?? HEART.y) - HEART.y;
+    return ((Math.atan2(x, -y) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI);
+});
+const bladeLight = (sweep, order) => Math.min(1, Math.max(0, (sweep - order) * 6));
+const mix = (a, b, k) => {
+    const pa = Number.parseInt(a.slice(1), 16), pb = Number.parseInt(b.slice(1), 16);
+    const c = (shift) => Math.round(((pa >> shift) & 255) + ((((pb >> shift) & 255) - ((pa >> shift) & 255)) * Math.min(1, Math.max(0, k))));
+    return `#${((1 << 24) | (c(16) << 16) | (c(8) << 8) | c(0)).toString(16).slice(1)}`;
+};
+function world(doc, branch, x, y, r, alpha) {
+    const g = doc.createElementNS(SVG, "g");
+    g.setAttribute("opacity", alpha.toFixed(3));
+    const colour = FAMILY_COLOURS[branch];
+    g.innerHTML = `<circle cx="${x}" cy="${y}" r="${r * 2.2}" fill="${colour}" opacity="0.18" filter="url(#cbblur)"/>` +
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="${colour}"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.38}" fill="#FFFFFF" opacity="0.45"/>`;
+    return g;
+}
+// Applies one frame to the scene.
+function drawBootFrame(root, frame) {
+    const doc = root.ownerDocument;
+    const part = (name) => root.querySelector(`[data-boot="${name}"]`);
+    const set = (el, name, value) => el?.setAttribute(name, String(value));
+    set(part("night"), "opacity", (1 - frame.home).toFixed(3));
+    set(part("stars"), "opacity", frame.stars.toFixed(3));
+    const focus = frame.camera.focus === "front" ? FRONT_CENTRE : HEART;
+    set(part("camera"), "transform", `translate(${focus.x} ${focus.y}) scale(${frame.camera.scale.toFixed(4)}) translate(${-focus.x} ${-focus.y})`);
+    const eternal = part("eternal");
+    set(eternal, "opacity", frame.eternal.alpha.toFixed(3));
+    set(eternal, "transform", `translate(0 ${frame.eternal.rise.toFixed(2)}) translate(${HEART.x} ${HEART.y}) scale(${frame.eternal.scale.toFixed(4)}) translate(${ -100} ${ -57.6})`);
+    const behind = part("behind"), before = part("before");
+    if (behind && before) {
+        behind.replaceChildren();
+        before.replaceChildren();
+        // The streak: a short bright tail running round the orbit; behind the lock where the orbit is.
+        if (frame.streak && frame.streak.alpha > 0.002) {
+            for (let j = 0; j < 27; j++) {
+                const a = frame.streak.head - j * 0.04, b = a - 0.04, p = orbitPoint(a), q = orbitPoint(b);
+                const line = doc.createElementNS(SVG, "line");
+                line.setAttribute("x1", p.x.toFixed(2));
+                line.setAttribute("y1", p.y.toFixed(2));
+                line.setAttribute("x2", q.x.toFixed(2));
+                line.setAttribute("y2", q.y.toFixed(2));
+                line.setAttribute("stroke", "#FFE3F2");
+                line.setAttribute("stroke-linecap", "round");
+                line.setAttribute("stroke-width", (2.6 - j * 0.07).toFixed(2));
+                line.setAttribute("opacity", (frame.streak.alpha * (1 - j / 27)).toFixed(3));
+                (Math.sin(a) > 0 ? before : behind).appendChild(line);
+            }
+        }
+        for (const w of [...frame.worlds].sort((a, b) => Math.sin(a.t) - Math.sin(b.t))) {
+            if (w.alpha <= 0.002)
+                continue;
+            const p = orbitPoint(w.t), front = Math.sin(w.t) > 0;
+            (front ? before : behind).appendChild(world(doc, w.branch, p.x, p.y, 7 * w.scale, w.alpha * (front ? 1 : 0.55)));
+        }
+    }
+    const glint = part("glint"), gs = 26 * frame.glint.size;
+    set(glint, "opacity", frame.glint.alpha.toFixed(3));
+    set(glint, "transform", `translate(${HEART.x} ${HEART.y}) scale(${Math.max(0.001, gs).toFixed(3)})`);
+    const core = part("core");
+    set(core, "opacity", frame.core.alpha.toFixed(3));
+    const breath = 1 + 0.012 * frame.core.breath;
+    set(core, "transform", `translate(${HEART.x} ${HEART.y}) scale(${(frame.core.scale * breath).toFixed(4)}) translate(${ -100} ${ -57.6})`);
+    root.querySelectorAll("[data-boot-blade]").forEach(el => {
+        const light = bladeLight(frame.core.sweep, BLADE_ORDER[Number(el.getAttribute("data-boot-blade"))] ?? 0);
+        el.setAttribute("fill", mix("#3E0510", CRIMSON$7, light * 0.85 + frame.core.ignite * 0.15));
+    });
+    set(part("chamber"), "fill", mix("#2A0610", "#9E1028", Math.max(frame.core.sweep * 0.6, frame.core.ignite)));
+    set(part("hot"), "fill", mix("#3E0510", "#FFE6EA", frame.core.ignite));
+    const glow = part("glow");
+    set(glow, "opacity", Math.min(1, frame.core.flash * 0.95 + frame.core.ignite * 0.55 + frame.core.breath * 0.25).toFixed(3));
+    set(glow, "r", (10 + 16 * frame.core.ignite + 8 * frame.core.flash).toFixed(2));
+    set(part("flood"), "height", (110 * frame.core.flood).toFixed(2));
+    set(part("crimson"), "opacity", frame.crimson.toFixed(3));
+}
+const SKIP_EVENTS = ["keydown", "mousedown", "vgp_onbuttondown", "gamepadbuttondown"];
+function playBoot(variant, deps) {
+    const { doc } = deps;
+    const now = deps.now ?? (() => doc.defaultView?.performance?.now?.() ?? Date.now());
+    const raf = deps.raf ?? ((fn) => (doc.defaultView ?? window).requestAnimationFrame(fn));
+    const cancelRaf = deps.cancelRaf ?? ((handle) => (doc.defaultView ?? window).cancelAnimationFrame(handle));
+    const reduced = deps.reduced ?? (() => { try {
+        return doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+    }
+    catch {
+        return false;
+    } })();
+    doc.getElementById(BOOT_OVERLAY_ID)?.remove();
+    const element = doc.createElement("div");
+    element.id = BOOT_OVERLAY_ID;
+    element.setAttribute("data-core-boot", variant);
+    element.setAttribute("style", "position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:transparent;contain:strict");
+    element.innerHTML = bootSceneMarkup();
+    (doc.body ?? doc.documentElement).appendChild(element);
+    const total = bootDuration(variant, reduced);
+    let holding = variant === "handoff" && !!deps.ready, holdStart = now(), start = holding ? Infinity : now();
+    let fadeFrom = 0, fadeStart = 0, handle = 0, finished = false;
+    let resolve;
+    const done = new Promise(r => { resolve = r; });
+    // While holding, the screen is the prelude's last frame: crimson.
+    if (holding)
+        drawBootFrame(element, { ...bootFrame("handoff", 0, reduced), crimson: 1, core: { ...bootFrame("handoff", 0, reduced).core, alpha: reduced ? 0 : 1 } });
+    else
+        drawBootFrame(element, bootFrame(variant, 0, reduced));
+    const end = (how) => {
+        if (finished)
+            return;
+        finished = true;
+        cancelRaf(handle);
+        for (const name of SKIP_EVENTS)
+            doc.removeEventListener(name, onInput, true);
+        element.remove();
+        deps.log?.(`[Core] Boot sequence (${variant}) ${how}`);
+        resolve(how);
+    };
+    const skip = () => {
+        if (finished || fadeStart)
+            return;
+        const elapsed = holding ? 0 : (now() - start) / 1000;
+        const plan = skipPlan(variant, elapsed, reduced);
+        if (!plan.fade) {
+            end("skipped");
+            return;
+        }
+        fadeStart = now();
+        fadeFrom = Number(element.style.opacity || 1);
+    };
+    function onInput() { skip(); }
+    for (const name of SKIP_EVENTS)
+        doc.addEventListener(name, onInput, true);
+    const tick = () => {
+        if (finished)
+            return;
+        const at = now();
+        if (fadeStart) {
+            const k = (at - fadeStart) / 250;
+            element.style.opacity = String(Math.max(0, fadeFrom * (1 - k)));
+            if (k >= 1) {
+                end("skipped");
+                return;
+            }
+        }
+        else if (holding) {
+            let go = false;
+            try {
+                go = deps.ready() === true;
+            }
+            catch {
+                go = true;
+            }
+            if (go) {
+                holding = false;
+                start = at;
+            }
+            else if (at - holdStart > (deps.maxHoldMs ?? 25000)) {
+                fadeStart = at;
+                fadeFrom = 1;
+            }
+        }
+        else {
+            const t = (at - start) / 1000;
+            drawBootFrame(element, bootFrame(variant, t, reduced));
+            if (t >= total) {
+                end("finished");
+                return;
+            }
+        }
+        handle = raf(tick);
+    };
+    handle = raf(tick);
+    return { done, skip, stop: () => end("stopped"), element };
+}
+
+// Eternal Core (Mark IV form): where the boot sequence runs (docs/eternal/CORE-UI.md, "Boot sequence (Mark IV)").
+//
+// Power-on: the Gaming Mode agent draws the prelude (glint, Eternal, the family, the dive) while Steam starts, holds
+// crimson until Big Picture is ready and leaves a cue (quick_settings/core_boot_cue.py). This plugin loads behind it,
+// reads the cue, puts up the same crimson over Big Picture and, once the agent says it handed off, plays Core's beat
+// and Home (variant "handoff"). Wake: the agent's cue "wake" plays the Core beat alone. A skip in the agent's prelude
+// is a skip here too. Preview: Quick Access > Core > Look > "Play the boot sequence" plays it all ("full").
+// What to do with a cue: play which variant, or nothing.
+function cueAction(cue, seen) {
+    if (!cue || seen.has(cue.id) || cue.state === "skipped")
+        return null;
+    return cue.kind === "wake" ? "wake" : "handoff";
+}
+const sharedSeen = () => {
+    const host = globalThis;
+    if (!(host.__coreBootSeen instanceof Set))
+        host.__coreBootSeen = new Set();
+    return host.__coreBootSeen;
+};
+let current;
+function previewBoot(doc, variant = "full") {
+    if (!doc)
+        return;
+    current?.stop();
+    current = playBoot(variant, { doc });
+    void current.done.finally(() => { current = undefined; });
+}
+function installCoreBoot(deps) {
+    const seen = deps.seen ?? sharedSeen();
+    let stopped = false, busy = false;
+    let latest;
+    const every = deps.every ?? ((fn, ms) => { const timer = setInterval(fn, ms); return () => clearInterval(timer); });
+    const check = async () => {
+        if (stopped || busy || current)
+            return;
+        busy = true;
+        try {
+            latest = await deps.cue();
+            const variant = cueAction(latest, seen);
+            const doc = deps.doc();
+            if (!variant || !latest || !doc || stopped)
+                return;
+            seen.add(latest.id);
+            const id = latest.id;
+            deps.log?.(`[Core] Boot sequence: ${latest.kind} cue (${latest.state}), playing ${variant}`);
+            // The hand-off waits on crimson for the agent's prelude to step aside, polling the cue (a skip there ends it).
+            let handed = latest.state === "handedOff", skipped = false, polling = false;
+            const stopPoll = variant === "handoff" && !handed ? every(() => {
+                if (polling)
+                    return;
+                polling = true;
+                void deps.cue().then(next => {
+                    if (next?.id !== id)
+                        return;
+                    if (next.state === "handedOff")
+                        handed = true;
+                    if (next.state === "skipped") {
+                        skipped = true;
+                        current?.skip();
+                    }
+                }).catch(() => { }).finally(() => { polling = false; });
+            }, 150) : () => { };
+            current = playBoot(variant, { doc, reduced: latest.reducedMotion || undefined, ready: () => handed && !skipped, log: deps.log });
+            const how = await current.done;
+            stopPoll();
+            current = undefined;
+            deps.log?.(`[Core] Boot sequence ${how}`);
+        }
+        catch (error) {
+            deps.log?.(`[Core] Boot sequence unavailable: ${String(error)}`);
+        }
+        finally {
+            busy = false;
+        }
+    };
+    void check();
+    const stopEvery = every(() => void check(), 2000);
+    return () => { stopped = true; stopEvery(); current?.stop(); };
+}
+
 // Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
 // screensaver list shows this id as its name; the old name is renamed in place.
 const MODE = "Core Starfield", LEGACY = "Playhub Circles";
@@ -816,13 +1564,28 @@ function installCirclesScreensaver(locale) {
             console.debug("Core Starfield default", error);
         }
     }
+    // Mark IV form: when the saver ends (any button), the wake beat plays into Home (coreBoot.ts).
+    let wasActive = false;
     async function tick() {
         if (disposed || busy || settingsStore?.clientSettings?.screensaver_current_id !== MODE)
             return;
         busy = true;
         try {
-            if (!(await service.GetActiveState({})).Body().active())
+            const active = (await service.GetActiveState({})).Body().active();
+            if (!active) {
+                if (wasActive) {
+                    wasActive = false;
+                    try {
+                        const main = CompatUI.Router?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document;
+                        previewBoot(main, "wake");
+                    }
+                    catch (error) {
+                        console.debug("Core wake beat", error);
+                    }
+                }
                 return;
+            }
+            wasActive = true;
             let weather;
             for (const doc of documents()) {
                 weather = doc.defaultView?.__deckyWeatherTopbarState;
@@ -842,7 +1605,16 @@ function installCirclesScreensaver(locale) {
                 dateText = date?.textContent?.replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toLocaleUpperCase());
                 break;
             }
-            await call("sync_circles_screensaver", { locale: locale(), header, clockText, dateText, weatherIcon: weather?.enabled ? weather.iconText : "", weatherTemp: weather?.enabled ? weather.tempText : "" });
+            const look = coreLookCopy(locale());
+            let cards = [];
+            try {
+                cards = saverCards(readCardSources(window), { nowPlaying: look.nowPlaying, jarvis: look.jarvis, recentGame: look.recentGame });
+            }
+            catch (error) {
+                console.debug("Core Starfield cards", error);
+            }
+            await call("sync_circles_screensaver", { locale: locale(), header, clockText, dateText, weatherIcon: weather?.enabled ? weather.iconText : "", weatherTemp: weather?.enabled ? weather.tempText : "", weatherText: weather?.enabled ? (weather.conditionText ?? weather.description ?? "") : "",
+                mode: saverModeSetting.get(), labels: { corners: look.corners }, cards });
         }
         catch (error) {
             console.debug("Core Starfield", error);
@@ -1491,10 +2263,10 @@ const HIDE_FRIENDS_ENTRY = { id: "core-hide-friends", label: "", route: "", orde
 // Self-contained (no imports): tests load it alone.
 // Plugin tiles (Core artwork for the Eternal plugin forks), full colour.
 const CORE_PLUGIN_TILES = {
-    "assemble": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 140 140\" width=\"140\" height=\"140\"><title>Assemble</title><defs><linearGradient id=\"chrome\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F4F7FA\"/><stop offset=\"0.48\" stop-color=\"#AEB8C2\"/><stop offset=\"0.52\" stop-color=\"#5B636C\"/><stop offset=\"1\" stop-color=\"#C9D1D9\"/></linearGradient></defs><rect width=\"140\" height=\"140\" rx=\"28\" fill=\"#1A1D21\"/><g stroke=\"url(#chrome)\" stroke-width=\"9\" stroke-linecap=\"round\"><line x1=\"60\" y1=\"36\" x2=\"52\" y2=\"104\"/><line x1=\"88\" y1=\"36\" x2=\"80\" y2=\"104\"/><line x1=\"38\" y1=\"58\" x2=\"102\" y2=\"58\"/><line x1=\"34\" y1=\"84\" x2=\"98\" y2=\"84\"/></g><circle cx=\"106\" cy=\"34\" r=\"12\" fill=\"#D7263D\" stroke=\"#1A1D21\" stroke-width=\"4\"/></svg>",
-    "awesome-mix": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 140 140\" width=\"140\" height=\"140\"><title>Awesome Mix</title><defs><linearGradient id=\"chrome\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F4F7FA\"/><stop offset=\"0.48\" stop-color=\"#AEB8C2\"/><stop offset=\"0.52\" stop-color=\"#5B636C\"/><stop offset=\"1\" stop-color=\"#C9D1D9\"/></linearGradient></defs><rect width=\"140\" height=\"140\" rx=\"28\" fill=\"#1A1D21\"/><rect x=\"28\" y=\"40\" width=\"84\" height=\"58\" rx=\"6\" fill=\"url(#chrome)\"/><rect x=\"40\" y=\"50\" width=\"60\" height=\"22\" rx=\"11\" fill=\"#1A1D21\"/><circle cx=\"54\" cy=\"61\" r=\"7\" fill=\"none\" stroke=\"#C9D1D9\" stroke-width=\"3\"/><circle cx=\"86\" cy=\"61\" r=\"7\" fill=\"none\" stroke=\"#C9D1D9\" stroke-width=\"3\"/><rect x=\"40\" y=\"80\" width=\"60\" height=\"5\" rx=\"2\" fill=\"#D7263D\"/><path d=\"M44 98 L50 90 H90 L96 98 Z\" fill=\"#5B636C\"/></svg>",
-    "forge": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 140 140\" width=\"140\" height=\"140\"><title>Forge</title><defs><linearGradient id=\"chrome\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F4F7FA\"/><stop offset=\"0.48\" stop-color=\"#AEB8C2\"/><stop offset=\"0.52\" stop-color=\"#5B636C\"/><stop offset=\"1\" stop-color=\"#C9D1D9\"/></linearGradient></defs><rect width=\"140\" height=\"140\" rx=\"28\" fill=\"#1A1D21\"/><path d=\"M30 58 H104 Q104 70 92 74 L88 76 V84 H96 V96 H44 V84 H52 V76 Q38 72 30 58 Z\" fill=\"url(#chrome)\"/><path d=\"M104 58 L116 52 V64 Z\" fill=\"url(#chrome)\"/><g fill=\"#D7263D\"><circle cx=\"70\" cy=\"40\" r=\"4\"/><circle cx=\"84\" cy=\"34\" r=\"3\"/><circle cx=\"58\" cy=\"32\" r=\"2.5\"/><circle cx=\"94\" cy=\"44\" r=\"2\"/></g></svg>",
-    "the-collector": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 140 140\" width=\"140\" height=\"140\"><title>The Collector</title><defs><linearGradient id=\"chrome\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F4F7FA\"/><stop offset=\"0.48\" stop-color=\"#AEB8C2\"/><stop offset=\"0.52\" stop-color=\"#5B636C\"/><stop offset=\"1\" stop-color=\"#C9D1D9\"/></linearGradient></defs><rect width=\"140\" height=\"140\" rx=\"28\" fill=\"#1A1D21\"/><path d=\"M40 28 H100 V112 H92 V104 H48 V112 H40 Z\" fill=\"url(#chrome)\"/><rect x=\"49\" y=\"38\" width=\"42\" height=\"40\" rx=\"4\" fill=\"#1A1D21\"/><path d=\"M58 54 H62 V50 H66 V54 H70 V58 H66 V62 H62 V58 H58 Z\" fill=\"#C9D1D9\"/><circle cx=\"80\" cy=\"53\" r=\"3.5\" fill=\"#D7263D\"/><circle cx=\"84\" cy=\"61\" r=\"3.5\" fill=\"#D7263D\"/><g stroke=\"#1A1D21\" stroke-width=\"3\"><line x1=\"56\" y1=\"88\" x2=\"56\" y2=\"98\"/><line x1=\"64\" y1=\"88\" x2=\"64\" y2=\"98\"/><line x1=\"72\" y1=\"88\" x2=\"72\" y2=\"98\"/><line x1=\"80\" y1=\"88\" x2=\"80\" y2=\"98\"/></g></svg>",
+    "assemble": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 140 140\" width=\"140\" height=\"140\"><title>Assemble</title><defs><linearGradient id=\"chrome\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F4F7FA\"/><stop offset=\"0.48\" stop-color=\"#AEB8C2\"/><stop offset=\"0.52\" stop-color=\"#5B636C\"/><stop offset=\"1\" stop-color=\"#D6DCE4\"/></linearGradient></defs><rect width=\"140\" height=\"140\" rx=\"28\" fill=\"#1A1D21\"/><g stroke=\"url(#chrome)\" stroke-width=\"9\" stroke-linecap=\"round\"><line x1=\"60\" y1=\"36\" x2=\"52\" y2=\"104\"/><line x1=\"88\" y1=\"36\" x2=\"80\" y2=\"104\"/><line x1=\"38\" y1=\"58\" x2=\"102\" y2=\"58\"/><line x1=\"34\" y1=\"84\" x2=\"98\" y2=\"84\"/></g><circle cx=\"106\" cy=\"34\" r=\"12\" fill=\"#E0314A\" stroke=\"#1A1D21\" stroke-width=\"4\"/></svg>",
+    "awesome-mix": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 140 140\" width=\"140\" height=\"140\"><title>Awesome Mix</title><defs><linearGradient id=\"chrome\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F4F7FA\"/><stop offset=\"0.48\" stop-color=\"#AEB8C2\"/><stop offset=\"0.52\" stop-color=\"#5B636C\"/><stop offset=\"1\" stop-color=\"#D6DCE4\"/></linearGradient></defs><rect width=\"140\" height=\"140\" rx=\"28\" fill=\"#1A1D21\"/><rect x=\"28\" y=\"40\" width=\"84\" height=\"58\" rx=\"6\" fill=\"url(#chrome)\"/><rect x=\"40\" y=\"50\" width=\"60\" height=\"22\" rx=\"11\" fill=\"#1A1D21\"/><circle cx=\"54\" cy=\"61\" r=\"7\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"3\"/><circle cx=\"86\" cy=\"61\" r=\"7\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"3\"/><rect x=\"40\" y=\"80\" width=\"60\" height=\"5\" rx=\"2\" fill=\"#E0314A\"/><path d=\"M44 98 L50 90 H90 L96 98 Z\" fill=\"#5B636C\"/></svg>",
+    "forge": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 140 140\" width=\"140\" height=\"140\"><title>Forge</title><defs><linearGradient id=\"chrome\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F4F7FA\"/><stop offset=\"0.48\" stop-color=\"#AEB8C2\"/><stop offset=\"0.52\" stop-color=\"#5B636C\"/><stop offset=\"1\" stop-color=\"#D6DCE4\"/></linearGradient></defs><rect width=\"140\" height=\"140\" rx=\"28\" fill=\"#1A1D21\"/><path d=\"M30 58 H104 Q104 70 92 74 L88 76 V84 H96 V96 H44 V84 H52 V76 Q38 72 30 58 Z\" fill=\"url(#chrome)\"/><path d=\"M104 58 L116 52 V64 Z\" fill=\"url(#chrome)\"/><g fill=\"#E0314A\"><circle cx=\"70\" cy=\"40\" r=\"4\"/><circle cx=\"84\" cy=\"34\" r=\"3\"/><circle cx=\"58\" cy=\"32\" r=\"2.5\"/><circle cx=\"94\" cy=\"44\" r=\"2\"/></g></svg>",
+    "the-collector": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 140 140\" width=\"140\" height=\"140\"><title>The Collector</title><defs><linearGradient id=\"chrome\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#F4F7FA\"/><stop offset=\"0.48\" stop-color=\"#AEB8C2\"/><stop offset=\"0.52\" stop-color=\"#5B636C\"/><stop offset=\"1\" stop-color=\"#D6DCE4\"/></linearGradient></defs><rect width=\"140\" height=\"140\" rx=\"28\" fill=\"#1A1D21\"/><path d=\"M40 28 H100 V112 H92 V104 H48 V112 H40 Z\" fill=\"url(#chrome)\"/><rect x=\"49\" y=\"38\" width=\"42\" height=\"40\" rx=\"4\" fill=\"#1A1D21\"/><path d=\"M58 54 H62 V50 H66 V54 H70 V58 H66 V62 H62 V58 H58 Z\" fill=\"#D6DCE4\"/><circle cx=\"80\" cy=\"53\" r=\"3.5\" fill=\"#E0314A\"/><circle cx=\"84\" cy=\"61\" r=\"3.5\" fill=\"#E0314A\"/><g stroke=\"#1A1D21\" stroke-width=\"3\"><line x1=\"56\" y1=\"88\" x2=\"56\" y2=\"98\"/><line x1=\"64\" y1=\"88\" x2=\"64\" y2=\"98\"/><line x1=\"72\" y1=\"88\" x2=\"72\" y2=\"98\"/><line x1=\"80\" y1=\"88\" x2=\"80\" y2=\"98\"/></g></svg>",
 };
 // Single-colour glyphs derived from the tiles for the Quick Access tab rail (currentColor: steel, white when focused).
 // 3.3.4: drawn for 30px, shown at CORE_RAIL_ICON_PX (24px since 3.3.10): one fill colour only (cut-outs are holes, never black paint, so a focused
@@ -2588,9 +3360,9 @@ function setFavoriteApp(store, collection, overview, favorite) {
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 const CORE_PLAYBAR_LAYOUT = Object.freeze({
     version: 1,
-    play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#D7263D", color: "#FFFFFF", radiusPx: 0, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
+    play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 0, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
     stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
-    icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#C9D1D9", focus: "gunmetal #1A1D21 fill and the lift, no outline" }),
+    icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "gunmetal #1A1D21 fill and the lift, no outline" }),
     gapPx: 28,
 });
 // 3.3.13 (item 20, from Forge .79): a component another plugin wrapped first. Core's marker and Forge's
@@ -2633,27 +3405,27 @@ function walkthroughUrl(title, platform) {
 // decision, G16): `stats.layout` "stacked" supersedes playBar.statSeparator.
 const CORE_GAME_VIEW_STYLE = Object.freeze({
     version: 2,
-    colors: Object.freeze({ black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", crimson: "#D7263D", crimsonText: "#EA5A68", steel: "#C9D1D9", hint: "#9AA4AE", white: "#FFFFFF" }),
+    colors: Object.freeze({ black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", crimson: "#E0314A", crimsonText: "#EA5A68", steel: "#D6DCE4", hint: "#9AA4AE", white: "#FFFFFF" }),
     // Core's three text sizes; one secondary grey (hint).
     text: Object.freeze({ large: 16, medium: 13.6, small: 12 }),
     page: Object.freeze({ marginXPx: 38, logoLeftPx: 38, logoMaxHeightPx: 120, logoAlign: "left bottom" }),
-    tabs: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 24, color: "#C9D1D9", activeColor: "#FFFFFF",
+    tabs: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 24, color: "#D6DCE4", activeColor: "#FFFFFF",
         // The open tab changes colour and gains the marker only (never its weight or size: no width jitter).
-        marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#D7263D", radiusPx: 0 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
+        marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#E0314A", radiusPx: 0 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
     stats: Object.freeze({ layout: "stacked", gapPx: 24, separator: "",
         label: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 22, color: "#9AA4AE" }),
-        value: Object.freeze({ fontPx: 16, fontWeight: 500, lineHeightPx: 20, color: "#C9D1D9" }) }),
-    heading: Object.freeze({ fontPx: 12, fontWeight: 600, textTransform: "uppercase", letterSpacingEm: 0.14, color: "#C9D1D9", marginBottomPx: 10 }),
+        value: Object.freeze({ fontPx: 16, fontWeight: 500, lineHeightPx: 20, color: "#D6DCE4" }) }),
+    heading: Object.freeze({ fontPx: 12, fontWeight: 600, textTransform: "uppercase", letterSpacingEm: 0.14, color: "#D6DCE4", marginBottomPx: 10 }),
     // A section or large panel (Activity's feed, Game Info): gunmetal, square, no shadow; focused raised with the 3 px
     // crimson bar on its left edge (it is too tall to lift).
-    panel: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#2A2F36", insetBarPx: 3, barColor: "#D7263D", liftPx: 0 }) }),
+    panel: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#2A2F36", insetBarPx: 3, barColor: "#E0314A", liftPx: 0 }) }),
     // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, square, no shadow; focused raised, lifted 7 px,
     // with a 4 px crimson bar along its bottom edge. Never an outline ring.
-    card: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#2A2F36", liftPx: 7, bottomBarPx: 4, barColor: "#D7263D", outline: "none" }) }),
+    card: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#2A2F36", liftPx: 7, bottomBarPx: 4, barColor: "#E0314A", outline: "none" }) }),
     // Progress (achievements): a gunmetal-on-raised track with a crimson fill, square.
-    progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#D7263D", radiusPx: 0 }),
+    progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#E0314A", radiusPx: 0 }),
     // A tag or chip: raised, square, small text.
-    chip: Object.freeze({ background: "#2A2F36", color: "#C9D1D9", fontPx: 12, heightPx: 22, paddingXPx: 8, radiusPx: 0 }),
+    chip: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", fontPx: 12, heightPx: 22, paddingXPx: 8, radiusPx: 0 }),
     // Core's How long to beat card: first in Activity, last in Game Info, on both pages; nothing drawn (no empty card)
     // until there is data.
     hltb: Object.freeze({ activity: "first", info: "last", hideWhenEmpty: true }),
@@ -2663,7 +3435,7 @@ const CORE_GAME_VIEW_STYLE = Object.freeze({
     backdrop: Object.freeze({ steamBlur: "hidden", scrim: "rgba(0,0,0,0.72)", page: "#000000", starfield: true }),
     // 3.3.15: a button on screen two (Store Page, DLC, ... ; "Scroll to top"): raised, square, steel; focused the brighter
     // raised fill with a 3 px crimson bar along its bottom edge, never a ring or a lift.
-    button: Object.freeze({ background: "#2A2F36", color: "#C9D1D9", radiusPx: 0, shadow: "none", focus: Object.freeze({ background: "#3A4048", color: "#FFFFFF", bottomBarPx: 3, barColor: "#D7263D", outline: "none", liftPx: 0 }) }),
+    button: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", radiusPx: 0, shadow: "none", focus: Object.freeze({ background: "#3A4048", color: "#FFFFFF", bottomBarPx: 3, barColor: "#E0314A", outline: "none", liftPx: 0 }) }),
 });
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.
 const CORE_PLAY_BAR = Object.freeze({
@@ -4565,12 +5337,15 @@ const CORE = {
     gunmetal: "#1A1D21",
     // The lighter step for nested surfaces, focused rows and borders.
     gunmetalRaised: "#2A2F36",
-    steel: "#C9D1D9",
+    // Mark IV form (design guide): platinum replaces the old steel #C9D1D9 for secondary text, marks and outlines;
+    // the key keeps its name so every surface follows.
+    steel: "#D6DCE4",
     hint: "#9AA4AE",
     white: "#FFFFFF",
     text: "#E6EAEE",
-    crimson: "#D7263D",
-    // Crimson as text on black/gunmetal: #D7263D is only 3.4:1 on gunmetal, this tint is 5:1.
+    // Mark IV form: Core crimson #E0314A (was #D7263D): focus, action and the reactor only.
+    crimson: "#E0314A",
+    // Crimson as text on black/gunmetal: #E0314A is only 3.8:1 on gunmetal, this tint is 5:1.
     // Fills, bars, dots, rings and underlines use crimson itself.
     crimsonText: "#EA5A68",
     ok: "#6FA37F",
@@ -17476,8 +18251,8 @@ const text$6 = {
 // 3.3.13 (item 27, TV photo): the tab arrangement rows are square gunmetal rows, not rounded light cards; their name
 // and icon buttons (up, down, hide, delete) plain glyphs; focus is the raised row, the square crimson bar and the lift.
 const QAM_ARRANGE_CSS = `.ph-qam-settings .core-arrange-card{border-radius:0!important;background:#1A1D21!important;box-shadow:none!important}
-.ph-qam-settings .core-arrange-card .DialogButton{background:transparent!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#C9D1D9!important;transition:transform 120ms ease-out}
-.ph-qam-settings .core-arrange-card .DialogButton:is(.gpfocus,:focus-visible){background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #D7263D!important;transform:translateY(-2px)}
+.ph-qam-settings .core-arrange-card .DialogButton{background:transparent!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#D6DCE4!important;transition:transform 120ms ease-out}
+.ph-qam-settings .core-arrange-card .DialogButton:is(.gpfocus,:focus-visible){background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #E0314A!important;transform:translateY(-2px)}
 .ph-qam-settings .core-arrange-card .DialogButton:disabled{opacity:.35!important}`;
 const qamSettingsCopy = (locale) => text$6[locale.split(/[-_]/)[0]] ?? text$6.en;
 let hydration;
@@ -18855,62 +19630,6 @@ function storedModel(raw) {
     return { recent, closest, ...(month !== undefined && month >= 0 && month <= 100000 ? { month: Math.floor(month) } : {}) };
 }
 
-// Eternal Core 3.3.10: where a Favorites tile's art comes from (docs/eternal/CORE-UI.md, "Favorites"). TV: Street
-// Fighter 6 was an empty gunmetal box, because every portrait URL the tile tried failed. Now the tile tries Steam's own
-// portrait first (what the Library draws, GetVerticalCapsuleURLForApp included), and when no portrait loads it draws the
-// game's hero art with its logo on top, else the hero with the name, else the name over a gunmetal-to-black gradient:
-// never an empty box.
-//
-// Pure: tests hand it a fake appStore.
-const LOOPBACK = "https://steamloopback.host";
-function urls(value) {
-    if (typeof value === "string")
-        return value ? [value] : [];
-    return Array.isArray(value) ? value.filter((url) => typeof url === "string" && url.length > 0) : [];
-}
-function ask(store, names, overview, appid) {
-    const out = [];
-    for (const name of names) {
-        try {
-            if (typeof store?.[name] === "function")
-                out.push(...urls(store[name](overview ?? appid)));
-        }
-        catch { /* Next source. */ }
-    }
-    return out;
-}
-function favoriteArt(appid, store) {
-    let overview;
-    try {
-        overview = store?.GetAppOverviewByAppID?.(appid);
-    }
-    catch {
-        overview = undefined;
-    }
-    const id = Number.isInteger(appid) && appid > 0 ? appid : 0;
-    const portrait = [
-        ...ask(store, ["GetCustomVerticalCapsuleURLs", "GetVerticalCapsuleURLs", "GetCustomPortraitImageURLs", "GetCachedPortraitImageURLs"], overview, id),
-        ...ask(store, ["GetVerticalCapsuleURLForApp"], overview, id),
-        ...(id ? [`${LOOPBACK}/customimages/${id}p.png`, `${LOOPBACK}/customimages/${id}p.jpg`, `${LOOPBACK}/assets/${id}/library_600x900.jpg`] : []),
-    ];
-    const hero = [
-        ...ask(store, ["GetCustomHeroImageURLs", "GetHeroImageURLs", "GetCachedHeroImageURLs"], overview, id),
-        ...ask(store, ["GetHeroImageURLForApp"], overview, id),
-        ...(id ? [`${LOOPBACK}/customimages/${id}_hero.png`, `${LOOPBACK}/customimages/${id}_hero.jpg`, `${LOOPBACK}/assets/${id}/library_hero.jpg`] : []),
-    ];
-    const logo = [
-        ...ask(store, ["GetCustomLogoImageURLs", "GetLogoImageURLs", "GetCachedLogoImageURLs"], overview, id),
-        ...ask(store, ["GetLogoImageURLForApp"], overview, id),
-        ...(id ? [`${LOOPBACK}/customimages/${id}_logo.png`, `${LOOPBACK}/assets/${id}/logo.png`] : []),
-    ];
-    return { portrait: [...new Set(portrait)], hero: [...new Set(hero)], logo: [...new Set(logo)] };
-}
-function favoriteLayers(art, failed) {
-    if (failed.portrait < art.portrait.length)
-        return { kind: "portrait", src: art.portrait[failed.portrait] };
-    return { kind: "fallback", hero: art.hero[failed.hero], logo: art.logo[failed.logo] };
-}
-
 const { Focusable: Focusable$l, Navigation: Navigation$c } = CompatUI;
 // Steam's achievement progress cache (index.tsx hands in its finder: it is a Steam store found by module search).
 let progressSource = () => undefined;
@@ -18924,25 +19643,25 @@ const SHORTCUT_BASE = 0x80000000; // non-Steam shortcuts have no Steam achieveme
 const CORE_ACH_LAYOUT = { cardVh: 46.3, artShare: 68, gapVw: 1.04, stripVh: 10.4, iconVh: 6.67, stripGapVw: 0.94, liftPx: 7, barPx: 4, trackPx: 6 };
 const L = CORE_ACH_LAYOUT;
 const css$8 = `
-.core-ach{display:flex;flex-direction:column;gap:22px;padding:28px 2px 24px;color:#C9D1D9}
-.core-ach h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#C9D1D9}
+.core-ach{display:flex;flex-direction:column;gap:22px;padding:28px 2px 24px;color:#D6DCE4}
+.core-ach h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D6DCE4}
 .core-ach-head-row{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px}
 .core-ach-month{font-size:13.6px;color:#9AA4AE}
-.core-ach-month b{font-weight:500;color:#C9D1D9}
+.core-ach-month b{font-weight:500;color:#D6DCE4}
 .core-ach-cards{display:grid;grid-template-columns:repeat(${CLOSEST_LIMIT},minmax(0,1fr));gap:${L.gapVw}vw}
 .core-ach-card{position:relative;height:${L.cardVh}vh;box-sizing:border-box;background:#1A1D21;border-radius:0;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
 .core-ach-card.gpfocus,.core-ach-card:focus-visible{background:#2A2F36;translate:0 -${L.liftPx}px;box-shadow:0 10px 21px rgba(0,0,0,.75);outline:none}
-.core-ach-card::after,.core-ach-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${L.barPx}px;background:#D7263D;opacity:0;pointer-events:none}
+.core-ach-card::after,.core-ach-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${L.barPx}px;background:#E0314A;opacity:0;pointer-events:none}
 .core-ach-card.gpfocus::after,.core-ach-card:focus-visible::after,.core-ach-row.gpfocus::after,.core-ach-row:focus-visible::after{opacity:1}
 .core-ach-art{position:relative;height:${L.artShare}%;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#14171B 100%)}
 .core-ach-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.core-ach-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-width:18px;box-sizing:border-box;padding:0 6px;margin-right:8px;vertical-align:middle;background:#2A2F36;color:#C9D1D9;font-size:12px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-radius:0}
+.core-ach-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-width:18px;box-sizing:border-box;padding:0 6px;margin-right:8px;vertical-align:middle;background:#2A2F36;color:#D6DCE4;font-size:12px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-radius:0}
 .core-ach-chip svg{width:12px;height:12px;fill:currentColor;display:block}
 .core-ach-body{padding:14px 15px 0}
 .core-ach-name{font-size:16px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .core-ach-track{margin-top:12px;height:${L.trackPx}px;background:#2A2F36 !important;background-image:none !important}
 .core-ach-card.gpfocus .core-ach-track,.core-ach-card:focus-visible .core-ach-track{background:#3A4048 !important}
-.core-ach-track i{display:block;height:${L.trackPx}px;background:#D7263D !important}
+.core-ach-track i{display:block;height:${L.trackPx}px;background:#E0314A !important}
 .core-ach-left{margin-top:9px;font-size:13.6px;color:#9AA4AE}
 .core-ach-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:${L.stripGapVw}vw}
 .core-ach-row{position:relative;display:flex;align-items:center;gap:11px;height:${L.stripVh}vh;box-sizing:border-box;padding:0 ${L.stripGapVw}vw;min-width:0;background:#1A1D21;border-radius:0;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
@@ -19310,7 +20029,7 @@ function homeGames(appids, overviewOf) {
 // Every write is an attribute or a custom property on Steam's element; undecorate removes them all.
 // Pure apart from coreArtwork.ts: tests drive it with fake DOMs.
 const CORE_FAMILY_TONES$1 = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
-const CORE_STEEL = "#C9D1D9";
+const CORE_STEEL = "#D6DCE4";
 const normalName = (value) => String(value ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 // Tab titles, normalised -> icon key. Tones follow the key's family.
@@ -19849,7 +20568,7 @@ function looksLikeCollectionRoute(fn) {
 //
 // Self-contained (no imports): tests load it on its own.
 const STARFIELD_SEED = 23;
-const STARFIELD_COLOURS = { crimson: "215,38,61", steel: "201,209,217", white: "230,236,242" };
+const STARFIELD_COLOURS = { crimson: "224,49,74", steel: "214,220,228", white: "230,236,242" };
 // Depth travelled per second (the screensaver's .035), and how many stars a surface gets.
 const STARFIELD_SPEED = 0.035;
 const STARFIELD_COUNT = 160;
@@ -20058,12 +20777,13 @@ const CORE_RADIUS_FLOAT = "10px";
 const FLOAT = `var(${CORE_RADIUS_FLOAT_VAR}, ${CORE_RADIUS_FLOAT})`;
 const SQUARE = "0";
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
-const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#C9D1D9", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#D7263D", crimsonText: "#EA5A68" };
+const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#D6DCE4", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#E0314A", crimsonText: "#EA5A68" };
 // Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
 // VR and Completed are steel with no tone.
 const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
 // Core's ring mark (assets/playhub-logo-decky.svg): the only logo on the Steam menu, top left, in its own space.
-const CORE_RING_MARK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 450"><g transform="translate(225,225) scale(3.24812)"><circle r="62" fill="none" stroke="#3A3F46" stroke-width="9"/><circle r="62" fill="none" stroke="#D7263D" stroke-width="9" stroke-linecap="round" transform="rotate(180)" stroke-dasharray="389.6" stroke-dashoffset="194.8"/><g stroke="#C9D1D9" stroke-width="5" stroke-linecap="round"><line x1="0" y1="-48" x2="0" y2="-38"/><line x1="0" y1="38" x2="0" y2="48"/><line x1="-48" y1="0" x2="-38" y2="0"/><line x1="38" y1="0" x2="48" y2="0"/><line x1="-33.9" y1="-33.9" x2="-26.9" y2="-26.9"/><line x1="26.9" y1="26.9" x2="33.9" y2="33.9"/><line x1="33.9" y1="-33.9" x2="26.9" y2="-26.9"/><line x1="-26.9" y1="26.9" x2="-33.9" y2="33.9"/></g><circle r="22" fill="#C9D1D9"/><circle r="9" fill="#D7263D"/></g></svg>';
+// Mark IV form: Core's emblem (docs/eternal/brand/marks/emblems/core-emblem.svg), Core's everyday mark inside Core.
+const CORE_RING_MARK_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-6 -6 212 212\"><path d=\"M5.80,139.01 L5.62,138.19 L5.56,137.34 L5.62,136.45 L5.79,135.54 L6.08,134.60 L6.48,133.63 L6.99,132.63 L7.62,131.61 L8.36,130.56 L9.21,129.49 L10.18,128.40 L11.25,127.29 L12.43,126.17 L13.72,125.02 L15.11,123.86 L16.61,122.68 L18.20,121.49 L19.90,120.29 L21.69,119.08 L23.58,117.86 L25.57,116.64 L27.64,115.41 L29.80,114.17 L32.05,112.93 L34.38,111.69 L36.79,110.45 L39.28,109.21 L41.84,107.98 L44.47,106.75 L47.17,105.53 L49.93,104.31 L52.76,103.11 L55.64,101.91 L58.58,100.73 L61.56,99.56 L64.60,98.41 L67.67,97.27 L70.79,96.15 L73.94,95.05 L77.13,93.97 L80.34,92.91 L83.57,91.88 L86.83,90.87 L90.10,89.89 L93.38,88.93 L96.68,88.00 L99.97,87.10 L103.27,86.23 L106.56,85.39 L109.84,84.59 L113.12,83.82 L116.37,83.08 L119.61,82.38 L122.82,81.71 L126.00,81.08 L129.16,80.49 L132.27,79.94 L135.35,79.42 L138.38,78.95 L141.37,78.51 L144.31,78.12 L147.19,77.77 L150.02,77.46 L152.78,77.19 L155.49,76.96 L158.12,76.78 L160.68,76.64 L163.17,76.54 L165.58,76.49 L167.91,76.48 L170.16,76.51 L172.32,76.59 L174.40,76.70 L176.38,76.87 L178.28,77.07 L180.07,77.32 L181.77,77.61 L183.37,77.94 L184.87,78.31 L186.26,78.73 L187.55,79.18 L188.73,79.67 L189.81,80.21 L190.77,80.78 L191.62,81.39 L192.37,82.04 L193.00,82.72 L193.51,83.44 L193.92,84.20 L194.20,84.99\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"74\" fill=\"#D6DCE4\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"#0B0710\"/><defs><radialGradient id=\"core-menu-gc\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\"0.3\" stop-color=\"#FFB3C0\"/><stop offset=\"0.62\" stop-color=\"#E0314A\"/><stop offset=\"1\" stop-color=\"#6E0A1C\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"58\" fill=\"url(#core-menu-gc)\"/><path d=\"M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"15.5\" fill=\"#E0314A\"/><circle cx=\"100\" cy=\"100\" r=\"12\" fill=\"#FFFFFF\"/><path d=\"M194.20,84.99 L194.38,85.81 L194.44,86.66 L194.38,87.55 L194.21,88.46 L193.92,89.40 L193.52,90.37 L193.01,91.37 L192.38,92.39 L191.64,93.44 L190.79,94.51 L189.82,95.60 L188.75,96.71 L187.57,97.83 L186.28,98.98 L184.89,100.14 L183.39,101.32 L181.80,102.51 L180.10,103.71 L178.31,104.92 L176.42,106.14 L174.43,107.36 L172.36,108.59 L170.20,109.83 L167.95,111.07 L165.62,112.31 L163.21,113.55 L160.72,114.79 L158.16,116.02 L155.53,117.25 L152.83,118.47 L150.07,119.69 L147.24,120.89 L144.36,122.09 L141.42,123.27 L138.44,124.44 L135.40,125.59 L132.33,126.73 L129.21,127.85 L126.06,128.95 L122.87,130.03 L119.66,131.09 L116.43,132.12 L113.17,133.13 L109.90,134.11 L106.62,135.07 L103.32,136.00 L100.03,136.90 L96.73,137.77 L93.44,138.61 L90.16,139.41 L86.88,140.18 L83.63,140.92 L80.39,141.62 L77.18,142.29 L74.00,142.92 L70.84,143.51 L67.73,144.06 L64.65,144.58 L61.62,145.05 L58.63,145.49 L55.69,145.88 L52.81,146.23 L49.98,146.54 L47.22,146.81 L44.51,147.04 L41.88,147.22 L39.32,147.36 L36.83,147.46 L34.42,147.51 L32.09,147.52 L29.84,147.49 L27.68,147.41 L25.60,147.30 L23.62,147.13 L21.72,146.93 L19.93,146.68 L18.23,146.39 L16.63,146.06 L15.13,145.69 L13.74,145.27 L12.45,144.82 L11.27,144.33 L10.19,143.79 L9.23,143.22 L8.38,142.61 L7.63,141.96 L7.00,141.28 L6.49,140.56 L6.08,139.80 L5.80,139.01\" fill=\"none\" stroke=\"#0B0710\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M194.44,86.66 L194.38,87.51 L194.23,88.38 L193.97,89.28 L193.60,90.20 L193.13,91.15 L192.56,92.12 L191.88,93.11 L191.10,94.12 L190.22,95.16 L189.24,96.21 L188.16,97.28 L186.98,98.37 L185.71,99.47 L184.34,100.58 L182.87,101.71 L181.32,102.85 L179.67,104.00 L177.94,105.16 L176.11,106.33 L174.21,107.50 L172.22,108.68 L170.15,109.86 L168.00,111.04 L165.78,112.23 L163.48,113.41 L161.12,114.59 L158.68,115.77 L156.18,116.95 L153.62,118.12 L151.00,119.28 L148.32,120.44 L145.58,121.59 L142.80,122.72 L139.97,123.84 L137.09,124.95 L134.18,126.05 L131.22,127.13 L128.23,128.19 L125.21,129.24 L122.16,130.27 L119.09,131.27 L115.99,132.26 L112.88,133.22 L109.75,134.16 L106.62,135.07 L103.47,135.96 L100.32,136.82 L97.17,137.65 L94.03,138.46 L90.89,139.23 L87.76,139.98 L84.64,140.69 L81.54,141.38 L78.46,142.03 L75.41,142.64 L72.38,143.22 L69.39,143.77 L66.42,144.28 L63.50,144.76 L60.61,145.20 L57.77,145.60 L54.98,145.97 L52.24,146.30 L49.55,146.59 L46.91,146.84 L44.34,147.05 L41.82,147.22 L39.38,147.36 L36.99,147.45 L34.68,147.51 L32.45,147.52 L30.28,147.50 L28.20,147.44 L26.19,147.33 L24.27,147.19 L22.43,147.01 L20.68,146.79 L19.01,146.53 L17.44,146.24 L15.95,145.90 L14.56,145.53 L13.27,145.12 L12.07,144.67 L10.97,144.19 L9.97,143.67 L9.07,143.11 L8.27,142.52 L7.57,141.90 L6.98,141.24 L6.49,140.56\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"12.5\" fill=\"#0B0710\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"9\" fill=\"#E0314A\"/></svg>";
 const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
 // The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
 const CORE_MENU_LOGO_BAND = 80;
@@ -22261,7 +22981,7 @@ function nameTileCss(scope, mark) {
     const t = `${scope} .${NAME_TILE_CLASS}`;
     return `${t}{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:12px;box-sizing:border-box;background:#1A1D21;overflow:hidden}` +
         `${t}::before{content:"";position:absolute;left:50%;top:42%;width:${Math.round(NAME_TILE.markShare * 100)}%;aspect-ratio:1;translate:-50% -50%;background:url("${mark}") center/contain no-repeat;opacity:${NAME_TILE.markOpacity};pointer-events:none}` +
-        `${t} span{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${NAME_TILE.lineClamp};overflow:hidden;font-size:${NAME_TILE.fontPx}px;font-weight:700;line-height:1.25;color:#C9D1D9;text-align:left;overflow-wrap:anywhere;padding:0;background:transparent;text-shadow:none}`;
+        `${t} span{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${NAME_TILE.lineClamp};overflow:hidden;font-size:${NAME_TILE.fontPx}px;font-weight:700;line-height:1.25;color:#D6DCE4;text-align:left;overflow-wrap:anywhere;padding:0;background:transparent;text-shadow:none}`;
 }
 // ---- A game page with no hero art ----
 // On Steam's game header (appheader.TopCapsule): "cover" (the game's cover, blurred and dimmed, stands in) or "stars"
@@ -23015,7 +23735,7 @@ const homeScreenCss = `
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1}
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
-.core-pages .core-page.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#D7263D}
+.core-pages .core-page.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#E0314A}
 .core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:12px ${R.insetVw}vw 0;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
 .core-row::-webkit-scrollbar{display:none}
 .core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:6px;overflow:hidden;opacity:${R.dim};outline:none;
@@ -23023,7 +23743,7 @@ const homeScreenCss = `
 .core-tile.core-console{aspect-ratio:16/9;height:${R.consoleVh}vh}
 .core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;translate:0 -${R.liftPx}px;outline:none;box-shadow:0 14px 30px rgba(0,0,0,.75)}
 .core-tile::before{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
-.core-row .core-tile::after,.core-two-row .core-tile::after{content:"" !important;display:block !important;position:absolute;left:0;right:0;bottom:0;height:${R.focusBarPx}px;background:#D7263D;opacity:0;z-index:3;pointer-events:none;border-radius:0 !important;box-shadow:none !important;outline:none !important;transition:opacity .15s ease-out}
+.core-row .core-tile::after,.core-two-row .core-tile::after{content:"" !important;display:block !important;position:absolute;left:0;right:0;bottom:0;height:${R.focusBarPx}px;background:#E0314A;opacity:0;z-index:3;pointer-events:none;border-radius:0 !important;box-shadow:none !important;outline:none !important;transition:opacity .15s ease-out}
 .core-row .core-tile:is(.gpfocus,:focus-visible,:focus)::after,.core-two-row .core-tile:is(.gpfocus,:focus-visible,:focus)::after{opacity:1}
 .core-tile.core-console.gpfocus,.core-tile.core-console:focus-visible,.core-tile.core-console:focus{height:${R.consoleFocusedVh}vh}
 .core-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -23033,7 +23753,7 @@ const homeScreenCss = `
 .core-tile .core-tile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:15px;font-weight:700;color:#FFFFFF}
 .core-tile .core-tile-tag{position:absolute;left:0;top:0;z-index:2;padding:4px 8px;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#000000;border-radius:0}
 .core-two{position:relative;box-sizing:border-box;padding:${R.footerPx + 28}px ${R.insetVw}vw 64px;min-height:100vh}
-.core-two .core-two-label{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#C9D1D9;margin:0 0 14px}
+.core-two .core-two-label{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D6DCE4;margin:0 0 14px}
 .core-two .core-two-row{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding:12px 2px 14px;scrollbar-width:none}
 .core-two .core-two-row::-webkit-scrollbar{display:none}
 .core-two .core-tile{flex:0 0 auto;height:${R.twoTileVh}vh;width:auto;aspect-ratio:2/3;opacity:1}
@@ -23773,15 +24493,15 @@ function setCoreHomeIcons(source) { setHomeIconSource(source); }
 const css$6 = `
 .core-home{padding:50px 0 32px;color:#E6EAEE;min-width:0}
 .core-home h2{margin:0 0 6px;font-size:30px;font-weight:600;letter-spacing:-.01em;color:#FFFFFF}
-.core-home .core-home-line{font-size:16px;color:#C9D1D9;margin:0 0 18px}
-.core-home .core-home-label{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C9D1D9;margin:22px 0 12px}
+.core-home .core-home-line{font-size:16px;color:#D6DCE4;margin:0 0 18px}
+.core-home .core-home-label{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#D6DCE4;margin:22px 0 12px}
 .core-home .core-home-label img{width:26px;height:26px;object-fit:contain}
-.core-home .core-home-label i{display:inline-block;width:24px;height:3px;background:var(--core-tone,#C9D1D9)}
+.core-home .core-home-label i{display:inline-block;width:24px;height:3px;background:var(--core-tone,#D6DCE4)}
 .core-home .core-home-row{display:flex;gap:14px;overflow-x:auto;overflow-y:visible;padding:8px 2px 10px;scrollbar-width:none}
 .core-home .core-home-tile{flex:0 0 120px;height:180px;position:relative;background:#1A1D21;border-radius:8px;overflow:hidden;transition:translate .15s ease-out}
 .core-home .core-home-tile img{width:100%;height:100%;object-fit:cover;display:block}
 .core-home .core-home-tile span{position:absolute;inset:auto 0 0 0;padding:8px;font-size:13px;color:#E6EAEE;background:#000000}
-.core-home .core-home-tile.gpfocus,.core-home .core-home-tile:focus-visible{outline:3px solid #D7263D;outline-offset:-3px}
+.core-home .core-home-tile.gpfocus,.core-home .core-home-tile:focus-visible{outline:3px solid #E0314A;outline-offset:-3px}
 .core-home .core-home-actions{display:flex;gap:12px;flex-wrap:wrap}
 .core-home .core-home-actions .DialogButton{width:auto;min-width:200px;border-radius:0}
 .core-home .core-home-note{font-size:14px;color:#9AA4AE}
@@ -23793,7 +24513,7 @@ const css$6 = `
 .core-home .core-favorite span{position:relative;padding:12px;font-size:17px;font-weight:700;line-height:1.25;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 .core-home .core-favorite.gpfocus,.core-home .core-favorite:focus-visible{outline:none;translate:0 -6px}
 .core-home .core-home-empty{font-size:15px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
-.core-home .core-home-prompt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #C9D1D9;border-radius:50%;font-size:15px;font-weight:700}
+.core-home .core-home-prompt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #D6DCE4;border-radius:50%;font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){.core-home .core-home-tile,.core-home .core-favorite{transition:none}.core-home .core-home-tile.gpfocus{translate:none}}
 ${nameTileCss(".core-home .core-favorite", CORE_RING_MARK)}
 `;
@@ -27812,7 +28532,7 @@ const SEEN_PALETTE = "data-core-pal-seen";
 const steamBlue = (c) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
 const whiteish = (c) => Math.min(c.r, c.g, c.b) >= 235;
-const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "58,64,72", "215,38,61"]);
+const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "58,64,72", "215,38,61", "224,49,74"]);
 const PILL_MAX_HEIGHT_PX = 56;
 function isButtonLike(hint) {
     if (!hint)
@@ -29960,7 +30680,7 @@ function drawArc(root, progress) {
         circle.setAttribute("cy", "18");
         circle.setAttribute("r", "17");
         circle.setAttribute("fill", "none");
-        circle.setAttribute("stroke", "#D7263D");
+        circle.setAttribute("stroke", "#E0314A");
         circle.setAttribute("stroke-width", "2");
         circle.setAttribute("pathLength", "100");
         circle.setAttribute("transform", "rotate(-90 18 18)");
@@ -34078,7 +34798,7 @@ function escapeMenus() {
 }
 // ---- The progress panel ----
 // The panel goes into Big Picture's own window (the plugin's window is Steam's hidden 1 x 1 SharedJSContext).
-function bigPictureDocument() {
+function bigPictureDocument$1() {
     try {
         const doc = steamWindow()?.BrowserWindow?.document ?? steamWindow()?.m_BrowserWindow?.document;
         if (doc?.body)
@@ -34088,7 +34808,7 @@ function bigPictureDocument() {
     return window.document;
 }
 function createOverlay(text) {
-    const doc = bigPictureDocument();
+    const doc = bigPictureDocument$1();
     const view = doc.defaultView ?? window;
     const panel = doc.createElement("div");
     panel.setAttribute(OVERLAY_ATTRIBUTE, "progress");
@@ -34640,12 +35360,20 @@ function getOnboardingActionCopy(locale, finish) {
     return { before, after: finish ? last : next };
 }
 
-// The Core mark (docs/eternal/brand/core-logo-mark.svg) in one colour: ring, dial ticks
-// and core. It inherits Steam's normal, focused and theme colours through currentColor.
-const CORE_MARK_CRIMSON = "#D7263D";
+// Core's Quick Access tab icon (Mark IV form): the plain reactor, Core's emblem at rail size (the orbit is left out below
+// 32 px; docs/eternal/brand/marks/core/emblem/core-emblem-plain.svg). One colour, so it takes Steam's normal, focused
+// and theme colours through currentColor, with the reactor's heart in Core crimson.
+const CORE_MARK_CRIMSON = "#E0314A";
+const BLADES = [
+    "M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z",
+    "M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z",
+    "M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z",
+    "M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z",
+    "M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z",
+    "M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z",
+];
 function PlayhubIcon() {
-    const ticks = [0, 45, 90, 135, 180, 225, 270, 315];
-    return (SP_JSX.jsxs("svg", { viewBox: "-80 -80 160 160", width: "1em", height: "1em", fill: "currentColor", "aria-hidden": "true", focusable: "false", children: [SP_JSX.jsx("circle", { r: "66", fill: "none", stroke: "currentColor", strokeWidth: "11" }), SP_JSX.jsx("g", { stroke: "currentColor", strokeWidth: "7", strokeLinecap: "round", children: ticks.map((angle) => SP_JSX.jsx("line", { x1: "0", y1: "-49", x2: "0", y2: "-38", transform: `rotate(${angle})` }, angle)) }), SP_JSX.jsx("path", { fillRule: "evenodd", d: "M0 -24A24 24 0 1 1 0 24A24 24 0 1 1 0 -24ZM0 -9A9 9 0 1 0 0 9A9 9 0 1 0 0 -9Z" }), SP_JSX.jsx("path", { d: "M-46.67 -46.67A66 66 0 0 1 66 0", fill: "none", stroke: CORE_MARK_CRIMSON, strokeWidth: "11", "data-core-mark-accent": "arc" }), SP_JSX.jsx("circle", { r: "9", fill: CORE_MARK_CRIMSON, "data-core-mark-accent": "dot" })] }));
+    return (SP_JSX.jsxs("svg", { viewBox: "20 20 160 160", width: "1em", height: "1em", fill: "currentColor", "aria-hidden": "true", focusable: "false", "data-core-emblem": "plain", children: [SP_JSX.jsx("path", { fillRule: "evenodd", d: "M100 26A74 74 0 1 1 100 174A74 74 0 1 1 100 26ZM100 38A62 62 0 1 0 100 162A62 62 0 1 0 100 38Z" }), BLADES.map((d, i) => SP_JSX.jsx("path", { d: d }, i)), SP_JSX.jsx("circle", { cx: "100", cy: "100", r: "15.5", fill: CORE_MARK_CRIMSON, "data-core-mark-accent": "dot" })] }));
 }
 
 const css$3 = `
@@ -63700,6 +64428,29 @@ function PluginStorePage() {
 
 var playhubWordmark = 'http://127.0.0.1:1337/plugins/Playhub/assets/playhub-wordmark-5e388308.png';
 
+// Eternal Core (Mark IV form): Core's marks as components (docs/eternal/brand/README.md, "In the interface").
+// - CoreEmblem: the emblem alone (housing, reactor, orbit; the plain reactor below 32 px): Core's everyday mark inside
+//   Core (Quick Access, the top bar, small glyphs).
+// - CoreMark: a family mark (platinum keyhole lock, orbit, the branch's heart): boot, About, update screens.
+// - CoreLockup: the mark, CORE and "by Eternal" (heads the Control Center panel).
+// - OrbitProgress: Core's mark with its orbit filling with crimson like a progress ring (the update screen).
+// - FamilyRow: the six family marks with one highlighted (About).
+// All of them are the brand masters' own paths (coreMarkArt.ts, generated); nothing here redraws a mark.
+let serial = 0;
+const useId = (prefix) => _global_SP_REACT.useMemo(() => `${prefix}${(serial = (serial + 1) % 1e9).toString(36)}-`, []);
+const svgBox = (size) => typeof size === "number" ? `${size}px` : size;
+function familyMarkMarkup(branch, id, options = {}) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_VIEWBOX}" width="100%" height="100%">${familyMarkBody(branch, { id, lock: options.lock, progress: options.progress })}</svg>`;
+}
+function CoreMark({ branch = "core", size = 96, lock, label, style }) {
+    const id = useId("cfm");
+    return SP_JSX.jsx("span", { role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, "data-core-family-mark": branch, style: { display: "inline-block", width: svgBox(size), height: svgBox(size), lineHeight: 0, flex: "none", ...style }, dangerouslySetInnerHTML: { __html: familyMarkMarkup(branch, id, { lock }) } });
+}
+const DISPLAY_FONT = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Arial, sans-serif)';
+function CoreLockup({ size = 56, maker = "by Eternal" }) {
+    return SP_JSX.jsxs("div", { "data-core-lockup": "", style: { display: "flex", alignItems: "center", gap: Math.round(size * 0.22) }, children: [SP_JSX.jsx(CoreMark, { size: size }), SP_JSX.jsxs("div", { style: { display: "flex", flexDirection: "column", lineHeight: 1 }, children: [SP_JSX.jsx("span", { style: { fontFamily: DISPLAY_FONT, fontWeight: 600, fontSize: Math.round(size * 0.5), letterSpacing: "0.04em", color: PLATINUM }, children: "CORE" }), SP_JSX.jsx("span", { style: { fontSize: Math.max(11, Math.round(size * 0.2)), color: "#9AA4AE", marginTop: Math.round(size * 0.06) }, children: maker })] })] });
+}
+
 // Stable persisted IDs: audio is Video (third); performance is Audio (fourth).
 const CONTROL_TABS = ["home", "store", "audio", "performance", "graphics", "controller", "decky"];
 // 3.3.11: Quick Access > Core is one list. Its collapsible groups (CORE_GROUPS) are sections too, so their open state is
@@ -64759,7 +65510,7 @@ function GpdV1ControllerControls({ locale, deviceKey, profile, active = true }) 
                             model.current?.edit(data); } }), SP_JSX.jsxs("div", { className: "qsMeta", children: [copy[6], ": ", label(snapshot.state.rumble)] }), view.editing && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: disabled, onClick: () => void model.current?.run("apply"), children: copy[4] }), snapshot.restoreAvailable && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy || snapshot.recoveryRequired, onClick: () => void model.current?.run("restore"), children: copy[5] })] }) : SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: common.unavailable }), (view.error || snapshot?.recoveryRequired) && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: view.error === "changed" ? copy[7] : common.saveError }), (!snapshot || view.error || snapshot.recoveryRequired) && SP_JSX.jsx(DFL.ButtonItem, { layout: "below", bottomSeparator: "none", disabled: view.busy, onClick: () => void model.current?.refresh(), children: common.retry })] });
 }
 
-const { DialogButton: DialogButton$4, DropdownItem: DropdownItem$3, Focusable: Focusable$a } = CompatUI;
+const { DialogButton: DialogButton$4, DropdownItem: DropdownItem$4, Focusable: Focusable$a } = CompatUI;
 const style$8 = `
 .ph-device-settings{display:grid;gap:12px;min-width:0;padding:4px 4px 0;overflow-wrap:anywhere}
 .ph-device-identity{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px;border-radius:9px;background:${CORE.gunmetal}}
@@ -64878,7 +65629,7 @@ function DeviceSettings({ locale, openVideo, openPerformance, detailsOpen = fals
         ? `${copy.batteryRemaining} · ${new Intl.NumberFormat(copy.language, {
             style: "unit", unit: "minute", unitDisplay: "short", maximumFractionDigits: 0,
         }).format(Math.ceil(seconds / 60))}` : undefined;
-    return SP_JSX.jsxs(Focusable$a, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$8 }), SP_JSX.jsxs("div", { className: "ph-device-identity", children: [SP_JSX.jsx("div", { className: "ph-device-symbol", "aria-hidden": "true", children: handheld ? SP_JSX.jsx(TbDeviceGamepad2, {}) : SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "ph-device-title", children: [SP_JSX.jsx("strong", { children: names.get(profile.effective) ?? copy.pc }), handheld && SP_JSX.jsx("span", { className: "ph-device-experimental", children: copy.experimental })] }), modelLabel && SP_JSX.jsxs("div", { className: "ph-device-detail", children: [copy.model, " \u00B7 ", modelLabel] })] })] }), SP_JSX.jsx(DropdownItem$3, { label: copy.profile, layout: "below", bottomSeparator: "none", selectedOption: profile.selection, disabled: saving, rgOptions: [{ label: copy.auto, data: "auto" }, ...profileNames.map(({ id, name }) => ({ label: name, data: id }))], onChange: select }), SP_JSX.jsx("p", { className: "ph-device-hint", children: copy.profileHint }), error === "save" && SP_JSX.jsx("div", { className: "ph-device-detail", role: "alert", children: copy.saveError }), (battery || health || remaining) && SP_JSX.jsxs("div", { className: "ph-device-battery", children: [SP_JSX.jsx(TbBattery, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [battery && SP_JSX.jsx("div", { children: battery }), remaining && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: remaining }), health && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: health })] })] }), display && SP_JSX.jsx("dl", { className: "ph-device-status", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.primaryDisplay }), SP_JSX.jsxs("dd", { children: [display.width, " \u00D7 ", display.height, display.hz ? ` · ${display.hz} Hz` : ""] })] }) }), SP_JSX.jsx(DeviceCapabilities, { selection: profile.selection, effective: profile.effective, detected: profile.detected, locale: locale, openVideo: openVideo, openPerformance: openPerformance }), profile.effective === "ayaneo-3" && profile.detected === "ayaneo-3" && SP_JSX.jsx(Ayaneo3ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), profile.effective === profile.detected && ["gpd-win-4", "gpd-win-mini"].includes(profile.detected) && SP_JSX.jsx(GpdV1ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), profile: profile.detected, locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), SP_JSX.jsxs(DialogButton$4, { className: "ph-device-details", "aria-expanded": detailsOpen, onClick: onDetailsToggle, children: [SP_JSX.jsx("span", { children: copy.details }), detailsOpen ? SP_JSX.jsx(TbChevronDown, { "aria-hidden": "true" }) : SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), detailsOpen && SP_JSX.jsx(DeviceInfo, { copy: copy, model: actualModel })] });
+    return SP_JSX.jsxs(Focusable$a, { className: "ph-device-settings", "flow-children": "column", children: [SP_JSX.jsx("style", { children: style$8 }), SP_JSX.jsxs("div", { className: "ph-device-identity", children: [SP_JSX.jsx("div", { className: "ph-device-symbol", "aria-hidden": "true", children: handheld ? SP_JSX.jsx(TbDeviceGamepad2, {}) : SP_JSX.jsx(TbDeviceDesktop, {}) }), SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "ph-device-title", children: [SP_JSX.jsx("strong", { children: names.get(profile.effective) ?? copy.pc }), handheld && SP_JSX.jsx("span", { className: "ph-device-experimental", children: copy.experimental })] }), modelLabel && SP_JSX.jsxs("div", { className: "ph-device-detail", children: [copy.model, " \u00B7 ", modelLabel] })] })] }), SP_JSX.jsx(DropdownItem$4, { label: copy.profile, layout: "below", bottomSeparator: "none", selectedOption: profile.selection, disabled: saving, rgOptions: [{ label: copy.auto, data: "auto" }, ...profileNames.map(({ id, name }) => ({ label: name, data: id }))], onChange: select }), SP_JSX.jsx("p", { className: "ph-device-hint", children: copy.profileHint }), error === "save" && SP_JSX.jsx("div", { className: "ph-device-detail", role: "alert", children: copy.saveError }), (battery || health || remaining) && SP_JSX.jsxs("div", { className: "ph-device-battery", children: [SP_JSX.jsx(TbBattery, { "aria-hidden": "true" }), SP_JSX.jsxs("div", { children: [battery && SP_JSX.jsx("div", { children: battery }), remaining && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: remaining }), health && SP_JSX.jsx("div", { className: "ph-device-battery-health", children: health })] })] }), display && SP_JSX.jsx("dl", { className: "ph-device-status", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("dt", { children: copy.primaryDisplay }), SP_JSX.jsxs("dd", { children: [display.width, " \u00D7 ", display.height, display.hz ? ` · ${display.hz} Hz` : ""] })] }) }), SP_JSX.jsx(DeviceCapabilities, { selection: profile.selection, effective: profile.effective, detected: profile.detected, locale: locale, openVideo: openVideo, openPerformance: openPerformance }), profile.effective === "ayaneo-3" && profile.detected === "ayaneo-3" && SP_JSX.jsx(Ayaneo3ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), profile.effective === profile.detected && ["gpd-win-4", "gpd-win-mini"].includes(profile.detected) && SP_JSX.jsx(GpdV1ControllerControls, { deviceKey: JSON.stringify([profile.selection, profile.manufacturer, profile.model]), profile: profile.detected, locale: locale, active: !saving }, JSON.stringify([profile.selection, profile.manufacturer, profile.model])), SP_JSX.jsxs(DialogButton$4, { className: "ph-device-details", "aria-expanded": detailsOpen, onClick: onDetailsToggle, children: [SP_JSX.jsx("span", { children: copy.details }), detailsOpen ? SP_JSX.jsx(TbChevronDown, { "aria-hidden": "true" }) : SP_JSX.jsx(TbChevronRight, { "aria-hidden": "true" })] }), detailsOpen && SP_JSX.jsx(DeviceInfo, { copy: copy, model: actualModel })] });
 }
 
 // The panel preference store owns expansion across QAM openings and tab changes.
@@ -65312,12 +66063,12 @@ function railGlyphHtml(svg) {
 
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
 // - CoreUiSection: the one "Core UI" setting, on by default; off removes everything Core UI adds.
-const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, ToggleField: ToggleField$6, ButtonItem: ButtonItem$8, Navigation: Navigation$4, showModal: showModal$2, ConfirmModal: ConfirmModal$2 } = CompatUI;
+const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, ToggleField: ToggleField$6, ButtonItem: ButtonItem$8, DropdownItem: DropdownItem$3, Navigation: Navigation$4, showModal: showModal$2, ConfirmModal: ConfirmModal$2} = CompatUI;
 // 3.3.15 (QAM review Q4): `bare` inside Quick Access > Core > Look: no "LOOK" heading repeating the section just opened.
 function CoreUiSection({ locale, bare }) {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
+    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SaverStyleRow, { locale: locale }), SP_JSX.jsx(BootPreviewRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
 }
 // 3.3.4: a rail icon at Steam's own size while Core UI is on (coreRailIcons.ts), 1em off.
 function CoreRailIcon({ children, glyph }) {
@@ -65406,6 +66157,34 @@ function ScreensaverRow({ locale }) {
         return null;
     const text = coreUiCopy(locale);
     return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: text.screensaver, description: text.screensaverHint, checked: coreScreensaverControl.get(), onChange: (value) => { coreScreensaverControl.set(value); } }) }));
+}
+// Mark IV form: the screensaver's style. Bounce (the DVD theme, default) or Orbit (coreSaverCards.ts).
+function SaverStyleRow({ locale }) {
+    const mode = _global_SP_REACT.useSyncExternalStore(saverModeSetting.subscribe, saverModeSetting.get, saverModeSetting.get);
+    const text = coreLookCopy(locale);
+    if (!DropdownItem$3)
+        return null;
+    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(DropdownItem$3, { bottomSeparator: "none", layout: "below", label: text.saverStyle, description: text.saverStyleHint, selectedOption: mode, rgOptions: [{ data: "bounce", label: text.bounce }, { data: "orbit", label: text.orbit }], onChange: (option) => saverModeSetting.set(option.data) }) }));
+}
+// Mark IV form: plays the whole boot sequence over Big Picture (Quick Access closes first).
+const bigPictureDocument = () => {
+    try {
+        return window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined;
+    }
+    catch {
+        return undefined;
+    }
+};
+function BootPreviewRow({ locale }) {
+    const text = coreLookCopy(locale);
+    const press = () => {
+        try {
+            Navigation$4?.CloseSideMenus?.();
+        }
+        catch { /* Played over it. */ }
+        window.setTimeout(() => previewBoot(bigPictureDocument(), "full"), 400);
+    };
+    return (SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ButtonItem$8, { bottomSeparator: "none", layout: "below", description: text.bootPreviewHint, onClick: press, children: text.bootPreview }) }));
 }
 
 // Eternal Core 3.3.18: Quick Access > Core is never left scrolled sideways (snapshots 20261202-125405/125412/125447:
@@ -68023,29 +68802,29 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
     const openGroup = (group) => { if (!expanded.includes(group))
         toggleSection(group); };
     const group = (id, title, icon, children, onboarding) => SP_JSX.jsx("div", { className: "ph-core-group", "data-core-group": id, "data-playhub-onboarding": origin === "qam" ? onboarding : undefined, children: SP_JSX.jsx(ControlSection, { id: id, title: title, icon: icon, locale: locale, collapsed: !isOpen(id), onToggle: toggleSection, children: SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" && onboarding ? onboarding : undefined, children: children }) }) });
-    return SP_JSX.jsxs(Focusable$8, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: `ph-controls${view === "page" ? " ph-controls-page" : ""}`, ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsx(Focusable$8, { "flow-children": "column", children: SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => {
-                                    // 3.4.3: every control of the old accordions, by Settings category (the Core Dashboard's Settings page), plus
-                                    // "system", the general settings the Dashboard's System page shows. Nothing changed in behaviour or keys.
-                                    const bodies = {
-                                        sound: SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }),
-                                        display: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }),
-                                        // 3.3.13: Power: Steam's Sleep, Restart and Shut down, then Core's Steam update card. 3.4.3: the device's own
-                                        // panel (and the MSI charge limit) moved here from System.
-                                        power: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(PowerActions, { text: text }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates }), !showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
-                                                                toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] })] }),
-                                        controller: SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }),
-                                        voice: voice ?? null,
-                                        "home-assistant": homeAssistant ?? null,
-                                        look: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), TOAST_POSITION_READY, SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) }), SP_JSX.jsx(ControlSection, { id: "club", title: clubCopy(locale).tab, locale: locale, icon: SP_JSX.jsx(TbHome, {}), collapsed: !expanded.includes('club'), onToggle: toggleSection, children: SP_JSX.jsx(ClubSettings, { locale: locale }) })] }),
-                                        system: SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), view !== "page" && SP_JSX.jsxs(DialogButton$2, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }),
-                                    };
-                                    if (view === "page")
-                                        return SP_JSX.jsx("div", { className: "ph-settings-page", "data-core-settings-category": category, children: bodies[category] ?? null });
-                                    // The onboarding tour shows the old accordion list (its anchors live there) while it runs; otherwise Quick.
-                                    if (!showcasing)
-                                        return SP_JSX.jsx(QuickPanel, { locale: locale, parts: parts, text: text, gameAppId: gameAppId });
-                                    return SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), bodies.sound, "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), bodies.display, "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), bodies.power), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), bodies.controller, "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), bodies.look), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), bodies.system, "home")] });
-                                } }) }) })] })] });
+    return SP_JSX.jsxs(Focusable$8, { className: "ph-control-shell", "flow-children": "column", "data-playhub-onboarding-controls": origin === "qam" ? "true" : undefined, "data-onboarding-ready": ready, "data-onboarding-decky-enabled": deckyHost.available, "data-onboarding-decky-visible": false, "data-onboarding-customizing": customizing, "data-onboarding-active-tab": customizing ? "customize" : active, "data-onboarding-store-visible": visible.includes("store"), "data-onboarding-showcasing": showcasing, "data-onboarding-visible-tabs": JSON.stringify(visible.filter(id => id !== "decky")), "data-onboarding-content-ready": ready, children: [SP_JSX.jsx(OnboardingInputCapture, { active: origin === "qam" && showcasing }), SP_JSX.jsxs("div", { className: `ph-controls${view === "page" ? " ph-controls-page" : ""}`, ref: onboardingRoot, children: [SP_JSX.jsx("style", { children: (CompatUI.coreClassSelectors?.(css$1) ?? css$1) }), SP_JSX.jsx(ScrollPanel, { children: SP_JSX.jsxs(Focusable$8, { "flow-children": "column", children: [origin === "qam" && SP_JSX.jsx("div", { "data-core-control-lockup": "", style: { padding: "14px 16px 10px" }, children: SP_JSX.jsx(CoreLockup, { size: 44 }) }), SP_JSX.jsx(QuickSettingsContent, { page: "core", locale: locale, expanded: expanded, onToggle: toggleSection, gameAppId: gameAppId, gamingMode: gamingMode, layout: parts => {
+                                        // 3.4.3: every control of the old accordions, by Settings category (the Core Dashboard's Settings page), plus
+                                        // "system", the general settings the Dashboard's System page shows. Nothing changed in behaviour or keys.
+                                        const bodies = {
+                                            sound: SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }),
+                                            display: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }),
+                                            // 3.3.13: Power: Steam's Sleep, Restart and Shut down, then Core's Steam update card. 3.4.3: the device's own
+                                            // panel (and the MSI charge limit) moved here from System.
+                                            power: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(PowerActions, { text: text }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates }), !showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
+                                                                    toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] })] }),
+                                            controller: SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }),
+                                            voice: voice ?? null,
+                                            "home-assistant": homeAssistant ?? null,
+                                            look: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), TOAST_POSITION_READY, SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) }), SP_JSX.jsx(ControlSection, { id: "club", title: clubCopy(locale).tab, locale: locale, icon: SP_JSX.jsx(TbHome, {}), collapsed: !expanded.includes('club'), onToggle: toggleSection, children: SP_JSX.jsx(ClubSettings, { locale: locale }) })] }),
+                                            system: SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), view !== "page" && SP_JSX.jsxs(DialogButton$2, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }),
+                                        };
+                                        if (view === "page")
+                                            return SP_JSX.jsx("div", { className: "ph-settings-page", "data-core-settings-category": category, children: bodies[category] ?? null });
+                                        // The onboarding tour shows the old accordion list (its anchors live there) while it runs; otherwise Quick.
+                                        if (!showcasing)
+                                            return SP_JSX.jsx(QuickPanel, { locale: locale, parts: parts, text: text, gameAppId: gameAppId });
+                                        return SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.status, group("group/sound", text.sound, SP_JSX.jsx(TbVolume, {}), bodies.sound, "performance"), group("group/display", text.displayPerformance, SP_JSX.jsx(TbDeviceTv, {}), bodies.display, "audio"), group("group/power", text.power, SP_JSX.jsx(TbPower, {}), bodies.power), group("group/controller", text.controller, SP_JSX.jsx(TbDeviceGamepad2, {}), bodies.controller, "controller"), voice && group("group/voice", text.voice, SP_JSX.jsx(TbMicrophone, {}), voice), homeAssistant && group("group/home-assistant", text.homeAssistant, SP_JSX.jsx(TbHome, {}), homeAssistant), group("group/look", text.look, SP_JSX.jsx(TbEye, {}), bodies.look), group("group/system", text.system, SP_JSX.jsx(TbSettings, {}), bodies.system, "home")] });
+                                    } })] }) })] })] });
 }
 
 function validSample(raw) {
@@ -74190,7 +74969,7 @@ const host = () => window;
 // 48 px fade above it), instead of running under the hints.
 const COLLECTION_FADE = { footerPx: 41, fadePx: 48 };
 const css = `
-.core-collection{position:relative;height:100vh;box-sizing:border-box;background:#000;color:#C9D1D9;overflow:hidden}
+.core-collection{position:relative;height:100vh;box-sizing:border-box;background:#000;color:#D6DCE4;overflow:hidden}
 .core-collection>canvas{position:absolute;inset:0;z-index:0}
 .core-collection-scroll{position:absolute;inset:0;z-index:1;overflow-x:hidden;overflow-y:auto;box-sizing:border-box;padding:72px 3.33vw 96px;scroll-padding:72px 0 96px}
 .core-collection-head{position:relative;z-index:1;margin:0 0 20px;font-size:28px;font-weight:700;color:#FFFFFF}
@@ -76142,6 +76921,17 @@ var index = definePlugin(() => {
         warn: error => console.warn("[Playhub] Decky IPC startup recovery unavailable", error),
     }));
     const uninstallCircles = installOptionalHook("Screensaver", () => installCirclesScreensaver(() => currentLocale));
+    // Mark IV form: the boot sequence's Core beat after the agent's prelude, and the wake beat (coreBoot.ts).
+    const stopCoreBoot = installOptionalHook("Boot sequence", () => installCoreBoot({
+        cue: () => call("core_boot_cue").then(answer => answer?.cue ?? null),
+        doc: () => { try {
+            return window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined;
+        }
+        catch {
+            return undefined;
+        } },
+        log: line => console.info(line),
+    }));
     const uninstallOnboarding = installOptionalHook("Onboarding", () => installPlayhubOnboarding(() => currentLocale));
     const uninstallDeckyHost = installOptionalHook("Decky host", () => initDeckyHost(() => call("get_panel_preferences")));
     const uninstallQuickSettings = installOptionalHook("Quick settings", installQuickSettings);
@@ -76216,7 +77006,7 @@ var index = definePlugin(() => {
                 stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
                 stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery,
-                uninstallCircles, disposeDisplayConfirmation, uninstallOnboarding,
+                uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
                 uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
                 clearDashboardChrome,
                 stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName,

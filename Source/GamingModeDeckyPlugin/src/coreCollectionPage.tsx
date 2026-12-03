@@ -17,7 +17,7 @@ const host = (): any => window as any;
 // 48 px fade above it), instead of running under the hints.
 export const COLLECTION_FADE = { footerPx: 41, fadePx: 48 } as const;
 const css = `
-.core-collection{position:relative;height:100vh;box-sizing:border-box;background:#000;color:#C9D1D9;overflow:hidden}
+.core-collection{position:relative;height:100vh;box-sizing:border-box;background:#000;color:#D6DCE4;overflow:hidden}
 .core-collection>canvas{position:absolute;inset:0;z-index:0}
 .core-collection-scroll{position:absolute;inset:0;z-index:1;overflow-x:hidden;overflow-y:auto;box-sizing:border-box;padding:72px 3.33vw 96px;scroll-padding:72px 0 96px}
 .core-collection-head{position:relative;z-index:1;margin:0 0 20px;font-size:28px;font-weight:700;color:#FFFFFF}

@@ -195,9 +195,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          # Mark IV form: the brand masters the plugin's marks are generated from (tools/gen-core-marks.mjs --check).
           sparse-checkout: |
             Source
             catalog
+            docs/eternal/brand/marks
+            docs/eternal/brand/boot/layers
 
       - name: Place the Eternal-Gauntlet builds
         uses: actions/download-artifact@v4
@@ -296,6 +299,16 @@ jobs:
       - name: Mark III Big Picture plugin tests (heartbeat, Core Repair tile, optional startup, Health with the console guards, Voice and Stream mode sections, batches 1 and 2, Jarvis, Core UI phases 1 and 2, the 3.3.4 snapshot, 3.3.5 emulators, game exit and controls)
         working-directory: Source/GamingModeDeckyPlugin
         run: node --test tests/coreHealth.test.mjs tests/optionalStartup.test.mjs tests/coreHealthSection.test.mjs tests/coreVoiceSection.test.mjs tests/coreStreamMode.test.mjs tests/steamModules.test.mjs tests/steamUpdateCard.test.mjs tests/consoleGuards.test.mjs tests/coreBatchOne.test.mjs tests/coreBatchTwo.test.mjs tests/coreJarvis.test.mjs tests/coreUi.test.mjs tests/coreUiPhase2.test.mjs tests/coreJarvisTab.test.mjs tests/coreUiSnapshot.test.mjs tests/coreEmulators.test.mjs tests/coreUiMatchers.test.mjs tests/qamTabVisibility.test.mjs tests/qamLayoutRuntime.test.mjs tests/coreConsoles.test.mjs tests/coreHome3310.test.mjs tests/core3311.test.mjs tests/coreUiTour.test.mjs tests/coreQamScroll.test.mjs tests/coreToastPosition.test.mjs tests/storeShortcutCleanup.test.mjs tests/coreHomeTabRow342.test.mjs
+
+      # Mark IV form (3.4.3): Core's marks from the brand masters, the boot sequence's timeline, player and hand-off cue,
+      # and the screensaver (bounce physics, colour cycling, corners, burn-in, cards, the page itself).
+      - name: Mark IV form tests (Decky plugin)
+        working-directory: Source/GamingModeDeckyPlugin
+        run: |
+          node --test tests/coreForm.test.mjs tests/circlesScreensaver.test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m unittest tests.test_core_boot_cue -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       # Core UI 3.3.3: the user's own Library icons (%APPDATA%\GamingMode\icons\map.json), read by the plugin backend.
       # 3.3.4: the Core UI snapshot (%APPDATA%\GamingMode\diagnostics\core-ui-snapshot.json) and the legacy CSS themes.

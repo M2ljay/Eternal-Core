@@ -87,8 +87,8 @@ test("variant A: time in the display face, a divider, the date, the weather icon
   assert.equal(weather.querySelector(".core-clock-hl").hidden, true, "no high and low in the reading: none shown");
   assert.ok(p.clock.hasAttribute("data-core-clock-weather"), "the weather plugin's own badge gives way");
   const css = p.doc.getElementById("playhub-topbar-date-style")?.textContent ?? p.doc.head.children[0].textContent;
-  assert.match(css, /\[data-core-clock\]\{[^}]*font-family:var\(--core-font-display,inherit\)!important;font-weight:600!important;font-size:20px!important;[^}]*color:#C9D1D9/);
-  assert.match(css, /\.core-clock-weather\[data-kind="storm"\] \.core-clock-icon\{color:#D7263D;\}/, "storms crimson");
+  assert.match(css, /\[data-core-clock\]\{[^}]*font-family:var\(--core-font-display,inherit\)!important;font-weight:600!important;font-size:20px!important;[^}]*color:#D6DCE4/);
+  assert.match(css, /\.core-clock-weather\[data-kind="storm"\] \.core-clock-icon\{color:#E0314A;\}/, "storms crimson");
 });
 
 test("variant A: a storm is crimson, a reading with highs and lows shows them", { skip: !SOURCE && "no Python" }, () => {

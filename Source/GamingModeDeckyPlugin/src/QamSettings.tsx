@@ -20,8 +20,8 @@ const text:Record<string,string[]>={
 // 3.3.13 (item 27, TV photo): the tab arrangement rows are square gunmetal rows, not rounded light cards; their name
 // and icon buttons (up, down, hide, delete) plain glyphs; focus is the raised row, the square crimson bar and the lift.
 export const QAM_ARRANGE_CSS=`.ph-qam-settings .core-arrange-card{border-radius:0!important;background:#1A1D21!important;box-shadow:none!important}
-.ph-qam-settings .core-arrange-card .DialogButton{background:transparent!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#C9D1D9!important;transition:transform 120ms ease-out}
-.ph-qam-settings .core-arrange-card .DialogButton:is(.gpfocus,:focus-visible){background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #D7263D!important;transform:translateY(-2px)}
+.ph-qam-settings .core-arrange-card .DialogButton{background:transparent!important;background-image:none!important;border-radius:0!important;box-shadow:none!important;outline:none!important;color:#D6DCE4!important;transition:transform 120ms ease-out}
+.ph-qam-settings .core-arrange-card .DialogButton:is(.gpfocus,:focus-visible){background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #E0314A!important;transform:translateY(-2px)}
 .ph-qam-settings .core-arrange-card .DialogButton:disabled{opacity:.35!important}`;
 export const qamSettingsCopy=(locale:string)=>text[locale.split(/[-_]/)[0]]??text.en;
 let hydration:Promise<void>|undefined;

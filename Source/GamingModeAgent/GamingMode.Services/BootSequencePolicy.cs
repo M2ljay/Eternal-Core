@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace GamingMode.Services;
 
-// Eternal Core Mark III: the boot sequence (Eternal's key, then Core's dial) shown on the
+// Eternal Core Mark III (Mark IV form since 3.4.3): the boot sequence (Eternal's lock and the family, then Core) shown on the
 // Gaming Mode splash at power-on and on wake from sleep. Pure decisions; the drawing is
 // BootSequenceVisual.cs and the input polling BootSequenceInput.cs.
 //
@@ -14,10 +14,11 @@ internal enum BootSequenceTrigger { PowerOn, Wake }
 
 internal static class BootSequencePolicy
 {
-	// Timeline of docs/eternal/brand/preview/index.html, which the boot sound is timed to.
-	internal static readonly TimeSpan EternalEnds = TimeSpan.FromSeconds(4.1);
-	internal static readonly TimeSpan CoreStarts = TimeSpan.FromSeconds(4.05);
-	internal static readonly TimeSpan Length = TimeSpan.FromSeconds(7.6);
+	// Mark IV form: the agent draws the prelude only (BootPreludeTimeline: glint, Eternal, the family, the dive, 4.7 s);
+	// Core's beat and Home follow over Big Picture, drawn by Core's plugin.
+	internal static readonly TimeSpan Length = TimeSpan.FromSeconds(4.7);
+	// After Big Picture is ready the dive still gets this long, even past HardLimit.
+	internal static readonly TimeSpan DiveAllowance = TimeSpan.FromMilliseconds(1500);
 	// Waiting for the TV to show a picture before starting never takes longer than this.
 	internal static readonly TimeSpan MaxStartDelay = TimeSpan.FromSeconds(6);
 	// The splash never waits for the sequence longer than this after it was shown.

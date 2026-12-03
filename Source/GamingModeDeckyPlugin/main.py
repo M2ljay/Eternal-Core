@@ -2786,7 +2786,8 @@ class Plugin(QuickSettingsPlugin):
             target = os.path.join(root, "config", "uioverrides", "screensavers", "playhub-circles")
             os.makedirs(target, exist_ok=True)
             self._screensaver_asset_dir = target
-            for name in ("index.html", "main.js"):
+            # Mark IV form: the saver's logic, the brand marks (generated) and Core's display face beside the page.
+            for name in ("index.html", "logic.js", "marks.js", "main.js", "core-display.woff"):
                 source = os.path.join(os.path.dirname(__file__), "screensaver", name)
                 temporary = os.path.join(target, name + ".tmp")
                 shutil.copyfile(source, temporary)
@@ -2842,6 +2843,33 @@ class Plugin(QuickSettingsPlugin):
             if urllib.parse.urlparse(target.get("url", "")).hostname == "uioverride-playhub-circles.steamscreensavers.host" and target.get("webSocketDebuggerUrl"):
                 self._eval_date_target(target["webSocketDebuggerUrl"], script)
         return {"ok": True}
+
+    # Mark IV form (src/coreBoot.ts, quick_settings/core_boot_cue.py): the agent's boot and wake cue, read only.
+    def _core_boot_cue_sync(self):
+        spec = importlib.util.spec_from_file_location("core_boot_cue", os.path.join(os.path.dirname(__file__), "quick_settings", "core_boot_cue.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for base in _user_appdata_candidates():
+            cue = module.read_cue(os.path.join(base, "GamingMode"), int(time.time() * 1000))
+            if cue:
+                return cue
+        return None
+
+    async def core_boot_cue(self):
+        try:
+            return {"ok": True, "cue": await asyncio.to_thread(self._core_boot_cue_sync)}
+        except Exception:
+            logging.exception("Core boot cue could not be read")
+            return {"ok": False, "cue": None}
+
+    # Mark IV form (About in Quick Access > Core > Look): Core's version, as the UI Tour reads it.
+    async def core_about(self):
+        try:
+            version = await asyncio.to_thread(self._ui_tour_version)
+            return {"ok": True, "version": version if version and version != "0.0.0" else None}
+        except Exception:
+            logging.exception("Core version could not be read")
+            return {"ok": False, "version": None}
 
     def _stop_display_sync(self):
         # Wait for an in-flight begin/finish before deciding what needs recovery.
@@ -3398,15 +3426,15 @@ function render() {
   return true;
 }
 const CSS = '[data-playhub-clock-left]{order:-2!important;}'
-  + '[data-core-clock]{display:inline-flex!important;align-items:center!important;white-space:nowrap!important;font-family:var(--core-font-display,inherit)!important;font-weight:600!important;font-size:20px!important;letter-spacing:.02em!important;color:#C9D1D9!important;}'
+  + '[data-core-clock]{display:inline-flex!important;align-items:center!important;white-space:nowrap!important;font-family:var(--core-font-display,inherit)!important;font-weight:600!important;font-size:20px!important;letter-spacing:.02em!important;color:#D6DCE4!important;}'
   + '#'+config.badge+'{display:inline-flex;align-items:center;gap:10px;margin-left:12px;font-family:"Motiva Sans",Arial,Helvetica,sans-serif;font-weight:400;font-size:13px;letter-spacing:0;line-height:1;color:#9AA4AE;white-space:nowrap;pointer-events:none;}'
   + '#'+config.badge+' .core-clock-divider{display:block;width:1px;height:18px;background:#3A4048;}'
   + '#'+config.badge+' .core-clock-weather{display:inline-flex;align-items:center;gap:6px;margin-left:4px;}'
   + '#'+config.badge+' .core-clock-weather[hidden],#'+config.badge+' .core-clock-hl[hidden]{display:none;}'
-  + '#'+config.badge+' .core-clock-icon{display:inline-flex;width:18px;height:18px;color:#C9D1D9;}'
+  + '#'+config.badge+' .core-clock-icon{display:inline-flex;width:18px;height:18px;color:#D6DCE4;}'
   + '#'+config.badge+' .core-clock-icon svg{width:18px;height:18px;}'
-  + '#'+config.badge+' .core-clock-weather[data-kind="storm"] .core-clock-icon{color:#D7263D;}'
-  + '#'+config.badge+' .core-clock-temp{color:#C9D1D9;font-size:13px;}'
+  + '#'+config.badge+' .core-clock-weather[data-kind="storm"] .core-clock-icon{color:#E0314A;}'
+  + '#'+config.badge+' .core-clock-temp{color:#D6DCE4;font-size:13px;}'
   + '#'+config.badge+' .core-clock-hl{font-size:10px;font-weight:600;letter-spacing:.1em;color:#9AA4AE;}'
   + '[data-core-clock-weather] #decky-weather-topbar-badge,[data-core-clock-time-only] #decky-weather-topbar-badge{display:none!important;}';
 function ensure() {
@@ -3601,7 +3629,7 @@ function ensure() {
   clock = found;
   if (!document.getElementById(config.style)) {
     const style = document.createElement('style'); style.id = config.style;
-    style.textContent = '#' + config.badge + '{display:inline-flex;align-items:center;margin-right:.45em;color:#D7263D;pointer-events:none;align-self:center;line-height:0;filter:none;text-shadow:none}#' + config.badge + ' svg{width:1em;height:1em;display:block}';
+    style.textContent = '#' + config.badge + '{display:inline-flex;align-items:center;margin-right:.45em;color:#E0314A;pointer-events:none;align-self:center;line-height:0;filter:none;text-shadow:none}#' + config.badge + ' svg{width:1em;height:1em;display:block}';
     document.head.appendChild(style);
   }
   badge = badge || document.getElementById(config.badge);

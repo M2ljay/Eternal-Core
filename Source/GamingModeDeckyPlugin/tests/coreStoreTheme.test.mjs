@@ -168,5 +168,5 @@ test("the palette reader does nothing on a refused page, and its CSS paints only
   assert.equal(theme, undefined);
   assert.equal(inner.attrs.size, 0);
   assert.match(GUARD, /\[data-core-store-pal=\\"panel\\"\]\{background-color:#1A1D21/);
-  assert.match(GUARD, /\[data-core-store-lift\]\.gpfocus\{background-color:#2A2F36 !important;color:#FFFFFF !important;transform:translateY\(-6px\);box-shadow:inset 0 -3px 0 #D7263D/);
+  assert.match(GUARD, /\[data-core-store-lift\]\.gpfocus\{background-color:#2A2F36 !important;color:#FFFFFF !important;transform:translateY\(-6px\);box-shadow:inset 0 -3px 0 #E0314A/);
 });

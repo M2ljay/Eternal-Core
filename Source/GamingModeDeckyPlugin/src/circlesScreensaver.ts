@@ -1,6 +1,9 @@
 import { DFL } from "./decky";
 import { call } from "./controlBackend";
 import { applyStarfieldDefault, createScreensaverControl } from "./coreScreensaverDefault";
+import { saverModeSetting, saverCards, readCardSources } from "./coreSaverCards";
+import { coreLookCopy } from "./coreLookLocale";
+import { previewBoot } from "./coreBoot";
 // Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
 // screensaver list shows this id as its name; the old name is renamed in place.
 const MODE="Core Starfield",LEGACY="Playhub Circles";
@@ -52,11 +55,18 @@ export function installCirclesScreensaver(locale:()=>string){
   // One-time default: Steam's slideshow (or no choice) becomes Core Starfield, once; never over a later choice.
   try{const result=applyStarfieldDefault(settingsStore,window.localStorage);if(result!=="already-applied")console.info(`[Core] Starfield screensaver default: ${result}`);}catch(error){console.debug("Core Starfield default",error);}
  }
+ // Mark IV form: when the saver ends (any button), the wake beat plays into Home (coreBoot.ts).
+ let wasActive=false;
  async function tick(){
   if(disposed||busy||settingsStore?.clientSettings?.screensaver_current_id!==MODE)return;
   busy=true;
   try{
-   if(!(await service.GetActiveState({})).Body().active())return;
+   const active=(await service.GetActiveState({})).Body().active();
+   if(!active){
+    if(wasActive){wasActive=false;try{const main=(DFL as any).Router?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document;previewBoot(main,"wake");}catch(error){console.debug("Core wake beat",error);}}
+    return;
+   }
+   wasActive=true;
    let weather:any;
    for(const doc of documents()){weather=(doc.defaultView as any)?.__deckyWeatherTopbarState;if(weather)break;}
             let header:any,clockText:string|undefined,dateText:string|undefined;
@@ -71,7 +81,11 @@ export function installCirclesScreensaver(locale:()=>string){
                 dateText=date?.textContent?.replace(/(^|\s)(\p{L})/gu,(_,space,letter)=>space+letter.toLocaleUpperCase());break;
             }
 
-   await call("sync_circles_screensaver",{locale:locale(),header,clockText,dateText,weatherIcon:weather?.enabled?weather.iconText:"",weatherTemp:weather?.enabled?weather.tempText:""});
+   const look=coreLookCopy(locale());
+   let cards:unknown[]=[];
+   try{cards=saverCards(readCardSources(window),{nowPlaying:look.nowPlaying,jarvis:look.jarvis,recentGame:look.recentGame});}catch(error){console.debug("Core Starfield cards",error);}
+   await call("sync_circles_screensaver",{locale:locale(),header,clockText,dateText,weatherIcon:weather?.enabled?weather.iconText:"",weatherTemp:weather?.enabled?weather.tempText:"",weatherText:weather?.enabled?(weather.conditionText??weather.description??""):"",
+    mode:saverModeSetting.get(),labels:{corners:look.corners},cards});
   }catch(error){console.debug("Core Starfield",error);}finally{busy=false;}
  }
  void register().catch(error=>console.warn("Core Starfield registration",error));

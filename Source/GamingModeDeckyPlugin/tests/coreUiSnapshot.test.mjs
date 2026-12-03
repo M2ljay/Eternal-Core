@@ -254,8 +254,8 @@ test("Library tabs: icon and label on one line, ONE marker under the label (tone
   assert.match(markers[0], /^html\[data-core-ui\] ._L ._T ._Ti::after\{/, "under the label, not the icon");
   assert.match(markers[0], /width:28px !important;height:3px[^]*opacity:0 !important/, "hidden until hover, focus or open");
   assert.match(css, /._T:is\(:hover,.gpfocus,:focus-visible\) ._Ti::after\{opacity:1 !important\}/);
-  assert.match(css, /._T._S ._Ti::after\{opacity:1 !important;background-color:#D7263D !important\}/, "open tab: crimson");
-  assert.match(css, /._L ._T._S\{background-color:transparent !important;background-image:none !important;color:#C9D1D9/, "open tab: transparent, steel text (no grey-blue)");
+  assert.match(css, /._T._S ._Ti::after\{opacity:1 !important;background-color:#E0314A !important\}/, "open tab: crimson");
+  assert.match(css, /._L ._T._S\{background-color:transparent !important;background-image:none !important;color:#D6DCE4/, "open tab: transparent, steel text (no grey-blue)");
   assert.match(css, /._L ._T::before,html\[data-core-ui\] ._L ._T::after\{content:none !important;display:none !important\}/, "no other underline on the tab");
   assert.match(css, /._T\[data-core-tab\]\[data-core-icon\] ._Ti::before\{content:"" !important;display:inline-block !important;flex:0 0 24px !important;width:24px !important;height:24px/, "24px icon");
   assert.match(css, /._L ._T ._Ti\{position:relative !important;display:inline-flex !important;align-items:center !important;gap:8px/, "one baseline, even spacing");
@@ -265,8 +265,8 @@ test("Library tabs: icon and label on one line, ONE marker under the label (tone
 
 test("Quick Access rows, collection tiles and capsules", () => {
   const rows = styles.qamRowCss(["._Q .DialogButton"], ["._Q ._F"]);
-  assert.match(rows, /._Q .DialogButton\{background-color:#1A1D21 !important;background-image:none !important;color:#C9D1D9/, "gunmetal rows, steel text");
-  assert.match(rows, /:is\(.gpfocus,:focus-visible,:focus\)\{background-color:#2A2F36 !important;background-image:none !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #D7263D/, "focus: square crimson left bar, never white");
+  assert.match(rows, /._Q .DialogButton\{background-color:#1A1D21 !important;background-image:none !important;color:#D6DCE4/, "gunmetal rows, steel text");
+  assert.match(rows, /:is\(.gpfocus,:focus-visible,:focus\)\{background-color:#2A2F36 !important;background-image:none !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #E0314A/, "focus: square crimson left bar, never white");
   assert.match(rows, /._Q ._F,[^{]*::before,[^{]*::after\{background-color:transparent/);
   const tiles = styles.collectionTileCss();
   assert.match(tiles, /\[data-core-collection\]\[data-core-icon\]:not\(#core-ui-boost\)::before\{[^}]*left:50% !important;top:18%/, "icon centred");

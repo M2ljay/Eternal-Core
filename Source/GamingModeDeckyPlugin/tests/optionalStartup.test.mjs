@@ -36,6 +36,8 @@ function fixture(failing, runtime = {}) {
     './decky': {definePlugin: value => {factory=value;return value;},DFL:{},SP_REACT:{createElement:(type,props,...children)=>({type,props,children})}, routerHook:{addRoute:noop,removeRoute:noop}},
     './coreSteamMenu':{installCoreSteamMenu:locale=>{assert.equal(typeof locale,'function');return install('core steam menu')();}},
     './circlesScreensaver':{installCirclesScreensaver:install('screensaver')},
+    // Mark IV form: the boot sequence's hand-off (coreBoot.ts).
+    './coreBoot':{installCoreBoot:()=>()=>{}},
     './onboardingIntegration':{installPlayhubOnboarding:install('onboarding')},
     './deckyHost':{initDeckyHost:install('decky host')},
     './quickSettings':{installQuickSettings:install('quick settings'),disposeDisplayConfirmation:noop},

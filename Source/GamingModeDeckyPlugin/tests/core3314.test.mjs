@@ -147,7 +147,7 @@ const gameMaps = {
 test("3. the stats keep Steam's typography (size, weight, capitals, spacing); Core sets colours only, no dots", () => {
   const css = part(fullSheet(gameMaps).css, "game-actions");
   const stats = css.match(/_SS\._SS:not\(#core-ui-boost\),[^{]*_GS\._GS:not\(#core-ui-boost\)\{([^}]*)\}/)?.[1] ?? "";
-  assert.match(stats, /color:#C9D1D9/);
+  assert.match(stats, /color:#D6DCE4/);
   assert.doesNotMatch(stats, /font-size|letter-spacing|text-transform|line-height|font-weight/);
   const inner = css.match(/_SS\._SS:not\(#core-ui-boost\) \*,[^{]*\{([^}]*)\}/)?.[1] ?? "";
   assert.ok(inner, "the inner reset is there");
@@ -159,8 +159,8 @@ test("3. the stats keep Steam's typography (size, weight, capitals, spacing); Co
 test("3. Play: the holder is clear and unpadded, the button is the crimson part and lifts on focus, on Steam's page and a ROM's", () => {
   const css = part(fullSheet(gameMaps).css, "game-actions");
   assert.match(css, /_PBC\._PBC:not\(#core-ui-boost\)\{background-color:transparent !important;background-image:none !important;box-shadow:none !important;padding:0 !important/);
-  assert.doesNotMatch(css, /_PBC\._PBC:not\(#core-ui-boost\)[^{]*\{background-color:#D7263D/, "the holder is never crimson");
-  assert.match(css, /_PB\._PB:not\(#core-ui-boost\),[^{]*\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\)\{background-color:#D7263D/);
+  assert.doesNotMatch(css, /_PBC\._PBC:not\(#core-ui-boost\)[^{]*\{background-color:#E0314A/, "the holder is never crimson");
+  assert.match(css, /_PB\._PB:not\(#core-ui-boost\),[^{]*\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\)\{background-color:#E0314A/);
   assert.match(css, /\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\):is\(\.gpfocus,:focus-visible,:focus\)\{outline:none !important;outline-offset:0 !important;box-shadow:none !important;filter:none !important;animation:none !important;transform:translateY\(-2px\) !important\}/,
     "the same lift on both pages, no ring");
 });
@@ -252,8 +252,8 @@ test("5. Decky's own settings: black page, gunmetal square rows, raised with the
   assert.ok(sheet.applied.includes("decky-settings"));
   assert.match(css, /\.DialogControlsSection:is\(\[data-core-page="decky-settings"\] \*\)[^{]*\{background-color:transparent/);
   assert.match(css, /\.DialogBody \._GF\._GF:not\(#core-ui-boost\):is\(\[data-core-page="decky-settings"\] \*\),[^{]*\.DialogBody \.Field:is\(\[data-core-page="decky-settings"\] \*\)\{background-color:#1A1D21 !important;[^}]*border-radius:0/);
-  assert.match(css, /:is\(\[data-core-page="decky-settings"\] \*\):is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #D7263D/);
-  assert.match(css, /\.DialogControlsSectionHeader:is\(\[data-core-page="decky-settings"\] \*\)\{color:#C9D1D9 !important;letter-spacing:0\.1em !important;text-transform:uppercase/);
+  assert.match(css, /:is\(\[data-core-page="decky-settings"\] \*\):is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #E0314A/);
+  assert.match(css, /\.DialogControlsSectionHeader:is\(\[data-core-page="decky-settings"\] \*\)\{color:#D6DCE4 !important;letter-spacing:0\.1em !important;text-transform:uppercase/);
   assert.doesNotMatch(css, /outline:\s*[1-9]/, "no ring");
   // 3.3.15 (in-game I4, I5): a game's overlay document reads its own route; every other document Steam's main route.
   assert.match(source("coreUi.ts"), /const page = routePage\(overlayDoc \? read\(\(\) => String\(doc\.location\?\.pathname \?\? ""\)[^;]*: read\(\(\) => deps\.route\?\.\(\)\)\);/);
@@ -264,10 +264,10 @@ test("5. no light line under the top bar at rest: the search field's underline s
   for (const id of ["search-field", "search-pages"]) {
     const css = part(sheet.css, id);
     assert.ok(css, id);
-    assert.doesNotMatch(css, /inset 0 -1px 0 #C9D1D9/, `${id}: no resting steel line`);
-    assert.match(css, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#D7263D !important;pointer-events:none !important;display:none !important\}/, `${id}: no line at rest`);
+    assert.doesNotMatch(css, /inset 0 -1px 0 #D6DCE4/, `${id}: no resting steel line`);
+    assert.match(css, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#E0314A !important;pointer-events:none !important;display:none !important\}/, `${id}: no line at rest`);
     assert.match(css, /:focus-within::after[^{]*\{display:block !important\}/, `${id}: a short crimson underline with focus`);
-    assert.doesNotMatch(css, /inset 0 -2px 0 #D7263D/, `${id}: never the full width`);
+    assert.doesNotMatch(css, /inset 0 -2px 0 #E0314A/, `${id}: never the full width`);
   }
 });
 
@@ -358,8 +358,8 @@ test("11. the avatar: a 32 px circle clipped on the picture, no box around it, t
   assert.match(css, new RegExp(`border:${R.widthPx}px solid var\\(--core-event-ring, #1A1D21\\) !important;outline:none`));
   assert.match(css, /\[data-core-avatar-arc\]\{position:absolute !important;inset:-2px/);
   assert.match(css, /\.avatarHolder::before\{[^}]*bottom:-6px/, "the pip below");
-  assert.match(css, /:where\(\[data-core-listening\] [\s\S]*?\.avatarHolder\)\{border-color:#D7263D !important/, "Jarvis: the same ring, crimson");
-  assert.match(css, /:is\(\.gpfocus,:focus-visible\):has\(\.avatarHolder\) \.avatarHolder[^{]*\{translate:none !important;transform:none !important;outline:none !important;border-color:#D7263D/, "focus: no lift, the ring crimson");
+  assert.match(css, /:where\(\[data-core-listening\] [\s\S]*?\.avatarHolder\)\{border-color:#E0314A !important/, "Jarvis: the same ring, crimson");
+  assert.match(css, /:is\(\.gpfocus,:focus-visible\):has\(\.avatarHolder\) \.avatarHolder[^{]*\{translate:none !important;transform:none !important;outline:none !important;border-color:#E0314A/, "focus: no lift, the ring crimson");
 });
 
 // ---- 12. Steam's battery indicator ----

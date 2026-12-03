@@ -77,7 +77,7 @@ test("power menu: with Steam's localizer, Restart and Turn off are Core rows (ic
 
 test("Steam menu: the focused row raised with the crimson bar; the page behind the open menu under the scrim", () => {
   const css = part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" } }, {}).css, "menu-focus");
-  assert.match(css, /_MI\._MI:not\(#core-ui-boost\):is\(\.gpfocus,:focus,:focus-visible,:focus-within\)\{background-color:#2A2F36 !important;background-image:none !important;box-shadow:inset 3px 0 0 #D7263D/);
+  assert.match(css, /_MI\._MI:not\(#core-ui-boost\):is\(\.gpfocus,:focus,:focus-visible,:focus-within\)\{background-color:#2A2F36 !important;background-image:none !important;box-shadow:inset 3px 0 0 #E0314A/);
   assert.match(css, /_MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\):is\(html\[data-core-side-open="menu"\] \*\)\{outline:100vmax solid rgba\(0,0,0,0\.72\) !important;outline-offset:0/);
   assert.equal(styles.CORE_PAGE_SCRIM, load("coreGameView.ts").CORE_GAME_VIEW_STYLE.backdrop.scrim);
 });

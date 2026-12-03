@@ -17,6 +17,116 @@ plugin on the next start. **3.3.3** adds the fixes from the first TV pass (numbe
 Core themes off while Core UI is on, and answers the second TV pass (Quick Access rows and icons, the Library's tabs,
 tiles and grid, the stars, the Jarvis brief hero).
 
+## Mark IV form (3.4.3): marks, boot sequence, screensaver
+
+The settled brand (`docs/eternal/brand/`, design guide "Mark IV form") in the interface. Key frames rendered headless
+from the shipped code: `docs/eternal/brand/mockups/3.4.3/`.
+
+### Marks
+
+- `tools/gen-core-marks.mjs` copies the masters into code, nothing redrawn: `src/coreMarkArt.ts` (the family lock, the
+  orbit's two halves and each branch's socket, heart and world; Core's emblem; the reactor's six blades),
+  `screensaver/marks.js` (the emblem with its world as a placeholder colour, Eternal's family mark),
+  `screensaver/core-display.woff` (Core's display face from `src/coreFonts.ts`) and the agent's
+  `GamingMode.Services/BootPreludeArt.cs`. `node tools/gen-core-marks.mjs --check` (run by `tests/coreForm.test.mjs`)
+  fails when a master changed and the copies did not.
+- `src/coreMarkGeometry.ts` (pure): the orbit (centre 100,64; 86 x 20; -16 degrees; measured from
+  `boot/layers/Lfront.svg` and `Lback.svg`), Core's world at t = 0.4887, the family colours, `familyMarkBody` (ids
+  prefixed per instance), the progress ring (`orbitPath`, `orbitDash`), `markOf("3.4.2")` = Mark IV, Update 2.
+- `src/coreMarks.tsx`: `CoreEmblem` (the plain reactor below 32 px), `CoreMark` (any branch), `CoreLockup` (mark, CORE,
+  by Eternal), **`OrbitProgress`** (Core's mark, its orbit filling with crimson from Core's world, clockwise;
+  `progress` 0..1, or none for a short travelling arc; `role="progressbar"`), `FamilyRow`, `CoreAbout`. For the update
+  screen (branch `m4/updates-ui`): `<OrbitProgress progress={0.64} size={320} label="Updating Core" />`.
+- Where they are: the Quick Access tab icon is the plain reactor in one colour with a crimson heart
+  (`src/PlayhubIcon.tsx`); the Steam menu's logo is Core's emblem (`CORE_RING_MARK_SVG` in `coreUiStyles.ts`, also the
+  Downloads empty state); the Core lockup heads the Control Center (`ControlCenter.tsx`, Quick Access only); About is
+  Quick Access > Core > Look > **About Core** (a modal: the hero mark, CORE by Eternal, the Mark in crimson with its
+  Update number from the agent's version, the Playhub and Andrea Sgarro credit, the six family marks with Core
+  highlighted).
+- Colours: crimson is Core crimson `#E0314A` (was `#D7263D`) and the old steel `#C9D1D9` is platinum `#D6DCE4`
+  everywhere in the plugin (palette, stylesheet, Home, the game view, the store theme, the top bar runtime in
+  `main.py`); `CORE.platinum` and `CORE.night` (`#0B0710`) are new. White text on `#E0314A` is 4.46:1 (was 5.0:1 on
+  `#D7263D`): fine for bold labels, short of 4.5:1 for small text (`tests/corePalette.test.mjs` now asks 4.4).
+- Not yet placed: the emblem leading the top bar beside the screen name (Steam's header has no screen-name element
+  Core owns; it belongs with the top bar work), and the WinUI desktop app's splash (`Source/Playhub` `SplashLogo`).
+
+### Boot sequence (Mark IV)
+
+The approved 8.7 s: glint 0.9, Eternal assembles 1.4, the family 1.6, the dive 0.8, Core 3.0, Home 1.0
+(`src/coreBootTimeline.ts`, pure; preview `brand/boot/Core-boot-preview.mp4`, `brand/source/anim.py`). It is split
+where it naturally hands over, at full crimson:
+
+1. **Power-on, the agent** (`BootSequenceVisual.cs`, WPF, before Big Picture exists): the glint, Eternal's mark rising out
+   of it with a streak once round the orbit, the five worlds riding the orbit (behind and in front of the lock) until
+   Core's settles front and centre. There it waits, Core's world breathing, until Big Picture is ready
+   (`SplashScreenService.ProceedBootSequence`, called by `SteamThemeStartupCover` on Ready); then it dives into Core's
+   world until crimson fills the screen. Every key frame is sampled at 30 fps from `BootPreludeTimeline.cs` (the same
+   numbers as the plugin; `MarkIII.Tests/BootTests.cs`), geometry from `BootPreludeArt.cs` (vector, sharp at 4K).
+2. **The hand-off cue:** `%APPDATA%\GamingMode\core-boot-cue.json` (`BootHandoffWriter`): `{kind: boot|wake, id, at,
+   state: prelude|handedOff|skipped, reducedMotion}`. The agent writes `prelude` when the prelude starts, `handedOff`
+   just before the splash fades, `skipped` on a skip or when the curtain stepped aside without Big Picture.
+3. **Big Picture, the plugin** (`src/coreBoot.ts`, `src/coreBootPlayer.ts`): on load it reads the cue
+   (`core_boot_cue`, `quick_settings/core_boot_cue.py`, read-only, fresh for 3 min), puts up the same crimson as one
+   SVG overlay over Big Picture's main window, holds it until the cue says `handedOff` (at most 25 s, then it fades
+   away), and plays Core's beat and Home (variant `handoff`, 4.0 s): out of the crimson onto Core's mark with the
+   reactor dark, the six blades lighting clockwise, the core igniting white-hot, crimson light flooding down the stem,
+   one breath, then the mark gives way to the starfield and Home. A cue is played once (ids kept on Steam's window).
+4. **Wake from sleep:** the agent no longer draws the wake sequence; after the TV gate it writes a `wake` cue and the
+   plugin plays the Core beat alone, out of black (1.5 s). Ending the screensaver with a button plays the same beat.
+5. **Skip:** any button or key. In the agent: black, `skipped`, the splash closes as before; the plugin then plays
+   nothing (or leaves at once if it was holding crimson). In the plugin: a 0.25 s fade to Home.
+6. **Reduced motion** (Windows animation effects off): no movement, no zoom: Eternal's mark fades in and gives way to
+   crimson (agent, 1.6 s), Core's lit mark fades in and out (plugin).
+7. **Preview:** Quick Access > Core > Look > **Play the boot sequence** plays all 8.7 s over Big Picture.
+
+The boot sound (`eternal-core-boot.wav`) still plays at the start of the prelude; it was cut to the Mark III timeline,
+so a sound cut to the new one is a separate brand task. The wake beat has no sound.
+
+### Screensaver (Mark IV)
+
+`screensaver/` (copied into Steam's `uioverrides` by `install_circles_screensaver`): `index.html`, `logic.js` (pure,
+`globalThis.CoreSaverLogic`), `marks.js` (generated), `main.js` (drawing), `core-display.woff`.
+
+- **Bounce** (default; the DVD theme is never abandoned): Core's reactor emblem bounces round the starfield; each wall
+  hit gives its world and glow the next family colour (crimson, purple, tangerine, green, cyan); a corner (both walls,
+  or one wall within 6 px of the other) glints, rushes the stars and adds to a quiet count top right (kept in the
+  saver page's localStorage). A faint dotted trail of the last four seconds.
+- **Orbit:** Eternal's lock with the five worlds circling slowly on a wider orbit (one turn in 48 s), behind and in
+  front of the lock.
+- Both: the clock (Steam's own clock text), date and weather in Core's display face, platinum, low and quiet; cards
+  that fade in and out bottom right (first after 12 s, 9 s each, 26 s apart): Awesome Mix's track, Jarvis's notices,
+  the most recent game of the last 30 days (Steam's own hero or portrait art); burn-in care: the clock, count and
+  cards drift, the mark in Orbit drifts, the screen dims to 40 % after 10 minutes and goes black (nothing drawn) after
+  30.
+- Style: Quick Access > Core > Look > **Screensaver style** (Bounce, Orbit; `core.ui.saver-mode` in Steam's
+  localStorage; `src/coreSaverCards.ts`), text in 12 languages (`src/coreLookLocale.ts`). The plugin pushes `mode`,
+  `labels`, `cards` and `weatherText` with the clock every 1.5 s while the saver runs.
+- Card sources are contracts on Steam's shared window, each optional: `__eternalAwesomeMixNowPlaying = {title,
+  artist?, art?, playing?}` (**Awesome Mix does not publish it yet**: until it does, no music card) and
+  `__eternalJarvisNotices = [{title, body?}]` (no publisher yet either). Only `https:` images reach the page.
+
+Tests: `tests/coreForm.test.mjs` (marks, generator check, components, the boot timeline, continuity across every beat
+and variant, the player in jsdom, skip, the hand-off hold and timeout, cues, bounce physics, colour cycling, corners,
+burn-in, drift, cards, the mode setting, 12 languages), `tests/circlesScreensaver.test.mjs` (the saver page in a vm:
+drawing, walls, colours, Orbit, text, burn-in, cards), `tests/test_core_boot_cue.py`, `MarkIII.Tests` (the prelude's
+timeline, the cue's JSON and writer).
+
+### TV checklist (3.4.3)
+
+1. Cold boot: glint, Eternal, the worlds, Core's world front and centre (breathing while Steam loads), the dive to
+   crimson, then Core's beat over Big Picture with no black or flash between them, and Home. `agent.log`: *Boot sequence
+   finished*; console: `[Core] Boot sequence: boot cue (handedOff), playing handoff` then `finished`.
+2. Press A during the prelude: black, then Big Picture with no crimson. Press A during Core's beat: Home at once.
+3. Sleep and wake in Gaming Mode: the Core beat alone (about 1.5 s) over Home; none with a game open.
+4. Windows animation effects off: fades only, both halves.
+5. Quick Access > Core > Look: Screensaver style, Play the boot sequence (all 8.7 s, sharp at 4K), About Core (Mark IV,
+   Update 3, the credit, six marks with Core highlighted). The Core tab icon on the rail, the Steam menu's emblem, the
+   lockup atop the Control Center.
+6. Screensaver: Bounce changes colour on each wall, a corner glints and counts; Orbit; the clock, date and weather; a
+   recent game's card appears after about 12 s (does the saver page load `steamloopback.host` art?); dims after 10
+   minutes; a button wakes into the Core beat.
+7. The app, setup and agent icons and the taskbar show Core's family mark (the plain reactor at 16 to 32 px).
+
 ## 3.3.4: what the second TV pass found, and what changed
 
 The TV showed most phase 1 rules not taking effect. Two causes:
@@ -1153,6 +1263,8 @@ methods with a new and an old agent) and
 
 ## Screensaver
 
+Mark IV form (3.4.3): two styles, Bounce and Orbit, see "Screensaver (Mark IV)" above.
+
 Core registers **Core Starfield** in Steam's screensaver list (`src/circlesScreensaver.ts`). From 3.3.3 it is also the
 default, once: right after registration, if Steam's screensaver is its game-hero slideshow or nothing has been chosen,
 and Core has not done this before (`core.ui.starfield-default` in Steam's localStorage), Core selects Core Starfield
@@ -1192,7 +1304,7 @@ theme. Enhanced Library and Enhanced Collection are no longer needed: Core UI dr
   Starfield canvases and the orb, rebuilds while class maps are still loading (up to 20 tries), and tears everything
   down on *off*.
 - `src/coreStarfield.ts`: the Core Starfield's flight (the screensaver's seeded field, colours, projection and speed;
-  `screensaver/main.js` keeps the bouncing mark and clock). One shared field and one animation loop for every surface,
+  `screensaver/main.js` keeps the bouncing emblem or Orbit, the clock and the cards; `screensaver/logic.js` their rules). One shared field and one animation loop for every surface,
   160 stars, at most 30 frames a second, drawn only while a surface is on screen and large enough; held still (one
   frame) while a game runs and under reduced motion. A closed menu costs one cheap check a second.
 - `src/coreUiDom.ts` (clear layers, black chrome, the logo band, undoable inline edits), `src/coreFullHeight.ts`,
