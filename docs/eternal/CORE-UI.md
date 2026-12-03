@@ -2394,6 +2394,38 @@ note says which (`[Core] Steam's game menu for <appid>: shown (...); at 300 ms: 
 elsewhere>|no menu on screen[; Core's own menu shown instead]; at 1.2 s: ...|closed`). A TV snapshot after Options on a
 Steam game names the cause.
 
+#### The cause (TV, 3 December, Core 3.4.0)
+
+The 3.4.0 snapshots (`core-ui-snapshot-20261203-130928` and `-131013`) named it: for 2161700 "shown (details loaded,
+menu found)", 16 ms later "failed to render and was closed (Cannot read properties of undefined (reading
+'display_status'))", then "at 300 ms: 13 row(s) in Menu (13), focus elsewhere". Two faults:
+
+1. **Steam's menu needs a `client` prop.** In Steam's own client code (SteamDatabase/SteamTracking,
+   `ClientExtracted/steamui/ui.js`, December 2026) the Library's game menu class (the one with `GetTargetApps` and
+   `BuildManageSubmenu`) passes `this.props.client` to the app-actions helper, which reads
+   `overview.GetPerClientData(client).display_status` for every game app type. `GetPerClientData` treats any client
+   that is not `"selected"`, `"local"`, `"mostavailable"` or `"0"` as a remote client id, so with no `client` (what Core
+   passed since 3.3.11) it looks up the remote client `undefined`, finds none and throws. A shortcut (a ROM) takes a
+   branch that never reads `display_status`, which is why ROMs opened and Steam games never did. Every caller in Steam
+   passes it: the Library capsule and the grid `client: "mostavailable"` (with `bInGamepadUI`, `strCollectionId`,
+   `launchSource`, `ownerWindow`), the game page `client: "selected"`, `launchSource: 100`. Core now passes `client` (the
+   first of `mostavailable`, `selected`, `local` the overview resolves a record for, so an older Steam build without
+   `mostavailable` gets `selected`), `bInGamepadUI: true` (without it the menu adds desktop-only rows such as Back up game
+   files), `launchSource: 100` and the tile's window as `ownerWindow` (`gameMenuElement`, `gameMenuClient`). A game for
+   which no key resolves a record is not handed to Steam's menu (`no-client-record`).
+2. **The on-screen check counted rows that were always there.** Steam's main menu window (a document titled "Menu")
+   keeps its 13 rows at all times, so the check took them for the game's menu and Core's own menu never came. Now Core
+   takes each document's rows before it opens the menu (`menuRowsBefore`) and `menusOnScreen` counts only rows that are
+   new and add to that document's count. Core's own menu (Play, Open game page) also comes at once, not at 300 ms, when
+   Steam's menu is not opened at all or fails to render (the boundary hides it and queues Core's menu); the note then
+   says "Core's own menu shown instead (Steam's failed to render)".
+
+A render failure's note now carries the stack: `failed to render and was closed (<message>; at <functions from the
+error's stack>; in <components from React's component stack>)` (`describeRenderError`), so a further change in Steam's
+menu names the function and component. Tests: `tests/coreGameMenu340.test.mjs` (a fake menu written after Steam's code
+throws on a Steam game without `client` and renders with Core's props; a "Menu" document with 13 standing rows no longer
+hides the fallback; a ROM's 9 new rows still count).
+
 ### The context menu (P8)
 
 - The panel is gunmetal in the sheet (`context-panel`); the photos' blue is the phone's night mode (3.3.12 note). The

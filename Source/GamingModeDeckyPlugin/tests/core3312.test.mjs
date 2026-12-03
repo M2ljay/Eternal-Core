@@ -306,7 +306,7 @@ test("7. Steam's menu renders inside a boundary: a throw closes the menu, never 
   assert.equal(errors.length, 1);
   const code = source("coreGameMenu.ts");
   assert.match(code, /hideOpen = typeof instance\?\.Hide === "function" \? \(\) => instance\.Hide\(\) : undefined;/, "the open menu is hidden after a throw");
-  assert.match(code, /const element = gameMenuElement\(menu, overview, Boundary\);/);
+  assert.match(code, /const element = gameMenuElement\(menu, overview, Boundary, ownerWindow\);/);
   // Every Core tile (Favorites and the Consoles tab's recently played included) goes through the same guarded opener.
   assert.match(source("coreHome.tsx"), /className="core-favorite"[^>]*\{\.\.\.gameMenuProps\(app\.appid\)\}/);
   assert.match(source("coreHomeScreen.tsx"), /function GameTile[\s\S]*?\{\.\.\.gameMenuProps\(appid\)\}/);
