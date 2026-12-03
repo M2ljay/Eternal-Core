@@ -201,6 +201,7 @@ jobs:
             catalog
             docs/eternal/brand/marks
             docs/eternal/brand/boot/layers
+            docs/eternal/releases
 
       - name: Place the Eternal-Gauntlet builds
         uses: actions/download-artifact@v4
