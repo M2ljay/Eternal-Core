@@ -15,9 +15,11 @@ public partial class MainWindow : Window
     private readonly SetupSession _session = new();
     private readonly bool _automaticUpdate;
     private readonly bool _rollback;
+    private readonly bool _moveInstall;
 
-    public MainWindow(SetupMode mode, bool automaticUpdate = false, bool rollback = false)
+    public MainWindow(SetupMode mode, bool automaticUpdate = false, bool rollback = false, bool moveInstall = false)
     {
+        _moveInstall = moveInstall && mode == SetupMode.Install;
         _mode = mode;
         _automaticUpdate = automaticUpdate && mode == SetupMode.Install;
         _rollback = rollback && mode == SetupMode.Install;
@@ -200,7 +202,8 @@ public partial class MainWindow : Window
                     ChkStartMenu.IsChecked == true,
                     Loc.Lang,
                     PreserveExistingShortcuts: _automaticUpdate,
-                    Rollback: _rollback);
+                    Rollback: _rollback,
+                    MoveInstall: _moveInstall);
                 controller = await Installer.InstallAsync(options, progress);
             }
             else

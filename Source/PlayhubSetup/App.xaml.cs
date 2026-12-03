@@ -23,6 +23,8 @@ public partial class App : Application
         // Mark IV safety net (docs/eternal/SAFETY-NET.md): only Core Repair's "Go back" passes --rollback, which is what
         // lets this setup install over a newer Core.
         var rollback = CoreRollback.HasFlag(e.Args, CoreRollback.RollbackFlag);
+        // Mark IV door (docs/eternal/IDENTITY.md): asks for the folder move while it is off by default.
+        var moveInstall = CoreRollback.HasFlag(e.Args, CoreInstallMove.MoveFlag);
 
         // Disinstallazione silenziosa (QuietUninstallString da "App installate").
         if (uninstall && silent)
@@ -31,7 +33,7 @@ public partial class App : Application
             return;
         }
 
-        var window = new MainWindow(uninstall ? SetupMode.Uninstall : SetupMode.Install, update, rollback);
+        var window = new MainWindow(uninstall ? SetupMode.Uninstall : SetupMode.Install, update, rollback, moveInstall);
         MainWindow = window;
         window.Show();
     }

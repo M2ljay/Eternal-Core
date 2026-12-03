@@ -18,6 +18,7 @@ try
 {
 	Rollback(Path.Combine(work, "rollback"));
 	DataBackup(Path.Combine(work, "data"));
+	InstallMove(Path.Combine(work, "move"));
 	Wiring();
 }
 finally { Directory.Delete(work, recursive: true); }
@@ -174,6 +175,85 @@ void DataBackup(string work)
 	Check(CoreDataBackup.List(backups).Count == 2, "data: an interrupted copy is not a backup");
 }
 
+// Mark IV door: the folder move's decision (pure, Windows paths), its all-or-nothing execution (temporary folders, with a
+// symbolic link standing in for the junction) and its record.
+void InstallMove(string work)
+{
+	const string local = @"C:\Users\v\AppData\Local";
+	const string legacy = @"C:\Users\v\AppData\Local\Programs\Playhub", core = @"C:\Users\v\AppData\Local\Programs\Eternal\Core";
+	CoreInstallMoveFacts Facts(string? root = legacy) => new(Enabled: true, Rollback: false, LocalAppData: local, InstalledRoot: root,
+		InstalledIsLink: false, TargetHasEntries: false, InstalledVersion: "3.4.0", KeptVersion: "3.4.0");
+	bool Only(CoreInstallMovePlan plan, CoreInstallMoveBlocker blocker) => !plan.Move && plan.Blockers.SequenceEqual(new[] { blocker });
+
+	CoreInstallMovePlan ready = CoreInstallMove.Plan(Facts());
+	Check(ready.Move && ready.From == legacy && CoreInstallLocation.Normalize(ready.To) == core, "move: Programs\\Playhub moves to Programs\\Eternal\\Core when everything holds");
+	Check(CoreInstallMove.Plan(Facts(@"c:\users\V\appdata\local\programs\PLAYHUB\")).Move, "move: the old folder is recognised as Windows would (case, trailing separator)");
+	Check(CoreInstallMove.Plan(Facts(null)) is { From: null, Move: false } plain && plain.Blockers.Count == 0, "move: a fresh install has nothing to move");
+	Check(CoreInstallMove.Plan(Facts(core)) is { From: null, Move: false }, "move: an install already in Core's folder has nothing to move");
+	Check(Only(CoreInstallMove.Plan(Facts(@"D:\Games\Playhub")), CoreInstallMoveBlocker.CustomFolder) is false
+		&& CoreInstallMove.Plan(Facts(@"D:\Games\Playhub")).Blockers.Contains(CoreInstallMoveBlocker.CustomFolder)
+		&& CoreInstallMove.Plan(Facts(@"D:\Games\Playhub")).Blockers.Contains(CoreInstallMoveBlocker.OtherVolume), "move: a folder the user chose stays where it is");
+	Check(Only(CoreInstallMove.Plan(Facts(@"C:\Users\v\AppData\Local\Programs\Playhub2")), CoreInstallMoveBlocker.CustomFolder), "move: a sibling that only starts like the old folder is not it");
+	Check(Only(CoreInstallMove.Plan(Facts() with { Enabled = false }), CoreInstallMoveBlocker.Off), "move: off unless switched on or asked for with --move-install");
+	Check(Only(CoreInstallMove.Plan(Facts() with { Rollback = true }), CoreInstallMoveBlocker.Rollback), "move: never during Core Repair's rollback");
+	Check(Only(CoreInstallMove.Plan(Facts() with { InstalledIsLink = true }), CoreInstallMoveBlocker.AlreadyMoved), "move: an old folder that is already a link is not moved again");
+	Check(Only(CoreInstallMove.Plan(Facts() with { TargetHasEntries = true }), CoreInstallMoveBlocker.TargetInUse), "move: never into a Core folder that already holds files");
+	Check(Only(CoreInstallMove.Plan(Facts() with { KeptVersion = null }), CoreInstallMoveBlocker.NoRollbackCopy)
+		&& Only(CoreInstallMove.Plan(Facts() with { KeptVersion = "3.3.20" }), CoreInstallMoveBlocker.NoRollbackCopy)
+		&& Only(CoreInstallMove.Plan(Facts() with { InstalledVersion = null }), CoreInstallMoveBlocker.NoRollbackCopy),
+		"move: only when the rollback store holds exactly the installed version (a failed move can be undone with Core Repair)");
+	Check(CoreInstallMove.MoveFlag == "--move-install" && CoreRollback.HasFlag(new[] { "--update", "/move-install" }, CoreInstallMove.MoveFlag), "move: --move-install or /move-install");
+
+	// ---------- execution ----------
+	static bool Symlink(string link, string target) { Directory.CreateSymbolicLink(link, target); return CoreInstallMove.IsForwardingLink(link, target); }
+	string Install(string name)
+	{
+		string root = Path.Combine(work, name, "Programs", "Playhub");
+		Directory.CreateDirectory(Path.Combine(root, "Assets"));
+		File.WriteAllText(Path.Combine(root, "Playhub.exe"), "app");
+		File.WriteAllText(Path.Combine(root, "Playhub.GameSession.exe"), "session");
+		File.WriteAllText(Path.Combine(root, "Assets", "a.txt"), "asset");
+		return root;
+	}
+	string To(string name) => Path.Combine(work, name, "Programs", "Eternal", "Core");
+
+	string from = Install("ok"), to = To("ok");
+	Check(CoreInstallMove.Execute(from, to, Symlink) == CoreInstallMoveOutcome.Moved && File.ReadAllText(Path.Combine(to, "Assets", "a.txt")) == "asset"
+		&& CoreInstallMove.IsLink(from) && CoreInstallMove.IsForwardingLink(from, to), "move: the folder is in Core's place and the old path is a link to it");
+	Check(File.ReadAllText(Path.Combine(from, "Playhub.GameSession.exe")) == "session", "move: an exact path into the old folder (a Steam shortcut) still reaches the file");
+	Check(!CoreInstallMove.IsForwardingLink(to, from) && !CoreInstallMove.IsForwardingLink(from, Path.Combine(work, "ok")), "move: a link counts only for the folder it points at");
+	Directory.Delete(from);
+	Check(!Directory.Exists(from) && File.Exists(Path.Combine(to, "Playhub.exe")), "move: removing the link (as the uninstaller does) leaves the install untouched");
+
+	from = Install("busy"); to = To("busy");
+	Directory.CreateDirectory(to);
+	File.WriteAllText(Path.Combine(to, "other.txt"), "someone else's");
+	Check(CoreInstallMove.Execute(from, to, Symlink) == CoreInstallMoveOutcome.NotMoved && File.Exists(Path.Combine(from, "Playhub.exe")) && !CoreInstallMove.IsLink(from),
+		"move: a target with files: nothing moves");
+
+	from = Install("empty"); to = To("empty");
+	Directory.CreateDirectory(to);
+	Check(CoreInstallMove.Execute(from, to, Symlink) == CoreInstallMoveOutcome.Moved, "move: an empty Core folder (an interrupted earlier attempt) is fine");
+
+	from = Install("nolink"); to = To("nolink");
+	Check(CoreInstallMove.Execute(from, to, (_, _) => false) == CoreInstallMoveOutcome.NotMoved && File.Exists(Path.Combine(from, "Assets", "a.txt")) && !CoreInstallMove.IsLink(from)
+		&& !File.Exists(Path.Combine(to, "Playhub.exe")), "move: no junction, no move: the rename is undone");
+	Check(CoreInstallMove.Execute(from, to, (_, _) => throw new IOException("mklink failed")) == CoreInstallMoveOutcome.NotMoved && File.Exists(Path.Combine(from, "Playhub.exe")),
+		"move: a junction that throws is undone the same way");
+	Check(CoreInstallMove.Execute(Path.Combine(work, "missing"), To("missing"), Symlink) == CoreInstallMoveOutcome.NotMoved, "move: a rename that fails changes nothing");
+
+	// ---------- the record ----------
+	string records = Path.Combine(work, "record");
+	Check(CoreInstallMove.ReadRecord(records) is null, "move record: none before a move");
+	var record = new CoreInstallMoveRecord(legacy, core, "3.4.1", new DateTimeOffset(2026, 12, 3, 5, 0, 0, TimeSpan.Zero), CoreInstallMoveOutcome.Moved,
+		new List<CoreInstallMoveChange> { new("run", "Core", "\"" + legacy + "\\Playhub.exe\" --tray", "\"" + core + "\\Playhub.exe\" --tray") });
+	CoreInstallMove.WriteRecord(records, record);
+	var read = CoreInstallMove.ReadRecord(records);
+	Check(read is not null && read.From == legacy && read.To == core && read.Outcome == CoreInstallMoveOutcome.Moved && read.Changes.Single().Before!.Contains(legacy, StringComparison.Ordinal)
+		&& File.ReadAllText(Path.Combine(records, CoreInstallMove.RecordName)).Contains("\"Moved\"", StringComparison.Ordinal), "move record: every change keeps its old value (readable JSON)");
+	Check(CoreInstallMove.RecordFolder(@"C:\L".Replace('\\', Path.DirectorySeparatorChar)).EndsWith(Path.Combine("Playhub", "install-move"), StringComparison.Ordinal), "move record: %LOCALAPPDATA%\\Playhub\\install-move");
+}
+
 // The setup and the agent build only on Windows (CI); their use of the store is checked by its shape here.
 void Wiring()
 {
@@ -189,6 +269,21 @@ void Wiring()
 	Check(verify > 0 && start > verify && host.Contains("CoreRollback.RollbackArguments", StringComparison.Ordinal), "wiring: Core Repair checks the SHA-256 right before it runs the kept setup with --update --rollback");
 	string csproj = File.ReadAllText(Path.Combine(source, "PlayhubSetup", "PlayhubSetup.csproj")) + File.ReadAllText(Path.Combine(source, "GamingModeAgent", "GamingMode.csproj"));
 	Check(System.Text.RegularExpressions.Regex.Matches(csproj, "Shared/CoreRollback.cs").Count == 2, "wiring: the setup and the agent compile the same store");
+
+	// Mark IV door: the folder move and the hidden pre-Mark IV uninstall key.
+	int moveAt = installer.IndexOf("MoveLegacyInstall(options, installed)", StringComparison.Ordinal), agent = installer.IndexOf("StopRunningGamingModeForPayload(options.InstallDir);", StringComparison.Ordinal);
+	Check(moveAt > keep && moveAt > stop && moveAt > agent && moveAt < extract, "wiring: the folder moves after Core is stopped and the rollback copy is kept, before the payload is written");
+	Check(installer.Contains("CoreInstallMove.Execute(plan.From, plan.To, Playhub.Shared.CoreInstallMove.CreateJunction", StringComparison.Ordinal)
+		&& installer.Contains("RetargetLegacyLaunchers(move)", StringComparison.Ordinal) && installer.Contains("WriteMoveRecord(move)", StringComparison.Ordinal),
+		"wiring: the move leaves a junction, rewrites launchers and writes its record");
+	Check(installer.Contains("WriteUninstallRegistry(LegacyUninstallKey, options.InstallDir, exePath, hidden: true)", StringComparison.Ordinal)
+		&& installer.Contains("key.SetValue(\"SystemComponent\", 1, RegistryValueKind.DWord)", StringComparison.Ordinal)
+		&& installer.Contains("key.DeleteValue(\"SystemComponent\"", StringComparison.Ordinal), "wiring: the Playhub key stays as a hidden copy with the real install folder; Core's key is always visible");
+	int uninstall = installer.IndexOf("public static async Task UninstallAsync", StringComparison.Ordinal);
+	Check(uninstall > 0 && installer.IndexOf("RemoveForwardingLink(installDir)", uninstall, StringComparison.Ordinal) > 0
+		&& installer.IndexOf("DeleteSubKeyTree(LegacyUninstallKey", uninstall, StringComparison.Ordinal) > 0, "wiring: uninstall removes the forwarding junction and both keys");
+	Check(app.Contains("CoreRollback.HasFlag(e.Args, CoreInstallMove.MoveFlag)", StringComparison.Ordinal) && csproj.Contains("Shared/CoreInstallMove.cs", StringComparison.Ordinal),
+		"wiring: the setup reads --move-install and compiles the move");
 }
 
 static string SourceRoot()
