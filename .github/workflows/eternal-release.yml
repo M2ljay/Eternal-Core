@@ -17,6 +17,10 @@ on:
         description: "Also create or refresh the DRAFT release v<version> (publish it on GitHub to ship it to Core's updater)"
         type: boolean
         default: false
+      publish_release:
+        description: "Create the release v<version> and publish it once every check has passed (Core's updater then offers it on the TV)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -358,7 +362,7 @@ jobs:
       # their tag only when published, so a branch push can prepare a release without pushing a tag.
       # A release that is already published is never touched.
       - name: Create or refresh draft release
-        if: github.ref_type == 'tag' || startsWith(github.ref_name, 'mark-') || (github.event_name == 'workflow_dispatch' && inputs.draft_release)
+        if: github.ref_type == 'tag' || startsWith(github.ref_name, 'mark-') || (github.event_name == 'workflow_dispatch' && (inputs.draft_release || inputs.publish_release))
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
@@ -376,3 +380,14 @@ jobs:
           } else {
             Write-Host "$tag is already published; leaving it alone."
           }
+      # Standing approval from the owner (2026-12-03): a manual run with publish_release ticked publishes its own
+      # release once every step above has passed, so Core's updater offers it on the TV with no manual step.
+      - name: Publish the release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = 'v${{ steps.release.outputs.version }}'
+          $isDraft = gh release view $tag --json isDraft --jq .isDraft
+          if ($isDraft -eq 'true') { gh release edit $tag --draft=false --latest } else { Write-Host "$tag is already published; leaving it alone." }
