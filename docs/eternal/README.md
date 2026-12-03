@@ -19,6 +19,8 @@ the list of what deliberately still says Playhub, and the image inventory: [REBR
   from 3.x (webpack Steam) to 4.x (ES-module Steam), and what changes on the day Decky 4.0 ships.
 - **Steam updates:** [STEAM-UPDATES.md](STEAM-UPDATES.md) covers when Core lets Steam update (a 10-day soak per version,
   a compatibility gate) and the backup, smoke test and rollback around every update.
+- **Safety net (Mark IV):** [SAFETY-NET.md](SAFETY-NET.md) covers the previous Core kept on every update, Core
+  Repair's one-step *Go back to the previous Core*, and the data backup before a migration.
 
 ## Releases: the Mark scheme
 
