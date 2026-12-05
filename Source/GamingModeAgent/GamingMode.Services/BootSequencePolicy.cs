@@ -14,11 +14,11 @@ internal enum BootSequenceTrigger { PowerOn, Wake }
 
 internal static class BootSequencePolicy
 {
-	// Mark IV form: the agent draws the prelude only (BootPreludeTimeline: glint, Eternal, the family, the dive, 4.7 s);
-	// Core's beat and Home follow over Big Picture, drawn by Core's plugin.
-	internal static readonly TimeSpan Length = TimeSpan.FromSeconds(4.7);
-	// After Big Picture is ready the dive still gets this long, even past HardLimit.
-	internal static readonly TimeSpan DiveAllowance = TimeSpan.FromMilliseconds(1500);
+	// Mark IV form (3.4.6): the agent draws the prelude only (BootPreludeTimeline: the stars and the spark, 0.42 s, then
+	// it holds that frame); the rest of the 6.6 s sequence and Home follow over Big Picture, drawn by Core's plugin.
+	internal static readonly TimeSpan Length = TimeSpan.FromSeconds(BootPreludeTimeline.HandoffAt);
+	// After Big Picture is ready the prelude still gets this long to reach its held frame, even past HardLimit.
+	internal static readonly TimeSpan DiveAllowance = TimeSpan.FromMilliseconds(600);
 	// Waiting for the TV to show a picture before starting never takes longer than this.
 	internal static readonly TimeSpan MaxStartDelay = TimeSpan.FromSeconds(6);
 	// The splash never waits for the sequence longer than this after it was shown.

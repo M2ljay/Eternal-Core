@@ -75,7 +75,7 @@ public sealed class SplashScreenService : IDisposable
 		});
 	}
 
-	// Mark IV: Big Picture is ready; the boot prelude may dive into Core's world (BootSequencePlayer.Proceed).
+	// Mark IV: Big Picture is ready; the boot prelude may hand over to Core's plugin (BootSequencePlayer.Proceed).
 	internal void ProceedBootSequence()
 	{
 		Surface? surface; lock (_sync) surface = _surface;
@@ -93,7 +93,7 @@ public sealed class SplashScreenService : IDisposable
 			await Task.Delay(50).ConfigureAwait(false);
 		if (surface.Player is not { } player) return;
 		long remaining = (long)BootSequencePolicy.HardLimit.TotalMilliseconds - (Environment.TickCount64 - surface.Started);
-		// Mark IV: once Big Picture is ready the prelude still dives into crimson (0.8 s), however long Steam took.
+		// Mark IV: once Big Picture is ready the prelude still reaches its held frame, however long Steam took.
 		if (player.Proceeded) remaining = Math.Max(remaining, (long)BootSequencePolicy.DiveAllowance.TotalMilliseconds);
 		if (remaining <= 0) return;
 		try { await player.Completion.WaitAsync(TimeSpan.FromMilliseconds(remaining), surface.Cancellation.Token).ConfigureAwait(false); }

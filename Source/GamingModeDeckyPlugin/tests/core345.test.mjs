@@ -304,7 +304,8 @@ test("14, 15. the bouncing emblem has no glow and the screen no corner counter; 
   const main = saverFile("main.js"), html = saverFile("index.html");
   const bounce = main.slice(main.indexOf("function drawBounce"), main.indexOf("function drawOrbit"));
   assert.doesNotMatch(bounce, /glow\(/, "no glow round the emblem");
-  assert.match(bounce, /emblemTemplate\.replace\('\{WORLD\}', colour\)/, "the emblem still takes the wall's colour");
+  assert.match(main, /split\('\{WORLD\}'\)\.join\(L\.FAMILY\[i\]\)/, "the emblem still takes the wall's colour");
+  assert.match(bounce, /emblemSvg\(bounce\.colour\)/);
   assert.doesNotMatch(main + html, /core\.saver\.corners|id="corners"|\$\('corners'\)/, "no counter, nothing persisted for it");
   const L = saverLogic();
   assert.equal(L.mode("anything"), "bounce");
@@ -320,14 +321,16 @@ test("16. the time forms from the stars in the middle once a minute, holds, and 
   assert.equal(L.clockAt(L.CLOCK.GATHER + L.CLOCK.HOLD + L.CLOCK.SCATTER / 2).stage, "scatter");
   const main = saverFile("main.js"), html = saverFile("index.html");
   assert.match(main, /else if \(minute !== lastMinute\) \{ lastMinute = minute; form\(now\); \}/, "every minute");
-  assert.match(main, /o\.fillText\(words, width \/ 2, height \* 0\.44\);/, "in the middle of the screen");
-  assert.match(main, /clock\.style\.opacity = String\(shown \? shown\.alpha \* 0\.8 : 0\);/, "the words under it fade with it");
-  assert.match(html, /#clock\{position:absolute;left:50%;top:62vh;opacity:0;/, "no static clock in a corner");
+  assert.match(main, /points\.push\(\[width \/ 2 \+ \(x - CLOCK_CANVAS\.w \/ 2\) \* k, height \* 0\.43 \+ \(y - CLOCK_CANVAS\.h \/ 2\) \* k\]\)/, "in the middle of the screen (3.4.6: Gemini's place)");
+  assert.match(main, /const CLOCK_CANVAS = \{ w: 640, h: 240 \};/, "drawn on a small fixed canvas, never read back at 4K");
+  assert.doesNotMatch(main, /off\.width = Math\.ceil\(width\)/);
+  assert.match(main, /clock\.style\.opacity = \(clockAlpha \* 0\.86\)\.toFixed\(3\);/, "the words under it fade with it");
+  assert.match(html, /#clock\{position:absolute;left:50%;top:61vh;opacity:0;/, "no static clock in a corner");
 });
 
-test("17. the card (now playing, Jarvis, a recent game) takes the same beat half a minute later, somewhere new each minute", () => {
+test("17. the card takes the same beat half a minute later, somewhere new each minute (3.4.6: the Now Playing bar, songs only)", () => {
   const L = saverLogic();
-  const cards = [{ kind: "Now playing", title: "Mr. Blue Sky" }, { kind: "Recently played", title: "Hades II" }];
+  const cards = [{ kind: "Now playing", title: "Song One", music: true }, { kind: "Recently played", title: "Hades II" }, { kind: "Now playing", title: "Song Two", music: true }];
   const minute = 29_000_000 * 60_000;
   assert.equal(L.cardOnBeat(minute + 5_000, cards), null, "never with the clock");
   const shown = L.cardOnBeat(minute + 30_000 + L.CLOCK.GATHER * 1000 + 500, cards);
@@ -335,6 +338,8 @@ test("17. the card (now playing, Jarvis, a recent game) takes the same beat half
   assert.equal(L.cardOnBeat(minute + 30_000 + L.CLOCK_SPAN * 1000 + 100, cards), null, "and gone again");
   const next = L.cardOnBeat(minute + 60_000 + 30_000 + 4000, cards);
   assert.notEqual(next.card.title, shown.card.title, "cards in turn"); assert.notEqual(next.spot, shown.spot, "never the same place twice running");
+  assert.ok([shown, next].every(beat => beat.card.music === true), "only a playing song takes the bar");
+  assert.equal(L.cardOnBeat(minute + 30_000 + 4000, [{ kind: "Jarvis", title: "Door" }]), null);
   assert.equal(L.cardOnBeat(minute + 31_000, []), null);
 });
 

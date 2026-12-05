@@ -12,33 +12,31 @@ using System.Windows.Threading;
 
 namespace GamingMode.Services;
 
-// Eternal Core Mark IV form: the boot sequence's prelude, drawn natively in WPF (the agent has no WebView) from the
-// brand's own paths (BootPreludeArt.cs, generated from docs/eternal/brand/marks/family). It follows
-// BootPreludeTimeline.cs, the same numbers as the plugin's coreBootTimeline.ts: a pink glint on black, Eternal's mark
-// rising out of it while a streak runs once round the orbit, the five worlds riding the orbit until Core's settles
-// front and centre. There it waits, Core's world breathing, until Big Picture is ready (Proceed); then the camera dives
-// into Core's world until crimson fills the screen, and the splash hands over to Core's plugin, which plays Core's
-// beat and Home over Big Picture from that same crimson (BootHandoff, docs/eternal/CORE-UI.md "Boot sequence
-// (Mark IV)"). Every key frame is sampled from the timeline at 30 frames a second; geometry is vector, sharp at 4K.
+// Eternal Core Mark IV form (3.4.6): the boot sequence's prelude, drawn natively in WPF (the agent has no WebView). The
+// sequence is one continuous 6.6 s vector frame over Core's starfield (docs/eternal/CORE-UI.md, "Boot sequence"); the
+// agent draws its first moments before Big Picture exists: the drifting stars (BootPreludeArt.Stars, the plugin's own
+// seeded field) and the white four-point spark scaling in and turning (BootPreludeTimeline). There it holds, the stars
+// still drifting, until Big Picture is ready (Proceed); then it finishes, the splash steps aside, and Core's plugin,
+// which holds the very same frame over Big Picture (the same stars, placed by the cue's clock), plays the rest
+// (BootHandoff). Vector on the master's 1600 x 900 stage, filled to the screen like the plugin's ("slice").
 //
-// The player owns everything time-based: the storyboards, the sound, and the skip polling. Every part is optional: if
-// the sound or the input polling cannot start, the animation still plays; if the animation cannot be built, the caller
-// shows the plain splash. Completion always resolves: on the end, on a skip, on a failure, or on Stop.
+// The player owns everything time-based: the storyboard, the sound, the stars' clock and the skip polling. Every part is
+// optional: if the sound or the input polling cannot start, the animation still plays; if the animation cannot be built,
+// the caller shows the plain splash. Completion always resolves: on the hand-off, a skip, a failure, or on Stop.
 internal sealed class BootSequencePlayer
 {
-	private const double Fps = 30;
-	private static readonly Color CoreCrimson = Color.FromRgb(0xE0, 0x31, 0x4A);
+	private const double Fps = 60;
 
-	private readonly Storyboard _intro = new(), _dive = new(), _pulse = new() { RepeatBehavior = RepeatBehavior.Forever, AutoReverse = true };
-	private readonly Canvas _canvas = new() { Width = 1280, Height = 720, Background = Brushes.Black, ClipToBounds = true };
-	private readonly Rectangle _cover = new() { Width = 1280, Height = 720, Fill = Brushes.Black, Opacity = 0, IsHitTestVisible = false };
+	private readonly Storyboard _intro = new();
+	private readonly Canvas _canvas = new() { Width = BootPreludeTimeline.StageWidth, Height = BootPreludeTimeline.StageHeight, Background = Brushes.Black, ClipToBounds = true };
+	private readonly Rectangle _cover = new() { Width = BootPreludeTimeline.StageWidth, Height = BootPreludeTimeline.StageHeight, Fill = Brushes.Black, Opacity = 0, IsHitTestVisible = false };
+	private readonly BootStarsVisual _stars = new();
 	private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	private readonly bool _sound, _reduced;
-	private readonly double _introEnd, _diveLength;
 	private readonly FileLogger _logger;
 	private BootSequenceInput? _input;
 	private Dispatcher? _dispatcher;
-	private int _started, _finished, _proceed, _introDone, _diving;
+	private int _started, _finished, _proceed, _introDone;
 
 	internal FrameworkElement Visual { get; }
 	internal Task Completion => _completion.Task;
@@ -49,11 +47,9 @@ internal sealed class BootSequencePlayer
 		_sound = sound;
 		_logger = logger;
 		_reduced = !SystemParameters.ClientAreaAnimation;
-		_introEnd = _reduced ? 1.0 : BootPreludeTimeline.Glint + BootPreludeTimeline.Eternal + BootPreludeTimeline.Family;
-		_diveLength = _reduced ? BootPreludeTimeline.ReducedLength - 1.0 : BootPreludeTimeline.Dive;
+		_stars.Reduced = _reduced;
 		Build();
 		_intro.Completed += (_, _) => OnIntroDone();
-		_dive.Completed += (_, _) => Finish("finished");
 		Visual = new Grid { Background = Brushes.Black, Children = { new Viewbox { Stretch = Stretch.UniformToFill, Child = _canvas } } };
 	}
 
@@ -69,6 +65,7 @@ internal sealed class BootSequencePlayer
 	{
 		if (Interlocked.Exchange(ref _started, 1) != 0) return;
 		_dispatcher = dispatcher;
+		_stars.Begin();
 		_ = Task.Run(async () =>
 		{
 			try { await gate.WaitAsync(BootSequencePolicy.MaxStartDelay).ConfigureAwait(false); }
@@ -79,6 +76,8 @@ internal sealed class BootSequencePlayer
 				{
 					if (Volatile.Read(ref _finished) != 0) return;
 					BootHandoffWriter.Begin("boot", _reduced);
+					// The stars' clock is the cue's: the plugin places its stars from the same moment.
+					_stars.SkyStart = BootHandoffWriter.StartedAt;
 					_intro.Begin(_canvas, true);
 					if (_sound) BootSequenceSound.Play(_logger);
 					_input = BootSequenceInput.TryStart(() => dispatcher.BeginInvoke(new Action(Skip)), _logger);
@@ -88,27 +87,19 @@ internal sealed class BootSequencePlayer
 		});
 	}
 
-	// Big Picture is ready: dive into Core's world as soon as the family has settled. Any thread.
+	// Big Picture is ready: hand over as soon as the spark has reached its held frame. Any thread.
 	internal void Proceed()
 	{
 		if (Interlocked.Exchange(ref _proceed, 1) != 0) return;
 		var dispatcher = _dispatcher;
 		if (dispatcher is null) { Finish("not started"); return; }
-		dispatcher.BeginInvoke(new Action(() => { if (Volatile.Read(ref _introDone) != 0) BeginDive(); }));
+		dispatcher.BeginInvoke(new Action(() => { if (Volatile.Read(ref _introDone) != 0) Finish("finished"); }));
 	}
 
 	private void OnIntroDone()
 	{
 		Volatile.Write(ref _introDone, 1);
-		if (Proceeded) BeginDive();
-		else try { _pulse.Begin(_canvas, true); } catch { }
-	}
-
-	private void BeginDive()
-	{
-		if (Volatile.Read(ref _finished) != 0 || Interlocked.Exchange(ref _diving, 1) != 0) return;
-		try { _pulse.Stop(_canvas); } catch { }
-		_dive.Begin(_canvas, true);
+		if (Proceeded) Finish("finished");
 	}
 
 	// Any controller button or key: the whole sequence is skipped (here and in Core's plugin): black, then Big Picture.
@@ -126,30 +117,13 @@ internal sealed class BootSequencePlayer
 	{
 		if (Interlocked.Exchange(ref _finished, 1) != 0) return;
 		try { _input?.Dispose(); } catch { }
-		if (how != "finished") BootSequenceSound.Stop();
+		// The stars keep drifting while the splash fades on a hand-over; they stop with the window otherwise.
+		if (how != "finished") { BootSequenceSound.Stop(); try { _dispatcher?.BeginInvoke(new Action(_stars.End)); } catch { } }
 		_logger.Info($"Boot sequence {how}.");
 		_completion.TrySetResult();
 	}
 
 	// ---------- drawing ----------
-
-	// Mark units (viewBox 0 -2 200 200) to the 1280x720 canvas: the scene is 400 units tall (the lock fills about half
-	// the screen, as in the plugin's BOOT_VIEWBOX), centred on (100, 104).
-	private static Matrix Base()
-	{
-		var m = Matrix.Identity;
-		m.Translate(-100, -104);
-		m.Scale(1.8, 1.8);
-		m.Translate(640, 360);
-		return m;
-	}
-
-	private static Matrix About(double x, double y, double scale)
-	{
-		var m = Matrix.Identity;
-		m.ScaleAt(scale, scale, x, y);
-		return m;
-	}
 
 	private static Geometry Parse(string data)
 	{
@@ -158,58 +132,31 @@ internal sealed class BootSequencePlayer
 		return geometry;
 	}
 
-	private static Geometry Exclude(Geometry shape, params string[] holes)
-	{
-		Geometry cut = Parse(holes[0]);
-		for (int i = 1; i < holes.Length; i++) cut = new CombinedGeometry(GeometryCombineMode.Union, cut, Parse(holes[i]));
-		var result = new CombinedGeometry(GeometryCombineMode.Exclude, shape, cut);
-		result.Freeze();
-		return result;
-	}
-
-	private static SolidColorBrush Paint(string hex)
-	{
-		var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
-		brush.Freeze();
-		return brush;
-	}
-
-	private static Matrix Place(double x, double y, double scale)
-	{
-		var m = Matrix.Identity;
-		m.Scale(scale, scale);
-		m.Translate(x, y);
-		return m;
-	}
-
-	private void Opacity(Storyboard board, UIElement target, Func<double, double> value, double from, double to)
-		=> Frames(board, target, new PropertyPath(UIElement.OpacityProperty), from, to, t => value(t), (time, v) => new LinearDoubleKeyFrame(v, time));
-
-	private void Transform(Storyboard board, UIElement target, Func<double, Matrix> value, double from, double to)
-	{
-		if (target.RenderTransform is not MatrixTransform) target.RenderTransform = new MatrixTransform(value(from));
-		var animation = new MatrixAnimationUsingKeyFrames { FillBehavior = FillBehavior.HoldEnd };
-		foreach (double t in Samples(from, to))
-			animation.KeyFrames.Add(new DiscreteMatrixKeyFrame(value(t), KeyTime.FromTimeSpan(TimeSpan.FromSeconds(t - from))));
-		Storyboard.SetTarget(animation, target);
-		Storyboard.SetTargetProperty(animation, new PropertyPath("(UIElement.RenderTransform).(MatrixTransform.Matrix)"));
-		board.Children.Add(animation);
-	}
-
-	private void Frames(Storyboard board, UIElement target, PropertyPath path, double from, double to, Func<double, double> value, Func<KeyTime, double, DoubleKeyFrame> frame)
+	private void Frames(Storyboard board, UIElement target, PropertyPath path, Func<double, double> value)
 	{
 		var animation = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.HoldEnd };
-		foreach (double t in Samples(from, to))
-			animation.KeyFrames.Add(frame(KeyTime.FromTimeSpan(TimeSpan.FromSeconds(t - from)), value(t)));
+		foreach (double t in Samples(0, BootPreludeTimeline.HandoffAt))
+			animation.KeyFrames.Add(new LinearDoubleKeyFrame(value(t), KeyTime.FromTimeSpan(TimeSpan.FromSeconds(t))));
 		Storyboard.SetTarget(animation, target);
 		Storyboard.SetTargetProperty(animation, path);
 		board.Children.Add(animation);
 	}
 
+	private void Transform(Storyboard board, UIElement target, Func<double, Matrix> value)
+	{
+		target.RenderTransform = new MatrixTransform(value(0));
+		var animation = new MatrixAnimationUsingKeyFrames { FillBehavior = FillBehavior.HoldEnd };
+		foreach (double t in Samples(0, BootPreludeTimeline.HandoffAt))
+			animation.KeyFrames.Add(new DiscreteMatrixKeyFrame(value(t), KeyTime.FromTimeSpan(TimeSpan.FromSeconds(t))));
+		Storyboard.SetTarget(animation, target);
+		Storyboard.SetTargetProperty(animation, new PropertyPath("(UIElement.RenderTransform).(MatrixTransform.Matrix)"));
+		board.Children.Add(animation);
+	}
+
 	private BootPreludeTimeline.Frame At(double t) => BootPreludeTimeline.At(t, _reduced);
 
-	// Key-frame times from `from` to `to` at Fps, always ending exactly on `to`: the dive's last key frame is the
-	// prelude's last frame (solid crimson), never one a float step short of it.
+	// Key-frame times from `from` to `to` at Fps, always ending exactly on `to`: the last key frame is the held frame
+	// Core's plugin starts from, never one a float step short of it.
 	private static IEnumerable<double> Samples(double from, double to)
 	{
 		int count = Math.Max(1, (int)Math.Ceiling((to - from) * Fps - 1e-9));
@@ -217,151 +164,69 @@ internal sealed class BootSequencePlayer
 		yield return to;
 	}
 
-	// Both storyboards are built over the same elements: the intro from 0 to the family's end, the dive after it.
-	private void Both(Action<Storyboard, double, double> build)
-	{
-		build(_intro, 0, _introEnd);
-		build(_dive, _introEnd, _introEnd + _diveLength);
-	}
-
-	private static UIElement WorldVisual(string hex)
-	{
-		var colour = (Color)ColorConverter.ConvertFromString(hex);
-		var glow = new Ellipse { Width = 30, Height = 30, Fill = new RadialGradientBrush(Color.FromArgb(90, colour.R, colour.G, colour.B), Color.FromArgb(0, colour.R, colour.G, colour.B)) };
-		Canvas.SetLeft(glow, -15); Canvas.SetTop(glow, -15);
-		var body = new Ellipse { Width = 14, Height = 14, Fill = new SolidColorBrush(colour) };
-		Canvas.SetLeft(body, -7); Canvas.SetTop(body, -7);
-		var light = new Ellipse { Width = 5.3, Height = 5.3, Fill = new SolidColorBrush(Color.FromArgb(115, 255, 255, 255)) };
-		Canvas.SetLeft(light, -5.1); Canvas.SetTop(light, -5.1);
-		return new Canvas { Children = { glow, body, light }, Opacity = 0 };
-	}
-
 	private void Build()
 	{
-		var stars = CoreMarkDrawing.StarField();
-		stars.Opacity = 0;
-		_canvas.Children.Add(stars);
-		Both((board, from, to) => Opacity(board, stars, t => At(t).Stars, from, to));
+		_canvas.Children.Add(_stars);
 
-		// Matrix of the whole mark at time t: Eternal's own rise and scale, the camera's dive, the screen mapping.
-		var front = BootPreludeTimeline.OrbitPoint(Math.PI / 2);
-		Matrix Mark(double t)
+		// The spark: the master's four-point star in white with its soft glow (feGaussianBlur 5.5 under the shape).
+		var spark = new Canvas { Opacity = 0 };
+		var shape = Parse(BootPreludeArt.Spark);
+		spark.Children.Add(new System.Windows.Shapes.Path { Data = shape, Fill = Brushes.White, Effect = new System.Windows.Media.Effects.BlurEffect { Radius = 16.5 } });
+		spark.Children.Add(new System.Windows.Shapes.Path { Data = shape, Fill = Brushes.White });
+		_canvas.Children.Add(spark);
+		Frames(_intro, spark, new PropertyPath(UIElement.OpacityProperty), t => At(t).SparkOpacity);
+		Transform(_intro, spark, t =>
 		{
 			var f = At(t);
-			var m = About(BootPreludeTimeline.HeartX, BootPreludeTimeline.HeartY, f.EternalScale);
-			m.Translate(0, f.Rise);
-			m.Append(About(front.X, front.Y, f.Camera));
-			m.Append(Base());
+			var m = Matrix.Identity;
+			m.Scale(Math.Max(0.0001, f.SparkScale), Math.Max(0.0001, f.SparkScale));
+			m.Rotate(f.SparkRotate);
+			m.Translate(BootPreludeTimeline.SparkX, BootPreludeTimeline.SparkY);
 			return m;
-		}
-		Matrix Scene(double t) { var m = About(front.X, front.Y, At(t).Camera); m.Append(Base()); return m; }
-
-		var mark = new Canvas { Opacity = 0 };
-		_canvas.Children.Add(mark);
-		Both((board, from, to) => { Opacity(board, mark, t => At(t).EternalAlpha, from, to); Transform(board, mark, Mark, from, to); });
-		var platinum = Paint("#D6DCE4");
-		mark.Children.Add(new System.Windows.Shapes.Path { Data = Exclude(Parse(BootPreludeArt.Back), BootPreludeArt.BackGap), Fill = platinum });
-		var behind = new Canvas();
-		mark.Children.Add(behind);
-		mark.Children.Add(new System.Windows.Shapes.Path { Data = Exclude(Parse(BootPreludeArt.Lock), BootPreludeArt.LockCut, BootPreludeArt.EternalSocket), Fill = platinum });
-		foreach (var (data, fill) in BootPreludeArt.EternalHeart) mark.Children.Add(new System.Windows.Shapes.Path { Data = Parse(data), Fill = Paint(fill) });
-		mark.Children.Add(new System.Windows.Shapes.Path { Data = Parse(BootPreludeArt.Front), Fill = platinum });
-		var before = new Canvas();
-		mark.Children.Add(before);
-
-		// The worlds: one copy behind the lock and one in front; each shows only on its side of the orbit.
-		for (int j = 0; j < BootPreludeTimeline.WorldCount; j++)
-		{
-			int index = j;
-			foreach (bool near in new[] { false, true })
-			{
-				var world = WorldVisual(BootPreludeTimeline.WorldColours[j]);
-				(near ? before : behind).Children.Add(world);
-				Both((board, from, to) =>
-				{
-					Opacity(board, world, t =>
-					{
-						var worlds = At(t).Worlds;
-						if (worlds.Count <= index) return 0;
-						var w = worlds[index];
-						return (Math.Sin(w.T) > 0) == near ? w.Alpha * (near ? 1 : 0.55) : 0;
-					}, from, to);
-					Transform(board, world, t =>
-					{
-						var worlds = At(t).Worlds;
-						if (worlds.Count <= index) return Matrix.Identity;
-						var p = BootPreludeTimeline.OrbitPoint(worlds[index].T);
-						return Place(p.X, p.Y, worlds[index].Scale);
-					}, from, to);
-				});
-				// Core's world breathes while the family waits for Big Picture.
-				if (index == 0 && near)
-				{
-					var pulse = new DoubleAnimation(1, 0.7, TimeSpan.FromSeconds(1.4)) { EasingFunction = new SineEase() };
-					Storyboard.SetTarget(pulse, ((Canvas)world).Children[0]);
-					Storyboard.SetTargetProperty(pulse, new PropertyPath(UIElement.OpacityProperty));
-					_pulse.Children.Add(pulse);
-				}
-			}
-		}
-
-		// The streak: a short bright tail that runs once round the orbit (12 dots each side of the lock).
-		var streakBrush = Paint("#FFE3F2");
-		for (int j = 0; j < 12; j++)
-		{
-			int index = j;
-			foreach (bool near in new[] { false, true })
-			{
-				double r = 1.4 - index * 0.08;
-				var dot = new Ellipse { Width = 2 * r, Height = 2 * r, Fill = streakBrush, Opacity = 0 };
-				Canvas.SetLeft(dot, -r); Canvas.SetTop(dot, -r);
-				var holder = new Canvas { Children = { dot } };
-				(near ? before : behind).Children.Add(holder);
-				Both((board, from, to) =>
-				{
-					Opacity(board, dot, t =>
-					{
-						var f = At(t);
-						if (f.StreakHead is not { } head) return 0;
-						double a = head - index * 0.09;
-						return (Math.Sin(a) > 0) == near ? f.StreakAlpha * (1 - index / 12.0) : 0;
-					}, from, to);
-					Transform(board, holder, t =>
-					{
-						var f = At(t);
-						var p = BootPreludeTimeline.OrbitPoint((f.StreakHead ?? 0) - index * 0.09);
-						return Place(p.X, p.Y, 1);
-					}, from, to);
-				});
-			}
-		}
-
-		// The glint where Eternal's diamond will be: a four-pointed star in pink light.
-		var glint = new Canvas { Opacity = 0 };
-		var star = Parse("M0,-1 L0.08,0 L0,1 L-0.08,0 Z M-0.75,0 L0,-0.08 L0.75,0 L0,0.08 Z");
-		glint.Children.Add(new System.Windows.Shapes.Path { Data = star, Fill = Paint("#FFBEE6"), Effect = new System.Windows.Media.Effects.BlurEffect { Radius = 0.12 } });
-		glint.Children.Add(new System.Windows.Shapes.Path { Data = star, Fill = Brushes.White });
-		_canvas.Children.Add(glint);
-		Both((board, from, to) =>
-		{
-			Opacity(board, glint, t => At(t).GlintAlpha, from, to);
-			Transform(board, glint, t =>
-			{
-				var m = Place(BootPreludeTimeline.HeartX, BootPreludeTimeline.HeartY, Math.Max(0.001, 26 * At(t).GlintSize));
-				m.Append(Scene(t));
-				return m;
-			}, from, to);
 		});
-
-		var crimson = new Rectangle { Width = 1280, Height = 720, Fill = new SolidColorBrush(CoreCrimson), Opacity = 0, IsHitTestVisible = false };
-		_canvas.Children.Add(crimson);
-		Both((board, from, to) => Opacity(board, crimson, t => At(t).Crimson, from, to));
 		_canvas.Children.Add(_cover);
 	}
 }
 
-// The arcade boot sound (docs/eternal/brand/sound/eternal-core-boot.ogg, converted to
-// 16-bit PCM WAV and embedded in GamingMode.exe). Played with winmm's PlaySound from
+// Core's starfield on the stage, redrawn every frame from the stars' clock (BootPreludeTimeline.Stars): the same field,
+// depth model and drift as the plugin's (src/coreStarfield.ts, show profile). Still under reduced motion.
+internal sealed class BootStarsVisual : FrameworkElement
+{
+	private static readonly SolidColorBrush[] Brushes0 = Array.ConvertAll(BootPreludeArt.StarColours, rgb =>
+	{
+		var parts = rgb.Split(',');
+		var brush = new SolidColorBrush(Color.FromRgb(byte.Parse(parts[0]), byte.Parse(parts[1]), byte.Parse(parts[2])));
+		brush.Freeze();
+		return brush;
+	});
+	private bool _running;
+	internal long? SkyStart { get; set; }
+	internal bool Reduced { get; set; }
+
+	internal BootStarsVisual()
+	{
+		Width = BootPreludeTimeline.StageWidth; Height = BootPreludeTimeline.StageHeight; IsHitTestVisible = false;
+	}
+
+	internal void Begin() { if (_running) return; _running = true; CompositionTarget.Rendering += OnRendering; }
+	internal void End() { if (!_running) return; _running = false; CompositionTarget.Rendering -= OnRendering; }
+	private void OnRendering(object? sender, EventArgs e) => InvalidateVisual();
+
+	protected override void OnRender(DrawingContext dc)
+	{
+		double seconds = SkyStart is { } start && !Reduced ? Math.Max(0, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - start) / 1000.0) : 0;
+		foreach (var star in BootPreludeTimeline.Stars(seconds))
+		{
+			dc.PushOpacity(Math.Clamp(star.Alpha, 0, 1));
+			dc.DrawEllipse(Brushes0[star.Kind], null, new Point(star.X, star.Y), star.Radius, star.Radius);
+			dc.Pop();
+		}
+	}
+}
+
+// The boot's spark cue (3.4.6: the master's synthesised "spark", rendered to 16-bit PCM WAV by
+// docs/eternal/brand/tools/render_boot_spark.py and embedded in GamingMode.exe; the rest of the boot's sound is
+// played by Core's plugin, src/coreBootSound.ts). Played with winmm's PlaySound from
 // memory, asynchronously: it never blocks, and a missing audio device only means silence.
 internal static class BootSequenceSound
 {

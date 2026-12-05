@@ -4,6 +4,27 @@ The settled marks, boot sequence and interface mockups for Eternal and its branc
 (colours, the family rule, the boot timing, where marks appear in the interface) are in the Core design guide,
 section "Mark IV form". These files are the source of truth for the Mark IV form work.
 
+## 3.4.6: the 2.5D family (current)
+
+Masters (Vonn, Dec 4; working pages, used as given): `gemini-family-sheets-2026-12-04.html` (every mark),
+`gemini-boot-sequence-2026-12-04.html` (the 6.6 s boot), `gemini-screensaver-2026-12-04.html` (the screensaver), and
+the written spec `gemini-2.5d-spec-2026-12-04.txt`. `Source/GamingModeDeckyPlugin/tools/gen-core-marks.mjs` runs the
+sheets' own functions and writes the code's copies and `marks/2.5d/` (per branch: `-hero`, `-flat`, `-mono`, `-alone`,
+`-family`, and `-128`/`-64`/`-32`/`-16`, which switch to Alone below 48 px). `mockups/3.4.6/` holds key frames, the
+family row, the update ring and the icons, rendered from the shipped code; `tools/render_icons.py` and
+`tools/render_boot_spark.py` make the icons and the agent's spark cue.
+
+Two levels of mark: the **family mark** (the solid platinum keyhole lock with the branch's heart, its orbit at -19.5
+degrees and its world) for boot, About, the update screen and the app icon; the **emblem alone** (the heart in its
+platinum bezel with the hero orbit, or the heart alone below 48 px) for the Quick Access tab, the top bar, glyphs and
+the screensaver.
+
+Colours (locked): Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#3E8BFF`, Log Pose `#FF8A1F`, Netrunner `#D9F23A`,
+Jarvis `#39D0FF`; platinum bevels `#FFFFFF` / `#C8D3E2` / `#69768A`, satin face `#FFFFFF` / `#E5ECF5` / `#BFCAD9` /
+`#8795AA`. Eternal's diamond has no world. The folders below are the 3.4.3 family, kept for reference.
+
+## 3.4.3 family (superseded)
+
 | Folder | Contents |
 | --- | --- |
 | `marks/eternal/` | Eternal mark (colour, white, black, on Night) and wordmark, SVG + PNG |

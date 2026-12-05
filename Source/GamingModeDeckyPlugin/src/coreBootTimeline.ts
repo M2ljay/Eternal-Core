@@ -1,169 +1,197 @@
-// Eternal Core (Mark IV form): the boot sequence's timeline (docs/eternal/CORE-UI.md, "Boot sequence (Mark IV)").
-// Pure: time in, a frame description out. coreBootPlayer.ts draws the frames; tests/coreBoot.test.mjs checks them.
+// Eternal Core (Mark IV form, 3.4.6): the boot sequence's timeline (docs/eternal/CORE-UI.md, "Boot sequence").
+// Pure: time in, a frame description out. coreBootPlayer.ts draws the frames; tests/coreForm.test.mjs checks them.
 //
-// The approved timing (8.7 s, preview docs/eternal/brand/boot/Core-boot-preview.mp4, source/anim.py):
-//   glint 0.9   black, a pink glint where Eternal's diamond will be
-//   eternal 1.4 the mark rises out of the glint, the glint shrinks into the diamond, a streak runs once round the orbit
-//   family 1.6  the branches' worlds ride the orbit (behind and in front of the lock), slowing so Core's settles front
-//   dive 0.8    the other worlds fade, the camera dives into Core's world until crimson fills the screen (the last
-//               fifth of the beat is solid #E0314A, the colour the agent's prelude hands over on)
-//   core 3.0    out of the crimson onto Core's mark (centred, its final size from the first frame) with the reactor
-//               dark; the blades light in a slow sweep; the core ignites white-hot; crimson light floods down the
-//               stem; one breath at full power
-//   home 1.0    the mark gives way to the starfield and Home (no cut)
-// Variants: "full" (all of it), "handoff" (Core and Home only: the agent's prelude, drawn before Big Picture exists,
-// ends on crimson and Core's plugin takes it from there), "wake" (the Core beat alone, out of black, about 1.5 s).
-// Reduced motion: no movement and no zoom, only cross-fades, shorter.
-
-import { WORLD_ORDER, type FAMILY_COLOURS } from "./coreMarkGeometry";
+// The master is Vonn's working page docs/eternal/brand/gemini-boot-sequence-2026-12-04.html: its renderBoot(t) is
+// ported here number for number (ranges, easings, behaviour), on its 1600 x 900 stage, over Core's starfield:
+//   0.00-0.68  the spark: a white four-point star scales in (easeOutExpo), turns, and pinches to the centre
+//   0.56-1.45  Eternal draws in: the solid platinum keyhole rises 14 px, the orbit sweeps in (dash), the neck's shadow
+//              follows, Eternal's diamond glints in
+//   1.45-2.80  the five worlds stagger onto the orbit 60 ms apart and glide 27 degrees; the four that are not the
+//              branch's fade (2.15-2.65); a light-arc runs from the branch's world into the head (2.58-3.08)
+//   2.88-3.48  the branch's heart ignites on the solid head (easeOutBack pop); Eternal's diamond fades (2.75-3.05)
+//   3.55-4.75  the zoom: scale 1 to 1.88 (easeInOutCubic) about the head; the stem and family orbit fade
+//              (3.65-4.35) while the hero bezel (3.82-4.55) and hero orbit (4.05-4.72) emerge; breathing from 4.6
+//   4.35-4.95  the wordmark (CORE) fades in, tracking 0.48em to 0.34em
+//   5.85-6.56  hand-off: the wordmark fades (5.75-6.15), the emblem recedes 8% and fades; Home slides up 18 px
+//              (6.02-6.60)
+// Variants: "full" (all of it: the Look preview), "handoff" (the same timeline from HANDOFF_AT: the Gaming Mode
+// agent draws the spark's first moments before Big Picture exists and holds that frame; Core's plugin holds the very
+// same frame and carries on), "wake" (Core's part alone, about 1.7 s). Reduced motion: cross-fades only, no movement.
 
 export type BootVariant = "full" | "handoff" | "wake";
-export type BeatName = "glint" | "eternal" | "family" | "dive" | "core" | "home";
-export type Beat = { name: BeatName; start: number; duration: number };
-
-export const BOOT_BEATS: readonly Beat[] = [
-  { name: "glint", start: 0, duration: 0.9 },
-  { name: "eternal", start: 0.9, duration: 1.4 },
-  { name: "family", start: 2.3, duration: 1.6 },
-  { name: "dive", start: 3.9, duration: 0.8 },
-  { name: "core", start: 4.7, duration: 3.0 },
-  { name: "home", start: 7.7, duration: 1.0 },
-];
-const WAKE_CORE = 1.1, WAKE_HOME = 0.4;
-const REDUCED = { full: [1.2, 1.2, 0.6], handoff: [0, 1.0, 0.5], wake: [0, 0.6, 0.4] } as const;
+export const BOOT_LENGTH = 6.6;
+// Where the agent's prelude stops and holds: the spark at its fullest (scaled in, turned 14 degrees), nothing else
+// on screen but the stars (BootPreludeTimeline.cs holds the same frame).
+export const HANDOFF_AT = 0.42;
+export const WAKE_LENGTH = 1.7;
+export const REDUCED_LENGTH = 2.8, REDUCED_WAKE = 1.0;
 export const SKIP_FADE = 0.25;
+// The stage: the master's 1600 x 900, the keyhole head at (800, 388) when the zoom has landed.
+export const STAGE = { width: 1600, height: 900 } as const;
 
-export function bootBeats(variant: BootVariant, reduced = false): Beat[] {
-  if (reduced) {
-    const [eternal, core, home] = REDUCED[variant];
-    const beats: Beat[] = [];
-    let at = 0;
-    if (eternal) { beats.push({ name: "eternal", start: 0, duration: eternal }); at = eternal; }
-    beats.push({ name: "core", start: at, duration: core }); at += core;
-    beats.push({ name: "home", start: at, duration: home });
-    return beats;
-  }
-  if (variant === "full") return BOOT_BEATS.map(beat => ({ ...beat }));
-  if (variant === "handoff") return [{ name: "core", start: 0, duration: 3.0 }, { name: "home", start: 3.0, duration: 1.0 }];
-  return [{ name: "core", start: 0, duration: WAKE_CORE }, { name: "home", start: WAKE_CORE, duration: WAKE_HOME }];
+export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+export const range = (t: number, a: number, b: number) => clamp01((t - a) / (b - a));
+export const easeOutExpo = (x: number) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * x));
+export const easeInOutCubic = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+export const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
+export const easeOutBack = (x: number) => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
+
+// The family orbit on the stage (the master's orbitPoint): centre (800, 415), 186 x 56, turned -19.5 degrees.
+export function orbitPoint(deg: number): { x: number; y: number } {
+  const rad = (deg * Math.PI) / 180, tilt = (-19.5 * Math.PI) / 180;
+  const ex = Math.cos(rad) * 186, ey = Math.sin(rad) * 56;
+  return { x: 800 + ex * Math.cos(tilt) - ey * Math.sin(tilt), y: 415 + ex * Math.sin(tilt) + ey * Math.cos(tilt) };
+}
+
+// The cue times of the boot's sound (the master's playCue, fired once each as the timeline passes them).
+export const BOOT_CUES = [
+  { name: "spark", at: 0.05 }, { name: "eternal", at: 0.62 }, { name: "family", at: 2.2 }, { name: "ignite", at: 3.05 },
+] as const;
+export type BootCueName = typeof BOOT_CUES[number]["name"];
+
+export type WorldFrame = { branch: string; x: number; y: number; opacity: number; scale: number };
+export type BootFrame = {
+  time: number; done: boolean;
+  backdrop: number;                                     // the overlay's black and stars (0: Home shows through)
+  spark: { opacity: number; rotate: number; scale: number };
+  keyhole: { opacity: number; y: number };
+  orbitDraw: number;                                    // 0..1: the family orbit's sweep (and the neck's shadow)
+  eternalHeart: { opacity: number; y: number; scale: number };
+  ambientEternal: number;
+  worlds: WorldFrame[];
+  pulse: { x: number; y: number; opacity: number };
+  shell: number;                                        // the stem, the solid head and the family orbit (fade at the zoom)
+  stemY: number;
+  orbitShown: number;
+  heart: { opacity: number; scale: number };            // the branch's heart group and its scale
+  bezel: number; heroOrbit: number;
+  lock: { opacity: number; targetY: number; scale: number; pivotY: number };
+  ambientBranch: number;
+  wordmark: { opacity: number; tracking: number; y: number };
+  home: { opacity: number; y: number };
+};
+
+export type BootBranch = { id: string; hasWorld: boolean };
+export type BootWorld = { id: string; startDeg: number };
+
+function frameAt(t: number, branch: BootBranch, worlds: readonly BootWorld[], showHome = true): BootFrame {
+  const b = branch, eternal = b.id === "eternal";
+  // 1. The spark.
+  const sIn = easeOutExpo(range(t, 0.04, 0.34)), sOut = easeInOutCubic(range(t, 0.42, 0.68));
+  const spark = { opacity: sIn * (1 - sOut), rotate: sIn * 14 + sOut * 28, scale: sIn * (1 - sOut) };
+  // 2. The solid platinum keyhole and the orbit's sweep.
+  const khIn = easeOutCubic(range(t, 0.56, 1.12)), khY = (1 - khIn) * 14;
+  const orbitDraw = easeOutExpo(range(t, 0.66, 1.36));
+  // Eternal's diamond on the solid head.
+  const pinkIn = easeOutCubic(range(t, 0.8, 1.22)), pinkOut = eternal ? 0 : easeInOutCubic(range(t, 2.75, 3.05));
+  const pinkOp = pinkIn * (1 - pinkOut);
+  const shell = 1 - easeOutCubic(range(t, 3.65, 4.35));
+  // 3. The five worlds.
+  const glide = easeInOutCubic(range(t, 1.48, 2.75)), othersFade = 1 - easeInOutCubic(range(t, 2.15, 2.65));
+  let selected = orbitPoint(-5);
+  const worldFrames = worlds.map((w, idx) => {
+    const wIn = easeOutCubic(range(t, 1.45 + idx * 0.06, 1.72 + idx * 0.06));
+    const pt = orbitPoint(w.startDeg + 27 * glide), isSelected = w.id === b.id;
+    if (isSelected) selected = pt;
+    const opacity = isSelected ? wIn * shell : wIn * othersFade;
+    const scale = isSelected ? 0.72 + 0.28 * wIn + 0.16 * Math.sin(range(t, 2.55, 3.05) * Math.PI) : 0.72 + 0.28 * wIn;
+    return { branch: w.id, x: pt.x, y: pt.y, opacity, scale };
+  });
+  // The light-arc from the branch's world into the head.
+  const pulseT = easeInOutCubic(range(t, 2.58, 3.08));
+  const pulse = {
+    x: selected.x + (800 - selected.x) * pulseT,
+    y: selected.y + (388 - selected.y) * pulseT - Math.sin(pulseT * Math.PI) * 20,
+    opacity: b.hasWorld && t >= 2.58 && t <= 3.1 ? Math.sin(pulseT * Math.PI) : 0,
+  };
+  // 4. The heart ignites on the solid head, then the zoom.
+  const zoomIn = easeInOutCubic(range(t, 3.55, 4.75));
+  const heartIn = eternal ? easeOutCubic(range(t, 3.55, 4.1)) : easeOutCubic(range(t, 2.88, 3.45));
+  const heartPop = eternal ? 1 : 0.72 + 0.28 * easeOutBack(range(t, 2.88, 3.48));
+  const breathe = t > 4.6 ? 1 + 0.03 * Math.sin((t - 4.6) * 3.8) : 1;
+  // 5. The camera and the hand-off.
+  const handoff = showHome ? easeInOutCubic(range(t, 5.85, 6.56)) : 0;
+  const zoomScale = 1 + 0.88 * zoomIn;
+  const wordIn = easeOutCubic(range(t, 4.35, 4.95));
+  const homeIn = showHome ? easeOutExpo(range(t, 6.02, 6.6)) : 0;
+  return {
+    time: t, done: false, backdrop: 1 - homeIn, spark,
+    keyhole: { opacity: khIn, y: khY }, orbitDraw,
+    eternalHeart: { opacity: pinkOp * (eternal ? shell : 1), y: 388 + khY, scale: 1.42 + 0.26 * pinkIn },
+    ambientEternal: pinkOp * 0.95, worlds: worldFrames, pulse, shell, stemY: (1 - shell) * 18,
+    orbitShown: (orbitDraw > 0.01 ? 1 : 0) * shell,
+    heart: { opacity: heartIn, scale: (1.68 + 0.56 * zoomIn) * heartPop * breathe },
+    bezel: easeOutCubic(range(t, 3.82, 4.55)), heroOrbit: easeOutCubic(range(t, 4.05, 4.72)),
+    lock: { opacity: 1 - handoff, targetY: 445 - 42 * zoomIn - handoff * 14, scale: zoomScale * (1 - handoff * 0.08), pivotY: 445 - 57 * zoomIn },
+    ambientBranch: easeOutCubic(range(t, 2.95, 3.65)) * (1 - handoff * 0.65),
+    wordmark: { opacity: wordIn * (1 - easeOutCubic(range(t, 5.75, 6.15)) * (showHome ? 1 : 0)), tracking: 0.48 - 0.14 * easeOutExpo(range(t, 4.35, 5.05)), y: (1 - wordIn) * 10 },
+    home: { opacity: homeIn, y: (1 - homeIn) * 18 },
+  };
+}
+
+// The landed hero (the zoom done, the lock gone): wake and reduced motion are built from it.
+function hero(base: BootFrame, heartIn: number, pop: number, bezel: number, heroOrbit: number, handoff: number, homeIn: number, t: number): BootFrame {
+  const breathe = 1 + 0.03 * Math.sin(t * 3.8);
+  return {
+    ...base, spark: { opacity: 0, rotate: 0, scale: 0 }, keyhole: { opacity: 0, y: 0 }, orbitDraw: 0, eternalHeart: { opacity: 0, y: 388, scale: 1.68 },
+    ambientEternal: 0, worlds: [], pulse: { x: 800, y: 388, opacity: 0 }, shell: 0, stemY: 18, orbitShown: 0,
+    heart: { opacity: heartIn, scale: 2.24 * pop * breathe }, bezel, heroOrbit,
+    lock: { opacity: 1 - handoff, targetY: 403 - handoff * 14, scale: 1.88 * (1 - handoff * 0.08), pivotY: 388 },
+    ambientBranch: heartIn * (1 - handoff * 0.65), wordmark: { opacity: 0, tracking: 0.34, y: 0 },
+    backdrop: 1 - homeIn, home: { opacity: homeIn, y: (1 - homeIn) * 18 },
+  };
 }
 
 export function bootDuration(variant: BootVariant, reduced = false): number {
-  const beats = bootBeats(variant, reduced), last = beats[beats.length - 1];
-  return Math.round((last.start + last.duration) * 1000) / 1000;
+  if (variant === "wake") return reduced ? REDUCED_WAKE : WAKE_LENGTH;
+  if (reduced) return REDUCED_LENGTH;
+  return variant === "handoff" ? Math.round((BOOT_LENGTH - HANDOFF_AT) * 1000) / 1000 : BOOT_LENGTH;
 }
+// Where a variant's clock (seconds since it started playing) is on the master timeline.
+export const masterTime = (variant: BootVariant, time: number) => (variant === "handoff" ? time + HANDOFF_AT : time);
 
-export const ease = (t: number) => { const v = Math.min(1, Math.max(0, t)); return v * v * (3 - 2 * v); };
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
-// The dive (3.4.3 review of the rendered frames): the camera goes all the way into Core's world. At DIVE_ZOOM the
-// world (radius 7 at the orbit's front) covers the whole 16:9 scene from where it sits (the farthest corner is about
-// 423 units away), and the crimson veil is opaque from DIVE_CRIMSON_FULL of the beat on, so the dive's last frames are
-// exactly #E0314A and nothing pale shows through. The agent's prelude (BootPreludeTimeline.cs) uses the same numbers.
-export const DIVE_ZOOM = 64;
-export const DIVE_CRIMSON_START = 0.35, DIVE_CRIMSON_FULL = 0.8;
-export const diveCamera = (u: number) => Math.pow(DIVE_ZOOM, ease(u));
-export const diveCrimson = (u: number) => ease((u - DIVE_CRIMSON_START) / (DIVE_CRIMSON_FULL - DIVE_CRIMSON_START));
+export const DEFAULT_WORLDS: readonly BootWorld[] = [
+  { id: "core", startDeg: -32 }, { id: "aincrad", startDeg: 75 }, { id: "log-pose", startDeg: 145 }, { id: "netrunner", startDeg: 205 }, { id: "jarvis", startDeg: 280 },
+];
+export const CORE_BRANCH: BootBranch = { id: "core", hasWorld: true };
 
-export type WorldFrame = { branch: keyof typeof FAMILY_COLOURS; t: number; alpha: number; scale: number };
-export type BootFrame = {
-  beat: BeatName; done: boolean; time: number;
-  stars: number;                        // the starfield's opacity
-  glint: { alpha: number; size: number }; // size: 1 = the glint at its biggest
-  eternal: { alpha: number; rise: number; scale: number };
-  streak: { head: number; alpha: number } | null;
-  worlds: WorldFrame[];
-  camera: { scale: number; focus: "heart" | "front" }; // zoom about Eternal's heart or the orbit's front centre
-  crimson: number;                      // full-screen crimson
-  core: { alpha: number; scale: number; sweep: number; ignite: number; flash: number; flood: number; breath: number };
-  home: number;                         // 0: the overlay covers Home, 1: Home is all there is
-};
-
-const blank = (beat: BeatName, time: number): BootFrame => ({
-  beat, done: false, time, stars: 0, glint: { alpha: 0, size: 0 }, eternal: { alpha: 0, rise: 0, scale: 1 }, streak: null, worlds: [],
-  camera: { scale: 1, focus: "heart" }, crimson: 0, core: { alpha: 0, scale: 1, sweep: 0, ignite: 0, flash: 0, flood: 0, breath: 0 }, home: 0,
-});
-
-const FRONT = Math.PI / 2;
-function worlds(base: number, alpha: number, others = 1): WorldFrame[] {
-  return WORLD_ORDER.map((branch, j) => {
-    const t = base + (j * 2 * Math.PI) / WORLD_ORDER.length;
-    return { branch, t, alpha: alpha * (j === 0 ? 1 : others), scale: 0.75 + 0.25 * (Math.sin(t) + 1) / 2 };
-  });
-}
-
-// The Core beat, c in seconds from its start, over `length` seconds (3.0 normally, 1.1 on wake).
-function coreBeat(frame: BootFrame, c: number, length: number, fromBlack: boolean) {
-  const k = length / 3.0, s = c / k; // s runs 0..3 like the approved beat
-  const p = s * 2.6 / 3.0;           // the preview's own clock (anim.py compresses its 2.6 s beat into 3.0)
-  frame.core.alpha = fromBlack ? ease(s / 0.35) : 1;
-  frame.crimson = fromBlack ? 0 : 1 - ease(s / 0.35);
-  // One position and one size from the beat's first frame (centred, as it stands lit and at full power): the mark is
-  // already in place under the crimson and the crimson lifts off it. No zoom of its own, so nothing jumps between the
-  // dark reactor, the sweep and the ignition (3.4.3 review: the dark frame stood larger and off to one side).
-  frame.core.scale = 1;
-  frame.core.sweep = ease((p - 0.35) / 1.05);
-  frame.core.ignite = ease((p - 1.5) / 0.6);
-  frame.core.flash = Math.max(0, 1 - Math.abs(p - 1.45) / 0.25);
-  frame.core.flood = ease((p - 1.6) / 0.6);
-  frame.core.breath = p > 2.1 ? Math.max(0, Math.sin(((p - 2.1) * Math.PI) / 0.5)) : 0;
-  frame.stars = fromBlack ? 0.6 * ease(s / 0.6) : 0.6 * ease((s - 0.2) / 0.6);
-}
-
-export function bootFrame(variant: BootVariant, time: number, reduced = false): BootFrame {
-  const beats = bootBeats(variant, reduced), total = bootDuration(variant, reduced);
-  const t = Math.max(0, time);
-  const beat = beats.find(b => t < b.start + b.duration) ?? beats[beats.length - 1];
-  const u = clamp((t - beat.start) / beat.duration);
-  const frame = blank(beat.name, t);
-  if (t >= total) {
-    frame.done = true; frame.home = 1; frame.stars = 0;
-    return frame;
+// The frame `time` seconds into a variant (its own clock: handoff's 0 is the agent's held frame).
+export function bootFrame(variant: BootVariant, time: number, reduced = false, branch: BootBranch = CORE_BRANCH, worlds: readonly BootWorld[] = DEFAULT_WORLDS): BootFrame {
+  const t = Math.max(0, time), total = bootDuration(variant, reduced);
+  const done = t >= total;
+  if (variant === "wake") {
+    const w = Math.min(t, total), base = frameAt(0, branch, worlds);
+    const f = reduced
+      ? hero(base, easeOutCubic(range(w, 0, 0.35)), 1, easeOutCubic(range(w, 0, 0.35)), easeOutCubic(range(w, 0, 0.35)), easeInOutCubic(range(w, 0.6, 1)), easeOutExpo(range(w, 0.6, 1)), 0)
+      : hero(base, easeOutCubic(range(w, 0, 0.45)), 0.72 + 0.28 * easeOutBack(range(w, 0, 0.5)), easeOutCubic(range(w, 0.05, 0.5)), easeOutCubic(range(w, 0.15, 0.6)),
+        easeInOutCubic(range(w, 1.0, 1.6)), easeOutExpo(range(w, 1.1, 1.7)), w);
+    return { ...f, time: t, done };
   }
   if (reduced) {
-    // Cross-fades only: Eternal's mark, then Core's lit, then Home.
-    if (beat.name === "eternal") { frame.eternal.alpha = ease(u / 0.4) * (1 - ease((u - 0.7) / 0.3)); frame.stars = 0.6; }
-    else if (beat.name === "core") {
-      frame.core = { alpha: ease(u / 0.4), scale: 1, sweep: 1, ignite: 1, flash: 0, flood: 1, breath: 0 };
-      frame.crimson = variant === "handoff" ? 1 - ease(u / 0.4) : 0; frame.stars = 0.6;
-    } else { frame.core = { alpha: 1 - ease(u), scale: 1, sweep: 1, ignite: 1, flash: 0, flood: 1, breath: 0 }; frame.home = ease(u); frame.stars = 0.6 * (1 - ease(u)); }
-    return frame;
+    // Cross-fades only: the spark (where the agent held it), Eternal's lock, the branch's hero emblem and its name, Home.
+    const r = Math.min(t, total), base = frameAt(1.45, branch, worlds);
+    const lockIn = variant === "handoff" ? 1 : easeOutCubic(range(r, 0, 0.4)), lockOut = easeInOutCubic(range(r, 0.9, 1.4));
+    const heroIn = easeInOutCubic(range(r, 0.9, 1.4)), handoff = easeInOutCubic(range(r, 2.2, 2.8)), homeIn = easeOutExpo(range(r, 2.2, 2.8));
+    const sparkOp = (variant === "handoff" ? 1 : 0) * (1 - easeInOutCubic(range(r, 0, 0.4)));
+    const shown = hero(base, heroIn, 1, heroIn, heroIn, handoff, homeIn, 0);
+    return {
+      ...shown, time: t, done,
+      spark: { opacity: sparkOp, rotate: 14, scale: 1 },
+      keyhole: { opacity: lockIn * (1 - lockOut), y: 0 }, orbitDraw: 1, shell: 1 - lockOut, orbitShown: 1 - lockOut, stemY: 0,
+      eternalHeart: { opacity: lockIn * (1 - lockOut) * easeOutCubic(range(r, 0.1, 0.5)), y: 388, scale: 1.68 },
+      lock: { ...shown.lock, scale: 1 + 0.88 * heroIn * (1 - handoff * 0.08), targetY: 445 - 42 * heroIn - handoff * 14, pivotY: 445 - 57 * heroIn },
+      wordmark: { opacity: easeOutCubic(range(r, 1.3, 1.8)) * (1 - easeOutCubic(range(r, 2.1, 2.5))), tracking: 0.34, y: 0 },
+    };
   }
-  switch (beat.name) {
-    case "glint":
-      frame.stars = 0.6 * ease(u);
-      frame.glint = { alpha: ease(u / 0.6), size: 0.25 + 0.75 * ease(u) };
-      break;
-    case "eternal":
-      frame.stars = 0.6;
-      frame.eternal = { alpha: ease(u / 0.7), rise: 14 * (1 - ease(u / 0.8)), scale: 0.92 + 0.08 * ease(u / 0.8) };
-      frame.glint = { alpha: 1 - ease(u / 0.85), size: 1 - 0.65 * ease(u) };
-      frame.streak = { head: -Math.PI / 2 + u * 2 * Math.PI, alpha: Math.min(1, ease(u / 0.15)) * (1 - ease((u - 0.7) / 0.3)) };
-      break;
-    case "family": {
-      frame.stars = 0.6; frame.eternal.alpha = 1;
-      // Two turns that slow to a stop with Core's world (index 0) at the orbit's front centre.
-      frame.worlds = worlds(FRONT + (1 - ease(u)) * -2 * Math.PI, ease(u / 0.4));
-      break;
-    }
-    case "dive": {
-      frame.stars = 0.6 * (1 - ease(u)); frame.eternal.alpha = 1;
-      frame.worlds = worlds(FRONT, 1, 1 - ease(u / 0.45));
-      frame.camera = { scale: diveCamera(u), focus: "front" };
-      frame.crimson = diveCrimson(u);
-      break;
-    }
-    case "core":
-      coreBeat(frame, t - beat.start, beat.duration, variant === "wake");
-      break;
-    case "home": {
-      const k = ease(u / 0.9);
-      frame.core = { alpha: 1 - k, scale: 1 - 0.08 * k, sweep: 1, ignite: 1, flash: 0, flood: 1, breath: 0 };
-      frame.stars = 0.6 * (1 - k);
-      frame.home = k;
-      break;
-    }
-  }
-  return frame;
+  const f = frameAt(Math.min(masterTime(variant, t), BOOT_LENGTH), branch, worlds);
+  return { ...f, time: t, done };
+}
+
+// Which of the boot's sound cues fall between two points of a variant's clock (each fires once, in order).
+export function cuesBetween(variant: BootVariant, from: number, to: number, reduced = false): BootCueName[] {
+  if (reduced || variant === "wake") return variant === "wake" && from <= 0 && to > 0 ? ["ignite"] : [];
+  const a = masterTime(variant, from), b = masterTime(variant, to);
+  return BOOT_CUES.filter(cue => cue.at > a && cue.at <= b && !(variant === "handoff" && cue.at <= HANDOFF_AT)).map(cue => cue.name);
 }
 
 // Any button skips: straight to Home with a short fade from wherever the sequence is.

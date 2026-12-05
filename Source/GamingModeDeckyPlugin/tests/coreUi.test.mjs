@@ -208,13 +208,19 @@ test("a class string that is not a plain class list is never written into a sele
 });
 
 test("the Starfield: the screensaver's field, one shared clock, readable text over the brightest star", () => {
-  const source = readFileSync(new URL("../screensaver/main.js", import.meta.url), "utf8");
-  assert.match(source, /let seed=23;/);
-  assert.match(source, /c<\.04\?CRIMSON:c<\.3\?WHITE:STEEL/);
-  // The screensaver's first three stars (same generator, same seed).
+  // 3.4.6: one generator. The screensaver runs this very module (transpiled into marks.js by tools/gen-core-marks.mjs).
+  const marks = readFileSync(new URL("../screensaver/marks.js", import.meta.url), "utf8");
+  assert.match(marks, /globalThis\.CoreStarfield = exports;/);
+  assert.match(readFileSync(new URL("../screensaver/main.js", import.meta.url), "utf8"), /S\.createStarfield\(S\.STARFIELD_MAX_COUNT, 'show'\)/);
+  const saver = {}; saver.globalThis = saver; vm.createContext(saver); vm.runInContext(marks, saver);
+  assert.deepEqual(JSON.parse(JSON.stringify(saver.CoreStarfield.makeStars(420))), JSON.parse(JSON.stringify(starfield.makeStars(420))), "the screensaver's stars are the UI's stars");
+  // Park-Miller from seed 23: colour, x, y, z, then the soft/twinkle draw.
   let seed = 23; const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const stars = starfield.makeStars(3);
-  for (const star of stars) { rand(); assert.equal(star.x, rand()); assert.equal(star.y, rand()); assert.equal(star.z, rand()); }
+  for (const star of stars) { rand(); assert.equal(star.x, rand()); assert.equal(star.y, rand()); assert.equal(star.z, rand()); rand(); }
+  const all = starfield.makeStars(420), red = all.filter(star => star.red).length;
+  assert.ok(red >= 12 && red <= 30, `about 4.8% crimson (${red} of 420)`);
+  assert.ok(all.some(star => star.soft) && all.some(star => star.twinkle >= 0), "a few soft stars and a few twinklers");
   for (const text of ["#9AA4AE", "#D6DCE4", "#E6EAEE", "#FFFFFF"]) assert.ok(starfield.worstStarContrast(text) >= 4.5, `${text} ${starfield.worstStarContrast(text)}`);
   assert.ok(starfield.starAlpha(0) <= starfield.STARFIELD_MAX_ALPHA);
   const field = starfield.createStarfield();

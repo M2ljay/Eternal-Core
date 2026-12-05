@@ -17,6 +17,86 @@ plugin on the next start. **3.3.3** adds the fixes from the first TV pass (numbe
 Core themes off while Core UI is on, and answers the second TV pass (Quick Access rows and icons, the Library's tabs,
 tiles and grid, the stars, the Jarvis brief hero).
 
+## Brand and motion redesign (3.4.6): the 2.5D family, the 6.6 s boot, Gemini's screensaver, one starfield
+
+Supersedes the marks, boot and screensaver details of "Mark IV form (3.4.3)" below where they differ. Masters (Vonn,
+Dec 4, all in `docs/eternal/brand/`): `gemini-family-sheets-2026-12-04.html` (marks), `gemini-boot-sequence-2026-12-04.html`
+(boot), `gemini-screensaver-2026-12-04.html` (screensaver), `gemini-2.5d-spec-2026-12-04.txt` (the written spec). Key
+frames, icons and the family row from the shipped code: `docs/eternal/brand/mockups/3.4.6/`. Review page (not shipped):
+`preview/core-346-preview.html` (`node preview/build-preview.mjs`).
+
+### Marks
+
+- `tools/gen-core-marks.mjs` runs the family sheets' own `heartMarkup()`, `buildEmblemSVG()` and `buildDepthLockSVG()`
+  and writes: `src/coreMarkArt.ts` (per branch: the hearts, the emblem's Hero, Flat, One colour and Alone, the family
+  mark whole and in layers; the screensaver's emblem template; the boot stage), `screensaver/marks.js` (the emblem
+  template, Eternal's family mark, the family colours, and `src/coreStarfield.ts` transpiled), the agent's
+  `BootPreludeArt.cs` (the boot's spark and the starfield's 420 stars) and `docs/eternal/brand/marks/2.5d/*.svg`
+  (every branch and variant, and the 128/64/32/16 px renders). `--check` (run by `tests/coreForm.test.mjs`) fails on
+  any stale copy. Every SVG is standalone (viewBox, width, height); ids carry branch and variant (`eRing-core-hero`,
+  `dPlatHead-core-lock`); Flat and One colour carry no defs; orbits are native elliptical arcs.
+- Family colours (locked): Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#3E8BFF`, Log Pose `#FF8A1F`, Netrunner `#D9F23A`,
+  Jarvis `#39D0FF`. The family mark is the solid platinum keyhole (never hollow) with bevels, satin face, the orbit at
+  -19.5 degrees and the branch's world (Eternal has none).
+- `src/coreMarkGeometry.ts`: the family mark's orbit (centre 160,96; 98 x 29; -19.5 degrees), `familyMarkSvg` (with the
+  update screen's progress fill riding both halves of the orbit from Core's world), `emblemSvg` (Alone below 48 px),
+  `coreEmblemSvg` (any world colour). `src/coreMarks.tsx` keeps its components; `CoreEmblem` goes Alone below 48 px
+  (the Dashboard's 40 px brand mark is now the heart alone); `CoreMark`, `OrbitProgress`, `FamilyRow`, `CoreAbout` use
+  the family mark.
+- App, setup, agent and Gaming Mode icons and the title-bar PNG: `docs/eternal/brand/tools/render_icons.py . --write`
+  (family mark from 48 px, the heart alone at 16 to 32 px).
+
+### Boot sequence (6.6 s)
+
+`src/coreBootTimeline.ts` ports the master's `renderBoot(t)` number for number on its 1600 x 900 stage:
+spark 0.00-0.68, Eternal draws in 0.56-1.45 (keyhole rises 14 px, orbit sweeps in, neck shadow, diamond glints), the
+five worlds stagger 60 ms apart and glide 27 degrees, four fade 2.15-2.65, light-arc 2.58-3.08, Core's heart ignites on
+the solid head 2.88-3.48 (easeOutBack), zoom 3.55-4.75 (1 to 1.88) with stem and orbit fading and the hero bezel
+(3.82-4.55) and hero orbit (4.05-4.72) emerging, breathing from 4.6, CORE 4.35-4.95 (tracking 0.48em to 0.34em),
+hand-off 5.85-6.56, Core's Home (`[data-core-home-one]`) slides up 18 px 6.02-6.60. `src/coreBootPlayer.ts` draws it as
+one overlay: the master's own scene (SVG), Core's starfield (canvas, show profile) and the wordmark. It can play any
+branch (`branch`); Core plays Core.
+
+- **The split** is at `HANDOFF_AT` = 0.42 s: the agent (`BootSequenceVisual.cs`, `BootPreludeTimeline.cs`) draws the
+  stars and the spark scaling in and turning, and holds that frame (stars still drifting) until Big Picture is ready.
+  The plugin holds the identical frame (the same seeded stars, placed by the cue's clock: `skyStart` from the cue's
+  `ageMs`; the agent's from `BootHandoffWriter.StartedAt`). The splash fades onto that identical frame, then writes
+  `handedOff`, and the plugin plays the rest (variant `handoff`, 6.18 s).
+- **Wake:** Core's part alone (the hero emblem ignites, holds, recedes into Home), 1.7 s. **Skip:** any button, 0.25 s
+  fade, the sound stops. **Reduced motion:** cross-fades only, 2.8 s (wake 1.0 s). **Preview:** Look > Play the boot
+  sequence (`full`).
+- **Sound** (`src/coreBootSound.ts`): the master's four synthesised cues (spark 0.05, eternal 0.62, family 2.20, ignite
+  3.05). The agent plays the spark (its WAV, `Assets/eternal-core-boot.wav`, rendered from the same numbers by
+  `docs/eternal/brand/tools/render_boot_spark.py`, replacing the old recorded sound); the plugin plays the rest through
+  Web Audio. Windows' volume and mute apply; never while a game runs; `localStorage["core.ui.boot-sound"] = "off"`
+  silences it (no Look switch yet).
+
+### Screensaver (Gemini's page)
+
+`screensaver/main.js` and `index.html` follow Gemini's page; the state interface is unchanged
+(`window.__playhubCircles.update`: clock, date, weather, cards, locale, mode). 60 fps while awake (30 once dimmed,
+paused while hidden), drawn at the device pixel ratio; every emblem colour and Eternal's lock are decoded on resize;
+the minute's words and formatters are worked out once a minute; the clock's stars are sampled from a 640 x 240 canvas.
+
+- **Bounce** (default): Core's 2.5D emblem; each wall hit gives its world the next family colour, a coloured ripple
+  ring where it touched and a 3.5% elastic recoil; a corner glints (four-point star) and sends the stars past in radial
+  speed streaks. **Orbit:** Eternal's family mark with the five worlds circling (one turn in 42 s), each on a dark
+  halo.
+- The minute's clock (gather 2.3 s, hold 4.0, scatter 2.3), date and weather beneath it. Half a minute later the **Now
+  Playing bar** fades in and out at the bottom (6.5vh), offsets -48/0/+48 px by minute and a slow drift: frosted dark
+  glass, album art with a crimson edge, the 3-bar equalizer by NOW PLAYING, title and artist on one line, elapsed /
+  total, a slim crimson progress line. It shows only for a playing song: `saverCards` marks Awesome Mix's card
+  `music: true` and passes `position`/`duration` (seconds) as `elapsed`/`total` when published; Jarvis notices and
+  recent games no longer show on the saver. Burn-in dimming is unchanged.
+
+### Starfield (one generator)
+
+`src/coreStarfield.ts` is the only star generator: Core UI's canvases (`coreUi.ts`, `CoreStars.tsx`), the boot (plugin
+and, through `BootPreludeArt.cs`, the agent) and the screensaver (transpiled into `marks.js`). Gemini's depth model:
+stars at depths 0..1 flown through slowly, size and brightness by depth (near stars larger, brighter, faster), 4.8%
+Core crimson, a few twinkle, a few larger and softer. Profiles: `show` (boot, saver: Gemini's numbers, warp streaks)
+and `ui` (slower, capped at `STARFIELD_MAX_ALPHA` so `#9AA4AE` text keeps 4.5:1). 60 fps where it runs.
+
 ## Mark IV form (3.4.3): marks, boot sequence, screensaver
 
 The settled brand (`docs/eternal/brand/`, design guide "Mark IV form") in the interface. Key frames rendered headless
