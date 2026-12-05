@@ -241,6 +241,11 @@ export function coreStatus(core: CoreUpdateView | undefined): StatusLine | undef
   if (core.result?.ok) return { key: core.result.rollback ? "rolledBack" : "updated", values: { version: core.result.version }, problem: false, retry: false };
   return undefined;
 }
+// 3.5 (3.4.9 tour 62: "Core is up to date." over "Core updated to 3.4.9."): when Core has just updated (or gone back)
+// and nothing newer waits, the success line says it all, so the up-to-date line is not drawn as well. One line.
+export function upToDateFolded(core: CoreUpdateView | undefined, checking: boolean, status: StatusLine | undefined): boolean {
+  return !checking && !!core && !(core.available && core.version) && !!status && !status.problem && (status.key === "updated" || status.key === "rolledBack");
+}
 export const errorKey = (error: string) => "error_" + error.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 export const retryable = (error: string) => !["older", "no-installer", "no-digest", "not-newer", "damaged", "none"].includes(error);
 

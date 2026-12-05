@@ -2,7 +2,7 @@ import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE, CORE_RADII, coreEdgeBarCss } from "./corePalette";
 import { OrbitProgress } from "./coreMarks";
-import { coreBusy, coreStatus, installPlan, notesScrollTarget, notesStalled, parseCoreUpdate, type NotesPress, settleForks, type CoreUpdateView } from "./coreUpdates";
+import { coreBusy, coreStatus, installPlan, notesScrollTarget, notesStalled, parseCoreUpdate, type NotesPress, settleForks, upToDateFolded, type CoreUpdateView } from "./coreUpdates";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { inertButtonProps } from "./coreButtons";
@@ -182,10 +182,10 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
     <style>{css}</style>
     <section className="core-updates-card" data-core-updates-core="true">
       <h3><span>{text.core}</span><small>{core ? fillCopy(text.current, { version: core.current }) : ""}</small></h3>
-      <div className="core-updates-line" role="status">
+      {upToDateFolded(core, checking, status) ? null : <div className="core-updates-line" role="status">
         {checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
           + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate}
-      </div>
+      </div>}
       {statusText ? <div className={`core-updates-line${status!.problem ? " problem" : ""}`} role="status">{statusText}</div> : null}
       {/* Mark IV form: the update screen's progress is Core's mark, its orbit filling with crimson (downloading); while
           the download is checked and the setup starts, a short crimson arc travels round the orbit instead. */}

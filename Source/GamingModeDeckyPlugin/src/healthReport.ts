@@ -1879,9 +1879,17 @@ export function actionResultKind(result: unknown): "restarting" | "other" {
   return result === "restarting" ? "restarting" : "other";
 }
 
+// 3.5 (3.4.9 tour 52 vs 64: Quick Access's badge said 2 while Health said "Needs attention: 3"): one count for every
+// surface, the cards Health actually shows (attentionFirst over healthLines), never the agent's own attention field,
+// which can disagree with the rows the plugin draws as needing attention.
+export function healthAttentionCount(answer: HealthAnswer | undefined, locale: string): number {
+  if (!answer) return 0;
+  try { return attentionFirst(healthLines(answer, locale)).attention.length; } catch { return Math.max(0, Number(answer.attention) || 0); }
+}
+
 export function healthSummary(answer: HealthAnswer | undefined, locale: string): { line: string; attention: number } {
   const text = healthCopy(locale);
-  const attention = Math.max(0, Number(answer?.attention) || 0);
+  const attention = healthAttentionCount(answer, locale);
   return { line: attention === 0 ? text.allGood : fill(text.attention, { n: attention }), attention };
 }
 

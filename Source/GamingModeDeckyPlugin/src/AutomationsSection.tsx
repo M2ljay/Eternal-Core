@@ -30,7 +30,9 @@ const style = `
 
 type Answer = { ok?: boolean; result?: string; settings?: TvSettingsAnswer };
 
-export function AutomationsSection({ locale }: { locale: string }) {
+// 3.5 (tour 56): `part` "power" draws only sleep after streaming (Settings > Power); the default, Home Assistant's page,
+// draws the automations and the bridge.
+export function AutomationsSection({ locale, part = "home-assistant" }: { locale: string; part?: "home-assistant" | "power" }) {
   const text = batchTwoCopy(locale);
   const [settings, setSettings] = React.useState<TvSettingsAnswer | null | undefined>(undefined);
   const [busy, setBusy] = React.useState(false);
@@ -67,15 +69,7 @@ export function AutomationsSection({ locale }: { locale: string }) {
   const minutes = Number(sleep.minutes) || 10;
   const host = typeof bridge.host === "string" ? bridge.host : "";
   const user = typeof bridge.user === "string" ? bridge.user : "";
-  return (
-    <PanelSection title={text.autos}>
-      <style>{style}</style>
-      <PanelSectionRow>
-        <Focusable className="core-autos" flow-children="column">
-          {ruleSwitches(autos, locale).map(rule => (
-            <ToggleField key={rule.id} label={rule.label} checked={rule.enabled} disabled={busy} bottomSeparator="none"
-              onChange={(on: boolean) => { void set(`rule:${rule.id}`, on); }} />
-          ))}
+  const sleepRows = <>
           <ToggleField label={text.sleep} description={sleepLine(autos, locale)} checked={sleep.enabled === true} disabled={busy} bottomSeparator="none"
             onChange={(on: boolean) => { void set("streamSleep", on); }} />
           {sleep.enabled === true && (
@@ -87,6 +81,18 @@ export function AutomationsSection({ locale }: { locale: string }) {
               </span>
             </Focusable>
           )}
+          {result ? <div className="core-autos-result" role="status">{result}</div> : null}
+        </>;
+  if (part === "power") return <Focusable className="core-autos" flow-children="column" data-core-power-stream-sleep=""><style>{style}</style>{sleepRows}</Focusable>;
+  return (
+    <PanelSection title={text.autos}>
+      <style>{style}</style>
+      <PanelSectionRow>
+        <Focusable className="core-autos" flow-children="column">
+          {ruleSwitches(autos, locale).map(rule => (
+            <ToggleField key={rule.id} label={rule.label} checked={rule.enabled} disabled={busy} bottomSeparator="none"
+              onChange={(on: boolean) => { void set(`rule:${rule.id}`, on); }} />
+          ))}
           <ToggleField label={text.bridgeOn} description={bridgeLine(autos, locale)} checked={bridge.enabled === true} disabled={busy} bottomSeparator="none"
             onChange={(on: boolean) => { void set("bridge", on); }} />
           {[

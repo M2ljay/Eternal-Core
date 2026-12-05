@@ -21,7 +21,8 @@
 
 import { findClassModule } from "./steamModules";
 
-import { FAMILY_EMBLEMS, FAMILY_LOCKS } from "./coreMarkArt";
+import { FAMILY_EMBLEMS } from "./coreMarkArt";
+import { buildFamilyWordmarkSvg } from "./coreWordmarks";
 // 3.4.6: Core's generated emblem, alone (the form the brand uses below ALONE_BELOW_PX; the Steam menu's logo is 44 px).
 const CORE_EMBLEM_SVG = FAMILY_EMBLEMS.core.alone;
 export const CORE_UI_ATTRIBUTE = "data-core-ui";
@@ -105,18 +106,20 @@ export const CORE_RING_MARK_SVG = CORE_EMBLEM_SVG;
 export const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
 // The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
 export const CORE_MENU_LOGO_BAND = 80;
-// 3.4.8 (queue 18, design spec 1; Vonn changed the rule on Dec 5): the Steam menu carries the CORE by Eternal lockup,
-// the 2.5D family lock (320 x 230) with a small tracked CORE and "by Eternal" under it, beside a faint hairline on the
-// rail's right edge. The lock is drawn heightPx tall at leftPx; the words start at textLeftPx. Quick Access has no logo.
-export const CORE_MENU_LOCKUP = { leftPx: 20, widthPx: 56, heightPx: 40, textLeftPx: 88, wordPx: 22, wordTracking: "0.2em", makerPx: 11, makerTopPx: 47, wordTopPx: 22 } as const;
-export const CORE_MENU_LOGO_SIZE = CORE_MENU_LOCKUP.heightPx;
-export const CORE_MENU_LOCK_MARK = "data:image/svg+xml," + encodeURIComponent(FAMILY_LOCKS.core);
+// 3.4.8 (queue 18, design spec 1) put Core's family lock, CORE and "by Eternal" on the Steam menu. 3.5 (wordmarks, Vonn's
+// rule: one brand mark per screen, never a wordmark beside its own emblem): the band holds the CORE wordmark alone
+// (metal; its O carries the reactor, so no lock beside it) its C over the rows' icons (their 24 px glyphs start at 28 px), and "by Eternal" as small dim
+// plain text under it. The wordmark is drawn wordHeightPx tall (its box) at leftPx, wordTopPx.
+const CORE_MENU_WORD_HEIGHT = 26;
+export const CORE_MENU_WORDMARK_SVG = buildFamilyWordmarkSvg("core", { height: CORE_MENU_WORD_HEIGHT, finish: "metal", idPrefix: "core-menu-" });
+const CORE_MENU_WORD_WIDTH = Math.round(Number(/width="([\d.]+)"/.exec(CORE_MENU_WORDMARK_SVG)?.[1] ?? "86"));
+export const CORE_MENU_LOCKUP = { leftPx: 26, wordTopPx: 18, wordHeightPx: CORE_MENU_WORD_HEIGHT, wordWidthPx: CORE_MENU_WORD_WIDTH, makerPx: 11, makerTopPx: 50 } as const;
+export const CORE_MENU_WORDMARK = "data:image/svg+xml," + encodeURIComponent(CORE_MENU_WORDMARK_SVG);
 // White at 6% (0x0F of 0xFF), written as hex so the shadow has no commas.
 export const CORE_MENU_HAIRLINE = "#FFFFFF0F";
-export const CORE_MENU_WORD = "CORE";
 export const CORE_MENU_MAKER = "by Eternal";
 // 3.4.9 (N7): "by Eternal" drawn as a picture inside the lockup's band (menu-panel), so it can never sit apart from
-// CORE. Windows' own UI face (Segoe UI) in hint grey, tracked like Steam's small caps; the band clips anything wider.
+// the wordmark. Windows' own UI face (Segoe UI) in hint grey, tracked like Steam's small caps; the band clips anything wider.
 export const CORE_MENU_MAKER_SIZE = { width: 96, height: 14 } as const;
 export const CORE_MENU_MAKER_ART = "data:image/svg+xml," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${CORE_MENU_MAKER_SIZE.width}" height="${CORE_MENU_MAKER_SIZE.height}" viewBox="0 0 ${CORE_MENU_MAKER_SIZE.width} ${CORE_MENU_MAKER_SIZE.height}">` +
@@ -820,19 +823,16 @@ function rules(mark: string | undefined): Rule[] {
       const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)${MENU_OPEN_HAS(s("mainmenu", "Menu"))}`);
       return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
         `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": `inset -1px 0 0 ${CORE_MENU_HAIRLINE}`, "border-radius": SQUARE })}}` +
-        // 3.4.8 (queue 18): the lockup. The band (::before) draws the lock and CORE.
+        // 3.4.8 (queue 18): the lockup, drawn by the band (::before), in flow before every row.
         // 3.4.9 (N7, 3.4.8 tour 36: "by Eternal" alone at the top, the lock and CORE about 160 px lower): 3.4.8 drew
         // "by Eternal" as the menu's absolute ::after at the menu's top, but Steam centres the rows in the column and the
-        // band, in flow with order -1, moves down with them. The three parts are now one box: the band itself carries
-        // "by Eternal" as a second background layer (CORE_MENU_MAKER_ART, a small SVG of the words) under CORE, so they
-        // can never be apart, wherever Steam puts the rows. The menu's ::after is not used.
-        (mark ? `${menu}::before{${imp({ content: JSON.stringify(CORE_MENU_WORD), display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
-          "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0",
-          padding: `${CORE_MENU_LOCKUP.wordTopPx}px 0 0 ${CORE_MENU_LOCKUP.textLeftPx}px`, overflow: "hidden", "white-space": "nowrap",
-          "font-family": DISPLAY_FONT_STACK, "font-size": `${CORE_MENU_LOCKUP.wordPx}px`, "font-weight": "600", "line-height": "24px", "letter-spacing": CORE_MENU_LOCKUP.wordTracking,
-          color: C.steel, "text-shadow": "none", "text-transform": "none",
-          background: `url(${JSON.stringify(CORE_MENU_MAKER_ART)}) ${CORE_MENU_LOCKUP.textLeftPx}px ${CORE_MENU_LOCKUP.makerTopPx}px / ${CORE_MENU_MAKER_SIZE.width}px ${CORE_MENU_MAKER_SIZE.height}px no-repeat, ` +
-            `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px center / ${CORE_MENU_LOCKUP.widthPx}px ${CORE_MENU_LOCKUP.heightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
+        // band, in flow with order -1, moves down with them. The parts are one box: the band carries them all as
+        // background layers, so they can never be apart, wherever Steam puts the rows. The menu's ::after is not used.
+        // 3.5: the layers are the CORE wordmark (`mark`) and "by Eternal" under it; no text content, no lock.
+        (mark ? `${menu}::before{${imp({ content: '""', display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
+          "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0", padding: "0", overflow: "hidden",
+          background: `url(${JSON.stringify(CORE_MENU_MAKER_ART)}) ${CORE_MENU_LOCKUP.leftPx}px ${CORE_MENU_LOCKUP.makerTopPx}px / ${CORE_MENU_MAKER_SIZE.width}px ${CORE_MENU_MAKER_SIZE.height}px no-repeat, ` +
+            `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px ${CORE_MENU_LOCKUP.wordTopPx}px / ${CORE_MENU_LOCKUP.wordWidthPx}px ${CORE_MENU_LOCKUP.wordHeightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
     } },
     // One inset and a fixed-width icon cell for every row, so icons and labels line up. No transforms: the
     // rows must not drift sideways.
@@ -2438,11 +2438,11 @@ function orbCss(): string {
 }
 
 // The stylesheet for the maps found, plus where the Starfield goes. `skipped` names each rule whose map or
-// class is missing on this client. `mark` is the Steam menu's logo (Core's ring mark by default; `wordmark`, the
+// class is missing on this client. `mark` is the Steam menu's logo (the CORE wordmark by default; `wordmark`, the
 // phase 1 name, is accepted too).
 export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordmark?: string } = {}): CoreUiSheet {
   const applied: string[] = [], skipped: string[] = [], parts: string[] = [];
-  const candidate = options.mark ?? options.wordmark ?? CORE_MENU_LOCK_MARK;
+  const candidate = options.mark ?? options.wordmark ?? CORE_MENU_WORDMARK;
   const mark = typeof candidate === "string" && /^(https?:|data:image\/)/.test(candidate) ? candidate : undefined;
   const target = (id: string) => targetSelectors(maps, id);
   for (const rule of rules(mark)) {

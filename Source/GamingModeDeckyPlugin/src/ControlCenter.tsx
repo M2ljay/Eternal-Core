@@ -28,6 +28,7 @@ import { CoreUiSection } from "./CoreUiSection";
 import { setUiTourLookSection } from "./CoreUiTourPanel";
 import { holdTopWhileFits, pinScrollLeft } from "./coreQamScroll";
 import { bootSoundSetting, bootSoundWords } from "./coreBootSoundSetting";
+import { powerWords, sleepSequenceSetting, updateNightTime } from "./corePowerSettings";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
 import { quickCopy, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, type CoreQuickGame, type CoreQuickState, type OverlayLevel } from "./coreQuickPanel";
@@ -220,6 +221,15 @@ const css = `
    others): the output picker at the panel's 15 px, on a 40 px button. */
 .ph-quick-card [class*="DropDownControlButton"],.ph-quick-card .DialogDropDown{font-size:15px!important;min-height:40px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important}
 .ph-quick-toggles{display:flex;flex-direction:column;gap:4px;padding:6px 6px}
+/* 3.5 (3.4.9 tour 52: an empty band under "Digital Audio (HDMI)" inside the audio card): the card's picker and volume
+   at Steam's own Quick Access spacing. Nothing in the picker's field may grow (the cards' FieldChildren flex above, a
+   min-height, an empty description), and the picker's wrapper adds no padding of its own. */
+.ph-quick-card[data-core-quick="audio"]{display:flex;flex-direction:column;gap:0;padding:2px 12px 6px}
+.ph-quick-card[data-core-quick="audio"] .qsCardBody{padding:0!important;gap:0!important;min-height:0!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="Field"]{padding-top:8px!important;padding-bottom:6px!important;min-height:0!important;height:auto!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="FieldChildren"]{flex:0 0 auto!important;min-height:0!important;height:auto!important;margin-top:6px!important;margin-bottom:0!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="FieldDescription"]{display:none!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="Field"]::after{display:none!important}
 .ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
   background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
 .ph-controls .ph-quick-toggle.gpfocus,.ph-controls .ph-quick-toggle:focus-visible{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
@@ -249,10 +259,16 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 /* 3.4.8 (queue 33, spec §5): each Settings subpage in a rounded card over the starfield (~90% gunmetal). */
 .ph-controls-page .ph-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII.panel}px;padding:10px 20px 14px}
 .ph-controls-page .ph-sound-group{background:${coreAlpha(CORE.gunmetal, 0.9)}}
+/* 3.5 (3.4.9 tour 31, Voice: a card inside a card): a group inside a settings card is a heading and its rows on the
+   card's own surface, not a second card. */
+.ph-controls-page .ph-settings-card .ph-sound-group{background:transparent;padding:4px 0 0;border-radius:0}
 .ph-controls-page .core-voice-button,.ph-controls-page .core-voice-row,.ph-controls-page .core-stream-row,.ph-controls-page .core-typing-row{border-radius:${CORE_RADII.control}px!important}
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}
 .ph-controls-page .ph-settings-page{display:flex;flex-direction:column;gap:6px}
+.ph-power-page{display:flex;flex-direction:column;gap:10px}
+.ph-power-info{display:flex;flex-direction:column;gap:3px;padding:6px 0 2px;font-size:14px;line-height:1.45;color:${CORE.hint}}
+.ph-power-info b{font-size:15px;font-weight:600;color:${CORE.steel}}
 .ph-controls-page .ph-control-section-title{min-height:52px!important}
 [${SCROLLED_ATTRIBUTE}]:has(.ph-controls){-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
 `;
@@ -338,15 +354,18 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     const read = () => void Promise.all([call<[], unknown>("core_update_state").catch(() => undefined), call<[boolean], unknown>("core_plugin_updates", false).catch(() => undefined)])
       .then(([core, forks]) => { if (alive) setWaiting(waitingItems(parseCoreUpdate(core), settleForks(parseForkRows(forks), readInstalledPlugins()))); })
       .catch(() => { if (alive) setWaiting([]); });
-    read();
-    const timer = window.setInterval(read, 30_000);
-    const stopInstalled = subscribeInstalledPlugins(read);
-    const stopProgress = subscribePluginProgress(progress => { if (!progress.active) read(); });
-    void call<[], HealthAnswer>("core_health").then(answer => {
+    // 3.5 (tour 52 vs 64): the alert count is healthSummary's, the same count Health shows, and it is read again with
+    // the rest every half minute, so the badge never keeps an old number while Health shows a new one.
+    const readHealth = () => void call<[], HealthAnswer>("core_health").then(answer => {
       if (!alive) return;
       const summary = healthSummary(answer, locale);
       setAttention(summary.attention > 0 ? { line: summary.line, count: summary.attention } : undefined);
     }).catch(() => {});
+    read();
+    readHealth();
+    const timer = window.setInterval(() => { read(); readHealth(); }, 30_000);
+    const stopInstalled = subscribeInstalledPlugins(read);
+    const stopProgress = subscribePluginProgress(progress => { if (!progress.active) read(); });
     return () => { alive = false; window.clearInterval(timer); stopInstalled(); stopProgress(); };
   }, [locale]);
   // The quick features, the microphone and Stream mode: read while the panel is up (the same answers the Voice and
@@ -504,6 +523,20 @@ function SettingToggle({ setting, label, hint }: { setting: { get(): boolean; se
   return <ToggleField bottomSeparator="none" label={label} description={hint} checked={on} onChange={(value: boolean) => setting.set(value)} />;
 }
 
+// 3.5 (3.4.9 tour 56): Settings > Power is how the PC sleeps and wakes, not a second Sleep / Restart / Shut down bar (the
+// Steam menu's Power and Quick Access have those): the sleep animation, sleep after streaming, update night and where TV
+// power is set (corePowerSettings.ts).
+function PowerPage({ locale, streamSleep, updateNight }: { locale: string; streamSleep?: React.ReactNode; updateNight?: React.ReactNode }) {
+  const words = powerWords(locale);
+  return <div className="ph-power-page" data-core-power-page="">
+    <SettingToggle setting={sleepSequenceSetting} label={words.sleepAnim} hint={words.sleepAnimHint} />
+    {streamSleep ?? null}
+    <div className="ph-power-info" data-core-power-info="update-night"><b>{words.nightTitle}</b><span>{words.nightLine.replace("{time}", updateNightTime(locale))}</span></div>
+    {updateNight ?? null}
+    <div className="ph-power-info" data-core-power-info="tv"><b>{words.tvTitle}</b><span>{words.tvLine}</span></div>
+  </div>;
+}
+
 // 3.3.18 (Vonn's decision): where pop-up notifications appear (coreToastPosition.ts); bottom right is Steam's own place.
 function ToastPositionRow({ locale }: { locale: string }) {
   const position = React.useSyncExternalStore(toastPositionSetting.subscribe, toastPositionSetting.get, toastPositionSetting.get);
@@ -525,7 +558,7 @@ export const SETTINGS_IN_CARD: readonly string[] = ["display", "power", "control
 // The group ids each old tab showed (the onboarding tour still names tabs; it is pointed at their groups).
 const groupFor = (tab: ControlTab): CoreGroup | undefined => TAB_GROUP[tab];
 
-export function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates, advanced, updateNight, view = "qam", category = "sound" }: {
+export function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates, advanced, updateNight, powerExtras, view = "qam", category = "sound" }: {
   locale: string; origin: "qam" | "decky"; session: React.ReactNode; store: React.ReactNode; controller: React.ReactNode; settings: React.ReactNode; homeTitle?: string; gameAppId?: number; frameTiming?: React.ReactNode; gamingMode?: boolean;
   // 3.4.3: "qam" is Quick Access > Core (the Quick panel); "page" is one Settings category in the Core Dashboard.
   view?: "qam" | "page"; category?: string;
@@ -535,6 +568,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
   advanced?: React.ReactNode;
   // 3.4.8: update night (UpdateNightCard), on the Power page.
   updateNight?: React.ReactNode;
+  // 3.5: the Power page's sleep after streaming (AutomationsSection part "power").
+  powerExtras?: React.ReactNode;
 }) {
   const state = React.useSyncExternalStore(subscribe, () => prefs);
   const onboardingRoot = React.useRef<HTMLDivElement>(null);
@@ -630,7 +665,7 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             // panel (and the MSI charge limit) moved here from System.
             // 3.4.8 (one control per subject): on the Dashboard and in Steam Settings, Power is power, sleep and update
             // night; the device's own panel moved to System's Advanced row.
-            power: view === "page" ? <><PowerActions text={text} />{updateNight ?? null}</> : <>
+            power: view === "page" ? <PowerPage locale={locale} streamSleep={powerExtras} updateNight={updateNight} /> : <>
               <PowerActions text={text} />
               {/* 3.4.8 (queue 67): Quick Access's tour only; on the Dashboard, Steam updates live on the Updates page. */}
               {steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}

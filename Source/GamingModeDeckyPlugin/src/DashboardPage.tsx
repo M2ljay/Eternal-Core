@@ -63,7 +63,7 @@ import {
   type DashboardSection, type SettingsCategory,
 } from "./dashboardSections";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
-import { CoreEmblem } from "./coreMarks";
+import { FamilyWordmark } from "./coreMarks";
 import { CoreStars } from "./CoreStars";
 import { coreDateText, coreTimeText } from "./coreClock";
 import { dash348Copy } from "./core348DashLocale";
@@ -617,7 +617,6 @@ const STYLE = `
   .ph-brand { width: 190px; height: 54px; display: flex; align-items: center; }
   .ph-brand img { display: block; max-width: 184px; max-height: 44px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); }
   .ph-brand { gap: 12px; }
-  .ph-brand-word { font-family: var(--core-font-display, "Core Display", inherit); font-size: 28px; font-weight: 600; letter-spacing: .04em; color: ${CORE.steel}; line-height: 1; }
   .ph-brand-fallback { font-size: 37px; line-height: 1; font-weight: 780; text-transform: lowercase; }
   .ph-tabs { justify-self: center; width: 100%; height: 58px; padding: 6px; display: flex; align-items: stretch; gap: 11px; border-radius: 29px; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; }
   .ph-tab { min-width: 0; flex: 1 1 0; border-radius: 23px; color: ${CORE.steel}; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 17px; font-weight: 570; white-space: nowrap; transition: color 150ms ease, background 170ms ease, transform 170ms ease, box-shadow 170ms ease; }
@@ -710,7 +709,7 @@ const STYLE = `
   .ph-metrics-rail { flex: 0 0 158px; display: flex; gap: 13px; padding: 7px 7px 11px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: 7px; contain: paint; }
   .ph-metrics-rail::-webkit-scrollbar { display: none; }
   .ph-history-card { flex: 0 0 calc((100% - 52px) / 5); height: 140px; padding: 16px 17px 12px; border-radius: 23px; color: ${CORE.white}; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; scroll-snap-align: start; scroll-snap-stop: always; transition: transform 170ms ease, background 170ms ease, box-shadow 170ms ease; }
-  .ph-history-card:hover, .ph-history-card.ph-focus, .ph-history-card:focus { transform: translateY(-3px); background: ${CORE.gunmetalRaised}; box-shadow: 0 0 0 3px ${CORE.crimson}; }
+  .ph-history-card.ph-focus, .ph-history-card:focus { transform: translateY(-3px); background: ${CORE.gunmetalRaised}; box-shadow: 0 0 0 3px ${CORE.crimson}; }
   .ph-history-label { color: ${CORE.hint}; font-size: 12px; font-weight: 680; text-transform: uppercase; }
   .ph-history-value { margin-top: 2px; font-size: 26px; line-height: 1.08; font-weight: 720; }
   .ph-history-chart { display: block; width: 100%; height: 42px; margin-top: 5px; overflow: visible; }
@@ -843,7 +842,7 @@ const STYLE = `
   .ph-nav .ph-tab.ph-active, .ph-settings-cat.ph-active { ${coreEdgeBarCss()}; }
   .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus { ${coreEdgeBarCss()}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
   .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus { ${coreEdgeBarCss()}; }
-  .ph-tile.ph-focus, .ph-tile:focus, .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-history-card.ph-focus, .ph-history-card:focus, .ph-history-card:hover,
+  .ph-tile.ph-focus, .ph-tile:focus, .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-history-card.ph-focus, .ph-history-card:focus,
   .ph-tab.ph-focus:not(.ph-nav .ph-tab), .ph-restart-decky.ph-focus, .ph-restart-decky:focus, .ph-confirm-button.ph-focus, .ph-confirm-button:focus { box-shadow: ${coreFocusRing()}; }
   .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { box-shadow: ${coreFocusRing(CORE.white)}; }
   .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { box-shadow: ${coreFocusRing()}; }
@@ -876,6 +875,9 @@ const STYLE = `
   .ph-usage-grid .ph-history-card { grid-column: span 4; }
   .ph-usage-grid .ph-history-card[data-ph-usage-row="2"] { grid-column: span var(--ph-span, 6); }
   .ph-history-chart .ph-spark-fill { opacity: 0; transition: opacity 170ms ease; }
+  /* 3.5 (3.4.9 tour 67: CPU focused and Memory hovered both wore the crimson ring): the ring is controller focus only (no
+     :hover, a resting mouse pointer never marks a card); a reading at or over USAGE_HIGH_PERCENT tints its value amber. */
+  .ph-history-value.ph-high { color: ${CORE.warning}; }
   .ph-history-card.ph-focus .ph-history-chart polyline, .ph-history-card:focus .ph-history-chart polyline { stroke: ${CORE.crimson}; }
   .ph-history-card.ph-focus .ph-spark-fill, .ph-history-card:focus .ph-spark-fill { opacity: 1; }
   .ph-telemetry { margin: 4px 7px 0; padding: 14px 20px; border-radius: ${CORE_RADII.panel}px; display: flex; align-items: baseline; gap: 18px; min-height: 52px; ${coreEdgeBarCss()}; padding-left: 22px; }
@@ -1118,10 +1120,10 @@ function Header({ tab, locale, logo }: { tab: TabId; locale: string; logo: strin
   const use24HourClock = steamUses24HourClock(localeTag);
   return (
     <header className="ph-header">
-      {/* 3.4.5 (brand rule: the top bar uses the emblem alone): Core's reactor emblem beside the CORE wordmark, drawn from
-          the brand master (coreMarks.tsx), never the old ring image. */}
-      <div className="ph-brand" data-ph-brand="emblem" aria-label="Core">
-        <CoreEmblem size={40} /><span className="ph-brand-word">CORE</span>
+      {/* 3.4.5 drew Core's reactor emblem beside CORE text. 3.5 (wordmarks, Vonn's rule: one brand mark per screen, never
+          a wordmark beside its own emblem): the CORE wordmark alone; its O carries the reactor. */}
+      <div className="ph-brand" data-ph-brand="wordmark" aria-label="Core">
+        <FamilyWordmark branch="core" height={30} />
       </div>
       <div className="ph-section-name" role="heading" aria-level={1}>{hubCopy(locale)[tab]}</div>
       {/* 3.4.8 (queue 17): Steam's top bar and this header write one line, "1:20 AM · Sat, Dec 5" (coreClock.ts). */}
@@ -1694,10 +1696,14 @@ function formatRate(value: number): string {
   return `${Math.round(value)} B/s`;
 }
 
+// 3.5: a CPU, GPU or memory reading this high tints its value (Usage); a border is for controller focus only.
+export const USAGE_HIGH_PERCENT = 90;
+export const usageHigh = (percent: unknown) => Number.isFinite(Number(percent)) && Number(percent) >= USAGE_HIGH_PERCENT;
+
 // 3.4.5: the sparkline is the tile's kept history (the last HISTORY_SAMPLES readings, dashboardTasks.ts); the second
 // line is said only when it adds something (never the title again).
-function HistoryMetric({ title, value, detail, series, fixedPeak, index, row, span, onFocused }: {
-  title: string; value: string; detail: string; series: number[]; fixedPeak?: number; index: number; active?: boolean;
+function HistoryMetric({ title, value, detail, series, fixedPeak, index, row, span, onFocused, high = false }: {
+  title: string; value: string; detail: string; series: number[]; fixedPeak?: number; index: number; active?: boolean; high?: boolean;
   // 3.4.8 (queue 15): Usage's 3 + 2 grid (the row, and the columns of 12 a lower tile takes); the focused tile's report.
   row?: 1 | 2; span?: number; onFocused?: () => void;
 }) {
@@ -1736,7 +1742,7 @@ function HistoryMetric({ title, value, detail, series, fixedPeak, index, row, sp
       }}
     >
       <div className="ph-history-label">{title}</div>
-      <div className="ph-history-value">{value}</div>
+      <div className={`ph-history-value${high ? " ph-high" : ""}`} data-ph-high={high ? "1" : undefined}>{value}</div>
       <svg className="ph-history-chart" viewBox="0 0 184 40" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={CORE.crimson} stopOpacity="0.34" /><stop offset="100%" stopColor={CORE.crimson} stopOpacity="0" />
@@ -1888,10 +1894,10 @@ function SystemTab({ copy, extra, onConfirm, part = "all", onSwitch }: { copy: C
   const details = usageDetails(pc.cores || !navigator.hardwareConcurrency ? pc : { ...pc, cores: navigator.hardwareConcurrency }, words, history, temps, formatRate);
   // 3.4.8 (queue 15): CPU, GPU and Memory on top; the disks and the network below, sharing the width (usageLayout).
   const disks = usage?.disks ?? [];
-  const metrics: Array<{ key: string; row: 1 | 2; title: string; value: string; detail: string; series: number[]; peak?: number }> = [
-    { key: "cpu", row: 1, title: copy.cpu, value: `${Math.round(usage?.cpuPercent ?? 0)}%`, detail: details.cpu, series: history.cpu ?? [], peak: 100 },
-    { key: "gpu", row: 1, title: copy.gpu, value: usage?.gpuAvailable ? `${Math.round(usage.gpuPercent)}%` : "--", detail: details.gpu, series: history.gpu ?? [], peak: 100 },
-    { key: "memory", row: 1, title: copy.memory, value: `${Math.round(usage?.memoryPercent ?? 0)}%`, detail: `${((usage?.memoryUsedMb ?? 0) / 1024).toFixed(1)} / ${((usage?.memoryTotalMb ?? 0) / 1024).toFixed(1)} GB`, series: history.memory ?? [], peak: 100 },
+  const metrics: Array<{ key: string; row: 1 | 2; title: string; value: string; detail: string; series: number[]; peak?: number; high?: boolean }> = [
+    { key: "cpu", row: 1, title: copy.cpu, value: `${Math.round(usage?.cpuPercent ?? 0)}%`, detail: details.cpu, series: history.cpu ?? [], peak: 100, high: usageHigh(usage?.cpuPercent) },
+    { key: "gpu", row: 1, title: copy.gpu, value: usage?.gpuAvailable ? `${Math.round(usage.gpuPercent)}%` : "--", detail: details.gpu, series: history.gpu ?? [], peak: 100, high: !!usage?.gpuAvailable && usageHigh(usage.gpuPercent) },
+    { key: "memory", row: 1, title: copy.memory, high: usageHigh(usage?.memoryPercent), value: `${Math.round(usage?.memoryPercent ?? 0)}%`, detail: `${((usage?.memoryUsedMb ?? 0) / 1024).toFixed(1)} / ${((usage?.memoryTotalMb ?? 0) / 1024).toFixed(1)} GB`, series: history.memory ?? [], peak: 100 },
     ...disks.map(disk => ({ key: `disk:${disk.name}`, row: 2 as const, title: `${extra.disk} ${disk.name}`, value: formatRate(disk.bytesPerSecond),
       detail: [disk.kind ? disk.kind.toUpperCase() : "", details[`disk:${disk.name}`]].filter(Boolean).join(" · "), series: history[`disk:${disk.name}`] ?? [] })),
     { key: "network", row: 2, title: extra.network, value: formatRate(usage?.networkBytesPerSecond ?? 0), detail: details.network, series: history.network ?? [] },
@@ -1908,7 +1914,7 @@ function SystemTab({ copy, extra, onConfirm, part = "all", onSwitch }: { copy: C
         {part !== "processes" ? <>
           <FocusGrid className="ph-metrics-rail ph-usage-grid" onWheel={(event: any) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) event.currentTarget.scrollLeft += event.deltaY; }}>
             {metrics.map((metric, index) => <HistoryMetric key={metric.key} active={active} index={index} row={metric.row} span={metric.row === 2 ? lowerSpan : undefined}
-              title={metric.title} value={metric.value} detail={metric.detail} series={metric.series} fixedPeak={metric.peak} onFocused={() => setFocusedMetric(metric.key)} />)}
+              title={metric.title} value={metric.value} detail={metric.detail} series={metric.series} fixedPeak={metric.peak} high={metric.high === true} onFocused={() => setFocusedMetric(metric.key)} />)}
           </FocusGrid>
           {part === "usage" && telemetry ? <div className="ph-telemetry" data-ph-telemetry={telemetry.key} role="status">
             <span className="ph-telemetry-title">{telemetry.title}</span><span className="ph-telemetry-value">{telemetry.value}</span>

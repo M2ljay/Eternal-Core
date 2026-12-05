@@ -98,22 +98,26 @@ $title = [string]$Payload.title
 $detail = if (-not [string]::IsNullOrWhiteSpace([string]$Payload.body)) { [string]$Payload.body } else { [string]$Payload.subtitle }
 $duration = [Math]::Max(2000, [int]$Payload.duration_ms)
 $position = [string]$Payload.position; if ([string]::IsNullOrWhiteSpace($position)) { $position = "bottom-right" }
-# 3.4.6 (queue 1): a Steam panel open on the toast's side (Quick Access on the right, the Steam menu on the left): the
-# toast moves to the middle of the same edge, so it never sits over the panel.
+# 3.4.6 (queue 1): a Steam panel open on the toast's side (Quick Access on the right, the Steam menu on the left) never
+# has the toast over it. 3.5 (3.4.9 tour 69: moved to the middle of the edge, the toast sat over Home's cover row): it
+# keeps its corner and steps in just past the panel ($inset, a share of the screen's width: Quick Access with its rail
+# about 26 %, the Steam menu about 18 %).
 $avoid = [string]$Payload.avoid
-if (($avoid -eq "right" -and $position -like "*right") -or ($avoid -eq "left" -and $position -like "*left")) { $position = ($position -split "-")[0] + "-center" }
+$inset = 0.0
+if ($avoid -eq "right" -and $position -like "*right") { $inset = 0.26 } elseif ($avoid -eq "left" -and $position -like "*left") { $inset = 0.18 }
 
-$W = 560; $H = 112; $margin = 40
+# 3.5 (tour 69): tighter to the corner (24 px from the edges, was 40) and a slimmer card.
+$W = 520; $H = 104; $margin = 24
 $window = [System.Windows.Window]::new()
 $window.WindowStyle = "None"; $window.ResizeMode = "NoResize"; $window.ShowInTaskbar = $false; $window.ShowActivated = $false
 $window.Topmost = $true; $window.AllowsTransparency = $true; $window.Background = [System.Windows.Media.Brushes]::Transparent
 $window.Focusable = $false; $window.IsHitTestVisible = $false; $window.Width = $W; $window.Height = $H; $window.WindowStartupLocation = "Manual"
 $sw = [System.Windows.SystemParameters]::PrimaryScreenWidth; $sh = [System.Windows.SystemParameters]::PrimaryScreenHeight
-$window.Left = if ($position -like "*left") { $margin } elseif ($position -like "*center") { ($sw - $W) / 2 } else { $sw - $W - $margin }
+$window.Left = if ($position -like "*left") { $margin + $inset * $sw } elseif ($position -like "*center") { ($sw - $W) / 2 } else { $sw - $W - $margin - $inset * $sw }
 $window.Top = if ($position -like "top*") { $margin } else { $sh - $H - $margin }
 
 $card = [System.Windows.Controls.Border]::new()
-$card.Margin = [System.Windows.Thickness]::new(10); $card.Background = Brush "#EB1A1D21"; $card.BorderBrush = Brush "#FF2A2F36"
+$card.Margin = [System.Windows.Thickness]::new(8); $card.Background = Brush "#EB1A1D21"; $card.BorderBrush = Brush "#FF2A2F36"
 $card.BorderThickness = [System.Windows.Thickness]::new(1); $card.CornerRadius = [System.Windows.CornerRadius]::new(12)
 $shadow = [System.Windows.Media.Effects.DropShadowEffect]::new(); $shadow.BlurRadius = 18; $shadow.ShadowDepth = 4; $shadow.Opacity = .4; $card.Effect = $shadow
 $window.Content = $card
@@ -134,7 +138,7 @@ if ($art) { $tile.Child = $art } else {
     $g.FontSize = 28; $g.Foreground = Brush $(if ($kind -eq "warning") { "#FFE0314A" } else { "#FFD6DCE4" }); $g.HorizontalAlignment = "Center"; $g.VerticalAlignment = "Center"; $tile.Child = $g
 }
 
-$stack = [System.Windows.Controls.StackPanel]::new(); $stack.VerticalAlignment = "Center"; $stack.Margin = [System.Windows.Thickness]::new(0, 0, 20, 0)
+$stack = [System.Windows.Controls.StackPanel]::new(); $stack.VerticalAlignment = "Center"; $stack.Margin = [System.Windows.Thickness]::new(0, 0, 16, 0)
 [System.Windows.Controls.Grid]::SetColumn($stack, 2); $grid.Children.Add($stack) | Out-Null
 $stack.Children.Add((Text $title 19 "#FFD6DCE4" $true)) | Out-Null
 if (-not [string]::IsNullOrWhiteSpace($detail)) { $d = Text $detail 15 "#FFA9B2BC" $false; $d.Margin = [System.Windows.Thickness]::new(0, 4, 0, 0); $stack.Children.Add($d) | Out-Null }
@@ -180,7 +184,8 @@ function Place-Toast {
         $gap = [int][Math]::Round($margin * $scale)
         $workW = $work.Right - $work.Left; $workH = $work.Bottom - $work.Top
         if ($w -gt $workW - 2 * $gap) { return }
-        $x = if ($position -like "*left") { $work.Left + $gap } elseif ($position -like "*center") { $work.Left + [int](($workW - $w) / 2) } else { $work.Right - $w - $gap }
+        $step = [int][Math]::Round($inset * $workW)
+        $x = if ($position -like "*left") { $work.Left + $gap + $step } elseif ($position -like "*center") { $work.Left + [int](($workW - $w) / 2) } else { $work.Right - $w - $gap - $step }
         $y = if ($position -like "top*") { $work.Top + $gap } else { $work.Bottom - $h - $gap }
         [void][CoreToastWin32]::SetWindowPos($hwnd, [CoreToastWin32]::HWND_TOPMOST, $x, $y, 0, 0, [CoreToastWin32]::SWP_NOSIZE -bor [CoreToastWin32]::SWP_NOACTIVATE)
     } catch {}

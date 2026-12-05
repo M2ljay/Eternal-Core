@@ -115,13 +115,17 @@ const playhubWordmarkImage = <img src={playhubWordmark} alt="Core" style={{ disp
 // brings the wordmark back.
 const noSubscribe = () => () => {};
 const alwaysOff = () => false;
+// Steam's Quick Access title: 22 px, bold, left (quickaccess Title; coreUiStyles.ts qam-title gives Decky's tabs the same).
+const CORE_QAM_TITLE_STYLE = { fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", lineHeight: 1.2 } as const;
 function CoreTitle() {
   const on = React.useSyncExternalStore(coreUiSetting?.subscribe ?? noSubscribe, coreUiSetting?.get ?? alwaysOff, coreUiSetting?.get ?? alwaysOff);
   // 3.3.11 (the QAMCore board): the Core ring, then "Core".
   // 3.4.9 (N8, 3.4.8 tour 52: Steam's title showed the emblem and "Core" above Core's own header row, which said "Core"
   // again): the panel's one title is this plain name, in Steam's title style like every other tab (no logo, no size of
   // its own); the header row below holds only the Settings and Power icons and the alert count.
-  return on ? <span className="core-qam-title" style={{ display: "flex", alignItems: "center", color: "#FFFFFF" }}>Core</span> : playhubWordmarkImage;
+  // 3.5 (3.4.9 tour 52 vs 53/47: "Core" smaller than Jarvis's and the plugins' titles): Core's own tab draws its title
+  // outside Steam's Title element, so it takes Steam's title size and weight itself (CORE_QAM_TITLE_STYLE, Jarvis's too).
+  return on ? <span className="core-qam-title" style={{ ...CORE_QAM_TITLE_STYLE, color: "#FFFFFF" }}>Core</span> : playhubWordmarkImage;
 }
 const playhubTitle = <CoreTitle />;
 function ModeButtonLabel({ mode }: { mode: "gaming" | "desktop" }) {
@@ -1049,6 +1053,8 @@ function Content({ origin = "decky", view = "qam", category = "sound" }: { origi
       advanced={status && view === "page" ? <><SwipeTypingSection locale={locale} /><ControlsSection locale={locale} /></> : null}
       // 3.4.8: update night on the Power page (Dashboard and Steam Settings).
       updateNight={status && view === "page" ? <UpdateNightCard locale={locale} /> : null}
+      // 3.5 (tour 56): sleep after streaming moved from Home Assistant to Power.
+      powerExtras={status && view === "page" ? <AutomationsSection locale={locale} part="power" /> : null}
       session={<>
       {status && <StreamSection locale={locale} />}
       {status && view !== "page" && <SwipeTypingSection locale={locale} />}
@@ -1645,7 +1651,7 @@ export default definePlugin(() => {
     extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: <JarvisTab locale={() => currentLocale} />, icon: <CoreRailIcon><JarvisOrbIcon /></CoreRailIcon>,
       // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
       // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
-      title: <div style={{ paddingInline: 16, boxSizing: "border-box", fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", gap: 10 }}><JarvisMark size={28} />Jarvis</div> }] });
+      title: <div style={{ ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 }}><JarvisMark size={28} />Jarvis</div> }] });
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
     (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }),
