@@ -50,7 +50,7 @@
   const hx = size * EMBLEM_HALF.x, hy = size * EMBLEM_HALF.y;
   const angle = 0.55 + rand() * 0.45; // never a pure diagonal from the start, never flat
   return { x: hx + rand() * Math.max(1, width - 2 * hx), y: hy + rand() * Math.max(1, height - 2 * hy), vx: Math.cos(angle), vy: Math.sin(angle),
-   width, height, size, hx, hy, colour: 0, corners: 0 };
+   width, height, size, hx, hy, colour: 0, corners: 0, rot: 0, spinDir: 1, spinBoost: 0 };
  }
 
  // Moves the emblem by dt seconds at `speed` px/s. Answers what happened: walls hit, whether it was a corner, and the

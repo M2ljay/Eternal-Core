@@ -8,9 +8,9 @@ const read=name=>fs.readFileSync(new URL('../screensaver/'+name,import.meta.url)
 // Core Starfield (Mark IV form, 3.4.6: Gemini's page): the page's three scripts (logic.js, marks.js, main.js) in a vm with a fake canvas,
 // fake DOM nodes for the text, and a clock the test drives.
 function load({mode='bounce',reduced=false}={}){
- const events={},docEvents={},log={fills:0,images:[],arcs:0,made:[],decoded:0,formatters:0,clears:0};let frame,cancelled=false,clock=0;
- const ctx={setTransform(){},clearRect(){log.fills=0;log.images.length=0;log.arcs=0;log.clears++},beginPath(){},arc(){log.arcs++},fill(){log.fills++},stroke(){},moveTo(){},lineTo(){},save(){},restore(){},
-  drawImage(img,x,y,w,h){log.images.push({src:img.src,x,y,w,h})},createRadialGradient:()=>({addColorStop(){}}),set fillStyle(v){},set strokeStyle(v){},set lineWidth(v){},set globalAlpha(v){}};
+ const events={},docEvents={},log={fills:0,images:[],arcs:0,made:[],decoded:0,formatters:0,clears:0,rotations:[]};let off=[0,0];const stack=[];let frame,cancelled=false,clock=0;
+ const ctx={setTransform(){},clearRect(){log.fills=0;log.images.length=0;log.arcs=0;log.clears++},beginPath(){},arc(){log.arcs++},fill(){log.fills++},stroke(){},moveTo(){},lineTo(){},save(){stack.push([...off])},restore(){off=stack.pop()||[0,0]},translate(x,y){off=[off[0]+x,off[1]+y]},rotate(a){log.rotations.push(a)},
+  drawImage(img,x,y,w,h){log.images.push({src:img.src,x:x+off[0],y:y+off[1],w,h})},createRadialGradient:()=>({addColorStop(){}}),set fillStyle(v){},set strokeStyle(v){},set lineWidth(v){},set globalAlpha(v){}};
  const canvas={getContext:()=>ctx};const nodes={};
  const node=id=>nodes[id]??=({id,textContent:'',style:{},attrs:{},getAttribute(k){return this.attrs[k]??null},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}});
  const window={addEventListener:(name,fn)=>events[name]=fn};
@@ -48,6 +48,19 @@ test('the emblem stays on screen, and each wall gives its world the next family 
   assert.ok(img.x+img.w*0.04>=0&&img.x+img.w*0.96<=1280&&img.y+img.h*0.17>=0&&img.y+img.h*0.83<=720,`off screen at ${img.x},${img.y}`);
   const world=/<circle r="8\.6" fill="(#[0-9A-F]{6})" opacity="0\.4"/.exec(decodeURIComponent(img.src));if(world)seen.add(world[1]);}
  assert.deepEqual([...seen].sort(),['#39D0FF','#3E8BFF','#D9F23A','#E0314A','#FF8A1F'],'every family colour in turn (the locked hexes)');
+});
+
+test('3.4.8: the emblem turns slowly in zero-G; each wall flips the turn with a small kick; still when motion is reduced',()=>{
+ const s=load();const turns=[];
+ for(let i=0;i<1500;i++){s.log.rotations.length=0;s.step(33);if(s.log.rotations.length)turns.push(s.log.rotations.at(-1));}
+ assert.ok(turns.length>1000,'a turn every frame');
+ const steps=turns.slice(1).map((a,i)=>{let d=a-turns[i];if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d;}).filter(d=>Math.abs(d)>1e-9);
+ const calm=Math.min(...steps.map(Math.abs));
+ assert.ok(Math.abs(calm-0.42*0.033)<0.002,'calm speed ~0.42 rad/s (one turn in ~15 s)');
+ assert.ok(steps.some(d=>d>0)&&steps.some(d=>d<0),'walls flip the direction');
+ assert.ok(Math.max(...steps.map(Math.abs))>calm*1.5,'a hit adds a decaying kick');
+ const r=load({reduced:true});r.step(16);r.step(16);r.step(16);
+ assert.equal(r.log.rotations.length,0,'no spin with reduced motion');
 });
 
 test('Orbit draws Eternal\'s lock and five worlds; the mode follows the plugin',()=>{

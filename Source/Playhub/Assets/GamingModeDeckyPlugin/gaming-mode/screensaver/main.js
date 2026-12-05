@@ -164,6 +164,8 @@
   const event = L.stepBounce(bounce, reduced ? 0 : dt, speed);
   if (event.hit) {
    recoil = reduced ? 0 : 1;
+   // Zero-G spin: each wall flips the turn and kicks it a little, a corner more.
+   bounce.spinDir = -bounce.spinDir; bounce.spinBoost = event.corner ? 2.2 : 0.7;
    if (!reduced) ripples.push({ x: event.at.x, y: event.at.y, color: event.colour, born: now, corner: event.corner });
    if (event.corner) corner(now);
   }
@@ -180,7 +182,15 @@
   }
   recoil = Math.max(0, recoil - dt * L.RECOIL.SETTLE);
   const px = Math.round(size * dpr), img = image('core-' + bounce.colour, emblemSvg(bounce.colour), px, px);
-  if (ready(img)) { const s = size * L.recoilScale(recoil); ctx.drawImage(img, bounce.x - s / 2, bounce.y - s / 2, s, s); }
+  if (!reduced) {
+   bounce.spinBoost = Math.max(0, bounce.spinBoost - dt * 1.6);
+   bounce.rot = (bounce.rot + bounce.spinDir * (0.42 + bounce.spinBoost * 0.65) * dt) % TAU;
+  }
+  if (ready(img)) {
+   const s = size * L.recoilScale(recoil);
+   ctx.save(); ctx.translate(bounce.x, bounce.y); if (!reduced) ctx.rotate(bounce.rot);
+   ctx.drawImage(img, -s / 2, -s / 2, s, s); ctx.restore();
+  }
   // The corner's glint: a four-pointed star of white light at the emblem's heart.
   const lit = flashUntil > now ? (flashUntil - now) / L.GLINT_MS : 0;
   if (lit > 0) {
