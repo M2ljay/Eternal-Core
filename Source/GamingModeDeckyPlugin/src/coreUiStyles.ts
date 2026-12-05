@@ -1997,6 +1997,7 @@ export const CORE_HOME_INSET_VW = 3.33;
 // them equal).
 export const TAB_DENSITY: Array<{ from: number; padPx: number; gapPx: number }> = [{ from: 1, padPx: 16, gapPx: 8 }, { from: 6, padPx: 12, gapPx: 8 }, { from: 8, padPx: 9, gapPx: 6 }, { from: 10, padPx: 6, gapPx: 6 }];
 export const TAB_CLIPPED_ATTRIBUTE = "data-core-tab-clipped";
+export const TAB_DENSITY_ATTRIBUTE = "data-core-tab-density";
 export const HERO_FALLBACK_ATTRIBUTE = "data-core-hero";
 export const HERO_COVER_VAR = "--core-hero-cover";
 export const HERO_COVER = { blurPx: 28, brightness: 0.45, scale: 1.12 } as const;
@@ -2149,7 +2150,8 @@ function tabRowExtrasCss(scopes: string[], t: (id: string) => string[], reveal?:
   // between them (coreUi.ts keeps the selected tab in view and hides a tab the edges would cut, TAB_CLIPPED_ATTRIBUTE);
   // Steam's two 24 px spacers inside the scroller are gone; the tabs tighten as they are added (TAB_DENSITY).
   const density = TAB_DENSITY.map(step => {
-    const at = step.from <= 1 ? groups : groups.map((group, i) => `${group}:has(> :nth-child(n + ${step.from} of ${tabs[i]}))`);
+    // 3.4.8 (queue 43): the step the runtime wrote (coreEmptyStates.ts tabDensityStep), never a count of tab elements.
+    const at = step.from <= 1 ? groups : groups.map(group => `${group}[${TAB_DENSITY_ATTRIBUTE}="${step.from}"]`);
     return `${each(at.flatMap((group, i) => [`${group} > ${tabs[i]}`]))}{${imp({ "padding-left": `${step.padPx}px`, "padding-right": `${step.padPx}px` })}}` +
       (titles.length ? `${each(at.flatMap((group, i) => titles.map(title => `${group} > ${tabs[i]} ${title}`)))}{${imp({ gap: `${step.gapPx}px` })}}` : "");
   }).join("");

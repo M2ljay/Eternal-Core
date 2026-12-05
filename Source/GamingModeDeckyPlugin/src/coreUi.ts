@@ -23,7 +23,7 @@ import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemo
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, syncDownloadsEmpty, syncDownloadsRouteEmpty, coreDownloadsWords } from "./coreDownloads";
-import { clippedTabs, heroFallback, heroHasArt, revealScrollLeft, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE } from "./coreEmptyStates";
+import { clippedTabs, heroFallback, heroHasArt, revealScrollLeft, tabDensityStep, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE, TAB_DENSITY_ATTRIBUTE } from "./coreEmptyStates";
 import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
 import { core345Copy } from "./core345Locale";
@@ -427,6 +427,9 @@ export function createCoreUi(deps: CoreUiDeps) {
         const scroller = tabs[0]?.parentElement as HTMLElement | null;
         if (!scroller) continue;
         const own = tabs.filter(tab => tab.parentElement === scroller);
+        // 3.4.8 (queue 43): the density step from the distinct tab names, written before measuring.
+        const step = String(tabDensityStep(own.map(tab => String(tab.textContent ?? ""))));
+        if (scroller.getAttribute(TAB_DENSITY_ATTRIBUTE) !== step) scroller.setAttribute(TAB_DENSITY_ATTRIBUTE, step);
         const overflowing = scroller.scrollWidth > scroller.clientWidth + 1;
         const box = scroller.getBoundingClientRect();
         const view = { left: box.left, right: box.left + scroller.clientWidth };

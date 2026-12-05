@@ -74,7 +74,8 @@ test("2: tab rows: L1 / R1 on the box around the scroller, the scroller shrinks 
     assert.match(rule, /\._T\[data-core-tab-clipped\]\{visibility:hidden/, `${id}: a cut tab is not drawn`);
     assert.match(rule, /\._T\{margin-left:0 !important;margin-right:0 !important;flex:none !important;white-space:nowrap/, `${id}: a tab never wraps or shrinks mid-word`);
     for (const step of empty.TAB_DENSITY.slice(1))
-      assert.match(rule, new RegExp(`:has\\(> :nth-child\\(n \\+ ${step.from} of \\._T\\)\\) > \\._T\\{padding-left:${step.padPx}px !important;padding-right:${step.padPx}px`), `${id}: ${step.from}+ tabs at ${step.padPx} px`);
+      // 3.4.8 (queue 43): the step the runtime wrote from the distinct tab names (core348ui).
+      assert.match(rule, new RegExp(`:has\\(> \\._T\\)\\[data-core-tab-density="${step.from}"\\] > \\._T\\{padding-left:${step.padPx}px !important;padding-right:${step.padPx}px`), `${id}: ${step.from}+ tabs at ${step.padPx} px`);
   }
   // Home's and a game page's keys still wait for the focus in the tabs; the Library's always show.
   assert.match(part(css, "home-tabs"), /:is\(\.gpfocuswithin,:focus-within\) :has\(> \* > \._T\)::before/);

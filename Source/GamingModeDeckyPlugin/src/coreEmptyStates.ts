@@ -79,6 +79,18 @@ export function tabDensity(count: number): { padPx: number; gapPx: number } {
   return { padPx: pick.padPx, gapPx: pick.gapPx };
 }
 export const TAB_CLIPPED_ATTRIBUTE = "data-core-tab-clipped";
+// 3.4.8 (queue 43, Vonn: scrolling through the Library's tabs, often past All Games, squeezed every tab together and
+// disturbed the footer): the density used to be chosen by the stylesheet from how many tab elements the row held
+// (:nth-child(n + X of tab)), so any extra tab element Steam drew for a moment (its row re-rendering while it scrolls
+// round) jumped every tab to the tightest step at once. The runtime now writes the step on the tabs' scroller, counted
+// from the distinct tab names (TAB_DENSITY_ATTRIBUTE = the step's `from`), and the stylesheet reads only that.
+export const TAB_DENSITY_ATTRIBUTE = "data-core-tab-density";
+export function tabDensityStep(names: string[]): number {
+  const distinct = new Set(names.map(name => String(name ?? "").replace(/\s+/g, " ").trim()).filter(Boolean)).size || names.length;
+  let pick = TAB_DENSITY[0];
+  for (const step of TAB_DENSITY) if (distinct >= step.from) pick = step;
+  return pick.from;
+}
 // The tab row's scroller keeps this much room beside the selected tab when it scrolls it into view.
 export const TAB_REVEAL_PAD_PX = 24;
 type Span = { left: number; right: number };
