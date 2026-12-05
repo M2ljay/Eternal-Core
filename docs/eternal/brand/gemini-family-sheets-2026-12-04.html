@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Eternal Family — Complete Brand Spec Sheets</title>
+  <style>
+    :root {
+      --bg: #08080c;
+      --sheet: #0c0c12;
+      --panel: #07070b;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #eef1f6;
+      --muted: #848c9e;
+      --platinum: #dce3ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 20px 48px;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Sticky Branch Navigation Bar */
+    .nav-bar {
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(14, 15, 22, 0.92);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 8px 12px;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .nav-meta {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .sheets-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Individual Spec Sheet matching the exact CORE template layout */
+    .spec-sheet {
+      background: var(--sheet);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-title {
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .sheet-title .sep {
+      color: var(--muted);
+      margin: 0 8px;
+      font-weight: 400;
+    }
+
+    .sheet-title .sub {
+      font-weight: 500;
+      color: #dce3ec;
+    }
+
+    .sheet-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Exact template grid: Left large Hero column + Right 2-row specification grid */
+    .template-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.45fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .template-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .panel-box {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .panel-box.hero-box {
+      aspect-ratio: 1 / 1;
+    }
+
+    .panel-box.square-box {
+      aspect-ratio: 1 / 1;
+    }
+
+    .panel-box.mono-box {
+      background: #000000;
+    }
+
+    .panel-box.lock-box {
+      aspect-ratio: 1.05 / 1;
+    }
+
+    .panel-box.alone-box {
+      aspect-ratio: 1 / 1;
+    }
+
+    .panel-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .panel-box svg.fit-svg {
+      position: relative;
+      z-index: 1;
+      width: 82%;
+      height: 82%;
+      display: block;
+    }
+
+    .panel-box.lock-box svg.fit-svg {
+      width: 90%;
+      height: 90%;
+    }
+
+    .panel-box.alone-box svg.fit-svg {
+      width: 74%;
+      height: 74%;
+    }
+
+    .panel-caption-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-caption {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .copy-mini {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #cfd6e3;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 3px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .copy-mini:hover {
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+    }
+
+    /* Right side of template: Top row (Flat, One colour, 128-16px strip) + Bottom row (Family mark, Alone) */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .right-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .right-top {
+        grid-template-columns: 1fr 1fr;
+      }
+      .sizes-col {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .sizes-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .sizes-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .px-frame {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .right-bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.92fr);
+      gap: 20px;
+      align-items: end;
+    }
+
+    @media (max-width: 640px) {
+      .right-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: rgba(14, 15, 22, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 3px solid #e0314a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      backdrop-filter: blur(10px);
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="nav-bar" aria-label="Branch spec selector">
+      <div class="tabs" id="tabs">
+        <button type="button" class="tab-btn active" data-branch="all">All 6 Sheets</button>
+      </div>
+      <div class="nav-meta">Locked 2.5D Solid Platinum · Pure Vector SVG</div>
+    </nav>
+
+    <main class="sheets-stack" id="sheetsStack"></main>
+  </div>
+
+  <div class="toast" id="toast">Copied SVG</div>
+
+  <script>
+    (function () {
+      const BRANCHES = [
+        {
+          id: "eternal",
+          name: "ETERNAL",
+          role: "The maker",
+          heartName: "diamond",
+          aloneTitle: "Diamond alone",
+          source: "From Eternal Atake",
+          color: "#FF4FB4",
+          light: "#FFB8E2",
+          dark: "#A31767",
+          hasWorld: false
+        },
+        {
+          id: "core",
+          name: "CORE",
+          role: "Console",
+          heartName: "reactor",
+          aloneTitle: "Reactor alone",
+          source: "From Marvel",
+          color: "#E0314A",
+          light: "#FF8B9B",
+          dark: "#7F1222",
+          hasWorld: true
+        },
+        {
+          id: "aincrad",
+          name: "AINCRAD",
+          role: "VR",
+          heartName: "NerveGear",
+          aloneTitle: "NerveGear alone",
+          source: "From Sword Art Online",
+          color: "#3E8BFF",
+          light: "#9CC4FF",
+          dark: "#1A4EA6",
+          hasWorld: true
+        },
+        {
+          id: "logpose",
+          name: "LOG POSE",
+          role: "Handheld",
+          heartName: "triple Log Pose",
+          aloneTitle: "Log Pose alone",
+          source: "From One Piece",
+          color: "#FF8A1F",
+          light: "#FFC88A",
+          dark: "#A84E06",
+          hasWorld: true
+        },
+        {
+          id: "netrunner",
+          name: "NETRUNNER",
+          role: "Network, streaming, storage",
+          heartName: "Quickhack eye",
+          aloneTitle: "Quickhack eye alone",
+          source: "From Cyberpunk",
+          color: "#D9F23A",
+          light: "#F2FFA3",
+          dark: "#7A8C10",
+          hasWorld: true
+        },
+        {
+          id: "jarvis",
+          name: "JARVIS",
+          role: "Assistant and home",
+          heartName: "voice core",
+          aloneTitle: "Voice core alone",
+          source: "From Iron Man",
+          color: "#39D0FF",
+          light: "#A8EBFF",
+          dark: "#0D79A3",
+          hasWorld: true
+        }
+      ];
+
+      // Locked 4-value luminous hearts (style: 'hero' | 'flat' | 'mono')
+      function heartMarkup(b, style, onDark) {
+        const mono = style === "mono";
+        const flat = style === "flat";
+        const strokeCol = mono ? "#090A0F" : onDark ? "none" : "#101219";
+        const sw = mono ? 1.8 : onDark ? 0 : 1.7;
+
+        if (b.id === "eternal") {
+          if (mono) {
+            return `
+              <g>
+                <polygon points="0,-22.5 -12.5,0 0,22.5 12.5,0" fill="#FFFFFF" />
+                <polygon points="0,-13.5 -6.2,0 0,13.5 6.2,0" fill="#000000" />
+                <polygon points="0,-8 -3.5,0 0,8 3.5,0" fill="#FFFFFF" />
+              </g>
+            `;
+          }
+          if (flat) {
+            return `
+              <g>
+                <polygon points="0,-22 -12,0 0,22 12,0" fill="#FF4FB4" />
+                <polygon points="0,-22 -12,0 0,-3" fill="#FF9AD6" />
+                <polygon points="0,22 12,0 0,3" fill="#B51B74" />
+                <polygon points="0,-9 -4.5,0 0,9 4.5,0" fill="#FFF3FA" />
+              </g>
+            `;
+          }
+          return `
+            <g>
+              <polygon points="0,-22.5 -12.5,0 0,22.5 12.5,0" fill="#3B0623" stroke="${strokeCol}" stroke-width="${sw}" stroke-linejoin="round" />
+              <polygon points="0,-21 -11,0 0,-3.5" fill="#FF6EC4" />
+              <polygon points="0,-21 11,0 0,-3.5" fill="#D9268E" />
+              <polygon points="0,21 -11,0 0,3.5" fill="#B51B74" />
+              <polygon points="0,21 11,0 0,3.5" fill="#6E0B42" />
+              <path d="M 0,-21 L 0,21 M -11,0 L 11,0" stroke="#FFB8E2" stroke-opacity="0.45" stroke-width="0.9" />
+              <polygon points="0,-11.5 -5.8,0 0,11.5 5.8,0" fill="#FF4FB4" stroke="#FFC4E8" stroke-width="1.1" stroke-linejoin="round" />
+              <polygon points="0,-6.2 -3.1,0 0,6.2 3.1,0" fill="#FFF3FA" />
+              <path d="M 0,-26.5 L 1.4,-22 L 5.8,-20.6 L 1.4,-19.2 L 0,-14.8 L -1.4,-19.2 L -5.8,-20.6 L -1.4,-22 Z" fill="#FFFFFF" opacity="0.95" />
+            </g>
+          `;
+        }
+
+        if (b.id === "core") {
+          const outer1 = "M 4.94,-19.79 A 20.4,20.4 0 0 1 19.61,5.62 L 13.27,3.80 A 13.8,13.8 0 0 0 3.34,-13.39 Z";
+          const outer2 = "M 14.67,14.17 A 20.4,20.4 0 0 1 -14.67,14.17 L -9.93,9.59 A 13.8,13.8 0 0 0 9.93,9.59 Z";
+          const outer3 = "M -19.61,5.62 A 20.4,20.4 0 0 1 -4.94,-19.79 L -3.34,-13.39 A 13.8,13.8 0 0 0 -13.27,3.80 Z";
+          const inner1 = "M -9.07,-8.16 A 12.2,12.2 0 0 1 9.07,-8.16 L 6.09,-5.49 A 8.2,8.2 0 0 0 -6.09,-5.49 Z";
+          const inner2 = "M 11.60,-3.77 A 12.2,12.2 0 0 1 2.54,11.93 L 1.70,8.02 A 8.2,8.2 0 0 0 7.80,-2.53 Z";
+          const inner3 = "M -2.54,11.93 A 12.2,12.2 0 0 1 -11.60,-3.77 L -7.80,-2.53 A 8.2,8.2 0 0 0 -1.70,8.02 Z";
+          if (mono) {
+            return `
+              <g>
+                <path d="${outer1}" fill="#FFFFFF" /><path d="${outer2}" fill="#FFFFFF" /><path d="${outer3}" fill="#FFFFFF" />
+                <path d="${inner1}" fill="#FFFFFF" /><path d="${inner2}" fill="#FFFFFF" /><path d="${inner3}" fill="#FFFFFF" />
+                <circle cx="0" cy="0" r="5.6" fill="#FFFFFF" />
+              </g>
+            `;
+          }
+          if (flat) {
+            return `
+              <g>
+                <path d="${outer1}" fill="#8C182B" /><path d="${outer2}" fill="#8C182B" /><path d="${outer3}" fill="#8C182B" />
+                <path d="${inner1}" fill="#E0314A" /><path d="${inner2}" fill="#E0314A" /><path d="${inner3}" fill="#E0314A" />
+                <circle cx="0" cy="0" r="5.8" fill="#FFFFFF" />
+              </g>
+            `;
+          }
+          return `
+            <g>
+              <circle cx="0" cy="0" r="21.5" fill="#14070B" stroke="${strokeCol}" stroke-width="${onDark ? 0 : 1.7}" />
+              <circle cx="0" cy="0" r="16" fill="#E0314A" fill-opacity="0.22" />
+              <path d="${outer1}" fill="#5A0E1B" stroke="#E0314A" stroke-width="1.15" stroke-linejoin="round" />
+              <path d="${outer2}" fill="#5A0E1B" stroke="#E0314A" stroke-width="1.15" stroke-linejoin="round" />
+              <path d="${outer3}" fill="#5A0E1B" stroke="#E0314A" stroke-width="1.15" stroke-linejoin="round" />
+              <path d="${inner1}" fill="#C8223C" stroke="#FF6B7F" stroke-width="0.9" stroke-linejoin="round" />
+              <path d="${inner2}" fill="#C8223C" stroke="#FF6B7F" stroke-width="0.9" stroke-linejoin="round" />
+              <path d="${inner3}" fill="#C8223C" stroke="#FF6B7F" stroke-width="0.9" stroke-linejoin="round" />
+              <circle cx="0" cy="0" r="7.2" fill="#E0314A" fill-opacity="0.45" />
+              <circle cx="0" cy="0" r="5.6" fill="#FFF7F6" stroke="#FF5E74" stroke-width="1.6" />
+            </g>
+          `;
+        }
+
+        if (b.id === "aincrad") {
+          const shellPath = `M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z`;
+          const visorPath = `M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z`;
+          if (mono) {
+            return `
+              <g>
+                <path d="${shellPath}" fill="#FFFFFF" />
+                <path d="${visorPath}" fill="#000000" />
+                <path d="M -9.2,-1.6 C -4,-0.2 4,-0.2 9.2,-1.6" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+              </g>
+            `;
+          }
+          if (flat) {
+            return `
+              <g>
+                <path d="${shellPath}" fill="#1E4AA8" />
+                <path d="${visorPath}" fill="#6BA8FF" />
+                <path d="M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+              </g>
+            `;
+          }
+          return `
+            <g>
+              <path d="${shellPath}" fill="#12285C" stroke="#3E8BFF" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z" fill="#2357B8" stroke="#6BA8FF" stroke-opacity="0.55" stroke-width="0.8" />
+              <path d="M -16.2,14 L -11.2,18.2 L -9.0,16.4 L -11.2,8.4 L -16.8,6.2 Z" fill="#0B193D" stroke="#3E8BFF" stroke-opacity="0.65" stroke-width="0.9" />
+              <path d="M 16.2,14 L 11.2,18.2 L 9.0,16.4 L 11.2,8.4 L 16.8,6.2 Z" fill="#0B193D" stroke="#3E8BFF" stroke-opacity="0.65" stroke-width="0.9" />
+              <circle cx="14.5" cy="-10.8" r="1.05" fill="#9CE5FF" />
+              <circle cx="16.0" cy="-8.2" r="1.05" fill="#9CE5FF" />
+              <path d="${visorPath}" fill="#081633" stroke="#5AA0FF" stroke-width="1.35" stroke-linejoin="round" />
+              <path d="M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z" fill="#3E8BFF" fill-opacity="0.85" />
+              <path d="M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5" fill="none" stroke="#F0F8FF" stroke-width="2.1" stroke-linecap="round" />
+            </g>
+          `;
+        }
+
+        if (b.id === "logpose") {
+          const domes = [
+            { cx: -6.9, cy: -4.6, x1: -10.5, y1: -4.6, x2: -3.3, y2: -4.6 },
+            { cx: 6.9, cy: -4.6, x1: 4.3, y1: -2.0, x2: 9.5, y2: -7.2 },
+            { cx: 0, cy: 7.4, x1: -2.5, y1: 4.9, x2: 2.5, y2: 9.9 }
+          ];
+          if (mono) {
+            return `
+              <g>
+                <circle cx="0" cy="0" r="21" fill="#FFFFFF" />
+                <circle cx="0" cy="0" r="16.4" fill="#000000" />
+                ${domes
+                  .map(
+                    (d) => `
+                  <circle cx="${d.cx}" cy="${d.cy}" r="5.5" fill="#FFFFFF" />
+                  <line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="#000000" stroke-width="1.8" stroke-linecap="round" />
+                `
+                  )
+                  .join("")}
+              </g>
+            `;
+          }
+          if (flat) {
+            return `
+              <g>
+                <circle cx="0" cy="0" r="20.5" fill="#FF8A1F" />
+                <circle cx="0" cy="0" r="16.2" fill="#2A1304" />
+                ${domes
+                  .map(
+                    (d) => `
+                  <circle cx="${d.cx}" cy="${d.cy}" r="5.5" fill="#FF8A1F" />
+                  <line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" />
+                `
+                  )
+                  .join("")}
+              </g>
+            `;
+          }
+          return `
+            <g>
+              <circle cx="0" cy="0" r="21.5" fill="#1C0E04" stroke="${strokeCol}" stroke-width="${onDark ? 0 : 1.7}" />
+              <circle cx="0" cy="0" r="19.0" fill="#4E2405" stroke="#FF8A1F" stroke-width="2.1" />
+              <circle cx="0" cy="0" r="15.8" fill="#160B03" stroke="#FFB86C" stroke-opacity="0.38" stroke-width="0.9" />
+              ${domes
+                .map(
+                  (d) => `
+                  <circle cx="${d.cx}" cy="${d.cy}" r="5.8" fill="#2A1304" stroke="#FF8A1F" stroke-width="1.35" />
+                  <circle cx="${d.cx}" cy="${d.cy}" r="4.5" fill="#C95F08" />
+                  <path d="M ${(d.cx - 3.0).toFixed(1)},${(d.cy - 2.2).toFixed(1)} A 3.8,3.8 0 0 1 ${(d.cx + 2.6).toFixed(1)},${(d.cy - 2.5).toFixed(1)}" fill="none" stroke="#FFE0B8" stroke-width="1.2" stroke-linecap="round" opacity="0.8" />
+                  <line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="#FFF6EB" stroke-width="1.65" stroke-linecap="round" />
+                  <circle cx="${d.cx}" cy="${d.cy}" r="1.2" fill="#FF8A1F" stroke="#FFF6EB" stroke-width="0.7" />
+                `
+                )
+                .join("")}
+            </g>
+          `;
+        }
+
+        if (b.id === "netrunner") {
+          const eyeOuter = "M -22,0 C -14.5,-13.5 14.5,-13.5 22,0 C 14.5,13.5 -14.5,13.5 -22,0 Z";
+          if (mono) {
+            return `
+              <g>
+                <path d="${eyeOuter}" fill="#FFFFFF" />
+                <circle cx="0" cy="0" r="8.6" fill="#000000" />
+                <polygon points="0,-5.0 4.3,-2.5 4.3,2.5 0,5.0 -4.3,2.5 -4.3,-2.5" fill="#FFFFFF" />
+              </g>
+            `;
+          }
+          if (flat) {
+            return `
+              <g>
+                <path d="${eyeOuter}" fill="#D9F23A" />
+                <circle cx="0" cy="0" r="8.8" fill="#181D06" />
+                <polygon points="0,-5.0 4.3,-2.5 4.3,2.5 0,5.0 -4.3,2.5 -4.3,-2.5" fill="#F2FFA3" />
+              </g>
+            `;
+          }
+          return `
+            <g>
+              <path d="${eyeOuter}" fill="#141806" stroke="${strokeCol}" stroke-width="${onDark ? 0 : 1.7}" stroke-linejoin="round" />
+              <path d="M -20.2,0 C -13.2,-11.5 13.2,-11.5 20.2,0 C 13.2,11.5 -13.2,11.5 -20.2,0 Z" fill="#3B470A" stroke="#D9F23A" stroke-width="1.6" stroke-linejoin="round" />
+              <circle cx="0" cy="0" r="9.6" fill="#0D1004" stroke="#D9F23A" stroke-opacity="0.75" stroke-width="1.1" />
+              <circle cx="0" cy="0" r="7.4" fill="none" stroke="#D9F23A" stroke-width="1.9" stroke-dasharray="9 4.5" transform="rotate(-15)" />
+              <path d="M -16.5,0 L -12.5,0 M 12.5,0 L 16.5,0" stroke="#F4FFB0" stroke-width="1.4" stroke-linecap="round" />
+              <polygon points="0,-4.8 4.2,-2.4 4.2,2.4 0,4.8 -4.2,2.4 -4.2,-2.4" fill="#D9F23A" stroke="#F7FFC4" stroke-width="0.9" />
+              <circle cx="0" cy="0" r="1.9" fill="#FCFFEA" />
+            </g>
+          `;
+        }
+
+        // Jarvis
+        const bars = [
+          { x: -14.2, h: 11, fill: "#137EA8", stroke: "#39D0FF", core: false },
+          { x: -7.1, h: 21, fill: "#1CA8D9", stroke: "#7CE2FF", core: false },
+          { x: 0, h: 31, fill: "#39D0FF", stroke: "#E6FAFF", core: true },
+          { x: 7.1, h: 21, fill: "#1CA8D9", stroke: "#7CE2FF", core: false },
+          { x: 14.2, h: 11, fill: "#137EA8", stroke: "#39D0FF", core: false }
+        ];
+        if (mono) {
+          return `<g>${bars.map((bar) => `<rect x="${(bar.x - 2.4).toFixed(1)}" y="${(-bar.h / 2).toFixed(1)}" width="4.8" height="${bar.h}" rx="2.4" fill="#FFFFFF" />`).join("")}</g>`;
+        }
+        if (flat) {
+          return `<g>${bars.map((bar) => `<rect x="${(bar.x - 2.4).toFixed(1)}" y="${(-bar.h / 2).toFixed(1)}" width="4.8" height="${bar.h}" rx="2.4" fill="${bar.core ? "#A8EBFF" : "#39D0FF"}" />`).join("")}</g>`;
+        }
+        return `
+          <g>
+            <circle cx="0" cy="0" r="21.5" fill="#06141D" stroke="${strokeCol}" stroke-width="${onDark ? 0 : 1.7}" />
+            <circle cx="0" cy="0" r="19.2" fill="none" stroke="#39D0FF" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="22 8" transform="rotate(-25)" />
+            <circle cx="0" cy="0" r="14" fill="#39D0FF" fill-opacity="0.16" />
+            <line x1="-18" y1="0" x2="18" y2="0" stroke="#39D0FF" stroke-opacity="0.28" stroke-width="0.9" />
+            ${bars
+              .map(
+                (bar) => `
+                <rect x="${(bar.x - 2.3).toFixed(1)}" y="${(-bar.h / 2).toFixed(1)}" width="4.6" height="${bar.h}" rx="2.3" fill="${bar.fill}" stroke="${bar.stroke}" stroke-width="0.9" />
+                ${bar.core ? `<rect x="-1.1" y="-11.5" width="2.2" height="23" rx="1.1" fill="#F2FDFF" />` : ""}
+              `
+              )
+              .join("")}
+          </g>
+        `;
+      }
+
+      // Emblem SVG: style = 'hero' | 'flat' | 'mono' | 'alone', optional exact pixel size
+      function buildEmblemSVG(b, style, uid, sizePx) {
+        const mono = style === "mono";
+        const flat = style === "flat";
+        const alone = style === "alone";
+        const showOrbit = !alone && (!sizePx || sizePx >= 48);
+        const sizeAttr = sizePx ? `width="${sizePx}" height="${sizePx}"` : `class="fit-svg"`;
+        const heartStyle = mono ? "mono" : flat ? "flat" : "hero";
+
+        return `
+          <svg ${sizeAttr} viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" aria-label="${b.name} ${style}">
+            <defs>
+              <linearGradient id="eRing-${uid}" x1="18%" y1="4%" x2="82%" y2="96%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="45%" stop-color="#D7E0EC" />
+                <stop offset="100%" stop-color="#8B98AC" />
+              </linearGradient>
+              <linearGradient id="eOrbitF-${uid}" x1="0%" y1="0%" x2="100%" y2="10%">
+                <stop offset="0%" stop-color="#A8B5C7" />
+                <stop offset="45%" stop-color="#FFFFFF" />
+                <stop offset="100%" stop-color="#98A5B8" />
+              </linearGradient>
+              <radialGradient id="eGlow-${uid}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="${b.color}" stop-opacity="0.34" />
+                <stop offset="68%" stop-color="${b.color}" stop-opacity="0.08" />
+                <stop offset="100%" stop-color="${b.color}" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="eWorld-${uid}" cx="34%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="22%" stop-color="${b.light}" />
+                <stop offset="62%" stop-color="${b.color}" />
+                <stop offset="100%" stop-color="${b.dark}" />
+              </radialGradient>
+              <filter id="eWglow-${uid}" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="4" result="g" />
+                <feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+
+            ${showOrbit ? `
+              <!-- Back half of clean continuous ellipse (terminates cleanly into satellite world with zero stray stub) -->
+              <g transform="translate(90, 99) rotate(-20)">
+                <path d="M -76 0 A 76 22 0 0 1 76 0" fill="none" stroke="${mono ? "#FFFFFF" : flat ? "#C8D3E0" : "#7D8A9F"}" stroke-width="${mono ? 5.5 : 5.2}" stroke-linecap="round" />
+              </g>
+            ` : ""}
+
+            <!-- Outer platinum circular housing -->
+            <circle cx="90" cy="90" r="${showOrbit ? 54 : 66}" fill="${mono ? "#000000" : "#08090E"}" stroke="${mono ? "#FFFFFF" : flat ? "#DCE3EC" : `url(#eRing-${uid})`}" stroke-width="${showOrbit ? 8.5 : 9.5}" />
+            ${!mono && !flat ? `
+              <circle cx="90" cy="90" r="${showOrbit ? 48.5 : 60}" fill="url(#eGlow-${uid})" />
+              <circle cx="90" cy="90" r="${showOrbit ? 49.5 : 61}" fill="none" stroke="${b.color}" stroke-opacity="0.38" stroke-width="1.2" />
+            ` : ""}
+
+            <!-- Center Heart -->
+            <g transform="translate(90, 90) scale(${showOrbit ? 1.48 : 1.92})">
+              ${heartMarkup(b, heartStyle, true)}
+            </g>
+
+            ${showOrbit ? `
+              <!-- Front half of orbital ring -->
+              <g transform="translate(90, 99) rotate(-20)">
+                <path d="M 76 0 A 76 22 0 0 1 -76 0" fill="none" stroke="${mono ? "#000000" : "#07070B"}" stroke-width="11.5" stroke-linecap="round" />
+                <path d="M 76 0 A 76 22 0 0 1 -76 0" fill="none" stroke="${mono ? "#FFFFFF" : flat ? "#DCE3EC" : `url(#eOrbitF-${uid})`}" stroke-width="6.5" stroke-linecap="round" />
+                ${!mono && !flat ? `<path d="M 68 -1.4 A 72 20 0 0 1 -68 -1.4" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.15" stroke-linecap="round" />` : ""}
+              </g>
+              ${b.hasWorld ? `
+                <g transform="translate(161.5, 73)">
+                  <circle r="10.2" fill="${mono ? "#000000" : "#07070B"}" />
+                  ${!mono && !flat ? `<circle r="8.6" fill="${b.color}" opacity="0.4" filter="url(#eWglow-${uid})" />` : ""}
+                  <circle r="7.4" fill="${mono ? "#FFFFFF" : flat ? b.color : `url(#eWorld-${uid})`}" />
+                </g>
+              ` : ""}
+            ` : ""}
+          </svg>
+        `;
+      }
+
+      // Locked 2.5D Solid Platinum Family Lock SVG (100% solid head, zero open hole)
+      function buildDepthLockSVG(b, uid) {
+        return `
+          <svg class="fit-svg" viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg" aria-label="${b.name} family mark">
+            <defs>
+              <linearGradient id="dPlatHead-${uid}" x1="20%" y1="5%" x2="82%" y2="95%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="32%" stop-color="#E5ECF5" />
+                <stop offset="68%" stop-color="#BFCAD9" />
+                <stop offset="100%" stop-color="#8795AA" />
+              </linearGradient>
+              <linearGradient id="dPlatStem-${uid}" x1="12%" y1="0%" x2="88%" y2="100%">
+                <stop offset="0%" stop-color="#DCE4EF" />
+                <stop offset="45%" stop-color="#F1F5FB" />
+                <stop offset="78%" stop-color="#BDC8D8" />
+                <stop offset="100%" stop-color="#8B98AC" />
+              </linearGradient>
+              <linearGradient id="dPlatRim-${uid}" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="45%" stop-color="#C8D3E2" />
+                <stop offset="100%" stop-color="#69768A" />
+              </linearGradient>
+              <linearGradient id="dOrbitFront-${uid}" x1="0%" y1="0%" x2="100%" y2="15%">
+                <stop offset="0%" stop-color="#A6B3C5" />
+                <stop offset="42%" stop-color="#FFFFFF" />
+                <stop offset="72%" stop-color="#D7E0EC" />
+                <stop offset="100%" stop-color="#8D9BB0" />
+              </linearGradient>
+              <linearGradient id="dOrbitBack-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#5D687A" />
+                <stop offset="50%" stop-color="#9BA8BB" />
+                <stop offset="100%" stop-color="#6E7A8E" />
+              </linearGradient>
+              <radialGradient id="dBounce-${uid}" cx="50%" cy="36%" r="52%">
+                <stop offset="0%" stop-color="${b.color}" stop-opacity="0.22" />
+                <stop offset="65%" stop-color="${b.color}" stop-opacity="0.04" />
+                <stop offset="100%" stop-color="${b.color}" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="dWorld-${uid}" cx="34%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="22%" stop-color="${b.light}" />
+                <stop offset="62%" stop-color="${b.color}" />
+                <stop offset="100%" stop-color="${b.dark}" />
+              </radialGradient>
+              <filter id="dSoftDrop-${uid}" x="-35%" y="-35%" width="170%" height="170%">
+                <feDropShadow dx="0" dy="4" stdDeviation="4.5" flood-color="#020307" flood-opacity="0.72" />
+              </filter>
+              <filter id="dHeartInlay-${uid}" x="-35%" y="-35%" width="170%" height="170%">
+                <feDropShadow dx="0" dy="2.2" stdDeviation="2.4" flood-color="#04060C" flood-opacity="0.58" />
+              </filter>
+              <filter id="dWorldGlow-${uid}" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="4.5" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+              <clipPath id="dKhClip-${uid}">
+                <path d="M 160 44 A 40 40 0 1 0 160 124 A 40 40 0 1 0 160 44 Z M 141 112 L 179 112 L 195 190 L 125 190 Z" />
+              </clipPath>
+            </defs>
+
+            <g transform="translate(160, 96) rotate(-19.5)">
+              <path d="M -98 0 A 98 29 0 0 1 98 0" fill="none" stroke="#06070C" stroke-width="9.5" stroke-linecap="round" />
+              <path d="M -98 0 A 98 29 0 0 1 98 0" fill="none" stroke="url(#dOrbitBack-${uid})" stroke-width="6.8" stroke-linecap="round" />
+              <path d="M -95 -1.4 A 95 27.5 0 0 1 95 -1.4" fill="none" stroke="#E8EFF9" stroke-opacity="0.32" stroke-width="1.1" stroke-linecap="round" />
+            </g>
+
+            <g filter="url(#dSoftDrop-${uid})">
+              <path d="M 140 112 L 180 112 L 195.5 190 Q 196 192.5 193.5 192.5 L 126.5 192.5 Q 124 192.5 124.5 190 Z" fill="url(#dPlatRim-${uid})" />
+              <circle cx="160" cy="84" r="41.2" fill="url(#dPlatRim-${uid})" />
+              <path d="M 142.5 113 L 177.5 113 L 191.8 188.5 Q 192.2 190 190.5 190 L 129.5 190 Q 127.8 190 128.2 188.5 Z" fill="url(#dPlatStem-${uid})" />
+              <circle cx="160" cy="84" r="38.2" fill="url(#dPlatHead-${uid})" />
+              <path d="M 127 68 A 37.5 37.5 0 0 1 190 64" fill="none" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="160" cy="81" r="24.2" fill="none" stroke="#7A879C" stroke-opacity="0.32" stroke-width="1.1" />
+              <path d="M 142 97 A 24.2 24.2 0 0 0 178 97" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.0" stroke-linecap="round" />
+              <rect x="115" y="40" width="90" height="155" fill="url(#dBounce-${uid})" clip-path="url(#dKhClip-${uid})" />
+              <path d="M 126 119 Q 166 110 194 99 L 198 119 Q 167 129 125 137 Z" fill="#05070D" fill-opacity="0.44" clip-path="url(#dKhClip-${uid})" />
+            </g>
+
+            <g transform="translate(160, 81) scale(0.86)" filter="url(#dHeartInlay-${uid})">
+              ${heartMarkup(b, "hero", false)}
+            </g>
+
+            <g transform="translate(160, 96) rotate(-19.5)">
+              <path d="M 98 0 A 98 29 0 0 1 -98 0" fill="none" stroke="#05060A" stroke-width="13.5" stroke-linecap="round" />
+              <path d="M 98 0 A 98 29 0 0 1 -98 0" fill="none" stroke="#5A667A" stroke-width="8.8" stroke-linecap="round" />
+              <path d="M 98 -0.6 A 98 28.4 0 0 1 -98 -0.6" fill="none" stroke="url(#dOrbitFront-${uid})" stroke-width="6.8" stroke-linecap="round" />
+              <path d="M 88 -1.8 A 94 26.2 0 0 1 -88 -1.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.68" stroke-width="1.35" stroke-linecap="round" />
+            </g>
+
+            ${b.hasWorld ? `
+              <g transform="translate(251.5, 65.5)">
+                <circle r="11" fill="#05060A" />
+                <circle r="9.2" fill="${b.color}" opacity="0.38" filter="url(#dWorldGlow-${uid})" />
+                <circle r="7.8" fill="url(#dWorld-${uid})" />
+              </g>
+            ` : ""}
+          </svg>
+        `;
+      }
+
+      const tabsEl = document.getElementById("tabs");
+      const stackEl = document.getElementById("sheetsStack");
+      const toastEl = document.getElementById("toast");
+      let activeBranch = "all";
+
+      // Build branch filter tabs
+      BRANCHES.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn";
+        btn.dataset.branch = b.id;
+        btn.innerHTML = `<span class="tab-dot" style="background:${b.color};"></span>${b.name}`;
+        tabsEl.appendChild(btn);
+      });
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+      }
+
+      function copySVG(svgStr, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(svgStr).then(
+            () => showToast(`Copied ${label} SVG`),
+            () => fallbackCopy(svgStr, label)
+          );
+        } else {
+          fallbackCopy(svgStr, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(`Copied ${label} SVG`);
+        } catch (e) {
+          showToast("Copy unavailable");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function renderSheet(b) {
+        const heroSvg = buildEmblemSVG(b, "hero", `${b.id}-hero`, null);
+        const flatSvg = buildEmblemSVG(b, "flat", `${b.id}-flat`, null);
+        const monoSvg = buildEmblemSVG(b, "mono", `${b.id}-mono`, null);
+        const lockSvg = buildDepthLockSVG(b, `${b.id}-lock`);
+        const aloneSvg = buildEmblemSVG(b, "alone", `${b.id}-alone`, null);
+
+        const px128 = buildEmblemSVG(b, "hero", `${b.id}-128`, 72);
+        const px64 = buildEmblemSVG(b, "hero", `${b.id}-64`, 44);
+        const px32 = buildEmblemSVG(b, "alone", `${b.id}-32`, 26);
+        const px16 = buildEmblemSVG(b, "alone", `${b.id}-16`, 16);
+
+        return `
+          <section class="spec-sheet" data-sheet="${b.id}">
+            <div class="sheet-header">
+              <h2 class="sheet-title">
+                <span>${b.name}</span><span class="sep">·</span><span class="sub">the emblem on its own, and in the family</span>
+              </h2>
+              <div class="sheet-badge">
+                <span class="tab-dot" style="background:${b.color};"></span>
+                <span>${b.role} · ${b.source} · ${b.color}</span>
+              </div>
+            </div>
+
+            <div class="template-grid">
+              <!-- Left Large Hero Panel -->
+              <div class="panel-wrap">
+                <div class="panel-box hero-box">
+                  <div class="panel-glow" style="background: radial-gradient(circle at 50% 48%, ${b.color}24 0%, transparent 62%);"></div>
+                  ${heroSvg}
+                </div>
+                <div class="panel-caption-row">
+                  <div class="panel-caption">Hero: boot, About, update screen</div>
+                  <button type="button" class="copy-mini" data-branch="${b.id}" data-kind="hero">Copy SVG</button>
+                </div>
+              </div>
+
+              <!-- Right 2-Row Specification Panels -->
+              <div class="right-col">
+                <div class="right-top">
+                  <div class="panel-wrap">
+                    <div class="panel-box square-box">${flatSvg}</div>
+                    <div class="panel-caption-row">
+                      <div class="panel-caption">Flat</div>
+                      <button type="button" class="copy-mini" data-branch="${b.id}" data-kind="flat">Copy</button>
+                    </div>
+                  </div>
+
+                  <div class="panel-wrap">
+                    <div class="panel-box square-box mono-box">${monoSvg}</div>
+                    <div class="panel-caption-row">
+                      <div class="panel-caption">One colour</div>
+                      <button type="button" class="copy-mini" data-branch="${b.id}" data-kind="mono">Copy</button>
+                    </div>
+                  </div>
+
+                  <div class="sizes-col">
+                    <div class="sizes-row">
+                      <div class="px-frame" style="width:82px;height:82px;" title="128 px preview">${px128}</div>
+                      <div class="px-frame" style="width:52px;height:52px;" title="64 px preview">${px64}</div>
+                      <div class="px-frame" style="width:32px;height:32px;" title="32 px preview (no orbit)">${px32}</div>
+                      <div class="px-frame" style="width:20px;height:20px;" title="16 px preview (no orbit)">${px16}</div>
+                    </div>
+                    <div class="panel-caption">128 · 64 · 32 · 16 px</div>
+                  </div>
+                </div>
+
+                <div class="right-bottom">
+                  <div class="panel-wrap">
+                    <div class="panel-box lock-box">
+                      <div class="panel-glow" style="background: radial-gradient(circle at 50% 40%, ${b.color}1C 0%, transparent 60%);"></div>
+                      ${lockSvg}
+                    </div>
+                    <div class="panel-caption-row">
+                      <div class="panel-caption">Family mark: the lock with the ${b.heartName} as its heart${b.hasWorld ? "" : " (no world on orbit)"}</div>
+                      <button type="button" class="copy-mini" data-branch="${b.id}" data-kind="lock">Copy SVG</button>
+                    </div>
+                  </div>
+
+                  <div class="panel-wrap">
+                    <div class="panel-box alone-box">
+                      <div class="panel-glow" style="background: radial-gradient(circle at 50% 50%, ${b.color}20 0%, transparent 62%);"></div>
+                      ${aloneSvg}
+                    </div>
+                    <div class="panel-caption-row">
+                      <div class="panel-caption">${b.aloneTitle} (tiny sizes, Quick Access tab)</div>
+                      <button type="button" class="copy-mini" data-branch="${b.id}" data-kind="alone">Copy</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function render() {
+        const list = activeBranch === "all" ? BRANCHES : BRANCHES.filter((b) => b.id === activeBranch);
+        stackEl.innerHTML = list.map(renderSheet).join("");
+
+        stackEl.querySelectorAll(".copy-mini").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const b = BRANCHES.find((x) => x.id === btn.dataset.branch);
+            const kind = btn.dataset.kind;
+            if (!b) return;
+            const svg =
+              kind === "lock"
+                ? buildDepthLockSVG(b, b.id).trim()
+                : buildEmblemSVG(b, kind, b.id, null).trim();
+            copySVG(svg, `${b.name} ${kind}`);
+          });
+        });
+      }
+
+      tabsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        activeBranch = btn.dataset.branch;
+        tabsEl.querySelectorAll(".tab-btn").forEach((el) => el.classList.toggle("active", el === btn));
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

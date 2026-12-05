@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Eternal Family — Boot Sequence &amp; Screensaver Suite</title>
+  <style>
+    :root {
+      --bg: #07070b;
+      --panel: #101118;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef1f6;
+      --muted: #8a92a6;
+      --crimson: #e0314a;
+      --platinum: #dce3ec;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tabs, .branch-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #040407;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #starfield {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .stage-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .wordmark {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 72%;
+      text-align: center;
+      font-size: clamp(18px, 2.5vw, 30px);
+      font-weight: 500;
+      color: #eef2f8;
+      letter-spacing: 0.46em;
+      padding-left: 0.46em;
+      opacity: 0;
+      pointer-events: none;
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.16);
+      will-change: opacity, transform, letter-spacing;
+    }
+
+    .home-ui {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3.4% 4.2% 3.2%;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .home-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(10px, 1.15vw, 14px);
+      color: rgba(238, 242, 248, 0.72);
+    }
+
+    .home-tabs {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    .home-tabs .active {
+      color: #ffffff;
+      border-bottom: 2px solid var(--crimson);
+      padding-bottom: 3px;
+    }
+
+    .home-tabs .kbd {
+      font-size: 0.78em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #cfd6e3;
+    }
+
+    .home-meta { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+
+    .home-bottom { display: flex; flex-direction: column; gap: 12px; }
+
+    .home-cards {
+      display: grid;
+      grid-template-columns: 1.22fr repeat(6, 1fr);
+      gap: 1.2%;
+      align-items: end;
+    }
+
+    .game-card {
+      aspect-ratio: 2 / 3;
+      border-radius: 6px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px;
+    }
+
+    .game-card.focused {
+      border-color: rgba(224, 49, 74, 0.85);
+      box-shadow: 0 0 22px rgba(224, 49, 74, 0.25);
+      background: linear-gradient(155deg, rgba(224, 49, 74, 0.22), rgba(14, 15, 22, 0.92));
+    }
+
+    .game-card.focused::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 3px;
+      background: var(--crimson);
+    }
+
+    .card-label { font-size: clamp(8px, 0.85vw, 11px); font-weight: 600; color: rgba(255, 255, 255, 0.84); }
+    .card-sub { font-size: clamp(7px, 0.7vw, 9px); color: rgba(255, 255, 255, 0.45); margin-top: 2px; }
+
+    .home-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(8px, 0.85vw, 11px);
+      color: rgba(238, 242, 248, 0.55);
+      letter-spacing: 0.08em;
+    }
+
+    /* Screensaver HUD Overlay */
+    .saver-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    .saver-clock {
+      position: absolute;
+      left: 4.2%;
+      bottom: 5.5%;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .saver-time {
+      font-size: clamp(24px, 3.8vw, 44px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: rgba(242, 245, 250, 0.9);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .saver-time span {
+      font-size: 0.42em;
+      color: var(--muted);
+      margin-left: 5px;
+      font-weight: 600;
+    }
+
+    .saver-date { font-size: clamp(10px, 1.15vw, 13px); color: rgba(220, 227, 236, 0.65); }
+    .saver-weather { font-size: clamp(9px, 1vw, 11px); color: rgba(138, 146, 166, 0.75); }
+
+    .corners-badge {
+      position: absolute;
+      right: 4.2%;
+      top: 5.2%;
+      font-size: clamp(10px, 1.1vw, 12px);
+      letter-spacing: 0.14em;
+      color: rgba(220, 227, 236, 0.55);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: none;
+    }
+
+    .corners-badge.flash {
+      color: #ffffff;
+      text-shadow: 0 0 14px var(--crimson);
+    }
+
+    .phase-pill {
+      position: absolute;
+      right: 14px;
+      top: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(238, 242, 248, 0.78);
+      background: rgba(10, 11, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Controls Bar */
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scrubber-row { display: flex; align-items: center; gap: 12px; }
+    .time-readout { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--platinum); min-width: 84px; }
+    .scrubber-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--crimson);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+
+    .beats { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+
+    .beat-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .beat-btn:hover, .beat-btn.active { color: #ffffff; background: rgba(224, 49, 74, 0.18); }
+
+    .actions-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn.primary { background: var(--crimson); border-color: var(--crimson); color: #ffffff; }
+    .btn.primary:hover { background: #ee3e57; }
+    .btn.on { border-color: rgba(224, 49, 74, 0.65); background: rgba(224, 49, 74, 0.16); color: #ffffff; }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: rgba(14, 15, 22, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 3px solid var(--crimson);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .home-cards { grid-template-columns: 1.3fr repeat(3, 1fr); }
+      .game-card:nth-child(n+5) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="mode-tabs" id="modeTabs">
+        <button type="button" class="tab-btn active" data-mode="boot">Boot Sequence (6.6s)</button>
+        <button type="button" class="tab-btn" data-mode="bounce">Saver · Bounce</button>
+        <button type="button" class="tab-btn" data-mode="orbit">Saver · Orbit</button>
+      </div>
+      <div class="branch-tabs" id="branchTabs" aria-label="Branch selector"></div>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap" title="Click to replay boot or trigger corner nudge">
+      <canvas id="starfield"></canvas>
+      <div class="ambient-layer" id="ambientEternal"></div>
+      <div class="ambient-layer" id="ambientBranch"></div>
+
+      <!-- Pure Vector Stage (1600x900) -->
+      <svg class="stage-svg" id="stageSvg" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Locked 2.5D Sculpted Solid Platinum Gradients -->
+          <linearGradient id="pHead" x1="20%" y1="5%" x2="82%" y2="95%">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="34%" stop-color="#E5ECF5" />
+            <stop offset="68%" stop-color="#BFCAD9" />
+            <stop offset="100%" stop-color="#8795AA" />
+          </linearGradient>
+          <linearGradient id="pStem" x1="12%" y1="0%" x2="88%" y2="100%">
+            <stop offset="0%" stop-color="#DCE4EF" />
+            <stop offset="45%" stop-color="#F1F5FB" />
+            <stop offset="78%" stop-color="#BDC8D8" />
+            <stop offset="100%" stop-color="#8B98AC" />
+          </linearGradient>
+          <linearGradient id="pRim" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="45%" stop-color="#C8D3E2" />
+            <stop offset="100%" stop-color="#69768A" />
+          </linearGradient>
+          <linearGradient id="pOrbitF" x1="0%" y1="0%" x2="100%" y2="15%">
+            <stop offset="0%" stop-color="#A6B3C5" />
+            <stop offset="42%" stop-color="#FFFFFF" />
+            <stop offset="72%" stop-color="#D7E0EC" />
+            <stop offset="100%" stop-color="#8D9BB0" />
+          </linearGradient>
+          <linearGradient id="pOrbitB" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#5D687A" />
+            <stop offset="50%" stop-color="#9BA8BB" />
+            <stop offset="100%" stop-color="#6E7A8E" />
+          </linearGradient>
+          <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="5.5" result="b" />
+            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <filter id="inlayDrop" x="-35%" y="-35%" width="170%" height="170%">
+            <feDropShadow dx="0" dy="2.5" stdDeviation="2.6" flood-color="#04060C" flood-opacity="0.58" />
+          </filter>
+          <clipPath id="khClip">
+            <path d="M 800 318 A 76 76 0 1 0 800 470 A 76 76 0 1 0 800 318 Z M 764 452 L 836 452 L 866 594 L 734 594 Z" />
+          </clipPath>
+        </defs>
+
+        <!-- BOOT SCENE -->
+        <g id="bootScene">
+          <g id="lockMaster" transform="translate(800, 445)">
+            <!-- Back orbit of Family Lock -->
+            <g id="orbitBackGroup" opacity="0" transform="translate(800, 415) rotate(-19.5)">
+              <path id="orbitBackPath" d="M -186 0 A 186 56 0 0 1 186 0" fill="none" stroke="url(#pOrbitB)" stroke-width="11.5" stroke-linecap="round" />
+            </g>
+
+            <!-- 100% SOLID, UNBROKEN 2.5D PLATINUM KEYHOLE -->
+            <g id="keyholeGroup" opacity="0">
+              <g id="keyholeStem">
+                <path d="M 762 450 L 838 450 L 867 593 Q 868 597 864 597 L 736 597 Q 732 597 733 593 Z" fill="url(#pRim)" />
+                <path d="M 766 452 L 834 452 L 861 591 Q 862 593 859 593 L 741 593 Q 738 593 739 591 Z" fill="url(#pStem)" />
+                <path id="orbitNeckShadow" d="M 740 462 Q 814 444 864 426 L 868 456 Q 814 474 738 489 Z" fill="#05070D" fill-opacity="0.44" clip-path="url(#khClip)" opacity="0" />
+              </g>
+              <g id="keyholeHeadSolid">
+                <circle cx="800" cy="394" r="78" fill="url(#pRim)" />
+                <circle cx="800" cy="394" r="73" fill="url(#pHead)" />
+                <path d="M 736 364 A 71 71 0 0 1 860 356" fill="none" stroke="#FFFFFF" stroke-opacity="0.86" stroke-width="2.6" stroke-linecap="round" />
+                <circle cx="800" cy="388" r="46" fill="none" stroke="#7A879C" stroke-opacity="0.32" stroke-width="1.8" />
+                <path d="M 766 418 A 46 46 0 0 0 834 418" fill="none" stroke="#FFFFFF" stroke-opacity="0.52" stroke-width="1.6" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Eternal Tall Diamond Heart (on solid platinum head) -->
+            <g id="eternalHeartSlot" opacity="0" transform="translate(800, 388) scale(1.68)" filter="url(#inlayDrop)"></g>
+
+            <!-- Active Branch Heart (ignites on solid platinum head, then expands into Standalone Hero Emblem on zoom) -->
+            <g id="branchHeroGroup" opacity="0" transform="translate(800, 388)">
+              <!-- Standalone Hero Back Orbit (appears only as zoom lands) -->
+              <g id="heroOrbitBack" opacity="0" transform="translate(0, 12) rotate(-20)">
+                <path d="M -94 0 A 94 26 0 0 1 94 0" fill="none" stroke="url(#pOrbitB)" stroke-width="5.6" stroke-linecap="round" />
+              </g>
+              <!-- Standalone Hero Outer Platinum Bezel + Dark Interior (emerges cleanly during zoom) -->
+              <circle id="heroBezelBg" cx="0" cy="0" r="68" fill="#08090E" stroke="url(#pHead)" stroke-width="9.5" opacity="0" />
+              <circle id="heroBezelRim" cx="0" cy="0" r="61.5" fill="none" stroke="#E0314A" stroke-opacity="0.42" stroke-width="1.4" opacity="0" />
+              <!-- Actual Locked 4-Value Heart Markup -->
+              <g id="branchHeartSlot" filter="url(#inlayDrop)"></g>
+              <!-- Standalone Hero Front Orbit + World Dot -->
+              <g id="heroOrbitFront" opacity="0" transform="translate(0, 12) rotate(-20)">
+                <path d="M 94 0 A 94 26 0 0 1 -94 0" fill="none" stroke="#05060A" stroke-width="11.5" stroke-linecap="round" />
+                <path d="M 94 0 A 94 26 0 0 1 -94 0" fill="none" stroke="url(#pOrbitF)" stroke-width="6.6" stroke-linecap="round" />
+                <g id="heroWorldDot" transform="translate(90, 5.5)">
+                  <circle r="10.2" fill="#05060A" />
+                  <circle id="heroWorldGlow" r="8.8" fill="#E0314A" opacity="0.42" filter="url(#softGlow)" />
+                  <circle id="heroWorldFill" r="7.4" fill="#E0314A" />
+                  <circle cx="-2.2" cy="-2.2" r="2.3" fill="#FFFFFF" fill-opacity="0.82" />
+                </g>
+              </g>
+            </g>
+
+            <!-- Front orbit of Family Lock -->
+            <g id="orbitFrontGroup" opacity="0" transform="translate(800, 415) rotate(-19.5)">
+              <path id="orbitFrontKnockout" d="M 186 0 A 186 56 0 0 1 -186 0" fill="none" stroke="#040407" stroke-width="23" stroke-linecap="round" />
+              <path id="orbitFrontPath" d="M 186 0 A 186 56 0 0 1 -186 0" fill="none" stroke="url(#pOrbitF)" stroke-width="14" stroke-linecap="round" />
+              <path id="orbitFrontSpec" d="M 170 -3 A 178 51 0 0 1 -170 -3" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Traveling light-packet from selected world into lock head -->
+            <circle id="orbitPulse" cx="950" cy="398" r="8.5" fill="#FF7A89" filter="url(#softGlow)" opacity="0" />
+
+            <!-- Five Sibling Worlds on Family Orbit -->
+            <g id="worldsLayer"></g>
+          </g>
+
+          <!-- Opening 4-Point Hardware Spark -->
+          <g id="sparkStar" transform="translate(800, 412) scale(0)" opacity="0">
+            <path d="M 0,-42 L 4.5,-4.5 L 42,0 L 4.5,4.5 L 0,42 L -4.5,4.5 L -42,0 L -4.5,-4.5 Z" fill="#FFFFFF" filter="url(#softGlow)" />
+          </g>
+        </g>
+
+        <!-- SCREENSAVER 1: BOUNCE -->
+        <g id="bounceScene" style="display:none;">
+          <g id="bounceEmblem" transform="translate(800, 450)"></g>
+        </g>
+
+        <!-- SCREENSAVER 2: ORBIT -->
+        <g id="orbitSaverScene" style="display:none;">
+          <g id="orbitSaverBackWorlds"></g>
+          <!-- Subtle crossed elliptical orbit path -->
+          <ellipse cx="800" cy="435" rx="295" ry="96" transform="rotate(-14 800 435)" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.5" />
+          <!-- Eternal 2.5D Solid Platinum Lock centered -->
+          <g id="orbitSaverLock" transform="translate(800, 435)"></g>
+          <g id="orbitSaverFrontWorlds"></g>
+        </g>
+      </svg>
+
+      <div class="wordmark" id="wordmark">CORE</div>
+
+      <div class="home-ui" id="homeUi">
+        <div class="home-top">
+          <div class="home-tabs">
+            <span class="kbd">L1</span>
+            <span class="active">HOME</span>
+            <span>CONSOLES</span>
+            <span class="kbd">R1</span>
+          </div>
+          <div class="home-meta">
+            <span>9:41 PM</span>
+            <span>Fri · Dec 4</span>
+            <span>55°</span>
+          </div>
+        </div>
+        <div class="home-bottom">
+          <div class="home-cards">
+            <div class="game-card focused">
+              <div class="card-label">Persona 3 Reload</div>
+              <div class="card-sub">Ready to play</div>
+            </div>
+            <div class="game-card"><div class="card-label">Super Punch-Out!!</div><div class="card-sub">SNES</div></div>
+            <div class="game-card"><div class="card-label">Cyberpunk 2077</div><div class="card-sub">Steam</div></div>
+            <div class="game-card"><div class="card-label">Balatro</div><div class="card-sub">Steam</div></div>
+            <div class="game-card"><div class="card-label">Elden Ring</div><div class="card-sub">Steam</div></div>
+            <div class="game-card"><div class="card-label">Beat Saber</div><div class="card-sub">VR</div></div>
+            <div class="game-card"><div class="card-label">F-Zero</div><div class="card-sub">SNES</div></div>
+          </div>
+          <div class="home-footer">
+            <div>MENU</div>
+            <div>FAVORITES · ACHIEVEMENTS</div>
+            <div>OPTIONS · SELECT · BACK</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="saver-hud" id="saverHud">
+        <div class="corners-badge" id="cornersBadge">CORNERS 0</div>
+        <div class="saver-clock">
+          <div class="saver-time">9:41<span>PM</span></div>
+          <div class="saver-date">Friday · December 4</div>
+          <div class="saver-weather">55° Cloudy</div>
+        </div>
+      </div>
+
+      <div class="phase-pill" id="phasePill">01 · The Spark</div>
+    </div>
+
+    <div class="controls" id="bootControls">
+      <div class="scrubber-row">
+        <div class="time-readout" id="timeReadout">0.00s / 6.60s</div>
+        <div class="scrubber-wrap">
+          <input type="range" id="scrubber" min="0" max="6.6" step="0.01" value="0" aria-label="Boot timeline scrubber" />
+          <div class="beats">
+            <button type="button" class="beat-btn" data-t="0.18">0.0s Spark</button>
+            <button type="button" class="beat-btn" data-t="1.05">0.6s Eternal</button>
+            <button type="button" class="beat-btn" data-t="2.10">1.5s Family</button>
+            <button type="button" class="beat-btn" data-t="3.30">2.9s Lock Ignites</button>
+            <button type="button" class="beat-btn" data-t="4.15">3.6s Zoom</button>
+            <button type="button" class="beat-btn" data-t="5.15">4.7s Hero Emblem</button>
+            <button type="button" class="beat-btn" data-t="6.20">5.9s Home</button>
+          </div>
+        </div>
+      </div>
+      <div class="actions-row">
+        <div class="btn-group">
+          <button type="button" class="btn primary" id="replayBtn">Replay</button>
+          <button type="button" class="btn" id="playPauseBtn">Pause</button>
+          <button type="button" class="btn" id="speedBtn">Speed: 1.0x</button>
+          <button type="button" class="btn on" id="audioBtn">Audio: On</button>
+          <button type="button" class="btn on" id="homeToggleBtn">Home Handoff: On</button>
+          <button type="button" class="btn" id="loopBtn">Loop: Off</button>
+        </div>
+        <button type="button" class="btn" id="copyPromptBtn">Copy Claude Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    (function () {
+      const DURATION = 6.6;
+      const BRANCHES = [
+        { id: "core", name: "CORE", color: "#E0314A", light: "#FF8B9B", dark: "#7F1222", hasWorld: true, startDeg: -32 },
+        { id: "aincrad", name: "AINCRAD", color: "#3E8BFF", light: "#9CC4FF", dark: "#1A4EA6", hasWorld: true, startDeg: 75 },
+        { id: "logpose", name: "LOG POSE", color: "#FF8A1F", light: "#FFC88A", dark: "#A84E06", hasWorld: true, startDeg: 145 },
+        { id: "netrunner", name: "NETRUNNER", color: "#D9F23A", light: "#F2FFA3", dark: "#7A8C10", hasWorld: true, startDeg: 205 },
+        { id: "jarvis", name: "JARVIS", color: "#39D0FF", light: "#A8EBFF", dark: "#0D79A3", hasWorld: true, startDeg: 280 },
+        { id: "eternal", name: "ETERNAL", color: "#FF4FB4", light: "#FFB8E2", dark: "#A31767", hasWorld: false, startDeg: -32 }
+      ];
+
+      function heartMarkup(id, onDark) {
+        const sc = onDark ? "none" : "#101219";
+        const sw = onDark ? 0 : 1.7;
+        if (id === "eternal") {
+          return `<g>
+            <polygon points="0,-22.5 -12.5,0 0,22.5 12.5,0" fill="#3B0623" stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round" />
+            <polygon points="0,-21 -11,0 0,-3.5" fill="#FF6EC4" />
+            <polygon points="0,-21 11,0 0,-3.5" fill="#D9268E" />
+            <polygon points="0,21 -11,0 0,3.5" fill="#B51B74" />
+            <polygon points="0,21 11,0 0,3.5" fill="#6E0B42" />
+            <path d="M 0,-21 L 0,21 M -11,0 L 11,0" stroke="#FFB8E2" stroke-opacity="0.45" stroke-width="0.9" />
+            <polygon points="0,-11.5 -5.8,0 0,11.5 5.8,0" fill="#FF4FB4" stroke="#FFC4E8" stroke-width="1.1" stroke-linejoin="round" />
+            <polygon points="0,-6.2 -3.1,0 0,6.2 3.1,0" fill="#FFF3FA" />
+            <path d="M 0,-26.5 L 1.4,-22 L 5.8,-20.6 L 1.4,-19.2 L 0,-14.8 L -1.4,-19.2 L -5.8,-20.6 L -1.4,-22 Z" fill="#FFFFFF" opacity="0.95" />
+          </g>`;
+        }
+        if (id === "core") {
+          return `<g>
+            <circle cx="0" cy="0" r="21.5" fill="#14070B" stroke="${sc}" stroke-width="${sw}" />
+            <circle cx="0" cy="0" r="16" fill="#E0314A" fill-opacity="0.24" />
+            <path d="M 4.94,-19.79 A 20.4,20.4 0 0 1 19.61,5.62 L 13.27,3.80 A 13.8,13.8 0 0 0 3.34,-13.39 Z" fill="#5A0E1B" stroke="#E0314A" stroke-width="1.15" />
+            <path d="M 14.67,14.17 A 20.4,20.4 0 0 1 -14.67,14.17 L -9.93,9.59 A 13.8,13.8 0 0 0 9.93,9.59 Z" fill="#5A0E1B" stroke="#E0314A" stroke-width="1.15" />
+            <path d="M -19.61,5.62 A 20.4,20.4 0 0 1 -4.94,-19.79 L -3.34,-13.39 A 13.8,13.8 0 0 0 -13.27,3.80 Z" fill="#5A0E1B" stroke="#E0314A" stroke-width="1.15" />
+            <path d="M -9.07,-8.16 A 12.2,12.2 0 0 1 9.07,-8.16 L 6.09,-5.49 A 8.2,8.2 0 0 0 -6.09,-5.49 Z" fill="#C8223C" stroke="#FF6B7F" stroke-width="0.9" />
+            <path d="M 11.60,-3.77 A 12.2,12.2 0 0 1 2.54,11.93 L 1.70,8.02 A 8.2,8.2 0 0 0 7.80,-2.53 Z" fill="#C8223C" stroke="#FF6B7F" stroke-width="0.9" />
+            <path d="M -2.54,11.93 A 12.2,12.2 0 0 1 -11.60,-3.77 L -7.80,-2.53 A 8.2,8.2 0 0 0 -1.70,8.02 Z" fill="#C8223C" stroke="#FF6B7F" stroke-width="0.9" />
+            <circle cx="0" cy="0" r="7.2" fill="#E0314A" fill-opacity="0.45" />
+            <circle cx="0" cy="0" r="5.6" fill="#FFF7F6" stroke="#FF5E74" stroke-width="1.6" />
+          </g>`;
+        }
+        if (id === "aincrad") {
+          const shell = `M 0,-21.5 C 10.5,-21.5 17.8,-14.8 19.8,-5.2 L 20.6,-1.2 L 18.4,4.8 L 16.5,14.8 L 11.2,19.4 L 8.0,17.2 L 10.4,8.2 C 11.8,5.8 11.8,2.2 10.2,0.4 C 5.4,2.4 -5.4,2.4 -10.2,0.4 C -11.8,2.2 -11.8,5.8 -10.4,8.2 L -8.0,17.2 L -11.2,19.4 L -16.5,14.8 L -18.4,4.8 L -20.6,-1.2 L -19.8,-5.2 C -17.8,-14.8 -10.5,-21.5 0,-21.5 Z`;
+          const visor = `M -14.2,-6.4 C -8,-3.8 -3.5,-3.0 0,-3.0 C 3.5,-3.0 8,-3.8 14.2,-6.4 L 13.0,3.2 C 7.5,5.6 -7.5,5.6 -13.0,3.2 Z`;
+          return `<g>
+            <path d="${shell}" fill="#12285C" stroke="#3E8BFF" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M -15.5,-9.5 C -11,-17.5 -5.5,-19.8 0,-19.8 C 5.5,-19.8 11,-17.5 15.5,-9.5 L 13.8,-7.2 C 8,-4.8 -8,-4.8 -13.8,-7.2 Z" fill="#2357B8" stroke="#6BA8FF" stroke-opacity="0.55" stroke-width="0.8" />
+            <circle cx="14.5" cy="-10.8" r="1.05" fill="#9CE5FF" />
+            <circle cx="16.0" cy="-8.2" r="1.05" fill="#9CE5FF" />
+            <path d="${visor}" fill="#081633" stroke="#5AA0FF" stroke-width="1.35" stroke-linejoin="round" />
+            <path d="M -12.4,-4.4 C -6,-2.2 6,-2.2 12.4,-4.4 L 11.5,1.8 C 6,3.8 -6,3.8 -11.5,1.8 Z" fill="#3E8BFF" fill-opacity="0.85" />
+            <path d="M -9.5,-1.5 C -4,-0.2 4,-0.2 9.5,-1.5" fill="none" stroke="#F0F8FF" stroke-width="2.1" stroke-linecap="round" />
+          </g>`;
+        }
+        if (id === "logpose") {
+          const domes = [
+            { cx: -6.9, cy: -4.6, x1: -10.5, y1: -4.6, x2: -3.3, y2: -4.6 },
+            { cx: 6.9, cy: -4.6, x1: 4.3, y1: -2.0, x2: 9.5, y2: -7.2 },
+            { cx: 0, cy: 7.4, x1: -2.5, y1: 4.9, x2: 2.5, y2: 9.9 }
+          ];
+          return `<g>
+            <circle cx="0" cy="0" r="21.5" fill="#1C0E04" stroke="${sc}" stroke-width="${sw}" />
+            <circle cx="0" cy="0" r="19.0" fill="#4E2405" stroke="#FF8A1F" stroke-width="2.1" />
+            <circle cx="0" cy="0" r="15.8" fill="#160B03" />
+            ${domes.map((d) => `
+              <circle cx="${d.cx}" cy="${d.cy}" r="5.8" fill="#2A1304" stroke="#FF8A1F" stroke-width="1.35" />
+              <circle cx="${d.cx}" cy="${d.cy}" r="4.5" fill="#C95F08" />
+              <line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="#FFF6EB" stroke-width="1.65" stroke-linecap="round" />
+              <circle cx="${d.cx}" cy="${d.cy}" r="1.2" fill="#FF8A1F" stroke="#FFF6EB" stroke-width="0.7" />
+            `).join("")}
+          </g>`;
+        }
+        if (id === "netrunner") {
+          return `<g>
+            <path d="M -22,0 C -14.5,-13.5 14.5,-13.5 22,0 C 14.5,13.5 -14.5,13.5 -22,0 Z" fill="#141806" stroke="${sc}" stroke-width="${sw}" />
+            <path d="M -20.2,0 C -13.2,-11.5 13.2,-11.5 20.2,0 C 13.2,11.5 -13.2,11.5 -20.2,0 Z" fill="#3B470A" stroke="#D9F23A" stroke-width="1.6" />
+            <circle cx="0" cy="0" r="9.6" fill="#0D1004" stroke="#D9F23A" stroke-opacity="0.75" stroke-width="1.1" />
+            <circle cx="0" cy="0" r="7.4" fill="none" stroke="#D9F23A" stroke-width="1.9" stroke-dasharray="9 4.5" />
+            <polygon points="0,-4.8 4.2,-2.4 4.2,2.4 0,4.8 -4.2,2.4 -4.2,-2.4" fill="#D9F23A" stroke="#F7FFC4" stroke-width="0.9" />
+            <circle cx="0" cy="0" r="1.9" fill="#FCFFEA" />
+          </g>`;
+        }
+        const bars = [
+          { x: -14.2, h: 11, f: "#137EA8", s: "#39D0FF", c: false },
+          { x: -7.1, h: 21, f: "#1CA8D9", s: "#7CE2FF", c: false },
+          { x: 0, h: 31, f: "#39D0FF", s: "#E6FAFF", c: true },
+          { x: 7.1, h: 21, f: "#1CA8D9", s: "#7CE2FF", c: false },
+          { x: 14.2, h: 11, f: "#137EA8", s: "#39D0FF", c: false }
+        ];
+        return `<g>
+          <circle cx="0" cy="0" r="21.5" fill="#06141D" stroke="${sc}" stroke-width="${sw}" />
+          <circle cx="0" cy="0" r="19.2" fill="none" stroke="#39D0FF" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="22 8" />
+          ${bars.map((bar) => `<rect x="${(bar.x - 2.3).toFixed(1)}" y="${(-bar.h / 2).toFixed(1)}" width="4.6" height="${bar.h}" rx="2.3" fill="${bar.f}" stroke="${bar.s}" stroke-width="0.9" />${bar.c ? `<rect x="-1.1" y="-11.5" width="2.2" height="23" rx="1.1" fill="#F2FDFF" />` : ""}`).join("")}
+        </g>`;
+      }
+
+      // DOM refs
+      const modeTabs = document.getElementById("modeTabs");
+      const branchTabs = document.getElementById("branchTabs");
+      const stageWrap = document.getElementById("stageWrap");
+      const starCanvas = document.getElementById("starfield");
+      const ctx = starCanvas.getContext("2d");
+      const ambientEternal = document.getElementById("ambientEternal");
+      const ambientBranch = document.getElementById("ambientBranch");
+      const bootScene = document.getElementById("bootScene");
+      const bounceScene = document.getElementById("bounceScene");
+      const orbitSaverScene = document.getElementById("orbitSaverScene");
+      const bounceEmblem = document.getElementById("bounceEmblem");
+      const orbitSaverLock = document.getElementById("orbitSaverLock");
+      const orbitSaverBackWorlds = document.getElementById("orbitSaverBackWorlds");
+      const orbitSaverFrontWorlds = document.getElementById("orbitSaverFrontWorlds");
+      const saverHud = document.getElementById("saverHud");
+      const cornersBadge = document.getElementById("cornersBadge");
+      const phasePill = document.getElementById("phasePill");
+      const bootControls = document.getElementById("bootControls");
+
+      const lockMaster = document.getElementById("lockMaster");
+      const sparkStar = document.getElementById("sparkStar");
+      const keyholeGroup = document.getElementById("keyholeGroup");
+      const keyholeStem = document.getElementById("keyholeStem");
+      const keyholeHeadSolid = document.getElementById("keyholeHeadSolid");
+      const orbitNeckShadow = document.getElementById("orbitNeckShadow");
+      const orbitBackGroup = document.getElementById("orbitBackGroup");
+      const orbitBackPath = document.getElementById("orbitBackPath");
+      const orbitFrontGroup = document.getElementById("orbitFrontGroup");
+      const orbitFrontPath = document.getElementById("orbitFrontPath");
+      const orbitFrontKnockout = document.getElementById("orbitFrontKnockout");
+      const orbitFrontSpec = document.getElementById("orbitFrontSpec");
+      const eternalHeartSlot = document.getElementById("eternalHeartSlot");
+      const branchHeroGroup = document.getElementById("branchHeroGroup");
+      const heroOrbitBack = document.getElementById("heroOrbitBack");
+      const heroBezelBg = document.getElementById("heroBezelBg");
+      const heroBezelRim = document.getElementById("heroBezelRim");
+      const branchHeartSlot = document.getElementById("branchHeartSlot");
+      const heroOrbitFront = document.getElementById("heroOrbitFront");
+      const heroWorldDot = document.getElementById("heroWorldDot");
+      const heroWorldGlow = document.getElementById("heroWorldGlow");
+      const heroWorldFill = document.getElementById("heroWorldFill");
+      const orbitPulse = document.getElementById("orbitPulse");
+      const worldsLayer = document.getElementById("worldsLayer");
+      const wordmark = document.getElementById("wordmark");
+      const homeUi = document.getElementById("homeUi");
+
+      const scrubber = document.getElementById("scrubber");
+      const timeReadout = document.getElementById("timeReadout");
+      const replayBtn = document.getElementById("replayBtn");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const speedBtn = document.getElementById("speedBtn");
+      const audioBtn = document.getElementById("audioBtn");
+      const homeToggleBtn = document.getElementById("homeToggleBtn");
+      const loopBtn = document.getElementById("loopBtn");
+      const copyPromptBtn = document.getElementById("copyPromptBtn");
+      const toastEl = document.getElementById("toast");
+      const beatBtns = Array.from(document.querySelectorAll(".beat-btn"));
+
+      // Populate branch buttons
+      BRANCHES.forEach((b, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (i === 0 ? " active" : "");
+        btn.dataset.branch = b.id;
+        btn.innerHTML = `<span class="dot" style="background:${b.color};"></span>${b.name}`;
+        branchTabs.appendChild(btn);
+      });
+
+      // Populate Eternal static lock for Orbit screensaver
+      orbitSaverLock.innerHTML = `
+        <g transform="translate(0, -18) rotate(-19.5)">
+          <path d="M -148 0 A 148 44 0 0 1 148 0" fill="none" stroke="url(#pOrbitB)" stroke-width="9" stroke-linecap="round" />
+        </g>
+        <path d="M -30 6 L 30 6 L 54 120 Q 55 123 51 123 L -51 123 Q -55 123 -54 120 Z" fill="url(#pRim)" />
+        <path d="M -27 8 L 27 8 L 49 118 Q 50 120 47 120 L -47 120 Q -50 120 -49 118 Z" fill="url(#pStem)" />
+        <circle cx="0" cy="-38" r="61" fill="url(#pRim)" />
+        <circle cx="0" cy="-38" r="57" fill="url(#pHead)" />
+        <g transform="translate(0, -42) scale(1.38)" filter="url(#inlayDrop)">${heartMarkup("eternal", false)}</g>
+        <g transform="translate(0, -18) rotate(-19.5)">
+          <path d="M 148 0 A 148 44 0 0 1 -148 0" fill="none" stroke="#040407" stroke-width="18" stroke-linecap="round" />
+          <path d="M 148 0 A 148 44 0 0 1 -148 0" fill="none" stroke="url(#pOrbitF)" stroke-width="11" stroke-linecap="round" />
+        </g>
+      `;
+
+      // Populate Eternal heart slot & 5 sibling worlds in boot scene
+      eternalHeartSlot.innerHTML = heartMarkup("eternal", false);
+      const siblingBranches = BRANCHES.filter((b) => b.hasWorld);
+      worldsLayer.innerHTML = siblingBranches.map((w) => `
+        <g id="w-${w.id}" opacity="0">
+          <circle r="15.5" fill="#040407" />
+          <circle r="17" fill="${w.color}" opacity="0.32" filter="url(#softGlow)" />
+          <circle r="11.8" fill="${w.color}" />
+          <circle cx="-3.5" cy="-3.5" r="3.6" fill="#FFFFFF" fill-opacity="0.82" />
+        </g>
+      `).join("");
+
+      const backLen = orbitBackPath.getTotalLength();
+      const frontLen = orbitFrontPath.getTotalLength();
+      orbitBackPath.style.strokeDasharray = backLen;
+      orbitFrontPath.style.strokeDasharray = frontLen;
+      orbitFrontKnockout.style.strokeDasharray = frontLen;
+      orbitFrontSpec.style.strokeDasharray = frontLen;
+
+      // State
+      let mode = "boot"; // boot | bounce | orbit
+      let activeBranch = BRANCHES[0];
+      let currentTime = 0;
+      let playing = true;
+      let speed = 1.0;
+      let audioEnabled = true;
+      let showHomeHandoff = true;
+      let autoLoop = false;
+      let lastTs = null;
+      let elapsedSaver = 0;
+      let firedCues = { spark: false, eternal: false, family: false, ignite: false };
+      let audioCtx = null;
+
+      // Bounce screensaver physics
+      const bounce = { x: 800, y: 450, vx: 215, vy: 148, corners: 0 };
+
+      // Starfield
+      const stars = [];
+      for (let i = 0; i < 150; i++) {
+        const layer = i % 3;
+        stars.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: layer === 0 ? 0.65 : layer === 1 ? 1.0 : 1.35,
+          a: 0.14 + Math.random() * (layer === 2 ? 0.55 : 0.35),
+          speed: 0.0035 + layer * 0.0045,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        starCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        starCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      }
+
+      function drawStars(t) {
+        const w = starCanvas.width, h = starCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const px = (0.5 + (s.x - 0.5) * (1 + (t % 20) * s.speed)) * w;
+          const py = (0.5 + (s.y - 0.5) * (1 + (t % 20) * s.speed)) * h;
+          if (px < 0 || px > w || py < 0 || py > h) continue;
+          const tw = 0.78 + 0.22 * Math.sin(t * 2.1 + s.phase);
+          ctx.fillStyle = `rgba(226, 234, 248, ${(s.a * tw).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, s.r * (w / 1100), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function applyBranchAssets() {
+        const b = activeBranch;
+        branchHeartSlot.innerHTML = heartMarkup(b.id, false);
+        heroBezelRim.setAttribute("stroke", b.color);
+        heroWorldGlow.setAttribute("fill", b.color);
+        heroWorldFill.setAttribute("fill", b.color);
+        heroWorldDot.style.display = b.hasWorld ? "" : "none";
+        orbitPulse.setAttribute("fill", b.light);
+        wordmark.textContent = b.name;
+        ambientEternal.style.background = "radial-gradient(circle at 50% 45%, rgba(255,79,180,0.15) 0%, transparent 48%)";
+        ambientBranch.style.background = `radial-gradient(circle at 50% 44%, ${b.color}36 0%, ${b.color}10 28%, transparent 58%)`;
+
+        // Update bounce screensaver emblem to active branch
+        bounceEmblem.innerHTML = `
+          <circle cx="0" cy="0" r="80" fill="${b.color}" fill-opacity="0.14" filter="url(#softGlow)" />
+          <g transform="translate(0, 10) rotate(-20)">
+            <path d="M -74 0 A 74 21 0 0 1 74 0" fill="none" stroke="url(#pOrbitB)" stroke-width="5" stroke-linecap="round" />
+          </g>
+          <circle cx="0" cy="0" r="52" fill="#08090E" stroke="url(#pHead)" stroke-width="8" />
+          <g transform="scale(1.42)">${heartMarkup(b.id, true)}</g>
+          <g transform="translate(0, 10) rotate(-20)">
+            <path d="M 74 0 A 74 21 0 0 1 -74 0" fill="none" stroke="#040407" stroke-width="10.5" stroke-linecap="round" />
+            <path d="M 74 0 A 74 21 0 0 1 -74 0" fill="none" stroke="url(#pOrbitF)" stroke-width="6" stroke-linecap="round" />
+          </g>
+          ${b.hasWorld ? `<g transform="translate(69.5, -14.5)"><circle r="9.5" fill="#040407" /><circle r="7" fill="${b.color}" /><circle cx="-2" cy="-2" r="2.2" fill="#FFFFFF" fill-opacity="0.85" /></g>` : ""}
+        `;
+      }
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      const range = (t, a, b) => clamp01((t - a) / (b - a));
+      const easeOutExpo = (x) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * x));
+      const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+      const easeOutBack = (x) => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2);
+
+      function orbitPoint(deg) {
+        const rad = (deg * Math.PI) / 180;
+        const tilt = (-19.5 * Math.PI) / 180;
+        const ex = Math.cos(rad) * 186;
+        const ey = Math.sin(rad) * 56;
+        return {
+          x: 800 + ex * Math.cos(tilt) - ey * Math.sin(tilt),
+          y: 415 + ex * Math.sin(tilt) + ey * Math.cos(tilt)
+        };
+      }
+
+      function ensureAudio() {
+        if (!audioEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      function playCue(name) {
+        if (!audioEnabled || !playing || mode !== "boot") return;
+        const ac = ensureAudio();
+        if (!ac || ac.state !== "running") return;
+        const now = ac.currentTime;
+        if (name === "spark") {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(1174.66, now); o.frequency.exponentialRampToValueAtTime(1567.98, now + 0.12);
+          g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.055, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+          o.connect(g).connect(ac.destination); o.start(now); o.stop(now + 0.48);
+        } else if (name === "eternal") {
+          [587.33, 880.0].forEach((f, idx) => {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = "triangle"; o.frequency.setValueAtTime(f, now + idx * 0.05);
+            g.gain.setValueAtTime(0.0001, now + idx * 0.05); g.gain.linearRampToValueAtTime(0.03, now + idx * 0.05 + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.05 + 0.7);
+            o.connect(g).connect(ac.destination); o.start(now + idx * 0.05); o.stop(now + idx * 0.05 + 0.72);
+          });
+        } else if (name === "family") {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(73.42, now); o.frequency.exponentialRampToValueAtTime(110.0, now + 0.7);
+          g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.085, now + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+          o.connect(g).connect(ac.destination); o.start(now); o.stop(now + 0.92);
+        } else if (name === "ignite") {
+          [293.66, 440.0, 739.99].forEach((f, idx) => {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = idx === 0 ? "sine" : "triangle";
+            const st = now + idx * 0.035;
+            o.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.0001, st); g.gain.linearRampToValueAtTime(idx === 2 ? 0.028 : 0.062, st + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, st + 1.2);
+            o.connect(g).connect(ac.destination); o.start(st); o.stop(st + 1.25);
+          });
+        }
+      }
+
+      function renderBoot(t) {
+        drawStars(t);
+        const b = activeBranch;
+        let phase = "01 · The Spark", beatIdx = 0;
+        if (t >= 5.85) { phase = showHomeHandoff ? "07 · Home Handoff" : "07 · Final Hold"; beatIdx = 6; }
+        else if (t >= 4.65) { phase = `06 · ${b.name} Hero Emblem`; beatIdx = 5; }
+        else if (t >= 3.55) { phase = `05 · Zoom into ${b.name}`; beatIdx = 4; }
+        else if (t >= 2.85) { phase = `04 · ${b.name} Lock Ignites`; beatIdx = 3; }
+        else if (t >= 1.45) { phase = "03 · Family Worlds"; beatIdx = 2; }
+        else if (t >= 0.55) { phase = "02 · Eternal Draws In"; beatIdx = 1; }
+        phasePill.textContent = phase;
+        timeReadout.textContent = `${t.toFixed(2)}s / ${DURATION.toFixed(2)}s`;
+        scrubber.value = t.toFixed(2);
+        beatBtns.forEach((el, i) => el.classList.toggle("active", i === beatIdx));
+
+        // 1. Opening Spark
+        const sIn = easeOutExpo(range(t, 0.04, 0.34));
+        const sOut = easeInOutCubic(range(t, 0.42, 0.68));
+        sparkStar.setAttribute("opacity", (sIn * (1 - sOut)).toFixed(3));
+        sparkStar.setAttribute("transform", `translate(800, 412) rotate(${(sIn * 14 + sOut * 28).toFixed(1)}) scale(${(sIn * (1 - sOut)).toFixed(3)})`);
+
+        // 2. Solid Platinum Keyhole + Orbit Sweep
+        const khIn = easeOutCubic(range(t, 0.56, 1.12));
+        const khY = (1 - khIn) * 14;
+        keyholeGroup.setAttribute("opacity", khIn.toFixed(3));
+        keyholeGroup.setAttribute("transform", `translate(0, ${khY.toFixed(2)})`);
+
+        const orbitDraw = easeOutExpo(range(t, 0.66, 1.36));
+        orbitBackPath.style.strokeDashoffset = (backLen * (1 - orbitDraw)).toFixed(2);
+        orbitFrontPath.style.strokeDashoffset = (frontLen * (1 - orbitDraw)).toFixed(2);
+        orbitFrontKnockout.style.strokeDashoffset = (frontLen * (1 - orbitDraw)).toFixed(2);
+        orbitFrontSpec.style.strokeDashoffset = (frontLen * (1 - orbitDraw)).toFixed(2);
+        orbitNeckShadow.setAttribute("opacity", orbitDraw.toFixed(3));
+
+        // Eternal Tall Diamond on SOLID platinum head
+        const pinkIn = easeOutCubic(range(t, 0.80, 1.22));
+        const pinkOut = b.id === "eternal" ? 0 : easeInOutCubic(range(t, 2.75, 3.05));
+        const pinkOp = pinkIn * (1 - pinkOut);
+        const lockShellFade = 1 - easeOutCubic(range(t, 3.65, 4.35));
+        eternalHeartSlot.setAttribute("opacity", (pinkOp * (b.id === "eternal" ? lockShellFade : 1)).toFixed(3));
+        eternalHeartSlot.setAttribute("transform", `translate(800, ${(388 + khY).toFixed(2)}) scale(${(1.42 + 0.26 * pinkIn).toFixed(3)})`);
+        ambientEternal.style.opacity = (pinkOp * 0.95 * (b.id === "eternal" ? 1 : 1)).toFixed(3);
+
+        // 3. Five Sibling Worlds
+        const worldGlide = easeInOutCubic(range(t, 1.48, 2.75));
+        const othersFade = 1 - easeInOutCubic(range(t, 2.15, 2.65));
+        let selectedPos = orbitPoint(-5);
+        siblingBranches.forEach((w, idx) => {
+          const wIn = easeOutCubic(range(t, 1.45 + idx * 0.06, 1.72 + idx * 0.06));
+          const pt = orbitPoint(w.startDeg + 27 * worldGlide);
+          const isSelected = w.id === b.id;
+          if (isSelected) selectedPos = pt;
+          const op = isSelected ? wIn * lockShellFade : wIn * othersFade;
+          const sc = isSelected ? 0.72 + 0.28 * wIn + 0.16 * Math.sin(range(t, 2.55, 3.05) * Math.PI) : 0.72 + 0.28 * wIn;
+          const el = document.getElementById(`w-${w.id}`);
+          if (el) {
+            el.setAttribute("opacity", op.toFixed(3));
+            el.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) scale(${sc.toFixed(3)})`);
+          }
+        });
+
+        // Graceful light-arc from selected world into solid platinum head
+        const pulseT = easeInOutCubic(range(t, 2.58, 3.08));
+        const pulseVis = b.hasWorld && t >= 2.58 && t <= 3.10 ? Math.sin(pulseT * Math.PI) : 0;
+        const px = selectedPos.x + (800 - selectedPos.x) * pulseT;
+        const py = selectedPos.y + (388 - selectedPos.y) * pulseT - Math.sin(pulseT * Math.PI) * 20;
+        orbitPulse.setAttribute("cx", px.toFixed(1));
+        orbitPulse.setAttribute("cy", py.toFixed(1));
+        orbitPulse.setAttribute("opacity", pulseVis.toFixed(3));
+
+        // 4. Branch Heart Ignites on SOLID Platinum Head (2.86 -> 3.55s), THEN Smooth 1.2s Zoom (3.55 -> 4.75s)
+        const zoomIn = easeInOutCubic(range(t, 3.55, 4.75));
+        keyholeStem.setAttribute("opacity", lockShellFade.toFixed(3));
+        keyholeStem.setAttribute("transform", `translate(0, ${(1 - lockShellFade) * 18})`);
+        keyholeHeadSolid.setAttribute("opacity", lockShellFade.toFixed(3));
+        orbitBackGroup.setAttribute("opacity", ((orbitDraw > 0.01 ? 1 : 0) * lockShellFade).toFixed(3));
+        orbitFrontGroup.setAttribute("opacity", ((orbitDraw > 0.01 ? 1 : 0) * lockShellFade).toFixed(3));
+
+        const heartIn = b.id === "eternal" ? easeOutCubic(range(t, 3.55, 4.10)) : easeOutCubic(range(t, 2.88, 3.45));
+        const heartPop = b.id === "eternal" ? 1 : (0.72 + 0.28 * easeOutBack(range(t, 2.88, 3.48)));
+        const breathe = t > 4.6 ? 1 + 0.03 * Math.sin((t - 4.6) * 3.8) : 1;
+        branchHeroGroup.setAttribute("opacity", heartIn.toFixed(3));
+        branchHeartSlot.setAttribute("transform", `scale(${((1.68 + 0.56 * zoomIn) * heartPop * breathe).toFixed(3)})`);
+
+        // Standalone Hero Emblem bezel & orbit emerge ONLY during the zoom (keeping lock head 100% solid before zoom!)
+        const bezelIn = easeOutCubic(range(t, 3.82, 4.55));
+        heroBezelBg.setAttribute("opacity", bezelIn.toFixed(3));
+        heroBezelRim.setAttribute("opacity", bezelIn.toFixed(3));
+        const heroOrbIn = easeOutCubic(range(t, 4.05, 4.72));
+        heroOrbitBack.setAttribute("opacity", heroOrbIn.toFixed(3));
+        heroOrbitFront.setAttribute("opacity", heroOrbIn.toFixed(3));
+
+        // 5. Camera Zoom + Home Handoff
+        const handoff = showHomeHandoff ? easeInOutCubic(range(t, 5.85, 6.56)) : 0;
+        const zoomScale = 1 + 0.88 * zoomIn;
+        const finalScale = zoomScale * (1 - handoff * 0.08);
+        const pivotY = 445 - 57 * zoomIn;
+        const targetY = 445 - 42 * zoomIn - handoff * 14;
+
+        lockMaster.setAttribute("opacity", (1 - handoff).toFixed(3));
+        lockMaster.setAttribute("transform", `translate(800, ${targetY.toFixed(2)}) scale(${finalScale.toFixed(4)}) translate(-800, ${(-pivotY).toFixed(2)})`);
+
+        const branchGlow = easeOutCubic(range(t, 2.95, 3.65));
+        ambientBranch.style.opacity = (branchGlow * (1 - handoff * 0.65)).toFixed(3);
+
+        const wordIn = easeOutCubic(range(t, 4.35, 4.95));
+        const wordOp = wordIn * (1 - easeOutCubic(range(t, 5.75, 6.15)) * (showHomeHandoff ? 1 : 0));
+        const tracking = 0.48 - 0.14 * easeOutExpo(range(t, 4.35, 5.05));
+        wordmark.style.opacity = wordOp.toFixed(3);
+        wordmark.style.letterSpacing = `${tracking.toFixed(3)}em`;
+        wordmark.style.paddingLeft = `${tracking.toFixed(3)}em`;
+        wordmark.style.transform = `translateY(${((1 - wordIn) * 10).toFixed(1)}px)`;
+
+        const homeIn = showHomeHandoff ? easeOutExpo(range(t, 6.02, 6.60)) : 0;
+        homeUi.style.opacity = homeIn.toFixed(3);
+        homeUi.style.transform = `translateY(${((1 - homeIn) * 18).toFixed(1)}px)`;
+      }
+
+      function renderBounce(dt, totalT) {
+        drawStars(totalT);
+        const padX = 96, padY = 82;
+        bounce.x += bounce.vx * dt;
+        bounce.y += bounce.vy * dt;
+        let hitX = false, hitY = false;
+        if (bounce.x <= padX) { bounce.x = padX; bounce.vx = Math.abs(bounce.vx); hitX = true; }
+        if (bounce.x >= 1600 - padX) { bounce.x = 1600 - padX; bounce.vx = -Math.abs(bounce.vx); hitX = true; }
+        if (bounce.y <= padY) { bounce.y = padY; bounce.vy = Math.abs(bounce.vy); hitY = true; }
+        if (bounce.y >= 900 - padY) { bounce.y = 900 - padY; bounce.vy = -Math.abs(bounce.vy); hitY = true; }
+        if (hitX && hitY) {
+          bounce.corners += 1;
+          cornersBadge.textContent = `CORNERS ${bounce.corners}`;
+          cornersBadge.classList.add("flash");
+          setTimeout(() => cornersBadge.classList.remove("flash"), 900);
+        }
+        bounceEmblem.setAttribute("transform", `translate(${bounce.x.toFixed(1)}, ${bounce.y.toFixed(1)})`);
+      }
+
+      function renderOrbitSaver(totalT) {
+        drawStars(totalT);
+        const tilt = (-14 * Math.PI) / 180;
+        let backHtml = "", frontHtml = "";
+        siblingBranches.forEach((w, idx) => {
+          const angle = totalT * 0.62 + (idx * Math.PI * 2) / siblingBranches.length;
+          const ex = Math.cos(angle) * 295;
+          const ey = Math.sin(angle) * 96;
+          const x = 800 + ex * Math.cos(tilt) - ey * Math.sin(tilt);
+          const y = 435 + ex * Math.sin(tilt) + ey * Math.cos(tilt);
+          const depth = Math.sin(angle); // -1 back, +1 front
+          const r = 10.5 + depth * 3.5;
+          const op = (0.58 + (depth + 1) * 0.21).toFixed(2);
+          // Subtle dark halo behind every orb so light colors (cyan/lime) never wash out crossing the solid platinum lock
+          const orb = `<g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})" opacity="${op}">
+            <circle r="${(r + 4.5).toFixed(1)}" fill="#040407" fill-opacity="0.72" />
+            <circle r="${(r + 5).toFixed(1)}" fill="${w.color}" opacity="0.28" filter="url(#softGlow)" />
+            <circle r="${r.toFixed(1)}" fill="${w.color}" />
+            <circle cx="${(-r * 0.3).toFixed(1)}" cy="${(-r * 0.3).toFixed(1)}" r="${(r * 0.32).toFixed(1)}" fill="#FFFFFF" fill-opacity="0.82" />
+          </g>`;
+          if (depth < 0) backHtml += orb; else frontHtml += orb;
+        });
+        orbitSaverBackWorlds.innerHTML = backHtml;
+        orbitSaverFrontWorlds.innerHTML = frontHtml;
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        modeTabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+        bootScene.style.display = mode === "boot" ? "" : "none";
+        bounceScene.style.display = mode === "bounce" ? "" : "none";
+        orbitSaverScene.style.display = mode === "orbit" ? "" : "none";
+        bootControls.style.display = mode === "boot" ? "" : "none";
+        phasePill.style.display = mode === "boot" ? "" : "none";
+        saverHud.style.display = mode === "boot" ? "none" : "block";
+        cornersBadge.style.display = mode === "bounce" ? "block" : "none";
+        wordmark.style.display = mode === "boot" ? "" : "none";
+        homeUi.style.display = mode === "boot" ? "" : "none";
+        ambientEternal.style.opacity = "0";
+        ambientBranch.style.opacity = "0";
+        if (mode === "boot") restartBoot();
+      }
+
+      function restartBoot() {
+        ensureAudio();
+        currentTime = 0;
+        playing = true;
+        playPauseBtn.textContent = "Pause";
+        firedCues = { spark: false, eternal: false, family: false, ignite: false };
+        lastTs = null;
+        renderBoot(0);
+      }
+
+      function tick(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        elapsedSaver += dt;
+
+        if (mode === "boot") {
+          if (playing) {
+            currentTime += dt * speed;
+            if (!firedCues.spark && currentTime >= 0.05) { firedCues.spark = true; playCue("spark"); }
+            if (!firedCues.eternal && currentTime >= 0.62) { firedCues.eternal = true; playCue("eternal"); }
+            if (!firedCues.family && currentTime >= 2.20) { firedCues.family = true; playCue("family"); }
+            if (!firedCues.ignite && currentTime >= 3.05) { firedCues.ignite = true; playCue("ignite"); }
+            if (currentTime >= DURATION) {
+              if (autoLoop) { restartBoot(); return; }
+              currentTime = DURATION;
+              playing = false;
+              playPauseBtn.textContent = "Play";
+            }
+          }
+          renderBoot(currentTime);
+        } else if (mode === "bounce") {
+          renderBounce(dt, elapsedSaver);
+        } else {
+          renderOrbitSaver(elapsedSaver);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      // Event wiring
+      modeTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (btn) setMode(btn.dataset.mode);
+      });
+
+      branchTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        const found = BRANCHES.find((b) => b.id === btn.dataset.branch);
+        if (!found) return;
+        activeBranch = found;
+        branchTabs.querySelectorAll(".tab-btn").forEach((el) => el.classList.toggle("active", el === btn));
+        applyBranchAssets();
+        if (mode === "boot") restartBoot();
+      });
+
+      stageWrap.addEventListener("click", () => {
+        if (mode === "boot") restartBoot();
+        else if (mode === "bounce") {
+          bounce.vx *= -1;
+          showToast("Reversed bounce vector");
+        }
+      });
+
+      replayBtn.addEventListener("click", restartBoot);
+      playPauseBtn.addEventListener("click", () => {
+        ensureAudio();
+        if (currentTime >= DURATION) { restartBoot(); return; }
+        playing = !playing;
+        playPauseBtn.textContent = playing ? "Pause" : "Play";
+        lastTs = null;
+      });
+
+      scrubber.addEventListener("input", () => {
+        playing = false;
+        playPauseBtn.textContent = "Play";
+        currentTime = parseFloat(scrubber.value);
+        firedCues = { spark: currentTime >= 0.05, eternal: currentTime >= 0.62, family: currentTime >= 2.20, ignite: currentTime >= 3.05 };
+        renderBoot(currentTime);
+      });
+
+      beatBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playing = false;
+          playPauseBtn.textContent = "Play";
+          currentTime = parseFloat(btn.dataset.t);
+          firedCues = { spark: currentTime >= 0.05, eternal: currentTime >= 0.62, family: currentTime >= 2.20, ignite: currentTime >= 3.05 };
+          renderBoot(currentTime);
+        });
+      });
+
+      speedBtn.addEventListener("click", () => {
+        speed = speed === 1.0 ? 0.5 : 1.0;
+        speedBtn.textContent = `Speed: ${speed.toFixed(1)}x`;
+        speedBtn.classList.toggle("on", speed !== 1.0);
+      });
+
+      audioBtn.addEventListener("click", () => {
+        audioEnabled = !audioEnabled;
+        audioBtn.textContent = `Audio: ${audioEnabled ? "On" : "Off"}`;
+        audioBtn.classList.toggle("on", audioEnabled);
+        if (audioEnabled) ensureAudio();
+      });
+
+      homeToggleBtn.addEventListener("click", () => {
+        showHomeHandoff = !showHomeHandoff;
+        homeToggleBtn.textContent = `Home Handoff: ${showHomeHandoff ? "On" : "Off"}`;
+        homeToggleBtn.classList.toggle("on", showHomeHandoff);
+        renderBoot(currentTime);
+      });
+
+      loopBtn.addEventListener("click", () => {
+        autoLoop = !autoLoop;
+        loopBtn.textContent = `Loop: ${autoLoop ? "On" : "Off"}`;
+        loopBtn.classList.toggle("on", autoLoop);
+        if (autoLoop && !playing && currentTime >= DURATION) restartBoot();
+      });
+
+      copyPromptBtn.addEventListener("click", () => {
+        const prompt = "Implement the locked Eternal Family 2.5D solid-platinum icon system and 6.6s 60fps SVG boot sequence + Bounce/Orbit screensavers: keep every Family Lock keyhole head 100% solid sculpted platinum (chamfered bevels, milled inlay groove, cylindrical orbit catchlight, neck cast shadow, never an open hole) with 4-value luminous hearts—Eternal (#FF4FB4 tall multi-faceted pink diamond, no orbit world), Core (#E0314A 2-tier 3-way Arc Reactor), Aincrad (#3E8BFF sculpted front-facing NerveGear with temple LEDs and glowing visor), Log Pose (#FF8A1F precision dark-amber ring with 3 glassy compass domes), Netrunner (#D9F23A Cyberpunk Quickhack eye with segmented iris and hex pupil), and Jarvis (#39D0FF holographic 5-bar voice core). For the 6.6s Core boot sequence (zero jump-cuts, zero camera dive flash): 0.00-0.68s white 4-point spark (easeOutExpo); 0.56-1.45s solid platinum Eternal lock rises 14px->0 while orbit sweeps via stroke-dashoffset and tall pink diamond glints; 1.45-2.80s five sibling worlds stagger in (60ms) and glide ~27deg, four fade out (2.15-2.65s), Core's crimson world sends a 0.50s light-arc into the solid platinum head; 2.86-3.55s Core's 2-tier reactor ignites center-outward on the solid platinum lock first; 3.55-4.75s smooth 1.2s continuous vector zoom (scale 1.0->1.88, easeInOutCubic) as the stem and family orbit fade away and the standalone Core Hero Emblem bezel + orbit emerge cleanly; 4.75-5.85s hero hold with subtle breathing core and spaced platinum 'CORE' wordmark (0.48em->0.34em); 5.85-6.60s wordmark fades, emblem recedes (-8% scale, opacity 0), and Home UI slides up 18px over the continuous starfield. In the Orbit screensaver, add a subtle dark halo behind each orbiting world so cyan and yellow-green stay high-contrast when crossing the solid platinum lock.";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(prompt).then(
+            () => showToast("Copied complete Claude prompt"),
+            () => fallbackCopy(prompt)
+          );
+        } else {
+          fallbackCopy(prompt);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("Copied complete Claude prompt"); }
+        catch (e) { showToast("Copy unavailable"); }
+        document.body.removeChild(ta);
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if (mode === "boot" && (e.code === "Space" || e.key === "r" || e.key === "R")) {
+          e.preventDefault();
+          restartBoot();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (mode === "boot") renderBoot(currentTime);
+      });
+
+      resizeCanvas();
+      applyBranchAssets();
+      renderBoot(0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

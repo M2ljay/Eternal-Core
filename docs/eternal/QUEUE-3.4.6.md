@@ -103,4 +103,21 @@ Source: Gemini's spec, kept verbatim in `docs/eternal/brand/gemini-2.5d-spec-202
     streaks on corner hits, 60 fps, devicePixelRatio), wall ripples, recoil, corner glint, Orbit halos, and its Now
     Playing bar look and timing (it fades in and out on the minute beat, half a minute after the clock, drifting
     between offsets). Its Core hero emblem SVG is the reference for Core's 2.5D emblem.
+11b. Emblem masters: Vonn supplied the family's spec sheets as working code,
+    `docs/eternal/brand/gemini-family-sheets-2026-12-04.html` (Dec 4). Its heartMarkup / buildEmblemSVG /
+    buildDepthLockSVG are the masters for all six branches and every variant (Hero, Flat, One colour, Family mark,
+    Alone, 128/64/32/16 px with Alone below 48 px). Use them as given.
+12b. Boot reference: Vonn supplied the boot as working code, `docs/eternal/brand/gemini-boot-sequence-2026-12-04.html`
+    (Dec 4). Its renderBoot(t) is the master for the 6.6 s timeline (spark, Eternal lock rise and orbit sweep, diamond
+    glint, five worlds stagger/glide, four fade, light-arc, Core's heart ignites on the solid head, 1.2 s zoom with the
+    stem and family orbit fading as the hero bezel and orbit emerge, breathing hold, CORE wordmark tracking, receding
+    hand-off, Home sliding up 18 px), drawn over its starfield. Its playCue() Web Audio cues (spark, eternal, family,
+    ignite) become Core's boot sound, replacing the old boot sound; respect Core's mute/volume and keep it quiet.
+    Core's build plays the Core branch (the page can play any branch; keep that ability for the other family members).
+25. Eternal-Gauntlet fixes (second opinion, Dec 5; verified): percent-decode file:// artifact paths; retry Windows
+    file-lock errors on every rename in the install/uninstall transaction; a lock and unique temp names in
+    eternal_failures (several loader threads write it; all writers are in the loader process); no first-render flash
+    of hidden Store/Updater/Developer controls (cache the policy); reject Windows-invalid top folder names (trailing
+    dot/space, CON/PRN/AUX/NUL/COM/LPT). Both lines (eternal/main and eternal/v3); then update Core's pins in
+    Source/Playhub/Assets/DeckyRuntime/gauntlet.json.
 
