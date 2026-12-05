@@ -27,3 +27,11 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
 9. Home row 16 (slivers of screen one above the L1/R1 row) is open again: needs a test that really tells screen one
    from screen two before any mask comes back.
 10. Collector ROM pages still use the box art blown up as the hero when there's no wide art (Super Punch-Out!!).
+11. Quick Access > Core: the Sleep / Restart / Shut down row is cut off at the bottom edge (3.4.6 tour, 53-qam-core).
+    Make the whole panel fit with no clipping and no scrolling: tighten the Audio output and Windows power mode cards'
+    vertical padding and/or the CORE by Eternal header.
+12. Core toasts: the 3 px crimson inset bar nearly touches the text (about 2 px). Give 12-14 px between the bar and the
+    text and a little more vertical padding (69-toast).
+13. Health: one old folder (Weather-Project) counts twice, as "Duplicate plugins: 1" under Plugin folders and "Old
+    folders to put away: 1" under Renamed plugins, with two identical buttons and Needs attention inflated by one.
+    Folders matched by Renamed plugins must not also count as duplicates (64-dashboard-health).
