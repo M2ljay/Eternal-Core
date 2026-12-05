@@ -1,0 +1,29 @@
+Here is a batch of code-audit fixes to fold into Core 3.4.6 (preserve existing CRLF line endings and UTF-8 BOMs on `.cs` files, and add/update unit tests where appropriate):
+
+1. Eliminate the PowerShell boot flash (QUEUE-3.4.6 #22) — `Source/Shared/DeckyStartupGuard.cs:253`:
+   `CreateCommand()` puts `powershell.exe -NoProfile -WindowStyle Hidden ... -File "{scriptPath}" -Loader {name}` directly into `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Launching `powershell.exe` from `Run` always flashes a `conhost.exe` window before `-WindowStyle Hidden` takes effect.
+   - Launch `Playhub-StartDecky.ps1` through a GUI-subsystem wrapper (`PlayhubLauncher.exe` / agent subcommand with `CreateNoWindow = true`, or a small `wscript.exe` VBS shim using `Run ..., 0, False`) so no console window is ever created at sign-in. Update `UpgradeExistingAutostart()` to migrate existing `Playhub-StartDecky.ps1` entries to the hidden launcher.
+
+2. Fix dead 1-hour inactivity timeout in Windows Updates — `Source/GamingModeAgent/GamingMode.Services/WindowsUpdates.Windows.cs:124–134` & `Source/Shared/WindowsUpdateHelper.cs:174`:
+   - In `WuHelperRunner.RunAsync()`, `lastChange = DateTimeOffset.Now` currently resets on every 2 s poll as long as `read is not null`, even if the SYSTEM helper crashed or hung after its first status write—leaving the UI stuck for 4.5 hours. Track `DateTime lastWriteUtc` (or `read.At`) and only update `lastChange` when the file's write time or status timestamp actually advances.
+   - In `WindowsUpdateHelper.cs:174`, wrap `RestoreDrivers` inside `try { RestoreDrivers } catch {}` inside `function Fail($code)` so an error during driver-policy restore never prevents `Put` from writing `stage = 'failed'`.
+
+3. Stop caching transient AMD Adrenalin network errors for 24 hours — `Source/GamingModeAgent/GamingMode.Services/AmdAdrenalin.Windows.cs:61, 73–75`:
+   - `AmdReleaseSource.LatestAsync()` currently caches `found = null` for `TimeSpan.FromDays(1)` even when all attempts failed with `HttpRequestException` / `TaskCanceledException` (e.g., cold boot before Wi-Fi connects). Use a short retry TTL (15–30 minutes) when `found is null` (or skip caching when `failures > 0`), and add an `Invalidate()` method wired to **Check again**.
+
+4. Restore fail-soft contract and auth header in `JarvisClient.HaSpeakAsync()` — `Source/Shared/JarvisClient.cs:93–104`:
+   - Add `request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);` to the second `GET baseUrl + path` request (for Home Assistant instances behind an auth proxy).
+   - Add `catch (OperationCanceledException) { return (null, "cancelled"); }` and `catch (IOException) { return (null, "unreachable"); }` to match `SendTextAsync()`.
+
+5. Guard `-1` index in `CoreRepairWindow.ShowInitialStateAsync()` — `Source/GamingModeAgent/GamingMode.Services/CoreRepairWindow.cs:184`:
+   - Replace `_selected = _rows.FindIndex(...)` with `int index = _rows.FindIndex(...); if (index >= 0) _selected = index;` so a missing row can't cause an `ArgumentOutOfRangeException` on A-button press.
+
+6. Observe stdout/stderr drain tasks in `WindowsUpdateHelperWindows.Execute()` — `Source/Shared/WindowsUpdateHelper.Windows.cs:36–37`:
+   - Capture the `ReadToEndAsync()` tasks and wait/observe them briefly after `WaitForExit` (or ignore exceptions via continuation) so disposing `process` doesn't leave unobserved `ObjectDisposedException`s.
+
+7. Small cleanups:
+   - `Source/GamingModeAgent/GamingMode.Services/ConsoleGuards.Windows.cs:51–57`: Release the intermediate `folder` and `self` COM objects in `finally` inside `BitLockerProtection()`.
+   - `Source/GamingModeDeckyPlugin/src/CoreStars.tsx:34`: Pause the `requestAnimationFrame` loop on `visibilitychange` when `document.visibilityState === "hidden"` instead of rescheduling `rAF` every frame while hidden.
+   - `Source/Shared/`: Add a shared `AtomicFile.WriteAllText` helper (unique GUID `.tmp` name + 3-attempt backoff retry on Windows `IOException`/`UnauthorizedAccessException` file locks) and use it across `CoreSecretStore`, `JarvisSecretStore`, `StreamSettings`, `WindowsUpdates.Windows.cs`, and `CoreUpdateFlow`.
+   - `Source/Shared/WindowsUpdateHelper.cs:217`: While updating AMD Adrenalin install (QUEUE-3.4.6 #23), replace `Invoke-WebRequest` with `HttpClient` / `WebClient` with a timeout so the 1.76 GB download is faster and can't hang indefinitely.
+   - `.github/workflows/eternal-release.yml:114`: Pin `pnpm` to a specific version (or enable Corepack) instead of unpinned `npm i -g pnpm`.
