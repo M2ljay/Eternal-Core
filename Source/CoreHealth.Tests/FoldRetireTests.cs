@@ -16,6 +16,9 @@ static class FoldRetireTests
 		{
 			Directory.CreateDirectory(Path.Combine(plugins, folder));
 			File.WriteAllText(Path.Combine(plugins, folder, "plugin.json"), JsonSerializer.Serialize(new { name, author = "LoZazaMastro", flags = Array.Empty<string>(), version }));
+			// 3.4.8: a whole plugin has its frontend bundle (ForkPresencePolicy.Whole).
+			Directory.CreateDirectory(Path.Combine(plugins, folder, "dist"));
+			File.WriteAllText(Path.Combine(plugins, folder, "dist", "index.js"), "");
 		}
 		void Marker(string settingsFolder, string file, string status)
 		{
@@ -79,11 +82,12 @@ static class FoldRetireTests
 			Check(plan.Select(item => item.Folder).SequenceEqual(new[] { "Discord", "playhub-discord" }) && plan.All(item => !item.Ready), "discord: both old folders wait for Assemble's migration");
 			HealthRow tidy = new("plugin-tidy", HealthLevel.Ok, "none", new Dictionary<string, object?>(StringComparer.Ordinal));
 			HealthRow merged = ForkRenameCleanupPolicy.Consistent(tidy, ForkRenameCleanupPolicy.Row(plan, forks));
-			Check(merged is { State: "renamed" } && (int)merged.Data["renamed"]! == 2, "discord: the plugin folders row counts the old Discord beside Assemble as a duplicate, even while it waits");
+			Check(merged is { State: "none", Level: HealthLevel.Ok } && (int)merged.Data["renamedElsewhere"]! == 2, "discord: the old Discord folders are on Renamed plugins only (3.4.8: never counted twice)");
 			Marker("eternal-assemble", ".eternal-assemble-migration.json", "done");
 			plan = ForkRenameCleanupPolicy.Plan(home, forks);
 			merged = ForkRenameCleanupPolicy.Consistent(tidy, ForkRenameCleanupPolicy.Row(plan, forks));
-			Check(plan.All(item => item.Ready) && merged is { State: "renamed", Level: HealthLevel.Attention } && merged.Data.ContainsKey("fix"), "discord: ready after Assemble migrated, with the one-press fix");
+			Check(plan.All(item => item.Ready) && ForkRenameCleanupPolicy.Row(plan, forks) is { Level: HealthLevel.Attention } readyRow && readyRow.Data.ContainsKey("fix")
+				&& merged is { State: "none", Level: HealthLevel.Ok } && !merged.Data.ContainsKey("fix"), "discord: ready after Assemble migrated, with the one-press fix on Renamed plugins only");
 			run = ForkRenameCleanupPolicy.Run(home, ForkRenameCleanupPolicy.ActionPrefix + ForkRenameCleanupPolicy.Token(plan), forks, now, new[] { "Assemble" });
 			Check(run.Result == "moved" && !Directory.Exists(Path.Combine(plugins, "Discord")) && !Directory.Exists(Path.Combine(plugins, "playhub-discord")) && Directory.Exists(Path.Combine(plugins, "eternal-assemble")),
 				"discord: both old folders put away, Assemble stays");

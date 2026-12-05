@@ -15,6 +15,9 @@ static class PluginRetirementTests
 		{
 			Directory.CreateDirectory(Path.Combine(plugins, folder));
 			File.WriteAllText(Path.Combine(plugins, folder, "plugin.json"), JsonSerializer.Serialize(new { name, author = "x", flags = Array.Empty<string>(), version }));
+			// 3.4.8: a whole plugin has its frontend bundle (ForkPresencePolicy.Whole).
+			Directory.CreateDirectory(Path.Combine(plugins, folder, "dist"));
+			File.WriteAllText(Path.Combine(plugins, folder, "dist", "index.js"), "");
 		}
 		void Marker(string fork, string status)
 		{

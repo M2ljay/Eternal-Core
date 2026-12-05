@@ -177,6 +177,22 @@ static class JarvisTests
 			: (HttpStatusCode.OK, "RIFFWAVE");
 		(byte[]? audio, string? error) = await client.HaSpeakAsync("http://serverv3:8123", "tok", "tts.piper", "Good evening, sir.", TimeSpan.FromSeconds(5));
 		Check(audio is not null && error is null && fake.Seen[^1].Url == "http://serverv3:8123/api/tts_proxy/x.wav" && fake.Seen[^2].Body.Contains("\"engine_id\":\"tts.piper\"", StringComparison.Ordinal), "ha fake: Piper through tts_get_url, audio fetched from Core's base URL");
+		// 3.4.8: the audio request carries the token too (an auth proxy in front of Home Assistant), and fails soft.
+		Check(fake.Seen[^1].Authorization == "Bearer tok", "ha fake: the audio GET sends the bearer token");
+		fake.Answer = request => request.RequestUri!.AbsolutePath == "/api/tts_get_url"
+			? (HttpStatusCode.OK, "{\"path\":\"/api/tts_proxy/x.wav\"}")
+			: throw new IOException("connection reset");
+		Check((await client.HaSpeakAsync("http://serverv3:8123", "tok", "tts.piper", "Hello.", TimeSpan.FromSeconds(5))).Error == "unreachable", "ha fake: a dropped audio download is 'unreachable', never an exception");
+		using (var stop = new CancellationTokenSource())
+		{
+			fake.Answer = request =>
+			{
+				if (request.RequestUri!.AbsolutePath == "/api/tts_get_url") return (HttpStatusCode.OK, "{\"path\":\"/api/tts_proxy/x.wav\"}");
+				stop.Cancel();
+				throw new OperationCanceledException(stop.Token);
+			};
+			Check((await client.HaSpeakAsync("http://serverv3:8123", "tok", "tts.piper", "Hello.", TimeSpan.FromSeconds(5), stop.Token)).Error == "cancelled", "ha fake: a cancelled audio download is 'cancelled', never an exception");
+		}
 	}
 
 	private static async Task FakeClaude(Action<bool, string> Check)

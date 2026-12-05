@@ -135,9 +135,7 @@ internal sealed record StreamSettings
 
 	internal static void Save(string path, StreamSettings settings)
 	{
-		string temporary = path + ".tmp";
-		File.WriteAllText(temporary, JsonSerializer.Serialize(settings, Json));
-		File.Move(temporary, path, true);
+		global::Playhub.Shared.AtomicFile.WriteAllText(path, JsonSerializer.Serialize(settings, Json));
 	}
 }
 
@@ -313,9 +311,7 @@ internal sealed record StreamAudioState
 	internal static void Save(string path, StreamAudioState state)
 	{
 		if (state.IsEmpty) { try { File.Delete(path); } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { } return; }
-		string temporary = path + ".tmp";
-		File.WriteAllText(temporary, JsonSerializer.Serialize(state));
-		File.Move(temporary, path, true);
+		global::Playhub.Shared.AtomicFile.WriteAllText(path, JsonSerializer.Serialize(state));
 	}
 
 	internal bool SameAs(StreamAudioState other) =>

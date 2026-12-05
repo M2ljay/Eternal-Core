@@ -42,19 +42,24 @@ internal static class ConsoleProbes
 		int? value = null;
 		var thread = new Thread(() =>
 		{
-			object? shell = null;
+			object? shell = null, folder = null, self = null;
 			try
 			{
 				Type? type = Type.GetTypeFromProgID("Shell.Application");
 				if (type is null) return;
 				shell = Activator.CreateInstance(type);
-				object? folder = type.InvokeMember("NameSpace", BindingFlags.InvokeMethod, null, shell, new object[] { drive + "\\" });
-				object? self = folder?.GetType().InvokeMember("Self", BindingFlags.GetProperty, null, folder, null);
+				folder = type.InvokeMember("NameSpace", BindingFlags.InvokeMethod, null, shell, new object[] { drive + "\\" });
+				self = folder?.GetType().InvokeMember("Self", BindingFlags.GetProperty, null, folder, null);
 				object? read = self?.GetType().InvokeMember("ExtendedProperty", BindingFlags.InvokeMethod, null, self, new object[] { "System.Volume.BitLockerProtection" });
 				value = read switch { int number => number, uint number => (int)number, long number => (int)number, _ => null };
 			}
 			catch { value = null; }
-			finally { if (shell is not null && Marshal.IsComObject(shell)) Marshal.FinalReleaseComObject(shell); }
+			finally
+			{
+				// 3.4.8: the folder item and folder are COM objects too: released innermost first, then the shell.
+				foreach (object? com in new[] { self, folder, shell })
+					if (com is not null && Marshal.IsComObject(com)) Marshal.FinalReleaseComObject(com);
+			}
 		}) { IsBackground = true, Name = "Core BitLocker probe" };
 		thread.SetApartmentState(ApartmentState.STA);
 		thread.Start();
@@ -338,6 +343,65 @@ internal static class WindowsDisplays
 		return false;
 	}
 
+	// 3.4.8 (QuickSettings.cs): HDR on the display Big Picture is on (the primary, at 0,0). Windows 11 24H2 reports HDR on
+	// its own (DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2: HDR supported, HDR enabled by the user) and sets it with
+	// DISPLAYCONFIG_SET_HDR_STATE; before 24H2, advanced colour on an HDR display is HDR (GET_ADVANCED_COLOR_INFO,
+	// SET_ADVANCED_COLOR_STATE). No administrator rights: it is the Settings > Display > Use HDR switch.
+	internal static (bool Supported, bool On) PrimaryHdr()
+	{
+		try
+		{
+			if (PrimaryTarget() is not { } target) return (false, false);
+			if (ReadHdr2(target) is { } modern) return modern;
+			var color = new AdvancedColorInfo { header = new DeviceInfoHeader { type = DeviceInfoGetAdvancedColorInfo, size = (uint)Marshal.SizeOf<AdvancedColorInfo>(), adapterId = target.Adapter, id = target.TargetId } };
+			if (DisplayConfigGetDeviceInfo(ref color) != 0) return (false, false);
+			// Bit 0 supported, bit 1 enabled, bit 3 forced off by policy.
+			bool supported = (color.value & 0x1) != 0 && (color.value & 0x8) == 0;
+			return (supported, supported && (color.value & 0x2) != 0);
+		}
+		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { return (false, false); }
+	}
+
+	internal static bool SetPrimaryHdr(bool enable)
+	{
+		try
+		{
+			if (PrimaryTarget() is not { } target) return false;
+			if (ReadHdr2(target) is not null)
+			{
+				var hdr = new SetHdrState { header = new DeviceInfoHeader { type = DeviceInfoSetHdrState, size = (uint)Marshal.SizeOf<SetHdrState>(), adapterId = target.Adapter, id = target.TargetId }, value = enable ? 1u : 0u };
+				return DisplayConfigSetDeviceInfo(ref hdr) == 0;
+			}
+			var request = new SetAdvancedColorState
+			{
+				header = new DeviceInfoHeader { type = DeviceInfoSetAdvancedColorState, size = (uint)Marshal.SizeOf<SetAdvancedColorState>(), adapterId = target.Adapter, id = target.TargetId },
+				value = enable ? 1u : 0u,
+			};
+			return DisplayConfigSetDeviceInfo(ref request) == 0;
+		}
+		catch (Exception error) when (error is ExternalException or EntryPointNotFoundException or DllNotFoundException or ArgumentException) { return false; }
+	}
+
+	// Windows 11 24H2 and later; null where Windows does not know the request (older builds answer an error).
+	private static (bool Supported, bool On)? ReadHdr2(Target target)
+	{
+		var info = new AdvancedColorInfo2 { header = new DeviceInfoHeader { type = DeviceInfoGetAdvancedColorInfo2, size = (uint)Marshal.SizeOf<AdvancedColorInfo2>(), adapterId = target.Adapter, id = target.TargetId } };
+		if (DisplayConfigGetDeviceInfo(ref info) != 0) return null;
+		// Bit 3 limited by policy, bit 4 HDR supported, bit 5 HDR enabled by the user.
+		bool supported = (info.value & 0x10) != 0 && (info.value & 0x8) == 0;
+		return (supported, supported && (info.value & 0x20) != 0);
+	}
+
+	private static Target? PrimaryTarget()
+	{
+		foreach (Target target in Targets())
+		{
+			var mode = new DevMode { dmSize = (ushort)Marshal.SizeOf<DevMode>() };
+			if (EnumDisplaySettingsExW(target.Gdi, EnumCurrentSettings, ref mode, 0) && mode.dmPositionX == 0 && mode.dmPositionY == 0) return target;
+		}
+		return null;
+	}
+
 	private sealed record Target(string Gdi, string? Path, string? Monitor, bool? Hdr, Luid Adapter, uint TargetId);
 
 	private static List<Target> Targets()
@@ -374,6 +438,7 @@ internal static class WindowsDisplays
 	private const uint QdcOnlyActivePaths = 0x2;
 	private const int ErrorInsufficientBuffer = 122;
 	private const uint DeviceInfoGetSourceName = 1, DeviceInfoGetTargetName = 2, DeviceInfoGetAdvancedColorInfo = 9, DeviceInfoSetAdvancedColorState = 10;
+	private const uint DeviceInfoGetAdvancedColorInfo2 = 15, DeviceInfoSetHdrState = 16;
 	private const int EnumCurrentSettings = -1;
 	private const uint DmPosition = 0x20, DmPelsWidth = 0x80000, DmPelsHeight = 0x100000, DmDisplayFrequency = 0x400000;
 	private const uint CdsUpdateRegistry = 0x1, CdsSetPrimary = 0x10, CdsNoReset = 0x10000000;
@@ -403,6 +468,9 @@ internal static class WindowsDisplays
 	}
 	[StructLayout(LayoutKind.Sequential)] private struct AdvancedColorInfo { public DeviceInfoHeader header; public uint value; public uint colorEncoding; public uint bitsPerColorChannel; }
 	[StructLayout(LayoutKind.Sequential)] private struct SetAdvancedColorState { public DeviceInfoHeader header; public uint value; }
+	// DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2 and DISPLAYCONFIG_SET_HDR_STATE (wingdi.h, Windows 11 24H2).
+	[StructLayout(LayoutKind.Sequential)] private struct AdvancedColorInfo2 { public DeviceInfoHeader header; public uint value; public uint colorEncoding; public uint bitsPerColorChannel; public uint activeColorMode; }
+	[StructLayout(LayoutKind.Sequential)] private struct SetHdrState { public DeviceInfoHeader header; public uint value; }
 
 	// DEVMODEW, display variant (220 bytes).
 	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -426,6 +494,8 @@ internal static class WindowsDisplays
 	[DllImport("user32.dll")] private static extern int DisplayConfigGetDeviceInfo(ref TargetDeviceName request);
 	[DllImport("user32.dll")] private static extern int DisplayConfigGetDeviceInfo(ref AdvancedColorInfo request);
 	[DllImport("user32.dll")] private static extern int DisplayConfigSetDeviceInfo(ref SetAdvancedColorState request);
+	[DllImport("user32.dll")] private static extern int DisplayConfigGetDeviceInfo(ref AdvancedColorInfo2 request);
+	[DllImport("user32.dll")] private static extern int DisplayConfigSetDeviceInfo(ref SetHdrState request);
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool EnumDisplaySettingsExW(string deviceName, int modeNum, ref DevMode mode, uint flags);
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int ChangeDisplaySettingsExW(string deviceName, ref DevMode mode, nint window, uint flags, nint parameter);
 	// The final "apply everything queued with CDS_NORESET" call: all arguments null.

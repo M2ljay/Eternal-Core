@@ -65,6 +65,39 @@ internal sealed partial class MarkIIIHost
 		return (true, "restarting");
 	}
 
+	// 3.4.8 (ForkPresence.cs): Health's "Restart plugins" (plugins-restart) and "Bring the plugin back"
+	// (forks-restore-<token>). Both answer first and restart Core's plugins a moment later (restarting Decky ends the
+	// request that asked for it); never during a game. The restore moves the newest whole copy back from
+	// homebrew\plugins-removed first, only into a free folder.
+	private (bool Ok, string Result) StartForkFix(string id)
+	{
+		bool restore = ForkPresencePolicy.IsAction(id);
+		if (!restore && id != ForkPresencePolicy.RestartAction) return (false, "unknown-action");
+		if (GameRunning()) return (false, "not-while-playing");
+		if (restore)
+		{
+			(GauntletFailuresRead _, IReadOnlyList<GauntletFailure> failures) = GauntletFailuresPolicy.Read(GauntletFailuresPolicy.DefaultPath());
+			RetireRun run = ForkPresencePolicy.Restore(DeckyHomebrewFolder(), id, PluginForkProtection.Forks, failures);
+			_logger.Info($"Your plugins: bring back from plugins-removed: {run.Result}; restored {(run.Moved.Count == 0 ? "nothing" : string.Join(", ", run.Moved))}"
+				+ (run.Failed.Count == 0 ? "." : $"; could not restore {string.Join(", ", run.Failed)} (the folder is taken or in use)."));
+			if (run.Moved.Count == 0) return (false, run.Result);
+		}
+		if (Interlocked.CompareExchange(ref _renameBusy, 1, 0) != 0) return (true, "restarting");
+		_logger.Info($"Your plugins: Core's plugins restart from the TV ({(restore ? "a plugin was brought back" : "Restart plugins")}).");
+		_ = Task.Run(async () =>
+		{
+			try
+			{
+				await Task.Delay(TimeSpan.FromMilliseconds(1500)).ConfigureAwait(false);
+				if (GameRunning()) { _logger.Info("Your plugins: a game started; plugins not restarted."); return; }
+				await _manager.RestartDeckyAsync().ConfigureAwait(false);
+			}
+			catch (Exception error) { _logger.Error("Your plugins: the restart of Core's plugins failed.", error); }
+			finally { Interlocked.Exchange(ref _renameBusy, 0); }
+		});
+		return (true, "restarting");
+	}
+
 	// The fork-renames row with the last attempt's outcome (shown when it did not move everything).
 	private HealthRow? RenamesRowWithAttempt(HealthRow? row)
 	{

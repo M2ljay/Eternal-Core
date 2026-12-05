@@ -52,6 +52,7 @@
     <!-- Batch 2: automations (shared with the app) and the DPAPI store for the Home Assistant password. -->
     <Compile Include="../Shared/CoreAutomations.cs" Link="CoreAutomations.cs" />
     <Compile Include="../Shared/CoreSecretStore.cs" Link="CoreSecretStore.cs" />
+    <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <!-- Mark IV safety net: Core Repair's "Go back to the previous Core" (docs/eternal/SAFETY-NET.md). -->
     <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
     <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />

@@ -385,6 +385,7 @@ internal sealed partial class MarkIIIHost
 				if (DateTimeOffset.Now - _wuCheckForcedAt < TimeSpan.FromMinutes(1)) return Results.Json(WindowsUpdatesView());
 				_wuCheckForcedAt = DateTimeOffset.Now;
 			}
+			AmdReleaseSource.Invalidate();
 			StartWindowsUpdateCheck("Check again on the TV");
 			return Results.Json(WindowsUpdatesView());
 		}));

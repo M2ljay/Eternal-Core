@@ -338,3 +338,48 @@ TV checks (Windows only):
    or embedded script) and `helper-accepted.txt` is unchanged.
 4. The next Core release with a newer helper version: after its first check `status.json` reports the new `helper`, with
    no desktop step.
+
+## 3.4.8: the audit (QUEUE-3.4.8 items 1-7, 73)
+
+- **The runner waits for a helper that moves** (`WuHelperWatch`). 3.4.6 counted every poll that still found a status as
+  progress, so a hung helper kept the job waiting 4.5 hours. Now only a status whose write time or `at` moved counts.
+  Nothing within 2 minutes: *the installer did not start*. Quiet and the helper no longer running (the task's state
+  through Task Scheduler's COM API, or the elevated agent's child): it stopped without its last word, so the job fails
+  after 3 quiet minutes. Quiet for an hour with the state unknown: failed. A helper known to be running (one Windows Update
+  download can take longer than an hour with nothing to report) is waited for, 4.5 hours at most; the task's own 4-hour
+  limit stops a hung one, which then counts as stopped.
+- **Helper script 5.** `Fail` writes `failed` even when restoring the driver policy throws. AMD's package downloads
+  through .NET's HttpClient in Windows PowerShell (2 minutes for the answer, 2 minutes at most without a byte, 3 hours in
+  all, the length checked, AMD's Referer) with a status beat every 15 seconds; AMD's signature is checked after, as before.
+  Windows' tar is used only when it succeeded (a tar that failed half-way never hands over a partly unpacked installer;
+  the package unpacks itself instead). The copy inside the task drops whole comment lines (`WindowsUpdateHelper.Compact`)
+  to stay under Task Scheduler's argument limit; the signed copy keeps them.
+- **No desktop step for 5.** A task from version 4 on takes the signed version 5 by itself on its next run (the 3.4.6
+  self-update), so `HelperCurrent` now compares with `WindowsUpdateHelper.SelfUpdatingSince` (4): Health stays green and
+  AMD is not refused while the first check after the update brings 5 in. A task before 4 still needs Quiet Windows' Apply.
+- **AMD release lookup.** A lookup that found nothing (a cold boot before the network) is kept 20 minutes, a release a
+  day (`AmdReleaseCache`); **Check again** forgets a miss. `agent.log` names a miss once a day.
+- **AMD install path re-read (item 73).** The restart-pending refusal (agent and script), free space, download reuse,
+  signature checks (package and `Setup.exe`), the package fallback into a protected `C:\AMD` and the 90-minute Setup limit
+  hold. Changed only: the download (no timeout before) and tar's exit code (a partial unpack was accepted). If the TV
+  keeps answering *Restart first* after a restart, the likely cause is a `PendingFileRenameOperations` entry some
+  program re-adds at every start; that would need its own fix (not changed without evidence).
+- Also: `JarvisClient.HaSpeakAsync` sends the bearer on the audio request and answers `cancelled` / `unreachable`
+  instead of throwing; the repair window's FindIndex guard; `schtasks` output drains observed; the BitLocker probe
+  releases every COM object; `AtomicFile` (unique temporary name, three tries on a locked target) for the secret stores,
+  stream settings, the Windows updates memory, request and offer, and the setup's result; pnpm pinned in the release
+  workflow (9.15.9).
+- Item 1 (boot flash): 3.4.6's `conhost.exe --headless` launch stays; nothing found that says it can't work. Confirm on
+  the TV that no window flashes at sign-in.
+
+Tests: `WindowsUpdates.Tests` (the watch, the cache, script 5's text, the compact copy, AtomicFile), `CoreHealth.Tests`
+(`JarvisTests`).
+
+TV checks (Windows only):
+
+1. After the 3.4.8 update, the first **Check again**: `status.json` reports `helper` 5; Health's Windows updates row stays
+   green throughout.
+2. AMD Software **Install** after a restart: the download line moves (percent rises during the download); `last-job.json`
+   shows `extractedBy` and `tarExit`.
+3. Unplug the network, reboot, plug it back: within 20 minutes (or at once with **Check again**) AMD's entry is back.
+4. Kill the helper's PowerShell during an install: the job ends with one sentence within about 3 minutes, not hours.

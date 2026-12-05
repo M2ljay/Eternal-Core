@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.Versioning;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace Playhub.Shared;
 
@@ -33,12 +34,22 @@ internal static class WindowsUpdateHelperWindows
 				}
 			};
 			process.Start();
-			process.StandardOutput.ReadToEndAsync();
-			process.StandardError.ReadToEndAsync();
-			if (!process.WaitForExit((int)timeout.TotalMilliseconds)) { try { process.Kill(true); } catch { } return -1; }
-			return process.ExitCode;
+			// 3.4.8: the drains are observed (and awaited briefly) so disposing the process leaves no unobserved exception.
+			Task<string> output = process.StandardOutput.ReadToEndAsync(), errors = process.StandardError.ReadToEndAsync();
+			try
+			{
+				if (!process.WaitForExit((int)timeout.TotalMilliseconds)) { try { process.Kill(true); } catch { } return -1; }
+				return process.ExitCode;
+			}
+			finally { ObserveDrains(output, errors); }
 		}
 		catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { return -1; }
+	}
+
+	private static void ObserveDrains(params Task[] drains)
+	{
+		foreach (Task drain in drains) _ = drain.ContinueWith(static done => _ = done.Exception, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously);
+		try { Task.WaitAll(drains, TimeSpan.FromSeconds(2)); } catch (AggregateException) { }
 	}
 
 	// Elevated (the app's "couch-harden apply"). The request folder is created for the user who asked.
@@ -64,4 +75,37 @@ internal static class WindowsUpdateHelperWindows
 	internal static bool IsInstalled() => Execute($"/Query /TN \"{WindowsUpdateHelper.TaskName}\"", TimeSpan.FromSeconds(15)) == 0;
 
 	internal static bool Run() => Execute($"/Run /TN \"{WindowsUpdateHelper.TaskName}\"", TimeSpan.FromSeconds(15)) == 0;
+
+	// 3.4.8: whether the task runs now (Task Scheduler's own state through its COM API, which needs only the read right the
+	// task gives this user; schtasks' text is translated). Null when unknown.
+	internal static bool? TaskRunning()
+	{
+		bool? running = null;
+		var thread = new System.Threading.Thread(() =>
+		{
+			object? service = null, folder = null, task = null;
+			try
+			{
+				Type? type = Type.GetTypeFromProgID("Schedule.Service");
+				if (type is null) return;
+				const System.Reflection.BindingFlags Call = System.Reflection.BindingFlags.InvokeMethod, Get = System.Reflection.BindingFlags.GetProperty;
+				service = Activator.CreateInstance(type);
+				type.InvokeMember("Connect", Call, null, service, Array.Empty<object>());
+				int cut = WindowsUpdateHelper.TaskName.LastIndexOf('\\');
+				folder = type.InvokeMember("GetFolder", Call, null, service, new object[] { cut <= 0 ? "\\" : WindowsUpdateHelper.TaskName[..cut] });
+				task = folder?.GetType().InvokeMember("GetTask", Call, null, folder, new object[] { WindowsUpdateHelper.TaskName[(cut + 1)..] });
+				object? state = task?.GetType().InvokeMember("State", Get, null, task, null);
+				running = state is null ? null : Convert.ToInt32(state, System.Globalization.CultureInfo.InvariantCulture) == 4; // TASK_STATE_RUNNING
+			}
+			catch (Exception) { running = null; }
+			finally
+			{
+				foreach (object? com in new[] { task, folder, service })
+					if (com is not null && System.Runtime.InteropServices.Marshal.IsComObject(com)) System.Runtime.InteropServices.Marshal.FinalReleaseComObject(com);
+			}
+		}) { IsBackground = true, Name = "Core helper state" };
+		thread.SetApartmentState(System.Threading.ApartmentState.STA);
+		thread.Start();
+		return thread.Join(TimeSpan.FromSeconds(10)) ? running : null;
+	}
 }

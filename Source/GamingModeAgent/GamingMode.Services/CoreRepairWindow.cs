@@ -181,7 +181,8 @@ internal static class CoreRepairWindow
 			if (state.Value.TryGetProperty("rollbackSuggested", out JsonElement suggested) && suggested.ValueKind == JsonValueKind.True)
 			{
 				_status.Text = CoreText.Get(_language, "repair.rollbackSuggested");
-				_selected = _rows.FindIndex(row => row.Item.Action == "rollback-steam");
+				int rollback = _rows.FindIndex(row => row.Item.Action == "rollback-steam");
+				if (rollback >= 0) _selected = rollback;
 				Paint();
 			}
 		}

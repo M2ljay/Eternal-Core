@@ -11,6 +11,7 @@
          data backup before a migration. The setup's and agent's wiring builds only in CI; its shape is checked here. -->
     <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
     <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />
+    <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />
     <!-- Mark IV door: moving Programs\Playhub to Core's folder (docs/eternal/IDENTITY.md). -->
     <Compile Include="../Shared/CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />

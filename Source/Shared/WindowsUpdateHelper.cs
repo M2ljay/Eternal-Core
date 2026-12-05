@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Security;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -45,7 +46,12 @@ internal static class WindowsUpdateHelper
 	internal const string StatusFolder = @"Core\WindowsUpdates";
 	internal const string StatusFileName = "status.json";
 	internal const string LastJobFileName = "last-job.json";
-	internal const int Version = 4;
+	internal const int Version = 5;
+
+	// 3.4.8: a registered task from version 4 on takes this Core's signed script by itself on its next run (the 3.4.6
+	// self-update below), so it counts as current for Health and the AMD gate; only a task from before needs Quiet
+	// Windows' Apply once more.
+	internal const int SelfUpdatingSince = 4;
 
 	// The version in the registered task's description ("Core (Eternal) 4: ..."), from `schtasks /Query /XML`; null when unreadable.
 	internal static int? RegisteredVersion(string? taskXml)
@@ -81,7 +87,7 @@ internal static class WindowsUpdateHelper
 		using var packed = new System.IO.MemoryStream();
 		using (var zip = new System.IO.Compression.GZipStream(packed, System.IO.Compression.CompressionLevel.SmallestSize, leaveOpen: true))
 		{
-			byte[] body = new UTF8Encoding(false).GetBytes(Loader + LoaderMark + Body);
+			byte[] body = new UTF8Encoding(false).GetBytes(Loader + LoaderMark + Compact(Body));
 			zip.Write(body, 0, body.Length);
 		}
 		return "$RequestPath = '" + requestPath + "'\n"
@@ -93,6 +99,11 @@ internal static class WindowsUpdateHelper
 			+ "$HelperBody = $HelperAll.Substring($HelperCut + $HelperMark.Length)\n"
 			+ "& ([scriptblock]::Create($HelperAll.Substring(0, $HelperCut)))\n";
 	}
+
+	// 3.4.8: the script inside the task without its comment lines (whole lines starting with #), to stay well under Task
+	// Scheduler's argument limit; the signed copy the agent offers keeps them. Nothing else changes.
+	internal static string Compact(string script) =>
+		string.Join("\n", script.Split('\n').Where(line => !line.StartsWith('#')));
 
 	// 3.4.6 (CoreHelperKey.cs, HelperSelfUpdate.Choose): the task's first step. The script Core's agent offers
 	// (<request folder>\helper-signed.txt and .sig) runs only when its ECDSA P-256 signature checks against the key in the
@@ -192,7 +203,7 @@ if ($best -and $best.version -ge $HelperEmbedded) { $HelperRun = $best.body }
 	internal const string Body = """"
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$Version = 4
+$Version = 5
 function Sid($o) { try { (Get-Acl -LiteralPath $o).GetOwner([Security.Principal.SecurityIdentifier]).Value } catch { '' } }
 function SafeDir($p) {
 if (Test-Path -LiteralPath $p) {
@@ -240,7 +251,7 @@ $status.at = (Get-Date).ToUniversalTime().ToString('o'); $json = $status | Conve
 $t = Join-Path $dir ('status-' + [guid]::NewGuid().ToString('N') + '.tmp'); [IO.File]::WriteAllText($t, $json); Move-Item -LiteralPath $t -Destination (Join-Path $dir 'status.json') -Force
 if ($status.op -and $status.op -ne 'search-drivers') { $t = Join-Path $dir ('last-job-' + [guid]::NewGuid().ToString('N') + '.tmp'); [IO.File]::WriteAllText($t, $json); Move-Item -LiteralPath $t -Destination (Join-Path $dir 'last-job.json') -Force }
 }
-function Fail($code) { RestoreDrivers; $status.stage = 'failed'; $status.error = $code; Put; exit 1 }
+function Fail($code) { try { RestoreDrivers } catch { }; $status.stage = 'failed'; $status.error = $code; Put; exit 1 }
 function RestartPending {
 foreach ($k in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending')) { if (Test-Path -LiteralPath $k) { return $true } }
 try { $v = (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction Stop).PendingFileRenameOperations; if (@($v | Where-Object { $_ }).Count -gt 0) { return $true } } catch { }
@@ -292,6 +303,33 @@ while ($null -eq $code) { if ($p.WaitForExit(15000)) { $p.WaitForExit(); $code =
 if ($out) { try { [IO.File]::WriteAllText($out, [string]$o.Result + [string]$e.Result) } catch { } }
 return $code
 }
+# AMD's package over HTTPS with AMD's Referer: 2 minutes at most for the answer, 2 minutes at most without a byte, 3 hours
+# in all, a beat in status.json every 15 seconds (the agent waits only for a helper that moves).
+function Download($url, $file) {
+Add-Type -AssemblyName System.Net.Http
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+$c = New-Object Net.Http.HttpClient; $c.Timeout = [TimeSpan]::FromMinutes(2)
+$in = $null; $outFile = $null
+try {
+$m = New-Object Net.Http.HttpRequestMessage([Net.Http.HttpMethod]::Get, $url)
+$m.Headers.Referrer = [Uri]'https://www.amd.com/'; [void]$m.Headers.TryAddWithoutValidation('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)')
+$r = $c.SendAsync($m, [Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
+if (-not $r.IsSuccessStatusCode) { throw 'download refused' }
+$total = $r.Content.Headers.ContentLength
+$in = $r.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+$outFile = [IO.File]::Create($file)
+$buf = New-Object byte[] 1048576; $got = [long]0; $deadline = (Get-Date).AddHours(3); $beat = (Get-Date).AddSeconds(15)
+while ($true) {
+$t = $in.ReadAsync($buf, 0, $buf.Length)
+if (-not $t.Wait(120000)) { throw 'download stalled' }
+$n = $t.Result; if ($n -le 0) { break }
+$outFile.Write($buf, 0, $n); $got += $n
+if ((Get-Date) -gt $deadline) { throw 'download too long' }
+if ((Get-Date) -gt $beat) { $beat = (Get-Date).AddSeconds(15); if ($total -gt 0) { $status.progress = [Math]::Round(0.05 + 0.3 * $got / $total, 3) }; Put }
+}
+if ($total -gt 0 -and $got -ne $total) { throw 'download short' }
+} finally { if ($outFile) { $outFile.Dispose() }; if ($in) { $in.Dispose() }; $c.Dispose() }
+}
 function FindSetup($root) { foreach ($c in @((Join-Path $root 'Setup.exe'), (Join-Path $root 'Bin64\Setup.exe'))) { if (Test-Path -LiteralPath $c -PathType Leaf) { return $c } }; return $null }
 function Weight($root) { $n = 0; $b = 0; foreach ($i in @(Get-ChildItem -LiteralPath $root -Recurse -Force -File -ErrorAction SilentlyContinue)) { $n++; $b += $i.Length }; return [string]$n + ':' + [string]$b }
 function Wipe($p) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue } }
@@ -306,7 +344,7 @@ Wipe $dest; [void][IO.Directory]::CreateDirectory($dest)
 $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
 if (Test-Path -LiteralPath $tar -PathType Leaf) {
 $status.amd.tarExit = RunHidden $tar ('-xf "' + $pkg + '" -C "' + $dest + '"') $dest 1800 $null
-if (FindSetup $dest) { $status.amd.extractedBy = 'tar'; return (FindSetup $dest) }
+if ($status.amd.tarExit -eq 0 -and (FindSetup $dest)) { $status.amd.extractedBy = 'tar'; return (FindSetup $dest) }
 Wipe $dest; [void][IO.Directory]::CreateDirectory($dest)
 }
 $root = Join-Path $env:SystemDrive 'AMD'
@@ -374,7 +412,7 @@ $status.current = 'download'; $status.progress = 0.05; Put
 $reuse = (Test-Path -LiteralPath $new) -and (Test-Path -LiteralPath $newUrl) -and ([IO.File]::ReadAllText($newUrl).Trim() -eq $url) -and (AmdSigned $new)
 if (-not $reuse) {
 Remove-Item -LiteralPath $new, $newUrl -Force -ErrorAction SilentlyContinue
-try { Invoke-WebRequest -Uri $url -OutFile $new -UseBasicParsing -Headers @{ Referer = 'https://www.amd.com/' } -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } catch { Remove-Item -LiteralPath $new -Force -ErrorAction SilentlyContinue; $status.amd.reason = 'download'; Fail 'offline' }
+try { Download $url $new } catch { Remove-Item -LiteralPath $new -Force -ErrorAction SilentlyContinue; $status.amd.reason = 'download'; Fail 'offline' }
 if (-not (AmdSigned $new)) { Remove-Item -LiteralPath $new -Force -ErrorAction SilentlyContinue; $status.amd.reason = 'signature'; Fail 'signature' }
 [IO.File]::WriteAllText($newUrl, $url)
 }

@@ -113,6 +113,8 @@ internal sealed record CoreHealthInputs
 	// Metadata (MetadataRetirePolicy). Null leaves the row out.
 	public HealthRow? ForkRenames { get; init; }
 	public HealthRow? MetadataRetire { get; init; }
+	// 3.4.8 (ForkPresence.cs): one of the user's own forks is missing, incomplete or failed to load. Null leaves the row out.
+	public HealthRow? ForkPresence { get; init; }
 	// Batch 2 (docs/eternal/BATCH-2.md): sleep after streaming, Wake-on-LAN readiness and the Home Assistant bridge, already
 	// judged by their own policies (StreamPower.cs, HomeAssistantBridge.cs); shown after the Streaming row. Null leaves them out.
 	public IReadOnlyList<HealthRow>? BatchTwoRows { get; init; }
@@ -376,6 +378,7 @@ internal static class CoreHealthPolicy
 		if (input.PluginFailures is { } pluginFailures) Section("plugin-failures", (rows, _) => rows.Add(pluginFailures));
 		if (input.ArmoryTidy is { } armoryTidy) Section("armory-tidy", (rows, _) => rows.Add(armoryTidy));
 		if (input.ForkRenames is { } forkRenames) Section("fork-renames", (rows, _) => rows.Add(forkRenames));
+		if (input.ForkPresence is { } forkPresence) Section("plugin-forks", (rows, _) => rows.Add(forkPresence));
 		if (input.MetadataRetire is { } metadataRetire) Section("metadata-retire", (rows, _) => rows.Add(metadataRetire));
 
 		// TV: read only; never woken for this.
@@ -568,6 +571,9 @@ internal static class HealthViewJson
 		return options;
 	}
 
+	// row.fix: { action, label, step, key } (HealthFix.cs).
+	private static object? FixJson(HealthFix? fix) => fix is null ? null : new { action = fix.Action, label = fix.Label, step = fix.Step, key = fix.Key };
+
 	internal static string Write(HealthReport report, bool alertsEnabled, IReadOnlyDictionary<string, HealthAlertEntry> ledger, ICollection<HealthFailure>? failed = null)
 	{
 		var rows = new List<string>();
@@ -577,7 +583,11 @@ internal static class HealthViewJson
 		{
 			try
 			{
-				rows.Add(JsonSerializer.Serialize(new { id = row.Id, level = CoreHealthPolicy.Code(row.Level), state = row.State, data = row.Data }, Options));
+				// 3.4.8: every row that needs attention carries its suggested fix (HealthFixPolicy).
+				HealthFix? fix = HealthFixPolicy.For(row);
+				rows.Add(fix is null
+					? JsonSerializer.Serialize(new { id = row.Id, level = CoreHealthPolicy.Code(row.Level), state = row.State, data = row.Data }, Options)
+					: JsonSerializer.Serialize(new { id = row.Id, level = CoreHealthPolicy.Code(row.Level), state = row.State, data = row.Data, fix = FixJson(fix) }, Options));
 				written.Add(row.Id);
 				if (row.Level == HealthLevel.Attention) attention++;
 			}
@@ -611,7 +621,7 @@ internal static class HealthViewJson
 	internal static string Error(Exception error) => JsonSerializer.Serialize(new
 	{
 		attention = 1, alertsEnabled = false,
-		rows = new[] { new { id = "health-error", level = "attention", state = "error", data = new { error = error.GetType().Name } } },
+		rows = new[] { new { id = "health-error", level = "attention", state = "error", data = new { error = error.GetType().Name }, fix = FixJson(HealthFixPolicy.For(new HealthRow("health-error", HealthLevel.Attention, "error", new Dictionary<string, object?>()))) } },
 		alerts = Array.Empty<object>(),
 	}, Options);
 }

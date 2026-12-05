@@ -927,6 +927,108 @@ class Plugin(QuickSettingsPlugin):
             return {}
         return await asyncio.to_thread(self._agent_local, "POST", "/steam/channel/set?target=" + target + "&confirm=" + str(confirm), timeout=20, maximum=4096)
 
+    # 3.4.8 (docs/eternal/QUICK-SETTINGS.md; agent MarkIIIHost.Quick.cs): Quick Access > Core's desktop toggles. The agent
+    # answers HDR, the overlay level, the running game and its profile; these relays add what this plugin's own per-game
+    # profiles run (quick_settings: frame limit through Radeon Chill and Anti-Lag through AMD's ADLX helper, Lossless
+    # Scaling when it is installed), applied by quick_settings when the game starts and put back when it ends. Every
+    # answer has the agent's shape: {hdr, overlay, game: {appId, name, supported, profile}}; {} when the agent is down.
+    _QUICK_AMD = {"at": 0.0, "value": None}
+
+    def _quick_amd_status(self):
+        cached = Plugin._QUICK_AMD
+        if cached["value"] is None or time.time() - cached["at"] > 60:
+            try:
+                status = _runtime._get_amd_status_sync()
+            except Exception:
+                status = {}
+            cached.update({"at": time.time(), "value": status if isinstance(status, dict) else {}})
+        return cached["value"]
+
+    def _quick_extras(self, answer):
+        game = answer.get("game") if isinstance(answer, dict) else None
+        if not isinstance(game, dict):
+            return answer
+        supported = game.get("supported") if isinstance(game.get("supported"), dict) else {}
+        app_id = game.get("appId")
+        running = type(app_id) is int and app_id > 0
+        amd = self._quick_amd_status() if running else {}
+        def amd_supported(feature):
+            section = amd.get(feature) if isinstance(amd, dict) else None
+            return bool(amd.get("ok")) and isinstance(section, dict) and bool(section.get("supported"))
+        try:
+            lossless = running and bool(_runtime._find_lossless())
+        except Exception:
+            lossless = False
+        supported.update({"frameLimit": running and amd_supported("chill"), "antiLag": running and amd_supported("antilag"), "lossless": lossless})
+        game["supported"] = supported
+        return answer
+
+    # The profile as quick_settings runs it: Radeon (Anti-Lag; a frame limit is Chill with min = max) and Lossless Scaling
+    # turn on for the game only while the profile is on. Chill and Anti-Lag never run together (AMD's own rule): a frame
+    # limit wins. The rest of the stored per-game profile (Lossless Scaling's settings, other Radeon features) is kept.
+    def _quick_apply_plugin_profile(self, app_id, title, profile, supported):
+        if not isinstance(profile, dict):
+            return
+        enabled = profile.get("enabled") is True
+        limit = profile.get("frameLimit") if type(profile.get("frameLimit")) is int and supported.get("frameLimit") else None
+        anti_lag = profile.get("antiLag") is True and supported.get("antiLag") is True and limit is None
+        lossless = profile.get("lossless") is True and supported.get("lossless") is True
+        current = self._get_lossless_profile_sync(app_id, title, include_amd_status=False)
+        amd_settings = dict(current.get("amd_settings") or {})
+        amd_settings["antilag"] = anti_lag
+        amd_settings["chill"] = limit is not None
+        if limit is not None:
+            amd_settings["chill_min"] = limit
+            amd_settings["chill_max"] = limit
+        self._save_lossless_profile_sync(
+            app_id, title or current.get("title") or "", enabled and lossless, current.get("settings") or {},
+            enabled and (anti_lag or limit is not None), amd_settings, bool(current.get("sdl3_native_controller_enabled")))
+
+    async def core_quick(self):
+        answer = await asyncio.to_thread(self._agent_local, "GET", "/core/quick", timeout=4, maximum=16384)
+        return await asyncio.to_thread(self._quick_extras, answer) if answer else {}
+
+    async def core_quick_set(self, hdr=None, overlay=None):
+        body = {}
+        if hdr is not None:
+            if type(hdr) is not bool:
+                return {}
+            body["hdr"] = hdr
+        if overlay is not None:
+            if overlay not in ("off", "fps", "compact", "full"):
+                return {}
+            body["overlay"] = overlay
+        answer = await asyncio.to_thread(self._agent_local_json, "/core/quick", body, timeout=8, maximum=16384)
+        return await asyncio.to_thread(self._quick_extras, answer) if answer else {}
+
+    async def core_quick_game(self, request=None):
+        if not isinstance(request, dict) or set(request) - {"appId", "enabled", "frameLimit", "antiLag", "lossless", "hdr"}:
+            return {}
+        app_id = request.get("appId")
+        if type(app_id) is not int or not 0 < app_id <= 0xFFFFFFFF:
+            return {}
+        for name in ("enabled", "antiLag", "lossless", "hdr"):
+            if name in request and type(request[name]) is not bool:
+                return {}
+        limit = request.get("frameLimit")
+        if "frameLimit" in request and limit is not None and (type(limit) is not int or not 30 <= limit <= 300):
+            return {}
+        body = dict(request)
+        if limit is not None and body.get("antiLag") is True:
+            body["antiLag"] = False
+        answer = await asyncio.to_thread(self._agent_local_json, "/core/quick/game", body, timeout=8, maximum=16384)
+        if not answer:
+            return {}
+        answer = await asyncio.to_thread(self._quick_extras, answer)
+        game = answer.get("game") if isinstance(answer.get("game"), dict) else {}
+        # The agent answers the running game; a profile saved for another game is read back from the agent's copy only.
+        if game.get("appId") == app_id:
+            try:
+                await asyncio.to_thread(self._quick_apply_plugin_profile, app_id, game.get("name") or "", game.get("profile"), game.get("supported") or {})
+            except Exception as error:
+                logging.getLogger(__name__).warning("Quick settings: the per-game profile could not be handed to quick settings: %s", type(error).__name__)
+        return answer
+
     # Core Health (src/HealthSection.tsx, agent MarkIIIHost.Health.cs). The agent may wait up to
     # 4 s for the home server's share, so these calls get a longer time box and a larger answer. The report is
     # GET /health/report: GET /health is the agent's liveness answer ("ok"), and mapping both on one route made

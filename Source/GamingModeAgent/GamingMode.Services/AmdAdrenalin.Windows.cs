@@ -42,6 +42,7 @@ internal static class AmdReleaseSource
 	private static readonly HttpClient Client = CreateClient();
 	private static readonly SemaphoreSlim Gate = new(1, 1);
 	private static (DateTimeOffset At, AmdReleaseNotes? Notes)? _cache;
+	private static DateTimeOffset? _missLogged;
 
 	private static HttpClient CreateClient()
 	{
@@ -52,13 +53,22 @@ internal static class AmdReleaseSource
 		return client;
 	}
 
-	// The newest release notes AMD has published (or null), tried newest first; cached for a day, an empty answer too.
+	// 3.4.8: Check again on the TV forgets a lookup that found nothing (AmdReleaseCache).
+	internal static void Invalidate()
+	{
+		if (!Gate.Wait(0)) return; // a lookup is running now: it is fresh anyway
+		try { if (_cache is { } cached && AmdReleaseCache.ForgetOnCheckAgain(cached.Notes is not null)) _cache = null; }
+		finally { Gate.Release(); }
+	}
+
+	// The newest release notes AMD has published (or null), tried newest first; a release is kept for a day, a miss for
+	// 20 minutes (AmdReleaseCache).
 	internal static async Task<AmdReleaseNotes?> LatestAsync(Action<string> log, CancellationToken cancellation)
 	{
 		await Gate.WaitAsync(cancellation).ConfigureAwait(false);
 		try
 		{
-			if (_cache is { } cached && DateTimeOffset.Now - cached.At < TimeSpan.FromDays(1)) return cached.Notes;
+			if (_cache is { } cached && AmdReleaseCache.Fresh(cached.At, cached.Notes is not null, DateTimeOffset.Now)) return cached.Notes;
 			AmdReleaseNotes? found = null;
 			int failures = 0;
 			foreach (string page in AmdAdrenalin.CandidatePages(DateTimeOffset.Now))
@@ -73,7 +83,13 @@ internal static class AmdReleaseSource
 				catch (Exception error) when (error is HttpRequestException or TaskCanceledException) { if (++failures >= 3) break; }
 			}
 			_cache = (DateTimeOffset.Now, found);
-			log(found is null ? "Windows updates: AMD's release notes could not be read today; the Graphics driver group shows Windows Update's driver." : $"Windows updates: AMD's newest Adrenalin release is {found.Version}.");
+			// One line a day for a miss (it is retried every 20 minutes), one per lookup for a release.
+			if (found is not null) log($"Windows updates: AMD's newest Adrenalin release is {found.Version}.");
+			else if (_missLogged is not { } logged || DateTimeOffset.Now - logged >= TimeSpan.FromDays(1) || DateTimeOffset.Now < logged)
+			{
+				_missLogged = DateTimeOffset.Now;
+				log("Windows updates: AMD's release notes could not be read; the Graphics driver group shows Windows Update's driver until they can.");
+			}
 			return found;
 		}
 		finally { Gate.Release(); }

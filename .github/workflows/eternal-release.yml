@@ -111,7 +111,8 @@ jobs:
       - name: Build the frontend
         working-directory: gauntlet/frontend
         run: |
-          npm i -g pnpm
+          # 3.4.8: pnpm pinned (Decky Loader's own CI uses pnpm 9), never whatever is newest that day.
+          npm install -g pnpm@9.15.9
           pnpm i --frozen-lockfile
           pnpm run build
 
@@ -262,7 +263,7 @@ jobs:
       - name: Install Decky plugin dependencies (lockfile)
         working-directory: Source/GamingModeDeckyPlugin
         run: |
-          npm install -g pnpm@9
+          npm install -g pnpm@9.15.9
           pnpm install --frozen-lockfile
 
       - name: Release identity and update tests

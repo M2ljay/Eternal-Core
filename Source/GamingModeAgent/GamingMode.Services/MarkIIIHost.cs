@@ -110,6 +110,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 		catch (Exception error) { _logger.Error("UI Tour: the compact zip watcher could not start; the five-minute sweep still makes them.", error); }
 		try { StartWindowsUpdates(); }
 		catch (Exception error) { _logger.Error("Windows updates: could not start; the Updates page still checks when asked.", error); }
+		try { StartQuick(); }
+		catch (Exception error) { _logger.Error("Quick settings: could not start; HDR and the overlay still switch, profiles start empty.", error); }
 		_ = Task.Run(() => LoopAsync(stopping));
 		// SystemEvents needs a thread it can own: subscribing from a pool (MTA) thread makes
 		// it create its own hidden window and message loop.
@@ -159,6 +161,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 			catch (Exception error) { _logger.Error("Batch 2: check failed this round.", error); }
 			try { CheckJarvis(); }
 			catch (Exception error) { _logger.Error("Jarvis: check failed this round.", error); }
+			try { CheckQuick(); }
+			catch (Exception error) { _logger.Error("Quick settings: the per-game HDR check failed this round.", error); }
 			if (++tick % 12 != 0) continue; // once a minute
 			try { await CheckSteamHoldAsync().ConfigureAwait(false); }
 			catch (Exception error) { _logger.Error("Mark III: Steam update hold check failed this round.", error); }
@@ -1161,6 +1165,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapBatchTwo(app);
 		MapTvSettings(app);
 		MapWindowsUpdates(app);
+		MapQuick(app);
 		MapJarvis(app);
 		MapEmulators(app);
 		MapPluginUpdates(app);

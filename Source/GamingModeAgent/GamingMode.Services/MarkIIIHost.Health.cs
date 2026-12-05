@@ -195,6 +195,8 @@ internal sealed partial class MarkIIIHost
 				(GauntletFailuresRead read, IReadOnlyList<GauntletFailure> failures) = GauntletFailuresPolicy.Read(GauntletFailuresPolicy.DefaultPath());
 				return GauntletFailuresPolicy.Row(read, failures);
 			}, null),
+			// 3.4.8: one of the user's own forks missing, incomplete or failing to load (ForkPresence.cs).
+			ForkPresence = HealthInput("plugin-forks", () => ForkPresencePolicy.Row(ForkPresencePolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks, GauntletFailuresPolicy.Read(GauntletFailuresPolicy.DefaultPath()).Failures)), null),
 			ArmoryTidy = HealthInput("armory-tidy", () => ArmoryCleanupPolicy.Row(ArmoryCleanupPolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks)), null),
 			ForkRenames = RenamesRowWithAttempt(renamesRow),
 			MetadataRetire = HealthInput("metadata-retire", () => MetadataRetirePolicy.Row(MetadataRetirePolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks)), null),
@@ -290,8 +292,15 @@ internal sealed partial class MarkIIIHost
 	private HealthRow? PluginTidyRow()
 	{
 		string plugins = DeckyPluginsFolder();
-		try { return PluginTidyPolicy.Row(PluginTidyPolicy.Find(PluginTidyPolicy.Read(plugins, PluginForkProtection.Forks), PluginForkProtection.Forks), folder => PluginTidyPolicy.CachedFolderSize(Path.Combine(plugins, folder))); }
+		try { return PluginTidyPolicy.Row(PluginTidyPolicy.Find(PluginTidyPolicy.Read(plugins, PluginForkProtection.Forks), PluginForkProtection.Forks, RenamedPluginFolders()), folder => PluginTidyPolicy.CachedFolderSize(Path.Combine(plugins, folder))); }
 		catch (Exception error) { LogHealthFailure("plugin-tidy", error); return null; }
+	}
+
+	// 3.4.8: the folders the Renamed plugins row lists; the plugin tidy leaves them to it (never counted twice).
+	private static IReadOnlyCollection<string> RenamedPluginFolders()
+	{
+		try { return ForkRenameCleanupPolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks).Select(item => item.Folder).ToList(); }
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return Array.Empty<string>(); }
 	}
 
 	// Runs only from Quick Access after the user confirmed the list (HealthSection.tsx); the id carries its token.
@@ -299,7 +308,7 @@ internal sealed partial class MarkIIIHost
 	// answer names the skipped folders ("skipped-loaded:<a>|<b>", or "partial:...") so Quick Access can say which.
 	private (bool Ok, string Result) RunPluginTidy(string id, IReadOnlyCollection<string>? loaded = null)
 	{
-		PluginTidyMove move = PluginTidyPolicy.Move(DeckyPluginsFolder(), id, PluginForkProtection.Forks, DateTimeOffset.Now, loaded);
+		PluginTidyMove move = PluginTidyPolicy.Move(DeckyPluginsFolder(), id, PluginForkProtection.Forks, DateTimeOffset.Now, loaded, RenamedPluginFolders());
 		_logger.Info($"Core Health: stale or duplicate plugins: {move.Result}; moved {(move.Moved.Count == 0 ? "nothing" : string.Join(", ", move.Targets))}"
 			+ (move.Skipped.Count == 0 ? "" : $"; skipped {string.Join(", ", move.Skipped)} (Decky has them loaded)")
 			+ (move.Failed.Count == 0 ? "." : $"; could not move {string.Join(", ", move.Failed)} (in use? restart Decky and try again)."));
