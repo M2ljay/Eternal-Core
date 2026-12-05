@@ -308,3 +308,14 @@ test('3.4.8 page: nothing new per frame while the unlock plays beyond its partic
  const main=read('main.js'),bounce=main.slice(main.indexOf('function drawBounce'),main.indexOf('function drawOrbit'));
  assert.doesNotMatch(bounce,/createRadialGradient\(|createLinearGradient\(/,'no gradient made in the frame paths');
 });
+
+test('3.4.8: corner beacons fade a minute after the last corner hit and come back with the next one, still counted', () => {
+ const s=load();s.step(16);
+ s.api.cornerHit('tl');s.step(16);s.step(16);
+ assert.equal(s.api.snapshot().beacons,1,'the hit corner shows its beacon');
+ for(let i=0;i<62;i++)s.step(1000);
+ assert.equal(s.api.snapshot().beacons,0,'gone after a minute and the fade');
+ assert.equal(s.api.snapshot().corners,1,'the corner still counts');
+ s.api.cornerHit('tr');s.step(16);s.step(16);
+ assert.equal(s.api.snapshot().beacons,2,'both beacons back with the next corner');
+});

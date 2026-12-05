@@ -51,6 +51,9 @@
  // The four corners, and the beacon each hit corner shows (px in from the corner) until the unlock.
  const CORNER_KEYS = ["tl", "tr", "br", "bl"];
  const BEACON_INSET = 18;
+ // Burn-in: the beacons fade a minute after the last corner hit and come back with the next one (still counted).
+ const BEACON_SHOW_MS = 60000, BEACON_FADE_MS = 1500;
+ function beaconFade(sinceHitMs) { return sinceHitMs <= BEACON_SHOW_MS ? 1 : Math.max(0, 1 - (sinceHitMs - BEACON_SHOW_MS) / BEACON_FADE_MS); }
  // The 4-corner "Eternal Unlock" finale (ms from its first frame). Spans overlap where the spec overlaps them.
  const UNLOCK = { DUR: 6800, CY: 0.48, GLIDE: [0, 1150], KEYHOLE: [1100, 1650], KEY: [1650, 2450], TURN: [2550, 3650], TURN_TO: -Math.PI / 2,
   SPIN: [3650, 5050], OVERLOAD: [4150, 5050], TREMOR: [4550, 5050], BLAST: 5050, FLASH_MS: 480, REBIRTH: [5190, 6800],
@@ -315,6 +318,6 @@
  globalThis.CoreSaverLogic = { FAMILY, FAMILY_LIGHT, FAMILY_DARK, MODES, EMBLEM_HALF, CORNER_SLOP, BURN, CARD, CLOCK, CLOCK_SPAN, BAR_OFFSETS, RIPPLE, GLINT_MS, WARP_MS, RECOIL,
   CORNER_RINGS, SPARK, HALO, CAPS, CORNER_KEYS, BEACON_INSET, UNLOCK, SHARD, BLAST_SPARKS, BLAST_RINGS, REBIRTH_SPIN,
   mode, fps, createBounce, stepBounce, cornerOf, previewCorner, rippleAt, recoilScale, orbitWorlds, worldsAt, brightness, drift, cardAt, clockAt, cardOnBeat, musicCards, musicTime,
-  clamp01, smooth, easeInOutCubic, easeOutBack, createCorners, cornerCount, markCorner, resetCorners, beaconAt, pushCapped, spray, cornerSpray, blastSparks,
+  clamp01, smooth, easeInOutCubic, easeOutBack, createCorners, cornerCount, markCorner, resetCorners, beaconAt, beaconFade, BEACON_SHOW_MS, BEACON_FADE_MS, pushCapped, spray, cornerSpray, blastSparks,
   shardBurst, stepParticles, particleAlpha, unlockAt, tremorAt, rebirthRot };
 })();

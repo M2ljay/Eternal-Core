@@ -32,7 +32,7 @@
  // 3.4.8: the corners hit so far (their beacons), the finale while it plays, its particles. The objects below are
  // reused every frame: only particles and rings are made, when something happens.
  const cornersHit = L.createCorners();
- let unlockAnim = null, sparks = [], shards = [], pendingCorner = null, awake = true, beaconsDrawn = 0;
+ let unlockAnim = null, sparks = [], shards = [], pendingCorner = null, awake = true, beaconsDrawn = 0, lastCornerAt = 0;
  const phase = {}, worldsOut = [], shake = { x: 0, y: 0 }, spot = { x: 0, y: 0 }, ring = {}, pt = { x: 0, y: 0 };
 
  // The marks as images, redrawn from the brand's SVG at the size they are shown (sharp at 4K).
@@ -206,6 +206,7 @@
   const rings = L.CORNER_RINGS;
   for (let i = 0; i < rings.length; i++) L.pushCapped(ripples, { x: event.at.x, y: event.at.y, color: rings[i].color || event.colour, born: now + rings[i].delay, spec: rings[i] }, L.CAPS.RIPPLES);
   L.cornerSpray(sparks, event.at.x, event.at.y, bounce.vx, bounce.vy, event.colour, now, Math.random);
+  lastCornerAt = now;
   return awake && L.markCorner(cornersHit, event.key);
  }
  function drawTrail(now, size) {
@@ -294,7 +295,7 @@
   // The corner's glint: a four-pointed star of white light at the emblem's heart, a halo behind it.
   const lit = flashUntil > now ? (flashUntil - now) / L.GLINT_MS : 0;
   drawGlint(bounce.x, bounce.y, size, lit, L.FAMILY[bounce.colour], bounce.spinDir);
-  drawBeacons(now, 1);
+  drawBeacons(now, L.beaconFade(now - lastCornerAt));
   // The fourth unique corner: the unlock starts next frame, from exactly where the emblem was just drawn.
   if (unlock) unlockAnim = { start: null, t: 0, stage: 'glide', blasted: false, fromX: bounce.x, fromY: bounce.y, fromRot: bounce.rot, fromColor: bounce.colour, fromScale: L.recoilScale(recoil), spinDir: bounce.spinDir };
  }
