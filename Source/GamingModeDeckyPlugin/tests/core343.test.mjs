@@ -223,7 +223,7 @@ test("G. the Dashboard page: a left column of sections, every old Dashboard func
 test("G. every setting the Quick Access accordions held is in a Settings category (or the System page), unchanged", () => {
   const center = source("ControlCenter.tsx");
   const bodies = center.slice(center.indexOf("const bodies: Record<string, React.ReactNode> = {"), center.indexOf('if (view === "page")'));
-  for (const piece of ["parts.sections.mixer", "parts.sections.devices", "parts.quick.power", "parts.sections.display", "frameTiming", "parts.sections.shaders",
+  for (const piece of ["parts.sound.volume", "parts.sound.output", "parts.sound.microphone", "parts.sound.input", "parts.sound.spatial", "<CoreAppMixer", "parts.quick.power", "parts.sections.display", "frameTiming", "parts.sections.shaders",
     "parts.sections.nvidia", "parts.sections.radeon", "parts.sections.lossless", "<PowerActions", "{steamUpdates}", "<DeviceSettings", "<MsiChargeLimit", "{controller}",
     "<MenuInputToggle", "voice ??", "homeAssistant ??", "<CoreUiSection", "setting={fullPanelsSetting}", "setting={storeThemeSetting}", "<ToastPositionRow", "<TopbarDateSettings",
     "<ClubSettings", "parts.sections.agent", "{session}", "{store}", "<QamSettings"])

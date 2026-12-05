@@ -202,13 +202,14 @@ const SEEN_PALETTE = "data-core-pal-seen";
 // Community Hub, ... row, Manage my media, View all my reviews) and for the floating "Scroll to top" pill (a Steam-blue
 // box positioned over the page: raised, never crimson); white text steel (Steam's headings and names; the open tab's
 // white is Core's and the tab row is never read); an SVG icon drawn white or blue (Game Info's feature list) steel.
-export type PaletteMarks = { pal?: "accent" | "panel" | "track" | "button"; flat?: boolean; ink?: "steel" | "hint"; rule?: boolean };
+export type PaletteMarks = { pal?: "accent" | "panel" | "track" | "button" | "sliver"; flat?: boolean; ink?: "steel" | "hint"; rule?: boolean };
 export type PaletteHint = { tag?: string; classes?: string; role?: string | null };
 const steamBlue = (c: { r: number; g: number; b: number }) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c: { r: number; g: number; b: number }) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
 const whiteish = (c: { r: number; g: number; b: number }) => Math.min(c.r, c.g, c.b) >= 235;
 const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "58,64,72", "215,38,61", "224,49,74"]);
 export const PILL_MAX_HEIGHT_PX = 56;
+export const SLIVER_MAX_PX = 3;
 export function isButtonLike(hint: PaletteHint | undefined): boolean {
   if (!hint) return false;
   const tag = String(hint.tag ?? "").toUpperCase();
@@ -239,7 +240,11 @@ export function paletteMarks(computed: any, hint?: PaletteHint, options: Palette
   const round = radius.includes("%") ? parseFloat(radius) >= 30 : height > 0 && radiusPx >= height / 2 - 0.5;
   const knob = round && height > 0 && width > 0 && width <= height * 2.5;
   if (bg && bg.a > 0.02 && !knob && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
-    if (steamBlue(bg)) out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
+    // 3.4.5 (Media capture: a stray 1 px crimson line down the far left edge): a hairline of Steam's blue standing on its
+    // end (an edge or scroll marker, at most SLIVER_MAX_PX wide and taller than it is wide many times) is no fill to
+    // recolour: it goes clear instead of crimson.
+    if (steamBlue(bg) && width > 0 && width <= SLIVER_MAX_PX && height >= width * 8) out.pal = "sliver";
+    else if (steamBlue(bg)) out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
     else if (greyish(bg) || bg.b >= bg.r) out.pal = isButtonLike(hint) ? "button" : height > 0 && height <= 12 ? "track" : "panel";
   } else if (isButtonLike(hint) && /gradient/i.test(image) && !/url\(/i.test(image)) out.pal = "button";
   // 3.4.3 (E5: plugin sliders still Steam's blue): a fill drawn as a gradient of Steam's blue (a slider's track fill,
@@ -355,7 +360,9 @@ export function markSearchBadges(root: any, limit = 400): number {
 // page has held no tile for two passes (never over a page still loading), gone as soon as a tile appears.
 export const MEDIA_EMPTY_ATTRIBUTE = "data-core-media-empty";
 const MEDIA_EMPTY_PASSES = "data-core-media-empty-passes";
-export function syncMediaEmpty(doc: any, hasTiles: boolean, loading: boolean, words: { title: string; body: string }): "shown" | "removed" | "waiting" | "none" {
+// 3.4.5 (3.4.4 tour: Media captured as a blank black page): `rendered`, the page has drawn its own frame (its tab row)
+// with no tile and nothing loading: the empty state shows on that very pass instead of waiting for a second one.
+export function syncMediaEmpty(doc: any, hasTiles: boolean, loading: boolean, words: { title: string; body: string }, rendered = false): "shown" | "removed" | "waiting" | "none" {
   try {
     const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
     const existing = doc.querySelector(`[${MEDIA_EMPTY_ATTRIBUTE}]`);
@@ -368,7 +375,7 @@ export function syncMediaEmpty(doc: any, hasTiles: boolean, loading: boolean, wo
     if (existing) return "shown";
     const passes = Number(html.getAttribute(MEDIA_EMPTY_PASSES) ?? 0) + 1;
     html.setAttribute(MEDIA_EMPTY_PASSES, String(passes));
-    if (passes < 2) return "waiting";
+    if (passes < 2 && !rendered) return "waiting";
     const box = doc.createElement("div");
     box.setAttribute(MEDIA_EMPTY_ATTRIBUTE, "");
     box.className = "core-media-empty";
@@ -477,4 +484,27 @@ export function hideUnsupportedNotice(root: any, card?: string): number {
     }
   } catch { /* Left as Steam shows it. */ }
   return hidden;
+}
+
+// 3.4.5 (the 3.4.4 tour, Nuvio's page): Steam's own notice on a non-Steam game's page ("Some detailed information on
+// <name> is unavailable because it is a non-Steam game or mod…") is plumbing on a console: its block is marked and the
+// stylesheet hides it. Only an element whose own text (no element children) matches one of `patterns` is taken; the
+// block is that element, or its parent when the parent holds little else (an icon beside it). Answers how many.
+export const NONSTEAM_NOTICE_ATTRIBUTE = "data-core-nonsteam-note";
+export function hideNonSteamNotice(root: any, patterns: RegExp[], limit = 3000): number {
+  if (!root || !patterns.length) return 0;
+  let nodes: any[] = [];
+  try { nodes = Array.from(root.querySelectorAll("div,span,p")).slice(0, limit); } catch { return 0; }
+  let marked = 0;
+  for (const node of nodes) {
+    try {
+      if (node.children?.length) continue;
+      const text = String(node.textContent ?? "").replace(/\s+/g, " ").trim();
+      if (text.length < 24 || text.length > 400 || !patterns.some(pattern => pattern.test(text))) continue;
+      const parent = node.parentElement;
+      const block = parent && parent !== root && (parent.children?.length ?? 0) <= 2 && String(parent.textContent ?? "").trim().length <= text.length + 40 ? parent : node;
+      if (!block.hasAttribute(NONSTEAM_NOTICE_ATTRIBUTE)) { block.setAttribute(NONSTEAM_NOTICE_ATTRIBUTE, ""); marked++; }
+    } catch { /* Next. */ }
+  }
+  return marked;
 }

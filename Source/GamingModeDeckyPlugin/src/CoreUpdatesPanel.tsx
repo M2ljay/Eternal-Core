@@ -2,7 +2,7 @@ import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
 import { OrbitProgress } from "./coreMarks";
-import { coreBusy, coreStatus, installPlan, parseCoreUpdate, type CoreUpdateView } from "./coreUpdates";
+import { coreBusy, coreStatus, installPlan, parseCoreUpdate, settleForks, type CoreUpdateView } from "./coreUpdates";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { forkStatusLine, installForkUpdate, installResultLine, parseForkRows, fill, type ForkRow } from "./forkUpdates";
@@ -32,6 +32,8 @@ const css = `
 .core-updates .DialogButton[disabled]{opacity:.45}
 .core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0}
 .core-updates-plugin b{color:${CORE.white};font-weight:600}
+.core-updates-plugin-notes{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
+.core-updates-plugin-notes .core-updates-notes{max-height:22vh}
 `;
 
 const gameRunningNow = () => {
@@ -57,7 +59,7 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
     } catch { setLostAgent(true); return undefined; }
   }, []);
   const readForks = React.useCallback(async (refresh = false) => {
-    try { setForks(parseForkRows(await call<[boolean], unknown>("core_plugin_updates", refresh)).filter(row => row.state !== "not-installed")); } catch { /* Keep the rows. */ }
+    try { setForks(settleForks(parseForkRows(await call<[boolean], unknown>("core_plugin_updates", refresh)), readInstalledPlugins()).filter(row => row.state !== "not-installed")); } catch { /* Keep the rows. */ }
   }, []);
   React.useEffect(() => {
     let alive = true;
@@ -180,11 +182,16 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
       <div className="core-updates-line">{text.pluginsLine}</div>
       {forks.length === 0 ? <div className="core-updates-line">{forkText.none}</div> : null}
       <Focusable flow-children="column">
-        {forks.map(row => <div key={row.id} className="core-updates-plugin">
+        {forks.map(row => <React.Fragment key={row.id}><div className="core-updates-plugin">
           <span><b>{row.name}</b> · {forkStatusLine(row, forkText)}</span>
           {row.state === "update" && row.latestVersion ? <DialogButton disabled={working || inGame} onClick={() => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }}>
             {fill(forkText.update, { name: row.name, version: row.latestVersion })}</DialogButton> : null}
-        </div>)}
+        </div>
+        {/* 3.4.5: "What's new" for a waiting plugin update, only when its release notes reached Core. */}
+        {row.state === "update" && row.latestVersion && row.notes ? <div className="core-updates-plugin-notes" data-core-updates-notes={row.id}>
+          <div className="core-updates-line"><b>{fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` })}</b></div>
+          <Focusable className="core-updates-notes" focusable={true} noFocusRing={true}>{row.notes}</Focusable>
+        </div> : null}</React.Fragment>)}
       </Focusable>
     </section>
     {line ? <div className={`core-updates-line${line.problem ? " problem" : ""}`} role="status">{line.text}

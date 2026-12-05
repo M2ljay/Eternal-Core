@@ -15,12 +15,25 @@ export type ForkState = "update" | "up-to-date" | "no-release" | "unknown" | "no
 export type ForkRow = {
   id: string; name: string; state: ForkState; installedVersion: string; installedName: string; installedFolder: string;
   folder: string; pluginName: string; moves: boolean; latestVersion?: string; checkedAt?: string;
+  // 3.4.5: the waiting release's notes (its GitHub release body) as plain text, when the agent carries them.
+  notes?: string;
 };
 
 const STATES: ForkState[] = ["update", "up-to-date", "no-release", "unknown", "not-installed"];
 const ID = /^eternal-[a-z]{2,24}$/;
 const VERSION = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 const text = (value: unknown, max = 80) => typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
+
+// 3.4.5: release notes as plain text for the TV (the same reduction as coreUpdates.ts plainNotes; this module stays
+// self-contained for its tests): Markdown and HTML reduced to lines, bounded.
+export function plainNotes(raw: unknown, max = 3000): string {
+  let value = typeof raw === "string" ? raw : "";
+  value = value.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|li|h\d|div)>/gi, "\n").replace(/<li[^>]*>/gi, "• ").replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "").replace(/^\s*[-*]\s+/gm, "• ").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  return value.length > max ? value.slice(0, max).replace(/\s+\S*$/, "") + "…" : value;
+}
 
 // The agent's answer (GET /plugins/forks), checked field by field: anything odd is dropped, never shown raw.
 export function parseForkRows(answer: unknown): ForkRow[] {
@@ -38,6 +51,7 @@ export function parseForkRows(answer: unknown): ForkRow[] {
       moves: item?.moves === true,
       ...(VERSION.test(latest) ? { latestVersion: latest } : {}),
       ...(text(item?.checkedAt, 40) ? { checkedAt: text(item?.checkedAt, 40) } : {}),
+      ...(state === "update" && VERSION.test(latest) && plainNotes(item?.notes ?? item?.releaseNotes ?? item?.release?.notes, 3000) ? { notes: plainNotes(item?.notes ?? item?.releaseNotes ?? item?.release?.notes, 3000) } : {}),
     });
   }
   // An update first, then the rest by name.

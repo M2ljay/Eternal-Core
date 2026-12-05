@@ -447,7 +447,7 @@ test("13. Steam's channel beside the update card: Stable recommended, a beta not
   assert.equal(card.steamChannelLanguages.length, 12);
   for (const language of card.steamChannelLanguages) for (const key of Object.keys(card.steamChannelCopy("en"))) assert.ok(card.steamChannelCopy(language)[key], `${language}.${key}`);
   assert.equal(card.channelOptionLine({ id: "stable", current: true, recommended: true }, "en"), "Stable · Current · Recommended");
-  assert.equal(card.channelOptionLine({ id: "beta", current: false, recommended: false }, "en"), "Beta · Not recommended: Core has not checked this beta with Decky");
+  assert.equal(card.channelOptionLine({ id: "beta", current: false, recommended: false }, "en"), "Beta · Not recommended: Core has not checked this beta with your plugins");
   assert.equal(card.channelAnswer({ ok: false, confirm: "not-recommended" }, "en").confirm, true);
   assert.equal(card.channelAnswer({ ok: false, confirm: "not-recommended-again" }, "en").message, "Last confirmation: press once more to switch.");
   assert.match(card.channelAnswer({ ok: true }, "en").message, /^Switching: Core saves a copy/);

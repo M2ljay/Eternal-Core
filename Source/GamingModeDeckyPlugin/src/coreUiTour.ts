@@ -325,6 +325,42 @@ export const GAME_TAB_FALLBACK = ["Activity", "Your stuff", "Community", "Game i
 // 3.4.3: Media and Downloads fill in after their route: a longer minimum, and their content (or empty state) required.
 export const SETTLE_CONTENT: SettleOptions = { timeoutMs: 15_000, quietMs: 900, minMs: 1500, pollMs: 200 };
 export const QAM_NOT_ON_RAIL = "not on the rail";
+// 3.4.5 (3.4.4 tour: Friends, Settings, Performance, Help and Music failed "page not reached"): whether a Quick Access tab
+// is on Core's rail, from the rail model itself. In order: the user's hidden tabs (the tab editor's "steam:<id>"), the
+// tab ids Core's rail last rendered (qam.ts publishes them), then the tab's rail button (hidden, shown, or absent while
+// other rail buttons exist). Undefined when nothing can tell.
+export type QamRailFacts = { hidden?: string[]; railKeys?: string[]; node?: "shown" | "hidden" | "absent"; railNodes?: number };
+export function qamRailVerdict(id: number, facts: QamRailFacts): boolean | undefined {
+  if ((facts.hidden ?? []).includes(`steam:${id}`)) return false;
+  if (facts.railKeys && facts.railKeys.length) return facts.railKeys.includes(String(id));
+  if (facts.node === "hidden") return false;
+  if (facts.node === "shown") return true;
+  if (facts.node === "absent" && (facts.railNodes ?? 0) > 0) return false;
+  return undefined;
+}
+export const NO_COLLECTOR_ROM = "no ROM from The Collector in the library";
+
+// 3.4.5: the ROM the tour opens is one of The Collector's: a non-Steam shortcut whose exe is The Collector's launcher
+// (rom-launcher, under its plugin folder), or that sits in one of its collections ("RomM: ...", "... (RomM)", "Installed
+// ROMs"). Any other shortcut (an app such as Nuvio) never counts. The most recently played wins. Pure: the panel passes
+// Steam's overviews, collections (name and app ids) and, where Steam has it, a shortcut's exe.
+export const COLLECTOR_COLLECTION = /^romm:\s|\(romm\)\s*$|^(?:romm:\s*)?installed roms(?:\s*\([^()]*\))?$/i;
+export const COLLECTOR_LAUNCHER = /[\\/](?:eternal-collector|romm-dock|the collector)[\\/].*rom-launcher(?:\.exe)?|[\\/]rom-launcher(?:\.exe)?["']?$/i;
+export function pickCollectorRom(overviews: any[], collections: Array<{ name: string; ids: number[] }>, exeOf?: (appid: number) => string | undefined): number | undefined {
+  const members = new Set<number>();
+  for (const collection of collections.slice(0, 400)) if (COLLECTOR_COLLECTION.test(String(collection?.name ?? "").trim())) for (const id of (collection.ids ?? []).slice(0, 20000)) members.add(Number(id));
+  let best: { appid: number; played: number } | undefined;
+  for (const app of overviews.slice(0, 20000)) {
+    const appid = Number(app?.appid);
+    if (!Number.isFinite(appid) || appid <= 0 || app?.app_type !== 1073741824) continue;
+    let exe = "";
+    try { exe = String(exeOf?.(appid) ?? ""); } catch { exe = ""; }
+    if (!members.has(appid) && !COLLECTOR_LAUNCHER.test(exe)) continue;
+    const played = Number(app?.rt_last_time_played ?? 0) || 0;
+    if (!best || played > best.played) best = { appid, played };
+  }
+  return best?.appid;
+}
 
 export type SettleVerdict = { state: "wait" } | { state: "settled"; waitedMs: number } | { state: "timeout"; waitedMs: number; reason: string; imagesOnly: boolean };
 // A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
@@ -393,7 +429,11 @@ function contains(roots: any[], node: any): boolean {
 // What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test). With
 // `roots` (the open menu, Quick Access panel or toast, found by the step's `surface`) only what is inside them counts:
 // elements, images and animations of the page behind a menu say nothing about the menu.
-export function domSample(docs: any[], reached: boolean, roots: any[] = []): SettleSample {
+// 3.4.5 (3.4.4 tour: the toast failed "1 animation(s) still running"): a toast's card carries an animation that lasts as
+// long as the toast itself (its countdown, its slide out); waiting for it would outlast the toast. On a toast only the
+// short ones count (its entrance): an animation longer than this, or one that loops, is not waited for.
+export const TOAST_ENTRANCE_MAX_MS = 1500;
+export function domSample(docs: any[], reached: boolean, roots: any[] = [], maxAnimationMs?: number): SettleSample {
   let pendingImages = 0, animations = 0, nodes = 0;
   const scoped = Array.isArray(roots) && roots.length > 0;
   const areas = scoped ? roots.slice(0, 16) : docs.slice(0, 48);
@@ -414,7 +454,13 @@ export function domSample(docs: any[], reached: boolean, roots: any[] = []): Set
         let end = Infinity;
         try { end = Number(animation.effect?.getComputedTiming?.().endTime ?? Infinity); } catch { end = Infinity; }
         // An endless animation (a pulse, a spinner that never ends) never settles: only finite ones count.
-        if (Number.isFinite(end)) animations++;
+        if (!Number.isFinite(end)) continue;
+        if (maxAnimationMs !== undefined) {
+          let iterations = 1;
+          try { iterations = Number(animation.effect?.getComputedTiming?.().iterations ?? 1); } catch { iterations = 1; }
+          if (!Number.isFinite(iterations) || iterations > 1 || end > maxAnimationMs) continue;
+        }
+        animations++;
       }
     } catch { /* No animation API. */ }
   }
@@ -627,7 +673,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
         try { step.enter(); } catch { /* The settle decides. */ }
       }
       const roots = step.surface ? safe(() => deps.dom.surface?.(step.surface!), undefined) ?? [] : [];
-      return domSample(deps.dom.docs(), now, roots);
+      return domSample(deps.dom.docs(), now, roots, step.surface === "toast" ? TOAST_ENTRANCE_MAX_MS : undefined);
     };
   };
 
@@ -721,6 +767,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       steamGameTabs = (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
     }
     const romGame = safe(() => deps.steam.romGame?.(), undefined);
+    // 3.4.5 (the 3.4.4 tour opened Nuvio, an app): the ROM steps need a ROM from The Collector; without one they are
+    // Skipped with the reason, never captured on some other non-Steam shortcut.
+    if (!romGame && deps.steam.romGame) await skip("game-rom", deps.words.romGame, NO_COLLECTOR_ROM);
     if (romGame) {
       const route = new RegExp(`^/library/app/${romGame}(?:/|$)`);
       await runStep({ key: "game-rom", title: deps.words.romGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${romGame}`), expect: { route } });
@@ -856,7 +905,7 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
     for (const name of plugins) {
       if (deps.cancelled()) return;
       const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
-      await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin!(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
+      await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin!(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
         after: () => deps.steam.closeDeckyPlugin?.() });
     }
   };

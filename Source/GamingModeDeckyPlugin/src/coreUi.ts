@@ -18,14 +18,15 @@ import {
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
 import { hubCopy } from "./dashboardSections";
-import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, isStoreTabTitle, syncMediaEmpty, clearMediaEmpty, mediaEmptyWords,
+import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, isStoreTabTitle, syncMediaEmpty, clearMediaEmpty, mediaEmptyWords, hideNonSteamNotice,
   SEARCH_BADGE_ATTRIBUTE, SEARCH_STORE_ATTRIBUTE, MEDIA_EMPTY_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, syncDownloadsEmpty, coreDownloadsWords } from "./coreDownloads";
 import { clippedTabs, heroFallback, heroHasArt, revealScrollLeft, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE } from "./coreEmptyStates";
 import { favoriteArt } from "./coreFavoriteArt";
-import { appIdFromPath } from "./coreGameView";
+import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
+import { core345Copy } from "./core345Locale";
 import { sharedStarfield, STARFIELD_FPS, type Starfield } from "./coreStarfield";
 import { coreUiSetting, fullPanelsSetting, type CoreUiSetting } from "./coreUiSetting";
 import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
@@ -362,9 +363,16 @@ export function createCoreUi(deps: CoreUiDeps) {
       }
       // 3.4.3 (F): Media with nothing in it: the screenshot button, taught in Core's look.
       if (page === "media") {
-        let tiles = false, loading = false;
-        try { tiles = !!root.querySelector(MEDIA_TILE_SELECTOR); loading = Array.from(doc.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"]')).length > 0; } catch { tiles = true; }
-        syncMediaEmpty(doc, tiles, loading, mediaEmptyWords(String(doc.documentElement.lang || "en")));
+        // 3.4.5: only a spinner that is on screen means loading (a hidden one elsewhere held the empty state back), and
+        // a page whose own frame (its tab row) is drawn shows the empty state at once.
+        let tiles = false, loading = false, rendered = false;
+        const shown = (element: Element) => { try { const r = element.getBoundingClientRect(); return r.width > 0 && r.height > 0; } catch { return false; } };
+        try {
+          tiles = !!root.querySelector(MEDIA_TILE_SELECTOR);
+          loading = Array.from(root.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"]')).some(shown);
+          rendered = !!dom.tabRow && Array.from(root.querySelectorAll(dom.tabRow)).some(shown);
+        } catch { tiles = true; }
+        syncMediaEmpty(doc, tiles, loading, mediaEmptyWords(String(doc.documentElement.lang || "en")), rendered);
       }
       // A game page: Core draws its tab row and play bar; The Collector's ROM page is its own (never read).
       if (page === "game") {
@@ -395,7 +403,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page)) return;
     try { syncDownloadsLine(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en"))); } catch { /* Steam's page as it is. */ }
     // 3.4.0: nothing at all on the page (no top area, no item): Core's message in its middle.
-    try { syncDownloadsEmpty(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en"))); } catch { /* Steam's page as it is. */ }
+    try { const lang = String(doc.documentElement.lang || "en"); syncDownloadsEmpty(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody }); } catch { /* Steam's page as it is. */ }
   }
 
   // 3.4.0 (UI Tour 06-library.png): every Core-styled tab row (the Library's, Home's, a game page's) fits between its
@@ -428,6 +436,26 @@ export function createCoreUi(deps: CoreUiDeps) {
         });
       } catch { /* Steam's row as it is. */ }
     }
+  }
+
+  // 3.4.5 (the 3.4.4 tour): a non-Steam game's page drops Steam's "is unavailable because it is a non-Steam game"
+  // notice (coreUiDom.ts hideNonSteamNotice). The patterns come from Steam's own words in its language, read once.
+  let nonSteamPatterns: RegExp[] | undefined;
+  function markNonSteamPage(doc: Document, path: string) {
+    const appid = appIdFromPath(path);
+    if (!appid) return;
+    try {
+      const overview = (globalThis as any).appStore?.GetAppOverviewByAppID?.(appid);
+      if (!isShortcutApp(appid, overview)) return;
+      if (!nonSteamPatterns) {
+        const manager = (globalThis as any).LocalizationManager;
+        const tokens = manager?.m_mapTokens instanceof Map ? manager.m_mapTokens.entries() : undefined;
+        nonSteamPatterns = nonSteamNoticePatterns(tokens);
+      }
+      const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+      if (root.querySelector?.(".romm-core-page, .romm-game-view")) return;
+      hideNonSteamNotice(root, nonSteamPatterns);
+    } catch { /* Steam's notice stays. */ }
   }
 
   // 3.4.0 (UI Tour 22-game-rom.png): a game page whose header shows no art at all (a non-Steam shortcut Steam never
@@ -1206,6 +1234,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         markGamePage(doc, dom, route);
         markTabRows(doc, dom);
         if (route === "library") markGameHero(doc, dom, String(read(() => deps.route?.()) ?? ""));
+        if (route === "library") markNonSteamPage(doc, String(read(() => deps.route?.()) ?? ""));
         markMediaPage(doc, dom);
         markQuickAccess(doc, dom);
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.

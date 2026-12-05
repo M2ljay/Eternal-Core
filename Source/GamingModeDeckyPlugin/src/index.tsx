@@ -41,7 +41,8 @@ import { installDeckyIpcRecovery, type IpcFailure } from "./deckyIpcRecovery";
 import { installControlledQamFocus } from "./controlledQamIntegration";
 import { createSteamConfiguratorReturn, type SteamConfiguratorReturn } from "./steamConfiguratorReturn";
 import { installLivePerformance } from "./quickSettings/livePerformanceRuntime";
-import { installUpdateNotice, itemList, parseCoreUpdate, type WaitingItem } from "./coreUpdates";
+import { installUpdateNotice, itemList, parseCoreUpdate, settleForks, type WaitingItem } from "./coreUpdates";
+import { readInstalledPlugins } from "./pluginStoreDecky";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { parseForkRows } from "./forkUpdates";
 import { openDashboardAt, registerDashboardOpener, registerDashboardPanes, settingsUpdateSentence, type DashboardSection } from "./dashboardSections";
@@ -1308,7 +1309,8 @@ export default definePlugin(() => {
   const stopUpdateNotice = installOptionalHook("Update notice", () => installUpdateNotice({
     core: () => controlCall<[], unknown>("core_update_state"),
     forks: () => controlCall<[boolean], unknown>("core_plugin_updates", false),
-    parseForks: parseForkRows,
+    // 3.4.5: rows Decky has already installed at the release's version never count as waiting.
+    parseForks: answer => settleForks(parseForkRows(answer), readInstalledPlugins()),
     inGame: () => {
       const steam = (window as any).SteamUIStore;
       return Number(steam?.MainRunningAppID ?? (DFL as any).Router?.MainRunningAppID ?? 0) > 0 || steam?.IsAnyAppRunning?.() === true;

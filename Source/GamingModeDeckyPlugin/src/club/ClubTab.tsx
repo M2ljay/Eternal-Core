@@ -48,14 +48,17 @@ export function clubArtUrl(pick: { image?: string; cover?: string }): string {
 // completion), Y (Open in Library) and A (Play) act on the focused pick and are named in the footer. Focus starts on
 // the first pick; it lifts the card and draws the 4 px crimson bar along its bottom edge. Every box is focusable.
 // Board measures (1920 x 1080) in viewport units; its 26 / 18 / 14 px text on Core's 16 / 13.6 / 12 px.
-export const CLUB_LAYOUT = { cardVh: 50, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6 } as const;
+// 3.4.5 (TV: "Save name" cut off at the bottom of the screen): with the name still to enter, the cards are shorter
+// (askCardVh), the field and its button share one row, the page keeps the footer's height free below the boxes
+// (bottomPx) and whatever takes the focus is scrolled into view.
+export const CLUB_LAYOUT = { cardVh: 50, askCardVh: 40, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6, bottomPx: 96 } as const;
 // Every category draws the same accent (the board: one accent for all; was a colour per category).
 export const pickTone = (_pick: { kind?: string; event?: string }) => CORE.crimson;
 // Days left in crimson only at one day or less (was two).
 export const CLUB_SOON_DAYS = 1;
 
 const css = `
-.ph-club{position:relative;isolation:isolate;min-height:100%;padding:8px 2px 56px;color:${CORE.text};box-sizing:border-box}
+.ph-club{position:relative;isolation:isolate;min-height:100%;padding:8px 2px ${CLUB_LAYOUT.bottomPx}px;color:${CORE.text};box-sizing:border-box}
 .ph-club h3{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
 .ph-club-lift{position:relative;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
 .ph-club-lift.gpfocus,.ph-club-lift:focus-visible{translate:0 -${CLUB_LAYOUT.liftPx}px;outline:none;background:${CORE.gunmetalRaised}}
@@ -93,7 +96,22 @@ const css = `
 .ph-club-noms span{color:${CORE.steel}}
 .ph-club-noms b{color:${CORE.hint};font-weight:400;white-space:nowrap}
 .ph-club-box-name{height:auto;min-height:${CLUB_LAYOUT.boxVh}vh}
+.ph-club-asks .ph-club-card{height:${CLUB_LAYOUT.askCardVh}vh}
+.ph-club-asks .ph-club-picks{margin-bottom:${CLUB_LAYOUT.rowGapVh / 2}vh}
 .ph-club-name{display:flex;flex-direction:column;gap:8px}
+/* 3.4.5 (approved): Your standing, Coming up and Nominations as one family of quiet Core cards (gunmetal on the stars, a
+   hairline raised edge, the same padding), and the club name field in Core's own look: a square dark field with a raised
+   underline that turns crimson with the focus, its Save beside it. */
+.ph-club-box{border:1px solid ${CORE.gunmetalRaised};background:${coreAlpha(CORE.gunmetal, 0.94)}}
+.ph-club-box h3{color:${CORE.hint}}
+.ph-club-name [class*="Field"]{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.ph-club-name [class*="FieldLabel"]{font-size:12px!important;color:${CORE.hint}!important;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px!important}
+.ph-club-name input{height:40px!important;padding:0 12px!important;border:0!important;border-bottom:2px solid ${CORE.gunmetalRaised}!important;border-radius:0!important;background:${CORE.black}!important;color:${CORE.white}!important;box-shadow:none!important;font-size:15px!important}
+.ph-club-name input:focus,.ph-club-name .gpfocuswithin input,.ph-club-name .gpfocus input{border-bottom-color:${CORE.crimson}!important;outline:none!important}
+.ph-club-name .DialogButton{height:40px!important;min-height:40px!important}
+.ph-club-name-row{display:flex;flex-direction:row;align-items:flex-end;gap:10px;min-width:0}
+.ph-club-name-row>:first-child{flex:1 1 auto;min-width:0}
+.ph-club-name-row .DialogButton{flex:0 0 auto;width:auto!important;min-width:0!important;padding:0 16px!important;white-space:nowrap}
 .ph-club-name .DialogButton{border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
 .ph-club-name .DialogButton.gpfocus{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 .ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:13.6px;text-align:left;outline:none}
@@ -170,12 +188,15 @@ function NameEntry({ copy, more }: { copy: ClubCopy; more: ClubCopy343 }) {
     catch { setNote(copy.saveFailed); }
     finally { setBusy(false); }
   };
-  return <Focusable className="ph-club-name" flow-children="column" data-club-name-entry="true">
+  return <Focusable className="ph-club-name" flow-children="column" data-club-name-entry="true"
+    onFocusCapture={(event: any) => { try { event?.target?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" }); } catch { /* Stays. */ } }}>
     <p className="ph-club-note">{more.nameHere}</p>
-    <TextField label={more.enterName} value={value} disabled={busy}
-      onChange={(event: any) => setValue(String(event?.target?.value ?? "").slice(0, 64))}
-      onKeyDown={(event: any) => { if (event?.key === "Enter") void save(); }} />
-    <DialogButton disabled={busy || !value.trim()} onClick={() => void save()}>{copy.nameSave}</DialogButton>
+    <Focusable className="ph-club-name-row" flow-children="row">
+      <TextField label={more.enterName} value={value} disabled={busy}
+        onChange={(event: any) => setValue(String(event?.target?.value ?? "").slice(0, 64))}
+        onKeyDown={(event: any) => { if (event?.key === "Enter") void save(); }} />
+      <DialogButton disabled={busy || !value.trim()} onClick={() => void save()}>{copy.nameSave}</DialogButton>
+    </Focusable>
     {note ? <p className="ph-club-line" role="status">{note}</p> : null}
   </Focusable>;
 }
@@ -254,7 +275,7 @@ export function ClubTab({ locale, getLocale }: { locale?: string; getLocale?: ()
   const { log, status } = useLog(copy, now);
   const name = feed?.display_name ?? state.settings?.display_name ?? "";
   const open = (target: Match | null) => { if (target) openGamePage(target.appId, (path: string) => Navigation?.Navigate?.(path)); };
-  return <Focusable className="ph-club" flow-children="column">
+  return <Focusable className={`ph-club${snapshot && !name ? " ph-club-asks" : ""}`} flow-children="column">
     <style>{css}</style>
     <CoreStars />
     {!snapshot ? <Focusable className="ph-club-empty" focusable={true} role="status">{state.loading && !feed ? copy.loading : copy.unreachable}</Focusable> : <>

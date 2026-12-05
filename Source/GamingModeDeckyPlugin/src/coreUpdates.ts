@@ -79,6 +79,18 @@ export function waitingItems(core: CoreUpdateView | undefined, forks: ForkRow[] 
   return out;
 }
 
+// 3.4.5 (TV: Quick Access > Core still said "Updates available: Armory 1.3.1, …" after each was installed): the agent's
+// rows can lag behind an install Decky has just finished (its cache is read again in the background). A row whose
+// plugin Decky already has at the release's version (or newer) is up to date, whatever the agent's last answer says.
+export function settleForks(rows: ForkRow[], installed: Array<{ name: string; version: string }> = []): ForkRow[] {
+  const byName = new Map(installed.filter(plugin => plugin && typeof plugin.name === "string").map(plugin => [plugin.name, String(plugin.version ?? "")]));
+  return rows.map(row => {
+    if (row.state !== "update" || !row.latestVersion) return row;
+    const have = [row.pluginName, row.installedName].map(name => byName.get(name)).find(version => !!version && VERSION.test(version));
+    return have && !newer(row.latestVersion, have) ? { ...row, state: "up-to-date", installedVersion: have } : row;
+  });
+}
+
 // "Core 3.4.3, The Collector 0.34.0".
 export const itemList = (items: WaitingItem[]) => items.map(item => `${item.name} ${item.version}`).join(", ");
 

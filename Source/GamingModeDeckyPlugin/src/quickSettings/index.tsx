@@ -403,6 +403,8 @@ export type CoreQuickParts = {
   sections: Record<"power" | "shaders" | "mixer" | "devices" | "display" | "nvidia" | "radeon" | "lossless" | "agent", ReactNode>;
   // 3.4.3: volume and profile are the Quick panel's own rows (the volume slider, the performance profile alone).
   quick: { display: ReactNode; sound: ReactNode; power: ReactNode; displayLabel: string; soundLabel: string; volume: ReactNode; profile: ReactNode };
+  // 3.4.5: Settings > Sound lays these out directly on its page (no "Mixer >" / "Devices >" to open first).
+  sound: { volume: ReactNode; output: ReactNode; microphone: ReactNode; input: ReactNode; spatial: ReactNode };
   status: ReactNode;
 };
 
@@ -1093,6 +1095,7 @@ export function QuickSettingsContent({ page, expanded = [], onToggle, locale, ga
   const refreshControl = caps?.display && refreshOptions.length > 0 && <QuickDropdown fullWidth key={`hz-${currentRefresh}`} label={local.refreshRate} options={refreshOptions} value={currentRefresh} onChange={onRefresh} />;
   const hdrControl = <ToggleField bottomSeparator="none" label={local.hdr} checked={Boolean(hdr.enabled)} disabled={hdr.available !== true || hdr.supported !== true} onChange={onHdr} />;
   const outputControl = <QuickDropdown fullWidth label={local.audioOutput} options={outputOptions} value={audio.default_output_id || ""} disabled={!audio.ok || audio.outputs.length === 0} onChange={onOutput} />;
+  const inputControl = <QuickDropdown fullWidth label={local.microphoneInput} options={inputOptions} value={audio.default_input_id || ""} disabled={!audio.ok || audio.inputs.length === 0} onChange={onInput} />;
   const displayQuick = <div className="qsCardBody">{resolutionControl}{refreshControl}{hdrControl}</div>;
   const soundQuick = <div className="qsCardBody">{outputControl}</div>;
   const volumeQuick = <QuickSlider label={local.volume} value={volume.level} min={0} max={100} suffix="%" disabled={!volume.available} onChange={onVolume} />;
@@ -1121,7 +1124,7 @@ export function QuickSettingsContent({ page, expanded = [], onToggle, locale, ga
   const devicesPart = section(<FaVolumeUp />, groups.devices, <>
           {outputControl}
           <SpatialAudioControls locale={locale} endpointId={audio.default_output_id || ""} />
-          <QuickDropdown fullWidth label={local.microphoneInput} options={inputOptions} value={audio.default_input_id || ""} disabled={!audio.ok || audio.inputs.length === 0} onChange={onInput} />
+          {inputControl}
         </>, ["performance", "devices"]);
   const displayPart = section(<FaDesktop />, local.display, <>
           <PanelBrightness locale={locale} />
@@ -1205,6 +1208,10 @@ export function QuickSettingsContent({ page, expanded = [], onToggle, locale, ga
           sections: { power: powerPart, shaders: shadersPart, mixer: mixerPart, devices: devicesPart, display: displayPart, nvidia: nvidiaPart,
             radeon: radeonPart, lossless: losslessPart, agent: agentPart },
           quick: { display: displayQuick, sound: soundQuick, power: powerBody, displayLabel, soundLabel, volume: volumeQuick, profile: profileQuick },
+          sound: { volume: volumeQuick, output: outputControl,
+            microphone: <QuickSlider label={local.microphoneVolume} value={clampPercent(audio.input_volume)} min={0} max={100} suffix="%" disabled={!audio.ok} onChange={onMicVolume} />,
+            input: inputControl,
+            spatial: <SpatialAudioControls locale={locale} endpointId={audio.default_output_id || ""} /> },
           status: statusPart,
         }) : <>
         {powerPart}

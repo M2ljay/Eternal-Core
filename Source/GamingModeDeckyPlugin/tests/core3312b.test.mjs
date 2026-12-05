@@ -309,7 +309,8 @@ test("styles: notifications and toasts per the Notifications board", () => {
   assert.match(rows, /_TI\._TI:not\(#core-ui-boost\)\{color:#FFFFFF !important;font-weight:600/);
   assert.match(rows, /border-top:0 !important;border-bottom:0/, "no hairline dividers");
   const toast = part(sheet.css, "toasts");
-  assert.match(toast, /_ST\._ST:not\(#core-ui-boost\)\{background-color:#1A1D21 !important;background-image:none !important;border-radius:var\(--core-radius-float, 10px\) !important;box-shadow:inset 4px 0 0 #E0314A/);
+  // 3.4.5: 92% gunmetal over a blur, the 3 px crimson accent (tests/core345.test.mjs).
+  assert.match(toast, /_ST\._ST:not\(#core-ui-boost\)\{background-color:rgba\(26, 29, 33, 0\.92\) !important;background-image:none !important;backdrop-filter:blur\(14px\) !important;-webkit-backdrop-filter:blur\(14px\) !important;border-radius:var\(--core-radius-float, 10px\) !important;box-shadow:inset 3px 0 0 #E0314A/);
   assert.match(toast, /_HD\._HD:not\(#core-ui-boost\)\{color:#EA5A68 !important/, "the tag in crimson text");
   assert.ok(!part(styles.buildCoreUiCss(gameMaps(), {}).css, "notifications"), "no templates module: nothing");
 });
@@ -358,7 +359,7 @@ test("Quick Access > Core: Quick is Display, Sound and Power (Sleep, Restart, St
 test("Quick Access > Core: nothing lost; every control of the old list has a place", () => {
   const center = source("ControlCenter.tsx"), index = source("index.tsx");
   // 3.3.13: parts.quick.display / .sound are the same controls the Display & performance and Sound sections hold.
-  for (const piece of ["parts.quick.power", "parts.sections.mixer", "parts.sections.devices", "parts.sections.display",
+  for (const piece of ["parts.quick.power", "parts.sound.volume", "parts.sound.output", "parts.sections.display",
     "parts.sections.shaders", "parts.sections.nvidia", "parts.sections.radeon", "parts.sections.lossless", "parts.sections.agent", "parts.status", "frameTiming",
     "SuspendPC", "RestartPC", "ShutdownPC", "<CoreUiSection", "<MenuInputToggle", "setting={fullPanelsSetting}", "<TopbarDateSettings", "<DeviceSettings", "<MsiChargeLimit",
     "{session}", "{store}", "<QamSettings", "replayPlayhubOnboarding", "{controller}", "text.voice, <TbMicrophone />, voice)", "homeAssistant)", "{steamUpdates}"])

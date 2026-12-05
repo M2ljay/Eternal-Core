@@ -32,11 +32,14 @@ import { quickCopy, quickRows } from "./coreQuickPanel";
 import { ClubSettings } from "./club";
 import { clubCopy } from "./club/clubLocale";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
-import { itemList, parseCoreUpdate, waitingItems, type WaitingItem } from "./coreUpdates";
+import { itemList, parseCoreUpdate, settleForks, waitingItems, type WaitingItem } from "./coreUpdates";
+import { readInstalledPlugins, subscribeInstalledPlugins, subscribePluginProgress } from "./pluginStoreDecky";
 import { parseForkRows } from "./forkUpdates";
 import { healthSummary, type HealthAnswer } from "./healthReport";
 import { openDashboardAt } from "./dashboardSections";
 import { jarvisRuntime } from "./JarvisSection";
+import { CoreAppMixer } from "./CoreAppMixer";
+import { core345Copy } from "./core345Locale";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
 let prefs = normalizeControlPreferences({});
@@ -115,6 +118,9 @@ function update(next: ControlPreferences, locale: string) {
 export const TOP_FADE_PX = 20;
 export const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
 const css = `
+.ph-sound-page{display:flex;flex-direction:column;gap:14px}
+.ph-sound-group{background:${CORE.gunmetal};padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ph-sound-heading{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
 /* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
 .ph-controls{overflow-x:clip}
@@ -232,14 +238,21 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   const listening = React.useSyncExternalStore(jarvis?.subscribe ?? noSubscribe, () => jarvis?.snapshot().listening ?? null, () => null);
   React.useEffect(() => {
     let alive = true;
-    void Promise.all([call<[], unknown>("core_update_state").catch(() => undefined), call<[boolean], unknown>("core_plugin_updates", false).catch(() => undefined)])
-      .then(([core, forks]) => { if (alive) setWaiting(waitingItems(parseCoreUpdate(core), parseForkRows(forks))); });
+    // 3.4.5: the list is read again whenever it could have changed (an install Decky finished, every half minute while
+    // the panel is up) and always replaced by what the answers say now: nothing waiting clears the row.
+    const read = () => void Promise.all([call<[], unknown>("core_update_state").catch(() => undefined), call<[boolean], unknown>("core_plugin_updates", false).catch(() => undefined)])
+      .then(([core, forks]) => { if (alive) setWaiting(waitingItems(parseCoreUpdate(core), settleForks(parseForkRows(forks), readInstalledPlugins()))); })
+      .catch(() => { if (alive) setWaiting([]); });
+    read();
+    const timer = window.setInterval(read, 30_000);
+    const stopInstalled = subscribeInstalledPlugins(read);
+    const stopProgress = subscribePluginProgress(progress => { if (!progress.active) read(); });
     void call<[], HealthAnswer>("core_health").then(answer => {
       if (!alive) return;
       const summary = healthSummary(answer, locale);
       setAttention(summary.attention > 0 ? { line: summary.line, count: summary.attention } : undefined);
     }).catch(() => {});
-    return () => { alive = false; };
+    return () => { alive = false; window.clearInterval(timer); stopInstalled(); stopProgress(); };
   }, [locale]);
   const rows = quickRows({ updates: waiting.length > 0, health: !!attention, jarvis: !!jarvis, performance: true });
   const row = (key: string, icon: React.ReactNode, label: string, onClick: () => void, value?: string) =>
@@ -314,6 +327,7 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
   const [ready, setReady] = React.useState(loaded);
   const copy = controlLocale(locale);
   const text = coreQamCopy(locale);
+  const more = core345Copy(locale);
   const deckyHost = React.useSyncExternalStore(subscribeDeckyHost, getDeckyHostSnapshot);
   React.useEffect(() => {
     // 3.3.11: no Decky inside Core: Decky's own tab on Steam's rail stays visible and nothing is hosted here.
@@ -361,7 +375,14 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
           // 3.4.3: every control of the old accordions, by Settings category (the Core Dashboard's Settings page), plus
           // "system", the general settings the Dashboard's System page shows. Nothing changed in behaviour or keys.
           const bodies: Record<string, React.ReactNode> = {
-            sound: <>{parts.sections.mixer}{parts.sections.devices}</>,
+            // 3.4.5: volume, the output device and the per-app mixer straight on the page; then the microphone.
+            sound: <div className="ph-sound-page" data-core-sound-page="true">
+              <div className="ph-sound-group" data-core-sound="output"><h4 className="ph-sound-heading">{more.output}</h4>
+                <div className="qsCardBody">{parts.sound.volume}{parts.sound.output}{parts.sound.spatial}</div></div>
+              <CoreAppMixer title={more.apps} />
+              <div className="ph-sound-group" data-core-sound="input"><h4 className="ph-sound-heading">{more.input}</h4>
+                <div className="qsCardBody">{parts.sound.microphone}{parts.sound.input}</div></div>
+            </div>,
             display: <>
               <ControlSection id="performance-profile" title={text.performanceProfile} icon={<TbBolt />} locale={locale}
                 collapsed={!expanded.includes("performance-profile")} onToggle={toggleSection}><div className="qsCardBody">{parts.quick.power}</div></ControlSection>

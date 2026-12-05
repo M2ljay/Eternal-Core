@@ -19,7 +19,9 @@ import { createHltbClient, formatHours, hltbProgress, type HltbClient, type Hltb
 import {
   appIdFromPath, placeInRow, isFavoriteApp, isGameTabs, isMemo, isPlayBarSource, overviewAppId, planGameTabs, setFavoriteApp, drawFunction, isForwardRef, wrapForwardRef, unwrapForwardRef,
   innermost, sourceOf, unwrapMemo, walkthroughUrl, wrapMemo, CORE_PLAY_BAR, CORE_PLAYBAR_LAYOUT, GAME_VIEW_TABS, ROM_TAB_ID_MAP, ROM_TAB_PLAN, CORE_GAME_VIEW_STYLE,
+  isShortcutApp, planShortcutTabs, shortcutActivityLines,
 } from "./coreGameView";
+import { core345Copy } from "./core345Locale";
 
 const { Focusable, DialogButton } = DFL as any;
 const host = (): any => (typeof window === "undefined" ? {} : window);
@@ -85,7 +87,7 @@ function playedMinutes(appid: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 // Steam's shortcut ids (ROMs and other non-Steam games) have the top bit set.
-const isShortcut = (appid: number) => appid >= 0x80000000 || overviewOf(appid)?.app_type === 1073741824;
+const isShortcut = (appid: number) => isShortcutApp(appid, overviewOf(appid));
 
 export function CoreHltbCard({ appId, name, rom, placement }: { appId: number; name?: string; rom?: boolean; placement: "activity" | "info" | "rom" }) {
   const title = name || String(overviewOf(appId)?.display_name ?? "");
@@ -108,6 +110,22 @@ export function CoreHltbCard({ appId, name, rom, placement }: { appId: number; n
       <span>{times.main ? copy.main : times.extras ? copy.extras : copy.completionist}</span></div>
     <div className="core-hltb-rows">{rows.map(([label, value]) => <div key={label} className="core-hltb-row"><span>{label}</span><span>{formatHours(value)}</span></div>)}</div>
     {progress ? <div className="core-hltb-progress">{progress}</div> : null}
+  </Focusable>;
+}
+
+// ---- 3.4.5: a non-Steam game's Activity ----
+
+// Core's summary of what Steam knows about a non-Steam game (last played, play time), first in its Activity: the tab is
+// never only another plugin's card (the 3.4.4 tour: Nuvio's Activity was Forge's Mods card alone).
+export function CoreShortcutActivity({ appId }: { appId: number }) {
+  const overview = overviewOf(appId);
+  const locale = String(host().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en");
+  const words = core345Copy(locale);
+  const when = (seconds: number) => { try { return new Date(seconds * 1000).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }); } catch { return ""; } };
+  const lines = shortcutActivityLines(overview, words, when, minutes => formatHours(minutes / 60));
+  return <Focusable className="core-hltb-card core-activity-card" data-core-activity="shortcut" focusable={true} noFocusRing={true} aria-label={words.activity} onActivate={() => {}}>
+    <div className="core-hltb-label">{words.activity}</div>
+    <div className="core-hltb-rows">{lines.map(line => <div key={line} className="core-hltb-row"><span>{line}</span></div>)}</div>
   </Focusable>;
 }
 
@@ -168,10 +186,16 @@ function tabbedWrapper(original: (...args: any[]) => any) {
       const route = routeAppId();
       if (route && isGameTabs(props?.tabs, route)) {
         const appId = overviewAppId({ props: { children: props.tabs.map((tab: any) => tab.content) } }) || route;
-        const next = planGameTabs(props.tabs, {
-          activity: content => <>{<CoreHltbCard key="core-hltb-activity" appId={appId} placement="activity" />}{content as any}</>,
+        // 3.4.5: a non-Steam game loses the tabs Steam leaves empty for it (Community), and its Activity opens with
+        // Core's summary of what Steam knows.
+        const shortcut = isShortcut(appId);
+        const tabs = (shortcut ? planShortcutTabs(props.tabs) : undefined) ?? props.tabs;
+        const next = planGameTabs(tabs, {
+          activity: content => shortcut
+            ? <>{<CoreShortcutActivity key="core-activity" appId={appId} />}{<CoreHltbCard key="core-hltb-activity" appId={appId} placement="activity" />}{content as any}</>
+            : <>{<CoreHltbCard key="core-hltb-activity" appId={appId} placement="activity" />}{content as any}</>,
           info: content => <>{content as any}{<CoreHltbCard key="core-hltb-info" appId={appId} placement="info" />}</>,
-        });
+        }) ?? (tabs !== props.tabs ? tabs : undefined);
         if (next) return original.call(this, { ...props, tabs: next }, ...rest);
       }
     } catch (error) { logOnce("tabs", `[Core] game view: Steam's tabs left as they are (${String(error)})`); }

@@ -382,3 +382,49 @@ export const CORE_PLAY_BAR = Object.freeze({
   playMinWidth: CORE_PLAYBAR_LAYOUT.play.minWidthPx, playMaxWidth: CORE_PLAYBAR_LAYOUT.play.maxWidthPx, playHeight: CORE_PLAYBAR_LAYOUT.play.heightPx,
   statSeparator: CORE_PLAYBAR_LAYOUT.stats.separator, iconsAtEnd: CORE_PLAYBAR_LAYOUT.icons.align === "end",
 });
+
+// ---- 3.4.5: a non-Steam game's page (a shortcut Steam draws itself: an app, a ROM outside The Collector's page) ----
+
+// Steam's shortcut ids (non-Steam games and apps) have the top bit set; Steam's app_type for a shortcut is 1 << 30.
+export const SHORTCUT_APP_TYPE = 1073741824;
+export const isShortcutApp = (appId: number, overview?: any) => appId >= 0x80000000 || overview?.app_type === SHORTCUT_APP_TYPE;
+
+// The tabs Steam draws empty for a non-Steam game: Community has no hub, no guides, no reviews for a shortcut (the
+// 3.4.4 tour: Nuvio's Community was a blank page). Dropped from a shortcut's tab row; a Steam game keeps every tab.
+export const isCommunityTab = (tab: SteamTab) => /community|communaut|comunidad|comunit|gemeinschaft|сообществ|спільнот|社区|コミュニティ|커뮤니티|समुदाय/i.test(tabText(tab));
+export function planShortcutTabs(tabs: SteamTab[]): SteamTab[] | undefined {
+  if (!Array.isArray(tabs)) return undefined;
+  const kept = tabs.filter(tab => !isCommunityTab(tab));
+  // Never a page without tabs, and never a row of one Mods tab alone.
+  return kept.length === tabs.length || !kept.some(tab => !isModsTab(tab)) ? undefined : kept;
+}
+
+// Core's activity summary for a non-Steam game: what Steam itself knows (last played, play time), so Activity is never
+// just another plugin's card. Every line comes from the overview; nothing is made up. `notPlayed` when Steam has neither.
+export type ShortcutActivityWords = { lastPlayed: string; playTime: string; notPlayed: string };
+export function shortcutActivityLines(overview: any, words: ShortcutActivityWords, when: (epochSeconds: number) => string, hours: (minutes: number) => string): string[] {
+  const out: string[] = [];
+  const last = Number(overview?.rt_last_time_played ?? overview?.rt_last_time_locally_played ?? 0);
+  const minutes = Number(overview?.minutes_playtime_forever ?? 0);
+  if (Number.isFinite(last) && last > 86400) out.push(words.lastPlayed.replace("{when}", when(last)));
+  if (Number.isFinite(minutes) && minutes > 0) out.push(words.playTime.replace("{hours}", hours(minutes)));
+  return out.length ? out : [words.notPlayed];
+}
+
+// Steam's own notice under a shortcut's page ("Some detailed information on <name> is unavailable because it is a
+// non-Steam game or mod…"): found by its words, in Steam's language. Steam's localization tokens whose key names a
+// non-Steam game give the patterns (their %1$s / {name} placeholders match anything); English stays as the fallback.
+export const NONSTEAM_NOTICE_EN = /is unavailable because it is a non-Steam game/i;
+export function nonSteamNoticePatterns(tokens: Iterable<[string, unknown]> | undefined): RegExp[] {
+  const out: RegExp[] = [NONSTEAM_NOTICE_EN];
+  if (!tokens) return out;
+  let looked = 0;
+  for (const [key, value] of tokens) {
+    if (++looked > 60000 || out.length > 6) break;
+    if (typeof value !== "string" || !/non_?steam/i.test(String(key)) || !/disclaim|unavail|detail|limited/i.test(String(key)) || value.length < 24) continue;
+    const parts = value.split(/%\d\$s|%s|\{\w+\}/).map(part => part.trim()).filter(part => part.length >= 12);
+    const longest = parts.sort((a, b) => b.length - a.length)[0];
+    if (longest) out.push(new RegExp(longest.slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"), "i"));
+  }
+  return out;
+}

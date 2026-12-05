@@ -236,8 +236,9 @@ function useGuardedCancel(action: () => void) {
 }
 
 function sourceLabel(source: PluginSource): string {
-  if (source === "playhub") return "Playhub";
-  if (source === "decky-store") return "Decky Store";
+  // 3.4.5 (no visible plumbing): Core's own catalog and the community store, by what they are.
+  if (source === "playhub") return "Core";
+  if (source === "decky-store") return "Community";
   return "GitHub";
 }
 
@@ -669,8 +670,8 @@ function SourceFilters({ value, onChange, copy }: {
 }) {
   const options: Array<{ id: SourceFilter; label: string }> = [
     { id: "all", label: copy.allSources },
-    { id: "playhub", label: "Playhub" },
-    { id: "decky-store", label: "Decky Store" },
+    { id: "playhub", label: sourceLabel("playhub") },
+    { id: "decky-store", label: sourceLabel("decky-store") },
     { id: "outside-store", label: "GitHub" },
   ];
   return (

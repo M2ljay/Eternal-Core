@@ -48,7 +48,7 @@ test('the emblem stays on screen, and each wall gives its world the next family 
 test('Orbit draws Eternal\'s lock and five worlds; the mode follows the plugin',()=>{
  const s=load({mode:'orbit'});s.step(40);s.step(40);
  assert.ok(s.log.images.some(i=>decodeURIComponent(i.src).includes('viewBox="0 -2 200 200"')),'Eternal\'s family mark');
- assert.equal(s.nodes.corners.style.display,'none','no corner count in Orbit');
+ assert.equal(s.nodes.corners,undefined,'3.4.5: no corner count at all');
  s.api.update({mode:'bounce'});s.step(40);
  assert.ok(s.log.images.some(i=>decodeURIComponent(i.src).includes('viewBox="-6 -6 212 212"')));
  s.api.update({mode:'nonsense'});s.step(40);
@@ -69,8 +69,10 @@ test('clock, date and weather in the page; the time is Steam\'s own clock; the f
 test('burn-in: dims after ten minutes, black after thirty (nothing drawn), cards fade in and out',()=>{
  const s=load();
  s.api.update({cards:[{kind:'Now playing',title:'Mr. Blue Sky',subtitle:'ELO'}]});
- s.step(40);assert.equal(s.nodes.dim.style.opacity,'0');assert.equal(s.nodes.card.style.opacity,'0');
- s.step(13000);assert.ok(Number(s.nodes.card.style.opacity)>0,'the card shows');assert.equal(s.nodes['card-title'].textContent,'Mr. Blue Sky');
+ s.step(40);assert.equal(s.nodes.dim.style.opacity,'0');
+ // 3.4.5: the card takes the minute's beat: within any minute it fades in, then out again.
+ let shown=0,hidden=0;for(let i=0;i<130;i++){s.step(500);const o=Number(s.nodes.card.style.opacity);if(o>0)shown++;else if(shown)hidden++;}
+ assert.ok(shown>0,'the card shows');assert.ok(hidden>0,'and fades away');assert.equal(s.nodes['card-title'].textContent,'Mr. Blue Sky');
  s.step(11*60e3);assert.ok(Number(s.nodes.dim.style.opacity)>0.5,'dimmed');
  s.step(21*60e3);assert.equal(s.nodes.dim.style.opacity,'1');assert.equal(s.log.fills,0,'black: nothing drawn');
 });

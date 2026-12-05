@@ -85,7 +85,7 @@ export function installCirclesScreensaver(locale:()=>string){
    let cards:unknown[]=[];
    try{cards=saverCards(readCardSources(window),{nowPlaying:look.nowPlaying,jarvis:look.jarvis,recentGame:look.recentGame});}catch(error){console.debug("Core Starfield cards",error);}
    await call("sync_circles_screensaver",{locale:locale(),header,clockText,dateText,weatherIcon:weather?.enabled?weather.iconText:"",weatherTemp:weather?.enabled?weather.tempText:"",weatherText:weather?.enabled?(weather.conditionText??weather.description??""):"",
-    mode:saverModeSetting.get(),labels:{corners:look.corners},cards});
+    mode:saverModeSetting.get(),cards});
   }catch(error){console.debug("Core Starfield",error);}finally{busy=false;}
  }
  void register().catch(error=>console.warn("Core Starfield registration",error));

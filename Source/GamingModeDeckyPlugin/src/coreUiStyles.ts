@@ -78,7 +78,9 @@ export type CoreUiMapName = "mainmenu" | "quickaccess" | "controls" | "footer" |
   // 3.3.12 (second pass): Steam's notification templates (Quick Access's Notifications rows and the pop-up toasts).
   | "toasttemplates"
   // 3.3.13: Steam's focus ring element (not yet read live: hidden by focus-no-ring when this client has it).
-  | "focusring";
+  | "focusring"
+  // 3.4.5: Steam's gamepad slider (@decky/ui's gamepadSliderClasses: SliderControl, SliderTrack, SliderHandle...).
+  | "slider";
 export type CoreUiMaps = Partial<Record<CoreUiMapName, Record<string, string>>>;
 
 // How each class map is recognised (3.3.8): a signature of keys, never one key. `all` must all be present (kept to keys
@@ -139,6 +141,7 @@ export const CORE_UI_MAP_SIGNATURES: Record<CoreUiMapName, CoreUiMapSignature> =
   // (decky-loader frontend/src/components/Toast.tsx: findClassModule(m => m.ShortTemplate), then StandardTemplate,
   // StandardTemplateContainer, Header, Title, Body, Timestamp, NewIndicator...). Not yet read live: TV check.
   focusring: { all: ["FocusRing"], none: ["Menu", "TabRow", "Field"] },
+  slider: { all: ["SliderControl", "SliderTrack", "SliderHandle"], any: [["SliderControlAndNotches", "SliderHandleContainer", "SliderNotchContainer"]] },
   toasttemplates: { all: ["ShortTemplate"], any: [["StandardTemplate", "StandardTemplateContainer"], ["Title", "Body", "Header"]],
     prefer: ["StandardTemplateContainer", "StandardNotificationDescription", "NewIndicator"] },
   // Settings (the paged settings dialog; an older module has the keys without the PagedSettingsDialog_ prefix).
@@ -570,6 +573,8 @@ function notificationsCss(s: (map: CoreUiMapName, key: string) => string): strin
     (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "");
 }
 
+// 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it, the crimson accent's width.
+export const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 3 } as const;
 // The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
 // the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
 function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
@@ -577,7 +582,10 @@ function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
   const toast = `${ROOT} ${t("ShortTemplate")}`;
   const inside = (key: string) => t(key) ? `${toast} ${t(key)}` : "";
   const detail = [inside("Body"), inside("StandardNotificationDescription")].filter(Boolean).join(",");
-  return `${toast}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": `inset 4px 0 0 ${C.crimson}`,
+  // 3.4.5 (approved): about 92% opaque gunmetal over a blur of what is behind, so a toast reads over bright game art,
+  // with Core's 3 px crimson accent on its left edge.
+  return `${toast}{${imp({ "background-color": CORE_TOAST.background, "background-image": "none", "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
+      "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": FLOAT, "box-shadow": `inset ${CORE_TOAST.accentPx}px 0 0 ${C.crimson}`,
       border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
     (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
     (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
@@ -586,6 +594,17 @@ function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
     (inside("Icon") ? `${inside("Icon")}{${imp({ display: "none" })}}` : "") +
     (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "border-radius": "6px", "background-color": C.black })}}` : "") +
     (detail ? `${detail}{${imp({ color: C.steel })}}` : "");
+}
+
+// 3.4.5: the fade under Home's (and Consoles') L1/R1 row: a black box masked from solid to clear, above the content.
+export const HOME_TAB_FADE_PX = 36;
+function homeTabFadeCss(scopes: string[], row: string | undefined): string {
+  if (!row || !scopes.length) return "";
+  const rows = scopes.map(scope => `${scope} ${row}`);
+  const mask = "linear-gradient(180deg, #000000 0%, transparent 100%)";
+  return `${rows.join(",")}{${imp({ position: "relative", "z-index": "2" })}}` +
+    `${rows.map(sel => `${sel}::after`).join(",")}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", top: "100%", height: `${HOME_TAB_FADE_PX}px`,
+      "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": mask, "mask-image": mask, "z-index": "2" })}}`;
 }
 
 function rules(mark: string | undefined): Rule[] {
@@ -1060,6 +1079,9 @@ function rules(mark: string | undefined): Rule[] {
       const wrapper = s("tabbedpage", "TabHeaderRowWrapper");
       return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
         (wrapper ? `${scopes.map(scope => `${scope} ${wrapper}`).join(",")}{${imp({ position: "relative", top: "auto", bottom: "auto", "z-index": "1" })}}` : "") +
+        // 3.4.5 (approved): Favorites, Achievements, Recents and Club: whatever scrolls up under the L1/R1 row fades out
+        // in a black band below it (masked, as the Library's row) instead of being cut hard at the row's edge.
+        homeTabFadeCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
         tabRowExtrasCss(scopes, t, "");
     } },
     // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
@@ -1239,6 +1261,13 @@ function rules(mark: string | undefined): Rule[] {
           "padding-left": `${CORE_PLAYBAR.playPadPx}px`, "padding-right": `${CORE_PLAYBAR.playPadPx}px`, flex: "0 0 auto", "font-size": "18px", "font-weight": "600",
           transition: "transform 120ms ease-out" })}}` +
         `${play.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white })}}` +
+        // 3.4.5 (TV: Play looked magenta-pink): Steam lays its own gradient, glow and hover tint over the button (its
+        // pseudo-elements, its children, a filter or opacity on hover/focus). All gone: Play is exactly Core crimson in
+        // every state; focus is Core's lift plus the white 3 px bar along its bottom edge.
+        `${play.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}` +
+        `${play.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none" })}}` +
+        `${[...play, ...green].map(sel => `${sel}:is(:hover,.gpfocus,:focus-visible,:focus,:active)`).join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal" })}}` +
+        `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "box-shadow": `inset 0 -3px 0 ${C.white}` })}}` +
         // 3.3.12 (second pass): focus is a lift, never a ring (no white outline or box-shadow; The Collector's own ring too).
         `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp(LIFT)}}` +
         // 3.3.14 (TV: "the text looks bad"): Steam's own typography in the stats (its sizes, weights, letter-spacing,
@@ -1476,6 +1505,37 @@ function rules(mark: string | undefined): Rule[] {
       }
       return out.join("");
     } },
+    // 3.4.5 (approved): every slider Core styles (Quick Access > Core's volume, Settings > Controller's feedback intensity,
+    // any Steam page Core skins): the fill Core crimson up to the value (Steam's own --normalized-slider-value), the rest
+    // of the track gunmetal raised, the knob platinum; native range inputs crimson too.
+    { id: "sliders", needs: [["slider", "SliderTrack"]], css: s => {
+      const out: string[] = [`${ROOT} input[type="range"]{${imp({ "accent-color": C.crimson })}}`];
+      const k = (key: string) => s("slider", key) ? `${ROOT} ${s("slider", key)}` : "";
+      if (k("SliderTrack")) {
+        const value = "calc(var(--normalized-slider-value, 0) * 100%)";
+        out.push(`${k("SliderTrack")}{${imp({ "background-color": C.raised, "background-image": `linear-gradient(90deg, ${C.crimson} 0%, ${C.crimson} ${value}, ${C.raised} ${value}, ${C.raised} 100%)`, "box-shadow": "none", border: "0" })}}`);
+        out.push(`${k("SliderTrack")}::before,${k("SliderTrack")}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}`);
+      }
+      if (k("SliderTrackDark")) out.push(`${k("SliderTrackDark")}{${imp({ "background-color": C.raised })}}`);
+      if (k("SliderHandle")) out.push(`${k("SliderHandle")}{${imp({ "background-color": C.steel, "background-image": "none", "border-color": C.steel, "box-shadow": "none" })}}`);
+      if (k("SliderNotchTick")) out.push(`${k("SliderNotchTick")}{${imp({ "background-color": C.raised })}}`);
+      if (k("TickActive")) out.push(`${k("TickActive")}{${imp({ "background-color": C.crimson })}}`);
+      return out.join("");
+    } },
+    // 3.4.5 (approved): one checkbox everywhere Core styles (Steam Settings' boxes such as 24-hour clock, Core's pages,
+    // plugin pages): square, raised, crimson with a white tick when on, the crimson bar on focus. A toggle (its rail) is
+    // never taken for a checkbox.
+    { id: "checkboxes", needs: [["gamepaddialog", "Field"]], css: () => {
+      const native = `${ROOT} input[type="checkbox"]`, role = `${ROOT} [role="checkbox"]:not(:has([class*="Toggle"])):not([class*="Toggle"])`;
+      // The tick is drawn with borders (no image): two white strokes on the crimson box.
+      return `${native}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", position: "relative", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SQUARE, "box-shadow": "none", "vertical-align": "middle" })}}` +
+        `${native}:checked{${imp({ "background-color": C.crimson })}}` +
+        `${native}:checked::after{${imp({ content: '""', position: "absolute", left: "7px", top: "3px", width: "6px", height: "11px", border: `solid ${C.white}`, "border-width": "0 2.5px 2.5px 0", transform: "rotate(45deg)" })}}` +
+        `${role}{${imp({ "border-radius": SQUARE, "border-color": C.raised, "box-shadow": "none" })}}` +
+        `${role}[aria-checked="true"]{${imp({ "background-color": C.crimson, "border-color": C.crimson, color: C.white })}}` +
+        `${role}[aria-checked="true"] svg{${imp({ color: C.white, fill: C.white })}}` +
+        `${native}:is(.gpfocus,:focus-visible),${role}:is(.gpfocus,:focus-visible){${imp({ outline: "none", "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}`;
+    } },
     { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
       const d = (key: string) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
       const item = d("SectionItem");
@@ -1494,6 +1554,9 @@ function rules(mark: string | undefined): Rule[] {
         `${page} > .${DOWNLOADS_EMPTY_CLASS}{${imp({ position: "absolute", inset: "0", "z-index": "1", display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center",
           gap: "10px", "pointer-events": "none", "text-align": "center", padding: "0 10vw" })}}` +
         `${page} > .${DOWNLOADS_EMPTY_CLASS}::before{${imp({ content: '""', display: "block", width: "48px", height: "48px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
+        // 3.4.5: the empty screen's second line, and Steam's idle top area hidden while it is up (one message, not two).
+        `${page} > .${DOWNLOADS_EMPTY_CLASS} > .${DOWNLOADS_EMPTY_CLASS}-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.hint, "max-width": "560px" })}}` +
+        `${page}:has(> .${DOWNLOADS_EMPTY_CLASS}) [data-core-downloads-idle]{${imp({ visibility: "hidden" })}}` +
         `${page} > .${DOWNLOADS_EMPTY_CLASS} > span{${imp({ "font-family": "var(--core-font-display, inherit)", "font-size": "28px", "font-weight": "600", "letter-spacing": "0.04em", color: C.steel, "line-height": "1.2" })}}` +
         (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
         (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
@@ -1545,6 +1608,10 @@ function rules(mark: string | undefined): Rule[] {
           "background-color": C.crimson, "background-image": "none", "border-radius": SQUARE, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
         `${tile}{${imp({ "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
         `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}` +
+        // 3.4.5 (the stray crimson line at Media's left edge): a Steam hairline is clear (coreUiDom.ts "sliver"), and on
+        // Media a panel Core read (the page's own wide containers) never draws the crimson focus edge: tiles show focus.
+        `${ROOT} [data-core-pal="sliver"]{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+        `${media}[data-core-pal="panel"]:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "box-shadow": "none" })}}` +
         // 3.3.15 (in-game review I4): on Guides, a guide row's embedded player (a video or a frame) stays inside its row:
         // rows Core read clip what they hold, players are at most their row's width.
         `${ROOT} :is([data-core-page="guides"] *)[data-core-pal]{${imp({ overflow: "hidden", contain: "paint" })}}` +
@@ -1674,6 +1741,8 @@ function rules(mark: string | undefined): Rule[] {
       }
       // F: Search's "In library" badge on library results (coreUiDom.ts markSearchBadges); the Store tab keeps it.
       out.push(`${ROOT} [data-core-search-badge]:not([data-core-search-store] *){${imp({ display: "none" })}}`);
+      // 3.4.5: Steam's "non-Steam game" notice on a shortcut's page (coreUiDom.ts hideNonSteamNotice).
+      out.push(`${ROOT} [data-core-nonsteam-note]{${imp({ display: "none" })}}`);
       // F: Media's empty state (coreUiDom.ts syncMediaEmpty), in the middle of the page.
       out.push(`${ROOT} .core-media-empty{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", "max-width": "560px", "text-align": "center", color: C.steel, "z-index": "2", "pointer-events": "none" })}}` +
         `${ROOT} .core-media-empty-title{${imp({ "font-size": "22px", "font-weight": "600", color: C.white, "margin-bottom": "8px" })}}` +

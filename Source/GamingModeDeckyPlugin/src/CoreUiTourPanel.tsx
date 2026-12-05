@@ -14,7 +14,8 @@ import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
-import { runTour, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
+import { getQamLayoutPreferences } from "./qamLayoutRuntime";
+import { runTour, pickCollectorRom, qamRailVerdict, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
 // - UiTourRow: Quick Access > Core > System > Run UI Tour.
@@ -261,18 +262,27 @@ function toastState(text: string): "shown" | "hidden" | "absent" {
 }
 // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music saved as the Jarvis page): a Quick Access tab is on
 // Core's rail unless its rail button is hidden (qamTabVisibility.ts writes display: none on #quickaccess_tab_<id>).
+// 3.4.5: the rail model decides (coreUiTour.ts qamRailVerdict): the tab editor's hidden tabs, the ids Core's rail last
+// rendered (qam.ts, Symbol.for("core.qam.rail")), then the rail button in any window Core reads.
 function qamTabShown(id: number): boolean | undefined {
+  let hidden: string[] = [], railKeys: string[] | undefined;
+  try { hidden = getQamLayoutPreferences().hidden ?? []; } catch { hidden = []; }
+  try {
+    const rail = (window as any)[Symbol.for("core.qam.rail")];
+    if (rail && Array.isArray(rail.keys) && Date.now() - Number(rail.at ?? 0) < 10 * 60_000) railKeys = rail.keys.map(String);
+  } catch { railKeys = undefined; }
+  let node: "shown" | "hidden" | "absent" = "absent", railNodes = 0;
   for (const doc of lookupDocs()) {
-    let node: any;
-    try { node = doc.getElementById(`quickaccess_tab_${id}`); } catch { node = null; }
-    if (!node) continue;
+    try { railNodes += doc.querySelectorAll('[id^="quickaccess_tab_"]').length; } catch { /* Next. */ }
+    let found: any;
+    try { found = doc.getElementById(`quickaccess_tab_${id}`); } catch { found = null; }
+    if (!found || node !== "absent") continue;
     try {
-      const style = node.ownerDocument?.defaultView?.getComputedStyle?.(node);
-      if (node.style?.getPropertyValue?.("display") === "none" || style?.display === "none" || style?.visibility === "hidden") return false;
-    } catch { /* Shown. */ }
-    return true;
+      const style = found.ownerDocument?.defaultView?.getComputedStyle?.(found);
+      node = found.style?.getPropertyValue?.("display") === "none" || style?.display === "none" || style?.visibility === "hidden" ? "hidden" : "shown";
+    } catch { node = "shown"; }
   }
-  return undefined;
+  return qamRailVerdict(id, { hidden, railKeys, node, railNodes });
 }
 // The page Quick Access shows is the tab asked for: Core's is the Quick panel, Jarvis's his tab; any other tab must show
 // neither (the wrong page those tabs landed on was always Core's or Jarvis's).
@@ -323,6 +333,21 @@ function overviews(): any[] {
   try { const all = (window as any).appStore?.allApps; return Array.isArray(all) ? all : []; } catch { return []; }
 }
 const SHORTCUT_TYPE = 1073741824;
+// 3.4.5: a ROM from The Collector (by its launcher or its collections), never just any non-Steam shortcut.
+function collectorRom(): number | undefined {
+  const collections: Array<{ name: string; ids: number[] }> = [];
+  try {
+    for (const collection of ((window as any).collectionStore?.userCollections ?? []).slice(0, 400)) {
+      const apps: any = collection?.allApps ?? collection?.apps, ids: number[] = [];
+      const add = (value: any, key?: any) => { const id = Number(value?.appid ?? key ?? value); if (Number.isFinite(id) && id > 0) ids.push(id); };
+      if (apps instanceof Map) apps.forEach((value: any, key: any) => add(value, key));
+      else if (Array.isArray(apps) || apps instanceof Set) apps.forEach((value: any) => add(value));
+      collections.push({ name: String(collection?.displayName ?? collection?.strName ?? collection?.m_strName ?? ""), ids });
+    }
+  } catch { /* By launcher only. */ }
+  const details = (window as any).appDetailsStore;
+  return pickCollectorRom(overviews(), collections, appid => { try { return details?.GetAppDetails?.(appid)?.strShortcutExe; } catch { return undefined; } });
+}
 function lastPlayed(type: number): number | undefined {
   let best: { appid: number; played: number } | undefined;
   for (const app of overviews().slice(0, 20000)) {
@@ -486,7 +511,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
       openDeckyPlugin: name => deckyState()?.setActivePlugin?.(name),
       closeDeckyPlugin: () => deckyState()?.closeActivePlugin?.(),
       steamGame: () => lastPlayed(1),
-      romGame: () => lastPlayed(SHORTCUT_TYPE),
+      romGame: () => collectorRom(),
       // 3.4.0: long enough to be captured (TOAST_SHOWN_MS), Core's own toast.
       toast: body => toaster?.toast?.({ title: "Core", body, duration: TOAST_SHOWN_MS }),
     };

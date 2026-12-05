@@ -118,6 +118,8 @@ export function installStandaloneQam(hook: Hook, options: PlayhubQamOptions, isV
       layout.afterRender(tabs, visible);
       deckyHost.afterRender(tabs, visible);
       visibility.update(layout.getManagedVisibility());
+      // 3.4.5: the tab ids the rail shows now (the UI Tour skips the others as "not on the rail").
+      try { (window as any)[Symbol.for("core.qam.rail")] = { keys: tabs.map((tab) => String(tab.key)), at: Date.now() }; } catch { /* Tour only. */ }
     } catch { detach(); }
     return result;
   };

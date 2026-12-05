@@ -67,23 +67,30 @@ export function syncDownloadsLine(doc: any, parts: Parts, words: Words): boolean
 // in Core's display face ("Nothing downloading", the same words as the idle line, so every language Core has). It goes
 // as soon as Steam shows anything of its own: an item, or the idle line's top area. Answers whether it is shown.
 export const DOWNLOADS_EMPTY_CLASS = "core-downloads-empty";
-export function syncDownloadsEmpty(doc: any, parts: Parts & { page?: string }, words: Words): boolean {
+// 3.4.5 (3.4.4 tour): also over Steam's idle top area: with nothing downloading and nothing queued the page is Core's
+// empty screen (the idle words, then a line about what shows up here), and the idle line under the top bar goes (the
+// stylesheet hides it while the empty screen is up), so the words are never said twice.
+export function syncDownloadsEmpty(doc: any, parts: Parts & { page?: string }, words: Words & { body?: string }): boolean {
   if (!parts.page) return false;
   const page = doc.querySelector(parts.page);
   if (!page) return false;
   let empty = page.querySelector(`:scope > .${DOWNLOADS_EMPTY_CLASS}`);
   const busy = !!(parts.item && page.querySelector(parts.item));
-  const line = !!page.querySelector(`.${DOWNLOADS_LINE_CLASS}`);
-  if (busy || line) { try { empty?.remove(); } catch { /* Gone with the page. */ } return false; }
+  if (busy) { try { empty?.remove(); } catch { /* Gone with the page. */ } return false; }
   if (!empty) {
     empty = doc.createElement("div");
     empty.className = DOWNLOADS_EMPTY_CLASS;
-    empty.setAttribute("aria-hidden", "true");
+    empty.setAttribute("role", "status");
     const text = doc.createElement("span");
     empty.appendChild(text);
     page.appendChild(empty);
   }
   const text = empty.querySelector("span") ?? empty;
   if (text.textContent !== words.idle) text.textContent = words.idle;
+  if (words.body) {
+    let body = empty.querySelector(`.${DOWNLOADS_EMPTY_CLASS}-body`);
+    if (!body) { body = doc.createElement("div"); body.className = `${DOWNLOADS_EMPTY_CLASS}-body`; empty.appendChild(body); }
+    if (body.textContent !== words.body) body.textContent = words.body;
+  }
   return true;
 }

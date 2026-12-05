@@ -62,12 +62,15 @@ import {
   type DashboardSection, type SettingsCategory,
 } from "./dashboardSections";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
+import { CoreEmblem } from "./coreMarks";
 import { ForkUpdatesSection } from "./ForkUpdatesSection";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { UiTourRow } from "./CoreUiTourPanel";
 import { call as backendCall } from "./controlBackend";
 import { getOnboardingExtraCopy } from "./onboardingLocale";
 import { replayPlayhubOnboarding } from "./onboardingIntegration";
+import { core345Copy, type Core345Copy } from "./core345Locale";
+import { pushSamples, railOverflowsRight, readPcInfo, sparkPoints, splitProcesses, temperature, usageDetails, type PcInfo } from "./dashboardTasks";
 
 const { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } = React;
 const { Focusable, GamepadButton, Navigation, TextField, ToggleField } = DFL as any;
@@ -417,7 +420,7 @@ const COPY: Record<string, Copy> = {
     muted: "Muted", connected: "Connected", disconnected: "Not connected", paired: "Paired", available: "Available",
     scan: "Scan again", scanning: "Looking for devices...", pair: "Pair", forget: "Forget", bluetoothOff: "Bluetooth is off",
     bluetoothOffBody: "Turn it on to find controllers, headsets and nearby devices.", cpu: "CPU", gpu: "GPU", memory: "Memory",
-    processes: "Running processes", restartDecky: "Restart Decky", desktopMode: "Desktop Mode", forceClose: "Force close",
+    processes: "Running processes", restartDecky: "Restart plugins", desktopMode: "Desktop Mode", forceClose: "Force close",
     confirmClose: "Close this window?", confirmRemove: "Remove this shortcut?", confirmAction: "Continue with this action?",
     agentUnavailable: "Quick Settings is installed, but its agent is not responding.", keyboardHint: "Ctrl + Alt + P",
     minimized: "Minimized", devices: "devices", continue: "Continue",
@@ -430,7 +433,7 @@ const COPY: Record<string, Copy> = {
     muted: "Silenzioso", connected: "Connesso", disconnected: "Non connesso", paired: "Associato", available: "Disponibile",
     scan: "Cerca di nuovo", scanning: "Ricerca dei dispositivi...", pair: "Associa", forget: "Dimentica", bluetoothOff: "Bluetooth disattivato",
     bluetoothOffBody: "Attivalo per trovare controller, cuffie e dispositivi nelle vicinanze.", cpu: "CPU", gpu: "GPU", memory: "Memoria",
-    processes: "Processi attivi", restartDecky: "Riavvia Decky", desktopMode: "Modalita Desktop", forceClose: "Termina",
+    processes: "Processi attivi", restartDecky: "Riavvia i plugin", desktopMode: "Modalita Desktop", forceClose: "Termina",
     confirmClose: "Chiudere questa finestra?", confirmRemove: "Rimuovere questa scorciatoia?", confirmAction: "Continuare con questa azione?",
     agentUnavailable: "Quick Settings e installato, ma il suo agent non risponde.", keyboardHint: "Ctrl + Alt + P",
     minimized: "Ridotta a icona", devices: "dispositivi", continue: "Continua",
@@ -443,7 +446,7 @@ const COPY: Record<string, Copy> = {
     muted: "Silenciado", connected: "Conectado", disconnected: "Sin conexion", paired: "Emparejado", available: "Disponible", scan: "Buscar de nuevo",
     scanning: "Buscando dispositivos...", pair: "Emparejar", forget: "Olvidar", bluetoothOff: "Bluetooth desactivado",
     bluetoothOffBody: "Activalo para encontrar mandos, auriculares y dispositivos cercanos.", cpu: "CPU", gpu: "GPU", memory: "Memoria",
-    processes: "Procesos activos", restartDecky: "Reiniciar Decky", desktopMode: "Modo Escritorio", forceClose: "Forzar cierre",
+    processes: "Procesos activos", restartDecky: "Reiniciar plugins", desktopMode: "Modo Escritorio", forceClose: "Forzar cierre",
     confirmClose: "Cerrar esta ventana?", confirmRemove: "Eliminar este acceso directo?", confirmAction: "Continuar con esta accion?",
     agentUnavailable: "Quick Settings esta instalado, pero su agente no responde.", keyboardHint: "Ctrl + Alt + P",
     minimized: "Minimizada", devices: "dispositivos", continue: "Continuar",
@@ -455,7 +458,7 @@ const COPY: Record<string, Copy> = {
     noApps: "Aucune app trouvee", volume: "Volume", brightness: "Luminosite", wifi: "Wi-Fi", muted: "Silencieux", connected: "Connecte",
     disconnected: "Non connecte", paired: "Associe", available: "Disponible", scan: "Rechercher", scanning: "Recherche des appareils...",
     pair: "Associer", forget: "Oublier", bluetoothOff: "Bluetooth desactive", bluetoothOffBody: "Activez-le pour trouver les appareils proches.",
-    cpu: "CPU", gpu: "GPU", memory: "Memoire", processes: "Processus actifs", restartDecky: "Redemarrer Decky", desktopMode: "Mode Bureau",
+    cpu: "CPU", gpu: "GPU", memory: "Memoire", processes: "Processus actifs", restartDecky: "Redemarrer les plugins", desktopMode: "Mode Bureau",
     forceClose: "Forcer l'arret", confirmClose: "Fermer cette fenetre ?", confirmRemove: "Retirer ce raccourci ?",
     confirmAction: "Continuer cette action ?", agentUnavailable: "Quick Settings est installe, mais son agent ne repond pas.", keyboardHint: "Ctrl + Alt + P",
     minimized: "Reduite", devices: "appareils", continue: "Continuer",
@@ -467,7 +470,7 @@ const COPY: Record<string, Copy> = {
     noApps: "Keine Apps gefunden", volume: "Lautstarke", brightness: "Helligkeit", wifi: "WLAN", muted: "Stumm", connected: "Verbunden",
     disconnected: "Nicht verbunden", paired: "Gekoppelt", available: "Verfugbar", scan: "Erneut suchen", scanning: "Gerate werden gesucht...",
     pair: "Koppeln", forget: "Entfernen", bluetoothOff: "Bluetooth ist aus", bluetoothOffBody: "Einschalten, um Gerate in der Nahe zu finden.",
-    cpu: "CPU", gpu: "GPU", memory: "Arbeitsspeicher", processes: "Aktive Prozesse", restartDecky: "Decky neu starten", desktopMode: "Desktop-Modus",
+    cpu: "CPU", gpu: "GPU", memory: "Arbeitsspeicher", processes: "Aktive Prozesse", restartDecky: "Plugins neu starten", desktopMode: "Desktop-Modus",
     forceClose: "Beenden erzwingen", confirmClose: "Dieses Fenster schliessen?", confirmRemove: "Diese Verknupfung entfernen?",
     confirmAction: "Mit dieser Aktion fortfahren?", agentUnavailable: "Quick Settings ist installiert, aber der Agent antwortet nicht.", keyboardHint: "Ctrl + Alt + P",
     minimized: "Minimiert", devices: "Gerate", continue: "Fortfahren",
@@ -479,7 +482,7 @@ const COPY: Record<string, Copy> = {
     noApps: "Nenhuma app encontrada", volume: "Volume", brightness: "Brilho", wifi: "Wi-Fi", muted: "Sem som", connected: "Ligado",
     disconnected: "Desligado", paired: "Emparelhado", available: "Disponivel", scan: "Procurar novamente", scanning: "A procurar dispositivos...",
     pair: "Emparelhar", forget: "Esquecer", bluetoothOff: "Bluetooth desligado", bluetoothOffBody: "Ligue-o para encontrar dispositivos proximos.",
-    cpu: "CPU", gpu: "GPU", memory: "Memoria", processes: "Processos ativos", restartDecky: "Reiniciar Decky", desktopMode: "Modo Desktop",
+    cpu: "CPU", gpu: "GPU", memory: "Memoria", processes: "Processos ativos", restartDecky: "Reiniciar plugins", desktopMode: "Modo Desktop",
     forceClose: "Forcar encerramento", confirmClose: "Fechar esta janela?", confirmRemove: "Remover este atalho?", confirmAction: "Continuar com esta acao?",
     agentUnavailable: "Quick Settings esta instalado, mas o agente nao responde.", keyboardHint: "Ctrl + Alt + P",
     minimized: "Minimizada", devices: "dispositivos", continue: "Continuar",
@@ -491,7 +494,7 @@ const COPY: Record<string, Copy> = {
     noApps: "Програм не знайдено", volume: "Гучність", brightness: "Яскравість", wifi: "Wi-Fi", muted: "Без звуку", connected: "Підключено",
     disconnected: "Не підключено", paired: "Сполучені", available: "Доступні", scan: "Шукати знову", scanning: "Пошук пристроїв...",
     pair: "Сполучити", forget: "Забути", bluetoothOff: "Bluetooth вимкнено", bluetoothOffBody: "Увімкніть його, щоб знайти контролери, навушники та інші пристрої.",
-    cpu: "ЦП", gpu: "ГП", memory: "Пам'ять", processes: "Активні процеси", restartDecky: "Перезапустити Decky", desktopMode: "Режим робочого столу",
+    cpu: "ЦП", gpu: "ГП", memory: "Пам'ять", processes: "Активні процеси", restartDecky: "Перезапустити плагіни", desktopMode: "Режим робочого столу",
     forceClose: "Примусово закрити", confirmClose: "Закрити це вікно?", confirmRemove: "Видалити цей ярлик?", confirmAction: "Продовжити цю дію?",
     agentUnavailable: "Quick Settings встановлено, але агент не відповідає.", keyboardHint: "Ctrl + Alt + P", minimized: "Згорнуто", devices: "пристроїв", continue: "Продовжити",
   },
@@ -501,7 +504,7 @@ const COPY: Record<string, Copy> = {
     addApp: "添加应用", appLibrary: "选择应用", loadingApps: "正在加载应用...", noApps: "未找到应用", volume: "音量", brightness: "亮度", wifi: "Wi-Fi",
     muted: "静音", connected: "已连接", disconnected: "未连接", paired: "已配对", available: "可用设备", scan: "再次扫描", scanning: "正在查找设备...",
     pair: "配对", forget: "忽略", bluetoothOff: "蓝牙已关闭", bluetoothOffBody: "开启蓝牙以查找控制器、耳机和附近设备。", cpu: "CPU", gpu: "GPU", memory: "内存",
-    processes: "运行中的进程", restartDecky: "重启 Decky", desktopMode: "桌面模式", forceClose: "强制关闭", confirmClose: "关闭此窗口？",
+    processes: "运行中的进程", restartDecky: "重新启动插件", desktopMode: "桌面模式", forceClose: "强制关闭", confirmClose: "关闭此窗口？",
     confirmRemove: "移除此快捷方式？", confirmAction: "继续执行此操作？", agentUnavailable: "Quick Settings 已安装，但代理没有响应。", keyboardHint: "Ctrl + Alt + P",
     minimized: "已最小化", devices: "台设备", continue: "继续",
   },
@@ -511,7 +514,7 @@ const COPY: Record<string, Copy> = {
     addApp: "アプリを追加", appLibrary: "アプリを選択", loadingApps: "アプリを読み込み中...", noApps: "アプリが見つかりません", volume: "音量", brightness: "明るさ", wifi: "Wi-Fi",
     muted: "ミュート", connected: "接続済み", disconnected: "未接続", paired: "ペアリング済み", available: "利用可能", scan: "再スキャン", scanning: "デバイスを検索中...",
     pair: "ペアリング", forget: "登録解除", bluetoothOff: "Bluetooth はオフです", bluetoothOffBody: "オンにすると、コントローラーやヘッドセットなどを検索できます。",
-    cpu: "CPU", gpu: "GPU", memory: "メモリ", processes: "実行中のプロセス", restartDecky: "Decky を再起動", desktopMode: "デスクトップモード", forceClose: "強制終了",
+    cpu: "CPU", gpu: "GPU", memory: "メモリ", processes: "実行中のプロセス", restartDecky: "プラグインを再起動", desktopMode: "デスクトップモード", forceClose: "強制終了",
     confirmClose: "このウィンドウを閉じますか？", confirmRemove: "このショートカットを削除しますか？", confirmAction: "この操作を続けますか？",
     agentUnavailable: "Quick Settings はインストール済みですが、エージェントが応答していません。", keyboardHint: "Ctrl + Alt + P", minimized: "最小化", devices: "台", continue: "続ける",
   },
@@ -521,7 +524,7 @@ const COPY: Record<string, Copy> = {
     addApp: "앱 추가", appLibrary: "앱 선택", loadingApps: "앱 불러오는 중...", noApps: "앱을 찾을 수 없습니다", volume: "음량", brightness: "밝기", wifi: "Wi-Fi",
     muted: "음소거", connected: "연결됨", disconnected: "연결 안 됨", paired: "페어링됨", available: "사용 가능", scan: "다시 검색", scanning: "기기 검색 중...",
     pair: "페어링", forget: "등록 해제", bluetoothOff: "Bluetooth가 꺼져 있습니다", bluetoothOffBody: "컨트롤러, 헤드셋 및 주변 기기를 찾으려면 켜세요.",
-    cpu: "CPU", gpu: "GPU", memory: "메모리", processes: "실행 중인 프로세스", restartDecky: "Decky 다시 시작", desktopMode: "데스크톱 모드", forceClose: "강제 종료",
+    cpu: "CPU", gpu: "GPU", memory: "메모리", processes: "실행 중인 프로세스", restartDecky: "플러그인 다시 시작", desktopMode: "데스크톱 모드", forceClose: "강제 종료",
     confirmClose: "이 창을 닫을까요?", confirmRemove: "이 바로가기를 제거할까요?", confirmAction: "이 작업을 계속할까요?",
     agentUnavailable: "Quick Settings가 설치되어 있지만 에이전트가 응답하지 않습니다.", keyboardHint: "Ctrl + Alt + P", minimized: "최소화됨", devices: "개 기기", continue: "계속",
   },
@@ -531,7 +534,7 @@ const COPY: Record<string, Copy> = {
     addApp: "ऐप जोड़ें", appLibrary: "ऐप चुनें", loadingApps: "ऐप लोड हो रहे हैं...", noApps: "कोई ऐप नहीं मिला", volume: "वॉल्यूम", brightness: "ब्राइटनेस", wifi: "Wi-Fi",
     muted: "म्यूट", connected: "कनेक्टेड", disconnected: "कनेक्टेड नहीं", paired: "पेयर किए गए", available: "उपलब्ध", scan: "फिर खोजें", scanning: "डिवाइस खोजे जा रहे हैं...",
     pair: "पेयर करें", forget: "हटाएं", bluetoothOff: "Bluetooth बंद है", bluetoothOffBody: "कंट्रोलर, हेडसेट और आस-पास के डिवाइस खोजने के लिए इसे चालू करें।",
-    cpu: "CPU", gpu: "GPU", memory: "मेमोरी", processes: "चल रही प्रक्रियाएं", restartDecky: "Decky रीस्टार्ट करें", desktopMode: "डेस्कटॉप मोड", forceClose: "जबरन बंद करें",
+    cpu: "CPU", gpu: "GPU", memory: "मेमोरी", processes: "चल रही प्रक्रियाएं", restartDecky: "प्लगइन फिर से शुरू करें", desktopMode: "डेस्कटॉप मोड", forceClose: "जबरन बंद करें",
     confirmClose: "यह विंडो बंद करें?", confirmRemove: "यह शॉर्टकट हटाएं?", confirmAction: "यह कार्रवाई जारी रखें?",
     agentUnavailable: "Quick Settings इंस्टॉल है, लेकिन उसका एजेंट जवाब नहीं दे रहा।", keyboardHint: "Ctrl + Alt + P", minimized: "मिनिमाइज्ड", devices: "डिवाइस", continue: "जारी रखें",
   },
@@ -541,7 +544,7 @@ const COPY: Record<string, Copy> = {
     addApp: "Добавить приложение", appLibrary: "Выбрать приложение", loadingApps: "Загрузка приложений...", noApps: "Приложения не найдены", volume: "Громкость", brightness: "Яркость", wifi: "Wi-Fi",
     muted: "Без звука", connected: "Подключено", disconnected: "Не подключено", paired: "Сопряженные", available: "Доступные", scan: "Искать снова", scanning: "Поиск устройств...",
     pair: "Подключить", forget: "Забыть", bluetoothOff: "Bluetooth выключен", bluetoothOffBody: "Включите его, чтобы найти контроллеры, гарнитуры и другие устройства.",
-    cpu: "ЦП", gpu: "ГП", memory: "Память", processes: "Запущенные процессы", restartDecky: "Перезапустить Decky", desktopMode: "Режим рабочего стола", forceClose: "Завершить принудительно",
+    cpu: "ЦП", gpu: "ГП", memory: "Память", processes: "Запущенные процессы", restartDecky: "Перезапустить плагины", desktopMode: "Режим рабочего стола", forceClose: "Завершить принудительно",
     confirmClose: "Закрыть это окно?", confirmRemove: "Удалить этот ярлык?", confirmAction: "Продолжить это действие?",
     agentUnavailable: "Quick Settings установлен, но агент не отвечает.", keyboardHint: "Ctrl + Alt + P", minimized: "Свернуто", devices: "устройств", continue: "Продолжить",
   },
@@ -591,6 +594,8 @@ const STYLE = `
   .ph-header { height: 108px; padding: 30px 54px 18px; display: grid; grid-template-columns: 200px minmax(680px, 900px) minmax(170px, 1fr); align-items: center; gap: 16px; }
   .ph-brand { width: 190px; height: 54px; display: flex; align-items: center; }
   .ph-brand img { display: block; max-width: 184px; max-height: 44px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); }
+  .ph-brand { gap: 12px; }
+  .ph-brand-word { font-family: var(--core-font-display, "Core Display", inherit); font-size: 28px; font-weight: 600; letter-spacing: .04em; color: ${CORE.steel}; line-height: 1; }
   .ph-brand-fallback { font-size: 37px; line-height: 1; font-weight: 780; text-transform: lowercase; }
   .ph-tabs { justify-self: center; width: 100%; height: 58px; padding: 6px; display: flex; align-items: stretch; gap: 11px; border-radius: 29px; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; }
   .ph-tab { min-width: 0; flex: 1 1 0; border-radius: 23px; color: ${CORE.steel}; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 17px; font-weight: 570; white-space: nowrap; transition: color 150ms ease, background 170ms ease, transform 170ms ease, box-shadow 170ms ease; }
@@ -762,6 +767,23 @@ const STYLE = `
   .ph-taskman { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
   .ph-taskman > .ph-switcher-page { flex: 1 1 56%; height: auto; min-height: 0; }
   .ph-taskman > .ph-system-page { flex: 1 1 44%; height: auto; min-height: 0; }
+  /* 3.4.5 (TV: the third card cut at the right edge): in Task manager the cards are sized by the rail, not the screen,
+     so three fit beside the section column; more scroll, and the focused one is always brought whole into view. */
+  .ph-taskman .ph-window-rail { padding-inline: 22px 54px; scroll-padding-inline: 22px 54px; gap: 18px; }
+  .ph-taskman .ph-window-card { flex-basis: clamp(200px, 22%, 340px); }
+  .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(380px, 40%, 680px); }
+  .ph-window-rail[data-ph-overflow-right] { -webkit-mask-image: linear-gradient(90deg, ${CORE.black} 0, ${CORE.black} calc(100% - 72px), transparent 100%); mask-image: linear-gradient(90deg, ${CORE.black} 0, ${CORE.black} calc(100% - 72px), transparent 100%); }
+  .ph-process-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ph-process-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ph-process-name .ph-app-icon, .ph-process-name svg { flex: none; width: 26px; height: 26px; object-fit: contain; }
+  .ph-process-background { color: ${CORE.hint}; }
+  .ph-background-toggle { margin-left: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; color: ${CORE.steel}; background: ${CORE.gunmetalRaised}; font-size: 14px; font-weight: 600; }
+  .ph-background-toggle.ph-focus, .ph-background-toggle:focus { color: ${CORE.white}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
+  .ph-process-count { color: ${CORE.hint}; font-weight: 500; }
+  .ph-process-empty { padding: 10px 13px; }
+  .ph-apps-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 8px 22px; max-width: 640px; }
+  .ph-apps-empty svg { width: 40px; height: 40px; color: ${CORE.steel}; opacity: .7; margin-bottom: 6px; }
+  .ph-apps-empty .ph-empty-title { font-size: 26px; margin: 0; color: ${CORE.white}; }
   .ph-pane { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 6px 28px; scrollbar-width: none; animation: phPageIn 260ms cubic-bezier(.2,.8,.2,1); }
   .ph-pane::-webkit-scrollbar { display: none; }
   .ph-pane-narrow { max-width: 980px; }
@@ -1004,8 +1026,10 @@ function Header({ tab, locale, logo }: { tab: TabId; locale: string; logo: strin
   const use24HourClock = steamUses24HourClock(localeTag);
   return (
     <header className="ph-header">
-      <div className="ph-brand">
-        {logo ? <img src={logo} alt="Core" /> : <div className="ph-brand-fallback">core</div>}
+      {/* 3.4.5 (brand rule: the top bar uses the emblem alone): Core's reactor emblem beside the CORE wordmark, drawn from
+          the brand master (coreMarks.tsx), never the old ring image. */}
+      <div className="ph-brand" data-ph-brand="emblem" aria-label="Core">
+        <CoreEmblem size={40} /><span className="ph-brand-word">CORE</span>
       </div>
       <div className="ph-section-name" role="heading" aria-level={1}>{hubCopy(locale)[tab]}</div>
       <div className="ph-clock">
@@ -1047,6 +1071,8 @@ function WindowCard({ entry, artwork, index, copy, onSelect, onAskClose }: {
   entry: WindowEntry; artwork: string; index: number; copy: Copy;
   onSelect: () => void; onAskClose: () => void;
 }) {
+  // 3.4.5 (TV: the hints read "CLOSE OPEN CLOSE", B's Close beside X's): A switches to the app, X closes the app.
+  const words = core345Copy(detectSteamLocale());
   const icon = iconSource(entry.iconBase64);
   const isSteam = /^(steam|steamwebhelper)$/i.test(entry.processName);
   return (
@@ -1059,8 +1085,8 @@ function WindowCard({ entry, artwork, index, copy, onSelect, onAskClose }: {
       onPress={onSelect}
       onButtonDown={(event: any) => moveGridFocus(event, gridDirectionFromGamepad(event?.detail?.button))}
       onSecondaryButton={(event: any) => { stopEvent(event, true); onAskClose(); }}
-      onOKActionDescription={copy.open}
-      onSecondaryActionDescription={copy.close}
+      onOKActionDescription={words.switchTo}
+      onSecondaryActionDescription={words.closeApp}
       onFocus={(event: any) => {
         const item = event?.currentTarget as HTMLElement | null;
         const container = item?.closest?.(".ph-window-rail") as HTMLElement | null;
@@ -1098,6 +1124,10 @@ async function loadFallback(entry: WindowEntry): Promise<string> {
 let cachedSwitcherWindows: WindowEntry[] = [];
 let cachedSwitcherArtwork: Record<string, string> = {};
 let switcherWindowsRequest: Promise<WindowEntry[]> | null = null;
+// 3.4.5: Task manager's process list names its apps from the same window list the switcher keeps fresh.
+const switcherListeners = new Set<() => void>();
+const subscribeSwitcherWindows = (listener: () => void) => { switcherListeners.add(listener); return () => { switcherListeners.delete(listener); }; };
+const readSwitcherWindows = () => cachedSwitcherWindows;
 
 function sortSwitcherWindows(windows: WindowEntry[]): WindowEntry[] {
   return windows.slice().sort((left, right) =>
@@ -1112,6 +1142,7 @@ export function preloadDashboardWindows(force = false): Promise<WindowEntry[]> {
     .then((windows) => {
       const latest = sortSwitcherWindows(windows);
       cachedSwitcherWindows = latest;
+      for (const listener of [...switcherListeners]) { try { listener(); } catch { /* Others still hear it. */ } }
       return latest;
     })
     .finally(() => {
@@ -1206,6 +1237,19 @@ function TaskSwitcher({ copy, onReady, onSelectWindow }: {
       return next;
     });
   }, [windows.map((entry) => entry.handle).join("|")]);
+
+  // 3.4.5 (approved): while cards run past the rail's right edge, the rail fades out there (railOverflowsRight).
+  useEffect(() => {
+    const element = (rail.current?.getElement?.() ?? rail.current) as HTMLElement | null;
+    const view = element?.ownerDocument?.defaultView;
+    if (!element || !view || typeof element.addEventListener !== "function") return;
+    const sync = () => element.toggleAttribute("data-ph-overflow-right", railOverflowsRight(element.scrollLeft, element.clientWidth, element.scrollWidth));
+    sync();
+    element.addEventListener("scroll", sync, { passive: true });
+    view.addEventListener("resize", sync);
+    const timer = view.setInterval(sync, 400);
+    return () => { element.removeEventListener("scroll", sync); view.removeEventListener("resize", sync); view.clearInterval(timer); };
+  }, [orderedWindows.length]);
 
   const closeEntry = useCallback(async (entry: WindowEntry, index: number) => {
     if (closingHandles.current.has(entry.handle)) return;
@@ -1516,8 +1560,13 @@ function AppsTab({ copy, extra, onOptions, onLaunch, library, setLibrary }: {
     );
   }
 
+  // 3.4.5: with no app added yet, a Core empty screen under Add app (which stays the first tile).
+  const words = core345Copy(detectSteamLocale());
   return (
     <div className="ph-page ph-page-scroll">
+      {shortcuts.length === 0 ? <div className="ph-apps-empty" role="status" data-ph-apps-empty="true">
+        <FiGrid /><div className="ph-empty-title">{words.appsEmptyTitle}</div><div className="ph-muted">{words.appsEmptyBody}</div>
+      </div> : null}
       <FocusGrid className="ph-grid">
         <AppTile title={copy.addApp} fallback={FiPlus} copy={copy} extra={extra} onPress={() => void openLibrary()} />
         {shortcuts.map((shortcut, index) => (
@@ -1549,55 +1598,12 @@ function formatRate(value: number): string {
   return `${Math.round(value)} B/s`;
 }
 
-function HistoryMetric({ title, value, detail, series, fixedPeak, index, active }: {
-  title: string; value: string; detail: string; series: number[]; fixedPeak?: number; index: number; active: boolean;
+// 3.4.5: the sparkline is the tile's kept history (the last HISTORY_SAMPLES readings, dashboardTasks.ts); the second
+// line is said only when it adds something (never the title again).
+function HistoryMetric({ title, value, detail, series, fixedPeak, index }: {
+  title: string; value: string; detail: string; series: number[]; fixedPeak?: number; index: number; active?: boolean;
 }) {
-  const lineRef = useRef<SVGPolylineElement | null>(null);
-  const samplesRef = useRef<Array<{ value: number; at: number }>>([]);
-  const targetRef = useRef(0);
-  const displayedRef = useRef(0);
-  const hasSampleRef = useRef(false);
-  useEffect(() => {
-    if (!series.length) return;
-    const next = Number(series[series.length - 1]) || 0;
-    if (!hasSampleRef.current) {
-      hasSampleRef.current = true;
-      targetRef.current = next;
-      displayedRef.current = next;
-      return;
-    }
-    const clock = lineRef.current?.ownerDocument.defaultView?.performance ?? performance;
-    samplesRef.current.push({ value: displayedRef.current, at: clock.now() });
-    targetRef.current = next;
-    if (samplesRef.current.length > 32) samplesRef.current.splice(0, samplesRef.current.length - 32);
-  }, [series]);
-  useEffect(() => {
-    const view = lineRef.current?.ownerDocument.defaultView;
-    if (!active || !view || view.closed) return;
-    const windowMs = 65000;
-    let frame = 0;
-    let previousFrame = view.performance.now();
-    const paint = (now: number) => {
-      const elapsed = Math.min(50, now - previousFrame);
-      previousFrame = now;
-      const smoothing = 1 - Math.exp(-elapsed / 420);
-      displayedRef.current += (targetRef.current - displayedRef.current) * smoothing;
-      samplesRef.current = samplesRef.current.filter((sample) => now - sample.at <= windowMs);
-      const samples = samplesRef.current;
-      const peak = Math.max(1, fixedPeak ?? Math.max(displayedRef.current, ...samples.map((sample) => sample.value), 1));
-      const historyPoints = samples.map((sample) => {
-        const x = 182 - Math.min(1, (now - sample.at) / windowMs) * 182;
-        const y = 38 - Math.min(1, sample.value / peak) * 34;
-        return `${x.toFixed(2)},${y.toFixed(2)}`;
-      });
-      const liveY = 38 - Math.min(1, displayedRef.current / peak) * 34;
-      const points = historyPoints.length ? [...historyPoints, `182.00,${liveY.toFixed(2)}`].join(" ") : "";
-      lineRef.current?.setAttribute("points", points);
-      frame = view.requestAnimationFrame(paint);
-    };
-    frame = view.requestAnimationFrame(paint);
-    return () => view.cancelAnimationFrame(frame);
-  }, [active, fixedPeak]);
+  const points = sparkPoints(series, fixedPeak);
   return (
     <FocusItem
       className="ph-history-card"
@@ -1623,20 +1629,40 @@ function HistoryMetric({ title, value, detail, series, fixedPeak, index, active 
     >
       <div className="ph-history-label">{title}</div>
       <div className="ph-history-value">{value}</div>
-      <svg className="ph-history-chart" viewBox="0 0 184 40" preserveAspectRatio="none" aria-hidden="true"><polyline ref={lineRef} points="" /></svg>
-      <div className="ph-history-detail">{detail}</div>
+      <svg className="ph-history-chart" viewBox="0 0 184 40" preserveAspectRatio="none" aria-hidden="true"><polyline points={points} /></svg>
+      {detail ? <div className="ph-history-detail">{detail}</div> : null}
     </FocusItem>
   );
 }
 
+// 3.4.5: Usage's history lives for the session (leaving Usage and coming back keeps the sparklines), and what Steam
+// says about the PC (its CPU and GPU names) is asked once.
+let usageHistory: Record<string, number[]> = {};
+let pcInfo: PcInfo | undefined;
+let pcInfoRequest: Promise<PcInfo> | undefined;
+function readPc(): Promise<PcInfo> {
+  if (pcInfo) return Promise.resolve(pcInfo);
+  pcInfoRequest ??= Promise.resolve().then(() => (window as any).SteamClient?.System?.GetSystemInfo?.()).then(answer => (pcInfo = readPcInfo(answer))).catch(() => (pcInfo = {}));
+  return pcInfoRequest;
+}
+
 // 3.4.3: `part` "usage" is the Usage section (the history cards), "processes" the lower half of Task manager (the process
 // list and Restart Decky); "all" is the whole page as it was.
-function SystemTab({ copy, extra, onConfirm, part = "all" }: { copy: Copy; extra: ExtraCopy; onConfirm: (title: string, name: string, action: () => void) => void; part?: "all" | "usage" | "processes" }) {
+function SystemTab({ copy, extra, onConfirm, part = "all", onSwitch }: { copy: Copy; extra: ExtraCopy; onConfirm: (title: string, name: string, action: () => void) => void; part?: "all" | "usage" | "processes"; onSwitch?: (entry: WindowEntry) => void }) {
+  const words = core345Copy(detectSteamLocale());
   const focusAbove = () => part === "processes" ? focusDashboard(".ph-window-card") || focusDashboard(".ph-nav .ph-tab.ph-active") : focusSystemMetric(0);
   const [usage, setUsage] = useState<UsageReport | null>(null);
   const [processes, setProcesses] = useState<ProcessEntry[]>([]);
   const [selectedProcess, setSelectedProcess] = useState<ProcessEntry | null>(null);
-  const [history, setHistory] = useState<Record<string, number[]>>({});
+  const [history, setHistory] = useState<Record<string, number[]>>(() => usageHistory);
+  const [pc, setPc] = useState<PcInfo>(() => pcInfo ?? {});
+  const windows = React.useSyncExternalStore(subscribeSwitcherWindows, readSwitcherWindows, readSwitcherWindows);
+  const [showBackground, setShowBackground] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void readPc().then(info => { if (alive) setPc(info); });
+    return () => { alive = false; };
+  }, []);
   const [deckyRestarting, setDeckyRestarting] = useState(false);
   const deckyRestartingRef = useRef(false);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
@@ -1674,11 +1700,7 @@ function SystemTab({ copy, extra, onConfirm, part = "all" }: { copy: Copy; extra
         network: nextUsage.networkBytesPerSecond,
       };
       nextUsage.disks.forEach((disk) => { samples[`disk:${disk.name}`] = disk.bytesPerSecond; });
-      setHistory((current) => {
-        const next = { ...current };
-        Object.entries(samples).forEach(([key, value]) => { next[key] = [...(current[key] ?? []), value].slice(-28); });
-        return next;
-      });
+      setHistory((current) => (usageHistory = pushSamples(current, samples)));
     } });
     const processPoll = createDashboardPoll({ read: listProcesses, interval: 8000, visible, publish: (nextProcesses) => {
       setProcesses((current) => {
@@ -1746,27 +1768,37 @@ function SystemTab({ copy, extra, onConfirm, part = "all" }: { copy: Copy; extra
     void restartDecky();
   }, []);
 
+  // 3.4.5: temperatures only when the usage answer carries a reading (Windows has no driver-free one today).
+  const temps = { cpu: temperature((usage as any)?.cpuTemperatureC), gpu: temperature((usage as any)?.gpuTemperatureC) };
+  const details = usageDetails(pc.cores || !navigator.hardwareConcurrency ? pc : { ...pc, cores: navigator.hardwareConcurrency }, words, history, temps, formatRate);
+  // 3.4.5: games and apps by their window's name first; helpers under Background, shown on request.
+  const split = splitProcesses(processes, windows);
+  const rows: Array<{ process: ProcessEntry; title: string; window?: WindowEntry; background?: boolean }> = [
+    ...split.apps, ...(showBackground ? split.background.map(process => ({ process, title: process.name, background: true })) : [])];
   return (
     <div ref={surfaceRef} className={`ph-page ph-page-scroll ph-system-page ph-system-${part}`}>
       <div className="ph-system-stack">
         {part !== "processes" ? <FocusGrid className="ph-metrics-rail" onWheel={(event: any) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) event.currentTarget.scrollLeft += event.deltaY; }}>
-          <HistoryMetric active={active} index={0} title={copy.cpu} value={`${Math.round(usage?.cpuPercent ?? 0)}%`} detail={`${navigator.hardwareConcurrency || "--"} core`} series={history.cpu ?? []} fixedPeak={100} />
-          <HistoryMetric active={active} index={1} title={copy.gpu} value={usage?.gpuAvailable ? `${Math.round(usage.gpuPercent)}%` : "--"} detail={usage?.gpuAvailable ? "GPU" : "--"} series={history.gpu ?? []} fixedPeak={100} />
+          <HistoryMetric active={active} index={0} title={copy.cpu} value={`${Math.round(usage?.cpuPercent ?? 0)}%`} detail={details.cpu} series={history.cpu ?? []} fixedPeak={100} />
+          <HistoryMetric active={active} index={1} title={copy.gpu} value={usage?.gpuAvailable ? `${Math.round(usage.gpuPercent)}%` : "--"} detail={details.gpu} series={history.gpu ?? []} fixedPeak={100} />
           <HistoryMetric active={active} index={2} title={copy.memory} value={`${Math.round(usage?.memoryPercent ?? 0)}%`} detail={`${((usage?.memoryUsedMb ?? 0) / 1024).toFixed(1)} / ${((usage?.memoryTotalMb ?? 0) / 1024).toFixed(1)} GB`} series={history.memory ?? []} fixedPeak={100} />
-          <HistoryMetric active={active} index={3} title={extra.network} value={formatRate(usage?.networkBytesPerSecond ?? 0)} detail={extra.network} series={history.network ?? []} />
-          {(usage?.disks ?? []).map((disk, diskIndex) => <HistoryMetric active={active} index={4 + diskIndex} key={disk.name} title={`${extra.disk} ${disk.name}`} value={formatRate(disk.bytesPerSecond)} detail={disk.kind ? disk.kind.toUpperCase() : extra.disk} series={history[`disk:${disk.name}`] ?? []} />)}
+          <HistoryMetric active={active} index={3} title={extra.network} value={formatRate(usage?.networkBytesPerSecond ?? 0)} detail={details.network} series={history.network ?? []} />
+          {(usage?.disks ?? []).map((disk, diskIndex) => <HistoryMetric active={active} index={4 + diskIndex} key={disk.name} title={`${extra.disk} ${disk.name}`} value={formatRate(disk.bytesPerSecond)} detail={[disk.kind ? disk.kind.toUpperCase() : "", details[`disk:${disk.name}`]].filter(Boolean).join(" · ")} series={history[`disk:${disk.name}`] ?? []} />)}
         </FocusGrid> : null}
         {part !== "usage" ? <div className="ph-system-lower">
         <div className="ph-tile ph-process-panel">
           <div className="ph-process-heading">
-            <div className="ph-device-list-head" style={{ padding: 0 }}>{copy.processes}</div>
+            <div className="ph-device-list-head" style={{ padding: 0 }}>{words.running}</div>
+            <FocusItem className="ph-background-toggle" data-ph-background={showBackground ? "shown" : "hidden"}
+              onPress={() => setShowBackground(value => !value)} onOKActionDescription={showBackground ? words.hideBackground : words.showBackground}
+            ><span>{showBackground ? words.hideBackground : words.showBackground}</span><span className="ph-process-count">{split.background.length}</span></FocusItem>
             <FocusItem
               className={`ph-restart-decky${deckyRestarting ? " ph-busy" : ""}`}
               aria-busy={deckyRestarting ? "true" : "false"}
               aria-disabled={deckyRestarting ? "true" : "false"}
               onPress={() => {
                 if (deckyRestartingRef.current) return;
-                onConfirm(copy.confirmAction, copy.restartDecky, requestDeckyRestart);
+                onConfirm(copy.confirmAction, words.restartPlugins, requestDeckyRestart);
               }}
               onButtonDown={(event: any) => {
                 const direction = gridDirectionFromGamepad(event?.detail?.button);
@@ -1778,23 +1810,26 @@ function SystemTab({ copy, extra, onConfirm, part = "all" }: { copy: Copy; extra
                 if (direction === "up") { stopDirectionalEvent(event); focusAbove(); }
                 if (direction === "down") { stopDirectionalEvent(event); focusDashboard(".ph-process-row"); }
               }}
-            ><FiRefreshCw /><span>{copy.restartDecky}</span></FocusItem>
+            ><FiRefreshCw /><span>{words.restartPlugins}</span></FocusItem>
           </div>
           <Focusable className="ph-process-list" flow-children="vertical">
-            {processes.slice(0, 18).map((process) => (
+            {rows.slice(0, 40).map(({ process, title, window: owner, background }, rowIndex) => (
               <FocusItem
                 key={process.id}
-                className="ph-process-row"
-                onPress={() => setSelectedProcess(process)}
-                onOKActionDescription={copy.open}
+                className={`ph-process-row${background ? " ph-process-background" : ""}`}
+                data-ph-process={background ? "background" : "app"}
+                onPress={() => owner && onSwitch ? onSwitch(owner) : setSelectedProcess(process)}
+                onSecondaryButton={(event: any) => { stopEvent(event, true); setSelectedProcess(process); }}
+                onOKActionDescription={owner && onSwitch ? words.switchTo : copy.open}
+                onSecondaryActionDescription={words.closeApp}
                 onButtonDown={(event: any) => {
                   const direction = gridDirectionFromGamepad(event?.detail?.button);
-                  if (direction === "up" && process === processes[0]) { stopDirectionalEvent(event); focusDashboard(".ph-restart-decky"); }
+                  if (direction === "up" && rowIndex === 0) { stopDirectionalEvent(event); focusDashboard(".ph-restart-decky"); }
                   if (direction === "right") { stopDirectionalEvent(event); focusDashboard(".ph-restart-decky"); }
                 }}
                 onKeyDown={(event: any) => {
                   const direction = gridDirectionFromKey(event.key);
-                  if (direction === "up" && process === processes[0]) { stopDirectionalEvent(event); focusDashboard(".ph-restart-decky"); }
+                  if (direction === "up" && rowIndex === 0) { stopDirectionalEvent(event); focusDashboard(".ph-restart-decky"); }
                   if (direction === "right") { stopDirectionalEvent(event); focusDashboard(".ph-restart-decky"); }
                 }}
                 onFocus={(event: any) => {
@@ -1806,9 +1841,11 @@ function SystemTab({ copy, extra, onConfirm, part = "all" }: { copy: Copy; extra
                   container.scrollTo({ top: Math.max(0, top), behavior: "auto" });
                 }}
               >
-                <div className="ph-process-name">{process.name}</div><div className="ph-process-stat">{process.cpuPercent}%</div><div className="ph-process-stat">{Math.round(process.memoryMb)} MB</div>
+                <div className="ph-process-name">{owner ? <AppIcon source={iconSource(owner.iconBase64)} fallback={FiMonitor} /> : null}<span>{title}</span></div>
+                <div className="ph-process-stat">{process.cpuPercent}%</div><div className="ph-process-stat">{Math.round(process.memoryMb)} MB</div>
               </FocusItem>
             ))}
+            {rows.length === 0 ? <div className="ph-muted ph-process-empty">{copy.noWindows}</div> : null}
           </Focusable>
         </div>
         </div> : null}
@@ -2185,7 +2222,7 @@ function DashboardSurface() {
           {tab === "apps" ? <AppsTab copy={copy} extra={extra} onOptions={(shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }} onLaunch={launchShortcut} library={appsLibrary} setLibrary={setAppsLibrary} /> : null}
           {tab === "switcher" ? <div className="ph-taskman">
             <TaskSwitcher copy={copy} onReady={focusInitialSwitcher} onSelectWindow={selectWindow} />
-            <SystemTab copy={copy} extra={extra} onConfirm={ask} part="processes" />
+            <SystemTab copy={copy} extra={extra} onConfirm={ask} part="processes" onSwitch={selectWindow} />
           </div> : null}
           {tab === "usage" ? <SystemTab copy={copy} extra={extra} onConfirm={ask} part="usage" /> : null}
           {tab === "system" ? <SystemPane locale={steamLocale} onConfirm={ask} /> : null}

@@ -4,8 +4,11 @@
 //
 // The owner's standing rule: the DVD theme is never abandoned. "Bounce" (the default): Core's reactor emblem bounces
 // round the starfield like the DVD logo; each wall it hits gives its world the next family colour; a true corner
-// glints and counts. "Orbit": Eternal's lock with the five worlds circling slowly (the boot's family beat as a loop).
-// Burn-in care: everything drifts, the screen dims after a while, then goes black.
+// glints. "Orbit": Eternal's lock with the five worlds circling slowly (the boot's family beat as a loop).
+// Burn-in care (3.4.5): nothing stays on screen. Every minute the stars gather into the time in the middle of the
+// screen, hold, and scatter (the date and weather fade in and out beneath it); half a minute later a card (now
+// playing, Jarvis, a recent game) fades in and out the same way, somewhere else each time. No counter, no static clock.
+// Everything drifts, the screen dims after a while, then goes black.
 (() => {
  const TAU = Math.PI * 2;
  // Crimson (Core), purple (Aincrad), tangerine (Log Pose), green (Netrunner), cyan (Jarvis).
@@ -18,8 +21,13 @@
  const CORNER_SLOP = 6;
  // Burn-in: full brightness for DIM_AFTER, then down to DIM_LEVEL over DIM_FADE; black from BLACK_AFTER (over BLACK_FADE).
  const BURN = { DIM_AFTER: 10 * 60e3, DIM_FADE: 60e3, DIM_LEVEL: 0.4, BLACK_AFTER: 30 * 60e3, BLACK_FADE: 60e3 };
- // Cards: one at a time, CARD_SHOW in all (fades included), CARD_GAP of nothing between two.
+ // Cards: one at a time, CARD_SHOW in all (fades included), CARD_GAP of nothing between two (cardAt, the old rhythm).
  const CARD = { SHOW: 9000, FADE: 1000, GAP: 26000, FIRST: 12000 };
+ // 3.4.5: the minute's beat (seconds). The clock forms when the minute changes (and CLOCK.FIRST after the saver starts):
+ // the stars gather for GATHER, hold the time for HOLD, scatter for SCATTER. The card takes the same beat at CARD_AT
+ // seconds into each minute, so the two never share the screen.
+ const CLOCK = { GATHER: 2.4, HOLD: 3.8, SCATTER: 2.4, FIRST: 2.5, CARD_AT: 30 };
+ const CLOCK_SPAN = CLOCK.GATHER + CLOCK.HOLD + CLOCK.SCATTER;
 
  const mode = (value) => (MODES.includes(value) ? value : "bounce");
 
@@ -83,5 +91,26 @@
   return { card: list[index % list.length], alpha: Math.max(0, alpha) };
  }
 
- globalThis.CoreSaverLogic = { FAMILY, MODES, EMBLEM_HALF, CORNER_SLOP, BURN, CARD, mode, createBounce, stepBounce, orbitWorlds, brightness, drift, cardAt };
+ // 3.4.5: where the clock is `t` seconds after it began to form: gathering (k 0 to 1), holding, scattering (k 0 to 1),
+ // or gone (null). `alpha` is how visible the words under it (date, weather) are: in with the stars, out as they leave.
+ function clockAt(t) {
+  if (!(t >= 0) || t > CLOCK_SPAN) return null;
+  if (t < CLOCK.GATHER) { const k = t / CLOCK.GATHER; return { stage: 'gather', k, alpha: k }; }
+  if (t < CLOCK.GATHER + CLOCK.HOLD) return { stage: 'hold', k: 1, alpha: 1 };
+  const k = Math.min(1, (t - CLOCK.GATHER - CLOCK.HOLD) / CLOCK.SCATTER);
+  return { stage: 'scatter', k, alpha: 1 - k };
+ }
+
+ // 3.4.5: the card on the clock's beat, by the wall clock (`epochMs`): CARD_AT seconds into each minute it fades in with
+ // the clock's gather time, holds, and fades out with its scatter time; one card a minute, in turn. `spot` (0..3) is
+ // where it shows that minute: never the same place twice in a row.
+ function cardOnBeat(epochMs, cards) {
+  const list = Array.isArray(cards) ? cards.filter((card) => card && typeof card.title === "string" && card.title) : [];
+  if (!list.length || !Number.isFinite(epochMs)) return null;
+  const minute = Math.floor(epochMs / 60000), shown = clockAt((epochMs % 60000) / 1000 - CLOCK.CARD_AT);
+  if (!shown) return null;
+  return { card: list[minute % list.length], alpha: Math.max(0, Math.min(1, shown.alpha)), spot: ((minute % 4) + 4) % 4, stage: shown.stage };
+ }
+
+ globalThis.CoreSaverLogic = { FAMILY, MODES, EMBLEM_HALF, CORNER_SLOP, BURN, CARD, CLOCK, CLOCK_SPAN, mode, createBounce, stepBounce, orbitWorlds, brightness, drift, cardAt, clockAt, cardOnBeat };
 })();
