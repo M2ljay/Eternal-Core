@@ -43,6 +43,16 @@ Found on the TV and in the 3.4.5 UI Tour (2026-12-04). Bundled for the next buil
 22. A PowerShell window flashes briefly at boot. Find the source (candidates: the custom gaming apps "Playhub Desktop
     Safety" / "Playhub Focus Rescue" started at login, any script Core starts at sign-in) and start it truly hidden
     (CreateNoWindow / a hidden launcher). Nothing may appear on screen at boot except Core's own boot.
+23. AMD Adrenalin from the TV failed (Dec 4, 23:16): the 1.76 GB download and AMD's signature check passed, and the
+    self-extractor unpacked to C:\AMD\AMD-Software-Installer, but `-INSTALL -OUTPUT detail` given to the downloaded exe
+    is not honoured (AMD documents it for the extracted Setup.exe), so the job failed in about a minute. Fix: extract
+    the package silently into the helper's protected folder (the SFX's own switches or the bundled 7z), check Setup.exe's
+    AMD signature, then run `Setup.exe -INSTALL -OUTPUT detail` (log its exit code and AMD's install log path into
+    status.json); keep the failure reason in status.json instead of letting the next search overwrite it; consider
+    refusing an AMD install while a Windows restart is pending.
+24. The Realtek Ethernet "update" Windows offers is a 2015 driver (9.1.409.2015), older than what is installed. Core
+    should not offer a driver older than the installed one (compare driver date/version with the device's current
+    driver), or label it clearly.
 
 ## Improvement
 10. Weather built into Core (Open-Meteo, no key; carry over the saved location), then retire LoZazaMastro's Weather
