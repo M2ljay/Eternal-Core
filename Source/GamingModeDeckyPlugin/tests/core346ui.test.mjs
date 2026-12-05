@@ -327,12 +327,11 @@ test("15. Home Assistant's stepper buttons size to their word", () => {
 
 // ---- 16: Home's mask ----
 
-test("16. on screen two nothing of screen one shows above the L1/R1 row: solid black up to the top", () => {
-  const styles = load("coreUiStyles.ts");
+test("3.4.7: no solid mask above Home's L1/R1 row (the 3.4.6 one blacked out Home on the TV); the fade below stays", () => {
   const css = source("coreUiStyles.ts");
-  assert.equal(styles.HOME_TOP_MASK_VH, 100);
-  assert.match(css, /const inTwo = scopes\.map\(scope => `\$\{scope\}:is\(\.gpfocuswithin,:focus-within\) \$\{row\}::before`\);/);
-  assert.match(css, /bottom: "100%", height: `\$\{HOME_TOP_MASK_VH\}vh`,\n\s*"pointer-events": "none", "background-color": C\.black, "background-image": "none", "-webkit-mask-image": "none"/);
+  assert.doesNotMatch(css, /:is\(\.gpfocuswithin,:focus-within\) \$\{row\}::before/);
+  assert.doesNotMatch(css, /bottom: "100%", height: `\$\{HOME_TOP_MASK_VH\}vh`/);
+  assert.match(css, /top: "100%", height: `\$\{HOME_TAB_FADE_PX\}px`/);
 });
 
 // ---- 17: Jarvis's helper lines ----

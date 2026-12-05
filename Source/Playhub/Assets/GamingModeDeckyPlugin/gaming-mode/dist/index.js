@@ -21882,22 +21882,14 @@ function toastCss(s) {
 }
 // 3.4.5: the fade under Home's (and Consoles') L1/R1 row: a black box masked from solid to clear, above the content.
 const HOME_TAB_FADE_PX = 36;
-// 3.4.6 (queue 16: on Favorites and Achievements slivers of screen one's shelf still showed above the L1/R1 row): while
-// the focus is in screen two (the tabbed page holds it), everything from the row up to the top of the screen is solid
-// black, so nothing of screen one can show above the row; the fade below it stays. On screen one (focus in the shelf)
-// nothing is added. HOME_TOP_MASK_VH covers any screen height the row can sit below.
-const HOME_TOP_MASK_VH = 100;
 function homeTabFadeCss(scopes, row) {
     if (!row || !scopes.length)
         return "";
     const rows = scopes.map(scope => `${scope} ${row}`);
     const mask = "linear-gradient(180deg, #000000 0%, transparent 100%)";
-    const inTwo = scopes.map(scope => `${scope}:is(.gpfocuswithin,:focus-within) ${row}::before`);
     return `${rows.join(",")}{${imp({ position: "relative", "z-index": "2" })}}` +
         `${rows.map(sel => `${sel}::after`).join(",")}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", top: "100%", height: `${HOME_TAB_FADE_PX}px`,
-            "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": mask, "mask-image": mask, "z-index": "2" })}}` +
-        `${inTwo.join(",")}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "100%", height: `${HOME_TOP_MASK_VH}vh`,
-            "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": "none", "mask-image": "none", "z-index": "2" })}}`;
+            "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": mask, "mask-image": mask, "z-index": "2" })}}`;
 }
 function rules(mark) {
     // Rule-local helper: one ROOT-prefixed list for a target.
