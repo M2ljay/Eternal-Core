@@ -1,7 +1,7 @@
 import { DFL, SP_REACT as React } from './decky';
 import { call } from './controlBackend';
 import { QamShortcutsView, qamNativeLabel } from './QamShortcutsView';
-import { getQamLayoutPreferences, getQamLayoutSnapshot, setQamLayoutPreferences, subscribeQamLayout, type QamLayoutPreferences } from './qamLayoutRuntime';
+import { samePluginName, getQamLayoutPreferences, getQamLayoutSnapshot, setQamLayoutPreferences, subscribeQamLayout, type QamLayoutPreferences } from './qamLayoutRuntime';
 
 const text:Record<string,string[]>={
  it:['Generali','Personalizza le tab di Steam e i collegamenti ai plugin nel menu di accesso rapido.','Ordine e visibilità','Collegamenti ai plugin','Icona','Predefinita','Sposta su','Sposta giù','Salvataggio non riuscito. Riprova.','Riprova','La gestione QAM è in attesa della migrazione o dell’apertura del menu.'],
@@ -52,8 +52,9 @@ export function QamSettings({locale,children}:{locale:string;children?:React.Rea
   saving=saving.catch(()=>{}).then(async()=>{await call('set_qam_preferences',next);}).catch(()=>{setFailed(true);});
  };
  const integratedNames=['Shortcuts','Quick Settings','Gaming Mode','Playhub Gaming Mode','Playhub'];
- const entries=snapshot.plugins.filter(p=>!integratedNames.includes(p.name)).map(p=>({...p,available:true,selected:prefs.selected.includes(p.name),iconChoice:prefs.icons[p.name]??'original'}));
- for(const name of prefs.selected)if(!entries.some(p=>p.name===name)&&!integratedNames.includes(name))entries.push({name,available:false,selected:true,iconChoice:prefs.icons[name]??'original'} as any);
+ // 3.4.9: a shortcut saved under a plugin's old name (Discord, now Assemble) counts for the renamed plugin (resolveSelectedPlugin).
+ const entries=snapshot.plugins.filter(p=>!integratedNames.includes(p.name)).map(p=>({...p,available:true,selected:prefs.selected.some(n=>n===p.name||(!snapshot.plugins.some(q=>q.name===n)&&samePluginName(n,p.name))),iconChoice:prefs.icons[p.name]??'original'}));
+ for(const name of prefs.selected)if(!entries.some(p=>samePluginName(name,p.name))&&!integratedNames.includes(name))entries.push({name,available:false,selected:true,iconChoice:prefs.icons[name]??'original'} as any);
  const tabs=[{key:'shortcut:Playhub',name:'Core',pluginName:'Playhub',kind:'decky',available:true,icon:snapshot.plugins.find(p=>p.name==='Playhub')?.icon},
  ...snapshot.native.map(n=>({...n,name:qamNativeLabel(n.key,n.label,locale),kind:n.key.startsWith('steam:')?'steam':'decky',available:true,hidden:prefs.hidden.includes(n.key)})),
  ...entries.filter(p=>p.selected&&p.name!=='Playhub').map(p=>({...p,key:`shortcut:${p.name}`,pluginName:p.name,kind:'shortcut'}))];
@@ -65,7 +66,7 @@ export function QamSettings({locale,children}:{locale:string;children?:React.Rea
    const order=[...p.order];for(const t of all)if(!order.includes(t.key))order.push(t.key);const a=order.indexOf(key),b=order.indexOf(other.key);[order[a],order[b]]=[order[b],order[a]];save({...p,order});},
   toggleNativeTab:(key:string)=>{const p=getQamLayoutPreferences();save({...p,hidden:p.hidden.includes(key)?p.hidden.filter(k=>k!==key):[...p.hidden,key]});},
   add:(name:string)=>{const p=getQamLayoutPreferences();save({...p,selected:[...new Set([...p.selected,name])]});},
-  remove:(name:string)=>{if(name==='Playhub')return;const p=getQamLayoutPreferences();save({...p,selected:p.selected.filter(n=>n!==name)});},
+  remove:(name:string)=>{if(name==='Playhub')return;const p=getQamLayoutPreferences();save({...p,selected:p.selected.filter(n=>!samePluginName(n,name))});},
   setIcon:(name:string,id:string)=>{const p=getQamLayoutPreferences(),icons={...p.icons};if(id==='original')delete icons[name];else icons[name]=id;save({...p,icons});}
  }),[]);
  return <Focusable className="ph-qam-settings" flow-children="column" style={{width:"calc(100% + 32px)",maxWidth:"none",marginInline:-16,minWidth:0}}><style>{QAM_ARRANGE_CSS}</style><div style={{paddingInline:16}}>{children}</div>

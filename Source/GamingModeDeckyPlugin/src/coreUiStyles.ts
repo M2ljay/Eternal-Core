@@ -115,6 +115,12 @@ export const CORE_MENU_LOCK_MARK = "data:image/svg+xml," + encodeURIComponent(FA
 export const CORE_MENU_HAIRLINE = "#FFFFFF0F";
 export const CORE_MENU_WORD = "CORE";
 export const CORE_MENU_MAKER = "by Eternal";
+// 3.4.9 (N7): "by Eternal" drawn as a picture inside the lockup's band (menu-panel), so it can never sit apart from
+// CORE. Windows' own UI face (Segoe UI) in hint grey, tracked like Steam's small caps; the band clips anything wider.
+export const CORE_MENU_MAKER_SIZE = { width: 96, height: 14 } as const;
+export const CORE_MENU_MAKER_ART = "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${CORE_MENU_MAKER_SIZE.width}" height="${CORE_MENU_MAKER_SIZE.height}" viewBox="0 0 ${CORE_MENU_MAKER_SIZE.width} ${CORE_MENU_MAKER_SIZE.height}">` +
+  `<text x="0" y="11" font-family="Segoe UI, Motiva Sans, Arial, sans-serif" font-size="${CORE_MENU_LOCKUP.makerPx}" letter-spacing="0.88" fill="${C.hint}">${CORE_MENU_MAKER}</text></svg>`);
 
 export type CoreUiMapName = "mainmenu" | "quickaccess" | "controls" | "footer" | "header" | "dropdown" | "contextmenu"
   | "gamepadui" | "tabbedpage" | "library" | "appgrid" | "portrait" | "recentgames" | "carousel" | "home" | "gamepaddialog"
@@ -814,17 +820,19 @@ function rules(mark: string | undefined): Rule[] {
       const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)${MENU_OPEN_HAS(s("mainmenu", "Menu"))}`);
       return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
         `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": `inset -1px 0 0 ${CORE_MENU_HAIRLINE}`, "border-radius": SQUARE })}}` +
-        // 3.4.8 (queue 18): the lockup. The band (::before) draws the lock and CORE; "by Eternal" is the menu's ::after,
-        // placed under CORE inside the same band (one pseudo-element cannot hold two type sizes).
+        // 3.4.8 (queue 18): the lockup. The band (::before) draws the lock and CORE.
+        // 3.4.9 (N7, 3.4.8 tour 36: "by Eternal" alone at the top, the lock and CORE about 160 px lower): 3.4.8 drew
+        // "by Eternal" as the menu's absolute ::after at the menu's top, but Steam centres the rows in the column and the
+        // band, in flow with order -1, moves down with them. The three parts are now one box: the band itself carries
+        // "by Eternal" as a second background layer (CORE_MENU_MAKER_ART, a small SVG of the words) under CORE, so they
+        // can never be apart, wherever Steam puts the rows. The menu's ::after is not used.
         (mark ? `${menu}::before{${imp({ content: JSON.stringify(CORE_MENU_WORD), display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
           "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0",
           padding: `${CORE_MENU_LOCKUP.wordTopPx}px 0 0 ${CORE_MENU_LOCKUP.textLeftPx}px`, overflow: "hidden", "white-space": "nowrap",
           "font-family": DISPLAY_FONT_STACK, "font-size": `${CORE_MENU_LOCKUP.wordPx}px`, "font-weight": "600", "line-height": "24px", "letter-spacing": CORE_MENU_LOCKUP.wordTracking,
           color: C.steel, "text-shadow": "none", "text-transform": "none",
-          background: `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px center / ${CORE_MENU_LOCKUP.widthPx}px ${CORE_MENU_LOCKUP.heightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` +
-          `${menu}${NOT_WIDE}::after{${imp({ content: JSON.stringify(CORE_MENU_MAKER), display: "block", position: "absolute", top: `${CORE_MENU_LOCKUP.makerTopPx}px`, left: `${CORE_MENU_LOCKUP.textLeftPx}px`,
-          "font-family": "\"Motiva Sans\", Arial, sans-serif", "font-size": `${CORE_MENU_LOCKUP.makerPx}px`, "font-weight": "400", "line-height": "14px", "letter-spacing": "0.08em",
-          color: C.hint, "white-space": "nowrap", "pointer-events": "none", "z-index": "1", "background-image": "none" })}}` : "");
+          background: `url(${JSON.stringify(CORE_MENU_MAKER_ART)}) ${CORE_MENU_LOCKUP.textLeftPx}px ${CORE_MENU_LOCKUP.makerTopPx}px / ${CORE_MENU_MAKER_SIZE.width}px ${CORE_MENU_MAKER_SIZE.height}px no-repeat, ` +
+            `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px center / ${CORE_MENU_LOCKUP.widthPx}px ${CORE_MENU_LOCKUP.heightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
     } },
     // One inset and a fixed-width icon cell for every row, so icons and labels line up. No transforms: the
     // rows must not drift sideways.

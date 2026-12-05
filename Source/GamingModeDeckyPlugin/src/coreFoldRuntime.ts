@@ -25,6 +25,10 @@ function sidePanel(): "left" | "right" | "" {
   } catch { return ""; }
 }
 const HOOK_RETRY_MS = 500, HOOK_RETRIES = 60;
+// 3.4.9 (N5): whether Core draws Steam's toasts now (its hook on, not standing down): the UI Tour captures Core's toast
+// window by time instead of looking for a Steam card that is never drawn.
+let drawingToasts = false;
+export const coreDrawsToasts = () => drawingToasts;
 
 export function installCoreFold(locale: () => string): () => void {
   const host = window as any;
@@ -80,6 +84,7 @@ export function installCoreFold(locale: () => string): () => void {
     if (!launchDown && reclaimLaunchCurtain(host) > 0) console.info("[Core] launch screen: Launch Curtain's leftover listeners released");
     foldState.setStandDown(notifyDown, launchDown);
     const active = foldState.notifyActive() && hook.installed();
+    drawingToasts = active;
     if (active !== lastActive) { lastActive = active; void call("core_notify_active", active).catch(() => { lastActive = undefined; }); }
   };
   const stopSubscribe = foldState.subscribe(check);
@@ -87,6 +92,7 @@ export function installCoreFold(locale: () => string): () => void {
   const standTimer = window.setInterval(check, STAND_DOWN_POLL_MS);
 
   return () => {
+    drawingToasts = false;
     window.clearInterval(hookTimer);
     window.clearInterval(standTimer);
     stopSubscribe();

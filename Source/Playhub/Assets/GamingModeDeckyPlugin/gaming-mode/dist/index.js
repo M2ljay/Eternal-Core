@@ -18970,6 +18970,25 @@ function icon(name, original) {
     }
     return renderQamIcon(preferences.icons[name], core ?? original);
 }
+// 3.4.9 (Vonn: "Quick Access: Assemble missing"; 3.4.8 tour 44 and 50: Assemble installed and working, no rail tab): a
+// rail shortcut is saved under the plugin's Decky name, and Eternal-Assemble's name went from "Discord" to "Assemble", so
+// the saved "Discord" matched nothing and its tab was dropped. A saved name now finds the loaded plugin of the same
+// Eternal family (corePluginLogos.ts: Discord/Assemble, Now Playing Plus/Awesome Mix, Nexus Mods/Forge,
+// RomM-Dock/The Collector) when no plugin carries that exact name. Exact names always win.
+function resolveSelectedPlugin(name, plugins) {
+    const exact = plugins.find(p => p.name === name);
+    if (exact)
+        return exact;
+    const family = corePluginLogo(name);
+    return family ? plugins.find(p => corePluginLogo(p.name) === family) : undefined;
+}
+// Whether two Decky names are the same plugin for the rail (the same name, or the same Eternal family).
+function samePluginName(a, b) {
+    if (a === b)
+        return true;
+    const family = corePluginLogo(a);
+    return !!family && corePluginLogo(b) === family;
+}
 /** Projects preferences through the existing owner. Does not wrap or change Decky's registry. */
 function createQamLayoutRuntime(hook, nativeRender, ownId, refresh, inventory = () => window.DeckyPluginLoader?.deckyState?.publicState?.()) {
     const records = new Set();
@@ -19024,12 +19043,14 @@ function createQamLayoutRuntime(hook, nativeRender, ownId, refresh, inventory = 
                 notify$5();
             }
             const original = [...tabs];
+            const placed = new Set();
             for (const name of preferences.selected) {
                 if (name === "Playhub")
                     continue;
-                const plugin = plugins.find(p => p.name === name);
-                if (!plugin)
+                const plugin = resolveSelectedPlugin(name, plugins);
+                if (!plugin || placed.has(plugin.name))
                     continue;
+                placed.add(plugin.name);
                 let entry = entries.get(name);
                 const chosenIcon = preferences.icons[name] || "";
                 if (!entry) {
@@ -19129,9 +19150,10 @@ function QamSettings({ locale, children }) {
         saving = saving.catch(() => { }).then(async () => { await call('set_qam_preferences', next); }).catch(() => { setFailed(true); });
     };
     const integratedNames = ['Shortcuts', 'Quick Settings', 'Gaming Mode', 'Playhub Gaming Mode', 'Playhub'];
-    const entries = snapshot.plugins.filter(p => !integratedNames.includes(p.name)).map(p => ({ ...p, available: true, selected: prefs.selected.includes(p.name), iconChoice: prefs.icons[p.name] ?? 'original' }));
+    // 3.4.9: a shortcut saved under a plugin's old name (Discord, now Assemble) counts for the renamed plugin (resolveSelectedPlugin).
+    const entries = snapshot.plugins.filter(p => !integratedNames.includes(p.name)).map(p => ({ ...p, available: true, selected: prefs.selected.some(n => n === p.name || (!snapshot.plugins.some(q => q.name === n) && samePluginName(n, p.name))), iconChoice: prefs.icons[p.name] ?? 'original' }));
     for (const name of prefs.selected)
-        if (!entries.some(p => p.name === name) && !integratedNames.includes(name))
+        if (!entries.some(p => samePluginName(name, p.name)) && !integratedNames.includes(name))
             entries.push({ name, available: false, selected: true, iconChoice: prefs.icons[name] ?? 'original' });
     const tabs = [{ key: 'shortcut:Playhub', name: 'Core', pluginName: 'Playhub', kind: 'decky', available: true, icon: snapshot.plugins.find(p => p.name === 'Playhub')?.icon },
         ...snapshot.native.map(n => ({ ...n, name: qamNativeLabel(n.key, n.label, locale), kind: n.key.startsWith('steam:') ? 'steam' : 'decky', available: true, hidden: prefs.hidden.includes(n.key) })),
@@ -19157,7 +19179,7 @@ function QamSettings({ locale, children }) {
         toggleNativeTab: (key) => { const p = getQamLayoutPreferences(); save({ ...p, hidden: p.hidden.includes(key) ? p.hidden.filter(k => k !== key) : [...p.hidden, key] }); },
         add: (name) => { const p = getQamLayoutPreferences(); save({ ...p, selected: [...new Set([...p.selected, name])] }); },
         remove: (name) => { if (name === 'Playhub')
-            return; const p = getQamLayoutPreferences(); save({ ...p, selected: p.selected.filter(n => n !== name) }); },
+            return; const p = getQamLayoutPreferences(); save({ ...p, selected: p.selected.filter(n => !samePluginName(n, name)) }); },
         setIcon: (name, id) => { const p = getQamLayoutPreferences(), icons = { ...p.icons }; if (id === 'original')
             delete icons[name];
         else
@@ -21576,6 +21598,11 @@ const CORE_MENU_LOCK_MARK = "data:image/svg+xml," + encodeURIComponent(FAMILY_LO
 const CORE_MENU_HAIRLINE = "#FFFFFF0F";
 const CORE_MENU_WORD = "CORE";
 const CORE_MENU_MAKER = "by Eternal";
+// 3.4.9 (N7): "by Eternal" drawn as a picture inside the lockup's band (menu-panel), so it can never sit apart from
+// CORE. Windows' own UI face (Segoe UI) in hint grey, tracked like Steam's small caps; the band clips anything wider.
+const CORE_MENU_MAKER_SIZE = { width: 96, height: 14 };
+const CORE_MENU_MAKER_ART = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${CORE_MENU_MAKER_SIZE.width}" height="${CORE_MENU_MAKER_SIZE.height}" viewBox="0 0 ${CORE_MENU_MAKER_SIZE.width} ${CORE_MENU_MAKER_SIZE.height}">` +
+    `<text x="0" y="11" font-family="Segoe UI, Motiva Sans, Arial, sans-serif" font-size="${CORE_MENU_LOCKUP.makerPx}" letter-spacing="0.88" fill="${C.hint}">${CORE_MENU_MAKER}</text></svg>`);
 // Keys only the Steam menu's own module has (webpack 56461 on the November 2026 client, read live; "Runnning" is
 // Steam's spelling).
 const MAIN_MENU_UNIQUE = ["mainMenuCloseDurationMS", "MainMenuEmbedded", "RunnningAppSeparator", "RunningAppIcon", "CurrentUserAvatar"];
@@ -22230,17 +22257,19 @@ function rules(mark) {
                 const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)${MENU_OPEN_HAS(s("mainmenu", "Menu"))}`);
                 return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
                     `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": `inset -1px 0 0 ${CORE_MENU_HAIRLINE}`, "border-radius": SQUARE })}}` +
-                    // 3.4.8 (queue 18): the lockup. The band (::before) draws the lock and CORE; "by Eternal" is the menu's ::after,
-                    // placed under CORE inside the same band (one pseudo-element cannot hold two type sizes).
+                    // 3.4.8 (queue 18): the lockup. The band (::before) draws the lock and CORE.
+                    // 3.4.9 (N7, 3.4.8 tour 36: "by Eternal" alone at the top, the lock and CORE about 160 px lower): 3.4.8 drew
+                    // "by Eternal" as the menu's absolute ::after at the menu's top, but Steam centres the rows in the column and the
+                    // band, in flow with order -1, moves down with them. The three parts are now one box: the band itself carries
+                    // "by Eternal" as a second background layer (CORE_MENU_MAKER_ART, a small SVG of the words) under CORE, so they
+                    // can never be apart, wherever Steam puts the rows. The menu's ::after is not used.
                     (mark ? `${menu}::before{${imp({ content: JSON.stringify(CORE_MENU_WORD), display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
                         "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0",
                         padding: `${CORE_MENU_LOCKUP.wordTopPx}px 0 0 ${CORE_MENU_LOCKUP.textLeftPx}px`, overflow: "hidden", "white-space": "nowrap",
                         "font-family": DISPLAY_FONT_STACK, "font-size": `${CORE_MENU_LOCKUP.wordPx}px`, "font-weight": "600", "line-height": "24px", "letter-spacing": CORE_MENU_LOCKUP.wordTracking,
                         color: C.steel, "text-shadow": "none", "text-transform": "none",
-                        background: `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px center / ${CORE_MENU_LOCKUP.widthPx}px ${CORE_MENU_LOCKUP.heightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` +
-                        `${menu}${NOT_WIDE}::after{${imp({ content: JSON.stringify(CORE_MENU_MAKER), display: "block", position: "absolute", top: `${CORE_MENU_LOCKUP.makerTopPx}px`, left: `${CORE_MENU_LOCKUP.textLeftPx}px`,
-                            "font-family": "\"Motiva Sans\", Arial, sans-serif", "font-size": `${CORE_MENU_LOCKUP.makerPx}px`, "font-weight": "400", "line-height": "14px", "letter-spacing": "0.08em",
-                            color: C.hint, "white-space": "nowrap", "pointer-events": "none", "z-index": "1", "background-image": "none" })}}` : "");
+                        background: `url(${JSON.stringify(CORE_MENU_MAKER_ART)}) ${CORE_MENU_LOCKUP.textLeftPx}px ${CORE_MENU_LOCKUP.makerTopPx}px / ${CORE_MENU_MAKER_SIZE.width}px ${CORE_MENU_MAKER_SIZE.height}px no-repeat, ` +
+                            `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px center / ${CORE_MENU_LOCKUP.widthPx}px ${CORE_MENU_LOCKUP.heightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
             } },
         // One inset and a fixed-width icon cell for every row, so icons and labels line up. No transforms: the
         // rows must not drift sideways.
@@ -24782,6 +24811,12 @@ const homeScreenCss = `
 .core-screen-fade{position:absolute;left:0;right:0;top:0;height:100vh;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
 .core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1;overflow:visible;border-radius:${CORE_RADII.small}px}
+/* 3.4.9 (Vonn, again: "L1/R1 don't need to show until Home is scrolled down"; 3.4.8 tour 68: L1 HOME CONSOLES R1 at the
+   top of Home with both keys): 3.4.8 hid the Favorites/Achievements row while Home sat at its top, a row that is below
+   the fold there anyway, and left these two keys on screen. Now the keys here wait for the same signal (coreUi.ts sets
+   CORE_HOME_TABS_ATTRIBUTE="hidden" while Home's screen one sits at its top); the page names stay, the bumpers still
+   switch pages, and once Home scrolls the row below carries its own L1 / R1. */
+html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidden}
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
 .core-pages .core-page.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#E0314A}
@@ -25290,7 +25325,7 @@ function clubArtUrl(pick) {
 // 3.4.5 (TV: "Save name" cut off at the bottom of the screen): with the name still to enter, the cards are shorter
 // (askCardVh), the field and its button share one row, the page keeps the footer's height free below the boxes
 // (bottomPx) and whatever takes the focus is scrolled into view.
-const CLUB_LAYOUT = { cardVh: 50, askCardVh: 40, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6, bottomPx: 96 };
+const CLUB_LAYOUT = { cardVh: 50, askCardVh: 40, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6, bottomPx: 96, detailsBottomPx: 14 };
 // Days left in crimson only at one day or less (was two).
 const CLUB_SOON_DAYS = 1;
 const css$a = `
@@ -25301,13 +25336,17 @@ const css$a = `
 .ph-club-lift::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${CLUB_LAYOUT.barPx}px;background:${CORE.crimson};opacity:0;pointer-events:none}
 .ph-club-lift.gpfocus::after,.ph-club-lift:focus-visible::after{opacity:1}
 .ph-club-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:${CLUB_LAYOUT.gapVw}vw;margin:0 0 ${CLUB_LAYOUT.rowGapVh}vh}
-.ph-club-card{height:${CLUB_LAYOUT.cardVh}vh;border-radius:${CORE_RADII$1.panel}px;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
+/* 3.4.9 (Vonn: "whatever is at the bottom of the Club tab's text box is cut off"; 3.4.8 tour 06: each pick's "In your
+   library" chip half under the card's edge): the card had a fixed height (40 vh while the name is asked) and the art a
+   share of it, so the details had what was left, less than they need at 1080p. The art keeps its height (in vh, the
+   same share), and the card grows to hold the whole text (its old height is the least it takes). */
+.ph-club-card{height:auto;min-height:${CLUB_LAYOUT.cardVh}vh;border-radius:${CORE_RADII$1.panel}px;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
 .ph-club-card.gpfocus,.ph-club-card:focus-visible{box-shadow:0 10px 21px ${coreAlpha(CORE.black, 0.75)}}
-.ph-club-art{position:relative;height:${CLUB_LAYOUT.artShare}%;overflow:hidden;background:${CORE.black}}
+.ph-club-art{position:relative;height:${CLUB_LAYOUT.cardVh * CLUB_LAYOUT.artShare / 100}vh;overflow:hidden;background:${CORE.black}}
 .ph-club-art-fill{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:cover;filter:blur(10px) brightness(.45);transform:scale(1.05)}
 .ph-club-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
 .ph-club-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;letter-spacing:.04em;color:${CORE.steel}}
-.ph-club-details{padding:14px 15px 0}
+.ph-club-details{padding:14px 15px ${CLUB_LAYOUT.detailsBottomPx}px}
 .ph-club-tag{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-club-tag::before{content:"";flex:none;width:6px;height:6px;background:${CORE.crimson}}
 .ph-club-title{font-size:16px;font-weight:600;color:${CORE.white};margin-top:7px;line-height:1.2;height:2.4em;overflow:hidden}
@@ -25332,7 +25371,8 @@ const css$a = `
 .ph-club-noms span{color:${CORE.steel}}
 .ph-club-noms b{color:${CORE.hint};font-weight:400;white-space:nowrap}
 .ph-club-box-name{height:auto;min-height:${CLUB_LAYOUT.boxVh}vh}
-.ph-club-asks .ph-club-card{height:${CLUB_LAYOUT.askCardVh}vh}
+.ph-club-asks .ph-club-card{height:auto;min-height:${CLUB_LAYOUT.askCardVh}vh}
+.ph-club-asks .ph-club-art{height:${CLUB_LAYOUT.askCardVh * CLUB_LAYOUT.artShare / 100}vh}
 .ph-club-asks .ph-club-picks{margin-bottom:${CLUB_LAYOUT.rowGapVh / 2}vh}
 .ph-club-name{display:flex;flex-direction:column;gap:8px}
 /* 3.4.5 (approved): Your standing, Coming up and Nominations as one family of quiet Core cards (gunmetal on the stars, a
@@ -27212,8 +27252,17 @@ function notesScrollTarget(scrollTop, clientHeight, scrollHeight, direction, ste
         return undefined;
     const by = Math.max(24, Math.round(view * step));
     if (direction === "down")
-        return top >= max - 1 ? undefined : Math.min(max, top + by);
-    return top <= 1 ? undefined : Math.max(0, top - by);
+        return top >= max - NOTES_EDGE_PX ? undefined : Math.min(max, top + by);
+    return top <= NOTES_EDGE_PX ? undefined : Math.max(0, top - by);
+}
+// 3.4.9 (N1, Vonn: "the cursor gets stuck in What's new and can't scroll below it"): at Big Picture's scale scrollHeight
+// and clientHeight are rounded while scrollTop is not, so the browser's real end can sit more than a pixel short of
+// scrollHeight - clientHeight: every Down then asked for a scroll that could not happen and never let the focus go.
+// The edge is now 2 px, and a press that finds the notes where the last press in the same direction left them (the
+// scroll did not move) always lets the focus move on.
+const NOTES_EDGE_PX = 2;
+function notesStalled(last, direction, scrollTop) {
+    return !!last && last.direction === direction && Math.abs((Number(scrollTop) || 0) - last.top) < 1;
 }
 
 // Eternal Core 3.4.3 (docs/eternal/UPDATES.md): the update notice and the Core Dashboard's Updates page in Core's 12
@@ -28590,6 +28639,7 @@ const { Focusable: Focusable$k, DialogButton: DialogButton$e, GamepadButton: Gam
 // while there is more of it that way, then the focus moves on as usual. The whole text is always there to read.
 function NotesBox({ children }) {
     const box = _global_SP_REACT.useRef(null);
+    const last = _global_SP_REACT.useRef(undefined);
     const up = GamepadButton$2?.DIR_UP ?? 9, down = GamepadButton$2?.DIR_DOWN ?? 10;
     return SP_JSX.jsx(Focusable$k, { className: "core-updates-notes", focusable: true, noFocusRing: true, "data-core-notes": "true", ref: (element) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }, onGamepadDirection: (event) => {
             const button = Number(event?.detail?.button);
@@ -28598,16 +28648,26 @@ function NotesBox({ children }) {
             const element = (box.current ?? event?.currentTarget);
             if (!element)
                 return;
-            const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, button === up ? "up" : "down");
-            if (next === undefined)
+            const direction = button === up ? "up" : "down";
+            // 3.4.9 (N1): a scroll that did not move last time lets the focus go (coreUpdates.ts notesStalled).
+            if (notesStalled(last.current, direction, element.scrollTop)) {
+                last.current = undefined;
                 return;
+            }
+            const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, direction);
+            if (next === undefined) {
+                last.current = undefined;
+                return;
+            }
             try {
                 event.preventDefault?.();
                 event.stopPropagation?.();
             }
             catch { /* Steam moves the focus. */ }
+            last.current = { direction, top: element.scrollTop };
+            // Instant, so the next press reads where this one really ended.
             try {
-                element.scrollTo({ top: next, behavior: "smooth" });
+                element.scrollTo({ top: next, behavior: "auto" });
             }
             catch {
                 element.scrollTop = next;
@@ -52197,6 +52257,1464 @@ function CorePluginsSection({ locale }) {
     return SP_JSX.jsxs(Focusable$i, { className: "ph-plugins", "flow-children": "column", "data-core-plugins": "all", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsxs("section", { className: "ph-plugins-card", "data-core-plugins-list": "true", children: [SP_JSX.jsx("h3", { children: words.installed }), SP_JSX.jsx("p", { className: "ph-plugins-line", children: forkText.hint }), rows.length === 0 ? SP_JSX.jsx("p", { className: "ph-plugins-line", children: words.none }) : null, SP_JSX.jsx(Focusable$i, { "flow-children": "column", children: rows.map(row => SP_JSX.jsxs(Focusable$i, { className: "ph-plugins-row", "flow-children": "row", "data-core-plugin": row.key, "data-core-plugin-kind": row.kind, children: [SP_JSX.jsxs("span", { className: "ph-plugins-name", children: [row.name, row.kind === "fork" ? SP_JSX.jsx("span", { className: "ph-plugins-tag", children: words.yours }) : null] }), SP_JSX.jsx("span", { className: `ph-plugins-state${row.update ? " update" : ""}`, children: stateLine(row) }), SP_JSX.jsxs(Focusable$i, { className: "ph-plugins-actions", "flow-children": "row", children: [row.update ? SP_JSX.jsx(DialogButton$c, { className: "core-primary", disabled: busy !== undefined || inGame, onClick: () => void update(row), children: words.update }) : null, row.removable ? SP_JSX.jsx(DialogButton$c, { disabled: busy !== undefined, onClick: () => remove(row), children: words.remove }) : null] })] }, row.key)) }), line ? SP_JSX.jsx("p", { className: `ph-plugins-line${line.problem ? " problem" : ""}`, role: "status", children: line.text }) : null, SP_JSX.jsx(Focusable$i, { className: "ph-plugins-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$c, { disabled: busy !== undefined, onClick: () => void check(), children: forkText.checkNow }) })] })] });
 }
 
+// Eternal Core 3.4.5 (folded in from Playhub Notifications 1.3.1, src/notificationTypes.ts): which Steam notification
+// category a toast belongs to, and the title/body/image Core's toast shows. Playhub Notifications is
+// Copyright (c) 2026 LoZazaMastro, MIT licence (THIRD-PARTY-NOTICES.md, "Playhub Notifications"). Changes for Core: this
+// header only; the classification and the text extraction are upstream's.
+// Pure (no imports): tests/core345fold.test.mjs loads it alone.
+const contains$2 = (value, ...parts) => parts.some((part) => value.includes(part));
+const CONTROLLER_MARKERS = [
+    "controller", "gamepad", "steam input", "steaminput", "steam_input",
+    "input device", "input_device", "inputdevice"
+];
+const SCREENSHOT_MARKERS = ["screenshot", "mediacapture", "media_capture", "screen capture"];
+function classifyNotification(strTest, raw) {
+    const name = String(strTest || "").toLowerCase();
+    if (contains$2(name, "achievement"))
+        return "achievement";
+    if (contains$2(name, "friend message", "group chat", "voice chat"))
+        return "message";
+    if (contains$2(name, "invite", "family purchase request", "parental"))
+        return "invite";
+    if (contains$2(name, "friend online", "friend in game"))
+        return "friend";
+    if (contains$2(name, "download complete", "clip downloaded", "async game"))
+        return "download";
+    if (contains$2(name, ...SCREENSHOT_MARKERS, "recording"))
+        return "screenshot";
+    if (contains$2(name, ...CONTROLLER_MARKERS))
+        return "controller";
+    if (contains$2(name, "failure", "conflict", "warning", "low battery", "timer expired", "moderator"))
+        return "warning";
+    if (contains$2(name, "comment", "wishlist", "trade", "gift", "item announcement", "major sale", "playtest"))
+        return "community";
+    let blob = "";
+    try {
+        blob = JSON.stringify(raw || {}).toLowerCase();
+    }
+    catch {
+        blob = String(raw || "").toLowerCase();
+    }
+    if (contains$2(blob, "achievement_id", "achievement_name"))
+        return "achievement";
+    // Device/media payloads can also contain a generic `message` field, so match
+    // their stronger markers before the broad chat-message fallback.
+    if (contains$2(blob, ...SCREENSHOT_MARKERS))
+        return "screenshot";
+    if (contains$2(blob, ...CONTROLLER_MARKERS))
+        return "controller";
+    if (contains$2(blob, "chat_group_id", "chat_message", "friend_message"))
+        return "message";
+    return "system";
+}
+function getPath(obj, path) {
+    let current = obj;
+    for (const key of path.split(".")) {
+        if (current == null)
+            return undefined;
+        current = current[key];
+    }
+    return current;
+}
+function firstText(obj, paths) {
+    for (const path of paths) {
+        const value = getPath(obj, path);
+        if (typeof value === "string" && value.trim())
+            return value.trim();
+        if (typeof value === "number" && Number.isFinite(value))
+            return String(value);
+    }
+    return "";
+}
+function isInternalToken(value) {
+    const clean = String(value || "").trim();
+    if (!clean)
+        return true;
+    if (clean.startsWith("#"))
+        return true;
+    return /(^|\s)#(?:MediaCapture|GameRecording|Controller|SteamInput|Input)/i.test(clean);
+}
+function firstHumanText(obj, paths) {
+    for (const path of paths) {
+        const value = getPath(obj, path);
+        if (typeof value === "string" && value.trim() && !isInternalToken(value))
+            return value.trim();
+        if (typeof value === "number" && Number.isFinite(value))
+            return String(value);
+    }
+    return "";
+}
+function humanString(value) {
+    const text = typeof value === "string" ? value.trim() : "";
+    return text && !isInternalToken(text) ? text : "";
+}
+function collectTextCandidates(node, path = "", depth = 0, seen = new WeakSet(), out = []) {
+    if (node == null || depth > 4 || out.length >= 80)
+        return out;
+    if (typeof node === "string") {
+        const value = humanString(node);
+        if (value && value.length <= 220 && !/^https?:\/\//i.test(value))
+            out.push({ path, value });
+        return out;
+    }
+    if (typeof node !== "object")
+        return out;
+    if (seen.has(node))
+        return out;
+    seen.add(node);
+    if (Array.isArray(node)) {
+        for (let i = 0; i < Math.min(node.length, 20); i++)
+            collectTextCandidates(node[i], `${path}[${i}]`, depth + 1, seen, out);
+        return out;
+    }
+    let keys = [];
+    try {
+        keys = Object.keys(node).slice(0, 60);
+    }
+    catch {
+        return out;
+    }
+    for (const key of keys) {
+        const nextPath = path ? `${path}.${key}` : key;
+        let value;
+        try {
+            value = node[key];
+        }
+        catch {
+            continue;
+        }
+        if (typeof value === "string") {
+            const clean = humanString(value);
+            if (clean && clean.length <= 220 && !/^https?:\/\//i.test(clean))
+                out.push({ path: nextPath, value: clean });
+        }
+        else if (value && typeof value === "object") {
+            collectTextCandidates(value, nextPath, depth + 1, seen, out);
+        }
+        if (out.length >= 80)
+            break;
+    }
+    return out;
+}
+function controllerConnectionState(obj, blob) {
+    for (const path of ["connected", "is_connected", "bConnected", "controller.connected", "device.connected"]) {
+        const value = getPath(obj, path);
+        if (typeof value === "boolean")
+            return value ? "connected" : "disconnected";
+        if (typeof value === "number" && Number.isFinite(value))
+            return value ? "connected" : "disconnected";
+        if (typeof value === "string") {
+            const s = value.trim().toLowerCase();
+            if (["true", "1", "yes", "connected", "on", "added"].includes(s))
+                return "connected";
+            if (["false", "0", "no", "disconnected", "off", "removed"].includes(s))
+                return "disconnected";
+        }
+    }
+    for (const path of ["connection_state", "connectionState", "state", "device_state", "event", "action"]) {
+        const value = String(getPath(obj, path) ?? "").toLowerCase();
+        if (!value)
+            continue;
+        if (contains$2(value, "disconnect", "removed", "powered off", "turned off", "unplug"))
+            return "disconnected";
+        if (contains$2(value, "connect", "added", "powered on", "turned on", "plugged"))
+            return "connected";
+    }
+    if (/"(?:connected|is_connected|bconnected)"\s*:\s*(?:false|0|"false"|"0")/i.test(blob))
+        return "disconnected";
+    if (/"(?:connected|is_connected|bconnected)"\s*:\s*(?:true|1|"true"|"1")/i.test(blob))
+        return "connected";
+    if (contains$2(blob, "disconnected", "disconnect", "device_removed", "removed", "powered off", "turned off", "unplugged"))
+        return "disconnected";
+    if (contains$2(blob, "connected", "device_added", "added", "powered on", "turned on", "plugged in"))
+        return "connected";
+    return "";
+}
+function cleanControllerName(value) {
+    let out = humanString(value);
+    if (!out)
+        return "";
+    out = out
+        .replace(/\b(?:was\s+)?(?:connected|disconnected|added|removed)\b/gi, " ")
+        .replace(/\b(?:has\s+been\s+)?(?:connected|disconnected)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        // I trattini restano scritti come codice unicode: il carattere non compare nei sorgenti.
+        .replace(/^[\s:\u2013\u2014-]+|[\s:\u2013\u2014-]+$/g, "")
+        .trim();
+    if (!out || /^(controller|gamepad|steam input|input device)$/i.test(out))
+        return "";
+    return out;
+}
+function findControllerName(obj) {
+    const direct = firstHumanText(obj, [
+        "controller_name", "controllerName", "device_name", "deviceName", "product_name", "productName",
+        "input_device_name", "inputDeviceName", "friendly_name", "friendlyName", "controller.name", "device.name"
+    ]);
+    if (direct)
+        return cleanControllerName(direct);
+    const candidates = collectTextCandidates(obj);
+    let best = "";
+    let bestScore = -999;
+    for (const candidate of candidates) {
+        const path = candidate.path.toLowerCase();
+        const value = candidate.value;
+        const lower = value.toLowerCase();
+        let score = 0;
+        if (/(controller|gamepad|input|device)/.test(path))
+            score += 40;
+        if (/(name|product|model|label|description|param|arg)/.test(path))
+            score += 35;
+        if (/(xbox|dualsense|dualshock|steam controller|nintendo|switch|pro controller|8bitdo|gamepad)/i.test(value))
+            score += 60;
+        if (/(connected|disconnected)/.test(lower))
+            score += 20;
+        if (/^(connected|disconnected|controller connected|controller disconnected|controller status changed\.?|steam input)$/i.test(value))
+            score -= 120;
+        if (/(game_name|app_name|title|message)/.test(path) && !/(controller|device|input)/.test(path))
+            score -= 25;
+        const cleaned = cleanControllerName(value);
+        if (!cleaned)
+            score -= 100;
+        if (score > bestScore && cleaned) {
+            bestScore = score;
+            best = cleaned;
+        }
+    }
+    return bestScore >= 25 ? best : "";
+}
+function looksLikeSteamIdentifier(value) {
+    const v = String(value || "").trim();
+    if (!v)
+        return false;
+    // Steam friend notifications can surface either SteamID64 or AccountID while
+    // the persona cache is warming. Numeric IDs are never valid visible fallbacks.
+    return /^\d{1,20}$/.test(v)
+        || /^STEAM_[0-5]:[01]:\d+$/i.test(v)
+        || /^\[U:1:\d+\]$/i.test(v);
+}
+function findFriendName(obj) {
+    const direct = firstHumanText(obj, [
+        "friend_name", "friendName", "persona_name", "personaName", "player_name", "playerName",
+        "friend.display_name", "friend.name", "persona.display_name", "persona.name", "sender_name"
+    ]);
+    if (direct && !looksLikeSteamIdentifier(direct))
+        return direct;
+    const candidates = collectTextCandidates(obj);
+    let best = "";
+    let bestScore = -999;
+    for (const candidate of candidates) {
+        const path = candidate.path.toLowerCase();
+        const value = candidate.value.trim();
+        if (!value || looksLikeSteamIdentifier(value))
+            continue;
+        let score = 0;
+        if (/(friend|persona|player)/.test(path))
+            score += 55;
+        if (/(steamid|steam_id|accountid|account_id)/.test(path))
+            score -= 220;
+        if (/(name|display|nick)/.test(path))
+            score += 35;
+        if (/(game_name|app_name|game\.name|app\.name)/.test(path))
+            score -= 100;
+        if (/friend (?:in game|online)|friend status/i.test(value))
+            score -= 90;
+        if (/\bis (?:now )?playing\b/i.test(value)) {
+            const parsed = value.split(/\bis (?:now )?playing\b/i)[0]?.trim();
+            if (parsed && !looksLikeSteamIdentifier(parsed))
+                return parsed;
+        }
+        if (value.length > 80)
+            score -= 30;
+        if (score > bestScore) {
+            bestScore = score;
+            best = value;
+        }
+    }
+    return bestScore >= 45 ? best : "";
+}
+function stripMarkup(value) {
+    return value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+function makeDisplayPayload(strTest, data, eventMeta) {
+    let raw = data || {};
+    let serverBody = {};
+    try {
+        const body = raw?.item?.body_data;
+        if (typeof body === "string" && body.trim())
+            serverBody = JSON.parse(body);
+    }
+    catch { /* keep empty */ }
+    const merged = { ...serverBody, ...(raw && typeof raw === "object" ? raw : {}) };
+    const kind = classifyNotification(strTest, merged);
+    let title = "Steam notification";
+    let body = "A new notification arrived.";
+    let subtitle = "";
+    let image = "";
+    if (kind === "achievement") {
+        title = firstText(merged, ["name", "display_name", "achievement_name", "title"]) || "Achievement unlocked";
+        body = firstText(merged, ["description", "body", "text"]) || "Achievement unlocked";
+        subtitle = firstText(merged, ["game_name", "app_name"]);
+        image = firstText(merged, [
+            "image_url", "imageUrl", "achievement_image_url", "achievementImageUrl", "achievement_icon_url", "unlocked_icon_url",
+            "icon_url", "image", "strImage", "achievement.image_url", "achievement.imageUrl", "achievement.icon_url"
+        ]);
+    }
+    else if (kind === "message") {
+        title = firstText(merged, ["friend_name", "persona_name", "display_name", "sender_name", "title"]) || "New message";
+        body = firstText(merged, ["message", "body", "text", "chat_message"]) || "You received a new Steam message.";
+        subtitle = firstText(merged, ["game_name", "group_name"]);
+        image = firstText(merged, ["avatar_url", "image_url"]);
+    }
+    else if (kind === "invite") {
+        title = firstText(merged, ["title", "display_name", "game_name"]) || (strTest || "Invitation");
+        body = firstText(merged, ["body", "message", "text", "description"]) || "You received a new invitation.";
+        subtitle = firstText(merged, ["game_name", "app_name"]);
+    }
+    else if (kind === "friend") {
+        const friendName = findFriendName(merged);
+        const gameName = firstHumanText(merged, ["game_name", "app_name", "game.name", "app.name"]);
+        image = firstText(merged, ["avatar_url", "avatarUrl", "avatar", "persona.avatar_url", "friend.avatar_url", "image_url"]);
+        const friendBlob = `${String(strTest || "")} ${JSON.stringify(merged || {})}`.toLowerCase();
+        const playing = Boolean(gameName) || contains$2(friendBlob, "friend in game", "is playing", "now playing");
+        if (friendName && playing) {
+            title = `${friendName} is now playing`;
+            body = gameName || firstHumanText(merged, ["body", "message", "text"]) || "Playing a game";
+        }
+        else if (friendName) {
+            title = friendName;
+            body = firstHumanText(merged, ["body", "message", "text"]) || (contains$2(friendBlob, "online") ? "Friend is online" : "Friend status changed");
+        }
+        else {
+            title = firstHumanText(merged, ["display_name", "title"]) || (strTest || "Friend status");
+            body = gameName || firstHumanText(merged, ["body", "message", "text"]) || (strTest || "Friend status changed");
+        }
+    }
+    else if (kind === "download") {
+        title = strTest || "Download complete";
+        body = firstText(merged, ["game_name", "app_name", "display_name", "title"]) || "Steam game";
+        subtitle = "";
+        image = firstText(merged, ["app_icon", "icon_url", "image_url", "game_icon"]);
+    }
+    else if (kind === "screenshot") {
+        const testTitle = humanString(strTest);
+        title = testTitle || firstHumanText(merged, ["display_name", "title"]) || "Screenshot saved";
+        body = firstHumanText(merged, ["description", "body", "text"]) || "Saved to your Steam screenshots.";
+        subtitle = firstHumanText(merged, ["game_name", "app_name"]);
+        image = firstText(merged, ["image_url", "screenshot_url"]);
+    }
+    else if (kind === "controller") {
+        let controllerBlob = "";
+        try {
+            controllerBlob = `${String(strTest || "")} ${JSON.stringify(merged || {})}`.toLowerCase();
+        }
+        catch {
+            controllerBlob = String(strTest || "").toLowerCase();
+        }
+        const state = controllerConnectionState(merged, controllerBlob);
+        const controllerName = findControllerName(merged);
+        // Match Steam's native information hierarchy: controller name as the main
+        // line, connection state as the secondary line. Do not surface generic
+        // internal strings such as "Steam Input" or "Controller status has changed"
+        // when the native connected/disconnected payload gives us a real state.
+        title = controllerName || "Controller";
+        if (state === "connected")
+            body = "Controller connected";
+        else if (state === "disconnected")
+            body = "Controller disconnected";
+        else {
+            const nativeDetail = firstHumanText(merged, ["controller_message", "status_text", "statusText", "description", "body", "text"]);
+            body = nativeDetail && !/(?:controller status (?:has )?changed|steam input)/i.test(nativeDetail)
+                ? nativeDetail
+                : "Controller status changed";
+        }
+    }
+    else if (kind === "warning") {
+        title = strTest || "Attention";
+        body = firstText(merged, ["body", "message", "description", "title"]) || "Steam needs your attention.";
+    }
+    else if (kind === "community") {
+        title = firstText(merged, ["title", "display_name", "game_name"]) || (strTest || "Steam Community");
+        body = firstText(merged, ["body", "message", "text", "description"]) || "You have a new community notification.";
+    }
+    else {
+        title = strTest || firstText(merged, ["title"]) || "Steam notification";
+        body = firstText(merged, ["body", "message", "text", "description", "game_name"]) || "A Steam system notification arrived.";
+    }
+    return {
+        kind,
+        steam_type: Number(eventMeta?.eType ?? -1),
+        steam_source: Number(eventMeta?.eSource ?? -1),
+        steam_test_name: String(strTest || ""),
+        steam_notification_id: String(eventMeta?.notificationID ?? eventMeta?.notification_id ?? ""),
+        title: stripMarkup(String(title)).slice(0, 140),
+        body: stripMarkup(String(body)).slice(0, 260),
+        subtitle: stripMarkup(String(subtitle)).slice(0, 140),
+        image: String(image || "").slice(0, 2048),
+        appid: Number(merged?.appid ?? merged?.appId ?? 0) || 0,
+        icon_hash: String(merged?.icon_hash || ""),
+        achievement_id: String(merged?.achievement_id ?? merged?.achievementId ?? ""),
+        raw: merged
+    };
+}
+
+// Eternal Core 3.3.15 (QAM review Q9, Vonn's decisions): what goes into Steam's notification history from Decky toasts.
+// Every plugin's toast passes through Decky's one toaster (window.DeckyPluginLoader.toaster); Core wraps its toast():
+// - Decky's own "Unsupported Installation! No official support will be provided." (Windows Decky) is never shown;
+// - the same title and body again within DUPLICATE_WINDOW_MS is dropped ("3 new VR releases" at 4:13 and 4:17 was Forge
+//   toasting its unseen releases again after a reload: Forge's repo is fixed separately, this catches every plugin);
+// - a progress line ("Restarting plugin services...", ending in "..." or "…") is shown but not kept: it expires from
+//   the history after TRANSIENT_MS, so only outcomes stay;
+// - 3.4.6: a routine outcome ("Library up to date", "No changes") is never shown (isRoutineToast).
+// Pure decision (toastDecision) plus a guarded installer; nothing here reads more than a toast's own title and body.
+const DUPLICATE_WINDOW_MS = 6 * 60 * 60 * 1000;
+const TRANSIENT_MS = 10000;
+const TOAST_MEMORY_KEY = "core.toasts.seen";
+const UNSUPPORTED_TITLE = /^\s*unsupported installation!?\s*$/i;
+const UNSUPPORTED_BODY = /no official support/i;
+const PROGRESS = /(\.\.\.|…)\s*$/;
+// 3.4.6 (queue 1: "The Collector · Library up to date" again and again): a routine outcome (nothing changed, already up
+// to date, nothing to sync) is no news on a console: it is never shown, from any plugin, in any of Core's languages
+// that plugins toast in (English is what The Collector and most plugins write).
+const ROUTINE_TOAST = [
+    /\b(?:already\s+)?up[\s-]to[\s-]date\b/i,
+    /\bno\s+(?:new\s+)?(?:changes|updates?)(?:\s+(?:found|available|needed))?\b/i,
+    /\bnothing\s+(?:new|changed|to\s+(?:sync|update|do))\b/i,
+    /\b(?:sync|synced|synchronised|synchronized)\b[^.]*\b(?:0|no)\s+(?:changes|games|roms|items)\b/i,
+    /(?:^|[\s·:,-])(?:è aggiornat[ao]|nessuna modifica|est à jour|aucun changement|está actualizad[ao]|sin cambios|ist aktuell|keine änderungen|está atualizad[ao]|sem alterações)(?=$|[\s.!,·])/i,
+];
+function isRoutineToast(title, body) {
+    const text = `${title} ${body}`.replace(/\s+/g, " ").trim();
+    if (!text)
+        return false;
+    return ROUTINE_TOAST.some(pattern => pattern.test(text));
+}
+function toastText(node, depth = 0) {
+    if (depth > 6 || node === null || node === undefined || typeof node === "boolean")
+        return "";
+    if (typeof node === "string" || typeof node === "number")
+        return String(node);
+    if (Array.isArray(node))
+        return node.map(child => toastText(child, depth + 1)).join("");
+    return toastText(node?.props?.children, depth + 1);
+}
+function toastDecision(data, seen, now) {
+    const title = toastText(data?.title).trim(), body = toastText(data?.body).trim();
+    if (UNSUPPORTED_TITLE.test(title) && UNSUPPORTED_BODY.test(body))
+        return "drop";
+    if (isRoutineToast(title, body))
+        return "drop";
+    const key = `${title}\n${body}`;
+    const last = seen.get(key);
+    if (title && last !== undefined && now - last >= 0 && now - last < DUPLICATE_WINDOW_MS)
+        return "drop";
+    seen.set(key, now);
+    if (PROGRESS.test(body) || (!body && PROGRESS.test(title)))
+        return "transient";
+    return "keep";
+}
+function readSeen(store, now) {
+    const seen = new Map();
+    try {
+        const raw = JSON.parse(store?.getItem(TOAST_MEMORY_KEY) ?? "[]");
+        for (const [key, at] of Array.isArray(raw) ? raw : [])
+            if (typeof key === "string" && Number.isFinite(at) && now - at < DUPLICATE_WINDOW_MS)
+                seen.set(key, at);
+    }
+    catch { /* Nothing remembered. */ }
+    return seen;
+}
+function writeSeen(store, seen) {
+    try {
+        store?.setItem(TOAST_MEMORY_KEY, JSON.stringify(Array.from(seen.entries()).slice(-50)));
+    }
+    catch { /* Session only. */ }
+}
+// Wraps the shared toaster's toast(); answers the undo, or undefined when there is no toaster to wrap.
+function installToastFilter(host, store, now = () => Date.now()) {
+    const toaster = host?.DeckyPluginLoader?.toaster;
+    const original = toaster?.toast;
+    if (!toaster || typeof original !== "function")
+        return undefined;
+    const seen = readSeen(store, now());
+    const wrapper = function (data) {
+        let decision = "keep";
+        try {
+            decision = toastDecision(data, seen, now());
+            writeSeen(store, seen);
+        }
+        catch {
+            decision = "keep";
+        }
+        if (decision === "drop")
+            return { data, dismiss() { } };
+        const next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
+        return original.call(this, next);
+    };
+    wrapper.__coreToastFilter = true;
+    try {
+        toaster.toast = wrapper;
+    }
+    catch {
+        return undefined;
+    }
+    return () => { try {
+        if (toaster.toast === wrapper)
+            toaster.toast = original;
+    }
+    catch { /* Gone with the loader. */ } };
+}
+
+// Eternal Core 3.4.5 (Vonn's decision: fold Playhub Notifications into Core): Core's own notifications. Steam's pop-ups
+// (achievements, messages, invites, friends, downloads, screenshots, controllers, warnings, system and community) are
+// drawn in Core's look by Core's toast window (quick_settings/core_notifications.py, helper/core_toast.ps1), over games
+// too, at the place and for the time the user chose per category; the volume shows in Core's look when it changes
+// (helper/core_volume_overlay.ps1). Settings: Core Dashboard > Settings > Notifications.
+//
+// Folded in from Playhub Notifications 1.3.1 (src/notificationHook.ts), Copyright (c) 2026 LoZazaMastro, MIT licence
+// (THIRD-PARTY-NOTICES.md). Kept from upstream: the one safe interception point (NotificationStore.BShowToast and
+// ChooseSound, never the MobX-decorated ProcessNotification), fail-open on any error, the original stashed on the store
+// so a later bundle can always put Steam's method back, the duplicate and burst guards, the re-entry guard, and the
+// protobuf field reads (objectify, directField). Changed for Core: one look (Core's), Steam's own sounds play unless the
+// user turns them off, and Core stands down while the standalone plugin is still loaded (standaloneNotifyRunning), so
+// nobody ever sees two toasts for one notification.
+//
+// Pure apart from installNotifyHook (which only touches the store it is handed): tests/core345fold.test.mjs.
+const NOTIFY_KINDS = ["achievement", "message", "invite", "friend", "download", "screenshot", "controller", "warning", "system", "community"];
+const NOTIFY_POSITIONS = ["bottom-right", "bottom-center", "bottom-left", "top-right", "top-center", "top-left"];
+const DEFAULT_DURATION_MS = 5000, MIN_DURATION_MS = 2000, MAX_DURATION_MS = 12000, DURATION_STEP_MS = 500;
+const byKind = (value) => Object.fromEntries(NOTIFY_KINDS.map(kind => [kind, value(kind)]));
+const DEFAULT_NOTIFY_SETTINGS = {
+    enabled: true, position: "bottom-right", duration_by_kind: byKind(() => DEFAULT_DURATION_MS), visible_kinds: byKind(() => true), sounds: true, volume_overlay: true,
+};
+const clampDuration = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n))
+        return DEFAULT_DURATION_MS;
+    return Math.min(MAX_DURATION_MS, Math.max(MIN_DURATION_MS, Math.round(n / DURATION_STEP_MS) * DURATION_STEP_MS));
+};
+function normalizeNotifySettings(raw) {
+    const source = raw && typeof raw === "object" ? raw : {};
+    const durations = source.duration_by_kind && typeof source.duration_by_kind === "object" ? source.duration_by_kind : {};
+    const visible = source.visible_kinds && typeof source.visible_kinds === "object" ? source.visible_kinds : {};
+    return {
+        enabled: source.enabled !== false,
+        position: NOTIFY_POSITIONS.includes(source.position) ? source.position : DEFAULT_NOTIFY_SETTINGS.position,
+        duration_by_kind: byKind(kind => kind in durations ? clampDuration(durations[kind]) : DEFAULT_DURATION_MS),
+        visible_kinds: byKind(kind => visible[kind] !== false),
+        sounds: source.sounds !== false,
+        volume_overlay: source.volume_overlay !== false,
+        ...(typeof source.imported_from === "string" && source.imported_from ? { imported_from: source.imported_from } : {}),
+    };
+}
+// ---- Standing down: the standalone plugin still loaded ----
+// Its plugin.json name, and the name Core's Quick Access shows for it (coreLabels.ts).
+const STANDALONE_NOTIFY_NAMES = ["playhub notifications", "core notifications"];
+const STANDALONE_WRAPPED = "__playhubNotificationsWrapped";
+const pluginName = (plugin) => String(typeof plugin === "string" ? plugin : plugin?.name ?? "").trim().toLowerCase();
+// True while the standalone plugin is loaded (in Decky's list and not disabled). Without a readable list, its hook still on
+// Steam's store says so. With a list that no longer has it (put away, then Decky restarted), a hook it left behind is
+// stale: reclaimStandaloneHook takes it off.
+function standaloneNotifyRunning(inventory, store, names = STANDALONE_NOTIFY_NAMES) {
+    const readable = !!inventory && typeof inventory === "object" && (Array.isArray(inventory.plugins) || Array.isArray(inventory.installedPlugins));
+    if (!readable) {
+        try {
+            return !!store?.BShowToast?.[STANDALONE_WRAPPED];
+        }
+        catch {
+            return false;
+        }
+    }
+    try {
+        const listed = [...(Array.isArray(inventory?.plugins) ? inventory.plugins : []), ...(Array.isArray(inventory?.installedPlugins) ? inventory.installedPlugins : [])].map(pluginName);
+        const disabled = new Set((Array.isArray(inventory?.disabledPlugins) ? inventory.disabledPlugins : []).map(pluginName));
+        return listed.some(name => names.includes(name) && !disabled.has(name));
+    }
+    catch {
+        return false;
+    }
+}
+// The standalone plugin's layer left on Steam's store after it was put away: put Steam's own methods back from the original
+// it stashed on the store (its own recovery path, __playhubNotificationsOriginal_<name>). Answers how many it restored.
+function reclaimStandaloneHook(store) {
+    let restored = 0;
+    for (const name of ["BShowToast", "ChooseSound"]) {
+        try {
+            const current = store?.[name], original = store?.[`__playhubNotificationsOriginal_${name}`];
+            if (current?.[STANDALONE_WRAPPED] && typeof original === "function" && !original[STANDALONE_WRAPPED]) {
+                if (Reflect.set(store, name, original)) {
+                    try {
+                        delete store[`__playhubNotificationsOriginal_${name}`];
+                    }
+                    catch { /* Kept. */ }
+                    restored++;
+                }
+            }
+        }
+        catch { /* Left as it is. */ }
+    }
+    return restored;
+}
+// ---- Guards (upstream's): the same notification once, at most RATE_LIMIT in RATE_WINDOW_MS ----
+const DEDUP_WINDOW_MS = 4000, RATE_WINDOW_MS = 10000, RATE_LIMIT = 20;
+const newNotifyGuard = () => ({ recent: new Map(), windowStart: 0, count: 0 });
+const notifyKey = (payload) => [payload?.kind, payload?.title, payload?.body, payload?.appid, payload?.achievement_id].map(value => String(value ?? "")).join("|");
+// 3.4.6 (queue 1): a routine outcome a plugin toasts ("The Collector · Library up to date") is never drawn: it is no
+// news, and it came back after every sync. Steam's own notifications (achievements, friends, downloads...) are never
+// routine; only the generic kinds a plugin's toast lands in are read.
+const PLUGIN_KINDS = new Set(["system", "warning", "download"]);
+function routineNotice(payload) {
+    if (payload?.preview)
+        return false;
+    if (payload?.kind && !PLUGIN_KINDS.has(String(payload.kind)))
+        return false;
+    return isRoutineToast(String(payload?.title ?? ""), String(payload?.body ?? payload?.subtitle ?? ""));
+}
+function shouldForward(payload, guard, now) {
+    if (routineNotice(payload))
+        return "routine";
+    for (const [key, at] of guard.recent)
+        if (now - at > DEDUP_WINDOW_MS)
+            guard.recent.delete(key);
+    const key = notifyKey(payload), seen = guard.recent.get(key);
+    if (seen !== undefined && now - seen <= DEDUP_WINDOW_MS)
+        return "duplicate";
+    guard.recent.set(key, now);
+    if (now - guard.windowStart > RATE_WINDOW_MS) {
+        guard.windowStart = now;
+        guard.count = 0;
+    }
+    guard.count += 1;
+    return guard.count > RATE_LIMIT ? "burst" : "ok";
+}
+// ---- Reading Steam's notification (upstream's protobuf-safe reads) ----
+// Names that make Steam DO something when called; a read never calls them.
+const ACTION_KEY = /^(fn|test|show|open|dispatch|send|trigger|invoke|run|start|stop|clear|remove|delete|set|add|load|request)/i;
+function directField(data, key) {
+    try {
+        const member = data?.[key];
+        if (typeof member !== "function")
+            return member;
+        if (member.length !== 0 || ACTION_KEY.test(key))
+            return undefined;
+        return member.call(data);
+    }
+    catch {
+        return undefined;
+    }
+}
+const directString = (data, keys) => { for (const key of keys) {
+    const v = directField(data, key);
+    if (typeof v === "string" && v.trim())
+        return v.trim();
+} return ""; };
+const directNumber = (data, keys) => { for (const key of keys) {
+    const v = Number(directField(data, key));
+    if (Number.isFinite(v) && v > 0)
+        return v;
+} return 0; };
+const PROTO_FIELDS = ["achievement_id", "achievementId", "appid", "appId", "name", "description", "image_url", "imageUrl", "image", "achievement_image_url",
+    "achievement_icon_url", "unlocked_icon_url", "icon_url", "iconUrl", "game_name", "app_name", "friend_name", "persona_name", "display_name", "sender_name",
+    "message", "controller_name", "controllerName", "controller_index", "device_name", "deviceName", "product_name", "productName", "friendly_name",
+    "connected", "is_connected", "connection_state", "steamid", "steam_id", "friend_steamid", "accountid", "account_id", "player_name", "avatar_url",
+    "avatarUrl", "screenshot_url", "title", "body", "text"];
+function objectify(data) {
+    if (data == null)
+        return {};
+    let out = {};
+    try {
+        if (typeof data.toObject === "function") {
+            const c = data.toObject();
+            if (c && typeof c === "object")
+                out = { ...c };
+        }
+    }
+    catch { /* Next. */ }
+    if (typeof data === "object" && Object.keys(out).length === 0) {
+        try {
+            out = JSON.parse(JSON.stringify(data));
+        }
+        catch { /* Next. */ }
+    }
+    for (const key of PROTO_FIELDS) {
+        if (out?.[key] != null && out[key] !== "")
+            continue;
+        const value = directField(data, key);
+        if (value != null && value !== "")
+            out[key] = value;
+    }
+    for (const alias of ["imageUrl", "image", "achievement_image_url", "achievement_icon_url", "unlocked_icon_url", "icon_url", "iconUrl"])
+        if (!out.image_url && out[alias])
+            out.image_url = out[alias];
+    if (!out.avatar_url && out.avatarUrl)
+        out.avatar_url = out.avatarUrl;
+    if (!out.achievement_id && out.achievementId)
+        out.achievement_id = out.achievementId;
+    if (!out.appid && out.appId)
+        out.appid = out.appId;
+    return out;
+}
+// The game's name and icon from Steam's app store (never replaces an achievement's own image).
+function enrichSteamApp(raw, appStore) {
+    const appid = Number(raw?.appid) || 0;
+    if (!appid)
+        return raw;
+    let overview;
+    try {
+        overview = appStore?.GetAppOverviewByAppID?.(appid);
+    }
+    catch {
+        overview = undefined;
+    }
+    if (!overview)
+        return { ...raw, appid };
+    let icon = "";
+    try {
+        icon = String(appStore?.GetIconURLForApp?.(overview) || "");
+    }
+    catch {
+        icon = "";
+    }
+    const name = overview.display_name || overview.localized_name || overview.name || "";
+    return { ...raw, appid, game_name: raw?.game_name || name, app_name: raw?.app_name || name, app_icon: raw?.app_icon || icon, icon_url: raw?.icon_url || icon };
+}
+const STEAM_ID = /^(?:\d{1,20}|STEAM_[0-5]:[01]:\d+|\[U:1:\d+\])$/i;
+// The toast Core draws for one Steam notification: the display payload, with the achievement's own fields read straight
+// from the protobuf and never a bare Steam ID as a friend's name.
+function buildNotifyPayload(target, notification, appStore) {
+    const test = String(target?.strTest ?? "");
+    const original = notification?.data;
+    const raw = objectify(original);
+    if (test.toLowerCase().includes("achievement") || directString(original, ["achievement_id", "achievementId"])) {
+        const image = directString(original, ["image_url", "imageUrl"]), id = directString(original, ["achievement_id", "achievementId"]);
+        const name = directString(original, ["name"]), description = directString(original, ["description"]), appid = directNumber(original, ["appid", "appId"]);
+        if (image)
+            raw.image_url = image;
+        if (id)
+            raw.achievement_id = id;
+        if (name)
+            raw.name = name;
+        if (description)
+            raw.description = description;
+        if (appid)
+            raw.appid = appid;
+    }
+    const payload = makeDisplayPayload(test, enrichSteamApp(raw, appStore), notification);
+    delete payload.raw;
+    if (payload.kind === "friend") {
+        const name = String(payload.title ?? "").split(/\bis (?:now )?playing\b/i)[0].trim();
+        if (STEAM_ID.test(name))
+            payload.title = payload.body && !STEAM_ID.test(String(payload.body)) ? "Friend is now playing" : "Friend";
+        if (STEAM_ID.test(String(payload.body ?? "").trim()))
+            payload.body = "Friend status changed";
+    }
+    return payload;
+}
+// ---- The hook on Steam's NotificationStore ----
+const ORIGINAL = (name) => `__coreNotifyOriginal_${name}`;
+const WRAPPED = "__coreNotifyWrapped";
+function patch(store, name, make) {
+    const current = store?.[name];
+    if (typeof current !== "function")
+        return null;
+    // A layer from an earlier Core bundle (Steam's page outlives the plugin): put Steam's own method back first.
+    if (current[WRAPPED] && typeof store[ORIGINAL(name)] === "function") {
+        try {
+            Reflect.set(store, name, store[ORIGINAL(name)]);
+        }
+        catch {
+            return null;
+        }
+    }
+    const original = store[name];
+    if (typeof original !== "function" || original[WRAPPED] || original[STANDALONE_WRAPPED])
+        return null;
+    const hadOwn = Object.prototype.hasOwnProperty.call(store, name);
+    const own = hadOwn ? Object.getOwnPropertyDescriptor(store, name) : undefined;
+    const wrapped = make(original);
+    wrapped[WRAPPED] = true;
+    try {
+        Object.defineProperty(store, ORIGINAL(name), { value: original, configurable: true, writable: true, enumerable: false });
+    }
+    catch { /* Recoverable next start anyway. */ }
+    let set = false;
+    try {
+        set = Reflect.set(store, name, wrapped) && store[name] === wrapped;
+    }
+    catch {
+        set = false;
+    }
+    if (!set)
+        return null;
+    return () => {
+        try {
+            try {
+                delete store[ORIGINAL(name)];
+            }
+            catch { /* Non-configurable. */ }
+            if (hadOwn) {
+                if (own)
+                    Object.defineProperty(store, name, own);
+                else
+                    Reflect.set(store, name, original);
+            }
+            else
+                delete store[name];
+        }
+        catch { /* Never break an unload. */ }
+    };
+}
+function installNotifyHook(deps) {
+    let restore;
+    const guard = newNotifyGuard();
+    let inside = 0;
+    const now = deps.now ?? (() => Date.now());
+    const send = (target, notification) => {
+        inside++;
+        try {
+            const payload = buildNotifyPayload(target, notification, deps.appStore?.());
+            const verdict = shouldForward(payload, guard, now());
+            if (verdict === "ok")
+                deps.emit(payload);
+            else
+                deps.log?.(`[Core] notification ${verdict} dropped (${payload.kind})`);
+        }
+        catch (error) {
+            deps.log?.(`[Core] notification could not be read: ${String(error?.message ?? error).slice(0, 120)}`);
+        }
+        finally {
+            inside--;
+        }
+    };
+    return {
+        installed: () => !!restore,
+        install() {
+            if (restore)
+                return true;
+            const store = deps.store();
+            if (!store || typeof store.BShowToast !== "function" || typeof store.ChooseSound !== "function")
+                return false;
+            const undoShow = patch(store, "BShowToast", original => function (target, notification) {
+                let nativeWouldShow = false;
+                try {
+                    nativeWouldShow = Boolean(original.call(this, target, notification));
+                }
+                catch {
+                    return true;
+                } // Steam changed: its own toast rather than none.
+                if (!nativeWouldShow || inside > 0)
+                    return nativeWouldShow;
+                let active = false;
+                try {
+                    active = deps.active();
+                }
+                catch {
+                    active = false;
+                }
+                if (!active)
+                    return nativeWouldShow;
+                send(target, notification);
+                return false;
+            });
+            if (!undoShow)
+                return false;
+            const undoSound = patch(store, "ChooseSound", original => function (target, notification) {
+                let silent = false;
+                try {
+                    silent = deps.active() && !deps.sounds();
+                }
+                catch {
+                    silent = false;
+                }
+                return silent ? null : original.call(this, target, notification);
+            });
+            if (!undoSound) {
+                undoShow();
+                return false;
+            }
+            restore = () => { undoSound(); undoShow(); };
+            return true;
+        },
+        uninstall() { const undo = restore; restore = undefined; undo?.(); },
+    };
+}
+// Sample payloads for Settings > Notifications' previews (shown through the same toast window).
+function previewPayload(kind, sample) {
+    return { kind, title: sample.title, body: sample.body, subtitle: "", image: "", appid: 0, preview: true };
+}
+
+// Eternal Core 3.4.5 (Vonn's decision: fold Launch Curtain into Core): Core's launch screen. From the moment Steam starts
+// launching a game until the game's window takes over, Big Picture shows Core's screen instead of desktop flashes and
+// launcher windows: the game's hero art darkened, its logo (or name), Core's emblem and a crimson line that runs while
+// Steam works, with what Steam is doing under it when "Launch steps" is on. B closes it at any time. Settings: Core
+// Dashboard > Settings > Look > Launch screen (quick_settings/core_launch_screen.py, carried over once from Launch
+// Curtain's own settings).
+//
+// What it replaces: Launch Curtain 3.0.0 by LoZazaMastro (MIT; THIRD-PARTY-NOTICES.md), whose "Modern (in Steam UI)"
+// mode drew its curtain in Big Picture. Kept from Launch Curtain: Steam's GameAction events as the source of the launch
+// steps (its TASKMAP, src/launchInfo.ts), the close on B from any controller (src/steamControllerClose.ts, including the
+// Steam Controller, which the browser cannot see), a fail-open watchdog so a curtain can never stay up, and handing the
+// screen back whenever Steam asks the user something (launch options, an agreement, an error). Not carried: the Classic
+// (desktop overlay) mode, per-game artwork editing, Soundbites and the asset downloaders (PlayStation Store, iiDB,
+// IGDB, SteamGridDB...): Core uses the game's own Steam library art, which needs no download, no key and no desktop.
+//
+// The launch ends for this screen when Big Picture loses the foreground to the game (plus the exit delay), when the
+// game stops, when Steam cancels or asks something, on the timeout when the user set one, and at the latest after
+// FAIL_OPEN_MS. Core stands down while the standalone Launch Curtain plugin is still loaded (launchCurtainRunning).
+//
+// Pure apart from installLaunchScreen's DOM (tests hand it fakes): tests/core345fold.test.mjs.
+const DEFAULT_LAUNCH_SETTINGS = { enabled: true, launch_info: true, timeout_enabled: false, timeout_seconds: 50, exit_delay_seconds: 3 };
+const FAIL_OPEN_MS = 75000;
+// After the game's process runs, the longest the screen waits for Big Picture to lose the foreground.
+const RUNNING_GRACE_MS = 30000;
+// The press that launched the game never closes the screen.
+const CLOSE_IGNORE_MS = 900;
+function normalizeLaunchSettings(raw) {
+    const s = raw && typeof raw === "object" ? raw : {};
+    const num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+    return {
+        enabled: s.enabled !== false, launch_info: s.launch_info !== false, timeout_enabled: s.timeout_enabled === true,
+        timeout_seconds: Math.round(num(s.timeout_seconds, 5, 60, 50)), exit_delay_seconds: Math.round(num(s.exit_delay_seconds, 0, 10, 3) * 2) / 2,
+        ...(typeof s.imported_from === "string" && s.imported_from ? { imported_from: s.imported_from } : {}),
+    };
+}
+// Launch Curtain's TASKMAP (Steam's GameAction task names) mapped to Core's words. "hand-back": Steam is asking the user
+// something in Big Picture, so the screen steps aside. "" : nothing to show.
+const TASKS = {
+    Completed: "waitingGame", Done: "waitingGame", None: "", Nothing: "", Cancelled: "", Cancelling: "",
+    Starting: "starting", CreatingProcess: "starting", CreatedProcess: "starting", LaunchApp: "starting",
+    UpdatingAppTicket: "license", SiteLicenseSeatCheckout: "license", UpdatingDRM: "license",
+    CheckShaderDepotManifest: "files", VerifyingFiles: "files",
+    RunningInstallScript: "installing", ProcessingInstallScript: "installing", InstallingRedistributables: "installing",
+    SynchronizingCloud: "cloud", SynchronizingStats: "stats", SynchronizingControllerConfig: "controller",
+    ShowInterstitials: "hand-back", WaitingOnUserPrompts: "hand-back", ShowLaunchOption: "hand-back", ShowEula: "hand-back",
+    WaitingForOtherOperations: "delayed", WaitingForOtherApps: "delayed", DelayLaunch: "delayed",
+    WaitingGameWindow: "waitingGame", Updating: "updating",
+};
+function launchTask(args) {
+    let found;
+    for (const value of args)
+        if (typeof value === "string" && Object.prototype.hasOwnProperty.call(TASKS, value))
+            found = TASKS[value];
+    return found;
+}
+const isCancelled = (args) => args.some(value => value === "Cancelled" || value === "Cancelling");
+// RegisterForGameActionStart(gameActionId, appId, action, ...): the app and whether it is a launch.
+function launchStart(args) {
+    const appid = Number(args.find(value => typeof value === "string" && /^\d+$/.test(value)) ?? args.find(value => typeof value === "number" && value > 100000) ?? 0) || 0;
+    const action = args.find(value => typeof value === "string" && /^[A-Za-z]+$/.test(value));
+    return { appid, launch: action === undefined || /launch|run|play|start/i.test(action) };
+}
+// ---- Standing down: the standalone plugin still loaded ----
+const LAUNCH_CURTAIN_NAMES = ["launch curtain"];
+function launchCurtainRunning(inventory, host) {
+    const readable = !!inventory && typeof inventory === "object" && (Array.isArray(inventory.plugins) || Array.isArray(inventory.installedPlugins));
+    if (!readable) {
+        try {
+            return !!host?.__playhubLaunchCurtainPlayHook;
+        }
+        catch {
+            return false;
+        }
+    }
+    try {
+        const name = (p) => String(typeof p === "string" ? p : p?.name ?? "").trim().toLowerCase();
+        const listed = [...(Array.isArray(inventory?.plugins) ? inventory.plugins : []), ...(Array.isArray(inventory?.installedPlugins) ? inventory.installedPlugins : [])].map(name);
+        const disabled = new Set((Array.isArray(inventory?.disabledPlugins) ? inventory.disabledPlugins : []).map(name));
+        return listed.some(n => LAUNCH_CURTAIN_NAMES.includes(n) && !disabled.has(n));
+    }
+    catch {
+        return false;
+    }
+}
+// Launch Curtain's listeners left in Steam's page after it was put away (its unload did not run): released through the
+// cleanups it registered itself (its play hook, its launch-info and controller registrations). Answers how many ran.
+function reclaimLaunchCurtain(host) {
+    let released = 0;
+    const run = (owner, key, method) => {
+        try {
+            const value = owner?.[key];
+            const fn = method ? value?.[method] : value;
+            if (typeof fn === "function") {
+                fn.call(value);
+                released++;
+            }
+            if (owner && key in owner)
+                delete owner[key];
+        }
+        catch { /* Left as it is. */ }
+    };
+    run(host, "__playhubLaunchCurtainPlayHook", "cleanup");
+    run(host?.SteamClient?.Apps, "__playhubLaunchCurtainLaunchInfoCleanup");
+    run(host?.SteamClient?.Input, "__playhubLaunchCurtainControllerCleanup");
+    return released;
+}
+const LAUNCH_ROOT_ID = "core-launch-screen";
+const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const cssUrl = (value) => `url("${String(value).replace(/["\\\n\r]/g, "")}")`;
+const LAUNCH_CSS = `
+#${LAUNCH_ROOT_ID}{position:fixed;inset:0;z-index:2147483600;background:#050608;color:#D6DCE4;opacity:0;transition:opacity 220ms ease-out;pointer-events:auto;overflow:hidden;font-family:inherit}
+#${LAUNCH_ROOT_ID}.core-ls-in{opacity:1}
+#${LAUNCH_ROOT_ID}.core-ls-out{opacity:0;transition:opacity 450ms ease-in}
+#${LAUNCH_ROOT_ID} .core-ls-hero{position:absolute;inset:-3%;background-size:cover;background-position:center;opacity:0;filter:saturate(.85) brightness(.42);transform:scale(1.04);transition:opacity 600ms ease-out,transform 9s linear}
+#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-hero.core-ls-loaded{opacity:1;transform:scale(1)}
+#${LAUNCH_ROOT_ID} .core-ls-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(5,6,8,.15) 0%,rgba(5,6,8,.75) 70%,#050608 100%)}
+#${LAUNCH_ROOT_ID} .core-ls-center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(56vw,900px);display:flex;flex-direction:column;align-items:center;gap:3.2vh}
+#${LAUNCH_ROOT_ID} .core-ls-logo{max-width:100%;max-height:26vh;object-fit:contain;filter:drop-shadow(0 6px 22px rgba(0,0,0,.65));opacity:0;transform:translateY(8px);transition:opacity 420ms ease-out 120ms,transform 520ms ease-out 120ms}
+#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-logo.core-ls-loaded{opacity:1;transform:none}
+#${LAUNCH_ROOT_ID} .core-ls-name{font-size:4.4vh;font-weight:700;letter-spacing:.02em;text-align:center;color:#D6DCE4;text-shadow:0 4px 18px rgba(0,0,0,.7)}
+#${LAUNCH_ROOT_ID} .core-ls-line{position:relative;width:min(30vw,420px);height:3px;border-radius:999px;background:rgba(214,220,228,.14);overflow:hidden}
+#${LAUNCH_ROOT_ID} .core-ls-line::after{content:"";position:absolute;top:0;bottom:0;width:38%;border-radius:999px;background:#E0314A;animation:core-ls-run 1.4s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes core-ls-run{0%{left:-38%}100%{left:100%}}
+#${LAUNCH_ROOT_ID} .core-ls-step{min-height:2.6vh;font-size:2.1vh;color:#A9B2BC;letter-spacing:.03em;text-align:center;transition:opacity 200ms}
+#${LAUNCH_ROOT_ID} .core-ls-emblem{position:absolute;left:50%;bottom:6.5vh;transform:translateX(-50%);width:5.4vh;height:5.4vh;opacity:.9}
+#${LAUNCH_ROOT_ID} .core-ls-emblem svg{width:100%;height:100%;display:block}
+#${LAUNCH_ROOT_ID} .core-ls-hint{position:absolute;right:3.2vw;bottom:6.8vh;display:flex;align-items:center;gap:.8vh;font-size:1.8vh;color:#A9B2BC}
+#${LAUNCH_ROOT_ID} .core-ls-b{display:inline-flex;align-items:center;justify-content:center;width:2.8vh;height:2.8vh;border-radius:50%;background:#2A2F36;color:#D6DCE4;font-weight:700;font-size:1.5vh}
+@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-line::after{animation-duration:3s}#${LAUNCH_ROOT_ID} .core-ls-hero{transition:opacity 300ms}}
+`;
+function installLaunchScreen(deps) {
+    const now = deps.now ?? (() => Date.now());
+    const timers = deps.timers ?? { set: (fn, ms) => setTimeout(fn, ms), clear: (h) => clearTimeout(h) };
+    let root;
+    let appid = 0, step = "", running = false, ready = false, shownAt = 0;
+    const handles = {};
+    const arm = (name, ms, fn) => { if (handles[name] !== undefined)
+        timers.clear(handles[name]); handles[name] = timers.set(() => { handles[name] = undefined; fn(); }, Math.max(0, ms)); };
+    const disarm = () => { for (const name of Object.keys(handles)) {
+        if (handles[name] !== undefined)
+            timers.clear(handles[name]);
+        handles[name] = undefined;
+    } };
+    const setStep = (key) => {
+        step = key;
+        if (!root)
+            return;
+        const line = root.querySelector?.(".core-ls-step");
+        if (line)
+            line.textContent = key && deps.settings().launch_info ? deps.copy().steps[key] : "";
+    };
+    const render = (doc, id) => {
+        const art = (() => { try {
+            return deps.art(id);
+        }
+        catch {
+            return { hero: [], logo: [], name: "" };
+        } })();
+        const copy = deps.copy();
+        let style = doc.getElementById(`${LAUNCH_ROOT_ID}-style`);
+        if (!style) {
+            style = doc.createElement("style");
+            style.id = `${LAUNCH_ROOT_ID}-style`;
+            style.textContent = LAUNCH_CSS;
+            (doc.head ?? doc.documentElement).appendChild(style);
+        }
+        doc.getElementById(LAUNCH_ROOT_ID)?.remove();
+        const el = doc.createElement("div");
+        el.id = LAUNCH_ROOT_ID;
+        el.setAttribute("data-core-launch-screen", String(id));
+        el.setAttribute("role", "status");
+        el.innerHTML = `<div class="core-ls-hero"></div><div class="core-ls-shade"></div>`
+            + `<div class="core-ls-center">${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
+            + `<div class="core-ls-line"></div><div class="core-ls-step"></div></div>`
+            + `<div class="core-ls-emblem">${deps.emblem(64)}</div>`
+            + `<div class="core-ls-hint"><span class="core-ls-b">B</span><span>${esc(copy.close)}</span></div>`;
+        (doc.body ?? doc.documentElement).appendChild(el);
+        // Hero: the first source that loads; none, the dark backdrop stays.
+        const hero = el.querySelector(".core-ls-hero");
+        const tryHero = (i) => { if (i >= art.hero.length)
+            return; const img = new (doc.defaultView ?? globalThis).Image(); img.onload = () => { hero.style.backgroundImage = cssUrl(art.hero[i]); hero.classList.add("core-ls-loaded"); }; img.onerror = () => tryHero(i + 1); img.src = art.hero[i]; };
+        // Logo: the first source that loads; none, the game's name.
+        const logo = el.querySelector(".core-ls-logo"), name = el.querySelector(".core-ls-name");
+        const tryLogo = (i) => { if (i >= art.logo.length) {
+            if (name)
+                name.hidden = false;
+            return;
+        } logo.onload = () => { logo.hidden = false; logo.classList.add("core-ls-loaded"); }; logo.onerror = () => tryLogo(i + 1); logo.src = art.logo[i]; };
+        try {
+            tryHero(0);
+        }
+        catch { /* Backdrop only. */ }
+        try {
+            tryLogo(0);
+        }
+        catch {
+            if (name)
+                name.hidden = false;
+        }
+        // Next frame: the fade in.
+        (doc.defaultView?.requestAnimationFrame ?? ((fn) => timers.set(fn, 16)))(() => el.classList.add("core-ls-in"));
+        return el;
+    };
+    const close = (reason) => {
+        disarm();
+        const el = root;
+        root = undefined;
+        const was = appid;
+        appid = 0;
+        step = "";
+        running = false;
+        ready = false;
+        if (!el)
+            return;
+        deps.log?.(`[Core] launch screen closed (${reason}, app ${was})`);
+        try {
+            el.classList.remove("core-ls-in");
+            el.classList.add("core-ls-out");
+        }
+        catch { /* Removed below. */ }
+        timers.set(() => { try {
+            el.remove();
+        }
+        catch { /* Gone with the page. */ } }, 480);
+    };
+    const show = (id) => {
+        const settings = deps.settings();
+        let standDown = false;
+        try {
+            standDown = deps.standDown();
+        }
+        catch {
+            standDown = true;
+        }
+        if (!settings.enabled || standDown || !id)
+            return;
+        const doc = deps.doc();
+        if (!doc)
+            return;
+        if (root)
+            close("next launch");
+        try {
+            root = render(doc, id);
+        }
+        catch (error) {
+            root = undefined;
+            deps.log?.(`[Core] launch screen could not be drawn`);
+            return;
+        }
+        appid = id;
+        shownAt = now();
+        running = false;
+        ready = false;
+        setStep("starting");
+        arm("failOpen", FAIL_OPEN_MS, () => close("fail-open"));
+        if (settings.timeout_enabled)
+            arm("timeout", settings.timeout_seconds * 1000, () => close("timeout"));
+    };
+    const finishSoon = (reason) => { if (!root)
+        return; ready = true; arm("finish", deps.settings().exit_delay_seconds * 1000, () => close(reason)); };
+    return {
+        visible: () => !!root,
+        state: () => ({ appid, step, running, ready }),
+        start(args) { const { appid: id, launch } = launchStart(args); if (launch)
+            show(id); },
+        task(args) {
+            if (!root)
+                return;
+            if (isCancelled(args)) {
+                close("cancelled");
+                return;
+            }
+            const key = launchTask(args);
+            if (key === "hand-back")
+                close("Steam asks the user");
+            else if (key !== undefined)
+                setStep(key);
+        },
+        end(args) { if (!root)
+            return; if (isCancelled(args))
+            close("cancelled");
+        else {
+            setStep("waitingGame");
+            if (running)
+                arm("grace", RUNNING_GRACE_MS, () => close("no window"));
+        } },
+        error() { close("error"); },
+        lifetime(id, isRunning) {
+            if (!root || (id && appid && id !== appid))
+                return;
+            if (!isRunning) {
+                close("game stopped");
+                return;
+            }
+            running = true;
+            setStep("waitingGame");
+            arm("grace", RUNNING_GRACE_MS, () => close("no window"));
+        },
+        // Big Picture lost the foreground: the game's window is up.
+        blur() { if (root && now() - shownAt > CLOSE_IGNORE_MS)
+            finishSoon("game ready"); },
+        close(reason) { if (reason === "B" && now() - shownAt < CLOSE_IGNORE_MS)
+            return; close(reason); },
+    };
+}
+// Wires the screen to Steam: GameAction events, app lifetime, Big Picture's focus and the B button. Answers the undo.
+function wireLaunchScreen(screen, steam, doc, gamepads = () => []) {
+    const releases = [];
+    const keep = (registration) => {
+        if (!registration)
+            return;
+        releases.push(() => { try {
+            if (typeof registration === "function")
+                registration();
+            else
+                (registration.unregister ?? registration.Unregister)?.call(registration);
+        }
+        catch { /* Gone. */ } });
+    };
+    const apps = steam?.Apps, sessions = steam?.GameSessions, input = steam?.Input;
+    try {
+        keep(apps?.RegisterForGameActionStart?.((...args) => screen.start(args)));
+    }
+    catch { /* Not on this client. */ }
+    try {
+        keep(apps?.RegisterForGameActionTaskChange?.((...args) => screen.task(args)));
+    }
+    catch { /* Not on this client. */ }
+    try {
+        keep(apps?.RegisterForGameActionEnd?.((...args) => screen.end(args)));
+    }
+    catch { /* Not on this client. */ }
+    try {
+        keep(apps?.RegisterForGameActionShowError?.(() => screen.error()));
+    }
+    catch { /* Not on this client. */ }
+    try {
+        keep(sessions?.RegisterForAppLifetimeNotifications?.((note) => screen.lifetime(Number(note?.unAppID) || 0, !!note?.bRunning)));
+    }
+    catch { /* Not on this client. */ }
+    try {
+        keep(input?.RegisterForControllerInputMessages?.(() => {
+            if (!screen.visible())
+                return;
+            let pads = [];
+            try {
+                pads = gamepads().filter(Boolean);
+            }
+            catch {
+                pads = [];
+            }
+            const b = pads.some(pad => pad?.buttons?.[1]?.pressed);
+            // Launch Curtain's rule, narrowed: B on a pad the browser sees (a stick moved there never closes); with no pad
+            // the browser can see (the Steam Controller), its input closes.
+            if (b || pads.length === 0)
+                screen.close("B");
+        }));
+    }
+    catch { /* Not on this client. */ }
+    // Big Picture's window: losing the foreground means the game is up; Escape / Backspace close from a keyboard.
+    let bound;
+    const onBlur = () => screen.blur();
+    const onVisibility = () => { if (bound?.visibilityState === "hidden")
+        screen.blur(); };
+    const onKey = (event) => { if (screen.visible() && (event.key === "Escape" || event.key === "Backspace")) {
+        event.preventDefault?.();
+        screen.close("B");
+    } };
+    const bind = () => {
+        const next = doc();
+        if (next === bound)
+            return;
+        unbind();
+        bound = next;
+        try {
+            bound?.defaultView?.addEventListener("blur", onBlur);
+            bound?.addEventListener("visibilitychange", onVisibility);
+            bound?.addEventListener("keydown", onKey, true);
+        }
+        catch { /* Next pass. */ }
+    };
+    const unbind = () => { try {
+        bound?.defaultView?.removeEventListener("blur", onBlur);
+        bound?.removeEventListener("visibilitychange", onVisibility);
+        bound?.removeEventListener("keydown", onKey, true);
+    }
+    catch { /* Gone. */ } bound = undefined; };
+    bind();
+    const rebind = setInterval(bind, 5000);
+    return () => { clearInterval(rebind); unbind(); for (const release of releases.splice(0))
+        release(); screen.close("unload"); };
+}
+
+// Eternal Core 3.4.5: the live state of Core's notifications and launch screen (coreNotify.ts, coreLaunchScreen.ts):
+// their settings as the backend keeps them, and whether each stands down for a standalone plugin still loaded. Read by
+// the hooks index.tsx installs and by the settings rows (CoreFoldSettings.tsx). Pure apart from the backend calls it is
+// handed: tests/core345fold.test.mjs.
+function createFoldState(backend) {
+    let snapshot = { notify: DEFAULT_NOTIFY_SETTINGS, launch: DEFAULT_LAUNCH_SETTINGS, notifyStandDown: false, launchStandDown: false, loaded: false };
+    let api = backend;
+    const listeners = new Set();
+    const publish = (next) => {
+        const merged = { ...snapshot, ...next };
+        if (JSON.stringify(merged) === JSON.stringify(snapshot))
+            return;
+        snapshot = merged;
+        for (const listener of [...listeners]) {
+            try {
+                listener();
+            }
+            catch { /* The others still hear it. */ }
+        }
+    };
+    return {
+        get: () => snapshot,
+        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+        attach(next) { api = next; },
+        // Whether Core draws Steam's notifications / its launch screen right now.
+        notifyActive: () => snapshot.loaded && snapshot.notify.enabled && !snapshot.notifyStandDown,
+        launchActive: () => snapshot.loaded && snapshot.launch.enabled && !snapshot.launchStandDown,
+        setStandDown(notify, launch) { publish({ notifyStandDown: notify, launchStandDown: launch }); },
+        async load() {
+            if (!api)
+                return snapshot;
+            const [notify, launch] = await Promise.all([
+                api.call("core_notify_settings").catch(() => undefined),
+                api.call("core_launch_settings").catch(() => undefined),
+            ]);
+            publish({ notify: normalizeNotifySettings(notify ?? snapshot.notify), launch: normalizeLaunchSettings(launch ?? snapshot.launch), loaded: true });
+            return snapshot;
+        },
+        // Optimistic: the row moves at once; the backend's answer (normalized) settles it.
+        async saveNotify(patch) {
+            publish({ notify: normalizeNotifySettings({ ...snapshot.notify, ...patch, duration_by_kind: { ...snapshot.notify.duration_by_kind, ...(patch.duration_by_kind ?? {}) }, visible_kinds: { ...snapshot.notify.visible_kinds, ...(patch.visible_kinds ?? {}) } }) });
+            try {
+                const saved = await api?.call("core_notify_save", patch);
+                if (saved)
+                    publish({ notify: normalizeNotifySettings(saved) });
+            }
+            catch { /* The row keeps the choice; the next load settles it. */ }
+        },
+        async saveLaunch(patch) {
+            publish({ launch: normalizeLaunchSettings({ ...snapshot.launch, ...patch }) });
+            try {
+                const saved = await api?.call("core_launch_save", patch);
+                if (saved)
+                    publish({ launch: normalizeLaunchSettings(saved) });
+            }
+            catch { /* As above. */ }
+        },
+    };
+}
+const foldState = createFoldState();
+
+// Eternal Core 3.4.5: installs Core's notifications (coreNotify.ts) and launch screen (coreLaunchScreen.ts) in Big
+// Picture, and keeps each standing down while its standalone plugin (Playhub Notifications, Launch Curtain) is still
+// loaded: re-checked every few seconds from Decky's plugin list, so putting a plugin away hands over without a restart
+// and a plugin brought back takes over again. Never two toasts for one notification, never two curtains for one launch.
+const STAND_DOWN_POLL_MS = 4000;
+// Big Picture's open side menu (MenuStore.GetOpenSideMenu: 1 the Steam menu, 2 Quick Access) as the side it covers.
+function sideFor(open) {
+    return open === 2 ? "right" : open === 1 ? "left" : "";
+}
+function sidePanel() {
+    try {
+        const instance = window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
+        const menu = instance?.MenuStore ?? instance?.m_MenuStore;
+        return sideFor(menu?.GetOpenSideMenu?.());
+    }
+    catch {
+        return "";
+    }
+}
+const HOOK_RETRY_MS = 500, HOOK_RETRIES = 60;
+// 3.4.9 (N5): whether Core draws Steam's toasts now (its hook on, not standing down): the UI Tour captures Core's toast
+// window by time instead of looking for a Steam card that is never drawn.
+let drawingToasts = false;
+const coreDrawsToasts = () => drawingToasts;
+function installCoreFold(locale) {
+    const host = window;
+    foldState.attach({ call: (method, ...args) => call(method, ...args) });
+    // ---- notifications ----
+    const hook = installNotifyHook({
+        store: () => host.NotificationStore,
+        active: () => foldState.notifyActive(),
+        sounds: () => foldState.get().notify.sounds,
+        // 3.4.6 (queue 1): the side a Steam panel covers now (Quick Access right, the Steam menu left), so the toast window
+        // never draws over it (quick_settings/helper/core_toast.ps1 moves it to the middle of its edge).
+        emit: payload => { void call("core_notify_emit", { ...payload, avoid: sidePanel() }).catch(() => undefined); },
+        appStore: () => host.appStore,
+        log: line => console.info(line),
+    });
+    let tries = 0;
+    const hookTimer = window.setInterval(() => {
+        if (hook.install() || ++tries >= HOOK_RETRIES)
+            window.clearInterval(hookTimer);
+    }, HOOK_RETRY_MS);
+    hook.install();
+    // ---- launch screen ----
+    const mainDoc = () => { try {
+        return host.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined;
+    }
+    catch {
+        return undefined;
+    } };
+    const screen = installLaunchScreen({
+        settings: () => foldState.get().launch,
+        standDown: () => !foldState.launchActive(),
+        copy: () => launchCopy(locale()),
+        art: appid => {
+            const art = favoriteArt(appid, host.appStore);
+            let name = "";
+            try {
+                name = String(host.appStore?.GetAppOverviewByAppID?.(appid)?.display_name ?? "");
+            }
+            catch {
+                name = "";
+            }
+            return { hero: art.hero, logo: art.logo, name };
+        },
+        doc: mainDoc,
+        emblem: size => emblemMarkup(size, "core-ls"),
+        log: line => console.info(line),
+    });
+    const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try {
+        return Array.from(navigator.getGamepads?.() ?? []);
+    }
+    catch {
+        return [];
+    } });
+    // ---- standing down, and telling the backend whether Core draws notifications now ----
+    let lastActive;
+    const check = () => {
+        let inventory;
+        try {
+            inventory = host.DeckyPluginLoader?.deckyState?.publicState?.();
+        }
+        catch {
+            inventory = undefined;
+        }
+        const notifyDown = standaloneNotifyRunning(inventory, host.NotificationStore), launchDown = launchCurtainRunning(inventory, host);
+        // Handing over (the plugins put away, Decky restarted while Steam's page stayed): what they left behind is released
+        // and Core's hook goes on, at once rather than after a restart of Steam.
+        if (!notifyDown) {
+            if (reclaimStandaloneHook(host.NotificationStore) > 0)
+                console.info("[Core] notifications: the standalone plugin's leftover hook released");
+            if (!hook.installed())
+                hook.install();
+        }
+        if (!launchDown && reclaimLaunchCurtain(host) > 0)
+            console.info("[Core] launch screen: Launch Curtain's leftover listeners released");
+        foldState.setStandDown(notifyDown, launchDown);
+        const active = foldState.notifyActive() && hook.installed();
+        drawingToasts = active;
+        if (active !== lastActive) {
+            lastActive = active;
+            void call("core_notify_active", active).catch(() => { lastActive = undefined; });
+        }
+    };
+    const stopSubscribe = foldState.subscribe(check);
+    void foldState.load().then(check, check);
+    const standTimer = window.setInterval(check, STAND_DOWN_POLL_MS);
+    return () => {
+        drawingToasts = false;
+        window.clearInterval(hookTimer);
+        window.clearInterval(standTimer);
+        stopSubscribe();
+        hook.uninstall();
+        unwire();
+        void call("core_notify_active", false).catch(() => undefined);
+    };
+}
+
 // Eternal Core: the Core UI snapshot (docs/eternal/CORE-UI.md, "The snapshot", 3.3.4). Ground truth for Core UI's
 // selectors: every selector up to 3.3.3 was inferred from Steam's readable class-map names, never observed, and the TV
 // showed most of them missing. The snapshot records how each surface is really built, so the next fixes are exact.
@@ -53371,6 +54889,70 @@ function markGamePalette(root, view, limit = 400, skip, options = {}) {
         // An SVG's inside is the icon's own drawing: its paint follows the mark on the SVG.
         if (tag === "SVG")
             continue;
+        try {
+            queue.push(...Array.from(element.children ?? []));
+        }
+        catch { /* No children. */ }
+    }
+    return marked;
+}
+// 3.4.9 (N2, Vonn: "the installing plugin progress bar is blue"): Decky's install confirmation draws Steam's own progress
+// bar (ProgressBarWithInfo) in a Steam dialog, which no class map Core reads names and no page reader visited (the game
+// page, Media and Quick Access readers only). Inside Steam's dialogs only Steam's blue fills are marked, as the game page
+// reader marks them (accent: Core's crimson through "game-palette"); nothing else in a dialog is read or changed.
+// An element is read again only when its classes change.
+const BLUE_SEEN_ATTRIBUTE = "data-core-blue-seen";
+const DIALOG_ROOTS = ".ModalPosition_Content, .GenericConfirmDialog, [role=\"dialog\"]";
+function markBlueFills(root, view, limit = 300) {
+    if (!root)
+        return 0;
+    let looked = 0, marked = 0;
+    const queue = [];
+    try {
+        queue.push(...Array.from(root.children ?? []));
+    }
+    catch {
+        return 0;
+    }
+    while (queue.length && looked < limit) {
+        const element = queue.shift();
+        const tag = String(element?.tagName ?? "").toUpperCase();
+        if (tag === "IMG" || tag === "CANVAS" || tag === "VIDEO" || tag === "SVG")
+            continue;
+        let classes = "";
+        try {
+            classes = String(element.className?.baseVal ?? element.className ?? "");
+        }
+        catch {
+            classes = "";
+        }
+        const key = paletteClassKey(classes);
+        let seen = null;
+        try {
+            seen = element.getAttribute?.(BLUE_SEEN_ATTRIBUTE) ?? null;
+        }
+        catch {
+            seen = null;
+        }
+        if (seen !== key) {
+            looked++;
+            let role = null;
+            try {
+                role = element.getAttribute?.("role") ?? null;
+            }
+            catch {
+                role = null;
+            }
+            const marks = paletteMarks(style$9(view, element), { tag, classes, role }, { whiteInk: false });
+            try {
+                element.setAttribute(BLUE_SEEN_ATTRIBUTE, key);
+                if (marks.pal === "accent") {
+                    element.setAttribute(CORE_PALETTE_ATTRIBUTE, "accent");
+                    marked++;
+                }
+            }
+            catch { /* Left as it is. */ }
+        }
         try {
             queue.push(...Array.from(element.children ?? []));
         }
@@ -56163,6 +57745,15 @@ function createCoreUi(deps) {
         }
         catch { /* Steam's colours stay. */ }
     }
+    // 3.4.9 (N2): Steam's blue fills inside Steam's dialogs (Decky's install progress bar) in Core's crimson
+    // (coreUiDom.ts markBlueFills), in every document Core styles (Big Picture's window, Quick Access's).
+    function markDialogFills(doc) {
+        try {
+            for (const dialog of Array.from(doc.querySelectorAll(DIALOG_ROOTS)).slice(0, 4))
+                markBlueFills(dialog, doc.defaultView, GAME_PALETTE_PER_PASS);
+        }
+        catch { /* Steam's colours stay. */ }
+    }
     // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
     function markDownloadsIdle(doc, dom) {
         // 3.4.8 (queue 8): Steam draws no Downloads page when there is nothing to show; the empty screen then hangs off the
@@ -57492,6 +59083,7 @@ function createCoreUi(deps) {
                     markNonSteamPage(doc, String(read$2(() => deps.route?.()) ?? ""));
                 markMediaPage(doc, dom);
                 markQuickAccess(doc, dom);
+                markDialogFills(doc);
                 // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
                 if (dom.toast) {
                     try {
@@ -58562,6 +60154,10 @@ const SETTLE_STORE = { timeoutMs: 20000, quietMs: 1500, minMs: 5000, pollMs: 250
 const SETTLE_MENU = { timeoutMs: 6000, quietMs: 500, minMs: 500, pollMs: 100 };
 // A toast is on screen for a few seconds only: captured as soon as it has held still briefly.
 const SETTLE_TOAST = { timeoutMs: 6000, quietMs: 300, minMs: 300, pollMs: 100 };
+// 3.4.9 (N5): Core's toast window fades in within about half a second and stays at least MIN_DURATION_MS (2 s,
+// coreNotify.ts): captured 1.2 s after it is sent, with the settle bounded well inside that.
+const CORE_TOAST_CAPTURE_MS = 1200;
+const SETTLE_CORE_TOAST = { timeoutMs: 1800, quietMs: 200, minMs: CORE_TOAST_CAPTURE_MS, pollMs: 100 };
 const HOME_TABS_WAIT_MS = 4000;
 // 3.4.3: how long a game page's tab row is waited for (screen two revealed) before its tabs are planned.
 const GAME_TABS_WAIT_MS = 5000;
@@ -58700,7 +60296,7 @@ function imageInView(image) {
     const bottom = Number(r.bottom ?? top + r.height), right = Number(r.right ?? left + r.width);
     return bottom > 0 && right > 0 && top < height && left < width;
 }
-function contains$2(roots, node) {
+function contains$1(roots, node) {
     for (const root of roots) {
         try {
             if (root === node || root.contains?.(node))
@@ -58746,7 +60342,7 @@ function domSample(docs, reached, roots = [], maxAnimationMs) {
             for (const animation of (doc.getAnimations?.() ?? []).slice(0, 400)) {
                 if (animation.playState !== "running")
                     continue;
-                if (scoped && !contains$2(roots, animation.effect?.target))
+                if (scoped && !contains$1(roots, animation.effect?.target))
                     continue;
                 let end = Infinity;
                 try {
@@ -59119,9 +60715,18 @@ async function runTour(deps) {
             // 3.4.2: a toast that cannot be observed (Steam's card hidden by a notifications plugin, or no card in any window
             // Core reads) is a warning on a captured page, not a failure: the tour cannot tell a missing toast from one drawn
             // where it cannot look.
-            await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); },
-                expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) },
-                soft: () => toastNotObservable(safe(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
+            // 3.4.9 (N5): when Core draws toasts (its own window, which the screenshot sees but no document holds), the page is
+            // captured CORE_TOAST_CAPTURE_MS after the toast is sent, inside its shortest time on screen. 3.4.8 waited the whole
+            // 6 s settle for a Steam card that never came, and Core's toast (5 s by default) was gone by then.
+            if (safe(() => deps.dom.toastDrawnByCore?.() === true, false)) {
+                let sentAt = 0;
+                await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_CORE_TOAST, enter: () => { deps.steam.closeMenus(); sentAt = deps.now(); deps.steam.toast(deps.words.toast); },
+                    expect: { selected: () => sentAt > 0 && deps.now() - sentAt >= CORE_TOAST_CAPTURE_MS } });
+            }
+            else
+                await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); },
+                    expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) },
+                    soft: () => toastNotObservable(safe(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
         }
     }
     catch (error) {
@@ -59155,7 +60760,9 @@ function restoreRoute(route) {
 }
 // 3.4.3: the Core Dashboard's sections, through Core's own opener (dashboardSections.ts openDashboardAt), never a click.
 const DASHBOARD_TOUR = [
-    ...["sound", "display", "power", "controller", "voice", "home-assistant", "look"].map(category => ({ section: "settings", category })),
+    // 3.4.9 (N5, Vonn: "UI Tour: notifications page gone"): Settings > Notifications (Core's own notifications, 3.4.5) was
+    // never in this list, so no tour has shown it. Every category of dashboardSections.ts SETTINGS_CATEGORIES, in order.
+    ...["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"].map(category => ({ section: "settings", category })),
     ...["updates", "plugins", "health", "apps", "switcher", "usage", "system"].map(section => ({ section })),
 ];
 const dashboardKey = (entry) => entry.category ? `dashboard-${entry.section}-${entry.category}` : `dashboard-${entry.section}`;
@@ -60114,6 +61721,7 @@ async function startUiTour(locale, resumeRun) {
                 dashboardShows,
                 toastShown,
                 toastState,
+                toastDrawnByCore: coreDrawsToasts,
             },
             capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
             overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },
@@ -61961,6 +63569,10 @@ function friendlyTitle(title, processName) {
 }
 // Whether the task carousel runs on past its right edge (the fade shows there until the last card is reached).
 const railOverflowsRight = (scrollLeft, clientWidth, scrollWidth) => Number(scrollWidth) > Number(clientWidth) + 1 && Number(scrollLeft) + Number(clientWidth) < Number(scrollWidth) - 2;
+// 3.4.9 (N6, 3.4.8 tour 54-67: the bottom of every Settings card faded, scrolling or not): a box fades at its bottom only
+// while it is the one scrolling and more of it waits below.
+const FADE_SLACK_PX = 4;
+const moreBelow = (scrollTop, clientHeight, scrollHeight) => Number(scrollHeight) > Number(clientHeight) + FADE_SLACK_PX && Number(scrollTop) + Number(clientHeight) < Number(scrollHeight) - FADE_SLACK_PX;
 // ---- Usage: history, sublabels, temperatures ----
 // The last HISTORY_SAMPLES readings per tile, kept in memory for the session (leaving Usage and coming back keeps them).
 const HISTORY_SAMPLES = 60;
@@ -62526,6 +64138,8 @@ function usageLowerSpan(count) {
 const DASH_CARD_OPACITY = 0.9;
 const DASH_CARD = coreAlpha(CORE.gunmetal, DASH_CARD_OPACITY);
 const DASH_FADE_PX = 40;
+const DASH_FADE_ATTRIBUTE = "data-ph-more-below";
+const DASH_FADE_BOXES = ".ph-pane, .ph-settings-body, .ph-settings-cats, .ph-nav";
 // 3.4.6 (queue 2): the narrowest a Usage tile gets before the grid wraps to another row.
 const USAGE_TILE_MIN_PX = 200;
 const STYLE = `
@@ -62791,8 +64405,10 @@ const STYLE = `
   .ph-system-chevron { transition: transform 120ms ease-out; } .ph-system-chevron.open { transform: rotate(90deg); }
   /* 3.4.8 (queue 68): the column scrolls back to its very top; scrolling keeps the first and last rows clear of the edges. */
   .ph-nav, .ph-settings-cats { scroll-padding-block: 10px var(--ph-footer, 64px); overscroll-behavior: contain; }
-  /* 3.4.8 (queue 37): pages that scroll fade out softly at the bottom instead of a hard cut-off. */
-  .ph-pane, .ph-settings-body, .ph-settings-cats, .ph-nav { -webkit-mask-image: linear-gradient(180deg, ${CORE.black} 0, ${CORE.black} calc(100% - ${DASH_FADE_PX}px), transparent 100%); mask-image: linear-gradient(180deg, ${CORE.black} 0, ${CORE.black} calc(100% - ${DASH_FADE_PX}px), transparent 100%); }
+  /* 3.4.8 (queue 37): pages that scroll fade out softly at the bottom instead of a hard cut-off.
+     3.4.9 (N6, tour 54-67): only while that box scrolls and has more below (DASH_FADE_ATTRIBUTE, set by the page from
+     moreBelow); 3.4.8 masked the boxes always, so a card that fits, or a page at its end, had its last rows faded. */
+  :is(.ph-pane, .ph-settings-body, .ph-settings-cats, .ph-nav)[data-ph-more-below] { -webkit-mask-image: linear-gradient(180deg, ${CORE.black} 0, ${CORE.black} calc(100% - ${DASH_FADE_PX}px), transparent 100%); mask-image: linear-gradient(180deg, ${CORE.black} 0, ${CORE.black} calc(100% - ${DASH_FADE_PX}px), transparent 100%); }
   .ph-pane, .ph-settings-body { padding-bottom: ${DASH_FADE_PX + 28}px; }
   /* 3.4.8 (queue 15, spec §5): Usage, three tiles on top (CPU, GPU, Memory), the wider disks and network below; the focused
      tile draws its history in crimson with a soft fill, and the strip under the grid tells its detail. */
@@ -63957,6 +65573,29 @@ function DashboardSurface() {
         closeDashboard();
         return true;
     }, [appOptions, confirm, tab, appsLibrary, closeDashboard, dismissAppOptions, dismissConfirm]);
+    // 3.4.9 (N6): the bottom fade only on a box that scrolls and has more below; re-read on every scroll (captured: scroll
+    // does not bubble), on resize and twice a second (content arriving, a section opening).
+    useEffect$2(() => {
+        const element = dashboardRoot();
+        const view = element?.ownerDocument?.defaultView;
+        if (!element || !view)
+            return;
+        const sync = () => {
+            try {
+                for (const box of Array.from(element.querySelectorAll(DASH_FADE_BOXES))) {
+                    const want = moreBelow(box.scrollTop, box.clientHeight, box.scrollHeight);
+                    if (want !== box.hasAttribute(DASH_FADE_ATTRIBUTE))
+                        box.toggleAttribute(DASH_FADE_ATTRIBUTE, want);
+                }
+            }
+            catch { /* No fade. */ }
+        };
+        sync();
+        element.addEventListener("scroll", sync, { passive: true, capture: true });
+        view.addEventListener("resize", sync);
+        const timer = view.setInterval(sync, 500);
+        return () => { element.removeEventListener("scroll", sync, { capture: true }); view.removeEventListener("resize", sync); view.clearInterval(timer); };
+    }, [tab]);
     useEffect$2(() => {
         const onKeyDown = (event) => {
             // Ctrl+Alt+P is owned by the agent's global RegisterHotKey. Handling it
@@ -73104,1345 +74743,6 @@ function CoreAppMixer({ title, locale = "en" }) {
                         : SP_JSX.jsx("span", { style: { width: 28, height: 28, flex: "0 0 28px", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#C9D1D9" }, children: SP_JSX.jsx(TbVolume, { size: 20 }) }), SP_JSX.jsx("div", { style: { flex: "1 1 auto", minWidth: 0, opacity: app.muted ? 0.55 : 1 }, children: SP_JSX.jsx(SliderField$3, { bottomSeparator: "none", label: app.name, value: Math.round(app.volume * 100), min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", onChange: (value) => set(app, value) }) }), app.source === "agent" && SP_JSX.jsx(DialogButton$5, { className: "ph-mixer-mute", "aria-pressed": app.muted, onClick: () => mute(app), style: { width: 44, minWidth: 44, height: 40, padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", color: app.muted ? "#E0314A" : "#D6DCE4" }, children: app.muted ? SP_JSX.jsx(TbVolumeOff, { size: 20 }) : SP_JSX.jsx(TbVolume, { size: 20 }) })] }, `${app.source}:${app.id}`))] });
 }
 
-// Eternal Core 3.4.5 (folded in from Playhub Notifications 1.3.1, src/notificationTypes.ts): which Steam notification
-// category a toast belongs to, and the title/body/image Core's toast shows. Playhub Notifications is
-// Copyright (c) 2026 LoZazaMastro, MIT licence (THIRD-PARTY-NOTICES.md, "Playhub Notifications"). Changes for Core: this
-// header only; the classification and the text extraction are upstream's.
-// Pure (no imports): tests/core345fold.test.mjs loads it alone.
-const contains$1 = (value, ...parts) => parts.some((part) => value.includes(part));
-const CONTROLLER_MARKERS = [
-    "controller", "gamepad", "steam input", "steaminput", "steam_input",
-    "input device", "input_device", "inputdevice"
-];
-const SCREENSHOT_MARKERS = ["screenshot", "mediacapture", "media_capture", "screen capture"];
-function classifyNotification(strTest, raw) {
-    const name = String(strTest || "").toLowerCase();
-    if (contains$1(name, "achievement"))
-        return "achievement";
-    if (contains$1(name, "friend message", "group chat", "voice chat"))
-        return "message";
-    if (contains$1(name, "invite", "family purchase request", "parental"))
-        return "invite";
-    if (contains$1(name, "friend online", "friend in game"))
-        return "friend";
-    if (contains$1(name, "download complete", "clip downloaded", "async game"))
-        return "download";
-    if (contains$1(name, ...SCREENSHOT_MARKERS, "recording"))
-        return "screenshot";
-    if (contains$1(name, ...CONTROLLER_MARKERS))
-        return "controller";
-    if (contains$1(name, "failure", "conflict", "warning", "low battery", "timer expired", "moderator"))
-        return "warning";
-    if (contains$1(name, "comment", "wishlist", "trade", "gift", "item announcement", "major sale", "playtest"))
-        return "community";
-    let blob = "";
-    try {
-        blob = JSON.stringify(raw || {}).toLowerCase();
-    }
-    catch {
-        blob = String(raw || "").toLowerCase();
-    }
-    if (contains$1(blob, "achievement_id", "achievement_name"))
-        return "achievement";
-    // Device/media payloads can also contain a generic `message` field, so match
-    // their stronger markers before the broad chat-message fallback.
-    if (contains$1(blob, ...SCREENSHOT_MARKERS))
-        return "screenshot";
-    if (contains$1(blob, ...CONTROLLER_MARKERS))
-        return "controller";
-    if (contains$1(blob, "chat_group_id", "chat_message", "friend_message"))
-        return "message";
-    return "system";
-}
-function getPath(obj, path) {
-    let current = obj;
-    for (const key of path.split(".")) {
-        if (current == null)
-            return undefined;
-        current = current[key];
-    }
-    return current;
-}
-function firstText(obj, paths) {
-    for (const path of paths) {
-        const value = getPath(obj, path);
-        if (typeof value === "string" && value.trim())
-            return value.trim();
-        if (typeof value === "number" && Number.isFinite(value))
-            return String(value);
-    }
-    return "";
-}
-function isInternalToken(value) {
-    const clean = String(value || "").trim();
-    if (!clean)
-        return true;
-    if (clean.startsWith("#"))
-        return true;
-    return /(^|\s)#(?:MediaCapture|GameRecording|Controller|SteamInput|Input)/i.test(clean);
-}
-function firstHumanText(obj, paths) {
-    for (const path of paths) {
-        const value = getPath(obj, path);
-        if (typeof value === "string" && value.trim() && !isInternalToken(value))
-            return value.trim();
-        if (typeof value === "number" && Number.isFinite(value))
-            return String(value);
-    }
-    return "";
-}
-function humanString(value) {
-    const text = typeof value === "string" ? value.trim() : "";
-    return text && !isInternalToken(text) ? text : "";
-}
-function collectTextCandidates(node, path = "", depth = 0, seen = new WeakSet(), out = []) {
-    if (node == null || depth > 4 || out.length >= 80)
-        return out;
-    if (typeof node === "string") {
-        const value = humanString(node);
-        if (value && value.length <= 220 && !/^https?:\/\//i.test(value))
-            out.push({ path, value });
-        return out;
-    }
-    if (typeof node !== "object")
-        return out;
-    if (seen.has(node))
-        return out;
-    seen.add(node);
-    if (Array.isArray(node)) {
-        for (let i = 0; i < Math.min(node.length, 20); i++)
-            collectTextCandidates(node[i], `${path}[${i}]`, depth + 1, seen, out);
-        return out;
-    }
-    let keys = [];
-    try {
-        keys = Object.keys(node).slice(0, 60);
-    }
-    catch {
-        return out;
-    }
-    for (const key of keys) {
-        const nextPath = path ? `${path}.${key}` : key;
-        let value;
-        try {
-            value = node[key];
-        }
-        catch {
-            continue;
-        }
-        if (typeof value === "string") {
-            const clean = humanString(value);
-            if (clean && clean.length <= 220 && !/^https?:\/\//i.test(clean))
-                out.push({ path: nextPath, value: clean });
-        }
-        else if (value && typeof value === "object") {
-            collectTextCandidates(value, nextPath, depth + 1, seen, out);
-        }
-        if (out.length >= 80)
-            break;
-    }
-    return out;
-}
-function controllerConnectionState(obj, blob) {
-    for (const path of ["connected", "is_connected", "bConnected", "controller.connected", "device.connected"]) {
-        const value = getPath(obj, path);
-        if (typeof value === "boolean")
-            return value ? "connected" : "disconnected";
-        if (typeof value === "number" && Number.isFinite(value))
-            return value ? "connected" : "disconnected";
-        if (typeof value === "string") {
-            const s = value.trim().toLowerCase();
-            if (["true", "1", "yes", "connected", "on", "added"].includes(s))
-                return "connected";
-            if (["false", "0", "no", "disconnected", "off", "removed"].includes(s))
-                return "disconnected";
-        }
-    }
-    for (const path of ["connection_state", "connectionState", "state", "device_state", "event", "action"]) {
-        const value = String(getPath(obj, path) ?? "").toLowerCase();
-        if (!value)
-            continue;
-        if (contains$1(value, "disconnect", "removed", "powered off", "turned off", "unplug"))
-            return "disconnected";
-        if (contains$1(value, "connect", "added", "powered on", "turned on", "plugged"))
-            return "connected";
-    }
-    if (/"(?:connected|is_connected|bconnected)"\s*:\s*(?:false|0|"false"|"0")/i.test(blob))
-        return "disconnected";
-    if (/"(?:connected|is_connected|bconnected)"\s*:\s*(?:true|1|"true"|"1")/i.test(blob))
-        return "connected";
-    if (contains$1(blob, "disconnected", "disconnect", "device_removed", "removed", "powered off", "turned off", "unplugged"))
-        return "disconnected";
-    if (contains$1(blob, "connected", "device_added", "added", "powered on", "turned on", "plugged in"))
-        return "connected";
-    return "";
-}
-function cleanControllerName(value) {
-    let out = humanString(value);
-    if (!out)
-        return "";
-    out = out
-        .replace(/\b(?:was\s+)?(?:connected|disconnected|added|removed)\b/gi, " ")
-        .replace(/\b(?:has\s+been\s+)?(?:connected|disconnected)\b/gi, " ")
-        .replace(/\s+/g, " ")
-        // I trattini restano scritti come codice unicode: il carattere non compare nei sorgenti.
-        .replace(/^[\s:\u2013\u2014-]+|[\s:\u2013\u2014-]+$/g, "")
-        .trim();
-    if (!out || /^(controller|gamepad|steam input|input device)$/i.test(out))
-        return "";
-    return out;
-}
-function findControllerName(obj) {
-    const direct = firstHumanText(obj, [
-        "controller_name", "controllerName", "device_name", "deviceName", "product_name", "productName",
-        "input_device_name", "inputDeviceName", "friendly_name", "friendlyName", "controller.name", "device.name"
-    ]);
-    if (direct)
-        return cleanControllerName(direct);
-    const candidates = collectTextCandidates(obj);
-    let best = "";
-    let bestScore = -999;
-    for (const candidate of candidates) {
-        const path = candidate.path.toLowerCase();
-        const value = candidate.value;
-        const lower = value.toLowerCase();
-        let score = 0;
-        if (/(controller|gamepad|input|device)/.test(path))
-            score += 40;
-        if (/(name|product|model|label|description|param|arg)/.test(path))
-            score += 35;
-        if (/(xbox|dualsense|dualshock|steam controller|nintendo|switch|pro controller|8bitdo|gamepad)/i.test(value))
-            score += 60;
-        if (/(connected|disconnected)/.test(lower))
-            score += 20;
-        if (/^(connected|disconnected|controller connected|controller disconnected|controller status changed\.?|steam input)$/i.test(value))
-            score -= 120;
-        if (/(game_name|app_name|title|message)/.test(path) && !/(controller|device|input)/.test(path))
-            score -= 25;
-        const cleaned = cleanControllerName(value);
-        if (!cleaned)
-            score -= 100;
-        if (score > bestScore && cleaned) {
-            bestScore = score;
-            best = cleaned;
-        }
-    }
-    return bestScore >= 25 ? best : "";
-}
-function looksLikeSteamIdentifier(value) {
-    const v = String(value || "").trim();
-    if (!v)
-        return false;
-    // Steam friend notifications can surface either SteamID64 or AccountID while
-    // the persona cache is warming. Numeric IDs are never valid visible fallbacks.
-    return /^\d{1,20}$/.test(v)
-        || /^STEAM_[0-5]:[01]:\d+$/i.test(v)
-        || /^\[U:1:\d+\]$/i.test(v);
-}
-function findFriendName(obj) {
-    const direct = firstHumanText(obj, [
-        "friend_name", "friendName", "persona_name", "personaName", "player_name", "playerName",
-        "friend.display_name", "friend.name", "persona.display_name", "persona.name", "sender_name"
-    ]);
-    if (direct && !looksLikeSteamIdentifier(direct))
-        return direct;
-    const candidates = collectTextCandidates(obj);
-    let best = "";
-    let bestScore = -999;
-    for (const candidate of candidates) {
-        const path = candidate.path.toLowerCase();
-        const value = candidate.value.trim();
-        if (!value || looksLikeSteamIdentifier(value))
-            continue;
-        let score = 0;
-        if (/(friend|persona|player)/.test(path))
-            score += 55;
-        if (/(steamid|steam_id|accountid|account_id)/.test(path))
-            score -= 220;
-        if (/(name|display|nick)/.test(path))
-            score += 35;
-        if (/(game_name|app_name|game\.name|app\.name)/.test(path))
-            score -= 100;
-        if (/friend (?:in game|online)|friend status/i.test(value))
-            score -= 90;
-        if (/\bis (?:now )?playing\b/i.test(value)) {
-            const parsed = value.split(/\bis (?:now )?playing\b/i)[0]?.trim();
-            if (parsed && !looksLikeSteamIdentifier(parsed))
-                return parsed;
-        }
-        if (value.length > 80)
-            score -= 30;
-        if (score > bestScore) {
-            bestScore = score;
-            best = value;
-        }
-    }
-    return bestScore >= 45 ? best : "";
-}
-function stripMarkup(value) {
-    return value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-}
-function makeDisplayPayload(strTest, data, eventMeta) {
-    let raw = data || {};
-    let serverBody = {};
-    try {
-        const body = raw?.item?.body_data;
-        if (typeof body === "string" && body.trim())
-            serverBody = JSON.parse(body);
-    }
-    catch { /* keep empty */ }
-    const merged = { ...serverBody, ...(raw && typeof raw === "object" ? raw : {}) };
-    const kind = classifyNotification(strTest, merged);
-    let title = "Steam notification";
-    let body = "A new notification arrived.";
-    let subtitle = "";
-    let image = "";
-    if (kind === "achievement") {
-        title = firstText(merged, ["name", "display_name", "achievement_name", "title"]) || "Achievement unlocked";
-        body = firstText(merged, ["description", "body", "text"]) || "Achievement unlocked";
-        subtitle = firstText(merged, ["game_name", "app_name"]);
-        image = firstText(merged, [
-            "image_url", "imageUrl", "achievement_image_url", "achievementImageUrl", "achievement_icon_url", "unlocked_icon_url",
-            "icon_url", "image", "strImage", "achievement.image_url", "achievement.imageUrl", "achievement.icon_url"
-        ]);
-    }
-    else if (kind === "message") {
-        title = firstText(merged, ["friend_name", "persona_name", "display_name", "sender_name", "title"]) || "New message";
-        body = firstText(merged, ["message", "body", "text", "chat_message"]) || "You received a new Steam message.";
-        subtitle = firstText(merged, ["game_name", "group_name"]);
-        image = firstText(merged, ["avatar_url", "image_url"]);
-    }
-    else if (kind === "invite") {
-        title = firstText(merged, ["title", "display_name", "game_name"]) || (strTest || "Invitation");
-        body = firstText(merged, ["body", "message", "text", "description"]) || "You received a new invitation.";
-        subtitle = firstText(merged, ["game_name", "app_name"]);
-    }
-    else if (kind === "friend") {
-        const friendName = findFriendName(merged);
-        const gameName = firstHumanText(merged, ["game_name", "app_name", "game.name", "app.name"]);
-        image = firstText(merged, ["avatar_url", "avatarUrl", "avatar", "persona.avatar_url", "friend.avatar_url", "image_url"]);
-        const friendBlob = `${String(strTest || "")} ${JSON.stringify(merged || {})}`.toLowerCase();
-        const playing = Boolean(gameName) || contains$1(friendBlob, "friend in game", "is playing", "now playing");
-        if (friendName && playing) {
-            title = `${friendName} is now playing`;
-            body = gameName || firstHumanText(merged, ["body", "message", "text"]) || "Playing a game";
-        }
-        else if (friendName) {
-            title = friendName;
-            body = firstHumanText(merged, ["body", "message", "text"]) || (contains$1(friendBlob, "online") ? "Friend is online" : "Friend status changed");
-        }
-        else {
-            title = firstHumanText(merged, ["display_name", "title"]) || (strTest || "Friend status");
-            body = gameName || firstHumanText(merged, ["body", "message", "text"]) || (strTest || "Friend status changed");
-        }
-    }
-    else if (kind === "download") {
-        title = strTest || "Download complete";
-        body = firstText(merged, ["game_name", "app_name", "display_name", "title"]) || "Steam game";
-        subtitle = "";
-        image = firstText(merged, ["app_icon", "icon_url", "image_url", "game_icon"]);
-    }
-    else if (kind === "screenshot") {
-        const testTitle = humanString(strTest);
-        title = testTitle || firstHumanText(merged, ["display_name", "title"]) || "Screenshot saved";
-        body = firstHumanText(merged, ["description", "body", "text"]) || "Saved to your Steam screenshots.";
-        subtitle = firstHumanText(merged, ["game_name", "app_name"]);
-        image = firstText(merged, ["image_url", "screenshot_url"]);
-    }
-    else if (kind === "controller") {
-        let controllerBlob = "";
-        try {
-            controllerBlob = `${String(strTest || "")} ${JSON.stringify(merged || {})}`.toLowerCase();
-        }
-        catch {
-            controllerBlob = String(strTest || "").toLowerCase();
-        }
-        const state = controllerConnectionState(merged, controllerBlob);
-        const controllerName = findControllerName(merged);
-        // Match Steam's native information hierarchy: controller name as the main
-        // line, connection state as the secondary line. Do not surface generic
-        // internal strings such as "Steam Input" or "Controller status has changed"
-        // when the native connected/disconnected payload gives us a real state.
-        title = controllerName || "Controller";
-        if (state === "connected")
-            body = "Controller connected";
-        else if (state === "disconnected")
-            body = "Controller disconnected";
-        else {
-            const nativeDetail = firstHumanText(merged, ["controller_message", "status_text", "statusText", "description", "body", "text"]);
-            body = nativeDetail && !/(?:controller status (?:has )?changed|steam input)/i.test(nativeDetail)
-                ? nativeDetail
-                : "Controller status changed";
-        }
-    }
-    else if (kind === "warning") {
-        title = strTest || "Attention";
-        body = firstText(merged, ["body", "message", "description", "title"]) || "Steam needs your attention.";
-    }
-    else if (kind === "community") {
-        title = firstText(merged, ["title", "display_name", "game_name"]) || (strTest || "Steam Community");
-        body = firstText(merged, ["body", "message", "text", "description"]) || "You have a new community notification.";
-    }
-    else {
-        title = strTest || firstText(merged, ["title"]) || "Steam notification";
-        body = firstText(merged, ["body", "message", "text", "description", "game_name"]) || "A Steam system notification arrived.";
-    }
-    return {
-        kind,
-        steam_type: Number(eventMeta?.eType ?? -1),
-        steam_source: Number(eventMeta?.eSource ?? -1),
-        steam_test_name: String(strTest || ""),
-        steam_notification_id: String(eventMeta?.notificationID ?? eventMeta?.notification_id ?? ""),
-        title: stripMarkup(String(title)).slice(0, 140),
-        body: stripMarkup(String(body)).slice(0, 260),
-        subtitle: stripMarkup(String(subtitle)).slice(0, 140),
-        image: String(image || "").slice(0, 2048),
-        appid: Number(merged?.appid ?? merged?.appId ?? 0) || 0,
-        icon_hash: String(merged?.icon_hash || ""),
-        achievement_id: String(merged?.achievement_id ?? merged?.achievementId ?? ""),
-        raw: merged
-    };
-}
-
-// Eternal Core 3.3.15 (QAM review Q9, Vonn's decisions): what goes into Steam's notification history from Decky toasts.
-// Every plugin's toast passes through Decky's one toaster (window.DeckyPluginLoader.toaster); Core wraps its toast():
-// - Decky's own "Unsupported Installation! No official support will be provided." (Windows Decky) is never shown;
-// - the same title and body again within DUPLICATE_WINDOW_MS is dropped ("3 new VR releases" at 4:13 and 4:17 was Forge
-//   toasting its unseen releases again after a reload: Forge's repo is fixed separately, this catches every plugin);
-// - a progress line ("Restarting plugin services...", ending in "..." or "…") is shown but not kept: it expires from
-//   the history after TRANSIENT_MS, so only outcomes stay;
-// - 3.4.6: a routine outcome ("Library up to date", "No changes") is never shown (isRoutineToast).
-// Pure decision (toastDecision) plus a guarded installer; nothing here reads more than a toast's own title and body.
-const DUPLICATE_WINDOW_MS = 6 * 60 * 60 * 1000;
-const TRANSIENT_MS = 10000;
-const TOAST_MEMORY_KEY = "core.toasts.seen";
-const UNSUPPORTED_TITLE = /^\s*unsupported installation!?\s*$/i;
-const UNSUPPORTED_BODY = /no official support/i;
-const PROGRESS = /(\.\.\.|…)\s*$/;
-// 3.4.6 (queue 1: "The Collector · Library up to date" again and again): a routine outcome (nothing changed, already up
-// to date, nothing to sync) is no news on a console: it is never shown, from any plugin, in any of Core's languages
-// that plugins toast in (English is what The Collector and most plugins write).
-const ROUTINE_TOAST = [
-    /\b(?:already\s+)?up[\s-]to[\s-]date\b/i,
-    /\bno\s+(?:new\s+)?(?:changes|updates?)(?:\s+(?:found|available|needed))?\b/i,
-    /\bnothing\s+(?:new|changed|to\s+(?:sync|update|do))\b/i,
-    /\b(?:sync|synced|synchronised|synchronized)\b[^.]*\b(?:0|no)\s+(?:changes|games|roms|items)\b/i,
-    /(?:^|[\s·:,-])(?:è aggiornat[ao]|nessuna modifica|est à jour|aucun changement|está actualizad[ao]|sin cambios|ist aktuell|keine änderungen|está atualizad[ao]|sem alterações)(?=$|[\s.!,·])/i,
-];
-function isRoutineToast(title, body) {
-    const text = `${title} ${body}`.replace(/\s+/g, " ").trim();
-    if (!text)
-        return false;
-    return ROUTINE_TOAST.some(pattern => pattern.test(text));
-}
-function toastText(node, depth = 0) {
-    if (depth > 6 || node === null || node === undefined || typeof node === "boolean")
-        return "";
-    if (typeof node === "string" || typeof node === "number")
-        return String(node);
-    if (Array.isArray(node))
-        return node.map(child => toastText(child, depth + 1)).join("");
-    return toastText(node?.props?.children, depth + 1);
-}
-function toastDecision(data, seen, now) {
-    const title = toastText(data?.title).trim(), body = toastText(data?.body).trim();
-    if (UNSUPPORTED_TITLE.test(title) && UNSUPPORTED_BODY.test(body))
-        return "drop";
-    if (isRoutineToast(title, body))
-        return "drop";
-    const key = `${title}\n${body}`;
-    const last = seen.get(key);
-    if (title && last !== undefined && now - last >= 0 && now - last < DUPLICATE_WINDOW_MS)
-        return "drop";
-    seen.set(key, now);
-    if (PROGRESS.test(body) || (!body && PROGRESS.test(title)))
-        return "transient";
-    return "keep";
-}
-function readSeen(store, now) {
-    const seen = new Map();
-    try {
-        const raw = JSON.parse(store?.getItem(TOAST_MEMORY_KEY) ?? "[]");
-        for (const [key, at] of Array.isArray(raw) ? raw : [])
-            if (typeof key === "string" && Number.isFinite(at) && now - at < DUPLICATE_WINDOW_MS)
-                seen.set(key, at);
-    }
-    catch { /* Nothing remembered. */ }
-    return seen;
-}
-function writeSeen(store, seen) {
-    try {
-        store?.setItem(TOAST_MEMORY_KEY, JSON.stringify(Array.from(seen.entries()).slice(-50)));
-    }
-    catch { /* Session only. */ }
-}
-// Wraps the shared toaster's toast(); answers the undo, or undefined when there is no toaster to wrap.
-function installToastFilter(host, store, now = () => Date.now()) {
-    const toaster = host?.DeckyPluginLoader?.toaster;
-    const original = toaster?.toast;
-    if (!toaster || typeof original !== "function")
-        return undefined;
-    const seen = readSeen(store, now());
-    const wrapper = function (data) {
-        let decision = "keep";
-        try {
-            decision = toastDecision(data, seen, now());
-            writeSeen(store, seen);
-        }
-        catch {
-            decision = "keep";
-        }
-        if (decision === "drop")
-            return { data, dismiss() { } };
-        const next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
-        return original.call(this, next);
-    };
-    wrapper.__coreToastFilter = true;
-    try {
-        toaster.toast = wrapper;
-    }
-    catch {
-        return undefined;
-    }
-    return () => { try {
-        if (toaster.toast === wrapper)
-            toaster.toast = original;
-    }
-    catch { /* Gone with the loader. */ } };
-}
-
-// Eternal Core 3.4.5 (Vonn's decision: fold Playhub Notifications into Core): Core's own notifications. Steam's pop-ups
-// (achievements, messages, invites, friends, downloads, screenshots, controllers, warnings, system and community) are
-// drawn in Core's look by Core's toast window (quick_settings/core_notifications.py, helper/core_toast.ps1), over games
-// too, at the place and for the time the user chose per category; the volume shows in Core's look when it changes
-// (helper/core_volume_overlay.ps1). Settings: Core Dashboard > Settings > Notifications.
-//
-// Folded in from Playhub Notifications 1.3.1 (src/notificationHook.ts), Copyright (c) 2026 LoZazaMastro, MIT licence
-// (THIRD-PARTY-NOTICES.md). Kept from upstream: the one safe interception point (NotificationStore.BShowToast and
-// ChooseSound, never the MobX-decorated ProcessNotification), fail-open on any error, the original stashed on the store
-// so a later bundle can always put Steam's method back, the duplicate and burst guards, the re-entry guard, and the
-// protobuf field reads (objectify, directField). Changed for Core: one look (Core's), Steam's own sounds play unless the
-// user turns them off, and Core stands down while the standalone plugin is still loaded (standaloneNotifyRunning), so
-// nobody ever sees two toasts for one notification.
-//
-// Pure apart from installNotifyHook (which only touches the store it is handed): tests/core345fold.test.mjs.
-const NOTIFY_KINDS = ["achievement", "message", "invite", "friend", "download", "screenshot", "controller", "warning", "system", "community"];
-const NOTIFY_POSITIONS = ["bottom-right", "bottom-center", "bottom-left", "top-right", "top-center", "top-left"];
-const DEFAULT_DURATION_MS = 5000, MIN_DURATION_MS = 2000, MAX_DURATION_MS = 12000, DURATION_STEP_MS = 500;
-const byKind = (value) => Object.fromEntries(NOTIFY_KINDS.map(kind => [kind, value(kind)]));
-const DEFAULT_NOTIFY_SETTINGS = {
-    enabled: true, position: "bottom-right", duration_by_kind: byKind(() => DEFAULT_DURATION_MS), visible_kinds: byKind(() => true), sounds: true, volume_overlay: true,
-};
-const clampDuration = (value) => {
-    const n = Number(value);
-    if (!Number.isFinite(n))
-        return DEFAULT_DURATION_MS;
-    return Math.min(MAX_DURATION_MS, Math.max(MIN_DURATION_MS, Math.round(n / DURATION_STEP_MS) * DURATION_STEP_MS));
-};
-function normalizeNotifySettings(raw) {
-    const source = raw && typeof raw === "object" ? raw : {};
-    const durations = source.duration_by_kind && typeof source.duration_by_kind === "object" ? source.duration_by_kind : {};
-    const visible = source.visible_kinds && typeof source.visible_kinds === "object" ? source.visible_kinds : {};
-    return {
-        enabled: source.enabled !== false,
-        position: NOTIFY_POSITIONS.includes(source.position) ? source.position : DEFAULT_NOTIFY_SETTINGS.position,
-        duration_by_kind: byKind(kind => kind in durations ? clampDuration(durations[kind]) : DEFAULT_DURATION_MS),
-        visible_kinds: byKind(kind => visible[kind] !== false),
-        sounds: source.sounds !== false,
-        volume_overlay: source.volume_overlay !== false,
-        ...(typeof source.imported_from === "string" && source.imported_from ? { imported_from: source.imported_from } : {}),
-    };
-}
-// ---- Standing down: the standalone plugin still loaded ----
-// Its plugin.json name, and the name Core's Quick Access shows for it (coreLabels.ts).
-const STANDALONE_NOTIFY_NAMES = ["playhub notifications", "core notifications"];
-const STANDALONE_WRAPPED = "__playhubNotificationsWrapped";
-const pluginName = (plugin) => String(typeof plugin === "string" ? plugin : plugin?.name ?? "").trim().toLowerCase();
-// True while the standalone plugin is loaded (in Decky's list and not disabled). Without a readable list, its hook still on
-// Steam's store says so. With a list that no longer has it (put away, then Decky restarted), a hook it left behind is
-// stale: reclaimStandaloneHook takes it off.
-function standaloneNotifyRunning(inventory, store, names = STANDALONE_NOTIFY_NAMES) {
-    const readable = !!inventory && typeof inventory === "object" && (Array.isArray(inventory.plugins) || Array.isArray(inventory.installedPlugins));
-    if (!readable) {
-        try {
-            return !!store?.BShowToast?.[STANDALONE_WRAPPED];
-        }
-        catch {
-            return false;
-        }
-    }
-    try {
-        const listed = [...(Array.isArray(inventory?.plugins) ? inventory.plugins : []), ...(Array.isArray(inventory?.installedPlugins) ? inventory.installedPlugins : [])].map(pluginName);
-        const disabled = new Set((Array.isArray(inventory?.disabledPlugins) ? inventory.disabledPlugins : []).map(pluginName));
-        return listed.some(name => names.includes(name) && !disabled.has(name));
-    }
-    catch {
-        return false;
-    }
-}
-// The standalone plugin's layer left on Steam's store after it was put away: put Steam's own methods back from the original
-// it stashed on the store (its own recovery path, __playhubNotificationsOriginal_<name>). Answers how many it restored.
-function reclaimStandaloneHook(store) {
-    let restored = 0;
-    for (const name of ["BShowToast", "ChooseSound"]) {
-        try {
-            const current = store?.[name], original = store?.[`__playhubNotificationsOriginal_${name}`];
-            if (current?.[STANDALONE_WRAPPED] && typeof original === "function" && !original[STANDALONE_WRAPPED]) {
-                if (Reflect.set(store, name, original)) {
-                    try {
-                        delete store[`__playhubNotificationsOriginal_${name}`];
-                    }
-                    catch { /* Kept. */ }
-                    restored++;
-                }
-            }
-        }
-        catch { /* Left as it is. */ }
-    }
-    return restored;
-}
-// ---- Guards (upstream's): the same notification once, at most RATE_LIMIT in RATE_WINDOW_MS ----
-const DEDUP_WINDOW_MS = 4000, RATE_WINDOW_MS = 10000, RATE_LIMIT = 20;
-const newNotifyGuard = () => ({ recent: new Map(), windowStart: 0, count: 0 });
-const notifyKey = (payload) => [payload?.kind, payload?.title, payload?.body, payload?.appid, payload?.achievement_id].map(value => String(value ?? "")).join("|");
-// 3.4.6 (queue 1): a routine outcome a plugin toasts ("The Collector · Library up to date") is never drawn: it is no
-// news, and it came back after every sync. Steam's own notifications (achievements, friends, downloads...) are never
-// routine; only the generic kinds a plugin's toast lands in are read.
-const PLUGIN_KINDS = new Set(["system", "warning", "download"]);
-function routineNotice(payload) {
-    if (payload?.preview)
-        return false;
-    if (payload?.kind && !PLUGIN_KINDS.has(String(payload.kind)))
-        return false;
-    return isRoutineToast(String(payload?.title ?? ""), String(payload?.body ?? payload?.subtitle ?? ""));
-}
-function shouldForward(payload, guard, now) {
-    if (routineNotice(payload))
-        return "routine";
-    for (const [key, at] of guard.recent)
-        if (now - at > DEDUP_WINDOW_MS)
-            guard.recent.delete(key);
-    const key = notifyKey(payload), seen = guard.recent.get(key);
-    if (seen !== undefined && now - seen <= DEDUP_WINDOW_MS)
-        return "duplicate";
-    guard.recent.set(key, now);
-    if (now - guard.windowStart > RATE_WINDOW_MS) {
-        guard.windowStart = now;
-        guard.count = 0;
-    }
-    guard.count += 1;
-    return guard.count > RATE_LIMIT ? "burst" : "ok";
-}
-// ---- Reading Steam's notification (upstream's protobuf-safe reads) ----
-// Names that make Steam DO something when called; a read never calls them.
-const ACTION_KEY = /^(fn|test|show|open|dispatch|send|trigger|invoke|run|start|stop|clear|remove|delete|set|add|load|request)/i;
-function directField(data, key) {
-    try {
-        const member = data?.[key];
-        if (typeof member !== "function")
-            return member;
-        if (member.length !== 0 || ACTION_KEY.test(key))
-            return undefined;
-        return member.call(data);
-    }
-    catch {
-        return undefined;
-    }
-}
-const directString = (data, keys) => { for (const key of keys) {
-    const v = directField(data, key);
-    if (typeof v === "string" && v.trim())
-        return v.trim();
-} return ""; };
-const directNumber = (data, keys) => { for (const key of keys) {
-    const v = Number(directField(data, key));
-    if (Number.isFinite(v) && v > 0)
-        return v;
-} return 0; };
-const PROTO_FIELDS = ["achievement_id", "achievementId", "appid", "appId", "name", "description", "image_url", "imageUrl", "image", "achievement_image_url",
-    "achievement_icon_url", "unlocked_icon_url", "icon_url", "iconUrl", "game_name", "app_name", "friend_name", "persona_name", "display_name", "sender_name",
-    "message", "controller_name", "controllerName", "controller_index", "device_name", "deviceName", "product_name", "productName", "friendly_name",
-    "connected", "is_connected", "connection_state", "steamid", "steam_id", "friend_steamid", "accountid", "account_id", "player_name", "avatar_url",
-    "avatarUrl", "screenshot_url", "title", "body", "text"];
-function objectify(data) {
-    if (data == null)
-        return {};
-    let out = {};
-    try {
-        if (typeof data.toObject === "function") {
-            const c = data.toObject();
-            if (c && typeof c === "object")
-                out = { ...c };
-        }
-    }
-    catch { /* Next. */ }
-    if (typeof data === "object" && Object.keys(out).length === 0) {
-        try {
-            out = JSON.parse(JSON.stringify(data));
-        }
-        catch { /* Next. */ }
-    }
-    for (const key of PROTO_FIELDS) {
-        if (out?.[key] != null && out[key] !== "")
-            continue;
-        const value = directField(data, key);
-        if (value != null && value !== "")
-            out[key] = value;
-    }
-    for (const alias of ["imageUrl", "image", "achievement_image_url", "achievement_icon_url", "unlocked_icon_url", "icon_url", "iconUrl"])
-        if (!out.image_url && out[alias])
-            out.image_url = out[alias];
-    if (!out.avatar_url && out.avatarUrl)
-        out.avatar_url = out.avatarUrl;
-    if (!out.achievement_id && out.achievementId)
-        out.achievement_id = out.achievementId;
-    if (!out.appid && out.appId)
-        out.appid = out.appId;
-    return out;
-}
-// The game's name and icon from Steam's app store (never replaces an achievement's own image).
-function enrichSteamApp(raw, appStore) {
-    const appid = Number(raw?.appid) || 0;
-    if (!appid)
-        return raw;
-    let overview;
-    try {
-        overview = appStore?.GetAppOverviewByAppID?.(appid);
-    }
-    catch {
-        overview = undefined;
-    }
-    if (!overview)
-        return { ...raw, appid };
-    let icon = "";
-    try {
-        icon = String(appStore?.GetIconURLForApp?.(overview) || "");
-    }
-    catch {
-        icon = "";
-    }
-    const name = overview.display_name || overview.localized_name || overview.name || "";
-    return { ...raw, appid, game_name: raw?.game_name || name, app_name: raw?.app_name || name, app_icon: raw?.app_icon || icon, icon_url: raw?.icon_url || icon };
-}
-const STEAM_ID = /^(?:\d{1,20}|STEAM_[0-5]:[01]:\d+|\[U:1:\d+\])$/i;
-// The toast Core draws for one Steam notification: the display payload, with the achievement's own fields read straight
-// from the protobuf and never a bare Steam ID as a friend's name.
-function buildNotifyPayload(target, notification, appStore) {
-    const test = String(target?.strTest ?? "");
-    const original = notification?.data;
-    const raw = objectify(original);
-    if (test.toLowerCase().includes("achievement") || directString(original, ["achievement_id", "achievementId"])) {
-        const image = directString(original, ["image_url", "imageUrl"]), id = directString(original, ["achievement_id", "achievementId"]);
-        const name = directString(original, ["name"]), description = directString(original, ["description"]), appid = directNumber(original, ["appid", "appId"]);
-        if (image)
-            raw.image_url = image;
-        if (id)
-            raw.achievement_id = id;
-        if (name)
-            raw.name = name;
-        if (description)
-            raw.description = description;
-        if (appid)
-            raw.appid = appid;
-    }
-    const payload = makeDisplayPayload(test, enrichSteamApp(raw, appStore), notification);
-    delete payload.raw;
-    if (payload.kind === "friend") {
-        const name = String(payload.title ?? "").split(/\bis (?:now )?playing\b/i)[0].trim();
-        if (STEAM_ID.test(name))
-            payload.title = payload.body && !STEAM_ID.test(String(payload.body)) ? "Friend is now playing" : "Friend";
-        if (STEAM_ID.test(String(payload.body ?? "").trim()))
-            payload.body = "Friend status changed";
-    }
-    return payload;
-}
-// ---- The hook on Steam's NotificationStore ----
-const ORIGINAL = (name) => `__coreNotifyOriginal_${name}`;
-const WRAPPED = "__coreNotifyWrapped";
-function patch(store, name, make) {
-    const current = store?.[name];
-    if (typeof current !== "function")
-        return null;
-    // A layer from an earlier Core bundle (Steam's page outlives the plugin): put Steam's own method back first.
-    if (current[WRAPPED] && typeof store[ORIGINAL(name)] === "function") {
-        try {
-            Reflect.set(store, name, store[ORIGINAL(name)]);
-        }
-        catch {
-            return null;
-        }
-    }
-    const original = store[name];
-    if (typeof original !== "function" || original[WRAPPED] || original[STANDALONE_WRAPPED])
-        return null;
-    const hadOwn = Object.prototype.hasOwnProperty.call(store, name);
-    const own = hadOwn ? Object.getOwnPropertyDescriptor(store, name) : undefined;
-    const wrapped = make(original);
-    wrapped[WRAPPED] = true;
-    try {
-        Object.defineProperty(store, ORIGINAL(name), { value: original, configurable: true, writable: true, enumerable: false });
-    }
-    catch { /* Recoverable next start anyway. */ }
-    let set = false;
-    try {
-        set = Reflect.set(store, name, wrapped) && store[name] === wrapped;
-    }
-    catch {
-        set = false;
-    }
-    if (!set)
-        return null;
-    return () => {
-        try {
-            try {
-                delete store[ORIGINAL(name)];
-            }
-            catch { /* Non-configurable. */ }
-            if (hadOwn) {
-                if (own)
-                    Object.defineProperty(store, name, own);
-                else
-                    Reflect.set(store, name, original);
-            }
-            else
-                delete store[name];
-        }
-        catch { /* Never break an unload. */ }
-    };
-}
-function installNotifyHook(deps) {
-    let restore;
-    const guard = newNotifyGuard();
-    let inside = 0;
-    const now = deps.now ?? (() => Date.now());
-    const send = (target, notification) => {
-        inside++;
-        try {
-            const payload = buildNotifyPayload(target, notification, deps.appStore?.());
-            const verdict = shouldForward(payload, guard, now());
-            if (verdict === "ok")
-                deps.emit(payload);
-            else
-                deps.log?.(`[Core] notification ${verdict} dropped (${payload.kind})`);
-        }
-        catch (error) {
-            deps.log?.(`[Core] notification could not be read: ${String(error?.message ?? error).slice(0, 120)}`);
-        }
-        finally {
-            inside--;
-        }
-    };
-    return {
-        installed: () => !!restore,
-        install() {
-            if (restore)
-                return true;
-            const store = deps.store();
-            if (!store || typeof store.BShowToast !== "function" || typeof store.ChooseSound !== "function")
-                return false;
-            const undoShow = patch(store, "BShowToast", original => function (target, notification) {
-                let nativeWouldShow = false;
-                try {
-                    nativeWouldShow = Boolean(original.call(this, target, notification));
-                }
-                catch {
-                    return true;
-                } // Steam changed: its own toast rather than none.
-                if (!nativeWouldShow || inside > 0)
-                    return nativeWouldShow;
-                let active = false;
-                try {
-                    active = deps.active();
-                }
-                catch {
-                    active = false;
-                }
-                if (!active)
-                    return nativeWouldShow;
-                send(target, notification);
-                return false;
-            });
-            if (!undoShow)
-                return false;
-            const undoSound = patch(store, "ChooseSound", original => function (target, notification) {
-                let silent = false;
-                try {
-                    silent = deps.active() && !deps.sounds();
-                }
-                catch {
-                    silent = false;
-                }
-                return silent ? null : original.call(this, target, notification);
-            });
-            if (!undoSound) {
-                undoShow();
-                return false;
-            }
-            restore = () => { undoSound(); undoShow(); };
-            return true;
-        },
-        uninstall() { const undo = restore; restore = undefined; undo?.(); },
-    };
-}
-// Sample payloads for Settings > Notifications' previews (shown through the same toast window).
-function previewPayload(kind, sample) {
-    return { kind, title: sample.title, body: sample.body, subtitle: "", image: "", appid: 0, preview: true };
-}
-
-// Eternal Core 3.4.5 (Vonn's decision: fold Launch Curtain into Core): Core's launch screen. From the moment Steam starts
-// launching a game until the game's window takes over, Big Picture shows Core's screen instead of desktop flashes and
-// launcher windows: the game's hero art darkened, its logo (or name), Core's emblem and a crimson line that runs while
-// Steam works, with what Steam is doing under it when "Launch steps" is on. B closes it at any time. Settings: Core
-// Dashboard > Settings > Look > Launch screen (quick_settings/core_launch_screen.py, carried over once from Launch
-// Curtain's own settings).
-//
-// What it replaces: Launch Curtain 3.0.0 by LoZazaMastro (MIT; THIRD-PARTY-NOTICES.md), whose "Modern (in Steam UI)"
-// mode drew its curtain in Big Picture. Kept from Launch Curtain: Steam's GameAction events as the source of the launch
-// steps (its TASKMAP, src/launchInfo.ts), the close on B from any controller (src/steamControllerClose.ts, including the
-// Steam Controller, which the browser cannot see), a fail-open watchdog so a curtain can never stay up, and handing the
-// screen back whenever Steam asks the user something (launch options, an agreement, an error). Not carried: the Classic
-// (desktop overlay) mode, per-game artwork editing, Soundbites and the asset downloaders (PlayStation Store, iiDB,
-// IGDB, SteamGridDB...): Core uses the game's own Steam library art, which needs no download, no key and no desktop.
-//
-// The launch ends for this screen when Big Picture loses the foreground to the game (plus the exit delay), when the
-// game stops, when Steam cancels or asks something, on the timeout when the user set one, and at the latest after
-// FAIL_OPEN_MS. Core stands down while the standalone Launch Curtain plugin is still loaded (launchCurtainRunning).
-//
-// Pure apart from installLaunchScreen's DOM (tests hand it fakes): tests/core345fold.test.mjs.
-const DEFAULT_LAUNCH_SETTINGS = { enabled: true, launch_info: true, timeout_enabled: false, timeout_seconds: 50, exit_delay_seconds: 3 };
-const FAIL_OPEN_MS = 75000;
-// After the game's process runs, the longest the screen waits for Big Picture to lose the foreground.
-const RUNNING_GRACE_MS = 30000;
-// The press that launched the game never closes the screen.
-const CLOSE_IGNORE_MS = 900;
-function normalizeLaunchSettings(raw) {
-    const s = raw && typeof raw === "object" ? raw : {};
-    const num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
-    return {
-        enabled: s.enabled !== false, launch_info: s.launch_info !== false, timeout_enabled: s.timeout_enabled === true,
-        timeout_seconds: Math.round(num(s.timeout_seconds, 5, 60, 50)), exit_delay_seconds: Math.round(num(s.exit_delay_seconds, 0, 10, 3) * 2) / 2,
-        ...(typeof s.imported_from === "string" && s.imported_from ? { imported_from: s.imported_from } : {}),
-    };
-}
-// Launch Curtain's TASKMAP (Steam's GameAction task names) mapped to Core's words. "hand-back": Steam is asking the user
-// something in Big Picture, so the screen steps aside. "" : nothing to show.
-const TASKS = {
-    Completed: "waitingGame", Done: "waitingGame", None: "", Nothing: "", Cancelled: "", Cancelling: "",
-    Starting: "starting", CreatingProcess: "starting", CreatedProcess: "starting", LaunchApp: "starting",
-    UpdatingAppTicket: "license", SiteLicenseSeatCheckout: "license", UpdatingDRM: "license",
-    CheckShaderDepotManifest: "files", VerifyingFiles: "files",
-    RunningInstallScript: "installing", ProcessingInstallScript: "installing", InstallingRedistributables: "installing",
-    SynchronizingCloud: "cloud", SynchronizingStats: "stats", SynchronizingControllerConfig: "controller",
-    ShowInterstitials: "hand-back", WaitingOnUserPrompts: "hand-back", ShowLaunchOption: "hand-back", ShowEula: "hand-back",
-    WaitingForOtherOperations: "delayed", WaitingForOtherApps: "delayed", DelayLaunch: "delayed",
-    WaitingGameWindow: "waitingGame", Updating: "updating",
-};
-function launchTask(args) {
-    let found;
-    for (const value of args)
-        if (typeof value === "string" && Object.prototype.hasOwnProperty.call(TASKS, value))
-            found = TASKS[value];
-    return found;
-}
-const isCancelled = (args) => args.some(value => value === "Cancelled" || value === "Cancelling");
-// RegisterForGameActionStart(gameActionId, appId, action, ...): the app and whether it is a launch.
-function launchStart(args) {
-    const appid = Number(args.find(value => typeof value === "string" && /^\d+$/.test(value)) ?? args.find(value => typeof value === "number" && value > 100000) ?? 0) || 0;
-    const action = args.find(value => typeof value === "string" && /^[A-Za-z]+$/.test(value));
-    return { appid, launch: action === undefined || /launch|run|play|start/i.test(action) };
-}
-// ---- Standing down: the standalone plugin still loaded ----
-const LAUNCH_CURTAIN_NAMES = ["launch curtain"];
-function launchCurtainRunning(inventory, host) {
-    const readable = !!inventory && typeof inventory === "object" && (Array.isArray(inventory.plugins) || Array.isArray(inventory.installedPlugins));
-    if (!readable) {
-        try {
-            return !!host?.__playhubLaunchCurtainPlayHook;
-        }
-        catch {
-            return false;
-        }
-    }
-    try {
-        const name = (p) => String(typeof p === "string" ? p : p?.name ?? "").trim().toLowerCase();
-        const listed = [...(Array.isArray(inventory?.plugins) ? inventory.plugins : []), ...(Array.isArray(inventory?.installedPlugins) ? inventory.installedPlugins : [])].map(name);
-        const disabled = new Set((Array.isArray(inventory?.disabledPlugins) ? inventory.disabledPlugins : []).map(name));
-        return listed.some(n => LAUNCH_CURTAIN_NAMES.includes(n) && !disabled.has(n));
-    }
-    catch {
-        return false;
-    }
-}
-// Launch Curtain's listeners left in Steam's page after it was put away (its unload did not run): released through the
-// cleanups it registered itself (its play hook, its launch-info and controller registrations). Answers how many ran.
-function reclaimLaunchCurtain(host) {
-    let released = 0;
-    const run = (owner, key, method) => {
-        try {
-            const value = owner?.[key];
-            const fn = method ? value?.[method] : value;
-            if (typeof fn === "function") {
-                fn.call(value);
-                released++;
-            }
-            if (owner && key in owner)
-                delete owner[key];
-        }
-        catch { /* Left as it is. */ }
-    };
-    run(host, "__playhubLaunchCurtainPlayHook", "cleanup");
-    run(host?.SteamClient?.Apps, "__playhubLaunchCurtainLaunchInfoCleanup");
-    run(host?.SteamClient?.Input, "__playhubLaunchCurtainControllerCleanup");
-    return released;
-}
-const LAUNCH_ROOT_ID = "core-launch-screen";
-const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-const cssUrl = (value) => `url("${String(value).replace(/["\\\n\r]/g, "")}")`;
-const LAUNCH_CSS = `
-#${LAUNCH_ROOT_ID}{position:fixed;inset:0;z-index:2147483600;background:#050608;color:#D6DCE4;opacity:0;transition:opacity 220ms ease-out;pointer-events:auto;overflow:hidden;font-family:inherit}
-#${LAUNCH_ROOT_ID}.core-ls-in{opacity:1}
-#${LAUNCH_ROOT_ID}.core-ls-out{opacity:0;transition:opacity 450ms ease-in}
-#${LAUNCH_ROOT_ID} .core-ls-hero{position:absolute;inset:-3%;background-size:cover;background-position:center;opacity:0;filter:saturate(.85) brightness(.42);transform:scale(1.04);transition:opacity 600ms ease-out,transform 9s linear}
-#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-hero.core-ls-loaded{opacity:1;transform:scale(1)}
-#${LAUNCH_ROOT_ID} .core-ls-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(5,6,8,.15) 0%,rgba(5,6,8,.75) 70%,#050608 100%)}
-#${LAUNCH_ROOT_ID} .core-ls-center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(56vw,900px);display:flex;flex-direction:column;align-items:center;gap:3.2vh}
-#${LAUNCH_ROOT_ID} .core-ls-logo{max-width:100%;max-height:26vh;object-fit:contain;filter:drop-shadow(0 6px 22px rgba(0,0,0,.65));opacity:0;transform:translateY(8px);transition:opacity 420ms ease-out 120ms,transform 520ms ease-out 120ms}
-#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-logo.core-ls-loaded{opacity:1;transform:none}
-#${LAUNCH_ROOT_ID} .core-ls-name{font-size:4.4vh;font-weight:700;letter-spacing:.02em;text-align:center;color:#D6DCE4;text-shadow:0 4px 18px rgba(0,0,0,.7)}
-#${LAUNCH_ROOT_ID} .core-ls-line{position:relative;width:min(30vw,420px);height:3px;border-radius:999px;background:rgba(214,220,228,.14);overflow:hidden}
-#${LAUNCH_ROOT_ID} .core-ls-line::after{content:"";position:absolute;top:0;bottom:0;width:38%;border-radius:999px;background:#E0314A;animation:core-ls-run 1.4s cubic-bezier(.45,0,.2,1) infinite}
-@keyframes core-ls-run{0%{left:-38%}100%{left:100%}}
-#${LAUNCH_ROOT_ID} .core-ls-step{min-height:2.6vh;font-size:2.1vh;color:#A9B2BC;letter-spacing:.03em;text-align:center;transition:opacity 200ms}
-#${LAUNCH_ROOT_ID} .core-ls-emblem{position:absolute;left:50%;bottom:6.5vh;transform:translateX(-50%);width:5.4vh;height:5.4vh;opacity:.9}
-#${LAUNCH_ROOT_ID} .core-ls-emblem svg{width:100%;height:100%;display:block}
-#${LAUNCH_ROOT_ID} .core-ls-hint{position:absolute;right:3.2vw;bottom:6.8vh;display:flex;align-items:center;gap:.8vh;font-size:1.8vh;color:#A9B2BC}
-#${LAUNCH_ROOT_ID} .core-ls-b{display:inline-flex;align-items:center;justify-content:center;width:2.8vh;height:2.8vh;border-radius:50%;background:#2A2F36;color:#D6DCE4;font-weight:700;font-size:1.5vh}
-@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-line::after{animation-duration:3s}#${LAUNCH_ROOT_ID} .core-ls-hero{transition:opacity 300ms}}
-`;
-function installLaunchScreen(deps) {
-    const now = deps.now ?? (() => Date.now());
-    const timers = deps.timers ?? { set: (fn, ms) => setTimeout(fn, ms), clear: (h) => clearTimeout(h) };
-    let root;
-    let appid = 0, step = "", running = false, ready = false, shownAt = 0;
-    const handles = {};
-    const arm = (name, ms, fn) => { if (handles[name] !== undefined)
-        timers.clear(handles[name]); handles[name] = timers.set(() => { handles[name] = undefined; fn(); }, Math.max(0, ms)); };
-    const disarm = () => { for (const name of Object.keys(handles)) {
-        if (handles[name] !== undefined)
-            timers.clear(handles[name]);
-        handles[name] = undefined;
-    } };
-    const setStep = (key) => {
-        step = key;
-        if (!root)
-            return;
-        const line = root.querySelector?.(".core-ls-step");
-        if (line)
-            line.textContent = key && deps.settings().launch_info ? deps.copy().steps[key] : "";
-    };
-    const render = (doc, id) => {
-        const art = (() => { try {
-            return deps.art(id);
-        }
-        catch {
-            return { hero: [], logo: [], name: "" };
-        } })();
-        const copy = deps.copy();
-        let style = doc.getElementById(`${LAUNCH_ROOT_ID}-style`);
-        if (!style) {
-            style = doc.createElement("style");
-            style.id = `${LAUNCH_ROOT_ID}-style`;
-            style.textContent = LAUNCH_CSS;
-            (doc.head ?? doc.documentElement).appendChild(style);
-        }
-        doc.getElementById(LAUNCH_ROOT_ID)?.remove();
-        const el = doc.createElement("div");
-        el.id = LAUNCH_ROOT_ID;
-        el.setAttribute("data-core-launch-screen", String(id));
-        el.setAttribute("role", "status");
-        el.innerHTML = `<div class="core-ls-hero"></div><div class="core-ls-shade"></div>`
-            + `<div class="core-ls-center">${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
-            + `<div class="core-ls-line"></div><div class="core-ls-step"></div></div>`
-            + `<div class="core-ls-emblem">${deps.emblem(64)}</div>`
-            + `<div class="core-ls-hint"><span class="core-ls-b">B</span><span>${esc(copy.close)}</span></div>`;
-        (doc.body ?? doc.documentElement).appendChild(el);
-        // Hero: the first source that loads; none, the dark backdrop stays.
-        const hero = el.querySelector(".core-ls-hero");
-        const tryHero = (i) => { if (i >= art.hero.length)
-            return; const img = new (doc.defaultView ?? globalThis).Image(); img.onload = () => { hero.style.backgroundImage = cssUrl(art.hero[i]); hero.classList.add("core-ls-loaded"); }; img.onerror = () => tryHero(i + 1); img.src = art.hero[i]; };
-        // Logo: the first source that loads; none, the game's name.
-        const logo = el.querySelector(".core-ls-logo"), name = el.querySelector(".core-ls-name");
-        const tryLogo = (i) => { if (i >= art.logo.length) {
-            if (name)
-                name.hidden = false;
-            return;
-        } logo.onload = () => { logo.hidden = false; logo.classList.add("core-ls-loaded"); }; logo.onerror = () => tryLogo(i + 1); logo.src = art.logo[i]; };
-        try {
-            tryHero(0);
-        }
-        catch { /* Backdrop only. */ }
-        try {
-            tryLogo(0);
-        }
-        catch {
-            if (name)
-                name.hidden = false;
-        }
-        // Next frame: the fade in.
-        (doc.defaultView?.requestAnimationFrame ?? ((fn) => timers.set(fn, 16)))(() => el.classList.add("core-ls-in"));
-        return el;
-    };
-    const close = (reason) => {
-        disarm();
-        const el = root;
-        root = undefined;
-        const was = appid;
-        appid = 0;
-        step = "";
-        running = false;
-        ready = false;
-        if (!el)
-            return;
-        deps.log?.(`[Core] launch screen closed (${reason}, app ${was})`);
-        try {
-            el.classList.remove("core-ls-in");
-            el.classList.add("core-ls-out");
-        }
-        catch { /* Removed below. */ }
-        timers.set(() => { try {
-            el.remove();
-        }
-        catch { /* Gone with the page. */ } }, 480);
-    };
-    const show = (id) => {
-        const settings = deps.settings();
-        let standDown = false;
-        try {
-            standDown = deps.standDown();
-        }
-        catch {
-            standDown = true;
-        }
-        if (!settings.enabled || standDown || !id)
-            return;
-        const doc = deps.doc();
-        if (!doc)
-            return;
-        if (root)
-            close("next launch");
-        try {
-            root = render(doc, id);
-        }
-        catch (error) {
-            root = undefined;
-            deps.log?.(`[Core] launch screen could not be drawn`);
-            return;
-        }
-        appid = id;
-        shownAt = now();
-        running = false;
-        ready = false;
-        setStep("starting");
-        arm("failOpen", FAIL_OPEN_MS, () => close("fail-open"));
-        if (settings.timeout_enabled)
-            arm("timeout", settings.timeout_seconds * 1000, () => close("timeout"));
-    };
-    const finishSoon = (reason) => { if (!root)
-        return; ready = true; arm("finish", deps.settings().exit_delay_seconds * 1000, () => close(reason)); };
-    return {
-        visible: () => !!root,
-        state: () => ({ appid, step, running, ready }),
-        start(args) { const { appid: id, launch } = launchStart(args); if (launch)
-            show(id); },
-        task(args) {
-            if (!root)
-                return;
-            if (isCancelled(args)) {
-                close("cancelled");
-                return;
-            }
-            const key = launchTask(args);
-            if (key === "hand-back")
-                close("Steam asks the user");
-            else if (key !== undefined)
-                setStep(key);
-        },
-        end(args) { if (!root)
-            return; if (isCancelled(args))
-            close("cancelled");
-        else {
-            setStep("waitingGame");
-            if (running)
-                arm("grace", RUNNING_GRACE_MS, () => close("no window"));
-        } },
-        error() { close("error"); },
-        lifetime(id, isRunning) {
-            if (!root || (id && appid && id !== appid))
-                return;
-            if (!isRunning) {
-                close("game stopped");
-                return;
-            }
-            running = true;
-            setStep("waitingGame");
-            arm("grace", RUNNING_GRACE_MS, () => close("no window"));
-        },
-        // Big Picture lost the foreground: the game's window is up.
-        blur() { if (root && now() - shownAt > CLOSE_IGNORE_MS)
-            finishSoon("game ready"); },
-        close(reason) { if (reason === "B" && now() - shownAt < CLOSE_IGNORE_MS)
-            return; close(reason); },
-    };
-}
-// Wires the screen to Steam: GameAction events, app lifetime, Big Picture's focus and the B button. Answers the undo.
-function wireLaunchScreen(screen, steam, doc, gamepads = () => []) {
-    const releases = [];
-    const keep = (registration) => {
-        if (!registration)
-            return;
-        releases.push(() => { try {
-            if (typeof registration === "function")
-                registration();
-            else
-                (registration.unregister ?? registration.Unregister)?.call(registration);
-        }
-        catch { /* Gone. */ } });
-    };
-    const apps = steam?.Apps, sessions = steam?.GameSessions, input = steam?.Input;
-    try {
-        keep(apps?.RegisterForGameActionStart?.((...args) => screen.start(args)));
-    }
-    catch { /* Not on this client. */ }
-    try {
-        keep(apps?.RegisterForGameActionTaskChange?.((...args) => screen.task(args)));
-    }
-    catch { /* Not on this client. */ }
-    try {
-        keep(apps?.RegisterForGameActionEnd?.((...args) => screen.end(args)));
-    }
-    catch { /* Not on this client. */ }
-    try {
-        keep(apps?.RegisterForGameActionShowError?.(() => screen.error()));
-    }
-    catch { /* Not on this client. */ }
-    try {
-        keep(sessions?.RegisterForAppLifetimeNotifications?.((note) => screen.lifetime(Number(note?.unAppID) || 0, !!note?.bRunning)));
-    }
-    catch { /* Not on this client. */ }
-    try {
-        keep(input?.RegisterForControllerInputMessages?.(() => {
-            if (!screen.visible())
-                return;
-            let pads = [];
-            try {
-                pads = gamepads().filter(Boolean);
-            }
-            catch {
-                pads = [];
-            }
-            const b = pads.some(pad => pad?.buttons?.[1]?.pressed);
-            // Launch Curtain's rule, narrowed: B on a pad the browser sees (a stick moved there never closes); with no pad
-            // the browser can see (the Steam Controller), its input closes.
-            if (b || pads.length === 0)
-                screen.close("B");
-        }));
-    }
-    catch { /* Not on this client. */ }
-    // Big Picture's window: losing the foreground means the game is up; Escape / Backspace close from a keyboard.
-    let bound;
-    const onBlur = () => screen.blur();
-    const onVisibility = () => { if (bound?.visibilityState === "hidden")
-        screen.blur(); };
-    const onKey = (event) => { if (screen.visible() && (event.key === "Escape" || event.key === "Backspace")) {
-        event.preventDefault?.();
-        screen.close("B");
-    } };
-    const bind = () => {
-        const next = doc();
-        if (next === bound)
-            return;
-        unbind();
-        bound = next;
-        try {
-            bound?.defaultView?.addEventListener("blur", onBlur);
-            bound?.addEventListener("visibilitychange", onVisibility);
-            bound?.addEventListener("keydown", onKey, true);
-        }
-        catch { /* Next pass. */ }
-    };
-    const unbind = () => { try {
-        bound?.defaultView?.removeEventListener("blur", onBlur);
-        bound?.removeEventListener("visibilitychange", onVisibility);
-        bound?.removeEventListener("keydown", onKey, true);
-    }
-    catch { /* Gone. */ } bound = undefined; };
-    bind();
-    const rebind = setInterval(bind, 5000);
-    return () => { clearInterval(rebind); unbind(); for (const release of releases.splice(0))
-        release(); screen.close("unload"); };
-}
-
-// Eternal Core 3.4.5: the live state of Core's notifications and launch screen (coreNotify.ts, coreLaunchScreen.ts):
-// their settings as the backend keeps them, and whether each stands down for a standalone plugin still loaded. Read by
-// the hooks index.tsx installs and by the settings rows (CoreFoldSettings.tsx). Pure apart from the backend calls it is
-// handed: tests/core345fold.test.mjs.
-function createFoldState(backend) {
-    let snapshot = { notify: DEFAULT_NOTIFY_SETTINGS, launch: DEFAULT_LAUNCH_SETTINGS, notifyStandDown: false, launchStandDown: false, loaded: false };
-    let api = backend;
-    const listeners = new Set();
-    const publish = (next) => {
-        const merged = { ...snapshot, ...next };
-        if (JSON.stringify(merged) === JSON.stringify(snapshot))
-            return;
-        snapshot = merged;
-        for (const listener of [...listeners]) {
-            try {
-                listener();
-            }
-            catch { /* The others still hear it. */ }
-        }
-    };
-    return {
-        get: () => snapshot,
-        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-        attach(next) { api = next; },
-        // Whether Core draws Steam's notifications / its launch screen right now.
-        notifyActive: () => snapshot.loaded && snapshot.notify.enabled && !snapshot.notifyStandDown,
-        launchActive: () => snapshot.loaded && snapshot.launch.enabled && !snapshot.launchStandDown,
-        setStandDown(notify, launch) { publish({ notifyStandDown: notify, launchStandDown: launch }); },
-        async load() {
-            if (!api)
-                return snapshot;
-            const [notify, launch] = await Promise.all([
-                api.call("core_notify_settings").catch(() => undefined),
-                api.call("core_launch_settings").catch(() => undefined),
-            ]);
-            publish({ notify: normalizeNotifySettings(notify ?? snapshot.notify), launch: normalizeLaunchSettings(launch ?? snapshot.launch), loaded: true });
-            return snapshot;
-        },
-        // Optimistic: the row moves at once; the backend's answer (normalized) settles it.
-        async saveNotify(patch) {
-            publish({ notify: normalizeNotifySettings({ ...snapshot.notify, ...patch, duration_by_kind: { ...snapshot.notify.duration_by_kind, ...(patch.duration_by_kind ?? {}) }, visible_kinds: { ...snapshot.notify.visible_kinds, ...(patch.visible_kinds ?? {}) } }) });
-            try {
-                const saved = await api?.call("core_notify_save", patch);
-                if (saved)
-                    publish({ notify: normalizeNotifySettings(saved) });
-            }
-            catch { /* The row keeps the choice; the next load settles it. */ }
-        },
-        async saveLaunch(patch) {
-            publish({ launch: normalizeLaunchSettings({ ...snapshot.launch, ...patch }) });
-            try {
-                const saved = await api?.call("core_launch_save", patch);
-                if (saved)
-                    publish({ launch: normalizeLaunchSettings(saved) });
-            }
-            catch { /* As above. */ }
-        },
-    };
-}
-const foldState = createFoldState();
-
 const { ToggleField: ToggleField$8, DropdownItem: DropdownItem$4, SliderField: SliderField$2, ButtonItem: ButtonItem$8 } = CompatUI;
 const useFold = () => _global_SP_REACT.useSyncExternalStore(foldState.subscribe, foldState.get, foldState.get);
 function Note({ text }) {
@@ -74750,6 +75050,9 @@ const css$1 = `
 .ph-quick-card [class*="Field"],.ph-quick-card [class*="FieldChildren"],.ph-quick-card [class*="SliderControl"]{min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
 .ph-quick-card [class*="FieldChildren"]{flex:1 1 auto!important;width:100%!important}
 .ph-quick-card [class*="FieldLabel"]{font-size:15px!important}
+/* 3.4.9 (N8/QAM Core, tour 52: "Digital Audio (HDMI)" in Steam's large dropdown type, the card twice as tall as the
+   others): the output picker at the panel's 15 px, on a 40 px button. */
+.ph-quick-card [class*="DropDownControlButton"],.ph-quick-card .DialogDropDown{font-size:15px!important;min-height:40px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important}
 .ph-quick-toggles{display:flex;flex-direction:column;gap:4px;padding:6px 6px}
 .ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
   background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII$1.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
@@ -74762,10 +75065,15 @@ const css$1 = `
 .ph-pill.on{background:${CORE.crimson}}.ph-pill.on span{transform:translateX(20px);background:${CORE.white}}
 .ph-quick-overlay{display:flex;flex-direction:column;gap:6px;padding:2px 0}
 .ph-quick-caption{font-size:13px;color:${CORE.hint};padding:0 4px}
-.ph-segmented{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:${CORE_RADII$1.control + 3}px;background:${CORE.gunmetal}}
-.ph-controls .ph-segment{min-width:0!important;height:36px!important;padding:0 4px!important;border-radius:${CORE_RADII$1.control}px!important;background:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ph-controls .ph-segment.on{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.ph-controls .ph-segment.gpfocus,.ph-controls .ph-segment:focus-visible{box-shadow:0 0 0 2px ${CORE.black},0 0 0 4px ${CORE.steel}!important;color:${CORE.white}!important}
+/* 3.4.9 (N8, 3.4.8 tour 52: "Compa..." cut and no segment drawn crimson): Core's Quick Access row rule
+   (coreUiStyles.ts qamRowCss: html[..] <Menu> .DialogButton:not([style*=background]), four classes and an element)
+   outranked these (two classes), so every segment kept the row's gunmetal and the active one never turned crimson.
+   The segments now outrank it (html + five classes), and size to their words: each takes its label's width and the
+   free space is shared, so "Compact" never truncates; no ellipsis. */
+.ph-segmented{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:${CORE_RADII$1.control + 3}px;background:${CORE.gunmetal}}
+html .ph-controls .ph-segmented .ph-segment.DialogButton{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:36px!important;padding:0 8px!important;border-radius:${CORE_RADII$1.control}px!important;background:transparent!important;background-color:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:0}
+html .ph-controls .ph-segmented .ph-segment.DialogButton.on{background:${CORE.crimson}!important;background-color:${CORE.crimson}!important;color:${CORE.white}!important}
+html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visible){box-shadow:0 0 0 2px ${CORE.black},0 0 0 4px ${CORE.steel}!important;color:${CORE.white}!important}
 .ph-quick-slider{padding:0 6px}
 .ph-quick-off .ph-quick-slider{opacity:.45}
 /* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's
@@ -74928,7 +75236,7 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
     if (pane === "game" && features.perGame && game)
         return SP_JSX.jsx(PerGamePane, { locale: locale, game: game, onBack: () => setPane("main"), onChange: setQuick });
     return SP_JSX.jsxs("div", { className: "ph-quick", "data-core-quick-panel": "true", "data-core-quick-rows": rows.join(" "), children: [SP_JSX.jsxs(Focusable$8, { className: "ph-quick-header", "flow-children": "row", "data-core-quick": "header", children: [SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "settings", "aria-label": more.settings, onOKActionDescription: more.settings, onClick: openCoreSettings, children: SP_JSX.jsx(TbSettings, {}) }), SP_JSX.jsx(DialogButton$4, { className: "ph-quick-icon", "data-core-quick-icon": "power", "aria-label": more.power, onOKActionDescription: more.power, onClick: () => { if (!openPowerMenu())
-                            setPowerRow(shown => !shown); }, children: SP_JSX.jsx(TbPower, {}) }), SP_JSX.jsx("span", { className: "ph-quick-title", children: "Core" }), attention ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts", "data-core-quick-icon": "alerts", "aria-label": fill348(more.alerts, { n: attention.count }), onClick: () => openDashboardAt("health"), children: [SP_JSX.jsx(TbAlertTriangle, {}), SP_JSX.jsx("span", { children: attention.count })] }) : null] }), powerRow ? SP_JSX.jsx(PowerActions, { text: text }) : null, rows.includes("updates") && row("updates", SP_JSX.jsx(TbDownload, {}), fillCopy(updateWords.notice, { list: itemList(waiting) }), () => openDashboardAt("updates")), SP_JSX.jsxs("div", { className: "ph-quick-controls ph-quick-card", "data-core-quick": "audio", children: [parts.quick.sound, parts.quick.volume] }), rows.includes("toggles") && SP_JSX.jsxs(Focusable$8, { className: "ph-quick-card ph-quick-toggles", "flow-children": "column", "data-core-quick": "toggles", children: [voice ? SP_JSX.jsx(QuickToggle, { id: "mic", label: more.muteMic, on: voice.muted, onChange: toggleMic }) : null, hdr ? SP_JSX.jsx(QuickToggle, { id: "hdr", label: more.hdr, on: hdr.on, onChange: hdr.set }) : null, stream ? SP_JSX.jsx(QuickToggle, { id: "stream", label: more.keepTvOut, hint: more.streamMode, on: stream.forced, onChange: keepTvOut }) : null] }), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), more.perGame, () => setPane("game"), game.name ?? ""), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId)), rows.includes("jarvis") && jarvis && row("jarvis", SP_JSX.jsx(TbMicrophone, {}), listening ? words.jarvisListening : words.jarvisTalk, () => { void (listening ? jarvis.stop() : jarvis.start("talk")); })] });
+                            setPowerRow(shown => !shown); }, children: SP_JSX.jsx(TbPower, {}) }), attention ? SP_JSX.jsxs(DialogButton$4, { className: "ph-quick-alerts", "data-core-quick-icon": "alerts", "aria-label": fill348(more.alerts, { n: attention.count }), onClick: () => openDashboardAt("health"), children: [SP_JSX.jsx(TbAlertTriangle, {}), SP_JSX.jsx("span", { children: attention.count })] }) : null] }), powerRow ? SP_JSX.jsx(PowerActions, { text: text }) : null, rows.includes("updates") && row("updates", SP_JSX.jsx(TbDownload, {}), fillCopy(updateWords.notice, { list: itemList(waiting) }), () => openDashboardAt("updates")), SP_JSX.jsxs("div", { className: "ph-quick-controls ph-quick-card", "data-core-quick": "audio", children: [parts.quick.sound, parts.quick.volume] }), rows.includes("toggles") && SP_JSX.jsxs(Focusable$8, { className: "ph-quick-card ph-quick-toggles", "flow-children": "column", "data-core-quick": "toggles", children: [voice ? SP_JSX.jsx(QuickToggle, { id: "mic", label: more.muteMic, on: voice.muted, onChange: toggleMic }) : null, hdr ? SP_JSX.jsx(QuickToggle, { id: "hdr", label: more.hdr, on: hdr.on, onChange: hdr.set }) : null, stream ? SP_JSX.jsx(QuickToggle, { id: "stream", label: more.keepTvOut, hint: more.streamMode, on: stream.forced, onChange: keepTvOut }) : null] }), rows.includes("overlay") && quick?.overlay && SP_JSX.jsxs("div", { className: "ph-quick-overlay", "data-core-quick": "overlay", children: [SP_JSX.jsx("div", { className: "ph-quick-caption", children: more.overlay }), SP_JSX.jsx(Focusable$8, { className: "ph-segmented", "flow-children": "row", role: "radiogroup", "aria-label": more.overlay, children: quick.overlay.levels.map(level => SP_JSX.jsx(DialogButton$4, { className: `ph-segment${quick.overlay.level === level ? " on" : ""}`, role: "radio", "aria-checked": quick.overlay.level === level, "data-core-overlay": level, onClick: () => setOverlay(level), children: more[level] }, level)) })] }), rows.includes("per-game") && game && row("per-game", SP_JSX.jsx(TbAdjustments, {}), more.perGame, () => setPane("game"), game.name ?? ""), row("controller", SP_JSX.jsx(TbDeviceGamepad2, {}), words.controllerLayout, () => openControllerLayout(gameAppId)), rows.includes("jarvis") && jarvis && row("jarvis", SP_JSX.jsx(TbMicrophone, {}), listening ? words.jarvisListening : words.jarvisTalk, () => { void (listening ? jarvis.stop() : jarvis.start("talk")); })] });
 }
 // 3.4.8 (spec §2): the running game's own settings, inline: Back, the profile switch, the frame limit, AMD Anti-Lag,
 // Lossless Scaling and HDR for this game, each only when the agent supports it. Changes apply through the profile.
@@ -75279,119 +75587,6 @@ function PluginStoreIntro({ description, button }) {
         return () => observer.disconnect();
     }, []);
     return SP_JSX.jsxs("div", { className: "ph-store-intro", ref: container, children: [SP_JSX.jsx("style", { children: style$6 }), SP_JSX.jsx("div", { className: "ph-store-launch", ref: launcher, children: button }), SP_JSX.jsx("div", { className: "ph-store-download", style: { height: Math.max(0, height - overlap), marginTop: -wrapperGap }, "aria-hidden": "true", children: SP_JSX.jsx("div", { className: "ph-store-download-viewport", style: { height, top: -overlap }, children: SP_JSX.jsxs("div", { className: "ph-store-download-stage", children: [SP_JSX.jsx("span", { className: "ph-store-app", children: SP_JSX.jsx(TbPhoto, {}) }), SP_JSX.jsx("span", { className: "ph-store-app", children: SP_JSX.jsx(TbMusic, {}) }), SP_JSX.jsx("span", { className: "ph-store-app", children: SP_JSX.jsx(TbDeviceGamepad2, {}) }), SP_JSX.jsx("span", { className: "ph-store-shelf" }), SP_JSX.jsx(TbCheck, { className: "ph-store-saved" })] }) }) }), SP_JSX.jsx("div", { className: "ph-store-intro-copy", children: description })] });
-}
-
-// Eternal Core 3.4.5: installs Core's notifications (coreNotify.ts) and launch screen (coreLaunchScreen.ts) in Big
-// Picture, and keeps each standing down while its standalone plugin (Playhub Notifications, Launch Curtain) is still
-// loaded: re-checked every few seconds from Decky's plugin list, so putting a plugin away hands over without a restart
-// and a plugin brought back takes over again. Never two toasts for one notification, never two curtains for one launch.
-const STAND_DOWN_POLL_MS = 4000;
-// Big Picture's open side menu (MenuStore.GetOpenSideMenu: 1 the Steam menu, 2 Quick Access) as the side it covers.
-function sideFor(open) {
-    return open === 2 ? "right" : open === 1 ? "left" : "";
-}
-function sidePanel() {
-    try {
-        const instance = window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
-        const menu = instance?.MenuStore ?? instance?.m_MenuStore;
-        return sideFor(menu?.GetOpenSideMenu?.());
-    }
-    catch {
-        return "";
-    }
-}
-const HOOK_RETRY_MS = 500, HOOK_RETRIES = 60;
-function installCoreFold(locale) {
-    const host = window;
-    foldState.attach({ call: (method, ...args) => call(method, ...args) });
-    // ---- notifications ----
-    const hook = installNotifyHook({
-        store: () => host.NotificationStore,
-        active: () => foldState.notifyActive(),
-        sounds: () => foldState.get().notify.sounds,
-        // 3.4.6 (queue 1): the side a Steam panel covers now (Quick Access right, the Steam menu left), so the toast window
-        // never draws over it (quick_settings/helper/core_toast.ps1 moves it to the middle of its edge).
-        emit: payload => { void call("core_notify_emit", { ...payload, avoid: sidePanel() }).catch(() => undefined); },
-        appStore: () => host.appStore,
-        log: line => console.info(line),
-    });
-    let tries = 0;
-    const hookTimer = window.setInterval(() => {
-        if (hook.install() || ++tries >= HOOK_RETRIES)
-            window.clearInterval(hookTimer);
-    }, HOOK_RETRY_MS);
-    hook.install();
-    // ---- launch screen ----
-    const mainDoc = () => { try {
-        return host.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined;
-    }
-    catch {
-        return undefined;
-    } };
-    const screen = installLaunchScreen({
-        settings: () => foldState.get().launch,
-        standDown: () => !foldState.launchActive(),
-        copy: () => launchCopy(locale()),
-        art: appid => {
-            const art = favoriteArt(appid, host.appStore);
-            let name = "";
-            try {
-                name = String(host.appStore?.GetAppOverviewByAppID?.(appid)?.display_name ?? "");
-            }
-            catch {
-                name = "";
-            }
-            return { hero: art.hero, logo: art.logo, name };
-        },
-        doc: mainDoc,
-        emblem: size => emblemMarkup(size, "core-ls"),
-        log: line => console.info(line),
-    });
-    const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try {
-        return Array.from(navigator.getGamepads?.() ?? []);
-    }
-    catch {
-        return [];
-    } });
-    // ---- standing down, and telling the backend whether Core draws notifications now ----
-    let lastActive;
-    const check = () => {
-        let inventory;
-        try {
-            inventory = host.DeckyPluginLoader?.deckyState?.publicState?.();
-        }
-        catch {
-            inventory = undefined;
-        }
-        const notifyDown = standaloneNotifyRunning(inventory, host.NotificationStore), launchDown = launchCurtainRunning(inventory, host);
-        // Handing over (the plugins put away, Decky restarted while Steam's page stayed): what they left behind is released
-        // and Core's hook goes on, at once rather than after a restart of Steam.
-        if (!notifyDown) {
-            if (reclaimStandaloneHook(host.NotificationStore) > 0)
-                console.info("[Core] notifications: the standalone plugin's leftover hook released");
-            if (!hook.installed())
-                hook.install();
-        }
-        if (!launchDown && reclaimLaunchCurtain(host) > 0)
-            console.info("[Core] launch screen: Launch Curtain's leftover listeners released");
-        foldState.setStandDown(notifyDown, launchDown);
-        const active = foldState.notifyActive() && hook.installed();
-        if (active !== lastActive) {
-            lastActive = active;
-            void call("core_notify_active", active).catch(() => { lastActive = undefined; });
-        }
-    };
-    const stopSubscribe = foldState.subscribe(check);
-    void foldState.load().then(check, check);
-    const standTimer = window.setInterval(check, STAND_DOWN_POLL_MS);
-    return () => {
-        window.clearInterval(hookTimer);
-        window.clearInterval(standTimer);
-        stopSubscribe();
-        hook.uninstall();
-        unwire();
-        void call("core_notify_active", false).catch(() => undefined);
-    };
 }
 
 /** Three startup checks only. Evidence and the durable session claim live in Python. */
@@ -81693,7 +81888,10 @@ const alwaysOff = () => false;
 function CoreTitle() {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting?.subscribe ?? noSubscribe, coreUiSetting?.get ?? alwaysOff, coreUiSetting?.get ?? alwaysOff);
     // 3.3.11 (the QAMCore board): the Core ring, then "Core".
-    return on ? SP_JSX.jsxs("span", { style: { display: "flex", alignItems: "center", gap: 12, lineHeight: "36px", fontSize: 20, fontWeight: 600, color: "#FFFFFF" }, children: [SP_JSX.jsx("span", { "aria-hidden": "true", style: { display: "inline-flex", fontSize: 26, color: CORE.crimson }, children: SP_JSX.jsx(PlayhubIcon, {}) }), "Core"] }) : playhubWordmarkImage;
+    // 3.4.9 (N8, 3.4.8 tour 52: Steam's title showed the emblem and "Core" above Core's own header row, which said "Core"
+    // again): the panel's one title is this plain name, in Steam's title style like every other tab (no logo, no size of
+    // its own); the header row below holds only the Settings and Power icons and the alert count.
+    return on ? SP_JSX.jsx("span", { className: "core-qam-title", style: { display: "flex", alignItems: "center", color: "#FFFFFF" }, children: "Core" }) : playhubWordmarkImage;
 }
 const playhubTitle = SP_JSX.jsx(CoreTitle, {});
 function ModeButtonLabel({ mode }) {

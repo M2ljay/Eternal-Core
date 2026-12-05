@@ -1,4 +1,5 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
+import { coreDrawsToasts } from "./coreFoldRuntime";
 import { call } from "./controlBackend";
 import { CORE } from "./corePalette";
 import { CoreStars } from "./CoreStars";
@@ -561,6 +562,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
         dashboardShows,
         toastShown,
         toastState,
+        toastDrawnByCore: coreDrawsToasts,
       },
       capture: reason => coreUiSnapshotControl.captureNow(reason) ?? "",
       overlay: { progress: (done, current) => overlay?.progress(done, current), hide: () => overlay?.hide() ?? Promise.resolve(), show: () => overlay?.show() },

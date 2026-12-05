@@ -18,7 +18,7 @@ import {
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
 } from "./coreUiStyles";
 import { hubCopy } from "./dashboardSections";
-import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, isStoreTabTitle, syncMediaEmpty, clearMediaEmpty, mediaEmptyWords, hideNonSteamNotice,
+import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemory, clearOpaqueLayers, keepBelowLogo, markGamePalette, markBlueFills, DIALOG_ROOTS, rereadFocused, hideUnsupportedNotice, renameDeckyTitle, PALETTE_KEY_ATTRIBUTE, CORE_RENAMED_ATTRIBUTE, markSearchBadges, isStoreTabTitle, syncMediaEmpty, clearMediaEmpty, mediaEmptyWords, hideNonSteamNotice,
   SEARCH_BADGE_ATTRIBUTE, SEARCH_STORE_ATTRIBUTE, MEDIA_EMPTY_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
@@ -398,6 +398,13 @@ export function createCoreUi(deps: CoreUiDeps) {
       if (menu) { markGamePalette(menu, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.qamRail, dom.qamTitle].filter(Boolean).join(",") || undefined, { whiteInk: false }); hideUnsupportedNotice(menu); }
       // 3.4.3 (E5): the Decky tab's heading says Plugins.
       if (menu) renameDeckyTitle(menu, dom.qamTitle, hubCopy(String(doc.documentElement.lang || "en")).plugins);
+    } catch { /* Steam's colours stay. */ }
+  }
+  // 3.4.9 (N2): Steam's blue fills inside Steam's dialogs (Decky's install progress bar) in Core's crimson
+  // (coreUiDom.ts markBlueFills), in every document Core styles (Big Picture's window, Quick Access's).
+  function markDialogFills(doc: Document) {
+    try {
+      for (const dialog of Array.from(doc.querySelectorAll(DIALOG_ROOTS)).slice(0, 4)) markBlueFills(dialog, doc.defaultView as any, GAME_PALETTE_PER_PASS);
     } catch { /* Steam's colours stay. */ }
   }
   // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
@@ -1264,6 +1271,7 @@ export function createCoreUi(deps: CoreUiDeps) {
         if (route === "library") markNonSteamPage(doc, String(read(() => deps.route?.()) ?? ""));
         markMediaPage(doc, dom);
         markQuickAccess(doc, dom);
+        markDialogFills(doc);
         // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
         if (dom.toast) { try { for (const card of Array.from(doc.querySelectorAll(dom.toast)).slice(0, 4)) hideUnsupportedNotice((card as any).parentElement ?? card, dom.toast); } catch { /* Shown as Steam draws it. */ } }
         markDownloadsIdle(doc, dom);

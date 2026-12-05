@@ -54,6 +54,11 @@ export function friendlyTitle(title: string, processName: string): string {
 // Whether the task carousel runs on past its right edge (the fade shows there until the last card is reached).
 export const railOverflowsRight = (scrollLeft: number, clientWidth: number, scrollWidth: number) =>
   Number(scrollWidth) > Number(clientWidth) + 1 && Number(scrollLeft) + Number(clientWidth) < Number(scrollWidth) - 2;
+// 3.4.9 (N6, 3.4.8 tour 54-67: the bottom of every Settings card faded, scrolling or not): a box fades at its bottom only
+// while it is the one scrolling and more of it waits below.
+export const FADE_SLACK_PX = 4;
+export const moreBelow = (scrollTop: number, clientHeight: number, scrollHeight: number) =>
+  Number(scrollHeight) > Number(clientHeight) + FADE_SLACK_PX && Number(scrollTop) + Number(clientHeight) < Number(scrollHeight) - FADE_SLACK_PX;
 
 // ---- Usage: history, sublabels, temperatures ----
 

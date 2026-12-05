@@ -77,7 +77,12 @@ test("Steam menu: the CORE by Eternal lockup (family lock, CORE, by Eternal) in 
   assert.ok(L.heightPx <= styles.CORE_MENU_LOGO_BAND - 24 && L.textLeftPx >= L.leftPx + L.widthPx + 8, "the lock fits its band and the words clear it");
   const css = rule("menu-panel");
   assert.match(css, new RegExp(`::before\\{[^}]*content:"CORE"[^}]*display:block[^}]*order:-1[^}]*flex:0 0 ${styles.CORE_MENU_LOGO_BAND}px[^}]*height:${styles.CORE_MENU_LOGO_BAND}px[^}]*letter-spacing:0\\.2em[^}]*${L.leftPx}px center / ${L.widthPx}px ${L.heightPx}px no-repeat`));
-  assert.match(css, /::after\{content:"by Eternal" !important;display:block !important;position:absolute/);
+  // 3.4.9 (N7, tour 36: the absolute ::after stayed at the menu's top while Steam centred the band with the rows):
+  // "by Eternal" is a background layer of the band itself, under CORE, so the three parts are one box.
+  assert.doesNotMatch(css, /::after\{/, "no separate maker element that could drift from the band");
+  assert.ok(css.includes(`url("${styles.CORE_MENU_MAKER_ART}") ${L.textLeftPx}px ${L.makerTopPx}px / ${styles.CORE_MENU_MAKER_SIZE.width}px ${styles.CORE_MENU_MAKER_SIZE.height}px no-repeat`), "the maker words inside the band at CORE's left");
+  assert.ok(L.makerTopPx + styles.CORE_MENU_MAKER_SIZE.height <= styles.CORE_MENU_LOGO_BAND && L.makerTopPx >= L.wordTopPx + 24, "under CORE, inside the band");
+  assert.match(decodeURIComponent(styles.CORE_MENU_MAKER_ART), />by Eternal<\/text>/);
   assert.match(css, /box-shadow:inset -1px 0 0 #FFFFFF0F !important/, "the rail's right-edge hairline");
   const art = load("coreMarkArt.ts");
   assert.ok(css.includes(encodeURIComponent(art.FAMILY_LOCKS.core)), "Core's generated family lock");
@@ -473,4 +478,29 @@ test("3.3.10 Favorites art: portrait first (Steam's own lookups too), then hero 
   const source = readFileSync(new URL("../src/coreHome.tsx", import.meta.url), "utf8");
   assert.match(source, /layers\.logo \? <img[^>]*className="core-favorite-logo"[^>]*\/> : <span>\{app\.name\}<\/span>/, "with no logo, the name is drawn");
   assert.equal(JSON.stringify(art.favoriteArt(-1, undefined)), JSON.stringify({ portrait: [], hero: [], logo: [] }), "a bad id asks for nothing");
+});
+
+// 3.4.9 (N2, Vonn: "the installing plugin progress bar is blue"): inside Steam's dialogs (Decky's install confirmation
+// with Steam's ProgressBarWithInfo) Steam's blue fill is marked accent (Core's crimson through "game-palette"); nothing
+// else in the dialog is marked, and an element is read again only when its classes change.
+test("3.4.9 dialogs: Steam's blue progress fill turns accent; panels, text and knobs are left alone", () => {
+  const el = (cls, css, kids = []) => {
+    const attrs = new Map();
+    return { tagName: "DIV", className: cls, css, children: kids, getAttribute: n => attrs.has(n) ? attrs.get(n) : null,
+      setAttribute: (n, v) => attrs.set(n, String(v)), hasAttribute: n => attrs.has(n), attrs };
+  };
+  const fill = el("ProgressFill_x", { backgroundColor: "rgb(26, 159, 255)", height: "6px", width: "120px", borderTopLeftRadius: "0px" });
+  const track = el("ProgressBar_x", { backgroundColor: "rgba(0, 0, 0, 0)", height: "6px", width: "300px" }, [fill]);
+  const panel = el("Panel_x", { backgroundColor: "rgb(35, 38, 46)", height: "200px", width: "400px" }, [track]);
+  const knob = el("Knob_x", { backgroundColor: "rgb(26, 159, 255)", height: "16px", width: "16px", borderTopLeftRadius: "8px" });
+  const dialog = el("ModalPosition_Content", {}, [panel, knob]);
+  const view = { getComputedStyle: element => element.css };
+  assert.equal(dom.markBlueFills(dialog, view), 1);
+  assert.equal(fill.attrs.get(dom.CORE_PALETTE_ATTRIBUTE), "accent");
+  assert.equal(panel.attrs.get(dom.CORE_PALETTE_ATTRIBUTE), undefined, "the dialog's panel is the dialogs rule's, never re-marked here");
+  assert.equal(knob.attrs.get(dom.CORE_PALETTE_ATTRIBUTE), undefined, "a slider's knob keeps its fill");
+  assert.equal(dom.markBlueFills(dialog, view), 0, "read once");
+  assert.match(dom.DIALOG_ROOTS, /\.ModalPosition_Content/);
+  const ui = readFileSync(new URL("../src/coreUi.ts", import.meta.url), "utf8");
+  assert.match(ui, /markQuickAccess\(doc, dom\);\n\s*markDialogFills\(doc\);/);
 });

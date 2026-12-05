@@ -219,6 +219,9 @@ test("38. Home's L1/R1 row: hidden while Home's page sits at its top, by its scr
   const css = part(sheet({ gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T", TabRow: "_TR", TabHeaderRowWrapper: "_TW" } }).css, "home-tabs");
   assert.match(css, /_TW\._TW:is\(html\[data-core-home-tabs="hidden"\] \*\)[^{]*\{opacity:0 !important;visibility:hidden !important;pointer-events:none !important\}/);
   assert.doesNotMatch(css, /gpfocuswithin\)[^{]*_TW[^{]*\{[^}]*visibility:hidden/, "the row's visibility never keys on focus");
+  // 3.4.9 (tour 68: L1 and R1 still beside HOME / CONSOLES at Home's top): the top keys wait for the same signal.
+  assert.match(source("coreHomeScreen.tsx"), /\nhtml\[\$\{CORE_HOME_TABS_ATTRIBUTE\}="hidden"\] \.core-pages \.core-key\{visibility:hidden\}\n/);
+  assert.equal(styles.CORE_HOME_TABS_ATTRIBUTE, "data-core-home-tabs");
 });
 
 // Item 39: the tab name itself shows hover and focus.

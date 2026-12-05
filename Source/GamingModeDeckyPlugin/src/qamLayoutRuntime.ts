@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { renderQamIcon } from "./qamIcons";
+import { corePluginLogo } from "./corePluginLogos";
 
 export interface QamLayoutPreferences {
   version: 3; selected: string[]; icons: Record<string, string>; order: string[]; hidden: string[]; updated_at: number;
@@ -35,6 +36,23 @@ function icon(name: string, original: ReactNode) {
   let core: ReactNode | undefined;
   try { core = pluginIconFallback?.(name); } catch { core = undefined; }
   return renderQamIcon(preferences.icons[name], core ?? original);
+}
+// 3.4.9 (Vonn: "Quick Access: Assemble missing"; 3.4.8 tour 44 and 50: Assemble installed and working, no rail tab): a
+// rail shortcut is saved under the plugin's Decky name, and Eternal-Assemble's name went from "Discord" to "Assemble", so
+// the saved "Discord" matched nothing and its tab was dropped. A saved name now finds the loaded plugin of the same
+// Eternal family (corePluginLogos.ts: Discord/Assemble, Now Playing Plus/Awesome Mix, Nexus Mods/Forge,
+// RomM-Dock/The Collector) when no plugin carries that exact name. Exact names always win.
+export function resolveSelectedPlugin<T extends { name: string }>(name: string, plugins: readonly T[]): T | undefined {
+  const exact = plugins.find(p => p.name === name);
+  if (exact) return exact;
+  const family = corePluginLogo(name);
+  return family ? plugins.find(p => corePluginLogo(p.name) === family) : undefined;
+}
+// Whether two Decky names are the same plugin for the rail (the same name, or the same Eternal family).
+export function samePluginName(a: string, b: string): boolean {
+  if (a === b) return true;
+  const family = corePluginLogo(a);
+  return !!family && corePluginLogo(b) === family;
 }
 /** Projects preferences through the existing owner. Does not wrap or change Decky's registry. */
 export function createQamLayoutRuntime(hook: Hook, nativeRender: Hook["render"], ownId: number, refresh: () => void,
@@ -81,9 +99,11 @@ export function createQamLayoutRuntime(hook: Hook, nativeRender: Hook["render"],
         snapshot = {active:true,native,plugins:available}; notify();
       }
       const original = [...tabs];
+      const placed = new Set<string>();
       for (const name of preferences.selected) {
         if (name === "Playhub") continue;
-        const plugin = plugins.find(p => p.name === name); if (!plugin) continue;
+        const plugin = resolveSelectedPlugin(name, plugins); if (!plugin || placed.has(plugin.name)) continue;
+        placed.add(plugin.name);
         let entry = entries.get(name);
         const chosenIcon = preferences.icons[name] || "";
         if (!entry) { while (tabs.some(tab => Number(tab.key) === nextId) || hook.tabs.some(tab => Number(tab.id) === nextId)) nextId++;

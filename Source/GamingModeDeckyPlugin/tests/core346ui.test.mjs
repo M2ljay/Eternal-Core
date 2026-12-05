@@ -234,6 +234,14 @@ test("7. What's new scrolls with the D-pad and lets the focus go only at its end
   assert.equal(updates.notesScrollTarget(0, 300, 1000, "up"), undefined, "at the top: the focus moves on");
   assert.equal(updates.notesScrollTarget(400, 300, 1000, "up"), 220);
   assert.equal(updates.notesScrollTarget(0, 300, 280, "down"), undefined, "short notes never hold the focus");
+  // 3.4.9 (N1): the real end can sit short of scrollHeight - clientHeight at Big Picture's scale; a press that finds the
+  // notes where the last one left them lets the focus go.
+  assert.equal(updates.notesScrollTarget(698.6, 300, 1000, "down"), undefined, "within 2 px of the end: the focus moves on");
+  assert.equal(updates.notesStalled({ direction: "down", top: 698.2 }, "down", 698.2), true);
+  assert.equal(updates.notesStalled({ direction: "down", top: 500 }, "down", 680), false);
+  assert.equal(updates.notesStalled({ direction: "up", top: 500 }, "down", 500), false);
+  assert.equal(updates.notesStalled(undefined, "down", 0), false);
+  assert.match(source("CoreUpdatesPanel.tsx"), /if \(notesStalled\(last\.current, direction, element\.scrollTop\)\) \{ last\.current = undefined; return; \}/);
   const panel = source("CoreUpdatesPanel.tsx");
   assert.match(panel, /<NotesBox>\{core\.notes \|\| text\.noNotes\}<\/NotesBox>/);
   assert.match(panel, /<NotesBox>\{row\.notes\}<\/NotesBox>/);

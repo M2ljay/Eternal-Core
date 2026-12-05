@@ -118,8 +118,10 @@ const alwaysOff = () => false;
 function CoreTitle() {
   const on = React.useSyncExternalStore(coreUiSetting?.subscribe ?? noSubscribe, coreUiSetting?.get ?? alwaysOff, coreUiSetting?.get ?? alwaysOff);
   // 3.3.11 (the QAMCore board): the Core ring, then "Core".
-  return on ? <span style={{ display: "flex", alignItems: "center", gap: 12, lineHeight: "36px", fontSize: 20, fontWeight: 600, color: "#FFFFFF" }}>
-    <span aria-hidden="true" style={{ display: "inline-flex", fontSize: 26, color: CORE.crimson }}><PlayhubIcon /></span>Core</span> : playhubWordmarkImage;
+  // 3.4.9 (N8, 3.4.8 tour 52: Steam's title showed the emblem and "Core" above Core's own header row, which said "Core"
+  // again): the panel's one title is this plain name, in Steam's title style like every other tab (no logo, no size of
+  // its own); the header row below holds only the Settings and Power icons and the alert count.
+  return on ? <span className="core-qam-title" style={{ display: "flex", alignItems: "center", color: "#FFFFFF" }}>Core</span> : playhubWordmarkImage;
 }
 const playhubTitle = <CoreTitle />;
 function ModeButtonLabel({ mode }: { mode: "gaming" | "desktop" }) {

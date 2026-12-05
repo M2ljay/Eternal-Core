@@ -253,6 +253,16 @@ export function notesScrollTarget(scrollTop: number, clientHeight: number, scrol
   const max = Math.max(0, full - view);
   if (max <= 1) return undefined;
   const by = Math.max(24, Math.round(view * step));
-  if (direction === "down") return top >= max - 1 ? undefined : Math.min(max, top + by);
-  return top <= 1 ? undefined : Math.max(0, top - by);
+  if (direction === "down") return top >= max - NOTES_EDGE_PX ? undefined : Math.min(max, top + by);
+  return top <= NOTES_EDGE_PX ? undefined : Math.max(0, top - by);
+}
+// 3.4.9 (N1, Vonn: "the cursor gets stuck in What's new and can't scroll below it"): at Big Picture's scale scrollHeight
+// and clientHeight are rounded while scrollTop is not, so the browser's real end can sit more than a pixel short of
+// scrollHeight - clientHeight: every Down then asked for a scroll that could not happen and never let the focus go.
+// The edge is now 2 px, and a press that finds the notes where the last press in the same direction left them (the
+// scroll did not move) always lets the focus move on.
+export const NOTES_EDGE_PX = 2;
+export type NotesPress = { direction: "up" | "down"; top: number };
+export function notesStalled(last: NotesPress | undefined, direction: "up" | "down", scrollTop: number): boolean {
+  return !!last && last.direction === direction && Math.abs((Number(scrollTop) || 0) - last.top) < 1;
 }

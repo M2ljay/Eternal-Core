@@ -51,7 +51,7 @@ export function clubArtUrl(pick: { image?: string; cover?: string }): string {
 // 3.4.5 (TV: "Save name" cut off at the bottom of the screen): with the name still to enter, the cards are shorter
 // (askCardVh), the field and its button share one row, the page keeps the footer's height free below the boxes
 // (bottomPx) and whatever takes the focus is scrolled into view.
-export const CLUB_LAYOUT = { cardVh: 50, askCardVh: 40, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6, bottomPx: 96 } as const;
+export const CLUB_LAYOUT = { cardVh: 50, askCardVh: 40, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6, bottomPx: 96, detailsBottomPx: 14 } as const;
 // Every category draws the same accent (the board: one accent for all; was a colour per category).
 export const pickTone = (_pick: { kind?: string; event?: string }) => CORE.crimson;
 // Days left in crimson only at one day or less (was two).
@@ -65,13 +65,17 @@ const css = `
 .ph-club-lift::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${CLUB_LAYOUT.barPx}px;background:${CORE.crimson};opacity:0;pointer-events:none}
 .ph-club-lift.gpfocus::after,.ph-club-lift:focus-visible::after{opacity:1}
 .ph-club-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:${CLUB_LAYOUT.gapVw}vw;margin:0 0 ${CLUB_LAYOUT.rowGapVh}vh}
-.ph-club-card{height:${CLUB_LAYOUT.cardVh}vh;border-radius:${CORE_RADII.panel}px;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
+/* 3.4.9 (Vonn: "whatever is at the bottom of the Club tab's text box is cut off"; 3.4.8 tour 06: each pick's "In your
+   library" chip half under the card's edge): the card had a fixed height (40 vh while the name is asked) and the art a
+   share of it, so the details had what was left, less than they need at 1080p. The art keeps its height (in vh, the
+   same share), and the card grows to hold the whole text (its old height is the least it takes). */
+.ph-club-card{height:auto;min-height:${CLUB_LAYOUT.cardVh}vh;border-radius:${CORE_RADII.panel}px;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
 .ph-club-card.gpfocus,.ph-club-card:focus-visible{box-shadow:0 10px 21px ${coreAlpha(CORE.black, 0.75)}}
-.ph-club-art{position:relative;height:${CLUB_LAYOUT.artShare}%;overflow:hidden;background:${CORE.black}}
+.ph-club-art{position:relative;height:${CLUB_LAYOUT.cardVh * CLUB_LAYOUT.artShare / 100}vh;overflow:hidden;background:${CORE.black}}
 .ph-club-art-fill{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:cover;filter:blur(10px) brightness(.45);transform:scale(1.05)}
 .ph-club-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
 .ph-club-badge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;letter-spacing:.04em;color:${CORE.steel}}
-.ph-club-details{padding:14px 15px 0}
+.ph-club-details{padding:14px 15px ${CLUB_LAYOUT.detailsBottomPx}px}
 .ph-club-tag{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-club-tag::before{content:"";flex:none;width:6px;height:6px;background:${CORE.crimson}}
 .ph-club-title{font-size:16px;font-weight:600;color:${CORE.white};margin-top:7px;line-height:1.2;height:2.4em;overflow:hidden}
@@ -96,7 +100,8 @@ const css = `
 .ph-club-noms span{color:${CORE.steel}}
 .ph-club-noms b{color:${CORE.hint};font-weight:400;white-space:nowrap}
 .ph-club-box-name{height:auto;min-height:${CLUB_LAYOUT.boxVh}vh}
-.ph-club-asks .ph-club-card{height:${CLUB_LAYOUT.askCardVh}vh}
+.ph-club-asks .ph-club-card{height:auto;min-height:${CLUB_LAYOUT.askCardVh}vh}
+.ph-club-asks .ph-club-art{height:${CLUB_LAYOUT.askCardVh * CLUB_LAYOUT.artShare / 100}vh}
 .ph-club-asks .ph-club-picks{margin-bottom:${CLUB_LAYOUT.rowGapVh / 2}vh}
 .ph-club-name{display:flex;flex-direction:column;gap:8px}
 /* 3.4.5 (approved): Your standing, Coming up and Nominations as one family of quiet Core cards (gunmetal on the stars, a

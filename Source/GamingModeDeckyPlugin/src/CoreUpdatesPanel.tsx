@@ -2,7 +2,7 @@ import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE, CORE_RADII, coreEdgeBarCss } from "./corePalette";
 import { OrbitProgress } from "./coreMarks";
-import { coreBusy, coreStatus, installPlan, notesScrollTarget, parseCoreUpdate, settleForks, type CoreUpdateView } from "./coreUpdates";
+import { coreBusy, coreStatus, installPlan, notesScrollTarget, notesStalled, parseCoreUpdate, type NotesPress, settleForks, type CoreUpdateView } from "./coreUpdates";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { inertButtonProps } from "./coreButtons";
@@ -20,6 +20,7 @@ const { Focusable, DialogButton, GamepadButton } = DFL as any;
 // while there is more of it that way, then the focus moves on as usual. The whole text is always there to read.
 function NotesBox({ children }: { children: React.ReactNode }) {
   const box = React.useRef<HTMLElement | null>(null);
+  const last = React.useRef<NotesPress | undefined>(undefined);
   const up = GamepadButton?.DIR_UP ?? 9, down = GamepadButton?.DIR_DOWN ?? 10;
   return <Focusable className="core-updates-notes" focusable={true} noFocusRing={true} data-core-notes="true"
     ref={(element: any) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }}
@@ -28,10 +29,15 @@ function NotesBox({ children }: { children: React.ReactNode }) {
       if (button !== up && button !== down) return;
       const element = (box.current ?? event?.currentTarget) as HTMLElement | null;
       if (!element) return;
-      const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, button === up ? "up" : "down");
-      if (next === undefined) return;
+      const direction = button === up ? "up" : "down";
+      // 3.4.9 (N1): a scroll that did not move last time lets the focus go (coreUpdates.ts notesStalled).
+      if (notesStalled(last.current, direction, element.scrollTop)) { last.current = undefined; return; }
+      const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, direction);
+      if (next === undefined) { last.current = undefined; return; }
       try { event.preventDefault?.(); event.stopPropagation?.(); } catch { /* Steam moves the focus. */ }
-      try { element.scrollTo({ top: next, behavior: "smooth" }); } catch { element.scrollTop = next; }
+      last.current = { direction, top: element.scrollTop };
+      // Instant, so the next press reads where this one really ended.
+      try { element.scrollTo({ top: next, behavior: "auto" }); } catch { element.scrollTop = next; }
     }}>{children}</Focusable>;
 }
 

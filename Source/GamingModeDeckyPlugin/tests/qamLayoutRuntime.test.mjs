@@ -9,7 +9,11 @@ function fixture() {
  const api={};
  const icons={};
  vm.runInNewContext(iconCode,{exports:icons,require:()=>({createElement:(type,props)=>({type,props})})});
- const context={exports:api,WeakRef,require:()=>icons};
+ // 3.4.9: the runtime reads corePluginLogos.ts (the Eternal plugin families) for renamed plugins' saved shortcuts.
+ const art={},logos={};
+ vm.runInNewContext(compile('coreArtwork.ts'),{exports:art,require:()=>({})});
+ vm.runInNewContext(compile('corePluginLogos.ts'),{exports:logos,require:()=>art});
+ const context={exports:api,WeakRef,require:name=>String(name).includes('corePluginLogos')?logos:icons};
  vm.runInNewContext(compile('qamLayoutRuntime.ts'),context);
  const hook={tabs:[{id:999,content:{}}]};
  function render(tabs,visible){ if(tabs.length===1){tabs[0].initialVisibility=visible;return;} for(const entry of this.tabs)tabs.push({key:entry.id,decky:true,panel:{header:entry.title,content:entry.content},tab:entry.icon,initialVisibility:visible}); }
@@ -82,5 +86,23 @@ test('3.3.8: the managed visibility only hides user-hidden Steam tabs and does n
  assert.ok(answers.every(answer=>answer===answers[0]),'the same answer for every array');
  for(const answer of answers){assert.ok(!answer.includes('"100"')&&!answer.includes('"999"'),'Core and Decky never managed');assert.ok(!answer.includes('true'),'showing is never written');}
  assert.ok(f.runtime.protectedIds().length>=1,'plugin shortcuts are protected');
+ f.runtime.stop();
+});
+
+// 3.4.9 (Vonn: "Quick Access: Assemble missing"; tour 44/50: installed and working, no rail tab): a shortcut saved under
+// the plugin's old Decky name (Discord) finds the renamed plugin (Assemble); an exact name always wins; one tab each.
+test('a shortcut saved under a renamed Eternal plugin\'s old name still shows that plugin on the rail',()=>{
+ const f=fixture();
+ f.inventory.plugins=[{name:'Assemble',title:'Assemble',content:{value:7},icon:'a'},{name:'Awesome Mix',title:'Awesome Mix',content:{value:8},icon:'m'}];
+ f.api.setQamLayoutPreferences(prefs({selected:['Discord','Awesome Mix','Assemble']}));
+ const tabs=[{key:999}];f.runtime.afterRender(tabs,true);
+ const shown=tabs.filter(tab=>tab.decky&&tab.key!==999).map(tab=>tab.panel.header);
+ assert.deepEqual(shown,['Assemble','Awesome Mix'],'Assemble once (Discord and Assemble both saved), Awesome Mix too');
+ assert.equal(f.api.resolveSelectedPlugin('Discord',f.inventory.plugins)?.name,'Assemble');
+ assert.equal(f.api.resolveSelectedPlugin('Now Playing Plus',f.inventory.plugins)?.name,'Awesome Mix');
+ assert.equal(f.api.resolveSelectedPlugin('Unknown',f.inventory.plugins),undefined);
+ assert.equal(f.api.resolveSelectedPlugin('Discord',[{name:'Discord'},{name:'Assemble'}])?.name,'Discord','an exact name wins');
+ assert.equal(f.api.samePluginName('Discord','Assemble'),true);
+ assert.equal(f.api.samePluginName('Music','Assemble'),false);
  f.runtime.stop();
 });

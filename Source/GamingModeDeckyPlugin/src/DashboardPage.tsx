@@ -75,7 +75,7 @@ import { call as backendCall } from "./controlBackend";
 import { getOnboardingExtraCopy } from "./onboardingLocale";
 import { replayPlayhubOnboarding } from "./onboardingIntegration";
 import { core345Copy, type Core345Copy } from "./core345Locale";
-import { pushSamples, railOverflowsRight, readPcInfo, sparkPoints, splitProcesses, temperature, usageDetails, type PcInfo } from "./dashboardTasks";
+import { moreBelow, pushSamples, railOverflowsRight, readPcInfo, sparkPoints, splitProcesses, temperature, usageDetails, type PcInfo } from "./dashboardTasks";
 
 const { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } = React;
 const { Focusable, GamepadButton, Navigation, TextField, ToggleField } = DFL as any;
@@ -596,6 +596,8 @@ export function usageLowerSpan(count: number): number {
 export const DASH_CARD_OPACITY = 0.9;
 const DASH_CARD = coreAlpha(CORE.gunmetal, DASH_CARD_OPACITY);
 export const DASH_FADE_PX = 40;
+export const DASH_FADE_ATTRIBUTE = "data-ph-more-below";
+export const DASH_FADE_BOXES = ".ph-pane, .ph-settings-body, .ph-settings-cats, .ph-nav";
 
 // 3.4.6 (queue 2): the narrowest a Usage tile gets before the grid wraps to another row.
 export const USAGE_TILE_MIN_PX = 200;
@@ -863,8 +865,10 @@ const STYLE = `
   .ph-system-chevron { transition: transform 120ms ease-out; } .ph-system-chevron.open { transform: rotate(90deg); }
   /* 3.4.8 (queue 68): the column scrolls back to its very top; scrolling keeps the first and last rows clear of the edges. */
   .ph-nav, .ph-settings-cats { scroll-padding-block: 10px var(--ph-footer, 64px); overscroll-behavior: contain; }
-  /* 3.4.8 (queue 37): pages that scroll fade out softly at the bottom instead of a hard cut-off. */
-  .ph-pane, .ph-settings-body, .ph-settings-cats, .ph-nav { -webkit-mask-image: linear-gradient(180deg, ${CORE.black} 0, ${CORE.black} calc(100% - ${DASH_FADE_PX}px), transparent 100%); mask-image: linear-gradient(180deg, ${CORE.black} 0, ${CORE.black} calc(100% - ${DASH_FADE_PX}px), transparent 100%); }
+  /* 3.4.8 (queue 37): pages that scroll fade out softly at the bottom instead of a hard cut-off.
+     3.4.9 (N6, tour 54-67): only while that box scrolls and has more below (DASH_FADE_ATTRIBUTE, set by the page from
+     moreBelow); 3.4.8 masked the boxes always, so a card that fits, or a page at its end, had its last rows faded. */
+  :is(.ph-pane, .ph-settings-body, .ph-settings-cats, .ph-nav)[data-ph-more-below] { -webkit-mask-image: linear-gradient(180deg, ${CORE.black} 0, ${CORE.black} calc(100% - ${DASH_FADE_PX}px), transparent 100%); mask-image: linear-gradient(180deg, ${CORE.black} 0, ${CORE.black} calc(100% - ${DASH_FADE_PX}px), transparent 100%); }
   .ph-pane, .ph-settings-body { padding-bottom: ${DASH_FADE_PX + 28}px; }
   /* 3.4.8 (queue 15, spec §5): Usage, three tiles on top (CPU, GPU, Memory), the wider disks and network below; the focused
      tile draws its history in crimson with a soft fill, and the strip under the grid tells its detail. */
@@ -2268,6 +2272,27 @@ function DashboardSurface() {
     closeDashboard();
     return true;
   }, [appOptions, confirm, tab, appsLibrary, closeDashboard, dismissAppOptions, dismissConfirm]);
+
+  // 3.4.9 (N6): the bottom fade only on a box that scrolls and has more below; re-read on every scroll (captured: scroll
+  // does not bubble), on resize and twice a second (content arriving, a section opening).
+  useEffect(() => {
+    const element = dashboardRoot();
+    const view = element?.ownerDocument?.defaultView;
+    if (!element || !view) return;
+    const sync = () => {
+      try {
+        for (const box of Array.from(element.querySelectorAll(DASH_FADE_BOXES)) as HTMLElement[]) {
+          const want = moreBelow(box.scrollTop, box.clientHeight, box.scrollHeight);
+          if (want !== box.hasAttribute(DASH_FADE_ATTRIBUTE)) box.toggleAttribute(DASH_FADE_ATTRIBUTE, want);
+        }
+      } catch { /* No fade. */ }
+    };
+    sync();
+    element.addEventListener("scroll", sync, { passive: true, capture: true });
+    view.addEventListener("resize", sync);
+    const timer = view.setInterval(sync, 500);
+    return () => { element.removeEventListener("scroll", sync, { capture: true } as any); view.removeEventListener("resize", sync); view.clearInterval(timer); };
+  }, [tab]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

@@ -192,7 +192,12 @@ test("3, 9. Downloads with nothing downloading or queued is Core's empty screen,
 test("4, 23. the Club fits: shorter cards while the name is asked, field and Save on one row, room for the footer", () => {
   const club = source("club/ClubTab.tsx");
   assert.match(club, /askCardVh: 40/); assert.match(club, /bottomPx: 96/);
-  assert.match(club, /\.ph-club-asks \.ph-club-card\{height:\$\{CLUB_LAYOUT\.askCardVh\}vh\}/);
+  // 3.4.9 (tour 06: the chip under each pick cut off): the card holds its whole text; its old height is the least.
+  assert.match(club, /\.ph-club-asks \.ph-club-card\{height:auto;min-height:\$\{CLUB_LAYOUT\.askCardVh\}vh\}/);
+  assert.match(club, /\.ph-club-asks \.ph-club-art\{height:\$\{CLUB_LAYOUT\.askCardVh \* CLUB_LAYOUT\.artShare \/ 100\}vh\}/);
+  assert.match(club, /\n\.ph-club-card\{height:auto;min-height:\$\{CLUB_LAYOUT\.cardVh\}vh;[^\n]*overflow:hidden/);
+  assert.doesNotMatch(club, /\.ph-club-art\{[^}]*height:\$\{CLUB_LAYOUT\.artShare\}%/, "the art no longer takes a share of a fixed card");
+  assert.match(club, /\.ph-club-details\{padding:14px 15px \$\{CLUB_LAYOUT\.detailsBottomPx\}px\}/);
   assert.match(club, /<Focusable className="ph-club-name-row" flow-children="row">\s*<TextField[\s\S]*?<DialogButton disabled=\{busy \|\| !value\.trim\(\)\}/);
   assert.match(club, /onFocusCapture=\{\(event: any\) => \{ try \{ event\?\.target\?\.scrollIntoView\?\.\(\{ block: "nearest"/);
   assert.match(club, /className=\{`ph-club\$\{snapshot && !name \? " ph-club-asks" : ""\}`\}/);

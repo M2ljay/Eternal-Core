@@ -71,7 +71,7 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-decky", "qam-core", "qam-jarvis"],
   // 3.4.3: the Core Dashboard, the one system hub: each section, and each Settings category.
   dashboard: ["dashboard-settings-sound", "dashboard-settings-display", "dashboard-settings-power", "dashboard-settings-controller", "dashboard-settings-voice",
-    "dashboard-settings-home-assistant", "dashboard-settings-look", "dashboard-updates", "dashboard-plugins", "dashboard-health", "dashboard-apps",
+    "dashboard-settings-home-assistant", "dashboard-settings-notifications", "dashboard-settings-look", "dashboard-updates", "dashboard-plugins", "dashboard-health", "dashboard-apps",
     "dashboard-switcher", "dashboard-usage", "dashboard-system"],
   toast: ["toast"],
 };
@@ -317,6 +317,10 @@ export const SETTLE_STORE: SettleOptions = { timeoutMs: 20_000, quietMs: 1500, m
 export const SETTLE_MENU: SettleOptions = { timeoutMs: 6_000, quietMs: 500, minMs: 500, pollMs: 100 };
 // A toast is on screen for a few seconds only: captured as soon as it has held still briefly.
 export const SETTLE_TOAST: SettleOptions = { timeoutMs: 6_000, quietMs: 300, minMs: 300, pollMs: 100 };
+// 3.4.9 (N5): Core's toast window fades in within about half a second and stays at least MIN_DURATION_MS (2 s,
+// coreNotify.ts): captured 1.2 s after it is sent, with the settle bounded well inside that.
+export const CORE_TOAST_CAPTURE_MS = 1200;
+export const SETTLE_CORE_TOAST: SettleOptions = { timeoutMs: 1_800, quietMs: 200, minMs: CORE_TOAST_CAPTURE_MS, pollMs: 100 };
 export const HOME_TABS_WAIT_MS = 4000;
 // 3.4.3: how long a game page's tab row is waited for (screen two revealed) before its tabs are planned.
 export const GAME_TABS_WAIT_MS = 5000;
@@ -562,6 +566,9 @@ export type TourDeps = Clock & {
     // is hidden (a notifications plugin replaces Steam's pop-ups with its own and hides Steam's card); "absent": no card
     // carries it in any window Core can read.
     toastState?: (text: string) => "shown" | "hidden" | "absent";
+    // 3.4.9 (N5, 3.4.8 tour 68: Home and "not observable"): Core's own notifications (3.4.5) take Steam's toasts and draw
+    // them in Core's toast window, outside every document the tour reads; the screenshot (the whole screen) shows it.
+    toastDrawnByCore?: () => boolean;
   };
   capture: (reason: string) => string;
   overlay: { progress: (done: number, title: string) => void; hide: () => Promise<void>; show: () => void };
@@ -840,7 +847,14 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       // 3.4.2: a toast that cannot be observed (Steam's card hidden by a notifications plugin, or no card in any window
       // Core reads) is a warning on a captured page, not a failure: the tour cannot tell a missing toast from one drawn
       // where it cannot look.
-      await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); },
+      // 3.4.9 (N5): when Core draws toasts (its own window, which the screenshot sees but no document holds), the page is
+      // captured CORE_TOAST_CAPTURE_MS after the toast is sent, inside its shortest time on screen. 3.4.8 waited the whole
+      // 6 s settle for a Steam card that never came, and Core's toast (5 s by default) was gone by then.
+      if (safe(() => deps.dom.toastDrawnByCore?.() === true, false)) {
+        let sentAt = 0;
+        await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_CORE_TOAST, enter: () => { deps.steam.closeMenus(); sentAt = deps.now(); deps.steam.toast!(deps.words.toast); },
+          expect: { selected: () => sentAt > 0 && deps.now() - sentAt >= CORE_TOAST_CAPTURE_MS } });
+      } else await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast!(deps.words.toast); },
         expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) },
         soft: () => toastNotObservable(safe(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
     }
@@ -873,7 +887,9 @@ export function restoreRoute(route: string): string {
 
 // 3.4.3: the Core Dashboard's sections, through Core's own opener (dashboardSections.ts openDashboardAt), never a click.
 export const DASHBOARD_TOUR: Array<{ section: string; category?: string }> = [
-  ...["sound", "display", "power", "controller", "voice", "home-assistant", "look"].map(category => ({ section: "settings", category })),
+  // 3.4.9 (N5, Vonn: "UI Tour: notifications page gone"): Settings > Notifications (Core's own notifications, 3.4.5) was
+  // never in this list, so no tour has shown it. Every category of dashboardSections.ts SETTINGS_CATEGORIES, in order.
+  ...["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"].map(category => ({ section: "settings", category })),
   ...["updates", "plugins", "health", "apps", "switcher", "usage", "system"].map(section => ({ section })),
 ];
 export const dashboardKey = (entry: { section: string; category?: string }) => entry.category ? `dashboard-${entry.section}-${entry.category}` : `dashboard-${entry.section}`;

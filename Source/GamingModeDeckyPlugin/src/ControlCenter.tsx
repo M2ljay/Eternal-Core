@@ -215,6 +215,9 @@ const css = `
 .ph-quick-card [class*="Field"],.ph-quick-card [class*="FieldChildren"],.ph-quick-card [class*="SliderControl"]{min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
 .ph-quick-card [class*="FieldChildren"]{flex:1 1 auto!important;width:100%!important}
 .ph-quick-card [class*="FieldLabel"]{font-size:15px!important}
+/* 3.4.9 (N8/QAM Core, tour 52: "Digital Audio (HDMI)" in Steam's large dropdown type, the card twice as tall as the
+   others): the output picker at the panel's 15 px, on a 40 px button. */
+.ph-quick-card [class*="DropDownControlButton"],.ph-quick-card .DialogDropDown{font-size:15px!important;min-height:40px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important}
 .ph-quick-toggles{display:flex;flex-direction:column;gap:4px;padding:6px 6px}
 .ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
   background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
@@ -227,10 +230,15 @@ const css = `
 .ph-pill.on{background:${CORE.crimson}}.ph-pill.on span{transform:translateX(20px);background:${CORE.white}}
 .ph-quick-overlay{display:flex;flex-direction:column;gap:6px;padding:2px 0}
 .ph-quick-caption{font-size:13px;color:${CORE.hint};padding:0 4px}
-.ph-segmented{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:${CORE_RADII.control + 3}px;background:${CORE.gunmetal}}
-.ph-controls .ph-segment{min-width:0!important;height:36px!important;padding:0 4px!important;border-radius:${CORE_RADII.control}px!important;background:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ph-controls .ph-segment.on{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.ph-controls .ph-segment.gpfocus,.ph-controls .ph-segment:focus-visible{box-shadow:0 0 0 2px ${CORE.black},0 0 0 4px ${CORE.steel}!important;color:${CORE.white}!important}
+/* 3.4.9 (N8, 3.4.8 tour 52: "Compa..." cut and no segment drawn crimson): Core's Quick Access row rule
+   (coreUiStyles.ts qamRowCss: html[..] <Menu> .DialogButton:not([style*=background]), four classes and an element)
+   outranked these (two classes), so every segment kept the row's gunmetal and the active one never turned crimson.
+   The segments now outrank it (html + five classes), and size to their words: each takes its label's width and the
+   free space is shared, so "Compact" never truncates; no ellipsis. */
+.ph-segmented{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:${CORE_RADII.control + 3}px;background:${CORE.gunmetal}}
+html .ph-controls .ph-segmented .ph-segment.DialogButton{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:36px!important;padding:0 8px!important;border-radius:${CORE_RADII.control}px!important;background:transparent!important;background-color:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:0}
+html .ph-controls .ph-segmented .ph-segment.DialogButton.on{background:${CORE.crimson}!important;background-color:${CORE.crimson}!important;color:${CORE.white}!important}
+html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visible){box-shadow:0 0 0 2px ${CORE.black},0 0 0 4px ${CORE.steel}!important;color:${CORE.white}!important}
 .ph-quick-slider{padding:0 6px}
 .ph-quick-off .ph-quick-slider{opacity:.45}
 /* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's
@@ -381,7 +389,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     <Focusable className="ph-quick-header" flow-children="row" data-core-quick="header">
       <DialogButton className="ph-quick-icon" data-core-quick-icon="settings" aria-label={more.settings} onOKActionDescription={more.settings} onClick={openCoreSettings}><TbSettings /></DialogButton>
       <DialogButton className="ph-quick-icon" data-core-quick-icon="power" aria-label={more.power} onOKActionDescription={more.power} onClick={() => { if (!openPowerMenu()) setPowerRow(shown => !shown); }}><TbPower /></DialogButton>
-      <span className="ph-quick-title">Core</span>
+      {/* 3.4.9 (N8): no second "Core" here: Steam's panel title (index.tsx CoreTitle) is the panel's one title. */}
       {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={fill348(more.alerts, { n: attention.count })} onClick={() => openDashboardAt("health")}>
         <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
     </Focusable>

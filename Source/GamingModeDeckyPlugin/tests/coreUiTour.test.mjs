@@ -710,6 +710,29 @@ test("the toast: found once its window is scanned, captured within the few secon
   assert.notEqual(gone.pages.at(-1).snapshot, "", "the screen is still captured");
 });
 
+// 3.4.9 (N5, 3.4.8 tour 68 showed Home and "not observable"): Core's notifications draw the toast in Core's own window,
+// which no document holds but the whole-screen capture shows. The page is captured shortly after the toast is sent,
+// well inside its shortest time on screen (2 s), never after the 6 s wait for a Steam card.
+test("3.4.9: a toast Core draws itself is captured by time, inside its time on screen, with no warning", async () => {
+  const { deps, state, pages } = fakeSteam({ toastAt: Infinity });
+  deps.dom.toastDrawnByCore = () => true;
+  let capturedAt = -1;
+  const capture = deps.capture;
+  deps.capture = reason => { if (/toast/.test(reason)) capturedAt = deps.now(); return capture(reason); };
+  await tour.runTour(deps);
+  const page = pages.at(-1);
+  assert.deepEqual([page.key, page.failure, page.warning], ["toast", null, null]);
+  const after = capturedAt - state.toastSent;
+  assert.ok(after >= tour.CORE_TOAST_CAPTURE_MS && after < 2000, `captured ${after} ms after the toast was sent`);
+  // The dashboard's Notifications category is a page too (Settings > Notifications, 3.4.5).
+  assert.ok(pages.some(item => item.key === "dashboard-settings-notifications"));
+  assert.ok(tour.DASHBOARD_TOUR.some(entry => entry.category === "notifications"));
+  const sections = readFileSync(new URL("../src/dashboardSections.ts", import.meta.url), "utf8");
+  const categories = JSON.parse(sections.match(/export const SETTINGS_CATEGORIES = (\[[^\]]*\])/)[1]);
+  assert.deepEqual([...tour.DASHBOARD_TOUR.filter(entry => entry.section === "settings").map(entry => String(entry.category))], categories, "every Settings category, in the Dashboard's order");
+  assert.match(readFileSync(new URL("../src/CoreUiTourPanel.tsx", import.meta.url), "utf8"), /toastDrawnByCore: coreDrawsToasts,/);
+});
+
 test("3.4.1 TV: the toast hidden by a notifications plugin is 'not observable', a warning (why it says), never a failure", async () => {
   // Steam's card carries the toast at opacity 0 (Playhub Notifications draws its own): the card is there, not shown.
   const hidden = fakeSteam({ toastAt: Infinity });

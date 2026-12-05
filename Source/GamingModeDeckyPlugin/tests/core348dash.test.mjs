@@ -86,7 +86,16 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.doesNotMatch(panel, /parts\.quick\.profile|row\("all-settings"|row\("health-entry"/);
   assert.match(panel, /data-core-quick-icon="settings"/);
   assert.match(panel, /data-core-quick-icon="power"[^\n]*openPowerMenu\(\)/);
-  assert.match(panel, /<span className="ph-quick-title">Core<\/span>/);
+  // 3.4.9 (N8, tour 52): one title, Steam's own (plain "Core", no logo); the header row has no second "Core".
+  assert.doesNotMatch(panel, /<span className="ph-quick-title">Core<\/span>/);
+  assert.match(source("index.tsx"), /return on \? <span className="core-qam-title" style=\{\{ display: "flex", alignItems: "center", color: "#FFFFFF" \}\}>Core<\/span>/);
+  assert.doesNotMatch(source("index.tsx").slice(source("index.tsx").indexOf("function CoreTitle("), source("index.tsx").indexOf("const playhubTitle")), /PlayhubIcon/);
+  // The overlay control: segments outrank Core's row rule (html + five classes against four and an element) and size
+  // to their words, so "Compact" is never cut and the active one is crimson.
+  assert.match(center, /\.ph-segmented\{display:flex;flex-wrap:nowrap/);
+  assert.match(center, /\nhtml \.ph-controls \.ph-segmented \.ph-segment\.DialogButton\{flex:1 1 auto!important;[^\n]*white-space:nowrap;overflow:visible;text-overflow:clip/);
+  assert.match(center, /html \.ph-controls \.ph-segmented \.ph-segment\.DialogButton\.on\{background:#E0314A!important|html \.ph-controls \.ph-segmented \.ph-segment\.DialogButton\.on\{background:\$\{CORE\.crimson\}!important/);
+  assert.doesNotMatch(center, /\.ph-segment\{[^}]*text-overflow:ellipsis/);
   assert.match(panel, /className="ph-quick-alerts"/, "the alert count, right-aligned");
   assert.match(panel, /\{parts\.quick\.sound\}\{parts\.quick\.volume\}/, "audio output and volume in one card");
   // The toggles use the existing endpoints: the microphone (Voice) and Stream mode's Keep TV out.
@@ -195,7 +204,16 @@ test("B34/68/72. the A hint names the action; the left column scrolls back to it
 
 test("B37. pages that scroll fade out at the bottom", () => {
   const page = source("DashboardPage.tsx");
-  assert.match(page, /\.ph-pane, \.ph-settings-body, \.ph-settings-cats, \.ph-nav \{ -webkit-mask-image: linear-gradient\(180deg, \$\{CORE\.black\} 0, \$\{CORE\.black\} calc\(100% - \$\{DASH_FADE_PX\}px\), transparent 100%\)/);
+  // 3.4.9 (N6, tour 54-67): only a box that scrolls and has more below fades; never a card that fits or a page at its end.
+  assert.match(page, /:is\(\.ph-pane, \.ph-settings-body, \.ph-settings-cats, \.ph-nav\)\[data-ph-more-below\] \{ -webkit-mask-image: linear-gradient\(180deg, \$\{CORE\.black\} 0, \$\{CORE\.black\} calc\(100% - \$\{DASH_FADE_PX\}px\), transparent 100%\)/);
+  assert.doesNotMatch(page, /\n  \.ph-pane, \.ph-settings-body, \.ph-settings-cats, \.ph-nav \{ -webkit-mask-image/, "no unconditional fade");
+  assert.match(page, /box\.toggleAttribute\(DASH_FADE_ATTRIBUTE, want\)/);
+  const tasks = load("dashboardTasks.ts");
+  assert.equal(tasks.moreBelow(0, 600, 600), false, "fits: no fade");
+  assert.equal(tasks.moreBelow(0, 600, 603), false, "a rounding pixel is not more content");
+  assert.equal(tasks.moreBelow(0, 600, 900), true, "more below");
+  assert.equal(tasks.moreBelow(300, 600, 900), false, "at the end");
+  assert.equal(tasks.moreBelow(299.4, 600, 900), false, "at the end, fractional scroll");
 });
 
 test("B35/69. Plugins lists every installed plugin; update where Core can; remove only through the loader's own uninstall", () => {

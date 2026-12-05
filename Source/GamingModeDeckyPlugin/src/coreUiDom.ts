@@ -316,6 +316,41 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
   }
   return marked;
 }
+// 3.4.9 (N2, Vonn: "the installing plugin progress bar is blue"): Decky's install confirmation draws Steam's own progress
+// bar (ProgressBarWithInfo) in a Steam dialog, which no class map Core reads names and no page reader visited (the game
+// page, Media and Quick Access readers only). Inside Steam's dialogs only Steam's blue fills are marked, as the game page
+// reader marks them (accent: Core's crimson through "game-palette"); nothing else in a dialog is read or changed.
+// An element is read again only when its classes change.
+export const BLUE_SEEN_ATTRIBUTE = "data-core-blue-seen";
+export const DIALOG_ROOTS = ".ModalPosition_Content, .GenericConfirmDialog, [role=\"dialog\"]";
+export function markBlueFills(root: any, view: View, limit = 300): number {
+  if (!root) return 0;
+  let looked = 0, marked = 0;
+  const queue: any[] = [];
+  try { queue.push(...Array.from(root.children ?? [])); } catch { return 0; }
+  while (queue.length && looked < limit) {
+    const element = queue.shift();
+    const tag = String(element?.tagName ?? "").toUpperCase();
+    if (tag === "IMG" || tag === "CANVAS" || tag === "VIDEO" || tag === "SVG") continue;
+    let classes = "";
+    try { classes = String(element.className?.baseVal ?? element.className ?? ""); } catch { classes = ""; }
+    const key = paletteClassKey(classes);
+    let seen: string | null = null;
+    try { seen = element.getAttribute?.(BLUE_SEEN_ATTRIBUTE) ?? null; } catch { seen = null; }
+    if (seen !== key) {
+      looked++;
+      let role: string | null = null;
+      try { role = element.getAttribute?.("role") ?? null; } catch { role = null; }
+      const marks = paletteMarks(style(view, element), { tag, classes, role }, { whiteInk: false });
+      try {
+        element.setAttribute(BLUE_SEEN_ATTRIBUTE, key);
+        if (marks.pal === "accent") { element.setAttribute(CORE_PALETTE_ATTRIBUTE, "accent"); marked++; }
+      } catch { /* Left as it is. */ }
+    }
+    try { queue.push(...Array.from(element.children ?? [])); } catch { /* No children. */ }
+  }
+  return marked;
+}
 export const PALETTE_SEEN_ATTRIBUTE = SEEN_PALETTE;
 export const PALETTE_KEY_ATTRIBUTE = "data-core-pal-key";
 // The colours a CSS gradient names (rgb()/rgba() only: that is how a computed style writes them).
