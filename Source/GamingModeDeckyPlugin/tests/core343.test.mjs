@@ -180,7 +180,7 @@ test("A. wiring: the backend relays, the agent's routes, the notice opens the Da
 const hub = load("dashboardSections.ts");
 test("G. the Dashboard's sections in order; L1/R1 move between them; B goes back one level", () => {
   assert.deepEqual([...hub.DASHBOARD_SECTIONS], ["settings", "updates", "plugins", "health", "apps", "switcher", "usage", "system"]);
-  assert.deepEqual([...hub.SETTINGS_CATEGORIES], ["sound", "display", "power", "controller", "voice", "home-assistant", "look"]);
+  assert.deepEqual([...hub.SETTINGS_CATEGORIES], ["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"]);
   assert.equal(hub.sectionForBumper("settings", hub.BUMPER_RIGHT), "updates");
   assert.equal(hub.sectionForBumper("settings", hub.BUMPER_LEFT), "system", "wraps");
   assert.equal(hub.sectionForBumper("system", hub.BUMPER_RIGHT), "settings");

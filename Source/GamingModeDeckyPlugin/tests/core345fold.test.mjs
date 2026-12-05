@@ -1,0 +1,273 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { loadTs } from "./coreTsLoader.mjs";
+
+// Eternal Core 3.4.5: Playhub Notifications and Launch Curtain folded into Core (coreNotify*.ts, coreLaunchScreen.ts,
+// coreFoldState.ts, coreFoldLocale.ts, CoreFoldSettings.tsx, quick_settings/core_notifications.py, core_launch_screen.py).
+const source = file => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const root = file => readFileSync(new URL(`../${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const plain = value => JSON.parse(JSON.stringify(value ?? null));
+const notify = loadTs("coreNotify.ts");
+const types = loadTs("coreNotifyTypes.ts");
+const launch = loadTs("coreLaunchScreen.ts");
+const locale = loadTs("coreFoldLocale.ts");
+const state = loadTs("coreFoldState.ts");
+
+// ---- A. Notifications ----
+
+test("A1. Steam's categories are classified as upstream does; the payload never shows markup", () => {
+  assert.equal(types.classifyNotification("Achievement", {}), "achievement");
+  assert.equal(types.classifyNotification("Friend Message", {}), "message");
+  assert.equal(types.classifyNotification("Friend In Game", {}), "friend");
+  assert.equal(types.classifyNotification("Download Complete", {}), "download");
+  assert.equal(types.classifyNotification("", { controller_name: "DualSense" }), "controller");
+  assert.equal(types.classifyNotification("Something", {}), "system");
+  const p = types.makeDisplayPayload("Friend Message", { friend_name: "Angel", message: "<b>hi</b> there" }, {});
+  assert.equal(p.kind, "message");
+  assert.equal(p.title, "Angel");
+  assert.equal(p.body, "hi there");
+});
+
+test("A2. settings: per-category durations clamped to 2-12 s in half seconds, every kind present, positions checked", () => {
+  const s = plain(notify.normalizeNotifySettings({ position: "middle", duration_by_kind: { achievement: 900, message: 7300, invite: "x" }, visible_kinds: { system: false } }));
+  assert.equal(s.position, "bottom-right");
+  assert.equal(s.duration_by_kind.achievement, 2000);
+  assert.equal(s.duration_by_kind.message, 7500);
+  assert.equal(s.duration_by_kind.invite, 5000);
+  assert.equal(s.duration_by_kind.community, 5000);
+  assert.equal(s.visible_kinds.system, false);
+  assert.equal(s.visible_kinds.achievement, true);
+  assert.deepEqual(Object.keys(s.duration_by_kind), [...notify.NOTIFY_KINDS]);
+  assert.equal(s.enabled && s.sounds && s.volume_overlay, true);
+});
+
+test("A3. Core stands down while the standalone plugin is loaded or its hook is on Steam's store", () => {
+  assert.equal(notify.standaloneNotifyRunning({ plugins: [{ name: "Playhub Notifications" }] }, {}), true);
+  assert.equal(notify.standaloneNotifyRunning({ plugins: [{ name: "Playhub Notifications" }], disabledPlugins: ["Playhub Notifications"] }, {}), false);
+  assert.equal(notify.standaloneNotifyRunning({ plugins: [{ name: "Playhub" }] }, {}), false);
+  const wrapped = () => true; wrapped.__playhubNotificationsWrapped = true;
+  assert.equal(notify.standaloneNotifyRunning({}, { BShowToast: wrapped }), true);
+});
+
+test("A4. the duplicate and burst guards", () => {
+  const guard = notify.newNotifyGuard();
+  const p = { kind: "message", title: "a", body: "b" };
+  assert.equal(notify.shouldForward(p, guard, 1000), "ok");
+  assert.equal(notify.shouldForward(p, guard, 2000), "duplicate");
+  assert.equal(notify.shouldForward(p, guard, 6000), "ok");
+  let last = "";
+  for (let i = 0; i < 25; i++) last = notify.shouldForward({ kind: "system", title: String(i) }, guard, 7000);
+  assert.equal(last, "burst");
+});
+
+function fakeStore() {
+  const store = { shown: 0, BShowToast(target, n) { this.shown++; return true; }, ChooseSound() { return "sound"; } };
+  return store;
+}
+
+test("A5. the hook takes over Steam's toast only while active, keeps Steam's sound unless turned off, and restores Steam's methods", () => {
+  const store = fakeStore();
+  const originalShow = store.BShowToast, originalSound = store.ChooseSound;
+  const emitted = [];
+  let active = true, sounds = true;
+  const hook = notify.installNotifyHook({ store: () => store, active: () => active, sounds: () => sounds, emit: p => emitted.push(p), now: () => 1 });
+  assert.equal(hook.install(), true);
+  assert.notEqual(store.BShowToast, originalShow);
+  const target = { strTest: "Achievement" };
+  const data = { name: () => "First Blood", description: () => "Win once", image_url: () => "https://cdn.steamstatic.com/a.jpg", appid: () => 570 };
+  assert.equal(store.BShowToast(target, { data }), false, "Core draws it; Steam's toast is not shown");
+  assert.equal(emitted.length, 1);
+  assert.equal(emitted[0].kind, "achievement");
+  assert.equal(emitted[0].title, "First Blood");
+  assert.equal(emitted[0].image, "https://cdn.steamstatic.com/a.jpg");
+  assert.equal(store.ChooseSound(target, {}), "sound", "Steam's sound stays");
+  sounds = false;
+  assert.equal(store.ChooseSound(target, {}), null);
+  active = false;
+  assert.equal(store.BShowToast({ strTest: "Friend Message" }, { data: { message: "x" } }), true, "standing down: Steam's own toast");
+  assert.equal(store.ChooseSound(target, {}), "sound");
+  hook.uninstall();
+  assert.equal(store.BShowToast, originalShow);
+  assert.equal(store.ChooseSound, originalSound);
+});
+
+test("A6. the hook never stacks on the standalone plugin's wrapper, and replaces an earlier Core layer", () => {
+  const store = fakeStore();
+  const theirs = function () { return true; }; theirs.__playhubNotificationsWrapped = true;
+  store.BShowToast = theirs;
+  const hook = notify.installNotifyHook({ store: () => store, active: () => true, sounds: () => true, emit: () => {} });
+  assert.equal(hook.install(), false);
+  assert.equal(store.BShowToast, theirs);
+  const fresh = fakeStore(), original = fresh.BShowToast;
+  notify.installNotifyHook({ store: () => fresh, active: () => true, sounds: () => true, emit: () => {} }).install();
+  const second = notify.installNotifyHook({ store: () => fresh, active: () => true, sounds: () => true, emit: () => {} });
+  assert.equal(second.install(), true);
+  second.uninstall();
+  assert.equal(fresh.BShowToast, original, "one layer only, Steam's method back");
+});
+
+test("A7. a friend's name is never a bare Steam ID; a Steam failure leaves Steam's toast", () => {
+  const p = notify.buildNotifyPayload({ strTest: "Friend Online" }, { data: { steamid: "76561198000000000", persona_name: "76561198000000000" } });
+  assert.doesNotMatch(String(p.title), /^\d+$/);
+  const store = { BShowToast() { throw new Error("changed"); }, ChooseSound() { return null; } };
+  const hook = notify.installNotifyHook({ store: () => store, active: () => true, sounds: () => true, emit: () => assert.fail("nothing emitted") });
+  hook.install();
+  assert.equal(store.BShowToast({}, {}), true);
+});
+
+// ---- B. Launch screen ----
+
+test("B1. Steam's launch steps map to Core's words; prompts hand the screen back", () => {
+  assert.equal(launch.launchTask(["SynchronizingCloud"]), "cloud");
+  assert.equal(launch.launchTask([12, "570", "VerifyingFiles"]), "files");
+  assert.equal(launch.launchTask(["WaitingOnUserPrompts"]), "hand-back");
+  assert.equal(launch.launchTask(["ShowInterstitials"]), "hand-back");
+  assert.equal(launch.launchTask(["Mystery"]), undefined);
+  assert.deepEqual(plain(launch.launchStart([7, "570", "LaunchApp"])), { appid: 570, launch: true });
+  assert.equal(launch.launchStart([7, "570", "Uninstall"]).launch, false);
+  assert.equal(launch.launchCurtainRunning({ installedPlugins: [{ name: "Launch Curtain" }] }), true);
+  assert.equal(launch.launchCurtainRunning({ installedPlugins: [{ name: "Launch Curtain" }], disabledPlugins: [{ name: "Launch Curtain" }] }), false);
+  assert.equal(launch.launchCurtainRunning({}, { __playhubLaunchCurtainPlayHook: {} }), true);
+});
+
+test("B2. settings carried over are clamped", () => {
+  const s = plain(launch.normalizeLaunchSettings({ timeout_seconds: 2, exit_delay_seconds: 3.3, timeout_enabled: true }));
+  assert.equal(s.timeout_seconds, 5);
+  assert.equal(s.exit_delay_seconds, 3.5);
+  assert.equal(s.enabled, true);
+});
+
+function fakeDom() {
+  const make = tag => {
+    const el = { tag, id: "", attrs: {}, children: [], parts: {}, hidden: false, style: {}, textContent: "", removed: false,
+      classList: { set: new Set(), add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); }, contains(c) { return this.set.has(c); } },
+      setAttribute(k, v) { this.attrs[k] = v; }, appendChild(child) { this.children.push(child); child.parent = this; return child; },
+      remove() { this.removed = true; if (this.parent) this.parent.children = this.parent.children.filter(c => c !== this); },
+      querySelector(sel) { return this.parts[sel] ??= make("part"); } };
+    Object.defineProperty(el, "innerHTML", { set(v) { el.html = v; }, get() { return el.html; } });
+    return el;
+  };
+  const body = make("body"), head = make("head");
+  class Img { set src(v) { this._src = v; (this.onerror ?? (() => {}))(); } }
+  const doc = { body, head, documentElement: body, createElement: make, defaultView: { Image: Img, requestAnimationFrame: fn => fn() },
+    getElementById(id) { return [...head.children, ...body.children].find(c => c.id === id) ?? null; } };
+  return doc;
+}
+function clock() {
+  let t = 0; const queue = [];
+  return { now: () => t, timers: { set(fn, ms) { const h = { fn, at: t + ms }; queue.push(h); return h; }, clear(h) { const i = queue.indexOf(h); if (i >= 0) queue.splice(i, 1); } },
+    advance(ms) { t += ms; for (;;) { queue.sort((a, b) => a.at - b.at); const next = queue[0]; if (!next || next.at > t) break; queue.shift(); next.fn(); } } };
+}
+function screenWith(settings = {}, standDown = false) {
+  const doc = fakeDom(), c = clock();
+  const screen = launch.installLaunchScreen({
+    settings: () => ({ ...launch.DEFAULT_LAUNCH_SETTINGS, ...settings }), standDown: () => standDown, copy: () => locale.launchCopy("en"),
+    art: () => ({ hero: ["h.jpg"], logo: ["l.png"], name: "Dota 2" }), doc: () => doc, emblem: () => "<svg></svg>", now: c.now, timers: c.timers,
+  });
+  return { doc, c, screen, root: () => doc.getElementById(launch.LAUNCH_ROOT_ID) };
+}
+
+test("B3. a launch shows Core's screen (emblem, B hint, name when no logo loads) and it closes once the game takes the foreground plus the exit delay", () => {
+  const { c, screen, root } = screenWith({ exit_delay_seconds: 2 });
+  screen.start([1, "570", "LaunchApp"]);
+  assert.equal(screen.visible(), true);
+  const el = root();
+  assert.match(el.html, /core-ls-emblem/);
+  assert.match(el.html, /core-ls-b">B</);
+  assert.match(el.html, /Dota 2/);
+  assert.equal(el.classList.contains("core-ls-in"), true);
+  assert.equal(el.querySelector(".core-ls-step").textContent, "Starting");
+  screen.task([1, "570", "SynchronizingCloud"]);
+  assert.equal(el.querySelector(".core-ls-step").textContent, "Syncing your saves");
+  c.advance(1000);
+  screen.lifetime(570, true);
+  screen.blur();
+  c.advance(1900);
+  assert.equal(screen.visible(), true, "the exit delay holds it");
+  c.advance(200);
+  assert.equal(screen.visible(), false);
+  c.advance(500);
+  assert.equal(root(), null, "removed after the fade");
+});
+
+test("B4. Steam asking the user, a cancel, the game stopping, the timeout and B all close it; the launching press does not", () => {
+  let s = screenWith(); s.screen.start(["570", "LaunchApp"]); s.screen.task(["WaitingOnUserPrompts"]); assert.equal(s.screen.visible(), false);
+  s = screenWith(); s.screen.start(["570"]); s.screen.end(["Cancelled"]); assert.equal(s.screen.visible(), false);
+  s = screenWith(); s.screen.start(["570"]); s.screen.lifetime(570, false); assert.equal(s.screen.visible(), false);
+  s = screenWith({ timeout_enabled: true, timeout_seconds: 10 }); s.screen.start(["570"]); s.c.advance(9999); assert.equal(s.screen.visible(), true); s.c.advance(2); assert.equal(s.screen.visible(), false);
+  s = screenWith(); s.screen.start(["570"]); s.screen.close("B"); assert.equal(s.screen.visible(), true, "the press that launched"); s.c.advance(1000); s.screen.close("B"); assert.equal(s.screen.visible(), false);
+  s = screenWith(); s.screen.start(["570"]); s.c.advance(launch.FAIL_OPEN_MS); assert.equal(s.screen.visible(), false, "fail-open");
+});
+
+test("B5. off, or the standalone plugin still loaded: no screen; launch steps off: no text", () => {
+  let s = screenWith({ enabled: false }); s.screen.start(["570"]); assert.equal(s.screen.visible(), false);
+  s = screenWith({}, true); s.screen.start(["570"]); assert.equal(s.screen.visible(), false);
+  s = screenWith({ launch_info: false }); s.screen.start(["570"]); assert.equal(s.root().querySelector(".core-ls-step").textContent, "");
+});
+
+test("B6. the curtain is Core's look: crimson line, platinum text, no Launch Curtain yellow", () => {
+  assert.match(launch.LAUNCH_CSS, /#E0314A/);
+  assert.match(launch.LAUNCH_CSS, /#D6DCE4/);
+  assert.doesNotMatch(launch.LAUNCH_CSS, /FCCC01/i);
+});
+
+// ---- State, words and wiring ----
+
+test("C1. the fold state: active only when loaded, on and not standing down; saves are optimistic and settled by the backend", async () => {
+  const calls = [];
+  const fold = state.createFoldState({ call: async (method, ...args) => { calls.push([method, ...args]);
+    if (method === "core_notify_settings") return { enabled: true, position: "top-left" };
+    if (method === "core_launch_settings") return { enabled: true };
+    if (method === "core_notify_save") return { ...args[0], enabled: false };
+    return undefined; } });
+  assert.equal(fold.notifyActive(), false, "not before the settings are read");
+  await fold.load();
+  assert.equal(fold.get().notify.position, "top-left");
+  assert.equal(fold.notifyActive(), true);
+  fold.setStandDown(true, false);
+  assert.equal(fold.notifyActive(), false);
+  assert.equal(fold.launchActive(), true);
+  await fold.saveNotify({ enabled: false });
+  assert.equal(fold.get().notify.enabled, false);
+  assert.deepEqual(calls.map(c => c[0]).sort(), ["core_launch_settings", "core_notify_save", "core_notify_settings"]);
+});
+
+test("C2. every word in Core's 12 languages, no plumbing words", () => {
+  assert.equal(locale.foldLanguages.length, 12);
+  const en = locale.notifyCopy("en"), len = locale.launchCopy("en");
+  for (const language of locale.foldLanguages) {
+    const n = locale.notifyCopy(language), l = locale.launchCopy(language);
+    assert.deepEqual(Object.keys(n).sort(), Object.keys(en).sort(), language);
+    assert.deepEqual(Object.keys(n.kinds).sort(), Object.keys(en.kinds).sort(), language);
+    assert.deepEqual(Object.keys(l.steps).sort(), Object.keys(len.steps).sort(), language);
+    const all = JSON.stringify([n, l]);
+    assert.doesNotMatch(all, /Decky|Playhub|homebrew|\bsir\b/i, language);
+  }
+  assert.equal(locale.secondsText("{n} s", 2.5), "2.5 s");
+});
+
+test("C3. wiring: Settings > Notifications, Look > Launch screen, installed at start, backend callables exist", () => {
+  const hub = loadTs("dashboardSections.ts");
+  assert.ok(hub.SETTINGS_CATEGORIES.includes("notifications"));
+  assert.ok(hub.SETTINGS_CATEGORIES.indexOf("notifications") < hub.SETTINGS_CATEGORIES.indexOf("look"));
+  for (const language of hub.hubLanguages) assert.ok(hub.hubCopy(language).notifications);
+  const center = source("ControlCenter.tsx");
+  assert.match(center, /notifications: <NotificationsSettings locale=\{locale\} \/>/);
+  assert.match(center, /<LaunchScreenSettings locale=\{locale\} \/>/);
+  assert.match(source("index.tsx"), /installCoreFold\(\(\) => currentLocale\)/);
+  const main = root("main.py");
+  for (const name of ["core_notify_settings", "core_notify_save", "core_notify_emit", "core_notify_active", "core_launch_settings", "core_launch_save"]) assert.match(main, new RegExp(`async def ${name}\\(`));
+  assert.match(main, /notify\.stop_volume\(\)/, "the volume helper ends with the backend");
+});
+
+test("C4. credits: the MIT notices of both plugins are carried", () => {
+  const notices = root("THIRD-PARTY-NOTICES.md");
+  assert.match(notices, /Playhub Notifications/);
+  assert.match(notices, /Launch Curtain/);
+  assert.match(notices, /Copyright \(c\) 2026 LoZazaMastro/);
+  assert.match(notices, /Copyright \(c\) 2026 Andrea Sgarro \(ZazaMastro\)/);
+  assert.match(notices, /JokerVerse/);
+  const build = root("build-plugin.bat");
+  for (const file of ["core_toast.ps1", "core_volume_overlay.ps1", "CoreVolumeEvents.cs"]) assert.ok(build.includes(`'quick_settings\\helper\\${file}'`), file);
+});

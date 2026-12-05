@@ -2091,6 +2091,63 @@ class Plugin(QuickSettingsPlugin):
         injector = getattr(self, "_store_theme_live", None)
         return injector.state() if injector is not None else {"enabled": False, "connected": False, "attached": 0}
 
+    # 3.4.5: Core's notifications and launch screen, folded in from Playhub Notifications and Launch Curtain
+    # (quick_settings/core_notifications.py, core_launch_screen.py; src/coreNotify.ts, src/coreLaunchScreen.ts).
+    def _core_fold_settings_dir(self):
+        try:
+            import decky
+            folder = str(getattr(decky, "DECKY_PLUGIN_SETTINGS_DIR", "") or "")
+        except Exception:
+            folder = ""
+        return folder or os.path.dirname(__file__)
+
+    def _core_fold_module(self, name):
+        cache = getattr(self, "_core_fold_modules", None)
+        if cache is None:
+            cache = self._core_fold_modules = {}
+        if name not in cache:
+            spec = importlib.util.spec_from_file_location("playhub_" + name, os.path.join(os.path.dirname(__file__), "quick_settings", name + ".py"))
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            cache[name] = module
+        return cache[name]
+
+    def _core_notify(self):
+        live = getattr(self, "_core_notify_live", None)
+        if live is None:
+            module = self._core_fold_module("core_notifications")
+            live = self._core_notify_live = module.CoreNotifications(self._core_fold_settings_dir(), os.path.dirname(__file__),
+                                                                     log=logging.getLogger(__name__).info, powershell=_runtime._powershell_path())
+        return live
+
+    def _core_launch(self):
+        live = getattr(self, "_core_launch_live", None)
+        if live is None:
+            module = self._core_fold_module("core_launch_screen")
+            notify = self._core_fold_module("core_notifications")
+            live = self._core_launch_live = module.CoreLaunchScreen(self._core_fold_settings_dir(), notify.homebrew_root(os.path.dirname(__file__)),
+                                                                    log=logging.getLogger(__name__).info)
+        return live
+
+    async def core_notify_settings(self):
+        return await asyncio.to_thread(self._core_notify().load)
+
+    async def core_notify_save(self, patch=None):
+        return await asyncio.to_thread(self._core_notify().save, patch if isinstance(patch, dict) else {})
+
+    async def core_notify_emit(self, payload=None):
+        return await asyncio.to_thread(self._core_notify().emit, payload if isinstance(payload, dict) else {})
+
+    # The frontend says whether Core draws Steam's notifications now (on, and the standalone plugin not loaded).
+    async def core_notify_active(self, active=False):
+        return await asyncio.to_thread(self._core_notify().set_active, active is True)
+
+    async def core_launch_settings(self):
+        return await asyncio.to_thread(self._core_launch().load)
+
+    async def core_launch_save(self, patch=None):
+        return await asyncio.to_thread(self._core_launch().save, patch if isinstance(patch, dict) else {})
+
     async def get_home_news_settings(self):
         if self._home_news is None:
             raise RuntimeError("News unavailable; see Playhub log")
@@ -2906,6 +2963,9 @@ class Plugin(QuickSettingsPlugin):
         injector = getattr(self, "_store_theme_live", None)
         if injector is not None:
             injector.stop()
+        notify = getattr(self, "_core_notify_live", None)
+        if notify is not None:
+            notify.stop_volume()
         await super()._unload()
         logging.getLogger(__name__).info("Playhub backend unloaded pid=%s", os.getpid())
 

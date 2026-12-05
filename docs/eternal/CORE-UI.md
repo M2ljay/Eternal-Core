@@ -3550,3 +3550,27 @@ Dashboard), `tests/test_ui_tour.py` (the Skipped status), and the earlier suites
    button is not a white square. Settings > System > Updates reads as one sentence.
 9. Search: library results without *In library*; Store results keep it. Media with no screenshots: the hint.
 10. Jarvis with no token: a field, typed with the on-screen keyboard, Save; the setup text goes once connected.
+
+## Notifications and the launch screen (3.4.5, folded-in plugins)
+
+Playhub Notifications 1.3.1 and Launch Curtain 3.0.0 (both LoZazaMastro, MIT; notices in
+`Source/GamingModeDeckyPlugin/THIRD-PARTY-NOTICES.md`, credit on the Dashboard's About) are part of Core now.
+
+- **Notifications** (Core Dashboard > Settings > Notifications; `coreNotify.ts`, `coreNotifyTypes.ts`,
+  `quick_settings/core_notifications.py`, `helper/core_toast.ps1`): Steam's toasts are taken at
+  `NotificationStore.BShowToast` (fail-open) and drawn by a hidden, click-through, never-activated WPF window in Core's
+  look (square gunmetal card, 3 px crimson accent, platinum title), over games too. Per-category durations (2-12 s) and
+  on/off, six places, Steam's own sounds (or none), and the volume on screen in Core's look
+  (`helper/core_volume_overlay.ps1`, only while Windows' shell is not running, as upstream). The seven platform themes
+  and their sounds are not carried.
+- **Launch screen** (Settings > Look > Launch screen; `coreLaunchScreen.ts`, `quick_settings/core_launch_screen.py`):
+  drawn in Big Picture from Steam's GameAction start to the game taking the foreground (plus the exit delay); game hero
+  and logo from Steam's library art, Core's emblem, a running crimson line, the launch steps; B closes; it steps aside
+  when Steam asks something, and a 75 s fail-open. Not carried: Classic mode, Soundbites, per-game art editing and the
+  asset downloaders (PlayStation Store scraping, iiDB, IGDB, AlphaCoders, SteamGridDB with a user key).
+- **Settings carried over once** from each plugin's own settings JSON (`homebrew\data\<plugin>\`, then
+  `homebrew\settings\<plugin>\`), only the known keys; Launch Curtain's SteamGridDB key is never copied.
+- **Standing down** (`coreFoldRuntime.ts`): while the standalone plugin is loaded (Decky's list, not disabled) or its
+  hook is on Steam's store, Core's version stays off and its settings page says so. Put the plugins away (Health) to
+  hand over: folders `playhub-notifications` (plugin.json "Playhub Notifications") and `launch-curtain` (plugin.json
+  "Launch Curtain").

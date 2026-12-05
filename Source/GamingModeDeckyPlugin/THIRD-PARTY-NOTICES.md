@@ -112,3 +112,89 @@ to patch.js (dist/keyboard/CORE-CHANGES.md); src/swipeTyping.ts is adapted from 
 is not included. Word data (dist/keyboard/swipe/words.js and lm.js) is CC BY-SA 4.0 (wordfreq data by Robyn
 Speer, with the SCOWL notices); attribution and sources in dist/keyboard/swipe/DATA-LICENSES.md and
 dist/keyboard/swipe/SCOWL-COPYRIGHT.txt. The data was not changed by Core.
+
+## Playhub Notifications (Core's notifications)
+
+Core's notifications (`src/coreNotify.ts`, `src/coreNotifyTypes.ts`, `quick_settings/core_notifications.py`,
+`quick_settings/helper/core_toast.ps1`, `quick_settings/helper/core_volume_overlay.ps1`,
+`quick_settings/helper/CoreVolumeEvents.cs`) are folded in from Playhub Notifications 1.3.1
+(https://github.com/LoZazaMastro/Playhub-Notifications). Kept: Steam toast interception at
+`NotificationStore.BShowToast`/`ChooseSound`, the category classification and text extraction, the WPF toast window
+and the volume monitor. Not carried: the seven platform themes, their brand marks and their sound files.
+
+    MIT License
+
+    Copyright (c) 2026 LoZazaMastro
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+Playhub Notifications adapted portions of its notification lifecycle from the MIT-licensed "Achievements" project by
+JokerVerse; that notice travels with the code derived from it:
+
+    MIT License
+
+    Copyright (c) 2025 JokerVerse
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+## Launch Curtain (Core's launch screen)
+
+Core's launch screen (`src/coreLaunchScreen.ts`, `quick_settings/core_launch_screen.py`) replaces Launch Curtain 3.0.0
+(https://github.com/LoZazaMastro/Launch-Curtain). Kept: Steam's GameAction steps as the launch information (its task
+map), the close on B from any controller, the fail-open watchdog and the settings it carries over. Not carried: the
+Classic desktop overlay, Soundbites, per-game artwork editing and its asset downloaders (PlayStation Store, iiDB,
+IGDB, AlphaCoders, SteamGridDB); no iiSU/iiDB or SteamGridDB content is included.
+
+    MIT License
+
+    Copyright (c) 2026 Andrea Sgarro (ZazaMastro)
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.

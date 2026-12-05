@@ -1,7 +1,7 @@
 // Eternal Core 3.4.3 (docs/eternal/CORE-UI.md, "The Core Dashboard: one system hub"): the Core Dashboard is Core's one
 // full-screen system hub, console-style: a left column of sections, the section's page on the right.
 //
-//   Settings (Sound, Display & performance, Power, Controller, Voice, Home Assistant, Look), Updates, Plugins, Health,
+//   Settings (Sound, Display & performance, Power, Controller, Voice, Home Assistant, Notifications, Look), Updates, Plugins, Health,
 //   Apps, Task manager, Usage, System (UI Tour, Core Repair actions, About).
 //
 // L1/R1 move between sections, B goes back one level (a sheet, then the Settings category list, then the section
@@ -17,7 +17,8 @@ export const DEFAULT_SECTION: DashboardSection = "switcher";
 export const isDashboardSection = (value: unknown): value is DashboardSection => (DASHBOARD_SECTIONS as readonly unknown[]).includes(value);
 
 // The Settings categories, in order: every control the Quick Access accordions held lives in one of them, unchanged.
-export const SETTINGS_CATEGORIES = ["sound", "display", "power", "controller", "voice", "home-assistant", "look"] as const;
+// 3.4.5: Notifications (Core's own, folded in from Playhub Notifications: CoreFoldSettings.tsx) before Look.
+export const SETTINGS_CATEGORIES = ["sound", "display", "power", "controller", "voice", "home-assistant", "notifications", "look"] as const;
 export type SettingsCategory = typeof SETTINGS_CATEGORIES[number];
 export const isSettingsCategory = (value: unknown): value is SettingsCategory => (SETTINGS_CATEGORIES as readonly unknown[]).includes(value);
 
@@ -86,7 +87,7 @@ export type HubCopy = Record<DashboardSection, string> & Record<SettingsCategory
 };
 const en: HubCopy = {
   settings: "Settings", updates: "Updates", plugins: "Plugins", health: "Health", apps: "Apps", switcher: "Task manager", usage: "Usage", system: "System",
-  sound: "Sound", display: "Display & performance", power: "Power", controller: "Controller", voice: "Voice", "home-assistant": "Home Assistant", look: "Look",
+  sound: "Sound", display: "Display & performance", power: "Power", controller: "Controller", voice: "Voice", "home-assistant": "Home Assistant", notifications: "Notifications", look: "Look",
   about: "About", version: "Version {version}", credit: "Core by Eternal. Based on Playhub by Andrea Sgarro (LoZazaMastro).",
   repair: "Core Repair", restartPlugins: "Restart Core's plugins", restartPluginsHint: "Reloads the plugins in Big Picture. Games and settings are not touched.",
   categories: "Categories",
@@ -94,47 +95,47 @@ const en: HubCopy = {
 const copy: Record<string, Partial<HubCopy>> = {
   en,
   it: { settings: "Impostazioni", updates: "Aggiornamenti", plugins: "Plugin", health: "Stato", apps: "App", switcher: "Gestione attività", usage: "Utilizzo", system: "Sistema",
-    sound: "Audio", display: "Schermo e prestazioni", power: "Alimentazione", controller: "Controller", voice: "Voce", "home-assistant": "Home Assistant", look: "Aspetto",
+    sound: "Audio", display: "Schermo e prestazioni", power: "Alimentazione", controller: "Controller", voice: "Voce", "home-assistant": "Home Assistant", notifications: "Notifiche", look: "Aspetto",
     about: "Informazioni", version: "Versione {version}", credit: "Core by Eternal. Basato su Playhub di Andrea Sgarro (LoZazaMastro).",
     repair: "Riparazione di Core", restartPlugins: "Riavvia i plugin di Core", restartPluginsHint: "Ricarica i plugin in Big Picture. Giochi e impostazioni restano come sono.", categories: "Categorie" },
   es: { settings: "Ajustes", updates: "Actualizaciones", plugins: "Plugins", health: "Estado", apps: "Apps", switcher: "Administrador de tareas", usage: "Uso", system: "Sistema",
-    sound: "Sonido", display: "Pantalla y rendimiento", power: "Energía", controller: "Mando", voice: "Voz", "home-assistant": "Home Assistant", look: "Aspecto",
+    sound: "Sonido", display: "Pantalla y rendimiento", power: "Energía", controller: "Mando", voice: "Voz", "home-assistant": "Home Assistant", notifications: "Notificaciones", look: "Aspecto",
     about: "Acerca de", version: "Versión {version}", credit: "Core by Eternal. Basado en Playhub de Andrea Sgarro (LoZazaMastro).",
     repair: "Reparación de Core", restartPlugins: "Reiniciar los plugins de Core", restartPluginsHint: "Recarga los plugins en Big Picture. Los juegos y los ajustes no cambian.", categories: "Categorías" },
   fr: { settings: "Paramètres", updates: "Mises à jour", plugins: "Plugins", health: "État", apps: "Apps", switcher: "Gestionnaire des tâches", usage: "Utilisation", system: "Système",
-    sound: "Son", display: "Affichage et performances", power: "Alimentation", controller: "Manette", voice: "Voix", "home-assistant": "Home Assistant", look: "Apparence",
+    sound: "Son", display: "Affichage et performances", power: "Alimentation", controller: "Manette", voice: "Voix", "home-assistant": "Home Assistant", notifications: "Notifications", look: "Apparence",
     about: "À propos", version: "Version {version}", credit: "Core by Eternal. Basé sur Playhub d'Andrea Sgarro (LoZazaMastro).",
     repair: "Réparation de Core", restartPlugins: "Redémarrer les plugins de Core", restartPluginsHint: "Recharge les plugins dans Big Picture. Les jeux et les paramètres ne changent pas.", categories: "Catégories" },
   de: { settings: "Einstellungen", updates: "Updates", plugins: "Plugins", health: "Zustand", apps: "Apps", switcher: "Task-Manager", usage: "Auslastung", system: "System",
-    sound: "Ton", display: "Anzeige & Leistung", power: "Energie", controller: "Controller", voice: "Sprache", "home-assistant": "Home Assistant", look: "Aussehen",
+    sound: "Ton", display: "Anzeige & Leistung", power: "Energie", controller: "Controller", voice: "Sprache", "home-assistant": "Home Assistant", notifications: "Benachrichtigungen", look: "Aussehen",
     about: "Info", version: "Version {version}", credit: "Core by Eternal. Basiert auf Playhub von Andrea Sgarro (LoZazaMastro).",
     repair: "Core-Reparatur", restartPlugins: "Core-Plugins neu starten", restartPluginsHint: "Lädt die Plugins in Big Picture neu. Spiele und Einstellungen bleiben unverändert.", categories: "Kategorien" },
   pt: { settings: "Definições", updates: "Atualizações", plugins: "Plugins", health: "Estado", apps: "Apps", switcher: "Gestor de tarefas", usage: "Utilização", system: "Sistema",
-    sound: "Som", display: "Ecrã e desempenho", power: "Energia", controller: "Comando", voice: "Voz", "home-assistant": "Home Assistant", look: "Aspeto",
+    sound: "Som", display: "Ecrã e desempenho", power: "Energia", controller: "Comando", voice: "Voz", "home-assistant": "Home Assistant", notifications: "Notificações", look: "Aspeto",
     about: "Sobre", version: "Versão {version}", credit: "Core by Eternal. Baseado no Playhub de Andrea Sgarro (LoZazaMastro).",
     repair: "Reparação do Core", restartPlugins: "Reiniciar os plugins do Core", restartPluginsHint: "Recarrega os plugins no Big Picture. Jogos e definições não mudam.", categories: "Categorias" },
   uk: { settings: "Налаштування", updates: "Оновлення", plugins: "Плагіни", health: "Стан", apps: "Програми", switcher: "Диспетчер завдань", usage: "Навантаження", system: "Система",
-    sound: "Звук", display: "Екран і продуктивність", power: "Живлення", controller: "Контролер", voice: "Голос", "home-assistant": "Home Assistant", look: "Вигляд",
+    sound: "Звук", display: "Екран і продуктивність", power: "Живлення", controller: "Контролер", voice: "Голос", "home-assistant": "Home Assistant", notifications: "Сповіщення", look: "Вигляд",
     about: "Про Core", version: "Версія {version}", credit: "Core by Eternal. На основі Playhub від Andrea Sgarro (LoZazaMastro).",
     repair: "Відновлення Core", restartPlugins: "Перезапустити плагіни Core", restartPluginsHint: "Перезавантажує плагіни в Big Picture. Ігри й налаштування не змінюються.", categories: "Категорії" },
   ru: { settings: "Настройки", updates: "Обновления", plugins: "Плагины", health: "Состояние", apps: "Приложения", switcher: "Диспетчер задач", usage: "Нагрузка", system: "Система",
-    sound: "Звук", display: "Экран и производительность", power: "Питание", controller: "Контроллер", voice: "Голос", "home-assistant": "Home Assistant", look: "Внешний вид",
+    sound: "Звук", display: "Экран и производительность", power: "Питание", controller: "Контроллер", voice: "Голос", "home-assistant": "Home Assistant", notifications: "Уведомления", look: "Внешний вид",
     about: "О Core", version: "Версия {version}", credit: "Core by Eternal. На основе Playhub от Andrea Sgarro (LoZazaMastro).",
     repair: "Восстановление Core", restartPlugins: "Перезапустить плагины Core", restartPluginsHint: "Перезагружает плагины в Big Picture. Игры и настройки не меняются.", categories: "Категории" },
   zh: { settings: "设置", updates: "更新", plugins: "插件", health: "状态", apps: "应用", switcher: "任务管理器", usage: "使用情况", system: "系统",
-    sound: "声音", display: "显示与性能", power: "电源", controller: "控制器", voice: "语音", "home-assistant": "Home Assistant", look: "外观",
+    sound: "声音", display: "显示与性能", power: "电源", controller: "控制器", voice: "语音", "home-assistant": "Home Assistant", notifications: "通知", look: "外观",
     about: "关于", version: "版本 {version}", credit: "Core by Eternal。基于 Andrea Sgarro (LoZazaMastro) 的 Playhub。",
     repair: "Core 修复", restartPlugins: "重新启动 Core 的插件", restartPluginsHint: "在大屏幕模式中重新加载插件。游戏和设置不受影响。", categories: "类别" },
   ja: { settings: "設定", updates: "アップデート", plugins: "プラグイン", health: "状態", apps: "アプリ", switcher: "タスクマネージャー", usage: "使用状況", system: "システム",
-    sound: "サウンド", display: "ディスプレイとパフォーマンス", power: "電源", controller: "コントローラー", voice: "音声", "home-assistant": "Home Assistant", look: "外観",
+    sound: "サウンド", display: "ディスプレイとパフォーマンス", power: "電源", controller: "コントローラー", voice: "音声", "home-assistant": "Home Assistant", notifications: "通知", look: "外観",
     about: "情報", version: "バージョン {version}", credit: "Core by Eternal。Andrea Sgarro (LoZazaMastro) の Playhub をもとにしています。",
     repair: "Core の修復", restartPlugins: "Core のプラグインを再起動", restartPluginsHint: "Big Picture のプラグインを読み込み直します。ゲームと設定はそのままです。", categories: "カテゴリ" },
   ko: { settings: "설정", updates: "업데이트", plugins: "플러그인", health: "상태", apps: "앱", switcher: "작업 관리자", usage: "사용량", system: "시스템",
-    sound: "사운드", display: "디스플레이 및 성능", power: "전원", controller: "컨트롤러", voice: "음성", "home-assistant": "Home Assistant", look: "모양",
+    sound: "사운드", display: "디스플레이 및 성능", power: "전원", controller: "컨트롤러", voice: "음성", "home-assistant": "Home Assistant", notifications: "알림", look: "모양",
     about: "정보", version: "버전 {version}", credit: "Core by Eternal. Andrea Sgarro(LoZazaMastro)의 Playhub 기반.",
     repair: "Core 복구", restartPlugins: "Core 플러그인 다시 시작", restartPluginsHint: "Big Picture의 플러그인을 다시 불러옵니다. 게임과 설정은 그대로입니다.", categories: "카테고리" },
   hi: { settings: "सेटिंग्स", updates: "अपडेट", plugins: "प्लगइन", health: "स्थिति", apps: "ऐप्स", switcher: "टास्क मैनेजर", usage: "उपयोग", system: "सिस्टम",
-    sound: "ध्वनि", display: "डिस्प्ले और प्रदर्शन", power: "पावर", controller: "कंट्रोलर", voice: "आवाज़", "home-assistant": "Home Assistant", look: "रूप",
+    sound: "ध्वनि", display: "डिस्प्ले और प्रदर्शन", power: "पावर", controller: "कंट्रोलर", voice: "आवाज़", "home-assistant": "Home Assistant", notifications: "सूचनाएँ", look: "रूप",
     about: "परिचय", version: "संस्करण {version}", credit: "Core by Eternal. Andrea Sgarro (LoZazaMastro) के Playhub पर आधारित।",
     repair: "Core मरम्मत", restartPlugins: "Core के प्लगइन फिर से शुरू करें", restartPluginsHint: "Big Picture में प्लगइन फिर से लोड करता है। गेम और सेटिंग्स नहीं बदलतीं।", categories: "श्रेणियाँ" },
 };

@@ -73,6 +73,8 @@ function fixture(failing, runtime = {}) {
     './classSelectors':{checkedClassSelectors:()=>selector=>selector},
     './onboardingAnchors':{setOnboardingSelectorRewriter:noop},
     './coreToastFilter':{installToastFilter:()=>noop},
+    // 3.4.5: Core's notifications and launch screen (folded-in plugins) set up behind the same guard.
+    './coreFoldRuntime':{installCoreFold:()=>noop},
     './coreGuides':{installGuidesWalkthrough:()=>noop,installWalkthroughMenu:()=>noop},
     './coreStoreTheme':{installStoreThemeSync:()=>noop},
     './jarvisRuntime':{createJarvisRuntime:()=>({press:noop,release:noop,cancel:async()=>{},subscribe:()=>noop,snapshot:()=>({listening:null,working:false})})},

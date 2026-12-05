@@ -39,6 +39,8 @@ import { healthSummary, type HealthAnswer } from "./healthReport";
 import { openDashboardAt } from "./dashboardSections";
 import { jarvisRuntime } from "./JarvisSection";
 import { CoreAppMixer } from "./CoreAppMixer";
+import { NotificationsSettings, LaunchScreenSettings } from "./CoreFoldSettings";
+import { launchCopy } from "./coreFoldLocale";
 import { core345Copy } from "./core345Locale";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
@@ -410,12 +412,17 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             controller: <>{controller}<MenuInputToggle label={text.menuInput} hint={text.menuInputHint} /></>,
             voice: voice ?? null,
             "home-assistant": homeAssistant ?? null,
+            // 3.4.5: Core's own notifications (folded in from Playhub Notifications; CoreFoldSettings.tsx).
+            notifications: <NotificationsSettings locale={locale} />,
             look: <>
               <CoreUiSection locale={locale} bare={true} />
               <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />
               {/* 3.3.15: off by default until the TV checklist passes (CORE-UI.md, "Store theme"). */}
               <SettingToggle setting={storeThemeSetting} label={text.storeTheme} hint={text.storeThemeHint} />
               {TOAST_POSITION_READY && <ToastPositionRow locale={locale} />}
+              {/* 3.4.5: Core's launch screen (folded in from Launch Curtain; coreLaunchScreen.ts). */}
+              <ControlSection id="launch-screen" title={launchCopy(locale).title} locale={locale} icon={<TbBolt/>} collapsed={!expanded.includes('launch-screen')} onToggle={toggleSection}>
+                <LaunchScreenSettings locale={locale} /></ControlSection>
               <ControlSection id="topbar-date" title={topbarDateCopy(locale).title} locale={locale} icon={<TbSettings/>} collapsed={!expanded.includes('topbar-date')} onToggle={toggleSection}>
                 <TopbarDateSettings state={state} update={update} locale={locale} /></ControlSection>
               {/* 3.4.3: the Club tab (on the Consoles page) and the club name; the name can also be typed on the Club card. */}

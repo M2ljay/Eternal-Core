@@ -1,0 +1,75 @@
+// Eternal Core 3.4.5: installs Core's notifications (coreNotify.ts) and launch screen (coreLaunchScreen.ts) in Big
+// Picture, and keeps each standing down while its standalone plugin (Playhub Notifications, Launch Curtain) is still
+// loaded: re-checked every few seconds from Decky's plugin list, so putting a plugin away hands over without a restart
+// and a plugin brought back takes over again. Never two toasts for one notification, never two curtains for one launch.
+
+import { call } from "./controlBackend";
+import { foldState } from "./coreFoldState";
+import { installNotifyHook, standaloneNotifyRunning } from "./coreNotify";
+import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning } from "./coreLaunchScreen";
+import { launchCopy } from "./coreFoldLocale";
+import { favoriteArt } from "./coreFavoriteArt";
+import { emblemMarkup } from "./coreMarks";
+
+const STAND_DOWN_POLL_MS = 4000;
+const HOOK_RETRY_MS = 500, HOOK_RETRIES = 60;
+
+export function installCoreFold(locale: () => string): () => void {
+  const host = window as any;
+  foldState.attach({ call: (method: string, ...args: unknown[]) => call(method, ...args) as Promise<any> });
+
+  // ---- notifications ----
+  const hook = installNotifyHook({
+    store: () => host.NotificationStore,
+    active: () => foldState.notifyActive(),
+    sounds: () => foldState.get().notify.sounds,
+    emit: payload => { void call("core_notify_emit", payload).catch(() => undefined); },
+    appStore: () => host.appStore,
+    log: line => console.info(line),
+  });
+  let tries = 0;
+  const hookTimer = window.setInterval(() => {
+    if (hook.install() || ++tries >= HOOK_RETRIES) window.clearInterval(hookTimer);
+  }, HOOK_RETRY_MS);
+  hook.install();
+
+  // ---- launch screen ----
+  const mainDoc = () => { try { return host.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document ?? undefined; } catch { return undefined; } };
+  const screen = installLaunchScreen({
+    settings: () => foldState.get().launch,
+    standDown: () => !foldState.launchActive(),
+    copy: () => launchCopy(locale()),
+    art: appid => {
+      const art = favoriteArt(appid, host.appStore);
+      let name = "";
+      try { name = String(host.appStore?.GetAppOverviewByAppID?.(appid)?.display_name ?? ""); } catch { name = ""; }
+      return { hero: art.hero, logo: art.logo, name };
+    },
+    doc: mainDoc,
+    emblem: size => emblemMarkup(size, "core-ls"),
+    log: line => console.info(line),
+  });
+  const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; } });
+
+  // ---- standing down, and telling the backend whether Core draws notifications now ----
+  let lastActive: boolean | undefined;
+  const check = () => {
+    let inventory: any;
+    try { inventory = host.DeckyPluginLoader?.deckyState?.publicState?.(); } catch { inventory = undefined; }
+    foldState.setStandDown(standaloneNotifyRunning(inventory, host.NotificationStore), launchCurtainRunning(inventory, host));
+    const active = foldState.notifyActive() && hook.installed();
+    if (active !== lastActive) { lastActive = active; void call("core_notify_active", active).catch(() => { lastActive = undefined; }); }
+  };
+  const stopSubscribe = foldState.subscribe(check);
+  void foldState.load().then(check, check);
+  const standTimer = window.setInterval(check, STAND_DOWN_POLL_MS);
+
+  return () => {
+    window.clearInterval(hookTimer);
+    window.clearInterval(standTimer);
+    stopSubscribe();
+    hook.uninstall();
+    unwire();
+    void call("core_notify_active", false).catch(() => undefined);
+  };
+}

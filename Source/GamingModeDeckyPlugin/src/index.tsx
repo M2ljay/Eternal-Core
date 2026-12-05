@@ -35,6 +35,7 @@ import { steamAppId } from "./controlledQamFocus";
 import { PluginStoreIntro } from "./PluginStoreIntro";
 import { initDeckyHost } from "./deckyHost";
 import { call as controlCall } from "./controlBackend";
+import { installCoreFold } from "./coreFoldRuntime";
 import { installPlayhubOnboarding, refreshOnboardingLocale } from "./onboardingIntegration";
 import { installQuickSettings } from "./quickSettings";
 import { installDeckyIpcRecovery, type IpcFailure } from "./deckyIpcRecovery";
@@ -1407,6 +1408,9 @@ export default definePlugin(() => {
     every: { start: (callback, ms) => window.setInterval(callback, ms), stop: handle => window.clearInterval(handle) },
     log: line => console.info(line),
   }));
+  // 3.4.5: Core's notifications and launch screen, folded in from Playhub Notifications and Launch Curtain
+  // (coreFoldRuntime.ts); each stands down while its standalone plugin is still loaded.
+  const stopCoreFold = installOptionalHook("Core notifications and launch screen", () => installCoreFold(() => currentLocale));
   const stopToastFilter = installOptionalHook("Toast filter", () => installToastFilter(window, (() => { try { return window.localStorage; } catch { return undefined; } })()) ?? (() => {}));
   // 3.3.15 (rest-of-pages review S2): Settings > System's empty Updates heading shows where Steam's updates stand under
   // Core's gate (coreSteamSettingsGuard.ts); read every minute, the same answer as Quick Access's Steam update card.
@@ -1678,7 +1682,7 @@ export default definePlugin(() => {
       const cleanups = [
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopClassSelectors, stopUiTourRecovery,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
-        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,

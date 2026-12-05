@@ -57,6 +57,7 @@ import {
 } from "react-icons/fi";
 import { SiSteam } from "react-icons/si";
 import { TbSettings, TbDownload, TbPuzzle, TbHeartbeat, TbInfoCircle, TbRestore, TbChartLine } from "react-icons/tb";
+import { foldCredit } from "./coreFoldLocale";
 import {
   DASHBOARD_SECTIONS, DEFAULT_SECTION, SETTINGS_CATEGORIES, dashboardPanes, hubCopy, sectionForBumper, subscribeSectionRequests, takeRequestedSection,
   type DashboardSection, type SettingsCategory,
@@ -2338,6 +2339,8 @@ function SystemPane({ locale, onConfirm }: { locale: string; onConfirm: (title: 
         <h3><TbInfoCircle /> {words.about}</h3>
         {version ? <p>{words.version.replace("{version}", version)}</p> : null}
         <p>{words.credit}</p>
+        {/* 3.4.5: the credit for Core's notifications and launch screen (folded-in plugins). */}
+        <p data-core-fold-credit="">{foldCredit(locale)}</p>
       </div>
     </Focusable>
   );
