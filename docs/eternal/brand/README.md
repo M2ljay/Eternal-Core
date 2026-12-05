@@ -51,8 +51,11 @@ fails when a master changes and the copies do not. After editing a master: run `
 
 - Family mark: boot (Eternal's, then Core's), About, the update screen (`OrbitProgress`: the orbit fills with crimson),
   the app, setup and agent icons (`tools/render_icons.py --write`).
-- Emblem alone: the Steam menu's logo; the plain reactor (no orbit) for the Quick Access tab icon and anything under
-  32 px; the bouncing screensaver.
+- The CORE by Eternal lockup (Core's family lock, a small tracked `CORE` and `by Eternal` under it): the Steam menu's
+  logo, at the top of the rail, beside a faint right-edge hairline (3.4.8; Vonn changed the rule on Dec 5: the Steam
+  menu shows the mark plus CORE). Quick Access carries no logo, the Core panel included.
+- Emblem alone: Core's small marks on Steam's pages; the plain reactor (no orbit) for the Quick Access tab icon and
+  anything under 32 px; the bouncing screensaver.
 - Boot: the agent draws glint, Eternal, the family and the dive (WPF, from `BootPreludeArt.cs`); Core's plugin draws
   Core's beat and Home over Big Picture from the same crimson (SVG). Timing as approved, 8.7 s; wake 1.5 s.
 - `boot/layers/` were the reference for the split (the lock, the orbit's halves, the world and its gap, the chamber,

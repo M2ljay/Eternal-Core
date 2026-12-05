@@ -193,7 +193,7 @@ test("LP1/IMPROVE 1: a Library tile lifts with the crimson bar; every tile one 2
 
 test("P8/I7/N6: the power menu as tall as its rows; every row steel", () => {
   const css = part(sheet({ header, contextmenu: { contextMenuContents: "_CM", contextMenuItem: "_CI", BasicContextMenuHeader: "_CH", Destructive: "_D" }, mainmenu: { Menu: "_MM" } }).css, "power-menu");
-  assert.match(css, /height:auto !important;min-height:0 !important;padding-bottom:8px/);
+  assert.match(css, /height:auto !important;min-height:0 !important;padding-top:6px !important;padding-bottom:6px/, "3.4.8: tighter");
   assert.match(css, /\._CI\._CI:not\(#core-ui-boost\)\._D\._D:not\(#core-ui-boost\)\{color:#D6DCE4/);
 });
 

@@ -71,16 +71,17 @@ test("corner rule: edge-anchored panels square; one small set of radius tokens f
   }
 });
 
-test("Steam menu: the ring mark alone, 44px, top left, in its own band; Quick Access has no logo", () => {
-  assert.ok(styles.CORE_MENU_LOGO_SIZE >= 40 && styles.CORE_MENU_LOGO_SIZE <= 48);
+test("Steam menu: the CORE by Eternal lockup (family lock, CORE, by Eternal) in its own band, a hairline; Quick Access has no logo", () => {
+  // 3.4.8 (queue 18, design spec 1): Vonn changed the rule on Dec 5: the Steam menu shows the lock plus CORE.
+  const L = styles.CORE_MENU_LOCKUP;
+  assert.ok(L.heightPx <= styles.CORE_MENU_LOGO_BAND - 24 && L.textLeftPx >= L.leftPx + L.widthPx + 8, "the lock fits its band and the words clear it");
   const css = rule("menu-panel");
-  assert.match(css, new RegExp(`::before\\{[^}]*display:block[^}]*order:-1[^}]*flex:0 0 ${styles.CORE_MENU_LOGO_BAND}px[^}]*height:${styles.CORE_MENU_LOGO_BAND}px[^}]*24px center / 44px 44px no-repeat`));
-  // 3.4.6: the generated Core emblem, its "alone" form (the logo is 44 px, under ALONE_BELOW_PX), no wordmark.
+  assert.match(css, new RegExp(`::before\\{[^}]*content:"CORE"[^}]*display:block[^}]*order:-1[^}]*flex:0 0 ${styles.CORE_MENU_LOGO_BAND}px[^}]*height:${styles.CORE_MENU_LOGO_BAND}px[^}]*letter-spacing:0\\.2em[^}]*${L.leftPx}px center / ${L.widthPx}px ${L.heightPx}px no-repeat`));
+  assert.match(css, /::after\{content:"by Eternal" !important;display:block !important;position:absolute/);
+  assert.match(css, /box-shadow:inset -1px 0 0 #FFFFFF0F !important/, "the rail's right-edge hairline");
   const art = load("coreMarkArt.ts");
-  assert.ok(styles.CORE_MENU_LOGO_SIZE < art.ALONE_BELOW_PX, "the logo is drawn below the size where the emblem goes alone");
-  assert.ok(css.includes(encodeURIComponent(art.FAMILY_EMBLEMS.core.alone)), "Core's generated emblem, alone, no wordmark");
-  assert.ok(art.FAMILY_EMBLEMS.core.alone.includes("#E0314A") || art.FAMILY_EMBLEMS.core.alone.toUpperCase().includes("E0314A"), "with Core's crimson");
-  assert.doesNotMatch(css, /wordmark|playhub-wordmark/);
+  assert.ok(css.includes(encodeURIComponent(art.FAMILY_LOCKS.core)), "Core's generated family lock");
+  assert.doesNotMatch(css, /playhub-wordmark/);
   assert.doesNotMatch(rule("qam-title") + rule("qam-panel"), /url\(/, "no logo in Quick Access");
 });
 

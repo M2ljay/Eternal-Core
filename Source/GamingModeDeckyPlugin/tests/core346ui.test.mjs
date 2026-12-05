@@ -408,11 +408,11 @@ test("follow-up 2. an AMD install refused for a pending restart offers no Try ag
   assert.match(page, /retry: NO_RETRY_RESULTS\.has\(String\(value\?\.result\)\) \? undefined : \(\) => void install\(selection\)/);
 });
 
-test("follow-up 3. the Steam menu's logo and the Quick Access tab icon are the generated emblem", () => {
+test("follow-up 3. Core's small marks and the Quick Access tab icon are the generated emblem", () => {
   const styles = load("coreUiStyles.ts"), art = load("coreMarkArt.ts");
-  // The generated Core emblem in its alone form (the Steam menu's logo is 44 px, under ALONE_BELOW_PX).
+  // The generated Core emblem in its alone form (Core's small marks). 3.4.8: the Steam menu carries the family lock
+  // (CORE by Eternal lockup) instead; core348ui and coreUiPhase2 pin it.
   assert.equal(styles.CORE_RING_MARK_SVG, art.FAMILY_EMBLEMS.core.alone);
-  assert.ok(styles.CORE_MENU_LOGO_SIZE < art.ALONE_BELOW_PX);
   assert.equal(styles.CORE_RING_MARK, "data:image/svg+xml," + encodeURIComponent(art.FAMILY_EMBLEMS.core.alone));
   assert.match(source("PlayhubIcon.tsx"), /import \{ CoreEmblem \} from "\.\/coreMarks";/);
   assert.doesNotMatch(source("PlayhubIcon.tsx"), /const BLADES/, "no hand-copied paths");

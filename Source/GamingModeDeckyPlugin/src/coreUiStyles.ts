@@ -21,7 +21,7 @@
 
 import { findClassModule } from "./steamModules";
 
-import { FAMILY_EMBLEMS } from "./coreMarkArt";
+import { FAMILY_EMBLEMS, FAMILY_LOCKS } from "./coreMarkArt";
 // 3.4.6: Core's generated emblem, alone (the form the brand uses below ALONE_BELOW_PX; the Steam menu's logo is 44 px).
 const CORE_EMBLEM_SVG = FAMILY_EMBLEMS.core.alone;
 export const CORE_UI_ATTRIBUTE = "data-core-ui";
@@ -88,6 +88,7 @@ export function focusRingShadow(color = "#E0314A", ring: { offsetPx: number; wid
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
 const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#D6DCE4", hint: "#9AA4AE", text: "#E6EAEE", white: "#FFFFFF", crimson: "#E0314A", crimsonText: "#EA5A68" } as const;
 
+const DISPLAY_FONT_STACK = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Arial, sans-serif)';
 // Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
 // VR and Completed are steel with no tone.
 export const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" } as const;
@@ -100,7 +101,16 @@ export const CORE_RING_MARK_SVG = CORE_EMBLEM_SVG;
 export const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
 // The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
 export const CORE_MENU_LOGO_BAND = 80;
-export const CORE_MENU_LOGO_SIZE = 44;
+// 3.4.8 (queue 18, design spec 1; Vonn changed the rule on Dec 5): the Steam menu carries the CORE by Eternal lockup,
+// the 2.5D family lock (320 x 230) with a small tracked CORE and "by Eternal" under it, beside a faint hairline on the
+// rail's right edge. The lock is drawn heightPx tall at leftPx; the words start at textLeftPx. Quick Access has no logo.
+export const CORE_MENU_LOCKUP = { leftPx: 20, widthPx: 56, heightPx: 40, textLeftPx: 88, wordPx: 22, wordTracking: "0.2em", makerPx: 11, makerTopPx: 47, wordTopPx: 22 } as const;
+export const CORE_MENU_LOGO_SIZE = CORE_MENU_LOCKUP.heightPx;
+export const CORE_MENU_LOCK_MARK = "data:image/svg+xml," + encodeURIComponent(FAMILY_LOCKS.core);
+// White at 6% (0x0F of 0xFF), written as hex so the shadow has no commas.
+export const CORE_MENU_HAIRLINE = "#FFFFFF0F";
+export const CORE_MENU_WORD = "CORE";
+export const CORE_MENU_MAKER = "by Eternal";
 
 export type CoreUiMapName = "mainmenu" | "quickaccess" | "controls" | "footer" | "header" | "dropdown" | "contextmenu"
   | "gamepadui" | "tabbedpage" | "library" | "appgrid" | "portrait" | "recentgames" | "carousel" | "home" | "gamepaddialog"
@@ -785,10 +795,18 @@ function rules(mark: string | undefined): Rule[] {
       // close itself, and the Menu (black, with its stars) slides out in Steam's own motion.
       const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)${MENU_OPEN_HAS(s("mainmenu", "Menu"))}`);
       return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
-        `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
-        (mark ? `${menu}::before{${imp({ content: '""', display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
-          "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0", padding: "0",
-          background: `url(${JSON.stringify(mark)}) 24px center / ${CORE_MENU_LOGO_SIZE}px ${CORE_MENU_LOGO_SIZE}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
+        `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": `inset -1px 0 0 ${CORE_MENU_HAIRLINE}`, "border-radius": SQUARE })}}` +
+        // 3.4.8 (queue 18): the lockup. The band (::before) draws the lock and CORE; "by Eternal" is the menu's ::after,
+        // placed under CORE inside the same band (one pseudo-element cannot hold two type sizes).
+        (mark ? `${menu}::before{${imp({ content: JSON.stringify(CORE_MENU_WORD), display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
+          "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0",
+          padding: `${CORE_MENU_LOCKUP.wordTopPx}px 0 0 ${CORE_MENU_LOCKUP.textLeftPx}px`, overflow: "hidden", "white-space": "nowrap",
+          "font-family": DISPLAY_FONT_STACK, "font-size": `${CORE_MENU_LOCKUP.wordPx}px`, "font-weight": "600", "line-height": "24px", "letter-spacing": CORE_MENU_LOCKUP.wordTracking,
+          color: C.steel, "text-shadow": "none", "text-transform": "none",
+          background: `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px center / ${CORE_MENU_LOCKUP.widthPx}px ${CORE_MENU_LOCKUP.heightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` +
+          `${menu}${NOT_WIDE}::after{${imp({ content: JSON.stringify(CORE_MENU_MAKER), display: "block", position: "absolute", top: `${CORE_MENU_LOCKUP.makerTopPx}px`, left: `${CORE_MENU_LOCKUP.textLeftPx}px`,
+          "font-family": "\"Motiva Sans\", Arial, sans-serif", "font-size": `${CORE_MENU_LOCKUP.makerPx}px`, "font-weight": "400", "line-height": "14px", "letter-spacing": "0.08em",
+          color: C.hint, "white-space": "nowrap", "pointer-events": "none", "z-index": "1", "background-image": "none" })}}` : "");
     } },
     // One inset and a fixed-width icon cell for every row, so icons and labels line up. No transforms: the
     // rows must not drift sideways.
@@ -1004,15 +1022,19 @@ function rules(mark: string | undefined): Rule[] {
       const rows = [s("contextmenu", "contextMenuItem"), separator].filter(Boolean).join(",");
       const marker = `[${CORE_POWER_MENU_ATTRIBUTE}]`;
       const afterOurs = rows ? [`${panel} ${marker} ~ :is(${rows})`, `${panel} ${marker} ~ :is(${rows}) *`, `${panel} :has(> ${marker}) ~ :is(${rows})`, `${panel} :has(> ${marker}) ~ *`] : [];
-      return `${panel}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", border: `1px solid ${C.gunmetal}`, outline: "none",
-          "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-bottom": "8px" })}}` +
-        `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+      // 3.4.8 (queue 58, design spec 1): tighter (Vonn: too much spacing): 6 px above and below the list, 40 px rows with
+      // an 18 px inset, no separator gaps; black with the live Starfield (CORE_UI_HOSTS "power-menu"), gunmetal edge.
+      return `${panel}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", border: `1px solid ${C.gunmetal}`, outline: "none",
+          "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-top": `${CORE_POWER_MENU_SPACING.padPx}px`, "padding-bottom": `${CORE_POWER_MENU_SPACING.padPx}px` })}}` +
+        `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none",
+          "min-height": `${CORE_POWER_MENU_SPACING.rowPx}px`, padding: `0 ${CORE_POWER_MENU_SPACING.insetPx}px`, margin: "0" })}}` +
+        (separator ? `${panel} ${separator}{${imp({ margin: "2px 0" })}}` : "") +
         `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
           ...EDGE_BAR, filter: "none", outline: "none", "border-radius": CONTROL })}}` +
         `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
         `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
         (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
-        (headers.length ? `${headers.join(",")}{${imp({ color: C.white, "font-size": "16px", "font-weight": "700", "text-align": "left", "justify-content": "flex-start", "text-transform": "none", "letter-spacing": "0", padding: "12px 22px 8px" })}}` : "");
+        (headers.length ? `${headers.join(",")}{${imp({ color: C.white, "font-size": "16px", "font-weight": "700", "text-align": "left", "justify-content": "flex-start", "text-transform": "none", "letter-spacing": "0", padding: `10px ${CORE_POWER_MENU_SPACING.insetPx}px 4px` })}}` : "");
     } },
 
     // ---- Phase 2: Home (the Home board: more art, less chrome, black with stars behind the shelves). ----
@@ -1896,6 +1918,8 @@ export const CORE_FULL_PANELS_ATTRIBUTE = "data-core-full-panels";
 // 3.3.12: the marker powerMenuPatch.ts (POWER_MENU_MARKER) leaves inside Steam's power menu; the context menu holding it
 // is the power menu.
 export const CORE_POWER_MENU_ATTRIBUTE = "data-core-power-menu";
+// 3.4.8 (queue 58): the power menu's spacing (was 8 px padding, 48 px rows, a 22 px inset).
+export const CORE_POWER_MENU_SPACING = { padPx: 6, rowPx: 40, insetPx: 18 } as const;
 const POWER_MENU_HAS = `:has([${CORE_POWER_MENU_ATTRIBUTE}])`;
 // 3.3.12: set by coreSteamSettingsGuard.ts on Steam's own updater rows in Settings (hidden while Core UI is on).
 export const CORE_STEAM_UPDATER_ATTRIBUTE = "data-core-steam-updater";
@@ -2197,6 +2221,8 @@ export const CORE_UI_HOSTS: CoreUiHostSpec[] = [
   // 3.3.12: the power menu (a context menu holding powerMenuPatch.ts's marker). Never nested: it floats over whatever
   // page is behind it, and inside a page host it would otherwise go clear.
   // 3.3.15: the power menu is a floating gunmetal panel now (no Starfield host).
+  // 3.4.8 (queue 58, design spec 1): the live "ui" Starfield behind it again (black means starfield), never nested.
+  { id: "power-menu", map: "contextmenu", key: "contextMenuContents", minArea: 0, alone: true, when: `:has([${"data-core-power-menu"}])` },
   { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
   { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
   // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
@@ -2293,7 +2319,7 @@ function orbCss(): string {
 // phase 1 name, is accepted too).
 export function buildCoreUiCss(maps: CoreUiMaps, options: { mark?: string; wordmark?: string } = {}): CoreUiSheet {
   const applied: string[] = [], skipped: string[] = [], parts: string[] = [];
-  const candidate = options.mark ?? options.wordmark ?? CORE_RING_MARK;
+  const candidate = options.mark ?? options.wordmark ?? CORE_MENU_LOCK_MARK;
   const mark = typeof candidate === "string" && /^(https?:|data:image\/)/.test(candidate) ? candidate : undefined;
   const target = (id: string) => targetSelectors(maps, id);
   for (const rule of rules(mark)) {

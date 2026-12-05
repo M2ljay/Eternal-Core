@@ -119,8 +119,8 @@ from the shipped code: `docs/eternal/brand/mockups/3.4.3/`.
   screen (the Dashboard's Updates page, `CoreUpdatesPanel.tsx`) uses it while Core installs: the download's progress
   fills the orbit, and while the download is checked and the setup starts the arc travels.
 - Where they are: the Quick Access tab icon is the plain reactor in one colour with a crimson heart
-  (`src/PlayhubIcon.tsx`); the Steam menu's logo is Core's emblem (`CORE_RING_MARK_SVG` in `coreUiStyles.ts`, also the
-  Downloads empty state); the Core lockup heads the Control Center (`ControlCenter.tsx`, Quick Access only); About is
+  (`src/PlayhubIcon.tsx`); the Steam menu's logo is the CORE by Eternal lockup (3.4.8: `CORE_MENU_LOCKUP` in `coreUiStyles.ts`, Core's family
+  lock with CORE and by Eternal); Core's emblem (`CORE_RING_MARK_SVG`) marks the Downloads empty state; the Core lockup heads the Control Center (`ControlCenter.tsx`, Quick Access only); About is
   Quick Access > Core > Look > **About Core** (a modal: the hero mark, CORE by Eternal, the Mark in crimson with its
   Update number from the agent's version, the Playhub and Andrea Sgarro credit, the six family marks with Core
   highlighted).
@@ -869,7 +869,11 @@ scrolling behave in a long Quick Access tab.
 
 ### The Steam menu's logo (TV items 1 and 8)
 
-Only Core's ring mark (no wordmark), 44px, top left, inside an 80px band of its own: an in-flow `::before` block with
+3.4.8 (queue 18, design spec 1; Vonn changed the rule on Dec 5): the CORE by Eternal lockup, top left, in the same band:
+Core's family lock 56 x 40 px at 20 px, CORE in the display font (22 px, tracked 0.2em) and "by Eternal" (11 px, hint
+grey) under it, both starting at 88 px; the rail has a faint right-edge hairline (white at 6%). "by Eternal" is the
+menu's `::after` (one pseudo-element cannot hold two type sizes). Before 3.4.8: only Core's ring mark (no wordmark),
+44px, top left, inside an 80px band of its own: an in-flow `::before` block with
 `order: -1` ahead of every row, so no row and no focus fill can overlap it. If Steam's row list ignores the band (an
 absolutely placed list), the runtime pushes it down by what is missing (`keepBelowLogo`). Quick Access has no logo: Core's
 tab title is the plain name "Core" (the wordmark comes back with Core UI off).
