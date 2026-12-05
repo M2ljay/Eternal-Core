@@ -47,5 +47,5 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
 18. Steam menu rail: a faint right-edge hairline (rgba(255,255,255,0.06)) and a small tracked CORE wordmark beside the
     emblem (Vonn changed the rule, Dec 5: the Steam menu shows the emblem plus CORE; update the brand README and the
     coreUiPhase2 test that pinned "no wordmark").
-19. Quick Access > Core: remove the logo at the top left of the panel (the CORE by Eternal lockup under the title);
-    this also gives back height for item 11.
+19. Quick Access > Core: remove the small emblem next to the word "Core" in the panel's title row (it duplicates the
+    mark in the CORE by Eternal lockup just below, which stays). Vonn, Dec 5.
