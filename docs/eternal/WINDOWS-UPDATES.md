@@ -1,0 +1,219 @@
+# Windows updates and drivers from the TV (3.4.5)
+
+The headline of 3.4.5: Windows updates and driver updates are checked, chosen and installed from the Core Dashboard
+with the controller. Vonn's decisions:
+
+- Windows updates (security, quality, Defender, optional, feature) are listed with friendly names and sizes, with
+  **Install** per update and **Install all**, progress, and a restart that never happens during a game (**Restart now**
+  waits for the game to end; **Restart tonight at 5:00** is update night).
+- Graphics driver updates: the user chooses each time, never automatic. Core makes a system restore point first and
+  offers **Go back to the previous graphics driver** afterwards.
+- Other driver updates: offered and approved one at a time.
+- Never during a game; nothing visible on the desktop; every failure is one plain sentence with **Try again**.
+
+## What the user sees
+
+Core Dashboard > **Updates**, under Core's own card: **Windows and drivers**.
+
+1. The card's head says when Windows Update was last checked (*Checked 2 hours ago*, or *Checking for updates…*), then
+   *3 waiting* or *Windows and drivers are up to date*, and **Install all · 872 MB**, **Check again**.
+2. Three groups:
+   - **Windows updates**: *Windows security update · November 2026* over *Cumulative Update for Windows 11 Version 24H2
+     · 812 MB · needs a restart*; *Microsoft Defender protection update*; *Optional Windows update*; *Windows feature
+     update*. Each has **Install**. **Install all** takes security, quality and Defender updates only, never an
+     optional or feature update and never a driver.
+   - **Graphics driver**: *Graphics driver · NVIDIA 32.0.15.6614* over the card's name. A hint says it installs only
+     when chosen, after a restore point, and that the previous driver is one press away. After Core installed one,
+     **Go back to the previous graphics driver** (two presses: the second says *Press again to go back from NVIDIA
+     32.0.15.6614.*), offered for 30 days.
+   - **Other drivers**: each with its own **Install**.
+3. While a job runs, Core's orbit fills (`OrbitProgress`) and the line follows it: *Making a restore point first…*,
+   *Installing Windows security update · November 2026… 42%*, *Windows is installing its updates…*. A game that starts
+   pauses the next step (*Waiting for your game to end.*); the step already running finishes in the background.
+4. *A restart finishes the updates.* with **Restart now** and **Restart tonight at 5:00**. Now: Core backs up the saves
+   (Ludusavi, as on update night), suspends BitLocker for a staged firmware update when its guard is installed, and
+   restarts into Gaming Mode, or *Core restarts as soon as your game ends.* Tonight: update night's 5:00 restart
+   (UpdateNight.cs; retries until 7:00, never during a game). Health's *Update night* row shows it as usual.
+5. During a game the buttons are greyed and say *Updates never install during a game.*; during a stream to another
+   device, *Updates wait while you stream to another device.*
+
+Failure sentences (12 languages, `src/windowsUpdates.ts`): offline, disk full, Windows refused, no restore point (the
+driver was not installed), no previous driver, took too long, Windows busy, the list changed, the installer did not
+start, did not install, Windows Update unavailable. Never raw text: an unknown code shows *That didn't install. Try
+again.*
+
+## Permission: the one thing Windows requires
+
+Windows lets any user **search** Windows Update, but only an administrator (an elevated process) may **download or
+install** an update, make a restore point or roll a driver back (Microsoft: "Secured methods and properties in the WUA
+API"; the installer interfaces are for the Administrators group). Core runs without elevation on purpose: its agent,
+its setup and its own unattended updates (UPDATES.md) never ask for permission. There is no existing elevated context
+to reuse, and Core does not use UAC bypasses. So Core has three ways, chosen at run time (`WuAccess`):
+
+| Access | When | What it can do |
+| --- | --- | --- |
+| `helper` | Core's task `\Core\Windows updates` is registered | Everything: each update on its own, drivers, the restore point, the rollback |
+| `agent` | the agent itself runs elevated (UAC off on that PC) | The same, running the same script directly as a hidden child process |
+| `windows` | neither | Lists everything. **Install all** asks Windows' own update service (`UsoClient StartScan/StartDownload/StartInstall`, hidden, no rights needed: what Settings > Windows Update does) to install the updates Windows would install anyway, and follows it by searching again every minute (3 h at most). Single updates and drivers show *Core installs Windows' usual updates here. Drivers and single updates aren't available yet.* and no Install button |
+
+The task (`Shared/WindowsUpdateHelper.cs`) follows the BitLocker guard's model (`Shared/BitLockerGuard.cs`):
+
+- SYSTEM runs one fixed PowerShell script embedded in the task (`-EncodedCommand`, `-WindowStyle Hidden`, session 0:
+  nothing appears on any desktop). No script file exists that a user could change. The task's security descriptor
+  gives SYSTEM and Administrators full access and the user read and run only (`schtasks /Run` works without a prompt).
+- Its only input is `%LOCALAPPDATA%\Playhub\WindowsUpdates\request.json`: an operation (`install`, `restore-point`,
+  `rollback-graphics`), at most 50 update IDs (GUIDs), a nonce, the restore-point flag and, for a rollback, a vendor
+  name (letters, digits and `.,()&-` only). Anything else is refused (`bad-request`). It installs only what Windows
+  Update itself returns for `UpdateID='<id>'`; it never runs anything a request names.
+- It writes progress to `%ProgramData%\Core\WindowsUpdates\status.json`, in a folder it owns (owner Administrators;
+  SYSTEM and Administrators write, Users read; a pre-existing folder that is a link or owned by anyone else is moved
+  aside first). The agent reads only a status with its own nonce, written after the request.
+- Restore point: `Checkpoint-Computer -RestorePointType DEVICE_DRIVER_INSTALL`, with Windows' once-a-day limit
+  (`SystemRestorePointCreationFrequency`) lifted for that call and put back after, and System Restore turned on for the
+  system drive if it was off. It checks that a new restore point exists; otherwise the driver is not installed.
+- Rollback: `DiRollbackDriver` (newdev.dll, Device Manager's *Roll Back Driver*, no UI) on each present Display device
+  whose driver comes from the vendor Core installed (`Win32_PnPSignedDriver`). Windows keeps the previous driver for
+  that; when it has none, *There's no previous graphics driver to go back to.*
+
+**Registering the task needs administrator rights once** (Vonn: "one last desktop step", accepted). It rides on the
+elevation Core already asks for: Quiet Windows' machine half in the desktop app (`App.xaml.cs`, `couch-harden apply`;
+its undo removes the task). No new prompt exists anywhere. Core says so once, only where it matters:
+
+- On the Windows and drivers card, only in `windows` mode and only while something waits that needs it, one line: *To
+  install drivers and single updates from here, Core needs a one-time permission: on the PC, open Core > Gaming Mode >
+  Quiet Windows and press Apply.* (12 languages). This is the one sanctioned desktop reference in Core.
+- Health's *Windows updates* row: *One-time permission needed* (amber, information only, no notice; the same sentence
+  in its details), then green *Ready for drivers and single updates* once the task exists (or the agent runs elevated).
+- A Core update never removes the task: the setup has no Task Scheduler code, the task does not point at Core's files
+  (its script is in the task itself; its request folder is the user's own `%LOCALAPPDATA%\Playhub\WindowsUpdates`),
+  and only Quiet Windows' Undo deletes it (`WindowsUpdates.Tests` checks both).
+
+## Drivers: Core only
+
+Vonn: Windows must never install drivers by itself, but Core must see and offer them. Quiet Windows keeps
+`HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\ExcludeWUDriversInQualityUpdate = 1` and, on Windows Home,
+`HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching\SearchOrderConfig = 0` (`CouchHardening.cs`). With
+those, Windows Update offers no drivers, to Windows or to Core. So the SYSTEM helper lifts them around exactly two
+things, and nothing else:
+
+- **a driver search Core asks for** (op `search-drivers`, after every check when the task exists: the agent's own
+  search lists Windows updates, the helper's lists drivers);
+- **a driver install the user approved** (op `install` with `drivers: true`: the graphics driver or one other driver).
+
+The lift (`LiftDrivers` in the script; modelled and tested as `DriverPolicyLift` in `WindowsUpdates.cs`):
+
+1. Every run first restores a lift a previous run left behind (`driver-policy-lift.json` in the protected status folder).
+2. Before lifting it writes that marker with the values from before (absent values as absent), unless one is already
+   there (then the true values are kept). Only values that exist are changed: exclusion 0, search order 1.
+3. After the search or install it restores exactly the values from before (an absent value is deleted again) and
+   removes the marker, on success, on failure (`Fail` restores first) and in `finally`.
+4. A run that is killed mid-way is undone by the next run, and the task also runs **at every boot**, where it only
+   restores and stops (a handled request is remembered by its nonce, and a request older than 10 minutes is never run).
+5. An unreadable marker closes every existing value (drivers out) rather than leaving them open.
+
+Windows' own runs never lift anything: **Install all** without the task (UsoClient), Install all with the task (a
+Windows-updates-only request), and update night's restart keep drivers excluded. While a lift is open (the length of
+one search or one driver install) Windows' own scheduled scan could in principle see drivers; Quiet Windows'
+automatic-update settings (download and notify, no restarts while signed in) leave that window minimal.
+
+## AMD Software: Adrenalin Edition
+
+Windows Update carries only AMD's base WHQL driver for Radeon cards, often older, and without AMD Software. On a PC with
+an AMD card (a display adapter whose `MatchingDeviceId` is vendor 1002, read from the display class's registry key with
+its `DriverVersion`), Core also reads AMD's newest Adrenalin release and offers the newer of the two in the Graphics
+driver group, **never both**:
+
+- **Source.** AMD publishes no version API. Core reads AMD's own release notes pages,
+  `https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-<yy>-<m>-<n>.html`, newest first (this month
+  and four before, releases .3 to .1), at most once a day, with a generic browser client name and an amd.com Referer.
+  Each page names the version ("Adrenalin Edition 26.11.1"), the Windows Driver Store version of each driver it packs
+  and the installer (`https://drivers.amd.com/drivers/...exe`, which AMD serves only with an amd.com Referer). If no
+  page can be read, the group quietly shows Windows Update's entry (one line in `agent.log` a day, nothing on screen).
+- **Newer for this card.** AMD packs one driver per GPU generation (`32.0.3xxxx`, `32.0.2xxxx`): only a newer build of the
+  installed driver's own line counts (`AmdAdrenalin.NewerFor`). Adrenalin replaces Windows Update's AMD entry when it is
+  at least as new; a newer Windows Update driver wins (`AmdAdrenalin.Choose`).
+- **The entry.** *AMD Software: Adrenalin Edition 26.11.1* · *From AMD · needs a restart*; **Install** only when chosen,
+  only with the task (it is a graphics driver), never during a game.
+- **Install** (helper op `install-amd`): the restore point first (as for every graphics driver); then the helper, as
+  SYSTEM, downloads the installer itself (the URL must be AMD's: checked by the agent and again by the script) into its
+  protected `%ProgramData%\Core\WindowsUpdates\amd` folder, with the Referer; checks the file's Authenticode signature is
+  valid and signed by Advanced Micro Devices (otherwise it deletes it: *That didn't install*); and runs it silently with
+  `-INSTALL -OUTPUT detail` (AMD's documented silent switches; no `-boot`, Core restarts as for other drivers; no factory
+  reset), no window (session 0, `CreateNoWindow`). Exit 0 or 3010 is success; a restart is always asked for.
+- **Going back.** The installer that was current is kept as `adrenalin-previous.exe` in the same protected folder.
+  **Go back to the previous graphics driver** first uses Windows' own driver rollback (`DiRollbackDriver`); when Windows
+  has no previous driver for the card, it runs the kept previous AMD installer (signature checked again).
+
+Usage's `gpuTemperatureC` reads AMD cards too: ADL (`atiadlxx.dll`, installed with the driver, no administrator rights),
+the PM log's edge temperature (`ADL2_New_QueryPMLogData_Get`, sensor 8), else Overdrive N's edge temperature. NVIDIA
+through NVML. Left out when unknown (`GpuTemperature.cs`).
+
+## How it works
+
+| Step | Where | What |
+| --- | --- | --- |
+| Check | agent `WuaReader.Search` (in-process WUA COM, STA thread, 4 min box) | `IsInstalled=0 and IsHidden=0 and Type='Software' and BrowseOnly=0`, the same with `BrowseOnly=1`, and `Type='Driver'`, online. Every six hours in Big Picture with no game, after every job, and on *Check again* (at most once a minute). |
+| Sort | `WindowsUpdateClassifier` (pure) | Graphics driver = WUA `DriverClass` "Display" (or, without a class, a Display title from NVIDIA, AMD, Intel, Qualcomm); other drivers; Windows updates by category (Upgrades = feature, Definition Updates = Defender, browse-only or Preview = optional, Security Updates or Cumulative Update = security, else quality). Plain title without the month, KB and architecture; month and KB kept for the headline. |
+| Plan | `WindowsUpdateRules.Plan` | Install all: one step of the security, quality and Defender updates. One row: one step; a graphics driver's step carries the restore point. Without the task, a `windows` step (Windows' own service). |
+| Gate | `WindowsUpdateRules.Blocked` | Busy, a game (`GameRunning`: Steam's running app or an anti-cheat game), a stream to another device: refused. |
+| Job | `WindowsUpdateMachine` | idle, working, paused (between steps while a game runs; resumes by itself), done, restart, failed. Progress across steps. |
+| Install | `WuHelperRunner` | Writes the request, starts the task (or the script directly when elevated), polls `status.json` every 2 s (gives up if nothing starts within 2 minutes, nothing moves for an hour, or after 4.5 h; the task's own limit is 4 h). |
+| Outcome | `WindowsUpdateMachine.Outcome` | WUA result codes per update (2/3 in, 4/5 failed) and HRESULTs mapped to one code each (`ErrorCode`). |
+| Restart | `WindowsRestartPolicy` + `CheckWindowsUpdatesAsync` (every minute) | `now`: when no game runs, save backup, BitLocker for firmware, `RestartInMode(Gaming)`. `tonight`: update night's schedule. |
+| Memory | `%APPDATA%\GamingMode\windows-updates.json` | Last check, the graphics driver Core installed (title, vendor, version, when), a pending *restart now* (cleared when the agent starts). |
+
+Endpoints (`MarkIIIHost.WindowsUpdates.cs`, local only): `GET /windows/updates/state`, `POST /windows/updates/check`,
+`POST /windows/updates/install` (`{"all": true}` or `{"id": "<GUID>"}`), `POST /windows/updates/restart?when=now|tonight|cancel`,
+`POST /windows/updates/rollback?confirm=0|1`. Relays in main.py: `core_windows_updates`, `core_windows_updates_check`,
+`core_windows_updates_install`, `core_windows_updates_restart`, `core_windows_updates_rollback`. Page:
+`src/WindowsUpdatesSection.tsx`, words and view model `src/windowsUpdates.ts`.
+
+**Check on Windows:** that the Windows Update service honours the lifted policy at once for the helper's search (it reads
+policies at scan time); if the driver groups stay empty with the task present, the service needs a policy refresh
+before the search.
+
+## Tests
+
+`Source/WindowsUpdates.Tests` (Linux): classification, titles, Install all's set, access rules, the plan (restore point
+only for the graphics driver, one driver at a time), the game and stream gate, the job (pause, resume, restart, failure),
+error codes, the helper protocol (nonce, GUIDs only, PowerShell's one-element arrays), restart policy, rollback memory,
+the task XML (SYSTEM, user read and run, encoded command under Task Scheduler's limit, links refused, no
+`Invoke-Expression`), plus the UI Tour compact zip and the per-app mixer rules. `tests/core345.test.mjs`: headlines,
+progress and failure lines, 12 languages with no desktop or PC words, the page wiring, the relays and routes.
+
+## TV checks (Windows only)
+
+1. **Without the task** (Quiet Windows not re-applied): Updates shows *Windows and drivers* with the list, sizes and
+   groups within a minute of opening (or after **Check again**). No window, prompt or console appears. Drivers show no
+   Install button and the *aren't available yet* hint. **Install all** runs (*Windows is installing its updates…*) and
+   ends with *Updates installed.* or the restart line. Confirm in `agent.log`: "access WindowsOnly".
+2. Health shows *Windows updates: One-time permission needed* and the card shows the one permission line. Desktop
+   once: Core > Gaming Mode > Quiet Windows > Apply (one prompt, as before). Back at the TV the Health row is green and
+   the line is gone; `agent.log` says "access Helper" on the next install; `schtasks /Query /TN "\Core\Windows updates"` (from any console, for the check
+   only) shows the task.
+3. **With the task**: **Install** on one Windows update; the orbit and percentage move; *needs a restart* rows lead to
+   *A restart finishes the updates.*
+4. Graphics driver: **Install**; *Making a restore point first…*; afterwards System Properties > System Protection lists
+   *Core: before a graphics driver update*; the new driver is in Device Manager. **Go back to the previous graphics
+   driver** (two presses) restores the previous version.
+5. Another driver: **Install** installs only that one.
+6. Start a game during a multi-step job: the next step waits (*Waiting for your game to end.*) and resumes after the
+   game. **Restart now** during a game: *Core restarts as soon as your game ends.*; it restarts when the game ends.
+7. **Restart tonight at 5:00**: Health's Update night row shows 5:00; the PC restarts at 5:00 into Gaming Mode.
+8. Pull the network, **Install all**: one sentence (*Core couldn't reach Windows Update. Try again.*) and Try again works.
+9. Nothing in any of the above shows a desktop window, a permission prompt, a console or a browser.
+10. Drivers, Core only: with the task, a check lists driver updates; afterwards (and after a driver install, a failed
+    one, and a restart) `reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate /v ExcludeWUDriversInQualityUpdate`
+    reads 1 again and `%ProgramData%\Core\WindowsUpdates\driver-policy-lift.json` does not exist. Kill the helper's
+    PowerShell during a driver search: after a reboot the value is 1 again.
+11. Install a Core update: the task is still there (Health stays green).
+12. AMD card (Vonn's Radeon): after a check the Graphics driver group shows *AMD Software: Adrenalin Edition <newest>*
+    (and no separate Windows Update AMD driver) when AMD's release is newer than the installed driver. `agent.log`
+    names AMD's newest release once a day. Install it: restore point, then no window at any moment; after the restart
+    AMD Software is installed and Device Manager shows the new driver version. **Go back to the previous graphics
+    driver** brings back the previous version. Unplug the network before a check: the group shows Windows Update's
+    entry (or nothing) with no error line.
+13. Check that AMD's installer accepted `-INSTALL -OUTPUT detail` when run directly (the documented switches are for its
+    extracted `Setup.exe`); if it shows any window or does nothing, the helper must extract the package first.
+14. Dashboard > Usage shows the GPU temperature on the AMD card (and on an NVIDIA card); it disappears rather than
+    showing a wrong value when unreadable.

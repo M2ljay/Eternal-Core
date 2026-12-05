@@ -36,6 +36,8 @@ internal sealed partial class MarkIIIHost
 			moves = status.Moves,
 			latestVersion = status.Release?.Version,
 			releaseUrl = status.Release?.PageUrl,
+			// 3.4.5: the release's notes as plain text, for "What's new" (PluginForkUpdates.ReleaseNotes).
+			notes = status.State == "update" ? status.Release?.Notes : null,
 			checkedAt = status.CheckedAt,
 		}).ToList(),
 		rateLimitedUntil = cache?.RateLimitedUntil,

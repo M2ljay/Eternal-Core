@@ -1,0 +1,485 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace GamingMode.Services;
+
+// Eternal Core 3.4.5 (docs/eternal/WINDOWS-UPDATES.md): Windows updates and driver updates from the TV. Everything here is
+// pure (Source/WindowsUpdates.Tests runs it on Linux): what Windows Update offers, sorted into Windows updates, the
+// graphics driver and other drivers; which may be installed how; the job's steps and states; never during a game; when
+// to restart. The Windows Update Agent calls and the SYSTEM task are in WindowsUpdates.Windows.cs and
+// Shared/WindowsUpdateHelper*.cs; the endpoints in MarkIIIHost.WindowsUpdates.cs.
+
+internal enum WuKind { Windows, GraphicsDriver, Driver }
+
+// How Core may install on this PC:
+// - Agent: the agent itself runs elevated (UAC off): it runs the helper script directly.
+// - Helper: Core's SYSTEM task is registered (WindowsUpdateHelper): every update, one by one, drivers, restore points.
+// - WindowsOnly: neither. Core can still list everything, and asks Windows' own update service to download and install
+//   the Windows updates it would install anyway; drivers and single updates wait for the task.
+internal enum WuAccess { WindowsOnly, Helper, Agent }
+
+// What Windows Update says about one update (IUpdate / IWindowsDriverUpdate), read in WindowsUpdates.Windows.cs.
+internal sealed record WuRaw
+{
+	public string Id { get; init; } = "";
+	public string Title { get; init; } = "";
+	public int Type { get; init; } = 1; // UpdateType: 1 software, 2 driver
+	public IReadOnlyList<string> Categories { get; init; } = Array.Empty<string>();
+	public long MaxBytes { get; init; }
+	public bool Downloaded { get; init; }
+	public bool Installed { get; init; }
+	public bool RebootRequired { get; init; }
+	public bool BrowseOnly { get; init; }
+	public int RebootBehavior { get; init; } // InstallationBehavior.RebootBehavior: 0 never, 1 always, 2 can request
+	public string? DriverClass { get; init; }
+	public string? DriverProvider { get; init; }
+	public string? DriverManufacturer { get; init; }
+	public string? DriverModel { get; init; }
+	public string? DriverHardwareId { get; init; }
+	public IReadOnlyList<string> Kbs { get; init; } = Array.Empty<string>();
+}
+
+// One row the TV shows. Category: security, quality, feature, definitions, optional, graphics, driver.
+internal sealed record WuItem(string Id, WuKind Kind, string Category, string Title, string? Month, string? Kb, long Bytes,
+	bool Downloaded, bool Optional, bool Restart, string? Provider, string? Version, string? Device);
+
+internal static class WindowsUpdateClassifier
+{
+	private static readonly Regex Guid = new(@"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", RegexOptions.CultureInvariant);
+	private static readonly Regex MonthAtStart = new(@"^(\d{4})-(\d{2})\b", RegexOptions.CultureInvariant);
+	private static readonly Regex KbInTitle = new(@"\(?\bKB(\d{6,8})\)?", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+	private static readonly Regex VersionAtEnd = new(@"(\d+(?:\.\d+){1,4})\s*$", RegexOptions.CultureInvariant);
+	private static readonly string[] GraphicsVendors = { "NVIDIA", "Advanced Micro Devices", "AMD", "Intel", "ATI Technologies", "Qualcomm" };
+
+	internal static bool ValidId(string? id) => id is not null && Guid.IsMatch(id);
+
+	internal static string Clean(string? text, int max = 120)
+	{
+		string value = Regex.Replace(text ?? "", @"[\u0000-\u001f\u007f]", " ");
+		value = Regex.Replace(value, @"\s+", " ").Trim();
+		return value.Length > max ? value[..(max - 1)].TrimEnd() + "…" : value;
+	}
+
+	// A driver is the graphics driver when Windows files it under the Display class (WUA DriverClass "Display"), or, when
+	// the class is missing, its title says Display and it comes from a graphics vendor. NVIDIA's HD Audio or USB-C
+	// drivers (class MEDIA, USB...) are other drivers.
+	internal static bool IsGraphics(WuRaw raw)
+	{
+		if (raw.Type != 2) return false;
+		if (!string.IsNullOrWhiteSpace(raw.DriverClass)) return raw.DriverClass.Trim().Equals("Display", StringComparison.OrdinalIgnoreCase);
+		string vendor = (raw.DriverProvider ?? raw.DriverManufacturer ?? raw.Title).Trim();
+		return Regex.IsMatch(raw.Title, @"\bDisplay\b", RegexOptions.IgnoreCase) && GraphicsVendors.Any(name => vendor.Contains(name, StringComparison.OrdinalIgnoreCase));
+	}
+
+	internal static WuKind Kind(WuRaw raw) => raw.Type == 2 ? (IsGraphics(raw) ? WuKind.GraphicsDriver : WuKind.Driver) : WuKind.Windows;
+
+	internal static string Category(WuRaw raw)
+	{
+		WuKind kind = Kind(raw);
+		if (kind == WuKind.GraphicsDriver) return "graphics";
+		if (kind == WuKind.Driver) return "driver";
+		bool has(string name) => raw.Categories.Any(category => category.Equals(name, StringComparison.OrdinalIgnoreCase));
+		if (has("Upgrades")) return "feature";
+		if (has("Definition Updates")) return "definitions";
+		if (raw.BrowseOnly || raw.Title.Contains("Preview", StringComparison.OrdinalIgnoreCase)) return "optional";
+		if (has("Security Updates") || raw.Title.Contains("Cumulative Update", StringComparison.OrdinalIgnoreCase)) return "security";
+		return "quality";
+	}
+
+	internal static string? Month(string title)
+	{
+		Match match = MonthAtStart.Match(title.Trim());
+		return match.Success && int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture) is >= 1 and <= 12 ? match.Groups[1].Value + "-" + match.Groups[2].Value : null;
+	}
+
+	internal static string? Kb(WuRaw raw)
+	{
+		string? listed = raw.Kbs.FirstOrDefault(kb => Regex.IsMatch(kb ?? "", @"^\d{6,8}$"));
+		if (listed is not null) return "KB" + listed;
+		Match match = KbInTitle.Match(raw.Title);
+		return match.Success ? "KB" + match.Groups[1].Value : null;
+	}
+
+	// "2026-11 Cumulative Update for Windows 11 Version 24H2 for x64-based Systems (KB5046617)" ->
+	// "Cumulative Update for Windows 11 Version 24H2". The TV's headline is built from the category (healthy wording in
+	// 12 languages); this plain title is the line under it.
+	internal static string PlainTitle(string title)
+	{
+		string value = KbInTitle.Replace(title ?? "", "");
+		value = MonthAtStart.Replace(value.Trim(), "");
+		value = Regex.Replace(value, @"\s+for\s+(?:x64|x86|ARM64|AMD64)-based\s+Systems", "", RegexOptions.IgnoreCase);
+		value = Regex.Replace(value, @"\(\s*\)", "");
+		value = value.Trim(' ', '-', '–', ',');
+		return Clean(value);
+	}
+
+	// Driver titles read "NVIDIA - Display - 32.0.15.6614": the provider and the version.
+	internal static (string? Provider, string? Version) DriverParts(WuRaw raw)
+	{
+		string? provider = string.IsNullOrWhiteSpace(raw.DriverProvider) ? null : Clean(raw.DriverProvider, 60);
+		string[] parts = raw.Title.Split(" - ", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+		if (provider is null && parts.Length >= 2) provider = Clean(parts[0], 60);
+		Match version = VersionAtEnd.Match(raw.Title);
+		return (provider, version.Success ? version.Groups[1].Value : null);
+	}
+
+	// Only updates still to install, with a valid ID; at most 100, Windows updates first, then drivers.
+	internal static IReadOnlyList<WuItem> Items(IEnumerable<WuRaw> raws)
+	{
+		var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		var items = new List<WuItem>();
+		foreach (WuRaw raw in raws)
+		{
+			if (!ValidId(raw.Id) || raw.Installed || !seen.Add(raw.Id)) continue;
+			WuKind kind = Kind(raw);
+			(string? provider, string? version) = kind == WuKind.Windows ? (null, null) : DriverParts(raw);
+			items.Add(new WuItem(raw.Id.ToLowerInvariant(), kind, Category(raw), PlainTitle(raw.Title), Month(raw.Title), Kb(raw), Math.Max(0, raw.MaxBytes),
+				raw.Downloaded, raw.BrowseOnly, raw.RebootRequired || raw.RebootBehavior != 0, provider, version,
+				string.IsNullOrWhiteSpace(raw.DriverModel) ? null : Clean(raw.DriverModel, 80)));
+		}
+		return items.OrderBy(item => item.Kind == WuKind.Windows ? 0 : item.Kind == WuKind.Driver ? 1 : 2)
+			.ThenBy(item => CategoryOrder(item.Category)).ThenBy(item => item.Title, StringComparer.OrdinalIgnoreCase).Take(100).ToList();
+	}
+
+	private static int CategoryOrder(string category) => category switch
+	{
+		"security" => 0, "quality" => 1, "definitions" => 2, "optional" => 3, "feature" => 4, _ => 5,
+	};
+
+	// Install all: the Windows updates a console should just have (security, quality, Defender), never a feature update,
+	// an optional one or any driver: those are chosen one at a time.
+	internal static bool InAll(WuItem item) => item.Kind == WuKind.Windows && item.Category is "security" or "quality" or "definitions";
+}
+
+internal sealed record WuStep(string Op, IReadOnlyList<string> Ids, bool RestorePoint, WuKind Kind);
+
+internal static class WindowsUpdateRules
+{
+	// What the user may press on this PC for this row.
+	internal static bool CanInstall(WuItem item, WuAccess access) =>
+		access != WuAccess.WindowsOnly || WindowsUpdateClassifier.InAll(item);
+
+	// Health's permission row: "ready" once Core may install everything, "needed" while only Windows' usual set can go.
+	internal static string PermissionState(WuAccess access) => access == WuAccess.WindowsOnly ? "needed" : "ready";
+
+	// Never during a game (the gate every start goes through), nor while Core streams to another device.
+	internal static string? Blocked(bool gameRunning, bool streaming, bool busy) =>
+		busy ? "busy" : gameRunning ? "game-running" : streaming ? "streaming" : null;
+
+	// The steps for what was pressed. `all`: Install all; otherwise exactly one row (drivers are approved one at a time,
+	// and a graphics driver gets a restore point first). Answers an error code instead when it cannot be done.
+	internal static (IReadOnlyList<WuStep> Steps, string? Error) Plan(IReadOnlyList<WuItem> items, bool all, string? id, WuAccess access)
+	{
+		var none = Array.Empty<WuStep>();
+		if (all)
+		{
+			List<WuItem> chosen = items.Where(WindowsUpdateClassifier.InAll).ToList();
+			if (chosen.Count == 0) return (none, "nothing");
+			if (access == WuAccess.WindowsOnly) return (new[] { new WuStep("windows", chosen.Select(item => item.Id).ToList(), false, WuKind.Windows) }, null);
+			return (new[] { new WuStep("install", chosen.Select(item => item.Id).ToList(), false, WuKind.Windows) }, null);
+		}
+		WuItem? item = items.FirstOrDefault(candidate => string.Equals(candidate.Id, id, StringComparison.OrdinalIgnoreCase));
+		if (item is null) return (none, "changed");
+		if (!CanInstall(item, access)) return (none, "needs-permission");
+		if (access == WuAccess.WindowsOnly) return (new[] { new WuStep("windows", new[] { item.Id }, false, WuKind.Windows) }, null);
+		return (new[] { new WuStep("install", new[] { item.Id }, item.Kind == WuKind.GraphicsDriver, item.Kind) }, null);
+	}
+
+	// HRESULTs Windows Update answers, as the TV's one-sentence codes. Anything else: "failed".
+	internal static string ErrorCode(int hresult) => unchecked((uint)hresult) switch
+	{
+		0x80240044 or 0x80070005 => "needs-permission",
+		0x8024402C or 0x80072EE7 or 0x80072EFD or 0x80072EFE or 0x8024401C or 0x80244022 or 0x8024A10A or 0x80240438 => "offline",
+		0x80070070 or 0x8007000E => "disk-full",
+		0x80240016 or 0x8024A000 => "busy",
+		0x8024001E or 0x80240017 => "changed",
+		_ => "failed",
+	};
+}
+
+// The job, step by step. Stages: idle, working, paused (a game started: the next step waits for it to end),
+// done, restart (done, Windows wants a restart), failed.
+internal sealed record WuJob
+{
+	public string Stage { get; init; } = "idle";
+	public IReadOnlyList<WuStep> Steps { get; init; } = Array.Empty<WuStep>();
+	public int Index { get; init; }
+	public double Progress { get; init; }
+	public string? Current { get; init; }
+	public string? Error { get; init; }
+	public bool Restart { get; init; }
+	public IReadOnlyList<string> Installed { get; init; } = Array.Empty<string>();
+	public IReadOnlyList<string> Failed { get; init; } = Array.Empty<string>();
+	public DateTimeOffset? At { get; init; }
+
+	public bool Active => Stage is "working" or "paused";
+	public WuStep? Step => Index >= 0 && Index < Steps.Count ? Steps[Index] : null;
+}
+
+internal sealed record WuStepOutcome(bool Ok, bool Restart, IReadOnlyList<string> Installed, IReadOnlyList<string> Failed, string? Error);
+
+internal static class WindowsUpdateMachine
+{
+	internal static WuJob Start(IReadOnlyList<WuStep> steps, DateTimeOffset now) =>
+		steps.Count == 0 ? new WuJob { Stage = "failed", Error = "nothing", At = now } : new WuJob { Stage = "working", Steps = steps, Index = 0, At = now };
+
+	// Between steps only: a game that starts pauses what has not started yet; the one running finishes in the background
+	// (Windows cannot stop an install halfway safely). It goes on by itself when the game ends.
+	internal static WuJob BetweenSteps(WuJob job, bool gameRunning) =>
+		job.Stage == "working" && gameRunning ? job with { Stage = "paused" } : job.Stage == "paused" && !gameRunning ? job with { Stage = "working" } : job;
+
+	internal static WuJob Progress(WuJob job, double progress, string? current) =>
+		job.Stage != "working" ? job : job with { Progress = Math.Clamp((job.Index + Math.Clamp(progress, 0, 1)) / Math.Max(1, job.Steps.Count), 0, 1), Current = current };
+
+	internal static WuJob StepDone(WuJob job, WuStepOutcome outcome, DateTimeOffset now)
+	{
+		if (!job.Active) return job;
+		var installed = job.Installed.Concat(outcome.Installed).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+		var failed = job.Failed.Concat(outcome.Failed).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+		bool restart = job.Restart || outcome.Restart;
+		if (!outcome.Ok)
+			return job with { Stage = "failed", Error = outcome.Error ?? "failed", Installed = installed, Failed = failed, Restart = restart, Current = null, At = now };
+		int next = job.Index + 1;
+		if (next < job.Steps.Count)
+			return job with { Index = next, Installed = installed, Failed = failed, Restart = restart, Progress = (double)next / job.Steps.Count, Current = null, At = now };
+		return job with { Stage = restart ? "restart" : "done", Index = next, Installed = installed, Failed = failed, Restart = restart, Progress = 1, Current = null, At = now };
+	}
+
+	// The helper's per-update results (ResultCode 2 succeeded, 3 succeeded with errors, 4 failed, 5 aborted): which
+	// went in and what to say if one did not.
+	internal static WuStepOutcome Outcome(WuHelperStatus status)
+	{
+		var installed = status.Results.Where(result => result.Code is 2 or 3 && WindowsUpdateClassifier.ValidId(result.Id)).Select(result => result.Id.ToLowerInvariant()).ToList();
+		var failedResults = status.Results.Where(result => result.Code is 4 or 5).ToList();
+		var failed = failedResults.Where(result => WindowsUpdateClassifier.ValidId(result.Id)).Select(result => result.Id.ToLowerInvariant()).ToList();
+		if (status.Stage == "failed")
+			return new(false, status.Restart, installed, failed, status.Error is "restore-point" or "no-previous" or "no-device" or "bad-request" or "signature" or "offline" ? status.Error
+				: failedResults.Count > 0 ? WindowsUpdateRules.ErrorCode(failedResults[0].HResult) : "failed");
+		if (failedResults.Count > 0)
+			return new(false, status.Restart, installed, failed, WindowsUpdateRules.ErrorCode(failedResults[0].HResult));
+		return new(true, status.Restart, installed, failed, null);
+	}
+}
+
+// What the helper writes (status.json). Read only when its nonce is the one Core sent.
+internal sealed record WuHelperResult(string Id, int Code, int HResult);
+
+internal sealed record WuHelperStatus(string Nonce, string Op, string Stage, double Progress, string? Current, IReadOnlyList<WuHelperResult> Results, bool Restart, string? Error, int Helper)
+{
+	// search-drivers: the drivers Windows Update offers while the exclusion was lifted for that search.
+	public IReadOnlyList<WuRaw> Drivers { get; init; } = Array.Empty<WuRaw>();
+}
+
+internal static class WindowsUpdateHelperProtocol
+{
+	internal static readonly string[] Ops = { "install", "restore-point", "rollback-graphics", "search-drivers", "install-amd" };
+
+	internal static string NewNonce() => System.Guid.NewGuid().ToString("N");
+
+	// `drivers`: the ids are drivers the user approved; the helper lifts Quiet Windows' driver exclusion around them only.
+	// `url`: install-amd's installer (AmdAdrenalin.ValidDownloadUrl only; the helper checks it again and checks AMD's
+	// signature on the file before it runs it).
+	internal static string Request(string op, IReadOnlyList<string> ids, string nonce, bool restorePoint = false, string? provider = null, bool drivers = false, string? url = null)
+	{
+		if (!Ops.Contains(op)) throw new ArgumentException("Unknown operation.", nameof(op));
+		if (!Regex.IsMatch(nonce, "^[0-9a-f]{32}$")) throw new ArgumentException("Bad nonce.", nameof(nonce));
+		var body = new Dictionary<string, object?>
+		{
+			["op"] = op, ["nonce"] = nonce, ["ids"] = ids.Where(WindowsUpdateClassifier.ValidId).Take(50).ToArray(), ["restorePoint"] = restorePoint, ["drivers"] = drivers,
+		};
+		if (provider is not null) body["provider"] = provider;
+		if (url is not null)
+		{
+			if (!AmdAdrenalin.ValidDownloadUrl(url)) throw new ArgumentException("Not an AMD driver download.", nameof(url));
+			body["url"] = url;
+		}
+		return JsonSerializer.Serialize(body);
+	}
+
+	// A graphics vendor name the helper accepts for a rollback (it filters Display devices by it).
+	internal static string? Provider(string? provider)
+	{
+		string text = (provider ?? "").Trim();
+		return Regex.IsMatch(text, @"^[A-Za-z0-9 .,()&-]{2,60}$") ? text : null;
+	}
+
+	// Null when unreadable or not for this nonce. A failure the helper reports before it could read the nonce (an
+	// unreadable request) comes back with an empty nonce and counts for whichever request is waiting.
+	internal static WuHelperStatus? Parse(string? json, string nonce)
+	{
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(json ?? "");
+			JsonElement root = document.RootElement;
+			if (root.ValueKind != JsonValueKind.Object) return null;
+			string text(string name) => root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+			string got = text("nonce"), stage = text("stage");
+			if (stage is not ("running" or "done" or "failed")) return null;
+			if (got != nonce && !(got.Length == 0 && stage == "failed")) return null;
+			double progress = root.TryGetProperty("progress", out JsonElement p) && p.ValueKind == JsonValueKind.Number ? Math.Clamp(p.GetDouble(), 0, 1) : 0;
+			var results = new List<WuHelperResult>();
+			if (root.TryGetProperty("results", out JsonElement list))
+			{
+				IEnumerable<JsonElement> entries = list.ValueKind == JsonValueKind.Array ? list.EnumerateArray() : list.ValueKind == JsonValueKind.Object ? new[] { list } : Array.Empty<JsonElement>();
+				foreach (JsonElement entry in entries.Take(100))
+				{
+					if (entry.ValueKind != JsonValueKind.Object) continue;
+					string id = entry.TryGetProperty("id", out JsonElement i) && i.ValueKind == JsonValueKind.String ? i.GetString() ?? "" : "";
+					int code = entry.TryGetProperty("code", out JsonElement c) && c.ValueKind == JsonValueKind.Number && c.TryGetInt32(out int cv) ? cv : 4;
+					int hresult = entry.TryGetProperty("hresult", out JsonElement h) && h.ValueKind == JsonValueKind.Number && h.TryGetInt32(out int hv) ? hv : 0;
+					results.Add(new WuHelperResult(id, code, hresult));
+				}
+			}
+			bool restart = root.TryGetProperty("restart", out JsonElement r) && r.ValueKind == JsonValueKind.True;
+			int helper = root.TryGetProperty("helper", out JsonElement v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out int hv2) ? hv2 : 0;
+			string error = text("error"), current = text("current");
+			var drivers = new List<WuRaw>();
+			if (root.TryGetProperty("drivers", out JsonElement driverList))
+			{
+				IEnumerable<JsonElement> entries = driverList.ValueKind == JsonValueKind.Array ? driverList.EnumerateArray() : driverList.ValueKind == JsonValueKind.Object ? new[] { driverList } : Array.Empty<JsonElement>();
+				foreach (JsonElement entry in entries.Take(100))
+				{
+					if (entry.ValueKind != JsonValueKind.Object) continue;
+					string field(string name) => entry.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+					string id = field("id");
+					if (!WindowsUpdateClassifier.ValidId(id)) continue;
+					long bytes = entry.TryGetProperty("bytes", out JsonElement b) && b.ValueKind == JsonValueKind.Number && b.TryGetInt64(out long bv) ? bv : 0;
+					int reboot = entry.TryGetProperty("reboot", out JsonElement rb) && rb.ValueKind == JsonValueKind.Number && rb.TryGetInt32(out int rv) ? rv : 0;
+					string? opt(string name) => field(name) is { Length: > 0 } value ? value : null;
+					drivers.Add(new WuRaw { Id = id, Title = field("title"), Type = 2, MaxBytes = bytes, RebootBehavior = reboot, DriverClass = opt("driverClass"),
+						DriverProvider = opt("provider"), DriverManufacturer = opt("manufacturer"), DriverModel = opt("model"), Categories = new[] { "Drivers" } });
+				}
+			}
+			return new WuHelperStatus(got, text("op"), stage, progress, current.Length == 0 ? null : current, results, restart, error.Length == 0 ? null : error, helper) { Drivers = drivers };
+		}
+		catch (JsonException) { return null; }
+	}
+}
+
+// Drivers, Core only (Vonn, 3.4.5; docs/eternal/WINDOWS-UPDATES.md): Quiet Windows keeps Windows Update from offering or
+// installing drivers by itself. Core lifts that only around a driver search it asked for or a driver install the user
+// approved, inside the SYSTEM helper, and puts the values back right after, even when the step fails; a run that was
+// killed is undone by the next run or at the next boot. The helper's PowerShell does it (Shared/WindowsUpdateHelper.cs:
+// LiftDrivers / RestoreDrivers); this is the same state machine in C#, so its rules are tested (WindowsUpdates.Tests).
+// The marker holds the values from before the lift (absent values as null) and is written before anything changes.
+internal interface IDriverPolicyStore
+{
+	int? Read(string name);
+	void Write(string name, int value);
+	void Delete(string name);
+	string? Marker { get; set; }
+}
+
+internal static class DriverPolicyLift
+{
+	// The values Quiet Windows writes (CouchHardening.cs), what lets drivers through, and what keeps them out.
+	internal static readonly (string Name, int Open, int Closed)[] Policy =
+	{
+		("ExcludeWUDriversInQualityUpdate", 0, 1),
+		("SearchOrderConfig", 1, 0),
+	};
+
+	internal static bool Lifted(IDriverPolicyStore store) => store.Marker is not null;
+
+	// Before a driver search or an approved driver install. A marker already there (an earlier lift not undone yet) is
+	// kept: it holds the true values from before, never the lifted ones. Only values that exist are changed (no policy:
+	// drivers were never kept out, nothing to lift).
+	internal static void Lift(IDriverPolicyStore store)
+	{
+		if (store.Marker is null)
+			store.Marker = JsonSerializer.Serialize(new { values = Policy.Select(entry => new { name = entry.Name, value = store.Read(entry.Name) }).ToArray() });
+		foreach ((string name, int open, _) in Policy)
+			if (store.Read(name) is not null) store.Write(name, open);
+	}
+
+	// Right after the step (success or failure), at every helper start and at boot. Puts back exactly what was there (a
+	// value that did not exist is deleted again). An unreadable marker closes every value that exists (drivers out) rather
+	// than leaving them open. Then the marker goes.
+	internal static void Restore(IDriverPolicyStore store)
+	{
+		string? marker = store.Marker;
+		if (marker is null) return;
+		Dictionary<string, int?>? saved = null;
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(marker);
+			if (document.RootElement.TryGetProperty("values", out JsonElement values) && values.ValueKind == JsonValueKind.Array)
+			{
+				saved = new Dictionary<string, int?>(StringComparer.Ordinal);
+				foreach (JsonElement entry in values.EnumerateArray())
+					if (entry.TryGetProperty("name", out JsonElement name) && name.ValueKind == JsonValueKind.String)
+						saved[name.GetString()!] = entry.TryGetProperty("value", out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;
+			}
+		}
+		catch (JsonException) { saved = null; }
+		foreach ((string name, _, int closed) in Policy)
+		{
+			if (saved is null) { if (store.Read(name) is not null) store.Write(name, closed); continue; }
+			if (saved.TryGetValue(name, out int? before) && before is int value) store.Write(name, value);
+			else store.Delete(name);
+		}
+		store.Marker = null;
+	}
+
+	// One driver step: lift, run, restore, whatever the step does (it may throw).
+	internal static T Around<T>(IDriverPolicyStore store, Func<T> step)
+	{
+		Restore(store);
+		Lift(store);
+		try { return step(); }
+		finally { Restore(store); }
+	}
+}
+
+// When to restart after updates: never during a game; "now" waits for the game to end; "tonight" is update night's
+// 5:00 restart (UpdateNight.cs), which the agent already runs and which also retries until 7:00.
+internal enum WuRestartAction { None, Offer, RestartNow, Wait }
+
+internal static class WindowsRestartPolicy
+{
+	internal static WuRestartAction Decide(bool restartNeeded, string? choice, bool gameRunning, DateTimeOffset? tonight)
+	{
+		if (!restartNeeded) return WuRestartAction.None;
+		if (choice == "now") return gameRunning ? WuRestartAction.Wait : WuRestartAction.RestartNow;
+		if (tonight is not null) return WuRestartAction.None;
+		return WuRestartAction.Offer;
+	}
+}
+
+// What Core remembers between runs (%APPDATA%\GamingMode\windows-updates.json): the last check, and the graphics
+// driver Core installed (so it can offer to go back to the previous one).
+internal sealed record WuMemory
+{
+	public DateTimeOffset? LastCheck { get; init; }
+	public WuGraphicsInstall? Graphics { get; init; }
+	public string? RestartChoice { get; init; }
+}
+
+internal sealed record WuGraphicsInstall(string Title, string? Provider, string? Version, DateTimeOffset At);
+
+internal static class WuMemoryStore
+{
+	private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+	internal static WuMemory Load(string path)
+	{
+		try { return File.Exists(path) ? JsonSerializer.Deserialize<WuMemory>(File.ReadAllText(path), Json) ?? new() : new(); }
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException) { return new(); }
+	}
+
+	internal static void Save(string path, WuMemory memory)
+	{
+		string temporary = path + ".tmp";
+		File.WriteAllText(temporary, JsonSerializer.Serialize(memory, Json));
+		File.Move(temporary, path, true);
+	}
+
+	// Rollback is offered for a graphics driver Core installed in the last 30 days.
+	internal static bool OfferRollback(WuMemory memory, DateTimeOffset now) =>
+		memory.Graphics is { } graphics && WindowsUpdateHelperProtocol.Provider(graphics.Provider) is not null && now - graphics.At < TimeSpan.FromDays(30) && now >= graphics.At;
+}

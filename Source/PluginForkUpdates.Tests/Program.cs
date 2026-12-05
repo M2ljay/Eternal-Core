@@ -100,6 +100,11 @@ try
 	}
 	var parsed = PluginForkUpdates.ParseRelease(Release("v1.2.0"), mix, out _);
 	Check(parsed is { Version: "1.2.0", ZipName: "Eternal-Mix-1.2.0.zip" } && parsed.ShaUrl.EndsWith("Eternal-Mix-1.2.0.zip.sha256"), "release: the contract's release parses");
+	// 3.4.5: the release body as plain text for "What's new".
+	var withNotes = PluginForkUpdates.ParseRelease(Release("v1.2.0").Replace("\"assets\":", "\"body\":\"## What's new\\r\\n- **Podcasts** resume [where you left](https://x)\\n<!-- hidden -->\",\"assets\":"), mix, out _);
+	Check(withNotes?.Notes == "What's new\n- Podcasts resume where you left" && parsed!.Notes is null, "release: notes are the body as plain text; none without a body");
+	Check(PluginForkUpdates.ReleaseNotes(new string('x', 5000))!.Length == PluginForkUpdates.MaxNotes && PluginForkUpdates.ReleaseNotes("  ") is null
+		&& PluginForkUpdates.ReleaseNotes("a\u0007b\n\n\n\n\nc") == "ab\n\n\nc", "release: notes are capped and cleaned");
 	foreach (var (json, why) in new[]
 	{
 		(Release("v1.2.0", draft: true), "a draft"), (Release("v1.2.0", pre: true), "a prerelease"), (Release("1.2.0"), "a tag without v"),

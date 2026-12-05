@@ -72,7 +72,7 @@ test("microphone row: muted in crimson without counting as a problem", () => {
 test("server status states are distinct", () => {
   const states = ["not-configured", "unreachable", "missing", "unreadable"].map(state =>
     healthLines({ rows: [{ id: "server-backup", level: "attention", state, data: { server: "V3" } }] }, "en", now)[0].value);
-  assert.deepEqual(states, ["Set the server in Core > Gaming Mode", "Server not reachable", "No status file on the server", "Status file unreadable"]);
+  assert.deepEqual(states, ["No server set", "Server not reachable", "No status file on the server", "Status file unreadable"]);
   const stale = healthLines({ rows: [{ id: "server-backup", level: "attention", state: "stale", data: { writtenAt: ago(40) } }] }, "en", now)[0];
   assert.equal(stale.value, "Last news 40 hours ago");
   const drive = healthLines({ rows: [{ id: "server-drive", level: "unknown", state: "missing", data: {} }] }, "en", now)[0];
@@ -239,7 +239,7 @@ test("Mark IV: the old Playhub Artworks beside Armory, put away only after a con
   assert.match(source, /\(plugins\|armory\)-tidy-/, "the move carries the plugins Decky has loaded, as for the plugin tidy");
 });
 
-test("3.4.2: a renamed plugin's old folder, put away only after its new folder has copied the settings, and after a confirmation", () => {
+test("3.4.2/3.4.5: a renamed plugin's old folder, put away only after its new folder has copied the settings, with one press", () => {
   const items = [
     { folder: "romm-dock", fork: "eternal-collector", name: "The Collector", oldName: "RomM-Dock", newFolder: "eternal-collector", migration: "done", ready: true },
     { folder: "Discord", fork: "eternal-assemble", name: "Assemble", oldName: "Discord", newFolder: "eternal-assemble", migration: "missing", ready: false },
@@ -250,10 +250,7 @@ test("3.4.2: a renamed plugin's old folder, put away only after its new folder h
   assert.deepEqual([...line.details], ["romm-dock: the old The Collector (the new The Collector replaces it)", "Discord: the old Assemble, kept until the new Assemble has copied its settings"]);
   const action = line.actions[0];
   assert.equal(action.id, "fork-renames-0a1b2c3d");
-  assert.ok(action.fix && action.confirm, "always asks first");
-  assert.deepEqual([...action.confirm.items], ["romm-dock: the old The Collector (the new The Collector replaces it)"], "only the ready folder is listed to move");
-  assert.match(action.confirm.text, /plugins-removed/);
-  assert.match(action.confirm.text, /Nothing is deleted/);
+  assert.ok(action.fix && !action.confirm, "3.4.5: one press (nothing is deleted, the settings were copied; Core restarts its plugins to do it)");
   const [waiting] = healthLines({ attention: 0, rows: [{ id: "fork-renames", level: "info", state: "waiting", data: { items: items.slice(1) } }] }, "en", now);
   assert.equal(waiting.value, "Waiting for Assemble to copy their settings");
   assert.equal(waiting.actions, undefined, "no button while it waits");
@@ -263,8 +260,8 @@ test("3.4.2: a renamed plugin's old folder, put away only after its new folder h
     const [translated] = healthLines({ attention: 1, rows: [{ id: "fork-renames", level: "attention", state: "ready", data: { items, fix: "fork-renames-0a1b2c3d" } }] }, language, now);
     assert.ok(translated.title && !/^r_/.test(translated.title) && !/^rn/.test(translated.value) && translated.details.every(item => !/^rn/.test(item)), language);
     assert.ok(translated.details[0].includes("romm-dock") && translated.details[0].includes("The Collector"), language);
-    assert.ok(translated.actions?.[0]?.confirm?.text.includes("plugins-removed"), language);
-    if (language !== "en") assert.notEqual(translated.actions[0].confirm.text, action.confirm.text, `${language} is translated`);
+    assert.ok(translated.actions?.[0]?.label && !/^a[A-Z]/.test(translated.actions[0].label), language);
+    if (language !== "en") assert.notEqual(translated.actions[0].label, action.label, `${language} is translated`);
   }
 });
 

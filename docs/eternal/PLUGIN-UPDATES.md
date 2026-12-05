@@ -71,6 +71,10 @@ installing it is also the move to the new folder.
   release di M2ljay/Eternal-Mix. Disponibile la 1.2.0.") and the usual update button; *Aggiorna tutto* includes it.
   Code: `PluginCatalogService` (`ApplyForkUpdate`, `RefreshForkReleasesAsync`), `DeckyPluginService.InstallForkReleaseAsync`.
 
+3.4.5: each fork with an update also carries its release notes (`notes` in `GET /plugins/forks`): the release's body as
+plain text (Markdown and HTML reduced to their words, control characters removed, at most 4000 characters;
+`PluginForkUpdates.ReleaseNotes`), cached with the release. The Updates page shows them as *What's new*.
+
 ## How it installs
 
 1. The agent (or the desktop app) downloads the `.sha256` file and the zip into `%APPDATA%\GamingMode\plugin-updates`,

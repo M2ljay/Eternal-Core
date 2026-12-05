@@ -64,6 +64,7 @@ import {
 } from "./dashboardSections";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
 import { CoreEmblem } from "./coreMarks";
+import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
 import { ForkUpdatesSection } from "./ForkUpdatesSection";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { UiTourRow } from "./CoreUiTourPanel";
@@ -2217,7 +2218,7 @@ function DashboardSurface() {
         <SectionNav tab={tab} setTab={changeTab} locale={steamLocale} />
         <main className="ph-main" key={tab} ref={mainRef} data-ph-section-page={tab}>
           {tab === "settings" ? <SettingsPane locale={steamLocale} category={category} setCategory={setCategory} /> : null}
-          {tab === "updates" ? <div className="ph-pane ph-pane-narrow"><CoreUpdatesPanel locale={steamLocale} /></div> : null}
+          {tab === "updates" ? <Focusable className="ph-pane ph-pane-narrow" flow-children="vertical"><CoreUpdatesPanel locale={steamLocale} /><PaneBoundary><WindowsUpdatesSection locale={steamLocale} /></PaneBoundary></Focusable> : null}
           {tab === "plugins" ? <PluginsPane locale={steamLocale} /> : null}
           {tab === "health" ? <PanePlaceholder render={dashboardPanes().health} locale={steamLocale} /> : null}
           {tab === "apps" ? <AppsTab copy={copy} extra={extra} onOptions={(shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }} onLaunch={launchShortcut} library={appsLibrary} setLibrary={setAppsLibrary} /> : null}

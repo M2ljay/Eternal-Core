@@ -188,10 +188,34 @@ internal sealed partial class MarkIIIHost
 		return state;
 	}
 
+	// 3.4.5: the folder names and plugin.json names of the plugins installed now (DeckyLogPolicy.OnlyInstalled), or
+	// null when homebrew\plugins cannot be read (nothing is hidden then).
+	private static IReadOnlyCollection<string>? InstalledPluginNames()
+	{
+		string? profile = Environment.GetEnvironmentVariable("USERPROFILE");
+		if (string.IsNullOrEmpty(profile)) return null;
+		string plugins = Path.Combine(profile, "homebrew", "plugins");
+		try
+		{
+			if (!Directory.Exists(plugins)) return Array.Empty<string>();
+			var names = new List<string>();
+			foreach (string folder in Directory.EnumerateDirectories(plugins).Take(PluginTidyPolicy.MaxFolders))
+			{
+				names.Add(Path.GetFileName(folder));
+				if (PluginRetirement.ManifestName(Path.Combine(folder, "plugin.json")) is { Length: > 0 } name) names.Add(name);
+			}
+			return names;
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return null; }
+	}
+
+	// The log state with only the plugins that are still installed (3.4.5).
+	private DeckyLogState InstalledDeckyLogs() => DeckyLogPolicy.OnlyInstalled(DeckyLogs(), InstalledPluginNames());
+
 	// The extra sentence for the "plugins did not load" notice: which plugins reported errors, if any.
 	private string? FailingPluginsSentence()
 	{
-		IReadOnlyList<string> failing = DeckyLogPolicy.Failing(DeckyLogs(), DateTimeOffset.Now);
+		IReadOnlyList<string> failing = DeckyLogPolicy.Failing(InstalledDeckyLogs(), DateTimeOffset.Now);
 		return failing.Count == 0 ? null : CoreText.Format(Language(), "notice.pluginsErrors", DeckyLogPolicy.Names(failing));
 	}
 

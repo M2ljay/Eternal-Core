@@ -299,7 +299,7 @@ jobs:
 
       - name: Mark III Big Picture plugin tests (heartbeat, Core Repair tile, optional startup, Health with the console guards, Voice and Stream mode sections, batches 1 and 2, Jarvis, Core UI phases 1 and 2, the 3.3.4 snapshot, 3.3.5 emulators, game exit and controls)
         working-directory: Source/GamingModeDeckyPlugin
-        run: node --test tests/coreHealth.test.mjs tests/optionalStartup.test.mjs tests/coreHealthSection.test.mjs tests/coreVoiceSection.test.mjs tests/coreStreamMode.test.mjs tests/steamModules.test.mjs tests/steamUpdateCard.test.mjs tests/consoleGuards.test.mjs tests/coreBatchOne.test.mjs tests/coreBatchTwo.test.mjs tests/coreJarvis.test.mjs tests/coreUi.test.mjs tests/coreUiPhase2.test.mjs tests/coreJarvisTab.test.mjs tests/coreUiSnapshot.test.mjs tests/coreEmulators.test.mjs tests/coreUiMatchers.test.mjs tests/qamTabVisibility.test.mjs tests/qamLayoutRuntime.test.mjs tests/coreConsoles.test.mjs tests/coreHome3310.test.mjs tests/core3311.test.mjs tests/coreUiTour.test.mjs tests/coreQamScroll.test.mjs tests/coreToastPosition.test.mjs tests/storeShortcutCleanup.test.mjs tests/coreHomeTabRow342.test.mjs
+        run: node --test tests/coreHealth.test.mjs tests/optionalStartup.test.mjs tests/coreHealthSection.test.mjs tests/coreVoiceSection.test.mjs tests/coreStreamMode.test.mjs tests/steamModules.test.mjs tests/steamUpdateCard.test.mjs tests/consoleGuards.test.mjs tests/coreBatchOne.test.mjs tests/coreBatchTwo.test.mjs tests/coreJarvis.test.mjs tests/coreUi.test.mjs tests/coreUiPhase2.test.mjs tests/coreJarvisTab.test.mjs tests/coreUiSnapshot.test.mjs tests/coreEmulators.test.mjs tests/coreUiMatchers.test.mjs tests/qamTabVisibility.test.mjs tests/qamLayoutRuntime.test.mjs tests/coreConsoles.test.mjs tests/coreHome3310.test.mjs tests/core3311.test.mjs tests/coreUiTour.test.mjs tests/coreQamScroll.test.mjs tests/coreToastPosition.test.mjs tests/storeShortcutCleanup.test.mjs tests/coreHomeTabRow342.test.mjs tests/core345.test.mjs tests/core345system.test.mjs tests/core345fold.test.mjs
 
       # Mark IV form (3.4.3): Core's marks from the brand masters, the boot sequence's timeline, player and hand-off cue,
       # and the screensaver (bounce physics, colour cycling, corners, burn-in, cards, the page itself).
@@ -336,6 +336,12 @@ jobs:
       # Mark IV: the clean-up of the Steam shortcuts Core made for store games (StoreShortcutCleanupTests.cs).
       - name: Core Health tests
         working-directory: Source/CoreHealth.Tests
+        run: dotnet run -c Release
+
+      # 3.4.5: Windows updates from the TV (what is waiting, Windows / graphics driver / other drivers, the plan, never
+      # during a game, the job, restart now or tonight, the SYSTEM task's XML and script) and the UI Tour's compact zip.
+      - name: Windows updates tests
+        working-directory: Source/WindowsUpdates.Tests
         run: dotnet run -c Release
 
       # Core Voice: microphone mute (exact restore, new default devices, an unmute from outside Core),

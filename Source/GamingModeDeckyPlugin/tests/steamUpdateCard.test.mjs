@@ -19,9 +19,9 @@ test("status line for every phase", () => {
   assert.equal(steamUpdateLine({ holdPhase: "Current" }, "en"), "Steam is up to date.");
   assert.match(steamUpdateLine({ holdPhase: "Soaking", daysLeft: 7 }, "en"), /in 7 days/);
   assert.match(steamUpdateLine({ holdPhase: "Due" }, "en"), /next update night/);
-  assert.equal(steamUpdateLine({ holdPhase: "Postponed", postponedReason: "pending-unsupported" }, "en"), "Postponed: the new Steam doesn't work with the installed Decky");
-  assert.equal(steamUpdateLine({ holdPhase: "Postponed", postponedReason: "pending-unknown" }, "en"), "Postponed: Core can't tell yet if the new Steam works with Decky");
-  assert.equal(steamUpdateLine({ holdPhase: "Postponed", postponedReason: "file-disagrees" }, "en"), "Postponed: Core can't check compatibility with Decky");
+  assert.equal(steamUpdateLine({ holdPhase: "Postponed", postponedReason: "pending-unsupported" }, "en"), "Postponed: the new Steam doesn't work with Core's plugins yet");
+  assert.equal(steamUpdateLine({ holdPhase: "Postponed", postponedReason: "pending-unknown" }, "en"), "Postponed: Core can't tell yet if the new Steam works with its plugins");
+  assert.equal(steamUpdateLine({ holdPhase: "Postponed", postponedReason: "file-disagrees" }, "en"), "Postponed: Core can't check if the new Steam works with its plugins");
   assert.match(steamUpdateLine({ holdPhase: "WaitingForChange" }, "en"), /failed its check/);
   assert.equal(steamUpdateLine({ holdPhase: "Off" }, "en"), "Steam updates itself, as usual.");
   assert.match(steamUpdateLine({ holdPhase: "Soaking", daysLeft: 3 }, "it-IT"), /tra 3 giorni/);

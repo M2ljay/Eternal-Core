@@ -24,7 +24,7 @@ shows its other actions (for example **Save current display as normal**).
 | Jarvis | this PC | never (information only: off, not set up, ready, connected, Home Assistant or the Claude API unreachable, token or key refused, agent not found). See [JARVIS.md](JARVIS.md) |
 | Microphone | this PC | "Partly muted" (one default microphone muted, the other live; in crimson). Otherwise information only: "Muted" in crimson, "Live" or "No microphone", followed by the calls mic's name or "calls mic not connected" when one is chosen. A calls mic that is not connected is never a problem (it may be on another PC): no attention, no notice. No battery level: Windows reports none for a USB audio receiver. See [CORE-VOICE.md](CORE-VOICE.md) |
 | Steam update | Steam updates | (only while an automatic Steam update is postponed; amber after 21 days past the soak. See [STEAM-UPDATES.md](STEAM-UPDATES.md)) |
-| Decky | Core's heartbeat and Decky's plugin logs | plugins did not load, or a plugin's log reported errors in the last 6 hours ("Forge is reporting errors", with one masked line). See [BATCH-1.md](BATCH-1.md) |
+| Plugins | Core's heartbeat and the plugins' logs | plugins did not load, or an installed plugin's log reported errors in the last 6 hours ("Forge is reporting errors", with one masked line). Logs of plugins that are no longer installed are ignored (3.4.5). Shown as "Decky" before 3.4.5. See [BATCH-1.md](BATCH-1.md) |
 | Display | console guards | the display differs from the one saved as normal (resolution, refresh rate, HDR, main display, Windows' variable refresh switch). **Restore display settings** |
 | Sound output | console guards | the default playback device is not the one saved as normal. **Switch sound back** |
 | Controllers | console guards | never (information only; an expected controller that is not seen is amber) |
@@ -61,7 +61,7 @@ With **Health alerts** on (the default), Core shows one short notice over Big Pi
 - a firmware update is staged while BitLocker is on and the BitLocker guard is not installed,
 - the Ethernet cable is unplugged,
 - a game did not exit after Steam's Exit Game (3.3.5).
-- a Decky plugin's log reports errors ("Decky: Forge is reporting errors"), again when the set of plugins changes.
+- an installed plugin's log reports errors ("Plugins: Forge is reporting errors"), again when the set of plugins changes.
 
 Several at once share one notice ("A few things need attention").
 
@@ -80,7 +80,14 @@ saves and config, Home Assistant; Proton Drive off-site) also writes `core-statu
 folder. Follow Aincrad's `docs/backups.md`, then restart Home Assistant once after the first run so it serves that
 folder. Check from any browser: `http://serverv3:8123/local/core-status.json` shows the file.
 
-### On the gaming PC (once)
+### At the TV (3.4.5)
+
+While no server is set, Health's *Server backup* row reads *No server set* and offers **Set the server address**:
+Steam's on-screen keyboard opens, Save stays greyed out until the text is a server name, an address, a `name:port` or
+an http(s) URL, and the agent checks it again before saving (`POST /core/tv-settings`, `CoreTvSettings.cs`). The
+desktop setting below still works the same.
+
+### On the gaming PC (optional)
 
 1. Core > Gaming Mode > **Core Health**: type the server's name in **Home server** (`serverv3`; an IP address, a
    `name:port` or a full `http(s)://` address also works). Leave **Health alerts** on.
@@ -237,3 +244,53 @@ Code: `GamingModeAgent/GamingMode.Services/PluginRetirement.cs` (`ForkRenameClea
 (`POST /health/action` with `fork-renames-<token>` or `metadata-retire-<token>`), main.py's relay, `src/healthReport.ts`,
 `src/HealthSection.tsx`. Tests: `Source/CoreHealth.Tests/PluginRetirementTests.cs` (real folders),
 `tests/coreHealthSection.test.mjs`, `tests/test_plugin_tidy_relay.py`.
+
+## Health from the TV (3.4.5)
+
+- **Attention first.** Rows that need attention (and the crimson microphone states) come first, each as a gunmetal
+  card with a crimson edge, its details open and the button that fixes it inside the card. The other rows follow in
+  their usual order; a fix two rows share is offered once. The Health page is as wide as the Updates and Plugins pages
+  (980 px), aligned left. `attentionFirst` in `src/healthReport.ts`, `src/HealthSection.tsx`.
+- **No plumbing in the words.** The *Decky* row and its notice say *Plugins*; the Steam update reasons say "Core's
+  plugins"; the plugin tidy's result line no longer names Decky. `tests/core345.test.mjs` fails on "Decky" in any Health
+  line.
+- **No desktop.** *Server backup: No server set* offers **Set the server address** (above); *Home Assistant: Not set
+  up* (or refused, or unreachable) offers **Set up Home Assistant**, which opens Core Dashboard > Settings > Home
+  Assistant. There every automation is a switch, sleep after streaming is a switch and a length (5 to 120 minutes), and
+  the bridge has a switch and its server, port, user name and password, each typed with the on-screen keyboard (the
+  password is never shown and never answered back; it is sealed with DPAPI as before). Endpoints: `GET/POST
+  /core/tv-settings` (`MarkIIIHost.TvSettings.cs`; the body is `{"name": ..., "value": ...}`, names `server`,
+  `streamSleep`, `streamSleepMinutes`, `bridge`, `brokerHost`, `brokerPort`, `brokerUser`, `brokerPassword`,
+  `rule:<id>`); relays `core_tv_settings`, `core_tv_setting`.
+- **Renamed plugins put themselves away.** The Collector loaded twice (the old `romm-dock` folder beside
+  `eternal-collector`) because 3.4.2 moved old folders only from a confirmed button and left a folder in place while
+  Decky had its plugin loaded. Now:
+  - right before Core starts Decky (entering Gaming Mode, or *Restart Core's plugins*), while Decky is not running, the
+    agent moves every ready old folder (`ModeManager.BeforeDeckyStart`, `MarkIIIHost.RenamedPlugins.cs`);
+  - the row's **Put the old plugin folders away** is one press, no dialog: the agent answers at once and restarts
+    Core's plugins 1.5 s later, moving the folders while Decky is stopped (never during a game: *Not while a game
+    runs*). The result line says *Putting the old folders away. Core's plugins restart in a moment.* An attempt that did
+    not move everything shows *The last try did not finish. Try again.* in the row's details.
+  - The same safety as 3.4.2: only a fork's own old copy, only once the new folder's copy-only migration says `done`,
+    a rename to `homebrew\plugins-removed\<folder>-<stamp>\plugin\` with `cleanup.json` (nothing deleted), settings,
+    data and logs never touched, the protected forks' current folders never moved.
+  - The *Plugin folders* row agrees: when the tidy finds nothing else, a renamed fork's old folder makes it
+    *Duplicate plugins: N* (crimson when ready, with the same one-press fix; amber while it waits for the migration),
+    never *No stale or duplicate plugins* beside *Old folders to put away* (`ForkRenameCleanupPolicy.Consistent`).
+- **Removed plugins' logs.** Errors from a log folder whose plugin is no longer installed (no folder and no `plugin.json`
+  name under `homebrew\plugins` matches it, any spelling) are ignored by the row and the notice
+  (`DeckyLogPolicy.OnlyInstalled`). Core's own log folders always count.
+
+Tests: `Source/CoreHealth.Tests/Core345Tests.cs`, `tests/core345.test.mjs`, `tests/test_plugin_tidy_relay.py`.
+
+### TV checks (3.4.5)
+
+1. With the old `romm-dock` folder beside `eternal-collector`: Health shows *Renamed plugins* and *Plugin folders:
+   Duplicate plugins: 1* at the top as crimson cards; one press on **Put the old plugin folders away**; Big Picture
+   reloads its plugins; Quick Access lists The Collector once; `homebrew\plugins-removed\romm-dock-<stamp>` holds the old
+   folder. Restarting Gaming Mode with another ready old folder moves it without any press.
+2. Clear the server (or start without one): **Set the server address** opens the keyboard; `bad host` keeps Save grey;
+   `serverv3` saves and the row reads the server within a minute.
+3. **Set up Home Assistant** opens Settings > Home Assistant; switch an automation off and on, change sleep after
+   streaming's length, change the bridge's server; nothing mentions the desktop.
+4. Delete a plugin that reported errors: within a minute Health's *Plugins* row no longer names it.

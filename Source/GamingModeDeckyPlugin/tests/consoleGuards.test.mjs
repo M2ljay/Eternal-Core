@@ -95,7 +95,7 @@ test("unknown actions from the agent are not offered", () => {
 test("the Steam update row shows in Quick Access again", () => {
   const steam = line({ id: "steam-update", level: "info", state: "postponed", data: { reason: "pending-unknown", pending: "1795000000" } });
   assert.equal(steam.title, "Steam update");
-  assert.equal(steam.value, "Postponed: Core can't tell yet if the new Steam works with Decky");
+  assert.equal(steam.value, "Postponed: Core can't tell yet if the new Steam works with its plugins");
 });
 
 test("action labels and results exist in every language", () => {

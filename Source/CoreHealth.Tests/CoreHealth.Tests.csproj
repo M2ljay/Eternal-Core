@@ -46,6 +46,8 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/ArmoryCleanup.cs" Link="ArmoryCleanup.cs" />
     <!-- 3.4.2: a renamed fork's old folders and the retired Playhub Metadata. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/PluginRetirement.cs" Link="PluginRetirement.cs" />
+    <!-- 3.4.5: the settings the Core Dashboard sets from the TV (server, automations, Home Assistant). -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/CoreTvSettings.cs" Link="CoreTvSettings.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />
     <None Include="../Shared/ProtectedPluginForks.json" Link="ProtectedPluginForks.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The full schema 1 shape (every optional section filled). -->

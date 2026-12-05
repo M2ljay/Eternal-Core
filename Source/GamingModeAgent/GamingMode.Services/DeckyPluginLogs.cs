@@ -179,6 +179,22 @@ internal static class DeckyLogPolicy
 		return state with { LastScan = now, Files = files, Plugins = plugins };
 	}
 
+	// 3.4.5: errors only from plugins that are still installed. A plugin the user deleted leaves its log folder behind
+	// (homebrew\logs\<folder>), and Health kept saying "Bluetooth is reporting errors" for hours after it was gone.
+	// `installed`: the folder names and plugin.json names under homebrew\plugins (null when that folder could not be
+	// read: then nothing is hidden). Core's own folders always count as installed. Names compare without case, spaces,
+	// dashes or underscores ("Now Playing" = "now-playing").
+	internal static DeckyLogState OnlyInstalled(DeckyLogState state, IReadOnlyCollection<string>? installed)
+	{
+		if (installed is null) return state;
+		var known = new HashSet<string>(installed.Select(Identity).Where(name => name.Length > 0), StringComparer.Ordinal);
+		foreach (string core in CoreFolders) known.Add(Identity(core));
+		var plugins = state.Plugins.Where(pair => known.Contains(Identity(pair.Key))).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase);
+		return plugins.Count == state.Plugins.Count ? state : state with { Plugins = plugins };
+	}
+
+	internal static string Identity(string? name) => new string((name ?? "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+
 	// Plugins that reported errors within RecentFor, newest first.
 	internal static IReadOnlyList<string> Failing(DeckyLogState state, DateTimeOffset now) =>
 		state.Plugins.Where(pair => now >= pair.Value.LastErrorAt && now - pair.Value.LastErrorAt < RecentFor)

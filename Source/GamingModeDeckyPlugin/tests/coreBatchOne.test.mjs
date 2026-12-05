@@ -48,7 +48,7 @@ test("save backup: last night OK / failed / Ludusavi not installed", () => {
 
 test("decky row: names the failing plugin and one masked line", () => {
   const one = line({ id: "decky-plugins", level: "attention", state: "errors", data: { plugins: ["Forge"], errors: 2, line: "KeyError: 'name'" } });
-  assert.equal(one.title, "Decky");
+  assert.equal(one.title, "Plugins", "3.4.5: no plumbing in the row's name");
   assert.equal(one.value, "Forge is reporting errors");
   assert.deepEqual(plain(one.details), ["2 errors in the last 6 hours", "Last error: KeyError: 'name'"]);
   assert.equal(line({ id: "decky-plugins", level: "attention", state: "errors", data: { plugins: ["Forge", "Core"] } }).value, "Forge, Core are reporting errors");

@@ -166,9 +166,13 @@ internal sealed partial class MarkIIIHost
 			};
 			return (reason, reason == "rolled-back" ? steamHold.FailedCheck : null, steamHold.PendingVersion, steamHold.PostponedSince ?? steamHold.LastUpdateAt, steamView.Attention);
 		}, (null, null, null, null, false));
+		// 3.4.5: read once; the plugin folders row agrees with it (a renamed fork's old folder is a duplicate plugin).
+		HealthRow? renamesRow = HealthInput("fork-renames", () => ForkRenameCleanupPolicy.Row(ForkRenameCleanupPolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks), PluginForkProtection.Forks), null);
 		var batchTwo = new List<HealthRow>();
 		foreach (HealthRow row in HealthInput("batch-two", BatchTwoRows, Array.Empty<HealthRow>()) ?? Array.Empty<HealthRow>()) if (row is not null) batchTwo.Add(row);
 		if (HealthInput("jarvis", JarvisRow, null) is { } jarvis) batchTwo.Add(jarvis);
+		// 3.4.5: Windows updates' one-time permission (green once Core's task exists).
+		if (HealthInput("windows-updates-permission", WindowsUpdatesPermissionRow, null) is { } permission) batchTwo.Add(permission);
 		HealthReport report = CoreHealthPolicy.Evaluate(new CoreHealthInputs
 		{
 			Now = now, ServerName = gaming.CoreHealthServer, ServerRead = read, Server = status,
@@ -184,7 +188,7 @@ internal sealed partial class MarkIIIHost
 			Guards = guards,
 			// Batch 1: the save backup before update night, and Decky with the plugins whose logs report errors.
 			SaveBackup = HealthInput<SaveBackupInputs?>("save-backup", SaveBackupHealth, null),
-			PluginTidy = PluginTidyRow(),
+			PluginTidy = PluginTidyRow() is { } tidyRow ? ForkRenameCleanupPolicy.Consistent(tidyRow, renamesRow) : null,
 			StoreShortcuts = StoreShortcutsRow(),
 			PluginFailures = HealthInput<HealthRow?>("plugin-failures", () =>
 			{
@@ -192,9 +196,9 @@ internal sealed partial class MarkIIIHost
 				return GauntletFailuresPolicy.Row(read, failures);
 			}, null),
 			ArmoryTidy = HealthInput("armory-tidy", () => ArmoryCleanupPolicy.Row(ArmoryCleanupPolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks)), null),
-			ForkRenames = HealthInput("fork-renames", () => ForkRenameCleanupPolicy.Row(ForkRenameCleanupPolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks), PluginForkProtection.Forks), null),
+			ForkRenames = RenamesRowWithAttempt(renamesRow),
 			MetadataRetire = HealthInput("metadata-retire", () => MetadataRetirePolicy.Row(MetadataRetirePolicy.Plan(DeckyHomebrewFolder(), PluginForkProtection.Forks)), null),
-			DeckyPlugins = HealthInput<DeckyPluginInputs?>("decky-plugins", () => new DeckyPluginInputs(_decky.Verdict.ToString(), DeckyLogs()), null),
+			DeckyPlugins = HealthInput<DeckyPluginInputs?>("decky-plugins", () => new DeckyPluginInputs(_decky.Verdict.ToString(), InstalledDeckyLogs()), null),
 			BatchTwoRows = batchTwo,
 			EmulatorRows = emulatorRows,
 		});

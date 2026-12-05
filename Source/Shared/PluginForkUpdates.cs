@@ -29,8 +29,10 @@ namespace Playhub.Shared;
 // app and the agent (one request per fork every CheckInterval at most, an ETag so an unchanged answer costs nothing, and
 // no request at all while GitHub says the rate limit is used up). The download is checked against the .sha256 file
 // (and GitHub's own digest of the asset when it gives one), its size and its layout before anything installs it.
+// 3.4.5: Notes is the release's body as plain text (ReleaseNotes), for "What's new" on the Updates page; older caches
+// without it read as null.
 public sealed record ForkRelease(string Version, string Tag, string ZipName, string ZipUrl, long ZipSize, string ShaUrl, string? Digest,
-    string PageUrl, string PublishedAt);
+    string PageUrl, string PublishedAt, string? Notes = null);
 
 // One fork as Core shows it. State: "not-installed", "no-release" (none published yet, or none that follows the
 // contract), "unknown" (not checked yet, or GitHub could not be reached: shown as not checked, never as an error),
@@ -174,9 +176,29 @@ public static class PluginForkUpdates
             var digest = NormalizeDigest(Text(zip.Value, "digest"));
             var page = Text(root, "html_url");
             return new ForkRelease(version, tag!, zipName, zipUrl, size, shaUrl, digest,
-                IsGithubUrl(page) ? page : $"https://github.com/{fork.Repository}/releases/tag/{tag}", Text(root, "published_at"));
+                IsGithubUrl(page) ? page : $"https://github.com/{fork.Repository}/releases/tag/{tag}", Text(root, "published_at"), ReleaseNotes(Text(root, "body")));
         }
         catch (JsonException) { reason = "not JSON"; return null; }
+    }
+
+    public const int MaxNotes = 4000;
+
+    // 3.4.5: a release body for the TV: plain text (Markdown headings, emphasis, links and HTML tags reduced to their
+    // words), no control characters but line breaks, at most three blank lines in a row, at most MaxNotes characters.
+    public static string? ReleaseNotes(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return null;
+        string text = body.Replace("\r\n", "\n").Replace('\r', '\n');
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"<!--.*?-->", "", System.Text.RegularExpressions.RegexOptions.Singleline);
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"<[^>\n]{1,200}>", "");
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"!\[([^\]]*)\]\([^)]*\)", "$1");
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\[([^\]]+)\]\([^)]*\)", "$1");
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^\s{0,3}#{1,6}\s*", "");
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"(\*\*|__|`)", "");
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"[\u0000-\u0008\u000b-\u001f\u007f]", "");
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\n{4,}", "\n\n\n").Trim();
+        if (text.Length == 0) return null;
+        return text.Length <= MaxNotes ? text : text[..(MaxNotes - 1)].TrimEnd() + "…";
     }
 
     // https://github.com/<repo or alias>/releases/download/<tag>/<name>, nothing else.

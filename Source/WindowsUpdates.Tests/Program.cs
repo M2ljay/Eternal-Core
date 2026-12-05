@@ -1,0 +1,314 @@
+// Eternal Core 3.4.5 tests (Linux-runnable): Windows updates from the TV (docs/eternal/WINDOWS-UPDATES.md) and the UI
+// Tour's compact zip. Exit code 0 means every check passed.
+using System.IO.Compression;
+using System.Text;
+using System.Text.Json;
+using GamingMode.Services;
+using Playhub.Shared;
+
+int passed = 0;
+void Check(bool condition, string name)
+{
+	if (!condition) throw new Exception("FAIL " + name);
+	passed++;
+	Console.WriteLine("PASS " + name);
+}
+
+DateTimeOffset now = new(2026, 12, 4, 21, 0, 0, TimeSpan.FromHours(-5));
+const string IdA = "0b9a3b5e-1111-4c1e-9d0a-000000000001", IdB = "0b9a3b5e-1111-4c1e-9d0a-000000000002", IdC = "0b9a3b5e-1111-4c1e-9d0a-000000000003",
+	IdD = "0b9a3b5e-1111-4c1e-9d0a-000000000004", IdE = "0b9a3b5e-1111-4c1e-9d0a-000000000005", IdF = "0b9a3b5e-1111-4c1e-9d0a-000000000006", IdG = "0b9a3b5e-1111-4c1e-9d0a-000000000007";
+
+var cumulative = new WuRaw { Id = IdA, Title = "2026-11 Cumulative Update for Windows 11 Version 24H2 for x64-based Systems (KB5046617)", Categories = new[] { "Security Updates" }, MaxBytes = 812_000_000, RebootBehavior = 1 };
+var defender = new WuRaw { Id = IdB, Title = "Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.421.123.0)", Categories = new[] { "Definition Updates" }, MaxBytes = 60_000_000 };
+var preview = new WuRaw { Id = IdC, Title = "2026-11 Cumulative Update Preview for Windows 11 Version 24H2 for x64-based Systems (KB5046740)", Categories = new[] { "Updates" }, BrowseOnly = true, RebootBehavior = 1 };
+var nvidia = new WuRaw { Id = IdD, Type = 2, Title = "NVIDIA - Display - 32.0.15.6614", DriverClass = "Display", DriverProvider = "NVIDIA", DriverModel = "NVIDIA GeForce RTX 4080", MaxBytes = 900_000_000, Categories = new[] { "Drivers" } };
+var nvAudio = new WuRaw { Id = IdE, Type = 2, Title = "NVIDIA - MEDIA - 1.4.2.6", DriverClass = "MEDIA", DriverProvider = "NVIDIA", Categories = new[] { "Drivers" } };
+var feature = new WuRaw { Id = IdF, Title = "Windows 11, version 25H2", Categories = new[] { "Upgrades" }, MaxBytes = 4_000_000_000 };
+var amdNoClass = new WuRaw { Id = IdG, Type = 2, Title = "Advanced Micro Devices, Inc. - Display - 31.0.21023.2010", DriverManufacturer = "Advanced Micro Devices, Inc." };
+
+// ---------- classification ----------
+Check(WindowsUpdateClassifier.Kind(cumulative) == WuKind.Windows && WindowsUpdateClassifier.Category(cumulative) == "security", "classify: monthly cumulative is a Windows security update");
+Check(WindowsUpdateClassifier.Category(defender) == "definitions", "classify: Defender definitions");
+Check(WindowsUpdateClassifier.Category(preview) == "optional", "classify: preview / browse-only is optional");
+Check(WindowsUpdateClassifier.Category(feature) == "feature", "classify: an upgrade is a feature update");
+Check(WindowsUpdateClassifier.Kind(nvidia) == WuKind.GraphicsDriver && WindowsUpdateClassifier.Category(nvidia) == "graphics", "classify: Display class is the graphics driver");
+Check(WindowsUpdateClassifier.Kind(nvAudio) == WuKind.Driver, "classify: NVIDIA HD Audio is another driver, not graphics");
+Check(WindowsUpdateClassifier.Kind(amdNoClass) == WuKind.GraphicsDriver, "classify: no class, Display title from a graphics vendor");
+Check(WindowsUpdateClassifier.Kind(new WuRaw { Id = IdG, Type = 2, Title = "Contoso - Display - 1.0" }) == WuKind.Driver, "classify: Display title from an unknown vendor stays another driver");
+Check(WindowsUpdateClassifier.PlainTitle(cumulative.Title) == "Cumulative Update for Windows 11 Version 24H2", "title: month, KB and architecture removed");
+Check(WindowsUpdateClassifier.Month(cumulative.Title) == "2026-11" && WindowsUpdateClassifier.Month("2026-13 Thing") is null && WindowsUpdateClassifier.Month(nvidia.Title) is null, "title: month read");
+Check(WindowsUpdateClassifier.Kb(cumulative) == "KB5046617" && WindowsUpdateClassifier.Kb(cumulative with { Kbs = new[] { "5046618" } }) == "KB5046618", "title: KB from the list first, else the title");
+Check(WindowsUpdateClassifier.DriverParts(nvidia) == ("NVIDIA", "32.0.15.6614") && WindowsUpdateClassifier.DriverParts(amdNoClass).Provider == "Advanced Micro Devices, Inc.", "driver: provider and version");
+Check(WindowsUpdateClassifier.Clean("a\u0007b\n  c", 120) == "a b c" && WindowsUpdateClassifier.Clean(new string('x', 200), 10).Length == 10, "title: control characters and length");
+
+IReadOnlyList<WuItem> items = WindowsUpdateClassifier.Items(new[] { nvidia, feature, nvAudio, preview, defender, cumulative, cumulative,
+	new WuRaw { Id = "not-a-guid", Title = "x" }, new WuRaw { Id = IdG.Replace('7', '8'), Title = "Installed", Installed = true } });
+Check(items.Count == 6, "items: duplicates, bad ids and installed updates left out");
+Check(items.Select(item => item.Id).SequenceEqual(new[] { IdA, IdB, IdC, IdF, IdE, IdD }), "items: Windows first (security, Defender, optional, feature), then drivers, graphics last");
+Check(items[0].Restart && items[0].Bytes == 812_000_000 && !items[1].Restart, "items: restart and size carried");
+Check(WindowsUpdateClassifier.InAll(items[0]) && WindowsUpdateClassifier.InAll(items[1]) && !WindowsUpdateClassifier.InAll(items[2]) && !WindowsUpdateClassifier.InAll(items[3]) && !items.Where(item => item.Kind != WuKind.Windows).Any(WindowsUpdateClassifier.InAll),
+	"install all: security, quality and Defender only; never optional, feature or a driver");
+
+// ---------- what may be pressed, and the plan ----------
+WuItem graphics = items.Single(item => item.Kind == WuKind.GraphicsDriver), other = items.Single(item => item.Kind == WuKind.Driver);
+Check(!WindowsUpdateRules.CanInstall(graphics, WuAccess.WindowsOnly) && !WindowsUpdateRules.CanInstall(other, WuAccess.WindowsOnly) && WindowsUpdateRules.CanInstall(items[0], WuAccess.WindowsOnly), "access: without the task only Windows' own set");
+Check(WindowsUpdateRules.CanInstall(graphics, WuAccess.Helper) && WindowsUpdateRules.CanInstall(items[3], WuAccess.Agent), "access: with the task, everything");
+var plan = WindowsUpdateRules.Plan(items, all: true, id: null, WuAccess.Helper);
+Check(plan.Error is null && plan.Steps.Count == 1 && plan.Steps[0].Op == "install" && plan.Steps[0].Ids.SequenceEqual(new[] { IdA, IdB }) && !plan.Steps[0].RestorePoint, "plan: install all is one step of the Windows updates");
+plan = WindowsUpdateRules.Plan(items, all: true, id: null, WuAccess.WindowsOnly);
+Check(plan.Steps.Single().Op == "windows", "plan: without the task, Windows' own service");
+plan = WindowsUpdateRules.Plan(items, all: false, id: IdD, WuAccess.Helper);
+Check(plan.Steps.Single() is { Op: "install", RestorePoint: true, Kind: WuKind.GraphicsDriver } && plan.Steps[0].Ids.SequenceEqual(new[] { IdD }), "plan: the graphics driver alone, restore point first");
+plan = WindowsUpdateRules.Plan(items, all: false, id: IdE, WuAccess.Agent);
+Check(plan.Steps.Single() is { RestorePoint: false, Kind: WuKind.Driver } && plan.Steps[0].Ids.Count == 1, "plan: another driver, one at a time, no restore point");
+Check(WindowsUpdateRules.Plan(items, false, IdD, WuAccess.WindowsOnly).Error == "needs-permission", "plan: a driver without the task is refused");
+Check(WindowsUpdateRules.Plan(items, false, "0b9a3b5e-1111-4c1e-9d0a-0000000000ff", WuAccess.Helper).Error == "changed", "plan: an update no longer listed");
+Check(WindowsUpdateRules.Plan(items.Where(item => item.Kind != WuKind.Windows).ToList(), true, null, WuAccess.Helper).Error == "nothing", "plan: install all with nothing to install");
+
+// ---------- never during a game ----------
+Check(WindowsUpdateRules.Blocked(gameRunning: true, streaming: false, busy: false) == "game-running", "gate: a game blocks every start");
+Check(WindowsUpdateRules.Blocked(false, true, false) == "streaming" && WindowsUpdateRules.Blocked(false, false, true) == "busy" && WindowsUpdateRules.Blocked(false, false, false) is null, "gate: streaming, busy, free");
+
+// ---------- the job ----------
+var steps = new[] { new WuStep("install", new[] { IdA, IdB }, false, WuKind.Windows), new WuStep("install", new[] { IdE }, false, WuKind.Driver) };
+WuJob job = WindowsUpdateMachine.Start(steps, now);
+Check(job is { Stage: "working", Index: 0, Active: true } && job.Step == steps[0], "job: starts working on step one");
+Check(WindowsUpdateMachine.Start(Array.Empty<WuStep>(), now) is { Stage: "failed", Error: "nothing" }, "job: nothing to do");
+job = WindowsUpdateMachine.BetweenSteps(job, gameRunning: true);
+Check(job.Stage == "paused" && job.Active, "job: a game pauses the next step");
+job = WindowsUpdateMachine.BetweenSteps(job, gameRunning: false);
+Check(job.Stage == "working", "job: the game ended, it goes on");
+job = WindowsUpdateMachine.Progress(job, 0.5, IdA);
+Check(Math.Abs(job.Progress - 0.25) < 1e-9 && job.Current == IdA, "job: progress across steps");
+job = WindowsUpdateMachine.StepDone(job, new WuStepOutcome(true, true, new[] { IdA, IdB }, Array.Empty<string>(), null), now);
+Check(job is { Stage: "working", Index: 1, Restart: true } && job.Installed.Count == 2, "job: step one done, restart remembered");
+job = WindowsUpdateMachine.StepDone(job, new WuStepOutcome(true, false, new[] { IdE }, Array.Empty<string>(), null), now);
+Check(job is { Stage: "restart", Active: false, Progress: 1 } && job.Installed.Count == 3, "job: done, restart needed");
+WuJob failing = WindowsUpdateMachine.StepDone(WindowsUpdateMachine.Start(steps, now), new WuStepOutcome(false, false, Array.Empty<string>(), new[] { IdA }, "offline"), now);
+Check(failing is { Stage: "failed", Error: "offline", Active: false } && failing.Failed.Single() == IdA, "job: a failed step stops the job with one code");
+Check(WindowsUpdateMachine.StepDone(failing, new WuStepOutcome(true, false, Array.Empty<string>(), Array.Empty<string>(), null), now) == failing, "job: a finished job does not move");
+Check(WindowsUpdateMachine.StepDone(WindowsUpdateMachine.Start(steps.Take(1).ToList(), now), new WuStepOutcome(true, false, new[] { IdA }, Array.Empty<string>(), null), now).Stage == "done", "job: done without restart");
+
+// ---------- error codes ----------
+Check(WindowsUpdateRules.ErrorCode(unchecked((int)0x80240044)) == "needs-permission" && WindowsUpdateRules.ErrorCode(unchecked((int)0x80072EE7)) == "offline"
+	&& WindowsUpdateRules.ErrorCode(unchecked((int)0x80070070)) == "disk-full" && WindowsUpdateRules.ErrorCode(12345) == "failed", "errors: HRESULTs to one code each");
+
+// ---------- the helper's protocol ----------
+string nonce = WindowsUpdateHelperProtocol.NewNonce();
+using (JsonDocument request = JsonDocument.Parse(WindowsUpdateHelperProtocol.Request("install", new[] { IdD, "junk", IdA }, nonce, restorePoint: true)))
+{
+	Check(request.RootElement.GetProperty("op").GetString() == "install" && request.RootElement.GetProperty("nonce").GetString() == nonce
+		&& request.RootElement.GetProperty("ids").GetArrayLength() == 2 && request.RootElement.GetProperty("restorePoint").GetBoolean(), "protocol: request carries only GUIDs and the nonce");
+}
+bool threw = false;
+try { WindowsUpdateHelperProtocol.Request("run", Array.Empty<string>(), nonce); } catch (ArgumentException) { threw = true; }
+Check(threw, "protocol: unknown operations refused");
+Check(WindowsUpdateHelperProtocol.Provider("NVIDIA") == "NVIDIA" && WindowsUpdateHelperProtocol.Provider("Advanced Micro Devices, Inc.") is not null && WindowsUpdateHelperProtocol.Provider("x'; rm") is null && WindowsUpdateHelperProtocol.Provider("") is null, "protocol: rollback provider names checked");
+string done = $$"""{"helper":1,"nonce":"{{nonce}}","op":"install","stage":"done","progress":1,"current":"","results":[{"id":"{{IdA}}","code":2,"hresult":0},{"id":"{{IdB}}","code":4,"hresult":-2145124284}],"restart":true,"error":""}""";
+WuHelperStatus? status = WindowsUpdateHelperProtocol.Parse(done, nonce);
+Check(status is { Stage: "done", Restart: true, Helper: 1 } && status.Results.Count == 2 && status.Current is null && status.Error is null, "protocol: status read");
+Check(WindowsUpdateHelperProtocol.Parse(done, WindowsUpdateHelperProtocol.NewNonce()) is null, "protocol: another request's status is ignored");
+Check(WindowsUpdateHelperProtocol.Parse("""{"nonce":"","stage":"failed","error":"bad-request"}""", nonce) is { Error: "bad-request" }, "protocol: an unreadable request's failure counts");
+Check(WindowsUpdateHelperProtocol.Parse("""{"nonce":"","stage":"running"}""", nonce) is null && WindowsUpdateHelperProtocol.Parse("nope", nonce) is null, "protocol: junk ignored");
+WuStepOutcome outcome = WindowsUpdateMachine.Outcome(status!);
+Check(!outcome.Ok && outcome.Error == "needs-permission" && outcome.Installed.Single() == IdA && outcome.Failed.Single() == IdB && outcome.Restart, "outcome: one installed, one refused by Windows");
+Check(WindowsUpdateMachine.Outcome(WindowsUpdateHelperProtocol.Parse(done.Replace("\"code\":4", "\"code\":2"), nonce)!).Ok, "outcome: all installed");
+Check(WindowsUpdateMachine.Outcome(new WuHelperStatus(nonce, "install", "failed", 0, null, Array.Empty<WuHelperResult>(), false, "restore-point", 1)).Error == "restore-point", "outcome: no restore point, nothing installed");
+// PowerShell's ConvertTo-Json writes a one-element array as an object.
+Check(WindowsUpdateHelperProtocol.Parse("{\"nonce\":\"" + nonce + "\",\"stage\":\"done\",\"results\":{\"id\":\"" + IdA + "\",\"code\":2}}", nonce)!.Results.Count == 1, "protocol: a single result as an object");
+
+// ---------- restart ----------
+Check(WindowsRestartPolicy.Decide(false, "now", false, null) == WuRestartAction.None, "restart: nothing needed");
+Check(WindowsRestartPolicy.Decide(true, null, false, null) == WuRestartAction.Offer, "restart: offered (now or tonight)");
+Check(WindowsRestartPolicy.Decide(true, "now", true, null) == WuRestartAction.Wait, "restart: never during a game");
+Check(WindowsRestartPolicy.Decide(true, "now", false, null) == WuRestartAction.RestartNow, "restart: now, once no game runs");
+Check(WindowsRestartPolicy.Decide(true, null, false, now.AddHours(8)) == WuRestartAction.None, "restart: tonight is update night's job");
+
+// ---------- memory and rollback ----------
+string temp = Path.Combine(Path.GetTempPath(), "core-wu-tests-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(temp);
+try
+{
+	string memoryPath = Path.Combine(temp, "windows-updates.json");
+	Check(WuMemoryStore.Load(memoryPath).Graphics is null, "memory: none yet");
+	WuMemoryStore.Save(memoryPath, new WuMemory { LastCheck = now, Graphics = new WuGraphicsInstall("NVIDIA - Display - 32.0.15.6614", "NVIDIA", "32.0.15.6614", now.AddDays(-2)) });
+	WuMemory memory = WuMemoryStore.Load(memoryPath);
+	Check(memory.Graphics?.Provider == "NVIDIA" && WuMemoryStore.OfferRollback(memory, now), "rollback: offered for a driver Core installed");
+	Check(!WuMemoryStore.OfferRollback(memory, now.AddDays(40)) && !WuMemoryStore.OfferRollback(memory with { Graphics = memory.Graphics! with { Provider = "x;y" } }, now), "rollback: not after 30 days, not for an odd provider");
+	File.WriteAllText(memoryPath, "{broken");
+	Check(WuMemoryStore.Load(memoryPath).Graphics is null, "memory: a broken file reads as empty");
+
+	// ---------- the SYSTEM task ----------
+	string requestPath = @"C:\Users\vonn\AppData\Local\Playhub\WindowsUpdates\request.json";
+	Check(WindowsUpdateHelper.ValidRequestPath(requestPath) && !WindowsUpdateHelper.ValidRequestPath(@"C:\x'\request.json") && !WindowsUpdateHelper.ValidRequestPath("request.json")
+		&& !WindowsUpdateHelper.ValidRequestPath(@"C:\x\other.json"), "task: request path checked (no quote can break out of the script)");
+	string xml = WindowsUpdateHelper.TaskXml("S-1-5-21-1-2-3-1001", requestPath, @"C:\Windows\System32");
+	Check(xml.Contains("<UserId>S-1-5-18</UserId>") && xml.Contains("(A;;GRGX;;;S-1-5-21-1-2-3-1001)") && xml.Contains(@"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe")
+		&& xml.Contains("-WindowStyle Hidden") && xml.Contains("-EncodedCommand ") && !xml.Contains("-File"), "task: SYSTEM runs a fixed encoded script; the user may only read and run it");
+	Check(WindowsUpdateHelper.Arguments(requestPath).Length < 30000, "task: the encoded command fits Task Scheduler's argument limit");
+	string bootstrap = Encoding.Unicode.GetString(Convert.FromBase64String(WindowsUpdateHelper.EncodedCommand(requestPath)));
+	string packedBody = System.Text.RegularExpressions.Regex.Match(bootstrap, @"FromBase64String\('([A-Za-z0-9+/=]+)'\)").Groups[1].Value;
+	string script;
+	using (var unzip = new GZipStream(new MemoryStream(Convert.FromBase64String(packedBody)), CompressionMode.Decompress))
+	using (var unzipped = new StreamReader(unzip, Encoding.UTF8)) script = unzipped.ReadToEnd();
+	Check(bootstrap.StartsWith("$RequestPath = '" + requestPath + "'\n") && script == WindowsUpdateHelper.Body && bootstrap.Contains("& ([scriptblock]::Create($r.ReadToEnd()))"),
+		"task: a fixed bootstrap unpacks exactly the script (compressed for Task Scheduler's limit)");
+	Check(script.Contains("'install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd'") && script.Contains("UpdateID='"), "task: the script reads the request and only those operations");
+	Check(script.Contains("S-1-5-32-545:(OI)(CI)RX") && script.Contains("ReparsePoint") && script.Contains("^[0-9a-f]{32}$"), "task: status folder protected, links refused, nonce checked");
+	Check(!script.Contains("Invoke-Expression") && !script.Contains("iex ") && !script.Contains("Start-Process"), "task: the script never runs anything a request names");
+	threw = false;
+	try { WindowsUpdateHelper.TaskXml("S-1-5-18", requestPath, @"C:\Windows\System32"); } catch (ArgumentException) { threw = true; }
+	Check(threw, "task: only a user SID may run it");
+
+	// ---------- UI Tour compact zip ----------
+	Check(UiTourCompact.Fit(3840, 2160) == (1920, 1080) && UiTourCompact.Fit(1280, 720) == (1280, 720) && UiTourCompact.Fit(1080, 2400) == (864, 1920) && UiTourCompact.Fit(0, 5) == (0, 0), "tour: longest side at most 1920, never enlarged");
+	Check(UiTourCompact.IsTourFolder("ui-tour-3.4.5-20261204-210000") && !UiTourCompact.IsTourFolder("ui-tour-3.4.5-20261204-210000-compact.zip") && !UiTourCompact.IsTourFolder("..\\x"), "tour: folder names");
+	var pages = UiTourCompact.Pages(new[] { "02-home.png", "01-quick-access-core.png", "01-quick-access-core.json", "progress.json", "xbox-shell-token.png", "index.json", "notes.png" });
+	Check(pages.Select(page => page.Jpg).SequenceEqual(new[] { "01-quick-access-core.jpg", "02-home.jpg" }), "tour: only page screenshots, in order");
+	Check(UiTourCompact.NeedsZip(new DateTime(2026, 12, 4, 10, 0, 0), null) && UiTourCompact.NeedsZip(new DateTime(2026, 12, 4, 10, 0, 0), new DateTime(2026, 12, 4, 9, 0, 0))
+		&& !UiTourCompact.NeedsZip(new DateTime(2026, 12, 4, 10, 0, 0), new DateTime(2026, 12, 4, 10, 0, 1)), "tour: rebuilt when index.json is newer");
+	Check(UiTourCompact.Orphans(new[] { "ui-tour-3.4.4-20261201-100000-compact.zip", "ui-tour-3.4.5-20261204-210000-compact.zip", "other-compact.zip" }, new HashSet<string> { "ui-tour-3.4.5-20261204-210000" })
+		.SequenceEqual(new[] { "ui-tour-3.4.4-20261201-100000-compact.zip" }), "tour: pruned tours' zips found, nothing else");
+
+	string diagnostics = Path.Combine(temp, "diagnostics");
+	string run = "ui-tour-3.4.5-20261204-210000";
+	Directory.CreateDirectory(Path.Combine(diagnostics, run));
+	File.WriteAllText(Path.Combine(diagnostics, "xbox-shell-token"), "secret-token");
+	File.WriteAllText(Path.Combine(diagnostics, run, "01-home.png"), "png1");
+	File.WriteAllText(Path.Combine(diagnostics, run, "01-home.json"), "{\"dom\":1}");
+	File.WriteAllText(Path.Combine(diagnostics, run, "02-store.png"), "png2");
+	File.WriteAllText(Path.Combine(diagnostics, run, "03-broken.png"), "png3");
+	File.WriteAllText(Path.Combine(diagnostics, run, "progress.json"), "{}");
+	Check(UiTourCompact.Build(diagnostics, run, _ => new byte[] { 1 }) is null, "tour: no zip before index.json");
+	File.WriteAllText(Path.Combine(diagnostics, run, "index.json"), "{\"kind\":\"core-ui-tour\",\"pages\":[]}");
+	var encoded = new List<string>();
+	string? zip = UiTourCompact.Build(diagnostics, run, path => { encoded.Add(Path.GetFileName(path)); return path.EndsWith("03-broken.png") ? null : Encoding.ASCII.GetBytes("jpeg:" + File.ReadAllText(path)); });
+	Check(zip == Path.Combine(diagnostics, run + "-compact.zip") && File.Exists(zip) && !File.Exists(zip + ".tmp"), "tour: zip written beside the folder");
+	using (ZipArchive archive = ZipFile.OpenRead(zip!))
+	{
+		Check(archive.Entries.Select(entry => entry.FullName).SequenceEqual(new[] { "01-home.jpg", "02-store.jpg", "index.json" }), "tour: JPEGs and index.json only (no JSON snapshots, no progress, no token)");
+		using var reader = new StreamReader(archive.GetEntry("02-store.jpg")!.Open());
+		Check(reader.ReadToEnd() == "jpeg:png2", "tour: the encoder's bytes");
+	}
+	Check(encoded.SequenceEqual(new[] { "01-home.png", "02-store.png", "03-broken.png" }), "tour: a page the encoder could not read is left out");
+	File.WriteAllText(Path.Combine(diagnostics, run, "index.json"), "{\"kind\":\"something-else\"}");
+	Check(UiTourCompact.Build(diagnostics, "ui-tour-3.4.5-20261204-210001", _ => null) is null && UiTourCompact.Build(diagnostics, run, _ => null) is null, "tour: only a finished tour of its own kind");
+}
+finally { Directory.Delete(temp, true); }
+
+// ---------- drivers, Core only: the policy lift (DriverPolicyLift; the helper's LiftDrivers / RestoreDrivers) ----------
+var policyStore = new FakePolicyStore();
+policyStore.Values["ExcludeWUDriversInQualityUpdate"] = 1;
+Check(!DriverPolicyLift.Lifted(policyStore), "lift: nothing lifted at first");
+DriverPolicyLift.Lift(policyStore);
+Check(DriverPolicyLift.Lifted(policyStore) && policyStore.Values["ExcludeWUDriversInQualityUpdate"] == 0 && !policyStore.Values.ContainsKey("SearchOrderConfig"),
+	"lift: Quiet Windows' exclusion opened; a value that did not exist is not created");
+DriverPolicyLift.Lift(policyStore);
+DriverPolicyLift.Restore(policyStore);
+Check(!DriverPolicyLift.Lifted(policyStore) && policyStore.Values["ExcludeWUDriversInQualityUpdate"] == 1 && !policyStore.Values.ContainsKey("SearchOrderConfig"),
+	"lift: a second lift keeps the true values; restore puts back exactly what was there");
+var home = new FakePolicyStore();
+home.Values["ExcludeWUDriversInQualityUpdate"] = 1; home.Values["SearchOrderConfig"] = 0;
+bool stepThrew = false;
+try { DriverPolicyLift.Around<int>(home, () => { Check(home.Values["SearchOrderConfig"] == 1 && home.Values["ExcludeWUDriversInQualityUpdate"] == 0, "lift: open during the step (Windows Home too)"); throw new InvalidOperationException("install failed"); }); }
+catch (InvalidOperationException) { stepThrew = true; }
+Check(stepThrew && home.Values["SearchOrderConfig"] == 0 && home.Values["ExcludeWUDriversInQualityUpdate"] == 1 && !DriverPolicyLift.Lifted(home), "lift: restored even when the step fails");
+var crashed = new FakePolicyStore();
+crashed.Values["ExcludeWUDriversInQualityUpdate"] = 1;
+DriverPolicyLift.Lift(crashed); // the run is killed here: no restore
+Check(DriverPolicyLift.Around(crashed, () => crashed.Values["ExcludeWUDriversInQualityUpdate"]) == 0 && crashed.Values["ExcludeWUDriversInQualityUpdate"] == 1, "lift: the next run restores a killed run's lift first, then lifts and restores its own");
+crashed.Values["ExcludeWUDriversInQualityUpdate"] = 0; crashed.Values["SearchOrderConfig"] = 1; crashed.Marker = "{broken";
+DriverPolicyLift.Restore(crashed);
+Check(crashed.Values["ExcludeWUDriversInQualityUpdate"] == 1 && crashed.Values["SearchOrderConfig"] == 0 && crashed.Marker is null, "lift: an unreadable marker closes every value (drivers stay out)");
+var none = new FakePolicyStore();
+DriverPolicyLift.Around(none, () => 0);
+Check(none.Values.Count == 0 && none.Marker is null, "lift: no policy, nothing written");
+using (JsonDocument driversRequest = JsonDocument.Parse(WindowsUpdateHelperProtocol.Request("install", new[] { IdD }, nonce, true, drivers: true)))
+	Check(driversRequest.RootElement.GetProperty("drivers").GetBoolean(), "lift: an approved driver install asks for the lift");
+using (JsonDocument allRequest = JsonDocument.Parse(WindowsUpdateHelperProtocol.Request("install", new[] { IdA, IdB }, nonce)))
+	Check(!allRequest.RootElement.GetProperty("drivers").GetBoolean(), "lift: Install all never lifts (Windows updates only)");
+WuHelperStatus? search = WindowsUpdateHelperProtocol.Parse("{\"nonce\":\"" + nonce + "\",\"stage\":\"done\",\"op\":\"search-drivers\",\"drivers\":[{\"id\":\"" + IdD + "\",\"title\":\"NVIDIA - Display - 32.0.15.6614\",\"driverClass\":\"Display\",\"provider\":\"NVIDIA\",\"bytes\":900000000,\"reboot\":0},{\"id\":\"bad\"}]}", nonce);
+Check(search is not null && search.Drivers.Count == 1 && WindowsUpdateClassifier.Kind(search.Drivers[0]) == WuKind.GraphicsDriver && search.Drivers[0].MaxBytes == 900_000_000, "lift: the helper's driver search is read (bad ids dropped)");
+{
+	string liftScript = WindowsUpdateHelper.Body.Replace("\r\n", "\n");
+	int restoreAtStart = liftScript.IndexOf("\nRestoreDrivers\n", StringComparison.Ordinal), firstRequest = liftScript.IndexOf("$RequestPath", StringComparison.Ordinal);
+	Check(restoreAtStart > 0 && restoreAtStart < firstRequest, "lift: the script restores a previous lift before it reads any request");
+	Check(liftScript.Contains("ExcludeWUDriversInQualityUpdate") && liftScript.Contains("SearchOrderConfig") && liftScript.Contains("finally { RestoreDrivers }")
+		&& liftScript.Contains("function Fail($code) { RestoreDrivers;") && liftScript.Contains("if ([bool]$q.drivers) { LiftDrivers }"), "lift: the script lifts only for drivers and restores after every outcome");
+	Check(liftScript.Contains("'last-nonce'") && liftScript.Contains("TotalMinutes -gt 10"), "lift: a boot run only restores (handled or stale requests are not run again)");
+	string bootXml = WindowsUpdateHelper.TaskXml("S-1-5-21-1-2-3-1001", @"C:\Users\vonn\AppData\Local\Playhub\WindowsUpdates\request.json", @"C:\Windows\System32");
+	Check(bootXml.Contains("<BootTrigger>") && bootXml.IndexOf("<Triggers>", StringComparison.Ordinal) < bootXml.IndexOf("<Principals>", StringComparison.Ordinal), "lift: the task also runs at boot to restore");
+}
+Check(WindowsUpdateRules.PermissionState(WuAccess.WindowsOnly) == "needed" && WindowsUpdateRules.PermissionState(WuAccess.Helper) == "ready" && WindowsUpdateRules.PermissionState(WuAccess.Agent) == "ready", "permission: Health's row goes green once the task exists");
+// A Core update never removes the task: the setup has no Task Scheduler code at all, and only Quiet Windows' undo deletes it.
+{
+	string? root = AppContext.BaseDirectory;
+	while (root is not null && !Directory.Exists(Path.Combine(root, "PlayhubSetup"))) root = Path.GetDirectoryName(root);
+	if (root is not null)
+	{
+		string setup = string.Join("\n", Directory.EnumerateFiles(Path.Combine(root, "PlayhubSetup"), "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText));
+		Check(!setup.Contains("schtasks", StringComparison.OrdinalIgnoreCase) && !setup.Contains("WindowsUpdateHelper", StringComparison.Ordinal), "permission: the Core setup never touches the task");
+		string app = File.ReadAllText(Path.Combine(root, "Playhub", "App.xaml.cs"));
+		Check(app.Contains("WindowsUpdateHelperWindows.Install(") && app.IndexOf("WindowsUpdateHelperWindows.Remove()", StringComparison.Ordinal) > app.IndexOf("\"undo\"", StringComparison.Ordinal), "permission: registered by Quiet Windows' Apply, removed only by its Undo");
+	}
+}
+
+// ---------- AMD Software: Adrenalin Edition ----------
+const string notesHtml = "<h1>AMD Software: Adrenalin Edition 26.11.1 Release Notes</h1><p>Adrenalin Edition 26.11.1 driver, version 26.20.11.01 (Windows Driver Store version 32.0.31101.1001)</p>"
+	+ "<p>Adrenalin Edition 26.11.1 driver, version 25.10.45.12 (Windows Driver Store version 32.0.21045.12003)</p><a href=\"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-26.11.1-win11-c.exe\">Download</a>";
+AmdReleaseNotes? notes = AmdAdrenalin.Parse(notesHtml, "https://www.amd.com/x");
+Check(notes is { Version: "26.11.1", DownloadUrl: "https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-26.11.1-win11-c.exe" } && notes.StoreVersions.Count == 2, "amd: release notes read (version, installer, driver store versions)");
+Check(AmdAdrenalin.Parse("<html>Not found</html>", "x") is null && AmdAdrenalin.Parse(notesHtml.Replace("drivers.amd.com", "evil.example"), "x") is null, "amd: a page without AMD's installer is ignored");
+Check(AmdAdrenalin.Compare("32.0.31101.1001", "32.0.31041.3013") > 0 && AmdAdrenalin.Compare("32.0.21045.9003", "32.0.21045.9003") == 0 && AmdAdrenalin.Compare("31.0.1", "32.0") < 0, "amd: four-part versions compared");
+Check(AmdAdrenalin.NewerFor("32.0.31041.3013", notes!) == "32.0.31101.1001", "amd: a newer build of the installed line is offered");
+Check(AmdAdrenalin.NewerFor("32.0.21045.12003", notes!) is null && AmdAdrenalin.NewerFor("32.0.31101.1001", notes!) is null && AmdAdrenalin.NewerFor(null, notes!) is null,
+	"amd: nothing when this card's line has nothing newer (another generation's build never counts)");
+AmdOffer? offer = AmdAdrenalin.Offer("32.0.21045.9003", notes);
+Check(offer is { Version: "26.11.1", StoreVersion: "32.0.21045.12003" } && offer.Title == "AMD Software: Adrenalin Edition 26.11.1" && WindowsUpdateClassifier.ValidId(offer.Id) && offer.Id == AmdAdrenalin.Id("26.11.1"), "amd: the offer has a stable id");
+Check(AmdAdrenalin.ValidDownloadUrl(offer!.DownloadUrl) && !AmdAdrenalin.ValidDownloadUrl("https://drivers.amd.com/drivers/../x.exe") && !AmdAdrenalin.ValidDownloadUrl("http://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-26.11.1.exe")
+	&& !AmdAdrenalin.ValidDownloadUrl("https://drivers.amd.com/drivers/whql.exe?x=1"), "amd: only AMD's own https installer URL");
+Check(AmdAdrenalin.IsAmdDevice(@"pci\ven_1002&dev_73bf") && !AmdAdrenalin.IsAmdDevice(@"pci\ven_10de&dev_2684"), "amd: an AMD card is vendor 1002");
+var amdPages = AmdAdrenalin.CandidatePages(new DateTimeOffset(2026, 1, 15, 0, 0, 0, TimeSpan.Zero), 1);
+Check(amdPages.First().EndsWith("RN-RAD-WIN-26-1-3.html") && amdPages.Last().EndsWith("RN-RAD-WIN-25-12-1.html") && amdPages.Count == 6, "amd: release notes tried newest first, across a new year");
+var wuAmd = new WuItem(IdG, WuKind.GraphicsDriver, "graphics", "Advanced Micro Devices, Inc. - Display - 31.0.21023.2010", null, null, 5, false, false, true, "Advanced Micro Devices, Inc.", "31.0.21023.2010", null);
+var chosen = AmdAdrenalin.Choose(new[] { items[0], wuAmd }, offer);
+Check(chosen.Count == 2 && chosen.Any(item => item.Id == offer.Id) && !chosen.Contains(wuAmd), "amd: Adrenalin replaces the older Windows Update AMD driver (never both)");
+var newerWu = wuAmd with { Version = "32.0.21046.1" };
+Check(AmdAdrenalin.Choose(new[] { newerWu }, offer).Single() == newerWu, "amd: a newer Windows Update driver wins over Adrenalin");
+Check(AmdAdrenalin.Choose(new[] { graphics }, offer).Count == 2 && AmdAdrenalin.Choose(items, null) == items, "amd: another vendor's driver is left alone; no offer, no change");
+using (JsonDocument amdRequest = JsonDocument.Parse(WindowsUpdateHelperProtocol.Request("install-amd", new[] { offer.Id }, nonce, true, url: offer.DownloadUrl)))
+	Check(amdRequest.RootElement.GetProperty("url").GetString() == offer.DownloadUrl && amdRequest.RootElement.GetProperty("restorePoint").GetBoolean(), "amd: the install request carries the installer URL and the restore point");
+threw = false;
+try { WindowsUpdateHelperProtocol.Request("install-amd", new[] { offer.Id }, nonce, url: "https://evil.example/x.exe"); } catch (ArgumentException) { threw = true; }
+Check(threw, "amd: any other URL is refused before it reaches the helper");
+{
+	string amdScript = WindowsUpdateHelper.Body.Replace("\r\n", "\n");
+	int signed = amdScript.IndexOf("if (-not (AmdSigned $new))", StringComparison.Ordinal), run = amdScript.IndexOf("$code = RunAmd $new", StringComparison.Ordinal), restore = amdScript.IndexOf("if ([bool]$q.restorePoint -and -not (RestorePoint)) { Fail 'restore-point' }\n$status.current = 'download'", StringComparison.Ordinal);
+	Check(restore > 0 && signed > restore && run > signed, "amd: restore point first, then AMD's signature on the downloaded file, then the silent install");
+	Check(amdScript.Contains("Referer = 'https://www.amd.com/'") && amdScript.Contains("O=\"?Advanced Micro Devices") && amdScript.Contains("'-INSTALL -OUTPUT detail'") && amdScript.Contains("$si.CreateNoWindow = $true")
+		&& amdScript.Contains("'adrenalin-previous.exe'") && amdScript.Contains("$amdDir = Join-Path $dir 'amd'"), "amd: Referer, AMD signer, silent and windowless, previous installer kept in the protected folder");
+}
+
+// ---------- per-app mixer ----------
+Check(AppAudioMixerPolicy.Percent(0.333f) == 33 && AppAudioMixerPolicy.Percent(1.5f) == 100 && AppAudioMixerPolicy.Percent(float.NaN) == 0 && AppAudioMixerPolicy.Level(150) == 1f, "mixer: levels as 0-100");
+Check(AppAudioMixerPolicy.ValidPercent("40", out int pct) && pct == 40 && !AppAudioMixerPolicy.ValidPercent("101", out _) && !AppAudioMixerPolicy.ValidPercent("-1", out _), "mixer: volume checked");
+Check(AppAudioMixerPolicy.ValidProcessId("1234", out _) && !AppAudioMixerPolicy.ValidProcessId("0", out _) && !AppAudioMixerPolicy.ValidProcessId("x", out _), "mixer: process ids checked");
+Check(AppAudioMixerPolicy.Name("Spotify", "Spotify.exe", false) == "Spotify" && AppAudioMixerPolicy.Name("", "discord.exe", false) == "discord" && AppAudioMixerPolicy.Name(null, null, true) == "System sounds", "mixer: names a person recognises");
+var mixRows = AppAudioMixerPolicy.Rows(new[]
+{
+	new AppAudioSessionRead(10, "chrome", "Google Chrome", 0.5f, true, false, 1), new AppAudioSessionRead(10, "chrome", "Google Chrome", 0.8f, false, false, 0),
+	new AppAudioSessionRead(0, null, null, 1f, false, true, 1), new AppAudioSessionRead(20, "Discord", "Discord", 0.3f, true, false, 1),
+	new AppAudioSessionRead(30, "old", "Gone", 1f, false, false, 2),
+});
+Check(mixRows.Select(row => row.Name).SequenceEqual(new[] { "Discord", "Google Chrome", "System sounds" }) && mixRows[1] is { Volume: 80, Muted: false } && mixRows[0].Muted, "mixer: one row per app, expired sessions gone, system sounds last");
+
+Console.WriteLine($"{passed} checks passed.");
+
+sealed class FakePolicyStore : IDriverPolicyStore
+{
+	public Dictionary<string, int> Values { get; } = new(StringComparer.Ordinal);
+	public string? Marker { get; set; }
+	public int? Read(string name) => Values.TryGetValue(name, out int value) ? value : null;
+	public void Write(string name, int value) => Values[name] = value;
+	public void Delete(string name) => Values.Remove(name);
+}

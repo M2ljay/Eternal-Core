@@ -31,6 +31,9 @@ through 3.4.2's own path.
 5. **Going back** (Updates or Core Repair): two presses, then the kept setup runs unattended; Core comes back on the
    previous version and says *Back on Core X.Y.Z*.
 
+3.4.5: the same page also carries **Windows and drivers** (Windows updates, the graphics driver with a restore point
+and a way back, other drivers one at a time): [WINDOWS-UPDATES.md](WINDOWS-UPDATES.md).
+
 ## How it works
 
 | Step | Where | What |

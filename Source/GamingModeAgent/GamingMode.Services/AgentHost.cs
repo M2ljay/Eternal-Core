@@ -860,6 +860,26 @@ public static class AgentHost
 					return Results.Json(new ApiResult { Ok = ok });
 				}));
 				app.MapGet("/dash/usage", (Func<IResult>)(() => Results.Json(DashboardApi.ReadUsage())));
+				// 3.4.5: the per-app mixer (AppAudioMixer.cs). pid 0 is Windows' system sounds.
+				app.MapGet("/dash/mixer", (Func<IResult>)(() => Results.Json(new { apps = AppAudioMixer.List() })));
+				app.MapPost("/dash/mixer/volume", (Func<HttpRequest, Task<IResult>>)(async request =>
+				{
+					var fields = await ReadFieldsAsync(request);
+					bool valid = (Field(fields, "pid") == "0" || AppAudioMixerPolicy.ValidProcessId(Field(fields, "pid"), out _)) && AppAudioMixerPolicy.ValidPercent(Field(fields, "volume"), out _);
+					if (!valid) return Results.Json(new { ok = false });
+					int.TryParse(Field(fields, "pid"), out int pid);
+					AppAudioMixerPolicy.ValidPercent(Field(fields, "volume"), out int volume);
+					return Results.Json(new { ok = AppAudioMixer.SetVolume(pid, volume) });
+				}));
+				app.MapPost("/dash/mixer/mute", (Func<HttpRequest, Task<IResult>>)(async request =>
+				{
+					var fields = await ReadFieldsAsync(request);
+					bool valid = (Field(fields, "pid") == "0" || AppAudioMixerPolicy.ValidProcessId(Field(fields, "pid"), out _)) && bool.TryParse(Field(fields, "muted"), out _);
+					if (!valid) return Results.Json(new { ok = false });
+					int.TryParse(Field(fields, "pid"), out int pid);
+					bool.TryParse(Field(fields, "muted"), out bool muted);
+					return Results.Json(new { ok = AppAudioMixer.SetMute(pid, muted) });
+				}));
 				app.MapGet("/dash/environment", (Func<IResult>)(() => Results.Json(DashboardApi.ReadEnvironment(store))));
 
 				// Quick Settings remains the owner of device controls. The Dashboard

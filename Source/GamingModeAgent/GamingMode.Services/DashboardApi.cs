@@ -180,7 +180,16 @@ public static class DashboardApi
 		double MemoryUsedMb,
 		double MemoryTotalMb,
 		double NetworkBytesPerSecond,
-		IReadOnlyList<DiskEntry> Disks);
+		IReadOnlyList<DiskEntry> Disks)
+	{
+		// 3.4.5: temperatures, only when a source answers without a driver of Core's own or administrator rights
+		// (GpuTemperature.cs: NVIDIA's NVML from the graphics driver). Left out of the answer when unknown: the CPU has no
+		// such source on Windows (its sensors need a kernel driver), so cpuTemperatureC is never sent today.
+		[System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+		public double? CpuTemperatureC { get; init; }
+		[System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+		public double? GpuTemperatureC { get; init; }
+	}
 
 	// ---------- FINESTRE ----------
 
@@ -549,7 +558,10 @@ public static class DashboardApi
 			Math.Round(memory.usedMb, 0),
 			Math.Round(memory.totalMb, 0),
 			usage.NetworkBytesPerSecond,
-			usage.Disks.Select(disk => new DiskEntry(disk.Name, disk.BytesPerSecond, ClassifyDisk(disk.Name))).ToArray());
+			usage.Disks.Select(disk => new DiskEntry(disk.Name, disk.BytesPerSecond, ClassifyDisk(disk.Name))).ToArray())
+		{
+			GpuTemperatureC = GpuTemperature.ReadCelsius(),
+		};
 	}
 
 	// ---------- ATTIVITA' IN CORSO ----------
