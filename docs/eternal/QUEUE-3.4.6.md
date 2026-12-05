@@ -32,6 +32,9 @@ Found on the TV and in the 3.4.5 UI Tour (2026-12-04). Bundled for the next buil
     whenever Windows actually wants one.
 19. Updates page while an install runs: focus can't move back up to the top of the page (Core card, Install all,
     Check again). Keep every section reachable with the D-pad during a job; the running row should not trap focus.
+20. Quick Access > Core scrolls again when focus moves past the Device volume slider (regression in 3.4.5; likely the
+    new slider styling or the panel's added rows changed the height or focus target that coreQamScroll relies on).
+    Restore the fixed, non-scrolling panel and add a test.
 
 ## Improvement
 10. Weather built into Core (Open-Meteo, no key; carry over the saved location), then retire LoZazaMastro's Weather
