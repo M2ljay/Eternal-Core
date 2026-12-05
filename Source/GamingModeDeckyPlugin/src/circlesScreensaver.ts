@@ -10,6 +10,15 @@ const MODE="Core Starfield",LEGACY="Playhub Circles";
 // The clock the screensaver copies. [data-core-clock] is the mark main.py's top-bar runtime puts on the clock it found,
 // on either Steam client (DECKY-4.md); the hashed class is stable Steam's clock and stays as the fallback.
 export const SCREENSAVER_CLOCK_SELECTOR='#header [data-decky-weather-clock], #header [data-playhub-clock-left], [data-core-clock], #header ._1HhLUvHH6BZLIOyOE80TVh';
+// The top bar's date badge also holds Core's weather (.core-clock-weather) since 3.4.6, so its textContent reads
+// "Sat, Dec 552°" on the screensaver. Only the date part is copied; the weather has its own line there.
+export function screensaverDateText(badge:Element|null|undefined):string|undefined{
+ if(!badge)return undefined;
+ const part=badge.querySelector?.('.core-clock-date');
+ const raw=part?part.textContent??'':[...badge.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent).join('');
+ const text=raw.replace(/\s+/g,' ').trim();
+ return text?text.replace(/(^|\s)(\p{L})/gu,(_,space,letter)=>space+letter.toLocaleUpperCase()):undefined;
+}
 // Eternal Core: the Look section's "Use Core Starfield as screensaver" switch (coreScreensaverDefault.ts).
 let currentSettingsStore:any;
 export const coreScreensaverControl=createScreensaverControl(()=>currentSettingsStore);
@@ -78,7 +87,7 @@ export function installCirclesScreensaver(locale:()=>string){
                 const date=doc.getElementById('playhub-topbar-date'),badge=doc.getElementById('decky-weather-topbar-badge');
                 header={style:{fontFamily:style.fontFamily,fontSize:style.fontSize,fontWeight:style.fontWeight,lineHeight:style.lineHeight,letterSpacing:style.letterSpacing,padding:'0px',top:'4vh',left:'4vw'},dateStyle:copy(date,['marginLeft','marginRight','fontSize','fontWeight','lineHeight']),weatherStyle:copy(badge,['marginLeft','gap','fontSize','fontWeight','lineHeight']),iconStyle:copy(badge?.querySelector('.decky-weather-topbar-icon'),['fontSize','width','height','transform'])};
                 clockText=[...clock.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent).join('').trim();
-                dateText=date?.textContent?.replace(/(^|\s)(\p{L})/gu,(_,space,letter)=>space+letter.toLocaleUpperCase());break;
+                dateText=screensaverDateText(date);break;
             }
 
    const look=coreLookCopy(locale());
