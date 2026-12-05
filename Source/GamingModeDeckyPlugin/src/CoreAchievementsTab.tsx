@@ -6,6 +6,7 @@
 // every ten minutes while it is open; nothing is ever written.
 
 import { SP_REACT as React, DFL } from "./decky";
+import { coreFocus } from "./corePalette";
 import { coreHomeCopy } from "./coreHomeLocale";
 import { gameMenuProps } from "./coreGameMenu";
 import { SiSteam } from "react-icons/si";
@@ -39,9 +40,8 @@ const css = `
 .core-ach-month b{font-weight:500;color:#D6DCE4}
 .core-ach-cards{display:grid;grid-template-columns:repeat(${CLOSEST_LIMIT},minmax(0,1fr));gap:${L.gapVw}vw}
 .core-ach-card{position:relative;height:${L.cardVh}vh;box-sizing:border-box;background:#1A1D21;border-radius:8px;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
-.core-ach-card.gpfocus,.core-ach-card:focus-visible{background:#2A2F36;translate:0 -${L.liftPx}px;box-shadow:0 10px 21px rgba(0,0,0,.75);outline:none}
+.core-ach-card.gpfocus,.core-ach-card:focus-visible{${coreFocus("under", { important: true })}}
 .core-ach-card::after,.core-ach-row::after{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:${L.barPx}px;border-radius:999px;background:#E0314A;opacity:0;pointer-events:none}
-.core-ach-card.gpfocus::after,.core-ach-card:focus-visible::after,.core-ach-row.gpfocus::after,.core-ach-row:focus-visible::after{opacity:1}
 .core-ach-art{position:relative;height:${L.artShare}%;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#14171B 100%)}
 .core-ach-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
 .core-ach-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-width:18px;box-sizing:border-box;padding:0 6px;margin-right:8px;vertical-align:middle;background:#2A2F36;color:#D6DCE4;font-size:12px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-radius:4px}
@@ -51,13 +51,13 @@ const css = `
 /* 3.4.8 (queue 22, 40): a taller bar (8 px, was 6) on a track that reads (raised gunmetal on the card, lighter with the
    focus), both pills; a started game shows at least a pill's worth of crimson. */
 .core-ach-track{margin-top:12px;height:${L.trackPx}px;background:#3A4048 !important;background-image:none !important;border-radius:999px;overflow:hidden}
-.core-ach-card.gpfocus .core-ach-track,.core-ach-card:focus-visible .core-ach-track{background:#4A515A !important}
+.core-ach-card.gpfocus .core-ach-track,.core-ach-card:focus-visible .core-ach-track{background:#1A1D21 !important}
 .core-ach-track i{display:block;height:${L.trackPx}px;background:#E0314A !important;border-radius:999px}
 .core-ach-track i:not([style*="width: 0%"]):not([style*="width:0%"]){min-width:${L.trackPx}px}
 .core-ach-left{margin-top:9px;font-size:13.6px;color:#9AA4AE}
 .core-ach-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:${L.stripGapVw}vw}
 .core-ach-row{position:relative;display:flex;align-items:center;gap:11px;height:${L.stripVh}vh;box-sizing:border-box;padding:0 ${L.stripGapVw}vw;min-width:0;background:#1A1D21;border-radius:8px;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
-.core-ach-row.gpfocus,.core-ach-row:focus-visible{background:#2A2F36;translate:0 -${L.liftPx}px;outline:none}
+.core-ach-row.gpfocus,.core-ach-row:focus-visible{${coreFocus("under", { important: true })}}
 .core-ach-icon{width:${L.iconVh}vh;height:${L.iconVh}vh;flex:none;background:linear-gradient(135deg,#2A2F36,#14171B);object-fit:cover}
 .core-ach-text{flex:1;min-width:0}
 .core-ach-unlock{font-size:13.6px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -22,7 +22,7 @@ const fakeReact = {
 const sandboxWindow = {};
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts", "./coreGuides": "coreGuides.tsx", "./coreQamRail": "coreQamRail.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts", "./coreGuides": "coreGuides.tsx", "./coreQamRail": "coreQamRail.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
   if (cache.has(file)) return cache.get(file);
@@ -132,16 +132,16 @@ test("search focus: the focused field is raised and white over the crimson under
   const sheet = fullSheet({ header: { Header: "_HdH" }, searchbar: { SearchFieldBackground: "_SFB" } });
   for (const id of ["search-field", "search-pages"]) {
     const css = part(sheet.css, id);
-    assert.match(css, /:is\(\.gpfocuswithin\)[^{]*:has\(input:is\(\.gpfocus\)\)\{background-color:#3A4048 !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/, `${id}: raised with gamepad focus`);
-    assert.match(css, /height:3px !important;background-color:#E0314A !important;pointer-events:none !important;display:none !important\}/, `${id}: no underline at rest`);
-    assert.match(css, /:has\(input:is\(\.gpfocus\)\)::after[^{]*\{display:block !important\}/, `${id}: the underline with gamepad focus`);
+    // 3.4.10: the focused field is the focus standard's FOCUS_UNDER (grey, the crimson line underneath); no strip in ::after.
+    assert.match(css, /:is\(\.gpfocuswithin\)[^{]*:has\(input:is\(\.gpfocus\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/, `${id}: the standard with gamepad focus`);
+    assert.match(css, /::after\{content:none !important;display:none !important\}/, `${id}: no strip, at rest or with focus`);
   }
   assert.match(part(sheet.css, "search-field"), /div:has\(> input\)\{background-color:transparent !important/, "idle has no fill (3.3.17)");
   // 3.3.15 (B2): idle stays gunmetal under the pointer and with nothing in ::before; the hover rule comes before focus.
   const field = part(sheet.css, "search-field");
   assert.match(field, /div:has\(> input\):hover\{background-color:transparent !important/);
   assert.match(field, /div:has\(> input\)::before\{background-color:transparent !important[^}]*opacity:0/);
-  assert.ok(field.indexOf(":hover{") < field.indexOf("background-color:#3A4048"), "a focused field under the pointer keeps its focus");
+  assert.ok(field.indexOf(":hover{") < field.indexOf("background-color:#4B545D"), "a focused field under the pointer keeps its focus");
 });
 
 // ---- I8: the on-screen keyboard ----
@@ -150,7 +150,7 @@ test("I8. the on-screen keyboard: gunmetal square keys, raised with the crimson 
   const css = part(fullSheet({ keyboard: { Keyboard: "_KB", KeyboardKey: "_KK", KeyboardRow: "_KR", KeyboardSpacebar: "_KS" } }).css, "osk");
   assert.match(css, /_KB[^{]*\{background-color:#000000 !important/);
   assert.match(css, /_KK[^{]*\{background-color:#1A1D21 !important;background-image:none !important;color:#D6DCE4 !important;border-radius:var\(--core-r-control, 9px\) !important/);
-  assert.match(css, /:is\(\.gpfocus,:focus-visible,:hover,:active\)\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/);
+  assert.match(css, /:is\(\.gpfocus,:focus-visible,:hover,:active\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/, "3.4.10: keys are the standard's line underneath");
 });
 
 // ---- TV screenshots 001512 to 001553 (Persona 3 Reload running) ----

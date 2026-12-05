@@ -265,7 +265,9 @@ test("14. Windows and drivers: gunmetal panel, crimson primary, Core's focus; no
   assert.match(page, /\.core-wu-card\{background:\$\{CORE\.gunmetal\}!important;background-image:none!important;border:1px solid \$\{CORE\.gunmetalRaised\};border-radius:\$\{CORE_RADII\.panel\}px;/);
   assert.match(page, /\.core-wu \.DialogButton\{[^}]*border-radius:\$\{CORE_RADII\.control\}px!important;background:\$\{CORE\.gunmetalRaised\}!important;background-image:none!important;color:\$\{CORE\.steel\}!important/);
   assert.match(page, /\.core-wu \.DialogButton\.core-primary\{background:\$\{CORE\.crimson\}!important;color:\$\{CORE\.white\}!important\}/);
-  assert.match(page, /\.core-wu \.DialogButton\.gpfocus,\.core-wu \.DialogButton:focus-visible\{.*?box-shadow:inset 0 -3px 0 \$\{CORE\.crimson\}!important;transform:translateY\(-2px\)/);
+  // 3.4.10: the focus standard: buttons the line underneath, the crimson primary a white one.
+  assert.match(page, /\.core-wu \.DialogButton\.gpfocus,\.core-wu \.DialogButton:focus-visible\{\$\{coreFocus\("under", \{ important: true \}\)\}\}/);
+  assert.match(page, /\.core-wu \.DialogButton\.core-primary\.gpfocus,[^{]*\{\$\{coreFocus\("under", \{ important: true, fill: CORE\.crimson, bar: CORE\.white \}\)\}\}/);
   assert.doesNotMatch(page.slice(page.indexOf("const css"), page.indexOf("`;", page.indexOf("const css"))), /#[0-9a-f]{6}/i, "colours only from Core's palette");
 });
 
@@ -288,11 +290,10 @@ test("14b. one set of radius tokens, the same for Core's pages and Steam's surfa
   assert.equal(palette.coreFocusRing(), "0 0 0 2px #000000, 0 0 0 5px #E0314A");
   assert.equal(styles.focusRingShadow(), palette.coreFocusRing());
   const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" }, quickaccess: { Menu: "_QM" } }).css;
-  // The one inset edge left is game-palette's on an element Core read but did not paint (its own background may be art,
-  // which background layers would replace).
-  const generic = /\[data-core-pal-seen\]:not\(\[data-core-pal\]\):is\(\.gpfocus,:focus-visible\)\{outline:none !important;box-shadow:inset 3px 0 0 #E0314A !important/;
-  assert.match(css, generic);
-  assert.doesNotMatch(css.replace(generic, ""), /inset 3px 0 0 #E0314A/, "no other crimson edge drawn as an inset shadow on Steam's surfaces");
+  // 3.4.10: no crimson edge is an inset shadow any more; game-palette's element Core read but did not paint takes the
+  // focus standard's row too (tests/coreFocus3410.test.mjs).
+  assert.match(css, /\[data-core-pal-seen\]:not\(\[data-core-pal\]\):is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px/);
+  assert.doesNotMatch(css, /inset 3px 0 0 #E0314A/, "no crimson edge drawn as an inset shadow on Steam's surfaces");
 });
 
 test("14b. the Dashboard, Quick Access and Home take the tokens: panels 8, rows and buttons 9, tiles 10, bars rounded", () => {
@@ -300,10 +301,10 @@ test("14b. the Dashboard, Quick Access and Home take the tokens: panels 8, rows 
   assert.match(page, /\.ph-tile, \.ph-history-card, \.ph-confirm, \.ph-system-block,[^{]*\{ border-radius: \$\{CORE_RADII\.panel\}px; \}/);
   assert.match(page, /\.ph-app-tile, \.ph-window-card \{ border-radius: \$\{CORE_RADII\.tile\}px; \}/);
   assert.match(page, /\.ph-nav \.ph-tab\.ph-active, \.ph-settings-cat\.ph-active \{ \$\{coreEdgeBarCss\(\)\}; \}/);
-  assert.match(page, /box-shadow: \$\{coreFocusRing\(\)\}; \}/);
+  assert.match(page, /\.ph-app-tile\.ph-focus, \.ph-app-tile:focus, \.ph-window-card\.ph-focus \.ph-window-frame, \.ph-window-card:focus \.ph-window-frame \{ \$\{coreFocus\("tile"\)\}; \}/, "3.4.10: art keeps the ring (the standard's tile form)");
   const qam = source("ControlCenter.tsx");
   assert.match(qam, /border-radius:\$\{CORE_RADII\.control\}px!important;box-shadow:none!important;transform:none!important;font-size:16px!important;text-align:left\}/);
-  assert.match(qam, /\.ph-controls \.ph-quick-row\.gpfocus,[^{]*\{background-color:\$\{CORE\.gunmetalRaised\}!important;color:\$\{CORE\.white\}!important;\$\{coreEdgeBarCss\(CORE\.crimson, true\)\}\}/);
+  assert.match(qam, /\.ph-controls \.ph-quick-row\.gpfocus,[^{]*\{\$\{coreFocus\("row", \{ important: true \}\)\}\}/);
   assert.doesNotMatch(qam, /inset 3px 0 0 \$\{CORE\.crimson\}/);
   assert.match(source("coreHomeScreen.tsx"), /aspect-ratio:2\/3;border-radius:10px;overflow:hidden;/);
   // 3.4.8 (queue 21): the focus bar became the ring (core348ui).
@@ -323,7 +324,8 @@ test("14c. Library covers fill their slots (about 19% larger), on the tile radiu
   const css = source("coreUiStyles.ts");
   assert.match(css, /"aspect-ratio": "2 \/ 3", "background-color": C\.black, overflow: "hidden", "border-radius": TILE,/);
   // 3.4.8 (queue 44): the focused cover wears the ring, no bar (core348ui).
-  assert.match(css, /\$\{libFocused\.join\(","\)\}\{\$\{imp\(\{ translate: `0 -\$\{CORE_TILE_FOCUS\.liftPx\}px`, "box-shadow": focusRingShadow\(\) \}\)\}\}/);
+  // 3.4.10: the ring is the focus standard's tile form (FOCUS_TILE).
+  assert.match(css, /\$\{libFocused\.join\(","\)\}\{\$\{imp\(\{ \.\.\.FOCUS_TILE, translate: `0 -\$\{CORE_TILE_FOCUS\.liftPx\}px` \}\)\}\}/);
 });
 
 // ---- 15: the stepper ----

@@ -10,7 +10,7 @@ import ts from "typescript";
 // screensaver default.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts" };
 const cache = new Map();
 function load(file, globals = {}) {
@@ -447,7 +447,8 @@ test("Favorites: first and the default (3.3.10: then Achievements and Club), Ste
   assert.equal(homeLocale.coreHomeCopy("en").favoritesEmpty, "Star a game to add it here", "3.3.10's empty line");
   const source = readFileSync(new URL("../src/coreHome.tsx", import.meta.url), "utf8");
   assert.match(source, /id: FAVORITES_ID, title: text\.favorites, content: <Favorites/);
-  assert.match(source, /core-favorite\.gpfocus[^{]*\{outline:none;translate:0 -6px\}/, "3.3.10: no ring, the tile lifts");
+  // 3.4.10 (with 3.4.8 queue 44: covers wear the rounded ring): the focus standard's tile form, and the tile lifts.
+  assert.match(source, /core-favorite\.gpfocus[^{]*\{\$\{coreFocus\("tile", \{ important: true \}\)\};translate:0 -6px\}/, "the ring, the tile lifts");
   assert.match(source, /Navigate\?\.\(`\/library\/app\/\$\{app\.appid\}`\)/, "A opens the game view");
 });
 

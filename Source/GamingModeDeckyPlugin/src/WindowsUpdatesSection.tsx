@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII } from "./corePalette";
+import { CORE, CORE_RADII, coreFocus } from "./corePalette";
 import { inertButtonProps } from "./coreButtons";
 import { OrbitProgress } from "./coreMarks";
 import { errorLine, fill, formatSize, groups, headline, isBusy, parseWindowsUpdates, rowRefusal, statusLine, subline, windowsUpdatesCopy, type WuItemView, type WuState } from "./windowsUpdates";
@@ -24,16 +24,16 @@ const css = `
 .core-wu-hint{font-size:13px;line-height:1.45;color:${CORE.hint}}
 .core-wu-ring{display:flex;justify-content:center;padding:8px 0 4px}
 .core-wu-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 12px;margin:0 -12px;border-radius:${CORE_RADII.control}px;background:transparent!important;border-top:1px solid ${CORE.black}}
-.core-wu-item.gpfocuswithin,.core-wu-item:focus-within{background:${CORE.gunmetalRaised}!important}
+/* 3.4.10: the row is not highlighted around its focused button: the button carries the focus standard (one marker). */
 .core-wu-item b{display:block;color:${CORE.white};font-weight:600;font-size:15px}
 .core-wu-item span{display:block;font-size:13px;color:${CORE.hint}}
 .core-wu-item .core-wu-refusal{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:${CORE.crimsonText}}
 .core-wu-row-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;flex:0 0 auto}
 .core-wu-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-wu .DialogButton{width:auto!important;min-width:180px;border:0!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;filter:none!important}
-.core-wu .DialogButton.gpfocus,.core-wu .DialogButton:focus-visible{color:${CORE.white}!important;background:${CORE.gunmetalRaised}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important;transform:translateY(-2px);outline:none!important}
+.core-wu .DialogButton.gpfocus,.core-wu .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
 .core-wu .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.core-wu .DialogButton.core-primary.gpfocus,.core-wu .DialogButton.core-primary:focus-visible{background:${CORE.crimson}!important;box-shadow:inset 0 -3px 0 ${CORE.white}!important}
+.core-wu .DialogButton.core-primary.gpfocus,.core-wu .DialogButton.core-primary:focus-visible{${coreFocus("under", { important: true, fill: CORE.crimson, bar: CORE.white })}}
 .core-wu .DialogButton[disabled],.core-wu .DialogButton.core-inert{opacity:.45}
 `;
 

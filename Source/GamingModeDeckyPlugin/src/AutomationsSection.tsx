@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreFocusRing } from "./corePalette";
+import { CORE, CORE_RADII, coreFocus } from "./corePalette";
 import { batchTwoCopy, bridgeLine, fill, ruleSwitches, sleepLine, type AutomationsAnswer } from "./batchTwoReport";
 import { brokerHostOk, nextSleepMinutes, passwordOk, portOk, userOk, type TvSettingName, type TvSettingsAnswer } from "./coreTvSettings";
 import { TextEntryModal } from "./CoreTvSettingsModal";
@@ -18,7 +18,7 @@ export const STEPPER_MIN_PX = 104;
 const style = `
 .core-autos{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:980px}
 .core-autos-row{background:${GUNMETAL};border-radius:${CORE_RADII.control}px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;outline:none}
-.core-autos-row.gpfocus,.core-autos-row:focus-visible{outline:none;box-shadow:${coreFocusRing()}}
+.core-autos-row.gpfocus,.core-autos-row:focus-visible{${coreFocus("row", { important: true })}}
 .core-autos-title{font-size:13px;color:${WHITE};font-weight:600;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
 .core-autos-value{font-size:12px;color:${STEEL};text-align:right;overflow:hidden;text-overflow:ellipsis}
 .core-autos-hint{padding:0 12px;font-size:11px;line-height:1.45;color:${HINT}}

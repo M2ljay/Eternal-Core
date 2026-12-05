@@ -199,7 +199,8 @@ test("B34/68/72. the A hint names the action; the left column scrolls back to it
   assert.doesNotMatch(settings, /onOKActionDescription=\{words\[id\]\}/);
   assert.match(page, /if \(rows\[0\] === item\) \{ list\.scrollTo\?\.\(\{ top: 0 \}\);/);
   assert.match(nav, /onFocus=\{revealInList\}/);
-  assert.match(page, /\.ph-settings-cat\.ph-focus, \.ph-settings-cat:focus, \.ph-system-action\.ph-focus, \.ph-system-action:focus \{\s*transform: none; color: \$\{CORE\.white\}; background-color: \$\{CORE\.gunmetalRaised\}; box-shadow: none; \$\{coreEdgeBarCss\(\)\}; \}/);
+  // 3.4.10: one selection marker still the left bar; focus is the focus standard's row (grey, the crimson bar).
+  assert.match(page, /\.ph-settings-cat\.ph-focus, \.ph-settings-cat:focus, \.ph-system-action\.ph-focus, \.ph-system-action:focus,[^{]*\{ \$\{coreFocus\("row"\)\}; \}/);
 });
 
 test("B37. pages that scroll fade out at the bottom", () => {

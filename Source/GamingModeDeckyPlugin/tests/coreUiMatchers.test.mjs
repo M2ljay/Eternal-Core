@@ -10,7 +10,7 @@ import ts from "typescript";
 // never again disable a whole surface; a map that is not found leaves its closest module's key names in the snapshot.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts" };
 const cache = new Map();
 function load(file) {
@@ -154,7 +154,9 @@ test("the top bar's search: found through the header map and structure, transpar
   assert.match(part, /background-color:transparent !important;[^}]*border-radius:var\(--core-r-control, 9px\) !important;box-shadow:none !important;[^}]*max-width:320px !important;color:#D6DCE4/);
   assert.match(part, /::placeholder\{color:#9AA4AE !important/);
   // 3.3.14: a short crimson underline under the field's start with focus, never the holder's width.
-  assert.match(part, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#E0314A/);
+  // 3.4.10: no strip under the field's start; the focused field is the focus standard's line underneath.
+  assert.match(part, /::after\{content:none !important;display:none !important\}/);
+  assert.match(part, /\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/);
   assert.doesNotMatch(part, /#1a9fff|blur|drop-shadow/i);
 });
 
@@ -163,7 +165,7 @@ test("Steam's dialog field rows (Settings and other pages): the focused row gunm
   assert.ok(sheet.applied.includes("dialog-fields"));
   const part = sheet.css.split("\n").find(line => line.startsWith("/* dialog-fields */"));
   assert.ok(part.includes(real.gamepaddialog.Field) && part.includes(real.gamepaddialog.FieldLabel));
-  assert.match(part, /background-color:#1A1D21 !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  assert.match(part, /background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
 });
 
 test("3.3.9: with the live key lists every new surface's rule applies, in the Core look", () => {
@@ -186,10 +188,10 @@ test("3.3.9: with the live key lists every new surface's rule applies, in the Co
   assert.match(bar, /height:120px !important;min-height:120px !important;padding-bottom:40px/);
   assert.match(bar, /background-color:#E0314A !important;background-image:none !important;color:#FFFFFF/, "crimson Play");
   // 3.3.12 (second pass): focus is a lift with no ring; the icon buttons are plain glyphs (no black box).
-  assert.match(bar, /:focus\)\{outline:none !important;outline-offset:0 !important;box-shadow:none !important;filter:none !important;animation:none !important;transform:translateY\(-2px\)/, "Play lifts on focus, no ring");
+  assert.match(bar, /:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #FFFFFF 1\.5px/, "3.4.10: Play focused keeps its crimson, the white line underneath, no ring");
   assert.doesNotMatch(bar, /solid #FFFFFF/, "no white ring");
   assert.match(bar, /min-width:48px !important;height:48px !important;background-color:transparent/, "square plain icon buttons");
-  assert.match(bar, /\{background-color:#1A1D21 !important;color:#FFFFFF !important;outline:none !important;box-shadow:none !important;filter:none !important;transform:translateY\(-2px\)/, "focus: gunmetal fill and the lift");
+  assert.match(bar, /\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/, "3.4.10: icons take the grey fill and the line underneath");
   // 3.3.15 (game pages review G13): square.
   assert.match(part("game-sections"), /background-color:#1A1D21 !important;background-image:none !important;border-radius:var\(--core-radius-float, 8px\) !important/);
   // 3.3.15 (game pages photos, item 5): the only :has are the tab row's L1 / R1 keys and Steam's pills (tabRowExtrasCss,

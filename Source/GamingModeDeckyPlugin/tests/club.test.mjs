@@ -160,7 +160,9 @@ test("every language has every string, and the setting is on by default in the b
 
 test("the tab follows the Core palette and the approved board (3.3.15, HomeClubV2): lift without outline, square cards, the club's box art, no refresh", () => {
   const source = readFileSync(new URL("../src/club/ClubTab.tsx", import.meta.url), "utf8");
-  assert.match(source, /\.ph-club-lift\.gpfocus,\.ph-club-lift:focus-visible\{translate:0 -\$\{CLUB_LAYOUT\.liftPx\}px;outline:none;/, "focus lifts, no outline");
+  // 3.4.10: the focus standard's line underneath (grey fill, crimson line), no lift, no outline, no shadow.
+  assert.match(source, /\.ph-club-lift\.gpfocus,\.ph-club-lift:focus-visible\{\$\{coreFocus\("under", \{ important: true \}\)\}\}/, "the standard's line underneath");
+  assert.doesNotMatch(source, /\.ph-club-card\.gpfocus,\.ph-club-card:focus-visible\{box-shadow/, "no shadow on focus");
   assert.match(source, /\.ph-club-card\{height:auto;min-height:\$\{CLUB_LAYOUT\.cardVh\}vh;border-radius:\$\{CORE_RADII\.panel\}px;/, "3.4.6 (14b): cards on the panel radius; 3.4.9: the card holds its text");
   assert.match(source, /\.ph-club-picks\{display:grid;grid-auto-flow:column;grid-auto-columns:minmax\(0,1fr\)/, "one column per pick, however many");
   assert.doesNotMatch(source, /copy\.refresh|copy\.saved|loadClub\(true\)/, "no refresh button and no saved-data line");

@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE } from "./corePalette";
+import { CORE, coreFocus } from "./corePalette";
 import { controlsCopy, controlsRows, fillControls, launcherSwitches, type LauncherSwitch } from "./emulatorHotkeys";
 
 // Eternal Core 3.3.5: Quick Access > Core > Controls. The one controller reference (the shared emulator hotkeys,
@@ -15,7 +15,7 @@ const style = `
 .core-controls{display:flex;flex-direction:column;gap:4px;width:100%;padding:6px 0}
 .core-controls-head{font-size:11px;color:${STEEL};padding:6px 12px 2px;text-transform:uppercase;letter-spacing:.04em}
 .core-controls-row{background:${GUNMETAL};border-radius:6px;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;outline:none}
-.core-controls-row.gpfocus,.core-controls-row:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
+.core-controls-row.gpfocus,.core-controls-row:focus-visible{${coreFocus("row", { important: true })}}
 .core-controls-label{font-size:12px;color:${WHITE}}
 .core-controls-buttons{font-size:12px;color:${STEEL};text-align:right}
 .core-controls-hint{padding:0 12px;font-size:11px;line-height:1.45;color:${STEEL}}

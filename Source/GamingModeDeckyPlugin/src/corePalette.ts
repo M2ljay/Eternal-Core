@@ -6,7 +6,19 @@
 // - muted status colours: green = OK, amber = pending/warning/update, crimson = error,
 //   steel = neutral/unknown;
 // - no gold, no glow/haze/gradient backgrounds, no third-party brand colours as accents.
-// Self-contained (no imports) so tests can load it on its own.
+// One import: coreFocus.ts (pure, import-free), the focus and hover standard every Core page takes its focus from.
+
+import { CORE_FOCUS, focusCssText, focusRule, focusRingValue, type CoreFocusKind, type CoreFocusOptions } from "./coreFocus";
+
+// 3.4.10: the one focus and hover standard (coreFocus.ts; CORE-UI.md, "One focus standard (3.4.10)"). Core's pages write
+// a focused or hovered element's look only through these: `coreFocus("row")` for list-like items (grey fill, crimson
+// bar on the left), `coreFocus("under")` where a left bar cannot work (grey fill, crimson line underneath),
+// `coreFocus("tile")` for art (the rounded crimson ring).
+export { CORE_FOCUS, focusRule as coreFocusRule, focusRingValue };
+export type { CoreFocusKind, CoreFocusOptions };
+export function coreFocus(kind: CoreFocusKind, options: CoreFocusOptions & { important?: boolean } = {}): string {
+  return focusCssText(kind, options);
+}
 
 export const CORE = {
   black: "#000000",

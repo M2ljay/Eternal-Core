@@ -187,9 +187,10 @@ test("21, 44. Home's tiles and Library covers: the rounded crimson ring with the
   assert.match(screen, /\.core-row\{[^\n]*padding:\$\{R\.liftPx \+ HOME_RING_PX \+ 4\}px \$\{R\.insetVw\}vw \$\{HOME_RING_PX\}px;/, "the row's scroller leaves room for the ring");
   assert.match(screen, /\.core-two \.core-two-row\{[^\n]*padding:\$\{R\.liftPx \+ HOME_RING_PX \+ 4\}px \$\{HOME_RING_PX \+ 1\}px 14px;/);
   const css = part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "capsule-focus");
-  assert.match(css, /:focus-within\)\{translate:0 -7px !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important\}/);
+  // 3.4.10: the ring is the focus standard's tile form (FOCUS_TILE), the lift kept.
+  assert.match(css, /:focus-within\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important;translate:0 -7px !important\}/);
   assert.doesNotMatch(css, /height:4px !important;background-color:#E0314A/, "no crimson bar");
-  assert.match(part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "polish-343"), /\._B\._B\{translate:0 -7px !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important\}/, "a wrapped capsule too");
+  assert.match(part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "polish-343"), /\._B\._B\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important;translate:0 -7px !important\}/, "a wrapped capsule too");
 });
 
 // Items 22 and 40: achievements bars read, rounded.
@@ -225,10 +226,10 @@ test("38. Home's L1/R1 row: hidden while Home's page sits at its top, by its scr
 });
 
 // Item 39: the tab name itself shows hover and focus.
-test("39. tab rows: the hovered or focused tab's name sits on a gunmetal plate (control radius); the tab's box stays clear", () => {
+test("39. tab rows: the hovered or focused tab's name sits on the focus standard's plate (grey, the crimson line underneath; control radius); the tab's box stays clear", () => {
   const css = part(sheet({ gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T", TabTitle: "_TT", TabRow: "_TR" } }).css, "home-tabs");
   assert.match(css, /_T\._T \._TT\._TT[^{]*\{padding:4px 10px !important;margin:-4px -10px !important;border-radius:var\(--core-r-control, 9px\)/);
-  assert.match(css, /_T\._T:is\(:hover,\.gpfocus,:focus-visible\) \._TT\._TT[^{]*\{background-color:#1A1D21 !important;color:#FFFFFF/);
+  assert.match(css, /_T\._T:is\(:hover,\.gpfocus,:focus-visible\) \._TT\._TT[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/);
   assert.match(css, /_T\._T:is\(:hover,\.gpfocus,:focus-visible\)(,[^{]*)?\{background-color:transparent !important;color:#FFFFFF/);
 });
 
@@ -259,7 +260,7 @@ test("25, 45-50, 52. game pages: the band behind Play, Play in Core's look, noth
     actionbutton: { PlayButton: "_PB", PlayButtonContainer: "_PC" }, appsection: { AppDetailsSectionContainer: "_SC" } }).css;
   const css = part(built, "game-page-348");
   assert.match(css, /_AR\._AR::before\{content:"" !important;[^}]*background-color:#000000 !important;[^}]*opacity:0\.72 !important;transform:rotate\(180deg\) !important;[^}]*mask-image:linear-gradient\(180deg, #000000 35%, transparent 100%\)/, "25: the scrim");
-  assert.match(css, /_PB\._PB:is\(\.gpfocus,:focus-visible\)[^{]*\{box-shadow:0 0 0 2px #000000, 0 0 0 5px #D6DCE4 !important\}/, "45: the ring on Play");
+  assert.match(css, /_PB\._PB:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#E0314A !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #FFFFFF 1\.5px/, "45, 3.4.10: Play focused is the standard's primary form (the white line underneath), no ring");
   assert.match(css, /_PB\._PB,[^{]*\{display:inline-flex !important;[^}]*border-radius:var\(--core-r-control, 9px\)/);
   assert.match(css, /\.romm-core-playbar\{overflow:visible !important\}/, "49: the ROM Play never clipped");
   assert.match(css, /_AR\._AR\{position:relative !important;isolation:isolate !important;padding-top:7px/, "room for the lift and the ring");
@@ -270,10 +271,12 @@ test("25, 45-50, 52. game pages: the band behind Play, Play in Core's look, noth
   assert.match(css, /\.romm-game-view :is\(\.romm-core-card,\.romm-ext-card\) > :first-child:not\(img\)\{background-color:transparent !important;[^}]*border-radius:inherit/, "50: no square box in a card");
   const rom = part(built, "rom-screen-two");
   // 3.4.9 (tour 24/27/28: a bent inset underline plus The Collector's own bar): The Collector's short bar is the marker.
-  assert.match(rom, /\.romm-tab\.romm-tab:is\(\.gpfocus,:focus-visible\),[^{]*\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;box-shadow:none !important/, "52: one marker");
+  assert.match(rom, /\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;box-shadow:none !important/, "52: one marker");
+  // 3.4.10: a focused ROM tab is the standard's grey plate; its crimson line is The Collector's own bar (still one marker).
+  assert.match(rom, /\.romm-tab\.romm-tab:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:none !important/);
   assert.match(rom, /\.romm-tab\.romm-tab\.romm-tab-active \.romm-tab-label::after\{opacity:1 !important;background-color:#E0314A !important/);
   assert.doesNotMatch(rom, /romm-tab[^{]*\{[^}]*box-shadow:inset 0 -3px/, "no underline drawn as a shadow on the rounded tab");
-  assert.doesNotMatch(rom, /:focus-visible\)\{background-color:#1A1D21/, "no focus fill on a ROM tab");
+  assert.doesNotMatch(rom, /:focus-visible\)\{background-color:#1A1D21/, "no gunmetal focus fill on a ROM tab");
 });
 
 // Items 24 and 27: the footer's fade band on Search and on a game page scrolled to its tabs.

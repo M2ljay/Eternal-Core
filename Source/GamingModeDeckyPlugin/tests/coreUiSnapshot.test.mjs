@@ -9,7 +9,7 @@ import ts from "typescript";
 // guard that switches CSS Loader's legacy Core themes off while Core UI is on.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts",
   "./coreHomeLocale": "coreHomeLocale.ts", "./coreBriefLocale": "coreBriefLocale.ts" };
 const cache = new Map();
@@ -246,14 +246,17 @@ test("rail icons: 24px (Steam's own) with Core UI on, 1em off; glyphs are single
   assert.doesNotMatch(part, /30px/);
 });
 
-test("Library tabs: icon and label on one line, ONE marker under the label (tone on hover or focus, crimson when open)", () => {
+test("Library tabs: icon and label on one line, ONE marker under the label (3.4.10: the standard's line in the focused plate, crimson when open)", () => {
   const css = styles.libraryTabCss({ scopes: ["html[data-core-ui] ._L"], tab: ["._T"], selected: ["._T._S"], title: ["._Ti"], row: ["._R"] });
   const blocks = css.split("}").filter(Boolean);
   const markers = blocks.filter(block => /::after\{[^]*content:""/.test(block));
   assert.equal(markers.length, 1, "one marker rule");
   assert.match(markers[0], /^html\[data-core-ui\] ._L ._T ._Ti::after\{/, "under the label, not the icon");
   assert.match(markers[0], /width:28px !important;height:3px[^]*opacity:0 !important/, "hidden until hover, focus or open");
-  assert.match(css, /._T:is\(:hover,.gpfocus,:focus-visible\) ._Ti::after\{opacity:1 !important\}/);
+  // 3.4.10: a hovered or focused label is the standard's plate (grey, its own crimson line underneath); the short marker
+  // goes, so a focused open tab still shows one line.
+  assert.match(css, /._T:is\(:hover,.gpfocus,:focus-visible\) ._Ti\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\)/);
+  assert.match(css, /._T:is\(:hover,.gpfocus,:focus-visible\) ._Ti::after\{opacity:0 !important\}/);
   assert.match(css, /._T._S ._Ti::after\{opacity:1 !important;background-color:#E0314A !important\}/, "open tab: crimson");
   assert.match(css, /._L ._T._S\{background-color:transparent !important;background-image:none !important;color:#D6DCE4/, "open tab: transparent, steel text (no grey-blue)");
   assert.match(css, /._L ._T::before,html\[data-core-ui\] ._L ._T::after\{content:none !important;display:none !important\}/, "no other underline on the tab");
@@ -266,7 +269,7 @@ test("Library tabs: icon and label on one line, ONE marker under the label (tone
 test("Quick Access rows, collection tiles and capsules", () => {
   const rows = styles.qamRowCss(["._Q .DialogButton"], ["._Q ._F"]);
   assert.match(rows, /._Q .DialogButton\{background-color:#1A1D21 !important;background-image:none !important;color:#D6DCE4/, "gunmetal rows, steel text");
-  assert.match(rows, /:is\(.gpfocus,:focus-visible,:focus\)\{background-color:#2A2F36 !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px[^}]*color:#FFFFFF !important/, "focus: the inset crimson bar (3.4.6), never white");
+  assert.match(rows, /:is\(.gpfocus,:focus-visible,:focus\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px[^}]*color:#FFFFFF !important/, "focus: the focus standard's row (3.4.10), never white");
   assert.match(rows, /._Q ._F,[^{]*::before,[^{]*::after\{background-color:transparent/);
   const tiles = styles.collectionTileCss();
   assert.match(tiles, /\[data-core-collection\]\[data-core-icon\]:not\(#core-ui-boost\)::before\{[^}]*left:50% !important;top:18%/, "icon centred");

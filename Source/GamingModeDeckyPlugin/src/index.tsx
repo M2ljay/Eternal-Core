@@ -10,6 +10,7 @@ import { disposeDisplayConfirmation } from "./quickSettings";
 import { initializeQamPreferences } from "./QamSettings";
 import { installHomeNews, notifyHomeNewsLanguageChanged } from "./HomeNews";
 import { definePlugin, routerHook, toaster, DFL, SP_REACT as React } from "./decky";
+import { startRestartPrompt } from "./CoreRestartPrompt";
 import { CORE } from "./corePalette";
 import { acknowledgeSteamModeCommand, captureDashboardSourceFocus, confirmBigPictureForeground, consumeOpenRequest, logToAgent, readEnvironment, readSettings, writeSettings, API_BASE, requestDashboardSteamFocus, restoreDashboardSourceFocus } from "./api";
 import { createSteamKeyFocusReset, createSteamNavigationRecovery, createSteamNavigationWakeup, createSteamOverlayReturnScope, focusReturnedSteamGameAction, hasVisibleSteamNavigationFocus, isConfirmedSteamIdle, isSteamNavigationReturnApp, navigateReturnedSteamGame, recoverSteamNavigation, releaseExitedSteamOverlay, type SteamOverlayScope, type SteamReturnOverlayWindow } from "./steamNavigationReturn";
@@ -1659,6 +1660,9 @@ export default definePlugin(() => {
     },
   ));
 
+  // 3.4.10: "Restart to finish" in the middle of the screen when an update or driver install needs a restart.
+  const stopRestartPrompt = installOptionalHook("Restart prompt", () => startRestartPrompt(() => currentLocale));
+
   const hapticRevision = getNavigationHapticsRevision();
   void hapticSettingsWrite.catch(() => {}).then(() => readSettings()).then((settings) => {
     if (settings && hapticRevision === getNavigationHapticsRevision()) configureNavigationHaptics({
@@ -1704,7 +1708,7 @@ export default definePlugin(() => {
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
         clearDashboardChrome,
         stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName,
-        uninstallPowerMenuPatch, stopCoreSleep, stopCoreUi, uninstallPlayhubQam,
+        uninstallPowerMenuPatch, stopCoreSleep, stopCoreUi, stopRestartPrompt, uninstallPlayhubQam,
       ];
       for (const cleanup of cleanups) {
         try { cleanup(); } catch (error) {

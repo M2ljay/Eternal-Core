@@ -21,7 +21,7 @@ const fakeDfl = {
   showContextMenu: (element, target) => { shown.push({ element, target }); return { Hide() {} }; },
 };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts",
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts",
   "./coreHomePages": "coreHomePages.ts", "./coreHomeLocale": "coreHomeLocale.ts", "./coreAvatarRing": "coreAvatarRing.ts" };
 const sandboxWindow = {};
 function load(file) {
@@ -52,10 +52,10 @@ test("F3/F4/P4: the avatar's ring lies inside its box, focus turns it crimson an
   assert.match(css, /\.avatarHolder\{[^}]*border:2px solid var\(--core-event-ring, #1A1D21\) !important;outline:none !important;translate:none !important;transform:none/);
   assert.doesNotMatch(css, /outline:2px|outline-offset:2px|translate:0 -2px/, "no outline ring, no lift");
   assert.match(css, /\.avatarHolder:is\(\.gpfocus,:focus-visible\)\{translate:none !important;transform:none !important;outline:none !important;border-color:#E0314A/, "focus: crimson ring");
-  assert.match(css, /:is\(img,picture,video\)\{filter:brightness\(1\.12\) !important\}/, "focus: brighter picture");
+  assert.doesNotMatch(css, /:is\(img,picture,video\)\{filter:brightness/, "3.4.10: the ring alone marks the avatar (the tile form), no brightening");
   assert.match(css, /\.avatarStatus\{display:none !important\}/, "Steam's online strip");
-  assert.match(css, /\.Focusable:is\(\.gpfocus,:focus-visible\):not\(input\):not\(:has\(input\)\):not\(:has\(\.avatarHolder\)\)\{translate:none !important;transform:none !important;filter:brightness\(1\.12\)/,
-    "every top-bar item brightens instead of lifting (a lift leaves the clipped bar)");
+  assert.match(css, /\.Focusable:is\(\.gpfocus,:focus-visible\):not\(input\):not\(:has\(input\)\):not\(:has\(\.avatarHolder\)\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px[^}]*transform:none !important;translate:none !important/,
+    "3.4.10: every top-bar item is the standard's plate with the line underneath, never a lift (a lift leaves the clipped bar)");
   assert.match(css, /:has\(\.avatarHolder\)[^{]*\{[^}]*color:#D6DCE4 !important\}/, "no salmon persona colour on the account button");
 });
 
@@ -189,7 +189,7 @@ test("LP1/IMPROVE 1: a Library tile lifts with Core's focus ring (3.4.8); every 
   assert.match(css, /_L\._L:not\(#core-ui-boost\) \._B\._B:not\(#core-ui-boost\)\{position:relative !important;aspect-ratio:2 \/ 3 !important;background-color:#000000/);
   assert.match(css, /\._B:not\(#core-ui-boost\) img\{object-fit:contain/);
   // 3.4.8 (queue 44): the lift with Core's ring, the bar gone.
-  assert.match(css, /:focus-within\)\{translate:0 -7px !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important\}/);
+  assert.match(css, /:focus-within\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important;translate:0 -7px !important\}/);
   assert.match(css, /::after\{content:none !important;display:none/);
 });
 
@@ -392,7 +392,7 @@ test("G8/G14/G15: Steam's own palette on a game page's sections is read and mark
 
 test("G13/G18: Core's sections and info cards square, focus without a ring; the logo at the page's left margin", () => {
   const css = sheet({ header, appsection: { AppDetailsSectionContainer: "_AS" }, appdetails: { GameInfoContainer: "_GI" }, appheader: { TopCapsule: "_TC", ImgSrc: "_IS", BoxSizer: "_BS" }, mainmenu: { Menu: "_MM" } }).css;
-  assert.match(part(css, "game-sections"), /border-radius:var\(--core-radius-float, 8px\) !important;[^}]*\}[^{]*:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#2A2F36 !important;outline:none !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  assert.match(part(css, "game-sections"), /border-radius:var\(--core-radius-float, 8px\) !important;[^}]*\}[^{]*:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.match(part(css, "game-info-cards"), /border-radius:var\(--core-radius-float, 8px\) !important/);
   assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\)\{left:12px !important;right:auto/);
   assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\) img\{left:0 !important;right:auto !important;margin-left:0 !important;object-position:left bottom/);
@@ -456,7 +456,8 @@ test("the game view contract (version 2): one look for Steam's page and The Coll
   assert.deepEqual(S.tabs.fontPx + "/" + S.tabs.fontWeight + "/" + S.tabs.textTransform + "/" + S.tabs.letterSpacingPx + "/" + S.tabs.color, "12/700/uppercase/0.5/#D6DCE4");
   assert.deepEqual([S.stats.layout, S.stats.label.fontPx, S.stats.label.color, S.stats.value.fontPx, S.stats.value.color], ["stacked", 12, "#9AA4AE", 16, "#D6DCE4"]);
   assert.deepEqual([S.page.marginXPx, S.page.logoLeftPx], [38, styles.CORE_GAME_VIEW.logoLeftPx]);
-  assert.deepEqual([S.card.radiusPx, S.card.focus.liftPx, S.card.focus.bottomBarPx, S.panel.radiusPx, S.panel.focus.insetBarPx], [8, 7, 4, 8, 3]);
+  // 3.4.10: cards and panels take the focus standard's row (no lift, no bottom bar, the 3 px bar on the left).
+  assert.deepEqual([S.card.radiusPx, S.card.focus.liftPx, S.card.focus.bottomBarPx, S.card.focus.insetBarPx, S.panel.radiusPx, S.panel.focus.insetBarPx], [8, 0, 0, 3, 8, 3]);
   assert.deepEqual([S.progress.track, S.progress.fill, S.progress.radiusPx], ["#2A2F36", "#E0314A", 3]);
   assert.deepEqual([S.hltb.activity, S.hltb.info, S.hltb.hideWhenEmpty], ["first", "last", true]);
   assert.deepEqual([S.text.large, S.text.medium, S.text.small], [16, 13.6, 12]);

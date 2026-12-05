@@ -1,6 +1,6 @@
 import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss } from "./corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
@@ -145,7 +145,7 @@ const css = `
 .ph-quick{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
 .ph-controls .ph-quick-row{width:100%!important;min-width:0!important;max-width:100%!important;min-height:52px!important;margin:0!important;padding:0 14px!important;display:flex!important;align-items:center;gap:12px;
   background:${CORE.gunmetal}!important;color:${CORE.steel}!important;border:0!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important;font-size:16px!important;text-align:left}
-.ph-controls .ph-quick-row.gpfocus,.ph-controls .ph-quick-row:focus-visible,.ph-controls .ph-quick-row:hover{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
+.ph-controls .ph-quick-row.gpfocus,.ph-controls .ph-quick-row:focus-visible,.ph-controls .ph-quick-row:hover{${coreFocus("row", { important: true })}}
 .ph-quick-row svg{width:20px;height:20px;flex:none}
 .ph-quick-row .ph-quick-value{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:${CORE.hint};min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ph-quick-row .ph-quick-value svg{width:14px;height:14px}
@@ -153,17 +153,17 @@ const css = `
 .ph-power-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .ph-power-updates{margin-top:8px}
-.ph-controls .ph-power-actions .DialogButton.gpfocus{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
+.ph-controls .ph-power-actions .DialogButton.gpfocus{${coreFocus("under", { important: true })}}
 .ph-control-section{width:100%;min-width:0;margin:0;border:0!important}
 .ph-controls .ph-control-section-title{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;min-height:48px!important;padding:10px 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:8px;border:0!important;
   background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;transform:none!important;font-size:16px!important;white-space:normal!important}
-.ph-controls .ph-control-section-title.gpfocus,.ph-controls .ph-control-section-title:focus-visible,.ph-controls .ph-control-section-title:hover{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
+.ph-controls .ph-control-section-title.gpfocus,.ph-controls .ph-control-section-title:focus-visible,.ph-controls .ph-control-section-title:hover{${coreFocus("row", { important: true })}}
 .ph-control-section-title strong{font-weight:600;overflow-wrap:anywhere}
 .ph-control-section-title>span{display:flex;gap:12px;align-items:center;text-align:left;min-width:0}
 .ph-control-section-title svg{width:18px;height:18px;flex:none}
 .ph-control-section-body{min-height:0;padding:4px 0 10px}
 .ph-core-group>.ph-control-section>.ph-control-section-title{min-height:52px!important;box-shadow:inset 0 -1px 0 ${CORE.gunmetal}!important;font-size:17px!important}
-.ph-core-group>.ph-control-section>.ph-control-section-title.gpfocus{${coreEdgeBarCss(CORE.crimson, true)}}
+.ph-core-group>.ph-control-section>.ph-control-section-title.gpfocus{${coreFocus("row", { important: true })}}
 .ph-core-group .ph-control-section-body .ph-control-section-title{font-size:15px!important}
 .ph-controls .ph-settings-action{width:100%!important;display:flex!important;align-items:center;gap:10px;white-space:normal!important;text-align:left;border-radius:${CORE_RADII.control}px!important}
 .ph-settings-action svg{flex:none;width:18px;height:18px}
@@ -210,7 +210,7 @@ const css = `
   background:${CORE.gunmetal}!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important}
 .ph-controls .ph-quick-alerts{width:auto!important;min-width:52px!important;margin-left:auto;gap:6px;padding:0 12px!important;color:${CORE.crimsonText}!important;font-size:14px!important;font-weight:700}
 .ph-quick-icon svg,.ph-quick-alerts svg{width:20px;height:20px}
-.ph-controls .ph-quick-icon.gpfocus,.ph-controls .ph-quick-icon:focus-visible,.ph-controls .ph-quick-alerts.gpfocus,.ph-controls .ph-quick-alerts:focus-visible{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:0 0 0 2px ${CORE.black},0 0 0 4px ${CORE.crimson}!important}
+.ph-controls .ph-quick-icon.gpfocus,.ph-controls .ph-quick-icon:focus-visible,.ph-controls .ph-quick-alerts.gpfocus,.ph-controls .ph-quick-alerts:focus-visible{${coreFocus("under", { important: true })}}
 .ph-quick-card{background:${CORE.gunmetal};border-radius:${CORE_RADII.panel}px;padding:4px 12px;min-width:0;max-width:100%;overflow-x:clip}
 .ph-quick-card [class*="Field"],.ph-quick-card [class*="FieldChildren"],.ph-quick-card [class*="SliderControl"]{min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
 .ph-quick-card [class*="FieldChildren"]{flex:1 1 auto!important;width:100%!important}
@@ -221,7 +221,7 @@ const css = `
 .ph-quick-toggles{display:flex;flex-direction:column;gap:4px;padding:6px 6px}
 .ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
   background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
-.ph-controls .ph-quick-toggle.gpfocus,.ph-controls .ph-quick-toggle:focus-visible{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
+.ph-controls .ph-quick-toggle.gpfocus,.ph-controls .ph-quick-toggle:focus-visible{${coreFocus("row", { important: true })}}
 .ph-controls .ph-quick-toggle[aria-disabled="true"]{opacity:.45}
 .ph-quick-toggle-label{display:flex;flex-direction:column;min-width:0}
 .ph-quick-toggle-label small{font-size:12px;color:${CORE.hint};white-space:normal}
@@ -238,7 +238,7 @@ const css = `
 .ph-segmented{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:${CORE_RADII.control + 3}px;background:${CORE.gunmetal}}
 html .ph-controls .ph-segmented .ph-segment.DialogButton{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:36px!important;padding:0 8px!important;border-radius:${CORE_RADII.control}px!important;background:transparent!important;background-color:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:0}
 html .ph-controls .ph-segmented .ph-segment.DialogButton.on{background:${CORE.crimson}!important;background-color:${CORE.crimson}!important;color:${CORE.white}!important}
-html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visible){box-shadow:0 0 0 2px ${CORE.black},0 0 0 4px ${CORE.steel}!important;color:${CORE.white}!important}
+html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 .ph-quick-slider{padding:0 6px}
 .ph-quick-off .ph-quick-slider{opacity:.45}
 /* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's

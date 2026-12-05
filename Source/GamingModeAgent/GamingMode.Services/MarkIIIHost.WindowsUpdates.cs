@@ -33,6 +33,9 @@ internal sealed partial class MarkIIIHost
 	private WuJob _wuJob = new();
 	private (DateTimeOffset At, WuAccess Access)? _wuAccess;
 	private AmdOffer? _wuAmdOffer;
+	// 3.4.10: what the running (or last) job set out to install, by id, as the list showed it when the job started: the
+	// list is checked again after the job, so the TV's restart prompt can still name what went in (job.installedItems).
+	private IReadOnlyDictionary<string, WuItem> _wuJobItems = new Dictionary<string, WuItem>(StringComparer.OrdinalIgnoreCase);
 	private static readonly TimeSpan WuCheckEvery = TimeSpan.FromHours(6);
 
 	private void StartWindowsUpdates()
@@ -182,7 +185,9 @@ internal sealed partial class MarkIIIHost
 		}
 		if (error is not null) return (false, error);
 		WuJob job = WindowsUpdateMachine.Start(steps, DateTimeOffset.Now);
-		lock (_wuSync) _wuJob = job;
+		var jobItems = new Dictionary<string, WuItem>(StringComparer.OrdinalIgnoreCase);
+		foreach (WuItem item in items) if (steps.Any(step => step.Ids.Contains(item.Id, StringComparer.OrdinalIgnoreCase))) jobItems[item.Id] = item;
+		lock (_wuSync) { _wuJob = job; _wuJobItems = jobItems; }
 		_logger.Info($"Windows updates: {(all ? "Install all" : "one update")} started from the TV ({string.Join(", ", steps.Select(step => $"{step.Op} {step.Ids.Count}"))}; access {access}).");
 		_ = Task.Run(() => RunWindowsUpdateJobAsync(access));
 		return (true, "started");
@@ -298,7 +303,7 @@ internal sealed partial class MarkIIIHost
 		if (blocked is not null) return (false, blocked);
 		if (!confirm) return (true, "confirm");
 		var step = new WuStep("rollback-graphics", Array.Empty<string>(), false, WuKind.GraphicsDriver);
-		lock (_wuSync) _wuJob = WindowsUpdateMachine.Start(new[] { step }, DateTimeOffset.Now);
+		lock (_wuSync) { _wuJob = WindowsUpdateMachine.Start(new[] { step }, DateTimeOffset.Now); _wuJobItems = new Dictionary<string, WuItem>(StringComparer.OrdinalIgnoreCase); }
 		_logger.Info($"Windows updates: going back to the previous graphics driver ({memory.Graphics!.Provider}) from the TV.");
 		_ = Task.Run(async () =>
 		{
@@ -358,6 +363,14 @@ internal sealed partial class MarkIIIHost
 				{
 					stage = _wuJob.Stage, progress = Math.Round(_wuJob.Progress, 3), current = _wuJob.Current, error = _wuJob.Error,
 					installed = _wuJob.Installed.Count, failed = _wuJob.Failed.Count, step = (_wuJob.Step ?? _wuJob.Steps.LastOrDefault())?.Op, kind = (_wuJob.Step ?? _wuJob.Steps.LastOrDefault())?.Kind.ToString().ToLowerInvariant(),
+					// 3.4.10: when the job last moved (its end, once finished): the TV's restart prompt asks once per job by it.
+					at = _wuJob.At?.ToString("o"),
+					// 3.4.10: what went in, as the list showed it when the job started (the prompt's sentence names it).
+					installedItems = _wuJob.Installed.Select(id => _wuJobItems.TryGetValue(id, out WuItem? item) ? item : null).OfType<WuItem>().Take(8).Select(item => new
+					{
+						kind = item.Kind switch { WuKind.GraphicsDriver => "graphics", WuKind.Driver => "driver", _ => "windows" }, category = item.Category, title = item.Title, month = item.Month,
+						provider = item.Provider, version = item.Version, source = AmdAdrenalin.IsOffer(item.Id, _wuAmdOffer) ? "amd" : "windows-update",
+					}).ToArray(),
 				},
 				restartNeeded = _wuJob.Restart || pending,
 				restartChoice = memory.RestartChoice,

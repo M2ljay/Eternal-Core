@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreEdgeBarCss } from "./corePalette";
+import { CORE, CORE_RADII, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { forkStatusLine, installForkUpdate, installResultLine, parseForkRows, fill, type ForkRow } from "./forkUpdates";
 import { readInstalledPlugins, requestDeckyInstall, requestDeckyUninstall, subscribeInstalledPlugins, subscribePluginProgress } from "./pluginStoreDecky";
@@ -22,14 +22,14 @@ const css = `
 .ph-plugins-line{margin:0 0 6px;font-size:15px;line-height:1.45;color:${CORE.steel}}
 .ph-plugins-line.problem{color:${CORE.crimsonText}}
 .ph-plugins-row{min-height:52px;padding:6px 8px 6px 18px;border-radius:${CORE_RADII.control}px;display:flex;align-items:center;gap:12px;color:${CORE.steel}}
-.ph-plugins-row.gpfocus,.ph-plugins-row:focus-within{background-color:${CORE.gunmetalRaised};color:${CORE.white};${coreEdgeBarCss()}}
+.ph-plugins-row.gpfocus,.ph-plugins-row:focus-within{${coreFocus("row", { important: true })}}
 .ph-plugins-name{flex:1 1 auto;min-width:0;font-size:16px;font-weight:600;color:${CORE.white};overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ph-plugins-tag{margin-left:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${CORE.hint}}
 .ph-plugins-state{flex:0 1 auto;min-width:0;font-size:14px;color:${CORE.hint};text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-plugins-state.update{color:${CORE.crimsonText}}
 .ph-plugins-actions{display:flex;gap:6px;flex:none}
 .ph-plugins .DialogButton{width:auto!important;min-width:112px!important;height:40px!important;padding:0 14px!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important}
-.ph-plugins .DialogButton.gpfocus,.ph-plugins .DialogButton:focus-visible{color:${CORE.white}!important;box-shadow:0 0 0 2px ${CORE.black},0 0 0 5px ${CORE.crimson}!important}
+.ph-plugins .DialogButton.gpfocus,.ph-plugins .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
 .ph-plugins .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
 .ph-plugins .DialogButton[disabled]{opacity:.45}
 `;

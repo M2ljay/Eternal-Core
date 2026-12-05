@@ -24,7 +24,7 @@ const fakeReact = {
 const sandboxWindow = {};
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
   if (cache.has(file)) return cache.get(file);
@@ -161,8 +161,8 @@ test("3. Play: the holder is clear and unpadded, the button is the crimson part 
   assert.match(css, /_PBC\._PBC:not\(#core-ui-boost\)\{background-color:transparent !important;background-image:none !important;box-shadow:none !important;padding:0 !important/);
   assert.doesNotMatch(css, /_PBC\._PBC:not\(#core-ui-boost\)[^{]*\{background-color:#E0314A/, "the holder is never crimson");
   assert.match(css, /_PB\._PB:not\(#core-ui-boost\),[^{]*\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\)\{background-color:#E0314A/);
-  assert.match(css, /\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\):is\(\.gpfocus,:focus-visible,:focus\)\{outline:none !important;outline-offset:0 !important;box-shadow:none !important;filter:none !important;animation:none !important;transform:translateY\(-2px\) !important\}/,
-    "the same lift on both pages, no ring");
+  assert.match(css, /\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\):is\(\.gpfocus,:focus-visible,:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #FFFFFF 1\.5px/,
+    "3.4.10: the same focus on both pages: crimson with the white line underneath, no lift, no ring");
 });
 
 test("3. the Favorite star is the first child of the AppButtons row, in the tree, also when a child component draws the row", () => {
@@ -252,7 +252,7 @@ test("5. Decky's own settings: black page, gunmetal square rows, raised with the
   assert.ok(sheet.applied.includes("decky-settings"));
   assert.match(css, /\.DialogControlsSection:is\(\[data-core-page="decky-settings"\] \*\)[^{]*\{background-color:transparent/);
   assert.match(css, /\.DialogBody \._GF\._GF:not\(#core-ui-boost\):is\(\[data-core-page="decky-settings"\] \*\),[^{]*\.DialogBody \.Field:is\(\[data-core-page="decky-settings"\] \*\)\{background-color:#1A1D21 !important;[^}]*border-radius:var\(--core-r-control, 9px\)/);
-  assert.match(css, /:is\(\[data-core-page="decky-settings"\] \*\):is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  assert.match(css, /:is\(\[data-core-page="decky-settings"\] \*\):is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.match(css, /\.DialogControlsSectionHeader:is\(\[data-core-page="decky-settings"\] \*\)\{color:#D6DCE4 !important;letter-spacing:0\.1em !important;text-transform:uppercase/);
   assert.doesNotMatch(css, /outline:\s*[1-9]/, "no ring");
   // 3.3.15 (in-game I4, I5): a game's overlay document reads its own route; every other document Steam's main route.
@@ -265,8 +265,9 @@ test("5. no light line under the top bar at rest: the search field's underline s
     const css = part(sheet.css, id);
     assert.ok(css, id);
     assert.doesNotMatch(css, /inset 0 -1px 0 #D6DCE4/, `${id}: no resting steel line`);
-    assert.match(css, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#E0314A !important;pointer-events:none !important;display:none !important\}/, `${id}: no line at rest`);
-    assert.match(css, /:focus-within::after[^{]*\{display:block !important\}/, `${id}: a short crimson underline with focus`);
+    // 3.4.10: no strip at all; the focused field is the standard's FOCUS_UNDER (grey, the crimson line underneath).
+    assert.match(css, /::after\{content:none !important;display:none !important\}/, `${id}: no line at rest`);
+    assert.match(css, /:focus-within,[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/, `${id}: the line underneath with focus`);
     assert.doesNotMatch(css, /inset 0 -2px 0 #E0314A/, `${id}: never the full width`);
   }
 });

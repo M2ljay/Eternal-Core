@@ -9,6 +9,7 @@ import { coreLookCopy } from "./coreLookLocale";
 import { saverModeSetting, type SaverMode } from "./coreSaverCards";
 import { previewBoot } from "./coreBoot";
 import { CoreAbout } from "./coreMarks";
+import { CoreStars } from "./CoreStars";
 import { call } from "./controlBackend";
 
 // Eternal Core (Core UI phase 1, docs/eternal/CORE-UI.md): Quick Access > Core.
@@ -156,8 +157,12 @@ function AboutRow({ locale }: { locale: string }) {
     try { version = (await call<[], { version?: string | null }>("core_about"))?.version ?? undefined; } catch { version = undefined; }
     if (typeof showModal !== "function" || !ModalRoot) return;
     const About = ({ closeModal }: { closeModal?: () => void }) => {
-      return <ModalRoot closeModal={closeModal} onCancel={closeModal} style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: 0, background: "#0B0710", borderRadius: 10 }}>
-        <CoreAbout version={version} copy={{ title: "CORE", maker: text.maker, tagline: text.tagline, credit: text.credit, family: text.family, update: text.update }} />
+      // 3.4.10: a dialog Core owns is black with the Starfield (Vonn: "Black starfield background"), a gunmetal edge.
+      return <ModalRoot closeModal={closeModal} onCancel={closeModal} style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: 0, background: "#000000", border: "1px solid #1A1D21", borderRadius: 8 }}>
+        <div style={{ position: "relative", isolation: "isolate", overflow: "hidden", borderRadius: 8 }}>
+          <CoreStars />
+          <CoreAbout version={version} copy={{ title: "CORE", maker: text.maker, tagline: text.tagline, credit: text.credit, family: text.family, update: text.update }} />
+        </div>
       </ModalRoot>;
     };
     try { showModal(<About />); } catch { /* No modal on this client. */ }

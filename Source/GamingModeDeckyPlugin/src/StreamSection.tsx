@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE } from "./corePalette";
+import { CORE, coreFocus } from "./corePalette";
 import { streamCopy, streamView, type StreamAnswer } from "./streamReport";
 
 // Eternal Core: the Stream mode section of Quick Access > Core. One row says whether Stream mode is on
@@ -14,7 +14,7 @@ const { black: BLACK, crimson: CRIMSON, crimsonText: CRIMSON_TEXT, steel: STEEL,
 const style = `
 .core-stream{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 .core-stream-row{background:${GUNMETAL};border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;outline:none;box-shadow:none;text-shadow:none}
-.core-stream-row.gpfocus,.core-stream-row:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
+.core-stream-row.gpfocus,.core-stream-row:focus-visible{${coreFocus("row", { important: true })}}
 .core-stream-row.on{border-left:3px solid ${CRIMSON}}
 .core-stream-title{font-size:13px;color:${WHITE};font-weight:600;white-space:nowrap}
 .core-stream-value{font-size:12px;color:${STEEL};text-align:right;overflow:hidden;text-overflow:ellipsis}

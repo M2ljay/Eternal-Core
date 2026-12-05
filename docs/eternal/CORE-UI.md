@@ -841,8 +841,10 @@ Core palette (`src/corePalette.ts`, `docs/eternal/brand/PALETTE.md`):
   things only: context menus and submenus, dialogs (`.GenericConfirmDialog`), modals, toasts and cards (collection
   tiles, Core Home's tiles). Capsules and art keep Steam's own radius. Capsules and game tiles have no focus ring
   (3.3.10): Steam's own focus lift, or Core's 6px lift on its own tiles, shows focus.
-- **Focus** is a gunmetal fill plus a crimson ring, underline or left bar, with no glow. The Starfield screensaver's
-  corner flash and the Jarvis orb's slow pulse (opacity only) are the only exceptions.
+- **Focus** (3.4.10, Vonn): one standard, the power menu's: the soft grey fill (`#4B545D`) with the crimson bar inside
+  the left edge and white text; where a left bar cannot work, the same grey with a crimson line underneath; art keeps
+  the rounded crimson ring. Built once in `coreFocus.ts` (see "One focus standard (3.4.10)"). No glow. The Starfield
+  screensaver's corner flash and the Jarvis orb's slow pulse (opacity only) are the only exceptions.
 - **Black means starfield.** Every AMOLED-black surface Core UI paints gets the Core Starfield behind its content.
   This is a design rule for every future phase (Home, the game page, the Library): a black panel or page gets stars;
   stars never go behind game art or video. The stars stay subtle: none is brighter than 24% over black, so Core's
@@ -3909,3 +3911,195 @@ screen. Turn Core UI off: Steam's plain sleep. With Windows' "Animation effects"
 Watch for a flash of Steam's UI between the sequence and the screen going dark: if seen, the 600 ms hold
 (`SLEEP_HOLD_MS`) needs to be longer. The QAM and Steam buttons are Steam's own and are not swallowed: pressing one
 during the 3.85 s may open its menu over the sequence. Sleep still happens.
+
+## One focus standard (3.4.10)
+
+Vonn: "Hover inconsistencies, they are different across the entire UI. The way the power menu looks should be the
+standard and that design pattern should be used throughout. Black starfield background with crimson bar and gray
+highlights on hover." And, for what cannot take a left bar: "a crimson line underneath."
+
+### The standard (`src/coreFocus.ts`)
+
+One module, pure and import-free, used by Steam's sheet (`coreUiStyles.ts`: `FOCUS_ROW`, `FOCUS_UNDER`,
+`FOCUS_PRIMARY`, `FOCUS_TILE`, `FOCUS_ROW_LIFTED`) and by Core's own pages (`corePalette.ts` re-exports it as
+`coreFocus(kind, options)`). Nothing else writes a focus or hover look.
+
+| Token | Value | Where it comes from |
+| --- | --- | --- |
+| `fill` | `#4B545D` | the power menu's focused row as the TV shows it: rgb(75, 84, 93) in the 3.4.9 tour's `37-power-menu.jpg` (a capture of Big Picture's frame, not a photo) |
+| `liftedFill` | `#2A2F36` | what Core writes inside Steam's context menus (the power menu included): Steam brightens a focused context-menu item itself, about 1.75x (the same frame shows `#2A2F36` as `#4B545D` and the bar as about `#FF567D`), so writing the target there would land far lighter |
+| `bar` | `#E0314A` | Core crimson |
+| `text` | `#FFFFFF` | |
+| `edge` (row) | 3 px wide, 6 px in from the left edge, 8 px clear of top and bottom, rounded ends | the power menu's bar (`CORE_EDGE_BAR`, unchanged) |
+| `line` (under) | 3 px tall, 4 px up from the bottom, 10 px clear of each corner, rounded ends | new: background layers, so a rounded corner never bends it (3.4.9's inset-shadow underline bent at the corners) |
+| `ring` (tile) | 2 px black gap, then 3 px crimson, following the element's radius | the 3.4.8 cover ring (`CORE_FOCUS_RING`, unchanged) |
+
+The three forms:
+
+- **row**: list-like items (menu rows, settings rows, toggle and slider rows, list buttons, cards in a list): the grey
+  fill, the crimson bar on the left inside the radius, white text. Nothing else: no ring, no lift, no scale, no glow,
+  no underline, no inset shadow (the form clears `outline`, `transform`, `translate`, `scale`, `filter`, `animation`,
+  `text-shadow`).
+- **under**: what cannot take a left bar: horizontal tabs, segmented controls, buttons in a row, the top bar's items,
+  text fields, cards in a horizontal row (Home's Achievements and Club). The grey fill and the crimson line along the
+  bottom, inside the corners. A crimson (primary) button keeps its crimson fill and takes a white line
+  (`FOCUS_PRIMARY`; Play, Restart now, the Updates page's primary buttons).
+  - Tabs, why under and not a left bar: a bar at a tab's left edge reads as a divider between neighbours in a row, and
+    every tab row already marks the open tab with a short line under its name; the grey plate with the line
+    underneath is the same marker turned into the power menu's language. On a focused tab the short open-tab marker is
+    hidden, so a focused open tab shows one line, not two.
+- **tile**: art (covers, collection tiles, app icons, window previews, Media's tiles, Core Home's tiles): the rounded
+  crimson ring (Vonn's 3.4.8 decision, queue 44, kept: it does not contradict the standard, and a fill or bar would sit
+  on the art). Art keeps its lift where it had one (Home's row, the Library, Favorites, Core's collection page).
+
+### Surfaces: before and after
+
+| Surface | Before (3.4.9) | After (3.4.10) |
+| --- | --- | --- |
+| Power menu | raised `#2A2F36` + bar (Steam lifts it to `#4B545D`) | the reference: `FOCUS_ROW_LIFTED`, unchanged on screen |
+| Context menus (game menu, Options) | gunmetal `#1A1D21` + bar | the power menu's row (`FOCUS_ROW_LIFTED`) |
+| Steam menu | raised + bar | row |
+| Quick Access rail | raised plate | row plate (grey, bar on its left) |
+| Quick Access rows (Decky's list, every ButtonItem) | raised + bar | row |
+| Quick Access plugin title buttons | `#3A4048` + inset underline | under |
+| Quick Access > Core: rows, section titles, toggles | raised + bar | row |
+| Quick Access > Core: Settings / Power / alerts icons | raised + crimson ring | under |
+| Quick Access > Core: overlay segments | steel ring | under |
+| Quick Access > Core: Sleep / Restart / Turn off | raised + bar | under |
+| Quick Access: Lossless profiles rows / dropdowns | raised + bar / inset ring | row / under |
+| Quick Access: arrange buttons (Customize) | inset 3 px edge + lift | under |
+| Jarvis tab turns | 2 px outline | row |
+| Steam Settings: left list | raised + bar | row (the open page keeps gunmetal + bar as its selection marker) |
+| Steam Settings: dialog field rows, Decky's settings rows | gunmetal / raised + bar | row |
+| Steam Settings, Decky settings, fallback pages, Steam's dialogs: buttons, dropdowns, inputs | raised + left bar | under |
+| Steam Settings: Core's merged group links | raised + bar | row |
+| Downloads: items / page buttons | raised + bar | row / under |
+| In-game menu rows; overlay toolbar; configurator rows | gunmetal or raised + bar | row |
+| Configurator's Controller settings button | `#3A4048` + inset underline | under |
+| On-screen keyboard keys | raised + inset underline | under |
+| Search field (top bar, Search page) | `#3A4048` + inset underline + 240 px strip | under (the strip is gone) |
+| Search results | raised + bar | row |
+| Top bar items | `brightness(1.12)` | under |
+| Avatar | crimson ring + brighter picture | crimson ring only (its tile form) |
+| Library / Home / game page / Search tab rows | gunmetal plate + 28 px tone underline | under plate; tone marker not drawn on a focused tab |
+| ROM tabs (The Collector) | white name, no fill (The Collector's bar marks the open tab) | the grey plate; The Collector's own bar is the line (one marker, 3.4.9) |
+| Game page Play (Steam and ROM) | lift + white inset underline, or platinum ring | primary: crimson fill, white line underneath, no lift, no ring |
+| Play bar icons, cloud | gunmetal + lift | under |
+| Game sections, info cards, palette panels, ROM cards | raised + bar, or 2 px outline | row |
+| Game page palette buttons (Game info row, Scroll to top) | `#3A4048` + inset underline | under |
+| Any other element Core read on a game page | inset 3 px edge | row |
+| How long to beat card | raised + lift | row |
+| Library covers (also wrapped capsules) | ring + lift | tile + lift (same look, from the builder) |
+| Collection tiles | 3 px outline ring | tile ring (box-shadow; the tone bar gives way while focused) |
+| Media tiles | lift + 4 px crimson bar inside the art | tile ring + lift |
+| Core Home tiles (row, two-up) | ring + lift | unchanged (the ring was already `focusRingShadow`, now the builder's) |
+| Favorites / Core collection page tiles | lift, no ring / 3 px outline | tile ring + lift |
+| Home > Achievements cards and strip | raised + lift + bottom bar + shadow | under |
+| Home > Club cards and boxes; name field; Save | raised + lift + bottom bar + shadow; crimson border; inset | under |
+| Dashboard: sections, settings categories, system actions | raised + bar | row |
+| Dashboard: header tabs | scale + ring | under |
+| Dashboard: quick tiles, Usage cards | lift + scale + ring | row |
+| Dashboard: process and device rows | raised + inset 4 px edge (+ slide) | row |
+| Dashboard: app tiles; window previews | lift + scale + ring; frame ring + lift + grow | tile ring; tile ring on the frame (the card still grows, its size, not a highlight) |
+| Dashboard: confirm buttons, Restart Decky, background toggle | ring or inset underline | under; a danger button primary (white line) |
+| Updates: Core card buttons / primary / notes | inset underline + lift / white inset / bar | under / primary / row |
+| Updates: Windows and drivers rows and buttons | row fill + inset underline + lift | the button alone (under; primary white line); the row is no longer filled around it |
+| Health cards and rows, Stream, Typing, Controls rows | 2 px outline | row |
+| Voice buttons (muted: crimson) | 2 px outline | under (muted: primary) |
+| Automations rows | ring | row |
+| Plugins rows / buttons | raised + bar / ring | row / under |
+| UI Tour panel rows / buttons | inset 3 px edge / `#3A4048` + inset underline + lift | row / under |
+| Plugin Store: filters, section links | outline ring, inset ring | under |
+| Plugin Store: rows, reader | inset ring | row |
+| Plugin Store: featured slide, hero, media | inset ring or outline | tile ring |
+| On this day cards and quote | crimson outline | row |
+| First-run guide buttons | white outline | under |
+| Restart prompt (new) | | black + Starfield; buttons under, Restart now primary |
+
+### Backgrounds
+
+Every full-screen Core surface is the black Starfield, cards about 90% gunmetal over it: the Dashboard (black, `CoreStars`,
+cards at `DASH_CARD_OPACITY` 0.9), Steam Settings (the settings hosts black with the Starfield), the power menu (black,
+the `power-menu` Starfield host), Core's About dialog (was `#0B0710` night: now black with `CoreStars` and a gunmetal
+edge) and the restart prompt (black with `CoreStars`).
+
+### What could not be unified, and why
+
+- **Steam's confirmation dialogs** (`ConfirmModal`, also the ones Core opens: Health's confirmations, the TV settings
+  entry) are Steam's `GenericConfirmDialog`, which Core cannot tell apart from Steam's own: their panel stays gunmetal
+  (`steam-dialogs`); their buttons follow the standard (under).
+- **Context menus** carry `#2A2F36` in the sheet, not `#4B545D`: Steam's own focus lift makes it the standard's grey on
+  screen (measured on the power menu). A TV check confirms the game menu matches.
+- **Steam's capsules on Home** keep Steam's own focus growth (3.3.10: no ring there; Home's capsules are drawn at 0.8
+  inside their slots for it).
+- **Checkboxes and Steam's native switches** keep the ring: a 22 px box has no room for a plate and a line.
+- **The avatar** keeps its own ring turning crimson (round art).
+- **The Collector, Awesome Mix, Armory** draw their own pages. Core styles none of their focus except what its sheet
+  reaches (ROM tabs and cards above). The game view contract (`CORE_GAME_VIEW_STYLE`, version 2) now carries the
+  standard as `focus` (fill, bar, text, row, under, tile) and its `panel`, `card` and `button` focus values follow it
+  (cards: no lift, no bottom bar, the left bar); The Collector needs a follow-up to read them.
+- **Toasts** take no focus.
+
+### Tests
+
+`tests/coreFocus3410.test.mjs`: the values (and that the older tokens and the game view contract equal them); the three
+forms' declarations; the whole sheet built from every fixture map, where every rule with a focus or hover state of its
+own may have no inset-shadow edge, no outline, no transform or scale, no filter, only the standard's fills (`#2A2F36`
+only inside context menus), only the standard's ring, and a lift only beside the ring; and a scan of every source file
+(except `coreFocus.ts` and the sheet, checked above) for focus rules that do not come from the builder and carry an inset
+edge or underline, an outline, a crimson border, a `translateY`, a scale, a brightness filter or a fill of their own.
+
+## Restart to finish (3.4.10)
+
+Vonn (the AMD driver had just finished; `status.json` said `restart: true`, and only a line on the Updates page said
+so): "That should be a prompt in the middle of the screen after a driver update."
+
+- **What.** A centred Core dialog in Big Picture (`CoreRestartPrompt.tsx`): black with the Starfield, a gunmetal edge,
+  the panel radius; the title "Restart to finish"; one sentence naming what was installed ("Restart the PC to finish
+  installing AMD Software: Adrenalin Edition 26.11.2." / "... Windows security update (November 2026) and 2 more.");
+  Restart now (crimson), Tonight, Later in a row, with the focus standard's line underneath. Core's 12 languages.
+- **Default focus: Later.** The prompt opens over whatever the user was doing; an A press meant for the page underneath
+  must never restart the PC (a download, a stream, unsaved work would go). Later costs nothing (the Updates page still
+  offers the restart); Restart now is two presses away (Left, Left, A). B is Later.
+- **Buttons.** Restart now and Tonight go through the agent's own restart endpoint (`core_windows_updates_restart`):
+  now (the agent still waits for a game to end), tonight (update night's 5:00 restart). Later restarts nothing. A
+  failed call keeps the dialog with one line ("That didn't work. Try again.").
+- **When.** From plugin load (`startRestartPrompt` in `index.tsx`), so wherever the user is. It reads the agent's
+  Windows updates state (`core_windows_updates`): every 4 s while a job runs, 5 s while a finished job waits for a game,
+  30 s otherwise. A job asks when it finished needing a restart: the agent's `restart` stage, a job that finished (or
+  failed after installing something) while Windows waits for a restart, or a graphics driver rollback that needs one
+  (`coreRestartPolicy.ts`, `restartJobKey`).
+- **Once per job.** The job's key (the agent's new `job.at`, when the job ended; a shape key from an older agent) is
+  stored in Big Picture's localStorage (`core.restartPrompt.answered`) when the user answers, and when the restart was
+  already chosen on the Updates page (Restart now or Tonight): a reload of Steam's interface does not ask again. Later
+  lasts until the next install (a new key) or the next boot (after a restart nothing needs one).
+- **Never during a game.** Neither while Steam runs a game (`SteamUIStore.MainRunningAppID`) nor while the agent sees
+  one (`gameRunning`): it waits and shows when the game ends.
+- **The agent (3.4.10).** `GET /windows/updates/state` adds `job.at` and `job.installedItems` (kind, category, title,
+  month, provider, version, source of each installed item, as the list showed it when the job started:
+  `MarkIIIHost._wuJobItems`; the list is checked again after a job, so it no longer holds them). Without them (an older
+  agent) the prompt names what it saw the job install while it ran, else the kind ("the graphics driver", "a driver
+  update", "Windows updates").
+- **Tests.** `tests/coreRestartPrompt3410.test.mjs`.
+
+### TV checklist (3.4.10)
+
+1. The power menu looks as in 3.4.9 (it is the reference). A game's context menu (Options on a game) shows the same grey
+   row and crimson bar as the power menu.
+2. The Steam menu, Quick Access (rail and rows), Steam Settings, Downloads, Search results, Core's Dashboard (sections,
+   categories, tiles, process rows) and Quick Access > Core: the focused row is the power menu's grey with the crimson
+   bar on the left, no underline, ring or lift. Compare the grey with the power menu side by side (it should match; if
+   Steam's own focus lightens a surface further, take a capture).
+3. Tabs (Home, Library, a game page, Search, the Dashboard's header), buttons in a row (Updates, Settings' buttons, a
+   dialog's buttons, Quick Access > Core's header icons and overlay segments), the top bar's items and the search
+   field: the grey plate with a crimson line underneath, inside the corners, never bent at a rounded corner. A focused
+   open tab shows one line.
+4. Play (Steam and ROM): crimson, a white line underneath, no lift. The play bar's icons: grey with the crimson line.
+5. Covers, collection tiles, Media's tiles, app icons and window previews: the rounded crimson ring (covers still lift).
+6. Home > Achievements and the Club: a focused card is grey with the crimson line underneath, no lift or shadow.
+7. Core's About dialog: black with stars.
+8. Restart prompt: install a driver that needs a restart (or AMD's) from the Updates page, then leave the page: the
+   dialog appears in the middle of the screen when the install ends, Later focused. B closes it; it does not come back
+   after a Steam UI reload; the Updates page still offers Restart now. Install something else that needs a restart: it
+   asks again. Start a game before the install ends: no dialog during the game; it appears when the game ends. Tonight
+   sets update night's restart (the Updates page says "Restarts tonight at 5:00"). Restart now restarts the PC.

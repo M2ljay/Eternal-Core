@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreEdgeBarCss } from "./corePalette";
+import { CORE, CORE_RADII, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { OrbitProgress } from "./coreMarks";
 import { coreBusy, coreStatus, installPlan, notesScrollTarget, notesStalled, parseCoreUpdate, type NotesPress, settleForks, type CoreUpdateView } from "./coreUpdates";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
@@ -50,12 +50,12 @@ const css = `
 .core-updates-line.problem{color:${CORE.crimsonText}}
 .core-updates-ring{display:flex;justify-content:center;padding:8px 0 4px}
 .core-updates-notes{max-height:40vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};border-radius:${CORE_RADII.panel}px;padding:14px 16px 14px 20px;outline:none;scrollbar-width:thin;scrollbar-color:${CORE.gunmetalRaised} transparent}
-.core-updates-notes.gpfocus,.core-updates-notes:focus-visible{${coreEdgeBarCss()}}
+.core-updates-notes.gpfocus,.core-updates-notes:focus-visible{${coreFocus("row", { important: true })}}
 .core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
-.core-updates .DialogButton.gpfocus,.core-updates .DialogButton:focus-visible{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important;transform:translateY(-2px)}
+.core-updates .DialogButton.gpfocus,.core-updates .DialogButton:focus-visible{${coreFocus("under", { important: true })}}
 .core-updates .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.core-updates .DialogButton.core-primary.gpfocus,.core-updates .DialogButton.core-primary:focus-visible{box-shadow:inset 0 -3px 0 ${CORE.white}!important}
+.core-updates .DialogButton.core-primary.gpfocus,.core-updates .DialogButton.core-primary:focus-visible{${coreFocus("under", { important: true, fill: CORE.crimson, bar: CORE.white })}}
 .core-updates .DialogButton[disabled],.core-updates .DialogButton.core-inert{opacity:.45}
 .core-updates-plugins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:2px}
 .core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px;padding:4px 10px;font-size:15px;min-width:0}

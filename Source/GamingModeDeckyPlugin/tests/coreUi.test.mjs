@@ -18,7 +18,7 @@ function load(file, stubs = {}, globals = {}) {
   const code = ts.transpileModule(source, { compilerOptions }).outputText;
   const require = name => {
     if (name in stubs) return stubs[name];
-    const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreStarfield": "coreStarfield.ts",
+    const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreStarfield": "coreStarfield.ts",
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
       "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts" }[name];
     if (local) return load(local);
@@ -120,11 +120,13 @@ function checkSheet(sheet) {
   // 3.4.6 (14b): Core's edge bar is drawn as flat background layers (two round caps and a one-colour bar: no colour
   // ramp anywhere), taken out here with the mask before the check.
   const edgeBar = /background-image:radial-gradient\(circle at [\d.]+px [\d.]+px, #E0314A [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at [\d.]+px calc\(100% - [\d.]+px\), #E0314A [\d.]+px, transparent [\d.]+px\), linear-gradient\(#E0314A, #E0314A\) !important/g;
-  assert.doesNotMatch(css.replace(edgeBar, "").replace(/(-webkit-)?mask-image:linear-gradient\(180deg, #000000 \d+%, transparent 100%\) !important/g, "").replace(/text-shadow:0 1px 3px rgba\(0,0,0,0\.65\) !important/g, ""), /gradient|#1a9fff|#FFD700|#D4AF37|gold|drop-shadow|text-shadow:(?!none)/i);
+  // 3.4.10: the focus standard's line underneath (coreFocus.ts focusLineLayers) is the edge bar turned on its side.
+  const lineBar = /background-image:radial-gradient\(circle at [\d.]+px calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(100% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g;
+  assert.doesNotMatch(css.replace(edgeBar, "").replace(lineBar, "").replace(/(-webkit-)?mask-image:linear-gradient\(180deg, #000000 \d+%, transparent 100%\) !important/g, "").replace(/text-shadow:0 1px 3px rgba\(0,0,0,0\.65\) !important/g, ""), /gradient|#1a9fff|#FFD700|#D4AF37|gold|drop-shadow|text-shadow:(?!none)/i);
   // No glow: an inset edge, or a focus ring drawn with spread only (no blur).
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) assert.match(value, /^(none|inset [^,]*(, inset [^,]*)*|0 0 0 \d+px #[0-9A-F]{6}(, 0 0 0 \d+px #[0-9A-F]{6})*) !important$/, `no glow: ${value}`);
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) for (const part of value.replace(" !important", "").split(",")) assert.doesNotMatch(part.trim(), /^inset \S+ \S+ [1-9]/, `no blur: ${value}`);
-  assert.match(css, /inset 3px 0 0 #E0314A/, "focused Steam menu row: crimson left bar");
+  assert.match(css, /_2w9TpItem\._2w9TpItem:is\(\.gpfocus,:focus,:focus-visible,:focus-within\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A/, "focused Steam menu row: the focus standard (grey, crimson left bar)");
   assert.match(css, /_23IDiIFxX\._23IDiIFxX \._2w9TpItem\._2w9TpItem:is\(\.gpfocus/, "focus targets the menu's rows");
   // 3.3.13: Steam's ActiveDot is not drawn (it stretched into a long crimson line); the focused row's bar marks a row.
   assert.match(css, /_1uLVHdot\._1uLVHdot\{[^}]*display:none/, "Steam's active dot is not drawn");
@@ -143,7 +145,7 @@ function checkSheet(sheet) {
   // 3.3.11 (TV: the menu showed no panel): solid gunmetal, no outline, the float corner token.
   assert.match(css, /_CmContents\._CmContents\{[^}]*background-color:#1A1D21[^}]*box-shadow:none[^}]*outline:none[^}]*border-radius:var\(--core-radius-float, 8px\)/, "gunmetal panel, no outline, the float corner token");
   assert.match(css, /_CmItem\._CmItem\{[^}]*min-height:48px[^}]*padding:0 22px[^}]*font-size:16px[^}]*color:#D6DCE4/, "board rows, steel text");
-  assert.match(css, /_CmItem\._CmItem\._CmFocused\._CmFocused,[^{]*\{[^}]*background-color:#1A1D21[^}]*background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A/, "focused: gunmetal and the inset crimson bar");
+  assert.match(css, /_CmItem\._CmItem\._CmFocused\._CmFocused,[^{]*\{[^}]*background-color:#2A2F36[^}]*background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A/, "focused: the power menu's row (Steam lifts #2A2F36 to the standard's grey) and the crimson bar");
   assert.match(css, /_CmItem\._CmItem\._CmSub\._CmSub\._CmActive\._CmActive/, "an open submenu's item keeps the marker");
   assert.match(css, /_CmItem\._CmItem\._CmDanger\._CmDanger\{color:#EA5A68/, "danger items in crimson text");
   assert.match(css, /_CmItem\._CmItem:is\(\[disabled\],\[aria-disabled="true"\]\)\{color:#9AA4AE/, "disabled items in hint grey");

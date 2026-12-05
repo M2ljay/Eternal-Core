@@ -25,8 +25,8 @@ const fakeReact = {
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const sandboxWindow = {};
 const cache = new Map();
-const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky", "@decky/ui": "__ui",
-  "./coreNotes": "coreNotes.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreLibraryIcons": "coreLibraryIcons.ts", "./coreChromeState": "coreChromeState.ts" };
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./decky": "__decky", "@decky/ui": "__ui",
+  "./coreNotes": "coreNotes.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreLibraryIcons": "coreLibraryIcons.ts", "./coreChromeState": "coreChromeState.ts", "./corePalette": "corePalette.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
   if (file === "__ui") return { findInReactTree: () => null, getReactRoot: () => null };
@@ -494,7 +494,8 @@ test("11. the avatar's ring: the download arc, Jarvis's glow, the event hook and
   // 3.3.14: a fixed 32 px circle. 3.3.15 (Home review F3): the ring is the box's own 2 px border (core3315 tests).
   assert.match(css, /_H\._H:not\(#core-ui-boost\) \.avatarHolder\{position:relative !important;width:32px !important;[^}]*border-radius:50% !important;[^}]*border:2px solid var\(--core-event-ring, #1A1D21\) !important;outline:none/);
   assert.match(css, /:where\(\[data-core-dl\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\) \[data-core-avatar-arc\]\{display:block/);
-  assert.doesNotMatch(css, /gradient/, "no gradients in Core's sheet");
+  // 3.4.10: the top bar's focus is the standard's line underneath (background layers), the only gradient here.
+  assert.doesNotMatch(css.replace(/background-image:radial-gradient\(circle at [\d.]+px calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(100% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g, ""), /gradient/, "no gradients in Core's sheet");
   assert.equal(ring.arcDash(37.4), "37 100"); assert.equal(ring.arcDash(undefined), undefined);
   assert.match(css, /:where\(\[data-core-listening\] \._H/);
   assert.match(css, /:where\(\[data-core-battery-low\] \._H\._H:not\(#core-ui-boost\) \.avatarHolder\)::before\{display:block/);
@@ -568,6 +569,7 @@ test("26. up and down wrap on Quick Access's rail and in the Steam menu", () => 
 test("27. the tab arrangement rows are square gunmetal rows with plain buttons and Core's focus", () => {
   const css = load("QamSettings.tsx").QAM_ARRANGE_CSS;
   assert.match(css, /\.core-arrange-card\{border-radius:0!important;background:#1A1D21!important/);
-  assert.match(css, /\.core-arrange-card \.DialogButton:is\(\.gpfocus,:focus-visible\)\{background:#2A2F36!important;color:#FFFFFF!important;box-shadow:inset 3px 0 0 #E0314A!important;transform:translateY\(-2px\)\}/);
+  // 3.4.10: the row's small buttons sit side by side: the focus standard's line underneath.
+  assert.match(css, /\.core-arrange-card \.DialogButton:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A/);
   assert.match(source("QamShortcutsView.tsx"), /className: "core-arrange-card"/);
 });

@@ -4,6 +4,7 @@
 // B goes back (Steam's own Back). Square tiles' edges follow their 6 px radius; focus is a lift, no ring.
 
 import { SP_REACT as React, DFL } from "./decky";
+import { coreFocus } from "./corePalette";
 import { favoriteArt, favoriteLayers } from "./coreFavoriteArt";
 import { gameMenuProps } from "./coreGameMenu";
 import { collectionGames } from "./coreConsoles";
@@ -27,7 +28,7 @@ const css = `
 .core-collection .core-ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .core-collection .core-ctile .core-ctile-logo{inset:auto 10% 12% 10%;width:80%;height:auto;object-fit:contain}
 .core-collection .core-ctile .core-ctile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:14px;font-weight:700;color:#FFFFFF}
-.core-collection .core-ctile.gpfocus,.core-collection .core-ctile:focus-visible{translate:0 -7px;outline:none;box-shadow:none}
+.core-collection .core-ctile.gpfocus,.core-collection .core-ctile:focus-visible{${coreFocus("tile", { important: true })};translate:0 -7px}
 .core-collection .core-ctile::before,.core-collection .core-ctile::after{display:none}
 .core-collection-empty{position:relative;z-index:1;font-size:16px;color:#9AA4AE}
 @media (prefers-reduced-motion: reduce){.core-collection .core-ctile{transition:none}}

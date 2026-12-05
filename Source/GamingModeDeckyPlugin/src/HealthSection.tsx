@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_STATUS } from "./corePalette";
+import { CORE, CORE_STATUS, coreFocus } from "./corePalette";
 import { cleanUpStoreShortcuts, steamShortcutAccess, STORE_SHORTCUTS_ACTION } from "./storeShortcutCleanup";
 import { actionResultKind, attentionFirst, fill, healthCopy, healthLines, healthSummary, loadedPluginNames, tidySkipped, type HealthAction, type HealthAnswer, type HealthLine } from "./healthReport";
 import { openDashboardAt } from "./dashboardSections";
@@ -36,7 +36,7 @@ const style = `
 .core-health-page{width:100%;max-width:980px;margin:0 auto 0 0;box-sizing:border-box}
 .core-health{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 .core-health-card{background:${GUNMETAL};border-left:4px solid ${CRIMSON};border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
-.core-health-card.gpfocus,.core-health-card:focus-within{outline:2px solid ${CRIMSON};outline-offset:-2px}
+.core-health-card.gpfocus,.core-health-card:focus-within{${coreFocus("row", { important: true })}}
 .core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
 .core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT}}
 .core-health-card-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
@@ -45,7 +45,7 @@ const style = `
 .core-health-summary{padding:8px 12px;font-size:14px;font-weight:650;color:${WHITE}}
 .core-health-summary.problem{color:${CRIMSON_TEXT}}
 .core-health-row{background:${GUNMETAL};border-radius:6px;padding:9px 12px;outline:none;box-shadow:none;text-shadow:none}
-.core-health-row.gpfocus,.core-health-row:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
+.core-health-row.gpfocus,.core-health-row:focus-visible{${coreFocus("row", { important: true })}}
 .core-health-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .core-health-title{font-size:13px;color:${WHITE};font-weight:600;white-space:nowrap}
 .core-health-value{font-size:12px;color:${STEEL};text-align:right;overflow:hidden;text-overflow:ellipsis}

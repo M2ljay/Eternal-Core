@@ -9,9 +9,13 @@ export type WuItemView = {
   // 3.4.5: "amd" for AMD Software: Adrenalin Edition from AMD's own release (its title is the product's name).
   source: "windows-update" | "amd";
 };
+// 3.4.10: an item the last job installed (the agent's job.installedItems), enough to name it (headline).
+export type WuInstalledItem = Pick<WuItemView, "kind" | "category" | "title" | "month" | "provider" | "version" | "source">;
 export type WuState = {
   access: "agent" | "helper" | "windows"; checking: boolean; checkedAt?: string; checkError?: string; items: WuItemView[];
-  job: { stage: string; progress: number; current?: string; error?: string; step?: string; kind?: string };
+  // 3.4.10: `at` (when the job last moved: its end, once finished), `installed` (how many went in) and `installedItems`
+  // (what went in, as the list showed it when the job started): the restart prompt (coreRestartPolicy.ts) reads them.
+  job: { stage: string; progress: number; current?: string; error?: string; step?: string; kind?: string; at?: string; installed?: number; installedItems?: WuInstalledItem[] };
   restartNeeded: boolean; restartChoice?: string; tonight?: string; gameRunning: boolean; streaming: boolean;
   rollback?: { title: string; provider?: string; version?: string };
 };
@@ -248,7 +252,14 @@ export function parseWindowsUpdates(value: unknown): WuState | undefined {
     access: raw.access === "agent" || raw.access === "helper" ? raw.access : "windows", checking: raw.checking === true,
     checkedAt: typeof raw.checkedAt === "string" ? raw.checkedAt : undefined, checkError: clean(raw.checkError, 40) || undefined, items,
     job: { stage: clean(job.stage, 20) || "idle", progress: Math.min(1, Math.max(0, Number(job.progress) || 0)), current: clean(job.current, 40) || undefined,
-      error: clean(job.error, 40) || undefined, step: clean(job.step, 30) || undefined, kind: clean(job.kind, 20) || undefined },
+      error: clean(job.error, 40) || undefined, step: clean(job.step, 30) || undefined, kind: clean(job.kind, 20) || undefined,
+      at: typeof job.at === "string" && !Number.isNaN(Date.parse(job.at)) ? job.at.slice(0, 40) : undefined,
+      installed: Number.isFinite(Number(job.installed)) && Number(job.installed) > 0 ? Math.min(999, Math.floor(Number(job.installed))) : 0,
+      installedItems: Array.isArray(job.installedItems) ? job.installedItems.slice(0, 8).filter((item: any) => item && typeof item === "object").map((item: any) => ({
+        kind: item.kind === "graphics" || item.kind === "driver" ? item.kind : "windows", category: clean(item.category, 20) || "quality", title: clean(item.title),
+        month: /^\d{4}-\d{2}$/.test(item.month) ? item.month : undefined, provider: clean(item.provider, 60) || undefined,
+        version: /^\d+(?:\.\d+){1,4}$/.test(item.version) ? item.version : undefined, source: item.source === "amd" ? "amd" : "windows-update",
+      })) : [] },
     restartNeeded: raw.restartNeeded === true, restartChoice: raw.restartChoice === "now" ? "now" : undefined, tonight: typeof raw.tonight === "string" ? raw.tonight : undefined,
     gameRunning: raw.gameRunning === true, streaming: raw.streaming === true,
     rollback: raw.rollback && typeof raw.rollback === "object" ? { title: clean(raw.rollback.title), provider: clean(raw.rollback.provider, 60) || undefined, version: clean(raw.rollback.version, 30) || undefined } : undefined,
@@ -268,7 +279,7 @@ function monthName(month: string | undefined, locale: string): string {
 }
 
 // "Windows security update · November 2026", "Graphics driver · NVIDIA 32.0.15.6614".
-export function headline(item: WuItemView, locale: string): string {
+export function headline(item: WuInstalledItem, locale: string): string {
   const text = windowsUpdatesCopy(locale);
   if (item.source === "amd" && item.title) return item.title;
   if (item.kind !== "windows") {

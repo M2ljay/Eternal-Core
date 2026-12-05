@@ -423,3 +423,11 @@ TV checks (Windows only):
 3. After an install that needs a restart (or with Windows Update's own restart pending), AMD's Install is refused in its
    row; **Restart now** there restarts as the card's does.
 4. After the first check on 3.4.9, `status.json` reports `helper` 6 and, after an AMD attempt, `restartSignal`.
+
+## 3.4.10: the restart prompt
+
+A finished job that needs a restart now also asks in the middle of the screen, wherever the user is: "Restart to
+finish", Restart now / Tonight / Later, Later focused, once per job, never during a game (docs/eternal/CORE-UI.md,
+"Restart to finish (3.4.10)"). The agent's state adds `job.at` (when the job ended: the prompt asks once per job by it)
+and `job.installedItems` (what went in, as the list showed it when the job started, so the sentence can name it after
+the list is checked again).

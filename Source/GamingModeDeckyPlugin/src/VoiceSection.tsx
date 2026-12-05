@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { call } from "./controlBackend";
-import { CORE } from "./corePalette";
+import { CORE, coreFocus } from "./corePalette";
 import { callsMicMessage, callsMicView, discordInstalled, micView, partyMessage, scopeView, voiceCopy, type PartyAnswer, type VoiceAnswer } from "./voiceReport";
 
 // Eternal Core: the Voice section of Quick Access > Core. A big microphone button (Core mutes the
@@ -17,8 +17,8 @@ const { black: BLACK, crimson: CRIMSON, crimsonText: CRIMSON_TEXT, steel: STEEL,
 const style = `
 .core-voice{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:8px;width:100%}
 .core-voice .core-voice-button{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;background:${GUNMETAL}!important;color:${WHITE}!important;border-radius:6px!important;padding:12px 14px!important;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:none!important;text-shadow:none!important;filter:none!important;transform:none!important}
-.core-voice .core-voice-button.gpfocus,.core-voice .core-voice-button:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
-.core-voice .core-voice-button.muted.gpfocus,.core-voice .core-voice-button.muted:focus-visible{outline-color:${WHITE}}
+.core-voice .core-voice-button.gpfocus,.core-voice .core-voice-button:focus-visible{${coreFocus("under", { important: true })}}
+.core-voice .core-voice-button.muted.gpfocus,.core-voice .core-voice-button.muted:focus-visible{${coreFocus("under", { important: true, fill: CORE.crimson, bar: CORE.white })}}
 .core-voice .core-voice-button.muted{background:${CRIMSON}!important}
 .core-voice-icon{width:28px;height:28px;flex:0 0 auto}
 .core-voice-text{display:flex;flex-direction:column;gap:2px;min-width:0}

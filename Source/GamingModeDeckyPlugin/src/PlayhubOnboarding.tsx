@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import { SP_REACT as React } from "./decky";
+import { coreFocus } from "./corePalette";
 import { OnboardingIllustration } from "./OnboardingIllustration";
 import playhubWordmark from "../assets/playhub-wordmark-large.png";
 import { getOnboardingCopy, getOnboardingActionCopy, getOnboardingExtraCopy } from "./onboardingLocale";
@@ -107,7 +108,7 @@ export function PlayhubOnboarding({ locale }: { locale: unknown }) {
       opacity: snapshot.introExiting ? 0 : 1, transition: "opacity 200ms ease-out" } : {}) }}
     onPointerDown={fullscreen ? () => { pointerStarted.current = view; } : undefined}
     onClick={fullscreen ? (event) => clickAction(event, "confirm") : undefined}>
-    <style>{'[data-playhub-onboarding-overlay="true"] img{height:44px;max-width:64px;object-fit:contain;vertical-align:middle}[data-playhub-onboarding-overlay="true"] .ph-onboarding-wordmark{display:block;width:100%;max-width:min(100%,308px);height:100%;max-height:100%;margin:0 auto;object-fit:contain;animation:phOnboardingMark 420ms ease-out both}@keyframes phOnboardingMark{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}[data-playhub-onboarding-overlay="true"] button:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:3px}@keyframes phOnboardingTextIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}[data-playhub-onboarding-text]{animation:phOnboardingTextIn 190ms ease-out both}@media(prefers-reduced-motion:reduce){[data-playhub-onboarding-text]{animation:none}}'}</style>
+    <style>{'[data-playhub-onboarding-overlay="true"] img{height:44px;max-width:64px;object-fit:contain;vertical-align:middle}[data-playhub-onboarding-overlay="true"] .ph-onboarding-wordmark{display:block;width:100%;max-width:min(100%,308px);height:100%;max-height:100%;margin:0 auto;object-fit:contain;animation:phOnboardingMark 420ms ease-out both}@keyframes phOnboardingMark{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}[data-playhub-onboarding-overlay="true"] button:focus-visible{' + coreFocus("under") + '}@keyframes phOnboardingTextIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}[data-playhub-onboarding-text]{animation:phOnboardingTextIn 190ms ease-out both}@media(prefers-reduced-motion:reduce){[data-playhub-onboarding-text]{animation:none}}'}</style>
     <div ref={box} role="status" aria-live="polite"
       onPointerDown={() => { pointerStarted.current = view; }}
       onClick={(event) => clickAction(event, "confirm")}

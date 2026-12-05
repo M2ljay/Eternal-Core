@@ -306,9 +306,9 @@ export function setFavoriteApp(store: any, collection: any, overview: any, favor
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 export const CORE_PLAYBAR_LAYOUT = Object.freeze({
   version: 1,
-  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
+  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "3.4.10: the crimson fill stays, a white 3 px line underneath inside the corners; no lift, outline or ring" }),
   stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
-  icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "gunmetal #1A1D21 fill and the lift, no outline" }),
+  icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "3.4.10: the grey #4B545D fill and a crimson 3 px line underneath; no lift, no outline" }),
   gapPx: 28,
 });
 
@@ -355,12 +355,18 @@ export const CORE_GAME_VIEW_STYLE = Object.freeze({
     label: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 22, color: "#9AA4AE" }),
     value: Object.freeze({ fontPx: 16, fontWeight: 500, lineHeightPx: 20, color: "#D6DCE4" }) }),
   heading: Object.freeze({ fontPx: 12, fontWeight: 600, textTransform: "uppercase", letterSpacingEm: 0.14, color: "#D6DCE4", marginBottomPx: 10 }),
-  // A section or large panel (Activity's feed, Game Info): gunmetal, 8 px corners (3.4.6), no shadow; focused raised with the 3 px
-  // crimson bar on its left edge (it is too tall to lift).
-  panel: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#2A2F36", insetBarPx: 3, barColor: "#E0314A", liftPx: 0 }) }),
-  // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, 8 px corners, no shadow; focused raised, lifted 7 px,
-  // with a 4 px crimson bar along its bottom edge. Never an outline ring.
-  card: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#2A2F36", liftPx: 7, bottomBarPx: 4, barColor: "#E0314A", outline: "none" }) }),
+  // 3.4.10: Core's one focus standard (coreFocus.ts CORE_FOCUS; CORE-UI.md, "One focus standard (3.4.10)"), for The
+  // Collector to draw its own focus from. `row`: list-like items (grey fill, the crimson bar inside the left edge, white
+  // text); `under`: what cannot take a left bar (tabs, buttons in a row): the grey fill and a crimson line underneath;
+  // `tile`: art, the rounded crimson ring. Never a lift (art keeps its lift), a glow, or an inset-shadow underline.
+  focus: Object.freeze({ fill: "#4B545D", bar: "#E0314A", text: "#FFFFFF",
+    row: Object.freeze({ barWidthPx: 3, insetPx: 6, endPx: 8 }), under: Object.freeze({ heightPx: 3, bottomPx: 4, insetPx: 10 }), tile: Object.freeze({ ringGapPx: 2, ringWidthPx: 3 }) }),
+  // A section or large panel (Activity's feed, Game Info): gunmetal, 8 px corners (3.4.6), no shadow; focused the standard's
+  // row (3.4.10: the grey fill with the 3 px crimson bar on its left edge).
+  panel: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#4B545D", insetBarPx: 3, barColor: "#E0314A", liftPx: 0 }) }),
+  // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, 8 px corners, no shadow; 3.4.10: focused the
+  // standard's row too (grey, the crimson bar on its left, no lift, no bottom bar). Never an outline ring.
+  card: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#4B545D", liftPx: 0, insetBarPx: 3, bottomBarPx: 0, barColor: "#E0314A", outline: "none" }) }),
   // Progress (achievements): a gunmetal-on-raised track with a crimson fill, rounded ends.
   progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#E0314A", radiusPx: 3 }),
   // A tag or chip: raised, 4 px corners, small text.
@@ -372,9 +378,9 @@ export const CORE_GAME_VIEW_STYLE = Object.freeze({
   // mirrored copy of the art behind the tabs (ImgBlurBackdrop) is not drawn on either page (Core's sheet hides it); any
   // blurred or art background a page draws of its own behind its tab content sits under this black scrim.
   backdrop: Object.freeze({ steamBlur: "hidden", scrim: "rgba(0,0,0,0.72)", page: "#000000", starfield: true }),
-  // 3.3.15: a button on screen two (Store Page, DLC, ... ; "Scroll to top"): raised, square, steel; focused the brighter
-  // raised fill with a 3 px crimson bar along its bottom edge, never a ring or a lift.
-  button: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", radiusPx: 9, shadow: "none", focus: Object.freeze({ background: "#3A4048", color: "#FFFFFF", bottomBarPx: 3, barColor: "#E0314A", outline: "none", liftPx: 0 }) }),
+  // 3.3.15: a button on screen two (Store Page, DLC, ... ; "Scroll to top"): raised, square, steel; 3.4.10: focused the
+  // standard's line underneath (the grey fill, a 3 px crimson line along its bottom), never a ring or a lift.
+  button: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", radiusPx: 9, shadow: "none", focus: Object.freeze({ background: "#4B545D", color: "#FFFFFF", bottomBarPx: 3, barColor: "#E0314A", outline: "none", liftPx: 0 }) }),
 });
 
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.

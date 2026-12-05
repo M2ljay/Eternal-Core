@@ -10,7 +10,7 @@ import ts from "typescript";
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreMarkArt": "coreMarkArt.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreMarkArt": "coreMarkArt.ts" };
 function load(file) {
   if (cache.has(file)) return cache.get(file);
   const exports = {};
@@ -91,14 +91,14 @@ test("S2: the beta picker section after the update check goes; Core's update lin
   assert.match(part(sheet({ mainmenu: { Menu: "_MM" } }).css, "settings-route"), /\.core-settings-update-line\{display:block !important;color:#D6DCE4/);
 });
 
-test("M3 to M5: Media tiles read like a game page, Core's focus (lift and crimson bar), the footer's fade band", () => {
+test("M3 to M5: Media tiles read like a game page, Core's focus (3.4.10: the lift and the tile ring), the footer's fade band", () => {
   const chrome = load("coreChromeState.ts");
   assert.equal(chrome.routePage("/routes/media"), "media");
   assert.equal(chrome.routePage("/media/screenshots"), "media");
   assert.equal(chrome.routePage("/routes/library/home"), "");
   const css = part(sheet({ mainmenu: { Menu: "_MM" } }).css, "media-page");
-  assert.match(css, /\.Focusable:is\(\[data-core-page="media"\] \*\):has\(img\):is\(\.gpfocus,:focus-visible\)\{outline:none !important;box-shadow:none !important;filter:none !important;translate:0 -7px/);
-  assert.match(css, /::after\{content:"" !important;[^}]*height:4px !important;background-color:#E0314A/);
+  assert.match(css, /\.Focusable:is\(\[data-core-page="media"\] \*\):has\(img\):is\(\.gpfocus,:focus-visible\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important;translate:0 -7px/);
+  assert.match(css, /:is\(\.gpfocus,:focus-visible\)::after\{content:none !important;display:none !important\}/, "no bar inside the art");
   const band = part(sheet({ header: { Header: "_H" }, footer: { BasicFooter: "_F" }, mainmenu: { Menu: "_MM" } }).css, "chrome-backing");
   assert.match(band, /body:is\(\[data-core-page="media"\] \*\) \._F\._F:not\(#core-ui-boost\)::before(,[^{]*)?\{[^}]*transform:rotate\(180deg\)/);
   const dom = load("coreUiDom.ts");

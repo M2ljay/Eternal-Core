@@ -27,7 +27,7 @@ const stubs = {
   "react-icons/tb": () => ({ TbStar: "TbStar", TbStarFilled: "TbStarFilled" }),
   "./coreUiSetting": () => ({ coreUiSetting: { get: () => true, subscribe: () => () => {} } }),
 };
-const files = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreHltb": "coreHltb.ts", "./coreGameView": "coreGameView.ts",
+const files = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreHltb": "coreHltb.ts", "./coreGameView": "coreGameView.ts",
   "./coreHomeTabs": "coreHomeTabs.ts" };
 const cache = new Map();
 function load(file) {
@@ -275,13 +275,13 @@ const gameMaps = () => ({
   header: { Header: "_H", HeaderOpaque: "_HO" },
 });
 
-test("styles: plain transparent icon buttons, Play without a ring (focus is a lift), no badges or chips", () => {
+test("styles: plain transparent icon buttons, Play without a ring (3.4.10: the crimson fill and the white line underneath), no badges or chips", () => {
   const sheet = styles.buildCoreUiCss(gameMaps(), {});
   const actions = part(sheet.css, "game-actions");
   assert.match(actions, /_AB\._AB:not\(#core-ui-boost\) > \*,[^{]*\{width:48px !important;min-width:48px !important;height:48px !important;padding:0 !important;background-color:transparent !important/);
   assert.doesNotMatch(actions, /background-color:#000000/, "no black boxes behind the icons");
   assert.doesNotMatch(actions, /solid #FFFFFF/, "no white ring on Play");
-  assert.match(actions, /\.gpfocus,:focus-visible,:focus\)\{outline:none !important;outline-offset:0 !important;box-shadow:none !important;filter:none !important;animation:none !important;transform:translateY\(-2px\) !important\}/);
+  assert.match(actions, /\.gpfocus,:focus-visible,:focus\)\{background-color:#E0314A !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #FFFFFF 1\.5px/);
   // 3.3.13: Play is compact (140 to 180 px), no longer a quarter of the screen (core3313.test.mjs).
   assert.match(actions, /min-width:140px !important;width:auto !important;max-width:170px !important/);
   assert.match(actions, /\.core-favorite-btn\.core-favorite-btn/, "Core's star is one of the icons");

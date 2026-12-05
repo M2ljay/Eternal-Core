@@ -1,5 +1,5 @@
 import { DFL, SP_REACT as React, routerHook } from "./decky";
-import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss } from "./corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
 import { dash348Copy, fill348 } from "./core348DashLocale";
 import { CORE_LINKS, CORE_PAGE_PREFIX, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, type SettingsEntry } from "./coreSettingsMergeModel";
@@ -50,7 +50,7 @@ const css = `
 .core-settings-steam [class*="Field"]{background:transparent!important}
 [data-core-redundant]{display:none!important}
 .core-settings-link .DialogButton{width:auto!important;min-width:220px!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
-.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{color:${CORE.white}!important;background-color:${CORE.gunmetalRaised}!important;${coreEdgeBarCss(CORE.crimson, true)}}
+.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{${coreFocus("row", { important: true })}}
 `;
 
 let boundaryType: any;

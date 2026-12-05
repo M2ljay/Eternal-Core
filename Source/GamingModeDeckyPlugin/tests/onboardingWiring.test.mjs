@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
 import ts from "typescript";
+import { corePalette, isCorePalette } from "./corePaletteModule.mjs";
 function load(file, context = {}) {
   const exports = {};
   const source = ts.transpileModule(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8"), {
@@ -129,6 +130,7 @@ test("pointer coach and CTA request confirmation once; pause cannot bubble and c
       : name === "./onboardingRuntime" ? { getPlayhubOnboardingSnapshot: () => snapshot, subscribePlayhubOnboarding: () => () => {},
         renderPlayhubOnboardingHint: () => null, reportPlayhubOnboardingAction: action => actions.push(action) }
       : name === "./onboardingAnchors" ? { positionOnboardingCoach: () => ({ left: 20, top: 20, width: 360 }), positionOnboardingShowcase: () => null }
+      : isCorePalette(name) ? corePalette
       : name === "./onboardingTabLocale" ? { getOnboardingTabCopy: () => ({}) }
       : name === "./onboardingLocale" ? { getOnboardingCopy: () => ({}), getOnboardingExtraCopy: () => ({}), getOnboardingActionCopy: () => ({}) } : jsx });
     const tree = api.PlayhubOnboarding({ locale: "en" });
@@ -196,7 +198,7 @@ test("plugin init/mount/unload and ControlCenter anchors/replay are wired withou
   const dismount = index.match(/onDismount\(\)\s*\{[\s\S]*?\n    \}/);
   assert.ok(dismount, "index.tsx must declare onDismount");
   const calls = [];
-  const names = ["stopCoreSteamMenu", "stopCoreGamePage", "stopConfiguratorReturn", "stopAvatarRing", "stopClassSelectors", "stopUiTourRecovery", "stopUpdateNotice", "stopUpdateReturn", "stopDashboardHub", "stopCoreHeartbeat", "stopLocalInput", "stopMenuInput", "stopUpdateLine", "stopToastFilter", "stopCoreFold", "stopToastPosition", "stopGuidesWalkthrough", "stopSettingsMerge", "stopWalkthroughMenu", "stopStoreTheme", "stopSwipeTyping", "stopJarvis", "stopAutoCompleted", "stopSteamStreamWatch", "stopGameExitWatch", "stopDeckyIpcRecovery", "uninstallCircles", "stopCoreBoot", "disposeDisplayConfirmation", "uninstallOnboarding", "uninstallDeckyHost", "uninstallQuickSettings", "uninstallControlledQamFocus", "uninstallLivePerformance", "uninstallHomeNews", "clearDashboardChrome", "stopOpenRequestWatcher", "uninstallNavigationHaptics", "uninstallVirtualControllerName", "uninstallPowerMenuPatch", "stopCoreSleep", "stopCoreUi", "uninstallPlayhubQam"];
+  const names = ["stopCoreSteamMenu", "stopCoreGamePage", "stopConfiguratorReturn", "stopAvatarRing", "stopClassSelectors", "stopUiTourRecovery", "stopUpdateNotice", "stopUpdateReturn", "stopDashboardHub", "stopCoreHeartbeat", "stopLocalInput", "stopMenuInput", "stopUpdateLine", "stopToastFilter", "stopCoreFold", "stopToastPosition", "stopGuidesWalkthrough", "stopSettingsMerge", "stopWalkthroughMenu", "stopStoreTheme", "stopSwipeTyping", "stopJarvis", "stopAutoCompleted", "stopSteamStreamWatch", "stopGameExitWatch", "stopDeckyIpcRecovery", "uninstallCircles", "stopCoreBoot", "disposeDisplayConfirmation", "uninstallOnboarding", "uninstallDeckyHost", "uninstallQuickSettings", "uninstallControlledQamFocus", "uninstallLivePerformance", "uninstallHomeNews", "clearDashboardChrome", "stopOpenRequestWatcher", "uninstallNavigationHaptics", "uninstallVirtualControllerName", "uninstallPowerMenuPatch", "stopCoreSleep", "stopCoreUi", "stopRestartPrompt", "uninstallPlayhubQam"];
   const scope = Object.fromEntries(names.map(name => [name, () => { calls.push(name); if (name === "uninstallCircles") throw Error("fixture teardown failure"); }]));
   vm.runInNewContext(`({${dismount[0]}}).onDismount()`, { ...scope, window: { clearTimeout() {} }, coreRepairTileTimer: 0, steamFocusRecovery: { uninstall() {} }, routerHook: { removeRoute() {} }, DASHBOARD_ROUTE: "/dashboard", PLUGIN_STORE_ROUTE: "/store", JARVIS_ROUTE: "/jarvis", console: { warn() {} } });
   assert.equal(calls.filter(name => name === "uninstallOnboarding").length, 1);

@@ -22,7 +22,7 @@ const fakeReact = {
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const sandboxWindow = {};
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
   if (cache.has(file)) return cache.get(file);
@@ -77,7 +77,7 @@ test("power menu: with Steam's localizer, Restart and Turn off are Core rows (ic
 
 test("Steam menu: the focused row raised with the crimson bar; the page behind the open menu under the scrim", () => {
   const css = part(styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI" } }, {}).css, "menu-focus");
-  assert.match(css, /_MI\._MI:not\(#core-ui-boost\):is\(\.gpfocus,:focus,:focus-visible,:focus-within\)\{background-color:#2A2F36 !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  assert.match(css, /_MI\._MI:not\(#core-ui-boost\):is\(\.gpfocus,:focus,:focus-visible,:focus-within\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.match(css, /_MM\._MM:not\(#core-ui-boost\):is\(\.gpfocuswithin\):is\(html\[data-core-side-open="menu"\] \*\)\{outline:100vmax solid rgba\(0,0,0,0\.72\) !important;outline-offset:0/);
   assert.equal(styles.CORE_PAGE_SCRIM, load("coreGameView.ts").CORE_GAME_VIEW_STYLE.backdrop.scrim);
 });

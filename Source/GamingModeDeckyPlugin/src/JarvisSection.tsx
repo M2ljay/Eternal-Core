@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_STATUS } from "./corePalette";
+import { CORE, CORE_STATUS, coreFocus } from "./corePalette";
 import { combosLine, errorLine, historyLines, jarvisCopy, statusLine, statusTone, type JarvisState } from "./jarvisReport";
 import type { JarvisRuntime } from "./jarvisRuntime";
 import { jarvisTabCopy, jarvisTapLine } from "./jarvisTabLocale";
@@ -32,7 +32,7 @@ const style = `
 .core-jarvis.full .core-jarvis-log{max-height:none}
 .core-jarvis-turn{background:${GUNMETAL};border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.45;color:${TEXT};outline:none;white-space:pre-wrap}
 .core-jarvis-turn.user{background:${BLACK};border:1px solid ${RAISED};color:${STEEL}}
-.core-jarvis-turn.gpfocus,.core-jarvis-turn:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
+.core-jarvis-turn.gpfocus,.core-jarvis-turn:focus-visible{${coreFocus("row", { important: true })}}
 .core-jarvis-who{display:block;font-size:11px;font-weight:600;color:${HINT};margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
 .core-jarvis-buttons{display:flex;flex-wrap:wrap;gap:6px}
 .core-jarvis-buttons > *{flex:1 1 30%;min-width:0}

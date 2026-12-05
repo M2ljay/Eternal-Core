@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { createDashboardExit, consumeDashboardCancel } from "./dashboardExit";
 import { createDashboardPoll, dashboardSystemVisible } from "./dashboardPolling";
 import { windowCloseCopy } from "./windowCloseCopy";
-import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocusRing } from "./corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { findOverlayWindow, selectOverlay, waitForOverlay, OverlayIdentity } from "./dashboardOverlay";
 import { steamAppId } from "./controlledQamFocus";
 import {
@@ -623,8 +623,6 @@ const STYLE = `
   .ph-tab { min-width: 0; flex: 1 1 0; border-radius: 23px; color: ${CORE.steel}; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 17px; font-weight: 570; white-space: nowrap; transition: color 150ms ease, background 170ms ease, transform 170ms ease, box-shadow 170ms ease; }
   .ph-tab svg { width: 19px; height: 19px; flex: 0 0 auto; }
   .ph-tab.ph-active { color: ${CORE.white}; background: ${CORE.gunmetalRaised}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
-  .ph-tab.ph-focus, .ph-tab:focus { transform: scale(1.035); color: ${CORE.white}; box-shadow: 0 0 0 3px ${CORE.crimson}; }
-  .ph-tab.ph-active.ph-focus, .ph-tab.ph-active:focus { box-shadow: 0 0 0 3px ${CORE.crimson}, inset 0 -3px 0 ${CORE.crimson}; }
   .ph-clock { justify-self: end; display: flex; align-items: baseline; justify-content: flex-end; gap: 12px; color: ${CORE.steel}; white-space: nowrap; }
   .ph-clock-date { font-size: 16px; font-weight: 520; opacity: .72; }
   .ph-clock-time { font-size: 21px; font-weight: 650; }
@@ -651,7 +649,6 @@ const STYLE = `
   .ph-window-card.ph-focus .ph-window-title span, .ph-window-card:focus .ph-window-title span { font-size:23px; }
   .ph-app-icon { width: 34px; height: 34px; flex: 0 0 auto; padding: 0; object-fit: contain; background: transparent; box-shadow: none; }
   .ph-window-frame { position: relative; width: 100%; aspect-ratio: 920 / 430; overflow: hidden; border-radius: 29px; clip-path: inset(0 round 29px); background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; transition: border-color 170ms ease, box-shadow 170ms ease; }
-  .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { border-color: ${CORE.crimson}; box-shadow: 0 0 0 4px ${CORE.crimson}; }
   .ph-window-frame img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: inherit; }
   .ph-window-placeholder { width: 100%; height: 100%; display: grid; place-items: center; background: ${CORE.gunmetal}; }
   .ph-window-placeholder img { width: 104px; height: 104px; object-fit: contain; }
@@ -667,7 +664,6 @@ const STYLE = `
   .ph-muted { color: ${CORE.hint}; line-height: 1.42; }
   .ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 18px; padding: 9px 8px 18px; }
   .ph-app-tile { height: 176px; padding: 20px 14px 14px; border-radius: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; color: ${CORE.white}; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; transition: transform 170ms ease, background 170ms ease, box-shadow 170ms ease; }
-  .ph-app-tile.ph-focus, .ph-app-tile:focus { transform: translate3d(0,-5px,0) scale(1.035); background: ${CORE.gunmetalRaised}; color: ${CORE.white}; box-shadow: 0 0 0 4px ${CORE.crimson}; }
   .ph-app-tile.ph-moving, .ph-app-tile.ph-moving.ph-focus, .ph-app-tile.ph-moving:focus { transform: translate3d(0,-8px,0) scale(1.055); background: ${CORE.gunmetalRaised}; color: ${CORE.white}; box-shadow: 0 0 0 3px ${CORE.white}, 0 0 0 6px ${CORE.crimson}; animation: none !important; z-index: 3; }
   .ph-app-tile img { width: 72px; height: 72px; object-fit: contain; background: transparent; }
   .ph-app-tile svg { width: 52px; height: 52px; }
@@ -676,7 +672,6 @@ const STYLE = `
   .ph-back { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 680; }
   .ph-tiles { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; padding: 6px 8px 28px; align-items: stretch; }
   .ph-tile { min-height: 148px; padding: 24px; border-radius: 27px; color: ${CORE.white}; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; transition: transform 170ms ease, background 170ms ease, box-shadow 170ms ease, color 170ms ease; overflow: hidden; }
-  .ph-tile.ph-focus, .ph-tile:focus { transform: translate3d(0,-4px,0) scale(1.018); color: ${CORE.white}; background: ${CORE.gunmetalRaised}; box-shadow: 0 0 0 4px ${CORE.crimson}; }
   .ph-span-3 { grid-column: span 3; } .ph-span-4 { grid-column: span 4; } .ph-span-5 { grid-column: span 5; } .ph-span-6 { grid-column: span 6; } .ph-span-8 { grid-column: span 8; } .ph-span-12 { grid-column: span 12; }
   .ph-tile-head { display: flex; align-items: center; gap: 14px; }
   .ph-tile-icon { width: 54px; height: 54px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 18px; background: ${CORE.gunmetalRaised}; }
@@ -697,7 +692,6 @@ const STYLE = `
   .ph-device-list.ph-span-5 { grid-column: span 5; }
   .ph-device-list-head { padding: 22px 24px 12px; font-size: 21px; font-weight: 680; }
   .ph-device-row { min-height: 76px; margin: 0 12px 8px; padding: 12px 15px; border-radius: 19px; display: flex; align-items: center; gap: 15px; color: ${CORE.white}; background: ${CORE.gunmetal}; transition: background 160ms ease, transform 160ms ease, color 160ms ease; }
-  .ph-device-row.ph-focus, .ph-device-row:focus { color: ${CORE.white}; background: ${CORE.gunmetalRaised}; transform: translateX(4px); box-shadow: inset 4px 0 0 ${CORE.crimson}; }
   .ph-device-row svg { width: 25px; height: 25px; flex: 0 0 auto; }
   .ph-device-copy { min-width: 0; flex: 1; } .ph-device-name { font-size: 18px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ph-device-state { margin-top: 3px; font-size: 14px; color: ${CORE.hint}; }
@@ -710,7 +704,6 @@ const STYLE = `
   .ph-metrics-rail { flex: 0 0 158px; display: flex; gap: 13px; padding: 7px 7px 11px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: 7px; contain: paint; }
   .ph-metrics-rail::-webkit-scrollbar { display: none; }
   .ph-history-card { flex: 0 0 calc((100% - 52px) / 5); height: 140px; padding: 16px 17px 12px; border-radius: 23px; color: ${CORE.white}; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; scroll-snap-align: start; scroll-snap-stop: always; transition: transform 170ms ease, background 170ms ease, box-shadow 170ms ease; }
-  .ph-history-card:hover, .ph-history-card.ph-focus, .ph-history-card:focus { transform: translateY(-3px); background: ${CORE.gunmetalRaised}; box-shadow: 0 0 0 3px ${CORE.crimson}; }
   .ph-history-label { color: ${CORE.hint}; font-size: 12px; font-weight: 680; text-transform: uppercase; }
   .ph-history-value { margin-top: 2px; font-size: 26px; line-height: 1.08; font-weight: 720; }
   .ph-history-chart { display: block; width: 100%; height: 42px; margin-top: 5px; overflow: visible; }
@@ -725,14 +718,12 @@ const STYLE = `
   .ph-process-list { flex:1 1 auto; height:auto; min-height:0; padding:4px; overflow-y:auto; overflow-x:hidden; scroll-padding-block:4px; scrollbar-width:none; }
   .ph-process-list::-webkit-scrollbar { display: none; }
   .ph-process-row { height:var(--ph-process-row-height, 57px); min-height:var(--ph-process-row-height, 57px); margin:0 1px 4px; padding:9px 13px; border-radius:16px; display:grid; grid-template-columns:minmax(160px,1fr) 90px 90px; align-items:center; gap:12px; color:${CORE.white}; }
-  .ph-process-row.ph-focus, .ph-process-row:focus { color: ${CORE.white}; background: ${CORE.gunmetalRaised}; box-shadow: inset 4px 0 0 ${CORE.crimson}; }
   .ph-process-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 620; }
   .ph-process-stat { text-align: right; color: ${CORE.steel}; }
   .ph-restart-decky { min-height: 44px; padding: 0 16px; border-radius: 17px; display: inline-flex; align-items: center; gap: 9px; color: ${CORE.text}; background: ${CORE.gunmetal}; font-size: 15px; font-weight: 650; white-space: nowrap; }
   .ph-restart-decky svg { width: 19px; height: 19px; }
   .ph-restart-decky.ph-busy { opacity: .82; }
   .ph-restart-decky.ph-busy svg { animation: phSpin .72s linear infinite; }
-  .ph-restart-decky.ph-focus, .ph-restart-decky:focus { color: ${CORE.white}; background: ${CORE.gunmetalRaised}; box-shadow: 0 0 0 3px ${CORE.crimson}; }
   .ph-spinner { width: 32px; height: 32px; margin: 30px auto; border-radius: 50%; border: 3px solid ${CORE.gunmetalRaised}; border-top-color: ${CORE.crimson}; animation: phSpin .8s linear infinite; }
   .ph-confirm-backdrop { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: ${coreAlpha(CORE.black, .72)}; animation: phPageIn 150ms ease; }
   .ph-confirm { width: min(590px, calc(100vw - 90px)); padding: 28px; border-radius: 28px; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; }
@@ -744,8 +735,6 @@ const STYLE = `
   .ph-options-field input { min-height: 54px; font-size: 18px; }
   .ph-confirm-button { min-height: 58px; border-radius: 20px; display: grid; place-items: center; color: ${CORE.white}; background: ${CORE.gunmetalRaised}; font-size: 17px; font-weight: 650; }
   .ph-confirm-button.ph-danger { background: ${CORE.crimson}; }
-  .ph-confirm-button.ph-focus, .ph-confirm-button:focus { color: ${CORE.white}; background: ${CORE.gunmetalRaised}; box-shadow: 0 0 0 4px ${CORE.crimson}; }
-  .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { background: ${CORE.crimson}; box-shadow: 0 0 0 4px ${CORE.white}; }
   @media (max-width: 1180px) {
     .ph-header { grid-template-columns: 170px minmax(560px,1fr) 150px; padding-left: 34px; padding-right: 34px; }
     .ph-main { padding-left: 34px; padding-right: 34px; }
@@ -782,8 +771,6 @@ const STYLE = `
   .ph-nav::-webkit-scrollbar { display: none; }
   .ph-nav .ph-tab { flex: 0 0 auto; height: 52px; padding: 0 18px; justify-content: flex-start; border-radius: 0; font-size: 18px; background: transparent; }
   .ph-nav .ph-tab.ph-active { background: ${CORE.gunmetal}; box-shadow: inset 3px 0 0 ${CORE.crimson}; }
-  .ph-nav .ph-tab.ph-focus, .ph-nav .ph-tab:focus { transform: translateY(-2px); background: ${CORE.gunmetalRaised}; color: ${CORE.white}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
-  .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus { box-shadow: inset 3px 0 0 ${CORE.crimson}, inset 0 -3px 0 ${CORE.crimson}; }
   .ph-body .ph-main { flex: 1 1 auto; min-width: 0; height: 100%; padding: 10px 54px var(--ph-footer, 64px) 22px; }
   .ph-body .ph-switcher-page { margin-inline: -22px -54px; width: calc(100% + 76px); }
   .ph-taskman { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -805,7 +792,6 @@ const STYLE = `
   .ph-process-name .ph-app-icon, .ph-process-name svg { flex: none; width: 26px; height: 26px; object-fit: contain; }
   .ph-process-background { color: ${CORE.hint}; }
   .ph-background-toggle { margin-left: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; color: ${CORE.steel}; background: ${CORE.gunmetalRaised}; font-size: 14px; font-weight: 600; }
-  .ph-background-toggle.ph-focus, .ph-background-toggle:focus { color: ${CORE.white}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
   .ph-process-count { color: ${CORE.hint}; font-weight: 500; }
   .ph-process-empty { padding: 10px 13px; }
   .ph-apps-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 8px 22px; max-width: 640px; }
@@ -818,14 +804,12 @@ const STYLE = `
   .ph-settings-cats { flex: 0 0 300px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; scrollbar-width: none; padding: 8px 0 24px; }
   .ph-settings-cat { height: 50px; padding: 0 16px; display: flex; align-items: center; color: ${CORE.steel}; font-size: 17px; font-weight: 600; background: transparent; border-radius: 0; transition: transform 150ms ease, background 150ms ease; }
   .ph-settings-cat.ph-active { background: ${CORE.gunmetal}; color: ${CORE.white}; box-shadow: inset 3px 0 0 ${CORE.crimson}; }
-  .ph-settings-cat.ph-focus, .ph-settings-cat:focus { transform: translateY(-2px); background: ${CORE.gunmetalRaised}; color: ${CORE.white}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
   .ph-settings-body { flex: 1 1 auto; min-width: 0; max-width: 860px; overflow-y: auto; overflow-x: hidden; padding: 8px 6px 28px; scrollbar-width: none; }
   .ph-settings-body::-webkit-scrollbar { display: none; }
   .ph-system-block { background: ${CORE.gunmetal}; padding: 20px 24px; margin-bottom: 16px; }
   .ph-system-block h3 { margin: 0 0 10px; font-size: 19px; font-weight: 650; color: ${CORE.white}; }
   .ph-system-block p { margin: 6px 0; color: ${CORE.steel}; font-size: 15px; line-height: 1.45; }
   .ph-system-action { min-height: 50px; padding: 0 18px; margin: 6px 0; display: flex; align-items: center; gap: 10px; color: ${CORE.steel}; background: ${CORE.gunmetalRaised}; font-size: 16px; font-weight: 600; transition: transform 150ms ease; }
-  .ph-system-action.ph-focus, .ph-system-action:focus { color: ${CORE.white}; transform: translateY(-2px); box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
   .ph-system-action svg { width: 20px; height: 20px; }
   .ph-pane .DialogButton, .ph-settings-body .DialogButton { border-radius: 0 !important; }
   @media (max-width: 1180px) { .ph-nav { flex-basis: 236px; padding-left: 34px; } .ph-body .ph-main { padding-right: 34px; } .ph-settings-cats { flex-basis: 240px; } }
@@ -841,23 +825,25 @@ const STYLE = `
   .ph-tab, .ph-nav .ph-tab, .ph-settings-cat, .ph-system-action, .ph-confirm-button, .ph-restart-decky, .ph-background-toggle, .ph-process-row, .ph-device-row, .ph-tile-icon, .ph-window-meta { border-radius: ${CORE_RADII.control}px; }
   .ph-pane .DialogButton, .ph-settings-body .DialogButton { border-radius: ${CORE_RADII.control}px !important; }
   .ph-nav .ph-tab.ph-active, .ph-settings-cat.ph-active { ${coreEdgeBarCss()}; }
-  .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus { ${coreEdgeBarCss()}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
-  .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus { ${coreEdgeBarCss()}; }
-  .ph-tile.ph-focus, .ph-tile:focus, .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-history-card.ph-focus, .ph-history-card:focus, .ph-history-card:hover,
-  .ph-tab.ph-focus:not(.ph-nav .ph-tab), .ph-restart-decky.ph-focus, .ph-restart-decky:focus, .ph-confirm-button.ph-focus, .ph-confirm-button:focus { box-shadow: ${coreFocusRing()}; }
-  .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { box-shadow: ${coreFocusRing(CORE.white)}; }
-  .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { box-shadow: ${coreFocusRing()}; }
   /* 3.4.8 (queue 14, spec §5): the UI starfield shows through: cards at ${Math.round(DASH_CARD_OPACITY * 100)}% gunmetal on every page. */
   .ph-dashboard .ph-tile, .ph-dashboard .ph-history-card, .ph-dashboard .ph-system-block, .ph-dashboard .ph-process-panel, .ph-dashboard .ph-device-list,
   .ph-dashboard .ph-window-notice, .ph-dashboard .core-updates-card, .ph-dashboard .ph-sound-group, .ph-dashboard .ph-settings-card,
   .ph-dashboard .core-health-card, .ph-dashboard .core-health-row, .ph-dashboard .ph-plugins-card, .ph-dashboard .ph-telemetry { background-color: ${DASH_CARD}; }
-  .ph-dashboard .ph-history-card.ph-focus, .ph-dashboard .ph-history-card:focus, .ph-dashboard .ph-tile.ph-focus, .ph-dashboard .ph-tile:focus { background-color: ${coreAlpha(CORE.gunmetalRaised, DASH_CARD_OPACITY)}; }
   .ph-nav .ph-tab.ph-active, .ph-settings-cat.ph-active { background-color: ${DASH_CARD}; }
   .ph-dashboard .core-health-card, .ph-dashboard .core-health-row, .ph-dashboard .ph-system-block { border-radius: ${CORE_RADII.panel}px; }
-  /* 3.4.8 (queue 72): one selection marker, the left bar: focus raises the row and shows the bar, never an underline. */
+  /* 3.4.10 (CORE-UI.md, "One focus standard (3.4.10)"): every focus and hover on the Dashboard is the power menu's,
+     from coreFocus.ts and nothing else. Rows and cards: the grey fill with the crimson bar on the left. What sits in a row
+     of its own (the header's tabs, the page's buttons): the grey fill with the crimson line underneath; a crimson button
+     keeps its crimson and takes a white line. Art (app icons, window previews): the rounded crimson ring. No lift, no
+     scale, no glow, no inset-shadow edge. */
   .ph-nav .ph-tab.ph-focus, .ph-nav .ph-tab:focus, .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus,
-  .ph-settings-cat.ph-focus, .ph-settings-cat:focus, .ph-system-action.ph-focus, .ph-system-action:focus {
-    transform: none; color: ${CORE.white}; background-color: ${CORE.gunmetalRaised}; box-shadow: none; ${coreEdgeBarCss()}; }
+  .ph-settings-cat.ph-focus, .ph-settings-cat:focus, .ph-system-action.ph-focus, .ph-system-action:focus,
+  .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus,
+  .ph-dashboard .ph-tile.ph-focus, .ph-dashboard .ph-tile:focus, .ph-dashboard .ph-history-card.ph-focus, .ph-dashboard .ph-history-card:focus, .ph-dashboard .ph-history-card:hover { ${coreFocus("row")}; }
+  .ph-tab.ph-focus:not(.ph-nav .ph-tab), .ph-tab:focus:not(.ph-nav .ph-tab), .ph-restart-decky.ph-focus, .ph-restart-decky:focus,
+  .ph-confirm-button.ph-focus, .ph-confirm-button:focus, .ph-background-toggle.ph-focus, .ph-background-toggle:focus { ${coreFocus("under")}; }
+  .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { ${coreFocus("under", { fill: CORE.crimson, bar: CORE.white })}; }
+  .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { ${coreFocus("tile")}; }
   .ph-system-action { padding-left: 22px; }
   .ph-system-advanced { min-height: 64px; margin: 0 0 16px; background-color: ${DASH_CARD}; }
   .ph-system-advanced-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }

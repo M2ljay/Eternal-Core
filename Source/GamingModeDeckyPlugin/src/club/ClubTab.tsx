@@ -1,5 +1,5 @@
 import { SP_REACT as React, DFL } from "../decky";
-import { CORE, CORE_RADII, coreAlpha } from "../corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreFocus } from "../corePalette";
 import { CoreStars } from "../CoreStars";
 import { clubCopy, clubCopy343, daysLeftText, fill, type ClubCopy, type ClubCopy343 } from "./clubLocale";
 import { formatClubDate, nominationTitle, timeLeft } from "./clubTime";
@@ -61,16 +61,14 @@ const css = `
 .ph-club{position:relative;isolation:isolate;min-height:100%;padding:8px 2px ${CLUB_LAYOUT.bottomPx}px;color:${CORE.text};box-sizing:border-box}
 .ph-club h3{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
 .ph-club-lift{position:relative;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
-.ph-club-lift.gpfocus,.ph-club-lift:focus-visible{translate:0 -${CLUB_LAYOUT.liftPx}px;outline:none;background:${CORE.gunmetalRaised}}
+.ph-club-lift.gpfocus,.ph-club-lift:focus-visible{${coreFocus("under", { important: true })}}
 .ph-club-lift::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${CLUB_LAYOUT.barPx}px;background:${CORE.crimson};opacity:0;pointer-events:none}
-.ph-club-lift.gpfocus::after,.ph-club-lift:focus-visible::after{opacity:1}
 .ph-club-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:${CLUB_LAYOUT.gapVw}vw;margin:0 0 ${CLUB_LAYOUT.rowGapVh}vh}
 /* 3.4.9 (Vonn: "whatever is at the bottom of the Club tab's text box is cut off"; 3.4.8 tour 06: each pick's "In your
    library" chip half under the card's edge): the card had a fixed height (40 vh while the name is asked) and the art a
    share of it, so the details had what was left, less than they need at 1080p. The art keeps its height (in vh, the
    same share), and the card grows to hold the whole text (its old height is the least it takes). */
 .ph-club-card{height:auto;min-height:${CLUB_LAYOUT.cardVh}vh;border-radius:${CORE_RADII.panel}px;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
-.ph-club-card.gpfocus,.ph-club-card:focus-visible{box-shadow:0 10px 21px ${coreAlpha(CORE.black, 0.75)}}
 .ph-club-art{position:relative;height:${CLUB_LAYOUT.cardVh * CLUB_LAYOUT.artShare / 100}vh;overflow:hidden;background:${CORE.black}}
 .ph-club-art-fill{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:cover;filter:blur(10px) brightness(.45);transform:scale(1.05)}
 .ph-club-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
@@ -114,7 +112,7 @@ const css = `
 /* 3.4.8 (queue 23, 42): the name field is a gunmetal field with a hairline border on the control radius (the crimson
    border with the focus), Save on the same row and the same height; the box never clips the field or its button. */
 .ph-club-name input{height:40px!important;box-sizing:border-box!important;padding:0 12px!important;border:1px solid ${coreAlpha(CORE.steel, 0.18)}!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:none!important;font-size:15px!important}
-.ph-club-name input:focus,.ph-club-name .gpfocuswithin input,.ph-club-name .gpfocus input{border-color:${CORE.crimson}!important;outline:none!important}
+.ph-club-name input:focus,.ph-club-name .gpfocuswithin input,.ph-club-name .gpfocus input{${coreFocus("under", { important: true })}}
 .ph-club-box.ph-club-box-name{overflow:visible;padding:14px 18px}
 .ph-club-name{gap:6px!important}
 .ph-club-name-row>:first-child{margin:0!important}
@@ -123,7 +121,7 @@ const css = `
 .ph-club-name-row>:first-child{flex:1 1 auto;min-width:0}
 .ph-club-name-row .DialogButton{flex:0 0 auto;width:auto!important;min-width:0!important;padding:0 16px!important;white-space:nowrap}
 .ph-club-name .DialogButton{border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
-.ph-club-name .DialogButton.gpfocus{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
+.ph-club-name .DialogButton.gpfocus{${coreFocus("under", { important: true })}}
 .ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:13.6px;text-align:left;outline:none}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
 `;

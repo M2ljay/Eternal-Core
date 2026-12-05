@@ -11,7 +11,7 @@ import ts from "typescript";
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
 const cache = new Map();
-const local = { "./coreMenuInput": "coreMenuInput.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreInputPrompts": "coreInputPrompts.ts" };
+const local = { "./coreMenuInput": "coreMenuInput.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreFocus": "coreFocus.ts" };
 function load(file) {
   if (cache.has(file)) return cache.get(file);
   const exports = {};
@@ -74,17 +74,18 @@ test("items 2 and 3: buttons and the Scroll to top pill raised and steel; white 
 test("items 2 and 4: the marks painted; focus raised with a crimson bar, never a ring; panels show their own focus only", () => {
   const css = part(sheet({ header, mainmenu: { Menu: "_MM" } }).css, "game-palette");
   assert.match(css, /\[data-core-pal="button"\]\{background-color:#2A2F36 !important;background-image:none !important;color:#D6DCE4 !important;border-radius:var\(--core-r-control, 9px\)/);
-  assert.match(css, /\[data-core-pal="button"\]:is\(\.gpfocus,:focus-visible\)\{background-color:#3A4048 !important;box-shadow:inset 0 -3px 0 #E0314A !important;outline:none/);
-  assert.match(css, /\[data-core-pal="panel"\]:is\(\.gpfocus,:focus-visible\)\{background-color:#2A2F36 !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  // 3.4.10: buttons take the focus standard's line underneath, panels its left bar.
+  assert.match(css, /\[data-core-pal="button"\]:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 11\.5px calc\(100% - 5\.5px\), #E0314A 1\.5px/);
+  assert.match(css, /\[data-core-pal="panel"\]:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.doesNotMatch(css, /\[data-core-pal="panel"\]:is\(\.gpfocus,\.gpfocuswithin/, "one bar, not one per nested panel");
-  assert.match(css, /\[data-core-pal-seen\]:not\(\[data-core-pal\]\):is\(\.gpfocus,:focus-visible\)\{outline:none !important;box-shadow:inset 3px 0 0 #E0314A/, "any other focused element: the bar, no ring");
+  assert.match(css, /\[data-core-pal-seen\]:not\(\[data-core-pal\]\):is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/, "any other focused element: the standard's row, no ring");
   assert.match(css, /\[data-core-pal-seen\]:is\(\.gpfocus,:focus-visible\)::before,[^{]*::after\{outline:none !important;box-shadow:none/);
   assert.match(css, /svg\[data-core-ink="steel"\] \*\{fill:#D6DCE4/);
   assert.equal(styles.PALETTE_SEEN_ATTR, load("coreUiDom.ts").PALETTE_SEEN_ATTRIBUTE);
   const sections = part(sheet({ header, mainmenu: { Menu: "_MM" }, appsection: { AppDetailsSectionContainer: "_AS" } }).css, "game-sections");
   assert.doesNotMatch(sections, /outline:2px solid/, "the crimson ring of 3.3.14 is gone (d4d0f1b)");
   const S = plain(load("coreGameView.ts").CORE_GAME_VIEW_STYLE);
-  assert.deepEqual([S.button.background, S.button.color, S.button.radiusPx, S.button.focus.background, S.button.focus.bottomBarPx, S.button.focus.outline], ["#2A2F36", "#D6DCE4", 9, "#3A4048", 3, "none"]);
+  assert.deepEqual([S.button.background, S.button.color, S.button.radiusPx, S.button.focus.background, S.button.focus.bottomBarPx, S.button.focus.outline], ["#2A2F36", "#D6DCE4", 9, "#4B545D", 3, "none"]);
 });
 
 test("item 5: the game page's tab row gets Core's L1 / R1 keys beside the names; Steam's pills hidden", () => {
