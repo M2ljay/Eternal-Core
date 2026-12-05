@@ -1063,6 +1063,10 @@ const FAMILY_EMBLEMS = {
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><defs><linearGradient id=\"eRing-jarvis-alone\" x1=\"18%\" y1=\"4%\" x2=\"82%\" y2=\"96%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><radialGradient id=\"eGlow-jarvis-alone\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#39D0FF\" stop-opacity=\"0.34\"/><stop offset=\"68%\" stop-color=\"#39D0FF\" stop-opacity=\"0.08\"/><stop offset=\"100%\" stop-color=\"#39D0FF\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"90\" cy=\"90\" r=\"66\" fill=\"#08090E\" stroke=\"url(#eRing-jarvis-alone)\" stroke-width=\"9.5\"/><circle cx=\"90\" cy=\"90\" r=\"60\" fill=\"url(#eGlow-jarvis-alone)\"/><circle cx=\"90\" cy=\"90\" r=\"61\" fill=\"none\" stroke=\"#39D0FF\" stroke-opacity=\"0.38\" stroke-width=\"1.2\"/><g transform=\"translate(90, 90) scale(1.92)\"><g><circle cx=\"0\" cy=\"0\" r=\"21.5\" fill=\"#06141D\" stroke=\"none\" stroke-width=\"0\"/><circle cx=\"0\" cy=\"0\" r=\"19.2\" fill=\"none\" stroke=\"#39D0FF\" stroke-opacity=\"0.45\" stroke-width=\"1.2\" stroke-dasharray=\"22 8\" transform=\"rotate(-25)\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#39D0FF\" fill-opacity=\"0.16\"/><line x1=\"-18\" y1=\"0\" x2=\"18\" y2=\"0\" stroke=\"#39D0FF\" stroke-opacity=\"0.28\" stroke-width=\"0.9\"/><rect x=\"-16.5\" y=\"-5.5\" width=\"4.6\" height=\"11\" rx=\"2.3\" fill=\"#137EA8\" stroke=\"#39D0FF\" stroke-width=\"0.9\"/><rect x=\"-9.4\" y=\"-10.5\" width=\"4.6\" height=\"21\" rx=\"2.3\" fill=\"#1CA8D9\" stroke=\"#7CE2FF\" stroke-width=\"0.9\"/><rect x=\"-2.3\" y=\"-15.5\" width=\"4.6\" height=\"31\" rx=\"2.3\" fill=\"#39D0FF\" stroke=\"#E6FAFF\" stroke-width=\"0.9\"/><rect x=\"-1.1\" y=\"-11.5\" width=\"2.2\" height=\"23\" rx=\"1.1\" fill=\"#F2FDFF\"/><rect x=\"4.8\" y=\"-10.5\" width=\"4.6\" height=\"21\" rx=\"2.3\" fill=\"#1CA8D9\" stroke=\"#7CE2FF\" stroke-width=\"0.9\"/><rect x=\"11.9\" y=\"-5.5\" width=\"4.6\" height=\"11\" rx=\"2.3\" fill=\"#137EA8\" stroke=\"#39D0FF\" stroke-width=\"0.9\"/></g></g></svg>"
     }
 };
+// The family mark (viewBox 0 0 320 230), whole and in layers: back (orbit's far half), lock (platinum keyhole),
+// heart (its setting), front (orbit's near half), world.
+const FAMILY_LOCKS = {
+    "core": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"230\" viewBox=\"0 0 320 230\"><defs><linearGradient id=\"dPlatHead-core-lock\" x1=\"20%\" y1=\"5%\" x2=\"82%\" y2=\"95%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"32%\" stop-color=\"#E5ECF5\"/><stop offset=\"68%\" stop-color=\"#BFCAD9\"/><stop offset=\"100%\" stop-color=\"#8795AA\"/></linearGradient><linearGradient id=\"dPlatStem-core-lock\" x1=\"12%\" y1=\"0%\" x2=\"88%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DCE4EF\"/><stop offset=\"45%\" stop-color=\"#F1F5FB\"/><stop offset=\"78%\" stop-color=\"#BDC8D8\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><linearGradient id=\"dPlatRim-core-lock\" x1=\"15%\" y1=\"0%\" x2=\"85%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#C8D3E2\"/><stop offset=\"100%\" stop-color=\"#69768A\"/></linearGradient><linearGradient id=\"dOrbitFront-core-lock\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"15%\"><stop offset=\"0%\" stop-color=\"#A6B3C5\"/><stop offset=\"42%\" stop-color=\"#FFFFFF\"/><stop offset=\"72%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8D9BB0\"/></linearGradient><linearGradient id=\"dOrbitBack-core-lock\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#5D687A\"/><stop offset=\"50%\" stop-color=\"#9BA8BB\"/><stop offset=\"100%\" stop-color=\"#6E7A8E\"/></linearGradient><radialGradient id=\"dBounce-core-lock\" cx=\"50%\" cy=\"36%\" r=\"52%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.22\"/><stop offset=\"65%\" stop-color=\"#E0314A\" stop-opacity=\"0.04\"/><stop offset=\"100%\" stop-color=\"#E0314A\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"dWorld-core-lock\" cx=\"34%\" cy=\"30%\" r=\"68%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF8B9B\"/><stop offset=\"62%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#7F1222\"/></radialGradient><filter id=\"dSoftDrop-core-lock\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"4\" stdDeviation=\"4.5\" flood-color=\"#020307\" flood-opacity=\"0.72\"/></filter><filter id=\"dHeartInlay-core-lock\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"2.2\" stdDeviation=\"2.4\" flood-color=\"#04060C\" flood-opacity=\"0.58\"/></filter><filter id=\"dWorldGlow-core-lock\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\"><feGaussianBlur stdDeviation=\"4.5\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><clipPath id=\"dKhClip-core-lock\"><path d=\"M 160 44 A 40 40 0 1 0 160 124 A 40 40 0 1 0 160 44 Z M 141 112 L 179 112 L 195 190 L 125 190 Z\"/></clipPath></defs><g transform=\"translate(160, 96) rotate(-19.5)\"><path d=\"M -98 0 A 98 29 0 0 1 98 0\" fill=\"none\" stroke=\"#06070C\" stroke-width=\"9.5\" stroke-linecap=\"round\"/><path d=\"M -98 0 A 98 29 0 0 1 98 0\" fill=\"none\" stroke=\"url(#dOrbitBack-core-lock)\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M -95 -1.4 A 95 27.5 0 0 1 95 -1.4\" fill=\"none\" stroke=\"#E8EFF9\" stroke-opacity=\"0.32\" stroke-width=\"1.1\" stroke-linecap=\"round\"/></g><g filter=\"url(#dSoftDrop-core-lock)\"><path d=\"M 140 112 L 180 112 L 195.5 190 Q 196 192.5 193.5 192.5 L 126.5 192.5 Q 124 192.5 124.5 190 Z\" fill=\"url(#dPlatRim-core-lock)\"/><circle cx=\"160\" cy=\"84\" r=\"41.2\" fill=\"url(#dPlatRim-core-lock)\"/><path d=\"M 142.5 113 L 177.5 113 L 191.8 188.5 Q 192.2 190 190.5 190 L 129.5 190 Q 127.8 190 128.2 188.5 Z\" fill=\"url(#dPlatStem-core-lock)\"/><circle cx=\"160\" cy=\"84\" r=\"38.2\" fill=\"url(#dPlatHead-core-lock)\"/><path d=\"M 127 68 A 37.5 37.5 0 0 1 190 64\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.88\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"81\" r=\"24.2\" fill=\"none\" stroke=\"#7A879C\" stroke-opacity=\"0.32\" stroke-width=\"1.1\"/><path d=\"M 142 97 A 24.2 24.2 0 0 0 178 97\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.55\" stroke-width=\"1.0\" stroke-linecap=\"round\"/><rect x=\"115\" y=\"40\" width=\"90\" height=\"155\" fill=\"url(#dBounce-core-lock)\" clip-path=\"url(#dKhClip-core-lock)\"/><path d=\"M 126 119 Q 166 110 194 99 L 198 119 Q 167 129 125 137 Z\" fill=\"#05070D\" fill-opacity=\"0.44\" clip-path=\"url(#dKhClip-core-lock)\"/></g><g transform=\"translate(160, 81) scale(0.86)\" filter=\"url(#dHeartInlay-core-lock)\"><g><circle cx=\"0\" cy=\"0\" r=\"21.5\" fill=\"#14070B\" stroke=\"#101219\" stroke-width=\"1.7\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#E0314A\" fill-opacity=\"0.22\"/><path d=\"M 4.94,-19.79 A 20.4,20.4 0 0 1 19.61,5.62 L 13.27,3.80 A 13.8,13.8 0 0 0 3.34,-13.39 Z\" fill=\"#5A0E1B\" stroke=\"#E0314A\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M 14.67,14.17 A 20.4,20.4 0 0 1 -14.67,14.17 L -9.93,9.59 A 13.8,13.8 0 0 0 9.93,9.59 Z\" fill=\"#5A0E1B\" stroke=\"#E0314A\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M -19.61,5.62 A 20.4,20.4 0 0 1 -4.94,-19.79 L -3.34,-13.39 A 13.8,13.8 0 0 0 -13.27,3.80 Z\" fill=\"#5A0E1B\" stroke=\"#E0314A\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M -9.07,-8.16 A 12.2,12.2 0 0 1 9.07,-8.16 L 6.09,-5.49 A 8.2,8.2 0 0 0 -6.09,-5.49 Z\" fill=\"#C8223C\" stroke=\"#FF6B7F\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M 11.60,-3.77 A 12.2,12.2 0 0 1 2.54,11.93 L 1.70,8.02 A 8.2,8.2 0 0 0 7.80,-2.53 Z\" fill=\"#C8223C\" stroke=\"#FF6B7F\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M -2.54,11.93 A 12.2,12.2 0 0 1 -11.60,-3.77 L -7.80,-2.53 A 8.2,8.2 0 0 0 -1.70,8.02 Z\" fill=\"#C8223C\" stroke=\"#FF6B7F\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"0\" r=\"7.2\" fill=\"#E0314A\" fill-opacity=\"0.45\"/><circle cx=\"0\" cy=\"0\" r=\"5.6\" fill=\"#FFF7F6\" stroke=\"#FF5E74\" stroke-width=\"1.6\"/></g></g><g transform=\"translate(160, 96) rotate(-19.5)\"><path d=\"M 98 0 A 98 29 0 0 1 -98 0\" fill=\"none\" stroke=\"#05060A\" stroke-width=\"13.5\" stroke-linecap=\"round\"/><path d=\"M 98 0 A 98 29 0 0 1 -98 0\" fill=\"none\" stroke=\"#5A667A\" stroke-width=\"8.8\" stroke-linecap=\"round\"/><path d=\"M 98 -0.6 A 98 28.4 0 0 1 -98 -0.6\" fill=\"none\" stroke=\"url(#dOrbitFront-core-lock)\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M 88 -1.8 A 94 26.2 0 0 1 -88 -1.8\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.68\" stroke-width=\"1.35\" stroke-linecap=\"round\"/></g><g transform=\"translate(251.5, 65.5)\"><circle r=\"11\" fill=\"#05060A\"/><circle r=\"9.2\" fill=\"#E0314A\" opacity=\"0.38\" filter=\"url(#dWorldGlow-core-lock)\"/><circle r=\"7.8\" fill=\"url(#dWorld-core-lock)\"/></g></svg>"};
 const FAMILY_LOCK_PARTS = {
     "eternal": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"230\" viewBox=\"0 0 320 230\">",
@@ -1974,6 +1978,16 @@ const MODE = "Core Starfield", LEGACY = "Playhub Circles";
 // The clock the screensaver copies. [data-core-clock] is the mark main.py's top-bar runtime puts on the clock it found,
 // on either Steam client (DECKY-4.md); the hashed class is stable Steam's clock and stays as the fallback.
 const SCREENSAVER_CLOCK_SELECTOR = '#header [data-decky-weather-clock], #header [data-playhub-clock-left], [data-core-clock], #header ._1HhLUvHH6BZLIOyOE80TVh';
+// The top bar's date badge also holds Core's weather (.core-clock-weather) since 3.4.6, so its textContent reads
+// "Sat, Dec 552°" on the screensaver. Only the date part is copied; the weather has its own line there.
+function screensaverDateText(badge) {
+    if (!badge)
+        return undefined;
+    const part = badge.querySelector?.('.core-clock-date');
+    const raw = part ? part.textContent ?? '' : [...badge.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('');
+    const text = raw.replace(/\s+/g, ' ').trim();
+    return text ? text.replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toLocaleUpperCase()) : undefined;
+}
 // Eternal Core: the Look section's "Use Core Starfield as screensaver" switch (coreScreensaverDefault.ts).
 let currentSettingsStore;
 const coreScreensaverControl = createScreensaverControl(() => currentSettingsStore);
@@ -2093,7 +2107,7 @@ function installCirclesScreensaver(locale) {
                 const date = doc.getElementById('playhub-topbar-date'), badge = doc.getElementById('decky-weather-topbar-badge');
                 header = { style: { fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight, letterSpacing: style.letterSpacing, padding: '0px', top: '4vh', left: '4vw' }, dateStyle: copy(date, ['marginLeft', 'marginRight', 'fontSize', 'fontWeight', 'lineHeight']), weatherStyle: copy(badge, ['marginLeft', 'gap', 'fontSize', 'fontWeight', 'lineHeight']), iconStyle: copy(badge?.querySelector('.decky-weather-topbar-icon'), ['fontSize', 'width', 'height', 'transform']) };
                 clockText = [...clock.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('').trim();
-                dateText = date?.textContent?.replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toLocaleUpperCase());
+                dateText = screensaverDateText(date);
                 break;
             }
             const look = coreLookCopy(locale());
@@ -20304,7 +20318,7 @@ const REFRESH_MS = 10 * 60000;
 const SHORTCUT_BASE = 0x80000000; // non-Steam shortcuts have no Steam achievements
 // 3.3.15: the board's 1920 x 1080 measures in viewport units (CORE_ACH_LAYOUT), its 26 / 18 / 14 px text on Core's
 // three sizes (16 / 13.6 / 12 px).
-const CORE_ACH_LAYOUT = { cardVh: 46.3, artShare: 68, gapVw: 1.04, stripVh: 10.4, iconVh: 6.67, stripGapVw: 0.94, liftPx: 7, barPx: 4, trackPx: 6 };
+const CORE_ACH_LAYOUT = { cardVh: 46.3, artShare: 68, gapVw: 1.04, stripVh: 10.4, iconVh: 6.67, stripGapVw: 0.94, liftPx: 7, barPx: 4, trackPx: 8 };
 const L = CORE_ACH_LAYOUT;
 const css$9 = `
 .core-ach{display:flex;flex-direction:column;gap:22px;padding:28px 2px 24px;color:#D6DCE4}
@@ -20323,9 +20337,12 @@ const css$9 = `
 .core-ach-chip svg{width:12px;height:12px;fill:currentColor;display:block}
 .core-ach-body{padding:14px 15px 0}
 .core-ach-name{font-size:16px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.core-ach-track{margin-top:12px;height:${L.trackPx}px;background:#2A2F36 !important;background-image:none !important}
-.core-ach-card.gpfocus .core-ach-track,.core-ach-card:focus-visible .core-ach-track{background:#3A4048 !important}
-.core-ach-track i{display:block;height:${L.trackPx}px;background:#E0314A !important}
+/* 3.4.8 (queue 22, 40): a taller bar (8 px, was 6) on a track that reads (raised gunmetal on the card, lighter with the
+   focus), both pills; a started game shows at least a pill's worth of crimson. */
+.core-ach-track{margin-top:12px;height:${L.trackPx}px;background:#3A4048 !important;background-image:none !important;border-radius:999px;overflow:hidden}
+.core-ach-card.gpfocus .core-ach-track,.core-ach-card:focus-visible .core-ach-track{background:#4A515A !important}
+.core-ach-track i{display:block;height:${L.trackPx}px;background:#E0314A !important;border-radius:999px}
+.core-ach-track i:not([style*="width: 0%"]):not([style*="width:0%"]){min-width:${L.trackPx}px}
 .core-ach-left{margin-top:9px;font-size:13.6px;color:#9AA4AE}
 .core-ach-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:${L.stripGapVw}vw}
 .core-ach-row{position:relative;display:flex;align-items:center;gap:11px;height:${L.stripVh}vh;box-sizing:border-box;padding:0 ${L.stripGapVw}vw;min-width:0;background:#1A1D21;border-radius:8px;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
@@ -20539,9 +20556,7 @@ function pageForButton(current, button) {
 const HOME_ROW = {
     gameFocusedVh: 28.9, gameVh: 25.2, consoleFocusedVh: 20.8, consoleVh: 17.7,
     gapVw: 1.15, insetVw: 3.33, aboveFooterVh: 2.6, footerPx: 42, tabsPx: 58, liftPx: 7, dim: 0.82,
-    // 3.3.15 (Home review P9): the focused tile also draws a 4 px crimson bar along its bottom edge (the board's focus,
-    // HomeAchievementsV2 / HomeClubV2). P7: the Consoles page's recently played tiles are one size, 34% of the height.
-    focusBarPx: 4, twoTileVh: 34,
+    twoTileVh: 34,
 };
 // Screen one's height is the screen less this: half the footer band and half screen two's tab row (50 px on the TV).
 const HOME_SCREEN_CUT_PX = Math.round(HOME_ROW.footerPx / 2 + HOME_ROW.tabsPx / 2);
@@ -21316,6 +21331,10 @@ const CORE_UI_ATTRIBUTE = "data-core-ui";
 const CORE_UI_STYLE_ID = "core-ui-style";
 const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";
 const CORE_UI_HOST_ATTRIBUTE = "data-core-ui-host";
+// 3.4.8: equal to coreLabels.ts CORE_MANAGED_PLUGIN_ATTRIBUTE (a test keeps them equal; this module has two imports).
+const CORE_MANAGED_PLUGIN_ATTRIBUTE$1 = "data-core-managed-plugin";
+// 3.4.8: equal to coreDownloads.ts DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE (a test keeps them equal).
+const DOWNLOADS_ROUTE_EMPTY = "data-core-downloads-route-empty";
 // 3.3.8: set by the runtime on a Starfield canvas only while its surface is on screen; without it the canvas is hidden.
 const CORE_UI_LIVE_ATTRIBUTE = "data-core-ui-live";
 // Set by the runtime on large opaque layers inside a black panel (they would hide the stars).
@@ -21373,6 +21392,7 @@ function focusRingShadow(color = "#E0314A", ring = CORE_FOCUS_RING) {
 }
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
 const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#D6DCE4", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#E0314A", crimsonText: "#EA5A68" };
+const DISPLAY_FONT_STACK = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Arial, sans-serif)';
 // Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
 // VR and Completed are steel with no tone.
 const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
@@ -21384,7 +21404,15 @@ const CORE_RING_MARK_SVG = CORE_EMBLEM_SVG;
 const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
 // The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
 const CORE_MENU_LOGO_BAND = 80;
-const CORE_MENU_LOGO_SIZE = 44;
+// 3.4.8 (queue 18, design spec 1; Vonn changed the rule on Dec 5): the Steam menu carries the CORE by Eternal lockup,
+// the 2.5D family lock (320 x 230) with a small tracked CORE and "by Eternal" under it, beside a faint hairline on the
+// rail's right edge. The lock is drawn heightPx tall at leftPx; the words start at textLeftPx. Quick Access has no logo.
+const CORE_MENU_LOCKUP = { leftPx: 20, widthPx: 56, heightPx: 40, textLeftPx: 88, wordPx: 22, wordTracking: "0.2em", makerPx: 11, makerTopPx: 47, wordTopPx: 22 };
+const CORE_MENU_LOCK_MARK = "data:image/svg+xml," + encodeURIComponent(FAMILY_LOCKS.core);
+// White at 6% (0x0F of 0xFF), written as hex so the shadow has no commas.
+const CORE_MENU_HAIRLINE = "#FFFFFF0F";
+const CORE_MENU_WORD = "CORE";
+const CORE_MENU_MAKER = "by Eternal";
 // Keys only the Steam menu's own module has (webpack 56461 on the November 2026 client, read live; "Runnning" is
 // Steam's spelling).
 const MAIN_MENU_UNIQUE = ["mainMenuCloseDurationMS", "MainMenuEmbedded", "RunnningAppSeparator", "RunningAppIcon", "CurrentUserAvatar"];
@@ -21836,29 +21864,24 @@ const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "n
 // numbers equal).
 const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 170, playPadPx: 24, statsGapPx: 24, glyphPx: 26, iconGapPx: 8, barGapPx: 28 };
 const CORE_PLAY_MIN_WIDTH = `${CORE_PLAYBAR.playMinPx}px`;
-// Quick Access > Notifications (Steam's rows and Decky's): gunmetal cards with no dividers, the tag-and-time line in
-// hint grey, a bold white title, one steel line of detail, a black icon tile; unread is the crimson dot; focus is the
-// raised card and the square crimson bar.
+// Quick Access > Notifications. 3.4.8 (queue 62, Vonn: half the entries were Core-styled, half Steam's default, and
+// Steam's looks better): every entry keeps Steam's own look, Core's included (Decky draws them with Steam's own
+// template classes); Core adds only its colour where it helps, the unread dot in crimson.
+// Queue 30: Core's entries showed the time twice ("Core · 01:20 1:20 AM"): Decky's QAM toast prints its own Timestamp
+// (DeckyGamepadUIQAMToast, decky-loader frontend/src/components/Toast.tsx) next to the time Steam already shows; Decky's
+// copy is hidden.
+const DECKY_QAM_TOAST_CLASS = "DeckyGamepadUIQAMToast";
 function notificationsCss(s) {
     const t = (key) => s("toasttemplates", key);
     const row = [t("StandardTemplateContainer"), t("StandardTemplate")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
-    const container = t("StandardTemplateContainer") ? `${ROOT} ${t("StandardTemplateContainer")}` : row[0];
     const inside = (key) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
-    const detail = [inside("StandardNotificationDescription"), inside("Body"), inside("StandardNotificationSubText")].filter(Boolean).join(",");
-    return `${row.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", color: C.steel })}}` +
-        `${container}{${imp({ margin: "0 0 10px", position: "relative", transition: "transform 120ms ease-out" })}}` +
-        `${row.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "border-top": "0", "border-bottom": "0", "background-image": "none" })}}` +
-        `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, ...EDGE_BAR, outline: "none", filter: "none", transform: "translateY(-2px)" })}}` +
-        (t("StandardTemplate") && t("StandardTemplateContainer") ? `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible) ${t("StandardTemplate")}{${imp({ "background-color": "transparent" })}}` : "") +
-        (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600" })}}` : "") +
-        (inside("Timestamp") ? `${inside("Timestamp")}{${imp({ color: C.hint })}}` : "") +
-        (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.steel })}}` : "") +
-        (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "background-color": C.black, "border-radius": SMALL })}}` : "") +
-        (detail ? `${detail}{${imp({ color: C.steel })}}` : "") +
-        (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "");
+    return (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "") +
+        (t("Timestamp") ? `${ROOT} .${DECKY_QAM_TOAST_CLASS} ${t("Timestamp")}{${imp({ display: "none" })}}` : "");
 }
 // 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it, the crimson accent's width.
-const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 3 };
+const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 3, accentInsetPx: 7, textGapPx: 13, padYPx: 12, padRightPx: 16 };
+// 3.4.8 (queue 12, 69-toast: the bar nearly touched the text, about 2 px): the text starts textGapPx after the bar ends.
+const CORE_TOAST_TEXT_LEFT_PX = CORE_TOAST.accentInsetPx + CORE_TOAST.accentPx + CORE_TOAST.textGapPx;
 // The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
 // the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
 function toastCss(s) {
@@ -21870,8 +21893,11 @@ function toastCss(s) {
     // with Core's 3 px crimson accent on its left edge.
     return `${toast}{${imp({ "background-color": CORE_TOAST.background, "background-image": "none", "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
         // 3.4.6 (14b): 12 px corners and the inset rounded bar instead of the edge shadow.
-        "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...edgeBarLayers(C.crimson, { widthPx: CORE_TOAST.accentPx, insetPx: 7, endPx: 12 }),
-        border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
+        "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...edgeBarLayers(C.crimson, { widthPx: CORE_TOAST.accentPx, insetPx: CORE_TOAST.accentInsetPx, endPx: 12 }),
+        border: "0", outline: "none", color: C.steel, overflow: "hidden", "box-sizing": "border-box",
+        "padding-left": `${CORE_TOAST_TEXT_LEFT_PX}px`, "padding-right": `${CORE_TOAST.padRightPx}px`, "padding-top": `${CORE_TOAST.padYPx}px`, "padding-bottom": `${CORE_TOAST.padYPx}px` })}}` +
+        // The toast's own first box (Steam's content wrapper) starts at the toast's padding, never with a margin of its own.
+        `${toast} > *{${imp({ "margin-left": "0", "padding-left": "0" })}}` +
         (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
         (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
         // 3.3.15 (N1, TV 000029: a lone (i) stayed on screen after the text faded): no icon in a toast, so nothing of it
@@ -21882,6 +21908,20 @@ function toastCss(s) {
 }
 // 3.4.5: the fade under Home's (and Consoles') L1/R1 row: a black box masked from solid to clear, above the content.
 const HOME_TAB_FADE_PX = 36;
+// 3.4.8 (queue 38, Vonn: the L1/R1 bar hidden until Home is scrolled down to the tabs): coreUi.ts sets
+// CORE_HOME_TABS_ATTRIBUTE="hidden" on the document while Home's page (screen one) sits at its top (the same scroll
+// reading as the top bar's backing, homeScrolled); the row and its fade band are then not drawn, and fade in as the page
+// scrolls to screen two. Not a focus test (3.4.6's mask keyed on focus and blacked out Home).
+const CORE_HOME_TABS_ATTRIBUTE = "data-core-home-tabs";
+const HOME_TABS_FADE_MS = 150;
+function homeTabsHiddenCss(scopes, row) {
+    if (!row || !scopes.length)
+        return "";
+    const rows = scopes.map(scope => `${scope} ${row}`);
+    return `${rows.join(",")}{${imp({ transition: `opacity ${HOME_TABS_FADE_MS}ms ease-out` })}}` +
+        `${rows.map(sel => `${sel}:is(html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] *)`).join(",")}{${imp({ opacity: "0", visibility: "hidden", "pointer-events": "none" })}}` +
+        `@media (prefers-reduced-motion: reduce){${rows.join(",")}{${imp({ transition: "none" })}}}`;
+}
 function homeTabFadeCss(scopes, row) {
     if (!row || !scopes.length)
         return "";
@@ -21955,7 +21995,10 @@ function rules(mark) {
                 const band = { content: '""', display: "block", position: "absolute", left: "0", right: "0", "z-index": "-1", "pointer-events": "none", opacity: "1", "background-color": C.black, "background-image": "none" };
                 const library = s("library", "GamepadLibrary"), footer = s("footer", "BasicFooter");
                 // 3.3.15 (M5): the Media page gets the same band behind the footer (its last row ran under the hints).
-                const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`].filter(Boolean);
+                // 3.4.8 (queue 24, 27): Search, and a game page scrolled to its tabs (the top bar hidden), get it too: the last
+                // row of covers and the tabs' cards never sit hard under the hints.
+                const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`, `${ROOT} body:is([data-core-page="search"] *)`,
+                    `${ROOT} body:is([data-core-page="game"] *):has(${s("header", "Header")}[${CORE_UI_HEADER_ATTRIBUTE}="hidden"])`].filter(Boolean);
                 const onLibrary = fadeScopes.length ? "x" : "";
                 const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
                 const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
@@ -22023,10 +22066,18 @@ function rules(mark) {
                 // close itself, and the Menu (black, with its stars) slides out in Steam's own motion.
                 const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)${MENU_OPEN_HAS(s("mainmenu", "Menu"))}`);
                 return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
-                    `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
-                    (mark ? `${menu}::before{${imp({ content: '""', display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
-                        "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0", padding: "0",
-                        background: `url(${JSON.stringify(mark)}) 24px center / ${CORE_MENU_LOGO_SIZE}px ${CORE_MENU_LOGO_SIZE}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
+                    `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": `inset -1px 0 0 ${CORE_MENU_HAIRLINE}`, "border-radius": SQUARE })}}` +
+                    // 3.4.8 (queue 18): the lockup. The band (::before) draws the lock and CORE; "by Eternal" is the menu's ::after,
+                    // placed under CORE inside the same band (one pseudo-element cannot hold two type sizes).
+                    (mark ? `${menu}::before{${imp({ content: JSON.stringify(CORE_MENU_WORD), display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
+                        "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0",
+                        padding: `${CORE_MENU_LOCKUP.wordTopPx}px 0 0 ${CORE_MENU_LOCKUP.textLeftPx}px`, overflow: "hidden", "white-space": "nowrap",
+                        "font-family": DISPLAY_FONT_STACK, "font-size": `${CORE_MENU_LOCKUP.wordPx}px`, "font-weight": "600", "line-height": "24px", "letter-spacing": CORE_MENU_LOCKUP.wordTracking,
+                        color: C.steel, "text-shadow": "none", "text-transform": "none",
+                        background: `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px center / ${CORE_MENU_LOCKUP.widthPx}px ${CORE_MENU_LOCKUP.heightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` +
+                        `${menu}${NOT_WIDE}::after{${imp({ content: JSON.stringify(CORE_MENU_MAKER), display: "block", position: "absolute", top: `${CORE_MENU_LOCKUP.makerTopPx}px`, left: `${CORE_MENU_LOCKUP.textLeftPx}px`,
+                            "font-family": "\"Motiva Sans\", Arial, sans-serif", "font-size": `${CORE_MENU_LOCKUP.makerPx}px`, "font-weight": "400", "line-height": "14px", "letter-spacing": "0.08em",
+                            color: C.hint, "white-space": "nowrap", "pointer-events": "none", "z-index": "1", "background-image": "none" })}}` : "");
             } },
         // One inset and a fixed-width icon cell for every row, so icons and labels line up. No transforms: the
         // rows must not drift sideways.
@@ -22120,14 +22171,23 @@ function rules(mark) {
                         `${title} > :first-child{${imp({ "text-align": "left", "justify-content": "flex-start", "margin-left": "0", "font-weight": "700" })}}` +
                         `${title} .DialogButton{${imp({ "min-width": "0", width: "auto", flex: "0 1 auto", "padding-left": "8px", "padding-right": "8px", "box-sizing": "border-box" })}}` : "");
             } },
-        // The tab rail: clear over the panel's black and stars, a thin gunmetal divider; the open tab gunmetal (its
-        // crimson bar is Core's own).
+        // The tab rail: clear over the panel's black and stars; the open tab gunmetal.
         // 3.3.8: the rail's inner list and bottom group (TabList, BottomTabs; new on the November 2026 client) go clear too.
-        { id: "qam-tabs", needs: [["quickaccess", "Tab"]], needsAny: [["quickaccess", "Tabs"], ["quickaccess", "TabsWithFooter"], ["quickaccess", "TabList"]], css: s => (s("quickaccess", "Tabs") ? `${ROOT} ${s("quickaccess", "Tabs")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": `inset 1px 0 0 ${C.gunmetal}` })}}` : "") +
-                (["TabList", "BottomTabs"].filter(key => s("quickaccess", key)).map(key => `${ROOT} ${s("quickaccess", key)}`).join(",") || `${ROOT} [data-core-ui-none]`) +
-                `{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
-                `${ROOT} ${s("quickaccess", "Tab")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-                `${ROOT} ${s("quickaccess", "Tab")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` },
+        // 3.4.8 (queue 59, design spec 2): no divider at all beside the rail (Core's 1 px line and any border, shadow or
+        // pseudo-element line of Steam's), and the open or focused tab's fill is drawn CORE_QAM_TAB_FILL_INSET_PX inside the
+        // tab (its ::before), so its rounded corners never meet the screen's edge, the panel's clip or a neighbour.
+        { id: "qam-tabs", needs: [["quickaccess", "Tab"]], needsAny: [["quickaccess", "Tabs"], ["quickaccess", "TabsWithFooter"], ["quickaccess", "TabList"]], css: s => {
+                const rails = ["Tabs", "TabsWithFooter", "TabList", "BottomTabs"].filter(key => s("quickaccess", key)).map(key => `${ROOT} ${s("quickaccess", key)}`);
+                const tab = `${ROOT} ${s("quickaccess", "Tab")}`;
+                const inset = `${CORE_QAM_TAB_FILL_INSET_PX}px`;
+                return `${rails.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none", "border-image": "none" })}}` +
+                    `${rails.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", opacity: "0" })}}` +
+                    `${tab}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", position: "relative", isolation: "isolate", overflow: "visible" })}}` +
+                    `${tab}::before{${imp({ content: '""', display: "block", position: "absolute", inset, "border-radius": CONTROL, "background-color": "transparent", "background-image": "none",
+                        "box-shadow": "none", "pointer-events": "none", "z-index": "-1", opacity: "1", transform: "none" })}}` +
+                    `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
+                    `${tab}:is(.gpfocus,:focus-visible)::before{${imp({ "background-color": C.raised })}}`;
+            } },
         // 3.3.10 (the approved board, QAMDecky): the rail on the RIGHT of the panel, the content to its left. Steam's Menu
         // holds the rail and the content column side by side; its row is reversed. The D-pad follows the picture
         // (coreQamRail.ts: left from the rail goes into the content, right from the content's edge into the rail).
@@ -22153,8 +22213,11 @@ function rules(mark) {
         // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
         // selector table (qamTabSelected).
         // 3.3.10: the fill is the tab's own box (48 x 64, square); any fill Steam draws in a pseudo-element goes.
-        { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) => `${under(t("qamTabSelected"))}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
-                `${under(t("qamTabSelected"), "::before")},${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` },
+        // 3.4.8 (queue 59): the fill is the inset ::before (qam-tabs), never the tab's own box.
+        { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) => `${under(t("qamTabSelected"))}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
+                `${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` +
+                `${under(t("qamTabSelected"), "::before")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` +
+                `${under(t("qamTabSelected"), ":is(.gpfocus,:focus-visible)::before")}{${imp({ "background-color": C.raised })}}` },
         // Rail icons. 3.3.10 (TV photo: plugin icons sat ~17px high, off the selected fill): live geometry, every tab is
         // 48 x 64; Steam's own svg icons are 24px centred by a 20px 12px margin, plugin icons a 30px span pinned to the
         // tab's top. Now every tab is a flex box that centres its child both ways, every icon (Steam's svg, a plugin's span,
@@ -22179,6 +22242,10 @@ function rules(mark) {
         // square crimson left bar (never Steam's white); the title's Store / Settings buttons gunmetal with the same bar.
         // A button that sets its own background inline (Jarvis's crimson "listening" buttons) keeps it.
         { id: "qam-controls", needs: [], targets: ["qamRowButton"], css: (_s, t) => qamRowCss(t("qamRowButton"), t("qamRowField")) },
+        // 3.4.8 (queue 65): the plugins Core manages (CSS Loader, TabMaster, Weather) are not listed in Quick Access: their
+        // rows in Decky's list carry CORE_MANAGED_PLUGIN_ATTRIBUTE (coreLabels.ts markManagedPluginRows); Core Dashboard >
+        // Plugins still lists and manages them.
+        { id: "qam-managed-plugins", needs: [], targets: ["qamRowField"], css: (_s, t) => `${under(t("qamRowField"), `:has([${CORE_MANAGED_PLUGIN_ATTRIBUTE$1}])`)}{${imp({ display: "none" })}}` },
         // Context menus and their submenus (a game's Options / "..." menu, Manage, and the menus the Steam menu and
         // Quick Access open). The Context board: black panel with a 1px gunmetal edge and 10px corners, 8px top and
         // bottom, 48px rows with a 22px inset and 16px text, a 13px hint-grey header, hairline gunmetal separators.
@@ -22229,15 +22296,19 @@ function rules(mark) {
                 const rows = [s("contextmenu", "contextMenuItem"), separator].filter(Boolean).join(",");
                 const marker = `[${CORE_POWER_MENU_ATTRIBUTE}]`;
                 const afterOurs = rows ? [`${panel} ${marker} ~ :is(${rows})`, `${panel} ${marker} ~ :is(${rows}) *`, `${panel} :has(> ${marker}) ~ :is(${rows})`, `${panel} :has(> ${marker}) ~ *`] : [];
-                return `${panel}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", border: `1px solid ${C.gunmetal}`, outline: "none",
-                    "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-bottom": "8px" })}}` +
-                    `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+                // 3.4.8 (queue 58, design spec 1): tighter (Vonn: too much spacing): 6 px above and below the list, 40 px rows with
+                // an 18 px inset, no separator gaps; black with the live Starfield (CORE_UI_HOSTS "power-menu"), gunmetal edge.
+                return `${panel}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", border: `1px solid ${C.gunmetal}`, outline: "none",
+                    "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-top": `${CORE_POWER_MENU_SPACING.padPx}px`, "padding-bottom": `${CORE_POWER_MENU_SPACING.padPx}px` })}}` +
+                    `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none",
+                        "min-height": `${CORE_POWER_MENU_SPACING.rowPx}px`, padding: `0 ${CORE_POWER_MENU_SPACING.insetPx}px`, margin: "0" })}}` +
+                    (separator ? `${panel} ${separator}{${imp({ margin: "2px 0" })}}` : "") +
                     `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
                         ...EDGE_BAR, filter: "none", outline: "none", "border-radius": CONTROL })}}` +
                     `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
                     `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
                     (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
-                    (headers.length ? `${headers.join(",")}{${imp({ color: C.white, "font-size": "16px", "font-weight": "700", "text-align": "left", "justify-content": "flex-start", "text-transform": "none", "letter-spacing": "0", padding: "12px 22px 8px" })}}` : "");
+                    (headers.length ? `${headers.join(",")}{${imp({ color: C.white, "font-size": "16px", "font-weight": "700", "text-align": "left", "justify-content": "flex-start", "text-transform": "none", "letter-spacing": "0", padding: `10px ${CORE_POWER_MENU_SPACING.insetPx}px 4px` })}}` : "");
             } },
         // ---- Phase 2: Home (the Home board: more art, less chrome, black with stars behind the shelves). ----
         { id: "home-page", needs: [["gamepadui", "BasicHome"]], css: s => {
@@ -22311,6 +22382,8 @@ function rules(mark) {
                 // 3.3.15 (Library review LP1: a focused tile showed no focus at all): a Library tile lifts and draws the 4 px crimson
                 // bar along its bottom edge, like Home's row; IMPROVE 1: every tile is one 2:3 box with the cover letterboxed in
                 // black (Steam drew each cover at its own shape; covers that carry their own bars, like Scarface's, stay as drawn).
+                // 3.4.8 (queue 44, Vonn: the bar mixed into the art): the rounded crimson ring around the cover instead (Core's
+                // focusRingShadow, following the tile's radius), like Home's row; no bar.
                 const lib = libraryScopes.map(scope => `${ROOT} ${scope} ${box}`);
                 const libFocused = lib.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`);
                 const bar = (sel) => sel.map(item => `${item}::after`).join(",");
@@ -22319,10 +22392,8 @@ function rules(mark) {
                     (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` : "") +
                     (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
                         `${lib.map(item => `${item} img`).join(",")}{${imp({ "object-fit": "contain", "object-position": "center" })}}` +
-                        `${libFocused.join(",")}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}` +
-                        `${bar(lib)}{${imp({ content: '""', display: "block", position: "absolute", left: `${CORE_RADII.tile}px`, right: `${CORE_RADII.tile}px`, bottom: "3px", height: `${CORE_TILE_FOCUS.barPx}px`, "background-color": C.crimson,
-                            "background-image": "none", opacity: "0", "z-index": "3", "pointer-events": "none", outline: "none", "box-shadow": "none", "border-radius": PILL })}}` +
-                        `${bar(libFocused)}{${imp({ opacity: "1" })}}` : "") +
+                        `${libFocused.join(",")}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, "box-shadow": focusRingShadow() })}}` +
+                        `${bar(lib)}{${imp({ content: "none", display: "none", "box-shadow": "none", outline: "none" })}}` : "") +
                     (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
             } },
         // The Library's tab bar (the game page has its own rule since 3.3.9, game-screen-two). 3.3.4, from the TV photos: one marker
@@ -22347,6 +22418,7 @@ function rules(mark) {
                     // 3.4.5 (approved): Favorites, Achievements, Recents and Club: whatever scrolls up under the L1/R1 row fades out
                     // in a black band below it (masked, as the Library's row) instead of being cut hard at the row's edge.
                     homeTabFadeCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
+                    homeTabsHiddenCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
                     tabRowExtrasCss(scopes, t, "");
             } },
         // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
@@ -22556,6 +22628,52 @@ function rules(mark) {
                     (h("BoxSizer") ? `${h("BoxSizer")}{${imp({ left: "2.8vw", right: "auto", transform: "none" })}}` : "") +
                     (h("TitleLogo") ? `${h("TitleLogo")}{${imp({ "object-position": "left bottom" })}}` : "");
             } },
+        // ---- 3.4.8: the game pages from Vonn's TV review of 3.4.7 and the 3.4.7 tour (queue 25, 26, 45 to 50). ----
+        { id: "game-page-348", needs: [["appdetails", "ActionRow"]], css: s => {
+                const d = (key) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+                const a = (key) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+                const p = (key) => s("playsection", key) ? `${ROOT} ${s("playsection", key)}` : "";
+                const row = d("ActionRow"), panel = d("ActionButtonAndStatusPanel"), buttons = d("AppButtons");
+                const rom = `${ROOT} .romm-game-view`;
+                const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+                    `${rom} :is(.romm-native-play,.romm-btn-play)`].filter(Boolean);
+                // Everything around Play and the icons lets their lift and ring show (49: The Collector's Play was clipped at the
+                // top on hover; 46: the controller icons were cut off at the bottom).
+                const holders = [row, panel, a("PlayButtonContainer"), buttons, p("RightControls"), p("AppButtonsContainer"), d("PlaySection"), `${rom} .romm-core-playbar`].filter(Boolean);
+                const icons = [buttons ? `${buttons} > *` : "", buttons ? `${buttons} .DialogButton` : "", p("MenuButton"), p("GameInfoButton"), p("FavoriteButton"), p("ControllerConfigButton"),
+                    `${rom} .romm-core-playbar .romm-native-menu-btn`].filter(Boolean);
+                const sections = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
+                const infoCards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].map(d).filter(Boolean);
+                const cards = [...sections, ...infoCards];
+                const onGame = `:is(html[data-core-page="game"] *)`;
+                const scrim = CORE_PLAY_SCRIM;
+                return `${holders.join(",")}{${imp({ overflow: "visible" })}}` +
+                    `${row}{${imp({ position: "relative", isolation: "isolate", "padding-top": `${CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx + 2}px` })}}` +
+                    // 25: a soft dark band behind Play and the stats so they read over bright art, on both pages: a black layer
+                    // masked from solid to clear and turned over (the one allowed mask), rising from the row's bottom.
+                    `${row}::before{${imp({ content: '""', display: "block", position: "absolute", left: `-${scrim.sidePx}px`, right: `-${scrim.sidePx}px`, bottom: `-${CORE_GAME_VIEW.footer}px`,
+                        height: `calc(100% + ${CORE_GAME_VIEW.footer + scrim.risePx}px)`, "background-color": C.black, "background-image": "none", opacity: String(scrim.opacity), transform: "rotate(180deg)",
+                        "-webkit-mask-image": `linear-gradient(180deg, #000000 ${scrim.solidPct}%, transparent 100%)`, "mask-image": `linear-gradient(180deg, #000000 ${scrim.solidPct}%, transparent 100%)`,
+                        "z-index": "-1", "pointer-events": "none" })}}` +
+                    // 45: Play / Install in Core's look: the control radius, a confident label, an icon gap; focus is the lift and a
+                    // platinum ring that follows the corner (crimson on crimson would not show), never Steam's glow.
+                    `${play.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", gap: "10px", "letter-spacing": "0.02em", "font-weight": "700", "border-radius": CONTROL })}}` +
+                    `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "box-shadow": focusRingShadow(C.steel) })}}` +
+                    `${play.map(sel => `${sel} svg`).join(",")}{${imp({ flex: "none", width: "22px", height: "22px" })}}` +
+                    // 46: each icon is a centred box its glyph fits in whole.
+                    `${icons.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", "line-height": "0", "border-radius": CONTROL })}}` +
+                    `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", "max-height": "100%" })}}` +
+                    // 47, 48: the cards below get room inside (the text never runs to their edges) and one radius: their own corner
+                    // clips what they hold, so no square child shows at a rounded corner; panels Core read inside them follow it.
+                    (cards.length ? `${cards.join(",")}{${imp({ padding: `${CORE_GAME_CARD_PAD.yPx}px ${CORE_GAME_CARD_PAD.xPx}px`, "box-sizing": "border-box", overflow: "hidden", "border-radius": PANEL })}}` : "") +
+                    `${ROOT} [${CORE_PAL_ATTRIBUTE}="panel"]${onGame}{${imp({ "border-radius": PANEL })}}` +
+                    // 26: Steam's Game info cover inset from the card's edge on the tile radius, as on a ROM page's Game info card.
+                    (infoCards.length ? `${infoCards.map(sel => `${sel} img:is([src*="600x900"],[src*="library_capsule"],[src*="/customimages/"][src*="p."])`).join(",")}{${imp({ "border-radius": TILE, margin: "4px", "box-sizing": "border-box", "max-width": "calc(100% - 8px)" })}}` : "") +
+                    // 50: The Collector's Mods card drew a square box on top of its rounded card: nothing inside a card has a corner
+                    // or a fill of its own at the card's edge.
+                    `${rom} :is(.romm-core-card,.romm-ext-card){${imp({ overflow: "hidden" })}}` +
+                    `${rom} :is(.romm-core-card,.romm-ext-card) > :first-child:not(img){${imp({ "background-color": "transparent", "background-image": "none", "border-radius": "inherit", "box-shadow": "none", border: "0" })}}`;
+            } },
         // The Collector's screen two: tabs without Steam's focus box (the crimson underline marks the open tab), gunmetal
         // cards.
         { id: "rom-screen-two", needs: [["appdetails", "ActionRow"]], css: () => {
@@ -22564,8 +22682,10 @@ function rules(mark) {
                 return `${tab},${tab}.gpfocus,${tab}:focus,${tab}:focus-visible{${imp({ outline: "none", "outline-offset": "0", border: "0", filter: "none", animation: "none", "border-radius": CONTROL })}}` +
                     `${tab}::before,${tab}::after{${imp({ content: "none", display: "none" })}}` +
                     `${tab}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "box-shadow": "inset 0 -3px 0 transparent" })}}` +
-                    `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, color: C.white })}}` +
-                    `${tab}.romm-tab-active{${imp({ color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` +
+                    // 3.4.8 (queue 52): one marker whichever way the tab was reached. The stick focuses a tab (and The Collector
+                    // selects it on focus, PanelTabBar onGamepadFocus); L1 / R1 select it without moving the focus. Both show the
+                    // same thing: the white name over the crimson underline, never a focus fill.
+                    `${tab}:is(.gpfocus,:focus-visible),${tab}.romm-tab-active{${imp({ "background-color": "transparent", color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` +
                     `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none" })}}` +
                     `${view} .romm-core-card:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}`;
             } },
@@ -22610,13 +22730,17 @@ function rules(mark) {
                 const separators = pick("PageListSeparator");
                 const disabled = pick("DisabledItem");
                 const items = pick("PagedSettingsDialog_PageListItem", "PageListItem");
-                const active = s("settings", "Active") ? items.map(item => `${item}${s("settings", "Active")}`) : [];
+                // 3.4.8 (queue 29, 31-settings.jpg: the active row, System, plain grey without Core's bar): every way Steam may mark
+                // the page you are on carries the bar, and Steam's own fill behind the row (its pseudo-elements, its children) goes.
+                const active = items.flatMap(item => [s("settings", "Active") ? `${item}${s("settings", "Active")}` : "", `${item}[aria-selected="true"]`, `${item}[aria-current="page"]`,
+                    `${item}.Active`, `${item}.Selected`].filter(Boolean));
                 const focus = items.map(item => `${item}:is(.gpfocus,:focus-visible)`);
                 return (black.length ? `${black.join(",")}{${imp(SOLID_BLACK)}}` : "") +
                     (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
                     (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
                         `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
-                    (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, ...EDGE_BAR })}}` : "") +
+                    (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, ...EDGE_BAR })}}` +
+                        `${active.flatMap(sel => [`${sel}::before`, `${sel}::after`, `${sel} > *`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` : "") +
                     (focus.length ? `${focus.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, ...EDGE_BAR, outline: "none", filter: "none" })}}` : "") +
                     (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
                     (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
@@ -22830,7 +22954,7 @@ function rules(mark) {
                     `${page}:has(> .${DOWNLOADS_EMPTY_CLASS$1}){${imp({ position: "relative", "min-height": "100vh" })}}` +
                     `${page} > .${DOWNLOADS_EMPTY_CLASS$1}{${imp({ position: "absolute", inset: "0", "z-index": "1", display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center",
                         gap: "10px", "pointer-events": "none", "text-align": "center", padding: "0 10vw" })}}` +
-                    `${page} > .${DOWNLOADS_EMPTY_CLASS$1}::before{${imp({ content: '""', display: "block", width: "48px", height: "48px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
+                    `${page} > .${DOWNLOADS_EMPTY_CLASS$1}::before,${ROOT} [${DOWNLOADS_ROUTE_EMPTY}]::before{${imp({ content: '""', display: "block", width: "48px", height: "48px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
                     // 3.4.5: the empty screen's second line, and Steam's idle top area hidden while it is up (one message, not two).
                     `${page} > .${DOWNLOADS_EMPTY_CLASS$1} > .${DOWNLOADS_EMPTY_CLASS$1}-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.hint, "max-width": "560px" })}}` +
                     `${page}:has(> .${DOWNLOADS_EMPTY_CLASS$1}) [data-core-downloads-idle]{${imp({ visibility: "hidden" })}}` +
@@ -23008,7 +23132,7 @@ function rules(mark) {
                 if (box && library) {
                     const wrapper = `${ROOT} ${library} .Focusable${focus}:has(${box}):not(${box})`;
                     out.push(`${wrapper},${wrapper}::before,${wrapper}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent", border: "0" })}}`);
-                    out.push(`${wrapper} ${box}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}${wrapper} ${box}::after{${imp({ opacity: "1" })}}`);
+                    out.push(`${wrapper} ${box}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, "box-shadow": focusRingShadow() })}}`);
                 }
                 // E5: plugin pages in Quick Access. Native checkboxes square, raised, crimson when ticked; range sliders crimson;
                 // a plugin title's own buttons (Assemble's blank white square) raised with steel, never white.
@@ -23035,7 +23159,17 @@ function rules(mark) {
                 // 3.4.5: Steam's "non-Steam game" notice on a shortcut's page (coreUiDom.ts hideNonSteamNotice).
                 out.push(`${ROOT} [data-core-nonsteam-note]{${imp({ display: "none" })}}`);
                 // F: Media's empty state (coreUiDom.ts syncMediaEmpty), in the middle of the page.
-                out.push(`${ROOT} .core-media-empty{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", "max-width": "560px", "text-align": "center", color: C.steel, "z-index": "2", "pointer-events": "none" })}}` +
+                // 3.4.8 (queue 57: opening the Steam menu on Media drew "No screenshots yet" over the menu): the box sits just
+                // above the page (z-index 1, was 2) and is not shown while the Steam menu or Quick Access
+                // is open. The same for Downloads' empty screen when it hangs off the route's container (queue 8).
+                const empties = `:is(.core-media-empty,[${DOWNLOADS_ROUTE_EMPTY}])`;
+                const menuOpen = s("mainmenu", "Menu") ? `,${ROOT} ${empties}:is(html:has(${s("mainmenu", "Menu")}${MENU_OPEN}) *)` : "";
+                out.push(`${ROOT} ${empties}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE$1}] *)${menuOpen}{${imp({ visibility: "hidden" })}}`);
+                out.push(`${ROOT} [${DOWNLOADS_ROUTE_EMPTY}]{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", width: "min(640px, 80vw)", display: "flex", "flex-direction": "column",
+                    "align-items": "center", gap: "10px", "text-align": "center", "z-index": "1", "pointer-events": "none" })}}` +
+                    `${ROOT} [${DOWNLOADS_ROUTE_EMPTY}] > span{${imp({ "font-family": "var(--core-font-display, inherit)", "font-size": "28px", "font-weight": "600", "letter-spacing": "0.04em", color: C.steel, "line-height": "1.2" })}}` +
+                    `${ROOT} [${DOWNLOADS_ROUTE_EMPTY}] > .${DOWNLOADS_EMPTY_CLASS$1}-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.hint, "max-width": "560px" })}}`);
+                out.push(`${ROOT} .core-media-empty{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", "max-width": "560px", "text-align": "center", color: C.steel, "z-index": "1", "pointer-events": "none" })}}` +
                     `${ROOT} .core-media-empty-title{${imp({ "font-size": "22px", "font-weight": "600", color: C.white, "margin-bottom": "8px" })}}` +
                     `${ROOT} .core-media-empty-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.steel })}}`);
                 return out.join("");
@@ -23098,6 +23232,8 @@ function headerNetworkCss(maps) {
 }
 // 3.3.10: 24px, the size of Steam's own rail icons (were 30, which sat off-centre in the 48 x 64 tab).
 const CORE_RAIL_ICON_PX = 24;
+// 3.4.8 (queue 59): how far inside the tab its rounded fill is drawn.
+const CORE_QAM_TAB_FILL_INSET_PX = 4;
 // 3.3.11: the measured visible width of the Quick Access panel (coreQamRail.ts, measureQamVisible).
 const CORE_QAM_VISIBLE_ATTRIBUTE = "data-core-qam-visible";
 const CORE_QAM_VISIBLE_VAR = "--core-qam-visible";
@@ -23112,6 +23248,8 @@ const CORE_FULL_PANELS_ATTRIBUTE = "data-core-full-panels";
 // 3.3.12: the marker powerMenuPatch.ts (POWER_MENU_MARKER) leaves inside Steam's power menu; the context menu holding it
 // is the power menu.
 const CORE_POWER_MENU_ATTRIBUTE = "data-core-power-menu";
+// 3.4.8 (queue 58): the power menu's spacing (was 8 px padding, 48 px rows, a 22 px inset).
+const CORE_POWER_MENU_SPACING = { padPx: 6, rowPx: 40, insetPx: 18 };
 const POWER_MENU_HAS = `:has([${CORE_POWER_MENU_ATTRIBUTE}])`;
 // 3.3.12: set by coreSteamSettingsGuard.ts on Steam's own updater rows in Settings (hidden while Core UI is on).
 const CORE_STEAM_UPDATER_ATTRIBUTE = "data-core-steam-updater";
@@ -23143,8 +23281,9 @@ const CORE_HOME_INSET_VW = 3.33;
 // 3.4.0: equal to coreEmptyStates.ts's TAB_DENSITY, TAB_CLIPPED_ATTRIBUTE, HERO_FALLBACK_ATTRIBUTE, HERO_COVER_VAR and
 // HERO_COVER, and to coreDownloads.ts's DOWNLOADS_EMPTY_CLASS (kept here so the sheet imports nothing new; a test keeps
 // them equal).
-const TAB_DENSITY = [{ from: 1, padPx: 16, gapPx: 8 }, { from: 6, padPx: 12, gapPx: 8 }, { from: 8, padPx: 9, gapPx: 6 }, { from: 10, padPx: 6, gapPx: 6 }];
+const TAB_DENSITY$1 = [{ from: 1, padPx: 16, gapPx: 8 }, { from: 6, padPx: 12, gapPx: 8 }, { from: 8, padPx: 9, gapPx: 6 }, { from: 10, padPx: 6, gapPx: 6 }];
 const TAB_CLIPPED_ATTRIBUTE$1 = "data-core-tab-clipped";
+const TAB_DENSITY_ATTRIBUTE$1 = "data-core-tab-density";
 const HERO_FALLBACK_ATTRIBUTE$1 = "data-core-hero";
 const HERO_COVER_VAR$1 = "--core-hero-cover";
 const HERO_COVER = { blurPx: 28, brightness: 0.45, scale: 1.12 };
@@ -23195,6 +23334,10 @@ const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
 // 3.3.15: logoLeftPx, the page's left margin (the tabs, the sections, the play bar start there; 38 px on the TV);
 // headerInsetPx, the inset of Steam's header box that holds the logo (26 px on the TV, 3.3.14 snapshot).
 const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600, logoLeftPx: 38, headerInsetPx: 26 };
+// 3.4.8 (queue 25): the band behind Play and the stats: black at this opacity, solid for its lower solidPct, rising this far
+// above the row. Queue 47: the inner room of a game page's cards.
+const CORE_PLAY_SCRIM = { opacity: 0.72, solidPct: 35, risePx: 140, sidePx: 64 };
+const CORE_GAME_CARD_PAD = { xPx: 22, yPx: 18 };
 // 3.3.15: equal to coreUiDom.ts's CORE_PALETTE_ATTRIBUTE / CORE_FLAT_ATTRIBUTE / CORE_INK_ATTRIBUTE (a test keeps them equal).
 // 3.3.15: the dark scrim over a page behind a floating panel or behind a game page's own art (equal to coreGameView.ts
 // CORE_GAME_VIEW_STYLE.backdrop.scrim; a test keeps them equal).
@@ -23255,7 +23398,12 @@ function libraryTabCss(parts) {
             "border-bottom-color": "transparent", "text-decoration": "none", "box-shadow": "none", "background-image": "none" })}}` +
         `${each(label, "::after")}{${imp({ ...marker, "background-color": `var(--core-tone, ${C.steel})` })}}` +
         `${each(hoverLabel, "::after")}{${imp({ opacity: "1" })}}` +
-        `${each(hover)}{${imp({ "background-color": C.gunmetal, color: C.white })}}` +
+        // 3.4.8 (queue 39, Vonn: the highlight on the label itself, not only the underline): the hovered or focused tab's
+        // name sits on a gunmetal pill-cornered plate (the control radius); the tab's own box stays clear.
+        (title.length ? `${each(label)}{${imp({ padding: "4px 10px", margin: "-4px -10px", "border-radius": CONTROL, transition: "background-color 120ms ease-out, color 120ms ease-out" })}}` +
+            `${each(hover)}{${imp({ "background-color": "transparent", color: C.white })}}` +
+            `${each(hoverLabel)}{${imp({ "background-color": C.gunmetal, color: C.white })}}`
+            : `${each(hover)}{${imp({ "background-color": C.gunmetal, color: C.white, "border-radius": CONTROL })}}`) +
         (activeLabel.length ? `${each(selected)}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none" })}}` +
             `${each(activeLabel, "::after")}{${imp({ opacity: "1", "background-color": C.crimson })}}` : "") +
         // The icon (the tagged tab's --core-icon) before the label, on the same line.
@@ -23292,8 +23440,9 @@ function tabRowExtrasCss(scopes, t, reveal) {
     // the scroller, outside it, so they never scroll away; the scroller may shrink (min-width 0) and scrolls its tabs
     // between them (coreUi.ts keeps the selected tab in view and hides a tab the edges would cut, TAB_CLIPPED_ATTRIBUTE);
     // Steam's two 24 px spacers inside the scroller are gone; the tabs tighten as they are added (TAB_DENSITY).
-    const density = TAB_DENSITY.map(step => {
-        const at = step.from <= 1 ? groups : groups.map((group, i) => `${group}:has(> :nth-child(n + ${step.from} of ${tabs[i]}))`);
+    const density = TAB_DENSITY$1.map(step => {
+        // 3.4.8 (queue 43): the step the runtime wrote (coreEmptyStates.ts tabDensityStep), never a count of tab elements.
+        const at = step.from <= 1 ? groups : groups.map(group => `${group}[${TAB_DENSITY_ATTRIBUTE$1}="${step.from}"]`);
         return `${each(at.flatMap((group, i) => [`${group} > ${tabs[i]}`]))}{${imp({ "padding-left": `${step.padPx}px`, "padding-right": `${step.padPx}px` })}}` +
             (titles.length ? `${each(at.flatMap((group, i) => titles.map(title => `${group} > ${tabs[i]} ${title}`)))}{${imp({ gap: `${step.gapPx}px` })}}` : "");
     }).join("");
@@ -23391,6 +23540,8 @@ const CORE_UI_HOSTS = [
     // 3.3.12: the power menu (a context menu holding powerMenuPatch.ts's marker). Never nested: it floats over whatever
     // page is behind it, and inside a page host it would otherwise go clear.
     // 3.3.15: the power menu is a floating gunmetal panel now (no Starfield host).
+    // 3.4.8 (queue 58, design spec 1): the live "ui" Starfield behind it again (black means starfield), never nested.
+    { id: "power-menu", map: "contextmenu", key: "contextMenuContents", minArea: 0, alone: true, when: `:has([${"data-core-power-menu"}])` },
     { id: "collector-rom-page", selector: ".romm-core-page", minArea: 0, page: true },
     { id: "awesome-mix-page", selector: ".awesome-mix-core-page", minArea: 0, page: true },
     // 3.3.12: the Discord plugin's (Eternal-Assemble) page.
@@ -23455,7 +23606,7 @@ function orbCss() {
 // phase 1 name, is accepted too).
 function buildCoreUiCss(maps, options = {}) {
     const applied = [], skipped = [], parts = [];
-    const candidate = options.mark ?? options.wordmark ?? CORE_RING_MARK;
+    const candidate = options.mark ?? options.wordmark ?? CORE_MENU_LOCK_MARK;
     const mark = typeof candidate === "string" && /^(https?:|data:image\/)/.test(candidate) ? candidate : undefined;
     const target = (id) => targetSelectors(maps, id);
     for (const rule of rules(mark)) {
@@ -23690,6 +23841,18 @@ const HERO_COVER_VAR = "--core-hero-cover";
 function heroHasArt(images) {
     return images.some(image => image.width > 0 && image.height > 0 && (!image.complete || image.naturalWidth > 0));
 }
+// 3.4.8 (queue 10, Super Punch-Out!! on The Collector's ROM page): a header whose only art is box art (no wide hero
+// exists, so the cover was set as the hero) showed that cover blown up across the screen. Art narrower than
+// HERO_WIDE_MIN_RATIO (width / height; Steam's heroes are about 3:1, covers 2:3 to 1:1) counts as box art: the header then
+// shows that same picture as the blurred, darkened backdrop ("cover") instead.
+const HERO_WIDE_MIN_RATIO = 1.25;
+// The box art's address when every loaded hero picture is box art, else undefined (no picture loaded yet: undefined).
+function heroBoxArt(images) {
+    const loaded = images.filter(image => image.complete && image.naturalWidth > 0 && image.naturalHeight > 0);
+    if (!loaded.length || !loaded.every(image => image.naturalWidth / image.naturalHeight < HERO_WIDE_MIN_RATIO))
+        return undefined;
+    return loaded.map(image => String(image.src ?? "")).find(src => /^(https?:|data:image\/|blob:)/i.test(src));
+}
 function heroFallback(hasArt, covers) {
     if (hasArt)
         return undefined;
@@ -23714,7 +23877,29 @@ function artNeedsSoftening(natural, box, dpr = 1) {
     return artScale(natural, box, dpr) >= ART_SOFT.minScale;
 }
 const ART_SOFT_FILTER = `blur(${ART_SOFT.blurPx}px) brightness(${ART_SOFT.brightness})`;
+// ---- Tab rows: always between L1 and R1 ----
+// The tabs' side padding by how many there are: Steam's 16 px for a short row, tighter as tabs are added.
+const TAB_DENSITY = [
+    { from: 1, padPx: 16, gapPx: 8 },
+    { from: 6, padPx: 12, gapPx: 8 },
+    { from: 8, padPx: 9, gapPx: 6 },
+    { from: 10, padPx: 6, gapPx: 6 },
+];
 const TAB_CLIPPED_ATTRIBUTE = "data-core-tab-clipped";
+// 3.4.8 (queue 43, Vonn: scrolling through the Library's tabs, often past All Games, squeezed every tab together and
+// disturbed the footer): the density used to be chosen by the stylesheet from how many tab elements the row held
+// (:nth-child(n + X of tab)), so any extra tab element Steam drew for a moment (its row re-rendering while it scrolls
+// round) jumped every tab to the tightest step at once. The runtime now writes the step on the tabs' scroller, counted
+// from the distinct tab names (TAB_DENSITY_ATTRIBUTE = the step's `from`), and the stylesheet reads only that.
+const TAB_DENSITY_ATTRIBUTE = "data-core-tab-density";
+function tabDensityStep(names) {
+    const distinct = new Set(names.map(name => String(name ?? "").replace(/\s+/g, " ").trim()).filter(Boolean)).size || names.length;
+    let pick = TAB_DENSITY[0];
+    for (const step of TAB_DENSITY)
+        if (distinct >= step.from)
+            pick = step;
+    return pick.from;
+}
 // The tab row's scroller keeps this much room beside the selected tab when it scrolls it into view.
 const TAB_REVEAL_PAD_PX = 24;
 // The scroll position that shows `tab` whole inside `view` (both in the same coordinates, the scroller's box), moving as
@@ -24418,6 +24603,10 @@ const openGame$1 = (appid) => { try {
 }
 catch { /* Stay on Home. */ } };
 const R = HOME_ROW;
+// 3.4.8 (queue 21): the focus ring (coreUiStyles.ts focusRingShadow: 2 px black gap, 3 px crimson), and the room the rows
+// keep around a tile so their scrollers never clip it.
+const HOME_TILE_RING = focusRingShadow();
+const HOME_RING_PX = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx;
 const homeScreenCss = `
 .core-screen{position:relative;width:100%;height:calc(100vh - ${HOME_CUT_CSS});min-height:calc(100vh - ${HOME_CUT_CSS});overflow:visible;isolation:isolate;background:#000000}
 .core-screen-hero{position:absolute;left:0;right:0;top:0;height:100vh;z-index:0;overflow:hidden;background:#000000;isolation:isolate}
@@ -24429,19 +24618,22 @@ const homeScreenCss = `
 .core-screen-hero img.core-art-soft{filter:${ART_SOFT_FILTER};transform:scale(${ART_SOFT.scale})}
 .core-screen-fade{position:absolute;left:0;right:0;top:0;height:100vh;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 82%,#000000 100%)}
 .core-pages{position:absolute;left:${R.insetVw}vw;top:0;height:40px;z-index:3;display:flex;align-items:center;gap:17px;pointer-events:none}
-.core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1}
+.core-pages .core-key{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:17px;padding:0 5px;border:1.5px solid #9AA4AE;font-size:9px;font-weight:700;color:#9AA4AE;line-height:1;overflow:visible;border-radius:${CORE_RADII.small}px}
 .core-pages .core-page{position:relative;height:28px;display:inline-flex;align-items:center;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#9AA4AE}
 .core-pages .core-page.active{color:#FFFFFF;font-weight:600}
 .core-pages .core-page.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#E0314A}
-.core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:12px ${R.insetVw}vw 0;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
+.core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:${R.liftPx + HOME_RING_PX + 4}px ${R.insetVw}vw ${HOME_RING_PX}px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
 .core-row::-webkit-scrollbar{display:none}
 .core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:10px;overflow:hidden;opacity:${R.dim};outline:none;
   background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);box-shadow:0 10px 24px rgba(0,0,0,.6);transition:height .15s ease-out,translate .15s ease-out,opacity .15s ease-out}
 .core-tile.core-console{aspect-ratio:16/9;height:${R.consoleVh}vh}
-.core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;translate:0 -${R.liftPx}px;outline:none;box-shadow:0 14px 30px rgba(0,0,0,.75)}
+/* 3.4.8 (queue 41): the L1 / R1 keys above are one shape, the small radius of the tab rows' keys (coreUiStyles.ts
+   CORE_PAGE_KEY), whole on every side. */
+/* 3.4.8 (queue 21, 44): the focused tile lifts and wears Core's rounded crimson ring (black gap, then crimson), the one
+   focus marker for covers (Home's rows and the Library); the crimson bar inside the art is gone. */
+.core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;translate:0 -${R.liftPx}px;outline:none;box-shadow:${HOME_TILE_RING},0 14px 30px rgba(0,0,0,.75)}
 .core-tile::before{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
-.core-row .core-tile::after,.core-two-row .core-tile::after{content:"" !important;display:block !important;position:absolute;left:10px;right:10px;bottom:3px;height:${R.focusBarPx}px;background:#E0314A;opacity:0;z-index:3;pointer-events:none;border-radius:999px !important;box-shadow:none !important;outline:none !important;transition:opacity .15s ease-out}
-.core-row .core-tile:is(.gpfocus,:focus-visible,:focus)::after,.core-two-row .core-tile:is(.gpfocus,:focus-visible,:focus)::after{opacity:1}
+.core-row .core-tile::after,.core-two-row .core-tile::after{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
 .core-tile.core-console.gpfocus,.core-tile.core-console:focus-visible,.core-tile.core-console:focus{height:${R.consoleFocusedVh}vh}
 .core-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .core-tile .core-tile-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}
@@ -24451,7 +24643,7 @@ const homeScreenCss = `
 .core-tile .core-tile-tag{position:absolute;left:0;top:0;z-index:2;padding:4px 8px;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#000000;border-radius:0}
 .core-two{position:relative;box-sizing:border-box;padding:${R.footerPx + 28}px ${R.insetVw}vw 64px;min-height:100vh}
 .core-two .core-two-label{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#D6DCE4;margin:0 0 14px}
-.core-two .core-two-row{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding:12px 2px 14px;scrollbar-width:none}
+.core-two .core-two-row{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding:${R.liftPx + HOME_RING_PX + 4}px ${HOME_RING_PX + 1}px 14px;scrollbar-width:none}
 .core-two .core-two-row::-webkit-scrollbar{display:none}
 .core-two .core-tile{flex:0 0 auto;height:${R.twoTileVh}vh;width:auto;aspect-ratio:2/3;opacity:1}
 .core-two .core-tile.gpfocus,.core-two .core-tile:focus-visible,.core-two .core-tile:focus{height:${R.twoTileVh}vh;translate:0 -${R.liftPx}px}
@@ -24987,8 +25179,13 @@ const css$8 = `
 .ph-club-box h3{color:${CORE.hint}}
 .ph-club-name [class*="Field"]{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .ph-club-name [class*="FieldLabel"]{font-size:12px!important;color:${CORE.hint}!important;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px!important}
-.ph-club-name input{height:40px!important;padding:0 12px!important;border:0!important;border-bottom:2px solid ${CORE.gunmetalRaised}!important;border-radius:0!important;background:${CORE.black}!important;color:${CORE.white}!important;box-shadow:none!important;font-size:15px!important}
-.ph-club-name input:focus,.ph-club-name .gpfocuswithin input,.ph-club-name .gpfocus input{border-bottom-color:${CORE.crimson}!important;outline:none!important}
+/* 3.4.8 (queue 23, 42): the name field is a gunmetal field with a hairline border on the control radius (the crimson
+   border with the focus), Save on the same row and the same height; the box never clips the field or its button. */
+.ph-club-name input{height:40px!important;box-sizing:border-box!important;padding:0 12px!important;border:1px solid ${coreAlpha(CORE.steel, 0.18)}!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:none!important;font-size:15px!important}
+.ph-club-name input:focus,.ph-club-name .gpfocuswithin input,.ph-club-name .gpfocus input{border-color:${CORE.crimson}!important;outline:none!important}
+.ph-club-box.ph-club-box-name{overflow:visible;padding:14px 18px}
+.ph-club-name{gap:6px!important}
+.ph-club-name-row>:first-child{margin:0!important}
 .ph-club-name .DialogButton{height:40px!important;min-height:40px!important}
 .ph-club-name-row{display:flex;flex-direction:row;align-items:flex-end;gap:10px;min-width:0}
 .ph-club-name-row>:first-child{flex:1 1 auto;min-width:0}
@@ -30883,6 +31080,62 @@ function syncDownloadsEmpty(doc, parts, words) {
     }
     return true;
 }
+// 3.4.8 (queue 8; the 3.4.7 tour's DOM capture of /downloads had no downloads region at all): with nothing to show Steam
+// does not draw its Downloads page, so DownloadsPage matched nothing and the empty screen above never mounted (a blank
+// page). On the Downloads route (data-core-page="downloads") with no Downloads page and no item anywhere, the same empty
+// screen is mounted on the route's container ([data-react-nav-root]) instead, after two passes in a row (Steam may still
+// be drawing the page). It goes the moment Steam draws its page or an item, and on any other route.
+const DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE = "data-core-downloads-route-empty";
+const DOWNLOADS_ROUTE_PASSES_ATTRIBUTE = "data-core-downloads-empty-passes";
+function clearDownloadsRouteEmpty(doc) {
+    try {
+        doc.documentElement?.removeAttribute?.(DOWNLOADS_ROUTE_PASSES_ATTRIBUTE);
+        const boxes = Array.from(doc.querySelectorAll?.(`[${DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE}]`) ?? []);
+        for (const box of boxes)
+            box.remove();
+        return boxes.length > 0;
+    }
+    catch {
+        return false;
+    }
+}
+function syncDownloadsRouteEmpty(doc, onDownloads, parts, words) {
+    try {
+        const page = parts.page ? doc.querySelector(parts.page) : null;
+        const items = parts.item ? doc.querySelector(parts.item) : null;
+        if (!onDownloads || page || items) {
+            clearDownloadsRouteEmpty(doc);
+            return "none";
+        }
+        const html = doc.documentElement;
+        const existing = doc.querySelector(`[${DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE}]`);
+        if (existing)
+            return "shown";
+        const passes = Number(html.getAttribute(DOWNLOADS_ROUTE_PASSES_ATTRIBUTE) ?? 0) + 1;
+        html.setAttribute(DOWNLOADS_ROUTE_PASSES_ATTRIBUTE, String(passes));
+        if (passes < 2)
+            return "waiting";
+        const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+        const box = doc.createElement("div");
+        box.className = DOWNLOADS_EMPTY_CLASS;
+        box.setAttribute(DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE, "");
+        box.setAttribute("role", "status");
+        const text = doc.createElement("span");
+        text.textContent = words.idle;
+        box.appendChild(text);
+        if (words.body) {
+            const body = doc.createElement("div");
+            body.className = `${DOWNLOADS_EMPTY_CLASS}-body`;
+            body.textContent = words.body;
+            box.appendChild(body);
+        }
+        root.appendChild(box);
+        return "shown";
+    }
+    catch {
+        return "none";
+    }
+}
 
 // Eternal Core: controller button hints, always (Core UI phase 1, docs/eternal/CORE-UI.md, "Controller prompts").
 //
@@ -31784,6 +32037,61 @@ function relabelQuickAccess(doc, selector) {
     }
     return roots.reduce((sum, root) => sum + relabelTree(root, 600, QAM_PLUGIN_LABELS), 0);
 }
+// 3.4.8 (queue 65, Vonn: most entries in Quick Access's plugin list aren't needed): the plugins Core manages itself are
+// not listed in Quick Access. They stay installed and manageable in Core Dashboard > Plugins; Decky's own settings and
+// its saved hidden list are never changed. Matched on the plugin's name in Decky's list (plugin.json), whole name only.
+const CORE_MANAGED_PLUGIN_ATTRIBUTE = "data-core-managed-plugin";
+const CORE_MANAGED_QAM_PLUGINS = [
+    { id: "css-loader", match: /^css\s*loader$/i },
+    { id: "tabmaster", match: /^tab\s*master$/i },
+    { id: "weather", match: /^(?:minimal\s+)?weather(?:[\s-]*project)?$/i },
+];
+function managedPluginId(name) {
+    const key = String(name ?? "").trim();
+    return key ? CORE_MANAGED_QAM_PLUGINS.find(entry => entry.match.test(key))?.id : undefined;
+}
+// Decky's plugin list rows (PluginView: a ButtonItem whose DialogButton holds one flex row of the icon, a div with the
+// name and the update badge) whose name is a managed plugin get CORE_MANAGED_PLUGIN_ATTRIBUTE on their DialogButton;
+// coreUiStyles.ts hides the row. A text inside a plugin's own page never qualifies: it must be the name div of such a
+// row. Returns how many rows are marked.
+function markManagedPluginRows(doc, selector, limit = 600) {
+    if (!doc || !selector)
+        return 0;
+    let roots = [];
+    try {
+        roots = Array.from(doc.querySelectorAll(selector)).slice(0, 2);
+    }
+    catch {
+        roots = [];
+    }
+    let marked = 0;
+    for (const root of roots) {
+        const wanted = new Set();
+        try {
+            const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
+            let seen = 0;
+            for (let node = walker.nextNode(); node && seen < limit; node = walker.nextNode(), seen++) {
+                const id = managedPluginId(node.nodeValue);
+                if (!id)
+                    continue;
+                const nameBox = node.parentElement, rowBox = nameBox?.parentElement, button = rowBox?.parentElement;
+                if (!nameBox || nameBox.children?.length || !rowBox || !button)
+                    continue;
+                if (!button.classList?.contains("DialogButton") || button.children?.length !== 1)
+                    continue;
+                button.setAttribute(CORE_MANAGED_PLUGIN_ATTRIBUTE, id);
+                wanted.add(button);
+            }
+            for (const stale of Array.from(root.querySelectorAll(`[${CORE_MANAGED_PLUGIN_ATTRIBUTE}]`))) {
+                if (!wanted.has(stale))
+                    stale.removeAttribute(CORE_MANAGED_PLUGIN_ATTRIBUTE);
+            }
+        }
+        catch { /* The list stays as Decky draws it. */ }
+        marked += wanted.size;
+    }
+    return marked;
+}
 
 // Eternal Core 3.3.12: Steam's own updater controls are hidden from Settings > System while Core UI is on (CORE-UI.md,
 // "3.3.12"). Steam's "Check For Updates" button and its client beta / channel picker start Steam's updater directly,
@@ -32610,6 +32918,8 @@ const MEDIA_TILE_SELECTOR = '.Focusable:has(img):not(:has(.Focusable img)):not([
 const READER_PAGES = new Set(["media", "guides", "achievements", "account", "decky-store", "forge", "search", "game"]);
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 const HOME_BACKED_AFTER_PX = 4;
+// 3.4.8 (queue 38): Home's L1/R1 row is hidden while Home's page is on screen and still at its top (screen one).
+function homeTabsHidden(homeOnScreen, scrolled) { return homeOnScreen && !scrolled; }
 function headerState(hidden, backed) {
     return hidden ? "hidden" : backed ? "backed" : "";
 }
@@ -33000,6 +33310,13 @@ function createCoreUi(deps) {
     }
     // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
     function markDownloadsIdle(doc, dom) {
+        // 3.4.8 (queue 8): Steam draws no Downloads page when there is nothing to show; the empty screen then hangs off the
+        // route's container (coreDownloads.ts syncDownloadsRouteEmpty), and goes on any other route.
+        try {
+            const lang = String(doc.documentElement.lang || "en");
+            syncDownloadsRouteEmpty(doc, doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "downloads", dom.downloads ?? {}, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody });
+        }
+        catch { /* Steam's page as it is. */ }
         if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page))
             return;
         try {
@@ -33034,6 +33351,10 @@ function createCoreUi(deps) {
                 if (!scroller)
                     continue;
                 const own = tabs.filter(tab => tab.parentElement === scroller);
+                // 3.4.8 (queue 43): the density step from the distinct tab names, written before measuring.
+                const step = String(tabDensityStep(own.map(tab => String(tab.textContent ?? ""))));
+                if (scroller.getAttribute(TAB_DENSITY_ATTRIBUTE) !== step)
+                    scroller.setAttribute(TAB_DENSITY_ATTRIBUTE, step);
                 const overflowing = scroller.scrollWidth > scroller.clientWidth + 1;
                 const box = scroller.getBoundingClientRect();
                 const view = { left: box.left, right: box.left + scroller.clientWidth };
@@ -33112,7 +33433,13 @@ function createCoreUi(deps) {
                 if (heroCovers.size > 40)
                     heroCovers.delete(heroCovers.keys().next().value);
             }
-            const state = heroFallback(hasArt, covers ? { tried: covers.tried, total: covers.urls.length, loaded: covers.loaded } : { tried: 0, total: 0 });
+            // 3.4.8 (queue 10): box art standing in as the hero is shown as the blurred cover backdrop, never blown up.
+            const boxArt = hasArt ? heroBoxArt(images.map(image => ({ naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight, complete: image.complete, src: image.currentSrc || image.src }))) : undefined;
+            if (boxArt && appid) {
+                covers = { urls: [boxArt], tried: 0, loaded: boxArt };
+                heroCovers.set(appid, covers);
+            }
+            const state = boxArt ? "cover" : heroFallback(hasArt, covers ? { tried: covers.tried, total: covers.urls.length, loaded: covers.loaded } : { tried: 0, total: 0 });
             if (state === "pending" && covers && !covers.loading) {
                 const entry = covers, url = entry.urls[entry.tried];
                 entry.loading = true;
@@ -33356,7 +33683,20 @@ function createCoreUi(deps) {
         else
             watch.scroller = undefined;
         watch.hidden = hidden;
-        applyHeader(doc, dom, hidden, !hidden && homeScrolled(doc, watch));
+        const scrolled = homeScrolled(doc, watch);
+        applyHeader(doc, dom, hidden, !hidden && scrolled);
+        // 3.4.8 (queue 38): Home's L1/R1 row only once the page has scrolled down from screen one (coreUiStyles.ts).
+        try {
+            const want = homeTabsHidden(!!doc.querySelector("[data-core-home-one]"), scrolled);
+            const root = doc.documentElement;
+            if (want) {
+                if (root.getAttribute(CORE_HOME_TABS_ATTRIBUTE) !== "hidden")
+                    root.setAttribute(CORE_HOME_TABS_ATTRIBUTE, "hidden");
+            }
+            else if (root.hasAttribute(CORE_HOME_TABS_ATTRIBUTE))
+                root.removeAttribute(CORE_HOME_TABS_ATTRIBUTE);
+        }
+        catch { /* The row stays as it is. */ }
     }
     // Whether Home's page (screen one: data-core-home-one, either Home page) has moved down from its top.
     function homeScrolled(doc, watch) {
@@ -34268,6 +34608,8 @@ function createCoreUi(deps) {
                 relabelContextMenus(doc, dom.contextMenu);
                 // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
                 relabelQuickAccess(doc, dom.qamMenu);
+                // 3.4.8 (queue 65): the plugins Core manages are not listed in Quick Access (coreUiStyles.ts hides the marked rows).
+                markManagedPluginRows(doc, dom.qamMenu);
                 // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
                 // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
                 try {
@@ -70297,7 +70639,7 @@ function healthLines(answer, locale, now = new Date()) {
 // (the persona is a British butler, and Aincrad's Whisper and Piper are English); everything around them is localised.
 const en$5 = {
     title: "Jarvis", placeholder: "Ask Jarvis…", send: "Send", dictate: "Dictate", dictateStop: "Stop and type", talk: "Talk to Jarvis", talkStop: "Stop and send",
-    screen: "What's on screen?", more: "More", speak: "Speak", clear: "Clear", page: "Open full page", you: "You", listening: "Listening… press again to stop", thinking: "Thinking…",
+    screen: "What's on screen?", more: "More", speak: "Speak", clear: "Clear", page: "Full page", you: "You", listening: "Listening… press again to stop", thinking: "Thinking…",
     stConnectedHa: "Connected through Home Assistant", stConnectedClaude: "Connected to the Claude API", stReady: "Ready", stOff: "Off",
     stNotSetUp: "Not set up: enter your Home Assistant token below", stHaDown: "Home Assistant unreachable", stClaudeDown: "Claude API unreachable",
     stToken: "Home Assistant refused the token", stKey: "Anthropic refused the key", stAgent: "Home Assistant has no Jarvis agent with that name",
@@ -70313,7 +70655,7 @@ const copy$a = {
     en: en$5,
     it: {
         title: "Jarvis", placeholder: "Chiedi a Jarvis…", send: "Invia", dictate: "Detta", dictateStop: "Ferma e scrivi", talk: "Parla con Jarvis", talkStop: "Ferma e invia",
-        screen: "Cosa c'è sullo schermo?", more: "Altro", speak: "Leggi", clear: "Cancella", page: "Apri a pagina intera", you: "Tu", listening: "In ascolto… premi di nuovo per fermare", thinking: "Ci penso…",
+        screen: "Cosa c'è sullo schermo?", more: "Altro", speak: "Leggi", clear: "Cancella", page: "Pagina intera", you: "Tu", listening: "In ascolto… premi di nuovo per fermare", thinking: "Ci penso…",
         stConnectedHa: "Collegato tramite Home Assistant", stConnectedClaude: "Collegato all'API di Claude", stReady: "Pronto", stOff: "Spento",
         stNotSetUp: "Non configurato: inserisci qui sotto il token di Home Assistant", stHaDown: "Home Assistant non raggiungibile", stClaudeDown: "API di Claude non raggiungibile",
         stToken: "Home Assistant ha rifiutato il token", stKey: "Anthropic ha rifiutato la chiave", stAgent: "Home Assistant non ha un agente Jarvis con quel nome",
@@ -70327,7 +70669,7 @@ const copy$a = {
     },
     es: {
         title: "Jarvis", placeholder: "Pregunta a Jarvis…", send: "Enviar", dictate: "Dictar", dictateStop: "Parar y escribir", talk: "Hablar con Jarvis", talkStop: "Parar y enviar",
-        screen: "¿Qué hay en pantalla?", more: "Más", speak: "Leer", clear: "Borrar", page: "Abrir a pantalla completa", you: "Tú", listening: "Escuchando… pulsa otra vez para parar", thinking: "Pensando…",
+        screen: "¿Qué hay en pantalla?", more: "Más", speak: "Leer", clear: "Borrar", page: "Pantalla completa", you: "Tú", listening: "Escuchando… pulsa otra vez para parar", thinking: "Pensando…",
         stConnectedHa: "Conectado mediante Home Assistant", stConnectedClaude: "Conectado a la API de Claude", stReady: "Listo", stOff: "Desactivado",
         stNotSetUp: "Sin configurar: introduce abajo el token de Home Assistant", stHaDown: "No se puede contactar con Home Assistant", stClaudeDown: "No se puede contactar con la API de Claude",
         stToken: "Home Assistant rechazó el token", stKey: "Anthropic rechazó la clave", stAgent: "Home Assistant no tiene un agente Jarvis con ese nombre",
@@ -70341,7 +70683,7 @@ const copy$a = {
     },
     fr: {
         title: "Jarvis", placeholder: "Demande à Jarvis…", send: "Envoyer", dictate: "Dicter", dictateStop: "Arrêter et écrire", talk: "Parler à Jarvis", talkStop: "Arrêter et envoyer",
-        screen: "Qu'y a-t-il à l'écran ?", more: "Plus", speak: "Lire", clear: "Effacer", page: "Ouvrir en plein écran", you: "Toi", listening: "J'écoute… appuie à nouveau pour arrêter", thinking: "Je réfléchis…",
+        screen: "Qu'y a-t-il à l'écran ?", more: "Plus", speak: "Lire", clear: "Effacer", page: "Plein écran", you: "Toi", listening: "J'écoute… appuie à nouveau pour arrêter", thinking: "Je réfléchis…",
         stConnectedHa: "Connecté via Home Assistant", stConnectedClaude: "Connecté à l'API Claude", stReady: "Prêt", stOff: "Désactivé",
         stNotSetUp: "Non configuré : saisis ci-dessous le jeton Home Assistant", stHaDown: "Home Assistant injoignable", stClaudeDown: "API Claude injoignable",
         stToken: "Home Assistant a refusé le jeton", stKey: "Anthropic a refusé la clé", stAgent: "Home Assistant n'a pas d'agent Jarvis de ce nom",
@@ -70355,7 +70697,7 @@ const copy$a = {
     },
     de: {
         title: "Jarvis", placeholder: "Frag Jarvis…", send: "Senden", dictate: "Diktieren", dictateStop: "Stopp und schreiben", talk: "Mit Jarvis sprechen", talkStop: "Stopp und senden",
-        screen: "Was ist auf dem Bildschirm?", more: "Mehr", speak: "Vorlesen", clear: "Löschen", page: "Ganze Seite öffnen", you: "Du", listening: "Ich höre zu… noch einmal drücken zum Beenden", thinking: "Ich denke nach…",
+        screen: "Was ist auf dem Bildschirm?", more: "Mehr", speak: "Vorlesen", clear: "Löschen", page: "Ganze Seite", you: "Du", listening: "Ich höre zu… noch einmal drücken zum Beenden", thinking: "Ich denke nach…",
         stConnectedHa: "Über Home Assistant verbunden", stConnectedClaude: "Mit der Claude-API verbunden", stReady: "Bereit", stOff: "Aus",
         stNotSetUp: "Nicht eingerichtet: Home-Assistant-Token unten eingeben", stHaDown: "Home Assistant nicht erreichbar", stClaudeDown: "Claude-API nicht erreichbar",
         stToken: "Home Assistant hat das Token abgelehnt", stKey: "Anthropic hat den Schlüssel abgelehnt", stAgent: "Home Assistant hat keinen Jarvis-Agenten mit diesem Namen",
@@ -70369,7 +70711,7 @@ const copy$a = {
     },
     pt: {
         title: "Jarvis", placeholder: "Pergunte ao Jarvis…", send: "Enviar", dictate: "Ditar", dictateStop: "Parar e digitar", talk: "Falar com o Jarvis", talkStop: "Parar e enviar",
-        screen: "O que há na tela?", more: "Mais", speak: "Ler", clear: "Limpar", page: "Abrir em tela cheia", you: "Você", listening: "Ouvindo… aperte de novo para parar", thinking: "Pensando…",
+        screen: "O que há na tela?", more: "Mais", speak: "Ler", clear: "Limpar", page: "Tela cheia", you: "Você", listening: "Ouvindo… aperte de novo para parar", thinking: "Pensando…",
         stConnectedHa: "Conectado pelo Home Assistant", stConnectedClaude: "Conectado à API do Claude", stReady: "Pronto", stOff: "Desligado",
         stNotSetUp: "Não configurado: digite abaixo o token do Home Assistant", stHaDown: "Não foi possível alcançar o Home Assistant", stClaudeDown: "Não foi possível alcançar a API do Claude",
         stToken: "O Home Assistant recusou o token", stKey: "A Anthropic recusou a chave", stAgent: "O Home Assistant não tem um agente Jarvis com esse nome",
@@ -70383,7 +70725,7 @@ const copy$a = {
     },
     uk: {
         title: "Jarvis", placeholder: "Запитайте Jarvis…", send: "Надіслати", dictate: "Диктувати", dictateStop: "Зупинити й надрукувати", talk: "Говорити з Jarvis", talkStop: "Зупинити й надіслати",
-        screen: "Що на екрані?", more: "Більше", speak: "Озвучити", clear: "Очистити", page: "Відкрити на всю сторінку", you: "Ви", listening: "Слухаю… натисніть ще раз, щоб зупинити", thinking: "Думаю…",
+        screen: "Що на екрані?", more: "Більше", speak: "Озвучити", clear: "Очистити", page: "Уся сторінка", you: "Ви", listening: "Слухаю… натисніть ще раз, щоб зупинити", thinking: "Думаю…",
         stConnectedHa: "Під’єднано через Home Assistant", stConnectedClaude: "Під’єднано до API Claude", stReady: "Готово", stOff: "Вимкнено",
         stNotSetUp: "Не налаштовано: введіть нижче токен Home Assistant", stHaDown: "Home Assistant недоступний", stClaudeDown: "API Claude недоступне",
         stToken: "Home Assistant відхилив токен", stKey: "Anthropic відхилив ключ", stAgent: "У Home Assistant немає агента Jarvis із такою назвою",
@@ -70397,7 +70739,7 @@ const copy$a = {
     },
     zh: {
         title: "Jarvis", placeholder: "问问 Jarvis…", send: "发送", dictate: "听写", dictateStop: "停止并输入", talk: "与 Jarvis 对话", talkStop: "停止并发送",
-        screen: "屏幕上是什么？", more: "更多", speak: "朗读", clear: "清除", page: "打开整页", you: "你", listening: "正在聆听…再按一次停止", thinking: "正在思考…",
+        screen: "屏幕上是什么？", more: "更多", speak: "朗读", clear: "清除", page: "整页", you: "你", listening: "正在聆听…再按一次停止", thinking: "正在思考…",
         stConnectedHa: "已通过 Home Assistant 连接", stConnectedClaude: "已连接 Claude API", stReady: "就绪", stOff: "已关闭",
         stNotSetUp: "尚未设置：请在下方输入 Home Assistant 令牌", stHaDown: "无法连接 Home Assistant", stClaudeDown: "无法连接 Claude API",
         stToken: "Home Assistant 拒绝了令牌", stKey: "Anthropic 拒绝了密钥", stAgent: "Home Assistant 中没有该名称的 Jarvis 代理",
@@ -70411,7 +70753,7 @@ const copy$a = {
     },
     ja: {
         title: "Jarvis", placeholder: "Jarvis に聞く…", send: "送信", dictate: "音声入力", dictateStop: "止めて入力", talk: "Jarvis と話す", talkStop: "止めて送信",
-        screen: "画面に何がある？", more: "もっと", speak: "読み上げ", clear: "消去", page: "全画面で開く", you: "あなた", listening: "聞いています… もう一度押すと止まります", thinking: "考え中…",
+        screen: "画面に何がある？", more: "もっと", speak: "読み上げ", clear: "消去", page: "全画面", you: "あなた", listening: "聞いています… もう一度押すと止まります", thinking: "考え中…",
         stConnectedHa: "Home Assistant 経由で接続", stConnectedClaude: "Claude API に接続", stReady: "準備完了", stOff: "オフ",
         stNotSetUp: "未設定：下に Home Assistant のトークンを入力してください", stHaDown: "Home Assistant に接続できません", stClaudeDown: "Claude API に接続できません",
         stToken: "Home Assistant がトークンを拒否しました", stKey: "Anthropic がキーを拒否しました", stAgent: "Home Assistant にその名前の Jarvis エージェントがありません",
@@ -70425,7 +70767,7 @@ const copy$a = {
     },
     ko: {
         title: "Jarvis", placeholder: "Jarvis에게 물어보기…", send: "보내기", dictate: "받아쓰기", dictateStop: "멈추고 입력", talk: "Jarvis와 대화", talkStop: "멈추고 보내기",
-        screen: "화면에 뭐가 있지?", more: "더 보기", speak: "읽어 주기", clear: "지우기", page: "전체 페이지로 열기", you: "나", listening: "듣는 중… 다시 누르면 멈춰요", thinking: "생각하는 중…",
+        screen: "화면에 뭐가 있지?", more: "더 보기", speak: "읽어 주기", clear: "지우기", page: "전체 페이지", you: "나", listening: "듣는 중… 다시 누르면 멈춰요", thinking: "생각하는 중…",
         stConnectedHa: "Home Assistant로 연결됨", stConnectedClaude: "Claude API에 연결됨", stReady: "준비됨", stOff: "꺼짐",
         stNotSetUp: "설정되지 않음: 아래에 Home Assistant 토큰을 입력하세요", stHaDown: "Home Assistant에 연결할 수 없음", stClaudeDown: "Claude API에 연결할 수 없음",
         stToken: "Home Assistant가 토큰을 거부함", stKey: "Anthropic이 키를 거부함", stAgent: "Home Assistant에 그 이름의 Jarvis 에이전트가 없음",
@@ -70439,7 +70781,7 @@ const copy$a = {
     },
     hi: {
         title: "Jarvis", placeholder: "Jarvis से पूछें…", send: "भेजें", dictate: "बोलकर लिखें", dictateStop: "रोकें और लिखें", talk: "Jarvis से बात करें", talkStop: "रोकें और भेजें",
-        screen: "स्क्रीन पर क्या है?", more: "और", speak: "पढ़कर सुनाएँ", clear: "मिटाएँ", page: "पूरे पेज पर खोलें", you: "आप", listening: "सुन रहा है… रोकने के लिए फिर दबाएँ", thinking: "सोच रहा है…",
+        screen: "स्क्रीन पर क्या है?", more: "और", speak: "पढ़कर सुनाएँ", clear: "मिटाएँ", page: "पूरा पेज", you: "आप", listening: "सुन रहा है… रोकने के लिए फिर दबाएँ", thinking: "सोच रहा है…",
         stConnectedHa: "Home Assistant से जुड़ा", stConnectedClaude: "Claude API से जुड़ा", stReady: "तैयार", stOff: "बंद",
         stNotSetUp: "सेट नहीं है: नीचे अपना Home Assistant टोकन लिखें", stHaDown: "Home Assistant तक नहीं पहुँच पा रहे", stClaudeDown: "Claude API तक नहीं पहुँच पा रहे",
         stToken: "Home Assistant ने टोकन ठुकराया", stKey: "Anthropic ने कुंजी ठुकराई", stAgent: "Home Assistant में इस नाम का कोई Jarvis एजेंट नहीं है",
@@ -70453,7 +70795,7 @@ const copy$a = {
     },
     ru: {
         title: "Jarvis", placeholder: "Спросите Jarvis…", send: "Отправить", dictate: "Диктовать", dictateStop: "Остановить и напечатать", talk: "Говорить с Jarvis", talkStop: "Остановить и отправить",
-        screen: "Что на экране?", more: "Ещё", speak: "Озвучить", clear: "Очистить", page: "Открыть на всю страницу", you: "Вы", listening: "Слушаю… нажмите ещё раз, чтобы остановить", thinking: "Думаю…",
+        screen: "Что на экране?", more: "Ещё", speak: "Озвучить", clear: "Очистить", page: "Вся страница", you: "Вы", listening: "Слушаю… нажмите ещё раз, чтобы остановить", thinking: "Думаю…",
         stConnectedHa: "Подключено через Home Assistant", stConnectedClaude: "Подключено к API Claude", stReady: "Готово", stOff: "Выключено",
         stNotSetUp: "Не настроено: введите ниже токен Home Assistant", stHaDown: "Home Assistant недоступен", stClaudeDown: "API Claude недоступен",
         stToken: "Home Assistant отклонил токен", stKey: "Anthropic отклонил ключ", stAgent: "В Home Assistant нет агента Jarvis с таким именем",
@@ -70584,7 +70926,7 @@ const style$7 = `
 .core-jarvis-who{display:block;font-size:11px;font-weight:600;color:${HINT$2};margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
 .core-jarvis-buttons{display:flex;flex-wrap:wrap;gap:6px}
 .core-jarvis-buttons > *{flex:1 1 30%;min-width:0}
-.core-jarvis-buttons .DialogButton,.core-jarvis-buttons button{min-width:0!important;padding:8px 6px!important;font-size:12px!important}
+.core-jarvis-buttons .DialogButton,.core-jarvis-buttons button{min-width:0!important;padding:8px 6px!important;font-size:12px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 .core-jarvis-live{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:${BLACK};border:1px solid ${CRIMSON$5};color:${CRIMSON_TEXT$4};font-size:13px;font-weight:600}
 .core-jarvis-dot{width:10px;height:10px;border-radius:50%;background:${CRIMSON$5};flex:none}
 .core-jarvis-hint{padding:0 12px;font-size:12px;line-height:1.45;color:${HINT$2}!important}
@@ -70804,9 +71146,14 @@ function JarvisSection({ locale }) {
 function JarvisTab({ locale }) {
     return SP_JSX.jsx("div", { style: { padding: "8px 12px 16px", boxSizing: "border-box" }, children: SP_JSX.jsx(JarvisPanel, { locale: locale(), tab: true }) });
 }
-// The tab's icon: Core's ring in miniature, a crimson orb in a steel ring (no emoji, no glow).
+// The tab's icon and the panel's header mark. 3.4.8 (queue 60, design spec 3): Jarvis's locked family logo, the emblem
+// alone (the #39D0FF five-bar voice core in its bezel, FAMILY_EMBLEMS.jarvis.alone from the brand masters), never a
+// hand-drawn orb.
 function JarvisOrbIcon() {
-    return (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", width: "1em", height: "1em", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "9.5", fill: "none", stroke: "currentColor", strokeWidth: "2", opacity: "0.55" }), SP_JSX.jsx("path", { d: "M2.5 12a9.5 9.5 0 0 1 9.5-9.5", fill: "none", stroke: CRIMSON$5, strokeWidth: "2.4", strokeLinecap: "round" }), SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "4.2", fill: CRIMSON$5 })] }));
+    return SP_JSX.jsx(CoreEmblem, { branch: "jarvis", variant: "alone", size: 24, style: { width: "1em", height: "1em" } });
+}
+function JarvisMark({ size = 28 }) {
+    return SP_JSX.jsx(CoreEmblem, { branch: "jarvis", variant: "alone", size: size });
 }
 // The full page (Decky route): the same panel with the whole session, on AMOLED black.
 function JarvisPage({ locale }) {
@@ -81097,7 +81444,8 @@ var index = definePlugin(() => {
         // Core UI phase 1: Jarvis's own tab, right after Core's.
         extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: SP_JSX.jsx(JarvisTab, { locale: () => currentLocale }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(JarvisOrbIcon, {}) }),
                 // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
-                title: SP_JSX.jsx("div", { style: { paddingInline: 16, boxSizing: "border-box", fontSize: 22, fontWeight: 700, textAlign: "left" }, children: "Jarvis" }) }] });
+                // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
+                title: SP_JSX.jsxs("div", { style: { paddingInline: 16, boxSizing: "border-box", fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", gap: 10 }, children: [SP_JSX.jsx(JarvisMark, { size: 28 }), "Jarvis"] }) }] });
     const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(() => ({ gaming: t().switchGaming, desktop: t().switchDesktop }), (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }), 
     // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
     // 3.3.15 (K6): Restart and Turn off, Core's approved words.

@@ -3766,3 +3766,55 @@ TV checks (Windows only):
 4. Screensaver: the weather line shows Core's temperature and symbol.
 5. Unplug the network: the top bar keeps the last temperature; a search says *Core couldn't reach the weather service.
    Try again.*
+
+## 3.4.8: the UI half (QUEUE-3.4.8.md and design-3.4.8-gemini-spec.md)
+
+Pinned by `tests/core348ui.test.mjs`.
+
+- **Steam menu (18, spec 1).** The CORE by Eternal lockup in the menu's 80 px band (`CORE_MENU_LOCKUP`: the family lock,
+  a tracked CORE, "by Eternal" under it as the menu's `::after`) and a right-edge hairline (white at 6%).
+- **Power menu (58).** A Starfield host again (`CORE_UI_HOSTS` "power-menu", alone), 6 px above and below, 40 px rows,
+  an 18 px inset (`CORE_POWER_MENU_SPACING`).
+- **Quick Access rail (59, spec 2).** No divider beside the rail. The open or focused tab's fill is an inset `::before`
+  (`CORE_QAM_TAB_FILL_INSET_PX`), so its rounded corners never meet the screen's edge.
+- **Jarvis (60, 32, spec 3).** The Jarvis emblem (`FAMILY_EMBLEMS.jarvis.alone`) is the rail icon and sits before the
+  panel's name. "Open full page" is now "Full page", and the three buttons stay on one line.
+- **Toasts (12).** The text starts 13 px after the crimson bar (`CORE_TOAST_TEXT_LEFT_PX`), with 12 px above and below.
+- **Notifications (62, 30).** Steam's own look for every entry, Core's included. Core only colours the unread dot.
+  Decky's own time on Core's entries (`.DeckyGamepadUIQAMToast` Timestamp) is hidden.
+- **Plugins list (65).** Decky's Quick Access rows for CSS Loader, TabMaster and Weather are marked
+  (`coreLabels.ts markManagedPluginRows`) and hidden. Decky's settings and its saved hidden list are never touched.
+- **Downloads (8).** When there is nothing to show, Steam draws no Downloads page. On the Downloads route with no page
+  and no item, Core's empty screen now mounts on the route container (`syncDownloadsRouteEmpty`, after two passes).
+- **Media (57).** Media's empty state (and the one above) is drawn at z-index 1 and hidden while the Steam menu or
+  Quick Access is open.
+- **Covers (21, 44).** Home's tiles and Library covers lift and wear Core's rounded crimson ring (`focusRingShadow`).
+  The bar inside the art is gone.
+- **Home (22, 23, 38, 39, 40, 41, 42).**
+  - Achievement bars are 8 px pills on a visible track.
+  - The Club's name field has a border, Save beside it, and is never clipped.
+  - Home's L1/R1 row is hidden while Home's page sits at its top: `data-core-home-tabs="hidden"`, set from Home's
+    scroll and never from focus. It fades in on the way to screen two.
+  - Tab names show hover and focus on a plate of their own.
+  - Home's key glyphs use the tab rows' small radius.
+- **Library tab row (43).** The density step is now written by the runtime on the scroller, from the number of
+  distinct tab names (`TAB_DENSITY_ATTRIBUTE`). Before, the stylesheet counted tab elements.
+- **Game pages (10, 25, 26, 27, 45-50, 52).**
+  - A hero that is only box art (ratio under 1.25) shows as the blurred cover backdrop.
+  - A masked black band sits behind Play and the stats.
+  - Play / Install has a platinum focus ring. Nothing around Play or the icons clips.
+  - Cards are 18 x 22 px inside, on one radius, and clip their children.
+  - The Game info cover is inset and rounded.
+  - Nothing inside The Collector's cards has a square box.
+  - A ROM tab shows one marker (white name, crimson underline) for the stick and for L1/R1.
+  - Search and a game page scrolled to its tabs fade out under the footer.
+- **Settings (29).** The current page carries the crimson bar, whichever way Steam marks it.
+- **Screensaver.** The date line copies only `.core-clock-date`, never the weather Core puts in the same badge.
+- **Not done in Core.** 28 ("1 players") and 51 (icons in the Game info list) are The Collector's markup
+  (`GameInfoTab.tsx`). 16: no mask was added; `data-core-home-tabs` is a reliable screen-one test if one is wanted later.
+
+TV checks: the Steam menu lockup and hairline; the power menu over its stars; the rail hover with no clipping; Jarvis's
+mark; the toast spacing; Notifications looking like Steam's with one time each; the Quick Access plugin list without
+CSS Loader, TabMaster and Weather; empty Downloads; Media's empty text with the Steam menu open; the ring on Home and
+Library covers (not cut at the grid's edges); Home's L1/R1 row appearing only on the way down; scrolling the Library's
+tabs past All Games; Super Punch-Out!!'s page; Play / Install on both pages; the screensaver's date line.
