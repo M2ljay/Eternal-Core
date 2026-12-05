@@ -22,7 +22,7 @@ import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemo
   SEARCH_BADGE_ATTRIBUTE, SEARCH_STORE_ATTRIBUTE, MEDIA_EMPTY_ATTRIBUTE, CORE_RULE_ATTRIBUTE, CORE_HIDDEN_ATTRIBUTE, CORE_PALETTE_ATTRIBUTE, CORE_FLAT_ATTRIBUTE, CORE_INK_ATTRIBUTE, PALETTE_SEEN_ATTRIBUTE, type View } from "./coreUiDom";
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
-import { syncDownloadsLine, syncDownloadsEmpty, coreDownloadsWords } from "./coreDownloads";
+import { syncDownloadsLine, syncDownloadsEmpty, syncDownloadsRouteEmpty, coreDownloadsWords } from "./coreDownloads";
 import { clippedTabs, heroFallback, heroHasArt, revealScrollLeft, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE } from "./coreEmptyStates";
 import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
@@ -400,6 +400,12 @@ export function createCoreUi(deps: CoreUiDeps) {
   }
   // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
   function markDownloadsIdle(doc: Document, dom: CoreUiSheet["dom"]) {
+    // 3.4.8 (queue 8): Steam draws no Downloads page when there is nothing to show; the empty screen then hangs off the
+    // route's container (coreDownloads.ts syncDownloadsRouteEmpty), and goes on any other route.
+    try {
+      const lang = String(doc.documentElement.lang || "en");
+      syncDownloadsRouteEmpty(doc, doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) === "downloads", dom.downloads ?? {}, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody });
+    } catch { /* Steam's page as it is. */ }
     if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page)) return;
     try { const lang = String(doc.documentElement.lang || "en"); syncDownloadsLine(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody }); } catch { /* Steam's page as it is. */ }
     // 3.4.0: nothing at all on the page (no top area, no item): Core's message in its middle.

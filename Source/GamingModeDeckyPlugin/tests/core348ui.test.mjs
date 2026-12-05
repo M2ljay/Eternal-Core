@@ -123,3 +123,58 @@ test("65. Quick Access plugin list: CSS Loader, TabMaster and Weather rows are h
   assert.match(hide, /_QaMenu\._QaMenu \._F\._F:has\(\[data-core-managed-plugin\]\)[^{]*\{display:none !important\}/);
   assert.match(source("coreUi.ts"), /relabelQuickAccess\(doc, dom\.qamMenu\);\n[^\n]*\n\s*markManagedPluginRows\(doc, dom\.qamMenu\);/);
 });
+
+// Item 8: Downloads with nothing to show: Steam draws no Downloads page, so the empty screen hangs off the route.
+function fakeDoc({ page = false, item = false } = {}) {
+  const attrs = {};
+  const made = [];
+  const node = tag => { const el = { tag, className: "", attrs: {}, children: [], textContent: "", setAttribute(k, v) { el.attrs[k] = v; }, getAttribute: k => el.attrs[k] ?? null,
+    appendChild(child) { el.children.push(child); child.parent = el; return child; }, remove() { el.parent.children.splice(el.parent.children.indexOf(el), 1); el.removed = true; } }; made.push(el); return el; };
+  const root = node("nav");
+  const doc = {
+    documentElement: { getAttribute: k => attrs[k] ?? null, setAttribute: (k, v) => { attrs[k] = String(v); }, removeAttribute: k => { delete attrs[k]; } },
+    createElement: node, body: root,
+    querySelector(sel) {
+      if (sel === "._Page") return page ? {} : null;
+      if (sel === "._Item") return item ? {} : null;
+      if (sel === "[data-react-nav-root]") return root;
+      if (sel === "[data-core-downloads-route-empty]") return root.children.find(el => "data-core-downloads-route-empty" in el.attrs) ?? null;
+      return null;
+    },
+    querySelectorAll(sel) { return sel === "[data-core-downloads-route-empty]" ? root.children.filter(el => "data-core-downloads-route-empty" in el.attrs) : []; },
+  };
+  return { doc, root, attrs };
+}
+test("8. Downloads: on the route with no page and no item, Core's empty screen on the route container after two passes", () => {
+  const dl = loadTs("coreDownloads.ts", {}, new Map());
+  const words = { ...dl.coreDownloadsWords("en"), body: "What you download shows up here." };
+  const parts = { page: "._Page", item: "._Item" };
+  const { doc, root } = fakeDoc();
+  assert.equal(dl.syncDownloadsRouteEmpty(doc, true, parts, words), "waiting", "Steam may still be drawing the page");
+  assert.equal(dl.syncDownloadsRouteEmpty(doc, true, parts, words), "shown");
+  const box = root.children[0];
+  assert.equal(box.className, dl.DOWNLOADS_EMPTY_CLASS);
+  assert.equal(box.children[0].textContent, "Nothing downloading");
+  assert.equal(box.children[1].textContent, words.body);
+  assert.equal(dl.syncDownloadsRouteEmpty(doc, true, parts, words), "shown", "mounted once");
+  assert.equal(root.children.length, 1);
+  assert.equal(dl.syncDownloadsRouteEmpty(doc, false, parts, words), "none", "any other route takes it away");
+  assert.equal(root.children.length, 0);
+  for (const state of [{ page: true }, { item: true }]) {
+    const other = fakeDoc(state);
+    dl.syncDownloadsRouteEmpty(other.doc, true, parts, words); dl.syncDownloadsRouteEmpty(other.doc, true, parts, words);
+    assert.equal(other.root.children.length, 0, "Steam's own page or an item: Steam's page as it is");
+  }
+  const ui = source("coreUi.ts");
+  assert.match(ui, /function markDownloadsIdle\(doc: Document, dom: CoreUiSheet\["dom"\]\) \{[\s\S]{0,400}syncDownloadsRouteEmpty\(doc, doc\.documentElement\.getAttribute\(CORE_PAGE_ATTRIBUTE\) === "downloads"/);
+  const css = sheet({ downloads: { DownloadsPage: "_DP", SectionItem: "_SI", ItemLists: "_IL", ProgressBar: "_PB" }, mainmenu: { Menu: "_MM" } }).css;
+  assert.match(css, /\[data-core-downloads-route-empty\]\{position:absolute !important;left:50% !important;top:45%/);
+  assert.match(part(css, "downloads-page"), /\[data-core-downloads-route-empty\]::before\{content:"" !important;[^}]*url\(/);
+});
+
+// Item 57: Media's empty-state text never draws over the Steam menu.
+test("57. Media's and Downloads' empty states sit just above the page and hide while the Steam menu or Quick Access is open", () => {
+  const css = part(sheet({ mainmenu: { Menu: "_MM" } }).css, "polish-343");
+  assert.match(css, /\.core-media-empty\{[^}]*z-index:1 !important/);
+  assert.match(css, /:is\(\.core-media-empty,\[data-core-downloads-route-empty\]\):is\(html\[data-core-side-open\] \*\),[^{]*:is\(html:has\(\._MM\._MM:is\(\.gpfocuswithin\)\) \*\)\{visibility:hidden !important\}/);
+});

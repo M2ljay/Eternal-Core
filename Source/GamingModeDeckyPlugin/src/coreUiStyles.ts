@@ -30,6 +30,8 @@ export const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";
 export const CORE_UI_HOST_ATTRIBUTE = "data-core-ui-host";
 // 3.4.8: equal to coreLabels.ts CORE_MANAGED_PLUGIN_ATTRIBUTE (a test keeps them equal; this module has two imports).
 export const CORE_MANAGED_PLUGIN_ATTRIBUTE = "data-core-managed-plugin";
+// 3.4.8: equal to coreDownloads.ts DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE (a test keeps them equal).
+const DOWNLOADS_ROUTE_EMPTY = "data-core-downloads-route-empty";
 // 3.3.8: set by the runtime on a Starfield canvas only while its surface is on screen; without it the canvas is hidden.
 export const CORE_UI_LIVE_ATTRIBUTE = "data-core-ui-live";
 // Set by the runtime on large opaque layers inside a black panel (they would hide the stars).
@@ -1645,7 +1647,7 @@ function rules(mark: string | undefined): Rule[] {
         `${page}:has(> .${DOWNLOADS_EMPTY_CLASS}){${imp({ position: "relative", "min-height": "100vh" })}}` +
         `${page} > .${DOWNLOADS_EMPTY_CLASS}{${imp({ position: "absolute", inset: "0", "z-index": "1", display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center",
           gap: "10px", "pointer-events": "none", "text-align": "center", padding: "0 10vw" })}}` +
-        `${page} > .${DOWNLOADS_EMPTY_CLASS}::before{${imp({ content: '""', display: "block", width: "48px", height: "48px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
+        `${page} > .${DOWNLOADS_EMPTY_CLASS}::before,${ROOT} [${DOWNLOADS_ROUTE_EMPTY}]::before{${imp({ content: '""', display: "block", width: "48px", height: "48px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
         // 3.4.5: the empty screen's second line, and Steam's idle top area hidden while it is up (one message, not two).
         `${page} > .${DOWNLOADS_EMPTY_CLASS} > .${DOWNLOADS_EMPTY_CLASS}-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.hint, "max-width": "560px" })}}` +
         `${page}:has(> .${DOWNLOADS_EMPTY_CLASS}) [data-core-downloads-idle]{${imp({ visibility: "hidden" })}}` +
@@ -1850,7 +1852,17 @@ function rules(mark: string | undefined): Rule[] {
       // 3.4.5: Steam's "non-Steam game" notice on a shortcut's page (coreUiDom.ts hideNonSteamNotice).
       out.push(`${ROOT} [data-core-nonsteam-note]{${imp({ display: "none" })}}`);
       // F: Media's empty state (coreUiDom.ts syncMediaEmpty), in the middle of the page.
-      out.push(`${ROOT} .core-media-empty{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", "max-width": "560px", "text-align": "center", color: C.steel, "z-index": "2", "pointer-events": "none" })}}` +
+      // 3.4.8 (queue 57: opening the Steam menu on Media drew "No screenshots yet" over the menu): the box sits just
+      // above the page (z-index 1, was 2) and is not shown while the Steam menu or Quick Access
+      // is open. The same for Downloads' empty screen when it hangs off the route's container (queue 8).
+      const empties = `:is(.core-media-empty,[${DOWNLOADS_ROUTE_EMPTY}])`;
+      const menuOpen = s("mainmenu", "Menu") ? `,${ROOT} ${empties}:is(html:has(${s("mainmenu", "Menu")}${MENU_OPEN}) *)` : "";
+      out.push(`${ROOT} ${empties}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}] *)${menuOpen}{${imp({ visibility: "hidden" })}}`);
+      out.push(`${ROOT} [${DOWNLOADS_ROUTE_EMPTY}]{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", width: "min(640px, 80vw)", display: "flex", "flex-direction": "column",
+        "align-items": "center", gap: "10px", "text-align": "center", "z-index": "1", "pointer-events": "none" })}}` +
+        `${ROOT} [${DOWNLOADS_ROUTE_EMPTY}] > span{${imp({ "font-family": "var(--core-font-display, inherit)", "font-size": "28px", "font-weight": "600", "letter-spacing": "0.04em", color: C.steel, "line-height": "1.2" })}}` +
+        `${ROOT} [${DOWNLOADS_ROUTE_EMPTY}] > .${DOWNLOADS_EMPTY_CLASS}-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.hint, "max-width": "560px" })}}`);
+      out.push(`${ROOT} .core-media-empty{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", "max-width": "560px", "text-align": "center", color: C.steel, "z-index": "1", "pointer-events": "none" })}}` +
         `${ROOT} .core-media-empty-title{${imp({ "font-size": "22px", "font-weight": "600", color: C.white, "margin-bottom": "8px" })}}` +
         `${ROOT} .core-media-empty-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.steel })}}`);
       return out.join("");

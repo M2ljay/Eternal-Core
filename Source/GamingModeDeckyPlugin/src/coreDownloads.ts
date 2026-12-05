@@ -104,3 +104,43 @@ export function syncDownloadsEmpty(doc: any, parts: Parts & { page?: string }, w
   }
   return true;
 }
+
+// 3.4.8 (queue 8; the 3.4.7 tour's DOM capture of /downloads had no downloads region at all): with nothing to show Steam
+// does not draw its Downloads page, so DownloadsPage matched nothing and the empty screen above never mounted (a blank
+// page). On the Downloads route (data-core-page="downloads") with no Downloads page and no item anywhere, the same empty
+// screen is mounted on the route's container ([data-react-nav-root]) instead, after two passes in a row (Steam may still
+// be drawing the page). It goes the moment Steam draws its page or an item, and on any other route.
+export const DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE = "data-core-downloads-route-empty";
+export const DOWNLOADS_ROUTE_PASSES_ATTRIBUTE = "data-core-downloads-empty-passes";
+export function clearDownloadsRouteEmpty(doc: any): boolean {
+  try {
+    doc.documentElement?.removeAttribute?.(DOWNLOADS_ROUTE_PASSES_ATTRIBUTE);
+    const boxes = Array.from(doc.querySelectorAll?.(`[${DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE}]`) ?? []) as any[];
+    for (const box of boxes) box.remove();
+    return boxes.length > 0;
+  } catch { return false; }
+}
+export function syncDownloadsRouteEmpty(doc: any, onDownloads: boolean, parts: Parts & { page?: string }, words: Words & { body?: string }): "shown" | "waiting" | "none" {
+  try {
+    const page = parts.page ? doc.querySelector(parts.page) : null;
+    const items = parts.item ? doc.querySelector(parts.item) : null;
+    if (!onDownloads || page || items) { clearDownloadsRouteEmpty(doc); return "none"; }
+    const html = doc.documentElement;
+    const existing = doc.querySelector(`[${DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE}]`);
+    if (existing) return "shown";
+    const passes = Number(html.getAttribute(DOWNLOADS_ROUTE_PASSES_ATTRIBUTE) ?? 0) + 1;
+    html.setAttribute(DOWNLOADS_ROUTE_PASSES_ATTRIBUTE, String(passes));
+    if (passes < 2) return "waiting";
+    const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+    const box = doc.createElement("div");
+    box.className = DOWNLOADS_EMPTY_CLASS;
+    box.setAttribute(DOWNLOADS_ROUTE_EMPTY_ATTRIBUTE, "");
+    box.setAttribute("role", "status");
+    const text = doc.createElement("span");
+    text.textContent = words.idle;
+    box.appendChild(text);
+    if (words.body) { const body = doc.createElement("div"); body.className = `${DOWNLOADS_EMPTY_CLASS}-body`; body.textContent = words.body; box.appendChild(body); }
+    root.appendChild(box);
+    return "shown";
+  } catch { return "none"; }
+}
