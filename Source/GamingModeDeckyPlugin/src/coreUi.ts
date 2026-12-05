@@ -23,7 +23,7 @@ import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemo
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, syncDownloadsEmpty, syncDownloadsRouteEmpty, coreDownloadsWords } from "./coreDownloads";
-import { clippedTabs, heroBoxArt, heroFallback, heroHasArt, revealScrollLeft, tabDensityStep, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE, TAB_DENSITY_ATTRIBUTE } from "./coreEmptyStates";
+import { clippedTabs, tabsOverflow, heroBoxArt, heroFallback, heroHasArt, revealScrollLeft, tabDensityStep, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE, TAB_DENSITY_ATTRIBUTE } from "./coreEmptyStates";
 import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
 import { core345Copy } from "./core345Locale";
@@ -83,7 +83,10 @@ export type CoreUiDiagnostics = { surfaces: number; shown: number; state: "off" 
   // 3.3.7: per host id, how many elements carry its Starfield right now (Steam's hosts and other plugins' alike).
   hosts: Record<string, number>;
   // 3.3.15: Steam's MenuStore value and the side menu Core read from it (the footer's hints hide while it is open).
-  sideMenu?: { store: string; open: string } };
+  sideMenu?: { store: string; open: string };
+  // 3.4.10 (queue 6): the last changes markTabRows made or saw on a tab row (density step, overflow, scroll, cut tabs),
+  // newest last, so a snapshot taken after a Retro / Completed toggle shows what moved.
+  tabRows?: Array<{ at: number; tabs: number; density: string; overflow: boolean; scroll: number; reset: boolean; sw: number; cw: number; cut: number[]; selected: number }> };
 
 type Surface = { element: HTMLElement; canvas: HTMLCanvasElement; host: CoreUiHost; doc: Document; position?: string; still: boolean; top: number; bottom: number; scroll: number; pageHeight: number };
 
@@ -424,6 +427,16 @@ export function createCoreUi(deps: CoreUiDeps) {
   // 3.4.0 (UI Tour 06-library.png): every Core-styled tab row (the Library's, Home's, a game page's) fits between its
   // L1 and R1 keys (coreUiStyles.ts tabRowExtrasCss). When its tabs are wider than the row, the row's scroller keeps the
   // selected tab whole in view (as Steam's own rows do) and a tab its edges would cut is not drawn until scrolled in.
+  // 3.4.10 (queue 6): a short history of tab-row states for the snapshot (diagnostics.tabRows), written on change only.
+  let lastTabRow = "";
+  function noteTabRow(entry: Omit<NonNullable<CoreUiDiagnostics["tabRows"]>[number], "at">) {
+    const key = JSON.stringify(entry);
+    if (key === lastTabRow) return;
+    lastTabRow = key;
+    const list = diagnostics.tabRows ?? (diagnostics.tabRows = []);
+    list.push({ at: Date.now(), ...entry });
+    if (list.length > 24) list.splice(0, list.length - 24);
+  }
   function markTabRows(doc: Document, dom: CoreUiSheet["dom"]) {
     if (!dom.tabRow || !dom.tab) return;
     let rows: Element[] = [];
@@ -437,9 +450,15 @@ export function createCoreUi(deps: CoreUiDeps) {
         // 3.4.8 (queue 43): the density step from the distinct tab names, written before measuring.
         const step = String(tabDensityStep(own.map(tab => String(tab.textContent ?? ""))));
         if (scroller.getAttribute(TAB_DENSITY_ATTRIBUTE) !== step) scroller.setAttribute(TAB_DENSITY_ATTRIBUTE, step);
-        const overflowing = scroller.scrollWidth > scroller.clientWidth + 1;
         const box = scroller.getBoundingClientRect();
         const view = { left: box.left, right: box.left + scroller.clientWidth };
+        // 3.4.10 (queue 6): overflow read from the tabs' own boxes (scrollLeft taken out), never scrollWidth: the last
+        // tab's name plate bleeds past it, so a row whose tabs all fit read as overflowing whenever the last tab was picked.
+        const spans = own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left + scroller.scrollLeft, right: r.right + scroller.scrollLeft }; });
+        const overflowing = tabsOverflow(view, spans);
+        // A row that fits is never left scrolled (a bleed-driven scroll, or Steam's own, cut ALL GAMES at the left edge).
+        const resetScroll = !overflowing && scroller.scrollLeft !== 0;
+        if (resetScroll) scroller.scrollLeft = 0;
         if (overflowing) {
           const selected = dom.tabSelected ? own.find(tab => tab.matches(`${dom.tab}${dom.tabSelected}`) || tab.getAttribute("aria-selected") === "true") : undefined;
           if (selected) {
@@ -452,6 +471,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         own.forEach((tab, index) => {
           if (cut.has(index) !== tab.hasAttribute(TAB_CLIPPED_ATTRIBUTE)) tab.toggleAttribute(TAB_CLIPPED_ATTRIBUTE, cut.has(index));
         });
+        noteTabRow({ tabs: own.length, density: step, overflow: overflowing, scroll: Math.round(scroller.scrollLeft), reset: resetScroll,
+          sw: Math.round(scroller.scrollWidth), cw: Math.round(scroller.clientWidth), cut: [...cut], selected: own.findIndex(tab => tab.getAttribute("aria-selected") === "true" || (!!dom.tabSelected && tab.matches(`${dom.tab}${dom.tabSelected}`))) });
       } catch { /* Steam's row as it is. */ }
     }
   }

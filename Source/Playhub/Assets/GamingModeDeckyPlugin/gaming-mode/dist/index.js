@@ -915,6 +915,154 @@ function coreLookCopy(locale) {
     return copy$t[language === "ua" ? "uk" : language] ?? en$k;
 }
 
+// Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
+// screensaver list shows this id as its name; the old name is renamed in place.
+const MODE = "Core Starfield", LEGACY = "Playhub Circles";
+// The clock the screensaver copies. [data-core-clock] is the mark main.py's top-bar runtime puts on the clock it found,
+// on either Steam client (DECKY-4.md); the hashed class is stable Steam's clock and stays as the fallback.
+const SCREENSAVER_CLOCK_SELECTOR = '#header [data-decky-weather-clock], #header [data-playhub-clock-left], [data-core-clock], #header ._1HhLUvHH6BZLIOyOE80TVh';
+// The top bar's date badge also holds Core's weather (.core-clock-weather) since 3.4.6, so its textContent reads
+// "Sat, Dec 552°" on the screensaver. Only the date part is copied; the weather has its own line there.
+function screensaverDateText(badge) {
+    if (!badge)
+        return undefined;
+    const part = badge.querySelector?.('.core-clock-date');
+    const raw = part ? part.textContent ?? '' : [...badge.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('');
+    const text = raw.replace(/\s+/g, ' ').trim();
+    return text ? text.replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toLocaleUpperCase()) : undefined;
+}
+// Eternal Core: the Look section's "Use Core Starfield as screensaver" switch (coreScreensaverDefault.ts).
+let currentSettingsStore;
+const coreScreensaverControl = createScreensaverControl(() => currentSettingsStore);
+function documents() {
+    const docs = [document];
+    const add = (value) => { try {
+        if (value?.document && !docs.includes(value.document))
+            docs.push(value.document);
+    }
+    catch { } };
+    const store = CompatUI.Router?.WindowStore;
+    for (const item of [store?.GamepadUIMainWindowInstance, ...(store?.SteamUIWindows || [])]) {
+        add(item);
+        add(item?.window);
+        add(item?.m_Window);
+        add(item?.BrowserWindow);
+        add(item?.m_BrowserWindow);
+    }
+    return docs;
+}
+function installCirclesScreensaver(locale) {
+    const ui = CompatUI;
+    // b3/rV are today's webpack export names (stable Steam, Decky 3). The ES-module client renames
+    // everything, so the same objects are also looked up by what they do; neither found = no Starfield.
+    const service = ui.findModule((m) => typeof m?.b3?.GetLocalScreensavers === "function")?.b3
+        ?? ui.findModuleExport((v) => typeof v?.GetLocalScreensavers === "function" && typeof v?.GetActiveState === "function");
+    const settingsStore = ui.findModule((m) => m?.rV?.clientSettings && typeof m?.qt === "function")?.rV
+        ?? ui.findModuleExport((v) => v?.clientSettings && typeof v.clientSettings === "object" && "screensaver_current_id" in v.clientSettings);
+    currentSettingsStore = settingsStore;
+    let disposed = false, busy = false, restore = () => { };
+    async function register() {
+        const result = await call("install_circles_screensaver");
+        if (disposed || !result.ok || !service)
+            return;
+        try {
+            const response = await fetch("https://steamloopback.host/custom_fonts/clientui.uifont?MotivaSans-Medium");
+            if (response.ok) {
+                const bytes = new Uint8Array(await response.arrayBuffer());
+                let binary = "";
+                for (let i = 0; i < bytes.length; i += 8192)
+                    binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+                await call.bind(null, "cache_circles_font")(btoa(binary));
+            }
+        }
+        catch (error) {
+            console.debug("Screensaver font", error);
+        }
+        let client;
+        ui.findModule((module) => { try {
+            client = Object.values(module || {}).find((v) => typeof v?.getQueryCache === "function" && typeof v?.setQueryData === "function");
+        }
+        catch { } return Boolean(client); });
+        if (!client)
+            return;
+        const key = ["settings", "getscreensavers"];
+        const rename = (from, to) => { const data = client.getQueryData(key); if (Array.isArray(data) && data.some((entry) => entry.strID === from))
+            client.setQueryData(key, data.map((entry) => entry.strID === from ? { ...entry, strID: to } : entry)); };
+        const decorate = () => {
+            const data = client.getQueryData(key);
+            if (Array.isArray(data) && data.some((entry) => entry.strID === "uioverride-playhub-circles"))
+                rename("uioverride-playhub-circles", MODE);
+            else if (Array.isArray(data) && data.some((entry) => entry.strID === LEGACY))
+                rename(LEGACY, MODE);
+            else if (!Array.isArray(data) || !data.some((entry) => entry.strID === MODE))
+                client.setQueryData(key, [...(Array.isArray(data) ? data : [{ strID: "steam-gameslideshow", strURL: "steam-gameslideshow.steamscreensavers.host" }, { strID: "steam-bouncinglogo", strURL: "steam-bouncinglogo.steamscreensavers.host" }]), { strID: MODE, strURL: "uioverride-playhub-circles.steamscreensavers.host" }]);
+        };
+        const unsubscribe = client.getQueryCache().subscribe((event) => { if (JSON.stringify(event?.query?.queryKey) === JSON.stringify(key))
+            decorate(); });
+        restore = () => { unsubscribe(); rename(MODE, "uioverride-playhub-circles"); };
+        decorate();
+        void client.invalidateQueries({ queryKey: key });
+        // One-time default: Steam's slideshow (or no choice) becomes Core Starfield, once; never over a later choice.
+        try {
+            const result = applyStarfieldDefault(settingsStore, window.localStorage);
+            if (result !== "already-applied")
+                console.info(`[Core] Starfield screensaver default: ${result}`);
+        }
+        catch (error) {
+            console.debug("Core Starfield default", error);
+        }
+    }
+    async function tick() {
+        if (disposed || busy || settingsStore?.clientSettings?.screensaver_current_id !== MODE)
+            return;
+        busy = true;
+        try {
+            const active = (await service.GetActiveState({})).Body().active();
+            if (!active) {
+                return;
+            }
+            let weather;
+            for (const doc of documents()) {
+                weather = doc.defaultView?.__deckyWeatherTopbarState;
+                if (weather)
+                    break;
+            }
+            let header, clockText, dateText;
+            for (const doc of documents()) {
+                const clock = doc.querySelector(SCREENSAVER_CLOCK_SELECTOR);
+                if (!clock)
+                    continue;
+                const style = doc.defaultView.getComputedStyle(clock); clock.getBoundingClientRect();
+                const copy = (element, keys) => element ? Object.fromEntries(keys.map(key => [key, doc.defaultView.getComputedStyle(element)[key]])) : {};
+                const date = doc.getElementById('playhub-topbar-date'), badge = doc.getElementById('decky-weather-topbar-badge');
+                header = { style: { fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight, letterSpacing: style.letterSpacing, padding: '0px', top: '4vh', left: '4vw' }, dateStyle: copy(date, ['marginLeft', 'marginRight', 'fontSize', 'fontWeight', 'lineHeight']), weatherStyle: copy(badge, ['marginLeft', 'gap', 'fontSize', 'fontWeight', 'lineHeight']), iconStyle: copy(badge?.querySelector('.decky-weather-topbar-icon'), ['fontSize', 'width', 'height', 'transform']) };
+                clockText = [...clock.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('').trim();
+                dateText = screensaverDateText(date);
+                break;
+            }
+            const look = coreLookCopy(locale());
+            let cards = [];
+            try {
+                cards = saverCards(readCardSources(window), { nowPlaying: look.nowPlaying, jarvis: look.jarvis, recentGame: look.recentGame });
+            }
+            catch (error) {
+                console.debug("Core Starfield cards", error);
+            }
+            await call("sync_circles_screensaver", { locale: locale(), header, clockText, dateText, weatherIcon: weather?.enabled ? weather.iconText : "", weatherTemp: weather?.enabled ? weather.tempText : "", weatherText: weather?.enabled ? (weather.conditionText ?? weather.description ?? "") : "",
+                mode: saverModeSetting.get(), cards });
+        }
+        catch (error) {
+            console.debug("Core Starfield", error);
+        }
+        finally {
+            busy = false;
+        }
+    }
+    void register().catch(error => console.warn("Core Starfield registration", error));
+    const timer = window.setInterval(tick, 1500);
+    return () => { disposed = true; window.clearInterval(timer); restore(); currentSettingsStore = undefined; };
+}
+
 // Generated by tools/gen-core-marks.mjs from docs/eternal/brand (gemini-family-sheets-2026-12-04.html, gemini-boot-sequence-2026-12-04.html).
 // Do not edit by hand: change the masters and run `node tools/gen-core-marks.mjs`.
 /* eslint-disable */
@@ -1965,167 +2113,6 @@ function installCoreBoot(deps) {
     void check();
     const stopEvery = every(() => void check(), 2000);
     return () => { stopped = true; stopEvery(); current?.stop(); };
-}
-
-// Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
-// screensaver list shows this id as its name; the old name is renamed in place.
-const MODE = "Core Starfield", LEGACY = "Playhub Circles";
-// The clock the screensaver copies. [data-core-clock] is the mark main.py's top-bar runtime puts on the clock it found,
-// on either Steam client (DECKY-4.md); the hashed class is stable Steam's clock and stays as the fallback.
-const SCREENSAVER_CLOCK_SELECTOR = '#header [data-decky-weather-clock], #header [data-playhub-clock-left], [data-core-clock], #header ._1HhLUvHH6BZLIOyOE80TVh';
-// The top bar's date badge also holds Core's weather (.core-clock-weather) since 3.4.6, so its textContent reads
-// "Sat, Dec 552°" on the screensaver. Only the date part is copied; the weather has its own line there.
-function screensaverDateText(badge) {
-    if (!badge)
-        return undefined;
-    const part = badge.querySelector?.('.core-clock-date');
-    const raw = part ? part.textContent ?? '' : [...badge.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('');
-    const text = raw.replace(/\s+/g, ' ').trim();
-    return text ? text.replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toLocaleUpperCase()) : undefined;
-}
-// Eternal Core: the Look section's "Use Core Starfield as screensaver" switch (coreScreensaverDefault.ts).
-let currentSettingsStore;
-const coreScreensaverControl = createScreensaverControl(() => currentSettingsStore);
-function documents() {
-    const docs = [document];
-    const add = (value) => { try {
-        if (value?.document && !docs.includes(value.document))
-            docs.push(value.document);
-    }
-    catch { } };
-    const store = CompatUI.Router?.WindowStore;
-    for (const item of [store?.GamepadUIMainWindowInstance, ...(store?.SteamUIWindows || [])]) {
-        add(item);
-        add(item?.window);
-        add(item?.m_Window);
-        add(item?.BrowserWindow);
-        add(item?.m_BrowserWindow);
-    }
-    return docs;
-}
-function installCirclesScreensaver(locale) {
-    const ui = CompatUI;
-    // b3/rV are today's webpack export names (stable Steam, Decky 3). The ES-module client renames
-    // everything, so the same objects are also looked up by what they do; neither found = no Starfield.
-    const service = ui.findModule((m) => typeof m?.b3?.GetLocalScreensavers === "function")?.b3
-        ?? ui.findModuleExport((v) => typeof v?.GetLocalScreensavers === "function" && typeof v?.GetActiveState === "function");
-    const settingsStore = ui.findModule((m) => m?.rV?.clientSettings && typeof m?.qt === "function")?.rV
-        ?? ui.findModuleExport((v) => v?.clientSettings && typeof v.clientSettings === "object" && "screensaver_current_id" in v.clientSettings);
-    currentSettingsStore = settingsStore;
-    let disposed = false, busy = false, restore = () => { };
-    async function register() {
-        const result = await call("install_circles_screensaver");
-        if (disposed || !result.ok || !service)
-            return;
-        try {
-            const response = await fetch("https://steamloopback.host/custom_fonts/clientui.uifont?MotivaSans-Medium");
-            if (response.ok) {
-                const bytes = new Uint8Array(await response.arrayBuffer());
-                let binary = "";
-                for (let i = 0; i < bytes.length; i += 8192)
-                    binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-                await call.bind(null, "cache_circles_font")(btoa(binary));
-            }
-        }
-        catch (error) {
-            console.debug("Screensaver font", error);
-        }
-        let client;
-        ui.findModule((module) => { try {
-            client = Object.values(module || {}).find((v) => typeof v?.getQueryCache === "function" && typeof v?.setQueryData === "function");
-        }
-        catch { } return Boolean(client); });
-        if (!client)
-            return;
-        const key = ["settings", "getscreensavers"];
-        const rename = (from, to) => { const data = client.getQueryData(key); if (Array.isArray(data) && data.some((entry) => entry.strID === from))
-            client.setQueryData(key, data.map((entry) => entry.strID === from ? { ...entry, strID: to } : entry)); };
-        const decorate = () => {
-            const data = client.getQueryData(key);
-            if (Array.isArray(data) && data.some((entry) => entry.strID === "uioverride-playhub-circles"))
-                rename("uioverride-playhub-circles", MODE);
-            else if (Array.isArray(data) && data.some((entry) => entry.strID === LEGACY))
-                rename(LEGACY, MODE);
-            else if (!Array.isArray(data) || !data.some((entry) => entry.strID === MODE))
-                client.setQueryData(key, [...(Array.isArray(data) ? data : [{ strID: "steam-gameslideshow", strURL: "steam-gameslideshow.steamscreensavers.host" }, { strID: "steam-bouncinglogo", strURL: "steam-bouncinglogo.steamscreensavers.host" }]), { strID: MODE, strURL: "uioverride-playhub-circles.steamscreensavers.host" }]);
-        };
-        const unsubscribe = client.getQueryCache().subscribe((event) => { if (JSON.stringify(event?.query?.queryKey) === JSON.stringify(key))
-            decorate(); });
-        restore = () => { unsubscribe(); rename(MODE, "uioverride-playhub-circles"); };
-        decorate();
-        void client.invalidateQueries({ queryKey: key });
-        // One-time default: Steam's slideshow (or no choice) becomes Core Starfield, once; never over a later choice.
-        try {
-            const result = applyStarfieldDefault(settingsStore, window.localStorage);
-            if (result !== "already-applied")
-                console.info(`[Core] Starfield screensaver default: ${result}`);
-        }
-        catch (error) {
-            console.debug("Core Starfield default", error);
-        }
-    }
-    // Mark IV form: when the saver ends (any button), the wake beat plays into Home (coreBoot.ts).
-    let wasActive = false;
-    async function tick() {
-        if (disposed || busy || settingsStore?.clientSettings?.screensaver_current_id !== MODE)
-            return;
-        busy = true;
-        try {
-            const active = (await service.GetActiveState({})).Body().active();
-            if (!active) {
-                if (wasActive) {
-                    wasActive = false;
-                    try {
-                        const main = CompatUI.Router?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document;
-                        previewBoot(main, "wake");
-                    }
-                    catch (error) {
-                        console.debug("Core wake beat", error);
-                    }
-                }
-                return;
-            }
-            wasActive = true;
-            let weather;
-            for (const doc of documents()) {
-                weather = doc.defaultView?.__deckyWeatherTopbarState;
-                if (weather)
-                    break;
-            }
-            let header, clockText, dateText;
-            for (const doc of documents()) {
-                const clock = doc.querySelector(SCREENSAVER_CLOCK_SELECTOR);
-                if (!clock)
-                    continue;
-                const style = doc.defaultView.getComputedStyle(clock); clock.getBoundingClientRect();
-                const copy = (element, keys) => element ? Object.fromEntries(keys.map(key => [key, doc.defaultView.getComputedStyle(element)[key]])) : {};
-                const date = doc.getElementById('playhub-topbar-date'), badge = doc.getElementById('decky-weather-topbar-badge');
-                header = { style: { fontFamily: style.fontFamily, fontSize: style.fontSize, fontWeight: style.fontWeight, lineHeight: style.lineHeight, letterSpacing: style.letterSpacing, padding: '0px', top: '4vh', left: '4vw' }, dateStyle: copy(date, ['marginLeft', 'marginRight', 'fontSize', 'fontWeight', 'lineHeight']), weatherStyle: copy(badge, ['marginLeft', 'gap', 'fontSize', 'fontWeight', 'lineHeight']), iconStyle: copy(badge?.querySelector('.decky-weather-topbar-icon'), ['fontSize', 'width', 'height', 'transform']) };
-                clockText = [...clock.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('').trim();
-                dateText = screensaverDateText(date);
-                break;
-            }
-            const look = coreLookCopy(locale());
-            let cards = [];
-            try {
-                cards = saverCards(readCardSources(window), { nowPlaying: look.nowPlaying, jarvis: look.jarvis, recentGame: look.recentGame });
-            }
-            catch (error) {
-                console.debug("Core Starfield cards", error);
-            }
-            await call("sync_circles_screensaver", { locale: locale(), header, clockText, dateText, weatherIcon: weather?.enabled ? weather.iconText : "", weatherTemp: weather?.enabled ? weather.tempText : "", weatherText: weather?.enabled ? (weather.conditionText ?? weather.description ?? "") : "",
-                mode: saverModeSetting.get(), cards });
-        }
-        catch (error) {
-            console.debug("Core Starfield", error);
-        }
-        finally {
-            busy = false;
-        }
-    }
-    void register().catch(error => console.warn("Core Starfield registration", error));
-    const timer = window.setInterval(tick, 1500);
-    return () => { disposed = true; window.clearInterval(timer); restore(); currentSettingsStore = undefined; };
 }
 
 // Eternal Core 3.3.13: Core's diagnostic lines, kept for the Core UI snapshot.
@@ -22978,6 +22965,11 @@ function rules(mark) {
                     `${play.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", gap: "10px", "letter-spacing": "0.02em", "font-weight": "700", "border-radius": CONTROL })}}` +
                     `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "box-shadow": focusRingShadow(C.steel) })}}` +
                     `${play.map(sel => `${sel} svg`).join(",")}{${imp({ flex: "none", width: "22px", height: "22px" })}}` +
+                    // 3.4.10 (queue 8, tour 17 / 23 capture): the label is Steam's own element with its own 16 px / 500 (the button's
+                    // 18 px / 700 never reached it) and Install's glyph sat at Steam's 50% opacity, so Play read thin and Install
+                    // looked disabled. The label takes the button's type; the glyph is whole.
+                    `${play.map(sel => `${sel} :not(svg,svg *)`).join(",")}{${imp({ "font-size": "inherit", "font-weight": "inherit", "letter-spacing": "inherit", "line-height": "1.2" })}}` +
+                    `${play.map(sel => `${sel} svg`).join(",")},${play.map(sel => `${sel} svg *`).join(",")}{${imp({ opacity: "1" })}}` +
                     // 46: each icon is a centred box its glyph fits in whole.
                     `${icons.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", "line-height": "0", "border-radius": CONTROL })}}` +
                     `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", "max-height": "100%" })}}` +
@@ -22985,12 +22977,19 @@ function rules(mark) {
                     // clips what they hold, so no square child shows at a rounded corner; panels Core read inside them follow it.
                     (cards.length ? `${cards.join(",")}{${imp({ padding: `${CORE_GAME_CARD_PAD.yPx}px ${CORE_GAME_CARD_PAD.xPx}px`, "box-sizing": "border-box", overflow: "hidden", "border-radius": PANEL })}}` : "") +
                     `${ROOT} [${CORE_PAL_ATTRIBUTE}="panel"]${onGame}{${imp({ "border-radius": PANEL })}}` +
+                    // 3.4.10 (queue 11, tour 18: Activity's update entries were square framed boxes inside the rounded card): every
+                    // selectable box inside a card takes the control radius (a box with no fill or frame shows no difference).
+                    (sections.length ? `${sections.map(sel => `${sel} .Panel.Focusable`).join(",")}{${imp({ "border-radius": CONTROL })}}` : "") +
                     // 26: Steam's Game info cover inset from the card's edge on the tile radius, as on a ROM page's Game info card.
                     (infoCards.length ? `${infoCards.map(sel => `${sel} img:is([src*="600x900"],[src*="library_capsule"],[src*="/customimages/"][src*="p."])`).join(",")}{${imp({ "border-radius": TILE, margin: "4px", "box-sizing": "border-box", "max-width": "calc(100% - 8px)" })}}` : "") +
                     // 50: The Collector's Mods card drew a square box on top of its rounded card: nothing inside a card has a corner
                     // or a fill of its own at the card's edge.
                     `${rom} :is(.romm-core-card,.romm-ext-card){${imp({ overflow: "hidden" })}}` +
-                    `${rom} :is(.romm-core-card,.romm-ext-card) > :first-child:not(img){${imp({ "background-color": "transparent", "background-image": "none", "border-radius": "inherit", "box-shadow": "none", border: "0" })}}`;
+                    `${rom} :is(.romm-core-card,.romm-ext-card) > :first-child:not(img){${imp({ "background-color": "transparent", "background-image": "none", "border-radius": "inherit", "box-shadow": "none", border: "0" })}}` +
+                    // 3.4.10 (queue 13, tour 24 capture): the slot's first child is a <style>, so the rule above never reached Forge's
+                    // card (the slot's second child). Forge 1.22.2 makes its card fill the slot; the slot itself stays clear and lets
+                    // the card lift whole, like The Collector's own cards.
+                    `${rom} .romm-ext-card:has(> .forge-card){${imp({ "background-color": "transparent", "background-image": "none", overflow: "visible" })}}`;
             } },
         // The Collector's screen two: tabs without Steam's focus box (the crimson underline marks the open tab), gunmetal
         // cards.
@@ -23776,8 +23775,10 @@ function tabRowExtrasCss(scopes, t, reveal) {
             `${each(rows.flatMap(row => tabs.map(tab => `${row} > :has(> * > * > ${tab})`)))}{${imp({ "min-width": "0", "max-width": "100%" })}}` : "") +
         `${each(tabs)}{${imp({ "margin-left": "0", "margin-right": "0", flex: "none", "white-space": "nowrap" })}}` +
         `${each(holders)}{${imp({ display: "flex", "align-items": "center", "min-width": "0", "max-width": "100%" })}}` +
+        // 3.4.10 (queue 6): the scroller jumps, never glides: a smooth scroll measured mid-flight by the runtime cut and hid
+        // tabs that were only passing the edge, and slid the whole row on every Retro / Completed switch.
         `${each(groups)}{${imp({ display: "flex", "align-items": "center", gap: "0", flex: "0 1 auto", "min-width": "0", "max-width": "100%", "overflow-x": "auto", "overflow-y": "hidden",
-            "scrollbar-width": "none", "scroll-behavior": "smooth" })}}` +
+            "scrollbar-width": "none", "scroll-behavior": "auto" })}}` +
         `${each(groups, "::-webkit-scrollbar")}{${imp({ display: "none" })}}` +
         `${each(groups.map((group, i) => `${group} > :not(${tabs[i]})`))}{${imp({ flex: "0 0 0px", width: "0", "min-width": "0", margin: "0", padding: "0" })}}` +
         `${each(tabs.map(tab => `${tab}[${TAB_CLIPPED_ATTRIBUTE$1}]`))}{${imp({ visibility: "hidden" })}}` +
@@ -24237,6 +24238,17 @@ function revealScrollLeft(scrollLeft, view, tab, pad = TAB_REVEAL_PAD_PX, max = 
     else if (tab.right > view.right - pad)
         next = scrollLeft + (tab.right - (view.right - pad));
     return Math.round(Math.min(Math.max(0, next), Math.max(0, max)));
+}
+// 3.4.10 (queue 6, Vonn: "switching back and forth from Retro to Completed makes it happen every time"): whether the
+// tabs themselves are wider than the scroller, from the tabs' own boxes. The scroller's scrollWidth also counts what
+// bleeds out of the last tab (the hover plate around a tab's name sits 10 px outside its text, wider than the tightest
+// density's 6 px padding), so with every tab fitting, COMPLETED (the last tab) read as "overflowing": selecting it
+// scrolled the row by the bleed, ALL GAMES was then cut at the left edge and hidden, and selecting RETRO left it so.
+function tabsOverflow(view, tabs, tolerance = 1) {
+    if (!tabs.length)
+        return false;
+    const left = Math.min(...tabs.map(tab => tab.left)), right = Math.max(...tabs.map(tab => tab.right));
+    return right - left > view.right - view.left + tolerance;
 }
 // Which tabs are cut by the scroller's edges (never drawn half: hidden until scrolled fully into view). 1 px of
 // tolerance for sub-pixel layout.
@@ -25480,7 +25492,7 @@ const css$a = `
 .ph-club-details{padding:14px 15px ${CLUB_LAYOUT.detailsBottomPx}px}
 .ph-club-tag{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-club-tag::before{content:"";flex:none;width:6px;height:6px;background:${CORE.crimson}}
-.ph-club-title{font-size:16px;font-weight:600;color:${CORE.white};margin-top:7px;line-height:1.2;height:2.4em;overflow:hidden}
+.ph-club-title{font-size:16px;font-weight:600;color:${CORE.white};margin-top:7px;line-height:1.2;height:2.4em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-overflow:ellipsis}
 .ph-club-meta{font-size:13.6px;color:${CORE.steel};margin-top:4px}
 .ph-club-left{font-size:13.6px;color:${CORE.hint};margin-top:3px}
 .ph-club-left.soon{color:${CORE.crimsonText}}
@@ -53948,6 +53960,10 @@ const SNAPSHOT_SURFACES = [
     { id: "media-tile", targets: ["mediaTile"], labels: false, multi: 4 },
     // 3.3.15 (N1): a pop-up toast with its ancestors (which window, which corner, what places it), recorded when it shows.
     { id: "toast", targets: ["toast"], labels: true },
+    // 3.4.10 (queue 29, 18): the Core Dashboard (its left list and every box that scrolls, with the scroll metrics) and
+    // Media's empty state (under the Steam menu in the tour's media-steam-menu page).
+    { id: "dashboard", targets: [], plain: [".ph-dashboard"], labels: true },
+    { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },
 ];
 const STYLE_KEYS = [
     // [short key, computed property, defaults left out]
@@ -54114,6 +54130,42 @@ function dataNames(element) {
         return [];
     }
 }
+// 3.4.10: scroll metrics, only for a box that is scrolled or has more than it shows.
+function scrollOf(element) {
+    try {
+        const n = (value) => { const v = Number(value); return Number.isFinite(v) ? Math.round(v) : 0; };
+        const [left, top, sw, sh, cw, ch] = [element.scrollLeft, element.scrollTop, element.scrollWidth, element.scrollHeight, element.clientWidth, element.clientHeight].map(n);
+        if (!left && !top && sw <= cw + 1 && sh <= ch + 1)
+            return undefined;
+        if (!sw && !sh && !cw && !ch)
+            return undefined;
+        return [left, top, sw, sh, cw, ch];
+    }
+    catch {
+        return undefined;
+    }
+}
+// 3.4.10: Core's own attributes with their values (at most 12, 24 characters each; never Steam's or a plugin's).
+function coreDataValues(element) {
+    try {
+        const out = {};
+        let count = 0;
+        for (const attribute of Array.from(element.attributes ?? [])) {
+            const name = String(attribute?.name ?? "");
+            if (!/^data-core-/.test(name) || count >= 12)
+                continue;
+            const value = String(attribute?.value ?? "");
+            if (value) {
+                out[name.slice(10, 40)] = clip(value, 24);
+                count++;
+            }
+        }
+        return count ? out : undefined;
+    }
+    catch {
+        return undefined;
+    }
+}
 function stylesOf(view, element) {
     let computed;
     try {
@@ -54198,6 +54250,12 @@ function captureTree(root, view, options = {}) {
         }
         if (isFocused(element))
             node.f = 1;
+        const sc = scrollOf(element);
+        if (sc)
+            node.sc = sc;
+        const dv = coreDataValues(element);
+        if (dv)
+            node.dv = dv;
         return node;
     };
     const tree = make(root);
@@ -54250,7 +54308,7 @@ function captureTree(root, view, options = {}) {
     return { tree, nodes: count, truncated };
 }
 // Up to six ancestors of a surface's root (nearest first): enough to see what clips, scrolls or paints behind it.
-function ancestorsOf(element, view, limit = 6) {
+function ancestorsOf(element, view, limit = 8) {
     const out = [];
     let current = element?.parentElement;
     while (current && out.length < limit) {
@@ -54264,6 +54322,12 @@ function ancestorsOf(element, view, limit = 6) {
         const { s } = stylesOf(view, current);
         if (s)
             node.s = s;
+        const sc = scrollOf(current);
+        if (sc)
+            node.sc = sc;
+        const dv = coreDataValues(current);
+        if (dv)
+            node.dv = dv;
         out.push(node);
         current = current.parentElement;
     }
@@ -54278,9 +54342,7 @@ function visible$1(element) {
         return false;
     }
 }
-// Which surfaces are on screen now, across Steam's documents, through the selector table. The first visible element
-// of the first strategy that finds one wins. Quick Access content is keyed per open tab ("qam-content:3:Core").
-function findSurfaces(docs, maps, surfaces = SNAPSHOT_SURFACES) {
+function findSurfaces(docs, maps, surfaces = SNAPSHOT_SURFACES, missed = {}) {
     const found = [];
     for (const surface of surfaces) {
         if (surface.multi) {
@@ -54288,22 +54350,24 @@ function findSurfaces(docs, maps, surfaces = SNAPSHOT_SURFACES) {
             continue;
         }
         let hit;
-        for (const target of surface.targets) {
-            for (const selector of targetSelectors(maps, target, true)) {
-                for (let index = 0; index < docs.length && !hit; index++) {
-                    let list = [];
-                    try {
-                        list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 12);
-                    }
-                    catch {
-                        list = [];
-                    }
-                    const element = list.find(visible$1);
-                    if (element)
-                        hit = { id: surface.id, key: surface.id, surface, element, doc: docs[index], docIndex: index, via: `${target}: ${selector}` };
+        const ways = [...surface.targets.flatMap(target => targetSelectors(maps, target, true).map(selector => [target, selector])),
+            ...(surface.plain ?? []).map(selector => ["plain", selector])];
+        for (const [target, selector] of ways) {
+            for (let index = 0; index < docs.length && !hit; index++) {
+                let list = [];
+                try {
+                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 12);
                 }
-                if (hit)
-                    break;
+                catch {
+                    list = [];
+                }
+                const element = list.find(visible$1);
+                if (element)
+                    hit = { id: surface.id, key: surface.id, surface, element, doc: docs[index], docIndex: index, via: `${target}: ${selector}` };
+                // 3.4.10 (3.4.9 tour 36: the open Steam menu was not recorded): a surface whose selector matched only boxes with
+                // no size is named in `missed`, with the first box, so a missing capture can be told from a missing element.
+                else if (list.length && !missed[surface.id])
+                    missed[surface.id] = { doc: index, via: `${target}: ${selector}`, matches: list.length, rect: rectOf$2(list[0]) };
             }
             if (hit)
                 break;
@@ -54371,6 +54435,133 @@ function selectedQamTab(doc, maps) {
         return "unknown";
     const label = shortLabel(tabs[index]);
     return label ? `${index}:${label}` : String(index);
+}
+// ---- 3.4.10: focus probes ----
+//
+// Hover and focus never reach a still: the 3.4.9 tour could not show whether a Home tab's name gets its plate, whether
+// Play or the icons are clipped when they lift, or the ROM tab's look when the stick (not L1 / R1) puts focus on it. A
+// probe draws one element as focused for the length of one synchronous read: Steam's focus class on it (and a
+// transitions-off sheet, so the computed styles are the end state, not a transition's first frame), its pruned tree,
+// its ancestors and the first ancestor that clips it, then everything is put back before the browser paints. Nothing
+// is focused, clicked or navigated, and Steam's focus never moves. Ancestors do not get Steam's gpfocuswithin.
+const PROBE_ATTRIBUTE = "data-core-probe";
+const PROBE_CSS = `[${PROBE_ATTRIBUTE}],[${PROBE_ATTRIBUTE}] *,[${PROBE_ATTRIBUTE}]::before,[${PROBE_ATTRIBUTE}]::after,[${PROBE_ATTRIBUTE}] *::before,[${PROBE_ATTRIBUTE}] *::after{transition:none !important;animation:none !important}`;
+const NOT_SELECTED = ["{tabbedpage.Selected}", '[aria-selected="true"]'];
+const FOCUS_PROBES = [
+    // Queue 2: a Home tab's name on its plate.
+    { id: "home-tab", templates: ["{tabbedpage.GamepadTabbedPage}:has([data-core-home-tab]) {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
+    { id: "library-tab", templates: ["{library.GamepadLibrary} {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
+    { id: "game-tab", templates: ["{appdetails.AppDetailsContainer} {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
+    // Queue 15: the open ROM tab as the stick leaves it (focused and open at once).
+    { id: "rom-tab-active", templates: [".romm-game-view .romm-tab.romm-tab-active"], labels: true },
+    // Queue 8, 12: Play / Install lifted with its ring, and what clips it.
+    { id: "game-play", templates: ["{actionbutton.PlayButton}", "{appdetails.AppActionButton}", "{appdetails.ActionButtonAndStatusPanel} > .DialogButton:first-child",
+            "{appdetails.ActionButtonAndStatusPanel} > :first-child .DialogButton", ".romm-game-view .romm-native-play", ".romm-game-view .romm-btn-play"] },
+    // Queue 9: the controller and cog icons focused.
+    { id: "game-icon", templates: ["{appdetails.AppButtons} .Focusable", "{playsection.ControllerConfigButton}", ".romm-game-view .romm-core-playbar .romm-native-menu-btn"] },
+    // Queue 10, 11: a game page card focused (radius, padding, what it holds at its corners).
+    { id: "game-card", templates: ["{appsection.AppDetailsSectionContainer}", ".romm-game-view .romm-core-card", ".romm-game-view .romm-ext-card > .forge-card"] },
+];
+function clipOf(element, view, pad = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx) {
+    const [x, y, w, h] = rectOf$2(element);
+    const box = { top: y - pad, left: x - pad, right: x + w + pad, bottom: y + h + pad };
+    let current = element?.parentElement;
+    for (let depth = 0; current && depth < 40; depth++, current = current.parentElement) {
+        let computed;
+        try {
+            computed = view.getComputedStyle?.(current);
+        }
+        catch {
+            computed = undefined;
+        }
+        const ox = String(computed?.overflowX ?? computed?.overflow ?? "visible"), oy = String(computed?.overflowY ?? computed?.overflow ?? "visible");
+        if (ox === "visible" && oy === "visible")
+            continue;
+        const r = rectOf$2(current);
+        const cut = [Math.max(0, r[1] - box.top), Math.max(0, box.right - (r[0] + r[2])), Math.max(0, box.bottom - (r[1] + r[3])), Math.max(0, r[0] - box.left)];
+        const node = { t: String(current.tagName ?? "?").toLowerCase(), r, ov: `${ox} ${oy}`, cut };
+        const c = classesOf(current);
+        if (cut.some(value => value > 0))
+            return c.length ? { ...node, c } : node;
+    }
+    return undefined;
+}
+function probeFocus(element, view, rules, labels = false) {
+    const doc = element?.ownerDocument;
+    let sheet;
+    const had = (() => { try {
+        return !!element.classList?.contains?.("gpfocus");
+    }
+    catch {
+        return false;
+    } })();
+    try {
+        sheet = doc?.createElement?.("style");
+        if (sheet) {
+            sheet.textContent = PROBE_CSS;
+            (doc.head ?? doc.documentElement)?.appendChild?.(sheet);
+        }
+        element.setAttribute?.(PROBE_ATTRIBUTE, "");
+        if (!had)
+            element.classList?.add?.("gpfocus");
+        const { tree } = captureTree(element, view, { depth: 4, nodes: 40, labels, rules });
+        return { already: had, tree, ancestors: ancestorsOf(element, view, 12), clip: clipOf(element, view) };
+    }
+    catch {
+        return undefined;
+    }
+    finally {
+        try {
+            if (!had)
+                element.classList?.remove?.("gpfocus");
+        }
+        catch { /* Put back below or not at all. */ }
+        try {
+            element.removeAttribute?.(PROBE_ATTRIBUTE);
+        }
+        catch { /* Same. */ }
+        try {
+            sheet?.remove?.();
+        }
+        catch { /* Same. */ }
+    }
+}
+function captureProbes(docs, maps, rules, probes = FOCUS_PROBES) {
+    const out = [];
+    for (const probe of probes) {
+        const avoid = (probe.avoid ?? []).map(template => resolveTemplate(maps, template, true)).filter((value) => !!value);
+        let done = false;
+        for (const template of probe.templates) {
+            const selector = resolveTemplate(maps, template, true);
+            if (!selector)
+                continue;
+            for (let index = 0; index < docs.length && !done; index++) {
+                let list = [];
+                try {
+                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 40).filter(visible$1);
+                }
+                catch {
+                    list = [];
+                }
+                if (!list.length)
+                    continue;
+                const pick = list.find(element => !avoid.some(sel => { try {
+                    return element.matches?.(sel) === true;
+                }
+                catch {
+                    return false;
+                } })) ?? list[0];
+                const record = probeFocus(pick, docs[index]?.defaultView ?? {}, rules, probe.labels === true);
+                if (record) {
+                    out.push({ id: probe.id, doc: index, via: selector, ...record });
+                    done = true;
+                }
+            }
+            if (done)
+                break;
+        }
+    }
+    return out;
 }
 function recordSurface(found, view, rules, nodes = SNAPSHOT_NODES, at = new Date().toISOString()) {
     const { tree, nodes: count, truncated } = captureTree(found.element, view, { nodes, labels: found.surface.labels, rules });
@@ -54499,6 +54690,14 @@ function utf8Length(text) {
     }
     return bytes;
 }
+function safeProbes(docs, sheet) {
+    try {
+        return captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {});
+    }
+    catch {
+        return [];
+    }
+}
 function createSnapshotProbe(deps) {
     const captured = new Map();
     const seen = new Set();
@@ -54526,8 +54725,11 @@ function createSnapshotProbe(deps) {
             const fresh = captureAll();
             for (const [key, record] of fresh)
                 captured.set(key, record);
+            // 3.4.10: a manual snapshot also carries the focus probes (never the automatic ones: nothing is touched unasked).
+            const sheet = deps.sheet();
+            const probes = why === "manual" ? safeProbes(docs, sheet) : undefined;
             const assembled = assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-                sheet: deps.sheet(), surfaces: captured, extra: deps.extra?.() }, nodes => captureAll(nodes));
+                sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}) } }, nodes => captureAll(nodes));
             lastWrite = deps.now();
             const answer = await deps.write(assembled.json);
             last = { ok: answer?.ok === true, path: answer?.path, error: answer?.error, bytes: assembled.bytes, at: new Date(deps.now()).toISOString() };
@@ -54586,10 +54788,11 @@ function createSnapshotProbe(deps) {
             docs = currentDocs;
             const sheet = deps.sheet();
             const fresh = new Map();
+            const missed = {};
             const capture = (nodes) => {
                 const out = new Map();
                 const at = new Date(deps.now()).toISOString();
-                for (const found of findSurfaces(docs, sheet?.maps ?? {})) {
+                for (const found of findSurfaces(docs, sheet?.maps ?? {}, SNAPSHOT_SURFACES, missed)) {
                     try {
                         out.set(found.key, recordSurface(found, found.doc?.defaultView ?? {}, sheet?.ruleTargets ?? {}, nodes, at));
                     }
@@ -54599,8 +54802,10 @@ function createSnapshotProbe(deps) {
             };
             for (const [key, record] of capture(SNAPSHOT_NODES))
                 fresh.set(key, record);
+            // 3.4.10: the tour's pages carry the focus probes and the surfaces matched with no size (`missedSurfaces`).
+            const probes = safeProbes(docs, sheet);
             return assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-                sheet, surfaces: fresh, extra: deps.extra?.() }, capture).json;
+                sheet, surfaces: fresh, extra: { ...(deps.extra?.() ?? {}), probes, ...(Object.keys(missed).length ? { missedSurfaces: missed } : {}) } }, capture).json;
         },
         last: () => last,
         keys: () => [...captured.keys()],
@@ -57947,6 +58152,18 @@ function createCoreUi(deps) {
     // 3.4.0 (UI Tour 06-library.png): every Core-styled tab row (the Library's, Home's, a game page's) fits between its
     // L1 and R1 keys (coreUiStyles.ts tabRowExtrasCss). When its tabs are wider than the row, the row's scroller keeps the
     // selected tab whole in view (as Steam's own rows do) and a tab its edges would cut is not drawn until scrolled in.
+    // 3.4.10 (queue 6): a short history of tab-row states for the snapshot (diagnostics.tabRows), written on change only.
+    let lastTabRow = "";
+    function noteTabRow(entry) {
+        const key = JSON.stringify(entry);
+        if (key === lastTabRow)
+            return;
+        lastTabRow = key;
+        const list = diagnostics.tabRows ?? (diagnostics.tabRows = []);
+        list.push({ at: Date.now(), ...entry });
+        if (list.length > 24)
+            list.splice(0, list.length - 24);
+    }
     function markTabRows(doc, dom) {
         if (!dom.tabRow || !dom.tab)
             return;
@@ -57968,9 +58185,16 @@ function createCoreUi(deps) {
                 const step = String(tabDensityStep(own.map(tab => String(tab.textContent ?? ""))));
                 if (scroller.getAttribute(TAB_DENSITY_ATTRIBUTE) !== step)
                     scroller.setAttribute(TAB_DENSITY_ATTRIBUTE, step);
-                const overflowing = scroller.scrollWidth > scroller.clientWidth + 1;
                 const box = scroller.getBoundingClientRect();
                 const view = { left: box.left, right: box.left + scroller.clientWidth };
+                // 3.4.10 (queue 6): overflow read from the tabs' own boxes (scrollLeft taken out), never scrollWidth: the last
+                // tab's name plate bleeds past it, so a row whose tabs all fit read as overflowing whenever the last tab was picked.
+                const spans = own.map(tab => { const r = tab.getBoundingClientRect(); return { left: r.left + scroller.scrollLeft, right: r.right + scroller.scrollLeft }; });
+                const overflowing = tabsOverflow(view, spans);
+                // A row that fits is never left scrolled (a bleed-driven scroll, or Steam's own, cut ALL GAMES at the left edge).
+                const resetScroll = !overflowing && scroller.scrollLeft !== 0;
+                if (resetScroll)
+                    scroller.scrollLeft = 0;
                 if (overflowing) {
                     const selected = dom.tabSelected ? own.find(tab => tab.matches(`${dom.tab}${dom.tabSelected}`) || tab.getAttribute("aria-selected") === "true") : undefined;
                     if (selected) {
@@ -57985,6 +58209,8 @@ function createCoreUi(deps) {
                     if (cut.has(index) !== tab.hasAttribute(TAB_CLIPPED_ATTRIBUTE))
                         tab.toggleAttribute(TAB_CLIPPED_ATTRIBUTE, cut.has(index));
                 });
+                noteTabRow({ tabs: own.length, density: step, overflow: overflowing, scroll: Math.round(scroller.scrollLeft), reset: resetScroll,
+                    sw: Math.round(scroller.scrollWidth), cw: Math.round(scroller.clientWidth), cut: [...cut], selected: own.findIndex(tab => tab.getAttribute("aria-selected") === "true" || (!!dom.tabSelected && tab.matches(`${dom.tab}${dom.tabSelected}`))) });
             }
             catch { /* Steam's row as it is. */ }
         }
@@ -60796,6 +61022,10 @@ async function runTour(deps) {
         // The Library: every tab of its tab row (collections and console tabs included).
         await runStep({ key: "library", title: t.library, enter: navigate("/library"), expect: { route: /^\/library(?!\/home|\/app)/ } });
         await tabSteps("library", "library", [], { route: /^\/library(?!\/home|\/app)/ });
+        // 3.4.10 (queue 6, Vonn: "switching back and forth from Retro to Completed makes it happen every time"): the last two
+        // tabs switched back and forth LIBRARY_TOGGLES times, then the row and the footer captured right after the last
+        // switch (the snapshot's diagnostics.tabRows holds what the runtime did on each pass).
+        await libraryToggleStep(deps, runStep, missing, t);
         // A Steam game's page and a ROM's (non-Steam) page, each tab.
         const steamGame = safe(() => deps.steam.steamGame?.(), undefined);
         if (steamGame) {
@@ -60821,6 +61051,10 @@ async function runTour(deps) {
         // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
         const ready = (page) => () => !deps.dom.pageReady || safe(() => deps.dom.pageReady(page), false);
         await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") } });
+        // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
+        if (deps.steam.openSteamMenu)
+            await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
+                enter: () => { deps.steam.openSteamMenu(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
         await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") } });
         await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
         // Search, idle and with its field focused (focus only: nothing is typed or submitted).
@@ -60911,6 +61145,28 @@ async function runTour(deps) {
     }
     const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
     return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
+}
+// 3.4.10 (queue 6): the Library's last two tabs, switched back and forth through Steam's own tab model (never a click).
+// Odd, so the loop ends on the next-to-last tab and the captured switch is a real one, onto the last.
+const LIBRARY_TOGGLES = 5;
+const LIBRARY_TOGGLE_GAP_MS = 450;
+const LIBRARY_TOGGLE_KEY = "library-tabs-toggle";
+async function libraryToggleStep(deps, runStep, missing, t) {
+    if (deps.cancelled())
+        return;
+    const tabs = safe(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
+    const title = `${t.library}: ${tabs.length >= 2 ? `${tabTitle(tabs[tabs.length - 2].title, tabs[tabs.length - 2].id)} / ${tabTitle(tabs[tabs.length - 1].title, tabs[tabs.length - 1].id)}` : "last two tabs"}`;
+    if (tabs.length < 2) {
+        await missing(LIBRARY_TOGGLE_KEY, title, "fewer than two Library tabs");
+        return;
+    }
+    const before = tabs[tabs.length - 2].id, last = tabs[tabs.length - 1].id;
+    for (let i = 0; i < LIBRARY_TOGGLES && !deps.cancelled(); i++) {
+        safe(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
+        await deps.wait(LIBRARY_TOGGLE_GAP_MS);
+    }
+    await runStep({ key: LIBRARY_TOGGLE_KEY, title, settle: SETTLE_MENU, enter: () => switchTab(deps.dom.tabModel("library"), last),
+        expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
 }
 // 3.4.2: the warning a toast that was not seen leaves on its page.
 function toastNotObservable(state) {
@@ -64647,11 +64903,34 @@ function FocusItem({ className = "", children, onPress, onFocus, ...props }) {
 }
 // 3.4.8 (queue 68): a row of the left column (sections, Settings categories) comes whole into view when focused, and the
 // first row takes the column all the way back to its top (the column's padding above it was left scrolled away).
+// 3.4.10 (queue 29: after scrolling down a page the left list still did not go all the way up): the Dashboard is a fixed
+// full-screen layer, but inside Steam's route (a transformed box) "fixed" behaves as "absolute", so scrolling a deep
+// row into view also scrolled Steam's own boxes above it, and the overflow-hidden Dashboard itself, which nothing
+// scrolled back: the whole page, list included, stayed shifted up. Any row of a left column puts them back at 0.
+function unscrollDashboard(from) {
+    let reset = 0;
+    try {
+        const root = from?.closest?.(".ph-dashboard");
+        for (let box = root; box; box = box.parentElement) {
+            if (box.scrollTop) {
+                box.scrollTop = 0;
+                reset++;
+            }
+            if (box.scrollLeft) {
+                box.scrollLeft = 0;
+                reset++;
+            }
+        }
+    }
+    catch { /* Steam's boxes as they are. */ }
+    return reset;
+}
 function revealInList(event) {
     const item = event?.currentTarget;
     const list = item?.parentElement;
     if (!item || !list)
         return;
+    unscrollDashboard(list);
     try {
         const rows = Array.from(list.children);
         if (rows[0] === item) {

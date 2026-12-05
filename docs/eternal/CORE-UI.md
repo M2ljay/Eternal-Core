@@ -3872,6 +3872,33 @@ TV checks: the lockup in one piece; Quick Access > Core with one "Core" and a cr
 a short Settings page with no fade; What's new releasing the focus at its end; a plugin install's bar crimson; the tour's
 Notifications and Toast pages; Assemble back on the rail; Home's top without L1 / R1; the Club's chips whole.
 
+## 3.4.10: the open items (QUEUE-3.4.10.md, open-items job)
+
+Judged from the 3.4.9 tour images and DOM captures (`tour349/dom`). Pinned by `tests/core3410open.test.mjs`.
+
+- **Library tab row (6).** `markTabRows` read overflow from the scroller's `scrollWidth`, which also counts the last
+  tab's name plate (10 px outside its text, wider than the 6 px padding at density 10). With all ten tabs fitting,
+  picking COMPLETED made the row "overflow": it was scrolled by the bleed, ALL GAMES was cut at the left edge and
+  hidden, and nothing scrolled it back. Overflow now comes from the tabs' own boxes (`tabsOverflow`); a row that fits
+  is put back at scroll 0; the scroller jumps (no smooth scroll). `diagnostics.tabRows` keeps the last 24 row states.
+- **Dashboard list (29).** The Dashboard is `position: fixed` inside Steam's transformed route, so it behaves as
+  absolute: scrolling a deep row into view scrolled Steam's boxes and the Dashboard itself, which nothing undid.
+  Any left-column row now resets them (`unscrollDashboard`).
+- **Play / Install (8).** The label is Steam's element with its own 16 px / 500; it now takes the button's type, and
+  Install's glyph is no longer at Steam's 50% opacity.
+- **Cards (11).** Selectable boxes inside a game page card take the control radius. Forge 1.22.2: panes, buttons and
+  chips on Core's radius tokens; its ROM card fills The Collector's slot (13), which Core leaves clear.
+- **Club (5).** A title cut at two lines ends in an ellipsis.
+- **Diagnostics for the next tour.** The snapshot records scroll metrics (`sc`) and Core's attribute values (`dv`) on
+  every node and ancestor, the Dashboard and Media's empty state as surfaces, surfaces matched with no size
+  (`missedSurfaces`), and focus probes (`probes`: Home/Library/game tab, the open ROM tab, Play, an icon, a card drawn
+  focused for one synchronous read, with the first clipping ancestor). New tour pages: `media-steam-menu` and
+  `library-tabs-toggle`.
+
+TV checks: switch Retro / Completed repeatedly: the row stays still, ALL GAMES never disappears; scroll a Dashboard
+page down, go back to the list: the list is whole at the top; Play and Install in bold 18 px with a solid glyph; the ROM
+page's Mods card one rounded card (with Forge 1.22.2); Activity's update entries rounded.
+
 ### Sleep sequence (3.4.8, "TO BE CONTINUED")
 
 Spec: `docs/eternal/brand/gemini-sleep-sequence-2026-12-05.txt` (Gemini, approved by Vonn "if it works"): Crimson Homage

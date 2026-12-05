@@ -1432,6 +1432,11 @@ function rules(mark: string | undefined): Rule[] {
         `${play.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", gap: "10px", "letter-spacing": "0.02em", "font-weight": "700", "border-radius": CONTROL })}}` +
         `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "box-shadow": focusRingShadow(C.steel) })}}` +
         `${play.map(sel => `${sel} svg`).join(",")}{${imp({ flex: "none", width: "22px", height: "22px" })}}` +
+        // 3.4.10 (queue 8, tour 17 / 23 capture): the label is Steam's own element with its own 16 px / 500 (the button's
+        // 18 px / 700 never reached it) and Install's glyph sat at Steam's 50% opacity, so Play read thin and Install
+        // looked disabled. The label takes the button's type; the glyph is whole.
+        `${play.map(sel => `${sel} :not(svg,svg *)`).join(",")}{${imp({ "font-size": "inherit", "font-weight": "inherit", "letter-spacing": "inherit", "line-height": "1.2" })}}` +
+        `${play.map(sel => `${sel} svg`).join(",")},${play.map(sel => `${sel} svg *`).join(",")}{${imp({ opacity: "1" })}}` +
         // 46: each icon is a centred box its glyph fits in whole.
         `${icons.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", "line-height": "0", "border-radius": CONTROL })}}` +
         `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", "max-height": "100%" })}}` +
@@ -1439,12 +1444,19 @@ function rules(mark: string | undefined): Rule[] {
         // clips what they hold, so no square child shows at a rounded corner; panels Core read inside them follow it.
         (cards.length ? `${cards.join(",")}{${imp({ padding: `${CORE_GAME_CARD_PAD.yPx}px ${CORE_GAME_CARD_PAD.xPx}px`, "box-sizing": "border-box", overflow: "hidden", "border-radius": PANEL })}}` : "") +
         `${ROOT} [${CORE_PAL_ATTRIBUTE}="panel"]${onGame}{${imp({ "border-radius": PANEL })}}` +
+        // 3.4.10 (queue 11, tour 18: Activity's update entries were square framed boxes inside the rounded card): every
+        // selectable box inside a card takes the control radius (a box with no fill or frame shows no difference).
+        (sections.length ? `${sections.map(sel => `${sel} .Panel.Focusable`).join(",")}{${imp({ "border-radius": CONTROL })}}` : "") +
         // 26: Steam's Game info cover inset from the card's edge on the tile radius, as on a ROM page's Game info card.
         (infoCards.length ? `${infoCards.map(sel => `${sel} img:is([src*="600x900"],[src*="library_capsule"],[src*="/customimages/"][src*="p."])`).join(",")}{${imp({ "border-radius": TILE, margin: "4px", "box-sizing": "border-box", "max-width": "calc(100% - 8px)" })}}` : "") +
         // 50: The Collector's Mods card drew a square box on top of its rounded card: nothing inside a card has a corner
         // or a fill of its own at the card's edge.
         `${rom} :is(.romm-core-card,.romm-ext-card){${imp({ overflow: "hidden" })}}` +
-        `${rom} :is(.romm-core-card,.romm-ext-card) > :first-child:not(img){${imp({ "background-color": "transparent", "background-image": "none", "border-radius": "inherit", "box-shadow": "none", border: "0" })}}`;
+        `${rom} :is(.romm-core-card,.romm-ext-card) > :first-child:not(img){${imp({ "background-color": "transparent", "background-image": "none", "border-radius": "inherit", "box-shadow": "none", border: "0" })}}` +
+        // 3.4.10 (queue 13, tour 24 capture): the slot's first child is a <style>, so the rule above never reached Forge's
+        // card (the slot's second child). Forge 1.22.2 makes its card fill the slot; the slot itself stays clear and lets
+        // the card lift whole, like The Collector's own cards.
+        `${rom} .romm-ext-card:has(> .forge-card){${imp({ "background-color": "transparent", "background-image": "none", overflow: "visible" })}}`;
     } },
     // The Collector's screen two: tabs without Steam's focus box (the crimson underline marks the open tab), gunmetal
     // cards.
@@ -2234,8 +2246,10 @@ function tabRowExtrasCss(scopes: string[], t: (id: string) => string[], reveal?:
       `${each(rows.flatMap(row => tabs.map(tab => `${row} > :has(> * > * > ${tab})`)))}{${imp({ "min-width": "0", "max-width": "100%" })}}` : "") +
     `${each(tabs)}{${imp({ "margin-left": "0", "margin-right": "0", flex: "none", "white-space": "nowrap" })}}` +
     `${each(holders)}{${imp({ display: "flex", "align-items": "center", "min-width": "0", "max-width": "100%" })}}` +
+    // 3.4.10 (queue 6): the scroller jumps, never glides: a smooth scroll measured mid-flight by the runtime cut and hid
+    // tabs that were only passing the edge, and slid the whole row on every Retro / Completed switch.
     `${each(groups)}{${imp({ display: "flex", "align-items": "center", gap: "0", flex: "0 1 auto", "min-width": "0", "max-width": "100%", "overflow-x": "auto", "overflow-y": "hidden",
-      "scrollbar-width": "none", "scroll-behavior": "smooth" })}}` +
+      "scrollbar-width": "none", "scroll-behavior": "auto" })}}` +
     `${each(groups, "::-webkit-scrollbar")}{${imp({ display: "none" })}}` +
     `${each(groups.map((group, i) => `${group} > :not(${tabs[i]})`))}{${imp({ flex: "0 0 0px", width: "0", "min-width": "0", margin: "0", padding: "0" })}}` +
     `${each(tabs.map(tab => `${tab}[${TAB_CLIPPED_ATTRIBUTE}]`))}{${imp({ visibility: "hidden" })}}` +
