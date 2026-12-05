@@ -30,6 +30,8 @@ Found on the TV and in the 3.4.5 UI Tour (2026-12-04). Bundled for the next buil
     driver ("needs a restart" in the list) no restart prompt appeared. Read the real result codes, and after any install
     check Windows' pending-restart state (WU RebootRequired, CBS/PendingFileRename) so Restart now / tonight shows
     whenever Windows actually wants one.
+19. Updates page while an install runs: focus can't move back up to the top of the page (Core card, Install all,
+    Check again). Keep every section reachable with the D-pad during a job; the running row should not trap focus.
 
 ## Improvement
 10. Weather built into Core (Open-Meteo, no key; carry over the saved location), then retire LoZazaMastro's Weather
