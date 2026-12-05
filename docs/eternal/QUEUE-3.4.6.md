@@ -93,4 +93,9 @@ Source: Gemini's spec, kept verbatim in `docs/eternal/brand/gemini-2.5d-spec-202
     covers to the Home row's spacing, and shorten the row gap so about 2.5 rows show (a peek of the next row). Same in
     every Library tab, with the new corners and focus ring. Rule: Core's starfield must stay visible behind the grid
     (no solid panel behind the covers; keep visible margins and gaps where the stars show through).
+14d. Starfield everywhere (Core UI backgrounds, boot, screensaver; src/coreStarfield.ts and the screensaver share the
+    generator): bring it up to Gemini's look: true depth (three or more layers by size, brightness and speed), a slow
+    continuous drift with parallax, gentle twinkle on a few stars, about 4.5-5% Core crimson stars, smooth 60 fps where
+    it runs, and a few softer larger stars for depth. Stays subtle behind UI text (no busy motion behind lists), and
+    keeps moving slowly so nothing burns in. Show Vonn a preview before shipping.
 
