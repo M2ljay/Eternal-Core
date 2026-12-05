@@ -51,3 +51,4 @@ live Core UI snapshot shows it fixed. Evidence: 3.4.9 tour (05 Dec 14:55) images
 - Restart prompt in the middle of the screen after a driver/update install (hover-standard job).
 - Wake the PC with any controller (wake job).
 - Gemini's 3.4.9 review (wordmarks job).
+- Screensaver exit: UI, logo, UI. Done (3.4.10): no wake beat after the saver (`circlesScreensaver.ts`; pinned by `tests/screensaverExit.test.mjs`). Coordinator + open-items job.

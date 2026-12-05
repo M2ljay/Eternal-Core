@@ -3,7 +3,6 @@ import { call } from "./controlBackend";
 import { applyStarfieldDefault, createScreensaverControl } from "./coreScreensaverDefault";
 import { saverModeSetting, saverCards, readCardSources } from "./coreSaverCards";
 import { coreLookCopy } from "./coreLookLocale";
-import { previewBoot } from "./coreBoot";
 // Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
 // screensaver list shows this id as its name; the old name is renamed in place.
 const MODE="Core Starfield",LEGACY="Playhub Circles";
@@ -64,7 +63,7 @@ export function installCirclesScreensaver(locale:()=>string){
   // One-time default: Steam's slideshow (or no choice) becomes Core Starfield, once; never over a later choice.
   try{const result=applyStarfieldDefault(settingsStore,window.localStorage);if(result!=="already-applied")console.info(`[Core] Starfield screensaver default: ${result}`);}catch(error){console.debug("Core Starfield default",error);}
  }
- // Mark IV form: when the saver ends (any button), the wake beat plays into Home (coreBoot.ts).
+ // When the saver ends, Steam's UI returns directly (no wake beat: see tick()).
  let wasActive=false;
  async function tick(){
   if(disposed||busy||settingsStore?.clientSettings?.screensaver_current_id!==MODE)return;
@@ -72,7 +71,9 @@ export function installCirclesScreensaver(locale:()=>string){
   try{
    const active=(await service.GetActiveState({})).Body().active();
    if(!active){
-    if(wasActive){wasActive=false;try{const main=(DFL as any).Router?.WindowStore?.GamepadUIMainWindowInstance?.BrowserWindow?.document;previewBoot(main,"wake");}catch(error){console.debug("Core wake beat",error);}}
+    // 3.4.10: no wake beat after the saver. It could only start once Steam had already shown the UI (this tick
+    // polls), so it played UI, logo, UI; the saver itself is the brand moment.
+    if(wasActive)wasActive=false;
     return;
    }
    wasActive=true;
