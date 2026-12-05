@@ -490,3 +490,16 @@ export async function confirmBigPictureForeground(version: number): Promise<Stea
       && BigInt(result.gameBirth) <= 0xffffffffffffffffn ? result.gameBirth : undefined,
   };
 }
+
+// ---------- 3.4.5: the per-app mixer (AppAudioMixer.cs; CoreAppMixer.tsx). pid 0 is Windows' system sounds. ----------
+
+export type AgentMixerApp = { pid: number; name: string; volume: number; muted: boolean; system: boolean; iconBase64: string };
+export async function listMixer(): Promise<{ apps: AgentMixerApp[] } | null> {
+  return request<{ apps: AgentMixerApp[] }>("/dash/mixer");
+}
+export function setMixerVolume(pid: number, volume: number) {
+  return post<{ ok: boolean }>("/dash/mixer/volume", { pid, volume: Math.round(Math.min(100, Math.max(0, volume))) });
+}
+export function setMixerMute(pid: number, muted: boolean) {
+  return post<{ ok: boolean }>("/dash/mixer/mute", { pid, muted });
+}

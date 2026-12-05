@@ -269,7 +269,9 @@ test("12. Settings > Sound: volume, output and the per-app mixer on the page; th
   const sound = center.slice(center.indexOf("sound: <div className=\"ph-sound-page\""), center.indexOf("display: <>"));
   assert.ok(sound.indexOf("parts.sound.volume") < sound.indexOf("<CoreAppMixer") && sound.includes("parts.sound.output"), "volume and output first, then the apps");
   assert.doesNotMatch(sound, /parts\.sections\.(mixer|devices)/, "no Mixer > / Devices > to open first");
-  assert.match(source("CoreAppMixer.tsx"), /if \(!apps\.length \|\| typeof audio\(\)\?\.SetAppVolume !== "function"\) return null;/);
+  // 3.4.5 (fold step): the agent's mixer first, Steam's audio service only as the fallback; nothing drawn without a source.
+  assert.match(source("CoreAppMixer.tsx"), /if \(!apps\.length\) return null;/);
+  assert.match(source("CoreAppMixer.tsx"), /typeof service\?\.GetApps === "function" && typeof service\?\.SetAppVolume === "function"/);
 });
 
 // ---- 7. No plumbing words ----

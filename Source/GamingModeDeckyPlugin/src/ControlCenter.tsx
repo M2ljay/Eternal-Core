@@ -381,7 +381,7 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             sound: <div className="ph-sound-page" data-core-sound-page="true">
               <div className="ph-sound-group" data-core-sound="output"><h4 className="ph-sound-heading">{more.output}</h4>
                 <div className="qsCardBody">{parts.sound.volume}{parts.sound.output}{parts.sound.spatial}</div></div>
-              <CoreAppMixer title={more.apps} />
+              <CoreAppMixer title={more.apps} locale={locale} />
               <div className="ph-sound-group" data-core-sound="input"><h4 className="ph-sound-heading">{more.input}</h4>
                 <div className="qsCardBody">{parts.sound.microphone}{parts.sound.input}</div></div>
             </div>,

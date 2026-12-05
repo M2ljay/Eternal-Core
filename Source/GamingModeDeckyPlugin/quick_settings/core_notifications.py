@@ -26,6 +26,9 @@ DEFAULT_DURATION_MS = 5000
 MIN_DURATION_MS = 2000
 MAX_DURATION_MS = 12000
 SETTINGS_NAME = "core-notifications.json"
+# The carry-over's marker beside it: the agent puts the standalone plugin's folder away only once it says "done" (copied)
+# or "none" (nothing to copy). GamingMode.Services/PluginRetirement.cs, FoldedPluginRetirement.
+MARKER_NAME = ".core-notifications-migration.json"
 # The standalone plugin's settings file, under homebrew (its data folder; older builds kept it under settings).
 LEGACY_FILES = (("data", "playhub-notifications", "playhub-notifications.json"),
                 ("settings", "playhub-notifications", "playhub-notifications.json"))
@@ -87,6 +90,19 @@ def from_standalone(raw):
         "volume_overlay": source.get("volume_overlay_enabled") is not False,
         "imported_from": "standalone",
     })
+
+
+def write_marker(folder, name, status):
+    """Writes settings\\<Core>\\<name> once ({"status": "done" | "none"}); an existing marker stays."""
+    path = os.path.join(folder, name)
+    if os.path.isfile(path):
+        return False
+    os.makedirs(folder, exist_ok=True)
+    temp = path + ".tmp"
+    with open(temp, "w", encoding="utf-8") as handle:
+        json.dump({"version": 1, "plugin": "core", "status": status}, handle)
+    os.replace(temp, path)
+    return True
 
 
 def homebrew_root(plugin_dir):
@@ -162,6 +178,10 @@ class CoreNotifications:
             self.settings = from_standalone(legacy) if legacy is not None else normalize({})
             self._write()
             self.log("Core notifications: settings %s" % ("carried over from the standalone plugin" if legacy is not None else "created"))
+        try:
+            write_marker(self.settings_dir, MARKER_NAME, "done" if self.settings.get("imported_from") else "none")
+        except OSError:
+            pass
         return dict(self.settings)
 
     def save(self, patch):

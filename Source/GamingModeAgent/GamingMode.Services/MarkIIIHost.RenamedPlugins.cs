@@ -17,6 +17,10 @@ namespace GamingMode.Services;
 // The same safety as before (PluginRetirement.cs): only a fork's own old copy, only once the new folder's copy-only
 // migration says "done", a rename to homebrew\plugins-removed (nothing deleted), settings, data and logs never touched,
 // and the user's protected forks' current folders never moved.
+// 3.4.5 (fold-in): the same row and the same moves cover the plugins Core folded in (Playhub Notifications, Launch
+// Curtain) once Core's carry-over marker says done or none, and Assemble's old Discord / playhub-discord folders
+// (PluginRetirement.cs, FoldedPluginRetirement). After the restart Core's built-in versions take over at once
+// (src/coreFoldRuntime.ts re-checks Decky's plugin list every few seconds).
 internal sealed partial class MarkIIIHost
 {
 	private readonly object _renameSync = new();

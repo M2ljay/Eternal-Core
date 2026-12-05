@@ -66,14 +66,32 @@ export const STANDALONE_NOTIFY_NAMES = ["playhub notifications", "core notificat
 const STANDALONE_WRAPPED = "__playhubNotificationsWrapped";
 const pluginName = (plugin: unknown) => String(typeof plugin === "string" ? plugin : (plugin as any)?.name ?? "").trim().toLowerCase();
 
-// True while the standalone plugin is loaded (in Decky's list and not disabled) or its hook still sits on Steam's store.
+// True while the standalone plugin is loaded (in Decky's list and not disabled). Without a readable list, its hook still on
+// Steam's store says so. With a list that no longer has it (put away, then Decky restarted), a hook it left behind is
+// stale: reclaimStandaloneHook takes it off.
 export function standaloneNotifyRunning(inventory: any, store: any, names: readonly string[] = STANDALONE_NOTIFY_NAMES): boolean {
-  try { if (store?.BShowToast?.[STANDALONE_WRAPPED]) return true; } catch { /* Unreadable: the list decides. */ }
+  const readable = !!inventory && typeof inventory === "object" && (Array.isArray(inventory.plugins) || Array.isArray(inventory.installedPlugins));
+  if (!readable) { try { return !!store?.BShowToast?.[STANDALONE_WRAPPED]; } catch { return false; } }
   try {
     const listed = [...(Array.isArray(inventory?.plugins) ? inventory.plugins : []), ...(Array.isArray(inventory?.installedPlugins) ? inventory.installedPlugins : [])].map(pluginName);
     const disabled = new Set((Array.isArray(inventory?.disabledPlugins) ? inventory.disabledPlugins : []).map(pluginName));
     return listed.some(name => names.includes(name) && !disabled.has(name));
   } catch { return false; }
+}
+
+// The standalone plugin's layer left on Steam's store after it was put away: put Steam's own methods back from the original
+// it stashed on the store (its own recovery path, __playhubNotificationsOriginal_<name>). Answers how many it restored.
+export function reclaimStandaloneHook(store: any): number {
+  let restored = 0;
+  for (const name of ["BShowToast", "ChooseSound"]) {
+    try {
+      const current = store?.[name], original = store?.[`__playhubNotificationsOriginal_${name}`];
+      if (current?.[STANDALONE_WRAPPED] && typeof original === "function" && !original[STANDALONE_WRAPPED]) {
+        if (Reflect.set(store, name, original)) { try { delete store[`__playhubNotificationsOriginal_${name}`]; } catch { /* Kept. */ } restored++; }
+      }
+    } catch { /* Left as it is. */ }
+  }
+  return restored;
 }
 
 // ---- Guards (upstream's): the same notification once, at most RATE_LIMIT in RATE_WINDOW_MS ----

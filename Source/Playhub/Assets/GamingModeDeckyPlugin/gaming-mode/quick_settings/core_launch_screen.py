@@ -9,6 +9,8 @@ import json
 import os
 
 SETTINGS_NAME = "core-launch-screen.json"
+# The carry-over's marker (see core_notifications.MARKER_NAME): Launch Curtain's folder is put away only after it.
+MARKER_NAME = ".core-launch-screen-migration.json"
 LEGACY_FILES = (("data", "launch-curtain", "launch-curtain.json"),
                 ("settings", "launch-curtain", "launch-curtain.json"))
 TIMEOUT_MIN, TIMEOUT_MAX, TIMEOUT_DEFAULT = 5, 60, 50
@@ -103,6 +105,15 @@ class CoreLaunchScreen:
             self.settings = from_launch_curtain(legacy) if legacy is not None else normalize({})
             self._write()
             self.log("Core launch screen: settings %s" % ("carried over from Launch Curtain" if legacy is not None else "created"))
+        try:
+            path = os.path.join(self.settings_dir, MARKER_NAME)
+            if not os.path.isfile(path):
+                os.makedirs(self.settings_dir, exist_ok=True)
+                with open(path + ".tmp", "w", encoding="utf-8") as handle:
+                    json.dump({"version": 1, "plugin": "core", "status": "done" if self.settings.get("imported_from") else "none"}, handle)
+                os.replace(path + ".tmp", path)
+        except OSError:
+            pass
         return dict(self.settings)
 
     def save(self, patch):

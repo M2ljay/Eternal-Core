@@ -3581,6 +3581,11 @@ Playhub Notifications 1.3.1 and Launch Curtain 3.0.0 (both LoZazaMastro, MIT; no
 - **Settings carried over once** from each plugin's own settings JSON (`homebrew\data\<plugin>\`, then
   `homebrew\settings\<plugin>\`), only the known keys; Launch Curtain's SteamGridDB key is never copied.
 - **Standing down** (`coreFoldRuntime.ts`): while the standalone plugin is loaded (Decky's list, not disabled) or its
-  hook is on Steam's store, Core's version stays off and its settings page says so. Put the plugins away (Health) to
-  hand over: folders `playhub-notifications` (plugin.json "Playhub Notifications") and `launch-curtain` (plugin.json
-  "Launch Curtain").
+  hook is on Steam's store, Core's version stays off and its settings page says so. When it is gone from Decky's list,
+  whatever it left in Steam's page (its toast hook, its launch listeners) is released and Core's version takes over.
+- **Put away** (agent `PluginRetirement.cs`, `FoldedPluginRetirement`): `playhub-notifications` and `launch-curtain`
+  (or a folder whose plugin.json says "Playhub Notifications" / "Launch Curtain") join Health's Renamed plugins row and
+  its moves (automatically before Core starts Decky, or with the row's one button), once Core's carry-over marker
+  `settings\<Core>\.core-notifications-migration.json` / `.core-launch-screen-migration.json` says `done` or `none`.
+  Same for Assemble's old `Discord` and `playhub-discord`. Moved to `homebrew\plugins-removed`, never deleted; settings
+  and data stay. LoZazaMastro's Weather is never touched (Core's top bar reads it).

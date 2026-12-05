@@ -5,8 +5,8 @@
 
 import { call } from "./controlBackend";
 import { foldState } from "./coreFoldState";
-import { installNotifyHook, standaloneNotifyRunning } from "./coreNotify";
-import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning } from "./coreLaunchScreen";
+import { installNotifyHook, reclaimStandaloneHook, standaloneNotifyRunning } from "./coreNotify";
+import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning, reclaimLaunchCurtain } from "./coreLaunchScreen";
 import { launchCopy } from "./coreFoldLocale";
 import { favoriteArt } from "./coreFavoriteArt";
 import { emblemMarkup } from "./coreMarks";
@@ -56,7 +56,15 @@ export function installCoreFold(locale: () => string): () => void {
   const check = () => {
     let inventory: any;
     try { inventory = host.DeckyPluginLoader?.deckyState?.publicState?.(); } catch { inventory = undefined; }
-    foldState.setStandDown(standaloneNotifyRunning(inventory, host.NotificationStore), launchCurtainRunning(inventory, host));
+    const notifyDown = standaloneNotifyRunning(inventory, host.NotificationStore), launchDown = launchCurtainRunning(inventory, host);
+    // Handing over (the plugins put away, Decky restarted while Steam's page stayed): what they left behind is released
+    // and Core's hook goes on, at once rather than after a restart of Steam.
+    if (!notifyDown) {
+      if (reclaimStandaloneHook(host.NotificationStore) > 0) console.info("[Core] notifications: the standalone plugin's leftover hook released");
+      if (!hook.installed()) hook.install();
+    }
+    if (!launchDown && reclaimLaunchCurtain(host) > 0) console.info("[Core] launch screen: Launch Curtain's leftover listeners released");
+    foldState.setStandDown(notifyDown, launchDown);
     const active = foldState.notifyActive() && hook.installed();
     if (active !== lastActive) { lastActive = active; void call("core_notify_active", active).catch(() => { lastActive = undefined; }); }
   };

@@ -13,7 +13,7 @@ namespace GamingMode.Services;
 // Eternal Core 3.4.2 (docs/eternal/CORE-HEALTH.md): putting a plugin folder Core no longer wants away, after the user
 // confirmed the list in Quick Access. The Armory row (ArmoryCleanup.cs) was the first; this file holds what every such
 // row shares, and two more rows:
-// - "fork-renames": a fork's old folder (romm-dock, "Awesome Mix", "Nexus Mods", Discord) once the fork's own folder
+// - "fork-renames": a fork's old folder (romm-dock, "Awesome Mix", "Nexus Mods", Discord, playhub-discord) once the fork's own folder
 //   (eternal-collector, ...) is installed AND the fork's copy-only migration says it is done
 //   (settings\<folder>\.<folder>-migration.json, "status": "done"). Before that the row only says it waits.
 // - "metadata-retire": LoZazaMastro's Playhub Metadata (shown as Core Metadata), retired: the owner turned it off and
@@ -159,9 +159,12 @@ internal static class ForkRenameCleanupPolicy
 				if (string.Equals(Path.GetFullPath(folder), Path.GetFullPath(current), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) continue;
 				migration ??= PluginRetirement.ReadMigrationStatus(homebrew, fork.Folder, fork.MigrationMarker);
 				string name = PluginRetirement.ManifestName(Path.Combine(folder, "plugin.json")) ?? legacy;
-				items.Add(new RetireItem("plugin", Path.GetFileName(folder), fork.Id, name, migration, migration == "done"));
+				// 3.4.5: "none" (the new copy looked and had nothing to copy) is as final as "done".
+				items.Add(new RetireItem("plugin", Path.GetFileName(folder), fork.Id, name, migration, migration is "done" or "none"));
 			}
 		}
+		// 3.4.5: the plugins Core has folded in (FoldedPluginRetirement), on the same row and the same safe move.
+		items.AddRange(FoldedPluginRetirement.Plan(homebrew, forks));
 		return items.OrderBy(item => item.Folder, StringComparer.OrdinalIgnoreCase).ToList();
 	}
 
@@ -178,10 +181,11 @@ internal static class ForkRenameCleanupPolicy
 			["items"] = items.Select(item =>
 			{
 				ProtectedPluginFork? fork = forks.FirstOrDefault(candidate => candidate.Id == item.Owner);
+				FoldedPluginRetirement.Folded? folded = FoldedPluginRetirement.ForOwner(item.Owner);
 				return new Dictionary<string, object?>
 				{
-					["folder"] = item.Folder, ["fork"] = item.Owner, ["name"] = fork?.DisplayName ?? item.Name, ["oldName"] = item.Name,
-					["newFolder"] = fork?.Folder, ["migration"] = item.Migration, ["ready"] = item.Ready,
+					["folder"] = item.Folder, ["fork"] = item.Owner, ["name"] = fork?.DisplayName ?? folded?.DisplayName ?? item.Name, ["oldName"] = item.Name,
+					["newFolder"] = fork?.Folder, ["migration"] = item.Migration, ["ready"] = item.Ready, ["builtIn"] = folded is not null,
 				};
 			}).ToList(),
 		};
@@ -234,12 +238,73 @@ internal static class ForkRenameCleanupPolicy
 		var backups = new List<string>();
 		foreach (RetireItem item in plan.Where(item => item.Ready))
 		{
+			if (FoldedPluginRetirement.ForOwner(item.Owner) is { } folded)
+			{
+				// A folded plugin Decky has loaded stays (the move then happens while Decky is stopped).
+				if (running.Contains(item.Name) || running.Contains(folded.PluginName)) { skipped.Add(item.Folder); continue; }
+				if (PluginRetirement.MovePluginFolder(homebrew, item.Folder, item.Folder, "folded-into-core:" + folded.Owner, now, moved, failed) is { } foldedBackup) backups.Add(foldedBackup);
+				continue;
+			}
 			ProtectedPluginFork fork = forks.First(candidate => candidate.Id == item.Owner);
 			// Decky has the old plugin loaded (by its own name; a name it shares with the new one says nothing).
 			if (!item.Name.Equals(fork.PluginName, StringComparison.OrdinalIgnoreCase) && running.Contains(item.Name)) { skipped.Add(item.Folder); continue; }
 			if (PluginRetirement.MovePluginFolder(homebrew, item.Folder, item.Folder, "fork-rename:" + fork.Id, now, moved, failed) is { } backup) backups.Add(backup);
 		}
 		return new(PluginRetirement.Result(moved, skipped, failed), moved, skipped, failed, backups);
+	}
+}
+
+// Eternal Core 3.4.5 (docs/eternal/CORE-UI.md, "Notifications and the launch screen"): plugins Core has folded in. Their
+// standalone folders (Playhub Notifications in playhub-notifications, Launch Curtain in launch-curtain) are put away like a
+// renamed fork's old folder (same row, same automatic move before Decky starts, same Health button), once Core's built-in
+// replacement has carried their settings over: Core's plugin writes settings\<Core's folder>\.<marker> ("done" after a
+// copy, "none" when there was nothing to copy; quick_settings/core_notifications.py, core_launch_screen.py). Found by
+// folder name or plugin.json name; never a link, never one of the user's protected forks. Only the plugin folder moves:
+// the plugin's own settings and data stay, so it can be brought back from homebrew\plugins-removed as it was.
+internal static class FoldedPluginRetirement
+{
+	internal sealed record Folded(string Owner, string Folder, string PluginName, string DisplayName, string Marker);
+
+	internal static readonly IReadOnlyList<Folded> Plugins = new[]
+	{
+		new Folded("core-notifications", "playhub-notifications", "Playhub Notifications", "Core Notifications", ".core-notifications-migration.json"),
+		new Folded("core-launch-screen", "launch-curtain", "Launch Curtain", "Core launch screen", ".core-launch-screen-migration.json"),
+	};
+
+	// Core's own plugin folder (its settings folder has the same name).
+	internal static readonly string[] CoreFolders = { "gaming-mode", "Playhub" };
+
+	internal static Folded? ForOwner(string owner) => Plugins.FirstOrDefault(plugin => plugin.Owner == owner);
+
+	// The marker in Core's settings folder: the first one found, else "missing".
+	internal static string Status(string homebrew, Folded plugin)
+	{
+		string status = "missing";
+		foreach (string core in CoreFolders)
+		{
+			status = PluginRetirement.ReadMigrationStatus(homebrew, core, plugin.Marker);
+			if (status != "missing") return status;
+		}
+		return status;
+	}
+
+	internal static IReadOnlyList<RetireItem> Plan(string homebrew, IReadOnlyList<ProtectedPluginFork> forks)
+	{
+		string plugins = Path.Combine(homebrew, "plugins");
+		var items = new List<RetireItem>();
+		if (!Directory.Exists(plugins)) return items;
+		foreach (string folder in Directory.EnumerateDirectories(plugins).Take(PluginTidyPolicy.MaxFolders))
+		{
+			string name = Path.GetFileName(folder);
+			if (CoreFolders.Contains(name, StringComparer.OrdinalIgnoreCase) || PluginRetirement.IsLink(folder) || PluginForkProtection.Identify(folder, forks) is not null) continue;
+			string? manifest = PluginRetirement.ManifestName(Path.Combine(folder, "plugin.json"));
+			Folded? plugin = Plugins.FirstOrDefault(candidate => name.Equals(candidate.Folder, StringComparison.OrdinalIgnoreCase)
+				|| (manifest is not null && manifest.Equals(candidate.PluginName, StringComparison.OrdinalIgnoreCase)));
+			if (plugin is null) continue;
+			string status = Status(homebrew, plugin);
+			items.Add(new RetireItem("plugin", name, plugin.Owner, manifest ?? plugin.PluginName, status, status is "done" or "none"));
+		}
+		return items;
 	}
 }
 

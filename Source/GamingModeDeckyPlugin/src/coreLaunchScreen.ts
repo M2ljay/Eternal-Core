@@ -69,13 +69,32 @@ export function launchStart(args: unknown[]): { appid: number; launch: boolean }
 // ---- Standing down: the standalone plugin still loaded ----
 export const LAUNCH_CURTAIN_NAMES = ["launch curtain"];
 export function launchCurtainRunning(inventory: any, host?: any): boolean {
-  try { if (host && host.__playhubLaunchCurtainPlayHook) return true; } catch { /* The list decides. */ }
+  const readable = !!inventory && typeof inventory === "object" && (Array.isArray(inventory.plugins) || Array.isArray(inventory.installedPlugins));
+  if (!readable) { try { return !!host?.__playhubLaunchCurtainPlayHook; } catch { return false; } }
   try {
     const name = (p: any) => String(typeof p === "string" ? p : p?.name ?? "").trim().toLowerCase();
     const listed = [...(Array.isArray(inventory?.plugins) ? inventory.plugins : []), ...(Array.isArray(inventory?.installedPlugins) ? inventory.installedPlugins : [])].map(name);
     const disabled = new Set((Array.isArray(inventory?.disabledPlugins) ? inventory.disabledPlugins : []).map(name));
     return listed.some(n => LAUNCH_CURTAIN_NAMES.includes(n) && !disabled.has(n));
   } catch { return false; }
+}
+
+// Launch Curtain's listeners left in Steam's page after it was put away (its unload did not run): released through the
+// cleanups it registered itself (its play hook, its launch-info and controller registrations). Answers how many ran.
+export function reclaimLaunchCurtain(host: any): number {
+  let released = 0;
+  const run = (owner: any, key: string, method?: string) => {
+    try {
+      const value = owner?.[key];
+      const fn = method ? value?.[method] : value;
+      if (typeof fn === "function") { fn.call(value); released++; }
+      if (owner && key in owner) delete owner[key];
+    } catch { /* Left as it is. */ }
+  };
+  run(host, "__playhubLaunchCurtainPlayHook", "cleanup");
+  run(host?.SteamClient?.Apps, "__playhubLaunchCurtainLaunchInfoCleanup");
+  run(host?.SteamClient?.Input, "__playhubLaunchCurtainControllerCleanup");
+  return released;
 }
 
 // ---- The screen ----

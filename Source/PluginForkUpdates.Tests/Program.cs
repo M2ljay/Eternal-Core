@@ -26,7 +26,7 @@ try
 		["eternal-collector"] = ("M2ljay/Eternal-Collector", "eternal-collector", "The Collector", "Eternal-Collector", new[] { "romm-dock" }),
 		["eternal-mix"] = ("M2ljay/Eternal-Mix", "eternal-mix", "Awesome Mix", "Eternal-Mix", new[] { "Awesome Mix" }),
 		["eternal-forge"] = ("M2ljay/Eternal-Forge", "eternal-forge", "Forge", "Eternal-Forge", new[] { "Nexus Mods" }),
-		["eternal-assemble"] = ("M2ljay/Eternal-Assemble", "eternal-assemble", "Assemble", "Eternal-Assemble", new[] { "Discord" }),
+		["eternal-assemble"] = ("M2ljay/Eternal-Assemble", "eternal-assemble", "Assemble", "Eternal-Assemble", new[] { "Discord", "playhub-discord" }),
 		["eternal-armory"] = ("M2ljay/Eternal-Armory", "eternal-armory", "Armory", "Eternal-Armory", Array.Empty<string>()),
 	};
 	foreach (var (id, want) in expected)

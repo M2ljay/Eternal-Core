@@ -107,6 +107,31 @@ class NotificationsTests(unittest.TestCase):
         self.assertFalse(core.emit({"kind": "system", "title": "x"})["shown"])
 
 
+class MarkerTests(unittest.TestCase):
+    """The agent puts the standalone folders away only after these markers (PluginRetirement.cs, FoldedPluginRetirement)."""
+    def marker(self, folder, name):
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+            return json.load(handle)["status"]
+
+    def test_carried_over_settings_write_done(self):
+        layout = Layout()
+        layout.write(("data", "playhub-notifications", "playhub-notifications.json"), {"position": "top-left"})
+        layout.write(("data", "launch-curtain", "launch-curtain.json"), {"curtain_mode": "modern"})
+        notify.CoreNotifications(layout.settings, layout.plugin).load()
+        launch.CoreLaunchScreen(layout.settings, layout.home).load()
+        self.assertEqual(self.marker(layout.settings, notify.MARKER_NAME), "done")
+        self.assertEqual(self.marker(layout.settings, launch.MARKER_NAME), "done")
+
+    def test_nothing_to_carry_writes_none_and_a_marker_is_never_rewritten(self):
+        layout = Layout()
+        notify.CoreNotifications(layout.settings, layout.plugin).load()
+        launch.CoreLaunchScreen(layout.settings, layout.home).load()
+        self.assertEqual(self.marker(layout.settings, notify.MARKER_NAME), "none")
+        self.assertEqual(self.marker(layout.settings, launch.MARKER_NAME), "none")
+        self.assertFalse(notify.write_marker(layout.settings, notify.MARKER_NAME, "done"))
+        self.assertEqual(self.marker(layout.settings, notify.MARKER_NAME), "none")
+
+
 class LaunchScreenTests(unittest.TestCase):
     def test_carries_over_launch_curtain_settings_but_never_the_key(self):
         layout = Layout()

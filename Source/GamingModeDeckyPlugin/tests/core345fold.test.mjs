@@ -271,3 +271,52 @@ test("C4. credits: the MIT notices of both plugins are carried", () => {
   const build = root("build-plugin.bat");
   for (const file of ["core_toast.ps1", "core_volume_overlay.ps1", "CoreVolumeEvents.cs"]) assert.ok(build.includes(`'quick_settings\\helper\\${file}'`), file);
 });
+
+// ---- Hand-over after the put-away (fold step 2) ----
+
+test("D1. with Decky's list readable, the list decides; a hook the put-away plugin left behind is released", () => {
+  const original = () => true, sound = () => "s";
+  const theirs = () => false; theirs.__playhubNotificationsWrapped = true;
+  const theirSound = () => null; theirSound.__playhubNotificationsWrapped = true;
+  const store = { BShowToast: theirs, ChooseSound: theirSound, __playhubNotificationsOriginal_BShowToast: original, __playhubNotificationsOriginal_ChooseSound: sound };
+  assert.equal(notify.standaloneNotifyRunning({ plugins: [{ name: "Playhub" }] }, store), false, "not in the list: stale");
+  assert.equal(notify.standaloneNotifyRunning(undefined, store), true, "no list: its hook says it runs");
+  assert.equal(notify.reclaimStandaloneHook(store), 2);
+  assert.equal(store.BShowToast, original);
+  assert.equal(store.ChooseSound, sound);
+  const hook = notify.installNotifyHook({ store: () => store, active: () => true, sounds: () => true, emit: () => {} });
+  assert.equal(hook.install(), true, "Core's hook goes on right after");
+});
+
+test("D2. Launch Curtain's leftover listeners are released through its own cleanups", () => {
+  const ran = [];
+  const host = { __playhubLaunchCurtainPlayHook: { cleanup() { ran.push("hook"); } },
+    SteamClient: { Apps: { __playhubLaunchCurtainLaunchInfoCleanup: () => ran.push("info") }, Input: { __playhubLaunchCurtainControllerCleanup: () => ran.push("input") } } };
+  assert.equal(launch.launchCurtainRunning({ plugins: [] }, host), false);
+  assert.equal(launch.reclaimLaunchCurtain(host), 3);
+  assert.deepEqual(ran, ["hook", "info", "input"]);
+  assert.equal("__playhubLaunchCurtainPlayHook" in host, false);
+  assert.match(source("coreFoldRuntime.ts"), /if \(!notifyDown\) \{[\s\S]*reclaimStandaloneHook[\s\S]*hook\.install\(\)/);
+});
+
+// ---- Settings > Sound: the agent's mixer ----
+
+test("E1. the agent's mixer: apps with icons, system sounds last in Core's words; writes throttled, last value sent", () => {
+  const mixer = loadTs("CoreAppMixer.tsx", { "./decky": { DFL: {}, SP_REACT: {} }, "./api": {}, "react-icons/tb": {} });
+  const apps = plain(mixer.parseAgentMixer({ apps: [
+    { pid: 0, name: "System", volume: 40, muted: false, system: true, iconBase64: "" },
+    { pid: 812, name: "Hades II", volume: 75, muted: true, system: false, iconBase64: "iVBORw0KGgoAAAANSUhEUgAA" },
+    { pid: -1, name: "bad", volume: 10 }, { pid: 9, name: "", volume: 10 } ] }, mixer.systemSoundsName("it")));
+  assert.deepEqual(apps.map(app => [app.id, app.name, app.volume, app.muted, app.source]), [[812, "Hades II", 0.75, true, "agent"], [0, "Suoni di sistema", 0.4, false, "agent"]]);
+  assert.match(apps[0].icon, /^data:image\/png;base64,/);
+  const sent = []; let t = 0; const queue = [];
+  const throttle = mixer.createThrottle((key, value) => sent.push([key, value]), 120, { set: (fn, ms) => { queue.push({ fn, at: t + ms }); return queue.length; }, clear() {} }, () => t);
+  throttle("agent:812", 0.1); throttle("agent:812", 0.2); throttle("agent:812", 0.3);
+  assert.deepEqual(sent, [["agent:812", 0.1]]);
+  t = 130; queue.shift().fn();
+  assert.deepEqual(sent, [["agent:812", 0.1], ["agent:812", 0.3]], "the last value goes out");
+  const api = source("api.ts");
+  assert.match(api, /request<\{ apps: AgentMixerApp\[\] \}>\("\/dash\/mixer"\)/);
+  assert.match(api, /post<\{ ok: boolean \}>\("\/dash\/mixer\/volume", \{ pid, volume/);
+  assert.match(api, /post<\{ ok: boolean \}>\("\/dash\/mixer\/mute", \{ pid, muted \}\)/);
+});

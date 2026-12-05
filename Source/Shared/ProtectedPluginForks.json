@@ -53,7 +53,7 @@
       "folder": "eternal-assemble",
       "pluginName": "Assemble",
       "releaseAsset": "Eternal-Assemble",
-      "legacyFolders": ["Discord"],
+      "legacyFolders": ["Discord", "playhub-discord"],
       "folders": ["eternal-assemble", "Discord", "playhub-discord"],
       "pluginNames": ["Assemble", "Discord"],
       "versionMarkers": []

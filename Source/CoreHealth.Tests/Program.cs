@@ -202,6 +202,8 @@ GauntletHealthTests.Run(Check);
 PluginRetirementTests.Run(Check);
 // 3.4.5: consistent plugin rows, logs of removed plugins, the settings set from the TV (Core345Tests.cs).
 Core345Tests.Run(Check);
+// 3.4.5: the folded-in plugins and Assemble's old folders put away (FoldRetireTests.cs).
+FoldRetireTests.Run(Check);
 
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;
