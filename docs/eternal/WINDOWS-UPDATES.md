@@ -368,7 +368,7 @@ TV checks (Windows only):
   instead of throwing; the repair window's FindIndex guard; `schtasks` output drains observed; the BitLocker probe
   releases every COM object; `AtomicFile` (unique temporary name, three tries on a locked target) for the secret stores,
   stream settings, the Windows updates memory, request and offer, and the setup's result; pnpm pinned in the release
-  workflow (9.15.9).
+  workflow (Gauntlet builds 12.26.0, the Decky plugin 9.15.9).
 - Item 1 (boot flash): 3.4.6's `conhost.exe --headless` launch stays; nothing found that says it can't work. Confirm on
   the TV that no window flashes at sign-in.
 

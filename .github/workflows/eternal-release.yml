@@ -111,8 +111,8 @@ jobs:
       - name: Build the frontend
         working-directory: gauntlet/frontend
         run: |
-          # 3.4.8: pnpm pinned (Decky Loader's own CI uses pnpm 9), never whatever is newest that day.
-          npm install -g pnpm@9.15.9
+          # 3.4.8: pnpm pinned to the version the last good Gauntlet build used, never whatever is newest that day.
+          npm install -g pnpm@12.26.0
           pnpm i --frozen-lockfile
           pnpm run build
 
