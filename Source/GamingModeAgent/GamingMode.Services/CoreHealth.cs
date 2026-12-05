@@ -571,6 +571,9 @@ internal static class HealthViewJson
 		return options;
 	}
 
+	// row.fix: { action, label, step, key } (HealthFix.cs).
+	private static object? FixJson(HealthFix? fix) => fix is null ? null : new { action = fix.Action, label = fix.Label, step = fix.Step, key = fix.Key };
+
 	internal static string Write(HealthReport report, bool alertsEnabled, IReadOnlyDictionary<string, HealthAlertEntry> ledger, ICollection<HealthFailure>? failed = null)
 	{
 		var rows = new List<string>();
@@ -584,7 +587,7 @@ internal static class HealthViewJson
 				HealthFix? fix = HealthFixPolicy.For(row);
 				rows.Add(fix is null
 					? JsonSerializer.Serialize(new { id = row.Id, level = CoreHealthPolicy.Code(row.Level), state = row.State, data = row.Data }, Options)
-					: JsonSerializer.Serialize(new { id = row.Id, level = CoreHealthPolicy.Code(row.Level), state = row.State, data = row.Data, fix }, Options));
+					: JsonSerializer.Serialize(new { id = row.Id, level = CoreHealthPolicy.Code(row.Level), state = row.State, data = row.Data, fix = FixJson(fix) }, Options));
 				written.Add(row.Id);
 				if (row.Level == HealthLevel.Attention) attention++;
 			}
@@ -618,7 +621,7 @@ internal static class HealthViewJson
 	internal static string Error(Exception error) => JsonSerializer.Serialize(new
 	{
 		attention = 1, alertsEnabled = false,
-		rows = new[] { new { id = "health-error", level = "attention", state = "error", data = new { error = error.GetType().Name }, fix = HealthFixPolicy.For(new HealthRow("health-error", HealthLevel.Attention, "error", new Dictionary<string, object?>())) } },
+		rows = new[] { new { id = "health-error", level = "attention", state = "error", data = new { error = error.GetType().Name }, fix = FixJson(HealthFixPolicy.For(new HealthRow("health-error", HealthLevel.Attention, "error", new Dictionary<string, object?>()))) } },
 		alerts = Array.Empty<object>(),
 	}, Options);
 }

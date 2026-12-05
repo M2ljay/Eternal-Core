@@ -294,3 +294,50 @@ Tests: `Source/CoreHealth.Tests/Core345Tests.cs`, `tests/core345.test.mjs`, `tes
 3. **Set up Home Assistant** opens Settings > Home Assistant; switch an automation off and on, change sleep after
    streaming's length, change the bridge's server; nothing mentions the desktop.
 4. Delete a plugin that reported errors: within a minute Health's *Plugins* row no longer names it.
+
+## 3.4.8: never counted twice, your plugins in place, a fix on every red row
+
+**Never counted twice** (QUEUE-3.4.8 item 13). A folder the Renamed plugins row lists (a renamed fork's old copy, a
+plugin Core folded in such as Weather-Project) counts there only. `PluginTidyPolicy.Find` and `Move` take that list
+(`ForkRenameCleanupPolicy.Plan`) and leave those folders out, so the token still matches; `Consistent` no longer turns the
+plugin folders row into "renamed" with the same button. It notes the count as `renamedElsewhere`, never as attention.
+
+**Forks are never put away** (item 63). A fork's release folder (`eternal-assemble`, `eternal-mix`...) is never flagged
+by the tidy, even when it couldn't be identified that round (an unreadable `plugin.json`). A renamed fork's old copy
+(Discord, playhub-discord) waits until the new folder is a whole plugin (`plugin.json` naming the fork and
+`dist\index.js`): a half-installed new folder never costs you the copy that works (`ForkPresencePolicy.Whole`).
+
+What was found for Assemble going missing after 3.4.6/3.4.7: no Core code path moves `eternal-assemble` when it's
+identified (fork-renames moves only the legacy folders, the folded-plugin retirement skips every fork, the tidy keeps a
+fork's current folder). Two gaps could cost a working copy: an unidentified release folder could be flagged by the
+tidy (only after the user confirms its list), and the old Discord copy was put away even when the new folder wasn't a
+whole plugin. Both are closed. Otherwise the likely cause is Decky not loading it, which the new row shows.
+
+**Your plugins** (`plugin-forks`, `ForkPresence.cs`). For each fork with a release channel:
+
+- `missing`: its folder is gone, no other folder holds the fork, and a whole copy waits in `homebrew\plugins-removed`
+  (`<name>-<stamp>\plugin\<folder>` from a Health button, or `<folder>-<stamp>` from the tidy). Fix: **Bring the plugin
+  back** (`forks-restore-<token>`) moves the newest copy back (a rename, nothing deleted, never over an existing folder)
+  and restarts Core's plugins. A fork with no folder and no copy is just not installed: no row.
+- `broken`: the folder is there but not a whole plugin. Never moved; the step is to install it again.
+- `failed`: Eternal-Gauntlet recorded a scan, load, start or frontend failure for it. Fix: **Restart plugins**
+  (`plugins-restart`).
+
+Both actions answer first and restart Core's plugins 1.5 s later, never during a game (`MarkIIIHost.RenamedPlugins.cs`).
+
+**A fix on every red row** (item 70, `HealthFix.cs`). Each attention row in `GET /health/report` carries `row.fix`
+(on the row, never in `data`, where emulator rows keep their own action id):
+
+    { "action": "<id>", "label": "<button label>", "step": null, "key": "<row>.<state>" }   Core runs it from the TV
+    { "action": null, "label": null, "step": "<one plain line>", "key": "<row>.<state>" }   a step to take
+
+The action is what Quick Access sends to `POST /health/action` (`core_health_action`); `tv:` ids are Quick Access's
+own. Label and step are English; `key` lets the plugin translate. Every attention row type Core produces has its
+entry (server backup, restore check, server drive, RomM, update night, Steam update, TV, microphone, PC disk, save
+backup, exiting games, Steam sign-in, automatic sign-in, BitLocker, wake check, Decky, plugin failures, the plugin
+rows, display, sound, store shortcuts, emulators, your plugins, the error answer). A row without an entry gets the
+generic line, never nothing. Tests: `CoreHealth.Tests` (`Core348Tests.cs`).
+
+TV checks: Health shows Weather-Project once (under Renamed plugins) and Needs attention counts it once; every red row
+shows its fix; if Assemble is missing and a copy is in `plugins-removed`, **Bring the plugin back** returns it to Quick
+Access after the plugins restart.

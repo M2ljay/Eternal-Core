@@ -119,9 +119,13 @@ static class Core348Tests
 		var report = new HealthReport(1, new[] { new HealthRow("pc-disk", HealthLevel.Attention, "low", new Dictionary<string, object?>()), new HealthRow("tv", HealthLevel.Ok, "reachable", new Dictionary<string, object?>()) }, Array.Empty<HealthProblem>());
 		using JsonDocument answer = JsonDocument.Parse(HealthViewJson.Write(report, true, new Dictionary<string, HealthAlertEntry>()));
 		JsonElement first = answer.RootElement.GetProperty("rows")[0], second = answer.RootElement.GetProperty("rows")[1];
-		Check(first.GetProperty("fix").GetProperty("key").GetString() == "pc-disk.low" && first.GetProperty("fix").GetProperty("action").ValueKind == JsonValueKind.Null && !second.TryGetProperty("fix", out _),
-			"348 fix: GET /health/report writes fix beside attention rows only");
+		JsonElement stepFix = first.GetProperty("fix");
+		Check(stepFix.GetProperty("key").GetString() == "pc-disk.low" && stepFix.GetProperty("action").ValueKind == JsonValueKind.Null && stepFix.GetProperty("label").ValueKind == JsonValueKind.Null
+			&& stepFix.GetProperty("step").GetString()!.Length > 10 && !second.TryGetProperty("fix", out _) && !first.GetProperty("data").TryGetProperty("fix", out _),
+			"348 fix: GET /health/report writes row.fix {action, label, step} beside attention rows only (never data.fix)");
 		using JsonDocument error = JsonDocument.Parse(HealthViewJson.Error(new InvalidOperationException()));
-		Check(error.RootElement.GetProperty("rows")[0].GetProperty("fix").GetProperty("action").GetString() == ForkPresencePolicy.RestartAction, "348 fix: even the error answer offers Restart plugins");
+		JsonElement actionFix = error.RootElement.GetProperty("rows")[0].GetProperty("fix");
+		Check(actionFix.GetProperty("action").GetString() == ForkPresencePolicy.RestartAction && actionFix.GetProperty("label").GetString() == "Restart plugins" && actionFix.GetProperty("step").ValueKind == JsonValueKind.Null,
+			"348 fix: an action fix carries its button label; even the error answer offers Restart plugins");
 	}
 }

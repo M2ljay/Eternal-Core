@@ -6,16 +6,20 @@ using System.Text.RegularExpressions;
 namespace GamingMode.Services;
 
 // Eternal Core 3.4.8 (QUEUE-3.4.8 item 70, docs/eternal/CORE-HEALTH.md "Every red row has a fix"): what to do about a row
-// that needs attention. Written beside the row in GET /health/report as
-//   "fix": { "action": "<id>" | null, "key": "<row>.<state>", "text": "<one plain line, English>" }
+// that needs attention. Written on the row itself (row.fix, never data.fix: emulator rows use data.fix for their own
+// action id) in GET /health/report as
+//   "fix": { "action": "<id>", "label": "<button label>", "step": null, "key": "<row>.<state>" }   a fix Core runs
+//   "fix": { "action": null, "label": null, "step": "<one plain line>", "key": "<row>.<state>" }   a step to take
 // - action: an id Quick Access sends to POST /health/action (core_health_action), so the fix runs from the TV. Ids
 //   starting "tv:" are Quick Access's own (the on-screen keyboard for the server address, Dashboard > Settings).
-//   With an action, text is the button's label.
-// - Without an action, text is the one plain step to take. key names the suggestion for translations (the plugin's
-//   12 languages); text is the English fallback.
+// - label / step are English; key names the suggestion for translations (the plugin's 12 languages).
 // Every attention row Core makes has an entry here (CoreHealth.Tests checks the list against the rows' producers);
 // a row without one gets the generic line, never nothing. Pure.
-internal sealed record HealthFix(string? Action, string Key, string Text);
+internal sealed record HealthFix(string? Action, string Key, string Text)
+{
+	public string? Label => Action is null ? null : Text;
+	public string? Step => Action is null ? Text : null;
+}
 
 internal static class HealthFixPolicy
 {

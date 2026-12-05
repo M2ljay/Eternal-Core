@@ -206,6 +206,8 @@ Core345Tests.Run(Check);
 FoldRetireTests.Run(Check);
 // 3.4.8: never counted twice, forks never put away and brought back, a fix on every attention row (Core348Tests.cs).
 Core348Tests.Run(Check);
+// 3.4.8: Quick Access > Core's HDR, overlay level and per-game profiles (QuickSettingsTests.cs).
+QuickSettingsTests.Run(Check);
 
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;
