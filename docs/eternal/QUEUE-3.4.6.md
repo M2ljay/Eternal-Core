@@ -83,3 +83,10 @@ Source: Gemini's spec, kept verbatim in `docs/eternal/brand/gemini-2.5d-spec-202
     Orbit gets a dark halo behind each world. Now playing keeps fading in and out each minute (nothing static) but takes
     the new look: frosted dark glass, album art with crimson edge, a 3-bar crimson equalizer by NOW PLAYING, title and
     artist on one line, a slim crimson progress line.
+14b. Corners: the "middle ground" Vonn approved (Dec 4). Big panels and cards slightly rounded (6 to 8 px); Core's
+    crimson edge stripe becomes a 3 px bar with rounded ends set just inside the panel's left edge (not a border, so
+    it survives the corner); things you touch rounded more: buttons and tabs 9 px, game covers and tiles 10 px, toasts
+    12 px with the same inset bar, the crimson focus ring following the element's corner with a 2 to 3 px offset;
+    toggles stay pills. One set of radius tokens in Core's styles, applied across Core UI, the Dashboard, Quick
+    Access, Home/Consoles/Library and Core's toasts and launch screen.
+
