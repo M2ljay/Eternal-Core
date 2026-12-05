@@ -190,6 +190,63 @@ try
 }
 finally { Directory.Delete(temp, true); }
 
+// ---------- drivers, Core only: the policy lift (DriverPolicyLift; the helper's LiftDrivers / RestoreDrivers) ----------
+var policyStore = new FakePolicyStore();
+policyStore.Values["ExcludeWUDriversInQualityUpdate"] = 1;
+Check(!DriverPolicyLift.Lifted(policyStore), "lift: nothing lifted at first");
+DriverPolicyLift.Lift(policyStore);
+Check(DriverPolicyLift.Lifted(policyStore) && policyStore.Values["ExcludeWUDriversInQualityUpdate"] == 0 && !policyStore.Values.ContainsKey("SearchOrderConfig"),
+	"lift: Quiet Windows' exclusion opened; a value that did not exist is not created");
+DriverPolicyLift.Lift(policyStore);
+DriverPolicyLift.Restore(policyStore);
+Check(!DriverPolicyLift.Lifted(policyStore) && policyStore.Values["ExcludeWUDriversInQualityUpdate"] == 1 && !policyStore.Values.ContainsKey("SearchOrderConfig"),
+	"lift: a second lift keeps the true values; restore puts back exactly what was there");
+var home = new FakePolicyStore();
+home.Values["ExcludeWUDriversInQualityUpdate"] = 1; home.Values["SearchOrderConfig"] = 0;
+bool stepThrew = false;
+try { DriverPolicyLift.Around<int>(home, () => { Check(home.Values["SearchOrderConfig"] == 1 && home.Values["ExcludeWUDriversInQualityUpdate"] == 0, "lift: open during the step (Windows Home too)"); throw new InvalidOperationException("install failed"); }); }
+catch (InvalidOperationException) { stepThrew = true; }
+Check(stepThrew && home.Values["SearchOrderConfig"] == 0 && home.Values["ExcludeWUDriversInQualityUpdate"] == 1 && !DriverPolicyLift.Lifted(home), "lift: restored even when the step fails");
+var crashed = new FakePolicyStore();
+crashed.Values["ExcludeWUDriversInQualityUpdate"] = 1;
+DriverPolicyLift.Lift(crashed); // the run is killed here: no restore
+Check(DriverPolicyLift.Around(crashed, () => crashed.Values["ExcludeWUDriversInQualityUpdate"]) == 0 && crashed.Values["ExcludeWUDriversInQualityUpdate"] == 1, "lift: the next run restores a killed run's lift first, then lifts and restores its own");
+crashed.Values["ExcludeWUDriversInQualityUpdate"] = 0; crashed.Values["SearchOrderConfig"] = 1; crashed.Marker = "{broken";
+DriverPolicyLift.Restore(crashed);
+Check(crashed.Values["ExcludeWUDriversInQualityUpdate"] == 1 && crashed.Values["SearchOrderConfig"] == 0 && crashed.Marker is null, "lift: an unreadable marker closes every value (drivers stay out)");
+var none = new FakePolicyStore();
+DriverPolicyLift.Around(none, () => 0);
+Check(none.Values.Count == 0 && none.Marker is null, "lift: no policy, nothing written");
+using (JsonDocument driversRequest = JsonDocument.Parse(WindowsUpdateHelperProtocol.Request("install", new[] { IdD }, nonce, true, drivers: true)))
+	Check(driversRequest.RootElement.GetProperty("drivers").GetBoolean(), "lift: an approved driver install asks for the lift");
+using (JsonDocument allRequest = JsonDocument.Parse(WindowsUpdateHelperProtocol.Request("install", new[] { IdA, IdB }, nonce)))
+	Check(!allRequest.RootElement.GetProperty("drivers").GetBoolean(), "lift: Install all never lifts (Windows updates only)");
+WuHelperStatus? search = WindowsUpdateHelperProtocol.Parse("{\"nonce\":\"" + nonce + "\",\"stage\":\"done\",\"op\":\"search-drivers\",\"drivers\":[{\"id\":\"" + IdD + "\",\"title\":\"NVIDIA - Display - 32.0.15.6614\",\"driverClass\":\"Display\",\"provider\":\"NVIDIA\",\"bytes\":900000000,\"reboot\":0},{\"id\":\"bad\"}]}", nonce);
+Check(search is not null && search.Drivers.Count == 1 && WindowsUpdateClassifier.Kind(search.Drivers[0]) == WuKind.GraphicsDriver && search.Drivers[0].MaxBytes == 900_000_000, "lift: the helper's driver search is read (bad ids dropped)");
+{
+	string liftScript = WindowsUpdateHelper.Body.Replace("\r\n", "\n");
+	int restoreAtStart = liftScript.IndexOf("\nRestoreDrivers\n", StringComparison.Ordinal), firstRequest = liftScript.IndexOf("$RequestPath", StringComparison.Ordinal);
+	Check(restoreAtStart > 0 && restoreAtStart < firstRequest, "lift: the script restores a previous lift before it reads any request");
+	Check(liftScript.Contains("ExcludeWUDriversInQualityUpdate") && liftScript.Contains("SearchOrderConfig") && liftScript.Contains("finally { RestoreDrivers }")
+		&& liftScript.Contains("function Fail($code) { RestoreDrivers;") && liftScript.Contains("if ([bool]$q.drivers) { LiftDrivers }"), "lift: the script lifts only for drivers and restores after every outcome");
+	Check(liftScript.Contains("'last-nonce'") && liftScript.Contains("TotalMinutes -gt 10"), "lift: a boot run only restores (handled or stale requests are not run again)");
+	string bootXml = WindowsUpdateHelper.TaskXml("S-1-5-21-1-2-3-1001", @"C:\Users\vonn\AppData\Local\Playhub\WindowsUpdates\request.json", @"C:\Windows\System32");
+	Check(bootXml.Contains("<BootTrigger>") && bootXml.IndexOf("<Triggers>", StringComparison.Ordinal) < bootXml.IndexOf("<Principals>", StringComparison.Ordinal), "lift: the task also runs at boot to restore");
+}
+Check(WindowsUpdateRules.PermissionState(WuAccess.WindowsOnly) == "needed" && WindowsUpdateRules.PermissionState(WuAccess.Helper) == "ready" && WindowsUpdateRules.PermissionState(WuAccess.Agent) == "ready", "permission: Health's row goes green once the task exists");
+// A Core update never removes the task: the setup has no Task Scheduler code at all, and only Quiet Windows' undo deletes it.
+{
+	string? root = AppContext.BaseDirectory;
+	while (root is not null && !Directory.Exists(Path.Combine(root, "PlayhubSetup"))) root = Path.GetDirectoryName(root);
+	if (root is not null)
+	{
+		string setup = string.Join("\n", Directory.EnumerateFiles(Path.Combine(root, "PlayhubSetup"), "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText));
+		Check(!setup.Contains("schtasks", StringComparison.OrdinalIgnoreCase) && !setup.Contains("WindowsUpdateHelper", StringComparison.Ordinal), "permission: the Core setup never touches the task");
+		string app = File.ReadAllText(Path.Combine(root, "Playhub", "App.xaml.cs"));
+		Check(app.Contains("WindowsUpdateHelperWindows.Install(") && app.IndexOf("WindowsUpdateHelperWindows.Remove()", StringComparison.Ordinal) > app.IndexOf("\"undo\"", StringComparison.Ordinal), "permission: registered by Quiet Windows' Apply, removed only by its Undo");
+	}
+}
+
 // ---------- per-app mixer ----------
 Check(AppAudioMixerPolicy.Percent(0.333f) == 33 && AppAudioMixerPolicy.Percent(1.5f) == 100 && AppAudioMixerPolicy.Percent(float.NaN) == 0 && AppAudioMixerPolicy.Level(150) == 1f, "mixer: levels as 0-100");
 Check(AppAudioMixerPolicy.ValidPercent("40", out int pct) && pct == 40 && !AppAudioMixerPolicy.ValidPercent("101", out _) && !AppAudioMixerPolicy.ValidPercent("-1", out _), "mixer: volume checked");
@@ -204,3 +261,12 @@ var mixRows = AppAudioMixerPolicy.Rows(new[]
 Check(mixRows.Select(row => row.Name).SequenceEqual(new[] { "Discord", "Google Chrome", "System sounds" }) && mixRows[1] is { Volume: 80, Muted: false } && mixRows[0].Muted, "mixer: one row per app, expired sessions gone, system sounds last");
 
 Console.WriteLine($"{passed} checks passed.");
+
+sealed class FakePolicyStore : IDriverPolicyStore
+{
+	public Dictionary<string, int> Values { get; } = new(StringComparer.Ordinal);
+	public string? Marker { get; set; }
+	public int? Read(string name) => Values.TryGetValue(name, out int value) ? value : null;
+	public void Write(string name, int value) => Values[name] = value;
+	public void Delete(string name) => Values.Remove(name);
+}

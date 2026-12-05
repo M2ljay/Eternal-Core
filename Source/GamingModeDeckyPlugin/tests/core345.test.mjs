@@ -153,7 +153,9 @@ test("A: every language has every line; nothing sends anyone to the desktop", ()
     for (const key of Object.keys({ ...en })) {
       assert.ok(typeof table[key] === "string" && table[key].length > 0, `${language}/${key}`);
       assert.deepEqual((table[key].match(/\{\w+\}/g) ?? []).sort(), (en[key].match(/\{\w+\}/g) ?? []).sort(), `${language}/${key} placeholders`);
-      assert.doesNotMatch(table[key], DESKTOP, `${language}/${key}`);
+      // The one sanctioned desktop step (Vonn, 3.4.5): the limited-mode line names Quiet Windows' Apply, nothing else does.
+      if (key !== "limited") assert.doesNotMatch(table[key], DESKTOP, `${language}/${key}`);
+      else assert.match(table[key], /Gaming Mode > /, `${language}/limited names the one desktop step`);
       assert.doesNotMatch(table[key], /\bsir\b/i, `${language}/${key}`);
     }
     if (language !== "en") assert.notEqual(table.title, en.title, `${language} is translated`);
@@ -181,4 +183,16 @@ test("B3 follow-up: no Health line names Decky in any language", () => {
     const table = health.healthCopy(language);
     for (const key of Object.keys({ ...en })) assert.doesNotMatch(table[key], /Decky/, `${language}/${key}`);
   }
+});
+
+test("permission: one plain line where it is needed, and a Health row that goes green", () => {
+  const needed = line({ id: "windows-updates-permission", level: "info", state: "needed", data: { access: "windowsonly" } });
+  assert.equal(needed.title, "Windows updates");
+  assert.equal(needed.value, "One-time permission needed");
+  assert.deepEqual(plain(needed.details), [wu.windowsUpdatesCopy("en").limited]);
+  const ready = line({ id: "windows-updates-permission", level: "ok", state: "ready", data: { access: "helper" } });
+  assert.equal(ready.value, "Ready for drivers and single updates");
+  assert.deepEqual(plain(ready.details), [], "nothing about the desktop once it is there");
+  for (const language of LANGUAGES) assert.equal(health.healthCopy(language).wpDetail, wu.windowsUpdatesCopy(language).limited, `${language}: one sentence, the same in both places`);
+  assert.match(source("WindowsUpdatesSection.tsx"), /state\.access === "windows" && \(graphics\.length > 0 \|\| drivers\.length > 0 \|\| windows\.some\(item => !item\.installable\)\)/, "only in limited mode, only when something waits for it");
 });

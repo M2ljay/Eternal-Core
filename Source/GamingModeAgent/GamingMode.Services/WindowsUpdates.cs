@@ -164,6 +164,9 @@ internal static class WindowsUpdateRules
 	internal static bool CanInstall(WuItem item, WuAccess access) =>
 		access != WuAccess.WindowsOnly || WindowsUpdateClassifier.InAll(item);
 
+	// Health's permission row: "ready" once Core may install everything, "needed" while only Windows' usual set can go.
+	internal static string PermissionState(WuAccess access) => access == WuAccess.WindowsOnly ? "needed" : "ready";
+
 	// Never during a game (the gate every start goes through), nor while Core streams to another device.
 	internal static string? Blocked(bool gameRunning, bool streaming, bool busy) =>
 		busy ? "busy" : gameRunning ? "game-running" : streaming ? "streaming" : null;
@@ -266,21 +269,26 @@ internal static class WindowsUpdateMachine
 // What the helper writes (status.json). Read only when its nonce is the one Core sent.
 internal sealed record WuHelperResult(string Id, int Code, int HResult);
 
-internal sealed record WuHelperStatus(string Nonce, string Op, string Stage, double Progress, string? Current, IReadOnlyList<WuHelperResult> Results, bool Restart, string? Error, int Helper);
+internal sealed record WuHelperStatus(string Nonce, string Op, string Stage, double Progress, string? Current, IReadOnlyList<WuHelperResult> Results, bool Restart, string? Error, int Helper)
+{
+	// search-drivers: the drivers Windows Update offers while the exclusion was lifted for that search.
+	public IReadOnlyList<WuRaw> Drivers { get; init; } = Array.Empty<WuRaw>();
+}
 
 internal static class WindowsUpdateHelperProtocol
 {
-	internal static readonly string[] Ops = { "install", "restore-point", "rollback-graphics" };
+	internal static readonly string[] Ops = { "install", "restore-point", "rollback-graphics", "search-drivers" };
 
 	internal static string NewNonce() => System.Guid.NewGuid().ToString("N");
 
-	internal static string Request(string op, IReadOnlyList<string> ids, string nonce, bool restorePoint = false, string? provider = null)
+	// `drivers`: the ids are drivers the user approved; the helper lifts Quiet Windows' driver exclusion around them only.
+	internal static string Request(string op, IReadOnlyList<string> ids, string nonce, bool restorePoint = false, string? provider = null, bool drivers = false)
 	{
 		if (!Ops.Contains(op)) throw new ArgumentException("Unknown operation.", nameof(op));
 		if (!Regex.IsMatch(nonce, "^[0-9a-f]{32}$")) throw new ArgumentException("Bad nonce.", nameof(nonce));
 		var body = new Dictionary<string, object?>
 		{
-			["op"] = op, ["nonce"] = nonce, ["ids"] = ids.Where(WindowsUpdateClassifier.ValidId).Take(50).ToArray(), ["restorePoint"] = restorePoint,
+			["op"] = op, ["nonce"] = nonce, ["ids"] = ids.Where(WindowsUpdateClassifier.ValidId).Take(50).ToArray(), ["restorePoint"] = restorePoint, ["drivers"] = drivers,
 		};
 		if (provider is not null) body["provider"] = provider;
 		return JsonSerializer.Serialize(body);
@@ -323,9 +331,101 @@ internal static class WindowsUpdateHelperProtocol
 			bool restart = root.TryGetProperty("restart", out JsonElement r) && r.ValueKind == JsonValueKind.True;
 			int helper = root.TryGetProperty("helper", out JsonElement v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out int hv2) ? hv2 : 0;
 			string error = text("error"), current = text("current");
-			return new WuHelperStatus(got, text("op"), stage, progress, current.Length == 0 ? null : current, results, restart, error.Length == 0 ? null : error, helper);
+			var drivers = new List<WuRaw>();
+			if (root.TryGetProperty("drivers", out JsonElement driverList))
+			{
+				IEnumerable<JsonElement> entries = driverList.ValueKind == JsonValueKind.Array ? driverList.EnumerateArray() : driverList.ValueKind == JsonValueKind.Object ? new[] { driverList } : Array.Empty<JsonElement>();
+				foreach (JsonElement entry in entries.Take(100))
+				{
+					if (entry.ValueKind != JsonValueKind.Object) continue;
+					string field(string name) => entry.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
+					string id = field("id");
+					if (!WindowsUpdateClassifier.ValidId(id)) continue;
+					long bytes = entry.TryGetProperty("bytes", out JsonElement b) && b.ValueKind == JsonValueKind.Number && b.TryGetInt64(out long bv) ? bv : 0;
+					int reboot = entry.TryGetProperty("reboot", out JsonElement rb) && rb.ValueKind == JsonValueKind.Number && rb.TryGetInt32(out int rv) ? rv : 0;
+					string? opt(string name) => field(name) is { Length: > 0 } value ? value : null;
+					drivers.Add(new WuRaw { Id = id, Title = field("title"), Type = 2, MaxBytes = bytes, RebootBehavior = reboot, DriverClass = opt("driverClass"),
+						DriverProvider = opt("provider"), DriverManufacturer = opt("manufacturer"), DriverModel = opt("model"), Categories = new[] { "Drivers" } });
+				}
+			}
+			return new WuHelperStatus(got, text("op"), stage, progress, current.Length == 0 ? null : current, results, restart, error.Length == 0 ? null : error, helper) { Drivers = drivers };
 		}
 		catch (JsonException) { return null; }
+	}
+}
+
+// Drivers, Core only (Vonn, 3.4.5; docs/eternal/WINDOWS-UPDATES.md): Quiet Windows keeps Windows Update from offering or
+// installing drivers by itself. Core lifts that only around a driver search it asked for or a driver install the user
+// approved, inside the SYSTEM helper, and puts the values back right after, even when the step fails; a run that was
+// killed is undone by the next run or at the next boot. The helper's PowerShell does it (Shared/WindowsUpdateHelper.cs:
+// LiftDrivers / RestoreDrivers); this is the same state machine in C#, so its rules are tested (WindowsUpdates.Tests).
+// The marker holds the values from before the lift (absent values as null) and is written before anything changes.
+internal interface IDriverPolicyStore
+{
+	int? Read(string name);
+	void Write(string name, int value);
+	void Delete(string name);
+	string? Marker { get; set; }
+}
+
+internal static class DriverPolicyLift
+{
+	// The values Quiet Windows writes (CouchHardening.cs), what lets drivers through, and what keeps them out.
+	internal static readonly (string Name, int Open, int Closed)[] Policy =
+	{
+		("ExcludeWUDriversInQualityUpdate", 0, 1),
+		("SearchOrderConfig", 1, 0),
+	};
+
+	internal static bool Lifted(IDriverPolicyStore store) => store.Marker is not null;
+
+	// Before a driver search or an approved driver install. A marker already there (an earlier lift not undone yet) is
+	// kept: it holds the true values from before, never the lifted ones. Only values that exist are changed (no policy:
+	// drivers were never kept out, nothing to lift).
+	internal static void Lift(IDriverPolicyStore store)
+	{
+		if (store.Marker is null)
+			store.Marker = JsonSerializer.Serialize(new { values = Policy.Select(entry => new { name = entry.Name, value = store.Read(entry.Name) }).ToArray() });
+		foreach ((string name, int open, _) in Policy)
+			if (store.Read(name) is not null) store.Write(name, open);
+	}
+
+	// Right after the step (success or failure), at every helper start and at boot. Puts back exactly what was there (a
+	// value that did not exist is deleted again). An unreadable marker closes every value that exists (drivers out) rather
+	// than leaving them open. Then the marker goes.
+	internal static void Restore(IDriverPolicyStore store)
+	{
+		string? marker = store.Marker;
+		if (marker is null) return;
+		Dictionary<string, int?>? saved = null;
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(marker);
+			if (document.RootElement.TryGetProperty("values", out JsonElement values) && values.ValueKind == JsonValueKind.Array)
+			{
+				saved = new Dictionary<string, int?>(StringComparer.Ordinal);
+				foreach (JsonElement entry in values.EnumerateArray())
+					if (entry.TryGetProperty("name", out JsonElement name) && name.ValueKind == JsonValueKind.String)
+						saved[name.GetString()!] = entry.TryGetProperty("value", out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;
+			}
+		}
+		catch (JsonException) { saved = null; }
+		foreach ((string name, _, int closed) in Policy)
+		{
+			if (saved is null) { if (store.Read(name) is not null) store.Write(name, closed); continue; }
+			if (saved.TryGetValue(name, out int? before) && before is int value) store.Write(name, value);
+			else store.Delete(name);
+		}
+		store.Marker = null;
+	}
+
+	// One driver step: lift, run, restore, whatever the step does (it may throw).
+	internal static T Around<T>(IDriverPolicyStore store, Func<T> step)
+	{
+		Restore(store);
+		Lift(store);
+		try { return step(); }
+		finally { Restore(store); }
 	}
 }
 

@@ -76,11 +76,25 @@ internal sealed partial class MarkIIIHost
 	private void StartWindowsUpdateCheck(string why)
 	{
 		lock (_wuSync) { if (_wuChecking) return; _wuChecking = true; }
-		_ = Task.Run(() =>
+		_ = Task.Run(async () =>
 		{
 			(IReadOnlyList<WuRaw>? raws, string? error) = (null, "failed");
 			try { (raws, error) = WuaReader.Search(TimeSpan.FromMinutes(4)); }
 			catch (Exception failure) { _logger.Error("Windows updates: the search failed.", failure); }
+			// Drivers, Core only: Quiet Windows hides them from Windows Update, so with the permission the helper searches
+			// for them with the exclusion lifted for that search only (DriverPolicyLift). Without it, what Windows shows.
+			if (raws is not null && WindowsUpdateAccess() != WuAccess.WindowsOnly)
+			{
+				try
+				{
+					string nonce = WindowsUpdateHelperProtocol.NewNonce();
+					using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(6));
+					WuHelperStatus found = await WuHelperRunner.RunAsync(WindowsUpdateHelperProtocol.Request("search-drivers", Array.Empty<string>(), nonce), nonce, WindowsUpdateAccess(), _ => { }, timeout.Token).ConfigureAwait(false);
+					if (found.Stage == "done") raws = raws.Where(raw => raw.Type != 2).Concat(found.Drivers).ToList();
+					else _logger.Info($"Windows updates: the driver search did not finish ({found.Error ?? "failed"}); drivers as Windows shows them.");
+				}
+				catch (Exception failure) { _logger.Error("Windows updates: the driver search failed; drivers as Windows shows them.", failure); }
+			}
 			IReadOnlyList<WuItem> items = raws is null ? Array.Empty<WuItem>() : WindowsUpdateClassifier.Items(raws);
 			lock (_wuSync)
 			{
@@ -151,7 +165,7 @@ internal sealed partial class MarkIIIHost
 	private async Task<WuStepOutcome> RunHelperStepAsync(WuStep step, WuAccess access)
 	{
 		string nonce = WindowsUpdateHelperProtocol.NewNonce();
-		string request = WindowsUpdateHelperProtocol.Request("install", step.Ids, nonce, step.RestorePoint);
+		string request = WindowsUpdateHelperProtocol.Request("install", step.Ids, nonce, step.RestorePoint, drivers: step.Kind != WuKind.Windows);
 		WuHelperStatus status = await WuHelperRunner.RunAsync(request, nonce, access, read =>
 		{
 			lock (_wuSync) _wuJob = WindowsUpdateMachine.Progress(_wuJob, read.Progress, read.Current);
@@ -208,6 +222,16 @@ internal sealed partial class MarkIIIHost
 			_logger.Info($"Windows updates: graphics driver rollback {(outcome.Ok ? "done" : "failed (" + outcome.Error + ")")}.");
 		});
 		return (true, "started");
+	}
+
+	// 3.4.5 (Vonn: "one last desktop step"): Health's row for the one-time permission. Information while it is missing
+	// (never a problem, no notice), green once Core's task exists or the agent runs elevated.
+	private HealthRow? WindowsUpdatesPermissionRow()
+	{
+		WuAccess access = WindowsUpdateAccess();
+		string mode = WindowsUpdateRules.PermissionState(access);
+		return new HealthRow("windows-updates-permission", mode == "ready" ? HealthLevel.Ok : HealthLevel.Info, mode,
+			new Dictionary<string, object?> { ["access"] = access.ToString().ToLowerInvariant() });
 	}
 
 	private object WindowsUpdatesView()

@@ -14,10 +14,19 @@ namespace Playhub.Shared;
 // - The script is inside the task definition (-EncodedCommand), never a file a user could change. The task's security
 //   descriptor lets SYSTEM and Administrators change it and the named user only read and run it.
 // - Its only input is request.json in the user's own Core folder: an operation (install, restore-point,
-//   rollback-graphics), update IDs (GUIDs, at most 50) and a nonce. Anything else is refused. It installs only updates
+//   rollback-graphics, search-drivers), update IDs (GUIDs, at most 50), whether they are drivers, and a nonce. Anything else is refused. It installs only updates
 //   Windows Update itself offers under those IDs; it never runs a file from the request.
 // - It writes its progress to %ProgramData%\Core\WindowsUpdates\status.json, a folder it owns (SYSTEM and
 //   Administrators write, Users read; a folder there that is a link or owned by anyone else is moved aside first).
+//
+// Drivers, Core only (Vonn, 3.4.5): Quiet Windows keeps Windows Update from offering or installing drivers on its own
+// (ExcludeWUDriversInQualityUpdate; on Windows Home also DriverSearching\SearchOrderConfig = 0, CouchHardening.cs). Only
+// around a driver search Core asked for, or a driver install the user approved, the script lifts those values, and puts
+// them back right after, also when the step fails. The values from before are kept in driver-policy-lift.json in the
+// status folder first; every run of the script restores from it before anything else, and the task also runs at every
+// boot (it then only restores and stops), so a run that was killed never leaves drivers open. The rules are modelled and
+// tested in GamingMode.Services/WindowsUpdates.cs (DriverPolicyLift). Windows' own runs (Install all through UsoClient,
+// update night) never lift anything.
 //
 // Registering the task needs administrator rights once; it rides on an elevation Core already asks for (Quiet Windows'
 // machine half, App.xaml.cs "couch-harden apply") and is removed with its undo. Pure apart from nothing: the Windows
@@ -28,7 +37,7 @@ internal static class WindowsUpdateHelper
 	internal const string RequestFileName = "request.json";
 	internal const string StatusFolder = @"Core\WindowsUpdates";
 	internal const string StatusFileName = "status.json";
-	internal const int Version = 1;
+	internal const int Version = 2;
 
 	private static readonly Regex UserSid = new(@"^S-1-5-21(-\d{1,10}){3,5}$", RegexOptions.CultureInvariant);
 
@@ -62,6 +71,13 @@ internal static class WindowsUpdateHelper
 			+ $"    <Description>Core (Eternal) {Version}: installs the Windows updates and drivers chosen in Core on the TV, makes a restore point before a graphics driver and can roll it back. Started by Core's Gaming Mode agent; does nothing else.</Description>\r\n"
 			+ $"    <SecurityDescriptor>{SecurityElement.Escape(sddl)}</SecurityDescriptor>\r\n"
 			+ "  </RegistrationInfo>\r\n"
+			// At every boot the script only puts the driver policy back if a killed run left it lifted (the request it
+			// would find was already handled: its nonce is remembered), then stops.
+			+ "  <Triggers>\r\n"
+			+ "    <BootTrigger>\r\n"
+			+ "      <Enabled>true</Enabled>\r\n"
+			+ "    </BootTrigger>\r\n"
+			+ "  </Triggers>\r\n"
 			+ "  <Principals>\r\n"
 			+ "    <Principal id=\"System\">\r\n"
 			+ "      <UserId>S-1-5-18</UserId>\r\n"
@@ -93,113 +109,166 @@ internal static class WindowsUpdateHelper
 	// (Source/WindowsUpdates.Tests checks the encoded command stays well under). Every value it reads is checked here.
 	internal const string Body = """"
 $ErrorActionPreference = 'Stop'
-$Version = 1
+$Version = 2
 function Sid($o) { try { (Get-Acl -LiteralPath $o).GetOwner([Security.Principal.SecurityIdentifier]).Value } catch { '' } }
 function SafeDir($p) {
-  if (Test-Path -LiteralPath $p) {
-    $i = Get-Item -LiteralPath $p -Force
-    if (($i.Attributes -band [IO.FileAttributes]::ReparsePoint) -or ((Sid $p) -notin @('S-1-5-18', 'S-1-5-32-544'))) { [IO.Directory]::Move($p, $p + '.untrusted-' + [guid]::NewGuid().ToString('N')) }
-  }
-  if (-not (Test-Path -LiteralPath $p)) { [void][IO.Directory]::CreateDirectory($p) }
-  & icacls.exe $p /setowner '*S-1-5-32-544' /Q | Out-Null
-  & icacls.exe $p /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' /Q | Out-Null
+if (Test-Path -LiteralPath $p) {
+$i = Get-Item -LiteralPath $p -Force
+if (($i.Attributes -band [IO.FileAttributes]::ReparsePoint) -or ((Sid $p) -notin @('S-1-5-18', 'S-1-5-32-544'))) { [IO.Directory]::Move($p, $p + '.untrusted-' + [guid]::NewGuid().ToString('N')) }
+}
+if (-not (Test-Path -LiteralPath $p)) { [void][IO.Directory]::CreateDirectory($p) }
+& icacls.exe $p /setowner '*S-1-5-32-544' /Q | Out-Null
+& icacls.exe $p /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' /Q | Out-Null
 }
 $base = Join-Path $env:ProgramData 'Core'
 SafeDir $base
 $dir = Join-Path $base 'WindowsUpdates'
 SafeDir $dir
+$liftPath = Join-Path $dir 'driver-policy-lift.json'
+$policy = @(
+@{ key = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'; name = 'ExcludeWUDriversInQualityUpdate'; open = 0; closed = 1 },
+@{ key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching'; name = 'SearchOrderConfig'; open = 1; closed = 0 }
+)
+function ReadValue($k, $n) { try { return [int](Get-ItemProperty -LiteralPath $k -Name $n -ErrorAction Stop).$n } catch { return $null } }
+function RestoreDrivers {
+if (-not (Test-Path -LiteralPath $liftPath)) { return }
+$saved = $null
+try { $saved = [IO.File]::ReadAllText($liftPath) | ConvertFrom-Json } catch { }
+foreach ($p in $policy) {
+if ($saved) {
+$e = @($saved.values) | Where-Object { [string]$_.name -eq $p.name } | Select-Object -First 1
+if ($null -eq $e -or $null -eq $e.value) { Remove-ItemProperty -LiteralPath $p.key -Name $p.name -ErrorAction SilentlyContinue }
+else { if (-not (Test-Path -LiteralPath $p.key)) { [void](New-Item -Path $p.key -Force) }; Set-ItemProperty -LiteralPath $p.key -Name $p.name -Value ([int]$e.value) -Type DWord }
+} elseif ($null -ne (ReadValue $p.key $p.name)) { Set-ItemProperty -LiteralPath $p.key -Name $p.name -Value $p.closed -Type DWord }
+}
+Remove-Item -LiteralPath $liftPath -Force -ErrorAction SilentlyContinue
+}
+function LiftDrivers {
+if (-not (Test-Path -LiteralPath $liftPath)) {
+$values = @($policy | ForEach-Object { @{ name = $_.name; value = (ReadValue $_.key $_.name) } })
+$t = $liftPath + '.tmp'; [IO.File]::WriteAllText($t, (@{ values = $values } | ConvertTo-Json -Depth 3 -Compress)); Move-Item -LiteralPath $t -Destination $liftPath -Force
+}
+foreach ($p in $policy) { if ($null -ne (ReadValue $p.key $p.name)) { Set-ItemProperty -LiteralPath $p.key -Name $p.name -Value $p.open -Type DWord } }
+}
+RestoreDrivers
 $status = @{ helper = $Version; nonce = ''; op = ''; stage = 'running'; progress = 0.0; current = ''; results = @(); restart = $false; error = '' }
 function Put { $status.at = (Get-Date).ToUniversalTime().ToString('o'); $t = Join-Path $dir ('status-' + [guid]::NewGuid().ToString('N') + '.tmp'); [IO.File]::WriteAllText($t, ($status | ConvertTo-Json -Depth 4 -Compress)); Move-Item -LiteralPath $t -Destination (Join-Path $dir 'status.json') -Force }
-function Fail($code) { $status.stage = 'failed'; $status.error = $code; Put; exit 1 }
+function Fail($code) { RestoreDrivers; $status.stage = 'failed'; $status.error = $code; Put; exit 1 }
+if (-not (Test-Path -LiteralPath $RequestPath)) { exit 0 }
 try {
-  $f = Get-Item -LiteralPath $RequestPath -Force
-  if (($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Length -gt 65536) { Fail 'bad-request' }
-  $q = [IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json
+$f = Get-Item -LiteralPath $RequestPath -Force
+if (($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Length -gt 65536) { Fail 'bad-request' }
+if (((Get-Date) - $f.LastWriteTime).TotalMinutes -gt 10) { exit 0 }
+$q = [IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json
 } catch { Fail 'bad-request' }
 if ([string]$q.nonce -notmatch '^[0-9a-f]{32}$') { Fail 'bad-request' }
 $status.nonce = [string]$q.nonce
+$donePath = Join-Path $dir 'last-nonce'
+if ((Test-Path -LiteralPath $donePath) -and ([IO.File]::ReadAllText($donePath).Trim() -eq $status.nonce)) { exit 0 }
+[IO.File]::WriteAllText($donePath, $status.nonce)
 $op = [string]$q.op
-if ($op -notin @('install', 'restore-point', 'rollback-graphics')) { Fail 'bad-request' }
+if ($op -notin @('install', 'restore-point', 'rollback-graphics', 'search-drivers')) { Fail 'bad-request' }
 $status.op = $op
 $ids = @($q.ids | ForEach-Object { [string]$_ } | Where-Object { $_ -match '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' } | Select-Object -First 50)
 Put
 function RestorePoint {
-  $k = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore'
-  $old = (Get-ItemProperty -LiteralPath $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue).SystemRestorePointCreationFrequency
-  try {
-    Set-ItemProperty -LiteralPath $k -Name SystemRestorePointCreationFrequency -Value 0 -Type DWord
-    try { Enable-ComputerRestore -Drive ($env:SystemDrive + '\') } catch { }
-    $before = @(Get-ComputerRestorePoint -ErrorAction SilentlyContinue).Count
-    Checkpoint-Computer -Description 'Core: before a graphics driver update' -RestorePointType DEVICE_DRIVER_INSTALL
-    return (@(Get-ComputerRestorePoint -ErrorAction SilentlyContinue).Count -gt $before)
-  } catch { return $false }
-  finally { if ($null -eq $old) { Remove-ItemProperty -LiteralPath $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue } else { Set-ItemProperty -LiteralPath $k -Name SystemRestorePointCreationFrequency -Value $old -Type DWord } }
+$k = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore'
+$old = (Get-ItemProperty -LiteralPath $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue).SystemRestorePointCreationFrequency
+try {
+Set-ItemProperty -LiteralPath $k -Name SystemRestorePointCreationFrequency -Value 0 -Type DWord
+try { Enable-ComputerRestore -Drive ($env:SystemDrive + '\') } catch { }
+$before = @(Get-ComputerRestorePoint -ErrorAction SilentlyContinue).Count
+Checkpoint-Computer -Description 'Core: before a graphics driver update' -RestorePointType DEVICE_DRIVER_INSTALL
+return (@(Get-ComputerRestorePoint -ErrorAction SilentlyContinue).Count -gt $before)
+} catch { return $false }
+finally { if ($null -eq $old) { Remove-ItemProperty -LiteralPath $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue } else { Set-ItemProperty -LiteralPath $k -Name SystemRestorePointCreationFrequency -Value $old -Type DWord } }
 }
 if ($op -eq 'restore-point') {
-  if (RestorePoint) { $status.stage = 'done'; $status.progress = 1.0; Put; exit 0 } else { Fail 'restore-point' }
+if (RestorePoint) { $status.stage = 'done'; $status.progress = 1.0; Put; exit 0 } else { Fail 'restore-point' }
 }
 if ($op -eq 'rollback-graphics') {
-  $provider = [string]$q.provider
-  if ($provider -notmatch '^[A-Za-z0-9 .,()&-]{2,60}$') { Fail 'bad-request' }
-  Add-Type -TypeDefinition @'
+$provider = [string]$q.provider
+if ($provider -notmatch '^[A-Za-z0-9 .,()&-]{2,60}$') { Fail 'bad-request' }
+Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices; using System.Text;
 public static class CoreRollback {
-  [StructLayout(LayoutKind.Sequential)] public struct DevInfo { public int cbSize; public Guid ClassGuid; public int DevInst; public IntPtr Reserved; }
-  [DllImport("setupapi.dll", SetLastError = true)] static extern IntPtr SetupDiGetClassDevsW(ref Guid g, IntPtr e, IntPtr w, int f);
-  [DllImport("setupapi.dll", SetLastError = true)] static extern bool SetupDiEnumDeviceInfo(IntPtr s, int i, ref DevInfo d);
-  [DllImport("setupapi.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool SetupDiGetDeviceInstanceIdW(IntPtr s, ref DevInfo d, StringBuilder b, int n, out int r);
-  [DllImport("setupapi.dll")] static extern bool SetupDiDestroyDeviceInfoList(IntPtr s);
-  [DllImport("newdev.dll", SetLastError = true)] static extern bool DiRollbackDriver(IntPtr s, ref DevInfo d, IntPtr w, int f, out bool reboot);
-  public static int Run(string id, out bool reboot) {
-    reboot = false; Guid display = new Guid("4d36e968-e325-11ce-bfc1-08002be10318");
-    IntPtr set = SetupDiGetClassDevsW(ref display, IntPtr.Zero, IntPtr.Zero, 2);
-    if (set == new IntPtr(-1)) return -1;
-    try {
-      for (int i = 0; ; i++) {
-        DevInfo d = new DevInfo(); d.cbSize = Marshal.SizeOf(typeof(DevInfo));
-        if (!SetupDiEnumDeviceInfo(set, i, ref d)) return -2;
-        StringBuilder b = new StringBuilder(512); int r;
-        if (!SetupDiGetDeviceInstanceIdW(set, ref d, b, b.Capacity, out r)) continue;
-        if (!string.Equals(b.ToString(), id, StringComparison.OrdinalIgnoreCase)) continue;
-        return DiRollbackDriver(set, ref d, IntPtr.Zero, 1, out reboot) ? 0 : Marshal.GetLastWin32Error();
-      }
-    } finally { SetupDiDestroyDeviceInfoList(set); }
-  }
+[StructLayout(LayoutKind.Sequential)] public struct DevInfo { public int cbSize; public Guid ClassGuid; public int DevInst; public IntPtr Reserved; }
+[DllImport("setupapi.dll", SetLastError = true)] static extern IntPtr SetupDiGetClassDevsW(ref Guid g, IntPtr e, IntPtr w, int f);
+[DllImport("setupapi.dll", SetLastError = true)] static extern bool SetupDiEnumDeviceInfo(IntPtr s, int i, ref DevInfo d);
+[DllImport("setupapi.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool SetupDiGetDeviceInstanceIdW(IntPtr s, ref DevInfo d, StringBuilder b, int n, out int r);
+[DllImport("setupapi.dll")] static extern bool SetupDiDestroyDeviceInfoList(IntPtr s);
+[DllImport("newdev.dll", SetLastError = true)] static extern bool DiRollbackDriver(IntPtr s, ref DevInfo d, IntPtr w, int f, out bool reboot);
+public static int Run(string id, out bool reboot) {
+reboot = false; Guid display = new Guid("4d36e968-e325-11ce-bfc1-08002be10318");
+IntPtr set = SetupDiGetClassDevsW(ref display, IntPtr.Zero, IntPtr.Zero, 2);
+if (set == new IntPtr(-1)) return -1;
+try {
+for (int i = 0; ; i++) {
+DevInfo d = new DevInfo(); d.cbSize = Marshal.SizeOf(typeof(DevInfo));
+if (!SetupDiEnumDeviceInfo(set, i, ref d)) return -2;
+StringBuilder b = new StringBuilder(512); int r;
+if (!SetupDiGetDeviceInstanceIdW(set, ref d, b, b.Capacity, out r)) continue;
+if (!string.Equals(b.ToString(), id, StringComparison.OrdinalIgnoreCase)) continue;
+return DiRollbackDriver(set, ref d, IntPtr.Zero, 1, out reboot) ? 0 : Marshal.GetLastWin32Error();
+}
+} finally { SetupDiDestroyDeviceInfoList(set); }
+}
 }
 '@
-  $devices = @(Get-CimInstance -ClassName Win32_PnPSignedDriver -Filter "DeviceClass='DISPLAY'" | Where-Object { $_.DriverProviderName -like ('*' + $provider + '*') -and $_.DeviceID })
-  if ($devices.Count -eq 0) { Fail 'no-device' }
-  $done = 0
-  foreach ($d in $devices) { $r = $false; $code = [CoreRollback]::Run([string]$d.DeviceID, [ref]$r); $status.results += @{ id = 'device'; code = $code }; if ($code -eq 0) { $done++; if ($r) { $status.restart = $true } } }
-  if ($done -eq 0) { Fail 'no-previous' }
-  $status.stage = 'done'; $status.progress = 1.0; Put; exit 0
+$devices = @(Get-CimInstance -ClassName Win32_PnPSignedDriver -Filter "DeviceClass='DISPLAY'" | Where-Object { $_.DriverProviderName -like ('*' + $provider + '*') -and $_.DeviceID })
+if ($devices.Count -eq 0) { Fail 'no-device' }
+$done = 0
+foreach ($d in $devices) { $r = $false; $code = [CoreRollback]::Run([string]$d.DeviceID, [ref]$r); $status.results += @{ id = 'device'; code = $code }; if ($code -eq 0) { $done++; if ($r) { $status.restart = $true } } }
+if ($done -eq 0) { Fail 'no-previous' }
+$status.stage = 'done'; $status.progress = 1.0; Put; exit 0
+}
+if ($op -eq 'search-drivers') {
+try {
+LiftDrivers
+$s = New-Object -ComObject Microsoft.Update.Session
+$s.ClientApplicationID = 'Core'
+$searcher = $s.CreateUpdateSearcher()
+$searcher.Online = $true
+$found = $searcher.Search("IsInstalled=0 and IsHidden=0 and Type='Driver'")
+$list = @()
+foreach ($u in $found.Updates) {
+if ($list.Count -ge 100) { break }
+$list += @{ id = [string]$u.Identity.UpdateID; title = [string]$u.Title; driverClass = [string]$u.DriverClass; provider = [string]$u.DriverProvider; manufacturer = [string]$u.DriverManufacturer; model = [string]$u.DriverModel; bytes = [long]$u.MaxDownloadSize; reboot = [int]$u.InstallationBehavior.RebootBehavior }
+}
+$status.drivers = $list
+} catch { $status.results += @{ id = 'session'; code = 4; hresult = [int]$_.Exception.HResult }; Fail 'failed' }
+finally { RestoreDrivers }
+$status.stage = 'done'; $status.progress = 1.0; Put; exit 0
 }
 if ($ids.Count -eq 0) { Fail 'bad-request' }
+if ([bool]$q.drivers) { LiftDrivers }
 try {
-  $s = New-Object -ComObject Microsoft.Update.Session
-  $s.ClientApplicationID = 'Core'
-  $searcher = $s.CreateUpdateSearcher()
-  $coll = New-Object -ComObject Microsoft.Update.UpdateColl
-  foreach ($id in $ids) {
-    $found = $searcher.Search("UpdateID='" + $id + "'")
-    foreach ($u in $found.Updates) { if (-not $u.IsInstalled) { if (-not $u.EulaAccepted) { $u.AcceptEula() }; [void]$coll.Add($u) } }
-  }
-  if ($coll.Count -eq 0) { $status.stage = 'done'; $status.progress = 1.0; Put; exit 0 }
-  if ([bool]$q.restorePoint -and -not (RestorePoint)) { Fail 'restore-point' }
-  $status.current = 'download'; $status.progress = 0.05; Put
-  $dl = $s.CreateUpdateDownloader(); $dl.Updates = $coll; [void]$dl.Download()
-  $status.progress = 0.5; Put
-  $n = $coll.Count
-  for ($k = 0; $k -lt $n; $k++) {
-    $u = $coll.Item($k)
-    $one = New-Object -ComObject Microsoft.Update.UpdateColl; [void]$one.Add($u)
-    $status.current = [string]$u.Identity.UpdateID; Put
-    $ins = $s.CreateUpdateInstaller(); $ins.ForceQuiet = $true; $ins.Updates = $one
-    try { $r = $ins.Install(); $status.results += @{ id = [string]$u.Identity.UpdateID; code = [int]$r.ResultCode; hresult = [int]$r.HResult }; if ($r.RebootRequired) { $status.restart = $true } }
-    catch { $status.results += @{ id = [string]$u.Identity.UpdateID; code = 4; hresult = [int]$_.Exception.HResult } }
-    $status.progress = 0.5 + 0.5 * ($k + 1) / $n; Put
-  }
-  $status.current = ''; $status.stage = 'done'; Put; exit 0
+$s = New-Object -ComObject Microsoft.Update.Session
+$s.ClientApplicationID = 'Core'
+$searcher = $s.CreateUpdateSearcher()
+$coll = New-Object -ComObject Microsoft.Update.UpdateColl
+foreach ($id in $ids) {
+$found = $searcher.Search("UpdateID='" + $id + "'")
+foreach ($u in $found.Updates) { if (-not $u.IsInstalled) { if (-not $u.EulaAccepted) { $u.AcceptEula() }; [void]$coll.Add($u) } }
+}
+if ($coll.Count -eq 0) { RestoreDrivers; $status.stage = 'done'; $status.progress = 1.0; Put; exit 0 }
+if ([bool]$q.restorePoint -and -not (RestorePoint)) { Fail 'restore-point' }
+$status.current = 'download'; $status.progress = 0.05; Put
+$dl = $s.CreateUpdateDownloader(); $dl.Updates = $coll; [void]$dl.Download()
+$status.progress = 0.5; Put
+$n = $coll.Count
+for ($k = 0; $k -lt $n; $k++) {
+$u = $coll.Item($k)
+$one = New-Object -ComObject Microsoft.Update.UpdateColl; [void]$one.Add($u)
+$status.current = [string]$u.Identity.UpdateID; Put
+$ins = $s.CreateUpdateInstaller(); $ins.ForceQuiet = $true; $ins.Updates = $one
+try { $r = $ins.Install(); $status.results += @{ id = [string]$u.Identity.UpdateID; code = [int]$r.ResultCode; hresult = [int]$r.HResult }; if ($r.RebootRequired) { $status.restart = $true } }
+catch { $status.results += @{ id = [string]$u.Identity.UpdateID; code = 4; hresult = [int]$_.Exception.HResult } }
+$status.progress = 0.5 + 0.5 * ($k + 1) / $n; Put
+}
+RestoreDrivers
+$status.current = ''; $status.stage = 'done'; Put; exit 0
 } catch { $status.results += @{ id = 'session'; code = 4; hresult = [int]$_.Exception.HResult }; Fail 'failed' }
+finally { RestoreDrivers }
 """";
 }

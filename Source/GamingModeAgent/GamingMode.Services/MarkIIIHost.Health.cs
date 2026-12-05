@@ -171,6 +171,8 @@ internal sealed partial class MarkIIIHost
 		var batchTwo = new List<HealthRow>();
 		foreach (HealthRow row in HealthInput("batch-two", BatchTwoRows, Array.Empty<HealthRow>()) ?? Array.Empty<HealthRow>()) if (row is not null) batchTwo.Add(row);
 		if (HealthInput("jarvis", JarvisRow, null) is { } jarvis) batchTwo.Add(jarvis);
+		// 3.4.5: Windows updates' one-time permission (green once Core's task exists).
+		if (HealthInput("windows-updates-permission", WindowsUpdatesPermissionRow, null) is { } permission) batchTwo.Add(permission);
 		HealthReport report = CoreHealthPolicy.Evaluate(new CoreHealthInputs
 		{
 			Now = now, ServerName = gaming.CoreHealthServer, ServerRead = read, Server = status,

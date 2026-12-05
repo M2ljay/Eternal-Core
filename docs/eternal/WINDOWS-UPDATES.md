@@ -75,12 +75,46 @@ The task (`Shared/WindowsUpdateHelper.cs`) follows the BitLocker guard's model (
   whose driver comes from the vendor Core installed (`Win32_PnPSignedDriver`). Windows keeps the previous driver for
   that; when it has none, *There's no previous graphics driver to go back to.*
 
-**Registering the task needs administrator rights once.** 3.4.5 does it in the elevation Core already asks for: Quiet
-Windows' machine half in the desktop app (`App.xaml.cs`, `couch-harden apply`; its undo removes the task). No new
-prompt exists anywhere, and nothing on the TV asks for one or tells anyone to go to the desktop. **Open decision for
-Vonn:** on a PC where Quiet Windows was applied before 3.4.5 the task is not there yet, so Core works in `windows` mode
-until Quiet Windows' *Apply* runs once more. A way to get the task without any desktop step does not exist without
-weakening Windows' security; the options are documented in the 3.4.5 report.
+**Registering the task needs administrator rights once** (Vonn: "one last desktop step", accepted). It rides on the
+elevation Core already asks for: Quiet Windows' machine half in the desktop app (`App.xaml.cs`, `couch-harden apply`;
+its undo removes the task). No new prompt exists anywhere. Core says so once, only where it matters:
+
+- On the Windows and drivers card, only in `windows` mode and only while something waits that needs it, one line: *To
+  install drivers and single updates from here, Core needs a one-time permission: on the PC, open Core > Gaming Mode >
+  Quiet Windows and press Apply.* (12 languages). This is the one sanctioned desktop reference in Core.
+- Health's *Windows updates* row: *One-time permission needed* (amber, information only, no notice; the same sentence
+  in its details), then green *Ready for drivers and single updates* once the task exists (or the agent runs elevated).
+- A Core update never removes the task: the setup has no Task Scheduler code, the task does not point at Core's files
+  (its script is in the task itself; its request folder is the user's own `%LOCALAPPDATA%\Playhub\WindowsUpdates`),
+  and only Quiet Windows' Undo deletes it (`WindowsUpdates.Tests` checks both).
+
+## Drivers: Core only
+
+Vonn: Windows must never install drivers by itself, but Core must see and offer them. Quiet Windows keeps
+`HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\ExcludeWUDriversInQualityUpdate = 1` and, on Windows Home,
+`HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching\SearchOrderConfig = 0` (`CouchHardening.cs`). With
+those, Windows Update offers no drivers, to Windows or to Core. So the SYSTEM helper lifts them around exactly two
+things, and nothing else:
+
+- **a driver search Core asks for** (op `search-drivers`, after every check when the task exists: the agent's own
+  search lists Windows updates, the helper's lists drivers);
+- **a driver install the user approved** (op `install` with `drivers: true`: the graphics driver or one other driver).
+
+The lift (`LiftDrivers` in the script; modelled and tested as `DriverPolicyLift` in `WindowsUpdates.cs`):
+
+1. Every run first restores a lift a previous run left behind (`driver-policy-lift.json` in the protected status folder).
+2. Before lifting it writes that marker with the values from before (absent values as absent), unless one is already
+   there (then the true values are kept). Only values that exist are changed: exclusion 0, search order 1.
+3. After the search or install it restores exactly the values from before (an absent value is deleted again) and
+   removes the marker, on success, on failure (`Fail` restores first) and in `finally`.
+4. A run that is killed mid-way is undone by the next run, and the task also runs **at every boot**, where it only
+   restores and stops (a handled request is remembered by its nonce, and a request older than 10 minutes is never run).
+5. An unreadable marker closes every existing value (drivers out) rather than leaving them open.
+
+Windows' own runs never lift anything: **Install all** without the task (UsoClient), Install all with the task (a
+Windows-updates-only request), and update night's restart keep drivers excluded. While a lift is open (the length of
+one search or one driver install) Windows' own scheduled scan could in principle see drivers; Quiet Windows'
+automatic-update settings (download and notify, no restarts while signed in) leave that window minimal.
 
 ## How it works
 
@@ -102,10 +136,9 @@ Endpoints (`MarkIIIHost.WindowsUpdates.cs`, local only): `GET /windows/updates/s
 `core_windows_updates_install`, `core_windows_updates_restart`, `core_windows_updates_rollback`. Page:
 `src/WindowsUpdatesSection.tsx`, words and view model `src/windowsUpdates.ts`.
 
-Quiet Windows keeps `ExcludeWUDriversInQualityUpdate` (and Device Installation Settings' "No" on Home), so Windows never
-installs drivers on its own. **Check on Windows:** with that policy, Windows Update may not offer drivers to a search
-either; if the Graphics driver and Other drivers groups stay empty on a PC that has driver updates, the policy hides
-them and needs a decision (lift it for Core's searches only is not possible; the choice is the policy or the offer).
+**Check on Windows:** that the Windows Update service honours the lifted policy at once for the helper's search (it reads
+policies at scan time); if the driver groups stay empty with the task present, the service needs a policy refresh
+before the search.
 
 ## Tests
 
@@ -122,8 +155,9 @@ progress and failure lines, 12 languages with no desktop or PC words, the page w
    groups within a minute of opening (or after **Check again**). No window, prompt or console appears. Drivers show no
    Install button and the *aren't available yet* hint. **Install all** runs (*Windows is installing its updates…*) and
    ends with *Updates installed.* or the restart line. Confirm in `agent.log`: "access WindowsOnly".
-2. Desktop once: Core > Gaming Mode > Quiet Windows > Apply (one prompt, as before). Back at the TV, `agent.log` says
-   "access Helper" on the next install; `schtasks /Query /TN "\Core\Windows updates"` (from any console, for the check
+2. Health shows *Windows updates: One-time permission needed* and the card shows the one permission line. Desktop
+   once: Core > Gaming Mode > Quiet Windows > Apply (one prompt, as before). Back at the TV the Health row is green and
+   the line is gone; `agent.log` says "access Helper" on the next install; `schtasks /Query /TN "\Core\Windows updates"` (from any console, for the check
    only) shows the task.
 3. **With the task**: **Install** on one Windows update; the orbit and percentage move; *needs a restart* rows lead to
    *A restart finishes the updates.*
@@ -136,3 +170,8 @@ progress and failure lines, 12 languages with no desktop or PC words, the page w
 7. **Restart tonight at 5:00**: Health's Update night row shows 5:00; the PC restarts at 5:00 into Gaming Mode.
 8. Pull the network, **Install all**: one sentence (*Core couldn't reach Windows Update. Try again.*) and Try again works.
 9. Nothing in any of the above shows a desktop window, a permission prompt, a console or a browser.
+10. Drivers, Core only: with the task, a check lists driver updates; afterwards (and after a driver install, a failed
+    one, and a restart) `reg query HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate /v ExcludeWUDriversInQualityUpdate`
+    reads 1 again and `%ProgramData%\Core\WindowsUpdates\driver-policy-lift.json` does not exist. Kill the helper's
+    PowerShell during a driver search: after a reboot the value is 1 again.
+11. Install a Core update: the task is still there (Health stays green).
