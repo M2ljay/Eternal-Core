@@ -3,7 +3,7 @@ import { call } from "./controlBackend";
 import { CORE, CORE_RADII } from "./corePalette";
 import { inertButtonProps } from "./coreButtons";
 import { OrbitProgress } from "./coreMarks";
-import { errorLine, fill, formatSize, groups, headline, isBusy, parseWindowsUpdates, statusLine, subline, windowsUpdatesCopy, type WuItemView, type WuState } from "./windowsUpdates";
+import { errorLine, fill, formatSize, groups, headline, isBusy, parseWindowsUpdates, rowRefusal, statusLine, subline, windowsUpdatesCopy, type WuItemView, type WuState } from "./windowsUpdates";
 
 // Eternal Core 3.4.5 (docs/eternal/WINDOWS-UPDATES.md): Windows updates and drivers on the Core Dashboard's Updates page,
 // under Core's own card. What is waiting with friendly names and sizes; Install all (Windows' security and quality
@@ -27,6 +27,8 @@ const css = `
 .core-wu-item.gpfocuswithin,.core-wu-item:focus-within{background:${CORE.gunmetalRaised}!important}
 .core-wu-item b{display:block;color:${CORE.white};font-weight:600;font-size:15px}
 .core-wu-item span{display:block;font-size:13px;color:${CORE.hint}}
+.core-wu-item .core-wu-refusal{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:${CORE.crimsonText}}
+.core-wu-row-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;flex:0 0 auto}
 .core-wu-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-wu .DialogButton{width:auto!important;min-width:180px;border:0!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;filter:none!important}
 .core-wu .DialogButton.gpfocus,.core-wu .DialogButton:focus-visible{color:${CORE.white}!important;background:${CORE.gunmetalRaised}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important;transform:translateY(-2px);outline:none!important}
@@ -59,7 +61,8 @@ export function WindowsUpdatesSection({ locale }: { locale: string }) {
   const text = windowsUpdatesCopy(locale);
   const [state, setState] = React.useState<WuState | undefined>(undefined);
   const [busy, setBusy] = React.useState(false);
-  const [line, setLine] = React.useState<{ text: string; problem: boolean; retry?: () => void } | undefined>(undefined);
+  // 3.4.9: `at` / `code`: the row whose Install was refused (its line is drawn in that row, beside the button).
+  const [line, setLine] = React.useState<{ text: string; problem: boolean; retry?: () => void; at?: string; code?: string } | undefined>(undefined);
   const [confirmBack, setConfirmBack] = React.useState(false);
   const read = React.useCallback(async () => {
     try { const view = parseWindowsUpdates(await call<[], unknown>("core_windows_updates")); if (view) setState(view); return view; }
@@ -93,8 +96,8 @@ export function WindowsUpdatesSection({ locale }: { locale: string }) {
     try {
       const value = await call<[string], any>("core_windows_updates_install", selection);
       answer(value);
-      if (value?.ok !== true) setLine({ text: errorLine(value?.result, locale), problem: true, retry: NO_RETRY_RESULTS.has(String(value?.result)) ? undefined : () => void install(selection) });
-    } catch { setLine({ text: text.e_failed, problem: true, retry: () => void install(selection) }); }
+      if (value?.ok !== true) setLine({ text: errorLine(value?.result, locale), problem: true, retry: NO_RETRY_RESULTS.has(String(value?.result)) ? undefined : () => void install(selection), at: selection === "all" ? undefined : selection, code: String(value?.result ?? "") });
+    } catch { setLine({ text: text.e_failed, problem: true, retry: () => void install(selection), at: selection === "all" ? undefined : selection, code: "failed" }); }
     finally { setBusy(false); }
   };
   const restart = async (when: "now" | "tonight") => {
@@ -121,11 +124,21 @@ export function WindowsUpdatesSection({ locale }: { locale: string }) {
   const all = windows.filter(item => item.inAll && item.installable);
   const allBytes = all.reduce((sum, item) => sum + item.bytes, 0);
   const disabled = busy || working || state.checking || !!blocked;
-  const shown = line ?? (status ? { text: status.text, problem: status.problem, retry: status.retry ? () => void check() : undefined } : undefined);
+  // 3.4.9: a refusal that belongs to one row is drawn in that row (with Try again or Restart now there), not at the top.
+  const refusal = rowRefusal(state, line?.at ? { id: line.at, code: line.code } : undefined, locale);
+  const lineAtTop = line && !(refusal && line.at === refusal.id) ? line : undefined;
+  const statusAtTop = status && !(refusal && !line?.at && state.job.stage === "failed") ? status : undefined;
+  const shown = lineAtTop ?? (statusAtTop ? { text: statusAtTop.text, problem: statusAtTop.problem, retry: statusAtTop.retry ? () => void check() : undefined } : undefined);
+  const rowRetry = refusal && line?.at === refusal.id ? line.retry : undefined;
   const row = (item: WuItemView) => (
     <Focusable key={item.id} className="core-wu-item" flow-children="row" data-core-wu-item={item.kind}>
-      <div><b>{headline(item, locale)}</b><span>{subline(item, locale)}</span></div>
-      {item.installable && <DialogButton {...inertButtonProps(disabled, () => void install(item.id))}>{text.install}</DialogButton>}
+      <div><b>{headline(item, locale)}</b><span>{subline(item, locale)}</span>
+        {refusal?.id === item.id && <span className="core-wu-refusal" role="status" data-core-wu-refusal="true">{refusal.text}</span>}</div>
+      <div className="core-wu-row-actions">
+        {item.installable && <DialogButton {...inertButtonProps(disabled, () => void install(item.id))}>{text.install}</DialogButton>}
+        {refusal?.id === item.id && refusal.restart && state.restartChoice !== "now" && <DialogButton {...inertButtonProps(busy, () => void restart("now"), "core-primary")}>{text.restartNow}</DialogButton>}
+        {refusal?.id === item.id && rowRetry && !working && <DialogButton {...inertButtonProps(busy, rowRetry)}>{text.tryAgain}</DialogButton>}
+      </div>
     </Focusable>
   );
   return (

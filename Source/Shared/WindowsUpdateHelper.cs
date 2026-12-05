@@ -46,7 +46,7 @@ internal static class WindowsUpdateHelper
 	internal const string StatusFolder = @"Core\WindowsUpdates";
 	internal const string StatusFileName = "status.json";
 	internal const string LastJobFileName = "last-job.json";
-	internal const int Version = 5;
+	internal const int Version = 6;
 
 	// 3.4.8: a registered task from version 4 on takes this Core's signed script by itself on its next run (the 3.4.6
 	// self-update below), so it counts as current for Health and the AMD gate; only a task from before needs Quiet
@@ -203,7 +203,7 @@ if ($best -and $best.version -ge $HelperEmbedded) { $HelperRun = $best.body }
 	internal const string Body = """"
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$Version = 5
+$Version = 6
 function Sid($o) { try { (Get-Acl -LiteralPath $o).GetOwner([Security.Principal.SecurityIdentifier]).Value } catch { '' } }
 function SafeDir($p) {
 if (Test-Path -LiteralPath $p) {
@@ -253,9 +253,20 @@ if ($status.op -and $status.op -ne 'search-drivers') { $t = Join-Path $dir ('las
 }
 function Fail($code) { try { RestoreDrivers } catch { }; $status.stage = 'failed'; $status.error = $code; Put; exit 1 }
 function RestartPending {
-foreach ($k in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending')) { if (Test-Path -LiteralPath $k) { return $true } }
-try { $v = (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction Stop).PendingFileRenameOperations; if (@($v | Where-Object { $_ }).Count -gt 0) { return $true } } catch { }
-return $false
+$s = @()
+if (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') { $s += 'Windows Update RebootRequired' }
+if (Test-Path -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { $s += 'servicing RebootPending' }
+$v = @(); try { $v = @((Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction Stop).PendingFileRenameOperations) } catch { }
+$n = 0; $first = ''
+for ($i = 0; $i -lt $v.Count; $i += 2) {
+$t = ''; if ($i + 1 -lt $v.Count) { $t = ([string]$v[$i + 1]).Trim() }
+if ($t.StartsWith('!')) { $t = $t.Substring(1).Trim() }
+if ($t.StartsWith('\??\') -or $t.StartsWith('\\?\')) { $t = $t.Substring(4) }
+if ($t -and (($t -match '^(?:[A-Za-z]:\\Windows|\\SystemRoot)\\(?:System32|SysWOW64)\\') -or ($t -match '^[A-Za-z]:\\Program Files(?: \(x86\))?\\(?:AMD|ATI Technologies)\\'))) { $n++; if (-not $first) { $first = $t } }
+}
+if ($n -gt 0) { $s += ('renames (' + $n + '; first ' + $first + ')') }
+$status.restartSignal = ($s -join ' + ')
+return ($s.Count -gt 0)
 }
 if (-not (Test-Path -LiteralPath $RequestPath)) { exit 0 }
 try {

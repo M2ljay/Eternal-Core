@@ -173,8 +173,11 @@ internal sealed partial class MarkIIIHost
 		// 3.4.6: never while Windows waits for a restart, nor through a task registered before 3.4.6.
 		if (error is null && !all && AmdAdrenalin.IsOffer(id, amd))
 		{
-			string? gate = WindowsUpdateRules.AmdGate(WindowsRestartPending(), access, WindowsUpdateHelperVersion());
-			if (gate is not null) { _logger.Info($"Windows updates: AMD Software not started ({gate})."); return (false, gate); }
+			// 3.4.9: "a restart is pending" means Windows Update's or servicing's marker, a replacement under System32 / the
+			// DriverStore / AMD's folders, or a restart Core's own job asked for (WindowsRestartSignals); the log names which.
+			RestartReading restart = WindowsRestartSignals.ForDriverInstall(WindowsRestartReading(), _wuMemoryPath.Length == 0 ? null : WuMemoryStore.Load(_wuMemoryPath).RestartNeededAt, BootedAt());
+			string? gate = WindowsUpdateRules.AmdGate(restart.Pending, access, WindowsUpdateHelperVersion());
+			if (gate is not null) { _logger.Info($"Windows updates: AMD Software not started ({gate}{(gate == "restart-pending" ? ": " + restart.Signal : "")})."); return (false, gate); }
 			steps = new[] { new WuStep("install-amd", new[] { amd!.Id }, true, WuKind.GraphicsDriver) };
 		}
 		if (error is not null) return (false, error);

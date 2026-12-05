@@ -62,6 +62,14 @@ branch (`branch`); Core plays Core.
   The plugin holds the identical frame (the same seeded stars, placed by the cue's clock: `skyStart` from the cue's
   `ageMs`; the agent's from `BootHandoffWriter.StartedAt`). The splash fades onto that identical frame, then writes
   `handedOff`, and the plugin plays the rest (variant `handoff`, 6.18 s).
+- **First frame (3.4.9, N3):** the clock starts on the splash's first presented frame (`ContentRendered`): the cue is
+  written, the stars drift and the skip input listens at once. Only the spark and its sound wait for the TV wake at
+  power-on (`WakeTvForBootAsync`, at most `MaxStartDelay` 6 s) or for Big Picture being ready, whichever is first.
+  Before, everything waited for that gate, so a TV already showing the PC sat on a still frame (stars at second 0, no
+  spark) for up to 6 s. `agent.log` times each stage: *Gaming splash requested N ms after the agent process started*,
+  *first frame rendered after N ms*, *Boot sequence: first frame on screen*, *spark started N ms after the first frame
+  (the TV is ready / the TV wait timed out / Big Picture is ready)*, *held frame reached*, *Big Picture ready N ms after
+  the first frame*.
 - **Wake:** Core's part alone (the hero emblem ignites, holds, recedes into Home), 1.7 s. **Skip:** any button, 0.25 s
   fade, the sound stops. **Reduced motion:** cross-fades only, 2.8 s (wake 1.0 s). **Preview:** Look > Play the boot
   sequence (`full`).

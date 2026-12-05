@@ -383,3 +383,43 @@ TV checks (Windows only):
    shows `extractedBy` and `tarExit`.
 3. Unplug the network, reboot, plug it back: within 20 minutes (or at once with **Check again**) AMD's entry is back.
 4. Kill the helper's PowerShell during an install: the job ends with one sentence within about 3 minutes, not hours.
+
+## 3.4.9: what "a restart is pending" means (QUEUE-3.4.9 N4)
+
+Found on the TV: right after update night's 05:00 restart, *AMD Software not started (restart-pending)* six times and
+the Install button "just flashed". 3.4.6 counted any `PendingFileRenameOperations` entry, and programs re-add them at
+every start, nearly always deletions of their own temporary files. Windows therefore always "waited for a restart".
+
+- **The rule** (`WindowsRestartSignals.Read`, pure; the helper's `RestartPending` is the same rule): Windows Update's
+  `RebootRequired`, servicing's `RebootPending`, or a rename that **replaces or moves a file into** `Windows\System32`
+  (the DriverStore is inside it), `Windows\SysWOW64`, `Program Files[ (x86)]\AMD` or `...\ATI Technologies`. The value
+  is read as pairs (source, target); `\??\` / `\\?\` are removed and a leading `!` on the target means replace. An
+  empty target is a deletion and never counts, wherever it is; an odd last entry is a deletion.
+- **The AMD gate** also counts a restart Core's own job asked for (`restartNeededAt` after the last boot):
+  `WindowsRestartSignals.ForDriverInstall`.
+- **The same rule everywhere**: the restart offer on the card, Install's restart after a step, update night's offer and
+  Health's restart row. None of them is about another program's temporary files, and with the old rule every one of
+  them offered a restart after every start.
+- **agent.log** names the signal once each time it changes: *Windows restart: pending: renames (3 under System32; first
+  C:\Windows\System32\drivers\x.sys)*, or *Windows restart: none (12 rename entries ignored: 11 deletions, 1
+  elsewhere)*; the AMD refusal says which: *AMD Software not started (restart-pending: servicing RebootPending)*.
+- **Helper script 6**: the same rule before AMD's install, its rollback package and after Windows-update installs; it
+  writes the signal as `restartSignal` in `status.json` / `last-job.json`. A task from version 4 takes 6 by itself
+  (signed builds only); an unsigned build's helper keeps 5's old rule and may still refuse with *Restart first*.
+- **The page**: a refused Install is drawn in its own row, under the item's name, with **Restart now** (restart-pending)
+  or **Try again** right after the row's Install button (`rowRefusal` in `src/windowsUpdates.ts`); a failed AMD job
+  (the helper's own refusal) shows in AMD's row too. The card's Restart offer stays.
+
+Tests: `WindowsUpdates.Tests` (pairs, prefixes, deletions anywhere, System32 / DriverStore / SysWOW64 / AMD folders,
+look-alike folders, the readings, the AMD gate with Core's remembered restart, script 6's text),
+`tests/core349sys.test.mjs` (the row's line and buttons).
+
+TV checks (Windows only):
+
+1. After any restart, `agent.log` has one *Windows restart:* line; with only temporary-file deletions it reads *none
+   (... ignored ...)* and the card shows no *A restart finishes the updates.*
+2. **Install** on AMD Software after a restart: it starts (restore point, download). If it is refused, the sentence
+   appears under AMD Software's name with **Restart now** beside Install, and `agent.log` names the signal.
+3. After an install that needs a restart (or with Windows Update's own restart pending), AMD's Install is refused in its
+   row; **Restart now** there restarts as the card's does.
+4. After the first check on 3.4.9, `status.json` reports `helper` 6 and, after an AMD attempt, `restartSignal`.

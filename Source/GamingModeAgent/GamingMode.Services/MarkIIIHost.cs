@@ -262,8 +262,12 @@ internal sealed partial class MarkIIIHost : IDisposable
 	}
 
 	// Restart-pending markers Windows Update and servicing leave in HKLM (readable without admin). 3.4.6: also files
-	// Windows replaces at the next start (PendingFileRenameOperations), the rule in WindowsRestartSignals.
-	private static bool WindowsRestartPending()
+	// Windows replaces at the next start (PendingFileRenameOperations), the rule in WindowsRestartSignals. 3.4.9: only
+	// replacements under System32 / SysWOW64 / AMD's folders count (programs re-add temporary-file deletions at every
+	// start), and agent.log names the signal once each time it changes ("Windows restart: pending: renames (3 under ...").
+	private string? _restartSignalLogged;
+
+	private RestartReading WindowsRestartReading()
 	{
 		bool exists(string key)
 		{
@@ -283,9 +287,14 @@ internal sealed partial class MarkIIIHost : IDisposable
 			renames = manager?.GetValue("PendingFileRenameOperations") as string[];
 		}
 		catch { }
-		return WindowsRestartSignals.Pending(exists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"),
+		RestartReading reading = WindowsRestartSignals.Read(exists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"),
 			exists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending"), renames);
+		if (!string.Equals(Interlocked.Exchange(ref _restartSignalLogged, reading.Signal), reading.Signal, StringComparison.Ordinal))
+			_logger.Info($"Windows restart: {(reading.Pending ? "pending: " : "")}{reading.Signal}.");
+		return reading;
 	}
+
+	private bool WindowsRestartPending() => WindowsRestartReading().Pending;
 
 	private async Task CheckUpdateNightAsync()
 	{
