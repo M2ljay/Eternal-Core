@@ -1063,10 +1063,6 @@ const FAMILY_EMBLEMS = {
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><defs><linearGradient id=\"eRing-jarvis-alone\" x1=\"18%\" y1=\"4%\" x2=\"82%\" y2=\"96%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><radialGradient id=\"eGlow-jarvis-alone\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#39D0FF\" stop-opacity=\"0.34\"/><stop offset=\"68%\" stop-color=\"#39D0FF\" stop-opacity=\"0.08\"/><stop offset=\"100%\" stop-color=\"#39D0FF\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"90\" cy=\"90\" r=\"66\" fill=\"#08090E\" stroke=\"url(#eRing-jarvis-alone)\" stroke-width=\"9.5\"/><circle cx=\"90\" cy=\"90\" r=\"60\" fill=\"url(#eGlow-jarvis-alone)\"/><circle cx=\"90\" cy=\"90\" r=\"61\" fill=\"none\" stroke=\"#39D0FF\" stroke-opacity=\"0.38\" stroke-width=\"1.2\"/><g transform=\"translate(90, 90) scale(1.92)\"><g><circle cx=\"0\" cy=\"0\" r=\"21.5\" fill=\"#06141D\" stroke=\"none\" stroke-width=\"0\"/><circle cx=\"0\" cy=\"0\" r=\"19.2\" fill=\"none\" stroke=\"#39D0FF\" stroke-opacity=\"0.45\" stroke-width=\"1.2\" stroke-dasharray=\"22 8\" transform=\"rotate(-25)\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#39D0FF\" fill-opacity=\"0.16\"/><line x1=\"-18\" y1=\"0\" x2=\"18\" y2=\"0\" stroke=\"#39D0FF\" stroke-opacity=\"0.28\" stroke-width=\"0.9\"/><rect x=\"-16.5\" y=\"-5.5\" width=\"4.6\" height=\"11\" rx=\"2.3\" fill=\"#137EA8\" stroke=\"#39D0FF\" stroke-width=\"0.9\"/><rect x=\"-9.4\" y=\"-10.5\" width=\"4.6\" height=\"21\" rx=\"2.3\" fill=\"#1CA8D9\" stroke=\"#7CE2FF\" stroke-width=\"0.9\"/><rect x=\"-2.3\" y=\"-15.5\" width=\"4.6\" height=\"31\" rx=\"2.3\" fill=\"#39D0FF\" stroke=\"#E6FAFF\" stroke-width=\"0.9\"/><rect x=\"-1.1\" y=\"-11.5\" width=\"2.2\" height=\"23\" rx=\"1.1\" fill=\"#F2FDFF\"/><rect x=\"4.8\" y=\"-10.5\" width=\"4.6\" height=\"21\" rx=\"2.3\" fill=\"#1CA8D9\" stroke=\"#7CE2FF\" stroke-width=\"0.9\"/><rect x=\"11.9\" y=\"-5.5\" width=\"4.6\" height=\"11\" rx=\"2.3\" fill=\"#137EA8\" stroke=\"#39D0FF\" stroke-width=\"0.9\"/></g></g></svg>"
     }
 };
-// The family mark (viewBox 0 0 320 230), whole and in layers: back (orbit's far half), lock (platinum keyhole),
-// heart (its setting), front (orbit's near half), world.
-const FAMILY_LOCKS = {
-    "core": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"230\" viewBox=\"0 0 320 230\"><defs><linearGradient id=\"dPlatHead-core-lock\" x1=\"20%\" y1=\"5%\" x2=\"82%\" y2=\"95%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"32%\" stop-color=\"#E5ECF5\"/><stop offset=\"68%\" stop-color=\"#BFCAD9\"/><stop offset=\"100%\" stop-color=\"#8795AA\"/></linearGradient><linearGradient id=\"dPlatStem-core-lock\" x1=\"12%\" y1=\"0%\" x2=\"88%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#DCE4EF\"/><stop offset=\"45%\" stop-color=\"#F1F5FB\"/><stop offset=\"78%\" stop-color=\"#BDC8D8\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><linearGradient id=\"dPlatRim-core-lock\" x1=\"15%\" y1=\"0%\" x2=\"85%\" y2=\"100%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#C8D3E2\"/><stop offset=\"100%\" stop-color=\"#69768A\"/></linearGradient><linearGradient id=\"dOrbitFront-core-lock\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"15%\"><stop offset=\"0%\" stop-color=\"#A6B3C5\"/><stop offset=\"42%\" stop-color=\"#FFFFFF\"/><stop offset=\"72%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8D9BB0\"/></linearGradient><linearGradient id=\"dOrbitBack-core-lock\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#5D687A\"/><stop offset=\"50%\" stop-color=\"#9BA8BB\"/><stop offset=\"100%\" stop-color=\"#6E7A8E\"/></linearGradient><radialGradient id=\"dBounce-core-lock\" cx=\"50%\" cy=\"36%\" r=\"52%\"><stop offset=\"0%\" stop-color=\"#E0314A\" stop-opacity=\"0.22\"/><stop offset=\"65%\" stop-color=\"#E0314A\" stop-opacity=\"0.04\"/><stop offset=\"100%\" stop-color=\"#E0314A\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"dWorld-core-lock\" cx=\"34%\" cy=\"30%\" r=\"68%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"22%\" stop-color=\"#FF8B9B\"/><stop offset=\"62%\" stop-color=\"#E0314A\"/><stop offset=\"100%\" stop-color=\"#7F1222\"/></radialGradient><filter id=\"dSoftDrop-core-lock\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"4\" stdDeviation=\"4.5\" flood-color=\"#020307\" flood-opacity=\"0.72\"/></filter><filter id=\"dHeartInlay-core-lock\" x=\"-35%\" y=\"-35%\" width=\"170%\" height=\"170%\"><feDropShadow dx=\"0\" dy=\"2.2\" stdDeviation=\"2.4\" flood-color=\"#04060C\" flood-opacity=\"0.58\"/></filter><filter id=\"dWorldGlow-core-lock\" x=\"-80%\" y=\"-80%\" width=\"260%\" height=\"260%\"><feGaussianBlur stdDeviation=\"4.5\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter><clipPath id=\"dKhClip-core-lock\"><path d=\"M 160 44 A 40 40 0 1 0 160 124 A 40 40 0 1 0 160 44 Z M 141 112 L 179 112 L 195 190 L 125 190 Z\"/></clipPath></defs><g transform=\"translate(160, 96) rotate(-19.5)\"><path d=\"M -98 0 A 98 29 0 0 1 98 0\" fill=\"none\" stroke=\"#06070C\" stroke-width=\"9.5\" stroke-linecap=\"round\"/><path d=\"M -98 0 A 98 29 0 0 1 98 0\" fill=\"none\" stroke=\"url(#dOrbitBack-core-lock)\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M -95 -1.4 A 95 27.5 0 0 1 95 -1.4\" fill=\"none\" stroke=\"#E8EFF9\" stroke-opacity=\"0.32\" stroke-width=\"1.1\" stroke-linecap=\"round\"/></g><g filter=\"url(#dSoftDrop-core-lock)\"><path d=\"M 140 112 L 180 112 L 195.5 190 Q 196 192.5 193.5 192.5 L 126.5 192.5 Q 124 192.5 124.5 190 Z\" fill=\"url(#dPlatRim-core-lock)\"/><circle cx=\"160\" cy=\"84\" r=\"41.2\" fill=\"url(#dPlatRim-core-lock)\"/><path d=\"M 142.5 113 L 177.5 113 L 191.8 188.5 Q 192.2 190 190.5 190 L 129.5 190 Q 127.8 190 128.2 188.5 Z\" fill=\"url(#dPlatStem-core-lock)\"/><circle cx=\"160\" cy=\"84\" r=\"38.2\" fill=\"url(#dPlatHead-core-lock)\"/><path d=\"M 127 68 A 37.5 37.5 0 0 1 190 64\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.88\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"160\" cy=\"81\" r=\"24.2\" fill=\"none\" stroke=\"#7A879C\" stroke-opacity=\"0.32\" stroke-width=\"1.1\"/><path d=\"M 142 97 A 24.2 24.2 0 0 0 178 97\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.55\" stroke-width=\"1.0\" stroke-linecap=\"round\"/><rect x=\"115\" y=\"40\" width=\"90\" height=\"155\" fill=\"url(#dBounce-core-lock)\" clip-path=\"url(#dKhClip-core-lock)\"/><path d=\"M 126 119 Q 166 110 194 99 L 198 119 Q 167 129 125 137 Z\" fill=\"#05070D\" fill-opacity=\"0.44\" clip-path=\"url(#dKhClip-core-lock)\"/></g><g transform=\"translate(160, 81) scale(0.86)\" filter=\"url(#dHeartInlay-core-lock)\"><g><circle cx=\"0\" cy=\"0\" r=\"21.5\" fill=\"#14070B\" stroke=\"#101219\" stroke-width=\"1.7\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#E0314A\" fill-opacity=\"0.22\"/><path d=\"M 4.94,-19.79 A 20.4,20.4 0 0 1 19.61,5.62 L 13.27,3.80 A 13.8,13.8 0 0 0 3.34,-13.39 Z\" fill=\"#5A0E1B\" stroke=\"#E0314A\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M 14.67,14.17 A 20.4,20.4 0 0 1 -14.67,14.17 L -9.93,9.59 A 13.8,13.8 0 0 0 9.93,9.59 Z\" fill=\"#5A0E1B\" stroke=\"#E0314A\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M -19.61,5.62 A 20.4,20.4 0 0 1 -4.94,-19.79 L -3.34,-13.39 A 13.8,13.8 0 0 0 -13.27,3.80 Z\" fill=\"#5A0E1B\" stroke=\"#E0314A\" stroke-width=\"1.15\" stroke-linejoin=\"round\"/><path d=\"M -9.07,-8.16 A 12.2,12.2 0 0 1 9.07,-8.16 L 6.09,-5.49 A 8.2,8.2 0 0 0 -6.09,-5.49 Z\" fill=\"#C8223C\" stroke=\"#FF6B7F\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M 11.60,-3.77 A 12.2,12.2 0 0 1 2.54,11.93 L 1.70,8.02 A 8.2,8.2 0 0 0 7.80,-2.53 Z\" fill=\"#C8223C\" stroke=\"#FF6B7F\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><path d=\"M -2.54,11.93 A 12.2,12.2 0 0 1 -11.60,-3.77 L -7.80,-2.53 A 8.2,8.2 0 0 0 -1.70,8.02 Z\" fill=\"#C8223C\" stroke=\"#FF6B7F\" stroke-width=\"0.9\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"0\" r=\"7.2\" fill=\"#E0314A\" fill-opacity=\"0.45\"/><circle cx=\"0\" cy=\"0\" r=\"5.6\" fill=\"#FFF7F6\" stroke=\"#FF5E74\" stroke-width=\"1.6\"/></g></g><g transform=\"translate(160, 96) rotate(-19.5)\"><path d=\"M 98 0 A 98 29 0 0 1 -98 0\" fill=\"none\" stroke=\"#05060A\" stroke-width=\"13.5\" stroke-linecap=\"round\"/><path d=\"M 98 0 A 98 29 0 0 1 -98 0\" fill=\"none\" stroke=\"#5A667A\" stroke-width=\"8.8\" stroke-linecap=\"round\"/><path d=\"M 98 -0.6 A 98 28.4 0 0 1 -98 -0.6\" fill=\"none\" stroke=\"url(#dOrbitFront-core-lock)\" stroke-width=\"6.8\" stroke-linecap=\"round\"/><path d=\"M 88 -1.8 A 94 26.2 0 0 1 -88 -1.8\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.68\" stroke-width=\"1.35\" stroke-linecap=\"round\"/></g><g transform=\"translate(251.5, 65.5)\"><circle r=\"11\" fill=\"#05060A\"/><circle r=\"9.2\" fill=\"#E0314A\" opacity=\"0.38\" filter=\"url(#dWorldGlow-core-lock)\"/><circle r=\"7.8\" fill=\"url(#dWorld-core-lock)\"/></g></svg>"};
 const FAMILY_LOCK_PARTS = {
     "eternal": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"230\" viewBox=\"0 0 320 230\">",
@@ -5724,24 +5720,40 @@ function FaVolumeUp (props) {
   return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M215.03 71.05L126.06 160H24c-13.26 0-24 10.74-24 24v144c0 13.25 10.74 24 24 24h102.06l88.97 88.95c15.03 15.03 40.97 4.47 40.97-16.97V88.02c0-21.46-25.96-31.98-40.97-16.97zm233.32-51.08c-11.17-7.33-26.18-4.24-33.51 6.95-7.34 11.17-4.22 26.18 6.95 33.51 66.27 43.49 105.82 116.6 105.82 195.58 0 78.98-39.55 152.09-105.82 195.58-11.17 7.32-14.29 22.34-6.95 33.5 7.04 10.71 21.93 14.56 33.51 6.95C528.27 439.58 576 351.33 576 256S528.27 72.43 448.35 19.97zM480 256c0-63.53-32.06-121.94-85.77-156.24-11.19-7.14-26.03-3.82-33.12 7.46s-3.78 26.21 7.41 33.36C408.27 165.97 432 209.11 432 256s-23.73 90.03-63.48 115.42c-11.19 7.14-14.5 22.07-7.41 33.36 6.51 10.36 21.12 15.14 33.12 7.46C447.94 377.94 480 319.54 480 256zm-141.77-76.87c-11.58-6.33-26.19-2.16-32.61 9.45-6.39 11.61-2.16 26.2 9.45 32.61C327.98 228.28 336 241.63 336 256c0 14.38-8.02 27.72-20.92 34.81-11.61 6.41-15.84 21-9.45 32.61 6.43 11.66 21.05 15.8 32.61 9.45 28.23-15.55 45.77-45 45.77-76.88s-17.54-61.32-45.78-76.86z"},"child":[]}]})(props);
 }function FaTools (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M501.1 395.7L384 278.6c-23.1-23.1-57.6-27.6-85.4-13.9L192 158.1V96L64 0 0 64l96 128h62.1l106.6 106.6c-13.6 27.8-9.2 62.3 13.9 85.4l117.1 117.1c14.6 14.6 38.2 14.6 52.7 0l52.7-52.7c14.5-14.6 14.5-38.2 0-52.7zM331.7 225c28.3 0 54.9 11 74.9 31l19.4 19.4c15.8-6.9 30.8-16.5 43.8-29.5 37.1-37.1 49.7-89.3 37.9-136.7-2.2-9-13.5-12.1-20.1-5.5l-74.4 74.4-67.9-11.3L334 98.9l74.4-74.4c6.6-6.6 3.4-17.9-5.7-20.2-47.4-11.7-99.6.9-136.6 37.9-28.5 28.5-41.9 66.1-41.2 103.6l82.1 82.1c8.1-1.9 16.5-2.9 24.7-2.9zm-103.9 82l-56.7-56.7L18.7 402.8c-25 25-25 65.5 0 90.5s65.5 25 90.5 0l123.6-123.6c-7.6-19.9-9.9-41.6-5-62.7zM64 472c-13.2 0-24-10.8-24-24 0-13.3 10.7-24 24-24s24 10.7 24 24c0 13.2-10.7 24-24 24z"},"child":[]}]})(props);
+}function FaPowerOff (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M400 54.1c63 45 104 118.6 104 201.9 0 136.8-110.8 247.7-247.5 248C120 504.3 8.2 393 8 256.4 7.9 173.1 48.9 99.3 111.8 54.2c11.7-8.3 28-4.8 35 7.7L162.6 90c5.9 10.5 3.1 23.8-6.6 31-41.5 30.8-68 79.6-68 134.9-.1 92.3 74.5 168.1 168 168.1 91.6 0 168.6-74.2 168-169.1-.3-51.8-24.7-101.8-68.1-134-9.7-7.2-12.4-20.5-6.5-30.9l15.8-28.1c7-12.4 23.2-16.1 34.8-7.8zM296 264V24c0-13.3-10.7-24-24-24h-32c-13.3 0-24 10.7-24 24v240c0 13.3 10.7 24 24 24h32c13.3 0 24-10.7 24-24z"},"child":[]}]})(props);
 }function FaPlay (props) {
   return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M424.4 214.7L72.4 6.6C43.8-10.3 0 6.1 0 47.9V464c0 37.5 40.7 60.1 72.4 41.3l352-208c31.4-18.5 31.5-64.1 0-82.6z"},"child":[]}]})(props);
+}function FaPalette (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M204.3 5C104.9 24.4 24.8 104.3 5.2 203.4c-37 187 131.7 326.4 258.8 306.7 41.2-6.4 61.4-54.6 42.5-91.7-23.1-45.4 9.9-98.4 60.9-98.4h79.7c35.8 0 64.8-29.6 64.9-65.3C511.5 97.1 368.1-26.9 204.3 5zM96 320c-17.7 0-32-14.3-32-32s14.3-32 32-32 32 14.3 32 32-14.3 32-32 32zm32-128c-17.7 0-32-14.3-32-32s14.3-32 32-32 32 14.3 32 32-14.3 32-32 32zm128-64c-17.7 0-32-14.3-32-32s14.3-32 32-32 32 14.3 32 32-14.3 32-32 32zm128 64c-17.7 0-32-14.3-32-32s14.3-32 32-32 32 14.3 32 32-14.3 32-32 32z"},"child":[]}]})(props);
 }function FaMousePointer (props) {
   return GenIcon({"attr":{"viewBox":"0 0 320 512"},"child":[{"tag":"path","attr":{"d":"M302.189 329.126H196.105l55.831 135.993c3.889 9.428-.555 19.999-9.444 23.999l-49.165 21.427c-9.165 4-19.443-.571-23.332-9.714l-53.053-129.136-86.664 89.138C18.729 472.71 0 463.554 0 447.977V18.299C0 1.899 19.921-6.096 30.277 5.443l284.412 292.542c11.472 11.179 3.007 31.141-12.5 31.141z"},"child":[]}]})(props);
+}function FaMicrophone (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 352 512"},"child":[{"tag":"path","attr":{"d":"M176 352c53.02 0 96-42.98 96-96V96c0-53.02-42.98-96-96-96S80 42.98 80 96v160c0 53.02 42.98 96 96 96zm160-160h-16c-8.84 0-16 7.16-16 16v48c0 74.8-64.49 134.82-140.79 127.38C96.71 376.89 48 317.11 48 250.3V208c0-8.84-7.16-16-16-16H16c-8.84 0-16 7.16-16 16v40.16c0 89.64 63.97 169.55 152 181.69V464H96c-8.84 0-16 7.16-16 16v16c0 8.84 7.16 16 16 16h160c8.84 0 16-7.16 16-16v-16c0-8.84-7.16-16-16-16h-56v-33.77C285.71 418.47 352 344.9 352 256v-48c0-8.84-7.16-16-16-16z"},"child":[]}]})(props);
 }function FaMicrochip (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M416 48v416c0 26.51-21.49 48-48 48H144c-26.51 0-48-21.49-48-48V48c0-26.51 21.49-48 48-48h224c26.51 0 48 21.49 48 48zm96 58v12a6 6 0 0 1-6 6h-18v6a6 6 0 0 1-6 6h-42V88h42a6 6 0 0 1 6 6v6h18a6 6 0 0 1 6 6zm0 96v12a6 6 0 0 1-6 6h-18v6a6 6 0 0 1-6 6h-42v-48h42a6 6 0 0 1 6 6v6h18a6 6 0 0 1 6 6zm0 96v12a6 6 0 0 1-6 6h-18v6a6 6 0 0 1-6 6h-42v-48h42a6 6 0 0 1 6 6v6h18a6 6 0 0 1 6 6zm0 96v12a6 6 0 0 1-6 6h-18v6a6 6 0 0 1-6 6h-42v-48h42a6 6 0 0 1 6 6v6h18a6 6 0 0 1 6 6zM30 376h42v48H30a6 6 0 0 1-6-6v-6H6a6 6 0 0 1-6-6v-12a6 6 0 0 1 6-6h18v-6a6 6 0 0 1 6-6zm0-96h42v48H30a6 6 0 0 1-6-6v-6H6a6 6 0 0 1-6-6v-12a6 6 0 0 1 6-6h18v-6a6 6 0 0 1 6-6zm0-96h42v48H30a6 6 0 0 1-6-6v-6H6a6 6 0 0 1-6-6v-12a6 6 0 0 1 6-6h18v-6a6 6 0 0 1 6-6zm0-96h42v48H30a6 6 0 0 1-6-6v-6H6a6 6 0 0 1-6-6v-12a6 6 0 0 1 6-6h18v-6a6 6 0 0 1 6-6z"},"child":[]}]})(props);
 }function FaMagic (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M224 96l16-32 32-16-32-16-16-32-16 32-32 16 32 16 16 32zM80 160l26.66-53.33L160 80l-53.34-26.67L80 0 53.34 53.33 0 80l53.34 26.67L80 160zm352 128l-26.66 53.33L352 368l53.34 26.67L432 448l26.66-53.33L512 368l-53.34-26.67L432 288zm70.62-193.77L417.77 9.38C411.53 3.12 403.34 0 395.15 0c-8.19 0-16.38 3.12-22.63 9.38L9.38 372.52c-12.5 12.5-12.5 32.76 0 45.25l84.85 84.85c6.25 6.25 14.44 9.37 22.62 9.37 8.19 0 16.38-3.12 22.63-9.37l363.14-363.15c12.5-12.48 12.5-32.75 0-45.24zM359.45 203.46l-50.91-50.91 86.6-86.6 50.91 50.91-86.6 86.6z"},"child":[]}]})(props);
 }function FaImage (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M464 448H48c-26.51 0-48-21.49-48-48V112c0-26.51 21.49-48 48-48h416c26.51 0 48 21.49 48 48v288c0 26.51-21.49 48-48 48zM112 120c-30.928 0-56 25.072-56 56s25.072 56 56 56 56-25.072 56-56-25.072-56-56-56zM64 384h384V272l-87.515-87.515c-4.686-4.686-12.284-4.686-16.971 0L208 320l-55.515-55.515c-4.686-4.686-12.284-4.686-16.971 0L64 336v48z"},"child":[]}]})(props);
+}function FaHome (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M280.37 148.26L96 300.11V464a16 16 0 0 0 16 16l112.06-.29a16 16 0 0 0 15.92-16V368a16 16 0 0 1 16-16h64a16 16 0 0 1 16 16v95.64a16 16 0 0 0 16 16.05L464 480a16 16 0 0 0 16-16V300L295.67 148.26a12.19 12.19 0 0 0-15.3 0zM571.6 251.47L488 182.56V44.05a12 12 0 0 0-12-12h-56a12 12 0 0 0-12 12v72.61L318.47 43a48 48 0 0 0-61 0L4.34 251.47a12 12 0 0 0-1.6 16.9l25.5 31A12 12 0 0 0 45.15 301l235.22-193.74a12.19 12.19 0 0 1 15.3 0L530.9 301a12 12 0 0 0 16.9-1.6l25.5-31a12 12 0 0 0-1.7-16.93z"},"child":[]}]})(props);
+}function FaHeartbeat (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M320.2 243.8l-49.7 99.4c-6 12.1-23.4 11.7-28.9-.6l-56.9-126.3-30 71.7H60.6l182.5 186.5c7.1 7.3 18.6 7.3 25.7 0L451.4 288H342.3l-22.1-44.2zM473.7 73.9l-2.4-2.5c-51.5-52.6-135.8-52.6-187.4 0L256 100l-27.9-28.5c-51.5-52.7-135.9-52.7-187.4 0l-2.4 2.4C-10.4 123.7-12.5 203 31 256h102.4l35.9-86.2c5.4-12.9 23.6-13.2 29.4-.4l58.2 129.3 49-97.9c5.9-11.8 22.7-11.8 28.6 0l27.6 55.2H481c43.5-53 41.4-132.3-7.3-182.1z"},"child":[]}]})(props);
+}function FaGamepad (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 640 512"},"child":[{"tag":"path","attr":{"d":"M480.07 96H160a160 160 0 1 0 114.24 272h91.52A160 160 0 1 0 480.07 96zM248 268a12 12 0 0 1-12 12h-52v52a12 12 0 0 1-12 12h-24a12 12 0 0 1-12-12v-52H84a12 12 0 0 1-12-12v-24a12 12 0 0 1 12-12h52v-52a12 12 0 0 1 12-12h24a12 12 0 0 1 12 12v52h52a12 12 0 0 1 12 12zm216 76a40 40 0 1 1 40-40 40 40 0 0 1-40 40zm64-96a40 40 0 1 1 40-40 40 40 0 0 1-40 40z"},"child":[]}]})(props);
 }function FaFileAlt (props) {
   return GenIcon({"attr":{"viewBox":"0 0 384 512"},"child":[{"tag":"path","attr":{"d":"M224 136V0H24C10.7 0 0 10.7 0 24v464c0 13.3 10.7 24 24 24h336c13.3 0 24-10.7 24-24V160H248c-13.2 0-24-10.8-24-24zm64 236c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-64c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-72v8c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12zm96-114.1v6.1H256V0h6.1c6.4 0 12.5 2.5 17 7l97.9 98c4.5 4.5 7 10.6 7 16.9z"},"child":[]}]})(props);
+}function FaDownload (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M216 0h80c13.3 0 24 10.7 24 24v168h87.7c17.8 0 26.7 21.5 14.1 34.1L269.7 378.3c-7.5 7.5-19.8 7.5-27.3 0L90.1 226.1c-12.6-12.6-3.7-34.1 14.1-34.1H192V24c0-13.3 10.7-24 24-24zm296 376v112c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V376c0-13.3 10.7-24 24-24h146.7l49 49c20.1 20.1 52.5 20.1 72.6 0l49-49H488c13.3 0 24 10.7 24 24zm-124 88c0-11-9-20-20-20s-20 9-20 20 9 20 20 20 20-9 20-20zm64 0c0-11-9-20-20-20s-20 9-20 20 9 20 20 20 20-9 20-20z"},"child":[]}]})(props);
 }function FaDesktop (props) {
   return GenIcon({"attr":{"viewBox":"0 0 576 512"},"child":[{"tag":"path","attr":{"d":"M528 0H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h192l-16 48h-72c-13.3 0-24 10.7-24 24s10.7 24 24 24h272c13.3 0 24-10.7 24-24s-10.7-24-24-24h-72l-16-48h192c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48zm-16 352H64V64h448v288z"},"child":[]}]})(props);
 }function FaCropAlt (props) {
   return GenIcon({"attr":{"viewBox":"0 0 512 512"},"child":[{"tag":"path","attr":{"d":"M488 352h-40V96c0-17.67-14.33-32-32-32H192v96h160v328c0 13.25 10.75 24 24 24h48c13.25 0 24-10.75 24-24v-40h40c13.25 0 24-10.75 24-24v-48c0-13.26-10.75-24-24-24zM160 24c0-13.26-10.75-24-24-24H88C74.75 0 64 10.74 64 24v40H24C10.75 64 0 74.74 0 88v48c0 13.25 10.75 24 24 24h40v256c0 17.67 14.33 32 32 32h224v-96H160V24z"},"child":[]}]})(props);
 }function FaBolt (props) {
   return GenIcon({"attr":{"viewBox":"0 0 320 512"},"child":[{"tag":"path","attr":{"d":"M296 160H180.6l42.6-129.8C227.2 15 215.7 0 200 0H56C44 0 33.8 8.9 32.2 20.8l-32 240C-1.7 275.2 9.5 288 24 288h118.7L96.6 482.5c-3.6 15.2 8 29.5 23.3 29.5 8.4 0 16.4-4.4 20.8-12l176-304c9.3-15.9-2.2-36-20.7-36z"},"child":[]}]})(props);
+}function FaBell (props) {
+  return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M224 512c35.32 0 63.97-28.65 63.97-64H160.03c0 35.35 28.65 64 63.97 64zm215.39-149.71c-19.32-20.76-55.47-51.99-55.47-154.29 0-77.7-54.48-139.9-127.94-155.16V32c0-17.67-14.32-32-31.98-32s-31.98 14.33-31.98 32v20.84C118.56 68.1 64.08 130.3 64.08 208c0 102.3-36.15 133.53-55.47 154.29-6 6.45-8.66 14.16-8.61 21.71.11 16.4 12.98 32 32.1 32h383.8c19.12 0 32-15.6 32.1-32 .05-7.55-2.61-15.27-8.61-21.71z"},"child":[]}]})(props);
 }function FaArrowLeft (props) {
   return GenIcon({"attr":{"viewBox":"0 0 448 512"},"child":[{"tag":"path","attr":{"d":"M257.5 445.1l-22.2 22.2c-9.4 9.4-24.6 9.4-33.9 0L7 273c-9.4-9.4-9.4-24.6 0-33.9L201.4 44.7c9.4-9.4 24.6-9.4 33.9 0l22.2 22.2c9.5 9.5 9.3 25-.4 34.3L136.6 216H424c13.3 0 24 10.7 24 24v32c0 13.3-10.7 24-24 24H136.6l120.5 114.8c9.8 9.3 10 24.8.4 34.3z"},"child":[]}]})(props);
 }
@@ -21490,6 +21502,121 @@ function CoreStars() {
     return SP_JSX.jsx("canvas", { ref: canvas, "aria-hidden": "true", "data-core-stars": "page", style: { position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: -1, pointerEvents: "none", background: "#000000" } });
 }
 
+const WORDMARK_CAP = 100;
+const WORDMARK_TRACKING = 24;
+const WORDMARK_PADDING = 6;
+const WORDMARK_ALPHABET = {
+    A: { w: 78, d: "M0,100 L31,0 L47,0 L78,100 L61,100 L54,76 L24,76 L17,100 Z M28,62 L50,62 L39,22 Z" },
+    // The A whose crossbar is the heart (Eternal, Jarvis).
+    A_OPEN: { w: 80, d: "M0,100 L32,0 L48,0 L80,100 L63,100 L40,22 L17,100 Z" },
+    C: { w: 72, d: "M72,22 L59,28 C54,19 46,14 36,14 C21,14 14,27 14,50 C14,73 21,86 36,86 C46,86 54,81 59,72 L72,78 C64,92 52,100 36,100 C13,100 0,82 0,50 C0,18 13,0 36,0 C52,0 64,8 72,22 Z" },
+    D: { w: 74, d: "M0,0 L35,0 C59,0 74,17 74,50 C74,83 59,100 35,100 L0,100 Z M15,14 L15,86 L34,86 C50,86 59,74 59,50 C59,26 50,14 34,14 Z" },
+    E: { w: 62, d: "M0,0 L62,0 L62,14 L15,14 L15,43 L54,43 L54,57 L15,57 L15,86 L62,86 L62,100 L0,100 Z" },
+    G: { w: 76, d: "M75,20 L62,27 C57,18 49,14 38,14 C22,14 15,27 15,50 C15,73 23,86 39,86 C52,86 60,79 61,64 L39,64 L39,50 L76,50 L76,61 C76,86 61,100 38,100 C13,100 0,82 0,50 C0,18 13,0 38,0 C54,0 67,7 75,20 Z" },
+    I: { w: 20, d: "M3,0 L17,0 L17,100 L3,100 Z" },
+    J: { w: 58, d: "M43,0 L58,0 L58,66 C58,88 45,100 25,100 C12,100 3,95 0,89 L8,77 C12,83 18,86 25,86 C36,86 43,79 43,65 Z" },
+    L: { w: 58, d: "M0,0 L15,0 L15,86 L58,86 L58,100 L0,100 Z" },
+    N: { w: 74, d: "M0,0 L15,0 L59,72 L59,0 L74,0 L74,100 L59,100 L15,28 L15,100 L0,100 Z" },
+    O: { w: 78, d: "M39,0 C64,0 78,18 78,50 C78,82 64,100 39,100 C14,100 0,82 0,50 C0,18 14,0 39,0 Z M39,14 C22,14 15,27 15,50 C15,73 22,86 39,86 C56,86 63,73 63,50 C63,27 56,14 39,14 Z" },
+    P: { w: 68, d: "M0,0 L39,0 C57,0 68,11 68,30 C68,49 57,60 39,60 L15,60 L15,100 L0,100 Z M15,14 L15,46 L38,46 C48,46 53,40 53,30 C53,20 48,14 38,14 Z" },
+    R: { w: 72, d: "M0,0 L39,0 C57,0 68,11 68,29 C68,44 60,53 47,56 L72,100 L55,100 L32,58 L15,58 L15,100 L0,100 Z M15,14 L15,45 L38,45 C48,45 53,39 53,29 C53,20 48,14 38,14 Z" },
+    S: { w: 66, d: "M62,15 L51,25 C46,18 40,14 32,14 C22,14 16,19 16,27 C16,35 22,38 35,42 C53,47 66,54 66,72 C66,89 52,100 32,100 C17,100 5,94 0,83 L12,73 C17,82 24,86 33,86 C44,86 51,81 51,73 C51,64 44,60 30,56 C13,51 1,44 1,28 C1,11 14,0 33,0 C46,0 56,5 62,15 Z" },
+    T: { w: 68, d: "M0,0 L68,0 L68,14 L41.5,14 L41.5,100 L26.5,100 L26.5,14 L0,14 Z" },
+    U: { w: 74, d: "M0,0 L15,0 L15,61 C15,78 23,86 37,86 C51,86 59,78 59,61 L59,0 L74,0 L74,62 C74,87 60,100 37,100 C14,100 0,87 0,62 Z" },
+    V: { w: 78, d: "M0,0 L17,0 L39,77 L61,0 L78,0 L47,100 L31,100 Z" },
+    " ": { w: 34, d: "" },
+};
+const WORDMARK_PLACEMENTS = {
+    eternal: { word: "ETERNAL", accentIndex: 5, glyph: "A_OPEN", x: 40, y: 72, scale: 1 },
+    core: { word: "CORE", accentIndex: 1, glyph: "O", x: 39, y: 50, scale: 0.96 },
+    aincrad: { word: "AINCRAD", accentIndex: 4, glyph: "R", x: 34, y: 31, scale: 1.1 },
+    "log-pose": { word: "LOG POSE", accentIndex: 5, glyph: "O", x: 39, y: 49, scale: 1.45 },
+    netrunner: { word: "NETRUNNER", accentIndex: 4, glyph: "U", x: 37, y: 44, scale: 0.8 },
+    jarvis: { word: "JARVIS", accentIndex: 1, glyph: "A_OPEN", x: 40, y: 79, scale: 0.84 },
+};
+const METAL_STOPS = [[0, "#FFFFFF"], [38, "#E4EBF4"], [72, "#B8C4D4"], [100, "#8795A8"]];
+const FLAT_FILL = "#D6DCE4";
+const AINCRAD_VISOR_BASE = "#0C2252";
+// The leaf elements of a heart (the sheets' hearts are one <g> of self-closing elements).
+const leaves$1 = (heart) => heart.match(/<[a-z]+\b[^>]*\/>/g) ?? [];
+const group = (parts) => `<g>${parts.join("")}</g>`;
+const swapMono = (svg) => svg.replace(/#(FFFFFF|000000)\b/g, (_m, hex) => (hex === "FFFFFF" ? "#000000" : "#FFFFFF"));
+// The heart as it sits inside its letter: the family sheets' heart (onDark for the metal finish), reduced where the
+// letter itself is the setting.
+function wordmarkHeart(branch, style) {
+    const source = FAMILY_HEARTS[branch][style === "hero" ? "onDark" : style];
+    const parts = leaves$1(source);
+    if (branch === "aincrad") {
+        // The visor only (no helmet shell): visor, then (hero) its glow lens, then the highlight.
+        const visorIndex = parts.findIndex((p) => p.includes("M -14.2,-6.4"));
+        if (visorIndex < 0)
+            throw new Error("aincrad heart: visor not found");
+        const visor = parts.slice(visorIndex);
+        if (style === "hero")
+            visor[0] = visor[0].replace(/fill="#081633"/, `fill="${AINCRAD_VISOR_BASE}"`);
+        if (style === "flat")
+            visor[0] = visor[0].replace(/fill="#6BA8FF"/, `fill="${FAMILY_INFO.aincrad.colour}"`);
+        // One colour: the shell was the white field round a black visor; alone, the visor is the white shape.
+        if (style === "mono")
+            return swapMono(group(visor));
+        return group(visor);
+    }
+    if (branch === "log-pose") {
+        // The three domes only: the letter O is the bezel. Every bezel ring is a circle centred on 0,0.
+        return group(parts.filter((p) => !/^<circle cx="0" cy="0"/.test(p)));
+    }
+    if (branch === "jarvis") {
+        // The five bars and the filament, without the backing disc, its ring and the baseline.
+        return group(parts.filter((p) => p.startsWith("<rect")));
+    }
+    return group(parts);
+}
+const num$1 = (value) => String(Math.round(value * 100) / 100);
+function wordmarkWidthUnits(branch, tracking = WORDMARK_TRACKING) {
+    const place = WORDMARK_PLACEMENTS[branch];
+    const chars = [...place.word];
+    const widths = chars.map((ch, i) => WORDMARK_ALPHABET[i === place.accentIndex ? place.glyph : ch].w);
+    return widths.reduce((sum, w) => sum + w, 0) + tracking * (chars.length - 1) + WORDMARK_PADDING * 2;
+}
+// A standalone SVG of the branch's wordmark. `height` is the SVG's rendered height in px (cap height is 100/112 of
+// it); the width follows. `idPrefix` makes the gradient id unique where several wordmarks share one DOM.
+function buildFamilyWordmarkSvg(branch, options = {}) {
+    const place = WORDMARK_PLACEMENTS[branch];
+    if (!place)
+        throw new Error(`unknown family branch: ${String(branch)}`);
+    const finish = options.finish ?? "metal";
+    const tracking = options.tracking ?? WORDMARK_TRACKING;
+    const height = options.height ?? 24;
+    const prefix = options.idPrefix ?? "";
+    const pad = WORDMARK_PADDING;
+    const vbW = wordmarkWidthUnits(branch, tracking), vbH = WORDMARK_CAP + pad * 2;
+    const width = height * vbW / vbH;
+    const gradientId = `${prefix}cwm-metal-${branch}`;
+    const fill = finish === "metal" ? `url(#${gradientId})` : finish === "flat" ? FLAT_FILL : finish === "mono-white" ? "#FFFFFF" : "#000000";
+    const heartStyle = finish === "metal" ? "hero" : finish === "flat" ? "flat" : "mono";
+    let heart = wordmarkHeart(branch, heartStyle);
+    if (finish === "mono-black")
+        heart = swapMono(heart);
+    let x = pad, letters = "", heartAt = "";
+    [...place.word].forEach((ch, i) => {
+        const accent = i === place.accentIndex;
+        const glyph = WORDMARK_ALPHABET[accent ? place.glyph : ch];
+        if (!glyph)
+            throw new Error(`wordmark: no glyph for ${JSON.stringify(ch)}`);
+        if (glyph.d)
+            letters += `<path transform="translate(${num$1(x)} ${pad})" d="${glyph.d}"/>`;
+        if (accent)
+            heartAt = `<g data-wordmark-heart="${branch}" transform="translate(${num$1(x + place.x)} ${num$1(pad + place.y)}) scale(${place.scale})">${heart}</g>`;
+        x += glyph.w + tracking;
+    });
+    const defs = finish === "metal"
+        ? `<defs><linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="0" y1="${pad}" x2="0" y2="${pad + WORDMARK_CAP}">` +
+            METAL_STOPS.map(([offset, colour]) => `<stop offset="${offset}%" stop-color="${colour}"/>`).join("") + "</linearGradient></defs>"
+        : "";
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${num$1(width)}" height="${num$1(height)}" viewBox="0 0 ${num$1(vbW)} ${vbH}" data-wordmark="${branch}" data-wordmark-finish="${finish}">` +
+        `${defs}<g fill="${fill}" fill-rule="evenodd">${letters}</g>${heartAt}</svg>`;
+}
+
 // Eternal Core: Core UI (docs/eternal/CORE-UI.md). Builds the one stylesheet Core's plugin injects: phase 1 (the
 // global chrome, the Steam menu, Quick Access, context menus) and phase 2 (Home, the Library's tab bar, grid and
 // collection tiles).
@@ -21577,7 +21704,6 @@ function focusRingShadow(color = "#E0314A", ring = CORE_FOCUS_RING) {
 }
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
 const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#D6DCE4", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#E0314A", crimsonText: "#EA5A68" };
-const DISPLAY_FONT_STACK = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Arial, sans-serif)';
 // Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
 // VR and Completed are steel with no tone.
 const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
@@ -21589,17 +21715,20 @@ const CORE_RING_MARK_SVG = CORE_EMBLEM_SVG;
 const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
 // The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
 const CORE_MENU_LOGO_BAND = 80;
-// 3.4.8 (queue 18, design spec 1; Vonn changed the rule on Dec 5): the Steam menu carries the CORE by Eternal lockup,
-// the 2.5D family lock (320 x 230) with a small tracked CORE and "by Eternal" under it, beside a faint hairline on the
-// rail's right edge. The lock is drawn heightPx tall at leftPx; the words start at textLeftPx. Quick Access has no logo.
-const CORE_MENU_LOCKUP = { leftPx: 20, widthPx: 56, heightPx: 40, textLeftPx: 88, wordPx: 22, wordTracking: "0.2em", makerPx: 11, makerTopPx: 47, wordTopPx: 22 };
-const CORE_MENU_LOCK_MARK = "data:image/svg+xml," + encodeURIComponent(FAMILY_LOCKS.core);
+// 3.4.8 (queue 18, design spec 1) put Core's family lock, CORE and "by Eternal" on the Steam menu. 3.5 (wordmarks, Vonn's
+// rule: one brand mark per screen, never a wordmark beside its own emblem): the band holds the CORE wordmark alone
+// (metal; its O carries the reactor, so no lock beside it) its C over the rows' icons (their 24 px glyphs start at 28 px), and "by Eternal" as small dim
+// plain text under it. The wordmark is drawn wordHeightPx tall (its box) at leftPx, wordTopPx.
+const CORE_MENU_WORD_HEIGHT = 26;
+const CORE_MENU_WORDMARK_SVG = buildFamilyWordmarkSvg("core", { height: CORE_MENU_WORD_HEIGHT, finish: "metal", idPrefix: "core-menu-" });
+const CORE_MENU_WORD_WIDTH = Math.round(Number(/width="([\d.]+)"/.exec(CORE_MENU_WORDMARK_SVG)?.[1] ?? "86"));
+const CORE_MENU_LOCKUP = { leftPx: 26, wordTopPx: 18, wordHeightPx: CORE_MENU_WORD_HEIGHT, wordWidthPx: CORE_MENU_WORD_WIDTH, makerPx: 11, makerTopPx: 50 };
+const CORE_MENU_WORDMARK = "data:image/svg+xml," + encodeURIComponent(CORE_MENU_WORDMARK_SVG);
 // White at 6% (0x0F of 0xFF), written as hex so the shadow has no commas.
 const CORE_MENU_HAIRLINE = "#FFFFFF0F";
-const CORE_MENU_WORD = "CORE";
 const CORE_MENU_MAKER = "by Eternal";
 // 3.4.9 (N7): "by Eternal" drawn as a picture inside the lockup's band (menu-panel), so it can never sit apart from
-// CORE. Windows' own UI face (Segoe UI) in hint grey, tracked like Steam's small caps; the band clips anything wider.
+// the wordmark. Windows' own UI face (Segoe UI) in hint grey, tracked like Steam's small caps; the band clips anything wider.
 const CORE_MENU_MAKER_SIZE = { width: 96, height: 14 };
 const CORE_MENU_MAKER_ART = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${CORE_MENU_MAKER_SIZE.width}" height="${CORE_MENU_MAKER_SIZE.height}" viewBox="0 0 ${CORE_MENU_MAKER_SIZE.width} ${CORE_MENU_MAKER_SIZE.height}">` +
     `<text x="0" y="11" font-family="Segoe UI, Motiva Sans, Arial, sans-serif" font-size="${CORE_MENU_LOCKUP.makerPx}" letter-spacing="0.88" fill="${C.hint}">${CORE_MENU_MAKER}</text></svg>`);
@@ -22257,19 +22386,16 @@ function rules(mark) {
                 const outer = ["Container", "MainMenuEmbedded"].filter(key => s("mainmenu", key)).map(key => `${ROOT} ${s("mainmenu", key)}${NOT_WIDE}:not([${CORE_MAIN_WINDOW_ATTRIBUTE}] *)${MENU_OPEN_HAS(s("mainmenu", "Menu"))}`);
                 return (outer.length ? `${outer.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE, "backdrop-filter": "none" })}}` : "") +
                     `${menu}${NOT_WIDE}{${imp({ position: "relative", "background-color": C.black, "background-image": "none", "box-shadow": `inset -1px 0 0 ${CORE_MENU_HAIRLINE}`, "border-radius": SQUARE })}}` +
-                    // 3.4.8 (queue 18): the lockup. The band (::before) draws the lock and CORE.
+                    // 3.4.8 (queue 18): the lockup, drawn by the band (::before), in flow before every row.
                     // 3.4.9 (N7, 3.4.8 tour 36: "by Eternal" alone at the top, the lock and CORE about 160 px lower): 3.4.8 drew
                     // "by Eternal" as the menu's absolute ::after at the menu's top, but Steam centres the rows in the column and the
-                    // band, in flow with order -1, moves down with them. The three parts are now one box: the band itself carries
-                    // "by Eternal" as a second background layer (CORE_MENU_MAKER_ART, a small SVG of the words) under CORE, so they
-                    // can never be apart, wherever Steam puts the rows. The menu's ::after is not used.
-                    (mark ? `${menu}::before{${imp({ content: JSON.stringify(CORE_MENU_WORD), display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
-                        "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0",
-                        padding: `${CORE_MENU_LOCKUP.wordTopPx}px 0 0 ${CORE_MENU_LOCKUP.textLeftPx}px`, overflow: "hidden", "white-space": "nowrap",
-                        "font-family": DISPLAY_FONT_STACK, "font-size": `${CORE_MENU_LOCKUP.wordPx}px`, "font-weight": "600", "line-height": "24px", "letter-spacing": CORE_MENU_LOCKUP.wordTracking,
-                        color: C.steel, "text-shadow": "none", "text-transform": "none",
-                        background: `url(${JSON.stringify(CORE_MENU_MAKER_ART)}) ${CORE_MENU_LOCKUP.textLeftPx}px ${CORE_MENU_LOCKUP.makerTopPx}px / ${CORE_MENU_MAKER_SIZE.width}px ${CORE_MENU_MAKER_SIZE.height}px no-repeat, ` +
-                            `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px center / ${CORE_MENU_LOCKUP.widthPx}px ${CORE_MENU_LOCKUP.heightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
+                    // band, in flow with order -1, moves down with them. The parts are one box: the band carries them all as
+                    // background layers, so they can never be apart, wherever Steam puts the rows. The menu's ::after is not used.
+                    // 3.5: the layers are the CORE wordmark (`mark`) and "by Eternal" under it; no text content, no lock.
+                    (mark ? `${menu}::before{${imp({ content: '""', display: "block", position: "relative", order: "-1", flex: `0 0 ${CORE_MENU_LOGO_BAND}px`,
+                        "box-sizing": "border-box", width: "100%", height: `${CORE_MENU_LOGO_BAND}px`, "min-height": `${CORE_MENU_LOGO_BAND}px`, margin: "0", padding: "0", overflow: "hidden",
+                        background: `url(${JSON.stringify(CORE_MENU_MAKER_ART)}) ${CORE_MENU_LOCKUP.leftPx}px ${CORE_MENU_LOCKUP.makerTopPx}px / ${CORE_MENU_MAKER_SIZE.width}px ${CORE_MENU_MAKER_SIZE.height}px no-repeat, ` +
+                            `url(${JSON.stringify(mark)}) ${CORE_MENU_LOCKUP.leftPx}px ${CORE_MENU_LOCKUP.wordTopPx}px / ${CORE_MENU_LOCKUP.wordWidthPx}px ${CORE_MENU_LOCKUP.wordHeightPx}px no-repeat`, "pointer-events": "none", "z-index": "1" })}}` : "");
             } },
         // One inset and a fixed-width icon cell for every row, so icons and labels line up. No transforms: the
         // rows must not drift sideways.
@@ -23799,11 +23925,11 @@ function orbCss() {
         `@media (prefers-reduced-motion: reduce){${orb}[data-state="busy"]{animation:none !important}}`;
 }
 // The stylesheet for the maps found, plus where the Starfield goes. `skipped` names each rule whose map or
-// class is missing on this client. `mark` is the Steam menu's logo (Core's ring mark by default; `wordmark`, the
+// class is missing on this client. `mark` is the Steam menu's logo (the CORE wordmark by default; `wordmark`, the
 // phase 1 name, is accepted too).
 function buildCoreUiCss(maps, options = {}) {
     const applied = [], skipped = [], parts = [];
-    const candidate = options.mark ?? options.wordmark ?? CORE_MENU_LOCK_MARK;
+    const candidate = options.mark ?? options.wordmark ?? CORE_MENU_WORDMARK;
     const mark = typeof candidate === "string" && /^(https?:|data:image\/)/.test(candidate) ? candidate : undefined;
     const target = (id) => targetSelectors(maps, id);
     for (const rule of rules(mark)) {
@@ -26946,9 +27072,11 @@ function hubCopy(locale) {
 // - CoreEmblem: the emblem alone (platinum bezel, heart, hero orbit; the heart alone below 48 px): Core's everyday mark
 //   inside Core (Quick Access, the top bar, small glyphs).
 // - CoreMark: a family mark (2.5D platinum keyhole lock, the branch's heart, its orbit and world): boot, About, update.
-// - CoreLockup: the mark, CORE and "by Eternal" (heads the Control Center panel).
+// - CoreLockup: the mark, CORE and "by Eternal" (no caller since 3.4.8; the Steam menu's lockup is CSS, coreUiStyles.ts).
 // - OrbitProgress: Core's family mark with its orbit filling with crimson like a progress ring (the update screen).
 // - FamilyRow: the six family marks with one highlighted (About).
+// - FamilyWordmark: a branch's wordmark with its heart in one letter (coreWordmarks.ts). Used sparingly (brand README,
+//   "Wordmarks"): CORE in the Dashboard header and About's title, ETERNAL only in About's maker line.
 // All of them are the brand masters' own SVG (coreMarkArt.ts, generated from the family sheets); nothing here redraws.
 let serial = 0;
 const useId = (prefix) => _global_SP_REACT.useMemo(() => `${prefix}${(serial = (serial + 1) % 1e9).toString(36)}-`, []);
@@ -26969,6 +27097,13 @@ function CoreEmblem({ size = 32, world, branch = "core", variant = "hero", label
 }
 function familyMarkMarkup(branch, id, options = {}) {
     return fill$a(familyMarkSvg(branch, { id, progress: options.progress, progressOffset: options.progressOffset }));
+}
+// A wordmark is `height` px tall (its box; the cap height is 100/112 of it); its width follows from the word.
+function FamilyWordmark({ branch = "core", height = 24, finish = "metal", tracking, label, style }) {
+    const id = useId("cwm");
+    const svg = buildFamilyWordmarkSvg(branch, { height, finish, tracking, idPrefix: id });
+    const width = /width="([^"]+)"/.exec(svg)?.[1];
+    return SP_JSX.jsx("span", { role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, "data-core-wordmark": branch, style: { display: "inline-block", width: `${width}px`, height: `${height}px`, lineHeight: 0, flex: "none", ...style }, dangerouslySetInnerHTML: { __html: svg } });
 }
 // The update screen's mark: the orbit fills with crimson from Core's world, clockwise. `progress` is 0..1; undefined
 // (unknown) shows a short crimson arc travelling round the orbit instead. Reduced motion: the arc holds still.
@@ -27243,6 +27378,11 @@ function coreStatus(core) {
     if (core.result?.ok)
         return { key: core.result.rollback ? "rolledBack" : "updated", values: { version: core.result.version }, problem: false, retry: false };
     return undefined;
+}
+// 3.5 (3.4.9 tour 62: "Core is up to date." over "Core updated to 3.4.9."): when Core has just updated (or gone back)
+// and nothing newer waits, the success line says it all, so the up-to-date line is not drawn as well. One line.
+function upToDateFolded(core, checking, status) {
+    return !checking && !!core && !(core.available && core.version) && !!status && !status.problem && (status.key === "updated" || status.key === "rolledBack");
 }
 const errorKey = (error) => "error_" + error.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
 const retryable = (error) => !["older", "no-installer", "no-digest", "not-newer", "damaged", "none"].includes(error);
@@ -28876,7 +29016,7 @@ function CoreUpdatesPanel({ locale }) {
     const statusText = status ? fillCopy(text[status.key] ?? text.error_unexpected, status.values) : undefined;
     const pending = installPlan(core, forks);
     const working = busy || coreBusy(core);
-    return SP_JSX.jsxs(Focusable$k, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
+    return SP_JSX.jsxs(Focusable$k, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), upToDateFolded(core, checking, status) ? null : SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
                             + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$k, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$e, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$e, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$e, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$e, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$k, { className: "core-updates-plugins-grid", "flow-children": "grid", "data-core-updates-grid": "true", children: forks.map(row => row.state === "update" && row.latestVersion
                             ? SP_JSX.jsxs(DialogButton$e, { ...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, "core-updates-plugin core-updates-plugin-update"), "data-core-updates-plugin": row.id, "aria-label": fill$9(forkText.update, { name: row.name, version: row.latestVersion }), children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: fill$9(forkText.available, { version: row.latestVersion }) })] }, row.id)
                             : SP_JSX.jsxs("div", { className: "core-updates-plugin", "data-core-updates-plugin": row.id, children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: forkStatusLine(row, forkText) })] }, row.id)) }), forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { children: row.notes })] }, `notes-${row.id}`))] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$e, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$k, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$e, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
@@ -64184,7 +64324,6 @@ const STYLE = `
   .ph-brand { width: 190px; height: 54px; display: flex; align-items: center; }
   .ph-brand img { display: block; max-width: 184px; max-height: 44px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); }
   .ph-brand { gap: 12px; }
-  .ph-brand-word { font-family: var(--core-font-display, "Core Display", inherit); font-size: 28px; font-weight: 600; letter-spacing: .04em; color: ${CORE.steel}; line-height: 1; }
   .ph-brand-fallback { font-size: 37px; line-height: 1; font-weight: 780; text-transform: lowercase; }
   .ph-tabs { justify-self: center; width: 100%; height: 58px; padding: 6px; display: flex; align-items: stretch; gap: 11px; border-radius: 29px; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; }
   .ph-tab { min-width: 0; flex: 1 1 0; border-radius: 23px; color: ${CORE.steel}; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 17px; font-weight: 570; white-space: nowrap; transition: color 150ms ease, background 170ms ease, transform 170ms ease, box-shadow 170ms ease; }
@@ -64683,7 +64822,7 @@ function Header({ tab, locale, logo }) {
     const now = useClock();
     const localeTag = STEAM_LOCALE_TAGS[locale] ?? STEAM_LOCALE_TAGS.en;
     const use24HourClock = steamUses24HourClock(localeTag);
-    return (SP_JSX.jsxs("header", { className: "ph-header", children: [SP_JSX.jsxs("div", { className: "ph-brand", "data-ph-brand": "emblem", "aria-label": "Core", children: [SP_JSX.jsx(CoreEmblem, { size: 40 }), SP_JSX.jsx("span", { className: "ph-brand-word", children: "CORE" })] }), SP_JSX.jsx("div", { className: "ph-section-name", role: "heading", "aria-level": 1, children: hubCopy(locale)[tab] }), SP_JSX.jsxs("div", { className: "ph-clock", "data-ph-clock": "line", children: [SP_JSX.jsx("span", { className: "ph-clock-time", children: coreTimeText(localeTag, now, !use24HourClock) }), SP_JSX.jsx("span", { className: "ph-clock-sep", "aria-hidden": "true", children: "\u00B7" }), SP_JSX.jsx("span", { className: "ph-clock-date", children: coreDateText(localeTag, now) })] })] }));
+    return (SP_JSX.jsxs("header", { className: "ph-header", children: [SP_JSX.jsx("div", { className: "ph-brand", "data-ph-brand": "wordmark", "aria-label": "Core", children: SP_JSX.jsx(FamilyWordmark, { branch: "core", height: 30 }) }), SP_JSX.jsx("div", { className: "ph-section-name", role: "heading", "aria-level": 1, children: hubCopy(locale)[tab] }), SP_JSX.jsxs("div", { className: "ph-clock", "data-ph-clock": "line", children: [SP_JSX.jsx("span", { className: "ph-clock-time", children: coreTimeText(localeTag, now, !use24HourClock) }), SP_JSX.jsx("span", { className: "ph-clock-sep", "aria-hidden": "true", children: "\u00B7" }), SP_JSX.jsx("span", { className: "ph-clock-date", children: coreDateText(localeTag, now) })] })] }));
 }
 const SECTION_ICONS = {
     settings: TbSettings, updates: TbDownload, plugins: TbPuzzle, health: TbHeartbeat,
@@ -71630,12 +71769,24 @@ function toastPlaceCopy(locale) {
 const SETTINGS_MIN_PAGES = 4;
 // Core's Settings categories (dashboardSections.ts SETTINGS_CATEGORIES) that join a Steam page, by the Steam page's
 // route name.
+// 3.5 (3.4.9 tour 31: "Controller" stood both in Core's group and as Steam's own row): Steam's Controller page is not
+// always routed "controller"; any route name that names a controller or gamepad joins it (`match`), so Core's
+// controller settings sit on Steam's page (the merge) and join Core's group only when Steam has no such page.
 const MERGED_CATEGORIES = [
     { category: "sound", steam: ["audio", "sound"] },
     { category: "display", steam: ["display"] },
-    { category: "controller", steam: ["controller", "controllers"] },
+    { category: "controller", steam: ["controller", "controllers"], match: /controller|gamepad/ },
     { category: "notifications", steam: ["notifications"] },
 ];
+function matchesCategory(entry, key) {
+    return !!key && (entry.steam.includes(key) || !!entry.match?.test(key));
+}
+// Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
+// monochrome sidebar style by coreSettingsMerge.tsx.
+const GROUP_ICONS = {
+    voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download",
+    sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
+};
 // Core's own group, top to bottom. "health" and "updates" are links to the Core Dashboard.
 const CORE_GROUP = ["voice", "home-assistant", "look", "power", "health", "updates"];
 const CORE_LINKS = ["health", "updates"];
@@ -71681,8 +71832,9 @@ function planMerge(pages) {
         return undefined;
     const merged = {};
     const missing = [];
-    for (const { category, steam } of MERGED_CATEGORIES) {
-        const index = pages.findIndex((page, at) => !(at in merged) && steam.includes(pageKey(page)));
+    for (const entry of MERGED_CATEGORIES) {
+        const { category } = entry;
+        const index = pages.findIndex((page, at) => !(at in merged) && matchesCategory(entry, pageKey(page)));
         if (index >= 0)
             merged[index] = category;
         else
@@ -73629,14 +73781,25 @@ const SETTINGS_ROUTES = ["/settings", "/settings/:category", "/settings/:page"];
 const SETTINGS_SEARCH_DEPTH = 6;
 // Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session.
 const settingsMergeStatus = { active: false };
-// Gemini's review (approved): the Core group is marked by the real Core emblem (coreMarks.tsx CoreEmblem draws
-// FAMILY_EMBLEMS.core.alone at this size), the same mark Quick Access's rail shows. Steam's sidebar has no heading rows,
-// so each page of the group carries it.
-const groupIcon = () => SP_JSX.jsx(CoreEmblem, { size: 24, world: CORE_MARK_CRIMSON, style: { width: "1em", height: "1em" } });
+// 3.4.8 marked every page of Core's group with the Core emblem; on the TV (3.4.9 tour 31) that was a column of identical
+// crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
+// (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
+const GROUP_ICON_COMPONENTS = {
+    mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload,
+    speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell,
+};
+const groupIcon = (id) => {
+    const Icon = GROUP_ICON_COMPONENTS[GROUP_ICONS[id] ?? ""] ?? FaHome;
+    return SP_JSX.jsx(Icon, { "data-core-settings-icon": GROUP_ICONS[id] ?? "house", "aria-hidden": "true", style: { width: "1em", height: "1em" } });
+};
 const css$2 = `
 .core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
 .core-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII$1.panel}px;padding:12px 18px 14px;min-width:0}
 .core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
+/* 3.5 (3.4.9 tour 31: Voice drew a card inside a card inside a card): Core's part draws no surface of its own; the
+   settings pane already sits in its card (ControlCenter's page view, .ph-settings-card or Sound's groups). */
+.core-settings-core{min-width:0}
+.core-settings-core>.core-settings-card-head{padding:0 18px}
 .core-settings-link p{margin:0 0 12px;font-size:15px;line-height:1.45;color:${CORE.steel}}
 .core-settings-link ul{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
 .core-settings-link li{font-size:15px;color:${CORE.white}}
@@ -73667,10 +73830,10 @@ function Pane({ category, locale }) {
     const render = dashboardPanes().settings;
     return render ? (render({ category: category, onCategory: () => { }, locale }) ?? null) : null;
 }
-// A Core card: "Core · Sound" and the category's controls.
-// A Core card: a plain section title (none on a page of Core's own group, whose page title says it) and the controls.
+// Core's part of a page: a plain section title (none on a page of Core's own group, whose page title says it) and the
+// category's controls, in the settings pane's own card (no second surface around it).
 function CoreCard({ category, locale, title }) {
-    return SP_JSX.jsxs("section", { className: "core-settings-card", "data-core-settings-merged": category, children: [SP_JSX.jsx("style", { children: css$2 }), title ? SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }) : null, SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(Pane, { category: category, locale: locale }) })] });
+    return SP_JSX.jsxs("section", { className: "core-settings-core", "data-core-settings-merged": category, children: [SP_JSX.jsx("style", { children: css$2 }), title ? SP_JSX.jsx("div", { className: "core-settings-card-head", children: title }) : null, SP_JSX.jsx(Boundary, { fallback: null, children: SP_JSX.jsx(Pane, { category: category, locale: locale }) })] });
 }
 // Steam's own content on a merged page, in the same card with a plain title. On Audio, Steam's output-device picker is
 // hidden while Core's Audio output picker is on the page and usable (one control per subject); otherwise Steam's stays.
@@ -73757,7 +73920,7 @@ function corePage(id, route, locale) {
     const title = id === "updates" ? dash348Copy(locale).updatesTitle : hubCopy(locale)[id] ?? id;
     const content = CORE_LINKS.includes(id) ? SP_JSX.jsx(CoreLink, { id: id, locale: locale })
         : SP_JSX.jsx(Focusable$c, { className: "core-settings-merged", "flow-children": "column", children: SP_JSX.jsx(CoreCard, { category: id, locale: locale }) });
-    return { title, icon: groupIcon(), content, ...(route ? { route } : {}) };
+    return { title, icon: groupIcon(id), content, ...(route ? { route } : {}) };
 }
 // A merged page: Core's card, then Steam's own content in the same kind of card. Plain titles, no badges, no seams.
 function mergedContent(category, steam, locale) {
@@ -75081,6 +75244,15 @@ const css$1 = `
    others): the output picker at the panel's 15 px, on a 40 px button. */
 .ph-quick-card [class*="DropDownControlButton"],.ph-quick-card .DialogDropDown{font-size:15px!important;min-height:40px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important}
 .ph-quick-toggles{display:flex;flex-direction:column;gap:4px;padding:6px 6px}
+/* 3.5 (3.4.9 tour 52: an empty band under "Digital Audio (HDMI)" inside the audio card): the card's picker and volume
+   at Steam's own Quick Access spacing. Nothing in the picker's field may grow (the cards' FieldChildren flex above, a
+   min-height, an empty description), and the picker's wrapper adds no padding of its own. */
+.ph-quick-card[data-core-quick="audio"]{display:flex;flex-direction:column;gap:0;padding:2px 12px 6px}
+.ph-quick-card[data-core-quick="audio"] .qsCardBody{padding:0!important;gap:0!important;min-height:0!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="Field"]{padding-top:8px!important;padding-bottom:6px!important;min-height:0!important;height:auto!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="FieldChildren"]{flex:0 0 auto!important;min-height:0!important;height:auto!important;margin-top:6px!important;margin-bottom:0!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="FieldDescription"]{display:none!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="Field"]::after{display:none!important}
 .ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
   background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII$1.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
 .ph-controls .ph-quick-toggle.gpfocus,.ph-controls .ph-quick-toggle:focus-visible{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
@@ -75110,6 +75282,9 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 /* 3.4.8 (queue 33, spec §5): each Settings subpage in a rounded card over the starfield (~90% gunmetal). */
 .ph-controls-page .ph-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII$1.panel}px;padding:10px 20px 14px}
 .ph-controls-page .ph-sound-group{background:${coreAlpha(CORE.gunmetal, 0.9)}}
+/* 3.5 (3.4.9 tour 31, Voice: a card inside a card): a group inside a settings card is a heading and its rows on the
+   card's own surface, not a second card. */
+.ph-controls-page .ph-settings-card .ph-sound-group{background:transparent;padding:4px 0 0;border-radius:0}
 .ph-controls-page .core-voice-button,.ph-controls-page .core-voice-row,.ph-controls-page .core-stream-row,.ph-controls-page .core-typing-row{border-radius:${CORE_RADII$1.control}px!important}
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}

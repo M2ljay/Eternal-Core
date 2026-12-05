@@ -344,6 +344,20 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   assert.equal(model.mergeSettingsPages([{ title: "a", content: 1 }], { corePage: () => ({}), mergedContent: () => "" }), undefined);
 });
 
+test("3.5 (tour 31): Core's controller settings sit on Steam's Controller page whatever its route name; the group has no Controller row", () => {
+  const model = load("coreSettingsMergeModel.ts");
+  for (const controller of [{ title: "Controller", route: "/settings/gamecontroller", content: "c" }, { title: "Controller", identifier: "ControllerSettings", content: "c" },
+    { title: "Controller", route: "/settings/gamepad", content: "c" }]) {
+    const pages = steamPages().map(page => page !== "separator" && page.title === "Controller" ? controller : page);
+    const plan = model.planMerge(pages);
+    assert.ok(!plan.group.includes("controller"), `${controller.route ?? controller.identifier}: no Controller row in Core's group`);
+    assert.equal(plan.merged[pages.indexOf(controller)], "controller", "Core's card on Steam's page");
+  }
+  const none = model.planMerge(steamPages().filter(page => page === "separator" || page.title !== "Controller"));
+  assert.ok(none.group.includes("controller"), "no Steam Controller page: Core's controller settings join the group");
+  assert.ok(!model.matchesCategory(model.MERGED_CATEGORIES[0], "controller"), "sound does not take the controller page");
+});
+
 test("66. the list is found anywhere in the rendered tree; nothing found leaves the tree alone", () => {
   const model = load("coreSettingsMergeModel.ts");
   const el = (type, props) => ({ $el: true, type, props });
@@ -399,8 +413,13 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   assert.match(merge, /\.core-settings-steam \[class\*="Field"\]\{background:transparent!important\}/);
   assert.match(merge, /const usable = !!picker && !picker\.hasAttribute\("disabled"\)/, "Steam's picker hides only while Core's is usable");
   assert.match(merge, /if \(!usable\) row\.removeAttribute\("data-core-redundant"\)/, "and comes back when it is not");
-  assert.match(merge, /<CoreEmblem size=\{24\} world=\{CORE_MARK_CRIMSON\}/);
-  assert.match(merge, /icon: groupIcon\(\)/);
+  // 3.5 (tour 31): each page of Core's group has its own monochrome icon, not the Core emblem on every row.
+  assert.doesNotMatch(merge, /CoreEmblem/);
+  assert.match(merge, /icon: groupIcon\(id\)/);
+  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download",
+    sound: "speaker", display: "display", controller: "gamepad", notifications: "bell" });
+  for (const id of model.CORE_GROUP) assert.ok(model.GROUP_ICONS[id], `${id} has an icon`);
+  for (const { category } of model.MERGED_CATEGORIES) assert.ok(model.GROUP_ICONS[category], `${category} has an icon (when it joins the group)`);
   assert.match(merge, /\[coreUpdatesCopy\(locale\)\.core, forkUpdatesCopy\(locale\)\.title, windowsUpdatesCopy\(locale\)\.title, steamUpdateCopy\(locale\)\.title\]/);
   assert.match(source("quickSettings/index.tsx"), /output: <div data-core-audio-output="">\{outputControl\}<\/div>/);
   const words = load("core348DashLocale.ts");

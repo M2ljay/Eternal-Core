@@ -219,6 +219,15 @@ const css = `
    others): the output picker at the panel's 15 px, on a 40 px button. */
 .ph-quick-card [class*="DropDownControlButton"],.ph-quick-card .DialogDropDown{font-size:15px!important;min-height:40px!important;height:auto!important;padding-top:6px!important;padding-bottom:6px!important}
 .ph-quick-toggles{display:flex;flex-direction:column;gap:4px;padding:6px 6px}
+/* 3.5 (3.4.9 tour 52: an empty band under "Digital Audio (HDMI)" inside the audio card): the card's picker and volume
+   at Steam's own Quick Access spacing. Nothing in the picker's field may grow (the cards' FieldChildren flex above, a
+   min-height, an empty description), and the picker's wrapper adds no padding of its own. */
+.ph-quick-card[data-core-quick="audio"]{display:flex;flex-direction:column;gap:0;padding:2px 12px 6px}
+.ph-quick-card[data-core-quick="audio"] .qsCardBody{padding:0!important;gap:0!important;min-height:0!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="Field"]{padding-top:8px!important;padding-bottom:6px!important;min-height:0!important;height:auto!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="FieldChildren"]{flex:0 0 auto!important;min-height:0!important;height:auto!important;margin-top:6px!important;margin-bottom:0!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="FieldDescription"]{display:none!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="Field"]::after{display:none!important}
 .ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
   background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
 .ph-controls .ph-quick-toggle.gpfocus,.ph-controls .ph-quick-toggle:focus-visible{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
@@ -248,6 +257,9 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 /* 3.4.8 (queue 33, spec §5): each Settings subpage in a rounded card over the starfield (~90% gunmetal). */
 .ph-controls-page .ph-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII.panel}px;padding:10px 20px 14px}
 .ph-controls-page .ph-sound-group{background:${coreAlpha(CORE.gunmetal, 0.9)}}
+/* 3.5 (3.4.9 tour 31, Voice: a card inside a card): a group inside a settings card is a heading and its rows on the
+   card's own surface, not a second card. */
+.ph-controls-page .ph-settings-card .ph-sound-group{background:transparent;padding:4px 0 0;border-radius:0}
 .ph-controls-page .core-voice-button,.ph-controls-page .core-voice-row,.ph-controls-page .core-stream-row,.ph-controls-page .core-typing-row{border-radius:${CORE_RADII.control}px!important}
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}
