@@ -380,7 +380,7 @@ test("66. the route patch: anchored on structure, safe fallbacks, one column per
   assert.match(merge, /routerHook\?\.addPatch\?\.\(path,/);
   assert.match(merge, /const found = findSettingsPages\(tree, isElement, clone\);/);
   assert.match(merge, /if \(!merged\) return native;/, "no plan: Steam's sidebar");
-  assert.match(merge, /<Boundary fallback=\{native\}>\{cloneElement\(native, \{ pages: merged \}\)\}<\/Boundary>/, "a draw error: Steam's sidebar");
+  assert.match(merge, /<Boundary fallback=\{native\} pages=\{merged\}>\{cloneElement\(native, \{ pages: merged \}\)\}<\/Boundary>/, "a draw error: Steam's sidebar");
   assert.match(merge, /<Boundary fallback=\{null\}><Pane category=\{category\} locale=\{locale\} \/><\/Boundary>/, "a Core card that throws: Steam's fields alone");
   assert.match(merge, /catch \(error\) \{ console\.warn\("\[Core\] Steam Settings left as they are", error\); return tree; \}/);
   // No setting written twice: every card is the Dashboard's own settings pane (ControlCenter's page view).

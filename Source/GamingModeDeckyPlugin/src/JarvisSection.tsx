@@ -27,7 +27,8 @@ const style = `
 .core-jarvis-setup-drawer{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .core-jarvis-setup-row{min-height:36px!important;padding:6px 12px!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;border-radius:0!important}
 .core-jarvis{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:8px;width:100%}
-.core-jarvis-status{padding:0 12px;font-size:12px;line-height:1.4}
+/* 3.4.11 (3.4.10 tour 55: three left edges, 12 px status and hints, 2 px label, 0 px buttons): one edge. */
+.core-jarvis-status{padding:0 2px;font-size:12px;line-height:1.4}
 .core-jarvis-log{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding:0 2px}
 .core-jarvis.full .core-jarvis-log{max-height:none}
 .core-jarvis-turn{background:${GUNMETAL};border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.45;color:${TEXT};outline:none;white-space:pre-wrap}
@@ -39,7 +40,7 @@ const style = `
 .core-jarvis-buttons .DialogButton,.core-jarvis-buttons button{min-width:0!important;padding:8px 6px!important;font-size:12px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 .core-jarvis-live{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:${BLACK};border:1px solid ${CRIMSON};color:${CRIMSON_TEXT};font-size:13px;font-weight:600}
 .core-jarvis-dot{width:10px;height:10px;border-radius:50%;background:${CRIMSON};flex:none}
-.core-jarvis-hint{padding:0 12px;font-size:12px;line-height:1.45;color:${HINT}!important}
+.core-jarvis-hint{padding:0 2px;font-size:12px;line-height:1.45;color:${HINT}!important}
 .core-jarvis-label{padding:0 2px;font-size:12px;line-height:1.4;color:${HINT}}
 .core-jarvis .DialogButton:disabled,.core-jarvis .DialogButton.Disabled,.core-jarvis .DialogButton[disabled]{background:${GUNMETAL}!important;color:${HINT}!important;opacity:1!important}
 .core-jarvis-screen{border-left:3px solid ${CRIMSON}}

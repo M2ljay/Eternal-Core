@@ -28,6 +28,12 @@ internal sealed partial class MarkIIIHost
 				enabled = gaming.HomeAssistantEnabled, host = gaming.HomeAssistantHost, port = HomeAssistantBridgePolicy.CleanPort(gaming.HomeAssistantPort),
 				user = gaming.HomeAssistantUser, passwordSaved = CoreSecretStore.HasPassword(_paths.ConfigDirectory),
 			},
+			// 3.4.11: the TV's power settings and whether it is paired, for Settings > Power (never the pairing key).
+			tv = new
+			{
+				enabled = gaming.Tv?.Enabled ?? false, turnOn = gaming.Tv?.TurnOnWithCore ?? true, turnOff = gaming.Tv?.TurnOffWithCore ?? true,
+				input = TvController.CoreInput(gaming.Tv ?? new TvSettings()), address = gaming.Tv?.Address, paired = _pairing.ClientKey is not null,
+			},
 		};
 	}
 
@@ -78,6 +84,25 @@ internal sealed partial class MarkIIIHost
 				if (CoreTvSettings.Minutes(value) is not int minutes) return (false, "invalid");
 				gaming.StreamSleepMinutes = minutes;
 				break;
+			// 3.4.11: the TV's power settings from Settings > Power (the desktop app's LG webOS card wrote them before).
+			case "tvEnabled":
+			case "tvTurnOn":
+			case "tvTurnOff":
+			{
+				if (CoreTvSettings.Bool(value) is not bool on) return (false, "invalid");
+				gaming.Tv ??= new TvSettings();
+				if (name == "tvEnabled") gaming.Tv.Enabled = on;
+				else if (name == "tvTurnOn") gaming.Tv.TurnOnWithCore = on;
+				else gaming.Tv.TurnOffWithCore = on;
+				break;
+			}
+			case "tvInput":
+			{
+				if (LgWebOsProtocol.NormalizeInput(value) is not { } input) return (false, "invalid");
+				gaming.Tv ??= new TvSettings();
+				gaming.Tv.CoreInput = input;
+				break;
+			}
 			case "bridge":
 				if (CoreTvSettings.Bool(value) is not bool bridge) return (false, "invalid");
 				gaming.HomeAssistantEnabled = bridge;

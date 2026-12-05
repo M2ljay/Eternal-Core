@@ -58,7 +58,7 @@ import { setCoreUpdateLine, setSteamSettingsSelectorRewriter } from "./coreSteam
 import { checkedClassSelectors } from "./classSelectors";
 import { installToastFilter } from "./coreToastFilter";
 import { installGuidesWalkthrough, installWalkthroughMenu } from "./coreGuides";
-import { installSettingsMerge } from "./coreSettingsMerge";
+import { installSettingsMerge, settingsMergeStatus } from "./coreSettingsMerge";
 import { SteamChannelCard } from "./SteamChannelCard";
 import { HealthSection } from "./HealthSection";
 import { VoiceSection } from "./VoiceSection";
@@ -1286,6 +1286,8 @@ export default definePlugin(() => {
         // 3.3.13: what Core noted (power menu tokens, game menu refusals, the Settings guard) and the Steam menu's items.
         notes: coreNotes(),
         steamMenuItems: (window as any)[STEAM_MENU_ITEMS_KEY],
+        // 3.4.11: what the Settings merge saw in Steam's list (routes, identifiers, which page each category joined).
+        settingsMerge: { ...settingsMergeStatus },
       }),
       write: json => controlCall<[string], any>("save_core_ui_snapshot", json),
       log: message => console.info(message),

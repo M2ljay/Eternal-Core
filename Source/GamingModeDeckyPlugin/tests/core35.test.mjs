@@ -11,13 +11,11 @@ import { loadTs } from "./coreTsLoader.mjs";
 const src = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const source = (file) => readFileSync(join(src, file), "utf8");
 
-test("tour 52: the audio card holds the output picker and the volume at Steam's spacing, with nothing growing under the picker", () => {
+test("tour 52 / 3.4.10 tour 54: the audio card holds the output picker and the volume at Steam's spacing, with nothing growing under the picker", () => {
   const center = source("ControlCenter.tsx");
   assert.match(center, /\.ph-quick-card\[data-core-quick="audio"\]\{display:flex;flex-direction:column;gap:0;padding:2px 12px 6px\}/);
   assert.match(center, /\.ph-quick-card\[data-core-quick="audio"\] \.qsCardBody\{padding:0!important;gap:0!important;min-height:0!important\}/);
-  assert.match(center, /\.ph-quick-card\[data-core-quick="audio"\] \.qsDropdownField \[class\*="FieldChildren"\]\{flex:0 0 auto!important;min-height:0!important;height:auto!important/,
-    "the cards' FieldChildren flex does not stretch the picker");
-  assert.match(center, /\.ph-quick-card\[data-core-quick="audio"\] \.qsDropdownField \[class\*="FieldDescription"\]\{display:none!important\}/);
+  assert.match(center, /\.ph-quick-card\[data-core-quick="audio"\] \[class\*="FieldDescription"\]\{display:none!important\}/);
   // The audio rule comes after the general card rules, so it wins at equal or higher specificity.
   assert.ok(center.indexOf('.ph-quick-card[data-core-quick="audio"]{') > center.indexOf('.ph-quick-card [class*="FieldChildren"]{flex:1 1 auto'));
 });
@@ -98,14 +96,17 @@ test("every Health hint's path names a section that exists (Dashboard, Settings 
     }
   }
   assert.ok(!hintTexts().some((t) => /Settings > TV\b/.test(t)), "no TV tab in Settings");
-  assert.ok(paths.some(([root, first, second]) => root === "Core" && first === "Gaming Mode" && second === "LG webOS"), "the TV hint points at the desktop's LG webOS card");
+  // 3.4.11: no hint sends the user to the desktop for the TV; the TV row's fix is "Pair the TV", from the TV.
+  assert.ok(!paths.some(([root, first, second]) => root === "Core" && first === "Gaming Mode" && second === "LG webOS"), "no TV hint points at the desktop's LG webOS card");
 });
 
 test("TabMaster (tour 64): the merged Settings sidebar is Steam's own element with the merged pages, so a later patch still finds the list", () => {
   const merge = source("coreSettingsMerge.tsx");
   assert.match(merge, /if \(found\) return found\.replace\(mergedSidebar\(found\.element, locale\(\)\)\);/);
   assert.doesNotMatch(merge, /<MergedSidebar /, "no wrapper component of Core's in place of Steam's list");
-  assert.match(merge, /return <Boundary fallback=\{native\}>\{cloneElement\(native, \{ pages: merged \}\)\}<\/Boundary>;/);
+  // 3.4.11 (3.4.10 tour 66): the boundary in Steam's list's place carries the merged pages too (TabMaster reads
+  // ret2.props.children.props.pages).
+  assert.match(merge, /return <Boundary fallback=\{native\} pages=\{merged\}>\{cloneElement\(native, \{ pages: merged \}\)\}<\/Boundary>;/);
 });
 
 test("tour 52 vs 64: Quick Access's badge and Health count the same thing (the cards Health shows) and the badge is read again", () => {

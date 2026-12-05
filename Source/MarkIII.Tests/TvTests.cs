@@ -12,6 +12,24 @@ static class TvTests
 	internal static async Task Run(Action<bool, string> Check)
 	{
 		await Task.CompletedTask;
+		// 3.4.11: pairing from the TV (TvPairFromTv.cs): which address is used and saved, and the MAC saved after pairing.
+		{
+			var none = Array.Empty<LgWebOsProtocol.DiscoveredTv>();
+			var one = new[] { new LgWebOsProtocol.DiscoveredTv("192.168.1.50", "[LG] webOS TV OLED65") };
+			var two = new[] { new LgWebOsProtocol.DiscoveredTv("192.168.1.60", "Bedroom"), new LgWebOsProtocol.DiscoveredTv("192.168.1.50", "Living room") };
+			Check(TvPairFromTv.ChooseAddress(null, none) is { Found: false, Save: false, Address: null }, "pair from TV: no address and no TV on the network: not found");
+			Check(TvPairFromTv.ChooseAddress("  ", one) is { Found: true, Save: true, Address: "192.168.1.50", Name: "[LG] webOS TV OLED65" }, "pair from TV: no address: the TV the network answers with is used and saved");
+			Check(TvPairFromTv.ChooseAddress(null, two) is { Save: true, Address: "192.168.1.60" }, "pair from TV: several TVs and none saved: the first, as the desktop app does");
+			Check(TvPairFromTv.ChooseAddress("192.168.1.50", two) is { Save: false, Address: "192.168.1.50", Name: "Living room" }, "pair from TV: a saved address the network answers at is kept");
+			Check(TvPairFromTv.ChooseAddress("192.168.1.50", none) is { Found: true, Save: false, Address: "192.168.1.50" }, "pair from TV: nothing answers (SSDP blocked, TV off): the saved address is kept");
+			Check(TvPairFromTv.ChooseAddress("192.168.1.44", new[] { new LgWebOsProtocol.DiscoveredTv("192.168.1.50", "") }) is { Save: true, Address: "192.168.1.50", Name: null },
+				"pair from TV: the saved address is gone and exactly one LG TV answers: it moved, its new address is saved");
+			Check(TvPairFromTv.ChooseAddress("192.168.1.44", two) is { Save: false, Address: "192.168.1.44" }, "pair from TV: the saved address is gone and several TVs answer: the saved one stays (never guess)");
+			Check(TvPairFromTv.MacToSave(null, "a8:23:fe:01:02:03") == "A8:23:FE:01:02:03" && TvPairFromTv.MacToSave("bad", "A8-23-FE-01-02-03") == "A8:23:FE:01:02:03",
+				"pair from TV: the MAC the pairing read is saved when none valid is saved");
+			Check(TvPairFromTv.MacToSave("A8:23:FE:01:02:03", "11:22:33:44:55:66") is null && TvPairFromTv.MacToSave(null, null) is null && TvPairFromTv.MacToSave(null, "nope") is null,
+				"pair from TV: a saved MAC is never replaced, and nothing invalid is saved");
+		}
 		// TV protocol
 		{
 			Check(LgWebOsProtocol.TryParseMac("a8:23:fe:01:02:03", out var mac) && LgWebOsProtocol.FormatMac(mac) == "A8:23:FE:01:02:03", "MAC with colons parses and formats");

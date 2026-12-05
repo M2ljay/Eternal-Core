@@ -3,7 +3,7 @@ import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePa
 import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
 import { dash348Copy, fill348 } from "./core348DashLocale";
 import { FaBell, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrophone, FaPalette, FaPowerOff, FaVolumeUp } from "react-icons/fa";
-import { CORE_LINKS, CORE_PAGE_PREFIX, GROUP_ICONS, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, type SettingsEntry } from "./coreSettingsMergeModel";
+import { CORE_LINKS, CORE_PAGE_PREFIX, GROUP_ICONS, MERGED_CATEGORIES, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, summarizePages, type CategoryTitles, type PageSummary, type SettingsEntry } from "./coreSettingsMergeModel";
 import { coreUpdatesCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { windowsUpdatesCopy } from "./windowsUpdates";
@@ -29,8 +29,16 @@ export const SETTINGS_ROUTES = ["/settings", "/settings/:category", "/settings/:
 // How many component levels below the route the list is looked for.
 export const SETTINGS_SEARCH_DEPTH = 6;
 
-// Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session.
-export const settingsMergeStatus: { active: boolean; route?: string } = { active: false };
+// Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session. 3.4.11: also what
+// the merge saw in Steam's list (the Core UI snapshot's `settingsMerge`), so a tour shows Steam's real routes.
+export const settingsMergeStatus: { active: boolean; route?: string; pages?: PageSummary[]; group?: string[]; at?: number } = { active: false };
+
+// The titles Core gives its merged categories, in the user's language and in English: the last way a Steam page is
+// recognised as one of them (coreSettingsMergeModel.ts matchesPage).
+export function categoryTitles(locale: string): CategoryTitles {
+  const here = hubCopy(locale) as any, english = hubCopy("en") as any;
+  return Object.fromEntries(MERGED_CATEGORIES.map(({ category }) => [category, [here[category], english[category]].filter((value): value is string => typeof value === "string")]));
+}
 
 // 3.4.8 marked every page of Core's group with the Core emblem; on the TV (3.4.9 tour 31) that was a column of identical
 // crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
@@ -64,7 +72,8 @@ const css = `
 `;
 
 let boundaryType: any;
-function Boundary({ fallback, children }: { fallback: any; children?: any }) {
+// `pages` is not used here: it is the merged list, carried where Steam's list element had it (mergedSidebar).
+function Boundary({ fallback, pages, children }: { fallback: any; pages?: unknown; children?: any }) {
   if (!boundaryType) {
     const Base = (React as any).Component;
     boundaryType = typeof Base === "function" ? class extends Base {
@@ -74,7 +83,7 @@ function Boundary({ fallback, children }: { fallback: any; children?: any }) {
       render() { return (this as any).state.failed ? (this as any).props.fallback ?? null : (this as any).props.children; }
     } : ({ children: inner }: any) => inner ?? null;
   }
-  return createElement(boundaryType, { fallback }, children);
+  return createElement(boundaryType, pages === undefined ? { fallback } : { fallback, pages }, children);
 }
 
 function Pane({ category, locale }: { category: string; locale: string }) {
@@ -180,16 +189,24 @@ function mergedContent(category: string, steam: unknown, locale: string) {
 // element with the merged `pages` (inside an error boundary), built where the list is found, never a wrapper component
 // of Core's whose props hold no pages. Another plugin that patches Settings after Core (TabMaster looks for Steam's Home
 // page in that list) still finds the list, with every Steam page object in it unchanged.
+// 3.4.11 (3.4.10 tour 66: TabMaster still "Couldn't find home element to patch in settings"): TabMaster
+// (src/patches/SettingsPatch.tsx) reads the list at `ret2.props.children.props.pages` and looks for the page routed
+// "/settings/home". 3.4.10 put Core's error boundary exactly there, and the boundary's props held no pages. The boundary
+// now carries the merged list as `pages` too (it ignores them; Steam's page objects in it are unchanged), so a patch
+// that reads the list where Steam had it finds Steam's Home page.
 function mergedSidebar(native: any, language: string) {
-  const merged = mergeSettingsPages<SettingsEntry>(native.props.pages, {
+  const steamPages = native.props.pages as SettingsEntry[];
+  const merged = mergeSettingsPages<SettingsEntry>(steamPages, {
     corePage: (id, route) => corePage(id, route, language),
     mergedContent: (category, steam) => mergedContent(category, steam, language),
+    titles: categoryTitles(language),
+    onPlan: plan => { settingsMergeStatus.pages = summarizePages(steamPages, plan); settingsMergeStatus.group = plan.group.slice(); settingsMergeStatus.at = Date.now(); },
   });
   if (!merged) return native;
   const first = merged.find(entry => typeof entry === "object" && typeof (entry as any).identifier === "string" && (entry as any).identifier.startsWith(CORE_PAGE_PREFIX)) as any;
   settingsMergeStatus.active = true;
   settingsMergeStatus.route = typeof first?.route === "string" ? first.route : undefined;
-  return <Boundary fallback={native}>{cloneElement(native, { pages: merged })}</Boundary>;
+  return <Boundary fallback={native} pages={merged}>{cloneElement(native, { pages: merged })}</Boundary>;
 }
 
 // Quick Access > Core's gear: Core's group in Steam Settings once the merge has drawn, else the Dashboard's Settings.

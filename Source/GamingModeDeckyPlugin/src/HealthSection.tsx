@@ -7,6 +7,7 @@ import { openDashboardAt } from "./dashboardSections";
 import { serverInputOk, type TvSettingsAnswer } from "./coreTvSettings";
 import { TextEntryModal } from "./CoreTvSettingsModal";
 import { dash348Copy } from "./core348DashLocale";
+import { openTvPairing } from "./CoreTvPair";
 
 // 3.3.18: the plugins Decky has loaded (Decky's own state), for moving stale plugin folders.
 function deckyLoadedPlugins(): string[] {
@@ -139,6 +140,15 @@ export function HealthSection({ locale }: { locale: string }) {
   const ask = (action: HealthAction) => {
     if (action.id === "tv:server") { void setServer(); return; }
     if (action.id === "tv:home-assistant") { openDashboardAt("settings", "home-assistant"); return; }
+    // 3.4.11: the TV pairs from here (Steam's dialog walks through it); Health reads its rows again when it ends.
+    if (action.id === "tv:pair") {
+      setResult(null);
+      if (!openTvPairing(locale, outcome => {
+        setResult({ text: outcome.text, problem: !outcome.ok });
+        void call<[], HealthAnswer>("core_health").then(fresh => { if (fresh && Array.isArray(fresh.rows)) setAnswer(fresh); }).catch(() => {});
+      })) setResult({ text: `${action.label}: ${text.aFailed}`, problem: true });
+      return;
+    }
     const confirm = action.confirm;
     if (!confirm) { void act(action); return; }
     if (typeof showModal !== "function" || !ConfirmModal) return;

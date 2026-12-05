@@ -29,6 +29,7 @@ import { setUiTourLookSection } from "./CoreUiTourPanel";
 import { holdTopWhileFits, pinScrollLeft } from "./coreQamScroll";
 import { bootSoundSetting, bootSoundWords } from "./coreBootSoundSetting";
 import { powerWords, sleepSequenceSetting, updateNightTime } from "./corePowerSettings";
+import { TvPowerSettings } from "./CoreTvPair";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
 import { quickCopy, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, type CoreQuickGame, type CoreQuickState, type OverlayLevel } from "./coreQuickPanel";
@@ -226,10 +227,16 @@ const css = `
    min-height, an empty description), and the picker's wrapper adds no padding of its own. */
 .ph-quick-card[data-core-quick="audio"]{display:flex;flex-direction:column;gap:0;padding:2px 12px 6px}
 .ph-quick-card[data-core-quick="audio"] .qsCardBody{padding:0!important;gap:0!important;min-height:0!important}
-.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="Field"]{padding-top:8px!important;padding-bottom:6px!important;min-height:0!important;height:auto!important}
-.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="FieldChildren"]{flex:0 0 auto!important;min-height:0!important;height:auto!important;margin-top:6px!important;margin-bottom:0!important}
-.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="FieldDescription"]{display:none!important}
-.ph-quick-card[data-core-quick="audio"] .qsDropdownField [class*="Field"]::after{display:none!important}
+/* 3.4.11 (3.4.10 tour 54: still ~100 px of empty card between "Audio output", the picker and "Device volume"):
+   [class*="Field"] matches the field row AND every part inside it (its label row, label, children box), so 3.5's
+   8 px + 6 px went onto each of them and stacked, on top of .ph-controls' 6 px under every one. Only the field row itself
+   (the first box in the picker's wrapper and in the volume slider's row) keeps a padding, at Steam's Quick Access rhythm
+   (8 px over the label, 6 px between label and control, 4 px under); every part inside it has none. */
+.ph-quick-card[data-core-quick="audio"] [class*="Field"]{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;min-height:0!important;height:auto!important}
+.ph-quick-card[data-core-quick="audio"] .qsDropdownField>[class*="Field"],.ph-quick-card[data-core-quick="audio"]>[class*="Field"]{padding-top:8px!important;padding-bottom:4px!important}
+.ph-quick-card[data-core-quick="audio"] [class*="Field"] [class*="FieldChildren"]{flex:0 0 auto!important;margin-top:6px!important}
+.ph-quick-card[data-core-quick="audio"] [class*="FieldDescription"]{display:none!important}
+.ph-quick-card[data-core-quick="audio"] [class*="Field"]::after,.ph-quick-card[data-core-quick="audio"] [class*="Field"]::before{display:none!important}
 .ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
   background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
 .ph-controls .ph-quick-toggle.gpfocus,.ph-controls .ph-quick-toggle:focus-visible{${coreFocus("row", { important: true })}}
@@ -263,6 +270,33 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
    card's own surface, not a second card. */
 .ph-controls-page .ph-settings-card .ph-sound-group{background:transparent;padding:4px 0 0;border-radius:0}
 .ph-controls-page .core-voice-button,.ph-controls-page .core-voice-row,.ph-controls-page .core-stream-row,.ph-controls-page .core-typing-row{border-radius:${CORE_RADII.control}px!important}
+/* 3.4.11 (3.4.10 tour 33, Steam Settings > Voice, and the Dashboard's settings pages 56-63, 70: the INPUT rows, Calls mic
+   and Use for everything each in a lighter box inside the page's card, the Mute button and the Discord line in boxes of
+   their own, the Voice section indented twice): a settings page is one surface, like Steam's own pages. Every row sits
+   straight on the page's card: no field draws a fill of its own except while focused (the focus standard's row), Core's
+   own information rows are clear, and the sections are not inset again. Steam's controls inside the rows (dropdowns,
+   sliders, switches) keep their own look. */
+.ph-controls-page [class*="Field"]:not(.gpfocus):not(.gpfocuswithin):not(:focus-visible){background:transparent!important;background-image:none!important;box-shadow:none!important}
+.ph-controls-page [class*="PanelSection"]{background:transparent!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+.ph-controls-page .core-voice-settings,.ph-controls-page .core-stream-settings{padding:0!important;gap:0!important}
+.ph-controls-page .core-voice,.ph-controls-page .core-stream{padding:0!important;gap:2px!important}
+.ph-controls-page .core-voice .core-voice-button:not(.muted):not(.gpfocus):not(:focus-visible),.ph-controls-page .core-voice-row,.ph-controls-page .core-stream-row:not(.gpfocus):not(:focus-visible){background:transparent!important}
+.ph-controls-page .core-voice-row,.ph-controls-page .core-stream-row{padding:12px!important;align-items:center!important}
+.ph-controls-page .core-voice-row-title,.ph-controls-page .core-stream-title{font-size:16px!important;font-weight:400!important}
+.ph-controls-page .core-voice-row-value,.ph-controls-page .core-stream-value{font-size:14px!important}
+.ph-controls-page .core-voice .core-voice-button{padding:12px!important}
+.ph-controls-page .core-voice-label{font-size:16px!important;font-weight:500!important}
+.ph-controls-page .core-voice-state{font-size:13px}
+.ph-controls-page .core-voice-hint,.ph-controls-page .core-stream-hint{padding:0 12px 6px;font-size:13px;color:${CORE.hint}}
+.ph-controls-page .ph-sound-heading,.ph-controls-page [class*="PanelSectionTitle"]{padding-left:12px!important;padding-right:12px!important}
+/* 3.4.11 (QUEUE-3.4.10 item 33, 3.4.10 tour 70: the System page): the two Startup tiles (96 px each, an icon over two lines)
+   read as a second copy of the Default startup row under them. On a settings page they are what they do, two buttons in
+   a row ("switch now"), each one line with its icon at the left; Default startup is the setting row under them. */
+.ph-controls-page .ph-mode-actions{padding:2px 0 8px!important;gap:8px!important}
+.ph-controls-page .ph-mode-actions .ph-mode-action{height:52px!important;flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;padding:0 16px!important}
+.ph-controls-page .ph-mode-action-icons{height:24px!important;font-size:22px!important}
+.ph-controls-page .ph-mode-action-icons span{font-size:18px!important}
+.ph-controls-page .ph-mode-action-label{display:flex!important;gap:.3em;width:auto!important;font-size:15px!important;text-align:left!important;white-space:nowrap}
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}
 .ph-controls-page .ph-settings-page{display:flex;flex-direction:column;gap:6px}
@@ -533,7 +567,8 @@ function PowerPage({ locale, streamSleep, updateNight }: { locale: string; strea
     {streamSleep ?? null}
     <div className="ph-power-info" data-core-power-info="update-night"><b>{words.nightTitle}</b><span>{words.nightLine.replace("{time}", updateNightTime(locale))}</span></div>
     {updateNight ?? null}
-    <div className="ph-power-info" data-core-power-info="tv"><b>{words.tvTitle}</b><span>{words.tvLine}</span></div>
+    {/* 3.4.11 (3.4.10 tour 66): TV pairing and the TV's power settings from the TV, not "set on the PC". */}
+    <TvPowerSettings locale={locale} title={words.tvTitle} />
   </div>;
 }
 

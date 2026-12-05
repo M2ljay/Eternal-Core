@@ -1251,6 +1251,14 @@ export function clockLine(state: string, offsetSeconds: unknown, locale: string)
 }
 
 for (const [language, table] of Object.entries(copy345)) Object.assign(copy[language] ?? {}, table);
+// 3.4.11 (3.4.10 tour 66: "Pair the TV on the PC"): the TV row's fix runs from the TV (CoreTvPair.tsx, the same words as
+// coreTvPairing.ts's "pair").
+const tvPairHealthCopy: Record<string, Copy> = {
+  en: { fxTv: "Pair the TV" }, it: { fxTv: "Abbina la TV" }, es: { fxTv: "Vincular la TV" }, fr: { fxTv: "Associer la TV" }, de: { fxTv: "Fernseher koppeln" },
+  pt: { fxTv: "Emparelhar a TV" }, uk: { fxTv: "Підключити ТВ" }, ru: { fxTv: "Подключить ТВ" }, zh: { fxTv: "配对电视" }, ja: { fxTv: "テレビをペアリング" },
+  ko: { fxTv: "TV 페어링" }, hi: { fxTv: "TV पेयर करें" },
+};
+for (const [language, table] of Object.entries(tvPairHealthCopy)) Object.assign(copy[language] ?? {}, table);
 // 3.4.10: the controller-wake row's title (its words are WAKE_WORDS above).
 for (const language of controllerWakeLanguages) Object.assign(copy[language] ?? {}, { r_cwake: controllerWakeWords(language).health, aCwake: controllerWakeWords(language).tryAgain });
 // 3.4.10: the PC clock row's title and its Sync now button (CLOCK_WORDS above).
@@ -1859,6 +1867,7 @@ function rowActions(row: HealthRowData, text: Copy, locale = "en"): HealthAction
   // 3.4.5: set from the TV (HealthSection opens the on-screen keyboard or Settings > Home Assistant; nothing in the agent).
   if (row.id === "server-backup" && row.state === "not-configured") { actions.push({ id: "tv:server", label: text.fxServer, fix: true }); return actions; }
   if (row.id === "home-assistant" && ["not-configured", "refused", "unreachable"].includes(row.state)) { actions.push({ id: "tv:home-assistant", label: text.fxHa, fix: true }); return actions; }
+  if (row.id === "tv" && row.state === "not-paired") { actions.push({ id: "tv:pair", label: text.fxTv, fix: true }); return actions; }
   const dynamic = typeof data.fix === "string" ? emulatorActionLabel(data.fix, data, text) : undefined;
   if (dynamic && typeof data.fix === "string") { actions.push({ id: data.fix, label: dynamic, fix: true }); }
   const fix = typeof data.fix === "string" && actionLabels[data.fix] ? data.fix : undefined;

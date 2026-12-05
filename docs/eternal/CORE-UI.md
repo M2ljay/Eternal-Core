@@ -3901,6 +3901,55 @@ TV checks: switch Retro / Completed repeatedly: the row stays still, ALL GAMES n
 page down, go back to the list: the list is whole at the top; Play and Install in bold 18 px with a solid glyph; the ROM
 page's Mods card one rounded card (with Forge 1.22.2); Activity's update entries rounded.
 
+## 3.4.11: what the 3.4.10 tour still showed (QUEUE-3.4.10.md, "3.4.11")
+
+Judged from the 3.4.10 tour images and DOM captures (`tour3410/dom`). Pinned by `tests/core3411.test.mjs`.
+
+- **Controller twice in Steam Settings (33).** 3.4.10 matched only the last part of a page's route or its identifier;
+  Steam's Controller page answered to neither (the snapshot records no routes, so its real name is unknown). A page now
+  answers to a category by any fixed part of its route or link, its identifier, and last by its exact title when that
+  equals Core's title for the category (in the user's language or English): the duplicate the user sees.
+  `coreSettingsMergeModel.ts` `pageKeys`, `matchesPage`; names always win over titles. The Core UI snapshot now carries
+  `settingsMerge.pages` (title, route, identifier, link, keys, which category joined it and how), so the next tour shows
+  Steam's real route.
+- **TabMaster (66).** TabMaster reads Steam's list at `ret2.props.children.props.pages` and looks for the page routed
+  `/settings/home` (its `SettingsPatch.tsx`). Core's error boundary stood exactly there with no `pages` prop. It now
+  carries the merged list (Steam's page objects unchanged). Health counts plugin errors over 6 hours, so lines logged
+  before the update stay until they age out.
+- **One surface (33, 56-63, 70).** Every Steam field in a Core settings page drew a lighter box (#22252C) inside the
+  page's card, and Voice's button, Discord line and Stream mode's line drew gunmetal boxes; the Voice section was inset
+  twice. On a page (`.ph-controls-page`) no field has a fill unless focused (the standard's row), Core's information
+  rows are clear and set like Steam's rows (16 px label, 14 px value), sections are not inset again, headings sit on the
+  rows' edge. Focus is unchanged.
+- **Quick Access > Core audio card (54).** 3.5's `.qsDropdownField [class*="Field"]` padding matched the field row and
+  every part inside it (label row, label, children box), so 8 + 6 px stacked several times. Every part now has none; the
+  field rows have 8 px over the label, 6 px between label and control, 4 px under.
+- **TV pairing from the TV (66).** Health's TV "Not paired" fix is the button Pair the TV (`tv:pair`, handled in the
+  plugin; the agent's `HealthFix` maps `tv.not-paired` to it). Settings > Power's TV line shows Paired / Not paired, the
+  TV's power settings (TV control, on with Core, off when Core sleeps, Core's input: `tvEnabled`, `tvTurnOn`,
+  `tvTurnOff`, `tvInput` in `/core/tv-settings`) and Pair the TV. Pairing is the desktop app's own (`TvController.PairAsync`)
+  in two steps (`MarkIIIHost.TvPairing.cs`, `TvPairFromTv.cs`): `/tv/find` keeps a saved address, or saves the LG TV the
+  network answers with (SSDP), or replaces a saved address the network no longer answers at when exactly one other LG TV
+  answers; then Core says "Accept the prompt on your TV with its remote." and `/tv/pair-here` pairs (the TV shows its own
+  prompt, up to a minute) and saves the MAC address the pairing read when none is saved. One sentence for the outcome, in
+  Steam's dialog (`CoreTvPair.tsx`). Stream mode still blocks the prompt.
+- **System (70, queue 33).** The Startup tiles are one-line buttons on a page; the System card's trailing paddings
+  (page view 24 px, Quick settings 18 px, the last section's) are gone, so Advanced moves up out of the footer's fade.
+- **Media (30).** With no screenshots the page's wrapper takes the focus; 3.4.10's row form (fill and bar as background
+  layers) made the whole page grey with a crimson bar, because Media's exemption cleared only shadows. A wrapper Core
+  read that holds no art draws no focus on Media.
+- **Jarvis (55).** Status, label, hints and buttons on one left edge.
+- **Open.** Search results (34/35, also 3.4.9): an empty gunmetal box under each capsule and the focused result drawn as
+  a row; needs a Search DOM capture before changing. Task manager's "Running now" card is mostly empty (the panel fills
+  the page by design).
+
+TV checks: Settings shows one Controller row (and the snapshot's `settingsMerge.pages` names Steam's Controller route);
+Settings > Voice and the Dashboard's settings pages show rows straight on the card, no inner boxes, focus still the grey
+row with the crimson bar; Quick Access > Core's audio card is compact (label, picker, volume, no empty bands); Health
+with the TV unpaired: Pair the TV opens Steam's dialog, the TV shows its prompt, accepting it says "The TV is paired."
+and the TV row turns green; Settings > Power shows the TV settings and Pair the TV; TabMaster's error is gone from
+Health after 6 hours; System fits Advanced above the footer; Media with no screenshots shows no grey panel.
+
 ### Sleep sequence (3.4.8, "TO BE CONTINUED")
 
 Spec: `docs/eternal/brand/gemini-sleep-sequence-2026-12-05.txt` (Gemini, approved by Vonn "if it works"): Crimson Homage

@@ -65,9 +65,7 @@ internal static class HealthFixPolicy
 		["romm.unreachable"] = "Start RomM on the home server (its container may have stopped).",
 		["update-night.waiting"] = "Choose Restart tonight on the Update night card in Core Dashboard > Settings > Power.",
 		["steam-update.postponed"] = "Core holds Steam's update until it is safe and tries again by itself; if it stays, update Steam from Core Dashboard > Updates.",
-		// 3.5 (3.4.9 tour 64): TV pairing lives in the desktop app only (Core > Gaming Mode, LG webOS card, Pair); the TV has
-		// no TV section. Every path here names a place that exists (tests/core35.test.mjs checks them).
-		["tv.not-paired"] = "Pair the TV on the PC: Core > Gaming Mode > LG webOS, press Pair and accept the prompt on the TV with its remote.",
+		// 3.4.11 (3.4.10 tour 66): "tv.not-paired" is an action now (Pair the TV, from the TV: Actions below).
 		["tv.unreachable"] = "Turn the TV on and check it is on the same network.",
 		["microphone.partial"] = "Mute or unmute all microphones together with Mute microphone in Quick Access > Core.",
 		["pc-disk.low"] = "Free some space on the Windows drive: uninstall a game you have finished.",
@@ -102,7 +100,11 @@ internal static class HealthFixPolicy
 		["controller-wake.failed"] = ControllerWakePolicy.ArmAction,
 		["pc-clock.off"] = PcClockPolicy.SyncAction,
 		["pc-clock.sync-failed"] = PcClockPolicy.SyncAction,
+		// 3.4.11 (3.4.10 tour 66: a step that sent the user to the PC broke the rule that nothing needs the desktop): the plugin pairs
+		// the TV itself (POST /tv/find, /tv/pair-here; MarkIIIHost.TvPairing.cs) and the TV shows its own accept prompt.
+		["tv.not-paired"] = TvPairAction,
 	};
+	internal const string TvPairAction = "tv:pair";
 
 	internal const string GenericKey = "generic";
 	internal const string GenericText = "Open this row for what Core found; it checks again by itself.";
@@ -118,7 +120,7 @@ internal static class HealthFixPolicy
 		if (action is null && Actions.TryGetValue(key, out string? mapped)) action = mapped;
 		if (action is not null)
 		{
-			string? label = action.StartsWith("tv:", StringComparison.Ordinal) ? "Set the server address" : Label(action);
+			string? label = action == TvPairAction ? "Pair the TV" : action.StartsWith("tv:", StringComparison.Ordinal) ? "Set the server address" : Label(action);
 			if (label is not null) return new HealthFix(action, key, label);
 		}
 		if (Steps.TryGetValue(key, out string? step)) return new HealthFix(null, key, step);

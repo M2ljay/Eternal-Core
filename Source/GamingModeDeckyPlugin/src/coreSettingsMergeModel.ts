@@ -34,6 +34,37 @@ export const MERGED_CATEGORIES: ReadonlyArray<{ category: string; steam: readonl
 export function matchesCategory(entry: { steam: readonly string[]; match?: RegExp }, key: string): boolean {
   return !!key && (entry.steam.includes(key) || !!entry.match?.test(key));
 }
+// 3.4.11 (3.4.10 tour 33: "Controller" still stood twice, so Steam's Controller page answered to none of 3.4.10's names:
+// the snapshot holds no route, so the real one is unknown). A page answers to a category when any of its names does:
+// every fixed part of its route and its link (not only the last, which may be a parameter such as ":section"), and its
+// identifier. Last of all, by its title: a Steam page whose title is exactly the title Core gives that category in the
+// same language (the very duplicate the user sees) is that category's page. The snapshot now records the list
+// (`settingsMerge.pages`), so the next tour shows what Steam really uses.
+export function pageKeys(page: SettingsEntry): string[] {
+  if (!isObject(page)) return [];
+  const keys: string[] = [];
+  const add = (value: unknown) => { const key = typeof value === "string" ? value.trim().toLowerCase() : ""; if (key && !keys.includes(key)) keys.push(key); };
+  add(pageKey(page));
+  for (const path of [page.route, page.link]) {
+    if (typeof path !== "string") continue;
+    for (const part of path.split(/[?#]/)[0].split("/")) if (part && !part.startsWith(":")) add(part.replace(/\?$/, ""));
+  }
+  add(page.identifier);
+  return keys.filter(key => key !== "settings");
+}
+// A page title as plain text (Steam passes a string; a one-child element is read through), lower-case and trimmed.
+export function titleText(title: unknown, depth = 0): string {
+  if (typeof title === "string") return title.replace(/\s+/g, " ").trim().toLowerCase();
+  if (depth < 3 && isObject(title) && isObject(title.props)) return titleText((title.props as Record<string, unknown>).children, depth + 1);
+  return "";
+}
+export type CategoryTitles = Readonly<Record<string, readonly string[]>>;
+export function matchesPage(entry: { category: string; steam: readonly string[]; match?: RegExp }, page: SettingsEntry, titles?: CategoryTitles): "route" | "title" | undefined {
+  if (pageKeys(page).some(key => matchesCategory(entry, key))) return "route";
+  const title = isObject(page) ? titleText(page.title) : "";
+  const wanted = (titles?.[entry.category] ?? []).map(value => titleText(value)).filter(Boolean);
+  return title && wanted.includes(title) ? "title" : undefined;
+}
 // Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
 // monochrome sidebar style by coreSettingsMerge.tsx.
 export const GROUP_ICONS: Readonly<Record<string, string>> = {
@@ -83,19 +114,40 @@ export type MergePlan = {
   merged: Record<number, string>; // index in Steam's list -> Core category drawn above that page
   separator: boolean;
   prefix?: string;
+  via: Record<string, "route" | "title">; // how each merged category found its Steam page
 };
-export function planMerge(pages: readonly SettingsEntry[]): MergePlan | undefined {
+export function planMerge(pages: readonly SettingsEntry[], titles?: CategoryTitles): MergePlan | undefined {
   if (!isSettingsPages(pages) || pages.some(isCorePage)) return undefined;
   const merged: Record<number, string> = {};
+  const via: Record<string, "route" | "title"> = {};
   const missing: string[] = [];
   for (const entry of MERGED_CATEGORIES) {
     const { category } = entry;
-    const index = pages.findIndex((page, at) => !(at in merged) && matchesCategory(entry, pageKey(page)));
-    if (index >= 0) merged[index] = category; else missing.push(category);
+    // Names first over the whole list, then titles: a page found by its route always wins over one found by its words.
+    let how: "route" | "title" | undefined;
+    let index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page) === "route");
+    if (index >= 0) how = "route";
+    else {
+      index = pages.findIndex((page, at) => !(at in merged) && matchesPage(entry, page, titles) === "title");
+      if (index >= 0) how = "title";
+    }
+    if (index >= 0 && how) { merged[index] = category; via[category] = how; } else missing.push(category);
   }
   const links = CORE_GROUP.filter(id => CORE_LINKS.includes(id));
   const group = [...CORE_GROUP.filter(id => !CORE_LINKS.includes(id)), ...missing, ...links];
-  return { group, merged, separator: pages.includes("separator"), prefix: routePrefix(pages) };
+  return { group, merged, separator: pages.includes("separator"), prefix: routePrefix(pages), via };
+}
+
+// What the snapshot records about Steam's list (settingsMerge.pages): names and shape only, never content.
+export type PageSummary = { title: string; route?: string; identifier?: string; link?: string; keys: string[]; merged?: string; via?: string };
+export function summarizePages(pages: readonly SettingsEntry[], plan?: MergePlan): PageSummary[] {
+  return pages.slice(0, 60).map((page, index) => {
+    if (!isObject(page)) return { title: "|", keys: [] };
+    const text = (value: unknown) => typeof value === "string" ? value.slice(0, 80) : undefined;
+    const category = plan?.merged[index];
+    return { title: titleText(page.title).slice(0, 40), route: text(page.route), identifier: text(page.identifier), link: text(page.link), keys: pageKeys(page).slice(0, 8),
+      ...(category ? { merged: category, via: plan?.via[category] } : {}) };
+  });
 }
 
 // The merged list. `corePage` makes Core's page for a group entry; `mergedContent` wraps a Steam page's content with
@@ -103,8 +155,11 @@ export function planMerge(pages: readonly SettingsEntry[]): MergePlan | undefine
 export function mergeSettingsPages<P extends SettingsEntry>(pages: readonly P[], factories: {
   corePage: (id: string, route: string | undefined) => SettingsPageLike;
   mergedContent: (category: string, steamContent: unknown, page: P) => unknown;
+  titles?: CategoryTitles;
+  onPlan?: (plan: MergePlan) => void;
 }): SettingsEntry[] | undefined {
-  const plan = planMerge(pages);
+  const plan = planMerge(pages, factories.titles);
+  if (plan) { try { factories.onPlan?.(plan); } catch { /* Diagnostics only. */ } }
   if (!plan) return undefined;
   const group = plan.group.map(id => ({ ...factories.corePage(id, plan.prefix ? `${plan.prefix}${CORE_PAGE_PREFIX}${id}` : undefined), identifier: `${CORE_PAGE_PREFIX}${id}` }));
   const steam = pages.map((page, index) => index in plan.merged && isObject(page)

@@ -256,7 +256,7 @@ _ARMORY_TIDY_ACTION = r"armory-tidy-[0-9a-f]{8}"
 # 3.4.2: put a renamed fork's old folders, and the retired Playhub Metadata, away (agent PluginRetirement.cs checks the token).
 _RETIRE_ACTION = r"(?:fork-renames|metadata-retire)-[0-9a-f]{8}"
 # 3.4.5: the settings the Core Dashboard sets from the TV, and a Windows Update ID.
-_TV_SETTING = r"(?:server|streamSleep|streamSleepMinutes|bridge|brokerHost|brokerPort|brokerUser|brokerPassword|rule:[a-z0-9][a-z0-9-]{0,39})"
+_TV_SETTING = r"(?:server|streamSleep|streamSleepMinutes|bridge|brokerHost|brokerPort|brokerUser|brokerPassword|tvEnabled|tvTurnOn|tvTurnOff|tvInput|rule:[a-z0-9][a-z0-9-]{0,39})"
 _UPDATE_ID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 # 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): the forks Core updates from their own releases (ProtectedPluginForks.json ids).
 _FORK_ID = r"eternal-[a-z]{2,24}"
@@ -1271,6 +1271,15 @@ class Plugin(QuickSettingsPlugin):
         if not isinstance(value, str) or len(value) > 256:
             return {}
         return await asyncio.to_thread(self._agent_local_json, "/core/tv-settings", {"name": name, "value": value}, timeout=6, maximum=65536)
+
+    # 3.4.11 (agent MarkIIIHost.TvPairing.cs, TvPairFromTv.cs): pair the LG TV from the TV, the desktop app's own pairing.
+    # Find first (the saved address, or the TV the network answers with, saved), then pair: the TV shows its accept
+    # prompt and the agent waits up to a minute for the remote's answer.
+    async def core_tv_find(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/tv/find", timeout=12)
+
+    async def core_tv_pair(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/tv/pair-here", timeout=80)
 
     # 3.4.5 (docs/eternal/WINDOWS-UPDATES.md; agent MarkIIIHost.WindowsUpdates.cs): Windows updates and drivers from the TV.
     async def core_windows_updates(self):

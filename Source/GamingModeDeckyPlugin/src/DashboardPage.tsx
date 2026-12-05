@@ -844,6 +844,12 @@ const STYLE = `
   .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { ${coreFocus("under", { fill: CORE.crimson, bar: CORE.white })}; }
   .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { ${coreFocus("tile")}; }
   .ph-system-action { padding-left: 22px; }
+  /* 3.4.11 (QUEUE-3.4.10 item 33, 3.4.10 tour 70: about 70 px of empty card under Default startup, and Advanced cut by
+     the footer): the settings pane inside a System card ends with its last row; the pane's own bottom paddings (the
+     page view's 24 px, Quick settings' 18 px, the last section's) belong to a page of its own, not to a card. */
+  .ph-system-block .ph-controls.ph-controls-page { padding-bottom: 0; }
+  .ph-system-block .qsRedesign { padding-bottom: 0 !important; }
+  .ph-system-block .ph-controls-page [class*="PanelSection"]:last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; }
   .ph-system-advanced { min-height: 64px; margin: 0 0 16px; background-color: ${DASH_CARD}; }
   .ph-system-advanced-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
   .ph-system-advanced-copy small { font-size: 13px; font-weight: 500; color: ${CORE.hint}; white-space: normal; }

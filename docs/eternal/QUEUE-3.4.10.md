@@ -34,14 +34,14 @@ live Core UI snapshot shows it fixed. Evidence: 3.4.9 tour (05 Dec 14:55) images
 | 23 | QAM Assemble: missing | Done (rail icon back; menu label in Assemble 1.1.1) | — |
 | 24 | QAM Awesome Mix: homemade, speed dial size, no Big Picture setting/full-screen icon | Done in 1.3.0 except polish (16) | as 16 |
 | 25 | QAM plugins: hide unneeded | Done (tour 44) | — |
-| 26 | QAM Core: logo, font, slider, power mode, Settings/Power icons | Done; audio-card gap and title size in progress | wordmarks job |
-| 27 | Core settings: hard to find, merge with Steam Settings | Done (merge); icons/duplicate Controller fixed | wordmarks job |
+| 26 | QAM Core: logo, font, slider, power mode, Settings/Power icons | Done; audio-card gap: 3.4.11 (3.4.10 tour 54 still ~100 px: 3.5's `[class*="Field"]` padding landed on every part of the field and stacked; now only the field rows pad). TV check pending | 3.4.11 job |
+| 27 | Core settings: hard to find, merge with Steam Settings | Merge done. 3.4.10 tour 33: Controller still twice and Voice card-in-card. 3.4.11: Steam's page found by any route/link part or its exact title, the list recorded in the snapshot (`settingsMerge`); settings pages one surface (no field boxes). TV check pending | 3.4.11 job |
 | 28 | Steam updates in Updates | Done | — |
 | 29 | Dashboard left list doesn't scroll back to the top | 3.4.10: a left-column row resets the Dashboard and Steam's boxes above it to 0 (fixed inside a transformed route = scrolled with it); proof: `dashboard` surface with scroll metrics on every Dashboard page | open-items job |
 | 30 | AMD Adrenalin | Done (installed 5 Dec 15:04) | — |
 | 31 | Plugins lists ALL plugins | Done | — |
-| 32 | Health suggests fixes | Done; hint paths and badge count in progress | wordmarks job |
-| 33 | System tab cluttered | Judged (tour 68): two row styles in Stream mode, Startup tiles + Default startup dropdown read as duplicates, empty space under Default startup, Advanced cut by the footer. Not changed: needs the `dashboard` capture added in 3.4.10 | open-items job |
+| 32 | Health suggests fixes | Done. 3.4.11: TV "Not paired" fix is Pair the TV from the TV (no desktop step); TabMaster's settings error: Core's boundary now carries the pages where TabMaster reads them. TV check pending | 3.4.11 job |
+| 33 | System tab cluttered | 3.4.11 (judged on tour 70 + its `dashboard` capture): one row style in Stream mode, Startup tiles are one-line buttons, no field boxes, the card's ~70 px of trailing padding removed so Advanced moves up into view. TV check pending | 3.4.11 job |
 | 34 | Tab highlight left AND underneath | One standard in progress | hover-standard job |
 
 ## Later requests (5 Dec afternoon)
@@ -52,3 +52,20 @@ live Core UI snapshot shows it fixed. Evidence: 3.4.9 tour (05 Dec 14:55) images
 - Wake the PC with any controller (wake job).
 - Gemini's 3.4.9 review (wordmarks job).
 - Screensaver exit: UI, logo, UI. Done (3.4.10): no wake beat after the saver (`circlesScreensaver.ts`; pinned by `tests/screensaverExit.test.mjs`). Coordinator + open-items job.
+
+## 3.4.11 (3.4.10 tour, 05 Dec 16:23): what it still showed wrong
+
+Evidence: `tour3410/*.jpg` and `tour3410/dom/*.json`. Details: CORE-UI.md "3.4.11". Pinned by `tests/core3411.test.mjs`.
+
+| What | Status |
+| --- | --- |
+| Settings: Controller twice (33) | Fixed in code; the capture holds no routes, so the next snapshot's `settingsMerge.pages` must confirm how Steam's page was matched |
+| Settings > Voice card inside card (33, also Dashboard 56-63) | Fixed (one surface) |
+| QAM Core audio-card gap (54; the capture held no QAM nodes) | Fixed from the image and the rule's cause |
+| Health TV "pair on the PC" (66) | Fixed: Pair the TV in Health and Settings > Power (agent `/tv/find`, `/tv/pair-here`; TV power settings from the TV) |
+| Health: TabMaster "Couldn't find home element" (66) | Fixed on Core's side; the count covers 6 h, so errors from before the update fade out by themselves |
+| System page (70) | Decluttered (item 33) |
+| Media empty page one big focused grey row (30) | Fixed (regression of the 3.4.10 focus standard) |
+| Jarvis tab: three left edges (55) | Fixed |
+| Search results: an empty gunmetal box under every capsule, focused result drawn as a row (34/35; also in 3.4.9) | Open: needs a Search DOM capture in the tour |
+| Task manager: "Running now" card mostly empty (68) | Open (minor; the panel fills the page by design) |

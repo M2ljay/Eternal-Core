@@ -1825,6 +1825,11 @@ function rules(mark: string | undefined): Rule[] {
         // screen's left edge. On Media only the tiles show focus; a read accent there is never a hairline.
         `${media}[${PALETTE_SEEN_ATTR}]:is(.gpfocus,.gpfocuswithin,:focus-visible),${media}[${PALETTE_SEEN_ATTR}]:is(.gpfocus,.gpfocuswithin,:focus-visible)::before,` +
           `${media}[${PALETTE_SEEN_ATTR}]:is(.gpfocus,.gpfocuswithin,:focus-visible)::after{${imp({ "box-shadow": "none", outline: "none" })}}` +
+        // 3.4.11 (3.4.10 tour 30: with no screenshots the whole page was the standard's grey with a crimson bar down its
+        // left edge): 3.4.10 turned that focus edge into the row form (a fill and a bar drawn as background layers), and
+        // the lines above clear only shadows and outlines. A wrapper Core read that takes the focus on Media and holds no
+        // art and that Core left unpainted draws nothing. Tiles (with art) keep the ring.
+        `${media}[${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}]):is(.gpfocus,:focus-visible):not(:has(img)){${imp({ "background-color": "transparent", "background-image": "none" })}}` +
         // 3.3.15 (in-game review I4): on Guides, a guide row's embedded player (a video or a frame) stays inside its row:
         // rows Core read clip what they hold, players are at most their row's width.
         `${ROOT} :is([data-core-page="guides"] *)[data-core-pal]{${imp({ overflow: "hidden", contain: "paint" })}}` +
