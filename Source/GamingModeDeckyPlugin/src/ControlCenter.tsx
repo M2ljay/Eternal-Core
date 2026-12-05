@@ -41,6 +41,8 @@ import { jarvisRuntime } from "./JarvisSection";
 import { CoreAppMixer } from "./CoreAppMixer";
 import { NotificationsSettings, LaunchScreenSettings } from "./CoreFoldSettings";
 import { launchCopy } from "./coreFoldLocale";
+import { CoreWeatherSettings } from "./CoreWeatherSettings";
+import { weatherCopy } from "./coreWeatherLocale";
 import { core345Copy } from "./core345Locale";
 
 const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
@@ -425,6 +427,9 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
                 <LaunchScreenSettings locale={locale} /></ControlSection>
               <ControlSection id="topbar-date" title={topbarDateCopy(locale).title} locale={locale} icon={<TbSettings/>} collapsed={!expanded.includes('topbar-date')} onToggle={toggleSection}>
                 <TopbarDateSettings state={state} update={update} locale={locale} /></ControlSection>
+              {/* 3.4.6: Core's own weather (the top bar and the screensaver), in place of the Weather plugin. */}
+              <div className="ph-core-subhead" data-core-weather-head="">{weatherCopy(locale).title}</div>
+              <CoreWeatherSettings locale={locale} />
               {/* 3.4.3: the Club tab (on the Consoles page) and the club name; the name can also be typed on the Club card. */}
               <ControlSection id="club" title={clubCopy(locale).tab} locale={locale} icon={<TbHome/>} collapsed={!expanded.includes('club')} onToggle={toggleSection}>
                 <ClubSettings locale={locale} /></ControlSection>

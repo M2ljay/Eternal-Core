@@ -2191,6 +2191,40 @@ class Plugin(QuickSettingsPlugin):
     async def core_launch_settings(self):
         return await asyncio.to_thread(self._core_launch().load)
 
+    # 3.4.6: Core's own weather (quick_settings/core_weather.py; src/CoreWeatherSettings.tsx), for the top bar and the
+    # screensaver, in place of the Weather plugin's reading.
+    def _core_weather(self):
+        live = getattr(self, "_core_weather_live", None)
+        if live is None:
+            module = self._core_fold_module("core_weather")
+            notify = self._core_fold_module("core_notifications")
+            live = self._core_weather_live = module.CoreWeather(self._core_fold_settings_dir(), notify.homebrew_root(os.path.dirname(__file__)),
+                                                                log=logging.getLogger(__name__).info)
+        return live
+
+    def _core_weather_topbar(self):
+        """(owns, reading) for the top bar: owns when Core's weather decides (it has a place, or was switched off)."""
+        try:
+            weather = self._core_weather()
+            return weather.owns(), weather.current()
+        except Exception:
+            logging.exception("Core weather could not be read")
+            return False, None
+
+    async def core_weather_state(self, locale=None):
+        weather = self._core_weather()
+        if isinstance(locale, str):
+            weather.set_locale(locale)
+        return await asyncio.to_thread(weather.state)
+
+    async def core_weather_search(self, query="", locale=None):
+        return await asyncio.to_thread(self._core_weather().search, query if isinstance(query, str) else "", locale if isinstance(locale, str) else None)
+
+    async def core_weather_save(self, patch=None):
+        weather = self._core_weather()
+        await asyncio.to_thread(weather.save, patch if isinstance(patch, dict) else {})
+        return await asyncio.to_thread(weather.refresh, True)
+
     async def core_launch_save(self, patch=None):
         return await asyncio.to_thread(self._core_launch().save, patch if isinstance(patch, dict) else {})
 
@@ -2938,6 +2972,11 @@ class Plugin(QuickSettingsPlugin):
     def _sync_circles_screensaver(self, state):
         if not isinstance(state, dict) or len(json.dumps(state)) > 16000:
             return {"ok": False}
+        # 3.4.6: the screensaver's weather line from Core's own weather once it has a place (the frontend still sends the
+        # Weather plugin's reading for the time before that).
+        owns, reading = self._core_weather_topbar()
+        if owns:
+            state = dict(state, weatherIcon=(reading or {}).get("icon", ""), weatherTemp=(reading or {}).get("temp", ""), weatherText="")
         # Target only the registered native screensaver, never other browser pages.
         with urllib.request.urlopen("http://127.0.0.1:8080/json", timeout=3) as response:
             targets = json.loads(response.read().decode("utf-8"))
@@ -3462,16 +3501,26 @@ $result | ConvertTo-Json -Compress
             os.replace(temporary, self._panel_path)
         return data
 
-    def _topbar_date_script(self, enabled, date_format, move_left=False, event_color=None):
+    def _topbar_date_script(self, enabled, date_format, move_left=False, event_color=None, weather=None):
         # 3.3.15 (top bar variant A, approved): the time larger in Core's display face (--core-font-display) and steel,
         # a thin divider, "Mon · Nov 30" in hint grey, a line weather icon in steel (storms crimson, as an alert), the
         # temperature without its unit letter and, when the weather reading carries them, a small "H 51 L 38". While a
         # game runs (and in Quick Access's in-game header) the time alone. event_color: the Canon Event hook (the date
         # in the event's text colour on its days); None until Core Events supplies one.
+        # 3.4.6: weather = (owns, reading) from Core's own weather (quick_settings/core_weather.py): an icon kind, "44°",
+        # a whole-number high and low, or nothing.
+        def core_reading(reading):
+            temp = str(reading.get("temp") or "") if isinstance(reading, dict) else ""
+            if not (temp.endswith("\u00b0") and 1 <= len(temp.lstrip("-")) <= 4 and temp[:-1].lstrip("-").isdigit()):
+                return None
+            whole = lambda value: int(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and abs(value) < 1000 else None
+            kind = reading.get("kind") if reading.get("kind") in ("sun", "moon", "cloud", "rain", "snow", "storm") else "cloud"
+            return {"kind": kind, "temp": temp, "high": whole(reading.get("high")), "low": whole(reading.get("low"))}
         cfg = json.dumps({"enabled": bool(enabled), "format": date_format or "auto", "moveLeft": bool(move_left),
                           "badge": _TOPBAR_DATE_BADGE_ID, "style": _TOPBAR_DATE_STYLE_ID,
                           "selectors": _TOPBAR_CLOCK_SELECTORS, "eventColor": _topbar_event_color(event_color),
-                          "icons": _TOPBAR_WEATHER_ICONS}, ensure_ascii=False)
+                          "icons": _TOPBAR_WEATHER_ICONS, "coreWeather": bool(weather and weather[0]),
+                          "weather": core_reading(weather[1] if weather else None)}, ensure_ascii=False)
         return "(function(C){" + r"""
 const key = '__playhubTopbarDateRuntime';
 if (window[key]) { window[key].update(C); return; }
@@ -3504,8 +3553,14 @@ function gameRunning() {
   if (/^QuickAccess(?:_|$)/.test(document.title || '')) return true;
   try { const ui = window.SteamUIStore || (window.opener && window.opener.SteamUIStore); return Number(ui && ui.MainRunningAppID) > 0; } catch { return false; }
 }
-// The Decky weather plugin's top-bar reading ("☁️ 44°F"); a high and a low only when the reading carries them.
+// 3.4.6: Core's own weather (config.weather, from quick_settings/core_weather.py) once it has a place. Before that, the
+// Decky weather plugin's top-bar reading ("☁️ 44°F"); a high and a low only when the reading carries them.
 function weather() {
+  if (config.coreWeather) {
+    const w = config.weather;
+    if (!w || !w.temp) return null;
+    return { kind: config.icons[w.kind] ? w.kind : 'cloud', temp: w.temp, hl: typeof w.high === 'number' && typeof w.low === 'number' ? 'H ' + w.high + ' L ' + w.low : '' };
+  }
   const state = window.__deckyWeatherTopbarState;
   if (!state || !state.enabled || !state.tempText) return null;
   const icon = String(state.iconText || '');
@@ -3703,8 +3758,8 @@ ensure();
             theme = None
         return {"pages": pages, "theme": theme}
 
-    def _inject_topbar_date(self, enabled, date_format, move_left=False):
-        script = self._topbar_date_script(enabled, date_format, move_left)
+    def _inject_topbar_date(self, enabled, date_format, move_left=False, weather=None):
+        script = self._topbar_date_script(enabled, date_format, move_left, weather=weather)
         for target in self._steam_browser_targets_for_date(): self._eval_date_target(target, script)
 
     @staticmethod
@@ -3789,7 +3844,14 @@ ensure();
         while not self._topbar_date_stopping:
             try:
                 prefs = await self.get_panel_preferences()
-                await asyncio.to_thread(self._inject_topbar_date, prefs.get("topbarDateEnabled", True), prefs.get("topbarDateFormat", "auto"), prefs.get("topbarClockLeft", False))
+                # 3.4.6: Core's weather reads Open-Meteo itself every 15 minutes (5 after a failure); here it is only asked.
+                weather = None
+                try:
+                    await asyncio.to_thread(self._core_weather().refresh)
+                    weather = self._core_weather_topbar()
+                except Exception:
+                    logging.exception("Core weather refresh failed")
+                await asyncio.to_thread(self._inject_topbar_date, prefs.get("topbarDateEnabled", True), prefs.get("topbarDateFormat", "auto"), prefs.get("topbarClockLeft", False), weather)
             except Exception:
                 logging.exception("Playhub topbar date refresh failed")
             await asyncio.sleep(15)
