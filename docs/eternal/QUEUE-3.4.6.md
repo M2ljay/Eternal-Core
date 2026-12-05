@@ -26,6 +26,10 @@ Found on the TV and in the 3.4.5 UI Tour (2026-12-04). Bundled for the next buil
 17. Jarvis in Quick Access: the helper lines still say "enter your Home Assistant token below" and "add your Anthropic
     key below" although the fields are now inside the collapsed Setup; replace them with one short line, or move them
     into Setup.
+18. Windows updates: the job summary said "installed 0" for a Defender update that did install; and after the AMD SMBus
+    driver ("needs a restart" in the list) no restart prompt appeared. Read the real result codes, and after any install
+    check Windows' pending-restart state (WU RebootRequired, CBS/PendingFileRename) so Restart now / tonight shows
+    whenever Windows actually wants one.
 
 ## Improvement
 10. Weather built into Core (Open-Meteo, no key; carry over the saved location), then retire LoZazaMastro's Weather
