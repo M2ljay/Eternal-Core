@@ -30,6 +30,8 @@ import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type Toast
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
 import { quickCopy, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, type CoreQuickGame, type CoreQuickState, type OverlayLevel } from "./coreQuickPanel";
 import { readCoreQuick, setCoreQuick, setCoreQuickGame } from "./api";
+// 3.4.8 (item 66): the gear opens Core's group in Steam Settings (the Dashboard's Settings until the merge has drawn).
+import { openCoreSettings } from "./coreSettingsMerge";
 import { qam348Copy, fill348 } from "./core348DashLocale";
 import { micView, type VoiceAnswer } from "./voiceReport";
 import { type StreamAnswer } from "./streamReport";
@@ -363,7 +365,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   if (pane === "game" && features.perGame && game) return <PerGamePane locale={locale} game={game} onBack={() => setPane("main")} onChange={setQuick} />;
   return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")}>
     <Focusable className="ph-quick-header" flow-children="row" data-core-quick="header">
-      <DialogButton className="ph-quick-icon" data-core-quick-icon="settings" aria-label={more.settings} onOKActionDescription={more.settings} onClick={() => openDashboardAt("settings")}><TbSettings /></DialogButton>
+      <DialogButton className="ph-quick-icon" data-core-quick-icon="settings" aria-label={more.settings} onOKActionDescription={more.settings} onClick={openCoreSettings}><TbSettings /></DialogButton>
       <DialogButton className="ph-quick-icon" data-core-quick-icon="power" aria-label={more.power} onOKActionDescription={more.power} onClick={() => { if (!openPowerMenu()) setPowerRow(shown => !shown); }}><TbPower /></DialogButton>
       <span className="ph-quick-title">Core</span>
       {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={fill348(more.alerts, { n: attention.count })} onClick={() => openDashboardAt("health")}>
@@ -393,7 +395,7 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
 
 // 3.4.8 (spec §2): the running game's own settings, inline: Back, the profile switch, the frame limit, AMD Anti-Lag,
 // Lossless Scaling and HDR for this game, each only when the agent supports it. Changes apply through the profile.
-function PerGamePane({ locale, game, onBack, onChange }: { locale: string; game: CoreQuickGame; onBack: () => void; onChange: (state: CoreQuickState | null) => void }) {
+function PerGamePane({ locale, game, onBack, onChange }: { locale: string; game: CoreQuickGame; onBack?: () => void; onChange: (state: CoreQuickState | null) => void }) {
   const more = qam348Copy(locale);
   const [profile, setProfile] = React.useState(game.profile);
   React.useEffect(() => setProfile(game.profile), [game.appId, game.profile.enabled, game.profile.frameLimit, game.profile.antiLag, game.profile.lossless, game.profile.hdr]);
@@ -405,8 +407,8 @@ function PerGamePane({ locale, game, onBack, onChange }: { locale: string; game:
   const off = !profile.enabled;
   return <Focusable className="ph-quick ph-quick-game" flow-children="column" data-core-quick-panel="game" data-core-quick-game={game.appId ?? ""}>
     <Focusable className="ph-quick-header" flow-children="row">
-      <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton>
-      <span className="ph-quick-title">{game.name ?? more.perGame}</span>
+      {onBack ? <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton> : null}
+      <span className="ph-quick-title">{onBack ? game.name ?? more.perGame : `${more.perGame}${game.name ? ` · ${game.name}` : ""}`}</span>
     </Focusable>
     <Focusable className="ph-quick-card ph-quick-toggles" flow-children="column">
       <QuickToggle id="game-profile" label={more.profile} hint={more.profileHint} on={profile.enabled} onChange={on => change({ enabled: on })} />
@@ -423,6 +425,36 @@ function PerGamePane({ locale, game, onBack, onChange }: { locale: string; game:
       {game.supported.hdr ? <QuickToggle id="game-hdr" label={more.gameHdr} on={profile.hdr} disabled={off} onChange={on => change({ hdr: on })} /> : null}
     </Focusable> : null}
   </Focusable>;
+}
+
+// 3.4.8 (Display & performance, one control per subject): the performance overlay and the running game's settings, from
+// the agent's /core/quick. Nothing shows when the agent does not support them.
+function PerformanceExtras({ locale }: { locale: string }) {
+  const more = qam348Copy(locale);
+  const [quick, setQuick] = React.useState<CoreQuickState | null>(null);
+  React.useEffect(() => {
+    let alive = true;
+    const load = () => void readCoreQuick().then(value => { if (alive) setQuick(value); }).catch(() => { if (alive) setQuick(null); });
+    load();
+    const timer = window.setInterval(load, 8000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, []);
+  const features = quickFeatures(quick);
+  const setOverlay = (level: OverlayLevel) => {
+    setQuick(current => current?.overlay ? { ...current, overlay: { ...current.overlay, level } } : current);
+    void setCoreQuick({ overlay: level }).then(value => { if (value) setQuick(value); });
+  };
+  if (!features.overlay && !features.perGame) return null;
+  return <div className="ph-quick ph-performance-extras" data-core-performance-extras="true">
+    {features.overlay && quick?.overlay ? <div className="ph-quick-overlay" data-core-quick="overlay">
+      <div className="ph-quick-caption">{more.overlay}</div>
+      <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={more.overlay}>
+        {quick.overlay.levels.map(level => <DialogButton key={level} className={`ph-segment${quick.overlay!.level === level ? " on" : ""}`} role="radio" aria-checked={quick.overlay!.level === level}
+          data-core-overlay={level} onClick={() => setOverlay(level)}>{more[level]}</DialogButton>)}
+      </Focusable>
+    </div> : null}
+    {features.perGame && quick?.game ? <PerGamePane locale={locale} game={quick.game} onChange={setQuick} /> : null}
+  </div>;
 }
 
 // Power: Steam's own power menu (Sleep, Restart, Shut down...), the one the Steam menu's Power entry opens.
@@ -470,7 +502,7 @@ export const SETTINGS_IN_CARD: readonly string[] = ["display", "power", "control
 // The group ids each old tab showed (the onboarding tour still names tabs; it is pointed at their groups).
 const groupFor = (tab: ControlTab): CoreGroup | undefined => TAB_GROUP[tab];
 
-export function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates, advanced, view = "qam", category = "sound" }: {
+export function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates, advanced, updateNight, view = "qam", category = "sound" }: {
   locale: string; origin: "qam" | "decky"; session: React.ReactNode; store: React.ReactNode; controller: React.ReactNode; settings: React.ReactNode; homeTitle?: string; gameAppId?: number; frameTiming?: React.ReactNode; gamingMode?: boolean;
   // 3.4.3: "qam" is Quick Access > Core (the Quick panel); "page" is one Settings category in the Core Dashboard.
   view?: "qam" | "page"; category?: string;
@@ -478,6 +510,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
   voice?: React.ReactNode; homeAssistant?: React.ReactNode; steamUpdates?: React.ReactNode;
   // 3.4.8 (queue 71): the System page's rarely used settings (typing, the controller reference), under Advanced.
   advanced?: React.ReactNode;
+  // 3.4.8: update night (UpdateNightCard), on the Power page.
+  updateNight?: React.ReactNode;
 }) {
   const state = React.useSyncExternalStore(subscribe, () => prefs);
   const onboardingRoot = React.useRef<HTMLDivElement>(null);
@@ -542,14 +576,16 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
         layout={parts => {
           // 3.4.3: every control of the old accordions, by Settings category (the Core Dashboard's Settings page), plus
           // "system", the general settings the Dashboard's System page shows. Nothing changed in behaviour or keys.
+          const micGroup = <div className="ph-sound-group" data-core-sound="input"><h4 className="ph-sound-heading">{more.input}</h4>
+            <div className="qsCardBody">{parts.sound.microphone}{parts.sound.input}</div></div>;
           const bodies: Record<string, React.ReactNode> = {
             // 3.4.5: volume, the output device and the per-app mixer straight on the page; then the microphone.
+            // 3.4.8 (one control per subject): Sound keeps the output and the mixer; the microphone lives in Voice.
             sound: <div className="ph-sound-page" data-core-sound-page="true">
               <div className="ph-sound-group" data-core-sound="output"><h4 className="ph-sound-heading">{more.output}</h4>
                 <div className="qsCardBody">{parts.sound.volume}{parts.sound.output}{parts.sound.spatial}</div></div>
               <CoreAppMixer title={more.apps} locale={locale} />
-              <div className="ph-sound-group" data-core-sound="input"><h4 className="ph-sound-heading">{more.input}</h4>
-                <div className="qsCardBody">{parts.sound.microphone}{parts.sound.input}</div></div>
+              {view !== "page" && micGroup}
             </div>,
             display: <>
               <ControlSection id="performance-profile" title={text.performanceProfile} icon={<TbBolt />} locale={locale}
@@ -563,13 +599,18 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
               {parts.sections.nvidia}
               {parts.sections.radeon}
               {parts.sections.lossless}
+              {/* 3.4.8 (one control per subject): the performance overlay and this game's settings sit with the rest of
+                  graphics and performance (each hides when the agent does not support it). */}
+              {view === "page" && <PerformanceExtras locale={locale} />}
             </>,
             // 3.3.13: Power: Steam's Sleep, Restart and Shut down, then Core's Steam update card. 3.4.3: the device's own
             // panel (and the MSI charge limit) moved here from System.
-            power: <>
+            // 3.4.8 (one control per subject): on the Dashboard and in Steam Settings, Power is power, sleep and update
+            // night; the device's own panel moved to System's Advanced row.
+            power: view === "page" ? <><PowerActions text={text} />{updateNight ?? null}</> : <>
               <PowerActions text={text} />
-              {/* 3.4.8 (queue 67): on the Dashboard, Steam updates live on the Updates page ("steam-updates" below). */}
-              {view !== "page" && steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
+              {/* 3.4.8 (queue 67): Quick Access's tour only; on the Dashboard, Steam updates live on the Updates page. */}
+              {steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
               {!showcasing && <ControlSection id="device" title={copy.device} locale={locale} icon={<TbDeviceGamepad2/>} collapsed={!expanded.includes('device')} onToggle={toggleSection}>
                 <DeviceSettings locale={locale} openVideo={() => openGroup("group/display")} openPerformance={() => { openGroup("group/display"); if (!expanded.includes("performance-profile")) toggleSection("performance-profile"); }}
                   detailsOpen={expanded.includes("device/details")} onDetailsToggle={() => toggleSection("device/details")} />
@@ -577,7 +618,7 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
               </ControlSection>}
             </>,
             controller: <>{controller}<MenuInputToggle label={text.menuInput} hint={text.menuInputHint} /></>,
-            voice: voice ?? null,
+            voice: view === "page" ? <>{micGroup}{voice ?? null}</> : voice ?? null,
             "home-assistant": homeAssistant ?? null,
             // 3.4.5: Core's own notifications (folded in from Playhub Notifications; CoreFoldSettings.tsx).
             notifications: <NotificationsSettings locale={locale} />,
@@ -617,6 +658,11 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             </>,
             "system-advanced": <>
               {advanced}
+              <ControlSection id="device" title={copy.device} locale={locale} icon={<TbDeviceGamepad2/>} collapsed={!expanded.includes('device')} onToggle={toggleSection}>
+                <DeviceSettings locale={locale} openVideo={() => openGroup("group/display")} openPerformance={() => { openGroup("group/display"); if (!expanded.includes("performance-profile")) toggleSection("performance-profile"); }}
+                  detailsOpen={expanded.includes("device/details")} onDetailsToggle={() => toggleSection("device/details")} />
+                <MsiChargeLimit locale={locale} />
+              </ControlSection>
               <div className="ph-core-subhead">{text.stores}</div>
               {store}
               <div className="ph-core-subhead">{text.shortcuts}</div>

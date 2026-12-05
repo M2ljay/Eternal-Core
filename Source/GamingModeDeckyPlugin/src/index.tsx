@@ -56,6 +56,7 @@ import { setCoreUpdateLine, setSteamSettingsSelectorRewriter } from "./coreSteam
 import { checkedClassSelectors } from "./classSelectors";
 import { installToastFilter } from "./coreToastFilter";
 import { installGuidesWalkthrough, installWalkthroughMenu } from "./coreGuides";
+import { installSettingsMerge } from "./coreSettingsMerge";
 import { SteamChannelCard } from "./SteamChannelCard";
 import { HealthSection } from "./HealthSection";
 import { VoiceSection } from "./VoiceSection";
@@ -1043,10 +1044,12 @@ function Content({ origin = "decky", view = "qam", category = "sound" }: { origi
       steamUpdates={status ? <><SteamUpdateCard locale={locale} /><SteamChannelCard locale={locale} /></> : null}
       // 3.4.8 (queue 71): on the Dashboard's System page, typing and the controller reference sit under Advanced.
       advanced={status && view === "page" ? <><SwipeTypingSection locale={locale} /><ControlsSection locale={locale} /></> : null}
+      // 3.4.8: update night on the Power page (Dashboard and Steam Settings).
+      updateNight={status && view === "page" ? <UpdateNightCard locale={locale} /> : null}
       session={<>
       {status && <StreamSection locale={locale} />}
       {status && view !== "page" && <SwipeTypingSection locale={locale} />}
-      {status && <UpdateNightCard locale={locale} />}
+      {status && view !== "page" && <UpdateNightCard locale={locale} />}
       {status && view !== "page" && <ControlsSection locale={locale} />}
       {/* 3.4.3: Health has its own section in the Core Dashboard. */}
       {status && view !== "page" && <HealthSection locale={locale} />}
@@ -1387,6 +1390,8 @@ export default definePlugin(() => {
   // 3.3.11: the back buttons and trackpads in Steam's menus (coreMenuInput.ts), only outside games.
   // 3.3.15 (in-game review I4): a walkthrough button on Steam's Guides page (coreGuides.tsx).
   const stopGuidesWalkthrough = installOptionalHook("Guides walkthrough", () => installGuidesWalkthrough(() => currentLocale));
+  // 3.4.8 (QUEUE item 66, approved): Core's settings inside Steam's own Settings page (coreSettingsMerge.tsx).
+  const stopSettingsMerge = installOptionalHook("Settings merge", () => installSettingsMerge(() => currentLocale));
   // 3.3.17: "Walkthrough on YouTube" in Steam's in-game menu: the row (StoreDigitalPortal.tsx, coreMenuEntries.ts) and
   // its navigation in Big Picture's and the game overlay's windows (coreGuides.tsx installWalkthroughMenu).
   const stopWalkthroughMenu = installOptionalHook("Walkthrough menu", () => { const popups = popupDocuments(); return installWalkthroughMenu(() => steamUiDocuments(window, (DFL as any).Router, popups), window); });
@@ -1684,7 +1689,7 @@ export default definePlugin(() => {
       const cleanups = [
         stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopClassSelectors, stopUiTourRecovery,
         stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
-        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
+        stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
         stopDeckyIpcRecovery,
         uninstallCircles, stopCoreBoot, disposeDisplayConfirmation, uninstallOnboarding,
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,

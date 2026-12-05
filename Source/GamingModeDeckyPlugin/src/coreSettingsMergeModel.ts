@@ -1,0 +1,129 @@
+// Eternal Core 3.4.8 (QUEUE item 66, docs/eternal/SETTINGS-MERGE.md, approved by Vonn on Dec 5): Core's settings inside
+// Steam's own Settings page. The pure half: recognising Steam's settings list by its structure and composing the merged
+// list. coreSettingsMerge.tsx does the drawing and the route patch.
+//
+// Steam's Settings page is a sidebar of pages ({ title, content, route?, identifier?, icon? }, or the string
+// "separator"). It is recognised by that shape alone, never by its text (Steam runs in many languages):
+//   - an element whose props.pages is an array of at least SETTINGS_MIN_PAGES entries, every one either "separator" or
+//     an object with a title and content (or a route / link).
+// A Steam page is matched to one of Core's categories by the last part of its route or its identifier ("audio",
+// "display", "controller", "notifications"), which are route names, not words on screen.
+//
+// The merged list (Vonn's decisions):
+//   1. Core's group first: Voice, Home Assistant, Look, Power & performance, then the links Health and Updates; plus any
+//      merged category whose Steam page was not found (so nothing of Core's goes missing).
+//   2. A separator after the group, only if Steam's own list already uses separators (proof this Steam draws them).
+//   3. Steam's pages, in Steam's order; the four matching ones get Core's card above Steam's own content.
+// When no list is found the page is Steam's own (the caller leaves the tree alone).
+
+export const SETTINGS_MIN_PAGES = 4;
+export type SettingsPageLike = { title?: unknown; content?: unknown; route?: unknown; identifier?: unknown; link?: unknown; icon?: unknown; [key: string]: unknown };
+export type SettingsEntry = SettingsPageLike | "separator";
+
+// Core's Settings categories (dashboardSections.ts SETTINGS_CATEGORIES) that join a Steam page, by the Steam page's
+// route name.
+export const MERGED_CATEGORIES: ReadonlyArray<{ category: string; steam: readonly string[] }> = [
+  { category: "sound", steam: ["audio", "sound"] },
+  { category: "display", steam: ["display"] },
+  { category: "controller", steam: ["controller", "controllers"] },
+  { category: "notifications", steam: ["notifications"] },
+];
+// Core's own group, top to bottom. "health" and "updates" are links to the Core Dashboard.
+export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "health", "updates"];
+export const CORE_LINKS: readonly string[] = ["health", "updates"];
+// Core's pages are told from Steam's by this identifier prefix (and route name, when Steam's pages have routes).
+export const CORE_PAGE_PREFIX = "core-";
+
+const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
+const present = (value: unknown) => value !== undefined && value !== null && value !== false && value !== "";
+
+export function isSettingsEntry(entry: unknown): boolean {
+  if (entry === "separator") return true;
+  if (!isObject(entry)) return false;
+  return present(entry.title) && (present(entry.content) || typeof entry.route === "string" || typeof entry.link === "string");
+}
+export function isSettingsPages(pages: unknown): pages is SettingsEntry[] {
+  if (!Array.isArray(pages)) return false;
+  const real = pages.filter(entry => entry !== "separator");
+  return real.length >= SETTINGS_MIN_PAGES && pages.every(isSettingsEntry);
+}
+
+// The route name of a page: the last part of its route, else its identifier, lower-case ("/settings/audio" -> "audio").
+export function pageKey(page: SettingsEntry): string {
+  if (!isObject(page)) return "";
+  const route = typeof page.route === "string" ? page.route.replace(/\/+$/, "").split("/").pop() ?? "" : "";
+  const value = route && !route.startsWith(":") ? route : typeof page.identifier === "string" ? page.identifier : "";
+  return value.trim().toLowerCase();
+}
+// The route prefix Steam's pages share ("/settings/"), when they have routes; Core's pages then get routes beside them.
+export function routePrefix(pages: readonly SettingsEntry[]): string | undefined {
+  for (const page of pages) {
+    if (!isObject(page) || typeof page.route !== "string") continue;
+    const match = /^(\/[^?#]*\/)[^/?#]+\/?$/.exec(page.route);
+    if (match) return match[1];
+  }
+  return undefined;
+}
+export const isCorePage = (page: SettingsEntry) => isObject(page) && typeof page.identifier === "string" && page.identifier.startsWith(CORE_PAGE_PREFIX);
+
+export type MergePlan = {
+  group: string[];               // Core's group, top to bottom (categories and links)
+  merged: Record<number, string>; // index in Steam's list -> Core category drawn above that page
+  separator: boolean;
+  prefix?: string;
+};
+export function planMerge(pages: readonly SettingsEntry[]): MergePlan | undefined {
+  if (!isSettingsPages(pages) || pages.some(isCorePage)) return undefined;
+  const merged: Record<number, string> = {};
+  const missing: string[] = [];
+  for (const { category, steam } of MERGED_CATEGORIES) {
+    const index = pages.findIndex((page, at) => !(at in merged) && steam.includes(pageKey(page)));
+    if (index >= 0) merged[index] = category; else missing.push(category);
+  }
+  const links = CORE_GROUP.filter(id => CORE_LINKS.includes(id));
+  const group = [...CORE_GROUP.filter(id => !CORE_LINKS.includes(id)), ...missing, ...links];
+  return { group, merged, separator: pages.includes("separator"), prefix: routePrefix(pages) };
+}
+
+// The merged list. `corePage` makes Core's page for a group entry; `mergedContent` wraps a Steam page's content with
+// Core's card for a category. Steam's own page objects are kept as they are except for that content.
+export function mergeSettingsPages<P extends SettingsEntry>(pages: readonly P[], factories: {
+  corePage: (id: string, route: string | undefined) => SettingsPageLike;
+  mergedContent: (category: string, steamContent: unknown, page: P) => unknown;
+}): SettingsEntry[] | undefined {
+  const plan = planMerge(pages);
+  if (!plan) return undefined;
+  const group = plan.group.map(id => ({ ...factories.corePage(id, plan.prefix ? `${plan.prefix}${CORE_PAGE_PREFIX}${id}` : undefined), identifier: `${CORE_PAGE_PREFIX}${id}` }));
+  const steam = pages.map((page, index) => index in plan.merged && isObject(page)
+    ? { ...(page as SettingsPageLike), content: factories.mergedContent(plan.merged[index], (page as SettingsPageLike).content, page) } : page);
+  return [...group, ...(plan.separator ? ["separator" as const] : []), ...steam];
+}
+
+// Steam's settings list in a rendered tree: the first element (depth-first, through children and the usual child-holding
+// props) whose props.pages passes isSettingsPages. Returns the element and a function that rebuilds the tree with a
+// replacement element in its place; undefined when there is none.
+export type FoundPages = { element: any; replace: (next: any) => any };
+export function findSettingsPages(tree: any, isElement: (node: any) => boolean, clone: (element: any, children: any) => any, depth = 0): FoundPages | undefined {
+  if (depth > 40 || tree === null || tree === undefined || typeof tree !== "object") return undefined;
+  if (Array.isArray(tree)) {
+    for (let index = 0; index < tree.length; index += 1) {
+      const found = findSettingsPages(tree[index], isElement, clone, depth + 1);
+      if (found) return { element: found.element, replace: next => { const copy = tree.slice(); copy[index] = found.replace(next); return copy; } };
+    }
+    return undefined;
+  }
+  if (!isElement(tree)) return undefined;
+  if (isSettingsPages(tree.props?.pages)) return { element: tree, replace: next => next };
+  const children = tree.props?.children;
+  if (children === undefined) return undefined;
+  const found = findSettingsPages(children, isElement, clone, depth + 1);
+  return found ? { element: found.element, replace: next => clone(tree, found.replace(next)) } : undefined;
+}
+
+// 3.4.8 (one control per subject): Steam's own output-device picker on its Audio page, told by what its handler does
+// (the source of its change handler sets Steam's or Windows' output device), never by its words. Hidden only while
+// Core's own Audio output picker is shown and usable on the same page.
+export const STEAM_AUDIO_OUTPUT = /SetDefault\w*Output|SetAudioOutput|Output(?:Audio)?Device|AudioOutput|SetDefaultAudioDevice|SelectAudioDevice/i;
+export const isAudioOutputHandler = (source: unknown) => typeof source === "string" && source.length > 0 && STEAM_AUDIO_OUTPUT.test(source);
+// A Steam dialog field row (gamepaddialog_Field_xxxx), not its children or label parts.
+export const isFieldRowClass = (className: unknown) => typeof className === "string" && className.split(/\s+/).some(token => /_Field_[A-Za-z0-9_-]+$/.test(token) && !/_Field(Children|Label|Description)/.test(token));

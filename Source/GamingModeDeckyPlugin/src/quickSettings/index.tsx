@@ -1212,7 +1212,7 @@ export function QuickSettingsContent({ page, expanded = [], onToggle, locale, ga
             radeon: radeonPart, lossless: losslessPart, agent: agentPart },
           quick: { display: displayQuick, sound: soundQuick, power: powerBody, displayLabel, soundLabel, volume: volumeQuick, profile: profileQuick,
             hdr: { supported: hdr.available === true && hdr.supported === true, on: Boolean(hdr.enabled), set: onHdr } },
-          sound: { volume: volumeQuick, output: outputControl,
+          sound: { volume: volumeQuick, output: <div data-core-audio-output="">{outputControl}</div>,
             microphone: <QuickSlider label={local.microphoneVolume} value={clampPercent(audio.input_volume)} min={0} max={100} suffix="%" disabled={!audio.ok} onChange={onMicVolume} />,
             input: inputControl,
             spatial: <SpatialAudioControls locale={locale} endpointId={audio.default_output_id || ""} /> },

@@ -222,7 +222,8 @@ test("G. the Dashboard page: a left column of sections, every old Dashboard func
 
 test("G. every setting the Quick Access accordions held is in a Settings category (or the System page), unchanged", () => {
   const center = source("ControlCenter.tsx");
-  const bodies = center.slice(center.indexOf("const bodies: Record<string, React.ReactNode> = {"), center.indexOf('if (view === "page")'));
+  // 3.4.8: the microphone group is defined just above the bodies (Sound in Quick Access's tour, Voice on the pages).
+  const bodies = center.slice(center.indexOf("const micGroup = "), center.indexOf('if (view === "page")'));
   for (const piece of ["parts.sound.volume", "parts.sound.output", "parts.sound.microphone", "parts.sound.input", "parts.sound.spatial", "<CoreAppMixer", "parts.quick.power", "parts.sections.display", "frameTiming", "parts.sections.shaders",
     "parts.sections.nvidia", "parts.sections.radeon", "parts.sections.lossless", "<PowerActions", "{steamUpdates}", "<DeviceSettings", "<MsiChargeLimit", "{controller}",
     "<MenuInputToggle", "voice ??", "homeAssistant ??", "<CoreUiSection", "setting={fullPanelsSetting}", "setting={storeThemeSetting}", "<ToastPositionRow", "<TopbarDateSettings",
@@ -242,7 +243,9 @@ test("G. the Quick panel fits on one screen at 1080p and at 4K, and opens the Da
     assert.ok(quick.fitsOnScreen(tallest, height, scale), `${width}x${height}: ${quick.quickPanelHeight(tallest)} <= ${quick.quickAccessContentHeight(height, scale)}`);
   assert.deepEqual(plain(quick.quickRows({ updates: false, jarvis: false, toggles: false, overlay: false, perGame: false })), ["header", "audio", "controller"]);
   const center = source("ControlCenter.tsx");
-  assert.match(center, /data-core-quick-icon="settings"[^\n]*onClick=\{\(\) => openDashboardAt\("settings"\)\}/);
+  // 3.4.8 (item 66): the gear opens Core's group in Steam Settings, the Dashboard's Settings until the merge has drawn.
+  assert.match(center, /data-core-quick-icon="settings"[^\n]*onClick=\{openCoreSettings\}/);
+  assert.match(source("coreSettingsMerge.tsx"), /openDashboardAt\("settings"\);/);
   assert.match(center, /data-core-quick-icon="alerts"[^\n]*onClick=\{\(\) => openDashboardAt\("health"\)\}/);
   assert.match(center, /row\("updates", <TbDownload \/>, fillCopy\(updateWords\.notice/);
   assert.match(center, /if \(!showcasing\) return <QuickPanel /, "the onboarding tour keeps the old list while it runs");

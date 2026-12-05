@@ -76,6 +76,7 @@ function fixture(failing, runtime = {}) {
     // 3.4.5: Core's notifications and launch screen (folded-in plugins) set up behind the same guard.
     './coreFoldRuntime':{installCoreFold:()=>noop},
     './coreGuides':{installGuidesWalkthrough:()=>noop,installWalkthroughMenu:()=>noop},
+    './coreSettingsMerge':{installSettingsMerge:()=>noop},
     './coreStoreTheme':{installStoreThemeSync:()=>noop},
     './jarvisRuntime':{createJarvisRuntime:()=>({press:noop,release:noop,cancel:async()=>{},subscribe:()=>noop,snapshot:()=>({listening:null,working:false})})},
     './JarvisSection':{JarvisSection:noop,JarvisPage:noop,JarvisTab:noop,JarvisOrbIcon:noop,setJarvisRuntime:noop,setJarvisPresence:noop,JARVIS_ROUTE:'/core-jarvis'},
