@@ -250,7 +250,19 @@ try {
             throw new IOException("The Decky startup helper path is already in use.");
         if (!File.Exists(scriptPath) || File.ReadAllText(scriptPath) != Script)
             File.WriteAllText(scriptPath, Script, new UTF8Encoding(false));
-        return $"powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"{scriptPath}\" -Loader {name}";
+        return AutostartCommand(scriptPath, name, Environment.GetFolderPath(Environment.SpecialFolder.System));
+    }
+
+    // Eternal Core 3.4.6 (TV: a PowerShell window flashed at boot). The sign-in entry above is started by Windows at
+    // sign-in, and powershell.exe is a console program: Windows opens its console window (conhost, or Windows Terminal as
+    // the default terminal) before PowerShell has read -WindowStyle Hidden, so it shows for a moment. Windows' console
+    // host in headless mode (conhost.exe --headless, Windows 10 1809 and later) gives PowerShell a console with no window
+    // at all; -WindowStyle Hidden stays as the fallback where it is missing.
+    internal static string AutostartCommand(string scriptPath, string loaderName, string system32)
+    {
+        string arguments = $"-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File \"{scriptPath}\" -Loader {loaderName}";
+        string conhost = Path.Combine(system32, "conhost.exe"), powershell = Path.Combine(system32, "WindowsPowerShell", "v1.0", "powershell.exe");
+        return File.Exists(conhost) && File.Exists(powershell) ? $"\"{conhost}\" --headless \"{powershell}\" {arguments}" : $"powershell.exe {arguments}";
     }
 
     internal static int UpgradeExistingAutostart()
