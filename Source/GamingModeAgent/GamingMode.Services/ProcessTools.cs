@@ -839,6 +839,22 @@ public sealed class ProcessTools
 		RestartProcessesCore(configuredPath, fallbackPath, arguments, killEntireProcessTree, environment, processNames);
 	}
 
+	// 3.4.5: restart Decky with a step run while it is stopped (ModeManager.BeforeDeckyStart: the old folders of renamed
+	// plugins are put away there, so nothing holds their files). Same stop and start as RestartProcessesCore.
+	public void RestartDeckyWithEnvironment(string configuredPath, string fallbackPath, string arguments, IReadOnlyDictionary<string, string> environment, Action whileStopped)
+	{
+		string[] processNames = { "PluginLoader", "PluginLoader_noconsole" };
+		Playhub.Shared.DeckyStartupGuard.RunExclusive(() =>
+		{
+			string? loader = ResolvePath(configuredPath, new[] { fallbackPath });
+			if (loader is null) return false;
+			Playhub.DeckyHost.DeckyProcessTree.StopInstallation(Path.GetDirectoryName(loader)!);
+			try { whileStopped(); }
+			catch (Exception error) { _logger.Error("Decky restart: the step while Decky was stopped failed; Decky starts anyway.", error); }
+			return EnsureProcessUnlocked(loader, new[] { fallbackPath }, arguments, environment, processNames);
+		});
+	}
+
 	private void RestartProcessesCore(string configuredPath, string fallbackPath, string arguments, bool killEntireProcessTree, IReadOnlyDictionary<string, string>? environment, params string[] processNames)
 	{
 		if (processNames.Any(name => name.Equals("PluginLoader", StringComparison.OrdinalIgnoreCase) || name.Equals("PluginLoader_noconsole", StringComparison.OrdinalIgnoreCase)))

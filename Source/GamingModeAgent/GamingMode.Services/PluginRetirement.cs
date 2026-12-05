@@ -189,6 +189,35 @@ internal static class ForkRenameCleanupPolicy
 		return new HealthRow("fork-renames", ready ? HealthLevel.Attention : HealthLevel.Info, ready ? "ready" : "waiting", data);
 	}
 
+	// 3.4.5: the plugin folders row and this row must agree. Both copies of a renamed fork load in Decky, so a ready old
+	// folder IS a duplicate plugin: when the plugin tidy found nothing else, its row says so too ("renamed", the same
+	// fix as this row), instead of "No stale or duplicate plugins" beside "Old folders to put away: 2". Waiting folders
+	// (the new one has not copied its settings yet) are duplicates too, shown amber without a fix.
+	internal static HealthRow Consistent(HealthRow tidy, HealthRow? renames)
+	{
+		if (renames is null || renames.Id != "fork-renames" || !renames.Data.TryGetValue("items", out object? value) || value is not IEnumerable<Dictionary<string, object?>> list) return tidy;
+		List<Dictionary<string, object?>> renamed = list.ToList();
+		if (renamed.Count == 0) return tidy;
+		var data = new Dictionary<string, object?>(tidy.Data, StringComparer.Ordinal);
+		var items = (tidy.Data.TryGetValue("items", out object? existing) && existing is IEnumerable<Dictionary<string, object?>> found ? found.ToList() : new List<Dictionary<string, object?>>());
+		foreach (Dictionary<string, object?> item in renamed)
+			items.Add(new Dictionary<string, object?> { ["folder"] = item.GetValueOrDefault("folder"), ["kind"] = "older-fork", ["kept"] = item.GetValueOrDefault("name"), ["renamed"] = true, ["ready"] = item.GetValueOrDefault("ready") });
+		data["items"] = items;
+		data["renamed"] = renamed.Count;
+		if (tidy.State == "found") return tidy with { Data = data };
+		bool ready = renames.Level == HealthLevel.Attention;
+		if (ready && renames.Data.TryGetValue("fix", out object? fix)) data["fix"] = fix; else data.Remove("fix");
+		return new HealthRow("plugin-tidy", ready ? HealthLevel.Attention : HealthLevel.Info, "renamed", data);
+	}
+
+	// 3.4.5: what the last put-away from the TV did, for the row's details (null: none since the agent started).
+	internal static HealthRow WithAttempt(HealthRow row, string? attempt, DateTimeOffset? at)
+	{
+		if (attempt is null || at is null) return row;
+		var data = new Dictionary<string, object?>(row.Data, StringComparer.Ordinal) { ["attempt"] = attempt, ["attemptAt"] = at };
+		return row with { Data = data };
+	}
+
 	// Moves the ready old folders, only when the token still matches the disk.
 	internal static RetireRun Run(string homebrew, string actionId, IReadOnlyList<ProtectedPluginFork> forks, DateTimeOffset now,
 		IReadOnlyCollection<string>? loaded = null)

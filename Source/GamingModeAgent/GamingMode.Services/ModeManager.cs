@@ -270,6 +270,17 @@ public sealed class ModeManager
 
 	internal Func<bool>? StartupForegroundGuard { get; set; }
 
+	// 3.4.5 (docs/eternal/CORE-HEALTH.md, "Renamed plugins"): runs while Decky is not running, right before Core starts
+	// it (entering Gaming Mode, Restart plugins). MarkIIIHost puts the old folders of renamed plugins away here, so two
+	// copies of one plugin never load side by side. It must never throw into the start path; it is guarded anyway.
+	internal Action<string>? BeforeDeckyStart { get; set; }
+
+	private void RunBeforeDeckyStart(string why)
+	{
+		try { BeforeDeckyStart?.Invoke(why); }
+		catch (Exception error) { _logger.Error("Before Decky starts: a step failed; Decky starts anyway.", error); }
+	}
+
 	public async Task<ApiResult> OpenSteamBigPictureAsync()
 	{
 		if (!await _modeSwitch.WaitAsync(0)) return ApiResult.Failure("A mode switch is already in progress.", GetStatus());
@@ -413,7 +424,8 @@ public sealed class ModeManager
 		ModeConfig modeConfig = _store.LoadConfig();
 		_processTools.CleanupDeckyOrphanedForks();
 		_processTools.EnsureDeckyPluginHelperCompatibilityServices();
-		_processTools.RestartProcessesWithEnvironment(modeConfig.Gaming.DeckyPath ?? "", _processTools.GetDeckyFallbackPaths().FirstOrDefault() ?? "", "", true, _processTools.BuildDeckyPluginHelperEnvironment(), "PluginLoader", "PluginLoader_noconsole");
+		_processTools.RestartDeckyWithEnvironment(modeConfig.Gaming.DeckyPath ?? "", _processTools.GetDeckyFallbackPaths().FirstOrDefault() ?? "", "", _processTools.BuildDeckyPluginHelperEnvironment(),
+			() => RunBeforeDeckyStart("restarting plugins"));
 		_processTools.CleanupDeckyOrphanedForks();
 		// NON si riapplica la modalita'. Prima qui c'era
 		// ApplyModeAsync(Gaming): riavviare Decky faceva ripartire l'INTERA
@@ -588,6 +600,7 @@ public sealed class ModeManager
 		{
 			_processTools.CleanupDeckyOrphanedForks();
 			IReadOnlyDictionary<string, string> environment = _processTools.BuildDeckyPluginHelperEnvironment();
+			if (!_processTools.GetState("PluginLoader", "PluginLoader_noconsole").Running) RunBeforeDeckyStart("entering Gaming Mode");
 			bool flag3 = _processTools.EnsureProcessWithEnvironment(config.Gaming.DeckyPath, _processTools.GetDeckyFallbackPaths(), "", environment, "PluginLoader", "PluginLoader_noconsole");
 			messages.Add(flag3 ? "Decky Loader is running." : "Decky Loader was not found. Configure DeckyPath in config.json if needed.");
 			if (flag3 && config.Gaming.DelaySteamAfterDeckyMs > 0)

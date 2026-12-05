@@ -155,8 +155,26 @@ public partial class App : Application
             {
                 string backup = Path.Combine(AppPaths.LocalDataRoot, "couch-machine.json");
                 var registry = new Playhub.Shared.CouchRegistryWindows();
-                if (string.Equals(parsed[1], "apply", StringComparison.OrdinalIgnoreCase)) { Playhub.Shared.CouchHardening.Apply(registry, Playhub.Shared.CouchHardening.MachineValues(registry), backup); code = 0; }
-                else if (string.Equals(parsed[1], "undo", StringComparison.OrdinalIgnoreCase)) { Playhub.Shared.CouchHardening.Undo(registry, true, backup); code = 0; }
+                if (string.Equals(parsed[1], "apply", StringComparison.OrdinalIgnoreCase))
+                {
+                    Playhub.Shared.CouchHardening.Apply(registry, Playhub.Shared.CouchHardening.MachineValues(registry), backup);
+                    code = 0;
+                    // 3.4.5 (docs/eternal/WINDOWS-UPDATES.md): the same elevation registers Core's Windows update task, so
+                    // the TV can install the updates and drivers the user picks without ever asking again. Fails soft.
+                    try
+                    {
+                        string? sid = System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value;
+                        if (sid is not null) Playhub.Shared.WindowsUpdateHelperWindows.Install(sid, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+                    }
+                    catch (Exception error) { Diag.Crash("Quiet Windows (Windows update task)", error); }
+                }
+                else if (string.Equals(parsed[1], "undo", StringComparison.OrdinalIgnoreCase))
+                {
+                    Playhub.Shared.CouchHardening.Undo(registry, true, backup);
+                    code = 0;
+                    try { Playhub.Shared.WindowsUpdateHelperWindows.Remove(); }
+                    catch (Exception error) { Diag.Crash("Quiet Windows (Windows update task undo)", error); }
+                }
             }
             catch (Exception error) { Diag.Crash("Quiet Windows (machine)", error); }
             Environment.Exit(code);

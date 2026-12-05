@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Eternal Core 3.4.5: Windows updates from the TV (the pure rules, the SYSTEM task's XML and script) and the UI
+         Tour's compact zip. The Windows Update Agent calls and WPF's JPEG encoder build only in CI. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/WindowsUpdates.cs" Link="WindowsUpdates.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/UiTourCompact.cs" Link="UiTourCompact.cs" />
+    <Compile Include="../Shared/WindowsUpdateHelper.cs" Link="WindowsUpdateHelper.cs" />
+  </ItemGroup>
+</Project>

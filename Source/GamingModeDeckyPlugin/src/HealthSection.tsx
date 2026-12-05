@@ -2,7 +2,10 @@ import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
 import { CORE, CORE_STATUS } from "./corePalette";
 import { cleanUpStoreShortcuts, steamShortcutAccess, STORE_SHORTCUTS_ACTION } from "./storeShortcutCleanup";
-import { fill, healthCopy, healthLines, healthSummary, loadedPluginNames, tidySkipped, type HealthAction, type HealthAnswer, type HealthLine } from "./healthReport";
+import { actionResultKind, attentionFirst, fill, healthCopy, healthLines, healthSummary, loadedPluginNames, tidySkipped, type HealthAction, type HealthAnswer, type HealthLine } from "./healthReport";
+import { openDashboardAt } from "./dashboardSections";
+import { serverInputOk, type TvSettingsAnswer } from "./coreTvSettings";
+import { TextEntryModal } from "./CoreTvSettingsModal";
 
 // 3.3.18: the plugins Decky has loaded (Decky's own state), for moving stale plugin folders.
 function deckyLoadedPlugins(): string[] {
@@ -21,12 +24,22 @@ function deckyLoadedPlugins(): string[] {
 // ("Restore display settings", "Switch sound back"...); an open row also offers its other actions
 // ("Save current display as normal"...). The agent runs them (POST /health/action) and answers with
 // the new rows.
-const { PanelSection, PanelSectionRow, ButtonItem, Focusable, ConfirmModal, showModal } = DFL as any;
+// 3.4.5: rows that need attention come first, each a crimson-edged card with the button that fixes it from the TV
+// (the home server's address with the on-screen keyboard, Home Assistant's settings, the old folders of renamed
+// plugins with one press...). The section is as wide as the Updates and Plugins pages, aligned left.
+const { PanelSection, PanelSectionRow, ButtonItem, Focusable, ConfirmModal, showModal, DialogButton } = DFL as any;
 
 const { black: BLACK, crimson: CRIMSON, crimsonText: CRIMSON_TEXT, steel: STEEL, gunmetal: GUNMETAL, white: WHITE } = CORE;
 
 const style = `
+.core-health-page{width:100%;max-width:980px;margin:0 auto 0 0;box-sizing:border-box}
 .core-health{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
+.core-health-card{background:${GUNMETAL};border-left:4px solid ${CRIMSON};border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
+.core-health-card.gpfocus,.core-health-card:focus-within{outline:2px solid ${CRIMSON};outline-offset:-2px}
+.core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
+.core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT}}
+.core-health-card-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.core-health-card-buttons .DialogButton{width:auto!important;min-width:0!important;padding:6px 14px!important;font-size:12px!important}
 .core-health-summary{padding:8px 12px;font-size:14px;font-weight:650;color:${WHITE}}
 .core-health-summary.problem{color:${CRIMSON_TEXT}}
 .core-health-row{background:${GUNMETAL};border-radius:6px;padding:9px 12px;outline:none;box-shadow:none;text-shadow:none}
@@ -43,6 +56,24 @@ const style = `
 `;
 
 type ActionAnswer = { ok?: boolean; action?: string; result?: string; health?: HealthAnswer };
+
+// 3.4.5: a row that needs attention, open, with its fixes inside the card.
+function Card({ line, label, busy, onAction }: { line: HealthLine; label: string; busy: boolean; onAction: (action: HealthAction) => void }) {
+  const fixes = (line.actions ?? []).filter(action => action.fix);
+  return (
+    <Focusable className="core-health-card" flow-children="column" data-core-health-card={line.id}>
+      <span className="core-health-card-label">{label}</span>
+      <div className="core-health-head">
+        <span className="core-health-title">{line.title}</span>
+        <span className="core-health-value">{line.value}</span>
+      </div>
+      {line.details.length > 0 && <div className="core-health-detail">{line.details.map((detail, index) => <div key={index}>{detail}</div>)}</div>}
+      {fixes.length > 0 && <Focusable className="core-health-card-buttons" flow-children="row">
+        {fixes.map(action => <DialogButton key={action.id} disabled={busy} onClick={() => onAction(action)}>{action.label}</DialogButton>)}
+      </Focusable>}
+    </Focusable>
+  );
+}
 
 function Row({ line, open, onToggle }: { line: HealthLine; open: boolean; onToggle: () => void }) {
   return (
@@ -80,8 +111,28 @@ export function HealthSection({ locale }: { locale: string }) {
     catch { /* The next poll shows the current state. */ }
     finally { setBusy(false); }
   };
+  // 3.4.5: the home server's address, typed with Steam's on-screen keyboard and checked as it is typed.
+  const setServer = async () => {
+    const current = await call<[], TvSettingsAnswer>("core_tv_settings").catch(() => undefined);
+    if (typeof showModal !== "function") return;
+    showModal(<TextEntryModal title={text.srvTitle} hint={text.srvHint} initial={typeof current?.server === "string" ? current.server : ""} valid={serverInputOk}
+      saveLabel={text.srvSave} cancelLabel={text.srvCancel} badLabel={text.srvBad} onSave={(value: string) => { void saveServer(value); }} />);
+  };
+  const saveServer = async (value: string) => {
+    setBusy(true);
+    try {
+      const answer = await call<[string, string], { ok?: boolean }>("core_tv_setting", "server", value);
+      setResult({ text: answer?.ok ? text.srvSaved : text.srvBad, problem: answer?.ok !== true });
+      const fresh = await call<[], HealthAnswer>("core_health");
+      if (fresh && Array.isArray(fresh.rows)) setAnswer(fresh);
+    }
+    catch { setResult({ text: `${text.fxServer}: ${text.aFailed}`, problem: true }); }
+    finally { setBusy(false); }
+  };
   // 3.3.12: an action with confirm (moving stale plugin folders) runs only after the user says yes in Steam's dialog.
   const ask = (action: HealthAction) => {
+    if (action.id === "tv:server") { void setServer(); return; }
+    if (action.id === "tv:home-assistant") { openDashboardAt("settings", "home-assistant"); return; }
     const confirm = action.confirm;
     if (!confirm) { void act(action); return; }
     if (typeof showModal !== "function" || !ConfirmModal) return;
@@ -122,26 +173,32 @@ export function HealthSection({ locale }: { locale: string }) {
       const ok = value?.ok === true;
       const skipped = tidy ? tidySkipped(value?.result) : [];
       setResult({ text: skipped.length ? fill(text.tdSkipped, { names: skipped.join(", ") })
+        : ok && actionResultKind(value?.result) === "restarting" ? text.rnRestarting
         : ok ? `${action.label}: ${text.aDone}` : value?.result === "not-while-playing" ? text.aNotWhilePlaying : `${action.label}: ${text.aFailed}`, problem: !ok });
     }
     catch { setResult({ text: `${action.label}: ${text.aFailed}`, problem: true }); }
     finally { setBusy(false); }
   };
   const lines = answer ? healthLines(answer, locale) : [];
-  // Fixes for rows that need them, then the other actions of the rows that are open.
-  const buttons = lines.flatMap(line => (line.actions ?? [])
-    .filter(action => action.fix ? line.level === "attention" || line.level === "info" : !!open[line.id])
-    .map(action => ({ line, action })));
+  const { attention, rest } = attentionFirst(lines);
+  // Below the list: fixes of the information rows, then the other actions of the open rows. A fix two rows share (the
+  // plugin folders row and Renamed plugins) is offered once.
+  const shown = new Set(attention.flatMap(line => (line.actions ?? []).filter(action => action.fix).map(action => action.id)));
+  const buttons = rest.flatMap(line => (line.actions ?? [])
+    .filter(action => action.fix ? line.level === "info" : !!open[line.id])
+    .map(action => ({ line, action })))
+    .filter(({ action }) => { if (shown.has(action.id)) return false; shown.add(action.id); return true; });
   const summary = answer ? healthSummary(answer, locale) : undefined;
   return (
-    <PanelSection title={text.title}>
+    <div className="core-health-page"><PanelSection title={text.title}>
       <style>{style}</style>
       <PanelSectionRow>
         <Focusable className="core-health" flow-children="column">
           <div className={`core-health-summary${summary && summary.attention > 0 ? " problem" : ""}`} role="status">
             {answer === undefined ? text.checking : answer === null ? text.agentDown : summary!.line}
           </div>
-          {lines.map(line => (
+          {attention.map(line => <Card key={`card-${line.id}`} line={line} label={text.needsYou} busy={busy} onAction={ask} />)}
+          {rest.map(line => (
             <Row key={line.id} line={line} open={!!open[line.id]} onToggle={() => setOpen(state => ({ ...state, [line.id]: !state[line.id] }))} />
           ))}
           {result && <div className={`core-health-result${result.problem ? " problem" : ""}`} role="status">{result.text}</div>}
@@ -161,6 +218,6 @@ export function HealthSection({ locale }: { locale: string }) {
           </ButtonItem>
         </PanelSectionRow>
       ))}
-    </PanelSection>
+    </PanelSection></div>
   );
 }

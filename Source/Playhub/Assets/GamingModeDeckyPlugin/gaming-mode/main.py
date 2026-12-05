@@ -255,6 +255,9 @@ _PLUGIN_TIDY_ACTION = r"plugins-tidy-[0-9a-f]{8}"
 _ARMORY_TIDY_ACTION = r"armory-tidy-[0-9a-f]{8}"
 # 3.4.2: put a renamed fork's old folders, and the retired Playhub Metadata, away (agent PluginRetirement.cs checks the token).
 _RETIRE_ACTION = r"(?:fork-renames|metadata-retire)-[0-9a-f]{8}"
+# 3.4.5: the settings the Core Dashboard sets from the TV, and a Windows Update ID.
+_TV_SETTING = r"(?:server|streamSleep|streamSleepMinutes|bridge|brokerHost|brokerPort|brokerUser|brokerPassword|rule:[a-z0-9][a-z0-9-]{0,39})"
+_UPDATE_ID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 # 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): the forks Core updates from their own releases (ProtectedPluginForks.json ids).
 _FORK_ID = r"eternal-[a-z]{2,24}"
 # Mark IV: the clean-up of the Steam shortcuts Core made for store games (agent StoreShortcutCleanup.cs checks the token).
@@ -1149,6 +1152,49 @@ class Plugin(QuickSettingsPlugin):
     # MarkIIIHost.Batch2.cs). Rules, the last runs, the Home Assistant bridge's state and sleep after streaming.
     async def core_automations(self):
         return await asyncio.to_thread(self._agent_local, "GET", "/core/automations", timeout=4, maximum=32768)
+
+    # 3.4.5 (docs/eternal/CORE-HEALTH.md, "Set it from the TV"; agent MarkIIIHost.TvSettings.cs): the home server, the
+    # automations and the Home Assistant bridge, set from the Core Dashboard. The agent checks every value; here only the
+    # shape. Values travel in the body (a password never sits in a URL).
+    async def core_tv_settings(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/core/tv-settings", timeout=4, maximum=65536)
+
+    async def core_tv_setting(self, name, value):
+        if not isinstance(name, str) or not re.fullmatch(_TV_SETTING, name):
+            return {}
+        if isinstance(value, bool):
+            value = "true" if value else "false"
+        elif isinstance(value, int):
+            value = str(value)
+        if not isinstance(value, str) or len(value) > 256:
+            return {}
+        return await asyncio.to_thread(self._agent_local_json, "/core/tv-settings", {"name": name, "value": value}, timeout=6, maximum=65536)
+
+    # 3.4.5 (docs/eternal/WINDOWS-UPDATES.md; agent MarkIIIHost.WindowsUpdates.cs): Windows updates and drivers from the TV.
+    async def core_windows_updates(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/windows/updates/state", timeout=6, maximum=262144)
+
+    async def core_windows_updates_check(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/windows/updates/check", timeout=6, maximum=262144)
+
+    async def core_windows_updates_install(self, selection):
+        if selection == "all":
+            body = {"all": True}
+        elif isinstance(selection, str) and re.fullmatch(_UPDATE_ID, selection):
+            body = {"id": selection}
+        else:
+            return {}
+        return await asyncio.to_thread(self._agent_local_json, "/windows/updates/install", body, timeout=10, maximum=262144)
+
+    async def core_windows_updates_restart(self, when):
+        if when not in ("now", "tonight", "cancel"):
+            return {}
+        return await asyncio.to_thread(self._agent_local, "POST", "/windows/updates/restart?when=" + when, timeout=6, maximum=262144)
+
+    async def core_windows_updates_rollback(self, confirm=0):
+        if isinstance(confirm, bool) or confirm not in (0, 1):
+            return {}
+        return await asyncio.to_thread(self._agent_local, "POST", "/windows/updates/rollback?confirm=" + str(confirm), timeout=10, maximum=262144)
 
     # Batch 2: swipe typing on Steam's keyboard, adapted from VaporType (MIT, github.com/dmitrii-galantsev/VaporType;
     # src/swipeTyping.ts). The on/off switch is Core's setting (config.json through the agent); learned words, the

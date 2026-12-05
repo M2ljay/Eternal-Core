@@ -66,6 +66,29 @@ class PluginTidyRelayTests(unittest.TestCase):
         for bad in ("../x", "eternal-mix&id=x", "Eternal-Mix", 5, None):
             self.assertEqual(asyncio.run(self.plugin.core_plugin_update_prepare(bad)), {}, bad)
 
+    # 3.4.5: settings set from the TV and Windows updates: only known names and update IDs reach the agent, in the body.
+    def test_tv_settings_and_windows_updates_relays(self):
+        bodies = []
+        self.plugin._agent_local_json = lambda path, body, **kw: bodies.append((path, body)) or {"ok": True}
+        asyncio.run(self.plugin.core_tv_setting("server", "serverv3"))
+        asyncio.run(self.plugin.core_tv_setting("rule:controller-tv", False))
+        asyncio.run(self.plugin.core_tv_setting("streamSleepMinutes", 15))
+        asyncio.run(self.plugin.core_tv_setting("brokerPassword", "s3cret"))
+        for bad_name, bad_value in (("coreHealthServer", "x"), ("rule:../x", True), ("server", None), ("server", "x" * 300)):
+            self.assertEqual(asyncio.run(self.plugin.core_tv_setting(bad_name, bad_value)), {}, bad_name)
+        asyncio.run(self.plugin.core_windows_updates_install("all"))
+        asyncio.run(self.plugin.core_windows_updates_install("0b9a3b5e-1111-4c1e-9d0a-000000000001"))
+        self.assertEqual(asyncio.run(self.plugin.core_windows_updates_install("x; y")), {})
+        self.assertEqual(bodies, [
+            ("/core/tv-settings", {"name": "server", "value": "serverv3"}), ("/core/tv-settings", {"name": "rule:controller-tv", "value": "false"}),
+            ("/core/tv-settings", {"name": "streamSleepMinutes", "value": "15"}), ("/core/tv-settings", {"name": "brokerPassword", "value": "s3cret"}),
+            ("/windows/updates/install", {"all": True}), ("/windows/updates/install", {"id": "0b9a3b5e-1111-4c1e-9d0a-000000000001"})])
+        asyncio.run(self.plugin.core_windows_updates_restart("now"))
+        asyncio.run(self.plugin.core_windows_updates_rollback(1))
+        self.assertEqual(asyncio.run(self.plugin.core_windows_updates_restart("reboot")), {})
+        self.assertEqual(asyncio.run(self.plugin.core_windows_updates_rollback(True)), {})
+        self.assertEqual(self.paths, ["/windows/updates/restart?when=now", "/windows/updates/rollback?confirm=1"])
+
 
 if __name__ == "__main__":
     unittest.main()

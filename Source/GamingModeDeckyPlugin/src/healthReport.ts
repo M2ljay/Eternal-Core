@@ -940,6 +940,49 @@ const retireCopy: Record<string, Copy> = {
 };
 for (const [language, table] of Object.entries(retireCopy)) Object.assign(copy[language] ?? {}, table);
 
+// 3.4.5: the "Decky" row is "Plugins" (no plumbing in the words); rows that sent the user to the desktop now say what is
+// missing and offer a TV fix (fxServer: the server address with the on-screen keyboard; fxHa: Settings > Home
+// Assistant); a renamed fork's old folder is a duplicate plugin, put away with one press while Core's plugins restart.
+const copy345: Record<string, Copy> = {
+  en: { r_decky: "Plugins", notConfigured: "No server set", haNotConfigured: "Not set up", tdRenamed: "Duplicate plugins: {n}", rnAttempt: "The last try did not finish. Try again.",
+    rnRestarting: "Putting the old folders away. Core's plugins restart in a moment.", fxServer: "Set the server address", fxHa: "Set up Home Assistant", needsYou: "Needs attention",
+    srvTitle: "Home server", srvHint: "Its name or address, for example serverv3 or 192.168.1.109.", srvSave: "Save", srvCancel: "Cancel", srvBad: "That doesn't look like a server address.", srvSaved: "Saved. Checking the server…", srvClear: "Clear" },
+  it: { r_decky: "Plugin", notConfigured: "Nessun server impostato", haNotConfigured: "Non configurato", tdRenamed: "Plugin doppi: {n}", rnAttempt: "L'ultimo tentativo non è finito. Riprova.",
+    rnRestarting: "Metto via le vecchie cartelle. I plugin di Core si riavviano tra un attimo.", fxServer: "Imposta l'indirizzo del server", fxHa: "Configura Home Assistant", needsYou: "Da sistemare",
+    srvTitle: "Server di casa", srvHint: "Il nome o l'indirizzo, per esempio serverv3 o 192.168.1.109.", srvSave: "Salva", srvCancel: "Annulla", srvBad: "Non sembra l'indirizzo di un server.", srvSaved: "Salvato. Controllo il server…", srvClear: "Cancella" },
+  es: { r_decky: "Plugins", notConfigured: "Ningún servidor", haNotConfigured: "Sin configurar", tdRenamed: "Plugins duplicados: {n}", rnAttempt: "El último intento no terminó. Vuelve a intentarlo.",
+    rnRestarting: "Apartando las carpetas antiguas. Los plugins de Core se reinician en un momento.", fxServer: "Indicar la dirección del servidor", fxHa: "Configurar Home Assistant", needsYou: "Requiere atención",
+    srvTitle: "Servidor de casa", srvHint: "Su nombre o dirección, por ejemplo serverv3 o 192.168.1.109.", srvSave: "Guardar", srvCancel: "Cancelar", srvBad: "Eso no parece la dirección de un servidor.", srvSaved: "Guardado. Comprobando el servidor…", srvClear: "Borrar" },
+  fr: { r_decky: "Plugins", notConfigured: "Aucun serveur", haNotConfigured: "Pas configuré", tdRenamed: "Plugins en double : {n}", rnAttempt: "Le dernier essai n'a pas abouti. Réessaie.",
+    rnRestarting: "Les anciens dossiers sont écartés. Les plugins de Core redémarrent dans un instant.", fxServer: "Indiquer l'adresse du serveur", fxHa: "Configurer Home Assistant", needsYou: "À régler",
+    srvTitle: "Serveur de la maison", srvHint: "Son nom ou son adresse, par exemple serverv3 ou 192.168.1.109.", srvSave: "Enregistrer", srvCancel: "Annuler", srvBad: "Ce n'est pas une adresse de serveur.", srvSaved: "Enregistré. Vérification du serveur…", srvClear: "Effacer" },
+  de: { r_decky: "Plugins", notConfigured: "Kein Server eingestellt", haNotConfigured: "Nicht eingerichtet", tdRenamed: "Doppelte Plugins: {n}", rnAttempt: "Der letzte Versuch wurde nicht fertig. Versuche es erneut.",
+    rnRestarting: "Die alten Ordner werden weggeräumt. Core-Plugins starten gleich neu.", fxServer: "Serveradresse festlegen", fxHa: "Home Assistant einrichten", needsYou: "Braucht Aufmerksamkeit",
+    srvTitle: "Heimserver", srvHint: "Name oder Adresse, zum Beispiel serverv3 oder 192.168.1.109.", srvSave: "Speichern", srvCancel: "Abbrechen", srvBad: "Das sieht nicht nach einer Serveradresse aus.", srvSaved: "Gespeichert. Server wird geprüft…", srvClear: "Löschen" },
+  pt: { r_decky: "Plugins", notConfigured: "Nenhum servidor", haNotConfigured: "Não configurado", tdRenamed: "Plugins duplicados: {n}", rnAttempt: "A última tentativa não terminou. Tente de novo.",
+    rnRestarting: "A afastar as pastas antigas. Os plugins do Core reiniciam daqui a pouco.", fxServer: "Definir o endereço do servidor", fxHa: "Configurar o Home Assistant", needsYou: "Requer atenção",
+    srvTitle: "Servidor de casa", srvHint: "O nome ou o endereço, por exemplo serverv3 ou 192.168.1.109.", srvSave: "Guardar", srvCancel: "Cancelar", srvBad: "Isso não parece o endereço de um servidor.", srvSaved: "Guardado. A verificar o servidor…", srvClear: "Limpar" },
+  uk: { r_decky: "Плагіни", notConfigured: "Сервер не вказано", haNotConfigured: "Не налаштовано", tdRenamed: "Дублікати плагінів: {n}", rnAttempt: "Остання спроба не завершилася. Спробуйте ще раз.",
+    rnRestarting: "Старі папки прибираються. Плагіни Core перезапустяться за мить.", fxServer: "Вказати адресу сервера", fxHa: "Налаштувати Home Assistant", needsYou: "Потребує уваги",
+    srvTitle: "Домашній сервер", srvHint: "Його ім'я або адреса, наприклад serverv3 або 192.168.1.109.", srvSave: "Зберегти", srvCancel: "Скасувати", srvBad: "Це не схоже на адресу сервера.", srvSaved: "Збережено. Перевіряємо сервер…", srvClear: "Очистити" },
+  ru: { r_decky: "Плагины", notConfigured: "Сервер не указан", haNotConfigured: "Не настроено", tdRenamed: "Дубликаты плагинов: {n}", rnAttempt: "Последняя попытка не завершилась. Попробуйте ещё раз.",
+    rnRestarting: "Старые папки убираются. Плагины Core перезапустятся через мгновение.", fxServer: "Указать адрес сервера", fxHa: "Настроить Home Assistant", needsYou: "Требует внимания",
+    srvTitle: "Домашний сервер", srvHint: "Его имя или адрес, например serverv3 или 192.168.1.109.", srvSave: "Сохранить", srvCancel: "Отмена", srvBad: "Это не похоже на адрес сервера.", srvSaved: "Сохранено. Проверяем сервер…", srvClear: "Очистить" },
+  zh: { r_decky: "插件", notConfigured: "未设置服务器", haNotConfigured: "未设置", tdRenamed: "重复的插件：{n}", rnAttempt: "上次未完成。请重试。",
+    rnRestarting: "正在移走旧文件夹。Core 的插件马上重新启动。", fxServer: "设置服务器地址", fxHa: "设置 Home Assistant", needsYou: "需要处理",
+    srvTitle: "家庭服务器", srvHint: "名称或地址，例如 serverv3 或 192.168.1.109。", srvSave: "保存", srvCancel: "取消", srvBad: "这看起来不像服务器地址。", srvSaved: "已保存。正在检查服务器…", srvClear: "清除" },
+  ja: { r_decky: "プラグイン", notConfigured: "サーバー未設定", haNotConfigured: "未設定", tdRenamed: "重複したプラグイン: {n}", rnAttempt: "前回は完了しませんでした。もう一度お試しください。",
+    rnRestarting: "古いフォルダーを片付けています。Core のプラグインはまもなく再起動します。", fxServer: "サーバーのアドレスを設定", fxHa: "Home Assistant を設定", needsYou: "対応が必要",
+    srvTitle: "ホームサーバー", srvHint: "名前またはアドレス（例: serverv3、192.168.1.109）。", srvSave: "保存", srvCancel: "キャンセル", srvBad: "サーバーのアドレスではないようです。", srvSaved: "保存しました。サーバーを確認しています…", srvClear: "消去" },
+  ko: { r_decky: "플러그인", notConfigured: "서버가 설정되지 않음", haNotConfigured: "설정되지 않음", tdRenamed: "중복 플러그인: {n}개", rnAttempt: "지난번 시도가 끝나지 않았습니다. 다시 시도하세요.",
+    rnRestarting: "이전 폴더를 치우는 중입니다. Core 플러그인이 곧 다시 시작됩니다.", fxServer: "서버 주소 설정", fxHa: "Home Assistant 설정", needsYou: "확인 필요",
+    srvTitle: "홈 서버", srvHint: "이름 또는 주소 (예: serverv3, 192.168.1.109).", srvSave: "저장", srvCancel: "취소", srvBad: "서버 주소가 아닌 것 같습니다.", srvSaved: "저장했습니다. 서버를 확인하는 중…", srvClear: "지우기" },
+  hi: { r_decky: "प्लगइन", notConfigured: "कोई सर्वर सेट नहीं", haNotConfigured: "सेट नहीं है", tdRenamed: "दोहरे प्लगइन: {n}", rnAttempt: "पिछली कोशिश पूरी नहीं हुई। फिर कोशिश करें।",
+    rnRestarting: "पुराने फ़ोल्डर हटाकर रखे जा रहे हैं। Core के प्लगइन अभी फिर शुरू होंगे।", fxServer: "सर्वर का पता सेट करें", fxHa: "Home Assistant सेट करें", needsYou: "ध्यान चाहिए",
+    srvTitle: "घर का सर्वर", srvHint: "इसका नाम या पता, जैसे serverv3 या 192.168.1.109।", srvSave: "सहेजें", srvCancel: "रद्द करें", srvBad: "यह सर्वर का पता नहीं लगता।", srvSaved: "सहेजा गया। सर्वर जाँचा जा रहा है…", srvClear: "साफ़ करें" },
+};
+for (const [language, table] of Object.entries(copy345)) Object.assign(copy[language] ?? {}, table);
+
 export const healthLanguages = Object.keys(copy);
 
 export function healthCopy(locale: string): Copy {
@@ -1136,6 +1179,7 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
       // 3.4.2: a renamed fork's old folders; each waits for the new one's migration before it can go.
       const items = renameItems(data);
       for (const item of items) details.push(fill(item.ready ? text.rnItemReady : text.rnItemWait, { folder: item.folder, name: item.name }));
+      if (typeof data.attempt === "string" && data.attempt !== "moved") details.push(text.rnAttempt);
       const ready = items.filter(item => item.ready).length;
       const waiting = Array.from(new Set(items.filter(item => !item.ready).map(item => item.name)));
       return { value: ready > 0 ? fill(text.rnReady, { n: ready }) : fill(text.rnWaiting, { names: waiting.join(", ") }), details };
@@ -1147,6 +1191,7 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
     }
     case "plugin-tidy": {
       for (const line of tidyItems(data, text, locale)) details.push(line);
+      if (row.state === "renamed") return { value: fill(text.tdRenamed, { n: Math.max(1, Number(data.renamed) || tidyItems(data, text, locale).length) }), details };
       return { value: row.state === "found" ? fill(text.tdFound, { n: tidyItems(data, text, locale).length }) : text.tdNone, details };
     }
     case "stream-sleep": {
@@ -1498,8 +1543,9 @@ function rowActions(row: HealthRowData, text: Copy, locale = "en"): HealthAction
   }
   if (row.id === "fork-renames") {
     const items = renameItems(data).filter(item => item.ready).map(item => fill(text.rnItemReady, { folder: item.folder, name: item.name }));
+    // 3.4.5: one press. Nothing is deleted and the settings were already copied; Core restarts its plugins to do it.
     if (typeof data.fix === "string" && /^fork-renames-[0-9a-f]{8}$/.test(data.fix) && items.length)
-      actions.push({ id: data.fix, label: text.aRenames, fix: true, confirm: { title: text.rnConfirmTitle, text: text.rnConfirm, items, ok: text.rnMove, cancel: text.rnCancel } });
+      actions.push({ id: data.fix, label: text.aRenames, fix: true });
     return actions;
   }
   if (row.id === "metadata-retire") {
@@ -1510,10 +1556,18 @@ function rowActions(row: HealthRowData, text: Copy, locale = "en"): HealthAction
   }
   if (row.id === "plugin-tidy") {
     const items = tidyItems(data, text, locale);
+    // 3.4.5: only renamed forks' old folders: the Renamed plugins row's one-press fix.
+    if (row.state === "renamed") {
+      if (typeof data.fix === "string" && /^fork-renames-[0-9a-f]{8}$/.test(data.fix)) actions.push({ id: data.fix, label: text.aRenames, fix: true });
+      return actions;
+    }
     if (typeof data.fix === "string" && /^plugins-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
       actions.push({ id: data.fix, label: text.aTidy, fix: true, confirm: { title: text.tdConfirmTitle, text: text.tdConfirm, items, ok: text.tdMove, cancel: text.tdCancel } });
     return actions;
   }
+  // 3.4.5: set from the TV (HealthSection opens the on-screen keyboard or Settings > Home Assistant; nothing in the agent).
+  if (row.id === "server-backup" && row.state === "not-configured") { actions.push({ id: "tv:server", label: text.fxServer, fix: true }); return actions; }
+  if (row.id === "home-assistant" && ["not-configured", "refused", "unreachable"].includes(row.state)) { actions.push({ id: "tv:home-assistant", label: text.fxHa, fix: true }); return actions; }
   const dynamic = typeof data.fix === "string" ? emulatorActionLabel(data.fix, data, text) : undefined;
   if (dynamic && typeof data.fix === "string") { actions.push({ id: data.fix, label: dynamic, fix: true }); }
   const fix = typeof data.fix === "string" && actionLabels[data.fix] ? data.fix : undefined;
@@ -1521,6 +1575,17 @@ function rowActions(row: HealthRowData, text: Copy, locale = "en"): HealthAction
   for (const id of Array.isArray(data.actions) ? data.actions : [])
     if (typeof id === "string" && id !== data.fix && (actionLabels[id] || emulatorActionLabel(id, data, text)) && id !== fix) actions.push({ id, label: actionLabels[id] ? text[actionLabels[id]] : emulatorActionLabel(id, data, text)!, fix: false });
   return actions;
+}
+
+// 3.4.5: rows that need attention first, each as a card with its fix (HealthSection), then the rest in their order.
+export function attentionFirst(lines: HealthLine[]): { attention: HealthLine[]; rest: HealthLine[] } {
+  const attention = lines.filter(line => line.level === "attention" || line.tone === "crimson");
+  return { attention, rest: lines.filter(line => !attention.includes(line)) };
+}
+
+// The answer to a Health action, as the line under the rows. "restarting": Core's plugins restart to finish the fix.
+export function actionResultKind(result: unknown): "restarting" | "other" {
+  return result === "restarting" ? "restarting" : "other";
 }
 
 export function healthSummary(answer: HealthAnswer | undefined, locale: string): { line: string; attention: number } {

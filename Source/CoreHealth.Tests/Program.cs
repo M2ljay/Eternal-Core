@@ -200,6 +200,8 @@ StoreShortcutCleanupTests.Run(Check);
 GauntletHealthTests.Run(Check);
 // 3.4.2: a renamed fork's old folders, the retired Playhub Metadata (PluginRetirementTests.cs).
 PluginRetirementTests.Run(Check);
+// 3.4.5: consistent plugin rows, logs of removed plugins, the settings set from the TV (Core345Tests.cs).
+Core345Tests.Run(Check);
 
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;

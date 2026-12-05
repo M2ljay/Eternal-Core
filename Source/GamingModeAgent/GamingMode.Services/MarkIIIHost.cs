@@ -61,6 +61,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 		_healthAlertsPath = Path.Combine(paths.ConfigDirectory, "core-health-alerts.json");
 		_steamHost = new SteamHost(this);
 		LoadHealth();
+		// 3.4.5: the old folders of renamed plugins go away while Decky is stopped (MarkIIIHost.RenamedPlugins.cs).
+		_manager.BeforeDeckyStart = PutAwayRenamedPlugins;
 	}
 
 	// ---------- power-on (called before the agent's services exist) ----------
@@ -104,6 +106,10 @@ internal sealed partial class MarkIIIHost : IDisposable
 		catch (Exception error) { _logger.Error("Console guards: could not start; their Health rows still read, launcher pop-ups are left alone.", error); }
 		try { StartEmulators(stopping); }
 		catch (Exception error) { _logger.Error("Emulators and game exit: could not start; their Health rows still read.", error); }
+		try { StartTourCompact(); }
+		catch (Exception error) { _logger.Error("UI Tour: the compact zip watcher could not start; the five-minute sweep still makes them.", error); }
+		try { StartWindowsUpdates(); }
+		catch (Exception error) { _logger.Error("Windows updates: could not start; the Updates page still checks when asked.", error); }
 		_ = Task.Run(() => LoopAsync(stopping));
 		// SystemEvents needs a thread it can own: subscribing from a pool (MTA) thread makes
 		// it create its own hidden window and message loop.
@@ -124,6 +130,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 	{
 		StopVoice();
 		StopConsole();
+		StopTourCompact();
 		try { CancelListening("the agent stopped"); _jarvisClient.Dispose(); } catch { }
 		lock (_sync)
 		{
@@ -159,7 +166,10 @@ internal sealed partial class MarkIIIHost : IDisposable
 			catch (Exception error) { _logger.Error("Mark III: update night check failed this round.", error); }
 			try { CheckWindDown(); }
 			catch (Exception error) { _logger.Error("Wind-down: check failed this round.", error); }
+			try { await CheckWindowsUpdatesAsync().ConfigureAwait(false); }
+			catch (Exception error) { _logger.Error("Windows updates: check failed this round.", error); }
 			if (tick % 60 != 0) continue; // every five minutes
+			SweepToursInBackground();
 			try { await CheckHealthAlertsAsync().ConfigureAwait(false); }
 			catch (Exception error) { _logger.Error("Core Health: alert check failed this round.", error); }
 		}
@@ -1140,6 +1150,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapConsole(app);
 		MapBatch(app);
 		MapBatchTwo(app);
+		MapTvSettings(app);
+		MapWindowsUpdates(app);
 		MapJarvis(app);
 		MapEmulators(app);
 		MapPluginUpdates(app);
