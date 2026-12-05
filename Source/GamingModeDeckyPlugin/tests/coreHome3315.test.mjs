@@ -260,14 +260,14 @@ test("Achievements v2: five closest (Steam and RetroAchievements), six recent, t
   assert.equal(ach.storedModel({ recent: [], closest: [] }).month, undefined);
   const tab = source("CoreAchievementsTab.tsx");
   assert.match(tab, /\.core-ach-cards\{display:grid;grid-template-columns:repeat\(\$\{CLOSEST_LIMIT\},minmax\(0,1fr\)\)/);
-  assert.match(tab, /\.core-ach-card\{position:relative;height:\$\{L\.cardVh\}vh;box-sizing:border-box;background:#1A1D21;border-radius:0;/, "square gunmetal cards");
+  assert.match(tab, /\.core-ach-card\{position:relative;height:\$\{L\.cardVh\}vh;box-sizing:border-box;background:#1A1D21;border-radius:8px;/, "gunmetal cards on the panel radius (3.4.6)");
   assert.match(tab, /\.core-ach-track\{margin-top:12px;height:\$\{L\.trackPx\}px;background:#2A2F36 !important;background-image:none !important\}/, "gunmetal track, never Steam's blue");
   // 3.3.15 (Vonn's review): nothing over a cover; the source is a chip at the start of the stats line (cards and rows).
   assert.doesNotMatch(tab, /core-ach-source/);
   assert.match(tab, /<div className="core-ach-art"><Cover sources=\{coverOf\(entry\.appId\)\} \/><\/div>/);
   assert.match(tab, /<div className="core-ach-left"><SourceChip source=\{entry\.source\} \/>/);
   assert.match(tab, /<div className="core-ach-sub"><SourceChip source=\{unlock\.source\} \/>/);
-  assert.match(tab, /\.core-ach-chip\{[^}]*height:18px;[^}]*background:#2A2F36;color:#D6DCE4;font-size:12px;[^}]*text-transform:uppercase;border-radius:0\}/);
+  assert.match(tab, /\.core-ach-chip\{[^}]*height:18px;[^}]*background:#2A2F36;color:#D6DCE4;font-size:12px;[^}]*text-transform:uppercase;border-radius:4px\}/);
   assert.match(tab, /source === "ra"\s*\? <span className="core-ach-chip" aria-label=\{sourceName\(source\)\} data-source="ra">RA<\/span>/);
   assert.match(tab, /data-source="steam"><SiSteam aria-hidden="true" \/><\/span>/);
   assert.match(tab, /text\.leftPct\.replace\("\{n\}", String\(entry\.total - entry\.unlocked\)\)\.replace\("\{pct\}", String\(pct\)\)/, "68 left · 10%");
@@ -291,7 +291,7 @@ test("Club v2: dates in the top bar's form, nominations without the period twice
   assert.match(tab, /left\.days <= CLUB_SOON_DAYS/);
   assert.match(tab, /\.ph-club-tag::before\{content:"";flex:none;width:6px;height:6px;background:\$\{CORE\.crimson\}\}/, "one crimson square for every category");
   assert.match(tab, /\.ph-club-card-art\{[^}]*object-fit:contain/, "the whole cover, the logo never cropped");
-  assert.match(tab, /\.ph-club-chip\{[^}]*border-radius:0;background:\$\{CORE\.gunmetalRaised\}/, "a quiet gunmetal tag");
+  assert.match(tab, /\.ph-club-chip\{[^}]*border-radius:\$\{CORE_RADII\.small\}px;background:\$\{CORE\.gunmetalRaised\}/, "a quiet gunmetal tag");
   assert.doesNotMatch(tab, /CORE\.ok|ph-club-tone|ph-club-actions|ph-club-key/, "no mint pill, no category colours, no inline buttons");
   assert.match(tab, /\.slice\(0, CLUB_LAYOUT\.maxPicks\)/, "five picks in December");
   assert.match(tab, /fill\(copy\.nominationsCount, \{ n: group\.count \?\? group\.items\.length \}\)/);
@@ -380,7 +380,7 @@ test("G8/G14/G15: Steam's own palette on a game page's sections is read and mark
   assert.match(css, /\[data-core-pal="accent"\]\{background-color:#E0314A/);
   assert.match(css, /\[data-core-pal="panel"\]\{background-color:#1A1D21/);
   assert.match(css, /\[data-core-pal="track"\]\{background-color:#2A2F36/);
-  assert.match(css, /\[data-core-flat\]\{background-image:none !important;box-shadow:none !important;border-radius:0/);
+  assert.match(css, /\[data-core-flat\]\{background-image:none !important;box-shadow:none !important;border-radius:var\(--core-radius-float, 8px\)/);
   assert.match(css, /\[data-core-ink="hint"\]\{color:#9AA4AE/);
   const ui = source("coreUi.ts");
   // 3.3.15 game pages photos: read from the app container (the tab row and the play bar skipped); coreGamePages3315.test.mjs.
@@ -390,8 +390,8 @@ test("G8/G14/G15: Steam's own palette on a game page's sections is read and mark
 
 test("G13/G18: Core's sections and info cards square, focus without a ring; the logo at the page's left margin", () => {
   const css = sheet({ header, appsection: { AppDetailsSectionContainer: "_AS" }, appdetails: { GameInfoContainer: "_GI" }, appheader: { TopCapsule: "_TC", ImgSrc: "_IS", BoxSizer: "_BS" }, mainmenu: { Menu: "_MM" } }).css;
-  assert.match(part(css, "game-sections"), /border-radius:0 !important;[^}]*\}[^{]*:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#2A2F36 !important;outline:none !important;box-shadow:inset 3px 0 0 #E0314A/);
-  assert.match(part(css, "game-info-cards"), /border-radius:0 !important/);
+  assert.match(part(css, "game-sections"), /border-radius:var\(--core-radius-float, 8px\) !important;[^}]*\}[^{]*:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#2A2F36 !important;outline:none !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
+  assert.match(part(css, "game-info-cards"), /border-radius:var\(--core-radius-float, 8px\) !important/);
   assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\)\{left:12px !important;right:auto/);
   assert.match(part(css, "game-hero"), /\._BS\._BS:not\(#core-ui-boost\) img\{left:0 !important;right:auto !important;margin-left:0 !important;object-position:left bottom/);
   assert.equal(styles.CORE_GAME_VIEW.logoLeftPx - styles.CORE_GAME_VIEW.headerInsetPx, 12);
@@ -454,8 +454,8 @@ test("the game view contract (version 2): one look for Steam's page and The Coll
   assert.deepEqual(S.tabs.fontPx + "/" + S.tabs.fontWeight + "/" + S.tabs.textTransform + "/" + S.tabs.letterSpacingPx + "/" + S.tabs.color, "12/700/uppercase/0.5/#D6DCE4");
   assert.deepEqual([S.stats.layout, S.stats.label.fontPx, S.stats.label.color, S.stats.value.fontPx, S.stats.value.color], ["stacked", 12, "#9AA4AE", 16, "#D6DCE4"]);
   assert.deepEqual([S.page.marginXPx, S.page.logoLeftPx], [38, styles.CORE_GAME_VIEW.logoLeftPx]);
-  assert.deepEqual([S.card.radiusPx, S.card.focus.liftPx, S.card.focus.bottomBarPx, S.panel.radiusPx, S.panel.focus.insetBarPx], [0, 7, 4, 0, 3]);
-  assert.deepEqual([S.progress.track, S.progress.fill, S.progress.radiusPx], ["#2A2F36", "#E0314A", 0]);
+  assert.deepEqual([S.card.radiusPx, S.card.focus.liftPx, S.card.focus.bottomBarPx, S.panel.radiusPx, S.panel.focus.insetBarPx], [8, 7, 4, 8, 3]);
+  assert.deepEqual([S.progress.track, S.progress.fill, S.progress.radiusPx], ["#2A2F36", "#E0314A", 3]);
   assert.deepEqual([S.hltb.activity, S.hltb.info, S.hltb.hideWhenEmpty], ["first", "last", true]);
   assert.deepEqual([S.text.large, S.text.medium, S.text.small], [16, 13.6, 12]);
   assert.match(source("coreGamePage.tsx"), /version: 2, style: CORE_GAME_VIEW_STYLE,\s*tabs: GAME_VIEW_TABS, romTabs: ROM_TAB_ID_MAP, romPlan: ROM_TAB_PLAN, playbar: CORE_PLAYBAR_LAYOUT, playBar: CORE_PLAY_BAR,/,

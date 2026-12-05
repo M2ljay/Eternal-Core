@@ -23,7 +23,7 @@ const fakeReact = {
 };
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const cache = new Map();
-const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky", "@decky/ui": "__ui" };
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky", "@decky/ui": "__ui" };
 const sandboxWindow = {};
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
@@ -153,9 +153,9 @@ test("3. the trim follows Core UI (index.tsx) and both of Steam's render paths g
 test("3. the power menu's look (3.3.15): a floating gunmetal panel, gunmetal edge, steel rows and icons, raised focus with the crimson bar, Cancel hidden", () => {
   const sheet = styles.buildCoreUiCss({ contextmenu: { contextMenuContents: "_CmC", contextMenuItem: "_CmI", BasicContextMenuHeader: "_CmH", Focused: "_CmF", Destructive: "_CmD", ContextMenuSeparator: "_CmS" } }, {});
   const rule = part(sheet.css, "power-menu");
-  assert.match(rule, /_CmC\._CmC:not\(#core-ui-boost\):has\(\[data-core-power-menu\]\)\{background-color:#1A1D21 !important;[^}]*border:1px solid #1A1D21 !important;outline:none !important;border-radius:var\(--core-radius-float, 10px\)/);
+  assert.match(rule, /_CmC\._CmC:not\(#core-ui-boost\):has\(\[data-core-power-menu\]\)\{background-color:#1A1D21 !important;[^}]*border:1px solid #1A1D21 !important;outline:none !important;border-radius:var\(--core-radius-float, 8px\)/);
   assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\)\._CmD\._CmD:not\(#core-ui-boost\)\{color:#D6DCE4/, "no danger red in the power menu");
-  assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\),[^{]*\{background-color:#2A2F36 !important;[^}]*color:#FFFFFF[^}]*box-shadow:inset 3px 0 0 #E0314A/);
+  assert.match(rule, /_CmI\._CmI:not\(#core-ui-boost\):is\(\.gpfocus,:focus-visible\),[^{]*\{background-color:#2A2F36 !important;[^}]*background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px[^}]*color:#FFFFFF/);
   assert.match(rule, /\.core-power-icon\{flex:0 0 18px !important;[^}]*color:#D6DCE4/);
   assert.match(rule, /\[data-core-power-menu\] ~ :is\([^)]*_CmI[^{]*\{display:none/, "Cancel, after Core's rows, hidden");
   assert.match(rule, /_CmH\._CmH:not\(#core-ui-boost\)\{color:#FFFFFF !important;font-size:16px !important;font-weight:700 !important;text-align:left/, "the title in Core's title style");
@@ -248,7 +248,7 @@ test("5. Settings and Downloads are Starfield hosts; their inner layers are clea
   assert.match(downloads, /_DSectionList\._DSectionList:not\(#core-ui-boost\)[^{]*\{background-color:transparent/);
   assert.match(downloads, /_DItemFocusAnim-darkerGrey[^{]*\{animation:none/, "Steam's focus animation off");
   assert.match(downloads, /_DDownloadsPage\._DDownloadsPage:not\(#core-ui-boost\) \.DialogButton:not\(\[style\*="background"\]\)[^{]*\{background-color:#1A1D21/, "the page's buttons gunmetal");
-  assert.match(downloads, /:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #E0314A/);
+  assert.match(downloads, /:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.match(downloads, /_DSectionItem\._DSectionItem:not\(#core-ui-boost\)\{background-color:#1A1D21/);
 });
 

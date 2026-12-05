@@ -356,7 +356,7 @@ test("18, 19, 20, 24. sliders, checkboxes, Play and toasts in Core's look", () =
   const boxes = css.slice(css.indexOf("/* checkboxes */"), css.indexOf("/*", css.indexOf("/* checkboxes */") + 5));
   assert.ok(boxes.includes("rotate(45deg)") && !boxes.includes("url("), "the tick is drawn without an image");
   assert.match(css, /_PB\._PB[^{]*:is\(:hover,\.gpfocus,:focus-visible,:focus,:active\)[^{]*\{background-color:#E0314A !important;background-image:none/);
-  assert.match(css, /_ST\._ST[^{]*\{background-color:rgba\(26, 29, 33, 0\.92\)[^}]*backdrop-filter:blur\(14px\)[^}]*box-shadow:inset 3px 0 0 #E0314A/);
+  assert.match(css, /_ST\._ST[^{]*\{background-color:rgba\(26, 29, 33, 0\.92\)[^}]*background-image:radial-gradient\(circle at 8\.5px 13\.5px, #E0314A 1\.5px[^}]*backdrop-filter:blur\(14px\)/);
 });
 
 test("21, 22, 26. no hairline crimson at Media's edge; the L1/R1 row fades what scrolls under it; the Dashboard's emblem", () => {

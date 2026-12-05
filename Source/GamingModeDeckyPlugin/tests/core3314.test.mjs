@@ -251,8 +251,8 @@ test("5. Decky's own settings: black page, gunmetal square rows, raised with the
   const css = part(sheet.css, "decky-settings");
   assert.ok(sheet.applied.includes("decky-settings"));
   assert.match(css, /\.DialogControlsSection:is\(\[data-core-page="decky-settings"\] \*\)[^{]*\{background-color:transparent/);
-  assert.match(css, /\.DialogBody \._GF\._GF:not\(#core-ui-boost\):is\(\[data-core-page="decky-settings"\] \*\),[^{]*\.DialogBody \.Field:is\(\[data-core-page="decky-settings"\] \*\)\{background-color:#1A1D21 !important;[^}]*border-radius:0/);
-  assert.match(css, /:is\(\[data-core-page="decky-settings"\] \*\):is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #E0314A/);
+  assert.match(css, /\.DialogBody \._GF\._GF:not\(#core-ui-boost\):is\(\[data-core-page="decky-settings"\] \*\),[^{]*\.DialogBody \.Field:is\(\[data-core-page="decky-settings"\] \*\)\{background-color:#1A1D21 !important;[^}]*border-radius:var\(--core-r-control, 9px\)/);
+  assert.match(css, /:is\(\[data-core-page="decky-settings"\] \*\):is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)[^{]*\{background-color:#2A2F36 !important;color:#FFFFFF !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.match(css, /\.DialogControlsSectionHeader:is\(\[data-core-page="decky-settings"\] \*\)\{color:#D6DCE4 !important;letter-spacing:0\.1em !important;text-transform:uppercase/);
   assert.doesNotMatch(css, /outline:\s*[1-9]/, "no ring");
   // 3.3.15 (in-game I4, I5): a game's overlay document reads its own route; every other document Steam's main route.

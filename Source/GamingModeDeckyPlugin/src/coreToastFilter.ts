@@ -4,7 +4,8 @@
 // - the same title and body again within DUPLICATE_WINDOW_MS is dropped ("3 new VR releases" at 4:13 and 4:17 was Forge
 //   toasting its unseen releases again after a reload: Forge's repo is fixed separately, this catches every plugin);
 // - a progress line ("Restarting plugin services...", ending in "..." or "…") is shown but not kept: it expires from
-//   the history after TRANSIENT_MS, so only outcomes stay.
+//   the history after TRANSIENT_MS, so only outcomes stay;
+// - 3.4.6: a routine outcome ("Library up to date", "No changes") is never shown (isRoutineToast).
 // Pure decision (toastDecision) plus a guarded installer; nothing here reads more than a toast's own title and body.
 
 export const DUPLICATE_WINDOW_MS = 6 * 60 * 60 * 1000;
@@ -13,6 +14,21 @@ export const TOAST_MEMORY_KEY = "core.toasts.seen";
 const UNSUPPORTED_TITLE = /^\s*unsupported installation!?\s*$/i;
 const UNSUPPORTED_BODY = /no official support/i;
 const PROGRESS = /(\.\.\.|…)\s*$/;
+// 3.4.6 (queue 1: "The Collector · Library up to date" again and again): a routine outcome (nothing changed, already up
+// to date, nothing to sync) is no news on a console: it is never shown, from any plugin, in any of Core's languages
+// that plugins toast in (English is what The Collector and most plugins write).
+export const ROUTINE_TOAST = [
+  /\b(?:already\s+)?up[\s-]to[\s-]date\b/i,
+  /\bno\s+(?:new\s+)?(?:changes|updates?)(?:\s+(?:found|available|needed))?\b/i,
+  /\bnothing\s+(?:new|changed|to\s+(?:sync|update|do))\b/i,
+  /\b(?:sync|synced|synchronised|synchronized)\b[^.]*\b(?:0|no)\s+(?:changes|games|roms|items)\b/i,
+  /(?:^|[\s·:,-])(?:è aggiornat[ao]|nessuna modifica|est à jour|aucun changement|está actualizad[ao]|sin cambios|ist aktuell|keine änderungen|está atualizad[ao]|sem alterações)(?=$|[\s.!,·])/i,
+];
+export function isRoutineToast(title: string, body: string): boolean {
+  const text = `${title} ${body}`.replace(/\s+/g, " ").trim();
+  if (!text) return false;
+  return ROUTINE_TOAST.some(pattern => pattern.test(text));
+}
 
 export function toastText(node: any, depth = 0): string {
   if (depth > 6 || node === null || node === undefined || typeof node === "boolean") return "";
@@ -25,6 +41,7 @@ export type ToastDecision = "drop" | "transient" | "keep";
 export function toastDecision(data: any, seen: Map<string, number>, now: number): ToastDecision {
   const title = toastText(data?.title).trim(), body = toastText(data?.body).trim();
   if (UNSUPPORTED_TITLE.test(title) && UNSUPPORTED_BODY.test(body)) return "drop";
+  if (isRoutineToast(title, body)) return "drop";
   const key = `${title}\n${body}`;
   const last = seen.get(key);
   if (title && last !== undefined && now - last >= 0 && now - last < DUPLICATE_WINDOW_MS) return "drop";

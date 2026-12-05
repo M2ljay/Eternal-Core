@@ -49,7 +49,7 @@ import { openHistoryImage } from "./historyInteractions";
 import { STORE_LAYOUT_PROFILES, storeLayoutForWidth } from "./pluginStoreLayout";
 import { descriptionToMarkdown } from "./pluginStoreDescription";
 import { withoutShieldedPlugins } from "./pluginStoreForks";
-import { CORE, coreAlpha } from "./corePalette";
+import { CORE, coreAlpha, coreEdgeBarCss } from "./corePalette";
 import {
   TbArrowLeft,
   TbArrowsSort,
@@ -183,7 +183,7 @@ export const STORE_STYLE = `
   .ph-store-sort-modal h2 { margin:0 0 16px; }
   .ph-store-sort-options { display:grid; gap:8px; }
   .ph-store-sort-options button { min-height:48px; }
-  .ph-store-sort-options button.ph-selected { background:${CORE.gunmetalRaised} !important; color:${CORE.white} !important; box-shadow:inset 3px 0 0 ${CORE.crimson} !important; }
+  .ph-store-sort-options button.ph-selected { background-color:${CORE.gunmetalRaised} !important; color:${CORE.white} !important; ${coreEdgeBarCss(CORE.crimson, true)}; }
   @media (max-width:700px) {
     .ph-store-tab-body { padding:16px 18px 62px; }
     .ph-store-page-header { align-items:center; gap:10px; }

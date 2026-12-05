@@ -243,3 +243,16 @@ export function coreStatus(core: CoreUpdateView | undefined): StatusLine | undef
 }
 export const errorKey = (error: string) => "error_" + error.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 export const retryable = (error: string) => !["older", "no-installer", "no-digest", "not-newer", "damaged", "none"].includes(error);
+
+// 3.4.6 (queue 7: What's new did not scroll and cut long notes off): with the notes focused, up and down scroll them a
+// step at a time (NOTES_STEP of their height) and the D-pad leaves the notes only at their top or bottom edge. Answers
+// the new scrollTop, or undefined when the press should move the focus instead.
+export const NOTES_STEP = 0.6;
+export function notesScrollTarget(scrollTop: number, clientHeight: number, scrollHeight: number, direction: "up" | "down", step = NOTES_STEP): number | undefined {
+  const top = Math.max(0, Number(scrollTop) || 0), view = Math.max(0, Number(clientHeight) || 0), full = Math.max(0, Number(scrollHeight) || 0);
+  const max = Math.max(0, full - view);
+  if (max <= 1) return undefined;
+  const by = Math.max(24, Math.round(view * step));
+  if (direction === "down") return top >= max - 1 ? undefined : Math.min(max, top + by);
+  return top <= 1 ? undefined : Math.max(0, top - by);
+}

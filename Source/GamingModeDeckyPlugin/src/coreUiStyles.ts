@@ -16,11 +16,12 @@
 // coreLibraryIcons.ts): which Quick Access element is the real panel, which large layers inside it are opaque,
 // whether the top bar sits over art, which Library tab or collection tile is which console family.
 //
-// Pure on purpose (one import, steamModules.ts, itself pure): tests run it against fake Decky 3 and Decky 4
+// Pure on purpose (two imports, steamModules.ts and the generated marks coreMarkArt.ts, both pure): tests run it against fake Decky 3 and Decky 4
 // libraries.
 
 import { findClassModule } from "./steamModules";
 
+import { CORE_EMBLEM_SVG } from "./coreMarkArt";
 export const CORE_UI_ATTRIBUTE = "data-core-ui";
 export const CORE_UI_STYLE_ID = "core-ui-style";
 export const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";
@@ -41,13 +42,46 @@ export const CORE_UI_TONE_ATTRIBUTE = "data-core-tone";
 export const CORE_UI_ICON_ATTRIBUTE = "data-core-icon";
 const ROOT = `html[${CORE_UI_ATTRIBUTE}]`;
 
-// The corner rule (CORE-UI.md, "Corners"): square (0) for the full-height side panels, the top bar, the footer and
-// every focus or selection highlight; one token for floating things only (context menus, submenus, dialogs, modals,
-// toasts, cards). Capsules and art keep Steam's own radius.
+// The corner rule (CORE-UI.md, "Corners"). 3.4.6 (queue 14b, the "middle ground" Vonn approved on Dec 4): one small
+// set of radius tokens. Big panels and cards (context menus, dialogs, game-info cards) 8 px (the float token); things
+// you touch more: buttons, rows and tabs 9 px, game covers and tiles 10 px, toasts 12 px; checkboxes and key glyphs
+// 4 px; toggles stay pills. Square (0) only for what is anchored to the screen's edges: the full-height side panels,
+// the top bar and the footer. Core's crimson edge is no longer a border-like inset shadow (a corner cut it into a
+// crescent) but a 3 px bar with rounded ends set just inside the left edge (EDGE_BAR); a focus ring follows the
+// element's corner at a small offset. corePalette.ts repeats the numbers for Core's own pages (a test keeps both equal).
+export const CORE_RADII = { panel: 8, control: 9, tile: 10, toast: 12, small: 4 } as const;
+export const CORE_RADIUS_VARS = { panel: "--core-r-panel", control: "--core-r-control", tile: "--core-r-tile", toast: "--core-r-toast", small: "--core-r-small" } as const;
+export const CORE_EDGE_BAR = { widthPx: 3, insetPx: 6, endPx: 8 } as const;
+export const CORE_FOCUS_RING = { offsetPx: 2, widthPx: 3 } as const;
 export const CORE_RADIUS_FLOAT_VAR = "--core-radius-float";
-export const CORE_RADIUS_FLOAT = "10px";
+export const CORE_RADIUS_FLOAT = `${CORE_RADII.panel}px`;
 const FLOAT = `var(${CORE_RADIUS_FLOAT_VAR}, ${CORE_RADIUS_FLOAT})`;
+const radiusVar = (name: keyof typeof CORE_RADII) => `var(${CORE_RADIUS_VARS[name]}, ${CORE_RADII[name]}px)`;
+const PANEL = FLOAT;
+const CONTROL = radiusVar("control");
+const TILE = radiusVar("tile");
+const TOAST_RADIUS = radiusVar("toast");
+const SMALL = radiusVar("small");
+const PILL = "999px";
 const SQUARE = "0";
+// The crimson edge bar as background layers (two round caps and the bar between them), so it needs no pseudo-element
+// and survives any corner: CORE_EDGE_BAR.widthPx wide, insetPx from the left edge, endPx clear of the top and bottom.
+export function edgeBarLayers(color: string, bar: { widthPx: number; insetPx: number; endPx: number } = CORE_EDGE_BAR): Record<string, string> {
+  const r = bar.widthPx / 2, x = bar.insetPx + r, y = bar.endPx + r;
+  const cap = (at: string) => `radial-gradient(circle at ${x}px ${at}, ${color} ${r}px, transparent ${r + 0.1}px)`;
+  return {
+    "background-image": `${cap(`${y}px`)}, ${cap(`calc(100% - ${y}px)`)}, linear-gradient(${color}, ${color})`,
+    "background-size": `100% 100%, 100% 100%, ${bar.widthPx}px calc(100% - ${2 * y}px)`,
+    "background-position": `0 0, 0 0, ${bar.insetPx}px 50%`,
+    "background-repeat": "no-repeat",
+    "box-shadow": "none",
+  };
+}
+const EDGE_BAR = edgeBarLayers("#E0314A");
+// A focus ring that follows the element's own corner, CORE_FOCUS_RING.offsetPx off it (the gap in the page's black).
+export function focusRingShadow(color = "#E0314A", ring: { offsetPx: number; widthPx: number } = CORE_FOCUS_RING): string {
+  return `0 0 0 ${ring.offsetPx}px #000000, 0 0 0 ${ring.offsetPx + ring.widthPx}px ${color}`;
+}
 
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
 const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#D6DCE4", hint: "#9AA4AE", text: "#E6EAEE", white: "#FFFFFF", crimson: "#E0314A", crimsonText: "#EA5A68" } as const;
@@ -58,7 +92,9 @@ export const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", 
 
 // Core's ring mark (assets/playhub-logo-decky.svg): the only logo on the Steam menu, top left, in its own space.
 // Mark IV form: Core's emblem (docs/eternal/brand/marks/emblems/core-emblem.svg), Core's everyday mark inside Core.
-export const CORE_RING_MARK_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-6 -6 212 212\"><path d=\"M5.80,139.01 L5.62,138.19 L5.56,137.34 L5.62,136.45 L5.79,135.54 L6.08,134.60 L6.48,133.63 L6.99,132.63 L7.62,131.61 L8.36,130.56 L9.21,129.49 L10.18,128.40 L11.25,127.29 L12.43,126.17 L13.72,125.02 L15.11,123.86 L16.61,122.68 L18.20,121.49 L19.90,120.29 L21.69,119.08 L23.58,117.86 L25.57,116.64 L27.64,115.41 L29.80,114.17 L32.05,112.93 L34.38,111.69 L36.79,110.45 L39.28,109.21 L41.84,107.98 L44.47,106.75 L47.17,105.53 L49.93,104.31 L52.76,103.11 L55.64,101.91 L58.58,100.73 L61.56,99.56 L64.60,98.41 L67.67,97.27 L70.79,96.15 L73.94,95.05 L77.13,93.97 L80.34,92.91 L83.57,91.88 L86.83,90.87 L90.10,89.89 L93.38,88.93 L96.68,88.00 L99.97,87.10 L103.27,86.23 L106.56,85.39 L109.84,84.59 L113.12,83.82 L116.37,83.08 L119.61,82.38 L122.82,81.71 L126.00,81.08 L129.16,80.49 L132.27,79.94 L135.35,79.42 L138.38,78.95 L141.37,78.51 L144.31,78.12 L147.19,77.77 L150.02,77.46 L152.78,77.19 L155.49,76.96 L158.12,76.78 L160.68,76.64 L163.17,76.54 L165.58,76.49 L167.91,76.48 L170.16,76.51 L172.32,76.59 L174.40,76.70 L176.38,76.87 L178.28,77.07 L180.07,77.32 L181.77,77.61 L183.37,77.94 L184.87,78.31 L186.26,78.73 L187.55,79.18 L188.73,79.67 L189.81,80.21 L190.77,80.78 L191.62,81.39 L192.37,82.04 L193.00,82.72 L193.51,83.44 L193.92,84.20 L194.20,84.99\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"74\" fill=\"#D6DCE4\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"#0B0710\"/><defs><radialGradient id=\"core-menu-gc\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\"0.3\" stop-color=\"#FFB3C0\"/><stop offset=\"0.62\" stop-color=\"#E0314A\"/><stop offset=\"1\" stop-color=\"#6E0A1C\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"58\" fill=\"url(#core-menu-gc)\"/><path d=\"M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"15.5\" fill=\"#E0314A\"/><circle cx=\"100\" cy=\"100\" r=\"12\" fill=\"#FFFFFF\"/><path d=\"M194.20,84.99 L194.38,85.81 L194.44,86.66 L194.38,87.55 L194.21,88.46 L193.92,89.40 L193.52,90.37 L193.01,91.37 L192.38,92.39 L191.64,93.44 L190.79,94.51 L189.82,95.60 L188.75,96.71 L187.57,97.83 L186.28,98.98 L184.89,100.14 L183.39,101.32 L181.80,102.51 L180.10,103.71 L178.31,104.92 L176.42,106.14 L174.43,107.36 L172.36,108.59 L170.20,109.83 L167.95,111.07 L165.62,112.31 L163.21,113.55 L160.72,114.79 L158.16,116.02 L155.53,117.25 L152.83,118.47 L150.07,119.69 L147.24,120.89 L144.36,122.09 L141.42,123.27 L138.44,124.44 L135.40,125.59 L132.33,126.73 L129.21,127.85 L126.06,128.95 L122.87,130.03 L119.66,131.09 L116.43,132.12 L113.17,133.13 L109.90,134.11 L106.62,135.07 L103.32,136.00 L100.03,136.90 L96.73,137.77 L93.44,138.61 L90.16,139.41 L86.88,140.18 L83.63,140.92 L80.39,141.62 L77.18,142.29 L74.00,142.92 L70.84,143.51 L67.73,144.06 L64.65,144.58 L61.62,145.05 L58.63,145.49 L55.69,145.88 L52.81,146.23 L49.98,146.54 L47.22,146.81 L44.51,147.04 L41.88,147.22 L39.32,147.36 L36.83,147.46 L34.42,147.51 L32.09,147.52 L29.84,147.49 L27.68,147.41 L25.60,147.30 L23.62,147.13 L21.72,146.93 L19.93,146.68 L18.23,146.39 L16.63,146.06 L15.13,145.69 L13.74,145.27 L12.45,144.82 L11.27,144.33 L10.19,143.79 L9.23,143.22 L8.38,142.61 L7.63,141.96 L7.00,141.28 L6.49,140.56 L6.08,139.80 L5.80,139.01\" fill=\"none\" stroke=\"#0B0710\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M194.44,86.66 L194.38,87.51 L194.23,88.38 L193.97,89.28 L193.60,90.20 L193.13,91.15 L192.56,92.12 L191.88,93.11 L191.10,94.12 L190.22,95.16 L189.24,96.21 L188.16,97.28 L186.98,98.37 L185.71,99.47 L184.34,100.58 L182.87,101.71 L181.32,102.85 L179.67,104.00 L177.94,105.16 L176.11,106.33 L174.21,107.50 L172.22,108.68 L170.15,109.86 L168.00,111.04 L165.78,112.23 L163.48,113.41 L161.12,114.59 L158.68,115.77 L156.18,116.95 L153.62,118.12 L151.00,119.28 L148.32,120.44 L145.58,121.59 L142.80,122.72 L139.97,123.84 L137.09,124.95 L134.18,126.05 L131.22,127.13 L128.23,128.19 L125.21,129.24 L122.16,130.27 L119.09,131.27 L115.99,132.26 L112.88,133.22 L109.75,134.16 L106.62,135.07 L103.47,135.96 L100.32,136.82 L97.17,137.65 L94.03,138.46 L90.89,139.23 L87.76,139.98 L84.64,140.69 L81.54,141.38 L78.46,142.03 L75.41,142.64 L72.38,143.22 L69.39,143.77 L66.42,144.28 L63.50,144.76 L60.61,145.20 L57.77,145.60 L54.98,145.97 L52.24,146.30 L49.55,146.59 L46.91,146.84 L44.34,147.05 L41.82,147.22 L39.38,147.36 L36.99,147.45 L34.68,147.51 L32.45,147.52 L30.28,147.50 L28.20,147.44 L26.19,147.33 L24.27,147.19 L22.43,147.01 L20.68,146.79 L19.01,146.53 L17.44,146.24 L15.95,145.90 L14.56,145.53 L13.27,145.12 L12.07,144.67 L10.97,144.19 L9.97,143.67 L9.07,143.11 L8.27,142.52 L7.57,141.90 L6.98,141.24 L6.49,140.56\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"12.5\" fill=\"#0B0710\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"9\" fill=\"#E0314A\"/></svg>";
+// 3.4.6: the Steam menu's logo and Core's small marks on Steam's pages are the generated emblem, alone (coreMarkArt.ts,
+// regenerated from the brand masters); this file keeps the name every caller uses.
+export const CORE_RING_MARK_SVG = CORE_EMBLEM_SVG;
 export const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
 // The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
 export const CORE_MENU_LOGO_BAND = 80;
@@ -540,7 +576,7 @@ function searchUnderline(focused: string[], field: string): string {
     `${focused.map(sel => `${sel}::after`).join(",")}{${imp({ display: "block" })}}`;
 }
 const LIFT = { outline: "none", "outline-offset": "0", "box-shadow": "none", filter: "none", animation: "none", transform: "translateY(-2px)" };
-const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", outline: "none", border: "0" };
+const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", outline: "none", border: "0" };
 const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "none", "box-shadow": "none", filter: "none", transform: "translateY(-2px)" };
 // 3.3.13 (TV: Play was 324 of the bar's 1348 px, then the stats, the icons and empty space): one clean line. Play sized
 // to its content (icon and label, 24 px each side, 140 to 170 px), crimson, square, the same 48 px height, focus a lift;
@@ -560,15 +596,15 @@ function notificationsCss(s: (map: CoreUiMapName, key: string) => string): strin
   const container = t("StandardTemplateContainer") ? `${ROOT} ${t("StandardTemplateContainer")}` : row[0];
   const inside = (key: string) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
   const detail = [inside("StandardNotificationDescription"), inside("Body"), inside("StandardNotificationSubText")].filter(Boolean).join(",");
-  return `${row.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", color: C.steel })}}` +
+  return `${row.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", color: C.steel })}}` +
     `${container}{${imp({ margin: "0 0 10px", position: "relative", transition: "transform 120ms ease-out" })}}` +
     `${row.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "border-top": "0", "border-bottom": "0", "background-image": "none" })}}` +
-    `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 4px 0 0 ${C.crimson}`, outline: "none", filter: "none", transform: "translateY(-2px)" })}}` +
+    `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, ...EDGE_BAR, outline: "none", filter: "none", transform: "translateY(-2px)" })}}` +
     (t("StandardTemplate") && t("StandardTemplateContainer") ? `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible) ${t("StandardTemplate")}{${imp({ "background-color": "transparent" })}}` : "") +
     (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600" })}}` : "") +
     (inside("Timestamp") ? `${inside("Timestamp")}{${imp({ color: C.hint })}}` : "") +
     (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.steel })}}` : "") +
-    (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "background-color": C.black, "border-radius": SQUARE })}}` : "") +
+    (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "background-color": C.black, "border-radius": SMALL })}}` : "") +
     (detail ? `${detail}{${imp({ color: C.steel })}}` : "") +
     (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "");
 }
@@ -585,7 +621,8 @@ function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
   // 3.4.5 (approved): about 92% opaque gunmetal over a blur of what is behind, so a toast reads over bright game art,
   // with Core's 3 px crimson accent on its left edge.
   return `${toast}{${imp({ "background-color": CORE_TOAST.background, "background-image": "none", "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
-      "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": FLOAT, "box-shadow": `inset ${CORE_TOAST.accentPx}px 0 0 ${C.crimson}`,
+      // 3.4.6 (14b): 12 px corners and the inset rounded bar instead of the edge shadow.
+      "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...edgeBarLayers(C.crimson, { widthPx: CORE_TOAST.accentPx, insetPx: 7, endPx: 12 }),
       border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
     (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
     (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
@@ -598,13 +635,21 @@ function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
 
 // 3.4.5: the fade under Home's (and Consoles') L1/R1 row: a black box masked from solid to clear, above the content.
 export const HOME_TAB_FADE_PX = 36;
+// 3.4.6 (queue 16: on Favorites and Achievements slivers of screen one's shelf still showed above the L1/R1 row): while
+// the focus is in screen two (the tabbed page holds it), everything from the row up to the top of the screen is solid
+// black, so nothing of screen one can show above the row; the fade below it stays. On screen one (focus in the shelf)
+// nothing is added. HOME_TOP_MASK_VH covers any screen height the row can sit below.
+export const HOME_TOP_MASK_VH = 100;
 function homeTabFadeCss(scopes: string[], row: string | undefined): string {
   if (!row || !scopes.length) return "";
   const rows = scopes.map(scope => `${scope} ${row}`);
   const mask = "linear-gradient(180deg, #000000 0%, transparent 100%)";
+  const inTwo = scopes.map(scope => `${scope}:is(.gpfocuswithin,:focus-within) ${row}::before`);
   return `${rows.join(",")}{${imp({ position: "relative", "z-index": "2" })}}` +
     `${rows.map(sel => `${sel}::after`).join(",")}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", top: "100%", height: `${HOME_TAB_FADE_PX}px`,
-      "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": mask, "mask-image": mask, "z-index": "2" })}}`;
+      "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": mask, "mask-image": mask, "z-index": "2" })}}` +
+    `${inTwo.join(",")}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "100%", height: `${HOME_TOP_MASK_VH}vh`,
+      "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": "none", "mask-image": "none", "z-index": "2" })}}`;
 }
 
 function rules(mark: string | undefined): Rule[] {
@@ -613,7 +658,7 @@ function rules(mark: string | undefined): Rule[] {
   const list: Rule[] = [
     // The float radius token, inherited by everything in the page; Steam's global confirm dialogs use it.
     { id: "corners", needs: [], css: () =>
-      `${ROOT} body{${imp({ [CORE_RADIUS_FLOAT_VAR]: CORE_RADIUS_FLOAT })}}${ROOT} .GenericConfirmDialog{${imp({ "border-radius": FLOAT })}}` },
+      `${ROOT} body{${imp({ [CORE_RADIUS_FLOAT_VAR]: CORE_RADIUS_FLOAT, ...Object.fromEntries(Object.entries(CORE_RADIUS_VARS).map(([name, variable]) => [variable, `${(CORE_RADII as any)[name]}px`])) })}}${ROOT} .GenericConfirmDialog{${imp({ "border-radius": FLOAT })}}` },
     // Global chrome: the top bar and the button-hint bar are clear over game art and pure black anywhere else
     // (the runtime says which: data-core-ui-chrome), and whenever Steam paints them opaque.
     // 3.3.9 (TV: "either fully black or fully transparent, including search"): the top bar is fully transparent
@@ -701,7 +746,7 @@ function rules(mark: string | undefined): Rule[] {
       // holder spans the bar's middle), steel text instead of Steam's inherited #0E141B / #ACB2B8 (Library review L9).
       // 3.3.17 (decision): no fill at rest, so only the magnifier and placeholder show on the black bar; the raised
       // fill and crimson bar still appear with focus.
-      return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
+      return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
           "max-width": `${CORE_SEARCH_MAX_PX}px`, color: C.steel })}}` +
         `${field} > input{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none", "caret-color": C.crimson })}}` +
         `${field} > input::placeholder{${imp({ color: C.hint, opacity: "1" })}}` +
@@ -722,7 +767,7 @@ function rules(mark: string | undefined): Rule[] {
       const field = `${ROOT} ${s("gamepaddialog", "Field")}`;
       const focus = `${field}:is(.gpfocus,.gpfocuswithin,:focus-visible)`;
       return `${field}::before,${field}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
-        `${focus}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-radius": SQUARE, filter: "none", animation: "none", outline: "none" })}}` +
+        `${focus}{${imp({ "background-color": C.gunmetal, "background-image": "none", ...EDGE_BAR, "border-radius": CONTROL, filter: "none", animation: "none", outline: "none" })}}` +
         `${focus}::before,${focus}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
         `${focus} ${s("gamepaddialog", "FieldLabel")}{${imp({ color: C.white })}}`;
     } },
@@ -782,7 +827,7 @@ function rules(mark: string | undefined): Rule[] {
       // is open the page behind it under the game pages' scrim (CORE_GAME_VIEW_STYLE.backdrop.scrim), drawn as the open
       // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
       return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, "background-image": "none",
-          "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", animation: "none", filter: "none", "border-radius": SQUARE })}}` +
+          ...EDGE_BAR, outline: "none", animation: "none", filter: "none", "border-radius": CONTROL })}}` +
         // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
         // side-menu watch (up to 150 ms later).
         `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
@@ -850,7 +895,7 @@ function rules(mark: string | undefined): Rule[] {
       (["TabList", "BottomTabs"].filter(key => s("quickaccess", key)).map(key => `${ROOT} ${s("quickaccess", key)}`).join(",") || `${ROOT} [data-core-ui-none]`) +
       `{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
       `${ROOT} ${s("quickaccess", "Tab")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-      `${ROOT} ${s("quickaccess", "Tab")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": SQUARE })}}` },
+      `${ROOT} ${s("quickaccess", "Tab")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` },
     // 3.3.10 (the approved board, QAMDecky): the rail on the RIGHT of the panel, the content to its left. Steam's Menu
     // holds the rail and the content column side by side; its row is reversed. The D-pad follows the picture
     // (coreQamRail.ts: left from the rail goes into the content, right from the content's edge into the rail).
@@ -878,8 +923,8 @@ function rules(mark: string | undefined): Rule[] {
     // selector table (qamTabSelected).
     // 3.3.10: the fill is the tab's own box (48 x 64, square); any fill Steam draws in a pseudo-element goes.
     { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) =>
-      `${under(t("qamTabSelected"))}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": SQUARE })}}` +
-      `${under(t("qamTabSelected"), "::before")},${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` },
+      `${under(t("qamTabSelected"))}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
+      `${under(t("qamTabSelected"), "::before")},${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` },
     // Rail icons. 3.3.10 (TV photo: plugin icons sat ~17px high, off the selected fill): live geometry, every tab is
     // 48 x 64; Steam's own svg icons are 24px centred by a 20px 12px margin, plugin icons a 30px span pinned to the
     // tab's top. Now every tab is a flex box that centres its child both ways, every icon (Steam's svg, a plugin's span,
@@ -887,7 +932,7 @@ function rules(mark: string | undefined): Rule[] {
     { id: "qam-rail-icons", needs: [], targets: ["qamTab"], css: (_s, t) => {
       const px = `${CORE_RAIL_ICON_PX}px`;
       const box = { width: px, height: px, "min-width": px, "min-height": px, "max-width": px, "max-height": px, margin: "0", padding: "0", flex: `0 0 ${px}` };
-      return `${under(t("qamTab"))}{${imp({ display: "flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", padding: "0", "border-radius": SQUARE })}}` +
+      return `${under(t("qamTab"))}{${imp({ display: "flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", padding: "0", "border-radius": CONTROL })}}` +
         `${under(t("qamTab"), " > *")}{${imp({ margin: "0", "align-self": "center" })}}` +
         `${under(t("qamTab"), " > svg")},${under(t("qamTab"), " > :is(span,div):has(> :is(svg,img))")},${under(t("qamTab"), " [data-core-rail-icon]")}{${imp({ ...box, display: "flex", "align-items": "center", "justify-content": "center", position: "static", top: "auto", transform: "none" })}}` +
         // 3.3.11: icons that set no fill drew black; they take the tab's colour.
@@ -933,7 +978,7 @@ function rules(mark: string | undefined): Rule[] {
       const item = `${ROOT} ${s("contextmenu", "contextMenuItem")}`;
       const open = s("contextmenu", "SubMenu") && s("contextmenu", "active") ? `,${item}${s("contextmenu", "SubMenu")}${s("contextmenu", "active")}` : "";
       return `${item}${s("contextmenu", "Focused")},${item}:is(.gpfocus,:focus-visible)${open}{${imp({ "background-color": C.gunmetal, "background-image": "none",
-        "box-shadow": `inset 3px 0 0 ${C.crimson}`, color: C.white, filter: "none", outline: "none", "border-radius": SQUARE })}}`;
+        ...EDGE_BAR, color: C.white, filter: "none", outline: "none", "border-radius": CONTROL })}}`;
     } },
     // Danger items (Steam marks them Destructive: Uninstall, Remove...): crimson text, focused or not.
     { id: "context-danger", needs: [["contextmenu", "contextMenuItem"], ["contextmenu", "Destructive"]], css: s =>
@@ -965,7 +1010,7 @@ function rules(mark: string | undefined): Rule[] {
           "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-bottom": "8px" })}}` +
         `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
         `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
-          "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none", "border-radius": SQUARE })}}` +
+          ...EDGE_BAR, filter: "none", outline: "none", "border-radius": CONTROL })}}` +
         `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
         `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
         (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
@@ -1052,11 +1097,11 @@ function rules(mark: string | undefined): Rule[] {
       return `${focused.join(",")}{${imp(ring)}}` +
         `${focused.flatMap(item => [`${item}::before`, `${item} *`]).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
         (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` : "") +
-        (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
+        (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
           `${lib.map(item => `${item} img`).join(",")}{${imp({ "object-fit": "contain", "object-position": "center" })}}` +
           `${libFocused.join(",")}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}` +
-          `${bar(lib)}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`, "background-color": C.crimson,
-            "background-image": "none", opacity: "0", "z-index": "3", "pointer-events": "none", outline: "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
+          `${bar(lib)}{${imp({ content: '""', display: "block", position: "absolute", left: `${CORE_RADII.tile}px`, right: `${CORE_RADII.tile}px`, bottom: "3px", height: `${CORE_TILE_FOCUS.barPx}px`, "background-color": C.crimson,
+            "background-image": "none", opacity: "0", "z-index": "3", "pointer-events": "none", outline: "none", "box-shadow": "none", "border-radius": PILL })}}` +
           `${bar(libFocused)}{${imp({ opacity: "1" })}}` : "") +
         (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
     } },
@@ -1147,7 +1192,7 @@ function rules(mark: string | undefined): Rule[] {
       return `${bar}{${imp({ height: `${g.playbar + g.footer}px`, "min-height": `${g.playbar + g.footer}px`, "padding-bottom": `${g.footer}px`, "box-sizing": "border-box",
           "background-color": "transparent", "background-image": "none", "backdrop-filter": "none", "box-shadow": "none", color: C.steel })}}` +
         (s("appdetails", "AppDetailsRoot") ? `${ROOT} ${s("appdetails", "AppDetailsRoot")}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` : "") +
-        (play ? `${play}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
+        (play ? `${play}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": CONTROL, "box-shadow": "none", filter: "none" })}}` +
           `${play} *{${imp({ color: C.white })}}` +
           `${play}:is(.gpfocus,:focus-visible,:focus){${imp(LIFT)}}` : "") +
         (square.length ? `${square.join(",")}{${imp({ "min-width": `${g.button}px`, height: `${g.button}px`, ...PLAIN_ICON })}}` +
@@ -1176,8 +1221,8 @@ function rules(mark: string | undefined): Rule[] {
     { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
       const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
       // 3.3.15 (game pages review G13): square, and focus raised with the crimson bar (was a 2 px crimson outline ring).
-      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
-        `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none" })}}`;
+      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
+        `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: "none", ...EDGE_BAR, filter: "none" })}}`;
     } },
 
     // ---- 3.3.11: the game view, one look for Steam's page and The Collector's ROM page (CORE-UI.md, "The game view
@@ -1201,7 +1246,7 @@ function rules(mark: string | undefined): Rule[] {
     // Screen two's cards on Steam's page: gunmetal, the crimson focus bar (the sections' own cards are in game-sections).
     { id: "game-info-cards", needs: [["appdetails", "GameInfoContainer"]], css: s => {
       const cards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].filter(key => s("appdetails", key)).map(key => `${ROOT} ${s("appdetails", key)}`);
-      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}`;
+      return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}`;
     } },
     // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
     // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
@@ -1217,12 +1262,12 @@ function rules(mark: string | undefined): Rule[] {
       return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
-        `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "button")} *{${imp({ color: C.steel })}}` +
-        `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", "border-color": "transparent" })}}` +
+        `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ "background-color": C.raised, ...EDGE_BAR, outline: "none", "border-color": "transparent" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ "background-color": C.raisedFocus, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", "border-color": "transparent", transform: "none", scale: "none" })}}` +
         `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
-        `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
+        `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` +
         `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-color": "transparent" })}}` +
         `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
         `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
@@ -1256,7 +1301,7 @@ function rules(mark: string | undefined): Rule[] {
         `${row} > *{${imp({ "flex-grow": "0" })}}` +
         (holder.length ? `${holder.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", padding: "0", "min-width": "0", width: "auto",
           "max-width": "none", outline: "none", filter: "none", transform: "none", "border-radius": SQUARE })}}` : "") +
-        `${[...play, ...green].join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none",
+        `${[...play, ...green].join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": CONTROL, "box-shadow": "none",
           outline: "none", filter: "none", height: `${g.button}px`, "min-height": `${g.button}px`, "min-width": CORE_PLAY_MIN_WIDTH, width: "auto", "max-width": `${CORE_PLAYBAR.playMaxPx}px`,
           "padding-left": `${CORE_PLAYBAR.playPadPx}px`, "padding-right": `${CORE_PLAYBAR.playPadPx}px`, flex: "0 0 auto", "font-size": "18px", "font-weight": "600",
           transition: "transform 120ms ease-out" })}}` +
@@ -1297,7 +1342,7 @@ function rules(mark: string | undefined): Rule[] {
     { id: "rom-screen-two", needs: [["appdetails", "ActionRow"]], css: () => {
       const view = `${ROOT} .romm-game-view`;
       const tab = `${view} .romm-tab.romm-tab`;
-      return `${tab},${tab}.gpfocus,${tab}:focus,${tab}:focus-visible{${imp({ outline: "none", "outline-offset": "0", border: "0", filter: "none", animation: "none", "border-radius": SQUARE })}}` +
+      return `${tab},${tab}.gpfocus,${tab}:focus,${tab}:focus-visible{${imp({ outline: "none", "outline-offset": "0", border: "0", filter: "none", animation: "none", "border-radius": CONTROL })}}` +
         `${tab}::before,${tab}::after{${imp({ content: "none", display: "none" })}}` +
         `${tab}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "box-shadow": "inset 0 -3px 0 transparent" })}}` +
         `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, color: C.white })}}` +
@@ -1352,10 +1397,10 @@ function rules(mark: string | undefined): Rule[] {
       const focus = items.map(item => `${item}:is(.gpfocus,:focus-visible)`);
       return (black.length ? `${black.join(",")}{${imp(SOLID_BLACK)}}` : "") +
         (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
-        (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+        (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
           `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
-        (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}` : "") +
-        (focus.length ? `${focus.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none" })}}` : "") +
+        (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, ...EDGE_BAR })}}` : "") +
+        (focus.length ? `${focus.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, ...EDGE_BAR, outline: "none", filter: "none" })}}` : "") +
         (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
         (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
         (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "");
@@ -1379,7 +1424,7 @@ function rules(mark: string | undefined): Rule[] {
         `${fieldRow} > :first-child:not(:last-child){${imp({ flex: "1 1 auto", "min-width": "0" })}}` +
         `${fieldRow} > :last-child:not(:first-child){${imp({ flex: "0 0 auto", width: "auto", "max-width": "60%", "margin-left": "auto", "margin-top": "0" })}}` +
         `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
-        `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}`;
+        `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, ...EDGE_BAR })}}`;
     } },
     // 3.3.14 (item 8): the weather reading (Weather-Project's badge) leaves the top bar while a game runs, on the same
     // signal as Core's date (Steam's Quick Access header, which exists only then); it comes back when the game ends.
@@ -1400,12 +1445,12 @@ function rules(mark: string | undefined): Rule[] {
       const rows = [s("gamepaddialog", "Field"), ".Field"].filter(Boolean).map(sel => on(`.DialogBody ${sel}`));
       const controls = [".DialogButton", ".DialogDropDown", ".DialogInput"].map(on);
       return `${clear.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", "backdrop-filter": "none" })}}` +
-        `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
+        `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
         `${rows.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0" })}}` +
-        `${rows.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none", animation: "none" })}}` +
+        `${rows.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, outline: "none", filter: "none", animation: "none" })}}` +
         `${on(".DialogControlsSectionHeader")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase", "background-color": "transparent", "border-color": C.gunmetal })}}` +
-        `${controls.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
-        `${controls.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none" })}}`;
+        `${controls.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}` +
+        `${controls.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, outline: "none", filter: "none" })}}`;
     } },
     // 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring (the Core logo's), with the download
     // arc, Jarvis's listening glow, the Canon Events colour hook and the low-battery pip (coreAvatarRing.ts). Steam's
@@ -1455,8 +1500,8 @@ function rules(mark: string | undefined): Rule[] {
     { id: "fallback-pages", needs: [], css: () => {
       const on = (sel: string) => `${ROOT} :where([data-core-fallback] ${sel})`;
       return `${ROOT} [data-core-fallback-layer]{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", "border-color": C.gunmetal })}}` +
-        `${[".DialogButton", ".DialogInput", ".DialogDropDown", "input[type=text]", "input[type=search]"].map(on).join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-color": C.gunmetal, "box-shadow": "none", "border-radius": SQUARE })}}` +
-        `${[".DialogButton:is(.gpfocus)", ".DialogDropDown:is(.gpfocus)", ".DialogInput:focus"].map(on).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none" })}}` +
+        `${[".DialogButton", ".DialogInput", ".DialogDropDown", "input[type=text]", "input[type=search]"].map(on).join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-color": C.gunmetal, "box-shadow": "none", "border-radius": CONTROL })}}` +
+        `${[".DialogButton:is(.gpfocus)", ".DialogDropDown:is(.gpfocus)", ".DialogInput:focus"].map(on).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, outline: "none" })}}` +
         `${on("a")}{${imp({ color: C.crimsonText })}}`;
     } },
     // 3.3.10: Settings' text (its own module): sub-headers steel small caps, body steel, descriptions hint grey, links
@@ -1468,8 +1513,8 @@ function rules(mark: string | undefined): Rule[] {
         [k("SettingsDialogBodyText")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
         [k("SettingsDialogDescriptionText")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
         [k("SettingsDialogLink")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.crimsonText })}}`).join("") +
-        (button ? `${button}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-          `${button}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "");
+        (button ? `${button}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+          `${button}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "");
     } },
     // 3.3.10: Steam's global dialogs (unhashed classes: confirm dialogs, the modal box around them) gunmetal with the float
     // radius, never the grey-blue gradient; their DialogButtons follow the Quick Access row look.
@@ -1477,8 +1522,8 @@ function rules(mark: string | undefined): Rule[] {
       const box = [".GenericConfirmDialog", ".ModalPosition_Content .DialogContent"].map(sel => `${ROOT} ${sel}${CORE_UI_BOOST}`);
       const buttons = box.map(sel => `${sel} .DialogButton:not([style*="background"])`);
       return `${box.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 0 0 0 1px ${C.raised}`, "border-radius": FLOAT, color: C.steel })}}` +
-        `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}`;
+        `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}`;
     } },
     // 3.3.12: Steam's own updater controls in Settings > System (Check For Updates, the client beta / channel picker) are
     // hidden: Steam's updater bypasses Core's SteamUpdateHold gate. coreSteamSettingsGuard.ts finds them by what they do
@@ -1525,16 +1570,27 @@ function rules(mark: string | undefined): Rule[] {
     // 3.4.5 (approved): one checkbox everywhere Core styles (Steam Settings' boxes such as 24-hour clock, Core's pages,
     // plugin pages): square, raised, crimson with a white tick when on, the crimson bar on focus. A toggle (its rail) is
     // never taken for a checkbox.
-    { id: "checkboxes", needs: [["gamepaddialog", "Field"]], css: () => {
+    // 3.4.6 (queue 5: Steam Settings' 24-hour clock and The Collector's Skip Preview were still Steam's white squares):
+    // those are Steam's DialogCheckbox (the unhashed .DialogCheckbox, .Active when ticked, @decky/ui's DialogCheckbox),
+    // neither an input nor a role="checkbox": now styled too, and the rule no longer waits for a class map (a plugin's
+    // page or a dialog window may have none). Its tick is Steam's own SVG, painted white on the crimson box.
+    { id: "checkboxes", needs: [], css: () => {
       const native = `${ROOT} input[type="checkbox"]`, role = `${ROOT} [role="checkbox"]:not(:has([class*="Toggle"])):not([class*="Toggle"])`;
+      const steam = `${ROOT} .DialogCheckbox`;
+      const steamOn = `${steam}:is(.Active,[aria-checked="true"])`;
+      const box = { width: "22px", height: "22px", "min-width": "22px", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SMALL, "box-shadow": "none", outline: "none" };
+      return `${steam}{${imp(box)}}${steam} svg{${imp({ color: "transparent", fill: "transparent", stroke: "transparent" })}}` +
+        `${steamOn}{${imp({ "background-color": C.crimson })}}${steamOn} svg,${steamOn} svg *{${imp({ color: C.white, fill: C.white, stroke: C.white })}}` +
+        `${steam}.Disabled{${imp({ opacity: "0.45" })}}` +
+        `${steam}:is(.gpfocus,:focus-visible),${ROOT} .DialogCheckbox_Container:is(.gpfocus,:focus-visible) .DialogCheckbox,${ROOT} .Focusable:is(.gpfocus,:focus-visible) > .DialogCheckbox{${imp({ "box-shadow": focusRingShadow(C.crimson) })}}` +
       // The tick is drawn with borders (no image): two white strokes on the crimson box.
-      return `${native}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", position: "relative", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SQUARE, "box-shadow": "none", "vertical-align": "middle" })}}` +
+        `${native}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", position: "relative", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SMALL, "box-shadow": "none", "vertical-align": "middle" })}}` +
         `${native}:checked{${imp({ "background-color": C.crimson })}}` +
         `${native}:checked::after{${imp({ content: '""', position: "absolute", left: "7px", top: "3px", width: "6px", height: "11px", border: `solid ${C.white}`, "border-width": "0 2.5px 2.5px 0", transform: "rotate(45deg)" })}}` +
-        `${role}{${imp({ "border-radius": SQUARE, "border-color": C.raised, "box-shadow": "none" })}}` +
+        `${role}{${imp({ "border-radius": SMALL, "border-color": C.raised, "box-shadow": "none" })}}` +
         `${role}[aria-checked="true"]{${imp({ "background-color": C.crimson, "border-color": C.crimson, color: C.white })}}` +
         `${role}[aria-checked="true"] svg{${imp({ color: C.white, fill: C.white })}}` +
-        `${native}:is(.gpfocus,:focus-visible),${role}:is(.gpfocus,:focus-visible){${imp({ outline: "none", "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}`;
+        `${native}:is(.gpfocus,:focus-visible),${role}:is(.gpfocus,:focus-visible){${imp({ outline: "none", "box-shadow": focusRingShadow(C.crimson) })}}`;
     } },
     { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
       const d = (key: string) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
@@ -1560,14 +1616,14 @@ function rules(mark: string | undefined): Rule[] {
         `${page} > .${DOWNLOADS_EMPTY_CLASS} > span{${imp({ "font-family": "var(--core-font-display, inherit)", "font-size": "28px", "font-weight": "600", "letter-spacing": "0.04em", color: C.steel, "line-height": "1.2" })}}` +
         (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
         (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
-        `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
-        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` +
+        `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", filter: "none" })}}` +
+        `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` +
         (d("Title") ? `${d("Title")}{${imp({ color: C.white })}}` : "") +
         [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
         [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
         (d("Rule") ? `${d("Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
-        (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
-          `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+        (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
+          `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "") +
         (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
         (d("SectionTitle") ? `${d("SectionTitle")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "") +
         (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "") +
@@ -1579,7 +1635,14 @@ function rules(mark: string | undefined): Rule[] {
       // top, so the line clears the bar (CORE_BACKING.barPx) before its own 16 px.
       (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: `${CORE_BACKING.barPx + 16}px 38px 12px` })}}` +
           `${d("TopSection")}[data-core-downloads-idle] > :not(.core-downloads-line){${imp({ display: "none" })}}` +
-          `${d("TopSection")} .core-downloads-line{${imp({ display: "block", color: C.steel, "font-size": "16px", "line-height": "24px" })}}` : "") +
+          // 3.4.6 (queue 4): the idle area is Core's empty screen in small: the emblem, the line in Core's display face,
+          // and (nothing next) the line about what shows up here, centred, over the page's stars.
+          `${d("TopSection")}[data-core-downloads-idle]{${imp({ display: "flex", "justify-content": "center", "padding-bottom": "28px" })}}` +
+          `${d("TopSection")} .core-downloads-line{${imp({ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px", "text-align": "center", color: C.steel,
+            "font-family": "var(--core-font-display, inherit)", "font-size": "24px", "font-weight": "600", "letter-spacing": "0.04em", "line-height": "1.25", "max-width": "760px" })}}` +
+          `${d("TopSection")} .core-downloads-line::before{${imp({ content: '""', display: "block", width: "40px", height: "40px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
+          `${d("TopSection")} .core-downloads-line[data-core-body]::after{${imp({ content: "attr(data-core-body)", display: "block", "font-family": "Motiva Sans, Segoe UI, sans-serif", "font-size": "16px", "font-weight": "400",
+            "letter-spacing": "0", color: C.hint, "line-height": "1.45" })}}` : "") +
         (d("SectionItemContent") ? `${d("SectionItemContent")}{${imp({ display: "flex", "flex-wrap": "nowrap", "align-items": "center" })}}` : "") +
         (d("SectionItemColumn") ? `${d("SectionItemColumn")}{${imp({ "flex-direction": "row", "align-items": "center", gap: "12px", "white-space": "nowrap" })}}` : "") +
         (d("SectionItemStatus") ? `${d("SectionItemStatus")}{${imp({ "white-space": "nowrap", "font-size": "13.6px" })}}` : "") +
@@ -1604,14 +1667,20 @@ function rules(mark: string | undefined): Rule[] {
         `${focused}::before{${imp({ content: "none", display: "none" })}}` +
         // 3.3.17 (K5, 113853): the blue glow around a focused tile is drawn inside it (a shadow or filter on what it holds).
         `${focused} :not(img,video,canvas){${imp({ "box-shadow": "none", filter: "none" })}}` +
-        `${focused}::after{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`,
-          "background-color": C.crimson, "background-image": "none", "border-radius": SQUARE, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
-        `${tile}{${imp({ "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
+        `${focused}::after{${imp({ content: '""', display: "block", position: "absolute", left: `${CORE_RADII.tile}px`, right: `${CORE_RADII.tile}px`, bottom: "3px", height: `${CORE_TILE_FOCUS.barPx}px`,
+          "background-color": C.crimson, "background-image": "none", "border-radius": PILL, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
+        `${tile}{${imp({ "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
         `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}` +
         // 3.4.5 (the stray crimson line at Media's left edge): a Steam hairline is clear (coreUiDom.ts "sliver"), and on
         // Media a panel Core read (the page's own wide containers) never draws the crimson focus edge: tiles show focus.
         `${ROOT} [data-core-pal="sliver"]{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
         `${media}[data-core-pal="panel"]:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "box-shadow": "none" })}}` +
+        // 3.4.6 (queue 3: the line was still there): its cause was the focus bar game-palette draws on any element Core
+        // read and left unpainted ([data-core-pal-seen]:not([data-core-pal]) focused: an inset 3 px crimson edge). On
+        // Media the page's own full-height wrapper takes Steam's focus when the page opens, so the bar stood down the
+        // screen's left edge. On Media only the tiles show focus; a read accent there is never a hairline.
+        `${media}[${PALETTE_SEEN_ATTR}]:is(.gpfocus,.gpfocuswithin,:focus-visible),${media}[${PALETTE_SEEN_ATTR}]:is(.gpfocus,.gpfocuswithin,:focus-visible)::before,` +
+          `${media}[${PALETTE_SEEN_ATTR}]:is(.gpfocus,.gpfocuswithin,:focus-visible)::after{${imp({ "box-shadow": "none", outline: "none" })}}` +
         // 3.3.15 (in-game review I4): on Guides, a guide row's embedded player (a video or a frame) stays inside its row:
         // rows Core read clip what they hold, players are at most their row's width.
         `${ROOT} :is([data-core-page="guides"] *)[data-core-pal]{${imp({ overflow: "hidden", contain: "paint" })}}` +
@@ -1645,8 +1714,8 @@ function rules(mark: string | undefined): Rule[] {
         (app.length ? `${app.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.app), overflow: "hidden", "box-sizing": "border-box" })}}` +
           (rows.length ? `${app.flatMap(column => rows.map(row => `${column} ${row}`)).join(",")}{${imp({ "box-sizing": "border-box", "max-width": "100%" })}}` : "") : "") +
         (m("CurrentGameBackground") ? `${m("CurrentGameBackground")}{${imp({ opacity: "0.35", filter: "none" })}}` : "") +
-        (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-          `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+        (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+          `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "") +
         (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` : "");
     } },
     { id: "overlay-configurator", needs: [], needsAny: [["overlay", "OverlayPopup"], ["configurator", "ControllerConfiguratorMain"], ["configsummary", "ControllerConfiguratorSummary"]], css: s => {
@@ -1656,11 +1725,11 @@ function rules(mark: string | undefined): Rule[] {
       const rows = [k("overlay", "ToolbarButton"), k("overlay", "BackToGame"), k("overlay", "ExitGameBtn"), k("configurator", "CurrentConfigurationButton"),
         k("configurator", "MainOptionsButton"), k("configsummary", "StandardControl")].filter(Boolean);
       return (black.length ? `${black.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" })}}` : "") +
-        (rows.length ? `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-          `${rows.map(row => `${row}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+        (rows.length ? `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+          `${rows.map(row => `${row}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "") +
         // 3.3.15 (in-game review I6): the layout's "Controller settings" button was Steam's rgb(35, 38, 46) (the snapshot;
         // its label chips are already gunmetal): a raised square button, the crimson bar along its bottom with focus.
-        (k("configsummary", "SettingsDialogButton") ? `${k("configsummary", "SettingsDialogButton")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
+        (k("configsummary", "SettingsDialogButton") ? `${k("configsummary", "SettingsDialogButton")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}` +
           `${k("configsummary", "SettingsDialogButton")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" })}}` : "");
     } },
     // Search: the field by its own map now (the 3.3.8 structural rule stays as the fallback), results and suggestions.
@@ -1669,18 +1738,18 @@ function rules(mark: string | undefined): Rule[] {
       const field = k("searchbar", "SearchFieldBackground");
       const results = [k("searchresults", "ResultTemplate"), k("suggestions", "Suggestion")].filter(Boolean);
       // 3.3.14: no resting underline here either (search-field); crimson only while the field has focus.
-      return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
+      return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
           searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
           `${SEARCH_FOCUSED(field).map(sel => `${sel} input`).join(",")}{${imp({ color: C.white })}}` + searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field) : "") +
         (k("searchbar", "SearchBox") ? `${k("searchbar", "SearchBox")}{${imp({ color: C.steel, "background-color": "transparent", "caret-color": C.crimson })}}` : "") +
         [k("searchbar", "SearchIconLeft"), k("searchbar", "SearchIconRight")].filter(Boolean).map(sel => `${sel},${sel} *{${imp({ color: C.steel, fill: C.steel })}}`).join("") +
         ([k("searchresults", "GamepadSearch"), k("suggestions", "Suggestions")].filter(Boolean).map(sel => `${sel}{${imp(SOLID_BLACK)}}`).join("")) +
-        (results.length ? `${results.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-          `${results.map(row => `${row}:is(.gpfocus,:focus-visible,:hover)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+        (results.length ? `${results.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+          `${results.map(row => `${row}:is(.gpfocus,:focus-visible,:hover)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "") +
         // 3.3.15 (in-game review I7, approved): a result without art (Steam's bright blue placeholder with the title) is a
         // gunmetal tile with the title in steel; the category row (ALL, LIBRARY, FRIENDS, STORE, TOOLS) in Core's tab
         // style (no pill: the open one white over its crimson marker) and without its counts, as the Library's tabs.
-        (k("searchresults", "LibraryImageWithName") ? `${k("searchresults", "LibraryImageWithName")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+        (k("searchresults", "LibraryImageWithName") ? `${k("searchresults", "LibraryImageWithName")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": TILE, "box-shadow": "none" })}}` +
           `${k("searchresults", "LibraryImageWithName")} *{${imp({ color: C.steel, "text-shadow": "none" })}}` : "") +
         (() => {
           const scopes = [k("searchresults", "GamepadSearch") ? `${ROOT} :is(${s("searchresults", "GamepadSearch")} *, [data-core-route="search"] *)` : `${ROOT} :is([data-core-route="search"] *)`];
@@ -1693,13 +1762,14 @@ function rules(mark: string | undefined): Rule[] {
       const k = (key: string) => s("keyboard", key) ? `${ROOT} ${s("keyboard", key)}` : "";
       const board = [k("Keyboard"), k("VirtualKeyboardContainer")].filter(Boolean);
       const key = k("KeyboardKey");
-      return (board.length ? `${board.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` : "") +
-        `${key}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
+      return (board.length ? `${board.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` : "") +
+        `${key}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}` +
         `${key}:is(.gpfocus,:focus-visible,:hover,:active){${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" })}}` +
         (k("KeyboardKeyDeadKeyActive") ? `${k("KeyboardKeyDeadKeyActive")}{${imp({ "background-color": C.raised, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` : "");
     } },
-    // Library grid (3.3.4): capsules drawn about 16% smaller inside their slots, so even black gutters (and the stars)
-    // show between them. Steam's slots and focus order are untouched; art stays art (no stars behind it).
+    // Library grid (3.3.4): capsules drawn at CORE_LIBRARY_CAPSULE_SCALE inside their slots (3.4.6: the full slot, see
+    // there), so even black gutters (and the stars) show between them. Steam's slots and focus order are untouched; art
+    // stays art (no stars behind it).
     { id: "library-capsules", needs: [], targets: ["libraryCapsule"], css: (_s, t) => libraryCapsuleCss(t("libraryCapsule")) },
     // 3.3.13 (TV: Steam's square focus outline still around rounded tiles and buttons outside Home's row): focus is a lift
     // with no ring, everywhere Core UI is on. Every focused element (Steam's gpfocus, the keyboard's :focus-visible)
@@ -1725,19 +1795,19 @@ function rules(mark: string | undefined): Rule[] {
       if (panels.length) {
         const inPanel = (sel: string) => panels.map(panel => `${panel} ${sel}`).join(",");
         const tick = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#FFFFFF" stroke-width="2.2"/></svg>')}")`;
-        out.push(`${inPanel('input[type="checkbox"]')}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", margin: "0 8px 0 0", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SQUARE, "box-shadow": "none", "vertical-align": "middle", "flex": "none" })}}`);
+        out.push(`${inPanel('input[type="checkbox"]')}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", margin: "0 8px 0 0", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SMALL, "box-shadow": "none", "vertical-align": "middle", "flex": "none" })}}`);
         out.push(`${inPanel('input[type="checkbox"]:checked')}{${imp({ "background-color": C.crimson, "background-image": tick, "background-size": "16px 16px", "background-position": "center", "background-repeat": "no-repeat" })}}`);
         out.push(`${inPanel(`input[type="checkbox"]${focus}`)}{${imp({ outline: "none", "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}`);
         out.push(`${inPanel('input[type="range"]')}{${imp({ "accent-color": C.crimson })}}`);
         const title = s("quickaccess", "Title");
         if (title) {
           const buttons = panels.map(panel => `${panel} ${title} :is(.DialogButton,button)`).join(",");
-          out.push(`${buttons}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}`);
+          out.push(`${buttons}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}`);
           out.push(`${panels.map(panel => `${panel} ${title} :is(.DialogButton,button)${focus}`).join(",")}{${imp({ "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none" })}}`);
           out.push(`${panels.map(panel => `${panel} ${title} :is(.DialogButton,button) svg`).join(",")}{${imp({ fill: "currentColor", color: "inherit" })}}`);
         }
         // Panels a plugin draws on its page: square, no Steam blue border (the palette reader paints their fill).
-        out.push(`${inPanel(`[data-core-pal="panel"]`)}{${imp({ "border-radius": SQUARE })}}`);
+        out.push(`${inPanel(`[data-core-pal="panel"]`)}{${imp({ "border-radius": PANEL })}}`);
       }
       // F: Search's "In library" badge on library results (coreUiDom.ts markSearchBadges); the Store tab keeps it.
       out.push(`${ROOT} [data-core-search-badge]:not([data-core-search-store] *){${imp({ display: "none" })}}`);
@@ -1762,7 +1832,7 @@ function rules(mark: string | undefined): Rule[] {
 }
 
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
+const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
 
 // ---- Builders (pure; tests call them directly) ----
 
@@ -1919,7 +1989,10 @@ export const CORE_FLAT_ATTR = "data-core-flat";
 export const CORE_INK_ATTR = "data-core-ink";
 // 3.3.15: equal to coreUiDom.ts's PALETTE_SEEN_ATTRIBUTE (a test keeps them equal).
 export const PALETTE_SEEN_ATTR = "data-core-pal-seen";
-export const CORE_LIBRARY_CAPSULE_SCALE = 0.84;
+// 3.4.6 (queue 14c, Library density, approved Dec 4): six covers a row as before, each drawn the full size of Steam's
+// slot (was 84%: about 19% larger), so the gaps between covers are Steam's own gutters (the Home row's spacing) and the
+// gap between rows shrinks by the same amount; the stars still show in every gutter and margin (no panel behind them).
+export const CORE_LIBRARY_CAPSULE_SCALE = 1;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
 export const CORE_TILE_FOCUS = { liftPx: 7, barPx: 4 } as const;
@@ -1932,8 +2005,8 @@ export function qamRowCss(buttons: string[], fields: string[] = []): string {
   if (!buttons.length) return "";
   const at = (list: string[], tail = "") => list.map(sel => `${ROOT} ${sel}${tail}`).join(",");
   const focus = ":is(.gpfocus,:focus-visible,:focus)";
-  return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": SQUARE, filter: "none" })}}` +
-    `${at(buttons, focus)}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", animation: "none", "border-radius": SQUARE, outline: "none" })}}` +
+  return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": CONTROL, filter: "none" })}}` +
+    `${at(buttons, focus)}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, ...EDGE_BAR, filter: "none", animation: "none", "border-radius": CONTROL, outline: "none" })}}` +
     `${at(buttons, `${focus} *`)}{${imp({ color: C.white })}}` +
     // 3.3.15 (QAM review Q5, Q10): a disabled button is the same gunmetal with hint-grey text (Steam dimmed it to a blue
     // grey); Decky's plugin rows put the name right after the icon (Decky spreads them to the two ends).
@@ -1956,7 +2029,7 @@ export function libraryTabCss(parts: { scopes: string[]; tab: string[]; selected
   const hover = tab.map(sel => `${sel}:is(:hover,.gpfocus,:focus-visible)`);
   const hoverLabel = title.length ? hover.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : hover;
   const activeLabel = title.length ? selected.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : selected;
-  const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": SQUARE,
+  const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": PILL,
     "background-image": "none", "pointer-events": "none", opacity: "0" };
   return (row.length ? `${each(row)},${each(row, "::before")},${each(row, "::after")}{${imp({ "background-color": parts.rowFill ?? C.black, "background-image": "none", "backdrop-filter": "none", "box-shadow": "none" })}}` : "") +
     `${each(tab)}{${imp({ position: "relative", "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none",
@@ -1998,7 +2071,7 @@ function tabRowExtrasCss(scopes: string[], t: (id: string) => string[], reveal?:
   const groups = tabs.map(tab => `:has(> ${tab})`);
   const holders = tabs.map(tab => `:has(> * > ${tab})`);
   const key = (label: string) => imp({ content: `"${label}"`, display: "inline-flex", "align-items": "center", "justify-content": "center", "align-self": "center", flex: "none",
-    height: `${CORE_PAGE_KEY.heightPx}px`, padding: `0 ${CORE_PAGE_KEY.padPx}px`, margin: `0 ${CORE_PAGE_KEY.gapPx}px`, border: `${CORE_PAGE_KEY.borderPx}px solid ${C.hint}`, "border-radius": SQUARE,
+    height: `${CORE_PAGE_KEY.heightPx}px`, padding: `0 ${CORE_PAGE_KEY.padPx}px`, margin: `0 ${CORE_PAGE_KEY.gapPx}px`, border: `${CORE_PAGE_KEY.borderPx}px solid ${C.hint}`, "border-radius": SMALL,
     "font-size": `${CORE_PAGE_KEY.fontPx}px`, "font-weight": "700", color: C.hint, "line-height": "1", "letter-spacing": "0", "text-transform": "none", "background-color": "transparent", position: "static", opacity: "1" });
   // 3.4.0 (UI Tour 06-library.png: a wide gap after L1, no R1, COMPLETED cut mid-word): the keys sit on the box around
   // the scroller, outside it, so they never scroll away; the scroller may shrink (min-width 0) and scrolls its tabs
@@ -2066,7 +2139,7 @@ export function collectionTileCss(tiles: string[] = [""]): string {
   const all = (tail = "") => tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]${CORE_UI_BOOST}${tail}`).join(",");
   const iconed = (tail = "") => tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}][${CORE_UI_ICON_ATTRIBUTE}]${CORE_UI_BOOST}${tail}`).join(",");
   const toned = tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]${CORE_UI_BOOST}`);
-  return `/* library-collection-tiles */${all()}{${imp({ position: "relative", "border-radius": FLOAT, overflow: "hidden", "box-shadow": "none" })}}` +
+  return `/* library-collection-tiles */${all()}{${imp({ position: "relative", "border-radius": TILE, overflow: "hidden", "box-shadow": "none" })}}` +
     `${iconed()}{${imp({ "background-color": C.gunmetal, "background-image": "none", "min-height": "160px" })}}` +
     `${iconed(" > *")}{${imp({ opacity: "0" })}}` +
     `${iconed("::before")}{${imp({ content: '""', position: "absolute", left: "50%", top: "18%", width: "44%", height: "44%", "max-width": "112px", "max-height": "112px", translate: "-50% 0",
@@ -2075,7 +2148,7 @@ export function collectionTileCss(tiles: string[] = [""]): string {
       "font-size": "15px", "line-height": "20px", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "pointer-events": "none", "z-index": "2" })}}` +
     // The tone: a 3px bar along the bottom edge (a background layer, so ::before and ::after stay free for icon and name).
     `${toned.map(sel => `${sel}[${CORE_UI_TONE_ATTRIBUTE}]`).join(",")}{${imp({ "box-shadow": "inset 0 -3px 0 var(--core-tone)" })}}` +
-    `${all(":is(.gpfocus,:focus)")}{${imp({ outline: `3px solid ${C.crimson}`, "outline-offset": "0", filter: "none", animation: "none" })}}` + toneVariables(toned);
+    `${all(":is(.gpfocus,:focus)")}{${imp({ outline: `${CORE_FOCUS_RING.widthPx}px solid ${C.crimson}`, "outline-offset": `${CORE_FOCUS_RING.offsetPx}px`, filter: "none", animation: "none" })}}` + toneVariables(toned);
 }
 
 // Every surface Core UI paints black, and so gets the Starfield. Footers and the opaque top bar are thin:

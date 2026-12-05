@@ -3589,3 +3589,53 @@ Playhub Notifications 1.3.1 and Launch Curtain 3.0.0 (both LoZazaMastro, MIT; no
   `settings\<Core>\.core-notifications-migration.json` / `.core-launch-screen-migration.json` says `done` or `none`.
   Same for Assemble's old `Discord` and `playhub-discord`. Moved to `homebrew\plugins-removed`, never deleted; settings
   and data stay. LoZazaMastro's Weather is never touched (Core's top bar reads it).
+
+## 3.4.6: the UI half (QUEUE-3.4.6.md items 1-7, 8, 9, 14-17, 19-21)
+
+- **The Dashboard steps aside (21, 8).** `.ph-dashboard` stays at z-index 6500 over Steam's page, but while one of
+  Steam's own layers is on screen in its window (`.ModalPosition`, `.GenericConfirmDialog`, Big Picture's context menu
+  from Core's class maps, the marked power menu) it drops to 0 and comes back when the last one closes
+  (`src/dashboardLayers.ts`: a MutationObserver on the Dashboard's document, plus a `:has()` rule for confirm dialogs).
+  A plugin install's confirmation, the power menu and Core's own text-entry modals open over it. The Steam menu and
+  Quick Access are popup windows and were never under it.
+- **Notifications (1).** Core's toast window is placed again in physical pixels inside the primary screen's work area
+  after it is shown (`core_toast.ps1` `Place-Toast`), so a DPI mismatch can no longer push it past the right edge; with
+  Quick Access (right) or the Steam menu (left) open on its side it moves to the middle of that edge (`avoid`, from
+  `MenuStore.GetOpenSideMenu`). Routine outcomes ("Library up to date", "No changes", "Nothing new") never toast, from
+  Decky's toaster (`coreToastFilter.ts isRoutineToast`) or through Core's hook (`coreNotify.ts routineNotice`).
+- **Usage (2)** is a wrapping grid of equal tiles; Task manager keeps its scrolling row.
+- **Media (3).** The crimson line was game-palette's focus edge on an element Core read but left unpainted (the page's
+  full-height wrapper takes Steam's focus): on Media nothing but the tiles shows focus.
+- **Downloads (4).** With a queue or finished downloads below, the idle top area is Core's empty screen in small (the
+  emblem, "Nothing downloading" in the display face, then the next item or "Games you install or update show up here.").
+- **Checkboxes (5).** Steam's `.DialogCheckbox` (Settings' 24-hour clock, The Collector's Skip Preview) is raised, 4 px,
+  crimson with a white tick when on, a ring on focus; the rule no longer waits for a class map.
+- **UI Tour (6).** A ROM's page has The Collector's own tab row (`.romm-tab-bar`): the tour scrolls the page down to
+  screen two until it is drawn and reads the row from the page (`coreUiTour.ts collectorTabModel`).
+- **What's new (7)** scrolls with up and down while there is more text that way; the focus leaves only at its ends.
+- **Check again (9)** always asks with force (Core) and refresh (plugins); the agent's own limits are the sys half.
+- **Windows and drivers (14)**: gunmetal panel with Core's edge, crimson primary, Core's lift and underline on focus.
+- **Corners (14b).** One set of tokens (`CORE_RADII` in `corePalette.ts` and `coreUiStyles.ts`, equal by test): panels
+  and cards 8 px (the float token), buttons, rows and tabs 9 px, covers and tiles 10 px, toasts 12 px, checkboxes 4 px,
+  toggles pills; square only for the edge-anchored side panels, top bar and footer. The crimson edge is a 3 px bar with
+  rounded ends 6 px inside the left edge (background layers, `edgeBarLayers` / `coreEdgeBarCss`), the tiles' bottom bars
+  sit inside the corner with rounded ends, and focus rings follow the corner 2 px off it. The Collector's game view
+  contract (`CORE_GAME_VIEW_STYLE`) carries the same radii.
+- **Library density (14c).** Covers fill Steam's slots (`CORE_LIBRARY_CAPSULE_SCALE` 1, was 0.84: about 19% larger), so
+  the gutters between covers and rows are Steam's own; the stars still show in every gutter and margin.
+- **Home Assistant's stepper (15)** buttons size to their word. **Home (16):** while the focus is in screen two, the
+  area above the L1/R1 row is solid black up to the top. **Jarvis (17):** "Not set up yet: open Setup below." and the
+  screen helper's line inside Setup, above its key field.
+- **Updates during a job (19).** A button that cannot act stays focusable, dimmed and inert (`coreButtons.ts`), so the
+  D-pad always reaches the Core card, Install all and Check again.
+- **Quick Access > Core (20).** The column's bottom padding is gone and, while the Quick panel fits in Steam's scroller,
+  the scroller is held at its top (`coreQamScroll.ts holdTopWhileFits`); a panel taller than the screen still scrolls.
+- Follow-ups: Look's Launch screen, Club and Weather sections open; a refused AMD install for a pending restart offers
+  no Try again; the Steam menu's logo and the Quick Access tab icon are the generated emblem; Settings > Look > Boot
+  sound (`localStorage["core.ui.boot-sound"]`, on by default).
+
+TV checks: a plugin install confirmation and the power menu over the Dashboard (and whether Steam's top bar shows over
+the lowered Dashboard while they are open); a toast with Quick Access open and at 4K; the Usage grid with two disks;
+Media's left edge; Downloads idle with and without a queue; the 24-hour clock box; the ROM tab captures in the UI Tour;
+What's new scrolling; the corners everywhere (rows, cards, toasts, the inset bar's ends); the Library's density and
+rows visible; Favorites / Achievements above the tab row; Quick Access > Core past the volume slider.

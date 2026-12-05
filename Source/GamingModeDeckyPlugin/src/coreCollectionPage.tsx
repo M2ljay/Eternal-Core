@@ -23,7 +23,7 @@ const css = `
 .core-collection-head{position:relative;z-index:1;margin:0 0 20px;font-size:28px;font-weight:700;color:#FFFFFF}
 .core-collection-fade{position:absolute;left:0;right:0;bottom:0;height:${COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx}px;z-index:2;pointer-events:none;background:#000;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 ${Math.round(COLLECTION_FADE.fadePx / (COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx) * 100)}%);mask-image:linear-gradient(180deg,transparent 0%,#000 ${Math.round(COLLECTION_FADE.fadePx / (COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx) * 100)}%)}
 .core-collection-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
-.core-collection .core-ctile{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);outline:none;box-shadow:none;transition:translate .15s ease-out}
+.core-collection .core-ctile{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);outline:none;box-shadow:none;transition:translate .15s ease-out}
 .core-collection .core-ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .core-collection .core-ctile .core-ctile-logo{inset:auto 10% 12% 10%;width:80%;height:auto;object-fit:contain}
 .core-collection .core-ctile .core-ctile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:14px;font-weight:700;color:#FFFFFF}

@@ -10,7 +10,7 @@ import ts from "typescript";
 // screensaver default.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts" };
 const cache = new Map();
 function load(file, globals = {}) {
@@ -48,18 +48,26 @@ const sheet = styles.buildCoreUiCss(styles.findCoreUiMaps({ classMap: Object.val
 // 3.3.4: rules are read without the id-level boost every class target carries.
 const rule = id => (sheet.css.split("\n").find(line => line.startsWith(`/* ${id} */`)) ?? "").replaceAll(styles.CORE_UI_BOOST, "");
 
-test("corner rule: square panels, bars and focus; one float token for menus and cards", () => {
-  assert.equal(styles.CORE_RADIUS_FLOAT, "10px");
-  assert.match(rule("corners"), /html\[data-core-ui\] body\{--core-radius-float:10px !important\}/);
-  assert.match(rule("context-panel"), /border-radius:var\(--core-radius-float, 10px\)/, "context menus float");
-  assert.match(sheet.css, /library-collection-tiles \*\/[^{]*\{[^}]*border-radius:var\(--core-radius-float, 10px\)/, "collection tiles are cards");
-  for (const id of ["menu-panel", "menu-focus", "qam-panel", "qam-tabs", "qam-tab-selected", "chrome-header", "chrome-footer", "context-focus", "library-tabs"]) {
+// 3.4.6 (queue 14b, the middle ground): square only for what is anchored to the screen's edges; panels and cards on the
+// float token (8 px), rows, buttons and tabs 9 px, tiles 10 px, toasts 12 px, small marks 4 px, bars pills.
+test("corner rule: edge-anchored panels square; one small set of radius tokens for everything else", () => {
+  assert.equal(styles.CORE_RADIUS_FLOAT, "8px");
+  assert.deepEqual(JSON.parse(JSON.stringify(styles.CORE_RADII)), { panel: 8, control: 9, tile: 10, toast: 12, small: 4 });
+  assert.match(rule("corners"), /html\[data-core-ui\] body\{--core-radius-float:8px !important;--core-r-panel:8px !important;--core-r-control:9px !important;--core-r-tile:10px !important;--core-r-toast:12px !important;--core-r-small:4px !important\}/);
+  assert.match(rule("context-panel"), /border-radius:var\(--core-radius-float, 8px\)/, "context menus float");
+  assert.match(sheet.css, /library-collection-tiles \*\/[^{]*\{[^}]*border-radius:var\(--core-r-tile, 10px\)/, "collection tiles on the tile radius");
+  for (const id of ["menu-panel", "qam-panel", "chrome-header", "chrome-footer"]) {
     const css = rule(id);
     assert.ok(css, id);
     for (const [, value] of css.matchAll(/border-radius:([^;}]*)/g)) assert.match(value, /^0 !important$/, `${id} is square: ${value}`);
   }
+  for (const id of ["menu-focus", "qam-tabs", "qam-tab-selected", "context-focus"]) {
+    const css = rule(id);
+    assert.ok(css, id);
+    for (const [, value] of css.matchAll(/border-radius:([^;}]*)/g)) assert.match(value, /^var\(--core-r-control, 9px\) !important$/, `${id} on the control radius: ${value}`);
+  }
   for (const [, value] of sheet.css.matchAll(/border-radius:([^;}]*)/g)) {
-    assert.match(value, /^(0|var\(--core-radius-float, 10px\)|inherit|50%|2px) !important$/, `only the token or square: ${value}`);
+    assert.match(value, /^(0|var\(--core-radius-float, 8px\)|var\(--core-r-(control|tile|toast|small), \d+px\)|999px|inherit|50%|2px) !important$/, `only a token or square: ${value}`);
   }
 });
 

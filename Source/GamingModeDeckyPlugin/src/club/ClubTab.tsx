@@ -1,5 +1,5 @@
 import { SP_REACT as React, DFL } from "../decky";
-import { CORE, coreAlpha } from "../corePalette";
+import { CORE, CORE_RADII, coreAlpha } from "../corePalette";
 import { CoreStars } from "../CoreStars";
 import { clubCopy, clubCopy343, daysLeftText, fill, type ClubCopy, type ClubCopy343 } from "./clubLocale";
 import { formatClubDate, nominationTitle, timeLeft } from "./clubTime";
@@ -65,7 +65,7 @@ const css = `
 .ph-club-lift::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${CLUB_LAYOUT.barPx}px;background:${CORE.crimson};opacity:0;pointer-events:none}
 .ph-club-lift.gpfocus::after,.ph-club-lift:focus-visible::after{opacity:1}
 .ph-club-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:${CLUB_LAYOUT.gapVw}vw;margin:0 0 ${CLUB_LAYOUT.rowGapVh}vh}
-.ph-club-card{height:${CLUB_LAYOUT.cardVh}vh;border-radius:0;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
+.ph-club-card{height:${CLUB_LAYOUT.cardVh}vh;border-radius:${CORE_RADII.panel}px;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
 .ph-club-card.gpfocus,.ph-club-card:focus-visible{box-shadow:0 10px 21px ${coreAlpha(CORE.black, 0.75)}}
 .ph-club-art{position:relative;height:${CLUB_LAYOUT.artShare}%;overflow:hidden;background:${CORE.black}}
 .ph-club-art-fill{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:cover;filter:blur(10px) brightness(.45);transform:scale(1.05)}
@@ -78,13 +78,13 @@ const css = `
 .ph-club-meta{font-size:13.6px;color:${CORE.steel};margin-top:4px}
 .ph-club-left{font-size:13.6px;color:${CORE.hint};margin-top:3px}
 .ph-club-left.soon{color:${CORE.crimsonText}}
-.ph-club-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;margin-top:10px;font-size:12px;border-radius:0;background:${CORE.gunmetalRaised};color:${CORE.hint}}
+.ph-club-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;margin-top:10px;font-size:12px;border-radius:${CORE_RADII.small}px;background:${CORE.gunmetalRaised};color:${CORE.hint}}
 .ph-club-chip.owned{color:${CORE.steel}}
 .ph-club-card.gpfocus .ph-club-chip,.ph-club-card:focus-visible .ph-club-chip{background:${CORE.gunmetal}}
 .ph-club-status{font-size:12px;color:${CORE.hint};margin:-${CLUB_LAYOUT.rowGapVh / 2}vh 0 ${CLUB_LAYOUT.rowGapVh / 2}vh}
 .ph-club-status.error{color:${CORE.crimsonText}}
 .ph-club-boxes{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:${CLUB_LAYOUT.gapVw}vw}
-.ph-club-box{height:${CLUB_LAYOUT.boxVh}vh;box-sizing:border-box;padding:17px 20px;background:${CORE.gunmetal};border-radius:0;overflow:hidden}
+.ph-club-box{height:${CLUB_LAYOUT.boxVh}vh;box-sizing:border-box;padding:17px 20px;background:${CORE.gunmetal};border-radius:${CORE_RADII.panel}px;overflow:hidden}
 .ph-club-big{font-size:16px;font-weight:600;color:${CORE.white}}
 .ph-club-note{font-size:13.6px;color:${CORE.steel};margin:0}
 .ph-club-line{font-size:13.6px;color:${CORE.hint};margin-top:7px}
@@ -112,7 +112,7 @@ const css = `
 .ph-club-name-row{display:flex;flex-direction:row;align-items:flex-end;gap:10px;min-width:0}
 .ph-club-name-row>:first-child{flex:1 1 auto;min-width:0}
 .ph-club-name-row .DialogButton{flex:0 0 auto;width:auto!important;min-width:0!important;padding:0 16px!important;white-space:nowrap}
-.ph-club-name .DialogButton{border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
+.ph-club-name .DialogButton{border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
 .ph-club-name .DialogButton.gpfocus{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 .ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:13.6px;text-align:left;outline:none}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}

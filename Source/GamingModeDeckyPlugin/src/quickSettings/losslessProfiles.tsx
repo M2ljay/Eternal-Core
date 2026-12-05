@@ -33,7 +33,7 @@ import {
   type LosslessProfileSettings,
 } from "./backend";
 import { t } from "./translations";
-import { CORE } from "../corePalette";
+import { CORE, coreEdgeBarCss } from "../corePalette";
 
 const ROUTE = "/quick-settings/:appid";
 const LOSSLESS_APP_ID = 993090;
@@ -381,7 +381,7 @@ export function LosslessGamePage() {
         .qspCardDescription{font-size:12.5px;line-height:1.35;color:${CORE.hint};margin:0 0 10px 25px;max-width:64ch}
         .qspCardBody{display:flex;flex-direction:column;gap:8px}
         .qspCardBody>.DialogToggleField{padding:7px 2px!important;background:transparent!important}
-        .qspCardBody>.DialogToggleField:hover,.qspCardBody>.DialogToggleField.gpfocus{background:${CORE.gunmetalRaised}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
+        .qspCardBody>.DialogToggleField:hover,.qspCardBody>.DialogToggleField.gpfocus{background-color:${CORE.gunmetalRaised}!important;${coreEdgeBarCss(CORE.crimson, true)}}
         .qspSlider{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid transparent;border-radius:5px;background:${CORE.gunmetal}}
         .qspSliderFocused{border-color:${CORE.crimson}!important;background:${CORE.gunmetalRaised}!important;box-shadow:none}
         .qspSliderHeader{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:${CORE.text}}

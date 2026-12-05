@@ -12,6 +12,18 @@ import { favoriteArt } from "./coreFavoriteArt";
 import { emblemMarkup } from "./coreMarks";
 
 const STAND_DOWN_POLL_MS = 4000;
+
+// Big Picture's open side menu (MenuStore.GetOpenSideMenu: 1 the Steam menu, 2 Quick Access) as the side it covers.
+export function sideFor(open: unknown): "left" | "right" | "" {
+  return open === 2 ? "right" : open === 1 ? "left" : "";
+}
+function sidePanel(): "left" | "right" | "" {
+  try {
+    const instance = (window as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
+    const menu = instance?.MenuStore ?? instance?.m_MenuStore;
+    return sideFor(menu?.GetOpenSideMenu?.());
+  } catch { return ""; }
+}
 const HOOK_RETRY_MS = 500, HOOK_RETRIES = 60;
 
 export function installCoreFold(locale: () => string): () => void {
@@ -23,7 +35,9 @@ export function installCoreFold(locale: () => string): () => void {
     store: () => host.NotificationStore,
     active: () => foldState.notifyActive(),
     sounds: () => foldState.get().notify.sounds,
-    emit: payload => { void call("core_notify_emit", payload).catch(() => undefined); },
+    // 3.4.6 (queue 1): the side a Steam panel covers now (Quick Access right, the Steam menu left), so the toast window
+    // never draws over it (quick_settings/helper/core_toast.ps1 moves it to the middle of its edge).
+    emit: payload => { void call("core_notify_emit", { ...payload, avoid: sidePanel() }).catch(() => undefined); },
     appStore: () => host.appStore,
     log: line => console.info(line),
   });

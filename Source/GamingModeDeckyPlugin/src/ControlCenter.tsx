@@ -1,7 +1,7 @@
 import { registerQamVisibilityDocument } from './qamTabVisibility';
 import { CoreLockup } from "./coreMarks";
 import { call } from "./controlBackend";
-import { CORE } from "./corePalette";
+import { CORE, CORE_RADII, coreEdgeBarCss } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbHeartbeat } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
@@ -25,7 +25,8 @@ import { menuInputSetting } from "./coreMenuInput";
 import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { CoreUiSection } from "./CoreUiSection";
 import { setUiTourLookSection } from "./CoreUiTourPanel";
-import { pinScrollLeft } from "./coreQamScroll";
+import { holdTopWhileFits, pinScrollLeft } from "./coreQamScroll";
+import { bootSoundSetting, bootSoundWords } from "./coreBootSoundSetting";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
 import { quickCopy, quickRows } from "./coreQuickPanel";
@@ -121,7 +122,7 @@ export const TOP_FADE_PX = 20;
 export const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
 const css = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
-.ph-sound-group{background:${CORE.gunmetal};padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ph-sound-group{background:${CORE.gunmetal};border-radius:${CORE_RADII.panel}px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .ph-sound-heading{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
 /* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
@@ -135,28 +136,28 @@ const css = `
 .ph-quick-label{margin:6px 2px 8px;font-size:11px;font-weight:600;letter-spacing:.14em!important;text-transform:uppercase;color:${CORE.hint}}
 .ph-quick{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
 .ph-controls .ph-quick-row{width:100%!important;min-width:0!important;max-width:100%!important;min-height:52px!important;margin:0!important;padding:0 14px!important;display:flex!important;align-items:center;gap:12px;
-  background:${CORE.gunmetal}!important;color:${CORE.steel}!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;font-size:16px!important;text-align:left}
-.ph-controls .ph-quick-row.gpfocus,.ph-controls .ph-quick-row:focus-visible,.ph-controls .ph-quick-row:hover{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
+  background:${CORE.gunmetal}!important;color:${CORE.steel}!important;border:0!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important;font-size:16px!important;text-align:left}
+.ph-controls .ph-quick-row.gpfocus,.ph-controls .ph-quick-row:focus-visible,.ph-controls .ph-quick-row:hover{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
 .ph-quick-row svg{width:20px;height:20px;flex:none}
 .ph-quick-row .ph-quick-value{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:${CORE.hint};min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ph-quick-row .ph-quick-value svg{width:14px;height:14px}
 .ph-quick-panel{padding:6px 4px 10px 14px}
 .ph-power-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;border-radius:0!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .ph-power-updates{margin-top:8px}
-.ph-controls .ph-power-actions .DialogButton.gpfocus{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
+.ph-controls .ph-power-actions .DialogButton.gpfocus{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
 .ph-control-section{width:100%;min-width:0;margin:0;border:0!important}
 .ph-controls .ph-control-section-title{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;min-height:48px!important;padding:10px 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:8px;border:0!important;
-  background:transparent!important;color:${CORE.steel}!important;border-radius:0!important;transform:none!important;font-size:16px!important;white-space:normal!important}
-.ph-controls .ph-control-section-title.gpfocus,.ph-controls .ph-control-section-title:focus-visible,.ph-controls .ph-control-section-title:hover{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
+  background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;transform:none!important;font-size:16px!important;white-space:normal!important}
+.ph-controls .ph-control-section-title.gpfocus,.ph-controls .ph-control-section-title:focus-visible,.ph-controls .ph-control-section-title:hover{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
 .ph-control-section-title strong{font-weight:600;overflow-wrap:anywhere}
 .ph-control-section-title>span{display:flex;gap:12px;align-items:center;text-align:left;min-width:0}
 .ph-control-section-title svg{width:18px;height:18px;flex:none}
 .ph-control-section-body{min-height:0;padding:4px 0 10px}
 .ph-core-group>.ph-control-section>.ph-control-section-title{min-height:52px!important;box-shadow:inset 0 -1px 0 ${CORE.gunmetal}!important;font-size:17px!important}
-.ph-core-group>.ph-control-section>.ph-control-section-title.gpfocus{box-shadow:inset 3px 0 0 ${CORE.crimson},inset 0 -1px 0 ${CORE.gunmetal}!important}
+.ph-core-group>.ph-control-section>.ph-control-section-title.gpfocus{${coreEdgeBarCss(CORE.crimson, true)}}
 .ph-core-group .ph-control-section-body .ph-control-section-title{font-size:15px!important}
-.ph-controls .ph-settings-action{width:100%!important;display:flex!important;align-items:center;gap:10px;white-space:normal!important;text-align:left;border-radius:0!important}
+.ph-controls .ph-settings-action{width:100%!important;display:flex!important;align-items:center;gap:10px;white-space:normal!important;text-align:left;border-radius:${CORE_RADII.control}px!important}
 .ph-settings-action svg{flex:none;width:18px;height:18px}
 .ph-controls .qsRedesign{padding:0 0 4px!important}
 .ph-controls .qsCardBody{gap:12px;padding:8px 0!important}
@@ -185,10 +186,14 @@ const css = `
 .ph-controls [class*="PanelSectionRow"]:has(> [data-ph-available-row]){padding-top:0!important;padding-bottom:0!important;margin:0!important}
 /* 3.4.3 (coreQuickPanel.ts): the Quick panel's control blocks (sound output and volume, the performance profile) on
    the rows' gunmetal, so the panel reads as one column of Core rows. */
-.ph-quick-controls{background:${CORE.gunmetal};padding:4px 14px}
+.ph-quick-controls{background:${CORE.gunmetal};border-radius:${CORE_RADII.panel}px;padding:4px 14px}
 .ph-quick-controls:empty{display:none}
 .ph-quick-controls [class*="PanelSection"],.ph-quick-controls [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 .ph-quick .ph-power-actions{margin:0}
+/* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's
+   scroller by the padding alone (coreQamScroll.ts holdTopWhileFits holds it at its top). */
+.ph-controls:has([data-core-quick-panel]){padding-bottom:0}
+.ph-controls [data-core-quick-panel]{margin-bottom:0}
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}
 .ph-controls-page .ph-settings-page{display:flex;flex-direction:column;gap:6px}
@@ -321,9 +326,11 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
       const doc=onboardingRoot.current.ownerDocument;
       const stopOnboarding=registerOnboardingQamDocument(doc);
       const stopVisibility=registerQamVisibilityDocument(doc);
-      const stopPin=pinScrollLeft(onboardingRoot.current);
+      const stopPin=pinScrollLeft(onboardingRoot.current, 10);
+      // 3.4.6 (queue 20): the Quick panel stays a fixed panel while it fits (coreQamScroll.ts holdTopWhileFits).
+      const stopHold=holdTopWhileFits(onboardingRoot.current);
       const stopFade=watchTopFade(onboardingRoot.current);
-      return ()=>{stopFade();stopPin();stopVisibility();stopOnboarding();};
+      return ()=>{stopFade();stopHold();stopPin();stopVisibility();stopOnboarding();};
     }
   }, [origin]);
   const [ready, setReady] = React.useState(loaded);
@@ -417,6 +424,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             look: <>
               <CoreUiSection locale={locale} bare={true} />
               <SettingToggle setting={fullPanelsSetting} label={text.fullPanels} hint={text.fullPanelsHint} />
+              {/* 3.4.6: the boot sequence's sound, on by default (coreBootSoundSetting.ts). */}
+              <SettingToggle setting={bootSoundSetting} label={bootSoundWords(locale).label} hint={bootSoundWords(locale).hint} />
               {/* 3.3.15: off by default until the TV checklist passes (CORE-UI.md, "Store theme"). */}
               <SettingToggle setting={storeThemeSetting} label={text.storeTheme} hint={text.storeThemeHint} />
               {TOAST_POSITION_READY && <ToastPositionRow locale={locale} />}

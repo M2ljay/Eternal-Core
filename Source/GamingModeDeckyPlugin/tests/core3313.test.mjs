@@ -25,7 +25,7 @@ const fakeReact = {
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const sandboxWindow = {};
 const cache = new Map();
-const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky", "@decky/ui": "__ui",
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky", "@decky/ui": "__ui",
   "./coreNotes": "coreNotes.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreLibraryIcons": "coreLibraryIcons.ts", "./coreChromeState": "coreChromeState.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
@@ -156,7 +156,7 @@ test("2. switches are crimson when on through either map's On class, never Steam
 test("3. Steam's ActiveDot (the stretched crimson line) is not drawn; the focused row keeps its bar", () => {
   const css = styles.buildCoreUiCss({ mainmenu: { Menu: "_MM", Item: "_MI", ItemIcon: "_MIc", ItemLabel: "_ML", ActiveDot: "_AD", Active: "_MA", mainMenuCloseDurationMS: "1" } }, {}).css;
   assert.match(part(css, "menu-active"), /_AD\._AD:not\(#core-ui-boost\)\{display:none !important/);
-  assert.match(part(css, "menu-focus"), /box-shadow:inset 3px 0 0 #E0314A/);
+  assert.match(part(css, "menu-focus"), /background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
 });
 
 // ---- 4. Friends & Chat ----
@@ -531,8 +531,8 @@ test("24. the walkthrough search carries only the game's title (and a ROM's plat
 
 test("25. Core's rail mark has a crimson arc and centre, white elsewhere", () => {
   const icon = source("PlayhubIcon.tsx");
-  // Mark IV form: the plain reactor (Core's emblem at rail size), one colour with a crimson heart.
-  assert.match(icon, /data-core-emblem="plain"/); assert.match(icon, /data-core-mark-accent="dot"/);
+  // Mark IV form: the plain reactor (Core's emblem at rail size). 3.4.6: drawn by CoreEmblem from the generated marks.
+  assert.match(icon, /<CoreEmblem size=\{24\} world=\{CORE_MARK_CRIMSON\}/); assert.match(source("coreMarks.tsx"), /export const PLAIN_BELOW_PX = 32;/, "the plain reactor at rail size");
   assert.match(icon, /CORE_MARK_CRIMSON = "#E0314A"/);
 });
 

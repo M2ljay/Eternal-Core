@@ -52,7 +52,7 @@ test("pinScrollLeft: the content and its ancestors are held at scrollLeft 0, now
 });
 
 test("ControlCenter pins its tab content while Quick Access shows it", () => {
-  assert.match(center, /import \{ pinScrollLeft \} from "\.\/coreQamScroll";/);
-  assert.match(center, /const stopPin=pinScrollLeft\(onboardingRoot\.current\);/);
+  assert.match(center, /import \{ holdTopWhileFits, pinScrollLeft \} from "\.\/coreQamScroll";/);
+  assert.match(center, /const stopPin=pinScrollLeft\(onboardingRoot\.current, 10\);/);
   assert.match(center, /stopPin\(\);/);
 });

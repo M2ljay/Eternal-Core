@@ -11,7 +11,7 @@ const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarge
 const cache = new Map();
 const created = [];
 const fakeReact = { createElement: (type, props) => { const element = { type, props }; created.push(element); return element; } };
-const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky" };
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: {} };
   if (cache.has(file)) return cache.get(file);
@@ -134,11 +134,11 @@ test("the game view: one set of rules for Steam's page and The Collector's (Stea
   assert.match(rule("game-view-clear"), /_AvGlass[^{]*\{[^}]*background-color:transparent/, "Steam's tinted panel is clear");
   assert.match(rule("game-view-clear"), /_AdC\._AdC:not\(#core-ui-boost\) \._TpPage/, "screen two's tabbed page inside the game page only");
   assert.match(rule("game-view-clear"), /_AvIn\._AvIn:not\(#core-ui-boost\):not\(:has\(\.romm-game-view\)\)\{background-color:#000000/, "Steam's page black, The Collector's left to it");
-  assert.match(rule("game-actions"), /_AbPlay[^{]*_AbGreen[^{]*\{background-color:#E0314A[^}]*color:#FFFFFF[^}]*border-radius:0/, "Play crimson, white, square, the green state too");
+  assert.match(rule("game-actions"), /_AbPlay[^{]*_AbGreen[^{]*\{background-color:#E0314A[^}]*color:#FFFFFF[^}]*border-radius:var\(--core-r-control, 9px\)/, "Play crimson, white, the control radius (3.4.6), the green state too");
   assert.match(rule("game-actions"), /\.romm-game-view :is\(\.romm-native-play,\.romm-btn-play\)/, "The Collector's Play / Install");
   assert.match(rule("game-actions"), /_AdRow\._AdRow:not\(#core-ui-boost\)\{display:flex[^}]*justify-content:flex-start/, "icon buttons follow the stats");
   // 3.3.12 (second pass): the icon buttons are plain glyphs (no black box); square, 48px.
-  assert.match(rule("game-actions"), /_PsMenu[^{]*\{width:48px[^}]*background-color:transparent[^}]*border-radius:0/, "square plain icon buttons");
+  assert.match(rule("game-actions"), /_PsMenu[^{]*\{width:48px[^}]*background-color:transparent[^}]*border-radius:var\(--core-r-control, 9px\)/, "plain icon buttons on the control radius");
   assert.match(rule("game-still-art"), /_AhTop[^{]* video\{display:none/, "still art only");
   assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab\.romm-tab-active\{color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/);
   assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab::before,[^{]*::after\{content:none/, "no focus box");

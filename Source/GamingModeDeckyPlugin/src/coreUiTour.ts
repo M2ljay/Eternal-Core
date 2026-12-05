@@ -706,7 +706,12 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // page's tab row may be drawn only once screen two is in view; it is revealed and waited for before the plan.
     if (scope === "game") {
       safe(() => deps.dom.revealTabs?.("game"), undefined);
-      await until(() => (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0, GAME_TABS_WAIT_MS);
+      // 3.4.6 (queue 6): revealed again on every look until a row is read (a ROM page draws screen two once in view).
+      await until(() => {
+        const found = (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
+        if (!found) safe(() => deps.dom.revealTabs?.("game"), undefined);
+        return found;
+      }, GAME_TABS_WAIT_MS);
     }
     const plan = planTabs(prefix, safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
     for (const tab of plan) {
@@ -945,6 +950,27 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
 export const TAB_RETRY_MS = 2000;
 // Switches a tab row through its own model (what Steam's tab row calls when a tab is chosen). Never touches an element.
 // A tab already active is left as it is (no second call into Steam's setter).
+// 3.4.6 (queue 6: the ROM steps opened SoulCalibur III but said "tab not found on screen"): a ROM's page is The
+// Collector's, and its tab row is its own (`.romm-tab-bar`: one `.romm-tab` button per tab, `data-tab-id`, the open one
+// `.romm-tab-active`), not Steam's tabbed page, so no tab model could be read from React's props; and it sits on screen
+// two, below the hero. The tour scrolls the page down to it (CoreUiTourPanel.tsx revealTabs) and reads that row from
+// the page itself. `press` opens a tab the way A does (the button's own click).
+export const COLLECTOR_TAB_BAR = ".romm-tab-bar";
+export const COLLECTOR_TAB = ".romm-tab";
+export const COLLECTOR_TAB_ACTIVE = "romm-tab-active";
+export function collectorTabModel(bar: any, press: (button: any) => void = button => button?.click?.()): TourTabModel | undefined {
+  if (!bar?.querySelectorAll) return undefined;
+  const buttons = (): any[] => { try { return Array.from(bar.querySelectorAll(COLLECTOR_TAB)); } catch { return []; } };
+  const idOf = (button: any) => String(button?.dataset?.tabId ?? button?.getAttribute?.("data-tab-id") ?? "");
+  const tabs = buttons().map(button => ({ id: idOf(button), title: String(button?.textContent ?? "").replace(/\s+/g, " ").trim() || idOf(button) })).filter(tab => tab.id);
+  if (!tabs.length) return undefined;
+  return {
+    tabs,
+    active: () => { const open = buttons().find(button => button?.classList?.contains?.(COLLECTOR_TAB_ACTIVE)); return open ? idOf(open) : undefined; },
+    show: id => { const button = buttons().find(candidate => idOf(candidate) === id); if (!button) throw new Error("tab gone"); press(button); },
+  };
+}
+
 export function switchTab(model: TourTabModel | undefined, id: string): GuardVerdict {
   if (!model) return { ok: false, reason: "tab row not found" };
   if (!model.tabs.some(tab => tab.id === id)) return { ok: false, reason: "tab no longer there" };

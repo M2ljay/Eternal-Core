@@ -134,8 +134,8 @@ export const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID} .core-ls-logo{max-width:100%;max-height:26vh;object-fit:contain;filter:drop-shadow(0 6px 22px rgba(0,0,0,.65));opacity:0;transform:translateY(8px);transition:opacity 420ms ease-out 120ms,transform 520ms ease-out 120ms}
 #${LAUNCH_ROOT_ID}.core-ls-in .core-ls-logo.core-ls-loaded{opacity:1;transform:none}
 #${LAUNCH_ROOT_ID} .core-ls-name{font-size:4.4vh;font-weight:700;letter-spacing:.02em;text-align:center;color:#D6DCE4;text-shadow:0 4px 18px rgba(0,0,0,.7)}
-#${LAUNCH_ROOT_ID} .core-ls-line{position:relative;width:min(30vw,420px);height:3px;background:rgba(214,220,228,.14);overflow:hidden}
-#${LAUNCH_ROOT_ID} .core-ls-line::after{content:"";position:absolute;top:0;bottom:0;width:38%;background:#E0314A;animation:core-ls-run 1.4s cubic-bezier(.45,0,.2,1) infinite}
+#${LAUNCH_ROOT_ID} .core-ls-line{position:relative;width:min(30vw,420px);height:3px;border-radius:999px;background:rgba(214,220,228,.14);overflow:hidden}
+#${LAUNCH_ROOT_ID} .core-ls-line::after{content:"";position:absolute;top:0;bottom:0;width:38%;border-radius:999px;background:#E0314A;animation:core-ls-run 1.4s cubic-bezier(.45,0,.2,1) infinite}
 @keyframes core-ls-run{0%{left:-38%}100%{left:100%}}
 #${LAUNCH_ROOT_ID} .core-ls-step{min-height:2.6vh;font-size:2.1vh;color:#A9B2BC;letter-spacing:.03em;text-align:center;transition:opacity 200ms}
 #${LAUNCH_ROOT_ID} .core-ls-emblem{position:absolute;left:50%;bottom:6.5vh;transform:translateX(-50%);width:5.4vh;height:5.4vh;opacity:.9}

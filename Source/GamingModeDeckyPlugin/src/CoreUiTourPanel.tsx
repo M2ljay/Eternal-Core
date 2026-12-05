@@ -15,7 +15,7 @@ import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPrefere
 import { coreUiTourCopy, fill, type TourCopy } from "./coreUiTourLocale";
 import { installCoreUpdatePrompt } from "./coreUpdatePrompt";
 import { getQamLayoutPreferences } from "./qamLayoutRuntime";
-import { runTour, pickCollectorRom, qamRailVerdict, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
+import { runTour, pickCollectorRom, qamRailVerdict, tabModelFromProps, tabListFromProps, fiberPropsChain, toastOnScreen, TOAST_SHOWN_MS, collectorTabModel, COLLECTOR_TAB_BAR, type TourTabModel, type TourDeps, type TourSummary, type PageStatus, type SurfaceKind } from "./coreUiTour";
 
 // Eternal Core: the UI Tour's Steam half (coreUiTour.ts holds the logic; docs/eternal/CORE-UI.md, "UI Tour").
 // - UiTourRow: Quick Access > Core > System > Run UI Tour.
@@ -159,10 +159,16 @@ function tabModel(scope: "home" | "library" | "game" | "qam"): TourTabModel | un
       show: id => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function") store.OpenQuickAccessMenu(Number(id)); } };
   }
   const page = scope === "library" ? first(selectors("library")) : first([...selectors("gameScreenTwo"), ...selectors("collectorRomPage")]);
-  if (!page) return undefined;
+  if (!page) return scope === "game" ? collectorTabModel(collectorTabBar()) : undefined;
   let row: any;
   for (const selector of selectors("libraryTabRow")) { try { row = Array.from(page.querySelectorAll(selector)).find(visibleElement); } catch { row = undefined; } if (row) break; }
-  return row ? tabModelFromProps(fiberChain(row), steamLocalize) : undefined;
+  const steam = row ? tabModelFromProps(fiberChain(row), steamLocalize) : undefined;
+  // 3.4.6 (queue 6): a ROM's page has The Collector's own tab row, read from the page.
+  return steam ?? (scope === "game" ? collectorTabModel(collectorTabBar()) : undefined);
+}
+// 3.4.6: The Collector's tab row on a ROM's page (coreUiTour.ts collectorTabModel).
+function collectorTabBar(): any {
+  return first([COLLECTOR_TAB_BAR]);
 }
 // The open surface a menu step settles on: every visible root of it, in whichever window holds it.
 const SURFACE_TARGETS: Record<SurfaceKind, string> = { menu: "menu", context: "context", qam: "qamMenu", toast: "toast" };
@@ -178,9 +184,22 @@ function surface(kind: SurfaceKind): any[] {
 // click), and whether the row is in the upper half of its window (the content under it on screen).
 function gameTabRow(): any {
   const page = first([...selectors("gameScreenTwo"), ...selectors("collectorRomPage")]);
-  if (!page) return undefined;
-  for (const selector of selectors("libraryTabRow")) { try { const row = Array.from(page.querySelectorAll(selector)).find(visibleElement); if (row) return row; } catch { /* Next. */ } }
-  return undefined;
+  if (page) for (const selector of selectors("libraryTabRow")) { try { const row = Array.from(page.querySelectorAll(selector)).find(visibleElement); if (row) return row; } catch { /* Next. */ } }
+  return collectorTabBar();
+}
+// 3.4.6 (queue 6): with no tab row drawn yet, the game page is scrolled down to screen two (a ROM's page draws The
+// Collector's row there): the page's scroller moves by most of a screen per look, never by focus or a press.
+function scrollPageDown(): void {
+  const rom = first(selectors("collectorRomPage"));
+  if (rom) { try { rom.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "auto" }); } catch { /* Left where it is. */ } return; }
+  const page = first(selectors("gameScreenTwo"));
+  const view = page?.ownerDocument?.defaultView ?? window;
+  for (let node = page; node; node = node.parentElement) {
+    try {
+      const overflow = view.getComputedStyle(node).overflowY;
+      if (/auto|scroll/.test(overflow) && node.scrollHeight > node.clientHeight + 1) { node.scrollTop = Math.min(node.scrollHeight, node.scrollTop + Math.round(node.clientHeight * 0.8)); return; }
+    } catch { return; }
+  }
 }
 // 3.4.3: Home's (and the Consoles page's) tab row: Steam's tabbed page above Core's tab content (data-core-home-tab).
 function homeTabRow(): any {
@@ -198,6 +217,7 @@ function homeTabRow(): any {
 }
 function revealTabs(scope: "game" | "home" = "game"): void {
   const row = scope === "home" ? homeTabRow() : gameTabRow();
+  if (!row && scope === "game") { scrollPageDown(); return; }
   try { row?.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "auto" }); } catch { /* Left where it is. */ }
 }
 function tabsInView(scope: "game" | "home" = "game"): boolean {

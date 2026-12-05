@@ -9,7 +9,7 @@ import ts from "typescript";
 // guard that switches CSS Loader's legacy Core themes off while Core UI is on.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts",
   "./coreHomeLocale": "coreHomeLocale.ts", "./coreBriefLocale": "coreBriefLocale.ts" };
 const cache = new Map();
@@ -239,7 +239,7 @@ test("rail icons: 24px (Steam's own) with Core UI on, 1em off; glyphs are single
   const blocks = part.slice("/* qam-rail-icons */".length).split("}").filter(Boolean).map(block => block.split("{"));
   const tab = blocks.find(([sel]) => /^html\[data-core-ui\] \._QaTab\._QaTab:not\(#core-ui-boost\)$/.test(sel.trim()));
   assert.ok(tab, "a rule on the tab itself");
-  for (const want of ["display:flex", "align-items:center", "justify-content:center", "padding:0", "border-radius:0"]) assert.match(tab[1], new RegExp(want + " !important"), `the tab: ${want}`);
+  for (const want of ["display:flex", "align-items:center", "justify-content:center", "padding:0", "border-radius:var\\(--core-r-control, 9px\\)"]) assert.match(tab[1], new RegExp(want + " !important"), `the tab: ${want}`);
   const icons = blocks.find(([sel]) => sel.includes("> svg") && sel.includes(":has(> :is(svg,img))") && sel.includes("[data-core-rail-icon]"));
   assert.ok(icons, "Steam's svg, a plugin's span and Core's glyph share one box");
   for (const want of ["width:24px", "height:24px", "margin:0", "position:static"]) assert.match(icons[1], new RegExp(want + " !important"), `icons: ${want}`);
@@ -266,7 +266,7 @@ test("Library tabs: icon and label on one line, ONE marker under the label (tone
 test("Quick Access rows, collection tiles and capsules", () => {
   const rows = styles.qamRowCss(["._Q .DialogButton"], ["._Q ._F"]);
   assert.match(rows, /._Q .DialogButton\{background-color:#1A1D21 !important;background-image:none !important;color:#D6DCE4/, "gunmetal rows, steel text");
-  assert.match(rows, /:is\(.gpfocus,:focus-visible,:focus\)\{background-color:#2A2F36 !important;background-image:none !important;color:#FFFFFF !important;box-shadow:inset 3px 0 0 #E0314A/, "focus: square crimson left bar, never white");
+  assert.match(rows, /:is\(.gpfocus,:focus-visible,:focus\)\{background-color:#2A2F36 !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px[^}]*color:#FFFFFF !important/, "focus: the inset crimson bar (3.4.6), never white");
   assert.match(rows, /._Q ._F,[^{]*::before,[^{]*::after\{background-color:transparent/);
   const tiles = styles.collectionTileCss();
   assert.match(tiles, /\[data-core-collection\]\[data-core-icon\]:not\(#core-ui-boost\)::before\{[^}]*left:50% !important;top:18%/, "icon centred");
@@ -274,8 +274,9 @@ test("Quick Access rows, collection tiles and capsules", () => {
   assert.match(tiles, /\[data-core-tone\]\{box-shadow:inset 0 -3px 0 var\(--core-tone\)/, "tone bar along the bottom");
   assert.match(tiles, /min-height:160px/, "one size");
   const capsules = styles.libraryCapsuleCss(["._Lib ._Box"]);
-  assert.match(capsules, /scale:0.84 !important/);
-  assert.ok(styles.CORE_LIBRARY_CAPSULE_SCALE >= 0.8 && styles.CORE_LIBRARY_CAPSULE_SCALE <= 0.85, "15-20% smaller");
+  // 3.4.6 (queue 14c): the covers fill their slots (were 84%): about 19% larger, Steam's gutters between them.
+  assert.match(capsules, /scale:1 !important/);
+  assert.equal(styles.CORE_LIBRARY_CAPSULE_SCALE, 1);
 });
 
 test("Starfield: denser on large pages, a few near stars, never brighter than the readable ceiling", () => {

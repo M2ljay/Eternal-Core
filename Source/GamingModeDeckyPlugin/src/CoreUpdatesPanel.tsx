@@ -1,10 +1,11 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE } from "./corePalette";
+import { CORE, CORE_RADII, coreEdgeBarCss } from "./corePalette";
 import { OrbitProgress } from "./coreMarks";
-import { coreBusy, coreStatus, installPlan, parseCoreUpdate, settleForks, type CoreUpdateView } from "./coreUpdates";
+import { coreBusy, coreStatus, installPlan, notesScrollTarget, parseCoreUpdate, settleForks, type CoreUpdateView } from "./coreUpdates";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
+import { inertButtonProps } from "./coreButtons";
 import { forkStatusLine, installForkUpdate, installResultLine, parseForkRows, fill, type ForkRow } from "./forkUpdates";
 import { readInstalledPlugins } from "./pluginStoreDecky";
 
@@ -13,27 +14,47 @@ import { readInstalledPlugins } from "./pluginStoreDecky";
 // follows the download and says when Core restarts), Install all (the plugins first, each through Decky's own install
 // route and its confirmation, then Core), Check again, Go back to the previous Core (two presses), and every failure in
 // plain words with Try again. Never during a game: the install buttons say why they wait instead.
-const { Focusable, DialogButton } = DFL as any;
+const { Focusable, DialogButton, GamepadButton } = DFL as any;
+
+// 3.4.6 (queue 7): release notes the controller scrolls (coreUpdates.ts notesScrollTarget): up and down move the text
+// while there is more of it that way, then the focus moves on as usual. The whole text is always there to read.
+function NotesBox({ children }: { children: React.ReactNode }) {
+  const box = React.useRef<HTMLElement | null>(null);
+  const up = GamepadButton?.DIR_UP ?? 9, down = GamepadButton?.DIR_DOWN ?? 10;
+  return <Focusable className="core-updates-notes" focusable={true} noFocusRing={true} data-core-notes="true"
+    ref={(element: any) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }}
+    onGamepadDirection={(event: any) => {
+      const button = Number(event?.detail?.button);
+      if (button !== up && button !== down) return;
+      const element = (box.current ?? event?.currentTarget) as HTMLElement | null;
+      if (!element) return;
+      const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, button === up ? "up" : "down");
+      if (next === undefined) return;
+      try { event.preventDefault?.(); event.stopPropagation?.(); } catch { /* Steam moves the focus. */ }
+      try { element.scrollTo({ top: next, behavior: "smooth" }); } catch { element.scrollTop = next; }
+    }}>{children}</Focusable>;
+}
 
 const css = `
 .core-updates{display:flex;flex-direction:column;gap:18px;max-width:1100px;color:${CORE.steel}}
-.core-updates-card{background:${CORE.gunmetal};padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.core-updates-card{background:${CORE.gunmetal};border:1px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII.panel}px;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
 .core-updates-card h3{margin:0;font-size:20px;font-weight:650;color:${CORE.white};display:flex;justify-content:space-between;gap:16px}
 .core-updates-card h3 small{font-size:14px;font-weight:500;color:${CORE.hint}}
 .core-updates-line{font-size:15px;line-height:1.45}
 .core-updates-line.problem{color:${CORE.crimsonText}}
 .core-updates-ring{display:flex;justify-content:center;padding:8px 0 4px}
-.core-updates-notes{max-height:34vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};padding:14px 16px;outline:none}
-.core-updates-notes.gpfocus,.core-updates-notes:focus-visible{box-shadow:inset 3px 0 0 ${CORE.crimson}}
+.core-updates-notes{max-height:40vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};border-radius:${CORE_RADII.panel}px;padding:14px 16px 14px 20px;outline:none;scrollbar-width:thin;scrollbar-color:${CORE.gunmetalRaised} transparent}
+.core-updates-notes.gpfocus,.core-updates-notes:focus-visible{${coreEdgeBarCss()}}
 .core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
-.core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .core-updates .DialogButton.gpfocus,.core-updates .DialogButton:focus-visible{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important;transform:translateY(-2px)}
 .core-updates .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.core-updates .DialogButton[disabled]{opacity:.45}
+.core-updates .DialogButton.core-primary.gpfocus,.core-updates .DialogButton.core-primary:focus-visible{box-shadow:inset 0 -3px 0 ${CORE.white}!important}
+.core-updates .DialogButton[disabled],.core-updates .DialogButton.core-inert{opacity:.45}
 .core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0}
 .core-updates-plugin b{color:${CORE.white};font-weight:600}
 .core-updates-plugin-notes{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
-.core-updates-plugin-notes .core-updates-notes{max-height:22vh}
+.core-updates-plugin-notes .core-updates-notes{max-height:26vh}
 `;
 
 const gameRunningNow = () => {
@@ -165,14 +186,14 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
       {inGame && core?.available ? <div className="core-updates-line problem">{text.gameRunning}</div> : null}
       {core?.available && core.version ? <>
         <div className="core-updates-line"><b>{fillCopy(text.whatsNew, { version: core.version })}</b></div>
-        <Focusable className="core-updates-notes" focusable={true} noFocusRing={true}>{core.notes || text.noNotes}</Focusable>
+        <NotesBox>{core.notes || text.noNotes}</NotesBox>
       </> : null}
       <Focusable className="core-updates-actions" flow-children="row">
-        {core?.available && core.version ? <DialogButton className="core-primary" disabled={working || inGame || !core.installable} onClick={() => void installCore()}>
+        {core?.available && core.version ? <DialogButton {...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary")}>
           {fillCopy(text.installCore, { version: core.version })}</DialogButton> : null}
         {status?.retry && !working ? <DialogButton onClick={() => void installCore()}>{text.retry}</DialogButton> : null}
-        <DialogButton disabled={checking || working} onClick={() => void checkAgain()}>{text.checkAgain}</DialogButton>
-        {core?.previous ? <DialogButton disabled={working || inGame} onClick={() => void goBack()} onBlur={() => setConfirmBack(false)}>
+        <DialogButton {...inertButtonProps(checking || working, () => void checkAgain())}>{text.checkAgain}</DialogButton>
+        {core?.previous ? <DialogButton {...inertButtonProps(working || inGame, () => void goBack())} onBlur={() => setConfirmBack(false)}>
           {fillCopy(text.previous, { version: core.previous })}</DialogButton> : null}
       </Focusable>
       {confirmBack && core?.previous ? <div className="core-updates-line" role="status">{fillCopy(text.previousConfirm, { version: core.previous })}</div> : null}
@@ -184,20 +205,20 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
       <Focusable flow-children="column">
         {forks.map(row => <React.Fragment key={row.id}><div className="core-updates-plugin">
           <span><b>{row.name}</b> · {forkStatusLine(row, forkText)}</span>
-          {row.state === "update" && row.latestVersion ? <DialogButton disabled={working || inGame} onClick={() => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }}>
+          {row.state === "update" && row.latestVersion ? <DialogButton {...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); })}>
             {fill(forkText.update, { name: row.name, version: row.latestVersion })}</DialogButton> : null}
         </div>
         {/* 3.4.5: "What's new" for a waiting plugin update, only when its release notes reached Core. */}
         {row.state === "update" && row.latestVersion && row.notes ? <div className="core-updates-plugin-notes" data-core-updates-notes={row.id}>
           <div className="core-updates-line"><b>{fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` })}</b></div>
-          <Focusable className="core-updates-notes" focusable={true} noFocusRing={true}>{row.notes}</Focusable>
+          <NotesBox>{row.notes}</NotesBox>
         </div> : null}</React.Fragment>)}
       </Focusable>
     </section>
     {line ? <div className={`core-updates-line${line.problem ? " problem" : ""}`} role="status">{line.text}
       {line.retry && !working ? <> <DialogButton onClick={() => { const retry = line.retry; setLine(undefined); retry?.(); }}>{text.retry}</DialogButton></> : null}</div> : null}
     {pending.length > 1 ? <Focusable className="core-updates-actions" flow-children="row">
-      <DialogButton className="core-primary" disabled={working || inGame} onClick={() => void installAll()}>{text.installAll}</DialogButton>
+      <DialogButton {...inertButtonProps(working || inGame, () => void installAll(), "core-primary")}>{text.installAll}</DialogButton>
     </Focusable> : null}
   </Focusable>;
 }

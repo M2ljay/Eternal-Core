@@ -401,7 +401,7 @@ export function createCoreUi(deps: CoreUiDeps) {
   // 3.3.15 (D1, approved): with nothing downloading, Downloads' empty top area gives way to one Core line (coreDownloads.ts).
   function markDownloadsIdle(doc: Document, dom: CoreUiSheet["dom"]) {
     if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page)) return;
-    try { syncDownloadsLine(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en"))); } catch { /* Steam's page as it is. */ }
+    try { const lang = String(doc.documentElement.lang || "en"); syncDownloadsLine(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody }); } catch { /* Steam's page as it is. */ }
     // 3.4.0: nothing at all on the page (no top area, no item): Core's message in its middle.
     try { const lang = String(doc.documentElement.lang || "en"); syncDownloadsEmpty(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody }); } catch { /* Steam's page as it is. */ }
   }

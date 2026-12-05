@@ -36,8 +36,13 @@ export function downloadsLine(words: Words, name?: string, when?: string): strin
 }
 
 type Parts = { top?: string; item?: string; name?: string; status?: string };
+// 3.4.6 (queue 4: no Core empty screen with nothing downloading): with a queue, an unscheduled list or finished
+// downloads below, the page is not empty, so the full-page message (syncDownloadsEmpty) stays away; the idle top area
+// is now Core's empty screen in small: the emblem, the idle line in Core's display face and, when nothing is next, the
+// line about what shows up here (DOWNLOADS_BODY_ATTRIBUTE, drawn by the stylesheet).
+export const DOWNLOADS_BODY_ATTRIBUTE = "data-core-body";
 // Answers whether the idle line is shown.
-export function syncDownloadsLine(doc: any, parts: Parts, words: Words): boolean {
+export function syncDownloadsLine(doc: any, parts: Parts, words: Words & { body?: string }): boolean {
   if (!parts.top || !parts.item) return false;
   const top = doc.querySelector(parts.top);
   if (!top) return false;
@@ -58,6 +63,11 @@ export function syncDownloadsLine(doc: any, parts: Parts, words: Words): boolean
     top.insertBefore(line, top.firstChild ?? null);
   }
   if (line.textContent !== text) line.textContent = text;
+  const body = !name && words.body ? words.body : "";
+  try {
+    if (body) { if (line.getAttribute?.(DOWNLOADS_BODY_ATTRIBUTE) !== body) line.setAttribute(DOWNLOADS_BODY_ATTRIBUTE, body); }
+    else if (line.hasAttribute?.(DOWNLOADS_BODY_ATTRIBUTE)) line.removeAttribute(DOWNLOADS_BODY_ATTRIBUTE);
+  } catch { /* The line alone. */ }
   if (!top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE)) top.setAttribute(DOWNLOADS_IDLE_ATTRIBUTE, "");
   return true;
 }

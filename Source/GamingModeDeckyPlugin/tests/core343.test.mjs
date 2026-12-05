@@ -398,7 +398,7 @@ test("E1, E2. reader pages: Search and a game's own page; the Library's focus wr
   assert.equal(chrome.routePage("/routes/library/app/2161700/guides"), "guides");
   const styles = source("coreUiStyles.ts");
   assert.match(styles, /\{ id: "polish-343", needs: \[\], css: s => \{/);
-  assert.match(styles, /const ALWAYS_ON = new Set\(\["polish-343",/);
+  assert.match(styles, /const ALWAYS_ON = new Set\(\["checkboxes", "polish-343",/);
   assert.match(styles, /:has\(\$\{box\}\):not\(\$\{box\}\)/);
   assert.match(styles, /input\[type="checkbox"\]:checked/);
   assert.match(styles, /"accent-color": C\.crimson/);

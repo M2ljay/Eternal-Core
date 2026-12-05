@@ -10,7 +10,7 @@ import ts from "typescript";
 // Fake data only.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./steamModules": "steamModules.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts" };
 const cache = new Map();
 function load(file) {
   if (cache.has(file)) return cache.get(file);

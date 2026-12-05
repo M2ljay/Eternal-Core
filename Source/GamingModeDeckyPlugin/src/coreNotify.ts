@@ -15,6 +15,7 @@
 // Pure apart from installNotifyHook (which only touches the store it is handed): tests/core345fold.test.mjs.
 
 import { makeDisplayPayload } from "./coreNotifyTypes";
+import { isRoutineToast } from "./coreToastFilter";
 
 export const NOTIFY_KINDS = ["achievement", "message", "invite", "friend", "download", "screenshot", "controller", "warning", "system", "community"] as const;
 export type NotifyKind = typeof NOTIFY_KINDS[number];
@@ -100,7 +101,17 @@ export const DEDUP_WINDOW_MS = 4000, RATE_WINDOW_MS = 10000, RATE_LIMIT = 20;
 export type NotifyGuard = { recent: Map<string, number>; windowStart: number; count: number };
 export const newNotifyGuard = (): NotifyGuard => ({ recent: new Map(), windowStart: 0, count: 0 });
 export const notifyKey = (payload: any) => [payload?.kind, payload?.title, payload?.body, payload?.appid, payload?.achievement_id].map(value => String(value ?? "")).join("|");
-export function shouldForward(payload: any, guard: NotifyGuard, now: number): "ok" | "duplicate" | "burst" {
+// 3.4.6 (queue 1): a routine outcome a plugin toasts ("The Collector · Library up to date") is never drawn: it is no
+// news, and it came back after every sync. Steam's own notifications (achievements, friends, downloads...) are never
+// routine; only the generic kinds a plugin's toast lands in are read.
+const PLUGIN_KINDS = new Set(["system", "warning", "download"]);
+export function routineNotice(payload: any): boolean {
+  if (payload?.preview) return false;
+  if (payload?.kind && !PLUGIN_KINDS.has(String(payload.kind))) return false;
+  return isRoutineToast(String(payload?.title ?? ""), String(payload?.body ?? payload?.subtitle ?? ""));
+}
+export function shouldForward(payload: any, guard: NotifyGuard, now: number): "ok" | "duplicate" | "burst" | "routine" {
+  if (routineNotice(payload)) return "routine";
   for (const [key, at] of guard.recent) if (now - at > DEDUP_WINDOW_MS) guard.recent.delete(key);
   const key = notifyKey(payload), seen = guard.recent.get(key);
   if (seen !== undefined && now - seen <= DEDUP_WINDOW_MS) return "duplicate";

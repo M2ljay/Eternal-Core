@@ -49,3 +49,32 @@ export function coreAlpha(hex: string, opacity: number): string {
   const value = Number.parseInt(hex.slice(1, 7), 16);
   return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${opacity})`;
 }
+
+// 3.4.6 (queue 14b, the "middle ground" corners Vonn approved on Dec 4): the radius tokens for Core's own pages (the
+// Dashboard, Quick Access > Core, Home and the Library's Core parts, toasts, the launch screen). Big panels and cards
+// 8 px; buttons, rows and tabs 9 px; covers and tiles 10 px; toasts 12 px; checkboxes 4 px; toggles stay pills.
+// coreUiStyles.ts carries the same numbers for Steam's surfaces (tests/core346ui.test.mjs keeps them equal).
+export const CORE_RADII = { panel: 8, control: 9, tile: 10, toast: 12, small: 4 } as const;
+// Core's crimson edge: a 3 px bar with rounded ends, 6 px inside the left edge, 8 px clear of the top and bottom.
+export const CORE_EDGE_BAR = { widthPx: 3, insetPx: 6, endPx: 8 } as const;
+// A focus ring follows the element's corner, 2 px off it, 3 px wide.
+export const CORE_FOCUS_RING = { offsetPx: 2, widthPx: 3 } as const;
+
+// The edge bar as CSS declarations (background layers: two round caps and the bar), for a rule's body. `important`
+// adds !important to each (for rules that must beat Steam's own).
+export function coreEdgeBarCss(color: string = CORE.crimson, important = false, bar: { widthPx: number; insetPx: number; endPx: number } = CORE_EDGE_BAR): string {
+  const r = bar.widthPx / 2, x = bar.insetPx + r, y = bar.endPx + r;
+  const cap = (at: string) => `radial-gradient(circle at ${x}px ${at}, ${color} ${r}px, transparent ${r + 0.1}px)`;
+  const bang = important ? " !important" : "";
+  return [
+    `background-image:${cap(`${y}px`)}, ${cap(`calc(100% - ${y}px)`)}, linear-gradient(${color}, ${color})${bang}`,
+    `background-size:100% 100%, 100% 100%, ${bar.widthPx}px calc(100% - ${2 * y}px)${bang}`,
+    `background-position:0 0, 0 0, ${bar.insetPx}px 50%${bang}`,
+    `background-repeat:no-repeat${bang}`,
+    `box-shadow:none${bang}`,
+  ].join(";");
+}
+// The focus ring as a box-shadow value (the black gap, then the crimson ring), following the element's border-radius.
+export function coreFocusRing(color: string = CORE.crimson, ring: { offsetPx: number; widthPx: number } = CORE_FOCUS_RING): string {
+  return `0 0 0 ${ring.offsetPx}px ${CORE.black}, 0 0 0 ${ring.offsetPx + ring.widthPx}px ${color}`;
+}

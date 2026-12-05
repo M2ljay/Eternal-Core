@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE } from "./corePalette";
+import { CORE, CORE_RADII, coreFocusRing } from "./corePalette";
 import { batchTwoCopy, bridgeLine, fill, ruleSwitches, sleepLine, type AutomationsAnswer } from "./batchTwoReport";
 import { brokerHostOk, nextSleepMinutes, passwordOk, portOk, userOk, type TvSettingName, type TvSettingsAnswer } from "./coreTvSettings";
 import { TextEntryModal } from "./CoreTvSettingsModal";
@@ -12,16 +12,20 @@ import { TextEntryModal } from "./CoreTvSettingsModal";
 const { PanelSection, PanelSectionRow, Focusable, ToggleField, DialogButton, showModal } = DFL as any;
 const { steel: STEEL, gunmetal: GUNMETAL, white: WHITE, crimson: CRIMSON, hint: HINT } = CORE;
 
+// 3.4.6 (queue 15): the narrowest a stepper button gets (room for "Shorter" / "Longer" and their translations).
+export const STEPPER_MIN_PX = 104;
+
 const style = `
 .core-autos{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:980px}
-.core-autos-row{background:${GUNMETAL};border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;outline:none}
-.core-autos-row.gpfocus,.core-autos-row:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
-.core-autos-title{font-size:13px;color:${WHITE};font-weight:600;white-space:nowrap}
+.core-autos-row{background:${GUNMETAL};border-radius:${CORE_RADII.control}px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;outline:none}
+.core-autos-row.gpfocus,.core-autos-row:focus-visible{outline:none;box-shadow:${coreFocusRing()}}
+.core-autos-title{font-size:13px;color:${WHITE};font-weight:600;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
 .core-autos-value{font-size:12px;color:${STEEL};text-align:right;overflow:hidden;text-overflow:ellipsis}
 .core-autos-hint{padding:0 12px;font-size:11px;line-height:1.45;color:${HINT}}
 .core-autos-result{padding:0 12px;font-size:12px;color:${STEEL}}
-.core-autos-buttons{display:flex;gap:6px}
-.core-autos-buttons .DialogButton{min-width:0!important;padding:6px 12px!important;font-size:12px!important}
+.core-autos-buttons{display:flex;gap:8px;flex:none}
+/* 3.4.6 (queue 15: "Shorter" showed as "Shorte"): the stepper buttons size to their word, never shrink or clip it. */
+.core-autos-buttons .DialogButton{width:auto!important;min-width:${STEPPER_MIN_PX}px!important;flex:none!important;padding:8px 18px!important;font-size:13px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;border-radius:${CORE_RADII.control}px!important}
 `;
 
 type Answer = { ok?: boolean; result?: string; settings?: TvSettingsAnswer };

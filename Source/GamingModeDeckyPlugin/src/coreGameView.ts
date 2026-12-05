@@ -306,7 +306,7 @@ export function setFavoriteApp(store: any, collection: any, overview: any, favor
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 export const CORE_PLAYBAR_LAYOUT = Object.freeze({
   version: 1,
-  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 0, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
+  play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
   stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
   icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "gunmetal #1A1D21 fill and the lift, no outline" }),
   gapPx: 28,
@@ -350,21 +350,21 @@ export const CORE_GAME_VIEW_STYLE = Object.freeze({
   page: Object.freeze({ marginXPx: 38, logoLeftPx: 38, logoMaxHeightPx: 120, logoAlign: "left bottom" }),
   tabs: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 24, color: "#D6DCE4", activeColor: "#FFFFFF",
     // The open tab changes colour and gains the marker only (never its weight or size: no width jitter).
-    marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#E0314A", radiusPx: 0 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
+    marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#E0314A", radiusPx: 999 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
   stats: Object.freeze({ layout: "stacked", gapPx: 24, separator: "",
     label: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 22, color: "#9AA4AE" }),
     value: Object.freeze({ fontPx: 16, fontWeight: 500, lineHeightPx: 20, color: "#D6DCE4" }) }),
   heading: Object.freeze({ fontPx: 12, fontWeight: 600, textTransform: "uppercase", letterSpacingEm: 0.14, color: "#D6DCE4", marginBottomPx: 10 }),
-  // A section or large panel (Activity's feed, Game Info): gunmetal, square, no shadow; focused raised with the 3 px
+  // A section or large panel (Activity's feed, Game Info): gunmetal, 8 px corners (3.4.6), no shadow; focused raised with the 3 px
   // crimson bar on its left edge (it is too tall to lift).
-  panel: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#2A2F36", insetBarPx: 3, barColor: "#E0314A", liftPx: 0 }) }),
-  // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, square, no shadow; focused raised, lifted 7 px,
+  panel: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#2A2F36", insetBarPx: 3, barColor: "#E0314A", liftPx: 0 }) }),
+  // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, 8 px corners, no shadow; focused raised, lifted 7 px,
   // with a 4 px crimson bar along its bottom edge. Never an outline ring.
-  card: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#2A2F36", liftPx: 7, bottomBarPx: 4, barColor: "#E0314A", outline: "none" }) }),
-  // Progress (achievements): a gunmetal-on-raised track with a crimson fill, square.
-  progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#E0314A", radiusPx: 0 }),
-  // A tag or chip: raised, square, small text.
-  chip: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", fontPx: 12, heightPx: 22, paddingXPx: 8, radiusPx: 0 }),
+  card: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#2A2F36", liftPx: 7, bottomBarPx: 4, barColor: "#E0314A", outline: "none" }) }),
+  // Progress (achievements): a gunmetal-on-raised track with a crimson fill, rounded ends.
+  progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#E0314A", radiusPx: 3 }),
+  // A tag or chip: raised, 4 px corners, small text.
+  chip: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", fontPx: 12, heightPx: 22, paddingXPx: 8, radiusPx: 4 }),
   // Core's How long to beat card: first in Activity, last in Game Info, on both pages; nothing drawn (no empty card)
   // until there is data.
   hltb: Object.freeze({ activity: "first", info: "last", hideWhenEmpty: true }),
@@ -374,7 +374,7 @@ export const CORE_GAME_VIEW_STYLE = Object.freeze({
   backdrop: Object.freeze({ steamBlur: "hidden", scrim: "rgba(0,0,0,0.72)", page: "#000000", starfield: true }),
   // 3.3.15: a button on screen two (Store Page, DLC, ... ; "Scroll to top"): raised, square, steel; focused the brighter
   // raised fill with a 3 px crimson bar along its bottom edge, never a ring or a lift.
-  button: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", radiusPx: 0, shadow: "none", focus: Object.freeze({ background: "#3A4048", color: "#FFFFFF", bottomBarPx: 3, barColor: "#E0314A", outline: "none", liftPx: 0 }) }),
+  button: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", radiusPx: 9, shadow: "none", focus: Object.freeze({ background: "#3A4048", color: "#FFFFFF", bottomBarPx: 3, barColor: "#E0314A", outline: "none", liftPx: 0 }) }),
 });
 
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.

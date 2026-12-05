@@ -10,7 +10,7 @@ import ts from "typescript";
 // never again disable a whole surface; a map that is not found leaves its closest module's key names in the snapshot.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts" };
 const cache = new Map();
 function load(file) {
@@ -151,7 +151,7 @@ test("the top bar's search: found through the header map and structure, transpar
   assert.ok(!part.includes("_2a1-sPpExCp24Q8dfImB0a"), "no hashed class written");
   // 3.3.14: no resting underline (it read as a light line under the whole top bar); crimson only with focus.
   // 3.3.15 (decision: one search on every page): a gunmetal field at rest, at most 320 px wide, steel text.
-  assert.match(part, /background-color:transparent !important;[^}]*border-radius:0 !important;box-shadow:none !important;[^}]*max-width:320px !important;color:#D6DCE4/);
+  assert.match(part, /background-color:transparent !important;[^}]*border-radius:var\(--core-r-control, 9px\) !important;box-shadow:none !important;[^}]*max-width:320px !important;color:#D6DCE4/);
   assert.match(part, /::placeholder\{color:#9AA4AE !important/);
   // 3.3.14: a short crimson underline under the field's start with focus, never the holder's width.
   assert.match(part, /::after\{content:"" !important;position:absolute !important;left:0 !important;bottom:0 !important;width:min\(240px, 100%\) !important;height:3px !important;background-color:#E0314A/);
@@ -163,7 +163,7 @@ test("Steam's dialog field rows (Settings and other pages): the focused row gunm
   assert.ok(sheet.applied.includes("dialog-fields"));
   const part = sheet.css.split("\n").find(line => line.startsWith("/* dialog-fields */"));
   assert.ok(part.includes(real.gamepaddialog.Field) && part.includes(real.gamepaddialog.FieldLabel));
-  assert.match(part, /background-color:#1A1D21 !important;background-image:none !important;box-shadow:inset 3px 0 0 #E0314A/);
+  assert.match(part, /background-color:#1A1D21 !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
 });
 
 test("3.3.9: with the live key lists every new surface's rule applies, in the Core look", () => {
@@ -191,16 +191,16 @@ test("3.3.9: with the live key lists every new surface's rule applies, in the Co
   assert.match(bar, /min-width:48px !important;height:48px !important;background-color:transparent/, "square plain icon buttons");
   assert.match(bar, /\{background-color:#1A1D21 !important;color:#FFFFFF !important;outline:none !important;box-shadow:none !important;filter:none !important;transform:translateY\(-2px\)/, "focus: gunmetal fill and the lift");
   // 3.3.15 (game pages review G13): square.
-  assert.match(part("game-sections"), /background-color:#1A1D21 !important;background-image:none !important;border-radius:0 !important/);
+  assert.match(part("game-sections"), /background-color:#1A1D21 !important;background-image:none !important;border-radius:var\(--core-radius-float, 8px\) !important/);
   // 3.3.15 (game pages photos, item 5): the only :has are the tab row's L1 / R1 keys and Steam's pills (tabRowExtrasCss,
   // as on Home and the Library); the container's own rule has none.
   const screenTwo = part("game-screen-two");
   assert.ok(screenTwo.split("}")[0].includes(":has") === false && screenTwo.includes(live.appdetails.AppDetailsContainer));
   assert.ok(screenTwo.replace(/:has\(> [^{]*?\)(\)|(?=[{:]))/g, "").includes(":has") === false, "no other :has");
-  assert.match(part("settings-pages"), /inset 3px 0 0 #E0314A/);
+  assert.match(part("settings-pages"), /background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/);
   assert.ok(part("settings-pages").includes(live.settings.Active));
   assert.ok(part("toggles").includes(real.gamepaddialog.On) && part("toggles").includes("#E0314A"));
-  for (const id of ["downloads-page", "download-bar", "ingame-menu", "overlay-configurator", "search-pages"]) assert.doesNotMatch(part(id).replace(/url\("data:image\/svg\+xml,[^"]*"\)/g, ""), /#1a9fff|gradient|drop-shadow/i, id); // Core's emblem (an image) draws its own reactor gradient
+  for (const id of ["downloads-page", "download-bar", "ingame-menu", "overlay-configurator", "search-pages"]) assert.doesNotMatch(part(id).replace(/url\("data:image\/svg\+xml,[^"]*"\)/g, "").replace(/background-image:radial-gradient\(circle at [^;]*linear-gradient\(#E0314A, #E0314A\) !important/g, ""), /#1a9fff|gradient|drop-shadow/i, id); // Core's emblem (an image) draws its own reactor gradient; 3.4.6: the edge bar is flat layers
   const host = sheet.hosts.find(item => item.id === "game-page");
   assert.equal(host.below, "." + live.appdetails.PlaySection);
 });
@@ -306,7 +306,7 @@ test("3.3.10: Settings, from the live key lists: black pages and their responsiv
 test("3.3.10: Steam's global confirm dialogs are gunmetal floats; alone they never make a stylesheet", () => {
   assert.equal(styles.buildCoreUiCss({}).css, "", "nothing of Steam found: no stylesheet at all");
   const css = styles.buildCoreUiCss({ settings: live.settings }).css;
-  assert.match(css, /\/\* steam-dialogs \*\/[^\n]*\.GenericConfirmDialog:not\(#core-ui-boost\),[^{]*\{[^}]*background-color:#1A1D21 !important[^}]*border-radius:var\(--core-radius-float, 10px\)/);
+  assert.match(css, /\/\* steam-dialogs \*\/[^\n]*\.GenericConfirmDialog:not\(#core-ui-boost\),[^{]*\{[^}]*background-color:#1A1D21 !important[^}]*border-radius:var\(--core-radius-float, 8px\)/);
 });
 
 test("3.3.10 Home: the tabbed page is its own row after screen one; the tab row is in the flow", () => {

@@ -149,7 +149,7 @@ test("search focus: the focused field is raised and white over the crimson under
 test("I8. the on-screen keyboard: gunmetal square keys, raised with the crimson bar when focused or pressed", () => {
   const css = part(fullSheet({ keyboard: { Keyboard: "_KB", KeyboardKey: "_KK", KeyboardRow: "_KR", KeyboardSpacebar: "_KS" } }).css, "osk");
   assert.match(css, /_KB[^{]*\{background-color:#000000 !important/);
-  assert.match(css, /_KK[^{]*\{background-color:#1A1D21 !important;background-image:none !important;color:#D6DCE4 !important;border-radius:0 !important/);
+  assert.match(css, /_KK[^{]*\{background-color:#1A1D21 !important;background-image:none !important;color:#D6DCE4 !important;border-radius:var\(--core-r-control, 9px\) !important/);
   assert.match(css, /:is\(\.gpfocus,:focus-visible,:hover,:active\)\{background-color:#2A2F36 !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/);
 });
 

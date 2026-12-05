@@ -111,7 +111,7 @@ test('malformed saved expansion is closed, known IDs are deduplicated, and legac
   assert.deepEqual(Array.from(prefs.expandedSections), ['mixer', 'power']);
   assert.deepEqual(Array.from(prefs.collapsed), ['radeon']);
   assert.deepEqual(Array.from(state.CONTROL_SECTION_IDS), ["topbar-date", "device", "device/details", "news", "daily-history", "measurement", "display", "mixer", "devices", "power", "game", "shaders", "nvidia", "radeon", "lossless", "agent",
-    "performance-profile", "game-graphics",
+    "performance-profile", "game-graphics", "launch-screen", "club", "weather",
     "group/sound", "group/display", "group/power", "group/controller", "group/voice", "group/home-assistant", "group/downloads", "group/look", "group/system"]);
   assert.deepEqual(Array.from(state.normalizeExpandedSections(["nvidia", "nvidia", "unknown"])), ["nvidia"]);
   assert.deepEqual(Array.from(state.normalizeExpandedSections([...state.CONTROL_SECTION_IDS, ...state.CONTROL_SECTION_IDS])), Array.from(state.CONTROL_SECTION_IDS));

@@ -1,5 +1,5 @@
 # Eternal Core 3.4.5: one of Steam's notifications in Core's look (quick_settings/core_notifications.py).
-# A square, translucent gunmetal card with Core's 3 px crimson accent, the art (achievement icon, avatar, game icon) or a
+# A rounded (12 px) translucent gunmetal card with Core's 3 px crimson bar inset at its left edge, the art (achievement icon, avatar, game icon) or a
 # platinum glyph, the title in platinum and the line under it in steel. It slides in from its edge, holds for the time
 # the user chose for its category, and fades out. Hidden, never activated, click-through: it can never take focus from
 # a game or from Big Picture.
@@ -30,6 +30,20 @@ public static class CoreToastWin32 {
     [DllImport("user32.dll", EntryPoint="SetWindowLongPtr")] public static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr value);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr context);
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+    [StructLayout(LayoutKind.Sequential)] public struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; }
+    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
+    [DllImport("user32.dll")] public static extern IntPtr MonitorFromPoint(POINT pt, uint flags);
+    [DllImport("user32.dll")] public static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+    // 3.4.6 (queue 1): the primary screen's work area in physical pixels, whatever DPI WPF assumed.
+    public static RECT PrimaryWork() {
+        POINT origin; origin.X = 0; origin.Y = 0;
+        MONITORINFO info = new MONITORINFO(); info.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
+        IntPtr monitor = MonitorFromPoint(origin, 1);
+        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) { RECT none = new RECT(); return none; }
+        return info.rcWork;
+    }
 }
 "@
 } catch { exit 20 }
@@ -84,6 +98,10 @@ $title = [string]$Payload.title
 $detail = if (-not [string]::IsNullOrWhiteSpace([string]$Payload.body)) { [string]$Payload.body } else { [string]$Payload.subtitle }
 $duration = [Math]::Max(2000, [int]$Payload.duration_ms)
 $position = [string]$Payload.position; if ([string]::IsNullOrWhiteSpace($position)) { $position = "bottom-right" }
+# 3.4.6 (queue 1): a Steam panel open on the toast's side (Quick Access on the right, the Steam menu on the left): the
+# toast moves to the middle of the same edge, so it never sits over the panel.
+$avoid = [string]$Payload.avoid
+if (($avoid -eq "right" -and $position -like "*right") -or ($avoid -eq "left" -and $position -like "*left")) { $position = ($position -split "-")[0] + "-center" }
 
 $W = 560; $H = 112; $margin = 40
 $window = [System.Windows.Window]::new()
@@ -96,17 +114,19 @@ $window.Top = if ($position -like "top*") { $margin } else { $sh - $H - $margin 
 
 $card = [System.Windows.Controls.Border]::new()
 $card.Margin = [System.Windows.Thickness]::new(10); $card.Background = Brush "#EB1A1D21"; $card.BorderBrush = Brush "#FF2A2F36"
-$card.BorderThickness = [System.Windows.Thickness]::new(1); $card.CornerRadius = [System.Windows.CornerRadius]::new(0)
+$card.BorderThickness = [System.Windows.Thickness]::new(1); $card.CornerRadius = [System.Windows.CornerRadius]::new(12)
 $shadow = [System.Windows.Media.Effects.DropShadowEffect]::new(); $shadow.BlurRadius = 18; $shadow.ShadowDepth = 4; $shadow.Opacity = .4; $card.Effect = $shadow
 $window.Content = $card
 
 $grid = [System.Windows.Controls.Grid]::new()
-foreach ($w in @(3, 92, -1)) { $c = [System.Windows.Controls.ColumnDefinition]::new(); $c.Width = if ($w -lt 0) { [System.Windows.GridLength]::new(1, "Star") } else { [System.Windows.GridLength]::new($w) }; $grid.ColumnDefinitions.Add($c) }
+foreach ($w in @(17, 84, -1)) { $c = [System.Windows.Controls.ColumnDefinition]::new(); $c.Width = if ($w -lt 0) { [System.Windows.GridLength]::new(1, "Star") } else { [System.Windows.GridLength]::new($w) }; $grid.ColumnDefinitions.Add($c) }
 $card.Child = $grid
 
-$accent = [System.Windows.Controls.Border]::new(); $accent.Background = Brush "#FFE0314A"; $grid.Children.Add($accent) | Out-Null
+# 3.4.6 (corners, queue 14b): Core's crimson edge is a 3 px bar with rounded ends set just inside the card's left edge.
+$accent = [System.Windows.Controls.Border]::new(); $accent.Background = Brush "#FFE0314A"; $accent.Width = 3; $accent.CornerRadius = [System.Windows.CornerRadius]::new(1.5)
+$accent.Margin = [System.Windows.Thickness]::new(7, 14, 7, 14); $accent.HorizontalAlignment = "Left"; $grid.Children.Add($accent) | Out-Null
 
-$tile = [System.Windows.Controls.Border]::new(); $tile.Width = 64; $tile.Height = 64; $tile.Background = Brush "#FF2A2F36"
+$tile = [System.Windows.Controls.Border]::new(); $tile.Width = 64; $tile.Height = 64; $tile.Background = Brush "#FF2A2F36"; $tile.CornerRadius = [System.Windows.CornerRadius]::new(10); $tile.ClipToBounds = $true
 [System.Windows.Controls.Grid]::SetColumn($tile, 1); $grid.Children.Add($tile) | Out-Null
 $art = Load-Image ([string]$Payload.image) 64
 if ($art) { $tile.Child = $art } else {
@@ -146,6 +166,26 @@ $window.Add_SourceInitialized({
 $enterMs = 360; $exitMs = 280
 $card.Opacity = 0
 $window.Show()
+# 3.4.6 (queue 1: cards cut off at the right edge): WPF placed the window in its own units, which do not match the
+# screen when the process's DPI awareness changed after WPF started. Placed again in physical pixels inside the primary
+# screen's work area, from the window's real size, before the card fades in.
+function Place-Toast {
+    try {
+        $hwnd = [System.Windows.Interop.WindowInteropHelper]::new($window).Handle
+        $work = [CoreToastWin32]::PrimaryWork()
+        $rect = New-Object CoreToastWin32+RECT
+        if ($hwnd -eq [IntPtr]::Zero -or ($work.Right - $work.Left) -le 0 -or -not [CoreToastWin32]::GetWindowRect($hwnd, [ref]$rect)) { return }
+        $w = $rect.Right - $rect.Left; $h = $rect.Bottom - $rect.Top
+        $scale = [Math]::Max(1.0, $w / [double]$W)
+        $gap = [int][Math]::Round($margin * $scale)
+        $workW = $work.Right - $work.Left; $workH = $work.Bottom - $work.Top
+        if ($w -gt $workW - 2 * $gap) { return }
+        $x = if ($position -like "*left") { $work.Left + $gap } elseif ($position -like "*center") { $work.Left + [int](($workW - $w) / 2) } else { $work.Right - $w - $gap }
+        $y = if ($position -like "top*") { $work.Top + $gap } else { $work.Bottom - $h - $gap }
+        [void][CoreToastWin32]::SetWindowPos($hwnd, [CoreToastWin32]::HWND_TOPMOST, $x, $y, 0, 0, [CoreToastWin32]::SWP_NOSIZE -bor [CoreToastWin32]::SWP_NOACTIVATE)
+    } catch {}
+}
+Place-Toast
 Animate $card ([System.Windows.UIElement]::OpacityProperty) 0 1 $enterMs "EaseOut"
 Animate $slide ([System.Windows.Media.TranslateTransform]::XProperty) $dx 0 $enterMs "EaseOut"
 Animate $slide ([System.Windows.Media.TranslateTransform]::YProperty) $dy 0 $enterMs "EaseOut"

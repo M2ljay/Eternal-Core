@@ -72,19 +72,19 @@ function useJarvisState(): [JarvisState | null | undefined, () => void] {
 // 3.4.3 (E4, the owner's 3.4.2 review): Jarvis is set up from the TV, never the desktop. While the Home Assistant token
 // (or, for the Claude backend and the screen helper, the Anthropic key) is missing or refused, a field takes it: A opens
 // Steam's on-screen keyboard. Saved through the agent (sealed, never shown again); the field goes once it is saved.
-const SETUP_WORDS: Record<string, { token: string; key: string; save: string; failed: string; setup: string; needed: string }> = {
-  en: { token: "Home Assistant token", key: "Anthropic key", save: "Save", failed: "Couldn't save it. Check Core's service is running, then try again.", setup: "Setup", needed: "needs a key" },
-  it: { token: "Token di Home Assistant", key: "Chiave di Anthropic", save: "Salva", failed: "Impossibile salvarlo. Controlla che il servizio di Core sia attivo, poi riprova.", setup: "Configurazione", needed: "manca una chiave" },
-  es: { token: "Token de Home Assistant", key: "Clave de Anthropic", save: "Guardar", failed: "No se pudo guardar. Comprueba que el servicio de Core esté en marcha e inténtalo de nuevo.", setup: "Configuración", needed: "falta una clave" },
-  fr: { token: "Jeton Home Assistant", key: "Clé Anthropic", save: "Enregistrer", failed: "Impossible de l'enregistrer. Vérifie que le service de Core tourne, puis réessaie.", setup: "Configuration", needed: "clé manquante" },
-  de: { token: "Home-Assistant-Token", key: "Anthropic-Schlüssel", save: "Speichern", failed: "Konnte nicht gespeichert werden. Prüfe, ob der Core-Dienst läuft, und versuche es erneut.", setup: "Einrichtung", needed: "Schlüssel fehlt" },
-  pt: { token: "Token do Home Assistant", key: "Chave da Anthropic", save: "Salvar", failed: "Não foi possível salvar. Verifique se o serviço do Core está em execução e tente de novo.", setup: "Configuração", needed: "falta uma chave" },
-  uk: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Зберегти", failed: "Не вдалося зберегти. Перевірте, чи працює служба Core, і спробуйте ще раз.", setup: "Налаштування", needed: "потрібен ключ" },
-  ru: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Сохранить", failed: "Не удалось сохранить. Проверьте, что служба Core запущена, и повторите.", setup: "Настройка", needed: "нужен ключ" },
-  zh: { token: "Home Assistant 令牌", key: "Anthropic 密钥", save: "保存", failed: "无法保存。请确认 Core 的服务正在运行，然后重试。", setup: "设置", needed: "需要密钥" },
-  ja: { token: "Home Assistant のトークン", key: "Anthropic のキー", save: "保存", failed: "保存できませんでした。Core のサービスが動作しているか確認して、もう一度お試しください。", setup: "セットアップ", needed: "キーが必要です" },
-  ko: { token: "Home Assistant 토큰", key: "Anthropic 키", save: "저장", failed: "저장하지 못했습니다. Core 서비스가 실행 중인지 확인한 뒤 다시 시도하세요.", setup: "설정", needed: "키가 필요합니다" },
-  hi: { token: "Home Assistant टोकन", key: "Anthropic कुंजी", save: "सहेजें", failed: "सहेजा नहीं जा सका। देखें कि Core की सेवा चल रही है, फिर कोशिश करें।", setup: "सेटअप", needed: "कुंजी चाहिए" },
+const SETUP_WORDS: Record<string, { token: string; key: string; save: string; failed: string; setup: string; needed: string; notSetUp: string }> = {
+  en: { token: "Home Assistant token", key: "Anthropic key", save: "Save", failed: "Couldn't save it. Check Core's service is running, then try again.", setup: "Setup", needed: "needs a key", notSetUp: "Not set up yet: open Setup below." },
+  it: { token: "Token di Home Assistant", key: "Chiave di Anthropic", save: "Salva", failed: "Impossibile salvarlo. Controlla che il servizio di Core sia attivo, poi riprova.", setup: "Configurazione", needed: "manca una chiave", notSetUp: "Non ancora configurato: apri Configurazione qui sotto." },
+  es: { token: "Token de Home Assistant", key: "Clave de Anthropic", save: "Guardar", failed: "No se pudo guardar. Comprueba que el servicio de Core esté en marcha e inténtalo de nuevo.", setup: "Configuración", needed: "falta una clave", notSetUp: "Aún sin configurar: abre Configuración abajo." },
+  fr: { token: "Jeton Home Assistant", key: "Clé Anthropic", save: "Enregistrer", failed: "Impossible de l'enregistrer. Vérifie que le service de Core tourne, puis réessaie.", setup: "Configuration", needed: "clé manquante", notSetUp: "Pas encore configuré : ouvre Configuration ci-dessous." },
+  de: { token: "Home-Assistant-Token", key: "Anthropic-Schlüssel", save: "Speichern", failed: "Konnte nicht gespeichert werden. Prüfe, ob der Core-Dienst läuft, und versuche es erneut.", setup: "Einrichtung", needed: "Schlüssel fehlt", notSetUp: "Noch nicht eingerichtet: öffne unten die Einrichtung." },
+  pt: { token: "Token do Home Assistant", key: "Chave da Anthropic", save: "Salvar", failed: "Não foi possível salvar. Verifique se o serviço do Core está em execução e tente de novo.", setup: "Configuração", needed: "falta uma chave", notSetUp: "Ainda não configurado: abra Configuração abaixo." },
+  uk: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Зберегти", failed: "Не вдалося зберегти. Перевірте, чи працює служба Core, і спробуйте ще раз.", setup: "Налаштування", needed: "потрібен ключ", notSetUp: "Ще не налаштовано: відкрийте Налаштування нижче." },
+  ru: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Сохранить", failed: "Не удалось сохранить. Проверьте, что служба Core запущена, и повторите.", setup: "Настройка", needed: "нужен ключ", notSetUp: "Ещё не настроено: откройте Настройку ниже." },
+  zh: { token: "Home Assistant 令牌", key: "Anthropic 密钥", save: "保存", failed: "无法保存。请确认 Core 的服务正在运行，然后重试。", setup: "设置", needed: "需要密钥", notSetUp: "尚未设置：请打开下方的设置。" },
+  ja: { token: "Home Assistant のトークン", key: "Anthropic のキー", save: "保存", failed: "保存できませんでした。Core のサービスが動作しているか確認して、もう一度お試しください。", setup: "セットアップ", needed: "キーが必要です", notSetUp: "まだ設定されていません：下のセットアップを開いてください。" },
+  ko: { token: "Home Assistant 토큰", key: "Anthropic 키", save: "저장", failed: "저장하지 못했습니다. Core 서비스가 실행 중인지 확인한 뒤 다시 시도하세요.", setup: "설정", needed: "키가 필요합니다", notSetUp: "아직 설정되지 않았습니다: 아래 설정을 여세요." },
+  hi: { token: "Home Assistant टोकन", key: "Anthropic कुंजी", save: "सहेजें", failed: "सहेजा नहीं जा सका। देखें कि Core की सेवा चल रही है, फिर कोशिश करें।", setup: "सेटअप", needed: "कुंजी चाहिए", notSetUp: "अभी सेट अप नहीं है: नीचे सेटअप खोलें।" },
 };
 export function jarvisSetupWords(locale: string) {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
@@ -133,6 +133,8 @@ function SetupDrawer({ state, locale, onSaved }: { state: any; locale: string; o
       {needs.length ? `${words.setup} · ${words.needed}` : words.setup}</DialogButton>
     {open ? <>
       <SetupField name="haToken" locale={locale} onSaved={onSaved} />
+      {/* 3.4.6 (queue 17): the screen helper's line lives here, right above the key it asks for. */}
+      {state?.screenHelper !== true ? <div className="core-jarvis-hint">{jarvisCopy(locale).helperOff}</div> : null}
       <SetupField name="anthropicKey" locale={locale} onSaved={onSaved} />
     </> : null}
   </Focusable>;
@@ -209,6 +211,8 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
     try { Navigation?.Navigate?.(JARVIS_ROUTE); Navigation?.CloseSideMenus?.(); } catch { /* Router unavailable. */ }
   };
   const tone = statusTone(state);
+  // 3.4.6 (queue 17): the fields are inside the collapsed Setup now: not set up, the status says where, in one line.
+  const status = state?.status === "not-set-up" ? jarvisSetupWords(locale).notSetUp : statusLine(state, locale);
   const input = (
     <div ref={field}>
       <TextField value={draft} onChange={(event: any) => setDraft(String(event?.target?.value ?? "").slice(0, 2000))} />
@@ -219,7 +223,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
     return (
       <Focusable className="core-jarvis tab" flow-children="column">
         <style>{jarvisStyle()}</style>
-        <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{statusLine(state, locale)}</div>
+        <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{status}</div>
         <div className="core-jarvis-label">{text.placeholder}</div>
         <Focusable className="core-jarvis-ask" flow-children="row">
           {input}
@@ -232,7 +236,6 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
         {listening && <div className="core-jarvis-live" role="status"><span className="core-jarvis-dot" />{text.listening}</div>}
         {(pending || live?.working) && <div className="core-jarvis-hint">{text.thinking}</div>}
         {tapLine && <div className="core-jarvis-hint">{tapLine}</div>}
-        {state?.screenHelper !== true && <div className="core-jarvis-hint">{text.helperOff}</div>}
         {lastAnswer && (
           <Focusable className="core-jarvis-turn core-jarvis-last" noFocusRing={true} onActivate={() => speak(lastAnswer)}>
             <span className="core-jarvis-who">{tabText.last}</span>{lastAnswer}
@@ -265,7 +268,7 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
   const body = (
     <Focusable className={`core-jarvis${full ? " full" : ""}`} flow-children="column">
       <style>{jarvisStyle()}</style>
-      <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{statusLine(state, locale)}</div>
+      <div className="core-jarvis-status" role="status" style={{ color: CORE_STATUS[tone] }}>{status}</div>
       <div className="core-jarvis-label">{text.placeholder}</div>
       {input}
       <Focusable className="core-jarvis-buttons" flow-children="row">
@@ -294,7 +297,6 @@ export function JarvisPanel({ locale, full = false, tab = false }: { locale: str
         <DialogButton onClick={clear}>{text.clear}</DialogButton>
         {!full && <DialogButton onClick={openPage}>{text.page}</DialogButton>}
       </Focusable>
-      {state?.screenHelper !== true && <div className="core-jarvis-hint">{text.helperOff}</div>}
       <div className="core-jarvis-hint">{combosLine(state, locale)}</div>
       <div className="core-jarvis-hint">{text.hint}</div>
       <SetupDrawer state={state} locale={locale} onSaved={reload} />

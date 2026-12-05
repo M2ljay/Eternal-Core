@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { createDashboardExit, consumeDashboardCancel } from "./dashboardExit";
 import { createDashboardPoll, dashboardSystemVisible } from "./dashboardPolling";
 import { windowCloseCopy } from "./windowCloseCopy";
-import { CORE, coreAlpha } from "./corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocusRing } from "./corePalette";
 import { findOverlayWindow, selectOverlay, waitForOverlay, OverlayIdentity } from "./dashboardOverlay";
 import { steamAppId } from "./controlledQamFocus";
 import {
@@ -65,6 +65,7 @@ import {
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
 import { CoreEmblem } from "./coreMarks";
 import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
+import { DASHBOARD_Z, dashboardYieldCss, steamLayerSelector, watchSteamLayers } from "./dashboardLayers";
 import { ForkUpdatesSection } from "./ForkUpdatesSection";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { UiTourRow } from "./CoreUiTourPanel";
@@ -582,10 +583,13 @@ const EXTRA_COPY: Record<string, ExtraCopy> = {
   ru: { sdl3: "Нативный контроллер SDL3", sdl3Description: "Запускать эту игру с нативным распознаванием контроллеров SDL3.", rename: "Переименовать", save: "Сохранить", options: "Параметры приложения", moveApp: "Переместить приложение", placeApp: "Подтвердить позицию", network: "Сеть", disk: "Диск", pid: "PID", threads: "потоков", protected: "Защищено" },
 };
 
+// 3.4.6 (queue 2): the narrowest a Usage tile gets before the grid wraps to another row.
+export const USAGE_TILE_MIN_PX = 200;
+
 const STYLE = `
   .ph-dashboard, .ph-dashboard * { box-sizing: border-box; letter-spacing: 0; }
   .ph-dashboard {
-    position: fixed; inset: 0; z-index: 6500; overflow: hidden;
+    position: fixed; inset: 0; z-index: ${DASHBOARD_Z}; overflow: hidden;
     color: ${CORE.white}; font-family: "Motiva Sans", "Segoe UI", sans-serif;
     background: ${CORE.black};
     isolation: isolate;
@@ -774,6 +778,11 @@ const STYLE = `
   .ph-taskman .ph-window-rail { padding-inline: 22px 54px; scroll-padding-inline: 22px 54px; gap: 18px; }
   .ph-taskman .ph-window-card { flex-basis: clamp(200px, 22%, 340px); }
   .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(380px, 40%, 680px); }
+  /* 3.4.6 (queue 2: the disk tile cut off at the right edge): on Usage, the page is the tiles alone, so they fit: a
+     grid of equal columns that wraps to a second row when more disks than fit share the width. Task manager keeps its
+     one scrolling row. */
+  .ph-system-usage .ph-metrics-rail { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(${USAGE_TILE_MIN_PX}px, 1fr)); gap: 13px; overflow: visible; scroll-snap-type: none; contain: none; }
+  .ph-system-usage .ph-history-card { flex: none; min-width: 0; width: auto; }
   .ph-window-rail[data-ph-overflow-right] { -webkit-mask-image: linear-gradient(90deg, ${CORE.black} 0, ${CORE.black} calc(100% - 72px), transparent 100%); mask-image: linear-gradient(90deg, ${CORE.black} 0, ${CORE.black} calc(100% - 72px), transparent 100%); }
   .ph-process-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .ph-process-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -806,6 +815,22 @@ const STYLE = `
   @media (max-width: 1180px) { .ph-nav { flex-basis: 236px; padding-left: 34px; } .ph-body .ph-main { padding-right: 34px; } .ph-settings-cats { flex-basis: 240px; } }
   @media (max-height: 760px) { .ph-body { top: 92px; } .ph-nav .ph-tab { height: 44px; font-size: 16px; } .ph-settings-cat { height: 44px; } }
   @media (prefers-reduced-motion: reduce) { .ph-dashboard *, .ph-dashboard::before { animation: none !important; transition-duration: 1ms !important; } }
+  /* 3.4.6 (queue 21, 8): the Dashboard steps under Steam's modals, context menus and dialogs while one is open (dashboardLayers.ts). */
+  ${dashboardYieldCss()}
+  /* 3.4.6 (queue 14b, the middle-ground corners): panels and cards ${CORE_RADII.panel} px, buttons, rows and tabs ${CORE_RADII.control} px, tiles and
+     window cards ${CORE_RADII.tile} px; the crimson edge is the inset rounded bar; focus rings follow the corner at a 2 px offset. */
+  .ph-tile, .ph-history-card, .ph-confirm, .ph-system-block, .ph-window-notice, .ph-process-panel, .ph-device-list, .ph-tabs { border-radius: ${CORE_RADII.panel}px; }
+  .ph-app-tile, .ph-window-card { border-radius: ${CORE_RADII.tile}px; }
+  .ph-window-frame { border-radius: ${CORE_RADII.tile}px; clip-path: none; overflow: hidden; }
+  .ph-tab, .ph-nav .ph-tab, .ph-settings-cat, .ph-system-action, .ph-confirm-button, .ph-restart-decky, .ph-background-toggle, .ph-process-row, .ph-device-row, .ph-tile-icon, .ph-window-meta { border-radius: ${CORE_RADII.control}px; }
+  .ph-pane .DialogButton, .ph-settings-body .DialogButton { border-radius: ${CORE_RADII.control}px !important; }
+  .ph-nav .ph-tab.ph-active, .ph-settings-cat.ph-active { ${coreEdgeBarCss()}; }
+  .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus { ${coreEdgeBarCss()}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
+  .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus { ${coreEdgeBarCss()}; }
+  .ph-tile.ph-focus, .ph-tile:focus, .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-history-card.ph-focus, .ph-history-card:focus, .ph-history-card:hover,
+  .ph-tab.ph-focus:not(.ph-nav .ph-tab), .ph-restart-decky.ph-focus, .ph-restart-decky:focus, .ph-confirm-button.ph-focus, .ph-confirm-button:focus { box-shadow: ${coreFocusRing()}; }
+  .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { box-shadow: ${coreFocusRing(CORE.white)}; }
+  .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { box-shadow: ${coreFocusRing()}; }
 `;
 
 let audioContext: AudioContext | undefined;
@@ -1983,6 +2008,24 @@ function DashboardSurface() {
       if (value?.logoPath) setLogo(await loadImage(value.logoPath));
     });
     return () => { alive = false; };
+  }, []);
+
+  // 3.4.6 (queue 21, 8): Steam's modals, context menus (the power menu) and dialogs (a plugin install's confirmation)
+  // open over the Dashboard: it steps under them while one is on screen (dashboardLayers.ts).
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let tries = 0;
+    const classMaps = () => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } };
+    const attach = () => {
+      const element = dashboardRoot();
+      if (!element) return false;
+      stop = watchSteamLayers(element.ownerDocument, element, () => steamLayerSelector(classMaps()),
+        (yielding) => logToAgent(yielding ? "Dashboard sotto un livello di Steam" : "Dashboard di nuovo in primo piano"));
+      return true;
+    };
+    const timer = window.setInterval(() => { if (attach() || ++tries > 40) window.clearInterval(timer); }, 50);
+    if (attach()) window.clearInterval(timer);
+    return () => { window.clearInterval(timer); stop?.(); };
   }, []);
 
   useEffect(() => {

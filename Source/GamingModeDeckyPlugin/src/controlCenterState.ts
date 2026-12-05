@@ -9,7 +9,9 @@ export const CORE_GROUPS = ["group/sound", "group/display", "group/power", "grou
 export type CoreGroup = typeof CORE_GROUPS[number];
 export const CONTROL_SECTION_IDS = ["topbar-date", "device", "device/details", "news", "daily-history", "measurement", "display", "mixer", "devices", "power", "game", "shaders", "nvidia", "radeon", "lossless", "agent",
   // 3.3.12 (second pass): Display & performance's Performance profile and This game's graphics.
-  "performance-profile", "game-graphics", ...CORE_GROUPS] as const;
+  "performance-profile", "game-graphics",
+  // 3.4.6: Look's Launch screen and Club sections (3.4.5 left them out, so they never opened) and the Weather block.
+  "launch-screen", "club", "weather", ...CORE_GROUPS] as const;
 // The old tabs' persisted ids and the group each moved to. The ids never matched their icons: "audio" was Video (now
 // Display & graphics) and "performance" was Audio (now Sound); "graphics" was Performance & graphics.
 export const TAB_GROUP: Record<ControlTab, CoreGroup | undefined> = {
