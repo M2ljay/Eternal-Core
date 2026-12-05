@@ -18,7 +18,7 @@ namespace Playhub.Shared;
 // keeps its embedded script.
 internal static class CoreHelperKey
 {
-	internal const string PublicKey = "REPLACE_WITH_PUBLIC_KEY";
+	internal const string PublicKey = "RUNTMSAAAAAnRSpwDP3ft/MDjOLo2T7+/RxbPNyC5y2YuBWeWXvih+Bo2gNrV8/MjTuLrvB38o1HzIrmkJ3qNVbU85YqnUOn";
 
 	internal static bool Configured => IsBlob(PublicKey);
 
