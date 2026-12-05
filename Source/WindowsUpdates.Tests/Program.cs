@@ -324,8 +324,53 @@ Check(threw, "amd: any other URL is refused before it reaches the helper");
 	WuItem smbus = new(IdE, WuKind.Driver, "driver", "AMD SMBus", null, null, 1, false, false, true, "Advanced Micro Devices", "5.12.0.38", null);
 	Check(WindowsUpdateMachine.Reconcile(new WuStepOutcome(true, false, new[] { IdE }, Array.Empty<string>(), null), new[] { IdE }, null, new[] { smbus }, false).Restart, "restart: a driver listed as needing a restart asks for one once installed (AMD SMBus)");
 	Check(WindowsUpdateMachine.Reconcile(defenderOnly, new[] { IdB }, null, items, true).Restart && !WindowsUpdateMachine.Reconcile(defenderOnly, new[] { IdB }, null, items, false).Restart, "restart: Windows' own markers ask for one");
-	Check(WindowsRestartSignals.Pending(true, false, null) && WindowsRestartSignals.Pending(false, true, null) && WindowsRestartSignals.Pending(false, false, new[] { @"\??\C:\x.tmp", "" })
-		&& !WindowsRestartSignals.Pending(false, false, new[] { "", "" }) && !WindowsRestartSignals.Pending(false, false, null), "restart: RebootRequired, RebootPending, PendingFileRenameOperations");
+	Check(WindowsRestartSignals.Pending(true, false, null) && WindowsRestartSignals.Pending(false, true, null)
+		&& !WindowsRestartSignals.Pending(false, false, new[] { "", "" }) && !WindowsRestartSignals.Pending(false, false, null), "restart: RebootRequired, RebootPending; nothing waits with no markers");
+
+	// 3.4.9 (TV: "AMD Software not started (restart-pending)" six times right after update night's restart): Session
+	// Manager's PendingFileRenameOperations as pairs, and only replacements a driver install depends on count.
+	{
+		var pairs = WindowsRestartSignals.Pairs(new[] { @"\??\C:\Users\vonn\AppData\Local\Temp\a.tmp", "", @"\??\C:\Windows\System32\drivers\new.sys", @"!\??\C:\Windows\System32\drivers\amdkmdag.sys", @"\??\C:\x\y.dll", @"\??\C:\x\z.dll", @"\??\C:\odd.tmp" });
+		Check(pairs.Count == 4 && pairs[0] is { Source: @"C:\Users\vonn\AppData\Local\Temp\a.tmp", Target: "", Deletion: true, ReplaceExisting: false }
+			&& pairs[1] is { Source: @"C:\Windows\System32\drivers\new.sys", Target: @"C:\Windows\System32\drivers\amdkmdag.sys", ReplaceExisting: true, Deletion: false }
+			&& pairs[2] is { Target: @"C:\x\z.dll", ReplaceExisting: false } && pairs[3] is { Source: @"C:\odd.tmp", Deletion: true },
+			"renames: read as source/target pairs; \"\\??\\\" removed, \"!\" read as replace; an odd last entry is a deletion");
+		Check(WindowsRestartSignals.Pairs(null).Count == 0 && WindowsRestartSignals.Pairs(new[] { "", "" }).Count == 0 && WindowsRestartSignals.Pairs(new string?[] { null, null, @"\\?\C:\a", null }).Single().Source == @"C:\a",
+			"renames: an empty list or empty pairs is nothing; null entries and the \\\\?\\ prefix are handled");
+		Check(WindowsRestartSignals.DosPath(@"\??\D:\Games\a.dll") == @"D:\Games\a.dll" && WindowsRestartSignals.DosPath("  C:\\a  ") == @"C:\a" && WindowsRestartSignals.DosPath(null) == "", "renames: the NT prefix is removed");
+
+		// Every boot on Vonn's PC: temporary-file deletions only. Not a restart.
+		string[] tempDeletions = { @"\??\C:\Users\vonn\AppData\Local\Temp\nsu1.tmp", "", @"\??\C:\Windows\Temp\x\setup.exe", "", @"\??\C:\Windows\System32\spool\old.tmp", "", @"\??\C:\Program Files\AMD\CNext\leftover.dll", "", @"\??\C:\Windows\SystemTemp\a", "", @"\??\C:\ProgramData\Something\b.log", "" };
+		RestartReading quiet = WindowsRestartSignals.Read(false, false, tempDeletions);
+		Check(!quiet.Pending && quiet.Renames == 6 && quiet.RenamesThatMatter == 0 && quiet.Signal == "none (6 rename entries ignored: 6 deletions, 0 elsewhere)",
+			"restart: deletions never make a restart pending, even under System32 or AMD's folders; the reading says what was ignored");
+		Check(!WindowsRestartSignals.Pending(false, false, new[] { @"\??\C:\Program Files\Steam\a.new", @"!\??\C:\Program Files\Steam\a.dll", @"\??\D:\Games\x.tmp", @"\??\D:\Games\x.dll" }),
+			"restart: replacements of another program's files elsewhere are not a restart for a driver install");
+		RestartReading system = WindowsRestartSignals.Read(false, false, new[] { @"\??\C:\Windows\System32\a.tmp", @"!\??\C:\Windows\System32\a.dll", @"\??\C:\t1", @"!\??\C:\Windows\System32\DriverStore\FileRepository\u0399.inf_amd64_x\b.dll",
+			@"\??\C:\t2", @"\??\c:\windows\syswow64\c.dll", @"\??\C:\t3", "" });
+		Check(system.Pending && system.RenamesThatMatter == 3 && system.Signal == @"renames (3 under System32; first C:\Windows\System32\a.dll)",
+			"restart: replacements under System32, its DriverStore and SysWOW64 count (any case); agent.log names how many and the first");
+		RestartReading amdFiles = WindowsRestartSignals.Read(false, false, new[] { @"\??\C:\t", @"!\??\C:\Program Files\AMD\CNext\CNext\RadeonSoftware.exe", @"\??\C:\u", @"\??\C:\Program Files (x86)\ATI Technologies\a.dll" });
+		Check(amdFiles.Pending && amdFiles.Signal.StartsWith("renames (2 under AMD;", StringComparison.Ordinal), "restart: replacements in AMD's install folders count");
+		Check(WindowsRestartSignals.Matters(new PendingRename("a", @"C:\Windows\System32Extra\a.dll", false)) is null && WindowsRestartSignals.Matters(new PendingRename("a", @"C:\AMD\AMD-Software-Installer\a.dll", false)) is null
+			&& WindowsRestartSignals.Matters(new PendingRename("a", @"\SystemRoot\System32\drivers\x.sys", true)) == "System32", "restart: only the folders themselves (not look-alikes, not AMD's unpack folder); \\SystemRoot\\ paths count");
+		Check(WindowsRestartSignals.Read(true, true, tempDeletions).Signal == "Windows Update RebootRequired + servicing RebootPending" && WindowsRestartSignals.Read(false, false, null) == RestartReading.None,
+			"restart: the reading names every marker that fired; nothing at all reads as none");
+		DateTimeOffset booted = now.AddHours(-1);
+		Check(WindowsRestartSignals.ForDriverInstall(quiet, now, booted) is { Pending: true, Signal: "Core's last job" } && !WindowsRestartSignals.ForDriverInstall(quiet, now.AddHours(-2), booted).Pending
+			&& WindowsRestartSignals.ForDriverInstall(system, now, booted).Signal.EndsWith(" + Core's last job", StringComparison.Ordinal) && !WindowsRestartSignals.ForDriverInstall(quiet, null, booted).Pending,
+			"restart: the AMD gate also counts a restart Core's own job asked for, until the PC has started since");
+		Check(WindowsUpdateRules.AmdGate(WindowsRestartSignals.ForDriverInstall(quiet, null, booted).Pending, WuAccess.Helper, WindowsUpdateHelper.Version) is null,
+			"restart: after update night's restart, temporary-file deletions no longer refuse AMD Software");
+		string script = WindowsUpdateHelper.Body.Replace("\r\n", "\n");
+		int fn = script.IndexOf("function RestartPending {", StringComparison.Ordinal), fnEnd = script.IndexOf("return ($s.Count -gt 0)\n}\n", fn, StringComparison.Ordinal);
+		string rule = fn > 0 && fnEnd > fn ? script[fn..fnEnd] : "";
+		Check(rule.Contains("$i += 2") && rule.Contains("$t.StartsWith('!')") && rule.Contains(@"$t.StartsWith('\??\')") && rule.Contains(@"'^(?:[A-Za-z]:\\Windows|\\SystemRoot)\\(?:System32|SysWOW64)\\'")
+			&& rule.Contains(@"'^[A-Za-z]:\\Program Files(?: \(x86\))?\\(?:AMD|ATI Technologies)\\'") && rule.Contains("if ($t -and") && rule.Contains("$status.restartSignal = ") && !rule.Contains("Where-Object { $_ }"),
+			"helper 6: the script reads the same pairs with the same folders, skips deletions, and records the signal in status.json");
+		var agentSystem = new Regex(@"^(?:[A-Za-z]:\\Windows|\\SystemRoot)\\(?:System32|SysWOW64)\\", RegexOptions.IgnoreCase);
+		Check(agentSystem.IsMatch(@"C:\Windows\System32\a") && rule.Contains(agentSystem.ToString()), "helper 6: the script's System32 pattern is the agent's");
+	}
 	Check(WindowsRestartSignals.StillNeeded(now, now.AddHours(-2)) && !WindowsRestartSignals.StillNeeded(now.AddHours(-3), now.AddHours(-2)) && !WindowsRestartSignals.StillNeeded(null, now), "restart: a job's restart is remembered until the PC has started since");
 	WuHelperStatus failedAmd = WindowsUpdateHelperProtocol.Parse("{\"nonce\":\"" + nonce + "\",\"stage\":\"failed\",\"error\":\"restart-pending\",\"amd\":{\"reason\":\"restart-pending\"}}", nonce)!;
 	Check(WindowsUpdateMachine.Outcome(failedAmd).Error == "restart-pending" && failedAmd.Amd?.Reason == "restart-pending", "amd: a refusal because of a pending restart keeps its own code");
@@ -446,7 +491,7 @@ Check(mixRows.Select(row => row.Name).SequenceEqual(new[] { "Discord", "Google C
 	// The helper script (version 5): Fail is never blocked by restoring the driver policy; AMD's package downloads through
 	// HttpClient with deadlines and beats; tar's output is used only when tar succeeded.
 	string body = WindowsUpdateHelper.Body;
-	Check(WindowsUpdateHelper.Version == 5 && body.Contains("$Version = 5") && WindowsUpdateHelper.SelfUpdatingSince == 4, "helper 5: the version moved with the script");
+	Check(WindowsUpdateHelper.Version == 6 && body.Contains("$Version = 6") && WindowsUpdateHelper.SelfUpdatingSince == 4, "helper 6 (3.4.9: the restart rule): the version moved with the script; a task from 4 on still takes it by itself");
 	string compact = WindowsUpdateHelper.Compact(body);
 	Check(!compact.Split('\n').Any(line => line.StartsWith('#')) && compact.Split('\n').Length == body.Split('\n').Count(line => !line.StartsWith('#')) && compact.Contains("function Download($url, $file)"),
 		"helper 5: only whole comment lines are left out of the task's copy");

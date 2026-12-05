@@ -309,13 +309,95 @@ internal static class WindowsUpdateMachine
 // 3.4.6: Windows wants a restart. The markers Windows Update and servicing leave in HKLM (readable without administrator
 // rights): Windows Update's RebootRequired key, servicing's RebootPending key, and files Windows replaces at the next start
 // (Session Manager's PendingFileRenameOperations, pairs of source and target; an empty list means nothing waits).
+//
+// 3.4.9 (TV: "AMD Software not started (restart-pending)" right after update night's restart): many programs re-add
+// PendingFileRenameOperations entries at every start, nearly always deletions of their own temporary files (a pair whose
+// target is empty). 3.4.6 counted any entry, so Windows "waited for a restart" forever. Now an entry counts only when it
+// replaces or moves a file into a place a Windows or driver install depends on: the target (after "!" and "\??\") lies
+// under Windows\System32 (the DriverStore is inside it), Windows\SysWOW64, or AMD's install folders. Deletions and moves
+// anywhere else are listed in the reading (agent.log) but never make a restart pending. The same rule serves the AMD
+// gate, the restart offer, update night's offer and Health: none of them is about another program's temporary files.
+internal sealed record PendingRename(string Source, string Target, bool ReplaceExisting)
+{
+	internal bool Deletion => Target.Length == 0;
+}
+
+internal sealed record RestartReading(bool Pending, string Signal, int Renames, int RenamesThatMatter)
+{
+	internal static readonly RestartReading None = new(false, "none", 0, 0);
+}
+
 internal static class WindowsRestartSignals
 {
-	internal static bool Pending(bool updateRebootRequired, bool servicingRebootPending, IEnumerable<string>? pendingRenames) =>
-		updateRebootRequired || servicingRebootPending || (pendingRenames ?? Array.Empty<string>()).Any(entry => !string.IsNullOrWhiteSpace(entry));
+	private static readonly Regex SystemFolder = new(@"^(?:[A-Za-z]:\\Windows|\\SystemRoot)\\(?:System32|SysWOW64)\\", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+	private static readonly Regex AmdFolder = new(@"^[A-Za-z]:\\Program Files(?: \(x86\))?\\(?:AMD|ATI Technologies)\\", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+	// Session Manager's value as pairs: source, then target. A target that starts with "!" replaces an existing file
+	// (MOVEFILE_REPLACE_EXISTING); an empty target deletes the source. Paths carry the NT prefix "\??\" (or "\\?\"),
+	// which is removed. A list with an odd count ends with a source whose target was lost: a deletion.
+	internal static IReadOnlyList<PendingRename> Pairs(IReadOnlyList<string?>? value)
+	{
+		var pairs = new List<PendingRename>();
+		if (value is null) return pairs;
+		for (int i = 0; i < value.Count; i += 2)
+		{
+			string source = DosPath(value[i]);
+			string target = i + 1 < value.Count ? (value[i + 1] ?? "").Trim() : "";
+			bool replace = target.StartsWith('!');
+			target = DosPath(replace ? target[1..] : target);
+			if (source.Length == 0 && target.Length == 0) continue;
+			pairs.Add(new PendingRename(source, target, replace));
+		}
+		return pairs;
+	}
+
+	internal static string DosPath(string? path)
+	{
+		string text = (path ?? "").Trim();
+		if (text.StartsWith(@"\??\", StringComparison.Ordinal) || text.StartsWith(@"\\?\", StringComparison.Ordinal)) text = text[4..];
+		return text;
+	}
+
+	// Where a rename's target lands: "System32" (System32, its DriverStore, SysWOW64), "AMD" (AMD's install folders),
+	// or null for anywhere else (and for every deletion).
+	internal static string? Matters(PendingRename rename)
+	{
+		if (rename.Deletion) return null;
+		if (SystemFolder.IsMatch(rename.Target)) return "System32";
+		if (AmdFolder.IsMatch(rename.Target)) return "AMD";
+		return null;
+	}
+
+	internal static RestartReading Read(bool updateRebootRequired, bool servicingRebootPending, IReadOnlyList<string?>? pendingRenames)
+	{
+		IReadOnlyList<PendingRename> pairs = Pairs(pendingRenames);
+		var matter = pairs.Select(pair => (Pair: pair, Where: Matters(pair))).Where(entry => entry.Where is not null).ToList();
+		var signals = new List<string>();
+		if (updateRebootRequired) signals.Add("Windows Update RebootRequired");
+		if (servicingRebootPending) signals.Add("servicing RebootPending");
+		if (matter.Count > 0)
+		{
+			string where = string.Join(", ", matter.GroupBy(entry => entry.Where).Select(group => $"{group.Count()} under {group.Key}"));
+			signals.Add($"renames ({where}; first {matter[0].Pair.Target})");
+		}
+		if (signals.Count > 0) return new RestartReading(true, string.Join(" + ", signals), pairs.Count, matter.Count);
+		if (pairs.Count == 0) return RestartReading.None;
+		int deletions = pairs.Count(pair => pair.Deletion);
+		return new RestartReading(false, $"none ({pairs.Count} rename entries ignored: {deletions} deletions, {pairs.Count - deletions} elsewhere)", pairs.Count, 0);
+	}
+
+	internal static bool Pending(bool updateRebootRequired, bool servicingRebootPending, IReadOnlyList<string?>? pendingRenames) =>
+		Read(updateRebootRequired, servicingRebootPending, pendingRenames).Pending;
 
 	// A restart Core's own job asked for is remembered (WuMemory.RestartNeededAt) until the PC has started since.
 	internal static bool StillNeeded(DateTimeOffset? neededAt, DateTimeOffset bootedAt) => neededAt is { } at && at > bootedAt;
+
+	// 3.4.9: the AMD gate's whole notion of "a restart is pending": Windows' markers as read above, or a restart Core's own
+	// job asked for that has not happened yet. The signal is what agent.log names.
+	internal static RestartReading ForDriverInstall(RestartReading windows, DateTimeOffset? neededAt, DateTimeOffset bootedAt) =>
+		StillNeeded(neededAt, bootedAt)
+			? new RestartReading(true, windows.Pending ? windows.Signal + " + Core's last job" : "Core's last job", windows.Renames, windows.RenamesThatMatter)
+			: windows;
 }
 
 // 3.4.6: Windows ranks drivers by date, then version. An offer is not newer when its date is before the installed

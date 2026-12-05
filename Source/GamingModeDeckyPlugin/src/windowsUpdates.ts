@@ -320,3 +320,17 @@ export function statusLine(state: WuState, locale: string): { text: string; prob
 }
 
 export const isBusy = (state: WuState | undefined) => !!state && (state.job.stage === "working" || state.job.stage === "paused");
+
+// 3.4.9 (TV: AMD's Install "just flashes"; the refusal was drawn at the top of the card, out of view): a refusal or a
+// failure that belongs to one row is shown in that row, beside the button that was pressed. `pressed`: the answer to an
+// Install press on one row (its id and result code); else a failed AMD job (the helper refused) belongs to AMD's row.
+// `restart`: the row also offers Restart now (restart-pending). Undefined when nothing belongs to a row.
+export function rowRefusal(state: WuState, pressed: { id: string; code?: string } | undefined, locale: string): { id: string; text: string; restart: boolean } | undefined {
+  if (pressed && pressed.id !== "all" && state.items.some(item => item.id === pressed.id))
+    return { id: pressed.id, text: errorLine(pressed.code, locale), restart: pressed.code === "restart-pending" };
+  if (state.job.stage === "failed" && state.job.step === "install-amd") {
+    const amd = state.items.find(item => item.source === "amd");
+    if (amd) return { id: amd.id, text: errorLine(state.job.error, locale), restart: state.job.error === "restart-pending" };
+  }
+  return undefined;
+}
