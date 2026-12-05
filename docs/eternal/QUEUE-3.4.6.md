@@ -17,6 +17,16 @@ Found on the TV and in the 3.4.5 UI Tour (2026-12-04). Bundled for the next buil
 9. Check again did not find Core 3.4.5 until the PC restarted (the agent remembers a check for 30 minutes; Check again is
    limited to once every 2 minutes). Make Check again always ask GitHub, and check sooner after a release.
 
+## More fixes (TV and second opinion, Dec 4 late)
+14. Core Dashboard > Updates > Windows and drivers: the section is a pale blue-grey panel with pale blue buttons; give it
+    Core's gunmetal panels, crimson primary button and Core's focus style like the rest of the Dashboard.
+15. Settings > Home Assistant: the "Shorter" stepper button is truncated to "Shorte"; widen/pad the stepper buttons.
+16. Home > Favorites and Achievements: slivers of the top shelf still show above the L1/R1 tab bar; extend the mask to
+    solid black at the very top (Consoles already looks right).
+17. Jarvis in Quick Access: the helper lines still say "enter your Home Assistant token below" and "add your Anthropic
+    key below" although the fields are now inside the collapsed Setup; replace them with one short line, or move them
+    into Setup.
+
 ## Improvement
 10. Weather built into Core (Open-Meteo, no key; carry over the saved location), then retire LoZazaMastro's Weather
     plugin, which the top-bar temperature depends on today.
