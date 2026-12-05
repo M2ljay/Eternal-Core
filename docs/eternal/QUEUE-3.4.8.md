@@ -36,7 +36,7 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
     folders to put away: 1" under Renamed plugins, with two identical buttons and Needs attention inflated by one.
     Folders matched by Renamed plugins must not also count as duplicates (64-dashboard-health).
 
-## Improvements proposed from the 3.4.6 tour (Gemini, Dec 5; waiting for Vonn's yes)
+## Improvements from the 3.4.6 tour (Gemini, Dec 5; Vonn approved all five)
 14. The UI starfield ("ui" profile) behind the Core Dashboard, with its cards at about 92% opacity, so the Dashboard
     shares the space the Steam menu, Quick Access and Library already show.
 15. Usage: a 3 + 2 grid (CPU, GPU, Memory on top; wider Disk and Network below) or a detail line under the focused
@@ -44,5 +44,8 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
 16. Updates: Your plugins as a compact list (name left, version and status right, muted) so Windows and drivers and its
     button sit on screen without scrolling.
 17. One clock and date format everywhere: the Dashboard header follows Steam's top bar ("1:20 AM", "Sat · Dec 5").
-18. Steam menu rail: a faint right-edge hairline (rgba(255,255,255,0.06)). The CORE wordmark beside the emblem is NOT
-    proposed: the brand rule is the emblem alone on the Steam menu (no wordmark), unless Vonn changes it.
+18. Steam menu rail: a faint right-edge hairline (rgba(255,255,255,0.06)) and a small tracked CORE wordmark beside the
+    emblem (Vonn changed the rule, Dec 5: the Steam menu shows the emblem plus CORE; update the brand README and the
+    coreUiPhase2 test that pinned "no wordmark").
+19. Quick Access > Core: remove the logo at the top left of the panel (the CORE by Eternal lockup under the title);
+    this also gives back height for item 11.
