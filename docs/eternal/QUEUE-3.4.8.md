@@ -136,3 +136,10 @@ Windows updates
 73. AMD Adrenalin: 3.4.6's fix is in place and the helper is current (v4); the install is refused while a restart is
     pending, so restart, then retry. Keep this item until it installs on the TV.
 
+
+## Design spec (binding layouts)
+74. Gemini's 3.4.8 design spec from its mockups, approved by Vonn: `docs/eternal/design-3.4.8-gemini-spec.md` (Steam
+    menu lockup, Power menu, QAM Core desktop redesign with quick toggles, performance overlay and per-game settings,
+    QAM rail, QAM Jarvis, Awesome Mix redesign in QAM and full screen, Dashboard starfield, Usage 3+2 with telemetry
+    strip, compact plugin grid, clock format "1:20 AM · Sat, Dec 5", toast padding, Health dedupe). Feasibility notes
+    are in that file.
