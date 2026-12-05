@@ -43,9 +43,7 @@ public static class CoreSecretStore
 		if (string.IsNullOrEmpty(password)) { if (File.Exists(path)) File.Delete(path); return; }
 		Directory.CreateDirectory(directory);
 		string sealedValue = Convert.ToBase64String(Transform(Encoding.UTF8.GetBytes(password), protect: true));
-		string temporary = path + ".tmp";
-		File.WriteAllText(temporary, JsonSerializer.Serialize(new { password = sealedValue }));
-		File.Move(temporary, path, true);
+		AtomicFile.WriteAllText(path, JsonSerializer.Serialize(new { password = sealedValue }));
 	}
 
 	[StructLayout(LayoutKind.Sequential)]

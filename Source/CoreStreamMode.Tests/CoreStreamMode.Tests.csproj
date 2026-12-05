@@ -11,6 +11,7 @@
          keeping the PC's sound off the TV with an exact restore) and the TV hold, against Mark III's
          fake TV. The agent's Windows half (process and Core Audio probes, endpoints) builds only in CI. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/CoreStreamMode.cs" Link="CoreStreamMode.cs" />
+    <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Models/TvSettings.cs" Link="TvSettings.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/LgWebOsProtocol.cs" Link="LgWebOsProtocol.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/LgWebOsClient.cs" Link="LgWebOsClient.cs" />

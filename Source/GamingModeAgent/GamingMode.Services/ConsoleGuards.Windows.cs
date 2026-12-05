@@ -42,19 +42,24 @@ internal static class ConsoleProbes
 		int? value = null;
 		var thread = new Thread(() =>
 		{
-			object? shell = null;
+			object? shell = null, folder = null, self = null;
 			try
 			{
 				Type? type = Type.GetTypeFromProgID("Shell.Application");
 				if (type is null) return;
 				shell = Activator.CreateInstance(type);
-				object? folder = type.InvokeMember("NameSpace", BindingFlags.InvokeMethod, null, shell, new object[] { drive + "\\" });
-				object? self = folder?.GetType().InvokeMember("Self", BindingFlags.GetProperty, null, folder, null);
+				folder = type.InvokeMember("NameSpace", BindingFlags.InvokeMethod, null, shell, new object[] { drive + "\\" });
+				self = folder?.GetType().InvokeMember("Self", BindingFlags.GetProperty, null, folder, null);
 				object? read = self?.GetType().InvokeMember("ExtendedProperty", BindingFlags.InvokeMethod, null, self, new object[] { "System.Volume.BitLockerProtection" });
 				value = read switch { int number => number, uint number => (int)number, long number => (int)number, _ => null };
 			}
 			catch { value = null; }
-			finally { if (shell is not null && Marshal.IsComObject(shell)) Marshal.FinalReleaseComObject(shell); }
+			finally
+			{
+				// 3.4.8: the folder item and folder are COM objects too: released innermost first, then the shell.
+				foreach (object? com in new[] { self, folder, shell })
+					if (com is not null && Marshal.IsComObject(com)) Marshal.FinalReleaseComObject(com);
+			}
 		}) { IsBackground = true, Name = "Core BitLocker probe" };
 		thread.SetApartmentState(ApartmentState.STA);
 		thread.Start();

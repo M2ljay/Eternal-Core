@@ -25,6 +25,20 @@ internal sealed record AmdOffer(string Id, string Version, string StoreVersion, 
 	public string Title => "AMD Software: Adrenalin Edition " + Version;
 }
 
+// 3.4.8: how long a lookup of AMD's release notes is kept. A release that was found: a day (AMD's pages change at most a
+// few times a month). Nothing found (no network yet at a cold boot, AMD's site down): 20 minutes only, and Check again
+// on the TV forgets it at once, so a boot before the network never hides AMD's driver for a day.
+internal static class AmdReleaseCache
+{
+	internal static readonly TimeSpan Found = TimeSpan.FromDays(1);
+	internal static readonly TimeSpan Missed = TimeSpan.FromMinutes(20);
+
+	internal static bool Fresh(DateTimeOffset at, bool found, DateTimeOffset now) => now >= at && now - at < (found ? Found : Missed);
+
+	// Check again forgets a miss only (a release found today stays: at most one lookup of AMD's site a day).
+	internal static bool ForgetOnCheckAgain(bool found) => !found;
+}
+
 internal static class AmdAdrenalin
 {
 	internal const string Referer = "https://www.amd.com/";

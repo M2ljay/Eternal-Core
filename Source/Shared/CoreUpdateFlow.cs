@@ -89,9 +89,7 @@ internal static class CoreUpdateFlow
 	{
 		Directory.CreateDirectory(configDirectory);
 		string path = ResultPath(configDirectory);
-		string staging = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-		File.WriteAllText(staging, JsonSerializer.Serialize(Clean(result), Json));
-		File.Move(staging, path, overwrite: true);
+		AtomicFile.WriteAllText(path, JsonSerializer.Serialize(Clean(result), Json));
 	}
 
 	internal static CoreUpdateResult? Read(string configDirectory)

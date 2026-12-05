@@ -26,6 +26,7 @@
     <Compile Include="../Shared/CoreAutomations.cs" Link="CoreAutomations.cs" />
     <!-- Jarvis: the shared core (requests, answers, prompts, audio, Wyoming, the secret store) and the agent's rules. -->
     <Compile Include="../Shared/CoreSecretStore.cs" Link="CoreSecretStore.cs" />
+    <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../Shared/JarvisCore.cs" Link="JarvisCore.cs" />
     <Compile Include="../Shared/JarvisClient.cs" Link="JarvisClient.cs" />
     <Compile Include="../Shared/JarvisWyoming.cs" Link="JarvisWyoming.cs" />
@@ -46,6 +47,9 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/ArmoryCleanup.cs" Link="ArmoryCleanup.cs" />
     <!-- 3.4.2: a renamed fork's old folders and the retired Playhub Metadata. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/PluginRetirement.cs" Link="PluginRetirement.cs" />
+    <!-- 3.4.8: the user's own forks present and loading, and the suggested fix of every attention row. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/ForkPresence.cs" Link="ForkPresence.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/HealthFix.cs" Link="HealthFix.cs" />
     <!-- 3.4.5: the settings the Core Dashboard sets from the TV (server, automations, Home Assistant). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/CoreTvSettings.cs" Link="CoreTvSettings.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="PluginForkProtection.cs" />

@@ -92,6 +92,9 @@ public sealed class JarvisClient : IDisposable
 		}
 		using (var request = new HttpRequestMessage(HttpMethod.Get, baseUrl + path))
 		{
+			// 3.4.8: the audio path is on the same Home Assistant (TtsPath accepts only /api/tts_proxy/...), so the same
+			// token goes with it (an auth proxy in front of Home Assistant refuses the request without it).
+			request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 			try
 			{
 				using HttpResponseMessage response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
@@ -100,7 +103,9 @@ public sealed class JarvisClient : IDisposable
 				return audio is { Length: > 0 } ? (audio, null) : (null, "empty");
 			}
 			catch (OperationCanceledException) when (!cancellation.IsCancellationRequested) { return (null, "timeout"); }
+			catch (OperationCanceledException) { return (null, "cancelled"); }
 			catch (HttpRequestException) { return (null, "unreachable"); }
+			catch (IOException) { return (null, "unreachable"); }
 		}
 	}
 

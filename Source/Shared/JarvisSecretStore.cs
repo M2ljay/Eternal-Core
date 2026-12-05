@@ -55,9 +55,7 @@ public static class JarvisSecretStore
 			else file[name] = Convert.ToBase64String(CoreSecretStore.Seal(Encoding.UTF8.GetBytes(clean), "Core Jarvis"));
 			if (file.Count == 0) { if (File.Exists(path)) File.Delete(path); return; }
 			Directory.CreateDirectory(directory);
-			string temporary = path + ".tmp";
-			File.WriteAllText(temporary, file.ToJsonString());
-			File.Move(temporary, path, true);
+			AtomicFile.WriteAllText(path, file.ToJsonString());
 		}
 	}
 

@@ -37,6 +37,7 @@
     <!-- Mark IV safety net: the previous installer kept for Core Repair's one-step rollback (docs/eternal/SAFETY-NET.md). -->
     <Compile Include="../Shared/CoreRollback.cs" Link="CoreRollback.cs" />
     <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />
+    <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../Shared/CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />
     <Compile Include="../Shared/CoreInstallMove.cs" Link="CoreInstallMove.cs" />
     <Compile Include="../Playhub/Services/DeckyPluginService.cs" Link="BundledPlugins/DeckyPluginService.cs" />

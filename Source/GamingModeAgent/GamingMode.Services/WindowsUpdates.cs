@@ -181,7 +181,8 @@ internal static class WindowsUpdateRules
 	internal static string PermissionState(WuAccess access, int? helperVersion = null) =>
 		access == WuAccess.WindowsOnly || access == WuAccess.Helper && !HelperCurrent(helperVersion) ? "needed" : "ready";
 
-	internal static bool HelperCurrent(int? registered) => registered is null || registered >= global::Playhub.Shared.WindowsUpdateHelper.Version;
+	// 3.4.8: a script from version 4 on updates itself to this Core's on its next run (WindowsUpdateHelper.SelfUpdatingSince).
+	internal static bool HelperCurrent(int? registered) => registered is null || registered >= global::Playhub.Shared.WindowsUpdateHelper.SelfUpdatingSince;
 
 	// 3.4.6: AMD's installer never starts while Windows waits for a restart (it would install over a half-finished
 	// update), nor through a task registered before 3.4.6 (that script runs AMD's package directly, which does not install).
@@ -352,6 +353,56 @@ internal sealed record WuHelperResult(string Id, int Code, int HResult, bool Res
 // 3.4.6: what AMD's installer did (install-amd, or the rollback's previous package): how the package was unpacked (tar or
 // package), Setup.exe's exit code, the ResultCode in AMD's result log, the logs, and why it failed.
 internal sealed record WuAmdResult(string? Reason, int? ExitCode, int? ResultCode, string? ExtractedBy, string? Log, string? Detail, string? Reports);
+
+// 3.4.8: when the agent stops waiting for a helper run (WuHelperRunner). The status file counts as moving only when its
+// write time or its own timestamp moves (the helper writes it at every step, and every 15 seconds while AMD's installer
+// or its download runs); reading the same file again is not progress. Nothing for 2 minutes: the helper did not start.
+// Silent and the helper no longer running (the task's state, or the elevated agent's own child): it stopped without a
+// last word, so after 3 minutes the job fails instead of waiting. Silent for an hour while the helper is not known to be
+// running: failed. A helper known to be running is waited for (one Windows Update download can take longer than an hour
+// with nothing to report; the task's own 4-hour limit stops a hung one, which then counts as stopped), 4.5 hours at most.
+internal sealed class WuHelperWatch
+{
+	internal static readonly TimeSpan StartLimit = TimeSpan.FromMinutes(2);
+	internal static readonly TimeSpan StoppedLimit = TimeSpan.FromMinutes(3);
+	internal static readonly TimeSpan SilentLimit = TimeSpan.FromHours(1);
+	internal static readonly TimeSpan TotalLimit = TimeSpan.FromHours(4.5);
+
+	private string? _marker;
+
+	internal WuHelperWatch(DateTimeOffset started) { Started = started; LastChange = started; }
+
+	internal DateTimeOffset Started { get; }
+	internal DateTimeOffset LastChange { get; private set; }
+	internal bool Seen { get; private set; }
+
+	// The status file's write time and the helper's own timestamp ("at"); null when there is no status for this run.
+	internal static string? Marker(DateTime? writeTimeUtc, string? at) => writeTimeUtc is { } time ? time.Ticks.ToString(CultureInfo.InvariantCulture) + "|" + (at ?? "") : null;
+
+	// True when the status moved since the last poll.
+	internal bool Observe(string? marker, DateTimeOffset now)
+	{
+		if (marker is null || marker == _marker) return false;
+		_marker = marker;
+		Seen = true;
+		LastChange = now;
+		return true;
+	}
+
+	// Whether to ask if the helper still runs (that costs a Task Scheduler call: only once the status has been quiet).
+	internal bool WantsRunningState(DateTimeOffset now) => now - LastChange > StoppedLimit;
+
+	// Null: keep waiting. Otherwise the error the job fails with. `running`: null when unknown.
+	internal string? Verdict(DateTimeOffset now, bool? running)
+	{
+		TimeSpan quiet = now - LastChange;
+		if (!Seen && (now - Started > StartLimit || running == false && now - Started > TimeSpan.FromSeconds(30))) return "helper-not-started";
+		if (now - Started > TotalLimit) return "failed";
+		if (Seen && running == false && quiet > StoppedLimit) return "failed";
+		if (running != true && quiet > SilentLimit) return "failed";
+		return null;
+	}
+}
 
 internal sealed record WuHelperStatus(string Nonce, string Op, string Stage, double Progress, string? Current, IReadOnlyList<WuHelperResult> Results, bool Restart, string? Error, int Helper)
 {
@@ -575,9 +626,7 @@ internal static class WuMemoryStore
 
 	internal static void Save(string path, WuMemory memory)
 	{
-		string temporary = path + ".tmp";
-		File.WriteAllText(temporary, JsonSerializer.Serialize(memory, Json));
-		File.Move(temporary, path, true);
+		global::Playhub.Shared.AtomicFile.WriteAllText(path, JsonSerializer.Serialize(memory, Json));
 	}
 
 	// Rollback is offered for a graphics driver Core installed in the last 30 days.

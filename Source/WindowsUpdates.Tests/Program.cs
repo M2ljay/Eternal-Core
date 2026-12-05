@@ -153,7 +153,7 @@ try
 	using (var unzip = new GZipStream(new MemoryStream(Convert.FromBase64String(packedBody)), CompressionMode.Decompress))
 	using (var unzipped = new StreamReader(unzip, Encoding.UTF8)) script = unzipped.ReadToEnd();
 	Check(bootstrap.StartsWith("$RequestPath = '" + requestPath + "'\n$HelperKey = '" + CoreHelperKey.PublicKey + "'\n$HelperEmbedded = " + WindowsUpdateHelper.Version + "\n")
-		&& script == WindowsUpdateHelper.Loader + WindowsUpdateHelper.LoaderMark + WindowsUpdateHelper.Body && bootstrap.Contains("& ([scriptblock]::Create($HelperAll.Substring(0, $HelperCut)))"),
+		&& script == WindowsUpdateHelper.Loader + WindowsUpdateHelper.LoaderMark + WindowsUpdateHelper.Compact(WindowsUpdateHelper.Body) && bootstrap.Contains("& ([scriptblock]::Create($HelperAll.Substring(0, $HelperCut)))"),
 		"task: a fixed bootstrap unpacks exactly the loader and the script (compressed for Task Scheduler's limit) and runs the loader");
 	Check(script.Contains("'install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd'") && script.Contains("UpdateID='"), "task: the script reads the request and only those operations");
 	Check(script.Contains("S-1-5-32-545:(OI)(CI)RX") && script.Contains("ReparsePoint") && script.Contains("^[0-9a-f]{32}$"), "task: status folder protected, links refused, nonce checked");
@@ -236,7 +236,7 @@ Check(search is not null && search.Drivers.Count == 1 && WindowsUpdateClassifier
 	int restoreAtStart = liftScript.IndexOf("\nRestoreDrivers\n", StringComparison.Ordinal), firstRequest = liftScript.IndexOf("$RequestPath", StringComparison.Ordinal);
 	Check(restoreAtStart > 0 && restoreAtStart < firstRequest, "lift: the script restores a previous lift before it reads any request");
 	Check(liftScript.Contains("ExcludeWUDriversInQualityUpdate") && liftScript.Contains("SearchOrderConfig") && liftScript.Contains("finally { RestoreDrivers }")
-		&& liftScript.Contains("function Fail($code) { RestoreDrivers;") && liftScript.Contains("if ([bool]$q.drivers) { LiftDrivers }"), "lift: the script lifts only for drivers and restores after every outcome");
+		&& liftScript.Contains("function Fail($code) { try { RestoreDrivers } catch { };") && liftScript.Contains("if ([bool]$q.drivers) { LiftDrivers }"), "lift: the script lifts only for drivers and restores after every outcome");
 	Check(liftScript.Contains("'last-nonce'") && liftScript.Contains("TotalMinutes -gt 10"), "lift: a boot run only restores (handled or stale requests are not run again)");
 	string bootXml = WindowsUpdateHelper.TaskXml("S-1-5-21-1-2-3-1001", @"C:\Users\vonn\AppData\Local\Playhub\WindowsUpdates\request.json", @"C:\Windows\System32");
 	Check(bootXml.Contains("<BootTrigger>") && bootXml.IndexOf("<Triggers>", StringComparison.Ordinal) < bootXml.IndexOf("<Principals>", StringComparison.Ordinal), "lift: the task also runs at boot to restore");
@@ -287,7 +287,7 @@ Check(threw, "amd: any other URL is refused before it reaches the helper");
 	string amdScript = WindowsUpdateHelper.Body.Replace("\r\n", "\n");
 	int signed = amdScript.IndexOf("if (-not (AmdSigned $new))", StringComparison.Ordinal), run = amdScript.IndexOf("if (-not (InstallAmd $new))", StringComparison.Ordinal), restore = amdScript.IndexOf("if ([bool]$q.restorePoint -and -not (RestorePoint)) { Fail 'restore-point' }\n$status.current = 'download'", StringComparison.Ordinal);
 	Check(restore > 0 && signed > restore && run > signed, "amd: restore point first, then AMD's signature on the downloaded file, then the silent install");
-	Check(amdScript.Contains("Referer = 'https://www.amd.com/'") && amdScript.Contains("O=\"?Advanced Micro Devices") && amdScript.Contains("$si.CreateNoWindow = $true")
+	Check(amdScript.Contains("Referrer = [Uri]'https://www.amd.com/'") && amdScript.Contains("O=\"?Advanced Micro Devices") && amdScript.Contains("$si.CreateNoWindow = $true")
 		&& amdScript.Contains("'adrenalin-previous.exe'") && amdScript.Contains("$amdDir = Join-Path $dir 'amd'"), "amd: Referer, AMD signer, silent and windowless, previous installer kept in the protected folder");
 	// 3.4.6 (TV, Dec 4: AMD's switches given to the downloaded package were not honoured): unpack, check Setup.exe, run it.
 	int amdBlock = amdScript.IndexOf("if ($op -eq 'install-amd') {", StringComparison.Ordinal);
@@ -418,6 +418,66 @@ var mixRows = AppAudioMixerPolicy.Rows(new[]
 	new AppAudioSessionRead(30, "old", "Gone", 1f, false, false, 2),
 });
 Check(mixRows.Select(row => row.Name).SequenceEqual(new[] { "Discord", "Google Chrome", "System sounds" }) && mixRows[1] is { Volume: 80, Muted: false } && mixRows[0].Muted, "mixer: one row per app, expired sessions gone, system sounds last");
+
+// ---------- 3.4.8: the audit (QUEUE-3.4.8 items 2, 3, 7) ----------
+{
+	// The runner waits for a status that moves, not one that is still there.
+	DateTimeOffset start = new(2026, 12, 5, 3, 0, 0, TimeSpan.Zero);
+	var watch = new WuHelperWatch(start);
+	Check(watch.Verdict(start.AddSeconds(90), null) is null && watch.Verdict(start.AddMinutes(3), null) == "helper-not-started", "runner: nothing within 2 minutes: the helper did not start");
+	watch = new WuHelperWatch(start);
+	Check(watch.Verdict(start.AddSeconds(40), false) == "helper-not-started" && watch.Verdict(start.AddSeconds(20), false) is null, "runner: an elevated child that ended without a word: not started (after 30 s)");
+	watch = new WuHelperWatch(start);
+	string marker = WuHelperWatch.Marker(new DateTime(2026, 12, 5, 3, 0, 10, DateTimeKind.Utc), "2026-12-05T03:00:10Z")!;
+	Check(watch.Observe(marker, start.AddSeconds(12)) && !watch.Observe(marker, start.AddSeconds(14)) && !watch.Observe(marker, start.AddMinutes(30)), "runner: the same status read again is not progress");
+	Check(watch.LastChange == start.AddSeconds(12) && watch.Verdict(start.AddMinutes(61), null) == "failed", "runner: silent for an hour (helper state unknown): failed, not 4.5 hours later");
+	Check(watch.Verdict(start.AddMinutes(2), false) is null && watch.Verdict(start.AddMinutes(4), false) == "failed", "runner: a helper that stopped without its last status fails after 3 quiet minutes");
+	Check(watch.Verdict(start.AddHours(2), true) is null && watch.Verdict(start.AddHours(4.6), true) == "failed", "runner: a helper still running (one long download) is waited for, 4.5 hours at most");
+	Check(!watch.WantsRunningState(start.AddMinutes(2)) && watch.WantsRunningState(start.AddMinutes(4)), "runner: Task Scheduler is asked only once the status is quiet");
+	Check(watch.Observe(WuHelperWatch.Marker(new DateTime(2026, 12, 5, 3, 50, 0, DateTimeKind.Utc), "2026-12-05T03:50:00Z"), start.AddMinutes(50)) && watch.Verdict(start.AddMinutes(100), null) is null,
+		"runner: a status that moved resets the quiet time");
+	Check(WuHelperWatch.Marker(null, "x") is null, "runner: no status, no marker");
+
+	// AMD's release notes: a miss is kept 20 minutes, a release a day; Check again forgets a miss.
+	Check(AmdReleaseCache.Fresh(start, false, start.AddMinutes(19)) && !AmdReleaseCache.Fresh(start, false, start.AddMinutes(21)), "amd cache: a lookup that found nothing is tried again after 20 minutes");
+	Check(AmdReleaseCache.Fresh(start, true, start.AddHours(23)) && !AmdReleaseCache.Fresh(start, true, start.AddHours(25)) && !AmdReleaseCache.Fresh(start, true, start.AddMinutes(-1)), "amd cache: a release is kept a day (a clock that went back reads again)");
+	Check(AmdReleaseCache.ForgetOnCheckAgain(false) && !AmdReleaseCache.ForgetOnCheckAgain(true), "amd cache: Check again forgets a miss, keeps a release");
+
+	// The helper script (version 5): Fail is never blocked by restoring the driver policy; AMD's package downloads through
+	// HttpClient with deadlines and beats; tar's output is used only when tar succeeded.
+	string body = WindowsUpdateHelper.Body;
+	Check(WindowsUpdateHelper.Version == 5 && body.Contains("$Version = 5") && WindowsUpdateHelper.SelfUpdatingSince == 4, "helper 5: the version moved with the script");
+	string compact = WindowsUpdateHelper.Compact(body);
+	Check(!compact.Split('\n').Any(line => line.StartsWith('#')) && compact.Split('\n').Length == body.Split('\n').Count(line => !line.StartsWith('#')) && compact.Contains("function Download($url, $file)"),
+		"helper 5: only whole comment lines are left out of the task's copy");
+	Check(body.Contains("function Fail($code) { try { RestoreDrivers } catch { }; $status.stage = 'failed'"), "helper 5: Fail writes 'failed' even when restoring the driver policy throws");
+	Check(!body.Contains("Invoke-WebRequest") && body.Contains("try { Download $url $new }") && body.Contains("$c.Timeout = [TimeSpan]::FromMinutes(2)") && body.Contains("$t.Wait(120000)")
+		&& body.Contains("AddHours(3)") && body.Contains("$m.Headers.Referrer = [Uri]'https://www.amd.com/'") && body.Contains("throw 'download short'"), "helper 5: AMD's package through HttpClient: answer, stall and total deadlines, AMD's Referer, length checked");
+	int download = body.IndexOf("try { Download $url $new }", StringComparison.Ordinal), signed = body.IndexOf("if (-not (AmdSigned $new))", download, StringComparison.Ordinal);
+	Check(download > 0 && signed > download, "helper 5: the downloaded package's AMD signature is still checked after the download");
+	Check(body.Contains("if ($status.amd.tarExit -eq 0 -and (FindSetup $dest))"), "helper 5: a tar that failed half-way never hands over a partly unpacked installer");
+	Check(WindowsUpdateRules.HelperCurrent(4) && WindowsUpdateRules.HelperCurrent(5) && !WindowsUpdateRules.HelperCurrent(3) && WindowsUpdateRules.AmdGate(false, WuAccess.Helper, 4) is null,
+		"helper 5: a version-4 task takes version 5 by itself, so Health stays green and AMD is not refused");
+
+	// One way to replace a small file: unique temporary names, a short retry on a locked target, no temporary file left.
+	string folder = Path.Combine(Path.GetTempPath(), "core-atomic-" + Guid.NewGuid().ToString("N"));
+	Directory.CreateDirectory(folder);
+	try
+	{
+		string target = Path.Combine(folder, "settings.json");
+		AtomicFile.WriteAllText(target, "{\"a\":1}");
+		AtomicFile.WriteAllText(target, "{\"a\":2}");
+		Check(File.ReadAllText(target) == "{\"a\":2}" && Directory.GetFiles(folder).Length == 1 && File.ReadAllBytes(target)[0] == (byte)'{', "atomic: replaced, no byte order mark, no temporary file left");
+		Check(AtomicFile.TemporaryName(target) != AtomicFile.TemporaryName(target) && AtomicFile.TemporaryName(target).EndsWith(".tmp"), "atomic: each writer has its own temporary name");
+		int tries = 0; var pauses = new List<int>();
+		AtomicFile.Write(target, Encoding.UTF8.GetBytes("three"), (from, to) => { if (++tries < 3) throw new IOException("locked"); File.Move(from, to, true); }, pauses.Add);
+		Check(tries == 3 && pauses.SequenceEqual(new[] { 50, 150 }) && File.ReadAllText(target) == "three", "atomic: a locked target is tried three times (50 ms, then 150 ms)");
+		bool lockedOut = false;
+		try { AtomicFile.Write(target, Encoding.UTF8.GetBytes("never"), (_, _) => throw new UnauthorizedAccessException(), _ => { }); } catch (UnauthorizedAccessException) { lockedOut = true; }
+		Check(lockedOut && File.ReadAllText(target) == "three" && Directory.GetFiles(folder).Length == 1, "atomic: after three refusals the error is passed on, the old file intact, no temporary file left");
+	}
+	finally { Directory.Delete(folder, true); }
+}
 
 Console.WriteLine($"{passed} checks passed.");
 

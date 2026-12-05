@@ -67,12 +67,20 @@ internal static class PluginTidyPolicy
 
 	internal static bool IsAction(string id) => Action.IsMatch(id);
 
-	internal static IReadOnlyList<PluginTidyFinding> Find(IReadOnlyList<PluginFolderInfo> folders, IReadOnlyList<ProtectedPluginFork> forks)
+	// 3.4.8: `renamed` are the folders the Renamed plugins row already lists (ForkRenameCleanupPolicy.Plan): they are its
+	// to put away and never also count here (Weather-Project was "Duplicate plugins: 1" and "Old folders to put away: 1",
+	// two buttons, Needs attention one too high). The same list goes to Move, so the token matches.
+	internal static IReadOnlyList<PluginTidyFinding> Find(IReadOnlyList<PluginFolderInfo> folders, IReadOnlyList<ProtectedPluginFork> forks,
+		IReadOnlyCollection<string>? renamed = null)
 	{
 		var findings = new List<PluginTidyFinding>();
 		var byName = folders.ToDictionary(item => item.Folder, StringComparer.OrdinalIgnoreCase);
-		var flagged = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		var flagged = new HashSet<string>(renamed ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
 		var current = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		// 3.4.8: a fork's own release folder (eternal-assemble, eternal-mix...) is never flagged, even when it could not be
+		// identified this round (an unreadable plugin.json): the tidy must never put a fork's current folder away.
+		foreach (ProtectedPluginFork fork in forks.Where(fork => fork.Folder.Length > 0))
+			if (byName.ContainsKey(fork.Folder)) current.Add(byName[fork.Folder].Folder);
 
 		// A fork's current folder is decided first: it is never flagged, not even when named like a copy.
 		var currentByFork = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -99,7 +107,7 @@ internal static class PluginTidyPolicy
 
 		foreach (PluginFolderInfo item in folders)
 		{
-			if (current.Contains(item.Folder)) continue;
+			if (current.Contains(item.Folder) || flagged.Contains(item.Folder)) continue;
 			Match copy = CopyName.Match(item.Folder);
 			if (!copy.Success) continue;
 			string baseName = copy.Groups["base"].Value.Trim();
@@ -300,17 +308,18 @@ internal static class PluginTidyPolicy
 	// plugins-removed\<folder>-<stamp>; a folder whose plugin.json name is among `loaded` (the plugins Decky has loaded,
 	// sent by Quick Access) is skipped and named in Skipped.
 	internal static PluginTidyMove Move(string pluginsPath, string actionId, IReadOnlyList<ProtectedPluginFork> forks, DateTimeOffset now,
-		IReadOnlyCollection<string>? loaded = null)
+		IReadOnlyCollection<string>? loaded = null, IReadOnlyCollection<string>? renamed = null)
 	{
 		if (!IsAction(actionId)) return new(Array.Empty<string>(), Array.Empty<string>(), null, "unknown-action");
 		IReadOnlyList<PluginFolderInfo> folders = Read(pluginsPath, forks);
-		IReadOnlyList<PluginTidyFinding> findings = Find(folders, forks);
+		IReadOnlyList<PluginTidyFinding> findings = Find(folders, forks, renamed);
 		if (findings.Count == 0) return new(Array.Empty<string>(), Array.Empty<string>(), null, "nothing-to-move");
 		if (ActionPrefix + Token(findings) != actionId) return new(Array.Empty<string>(), Array.Empty<string>(), null, "changed");
 		string root = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(pluginsPath)))!;
 		string removed = Path.Combine(root, RemovedFolderName);
 		var keep = forks.SelectMany(fork => folders.Where(item => string.Equals(item.ForkId, fork.Id, StringComparison.OrdinalIgnoreCase))
 			.Where(item => item.Folder.Equals(fork.DisplayName, StringComparison.OrdinalIgnoreCase)).Select(item => item.Folder))
+			.Concat(forks.Where(fork => fork.Folder.Length > 0).Select(fork => fork.Folder))
 			.ToHashSet(StringComparer.OrdinalIgnoreCase);
 		var running = new HashSet<string>((loaded ?? Array.Empty<string>()).Where(name => !string.IsNullOrWhiteSpace(name)).Select(name => name.Trim()), StringComparer.OrdinalIgnoreCase);
 		var byFolder = folders.ToDictionary(item => item.Folder, StringComparer.OrdinalIgnoreCase);

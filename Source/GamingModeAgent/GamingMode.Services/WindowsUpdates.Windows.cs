@@ -109,17 +109,14 @@ internal static class WuHelperRunner
 			string signed = Path.Combine(folder, HelperSelfUpdate.SignedFileName), signature = Path.Combine(folder, HelperSelfUpdate.SignatureFileName);
 			if (HelperSelfUpdate.Offer() is { } offer)
 			{
-				await File.WriteAllBytesAsync(signed + ".tmp", offer.Payload, cancellation).ConfigureAwait(false);
-				File.Move(signed + ".tmp", signed, true);
-				await File.WriteAllTextAsync(signature + ".tmp", offer.Signature, new UTF8Encoding(false), cancellation).ConfigureAwait(false);
-				File.Move(signature + ".tmp", signature, true);
+				AtomicFile.WriteAllBytes(signed, offer.Payload);
+				AtomicFile.WriteAllText(signature, offer.Signature);
 			}
 			else { File.Delete(signed); File.Delete(signature); }
 		}
 		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
-		string temporary = request + ".tmp";
-		await File.WriteAllTextAsync(temporary, requestJson, new UTF8Encoding(false), cancellation).ConfigureAwait(false);
-		File.Move(temporary, request, true);
+		cancellation.ThrowIfCancellationRequested();
+		AtomicFile.WriteAllText(request, requestJson);
 		Process? direct = null;
 		try
 		{
@@ -132,24 +129,39 @@ internal static class WuHelperRunner
 			}
 			else if (!WindowsUpdateHelperWindows.Run()) return Failed(nonce, "helper-not-started");
 			string status = WindowsUpdateHelperWindows.StatusPath();
-			DateTimeOffset started = DateTimeOffset.Now, lastChange = started;
+			DateTimeOffset started = DateTimeOffset.Now;
+			// 3.4.8: progress is a status that moved (WuHelperWatch), not a status that is still there.
+			var watch = new WuHelperWatch(started);
+			(DateTimeOffset At, bool? Running)? taskState = null;
 			while (true)
 			{
 				await Task.Delay(TimeSpan.FromSeconds(2), cancellation).ConfigureAwait(false);
 				WuHelperStatus? read = null;
+				DateTime? written = null;
 				// Only a status written for this run (a file left by an earlier run is never read as this one's answer).
-				try { if (File.Exists(status) && File.GetLastWriteTimeUtc(status) >= started.UtcDateTime.AddSeconds(-2)) read = WindowsUpdateHelperProtocol.Parse(await File.ReadAllTextAsync(status, cancellation).ConfigureAwait(false), nonce); }
-				catch (IOException) { }
+				try
+				{
+					if (File.Exists(status) && File.GetLastWriteTimeUtc(status) is var time && time >= started.UtcDateTime.AddSeconds(-2))
+					{
+						read = WindowsUpdateHelperProtocol.Parse(await File.ReadAllTextAsync(status, cancellation).ConfigureAwait(false), nonce);
+						if (read is not null) written = time;
+					}
+				}
+				catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+				DateTimeOffset now = DateTimeOffset.Now;
 				if (read is not null)
 				{
-					lastChange = DateTimeOffset.Now;
-					progress(read);
+					if (watch.Observe(WuHelperWatch.Marker(written, read.At), now)) progress(read);
 					if (read.Stage is "done" or "failed") return read;
 				}
-				// Not started within two minutes, or silent for an hour (one big update can take long): give up.
-				if (lastChange == started && DateTimeOffset.Now - started > TimeSpan.FromMinutes(2)) return Failed(nonce, "helper-not-started");
-				if (DateTimeOffset.Now - lastChange > TimeSpan.FromHours(1) || DateTimeOffset.Now - started > TimeSpan.FromHours(4.5)) return Failed(nonce, "failed");
-				if (direct is { HasExited: true } && read is null && DateTimeOffset.Now - started > TimeSpan.FromSeconds(30)) return Failed(nonce, "failed");
+				bool? running = null;
+				if (direct is not null) running = !direct.HasExited;
+				else if (watch.WantsRunningState(now))
+				{
+					if (taskState is not { } known || now - known.At > TimeSpan.FromSeconds(30)) taskState = (now, WindowsUpdateHelperWindows.TaskRunning());
+					running = taskState.Value.Running;
+				}
+				if (watch.Verdict(now, running) is { } verdict) return Failed(nonce, verdict);
 			}
 		}
 		finally { direct?.Dispose(); }

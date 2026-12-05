@@ -18,18 +18,21 @@ static class Core345Tests
 		};
 		var renames = new HealthRow("fork-renames", HealthLevel.Attention, "ready", new Dictionary<string, object?> { ["items"] = renameItems, ["fix"] = "fork-renames-0a1b2c3d" });
 		HealthRow clean = PluginTidyPolicy.Row(Array.Empty<PluginTidyFinding>());
+		// 3.4.8 (QUEUE-3.4.8 item 13): a folder the Renamed plugins row lists counts there only.
 		HealthRow tidy = ForkRenameCleanupPolicy.Consistent(clean, renames);
-		Check(tidy is { Id: "plugin-tidy", Level: HealthLevel.Attention, State: "renamed" } && (string?)tidy.Data["fix"] == "fork-renames-0a1b2c3d" && (int?)tidy.Data["renamed"] == 2,
-			"345 tidy: two loaded copies of renamed plugins are duplicates, with the same one-press fix (never 'No stale or duplicate plugins')");
-		var tidyItems = (List<Dictionary<string, object?>>)tidy.Data["items"]!;
-		Check(tidyItems.Count == 2 && (string?)tidyItems[0]["kind"] == "older-fork" && (string?)tidyItems[0]["kept"] == "The Collector", "345 tidy: each old folder is listed as an older folder of the fork");
+		Check(tidy is { Id: "plugin-tidy", Level: HealthLevel.Ok, State: "none" } && !tidy.Data.ContainsKey("fix") && (int?)tidy.Data["renamedElsewhere"] == 2
+			&& ((IEnumerable<Dictionary<string, object?>>)tidy.Data["items"]!).Count() == 0,
+			"348 tidy: renamed plugins' old folders are not also duplicates (no second button, Needs attention not inflated)");
 		var waiting = renames with { Level = HealthLevel.Info, State = "waiting", Data = new Dictionary<string, object?> { ["items"] = renameItems } };
-		Check(ForkRenameCleanupPolicy.Consistent(clean, waiting) is { Level: HealthLevel.Info, State: "renamed" } waitingRow && !waitingRow.Data.ContainsKey("fix"), "345 tidy: waiting folders are amber duplicates without a button");
+		Check(ForkRenameCleanupPolicy.Consistent(clean, waiting) is { Level: HealthLevel.Ok, State: "none" } waitingRow && !waitingRow.Data.ContainsKey("fix"), "348 tidy: waiting renamed folders stay off the plugin folders row too");
+		var both = new HealthRow("plugin-tidy", HealthLevel.Attention, "found", new Dictionary<string, object?> { ["items"] = new List<Dictionary<string, object?>> { new() { ["folder"] = "Awesome Mix", ["kind"] = "older-fork", ["kept"] = "eternal-mix" } }, ["fix"] = "plugins-tidy-00000002" });
+		Check(ForkRenameCleanupPolicy.Consistent(both, renames) is { Level: HealthLevel.Ok, State: "none" } bothRow && !bothRow.Data.ContainsKey("fix"), "348 tidy: a finding for a folder Renamed plugins lists is dropped with its button");
 		Check(ForkRenameCleanupPolicy.Consistent(clean, null) == clean && ForkRenameCleanupPolicy.Consistent(clean, renames with { Data = new Dictionary<string, object?> { ["items"] = new List<Dictionary<string, object?>>() } }) == clean,
 			"345 tidy: no renamed folders, nothing changes");
 		var found = new HealthRow("plugin-tidy", HealthLevel.Attention, "found", new Dictionary<string, object?> { ["items"] = new List<Dictionary<string, object?>> { new() { ["folder"] = "Forge (2)", ["kind"] = "copy", ["kept"] = "Forge" } }, ["fix"] = "plugins-tidy-00000001" });
 		HealthRow merged = ForkRenameCleanupPolicy.Consistent(found, renames);
-		Check(merged.State == "found" && (string?)merged.Data["fix"] == "plugins-tidy-00000001" && ((List<Dictionary<string, object?>>)merged.Data["items"]!).Count == 3, "345 tidy: other findings keep their own fix and list the renamed folders too");
+		Check(merged.State == "found" && merged.Level == HealthLevel.Attention && (string?)merged.Data["fix"] == "plugins-tidy-00000001" && ((List<Dictionary<string, object?>>)merged.Data["items"]!).Count == 1,
+			"348 tidy: other findings keep their own fix; the renamed folders stay on their own row");
 		HealthRow attempt = ForkRenameCleanupPolicy.WithAttempt(renames, "failed", now);
 		Check((string?)attempt.Data["attempt"] == "failed" && ForkRenameCleanupPolicy.WithAttempt(renames, null, null) == renames, "345 renames: the last attempt from the TV rides along");
 

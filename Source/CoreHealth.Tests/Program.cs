@@ -204,6 +204,8 @@ PluginRetirementTests.Run(Check);
 Core345Tests.Run(Check);
 // 3.4.5: the folded-in plugins and Assemble's old folders put away (FoldRetireTests.cs).
 FoldRetireTests.Run(Check);
+// 3.4.8: never counted twice, forks never put away and brought back, a fix on every attention row (Core348Tests.cs).
+Core348Tests.Run(Check);
 
 Console.WriteLine($"ALL PASS ({passed} checks)");
 return 0;
