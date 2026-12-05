@@ -17,7 +17,7 @@
 //
 // Pure apart from what it is handed (documents, a view, the stylesheet's facts): tests drive it with fake DOMs.
 
-import { targetSelectors, resolvedTargetTable, type CoreUiMaps } from "./coreUiStyles";
+import { targetSelectors, resolvedTargetTable, resolveTemplate, CORE_FOCUS_RING, type CoreUiMaps } from "./coreUiStyles";
 
 // 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
 export const SNAPSHOT_DEPTH = 10;
@@ -34,7 +34,8 @@ export const SNAPSHOT_MIN_GAP_MS = 3000;
 // labels are recorded (menus and tabs: yes; the grid and Home: never). `perTab`: one capture per Quick Access tab.
 // 3.3.15 `multi`: one record per element (keys "<id>:0".."<id>:<max-1>", plus "<id>:focused" for the one holding focus),
 // for the Library's tiles, where the grid's own tree spends its node budget on the tab row before reaching a tile.
-export type SnapshotSurface = { id: string; targets: string[]; labels: boolean; perTab?: boolean; multi?: number };
+// 3.4.10: `plain`, selectors tried after the targets (Core's own pages, which no class map names).
+export type SnapshotSurface = { id: string; targets: string[]; labels: boolean; perTab?: boolean; multi?: number; plain?: string[] };
 export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   { id: "steam-menu", targets: ["menu"], labels: true },
   { id: "qam", targets: ["qamPanel", "qamMenu"], labels: true },
@@ -73,6 +74,10 @@ export const SNAPSHOT_SURFACES: SnapshotSurface[] = [
   { id: "media-tile", targets: ["mediaTile"], labels: false, multi: 4 },
   // 3.3.15 (N1): a pop-up toast with its ancestors (which window, which corner, what places it), recorded when it shows.
   { id: "toast", targets: ["toast"], labels: true },
+  // 3.4.10 (queue 29, 18): the Core Dashboard (its left list and every box that scrolls, with the scroll metrics) and
+  // Media's empty state (under the Steam menu in the tour's media-steam-menu page).
+  { id: "dashboard", targets: [], plain: [".ph-dashboard"], labels: true },
+  { id: "media-empty", targets: [], plain: [".core-media-empty", "[data-core-downloads-route-empty]"], labels: false },
 ];
 
 export type SnapshotView = { innerWidth?: number; innerHeight?: number; devicePixelRatio?: number; getComputedStyle?: (element: any) => any; screen?: any };
@@ -85,6 +90,10 @@ export type SnapshotNode = {
   // 3.3.14: `x` = text styles of an element that has its own text; `tx` = that text's length (the text itself only as
   // `l`, where labels are allowed); `f` = the element has gamepad or keyboard focus.
   x?: Record<string, string>; tx?: number; f?: 1;
+  // 3.4.10: `sc` = [scrollLeft, scrollTop, scrollWidth, scrollHeight, clientWidth, clientHeight] of a box that is
+  // scrolled or can scroll (the Library's tab scroller, the Dashboard's list and Steam's route scrollers); `dv` = the
+  // values of Core's own data-core-* attributes (a tab row's density, a clipped tab, the open side menu).
+  sc?: number[]; dv?: Record<string, string>;
 };
 
 const STYLE_KEYS: Array<[string, string, string[]]> = [
@@ -207,6 +216,31 @@ function dataNames(element: any): string[] {
   } catch { return []; }
 }
 
+// 3.4.10: scroll metrics, only for a box that is scrolled or has more than it shows.
+export function scrollOf(element: any): number[] | undefined {
+  try {
+    const n = (value: unknown) => { const v = Number(value); return Number.isFinite(v) ? Math.round(v) : 0; };
+    const [left, top, sw, sh, cw, ch] = [element.scrollLeft, element.scrollTop, element.scrollWidth, element.scrollHeight, element.clientWidth, element.clientHeight].map(n);
+    if (!left && !top && sw <= cw + 1 && sh <= ch + 1) return undefined;
+    if (!sw && !sh && !cw && !ch) return undefined;
+    return [left, top, sw, sh, cw, ch];
+  } catch { return undefined; }
+}
+// 3.4.10: Core's own attributes with their values (at most 12, 24 characters each; never Steam's or a plugin's).
+export function coreDataValues(element: any): Record<string, string> | undefined {
+  try {
+    const out: Record<string, string> = {};
+    let count = 0;
+    for (const attribute of Array.from(element.attributes ?? []) as any[]) {
+      const name = String(attribute?.name ?? "");
+      if (!/^data-core-/.test(name) || count >= 12) continue;
+      const value = String(attribute?.value ?? "");
+      if (value) { out[name.slice(10, 40)] = clip(value, 24); count++; }
+    }
+    return count ? out : undefined;
+  } catch { return undefined; }
+}
+
 function stylesOf(view: SnapshotView, element: any): { s?: Record<string, string>; opaque: boolean } {
   let computed: any;
   try { computed = view.getComputedStyle?.(element); } catch { computed = undefined; }
@@ -261,6 +295,8 @@ export function captureTree(root: any, view: SnapshotView, options: CaptureOptio
     const tx = ownTextLength(element);
     if (tx) { node.tx = tx; const x = textStylesOf(view, element); if (x) node.x = x; }
     if (isFocused(element)) node.f = 1;
+    const sc = scrollOf(element); if (sc) node.sc = sc;
+    const dv = coreDataValues(element); if (dv) node.dv = dv;
     return node;
   };
   const tree = make(root);
@@ -288,7 +324,7 @@ export function captureTree(root: any, view: SnapshotView, options: CaptureOptio
 }
 
 // Up to six ancestors of a surface's root (nearest first): enough to see what clips, scrolls or paints behind it.
-export function ancestorsOf(element: any, view: SnapshotView, limit = 6): SnapshotNode[] {
+export function ancestorsOf(element: any, view: SnapshotView, limit = 8): SnapshotNode[] {
   const out: SnapshotNode[] = [];
   let current = element?.parentElement;
   while (current && out.length < limit) {
@@ -296,6 +332,8 @@ export function ancestorsOf(element: any, view: SnapshotView, limit = 6): Snapsh
     const c = classesOf(current); if (c.length) node.c = c;
     const d = dataNames(current); if (d.length) node.d = d;
     const { s } = stylesOf(view, current); if (s) node.s = s;
+    const sc = scrollOf(current); if (sc) node.sc = sc;
+    const dv = coreDataValues(current); if (dv) node.dv = dv;
     out.push(node);
     current = current.parentElement;
   }
@@ -310,20 +348,23 @@ export type FoundSurface = { id: string; key: string; surface: SnapshotSurface; 
 
 // Which surfaces are on screen now, across Steam's documents, through the selector table. The first visible element
 // of the first strategy that finds one wins. Quick Access content is keyed per open tab ("qam-content:3:Core").
-export function findSurfaces(docs: any[], maps: CoreUiMaps, surfaces: SnapshotSurface[] = SNAPSHOT_SURFACES): FoundSurface[] {
+export type MissedSurface = { doc: number; via: string; matches: number; rect: [number, number, number, number] };
+export function findSurfaces(docs: any[], maps: CoreUiMaps, surfaces: SnapshotSurface[] = SNAPSHOT_SURFACES, missed: Record<string, MissedSurface> = {}): FoundSurface[] {
   const found: FoundSurface[] = [];
   for (const surface of surfaces) {
     if (surface.multi) { found.push(...findMany(docs, maps, surface)); continue; }
     let hit: FoundSurface | undefined;
-    for (const target of surface.targets) {
-      for (const selector of targetSelectors(maps, target, true)) {
-        for (let index = 0; index < docs.length && !hit; index++) {
-          let list: any[] = [];
-          try { list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 12); } catch { list = []; }
-          const element = list.find(visible);
-          if (element) hit = { id: surface.id, key: surface.id, surface, element, doc: docs[index], docIndex: index, via: `${target}: ${selector}` };
-        }
-        if (hit) break;
+    const ways: Array<[string, string]> = [...surface.targets.flatMap(target => targetSelectors(maps, target, true).map(selector => [target, selector] as [string, string])),
+      ...(surface.plain ?? []).map(selector => ["plain", selector] as [string, string])];
+    for (const [target, selector] of ways) {
+      for (let index = 0; index < docs.length && !hit; index++) {
+        let list: any[] = [];
+        try { list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 12); } catch { list = []; }
+        const element = list.find(visible);
+        if (element) hit = { id: surface.id, key: surface.id, surface, element, doc: docs[index], docIndex: index, via: `${target}: ${selector}` };
+        // 3.4.10 (3.4.9 tour 36: the open Steam menu was not recorded): a surface whose selector matched only boxes with
+        // no size is named in `missed`, with the first box, so a missing capture can be told from a missing element.
+        else if (list.length && !missed[surface.id]) missed[surface.id] = { doc: index, via: `${target}: ${selector}`, matches: list.length, rect: rectOf(list[0]) };
       }
       if (hit) break;
     }
@@ -364,6 +405,93 @@ export function selectedQamTab(doc: any, maps: CoreUiMaps): string {
   if (index < 0) return "unknown";
   const label = shortLabel(tabs[index]);
   return label ? `${index}:${label}` : String(index);
+}
+
+// ---- 3.4.10: focus probes ----
+//
+// Hover and focus never reach a still: the 3.4.9 tour could not show whether a Home tab's name gets its plate, whether
+// Play or the icons are clipped when they lift, or the ROM tab's look when the stick (not L1 / R1) puts focus on it. A
+// probe draws one element as focused for the length of one synchronous read: Steam's focus class on it (and a
+// transitions-off sheet, so the computed styles are the end state, not a transition's first frame), its pruned tree,
+// its ancestors and the first ancestor that clips it, then everything is put back before the browser paints. Nothing
+// is focused, clicked or navigated, and Steam's focus never moves. Ancestors do not get Steam's gpfocuswithin.
+export const PROBE_ATTRIBUTE = "data-core-probe";
+export const PROBE_CSS = `[${PROBE_ATTRIBUTE}],[${PROBE_ATTRIBUTE}] *,[${PROBE_ATTRIBUTE}]::before,[${PROBE_ATTRIBUTE}]::after,[${PROBE_ATTRIBUTE}] *::before,[${PROBE_ATTRIBUTE}] *::after{transition:none !important;animation:none !important}`;
+const NOT_SELECTED = ["{tabbedpage.Selected}", '[aria-selected="true"]'];
+export const FOCUS_PROBES: Array<{ id: string; templates: string[]; avoid?: string[]; labels?: boolean }> = [
+  // Queue 2: a Home tab's name on its plate.
+  { id: "home-tab", templates: ["{tabbedpage.GamepadTabbedPage}:has([data-core-home-tab]) {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
+  { id: "library-tab", templates: ["{library.GamepadLibrary} {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
+  { id: "game-tab", templates: ["{appdetails.AppDetailsContainer} {tabbedpage.Tab}"], avoid: NOT_SELECTED, labels: true },
+  // Queue 15: the open ROM tab as the stick leaves it (focused and open at once).
+  { id: "rom-tab-active", templates: [".romm-game-view .romm-tab.romm-tab-active"], labels: true },
+  // Queue 8, 12: Play / Install lifted with its ring, and what clips it.
+  { id: "game-play", templates: ["{actionbutton.PlayButton}", "{appdetails.AppActionButton}", "{appdetails.ActionButtonAndStatusPanel} > .DialogButton:first-child",
+    "{appdetails.ActionButtonAndStatusPanel} > :first-child .DialogButton", ".romm-game-view .romm-native-play", ".romm-game-view .romm-btn-play"] },
+  // Queue 9: the controller and cog icons focused.
+  { id: "game-icon", templates: ["{appdetails.AppButtons} .Focusable", "{playsection.ControllerConfigButton}", ".romm-game-view .romm-core-playbar .romm-native-menu-btn"] },
+  // Queue 10, 11: a game page card focused (radius, padding, what it holds at its corners).
+  { id: "game-card", templates: ["{appsection.AppDetailsSectionContainer}", ".romm-game-view .romm-core-card", ".romm-game-view .romm-ext-card > .forge-card"] },
+];
+export type ProbeRecord = { id: string; doc: number; via: string; already: boolean; tree: SnapshotNode; ancestors: SnapshotNode[];
+  // The first ancestor that clips (overflow other than visible) and how many px of the element and its ring it cuts,
+  // [top, right, bottom, left]; absent when nothing up to the document clips it.
+  clip?: { t: string; c?: string[]; r: [number, number, number, number]; ov: string; cut: [number, number, number, number] } };
+export function clipOf(element: any, view: SnapshotView, pad = CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx): ProbeRecord["clip"] {
+  const [x, y, w, h] = rectOf(element);
+  const box = { top: y - pad, left: x - pad, right: x + w + pad, bottom: y + h + pad };
+  let current = element?.parentElement;
+  for (let depth = 0; current && depth < 40; depth++, current = current.parentElement) {
+    let computed: any;
+    try { computed = view.getComputedStyle?.(current); } catch { computed = undefined; }
+    const ox = String(computed?.overflowX ?? computed?.overflow ?? "visible"), oy = String(computed?.overflowY ?? computed?.overflow ?? "visible");
+    if (ox === "visible" && oy === "visible") continue;
+    const r = rectOf(current);
+    const cut: [number, number, number, number] = [Math.max(0, r[1] - box.top), Math.max(0, box.right - (r[0] + r[2])), Math.max(0, box.bottom - (r[1] + r[3])), Math.max(0, r[0] - box.left)];
+    const node = { t: String(current.tagName ?? "?").toLowerCase(), r, ov: `${ox} ${oy}`, cut };
+    const c = classesOf(current);
+    if (cut.some(value => value > 0)) return c.length ? { ...node, c } : node;
+  }
+  return undefined;
+}
+export function probeFocus(element: any, view: SnapshotView, rules: Record<string, string>, labels = false): Omit<ProbeRecord, "id" | "doc" | "via"> | undefined {
+  const doc = element?.ownerDocument;
+  let sheet: any;
+  const had = (() => { try { return !!element.classList?.contains?.("gpfocus"); } catch { return false; } })();
+  try {
+    sheet = doc?.createElement?.("style");
+    if (sheet) { sheet.textContent = PROBE_CSS; (doc.head ?? doc.documentElement)?.appendChild?.(sheet); }
+    element.setAttribute?.(PROBE_ATTRIBUTE, "");
+    if (!had) element.classList?.add?.("gpfocus");
+    const { tree } = captureTree(element, view, { depth: 4, nodes: 40, labels, rules });
+    return { already: had, tree, ancestors: ancestorsOf(element, view, 12), clip: clipOf(element, view) };
+  } catch { return undefined; }
+  finally {
+    try { if (!had) element.classList?.remove?.("gpfocus"); } catch { /* Put back below or not at all. */ }
+    try { element.removeAttribute?.(PROBE_ATTRIBUTE); } catch { /* Same. */ }
+    try { sheet?.remove?.(); } catch { /* Same. */ }
+  }
+}
+export function captureProbes(docs: any[], maps: CoreUiMaps, rules: Record<string, string>, probes = FOCUS_PROBES): ProbeRecord[] {
+  const out: ProbeRecord[] = [];
+  for (const probe of probes) {
+    const avoid = (probe.avoid ?? []).map(template => resolveTemplate(maps, template, true)).filter((value): value is string => !!value);
+    let done = false;
+    for (const template of probe.templates) {
+      const selector = resolveTemplate(maps, template, true);
+      if (!selector) continue;
+      for (let index = 0; index < docs.length && !done; index++) {
+        let list: any[] = [];
+        try { list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 40).filter(visible); } catch { list = []; }
+        if (!list.length) continue;
+        const pick = list.find(element => !avoid.some(sel => { try { return element.matches?.(sel) === true; } catch { return false; } })) ?? list[0];
+        const record = probeFocus(pick, docs[index]?.defaultView ?? {}, rules, probe.labels === true);
+        if (record) { out.push({ id: probe.id, doc: index, via: selector, ...record }); done = true; }
+      }
+      if (done) break;
+    }
+  }
+  return out;
 }
 
 export type SurfaceRecord = {
@@ -507,6 +635,10 @@ export type ProbeDeps = {
   log?: (message: string) => void;
 };
 
+function safeProbes(docs: any[], sheet: SnapshotInput["sheet"]): ProbeRecord[] {
+  try { return captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {}); } catch { return []; }
+}
+
 export function createSnapshotProbe(deps: ProbeDeps) {
   const captured = new Map<string, SurfaceRecord>();
   const seen = new Set<string>();
@@ -531,8 +663,11 @@ export function createSnapshotProbe(deps: ProbeDeps) {
     try {
       const fresh = captureAll();
       for (const [key, record] of fresh) captured.set(key, record);
+      // 3.4.10: a manual snapshot also carries the focus probes (never the automatic ones: nothing is touched unasked).
+      const sheet = deps.sheet();
+      const probes = why === "manual" ? safeProbes(docs, sheet) : undefined;
       const assembled = assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-        sheet: deps.sheet(), surfaces: captured, extra: deps.extra?.() }, nodes => captureAll(nodes));
+        sheet, surfaces: captured, extra: { ...(deps.extra?.() ?? {}), ...(probes ? { probes } : {}) } }, nodes => captureAll(nodes));
       lastWrite = deps.now();
       const answer = await deps.write(assembled.json);
       last = { ok: answer?.ok === true, path: answer?.path, error: answer?.error, bytes: assembled.bytes, at: new Date(deps.now()).toISOString() };
@@ -572,17 +707,20 @@ export function createSnapshotProbe(deps: ProbeDeps) {
       docs = currentDocs;
       const sheet = deps.sheet();
       const fresh = new Map<string, SurfaceRecord>();
+      const missed: Record<string, MissedSurface> = {};
       const capture = (nodes: number) => {
         const out = new Map<string, SurfaceRecord>();
         const at = new Date(deps.now()).toISOString();
-        for (const found of findSurfaces(docs, sheet?.maps ?? {})) {
+        for (const found of findSurfaces(docs, sheet?.maps ?? {}, SNAPSHOT_SURFACES, missed)) {
           try { out.set(found.key, recordSurface(found, found.doc?.defaultView ?? {}, sheet?.ruleTargets ?? {}, nodes, at)); } catch { /* Closed mid-capture. */ }
         }
         return out;
       };
       for (const [key, record] of capture(SNAPSHOT_NODES)) fresh.set(key, record);
+      // 3.4.10: the tour's pages carry the focus probes and the surfaces matched with no size (`missedSurfaces`).
+      const probes = safeProbes(docs, sheet);
       return assembleSnapshot({ reason: why, version: deps.version, now: new Date(deps.now()), docs, main: deps.main(), styleId: deps.styleId,
-        sheet, surfaces: fresh, extra: deps.extra?.() }, capture).json;
+        sheet, surfaces: fresh, extra: { ...(deps.extra?.() ?? {}), probes, ...(Object.keys(missed).length ? { missedSurfaces: missed } : {}) } }, capture).json;
     },
     last: () => last,
     keys: () => [...captured.keys()],

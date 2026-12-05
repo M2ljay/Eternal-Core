@@ -943,10 +943,27 @@ function FocusItem({ className = "", children, onPress, onFocus, ...props }: any
 
 // 3.4.8 (queue 68): a row of the left column (sections, Settings categories) comes whole into view when focused, and the
 // first row takes the column all the way back to its top (the column's padding above it was left scrolled away).
+// 3.4.10 (queue 29: after scrolling down a page the left list still did not go all the way up): the Dashboard is a fixed
+// full-screen layer, but inside Steam's route (a transformed box) "fixed" behaves as "absolute", so scrolling a deep
+// row into view also scrolled Steam's own boxes above it, and the overflow-hidden Dashboard itself, which nothing
+// scrolled back: the whole page, list included, stayed shifted up. Any row of a left column puts them back at 0.
+export function unscrollDashboard(from: Element | null | undefined): number {
+  let reset = 0;
+  try {
+    const root = from?.closest?.(".ph-dashboard") as HTMLElement | null;
+    for (let box: HTMLElement | null = root; box; box = box.parentElement) {
+      if (box.scrollTop) { box.scrollTop = 0; reset++; }
+      if (box.scrollLeft) { box.scrollLeft = 0; reset++; }
+    }
+  } catch { /* Steam's boxes as they are. */ }
+  return reset;
+}
+
 function revealInList(event: any) {
   const item = event?.currentTarget as HTMLElement | null;
   const list = item?.parentElement as HTMLElement | null;
   if (!item || !list) return;
+  unscrollDashboard(list);
   try {
     const rows = Array.from(list.children);
     if (rows[0] === item) { list.scrollTo?.({ top: 0 }); if (list.scrollTop) list.scrollTop = 0; return; }
