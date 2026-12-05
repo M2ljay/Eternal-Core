@@ -174,3 +174,11 @@ test("A: the page is under Updates, never installs during a game, restart now or
   for (const route of ["/windows/updates/state", "/windows/updates/check", "/windows/updates/install", "/windows/updates/restart", "/windows/updates/rollback"]) assert.ok(agent.includes(`"${route}"`), route);
   assert.doesNotMatch(agent, /Verb = "runas"|UseShellExecute = true/, "no prompt, no shell");
 });
+
+test("B3 follow-up: no Health line names Decky in any language", () => {
+  const en = health.healthCopy("en");
+  for (const language of LANGUAGES) {
+    const table = health.healthCopy(language);
+    for (const key of Object.keys({ ...en })) assert.doesNotMatch(table[key], /Decky/, `${language}/${key}`);
+  }
+});

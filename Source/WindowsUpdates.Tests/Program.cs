@@ -190,4 +190,17 @@ try
 }
 finally { Directory.Delete(temp, true); }
 
+// ---------- per-app mixer ----------
+Check(AppAudioMixerPolicy.Percent(0.333f) == 33 && AppAudioMixerPolicy.Percent(1.5f) == 100 && AppAudioMixerPolicy.Percent(float.NaN) == 0 && AppAudioMixerPolicy.Level(150) == 1f, "mixer: levels as 0-100");
+Check(AppAudioMixerPolicy.ValidPercent("40", out int pct) && pct == 40 && !AppAudioMixerPolicy.ValidPercent("101", out _) && !AppAudioMixerPolicy.ValidPercent("-1", out _), "mixer: volume checked");
+Check(AppAudioMixerPolicy.ValidProcessId("1234", out _) && !AppAudioMixerPolicy.ValidProcessId("0", out _) && !AppAudioMixerPolicy.ValidProcessId("x", out _), "mixer: process ids checked");
+Check(AppAudioMixerPolicy.Name("Spotify", "Spotify.exe", false) == "Spotify" && AppAudioMixerPolicy.Name("", "discord.exe", false) == "discord" && AppAudioMixerPolicy.Name(null, null, true) == "System sounds", "mixer: names a person recognises");
+var mixRows = AppAudioMixerPolicy.Rows(new[]
+{
+	new AppAudioSessionRead(10, "chrome", "Google Chrome", 0.5f, true, false, 1), new AppAudioSessionRead(10, "chrome", "Google Chrome", 0.8f, false, false, 0),
+	new AppAudioSessionRead(0, null, null, 1f, false, true, 1), new AppAudioSessionRead(20, "Discord", "Discord", 0.3f, true, false, 1),
+	new AppAudioSessionRead(30, "old", "Gone", 1f, false, false, 2),
+});
+Check(mixRows.Select(row => row.Name).SequenceEqual(new[] { "Discord", "Google Chrome", "System sounds" }) && mixRows[1] is { Volume: 80, Muted: false } && mixRows[0].Muted, "mixer: one row per app, expired sessions gone, system sounds last");
+
 Console.WriteLine($"{passed} checks passed.");

@@ -27,6 +27,9 @@ the list of what deliberately still says Playhub, and the image inventory: [REBR
 - **Updates from the TV (Mark IV, 3.4.3):** [UPDATES.md](UPDATES.md) covers how Core and your plugins update from Big
   Picture with the controller: one notice for everything waiting, the Core Dashboard's Updates page, the unattended
   setup, going back to the previous Core, and failures in plain words.
+- **Windows updates from the TV (3.4.5):** [WINDOWS-UPDATES.md](WINDOWS-UPDATES.md) covers Windows updates and
+  driver updates from the Core Dashboard: what is waiting, Install all, the graphics driver with a restore point and a
+  way back, other drivers one at a time, never during a game, restart now or tonight, and the one-time permission.
 - **Plugin updates (Mark IV, 3.4.2):** [PLUGIN-UPDATES.md](PLUGIN-UPDATES.md) covers how Core updates your own
   plugin forks from their own releases (the release contract, the check, the install, the renamed folders).
 - **Identity (Mark IV):** [IDENTITY.md](IDENTITY.md) covers leaving the Playhub names behind layer by layer: the

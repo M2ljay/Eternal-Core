@@ -1115,6 +1115,16 @@ and the "save a snapshot on page X" steps of a checklist.
   ("All games"); an element gives its text; a tab with no title gets its id made readable. Page keys follow the title,
   so that tab's key became `library-all-games` and it is New once in the first tour after the change.
 
+### Compact zip (3.4.5)
+
+When a tour writes its `index.json`, the agent also writes `ui-tour-<version>-<stamp>-compact.zip` next to the tour's
+folder in `%APPDATA%\GamingMode\diagnostics`: every page screenshot as a JPEG (longest side at most 1920 px, quality
+85) and `index.json`, nothing else (no page snapshots, no `progress.json`, never a token file or any other file of the
+diagnostics folder: only names of the tour's own page form, from the tour's own folder). A resumed tour that writes
+`index.json` again gets a fresh zip; zips of tours the tour pruned are removed. The tour itself is unchanged: the agent
+watches the folder (and sweeps it at start and every five minutes) and builds the zip on a low-priority thread
+(`UiTourCompact.cs`, tested in `Source/WindowsUpdates.Tests`; `MarkIIIHost.UiTourCompact.cs`).
+
 ### What it visits
 
 Discovered from the live UI where possible, a fixed list where not (`FALLBACK_PAGES` in `src/coreUiTour.ts`):
