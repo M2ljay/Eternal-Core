@@ -196,3 +196,10 @@ test("permission: one plain line where it is needed, and a Health row that goes 
   for (const language of LANGUAGES) assert.equal(health.healthCopy(language).wpDetail, wu.windowsUpdatesCopy(language).limited, `${language}: one sentence, the same in both places`);
   assert.match(source("WindowsUpdatesSection.tsx"), /state\.access === "windows" && \(graphics\.length > 0 \|\| drivers\.length > 0 \|\| windows\.some\(item => !item\.installable\)\)/, "only in limited mode, only when something waits for it");
 });
+
+test("AMD Software: Adrenalin Edition shows under its own name, from AMD", () => {
+  const state = wu.parseWindowsUpdates({ ...answer, items: [{ id: "0b9a3b5e-1111-4c1e-9d0a-000000000009", kind: "graphics", category: "graphics", title: "AMD Software: Adrenalin Edition 26.11.1", provider: "AMD", version: "26.11.1", restart: true, installable: true, inAll: false, source: "amd" }] });
+  assert.equal(wu.headline(state.items[0], "en"), "AMD Software: Adrenalin Edition 26.11.1");
+  assert.equal(wu.subline(state.items[0], "en"), "From AMD · needs a restart");
+  assert.equal(wu.parseWindowsUpdates(answer).items[0].source, "windows-update");
+});

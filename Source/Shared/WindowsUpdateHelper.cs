@@ -37,7 +37,7 @@ internal static class WindowsUpdateHelper
 	internal const string RequestFileName = "request.json";
 	internal const string StatusFolder = @"Core\WindowsUpdates";
 	internal const string StatusFileName = "status.json";
-	internal const int Version = 2;
+	internal const int Version = 3;
 
 	private static readonly Regex UserSid = new(@"^S-1-5-21(-\d{1,10}){3,5}$", RegexOptions.CultureInvariant);
 
@@ -53,7 +53,24 @@ internal static class WindowsUpdateHelper
 		return "$RequestPath = '" + requestPath + "'\n" + Body;
 	}
 
-	internal static string EncodedCommand(string requestPath) => Convert.ToBase64String(Encoding.Unicode.GetBytes(Script(requestPath)));
+	// Task Scheduler limits an action's arguments to 32767 characters, so the task carries the script gzip-compressed: a
+	// short fixed bootstrap sets $RequestPath, unpacks the constant Body and runs it. Nothing in it comes from a request.
+	internal static string Bootstrap(string requestPath)
+	{
+		if (!ValidRequestPath(requestPath)) throw new ArgumentException("Not a request path.", nameof(requestPath));
+		using var packed = new System.IO.MemoryStream();
+		using (var zip = new System.IO.Compression.GZipStream(packed, System.IO.Compression.CompressionLevel.SmallestSize, leaveOpen: true))
+		{
+			byte[] body = new UTF8Encoding(false).GetBytes(Body);
+			zip.Write(body, 0, body.Length);
+		}
+		return "$RequestPath = '" + requestPath + "'\n"
+			+ "$z = New-Object IO.Compression.GZipStream((New-Object IO.MemoryStream(,[Convert]::FromBase64String('" + Convert.ToBase64String(packed.ToArray()) + "'))), [IO.Compression.CompressionMode]::Decompress)\n"
+			+ "$r = New-Object IO.StreamReader($z, (New-Object Text.UTF8Encoding($false)))\n"
+			+ "& ([scriptblock]::Create($r.ReadToEnd()))\n";
+	}
+
+	internal static string EncodedCommand(string requestPath) => Convert.ToBase64String(Encoding.Unicode.GetBytes(Bootstrap(requestPath)));
 
 	internal static string Arguments(string requestPath) =>
 		"-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand " + EncodedCommand(requestPath);
@@ -105,11 +122,12 @@ internal static class WindowsUpdateHelper
 			+ "</Task>\r\n";
 	}
 
-	// The script after its first line. Kept compact: Task Scheduler limits an action's arguments to 32767 characters
-	// (Source/WindowsUpdates.Tests checks the encoded command stays well under). Every value it reads is checked here.
+	// The script after its first line (sent compressed by Bootstrap; Source/WindowsUpdates.Tests checks the encoded command
+	// stays well under Task Scheduler's limit and that it unpacks to exactly this). Every value it reads is checked here.
 	internal const string Body = """"
 $ErrorActionPreference = 'Stop'
-$Version = 2
+$ProgressPreference = 'SilentlyContinue'
+$Version = 3
 function Sid($o) { try { (Get-Acl -LiteralPath $o).GetOwner([Security.Principal.SecurityIdentifier]).Value } catch { '' } }
 function SafeDir($p) {
 if (Test-Path -LiteralPath $p) {
@@ -167,7 +185,7 @@ $donePath = Join-Path $dir 'last-nonce'
 if ((Test-Path -LiteralPath $donePath) -and ([IO.File]::ReadAllText($donePath).Trim() -eq $status.nonce)) { exit 0 }
 [IO.File]::WriteAllText($donePath, $status.nonce)
 $op = [string]$q.op
-if ($op -notin @('install', 'restore-point', 'rollback-graphics', 'search-drivers')) { Fail 'bad-request' }
+if ($op -notin @('install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd')) { Fail 'bad-request' }
 $status.op = $op
 $ids = @($q.ids | ForEach-Object { [string]$_ } | Where-Object { $_ -match '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' } | Select-Object -First 50)
 Put
@@ -185,6 +203,25 @@ finally { if ($null -eq $old) { Remove-ItemProperty -LiteralPath $k -Name System
 }
 if ($op -eq 'restore-point') {
 if (RestorePoint) { $status.stage = 'done'; $status.progress = 1.0; Put; exit 0 } else { Fail 'restore-point' }
+}
+function AmdSigned($f) { try { $sig = Get-AuthenticodeSignature -LiteralPath $f; return ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match 'O="?Advanced Micro Devices') } catch { return $false } }
+function RunAmd($f) { $si = New-Object Diagnostics.ProcessStartInfo; $si.FileName = $f; $si.Arguments = '-INSTALL -OUTPUT detail'; $si.UseShellExecute = $false; $si.CreateNoWindow = $true; $p = [Diagnostics.Process]::Start($si); $p.WaitForExit(); return $p.ExitCode }
+$amdDir = Join-Path $dir 'amd'
+if ($op -eq 'install-amd') {
+$url = [string]$q.url
+if ($url -notmatch '^https://drivers\.amd\.com/drivers/[A-Za-z0-9._\-]{8,120}\.exe$' -or $ids.Count -ne 1) { Fail 'bad-request' }
+SafeDir $amdDir
+$new = Join-Path $amdDir 'adrenalin-new.exe'; $current = Join-Path $amdDir 'adrenalin-current.exe'; $previous = Join-Path $amdDir 'adrenalin-previous.exe'
+if ([bool]$q.restorePoint -and -not (RestorePoint)) { Fail 'restore-point' }
+$status.current = 'download'; $status.progress = 0.05; Put
+try { Invoke-WebRequest -Uri $url -OutFile $new -UseBasicParsing -Headers @{ Referer = 'https://www.amd.com/' } -UserAgent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } catch { Fail 'offline' }
+if (-not (AmdSigned $new)) { Remove-Item -LiteralPath $new -Force -ErrorAction SilentlyContinue; Fail 'signature' }
+$status.current = $ids[0]; $status.progress = 0.5; Put
+$code = RunAmd $new
+if ($code -ne 0 -and $code -ne 3010) { $status.results += @{ id = $ids[0]; code = 4; hresult = $code }; Fail 'failed' }
+if (Test-Path -LiteralPath $current) { Move-Item -LiteralPath $current -Destination $previous -Force }
+Move-Item -LiteralPath $new -Destination $current -Force
+$status.results += @{ id = $ids[0]; code = 2; hresult = 0 }; $status.restart = $true; $status.stage = 'done'; $status.progress = 1.0; Put; exit 0
 }
 if ($op -eq 'rollback-graphics') {
 $provider = [string]$q.provider
@@ -219,6 +256,13 @@ $devices = @(Get-CimInstance -ClassName Win32_PnPSignedDriver -Filter "DeviceCla
 if ($devices.Count -eq 0) { Fail 'no-device' }
 $done = 0
 foreach ($d in $devices) { $r = $false; $code = [CoreRollback]::Run([string]$d.DeviceID, [ref]$r); $status.results += @{ id = 'device'; code = $code }; if ($code -eq 0) { $done++; if ($r) { $status.restart = $true } } }
+if ($done -eq 0) {
+$previous = Join-Path $amdDir 'adrenalin-previous.exe'
+if ($provider -match 'Advanced Micro Devices' -and (Test-Path -LiteralPath $previous) -and (AmdSigned $previous)) {
+$code = RunAmd $previous
+if ($code -eq 0 -or $code -eq 3010) { $done = 1; $status.restart = $true; Move-Item -LiteralPath $previous -Destination (Join-Path $amdDir 'adrenalin-current.exe') -Force }
+}
+}
 if ($done -eq 0) { Fail 'no-previous' }
 $status.stage = 'done'; $status.progress = 1.0; Put; exit 0
 }

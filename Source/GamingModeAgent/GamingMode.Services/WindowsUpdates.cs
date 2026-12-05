@@ -258,7 +258,7 @@ internal static class WindowsUpdateMachine
 		var failedResults = status.Results.Where(result => result.Code is 4 or 5).ToList();
 		var failed = failedResults.Where(result => WindowsUpdateClassifier.ValidId(result.Id)).Select(result => result.Id.ToLowerInvariant()).ToList();
 		if (status.Stage == "failed")
-			return new(false, status.Restart, installed, failed, status.Error is "restore-point" or "no-previous" or "no-device" or "bad-request" ? status.Error
+			return new(false, status.Restart, installed, failed, status.Error is "restore-point" or "no-previous" or "no-device" or "bad-request" or "signature" or "offline" ? status.Error
 				: failedResults.Count > 0 ? WindowsUpdateRules.ErrorCode(failedResults[0].HResult) : "failed");
 		if (failedResults.Count > 0)
 			return new(false, status.Restart, installed, failed, WindowsUpdateRules.ErrorCode(failedResults[0].HResult));
@@ -277,12 +277,14 @@ internal sealed record WuHelperStatus(string Nonce, string Op, string Stage, dou
 
 internal static class WindowsUpdateHelperProtocol
 {
-	internal static readonly string[] Ops = { "install", "restore-point", "rollback-graphics", "search-drivers" };
+	internal static readonly string[] Ops = { "install", "restore-point", "rollback-graphics", "search-drivers", "install-amd" };
 
 	internal static string NewNonce() => System.Guid.NewGuid().ToString("N");
 
 	// `drivers`: the ids are drivers the user approved; the helper lifts Quiet Windows' driver exclusion around them only.
-	internal static string Request(string op, IReadOnlyList<string> ids, string nonce, bool restorePoint = false, string? provider = null, bool drivers = false)
+	// `url`: install-amd's installer (AmdAdrenalin.ValidDownloadUrl only; the helper checks it again and checks AMD's
+	// signature on the file before it runs it).
+	internal static string Request(string op, IReadOnlyList<string> ids, string nonce, bool restorePoint = false, string? provider = null, bool drivers = false, string? url = null)
 	{
 		if (!Ops.Contains(op)) throw new ArgumentException("Unknown operation.", nameof(op));
 		if (!Regex.IsMatch(nonce, "^[0-9a-f]{32}$")) throw new ArgumentException("Bad nonce.", nameof(nonce));
@@ -291,6 +293,11 @@ internal static class WindowsUpdateHelperProtocol
 			["op"] = op, ["nonce"] = nonce, ["ids"] = ids.Where(WindowsUpdateClassifier.ValidId).Take(50).ToArray(), ["restorePoint"] = restorePoint, ["drivers"] = drivers,
 		};
 		if (provider is not null) body["provider"] = provider;
+		if (url is not null)
+		{
+			if (!AmdAdrenalin.ValidDownloadUrl(url)) throw new ArgumentException("Not an AMD driver download.", nameof(url));
+			body["url"] = url;
+		}
 		return JsonSerializer.Serialize(body);
 	}
 

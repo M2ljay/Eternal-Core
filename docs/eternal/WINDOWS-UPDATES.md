@@ -116,6 +116,38 @@ Windows-updates-only request), and update night's restart keep drivers excluded.
 one search or one driver install) Windows' own scheduled scan could in principle see drivers; Quiet Windows'
 automatic-update settings (download and notify, no restarts while signed in) leave that window minimal.
 
+## AMD Software: Adrenalin Edition
+
+Windows Update carries only AMD's base WHQL driver for Radeon cards, often older, and without AMD Software. On a PC with
+an AMD card (a display adapter whose `MatchingDeviceId` is vendor 1002, read from the display class's registry key with
+its `DriverVersion`), Core also reads AMD's newest Adrenalin release and offers the newer of the two in the Graphics
+driver group, **never both**:
+
+- **Source.** AMD publishes no version API. Core reads AMD's own release notes pages,
+  `https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-<yy>-<m>-<n>.html`, newest first (this month
+  and four before, releases .3 to .1), at most once a day, with a generic browser client name and an amd.com Referer.
+  Each page names the version ("Adrenalin Edition 26.11.1"), the Windows Driver Store version of each driver it packs
+  and the installer (`https://drivers.amd.com/drivers/...exe`, which AMD serves only with an amd.com Referer). If no
+  page can be read, the group quietly shows Windows Update's entry (one line in `agent.log` a day, nothing on screen).
+- **Newer for this card.** AMD packs one driver per GPU generation (`32.0.3xxxx`, `32.0.2xxxx`): only a newer build of the
+  installed driver's own line counts (`AmdAdrenalin.NewerFor`). Adrenalin replaces Windows Update's AMD entry when it is
+  at least as new; a newer Windows Update driver wins (`AmdAdrenalin.Choose`).
+- **The entry.** *AMD Software: Adrenalin Edition 26.11.1* · *From AMD · needs a restart*; **Install** only when chosen,
+  only with the task (it is a graphics driver), never during a game.
+- **Install** (helper op `install-amd`): the restore point first (as for every graphics driver); then the helper, as
+  SYSTEM, downloads the installer itself (the URL must be AMD's: checked by the agent and again by the script) into its
+  protected `%ProgramData%\Core\WindowsUpdates\amd` folder, with the Referer; checks the file's Authenticode signature is
+  valid and signed by Advanced Micro Devices (otherwise it deletes it: *That didn't install*); and runs it silently with
+  `-INSTALL -OUTPUT detail` (AMD's documented silent switches; no `-boot`, Core restarts as for other drivers; no factory
+  reset), no window (session 0, `CreateNoWindow`). Exit 0 or 3010 is success; a restart is always asked for.
+- **Going back.** The installer that was current is kept as `adrenalin-previous.exe` in the same protected folder.
+  **Go back to the previous graphics driver** first uses Windows' own driver rollback (`DiRollbackDriver`); when Windows
+  has no previous driver for the card, it runs the kept previous AMD installer (signature checked again).
+
+Usage's `gpuTemperatureC` reads AMD cards too: ADL (`atiadlxx.dll`, installed with the driver, no administrator rights),
+the PM log's edge temperature (`ADL2_New_QueryPMLogData_Get`, sensor 8), else Overdrive N's edge temperature. NVIDIA
+through NVML. Left out when unknown (`GpuTemperature.cs`).
+
 ## How it works
 
 | Step | Where | What |
@@ -175,3 +207,13 @@ progress and failure lines, 12 languages with no desktop or PC words, the page w
     reads 1 again and `%ProgramData%\Core\WindowsUpdates\driver-policy-lift.json` does not exist. Kill the helper's
     PowerShell during a driver search: after a reboot the value is 1 again.
 11. Install a Core update: the task is still there (Health stays green).
+12. AMD card (Vonn's Radeon): after a check the Graphics driver group shows *AMD Software: Adrenalin Edition <newest>*
+    (and no separate Windows Update AMD driver) when AMD's release is newer than the installed driver. `agent.log`
+    names AMD's newest release once a day. Install it: restore point, then no window at any moment; after the restart
+    AMD Software is installed and Device Manager shows the new driver version. **Go back to the previous graphics
+    driver** brings back the previous version. Unplug the network before a check: the group shows Windows Update's
+    entry (or nothing) with no error line.
+13. Check that AMD's installer accepted `-INSTALL -OUTPUT detail` when run directly (the documented switches are for its
+    extracted `Setup.exe`); if it shows any window or does nothing, the helper must extract the package first.
+14. Dashboard > Usage shows the GPU temperature on the AMD card (and on an NVIDIA card); it disappears rather than
+    showing a wrong value when unreadable.

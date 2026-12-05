@@ -146,8 +146,14 @@ try
 	Check(xml.Contains("<UserId>S-1-5-18</UserId>") && xml.Contains("(A;;GRGX;;;S-1-5-21-1-2-3-1001)") && xml.Contains(@"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe")
 		&& xml.Contains("-WindowStyle Hidden") && xml.Contains("-EncodedCommand ") && !xml.Contains("-File"), "task: SYSTEM runs a fixed encoded script; the user may only read and run it");
 	Check(WindowsUpdateHelper.Arguments(requestPath).Length < 30000, "task: the encoded command fits Task Scheduler's argument limit");
-	string script = Encoding.Unicode.GetString(Convert.FromBase64String(WindowsUpdateHelper.EncodedCommand(requestPath)));
-	Check(script.StartsWith("$RequestPath = '" + requestPath + "'\n") && script.Contains("'install', 'restore-point', 'rollback-graphics'") && script.Contains("UpdateID='"), "task: the script reads the request and only those operations");
+	string bootstrap = Encoding.Unicode.GetString(Convert.FromBase64String(WindowsUpdateHelper.EncodedCommand(requestPath)));
+	string packedBody = System.Text.RegularExpressions.Regex.Match(bootstrap, @"FromBase64String\('([A-Za-z0-9+/=]+)'\)").Groups[1].Value;
+	string script;
+	using (var unzip = new GZipStream(new MemoryStream(Convert.FromBase64String(packedBody)), CompressionMode.Decompress))
+	using (var unzipped = new StreamReader(unzip, Encoding.UTF8)) script = unzipped.ReadToEnd();
+	Check(bootstrap.StartsWith("$RequestPath = '" + requestPath + "'\n") && script == WindowsUpdateHelper.Body && bootstrap.Contains("& ([scriptblock]::Create($r.ReadToEnd()))"),
+		"task: a fixed bootstrap unpacks exactly the script (compressed for Task Scheduler's limit)");
+	Check(script.Contains("'install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd'") && script.Contains("UpdateID='"), "task: the script reads the request and only those operations");
 	Check(script.Contains("S-1-5-32-545:(OI)(CI)RX") && script.Contains("ReparsePoint") && script.Contains("^[0-9a-f]{32}$"), "task: status folder protected, links refused, nonce checked");
 	Check(!script.Contains("Invoke-Expression") && !script.Contains("iex ") && !script.Contains("Start-Process"), "task: the script never runs anything a request names");
 	threw = false;
@@ -245,6 +251,42 @@ Check(WindowsUpdateRules.PermissionState(WuAccess.WindowsOnly) == "needed" && Wi
 		string app = File.ReadAllText(Path.Combine(root, "Playhub", "App.xaml.cs"));
 		Check(app.Contains("WindowsUpdateHelperWindows.Install(") && app.IndexOf("WindowsUpdateHelperWindows.Remove()", StringComparison.Ordinal) > app.IndexOf("\"undo\"", StringComparison.Ordinal), "permission: registered by Quiet Windows' Apply, removed only by its Undo");
 	}
+}
+
+// ---------- AMD Software: Adrenalin Edition ----------
+const string notesHtml = "<h1>AMD Software: Adrenalin Edition 26.11.1 Release Notes</h1><p>Adrenalin Edition 26.11.1 driver, version 26.20.11.01 (Windows Driver Store version 32.0.31101.1001)</p>"
+	+ "<p>Adrenalin Edition 26.11.1 driver, version 25.10.45.12 (Windows Driver Store version 32.0.21045.12003)</p><a href=\"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-26.11.1-win11-c.exe\">Download</a>";
+AmdReleaseNotes? notes = AmdAdrenalin.Parse(notesHtml, "https://www.amd.com/x");
+Check(notes is { Version: "26.11.1", DownloadUrl: "https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-26.11.1-win11-c.exe" } && notes.StoreVersions.Count == 2, "amd: release notes read (version, installer, driver store versions)");
+Check(AmdAdrenalin.Parse("<html>Not found</html>", "x") is null && AmdAdrenalin.Parse(notesHtml.Replace("drivers.amd.com", "evil.example"), "x") is null, "amd: a page without AMD's installer is ignored");
+Check(AmdAdrenalin.Compare("32.0.31101.1001", "32.0.31041.3013") > 0 && AmdAdrenalin.Compare("32.0.21045.9003", "32.0.21045.9003") == 0 && AmdAdrenalin.Compare("31.0.1", "32.0") < 0, "amd: four-part versions compared");
+Check(AmdAdrenalin.NewerFor("32.0.31041.3013", notes!) == "32.0.31101.1001", "amd: a newer build of the installed line is offered");
+Check(AmdAdrenalin.NewerFor("32.0.21045.12003", notes!) is null && AmdAdrenalin.NewerFor("32.0.31101.1001", notes!) is null && AmdAdrenalin.NewerFor(null, notes!) is null,
+	"amd: nothing when this card's line has nothing newer (another generation's build never counts)");
+AmdOffer? offer = AmdAdrenalin.Offer("32.0.21045.9003", notes);
+Check(offer is { Version: "26.11.1", StoreVersion: "32.0.21045.12003" } && offer.Title == "AMD Software: Adrenalin Edition 26.11.1" && WindowsUpdateClassifier.ValidId(offer.Id) && offer.Id == AmdAdrenalin.Id("26.11.1"), "amd: the offer has a stable id");
+Check(AmdAdrenalin.ValidDownloadUrl(offer!.DownloadUrl) && !AmdAdrenalin.ValidDownloadUrl("https://drivers.amd.com/drivers/../x.exe") && !AmdAdrenalin.ValidDownloadUrl("http://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-26.11.1.exe")
+	&& !AmdAdrenalin.ValidDownloadUrl("https://drivers.amd.com/drivers/whql.exe?x=1"), "amd: only AMD's own https installer URL");
+Check(AmdAdrenalin.IsAmdDevice(@"pci\ven_1002&dev_73bf") && !AmdAdrenalin.IsAmdDevice(@"pci\ven_10de&dev_2684"), "amd: an AMD card is vendor 1002");
+var amdPages = AmdAdrenalin.CandidatePages(new DateTimeOffset(2026, 1, 15, 0, 0, 0, TimeSpan.Zero), 1);
+Check(amdPages.First().EndsWith("RN-RAD-WIN-26-1-3.html") && amdPages.Last().EndsWith("RN-RAD-WIN-25-12-1.html") && amdPages.Count == 6, "amd: release notes tried newest first, across a new year");
+var wuAmd = new WuItem(IdG, WuKind.GraphicsDriver, "graphics", "Advanced Micro Devices, Inc. - Display - 31.0.21023.2010", null, null, 5, false, false, true, "Advanced Micro Devices, Inc.", "31.0.21023.2010", null);
+var chosen = AmdAdrenalin.Choose(new[] { items[0], wuAmd }, offer);
+Check(chosen.Count == 2 && chosen.Any(item => item.Id == offer.Id) && !chosen.Contains(wuAmd), "amd: Adrenalin replaces the older Windows Update AMD driver (never both)");
+var newerWu = wuAmd with { Version = "32.0.21046.1" };
+Check(AmdAdrenalin.Choose(new[] { newerWu }, offer).Single() == newerWu, "amd: a newer Windows Update driver wins over Adrenalin");
+Check(AmdAdrenalin.Choose(new[] { graphics }, offer).Count == 2 && AmdAdrenalin.Choose(items, null) == items, "amd: another vendor's driver is left alone; no offer, no change");
+using (JsonDocument amdRequest = JsonDocument.Parse(WindowsUpdateHelperProtocol.Request("install-amd", new[] { offer.Id }, nonce, true, url: offer.DownloadUrl)))
+	Check(amdRequest.RootElement.GetProperty("url").GetString() == offer.DownloadUrl && amdRequest.RootElement.GetProperty("restorePoint").GetBoolean(), "amd: the install request carries the installer URL and the restore point");
+threw = false;
+try { WindowsUpdateHelperProtocol.Request("install-amd", new[] { offer.Id }, nonce, url: "https://evil.example/x.exe"); } catch (ArgumentException) { threw = true; }
+Check(threw, "amd: any other URL is refused before it reaches the helper");
+{
+	string amdScript = WindowsUpdateHelper.Body.Replace("\r\n", "\n");
+	int signed = amdScript.IndexOf("if (-not (AmdSigned $new))", StringComparison.Ordinal), run = amdScript.IndexOf("$code = RunAmd $new", StringComparison.Ordinal), restore = amdScript.IndexOf("if ([bool]$q.restorePoint -and -not (RestorePoint)) { Fail 'restore-point' }\n$status.current = 'download'", StringComparison.Ordinal);
+	Check(restore > 0 && signed > restore && run > signed, "amd: restore point first, then AMD's signature on the downloaded file, then the silent install");
+	Check(amdScript.Contains("Referer = 'https://www.amd.com/'") && amdScript.Contains("O=\"?Advanced Micro Devices") && amdScript.Contains("'-INSTALL -OUTPUT detail'") && amdScript.Contains("$si.CreateNoWindow = $true")
+		&& amdScript.Contains("'adrenalin-previous.exe'") && amdScript.Contains("$amdDir = Join-Path $dir 'amd'"), "amd: Referer, AMD signer, silent and windowless, previous installer kept in the protected folder");
 }
 
 // ---------- per-app mixer ----------

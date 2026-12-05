@@ -31,6 +31,7 @@ internal sealed partial class MarkIIIHost
 	private DateTimeOffset _wuCheckForcedAt = DateTimeOffset.MinValue;
 	private WuJob _wuJob = new();
 	private (DateTimeOffset At, WuAccess Access)? _wuAccess;
+	private AmdOffer? _wuAmdOffer;
 	private static readonly TimeSpan WuCheckEvery = TimeSpan.FromHours(6);
 
 	private void StartWindowsUpdates()
@@ -96,12 +97,25 @@ internal sealed partial class MarkIIIHost
 				catch (Exception failure) { _logger.Error("Windows updates: the driver search failed; drivers as Windows shows them.", failure); }
 			}
 			IReadOnlyList<WuItem> items = raws is null ? Array.Empty<WuItem>() : WindowsUpdateClassifier.Items(raws);
+			// AMD card: AMD's own Adrenalin release beside (or instead of) Windows Update's AMD driver, the newer one only.
+			AmdOffer? amd = null;
+			try
+			{
+				string? installed = AmdGpuInfo.InstalledDriverVersion();
+				if (installed is not null && raws is not null)
+				{
+					using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+					amd = AmdAdrenalin.Offer(installed, await AmdReleaseSource.LatestAsync(_logger.Info, timeout.Token).ConfigureAwait(false));
+					items = AmdAdrenalin.Choose(items, amd);
+				}
+			}
+			catch (Exception failure) when (failure is not OutOfMemoryException) { amd = null; }
 			lock (_wuSync)
 			{
 				_wuChecking = false;
 				_wuCheckedAt = DateTimeOffset.Now;
 				_wuCheckError = raws is null ? error ?? "failed" : null;
-				if (raws is not null) _wuItems = items;
+				if (raws is not null) { _wuItems = items; _wuAmdOffer = amd; }
 			}
 			_logger.Info(raws is null ? $"Windows updates: check ({why}) failed: {error}." : $"Windows updates: check ({why}): {items.Count} waiting ({items.Count(item => item.Kind != WuKind.Windows)} drivers).");
 			try { WuMemoryStore.Save(_wuMemoryPath, WuMemoryStore.Load(_wuMemoryPath) with { LastCheck = DateTimeOffset.Now }); } catch (Exception) { }
@@ -112,11 +126,14 @@ internal sealed partial class MarkIIIHost
 	{
 		WuAccess access = WindowsUpdateAccess();
 		IReadOnlyList<WuItem> items;
+		AmdOffer? amd;
 		bool busy;
-		lock (_wuSync) { items = _wuItems; busy = _wuJob.Active || _wuChecking; }
+		lock (_wuSync) { items = _wuItems; amd = _wuAmdOffer; busy = _wuJob.Active || _wuChecking; }
 		string? blocked = WindowsUpdateRules.Blocked(GameRunning(), StreamingNow(), busy);
 		if (blocked is not null) return (false, blocked);
 		(IReadOnlyList<WuStep> steps, string? error) = WindowsUpdateRules.Plan(items, all, id, access);
+		// AMD Software: Adrenalin Edition: AMD's installer through the helper (restore point first), not Windows Update.
+		if (error is null && !all && AmdAdrenalin.IsOffer(id, amd)) steps = new[] { new WuStep("install-amd", new[] { amd!.Id }, true, WuKind.GraphicsDriver) };
 		if (error is not null) return (false, error);
 		WuJob job = WindowsUpdateMachine.Start(steps, DateTimeOffset.Now);
 		lock (_wuSync) _wuJob = job;
@@ -144,7 +161,13 @@ internal sealed partial class MarkIIIHost
 				}
 				lock (_wuSync) _wuJob = checkedJob;
 				WuStepOutcome outcome = step.Op == "windows" ? await RunWindowsServiceStepAsync(step).ConfigureAwait(false) : await RunHelperStepAsync(step, access).ConfigureAwait(false);
-				if (outcome.Ok && step.Kind == WuKind.GraphicsDriver)
+				if (step.Op == "install-amd" && outcome.Ok)
+				{
+					AmdOffer? installedOffer; lock (_wuSync) installedOffer = _wuAmdOffer;
+					if (installedOffer is not null)
+						WuMemoryStore.Save(_wuMemoryPath, WuMemoryStore.Load(_wuMemoryPath) with { Graphics = new WuGraphicsInstall(installedOffer.Title, AmdAdrenalin.Provider, installedOffer.Version, DateTimeOffset.Now) });
+				}
+				else if (outcome.Ok && step.Kind == WuKind.GraphicsDriver)
 				{
 					WuItem? item; lock (_wuSync) item = _wuItems.FirstOrDefault(candidate => step.Ids.Contains(candidate.Id));
 					if (item is not null) WuMemoryStore.Save(_wuMemoryPath, WuMemoryStore.Load(_wuMemoryPath) with { Graphics = new WuGraphicsInstall(item.Title, item.Provider, item.Version, DateTimeOffset.Now) });
@@ -165,7 +188,14 @@ internal sealed partial class MarkIIIHost
 	private async Task<WuStepOutcome> RunHelperStepAsync(WuStep step, WuAccess access)
 	{
 		string nonce = WindowsUpdateHelperProtocol.NewNonce();
-		string request = WindowsUpdateHelperProtocol.Request("install", step.Ids, nonce, step.RestorePoint, drivers: step.Kind != WuKind.Windows);
+		string request;
+		if (step.Op == "install-amd")
+		{
+			AmdOffer? amd; lock (_wuSync) amd = _wuAmdOffer;
+			if (amd is null) return new(false, false, Array.Empty<string>(), Array.Empty<string>(), "changed");
+			request = WindowsUpdateHelperProtocol.Request("install-amd", step.Ids, nonce, step.RestorePoint, url: amd.DownloadUrl);
+		}
+		else request = WindowsUpdateHelperProtocol.Request("install", step.Ids, nonce, step.RestorePoint, drivers: step.Kind != WuKind.Windows);
 		WuHelperStatus status = await WuHelperRunner.RunAsync(request, nonce, access, read =>
 		{
 			lock (_wuSync) _wuJob = WindowsUpdateMachine.Progress(_wuJob, read.Progress, read.Current);
@@ -253,6 +283,7 @@ internal sealed partial class MarkIIIHost
 					id = item.Id, kind = item.Kind switch { WuKind.GraphicsDriver => "graphics", WuKind.Driver => "driver", _ => "windows" }, category = item.Category,
 					title = item.Title, month = item.Month, kb = item.Kb, bytes = item.Bytes, downloaded = item.Downloaded, optional = item.Optional, restart = item.Restart,
 					provider = item.Provider, version = item.Version, device = item.Device, installable = WindowsUpdateRules.CanInstall(item, access), inAll = WindowsUpdateClassifier.InAll(item),
+					source = AmdAdrenalin.IsOffer(item.Id, _wuAmdOffer) ? "amd" : "windows-update",
 				}).ToArray(),
 				job = new
 				{

@@ -12,6 +12,7 @@
     <Compile Include="../GamingModeAgent/GamingMode.Services/WindowsUpdates.cs" Link="WindowsUpdates.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/UiTourCompact.cs" Link="UiTourCompact.cs" />
     <Compile Include="../Shared/WindowsUpdateHelper.cs" Link="WindowsUpdateHelper.cs" />
+    <Compile Include="../GamingModeAgent/GamingMode.Services/AmdAdrenalin.cs" Link="AmdAdrenalin.cs" />
     <!-- 3.4.5: the per-app mixer's rules (the Core Audio calls build only in CI). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/AppAudioMixerPolicy.cs" Link="AppAudioMixerPolicy.cs" />
   </ItemGroup>
