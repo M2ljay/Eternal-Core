@@ -948,6 +948,7 @@ const FAMILY_BRANCH_PARTS = {
         "world": "<circle cx=\"175.58\" cy=\"52.10\" r=\"13.0\" fill=\"#0B0710\"/><circle cx=\"175.58\" cy=\"52.10\" r=\"8.5\" fill=\"#137FAA\"/><circle cx=\"174.68\" cy=\"51.20\" r=\"7.1\" fill=\"#39D0FF\"/><circle cx=\"172.78\" cy=\"49.30\" r=\"2.8\" fill=\"#B8F0FF\"/>"
     }
 };
+const CORE_EMBLEM_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-6 -6 212 212\"><path d=\"M5.80,139.01 L5.62,138.19 L5.56,137.34 L5.62,136.45 L5.79,135.54 L6.08,134.60 L6.48,133.63 L6.99,132.63 L7.62,131.61 L8.36,130.56 L9.21,129.49 L10.18,128.40 L11.25,127.29 L12.43,126.17 L13.72,125.02 L15.11,123.86 L16.61,122.68 L18.20,121.49 L19.90,120.29 L21.69,119.08 L23.58,117.86 L25.57,116.64 L27.64,115.41 L29.80,114.17 L32.05,112.93 L34.38,111.69 L36.79,110.45 L39.28,109.21 L41.84,107.98 L44.47,106.75 L47.17,105.53 L49.93,104.31 L52.76,103.11 L55.64,101.91 L58.58,100.73 L61.56,99.56 L64.60,98.41 L67.67,97.27 L70.79,96.15 L73.94,95.05 L77.13,93.97 L80.34,92.91 L83.57,91.88 L86.83,90.87 L90.10,89.89 L93.38,88.93 L96.68,88.00 L99.97,87.10 L103.27,86.23 L106.56,85.39 L109.84,84.59 L113.12,83.82 L116.37,83.08 L119.61,82.38 L122.82,81.71 L126.00,81.08 L129.16,80.49 L132.27,79.94 L135.35,79.42 L138.38,78.95 L141.37,78.51 L144.31,78.12 L147.19,77.77 L150.02,77.46 L152.78,77.19 L155.49,76.96 L158.12,76.78 L160.68,76.64 L163.17,76.54 L165.58,76.49 L167.91,76.48 L170.16,76.51 L172.32,76.59 L174.40,76.70 L176.38,76.87 L178.28,77.07 L180.07,77.32 L181.77,77.61 L183.37,77.94 L184.87,78.31 L186.26,78.73 L187.55,79.18 L188.73,79.67 L189.81,80.21 L190.77,80.78 L191.62,81.39 L192.37,82.04 L193.00,82.72 L193.51,83.44 L193.92,84.20 L194.20,84.99\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"74\" fill=\"#D6DCE4\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"#0B0710\"/><defs><radialGradient id=\"gc\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\"0.3\" stop-color=\"#FFB3C0\"/><stop offset=\"0.62\" stop-color=\"#E0314A\"/><stop offset=\"1\" stop-color=\"#6E0A1C\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"58\" fill=\"url(#gc)\"/><path d=\"M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"15.5\" fill=\"#E0314A\"/><circle cx=\"100\" cy=\"100\" r=\"12\" fill=\"#FFFFFF\"/><path d=\"M194.20,84.99 L194.38,85.81 L194.44,86.66 L194.38,87.55 L194.21,88.46 L193.92,89.40 L193.52,90.37 L193.01,91.37 L192.38,92.39 L191.64,93.44 L190.79,94.51 L189.82,95.60 L188.75,96.71 L187.57,97.83 L186.28,98.98 L184.89,100.14 L183.39,101.32 L181.80,102.51 L180.10,103.71 L178.31,104.92 L176.42,106.14 L174.43,107.36 L172.36,108.59 L170.20,109.83 L167.95,111.07 L165.62,112.31 L163.21,113.55 L160.72,114.79 L158.16,116.02 L155.53,117.25 L152.83,118.47 L150.07,119.69 L147.24,120.89 L144.36,122.09 L141.42,123.27 L138.44,124.44 L135.40,125.59 L132.33,126.73 L129.21,127.85 L126.06,128.95 L122.87,130.03 L119.66,131.09 L116.43,132.12 L113.17,133.13 L109.90,134.11 L106.62,135.07 L103.32,136.00 L100.03,136.90 L96.73,137.77 L93.44,138.61 L90.16,139.41 L86.88,140.18 L83.63,140.92 L80.39,141.62 L77.18,142.29 L74.00,142.92 L70.84,143.51 L67.73,144.06 L64.65,144.58 L61.62,145.05 L58.63,145.49 L55.69,145.88 L52.81,146.23 L49.98,146.54 L47.22,146.81 L44.51,147.04 L41.88,147.22 L39.32,147.36 L36.83,147.46 L34.42,147.51 L32.09,147.52 L29.84,147.49 L27.68,147.41 L25.60,147.30 L23.62,147.13 L21.72,146.93 L19.93,146.68 L18.23,146.39 L16.63,146.06 L15.13,145.69 L13.74,145.27 L12.45,144.82 L11.27,144.33 L10.19,143.79 L9.23,143.22 L8.38,142.61 L7.63,141.96 L7.00,141.28 L6.49,140.56 L6.08,139.80 L5.80,139.01\" fill=\"none\" stroke=\"#0B0710\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M194.44,86.66 L194.38,87.51 L194.23,88.38 L193.97,89.28 L193.60,90.20 L193.13,91.15 L192.56,92.12 L191.88,93.11 L191.10,94.12 L190.22,95.16 L189.24,96.21 L188.16,97.28 L186.98,98.37 L185.71,99.47 L184.34,100.58 L182.87,101.71 L181.32,102.85 L179.67,104.00 L177.94,105.16 L176.11,106.33 L174.21,107.50 L172.22,108.68 L170.15,109.86 L168.00,111.04 L165.78,112.23 L163.48,113.41 L161.12,114.59 L158.68,115.77 L156.18,116.95 L153.62,118.12 L151.00,119.28 L148.32,120.44 L145.58,121.59 L142.80,122.72 L139.97,123.84 L137.09,124.95 L134.18,126.05 L131.22,127.13 L128.23,128.19 L125.21,129.24 L122.16,130.27 L119.09,131.27 L115.99,132.26 L112.88,133.22 L109.75,134.16 L106.62,135.07 L103.47,135.96 L100.32,136.82 L97.17,137.65 L94.03,138.46 L90.89,139.23 L87.76,139.98 L84.64,140.69 L81.54,141.38 L78.46,142.03 L75.41,142.64 L72.38,143.22 L69.39,143.77 L66.42,144.28 L63.50,144.76 L60.61,145.20 L57.77,145.60 L54.98,145.97 L52.24,146.30 L49.55,146.59 L46.91,146.84 L44.34,147.05 L41.82,147.22 L39.38,147.36 L36.99,147.45 L34.68,147.51 L32.45,147.52 L30.28,147.50 L28.20,147.44 L26.19,147.33 L24.27,147.19 L22.43,147.01 L20.68,146.79 L19.01,146.53 L17.44,146.24 L15.95,145.90 L14.56,145.53 L13.27,145.12 L12.07,144.67 L10.97,144.19 L9.97,143.67 L9.07,143.11 L8.27,142.52 L7.57,141.90 L6.98,141.24 L6.49,140.56\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"12.5\" fill=\"#0B0710\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"9\" fill=\"#E0314A\"/></svg>";
 const CORE_EMBLEM_PLAIN_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-6 -6 212 212\"><circle cx=\"100\" cy=\"100\" r=\"74\" fill=\"#D6DCE4\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"#0B0710\"/><defs><radialGradient id=\"g\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\"0.3\" stop-color=\"#FFB3C0\"/><stop offset=\"0.62\" stop-color=\"#E0314A\"/><stop offset=\"1\" stop-color=\"#6E0A1C\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"58\" fill=\"url(#g)\"/><path d=\"M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"15.5\" fill=\"#E0314A\"/><circle cx=\"100\" cy=\"100\" r=\"12\" fill=\"#FFFFFF\"/></svg>";
 const CORE_EMBLEM_TEMPLATE = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-6 -6 212 212\"><path d=\"M5.80,139.01 L5.62,138.19 L5.56,137.34 L5.62,136.45 L5.79,135.54 L6.08,134.60 L6.48,133.63 L6.99,132.63 L7.62,131.61 L8.36,130.56 L9.21,129.49 L10.18,128.40 L11.25,127.29 L12.43,126.17 L13.72,125.02 L15.11,123.86 L16.61,122.68 L18.20,121.49 L19.90,120.29 L21.69,119.08 L23.58,117.86 L25.57,116.64 L27.64,115.41 L29.80,114.17 L32.05,112.93 L34.38,111.69 L36.79,110.45 L39.28,109.21 L41.84,107.98 L44.47,106.75 L47.17,105.53 L49.93,104.31 L52.76,103.11 L55.64,101.91 L58.58,100.73 L61.56,99.56 L64.60,98.41 L67.67,97.27 L70.79,96.15 L73.94,95.05 L77.13,93.97 L80.34,92.91 L83.57,91.88 L86.83,90.87 L90.10,89.89 L93.38,88.93 L96.68,88.00 L99.97,87.10 L103.27,86.23 L106.56,85.39 L109.84,84.59 L113.12,83.82 L116.37,83.08 L119.61,82.38 L122.82,81.71 L126.00,81.08 L129.16,80.49 L132.27,79.94 L135.35,79.42 L138.38,78.95 L141.37,78.51 L144.31,78.12 L147.19,77.77 L150.02,77.46 L152.78,77.19 L155.49,76.96 L158.12,76.78 L160.68,76.64 L163.17,76.54 L165.58,76.49 L167.91,76.48 L170.16,76.51 L172.32,76.59 L174.40,76.70 L176.38,76.87 L178.28,77.07 L180.07,77.32 L181.77,77.61 L183.37,77.94 L184.87,78.31 L186.26,78.73 L187.55,79.18 L188.73,79.67 L189.81,80.21 L190.77,80.78 L191.62,81.39 L192.37,82.04 L193.00,82.72 L193.51,83.44 L193.92,84.20 L194.20,84.99\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"74\" fill=\"#D6DCE4\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"#0B0710\"/><defs><radialGradient id=\"gc\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\"0.3\" stop-color=\"#FFB3C0\"/><stop offset=\"0.62\" stop-color=\"#E0314A\"/><stop offset=\"1\" stop-color=\"#6E0A1C\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"58\" fill=\"url(#gc)\"/><path d=\"M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"15.5\" fill=\"#E0314A\"/><circle cx=\"100\" cy=\"100\" r=\"12\" fill=\"#FFFFFF\"/><path d=\"M194.20,84.99 L194.38,85.81 L194.44,86.66 L194.38,87.55 L194.21,88.46 L193.92,89.40 L193.52,90.37 L193.01,91.37 L192.38,92.39 L191.64,93.44 L190.79,94.51 L189.82,95.60 L188.75,96.71 L187.57,97.83 L186.28,98.98 L184.89,100.14 L183.39,101.32 L181.80,102.51 L180.10,103.71 L178.31,104.92 L176.42,106.14 L174.43,107.36 L172.36,108.59 L170.20,109.83 L167.95,111.07 L165.62,112.31 L163.21,113.55 L160.72,114.79 L158.16,116.02 L155.53,117.25 L152.83,118.47 L150.07,119.69 L147.24,120.89 L144.36,122.09 L141.42,123.27 L138.44,124.44 L135.40,125.59 L132.33,126.73 L129.21,127.85 L126.06,128.95 L122.87,130.03 L119.66,131.09 L116.43,132.12 L113.17,133.13 L109.90,134.11 L106.62,135.07 L103.32,136.00 L100.03,136.90 L96.73,137.77 L93.44,138.61 L90.16,139.41 L86.88,140.18 L83.63,140.92 L80.39,141.62 L77.18,142.29 L74.00,142.92 L70.84,143.51 L67.73,144.06 L64.65,144.58 L61.62,145.05 L58.63,145.49 L55.69,145.88 L52.81,146.23 L49.98,146.54 L47.22,146.81 L44.51,147.04 L41.88,147.22 L39.32,147.36 L36.83,147.46 L34.42,147.51 L32.09,147.52 L29.84,147.49 L27.68,147.41 L25.60,147.30 L23.62,147.13 L21.72,146.93 L19.93,146.68 L18.23,146.39 L16.63,146.06 L15.13,145.69 L13.74,145.27 L12.45,144.82 L11.27,144.33 L10.19,143.79 L9.23,143.22 L8.38,142.61 L7.63,141.96 L7.00,141.28 L6.49,140.56 L6.08,139.80 L5.80,139.01\" fill=\"none\" stroke=\"#0B0710\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M194.44,86.66 L194.38,87.51 L194.23,88.38 L193.97,89.28 L193.60,90.20 L193.13,91.15 L192.56,92.12 L191.88,93.11 L191.10,94.12 L190.22,95.16 L189.24,96.21 L188.16,97.28 L186.98,98.37 L185.71,99.47 L184.34,100.58 L182.87,101.71 L181.32,102.85 L179.67,104.00 L177.94,105.16 L176.11,106.33 L174.21,107.50 L172.22,108.68 L170.15,109.86 L168.00,111.04 L165.78,112.23 L163.48,113.41 L161.12,114.59 L158.68,115.77 L156.18,116.95 L153.62,118.12 L151.00,119.28 L148.32,120.44 L145.58,121.59 L142.80,122.72 L139.97,123.84 L137.09,124.95 L134.18,126.05 L131.22,127.13 L128.23,128.19 L125.21,129.24 L122.16,130.27 L119.09,131.27 L115.99,132.26 L112.88,133.22 L109.75,134.16 L106.62,135.07 L103.47,135.96 L100.32,136.82 L97.17,137.65 L94.03,138.46 L90.89,139.23 L87.76,139.98 L84.64,140.69 L81.54,141.38 L78.46,142.03 L75.41,142.64 L72.38,143.22 L69.39,143.77 L66.42,144.28 L63.50,144.76 L60.61,145.20 L57.77,145.60 L54.98,145.97 L52.24,146.30 L49.55,146.59 L46.91,146.84 L44.34,147.05 L41.82,147.22 L39.38,147.36 L36.99,147.45 L34.68,147.51 L32.45,147.52 L30.28,147.50 L28.20,147.44 L26.19,147.33 L24.27,147.19 L22.43,147.01 L20.68,146.79 L19.01,146.53 L17.44,146.24 L15.95,145.90 L14.56,145.53 L13.27,145.12 L12.07,144.67 L10.97,144.19 L9.97,143.67 L9.07,143.11 L8.27,142.52 L7.57,141.90 L6.98,141.24 L6.49,140.56\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"12.5\" fill=\"#0B0710\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"9\" fill=\"{WORLD}\"/></svg>";
 const CORE_REACTOR_BLADES = ["M102.32,47.56 A10.299999999999999,10.299999999999999 0 0 1 109.85,60.61 L106.79,59.68 A7.1,7.1 0 0 0 101.60,50.68 Z", "M107.53,64.62 A10.299999999999999,10.299999999999999 0 0 1 92.47,64.62 L94.81,62.44 A7.1,7.1 0 0 0 105.19,62.44 Z", "M90.15,60.61 A10.299999999999999,10.299999999999999 0 0 1 97.68,47.56 L98.40,50.68 A7.1,7.1 0 0 0 93.21,59.68 Z", "M106.43,56.12 A6.6000000000000005,6.6000000000000005 0 0 1 101.93,63.91 L101.23,61.62 A4.2,4.2 0 0 0 104.09,56.66 Z", "M98.07,63.91 A6.6000000000000005,6.6000000000000005 0 0 1 93.57,56.12 L95.91,56.66 A4.2,4.2 0 0 0 98.77,61.62 Z", "M95.50,52.77 A6.6000000000000005,6.6000000000000005 0 0 1 104.50,52.77 L102.86,54.53 A4.2,4.2 0 0 0 97.14,54.53 Z"];
@@ -963,7 +964,7 @@ const ORBIT = { cx: 100, cy: 64, rx: 86, ry: 20, rotation: -16 };
 const HEART = { x: 100, y: 57.6 };
 const WORLD_T = 0.4887;
 const PLATINUM = "#D6DCE4";
-const CRIMSON$7 = "#E0314A";
+const CRIMSON$6 = "#E0314A";
 // The family's colours (design guide, Mark IV form). A branch's colour lives only in its heart and its world.
 const FAMILY_COLOURS = {
     eternal: "#FF4FB4", core: "#E0314A", aincrad: "#8B6CFF", "log-pose": "#FF8A1F", netrunner: "#8CE43A", jarvis: "#39D0FF",
@@ -1005,7 +1006,7 @@ function familyMarkBody(branch, options) {
     body += `</defs>`;
     const back = `<path d="${FAMILY_LOCK.back}" fill="${lock}" mask="url(#${b})"/>`;
     const front = `<path d="${FAMILY_LOCK.front}" fill="${lock}"/>`;
-    const fill = options.progressColour ?? CRIMSON$7;
+    const fill = options.progressColour ?? CRIMSON$6;
     body += back;
     if (progress !== undefined)
         body += `<g mask="url(#${id}p)"><path d="${FAMILY_LOCK.back}" fill="${fill}" mask="url(#${b})"/></g>`;
@@ -1020,7 +1021,7 @@ function familyMarkBody(branch, options) {
     return body;
 }
 // Core's emblem (housing, reactor, orbit) with its world in any colour (the screensaver repaints it per wall hit).
-function coreEmblemSvg(world = CRIMSON$7, idPrefix = "ce") {
+function coreEmblemSvg(world = CRIMSON$6, idPrefix = "ce") {
     return prefixIds(CORE_EMBLEM_TEMPLATE.replace("{WORLD}", world), idPrefix);
 }
 
@@ -1217,7 +1218,7 @@ function bootSceneMarkup() {
         `<filter id="cbblur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2"/></filter>` +
         `<filter id="cbbloom" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="6"/></filter>` +
         `<radialGradient id="cbhot"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.35" stop-color="#FFE6EA"/><stop offset="1" stop-color="#FF8A9A" stop-opacity="0"/></radialGradient>` +
-        `<linearGradient id="cbflood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CRIMSON$7}" stop-opacity="0.55"/><stop offset="1" stop-color="${CRIMSON$7}" stop-opacity="0"/></linearGradient>` +
+        `<linearGradient id="cbflood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CRIMSON$6}" stop-opacity="0.55"/><stop offset="1" stop-color="${CRIMSON$6}" stop-opacity="0"/></linearGradient>` +
         `</defs>` +
         `<rect data-boot="night" x="${vb.x}" y="${vb.y}" width="${vb.width}" height="${vb.height}" fill="#000"/>` +
         `<g data-boot="stars">${stars}</g>` +
@@ -1241,7 +1242,7 @@ function bootSceneMarkup() {
         `<circle data-boot="glow" cx="${HEART.x}" cy="${HEART.y}" r="18" fill="url(#cbhot)" opacity="0" filter="url(#cbbloom)"/>` +
         `<path d="${FAMILY_LOCK.front}" fill="${PLATINUM}"/>${core.world}` +
         `</g>` +
-        `<rect data-boot="crimson" x="${vb.x}" y="${vb.y}" width="${vb.width}" height="${vb.height}" fill="${CRIMSON$7}" opacity="0"/>` +
+        `<rect data-boot="crimson" x="${vb.x}" y="${vb.y}" width="${vb.width}" height="${vb.height}" fill="${CRIMSON$6}" opacity="0"/>` +
         `</svg>`;
 }
 // The blades' order round the reactor: the angle of each blade's first point from the heart, clockwise from twelve.
@@ -1312,7 +1313,7 @@ function drawBootFrame(root, frame) {
     set(core, "transform", `translate(${HEART.x} ${HEART.y}) scale(${(frame.core.scale * breath).toFixed(4)}) translate(${ -100} ${ -57.6})`);
     root.querySelectorAll("[data-boot-blade]").forEach(el => {
         const light = bladeLight(frame.core.sweep, BLADE_ORDER[Number(el.getAttribute("data-boot-blade"))] ?? 0);
-        el.setAttribute("fill", mix("#3E0510", CRIMSON$7, light * 0.85 + frame.core.ignite * 0.15));
+        el.setAttribute("fill", mix("#3E0510", CRIMSON$6, light * 0.85 + frame.core.ignite * 0.15));
     });
     set(part("chamber"), "fill", mix("#2A0610", "#9E1028", Math.max(frame.core.sweep * 0.6, frame.core.ignite)));
     set(part("hot"), "fill", mix("#3E0510", "#FFE6EA", frame.core.ignite));
@@ -3385,7 +3386,7 @@ function setFavoriteApp(store, collection, overview, favorite) {
 // right: Play, the stats line, then (pushed to the far right) the icons in `icons` order.
 const CORE_PLAYBAR_LAYOUT = Object.freeze({
     version: 1,
-    play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 0, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
+    play: Object.freeze({ minWidthPx: 140, maxWidthPx: 170, paddingXPx: 24, heightPx: 48, background: "#E0314A", color: "#FFFFFF", radiusPx: 9, fontPx: 18, fontWeight: 600, focus: "lift: translateY(-2px), no outline or ring" }),
     stats: Object.freeze({ color: "#9AA4AE", fontPx: 14, gapPx: 24, items: Object.freeze(["playtime", "lastPlayed", "achievements"]), separator: "\u00B7", boxes: false }),
     icons: Object.freeze({ align: "end", sizePx: 48, glyphPx: 26, gapPx: 8, order: Object.freeze(["favorite", "cloud", "controller", "settings"]), color: "#D6DCE4", focus: "gunmetal #1A1D21 fill and the lift, no outline" }),
     gapPx: 28,
@@ -3436,21 +3437,21 @@ const CORE_GAME_VIEW_STYLE = Object.freeze({
     page: Object.freeze({ marginXPx: 38, logoLeftPx: 38, logoMaxHeightPx: 120, logoAlign: "left bottom" }),
     tabs: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 24, color: "#D6DCE4", activeColor: "#FFFFFF",
         // The open tab changes colour and gains the marker only (never its weight or size: no width jitter).
-        marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#E0314A", radiusPx: 0 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
+        marker: Object.freeze({ widthPx: 28, heightPx: 3, belowPx: 8, color: "#E0314A", radiusPx: 999 }), paddingXPx: 16, gapPx: 0, align: "center", bumpers: "LB / RB switch tabs" }),
     stats: Object.freeze({ layout: "stacked", gapPx: 24, separator: "",
         label: Object.freeze({ fontPx: 12, fontWeight: 700, textTransform: "uppercase", letterSpacingPx: 0.5, lineHeightPx: 22, color: "#9AA4AE" }),
         value: Object.freeze({ fontPx: 16, fontWeight: 500, lineHeightPx: 20, color: "#D6DCE4" }) }),
     heading: Object.freeze({ fontPx: 12, fontWeight: 600, textTransform: "uppercase", letterSpacingEm: 0.14, color: "#D6DCE4", marginBottomPx: 10 }),
-    // A section or large panel (Activity's feed, Game Info): gunmetal, square, no shadow; focused raised with the 3 px
+    // A section or large panel (Activity's feed, Game Info): gunmetal, 8 px corners (3.4.6), no shadow; focused raised with the 3 px
     // crimson bar on its left edge (it is too tall to lift).
-    panel: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#2A2F36", insetBarPx: 3, barColor: "#E0314A", liftPx: 0 }) }),
-    // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, square, no shadow; focused raised, lifted 7 px,
+    panel: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", paddingPx: 16, focus: Object.freeze({ background: "#2A2F36", insetBarPx: 3, barColor: "#E0314A", liftPx: 0 }) }),
+    // A card (Activity's cards, Your stuff's tiles, Community): gunmetal, 8 px corners, no shadow; focused raised, lifted 7 px,
     // with a 4 px crimson bar along its bottom edge. Never an outline ring.
-    card: Object.freeze({ background: "#1A1D21", radiusPx: 0, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#2A2F36", liftPx: 7, bottomBarPx: 4, barColor: "#E0314A", outline: "none" }) }),
-    // Progress (achievements): a gunmetal-on-raised track with a crimson fill, square.
-    progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#E0314A", radiusPx: 0 }),
-    // A tag or chip: raised, square, small text.
-    chip: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", fontPx: 12, heightPx: 22, paddingXPx: 8, radiusPx: 0 }),
+    card: Object.freeze({ background: "#1A1D21", radiusPx: 8, shadow: "none", gapPx: 20, focus: Object.freeze({ background: "#2A2F36", liftPx: 7, bottomBarPx: 4, barColor: "#E0314A", outline: "none" }) }),
+    // Progress (achievements): a gunmetal-on-raised track with a crimson fill, rounded ends.
+    progress: Object.freeze({ heightPx: 6, track: "#2A2F36", fill: "#E0314A", radiusPx: 3 }),
+    // A tag or chip: raised, 4 px corners, small text.
+    chip: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", fontPx: 12, heightPx: 22, paddingXPx: 8, radiusPx: 4 }),
     // Core's How long to beat card: first in Activity, last in Game Info, on both pages; nothing drawn (no empty card)
     // until there is data.
     hltb: Object.freeze({ activity: "first", info: "last", hideWhenEmpty: true }),
@@ -3460,7 +3461,7 @@ const CORE_GAME_VIEW_STYLE = Object.freeze({
     backdrop: Object.freeze({ steamBlur: "hidden", scrim: "rgba(0,0,0,0.72)", page: "#000000", starfield: true }),
     // 3.3.15: a button on screen two (Store Page, DLC, ... ; "Scroll to top"): raised, square, steel; focused the brighter
     // raised fill with a 3 px crimson bar along its bottom edge, never a ring or a lift.
-    button: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", radiusPx: 0, shadow: "none", focus: Object.freeze({ background: "#3A4048", color: "#FFFFFF", bottomBarPx: 3, barColor: "#E0314A", outline: "none", liftPx: 0 }) }),
+    button: Object.freeze({ background: "#2A2F36", color: "#D6DCE4", radiusPx: 9, shadow: "none", focus: Object.freeze({ background: "#3A4048", color: "#FFFFFF", bottomBarPx: 3, barColor: "#E0314A", outline: "none", liftPx: 0 }) }),
 });
 // 3.3.13: the same rule under the names The Collector (win.38) reads: window[Symbol.for("core.gameView")].playBar.
 const CORE_PLAY_BAR = Object.freeze({
@@ -4060,14 +4061,14 @@ function watchWalkthroughHistory(view, open, defer = run => setTimeout(run, 0)) 
 const { Focusable: Focusable$p, DialogButton: DialogButton$g } = CompatUI;
 const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
-const WORDS$1 = {
+const WORDS$2 = {
     en: "Walkthrough on YouTube", it: "Guida su YouTube", es: "Guía en YouTube", fr: "Soluce sur YouTube", de: "Komplettlösung auf YouTube",
     pt: "Detonado no YouTube", ru: "Прохождение на YouTube", uk: "Проходження на YouTube", zh: "YouTube 攻略", ja: "YouTube で攻略",
     ko: "YouTube 공략", hi: "YouTube पर वॉकथ्रू",
 };
 function walkthroughLabel(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$1[language === "ua" ? "uk" : language] ?? WORDS$1.en;
+    return WORDS$2[language === "ua" ? "uk" : language] ?? WORDS$2.en;
 }
 // The game a Guides page is for: the route's app id, else the running game.
 function guidesAppId(params, running) {
@@ -5529,6 +5530,33 @@ function coreAlpha(hex, opacity) {
     const value = Number.parseInt(hex.slice(1, 7), 16);
     return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${opacity})`;
 }
+// 3.4.6 (queue 14b, the "middle ground" corners Vonn approved on Dec 4): the radius tokens for Core's own pages (the
+// Dashboard, Quick Access > Core, Home and the Library's Core parts, toasts, the launch screen). Big panels and cards
+// 8 px; buttons, rows and tabs 9 px; covers and tiles 10 px; toasts 12 px; checkboxes 4 px; toggles stay pills.
+// coreUiStyles.ts carries the same numbers for Steam's surfaces (tests/core346ui.test.mjs keeps them equal).
+const CORE_RADII$1 = { panel: 8, control: 9, tile: 10, small: 4 };
+// Core's crimson edge: a 3 px bar with rounded ends, 6 px inside the left edge, 8 px clear of the top and bottom.
+const CORE_EDGE_BAR$1 = { widthPx: 3, insetPx: 6, endPx: 8 };
+// A focus ring follows the element's corner, 2 px off it, 3 px wide.
+const CORE_FOCUS_RING$1 = { offsetPx: 2, widthPx: 3 };
+// The edge bar as CSS declarations (background layers: two round caps and the bar), for a rule's body. `important`
+// adds !important to each (for rules that must beat Steam's own).
+function coreEdgeBarCss(color = CORE.crimson, important = false, bar = CORE_EDGE_BAR$1) {
+    const r = bar.widthPx / 2, x = bar.insetPx + r, y = bar.endPx + r;
+    const cap = (at) => `radial-gradient(circle at ${x}px ${at}, ${color} ${r}px, transparent ${r + 0.1}px)`;
+    const bang = important ? " !important" : "";
+    return [
+        `background-image:${cap(`${y}px`)}, ${cap(`calc(100% - ${y}px)`)}, linear-gradient(${color}, ${color})${bang}`,
+        `background-size:100% 100%, 100% 100%, ${bar.widthPx}px calc(100% - ${2 * y}px)${bang}`,
+        `background-position:0 0, 0 0, ${bar.insetPx}px 50%${bang}`,
+        `background-repeat:no-repeat${bang}`,
+        `box-shadow:none${bang}`,
+    ].join(";");
+}
+// The focus ring as a box-shadow value (the black gap, then the crimson ring), following the element's border-radius.
+function coreFocusRing(color = CORE.crimson, ring = CORE_FOCUS_RING$1) {
+    return `0 0 0 ${ring.offsetPx}px ${CORE.black}, 0 0 0 ${ring.offsetPx + ring.widthPx}px ${color}`;
+}
 
 const ROUTE = "/quick-settings/:appid";
 const LOSSLESS_APP_ID = 993090;
@@ -5808,7 +5836,7 @@ function LosslessGamePage() {
         .qspCardDescription{font-size:12.5px;line-height:1.35;color:${CORE.hint};margin:0 0 10px 25px;max-width:64ch}
         .qspCardBody{display:flex;flex-direction:column;gap:8px}
         .qspCardBody>.DialogToggleField{padding:7px 2px!important;background:transparent!important}
-        .qspCardBody>.DialogToggleField:hover,.qspCardBody>.DialogToggleField.gpfocus{background:${CORE.gunmetalRaised}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
+        .qspCardBody>.DialogToggleField:hover,.qspCardBody>.DialogToggleField.gpfocus{background-color:${CORE.gunmetalRaised}!important;${coreEdgeBarCss(CORE.crimson, true)}}
         .qspSlider{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid transparent;border-radius:5px;background:${CORE.gunmetal}}
         .qspSliderFocused{border-color:${CORE.crimson}!important;background:${CORE.gunmetalRaised}!important;box-shadow:none}
         .qspSliderHeader{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:${CORE.text}}
@@ -19818,13 +19846,13 @@ const css$9 = `
 .core-ach-month{font-size:13.6px;color:#9AA4AE}
 .core-ach-month b{font-weight:500;color:#D6DCE4}
 .core-ach-cards{display:grid;grid-template-columns:repeat(${CLOSEST_LIMIT},minmax(0,1fr));gap:${L.gapVw}vw}
-.core-ach-card{position:relative;height:${L.cardVh}vh;box-sizing:border-box;background:#1A1D21;border-radius:0;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
+.core-ach-card{position:relative;height:${L.cardVh}vh;box-sizing:border-box;background:#1A1D21;border-radius:8px;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
 .core-ach-card.gpfocus,.core-ach-card:focus-visible{background:#2A2F36;translate:0 -${L.liftPx}px;box-shadow:0 10px 21px rgba(0,0,0,.75);outline:none}
-.core-ach-card::after,.core-ach-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${L.barPx}px;background:#E0314A;opacity:0;pointer-events:none}
+.core-ach-card::after,.core-ach-row::after{content:"";position:absolute;left:8px;right:8px;bottom:3px;height:${L.barPx}px;border-radius:999px;background:#E0314A;opacity:0;pointer-events:none}
 .core-ach-card.gpfocus::after,.core-ach-card:focus-visible::after,.core-ach-row.gpfocus::after,.core-ach-row:focus-visible::after{opacity:1}
 .core-ach-art{position:relative;height:${L.artShare}%;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#14171B 100%)}
 .core-ach-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.core-ach-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-width:18px;box-sizing:border-box;padding:0 6px;margin-right:8px;vertical-align:middle;background:#2A2F36;color:#D6DCE4;font-size:12px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-radius:0}
+.core-ach-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:18px;min-width:18px;box-sizing:border-box;padding:0 6px;margin-right:8px;vertical-align:middle;background:#2A2F36;color:#D6DCE4;font-size:12px;font-weight:600;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-radius:4px}
 .core-ach-chip svg{width:12px;height:12px;fill:currentColor;display:block}
 .core-ach-body{padding:14px 15px 0}
 .core-ach-name{font-size:16px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -19833,7 +19861,7 @@ const css$9 = `
 .core-ach-track i{display:block;height:${L.trackPx}px;background:#E0314A !important}
 .core-ach-left{margin-top:9px;font-size:13.6px;color:#9AA4AE}
 .core-ach-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:${L.stripGapVw}vw}
-.core-ach-row{position:relative;display:flex;align-items:center;gap:11px;height:${L.stripVh}vh;box-sizing:border-box;padding:0 ${L.stripGapVw}vw;min-width:0;background:#1A1D21;border-radius:0;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
+.core-ach-row{position:relative;display:flex;align-items:center;gap:11px;height:${L.stripVh}vh;box-sizing:border-box;padding:0 ${L.stripGapVw}vw;min-width:0;background:#1A1D21;border-radius:8px;overflow:hidden;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
 .core-ach-row.gpfocus,.core-ach-row:focus-visible{background:#2A2F36;translate:0 -${L.liftPx}px;outline:none}
 .core-ach-icon{width:${L.iconVh}vh;height:${L.iconVh}vh;flex:none;background:linear-gradient(135deg,#2A2F36,#14171B);object-fit:cover}
 .core-ach-text{flex:1;min-width:0}
@@ -20917,7 +20945,7 @@ function CoreStars() {
 // coreLibraryIcons.ts): which Quick Access element is the real panel, which large layers inside it are opaque,
 // whether the top bar sits over art, which Library tab or collection tile is which console family.
 //
-// Pure on purpose (one import, steamModules.ts, itself pure): tests run it against fake Decky 3 and Decky 4
+// Pure on purpose (two imports, steamModules.ts and the generated marks coreMarkArt.ts, both pure): tests run it against fake Decky 3 and Decky 4
 // libraries.
 const CORE_UI_ATTRIBUTE = "data-core-ui";
 const CORE_UI_STYLE_ID = "core-ui-style";
@@ -20938,13 +20966,46 @@ const CORE_UI_TILE_ATTRIBUTE = "data-core-collection";
 const CORE_UI_TONE_ATTRIBUTE = "data-core-tone";
 const CORE_UI_ICON_ATTRIBUTE = "data-core-icon";
 const ROOT = `html[${CORE_UI_ATTRIBUTE}]`;
-// The corner rule (CORE-UI.md, "Corners"): square (0) for the full-height side panels, the top bar, the footer and
-// every focus or selection highlight; one token for floating things only (context menus, submenus, dialogs, modals,
-// toasts, cards). Capsules and art keep Steam's own radius.
+// The corner rule (CORE-UI.md, "Corners"). 3.4.6 (queue 14b, the "middle ground" Vonn approved on Dec 4): one small
+// set of radius tokens. Big panels and cards (context menus, dialogs, game-info cards) 8 px (the float token); things
+// you touch more: buttons, rows and tabs 9 px, game covers and tiles 10 px, toasts 12 px; checkboxes and key glyphs
+// 4 px; toggles stay pills. Square (0) only for what is anchored to the screen's edges: the full-height side panels,
+// the top bar and the footer. Core's crimson edge is no longer a border-like inset shadow (a corner cut it into a
+// crescent) but a 3 px bar with rounded ends set just inside the left edge (EDGE_BAR); a focus ring follows the
+// element's corner at a small offset. corePalette.ts repeats the numbers for Core's own pages (a test keeps both equal).
+const CORE_RADII = { panel: 8, control: 9, tile: 10, toast: 12, small: 4 };
+const CORE_RADIUS_VARS = { panel: "--core-r-panel", control: "--core-r-control", tile: "--core-r-tile", toast: "--core-r-toast", small: "--core-r-small" };
+const CORE_EDGE_BAR = { widthPx: 3, insetPx: 6, endPx: 8 };
+const CORE_FOCUS_RING = { offsetPx: 2, widthPx: 3 };
 const CORE_RADIUS_FLOAT_VAR = "--core-radius-float";
-const CORE_RADIUS_FLOAT = "10px";
+const CORE_RADIUS_FLOAT = `${CORE_RADII.panel}px`;
 const FLOAT = `var(${CORE_RADIUS_FLOAT_VAR}, ${CORE_RADIUS_FLOAT})`;
+const radiusVar = (name) => `var(${CORE_RADIUS_VARS[name]}, ${CORE_RADII[name]}px)`;
+const PANEL = FLOAT;
+const CONTROL = radiusVar("control");
+const TILE = radiusVar("tile");
+const TOAST_RADIUS = radiusVar("toast");
+const SMALL = radiusVar("small");
+const PILL = "999px";
 const SQUARE = "0";
+// The crimson edge bar as background layers (two round caps and the bar between them), so it needs no pseudo-element
+// and survives any corner: CORE_EDGE_BAR.widthPx wide, insetPx from the left edge, endPx clear of the top and bottom.
+function edgeBarLayers(color, bar = CORE_EDGE_BAR) {
+    const r = bar.widthPx / 2, x = bar.insetPx + r, y = bar.endPx + r;
+    const cap = (at) => `radial-gradient(circle at ${x}px ${at}, ${color} ${r}px, transparent ${r + 0.1}px)`;
+    return {
+        "background-image": `${cap(`${y}px`)}, ${cap(`calc(100% - ${y}px)`)}, linear-gradient(${color}, ${color})`,
+        "background-size": `100% 100%, 100% 100%, ${bar.widthPx}px calc(100% - ${2 * y}px)`,
+        "background-position": `0 0, 0 0, ${bar.insetPx}px 50%`,
+        "background-repeat": "no-repeat",
+        "box-shadow": "none",
+    };
+}
+const EDGE_BAR = edgeBarLayers("#E0314A");
+// A focus ring that follows the element's own corner, CORE_FOCUS_RING.offsetPx off it (the gap in the page's black).
+function focusRingShadow(color = "#E0314A", ring = CORE_FOCUS_RING) {
+    return `0 0 0 ${ring.offsetPx}px #000000, 0 0 0 ${ring.offsetPx + ring.widthPx}px ${color}`;
+}
 // Colours: corePalette.ts (CORE), repeated here so this file stays loadable on its own.
 const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocus: "#3A4048", steel: "#D6DCE4", hint: "#9AA4AE", white: "#FFFFFF", crimson: "#E0314A", crimsonText: "#EA5A68" };
 // Console-family tones (Library tabs and collection tiles; MAPPING.md of the Core icon set). All Games, Installed,
@@ -20952,7 +21013,9 @@ const C = { black: "#000000", gunmetal: "#1A1D21", raised: "#2A2F36", raisedFocu
 const CORE_FAMILY_TONES = { playstation: "#6E8CB8", nintendo: "#B07A84", sega: "#5E9E9A", xbox: "#7FA36B", retro: "#8F7CB0" };
 // Core's ring mark (assets/playhub-logo-decky.svg): the only logo on the Steam menu, top left, in its own space.
 // Mark IV form: Core's emblem (docs/eternal/brand/marks/emblems/core-emblem.svg), Core's everyday mark inside Core.
-const CORE_RING_MARK_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-6 -6 212 212\"><path d=\"M5.80,139.01 L5.62,138.19 L5.56,137.34 L5.62,136.45 L5.79,135.54 L6.08,134.60 L6.48,133.63 L6.99,132.63 L7.62,131.61 L8.36,130.56 L9.21,129.49 L10.18,128.40 L11.25,127.29 L12.43,126.17 L13.72,125.02 L15.11,123.86 L16.61,122.68 L18.20,121.49 L19.90,120.29 L21.69,119.08 L23.58,117.86 L25.57,116.64 L27.64,115.41 L29.80,114.17 L32.05,112.93 L34.38,111.69 L36.79,110.45 L39.28,109.21 L41.84,107.98 L44.47,106.75 L47.17,105.53 L49.93,104.31 L52.76,103.11 L55.64,101.91 L58.58,100.73 L61.56,99.56 L64.60,98.41 L67.67,97.27 L70.79,96.15 L73.94,95.05 L77.13,93.97 L80.34,92.91 L83.57,91.88 L86.83,90.87 L90.10,89.89 L93.38,88.93 L96.68,88.00 L99.97,87.10 L103.27,86.23 L106.56,85.39 L109.84,84.59 L113.12,83.82 L116.37,83.08 L119.61,82.38 L122.82,81.71 L126.00,81.08 L129.16,80.49 L132.27,79.94 L135.35,79.42 L138.38,78.95 L141.37,78.51 L144.31,78.12 L147.19,77.77 L150.02,77.46 L152.78,77.19 L155.49,76.96 L158.12,76.78 L160.68,76.64 L163.17,76.54 L165.58,76.49 L167.91,76.48 L170.16,76.51 L172.32,76.59 L174.40,76.70 L176.38,76.87 L178.28,77.07 L180.07,77.32 L181.77,77.61 L183.37,77.94 L184.87,78.31 L186.26,78.73 L187.55,79.18 L188.73,79.67 L189.81,80.21 L190.77,80.78 L191.62,81.39 L192.37,82.04 L193.00,82.72 L193.51,83.44 L193.92,84.20 L194.20,84.99\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"74\" fill=\"#D6DCE4\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"#0B0710\"/><defs><radialGradient id=\"core-menu-gc\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\"0.3\" stop-color=\"#FFB3C0\"/><stop offset=\"0.62\" stop-color=\"#E0314A\"/><stop offset=\"1\" stop-color=\"#6E0A1C\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"58\" fill=\"url(#core-menu-gc)\"/><path d=\"M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"15.5\" fill=\"#E0314A\"/><circle cx=\"100\" cy=\"100\" r=\"12\" fill=\"#FFFFFF\"/><path d=\"M194.20,84.99 L194.38,85.81 L194.44,86.66 L194.38,87.55 L194.21,88.46 L193.92,89.40 L193.52,90.37 L193.01,91.37 L192.38,92.39 L191.64,93.44 L190.79,94.51 L189.82,95.60 L188.75,96.71 L187.57,97.83 L186.28,98.98 L184.89,100.14 L183.39,101.32 L181.80,102.51 L180.10,103.71 L178.31,104.92 L176.42,106.14 L174.43,107.36 L172.36,108.59 L170.20,109.83 L167.95,111.07 L165.62,112.31 L163.21,113.55 L160.72,114.79 L158.16,116.02 L155.53,117.25 L152.83,118.47 L150.07,119.69 L147.24,120.89 L144.36,122.09 L141.42,123.27 L138.44,124.44 L135.40,125.59 L132.33,126.73 L129.21,127.85 L126.06,128.95 L122.87,130.03 L119.66,131.09 L116.43,132.12 L113.17,133.13 L109.90,134.11 L106.62,135.07 L103.32,136.00 L100.03,136.90 L96.73,137.77 L93.44,138.61 L90.16,139.41 L86.88,140.18 L83.63,140.92 L80.39,141.62 L77.18,142.29 L74.00,142.92 L70.84,143.51 L67.73,144.06 L64.65,144.58 L61.62,145.05 L58.63,145.49 L55.69,145.88 L52.81,146.23 L49.98,146.54 L47.22,146.81 L44.51,147.04 L41.88,147.22 L39.32,147.36 L36.83,147.46 L34.42,147.51 L32.09,147.52 L29.84,147.49 L27.68,147.41 L25.60,147.30 L23.62,147.13 L21.72,146.93 L19.93,146.68 L18.23,146.39 L16.63,146.06 L15.13,145.69 L13.74,145.27 L12.45,144.82 L11.27,144.33 L10.19,143.79 L9.23,143.22 L8.38,142.61 L7.63,141.96 L7.00,141.28 L6.49,140.56 L6.08,139.80 L5.80,139.01\" fill=\"none\" stroke=\"#0B0710\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M194.44,86.66 L194.38,87.51 L194.23,88.38 L193.97,89.28 L193.60,90.20 L193.13,91.15 L192.56,92.12 L191.88,93.11 L191.10,94.12 L190.22,95.16 L189.24,96.21 L188.16,97.28 L186.98,98.37 L185.71,99.47 L184.34,100.58 L182.87,101.71 L181.32,102.85 L179.67,104.00 L177.94,105.16 L176.11,106.33 L174.21,107.50 L172.22,108.68 L170.15,109.86 L168.00,111.04 L165.78,112.23 L163.48,113.41 L161.12,114.59 L158.68,115.77 L156.18,116.95 L153.62,118.12 L151.00,119.28 L148.32,120.44 L145.58,121.59 L142.80,122.72 L139.97,123.84 L137.09,124.95 L134.18,126.05 L131.22,127.13 L128.23,128.19 L125.21,129.24 L122.16,130.27 L119.09,131.27 L115.99,132.26 L112.88,133.22 L109.75,134.16 L106.62,135.07 L103.47,135.96 L100.32,136.82 L97.17,137.65 L94.03,138.46 L90.89,139.23 L87.76,139.98 L84.64,140.69 L81.54,141.38 L78.46,142.03 L75.41,142.64 L72.38,143.22 L69.39,143.77 L66.42,144.28 L63.50,144.76 L60.61,145.20 L57.77,145.60 L54.98,145.97 L52.24,146.30 L49.55,146.59 L46.91,146.84 L44.34,147.05 L41.82,147.22 L39.38,147.36 L36.99,147.45 L34.68,147.51 L32.45,147.52 L30.28,147.50 L28.20,147.44 L26.19,147.33 L24.27,147.19 L22.43,147.01 L20.68,146.79 L19.01,146.53 L17.44,146.24 L15.95,145.90 L14.56,145.53 L13.27,145.12 L12.07,144.67 L10.97,144.19 L9.97,143.67 L9.07,143.11 L8.27,142.52 L7.57,141.90 L6.98,141.24 L6.49,140.56\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"12.5\" fill=\"#0B0710\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"9\" fill=\"#E0314A\"/></svg>";
+// 3.4.6: the Steam menu's logo and Core's small marks on Steam's pages are the generated emblem, alone (coreMarkArt.ts,
+// regenerated from the brand masters); this file keeps the name every caller uses.
+const CORE_RING_MARK_SVG = CORE_EMBLEM_SVG;
 const CORE_RING_MARK = "data:image/svg+xml," + encodeURIComponent(CORE_RING_MARK_SVG);
 // The mark's reserved band at the top of the Steam menu: no row and no focus highlight is ever inside it.
 const CORE_MENU_LOGO_BAND = 80;
@@ -21198,7 +21261,7 @@ function findCoreUiMapsDetailed(ui, options = {}) {
     const candidates = options.candidates === false ? {} : closestCoreUiCandidates(ui, missing);
     return { maps, routes, candidates, ambiguous };
 }
-const CLASS_NAME = /^-?[A-Za-z_][\w-]*$/;
+const CLASS_NAME$1 = /^-?[A-Za-z_][\w-]*$/;
 // 3.3.4: every target also carries an id-level boost, `:not(#core-ui-boost)` (no element has that id, so it matches
 // everything and adds an id's weight). A CSS Loader theme left on (the old Core theme was) used class selectors with
 // !important; with the boost Core UI's !important rules out-rank any of them, however many classes deep.
@@ -21210,7 +21273,7 @@ const CORE_UI_BOOST = ":not(#core-ui-boost)";
 const ALTERNATIVES = "|";
 function classAlternatives(value) {
     const out = String(value).split(ALTERNATIVES).map(part => part.trim().split(/\s+/).filter(Boolean)).filter(names => names.length);
-    return out.length && out.every(names => names.every(name => CLASS_NAME.test(name))) ? out : undefined;
+    return out.length && out.every(names => names.every(name => CLASS_NAME$1.test(name))) ? out : undefined;
 }
 function classSelector(map, key) {
     if (!has(map, key))
@@ -21398,7 +21461,7 @@ function searchUnderline(focused, field) {
         `${focused.map(sel => `${sel}::after`).join(",")}{${imp({ display: "block" })}}`;
 }
 const LIFT = { outline: "none", "outline-offset": "0", "box-shadow": "none", filter: "none", animation: "none", transform: "translateY(-2px)" };
-const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", outline: "none", border: "0" };
+const PLAIN_ICON = { "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", outline: "none", border: "0" };
 const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "none", "box-shadow": "none", filter: "none", transform: "translateY(-2px)" };
 // 3.3.13 (TV: Play was 324 of the bar's 1348 px, then the stats, the icons and empty space): one clean line. Play sized
 // to its content (icon and label, 24 px each side, 140 to 170 px), crimson, square, the same 48 px height, focus a lift;
@@ -21417,15 +21480,15 @@ function notificationsCss(s) {
     const container = t("StandardTemplateContainer") ? `${ROOT} ${t("StandardTemplateContainer")}` : row[0];
     const inside = (key) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
     const detail = [inside("StandardNotificationDescription"), inside("Body"), inside("StandardNotificationSubText")].filter(Boolean).join(",");
-    return `${row.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", color: C.steel })}}` +
+    return `${row.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", color: C.steel })}}` +
         `${container}{${imp({ margin: "0 0 10px", position: "relative", transition: "transform 120ms ease-out" })}}` +
         `${row.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "border-top": "0", "border-bottom": "0", "background-image": "none" })}}` +
-        `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 4px 0 0 ${C.crimson}`, outline: "none", filter: "none", transform: "translateY(-2px)" })}}` +
+        `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, ...EDGE_BAR, outline: "none", filter: "none", transform: "translateY(-2px)" })}}` +
         (t("StandardTemplate") && t("StandardTemplateContainer") ? `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible) ${t("StandardTemplate")}{${imp({ "background-color": "transparent" })}}` : "") +
         (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600" })}}` : "") +
         (inside("Timestamp") ? `${inside("Timestamp")}{${imp({ color: C.hint })}}` : "") +
         (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.steel })}}` : "") +
-        (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "background-color": C.black, "border-radius": SQUARE })}}` : "") +
+        (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "background-color": C.black, "border-radius": SMALL })}}` : "") +
         (detail ? `${detail}{${imp({ color: C.steel })}}` : "") +
         (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "");
 }
@@ -21441,7 +21504,8 @@ function toastCss(s) {
     // 3.4.5 (approved): about 92% opaque gunmetal over a blur of what is behind, so a toast reads over bright game art,
     // with Core's 3 px crimson accent on its left edge.
     return `${toast}{${imp({ "background-color": CORE_TOAST.background, "background-image": "none", "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
-        "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": FLOAT, "box-shadow": `inset ${CORE_TOAST.accentPx}px 0 0 ${C.crimson}`,
+        // 3.4.6 (14b): 12 px corners and the inset rounded bar instead of the edge shadow.
+        "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...edgeBarLayers(C.crimson, { widthPx: CORE_TOAST.accentPx, insetPx: 7, endPx: 12 }),
         border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
         (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
         (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
@@ -21453,21 +21517,29 @@ function toastCss(s) {
 }
 // 3.4.5: the fade under Home's (and Consoles') L1/R1 row: a black box masked from solid to clear, above the content.
 const HOME_TAB_FADE_PX = 36;
+// 3.4.6 (queue 16: on Favorites and Achievements slivers of screen one's shelf still showed above the L1/R1 row): while
+// the focus is in screen two (the tabbed page holds it), everything from the row up to the top of the screen is solid
+// black, so nothing of screen one can show above the row; the fade below it stays. On screen one (focus in the shelf)
+// nothing is added. HOME_TOP_MASK_VH covers any screen height the row can sit below.
+const HOME_TOP_MASK_VH = 100;
 function homeTabFadeCss(scopes, row) {
     if (!row || !scopes.length)
         return "";
     const rows = scopes.map(scope => `${scope} ${row}`);
     const mask = "linear-gradient(180deg, #000000 0%, transparent 100%)";
+    const inTwo = scopes.map(scope => `${scope}:is(.gpfocuswithin,:focus-within) ${row}::before`);
     return `${rows.join(",")}{${imp({ position: "relative", "z-index": "2" })}}` +
         `${rows.map(sel => `${sel}::after`).join(",")}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", top: "100%", height: `${HOME_TAB_FADE_PX}px`,
-            "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": mask, "mask-image": mask, "z-index": "2" })}}`;
+            "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": mask, "mask-image": mask, "z-index": "2" })}}` +
+        `${inTwo.join(",")}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "100%", height: `${HOME_TOP_MASK_VH}vh`,
+            "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": "none", "mask-image": "none", "z-index": "2" })}}`;
 }
 function rules(mark) {
     // Rule-local helper: one ROOT-prefixed list for a target.
     const under = (list, tail = "") => list.map(sel => `${ROOT} ${sel}${tail}`).join(",");
     const list = [
         // The float radius token, inherited by everything in the page; Steam's global confirm dialogs use it.
-        { id: "corners", needs: [], css: () => `${ROOT} body{${imp({ [CORE_RADIUS_FLOAT_VAR]: CORE_RADIUS_FLOAT })}}${ROOT} .GenericConfirmDialog{${imp({ "border-radius": FLOAT })}}` },
+        { id: "corners", needs: [], css: () => `${ROOT} body{${imp({ [CORE_RADIUS_FLOAT_VAR]: CORE_RADIUS_FLOAT, ...Object.fromEntries(Object.entries(CORE_RADIUS_VARS).map(([name, variable]) => [variable, `${CORE_RADII[name]}px`])) })}}${ROOT} .GenericConfirmDialog{${imp({ "border-radius": FLOAT })}}` },
         // Global chrome: the top bar and the button-hint bar are clear over game art and pure black anywhere else
         // (the runtime says which: data-core-ui-chrome), and whenever Steam paints them opaque.
         // 3.3.9 (TV: "either fully black or fully transparent, including search"): the top bar is fully transparent
@@ -21554,7 +21626,7 @@ function rules(mark) {
                 // holder spans the bar's middle), steel text instead of Steam's inherited #0E141B / #ACB2B8 (Library review L9).
                 // 3.3.17 (decision): no fill at rest, so only the magnifier and placeholder show on the black bar; the raised
                 // fill and crimson bar still appear with focus.
-                return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
+                return `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", filter: "none", "backdrop-filter": "none",
                     "max-width": `${CORE_SEARCH_MAX_PX}px`, color: C.steel })}}` +
                     `${field} > input{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none", "caret-color": C.crimson })}}` +
                     `${field} > input::placeholder{${imp({ color: C.hint, opacity: "1" })}}` +
@@ -21575,7 +21647,7 @@ function rules(mark) {
                 const field = `${ROOT} ${s("gamepaddialog", "Field")}`;
                 const focus = `${field}:is(.gpfocus,.gpfocuswithin,:focus-visible)`;
                 return `${field}::before,${field}::after{${imp({ "background-image": "none", "box-shadow": "none" })}}` +
-                    `${focus}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-radius": SQUARE, filter: "none", animation: "none", outline: "none" })}}` +
+                    `${focus}{${imp({ "background-color": C.gunmetal, "background-image": "none", ...EDGE_BAR, "border-radius": CONTROL, filter: "none", animation: "none", outline: "none" })}}` +
                     `${focus}::before,${focus}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
                     `${focus} ${s("gamepaddialog", "FieldLabel")}{${imp({ color: C.white })}}`;
             } },
@@ -21634,7 +21706,7 @@ function rules(mark) {
                 // is open the page behind it under the game pages' scrim (CORE_GAME_VIEW_STYLE.backdrop.scrim), drawn as the open
                 // panel's own outline (no blur: never a glow) so it covers everything beside the menu and nothing in it.
                 return `${menu} ${item}:is(.gpfocus,:focus,:focus-visible,:focus-within){${imp({ "background-color": C.raised, "background-image": "none",
-                    "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", animation: "none", filter: "none", "border-radius": SQUARE })}}` +
+                    ...EDGE_BAR, outline: "none", animation: "none", filter: "none", "border-radius": CONTROL })}}` +
                     // 3.3.15 (the lingering menu): the scrim also needs the focus in the menu, so it ends with the close, not with the
                     // side-menu watch (up to 150 ms later).
                     `${menu}${MENU_OPEN}:is(html[${CORE_SIDE_OPEN_ATTRIBUTE$1}="menu"] *){${imp({ outline: `100vmax solid ${CORE_PAGE_SCRIM}`, "outline-offset": "0" })}}` +
@@ -21698,7 +21770,7 @@ function rules(mark) {
                 (["TabList", "BottomTabs"].filter(key => s("quickaccess", key)).map(key => `${ROOT} ${s("quickaccess", key)}`).join(",") || `${ROOT} [data-core-ui-none]`) +
                 `{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
                 `${ROOT} ${s("quickaccess", "Tab")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-                `${ROOT} ${s("quickaccess", "Tab")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": SQUARE })}}` },
+                `${ROOT} ${s("quickaccess", "Tab")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` },
         // 3.3.10 (the approved board, QAMDecky): the rail on the RIGHT of the panel, the content to its left. Steam's Menu
         // holds the rail and the content column side by side; its row is reversed. The D-pad follows the picture
         // (coreQamRail.ts: left from the rail goes into the content, right from the content's edge into the rail).
@@ -21724,8 +21796,8 @@ function rules(mark) {
         // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
         // selector table (qamTabSelected).
         // 3.3.10: the fill is the tab's own box (48 x 64, square); any fill Steam draws in a pseudo-element goes.
-        { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) => `${under(t("qamTabSelected"))}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": SQUARE })}}` +
-                `${under(t("qamTabSelected"), "::before")},${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` },
+        { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) => `${under(t("qamTabSelected"))}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
+                `${under(t("qamTabSelected"), "::before")},${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` },
         // Rail icons. 3.3.10 (TV photo: plugin icons sat ~17px high, off the selected fill): live geometry, every tab is
         // 48 x 64; Steam's own svg icons are 24px centred by a 20px 12px margin, plugin icons a 30px span pinned to the
         // tab's top. Now every tab is a flex box that centres its child both ways, every icon (Steam's svg, a plugin's span,
@@ -21733,7 +21805,7 @@ function rules(mark) {
         { id: "qam-rail-icons", needs: [], targets: ["qamTab"], css: (_s, t) => {
                 const px = `${CORE_RAIL_ICON_PX}px`;
                 const box = { width: px, height: px, "min-width": px, "min-height": px, "max-width": px, "max-height": px, margin: "0", padding: "0", flex: `0 0 ${px}` };
-                return `${under(t("qamTab"))}{${imp({ display: "flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", padding: "0", "border-radius": SQUARE })}}` +
+                return `${under(t("qamTab"))}{${imp({ display: "flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", padding: "0", "border-radius": CONTROL })}}` +
                     `${under(t("qamTab"), " > *")}{${imp({ margin: "0", "align-self": "center" })}}` +
                     `${under(t("qamTab"), " > svg")},${under(t("qamTab"), " > :is(span,div):has(> :is(svg,img))")},${under(t("qamTab"), " [data-core-rail-icon]")}{${imp({ ...box, display: "flex", "align-items": "center", "justify-content": "center", position: "static", top: "auto", transform: "none" })}}` +
                     // 3.3.11: icons that set no fill drew black; they take the tab's colour.
@@ -21773,7 +21845,7 @@ function rules(mark) {
                 const item = `${ROOT} ${s("contextmenu", "contextMenuItem")}`;
                 const open = s("contextmenu", "SubMenu") && s("contextmenu", "active") ? `,${item}${s("contextmenu", "SubMenu")}${s("contextmenu", "active")}` : "";
                 return `${item}${s("contextmenu", "Focused")},${item}:is(.gpfocus,:focus-visible)${open}{${imp({ "background-color": C.gunmetal, "background-image": "none",
-                    "box-shadow": `inset 3px 0 0 ${C.crimson}`, color: C.white, filter: "none", outline: "none", "border-radius": SQUARE })}}`;
+                    ...EDGE_BAR, color: C.white, filter: "none", outline: "none", "border-radius": CONTROL })}}`;
             } },
         // Danger items (Steam marks them Destructive: Uninstall, Remove...): crimson text, focused or not.
         { id: "context-danger", needs: [["contextmenu", "contextMenuItem"], ["contextmenu", "Destructive"]], css: s => `${ROOT} ${s("contextmenu", "contextMenuItem")}${s("contextmenu", "Destructive")}{${imp({ color: C.crimsonText })}}` },
@@ -21804,7 +21876,7 @@ function rules(mark) {
                     "border-radius": FLOAT, overflow: "hidden", filter: "none", "backdrop-filter": "none", height: "auto", "min-height": "0", "padding-bottom": "8px" })}}` +
                     `${item}${danger}{${imp({ color: C.steel, "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
                     `${item}:is(.gpfocus,:focus-visible)${focused}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white,
-                        "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none", "border-radius": SQUARE })}}` +
+                        ...EDGE_BAR, filter: "none", outline: "none", "border-radius": CONTROL })}}` +
                     `${panel} .core-power-icon{${imp({ flex: "0 0 18px", width: "18px", height: "18px", "margin-right": "12px", color: C.steel, stroke: "currentColor", fill: "none" })}}` +
                     `${panel} .core-power-label{${imp({ color: "inherit" })}}` +
                     (afterOurs.length ? `${afterOurs.join(",")}{${imp({ display: "none" })}}` : "") +
@@ -21888,11 +21960,11 @@ function rules(mark) {
                 return `${focused.join(",")}{${imp(ring)}}` +
                     `${focused.flatMap(item => [`${item}::before`, `${item} *`]).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` +
                     (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` : "") +
-                    (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
+                    (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
                         `${lib.map(item => `${item} img`).join(",")}{${imp({ "object-fit": "contain", "object-position": "center" })}}` +
                         `${libFocused.join(",")}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}` +
-                        `${bar(lib)}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`, "background-color": C.crimson,
-                            "background-image": "none", opacity: "0", "z-index": "3", "pointer-events": "none", outline: "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
+                        `${bar(lib)}{${imp({ content: '""', display: "block", position: "absolute", left: `${CORE_RADII.tile}px`, right: `${CORE_RADII.tile}px`, bottom: "3px", height: `${CORE_TILE_FOCUS.barPx}px`, "background-color": C.crimson,
+                            "background-image": "none", opacity: "0", "z-index": "3", "pointer-events": "none", outline: "none", "box-shadow": "none", "border-radius": PILL })}}` +
                         `${bar(libFocused)}{${imp({ opacity: "1" })}}` : "") +
                     (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
             } },
@@ -21983,7 +22055,7 @@ function rules(mark) {
                 return `${bar}{${imp({ height: `${g.playbar + g.footer}px`, "min-height": `${g.playbar + g.footer}px`, "padding-bottom": `${g.footer}px`, "box-sizing": "border-box",
                     "background-color": "transparent", "background-image": "none", "backdrop-filter": "none", "box-shadow": "none", color: C.steel })}}` +
                     (s("appdetails", "AppDetailsRoot") ? `${ROOT} ${s("appdetails", "AppDetailsRoot")}{${imp({ "background-color": "transparent", "background-image": "none", "backdrop-filter": "none" })}}` : "") +
-                    (play ? `${play}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
+                    (play ? `${play}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": CONTROL, "box-shadow": "none", filter: "none" })}}` +
                         `${play} *{${imp({ color: C.white })}}` +
                         `${play}:is(.gpfocus,:focus-visible,:focus){${imp(LIFT)}}` : "") +
                     (square.length ? `${square.join(",")}{${imp({ "min-width": `${g.button}px`, height: `${g.button}px`, ...PLAIN_ICON })}}` +
@@ -22012,8 +22084,8 @@ function rules(mark) {
         { id: "game-sections", needs: [["appsection", "AppDetailsSectionContainer"]], css: s => {
                 const cards = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
                 // 3.3.15 (game pages review G13): square, and focus raised with the crimson bar (was a 2 px crimson outline ring).
-                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
-                    `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none" })}}`;
+                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
+                    `${cards.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, outline: "none", ...EDGE_BAR, filter: "none" })}}`;
             } },
         // ---- 3.3.11: the game view, one look for Steam's page and The Collector's ROM page (CORE-UI.md, "The game view
         // in 3.3.11"). The Collector draws its play bar with Steam's own classes (ActionRow, ActionButtonAndStatusPanel,
@@ -22036,7 +22108,7 @@ function rules(mark) {
         // Screen two's cards on Steam's page: gunmetal, the crimson focus bar (the sections' own cards are in game-sections).
         { id: "game-info-cards", needs: [["appdetails", "GameInfoContainer"]], css: s => {
                 const cards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].filter(key => s("appdetails", key)).map(key => `${ROOT} ${s("appdetails", key)}`);
-                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}`;
+                return `${cards.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}`;
             } },
         // 3.3.15 (game pages review G8, G14, G15): the marks coreUi.ts leaves on a Steam game page's sections (coreUiDom.ts,
         // markGamePalette) in Core's palette: Steam's blue fill crimson, its grey panels gunmetal, a thin track raised, no
@@ -22052,12 +22124,12 @@ function rules(mark) {
                 return `${at(CORE_PAL_ATTRIBUTE, "accent")}{${imp({ "background-color": C.crimson, "background-image": "none" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "panel")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "track")}{${imp({ "background-color": C.raised, "background-image": "none" })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "button")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", filter: "none" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "button")} *{${imp({ color: C.steel })}}` +
-                    `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", "border-color": "transparent" })}}` +
+                    `${at(CORE_PAL_ATTRIBUTE, "panel")}${focus}{${imp({ "background-color": C.raised, ...EDGE_BAR, outline: "none", "border-color": "transparent" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "button")}${focus}{${imp({ "background-color": C.raisedFocus, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", "border-color": "transparent", transform: "none", scale: "none" })}}` +
                     `${at(CORE_PAL_ATTRIBUTE, "button")}${focus} *{${imp({ color: C.white })}}` +
-                    `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` +
+                    `${at(CORE_FLAT_ATTR)}{${imp({ "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` +
                     `${ROOT} [${PALETTE_SEEN_ATTR}]:not([${CORE_PAL_ATTRIBUTE}])${focus}{${imp({ outline: "none", "box-shadow": `inset 3px 0 0 ${C.crimson}`, "border-color": "transparent" })}}` +
                     `${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::before,${ROOT} [${PALETTE_SEEN_ATTR}]${focus}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent" })}}` +
                     `${at(CORE_INK_ATTR, "steel")}{${imp({ color: C.steel })}}${at(CORE_INK_ATTR, "hint")}{${imp({ color: C.hint })}}` +
@@ -22091,7 +22163,7 @@ function rules(mark) {
                     `${row} > *{${imp({ "flex-grow": "0" })}}` +
                     (holder.length ? `${holder.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", padding: "0", "min-width": "0", width: "auto",
                         "max-width": "none", outline: "none", filter: "none", transform: "none", "border-radius": SQUARE })}}` : "") +
-                    `${[...play, ...green].join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": SQUARE, "box-shadow": "none",
+                    `${[...play, ...green].join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", color: C.white, "border-radius": CONTROL, "box-shadow": "none",
                         outline: "none", filter: "none", height: `${g.button}px`, "min-height": `${g.button}px`, "min-width": CORE_PLAY_MIN_WIDTH, width: "auto", "max-width": `${CORE_PLAYBAR.playMaxPx}px`,
                         "padding-left": `${CORE_PLAYBAR.playPadPx}px`, "padding-right": `${CORE_PLAYBAR.playPadPx}px`, flex: "0 0 auto", "font-size": "18px", "font-weight": "600",
                         transition: "transform 120ms ease-out" })}}` +
@@ -22132,7 +22204,7 @@ function rules(mark) {
         { id: "rom-screen-two", needs: [["appdetails", "ActionRow"]], css: () => {
                 const view = `${ROOT} .romm-game-view`;
                 const tab = `${view} .romm-tab.romm-tab`;
-                return `${tab},${tab}.gpfocus,${tab}:focus,${tab}:focus-visible{${imp({ outline: "none", "outline-offset": "0", border: "0", filter: "none", animation: "none", "border-radius": SQUARE })}}` +
+                return `${tab},${tab}.gpfocus,${tab}:focus,${tab}:focus-visible{${imp({ outline: "none", "outline-offset": "0", border: "0", filter: "none", animation: "none", "border-radius": CONTROL })}}` +
                     `${tab}::before,${tab}::after{${imp({ content: "none", display: "none" })}}` +
                     `${tab}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "box-shadow": "inset 0 -3px 0 transparent" })}}` +
                     `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, color: C.white })}}` +
@@ -22185,10 +22257,10 @@ function rules(mark) {
                 const focus = items.map(item => `${item}:is(.gpfocus,:focus-visible)`);
                 return (black.length ? `${black.join(",")}{${imp(SOLID_BLACK)}}` : "") +
                     (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
-                    (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+                    (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
                         `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
-                    (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}` : "") +
-                    (focus.length ? `${focus.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none" })}}` : "") +
+                    (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, ...EDGE_BAR })}}` : "") +
+                    (focus.length ? `${focus.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, ...EDGE_BAR, outline: "none", filter: "none" })}}` : "") +
                     (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
                     (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
                     (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "");
@@ -22212,7 +22284,7 @@ function rules(mark) {
                     `${fieldRow} > :first-child:not(:last-child){${imp({ flex: "1 1 auto", "min-width": "0" })}}` +
                     `${fieldRow} > :last-child:not(:first-child){${imp({ flex: "0 0 auto", width: "auto", "max-width": "60%", "margin-left": "auto", "margin-top": "0" })}}` +
                     `${on(".DialogButton")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel })}}` +
-                    `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}` })}}`;
+                    `${on(".DialogButton:is(.gpfocus)")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, ...EDGE_BAR })}}`;
             } },
         // 3.3.14 (item 8): the weather reading (Weather-Project's badge) leaves the top bar while a game runs, on the same
         // signal as Core's date (Steam's Quick Access header, which exists only then); it comes back when the game ends.
@@ -22232,12 +22304,12 @@ function rules(mark) {
                 const rows = [s("gamepaddialog", "Field"), ".Field"].filter(Boolean).map(sel => on(`.DialogBody ${sel}`));
                 const controls = [".DialogButton", ".DialogDropDown", ".DialogInput"].map(on);
                 return `${clear.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-color": "transparent", "backdrop-filter": "none" })}}` +
-                    `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
+                    `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0", "margin-bottom": "2px" })}}` +
                     `${rows.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0" })}}` +
-                    `${rows.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none", animation: "none" })}}` +
+                    `${rows.map(sel => `${sel}:is(.gpfocus,.gpfocuswithin,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, outline: "none", filter: "none", animation: "none" })}}` +
                     `${on(".DialogControlsSectionHeader")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase", "background-color": "transparent", "border-color": C.gunmetal })}}` +
-                    `${controls.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
-                    `${controls.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none", filter: "none" })}}`;
+                    `${controls.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}` +
+                    `${controls.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, outline: "none", filter: "none" })}}`;
             } },
         // 3.3.13 (item 11): the Steam avatar in the top bar inside a thin gunmetal ring (the Core logo's), with the download
         // arc, Jarvis's listening glow, the Canon Events colour hook and the low-battery pip (coreAvatarRing.ts). Steam's
@@ -22287,8 +22359,8 @@ function rules(mark) {
         { id: "fallback-pages", needs: [], css: () => {
                 const on = (sel) => `${ROOT} :where([data-core-fallback] ${sel})`;
                 return `${ROOT} [data-core-fallback-layer]{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none", "border-color": C.gunmetal })}}` +
-                    `${[".DialogButton", ".DialogInput", ".DialogDropDown", "input[type=text]", "input[type=search]"].map(on).join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-color": C.gunmetal, "box-shadow": "none", "border-radius": SQUARE })}}` +
-                    `${[".DialogButton:is(.gpfocus)", ".DialogDropDown:is(.gpfocus)", ".DialogInput:focus"].map(on).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, outline: "none" })}}` +
+                    `${[".DialogButton", ".DialogInput", ".DialogDropDown", "input[type=text]", "input[type=search]"].map(on).join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-color": C.gunmetal, "box-shadow": "none", "border-radius": CONTROL })}}` +
+                    `${[".DialogButton:is(.gpfocus)", ".DialogDropDown:is(.gpfocus)", ".DialogInput:focus"].map(on).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, outline: "none" })}}` +
                     `${on("a")}{${imp({ color: C.crimsonText })}}`;
             } },
         // 3.3.10: Settings' text (its own module): sub-headers steel small caps, body steel, descriptions hint grey, links
@@ -22300,8 +22372,8 @@ function rules(mark) {
                     [k("SettingsDialogBodyText")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
                     [k("SettingsDialogDescriptionText")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
                     [k("SettingsDialogLink")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.crimsonText })}}`).join("") +
-                    (button ? `${button}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${button}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "");
+                    (button ? `${button}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+                        `${button}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "");
             } },
         // 3.3.10: Steam's global dialogs (unhashed classes: confirm dialogs, the modal box around them) gunmetal with the float
         // radius, never the grey-blue gradient; their DialogButtons follow the Quick Access row look.
@@ -22309,8 +22381,8 @@ function rules(mark) {
                 const box = [".GenericConfirmDialog", ".ModalPosition_Content .DialogContent"].map(sel => `${ROOT} ${sel}${CORE_UI_BOOST}`);
                 const buttons = box.map(sel => `${sel} .DialogButton:not([style*="background"])`);
                 return `${box.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": `inset 0 0 0 1px ${C.raised}`, "border-radius": FLOAT, color: C.steel })}}` +
-                    `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}`;
+                    `${buttons.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}`;
             } },
         // 3.3.12: Steam's own updater controls in Settings > System (Check For Updates, the client beta / channel picker) are
         // hidden: Steam's updater bypasses Core's SteamUpdateHold gate. coreSteamSettingsGuard.ts finds them by what they do
@@ -22362,16 +22434,27 @@ function rules(mark) {
         // 3.4.5 (approved): one checkbox everywhere Core styles (Steam Settings' boxes such as 24-hour clock, Core's pages,
         // plugin pages): square, raised, crimson with a white tick when on, the crimson bar on focus. A toggle (its rail) is
         // never taken for a checkbox.
-        { id: "checkboxes", needs: [["gamepaddialog", "Field"]], css: () => {
+        // 3.4.6 (queue 5: Steam Settings' 24-hour clock and The Collector's Skip Preview were still Steam's white squares):
+        // those are Steam's DialogCheckbox (the unhashed .DialogCheckbox, .Active when ticked, @decky/ui's DialogCheckbox),
+        // neither an input nor a role="checkbox": now styled too, and the rule no longer waits for a class map (a plugin's
+        // page or a dialog window may have none). Its tick is Steam's own SVG, painted white on the crimson box.
+        { id: "checkboxes", needs: [], css: () => {
                 const native = `${ROOT} input[type="checkbox"]`, role = `${ROOT} [role="checkbox"]:not(:has([class*="Toggle"])):not([class*="Toggle"])`;
-                // The tick is drawn with borders (no image): two white strokes on the crimson box.
-                return `${native}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", position: "relative", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SQUARE, "box-shadow": "none", "vertical-align": "middle" })}}` +
+                const steam = `${ROOT} .DialogCheckbox`;
+                const steamOn = `${steam}:is(.Active,[aria-checked="true"])`;
+                const box = { width: "22px", height: "22px", "min-width": "22px", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SMALL, "box-shadow": "none", outline: "none" };
+                return `${steam}{${imp(box)}}${steam} svg{${imp({ color: "transparent", fill: "transparent", stroke: "transparent" })}}` +
+                    `${steamOn}{${imp({ "background-color": C.crimson })}}${steamOn} svg,${steamOn} svg *{${imp({ color: C.white, fill: C.white, stroke: C.white })}}` +
+                    `${steam}.Disabled{${imp({ opacity: "0.45" })}}` +
+                    `${steam}:is(.gpfocus,:focus-visible),${ROOT} .DialogCheckbox_Container:is(.gpfocus,:focus-visible) .DialogCheckbox,${ROOT} .Focusable:is(.gpfocus,:focus-visible) > .DialogCheckbox{${imp({ "box-shadow": focusRingShadow(C.crimson) })}}` +
+                    // The tick is drawn with borders (no image): two white strokes on the crimson box.
+                    `${native}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", position: "relative", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SMALL, "box-shadow": "none", "vertical-align": "middle" })}}` +
                     `${native}:checked{${imp({ "background-color": C.crimson })}}` +
                     `${native}:checked::after{${imp({ content: '""', position: "absolute", left: "7px", top: "3px", width: "6px", height: "11px", border: `solid ${C.white}`, "border-width": "0 2.5px 2.5px 0", transform: "rotate(45deg)" })}}` +
-                    `${role}{${imp({ "border-radius": SQUARE, "border-color": C.raised, "box-shadow": "none" })}}` +
+                    `${role}{${imp({ "border-radius": SMALL, "border-color": C.raised, "box-shadow": "none" })}}` +
                     `${role}[aria-checked="true"]{${imp({ "background-color": C.crimson, "border-color": C.crimson, color: C.white })}}` +
                     `${role}[aria-checked="true"] svg{${imp({ color: C.white, fill: C.white })}}` +
-                    `${native}:is(.gpfocus,:focus-visible),${role}:is(.gpfocus,:focus-visible){${imp({ outline: "none", "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}`;
+                    `${native}:is(.gpfocus,:focus-visible),${role}:is(.gpfocus,:focus-visible){${imp({ outline: "none", "box-shadow": focusRingShadow(C.crimson) })}}`;
             } },
         { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
                 const d = (key) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
@@ -22397,14 +22480,14 @@ function rules(mark) {
                     `${page} > .${DOWNLOADS_EMPTY_CLASS$1} > span{${imp({ "font-family": "var(--core-font-display, inherit)", "font-size": "28px", "font-weight": "600", "letter-spacing": "0.04em", color: C.steel, "line-height": "1.2" })}}` +
                     (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
                     (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
-                    `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", filter: "none" })}}` +
-                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` +
+                    `${buttons.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", filter: "none" })}}` +
+                    `${buttons.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` +
                     (d("Title") ? `${d("Title")}{${imp({ color: C.white })}}` : "") +
                     [d("Name")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.steel })}}`).join("") +
                     [d("Count"), d("ContentType"), d("SectionItemStatus"), d("SectionItemStatusLine")].filter(Boolean).map(sel => `${sel}{${imp({ color: C.hint })}}`).join("") +
                     (d("Rule") ? `${d("Rule")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
-                    (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", color: C.steel })}}` +
-                        `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+                    (item ? `${item}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": PANEL, "box-shadow": "none", color: C.steel })}}` +
+                        `${item}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "") +
                     (d("HoverRing") ? `${d("HoverRing")}{${imp({ display: "none" })}}` : "") +
                     (d("SectionTitle") ? `${d("SectionTitle")}{${imp({ color: C.steel, "letter-spacing": "0.1em", "text-transform": "uppercase" })}}` : "") +
                     (d("ProgressBar") ? `${d("ProgressBar")}{${imp({ "background-color": C.raised, "background-image": "none" })}}${d("ProgressBar")} > *{${imp({ "background-color": C.crimson, "background-image": "none" })}}` : "") +
@@ -22416,7 +22499,14 @@ function rules(mark) {
                     // top, so the line clears the bar (CORE_BACKING.barPx) before its own 16 px.
                     (d("TopSection") ? `${d("TopSection")}[data-core-downloads-idle]{${imp({ height: "auto", "min-height": "0", "max-height": "none", flex: "0 0 auto", padding: `${CORE_BACKING.barPx + 16}px 38px 12px` })}}` +
                         `${d("TopSection")}[data-core-downloads-idle] > :not(.core-downloads-line){${imp({ display: "none" })}}` +
-                        `${d("TopSection")} .core-downloads-line{${imp({ display: "block", color: C.steel, "font-size": "16px", "line-height": "24px" })}}` : "") +
+                        // 3.4.6 (queue 4): the idle area is Core's empty screen in small: the emblem, the line in Core's display face,
+                        // and (nothing next) the line about what shows up here, centred, over the page's stars.
+                        `${d("TopSection")}[data-core-downloads-idle]{${imp({ display: "flex", "justify-content": "center", "padding-bottom": "28px" })}}` +
+                        `${d("TopSection")} .core-downloads-line{${imp({ display: "flex", "flex-direction": "column", "align-items": "center", gap: "10px", "text-align": "center", color: C.steel,
+                            "font-family": "var(--core-font-display, inherit)", "font-size": "24px", "font-weight": "600", "letter-spacing": "0.04em", "line-height": "1.25", "max-width": "760px" })}}` +
+                        `${d("TopSection")} .core-downloads-line::before{${imp({ content: '""', display: "block", width: "40px", height: "40px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
+                        `${d("TopSection")} .core-downloads-line[data-core-body]::after{${imp({ content: "attr(data-core-body)", display: "block", "font-family": "Motiva Sans, Segoe UI, sans-serif", "font-size": "16px", "font-weight": "400",
+                            "letter-spacing": "0", color: C.hint, "line-height": "1.45" })}}` : "") +
                     (d("SectionItemContent") ? `${d("SectionItemContent")}{${imp({ display: "flex", "flex-wrap": "nowrap", "align-items": "center" })}}` : "") +
                     (d("SectionItemColumn") ? `${d("SectionItemColumn")}{${imp({ "flex-direction": "row", "align-items": "center", gap: "12px", "white-space": "nowrap" })}}` : "") +
                     (d("SectionItemStatus") ? `${d("SectionItemStatus")}{${imp({ "white-space": "nowrap", "font-size": "13.6px" })}}` : "") +
@@ -22441,14 +22531,20 @@ function rules(mark) {
                     `${focused}::before{${imp({ content: "none", display: "none" })}}` +
                     // 3.3.17 (K5, 113853): the blue glow around a focused tile is drawn inside it (a shadow or filter on what it holds).
                     `${focused} :not(img,video,canvas){${imp({ "box-shadow": "none", filter: "none" })}}` +
-                    `${focused}::after{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", bottom: "0", height: `${CORE_TILE_FOCUS.barPx}px`,
-                        "background-color": C.crimson, "background-image": "none", "border-radius": SQUARE, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
-                    `${tile}{${imp({ "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
+                    `${focused}::after{${imp({ content: '""', display: "block", position: "absolute", left: `${CORE_RADII.tile}px`, right: `${CORE_RADII.tile}px`, bottom: "3px", height: `${CORE_TILE_FOCUS.barPx}px`,
+                        "background-color": C.crimson, "background-image": "none", "border-radius": PILL, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
+                    `${tile}{${imp({ "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
                     `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}` +
                     // 3.4.5 (the stray crimson line at Media's left edge): a Steam hairline is clear (coreUiDom.ts "sliver"), and on
                     // Media a panel Core read (the page's own wide containers) never draws the crimson focus edge: tiles show focus.
                     `${ROOT} [data-core-pal="sliver"]{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
                     `${media}[data-core-pal="panel"]:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "box-shadow": "none" })}}` +
+                    // 3.4.6 (queue 3: the line was still there): its cause was the focus bar game-palette draws on any element Core
+                    // read and left unpainted ([data-core-pal-seen]:not([data-core-pal]) focused: an inset 3 px crimson edge). On
+                    // Media the page's own full-height wrapper takes Steam's focus when the page opens, so the bar stood down the
+                    // screen's left edge. On Media only the tiles show focus; a read accent there is never a hairline.
+                    `${media}[${PALETTE_SEEN_ATTR}]:is(.gpfocus,.gpfocuswithin,:focus-visible),${media}[${PALETTE_SEEN_ATTR}]:is(.gpfocus,.gpfocuswithin,:focus-visible)::before,` +
+                    `${media}[${PALETTE_SEEN_ATTR}]:is(.gpfocus,.gpfocuswithin,:focus-visible)::after{${imp({ "box-shadow": "none", outline: "none" })}}` +
                     // 3.3.15 (in-game review I4): on Guides, a guide row's embedded player (a video or a frame) stays inside its row:
                     // rows Core read clip what they hold, players are at most their row's width.
                     `${ROOT} :is([data-core-page="guides"] *)[data-core-pal]{${imp({ overflow: "hidden", contain: "paint" })}}` +
@@ -22482,8 +22578,8 @@ function rules(mark) {
                     (app.length ? `${app.join(",")}{${imp({ position: "relative", "z-index": String(INGAME_LAYERS.app), overflow: "hidden", "box-sizing": "border-box" })}}` +
                         (rows.length ? `${app.flatMap(column => rows.map(row => `${column} ${row}`)).join(",")}{${imp({ "box-sizing": "border-box", "max-width": "100%" })}}` : "") : "") +
                     (m("CurrentGameBackground") ? `${m("CurrentGameBackground")}{${imp({ opacity: "0.35", filter: "none" })}}` : "") +
-                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+                        `${rows.map(row => `${row}:is(.gpfocus,:focus-visible,:focus-within)`).join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "") +
                     (m("NavigationMenuItemSeparator") ? `${m("NavigationMenuItemSeparator")}{${imp({ "background-color": C.gunmetal, "background-image": "none" })}}` : "");
             } },
         { id: "overlay-configurator", needs: [], needsAny: [["overlay", "OverlayPopup"], ["configurator", "ControllerConfiguratorMain"], ["configsummary", "ControllerConfiguratorSummary"]], css: s => {
@@ -22493,11 +22589,11 @@ function rules(mark) {
                 const rows = [k("overlay", "ToolbarButton"), k("overlay", "BackToGame"), k("overlay", "ExitGameBtn"), k("configurator", "CurrentConfigurationButton"),
                     k("configurator", "MainOptionsButton"), k("configsummary", "StandardControl")].filter(Boolean);
                 return (black.length ? `${black.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "backdrop-filter": "none" })}}` : "") +
-                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${rows.map(row => `${row}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+                    (rows.length ? `${rows.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+                        `${rows.map(row => `${row}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "") +
                     // 3.3.15 (in-game review I6): the layout's "Controller settings" button was Steam's rgb(35, 38, 46) (the snapshot;
                     // its label chips are already gunmetal): a raised square button, the crimson bar along its bottom with focus.
-                    (k("configsummary", "SettingsDialogButton") ? `${k("configsummary", "SettingsDialogButton")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
+                    (k("configsummary", "SettingsDialogButton") ? `${k("configsummary", "SettingsDialogButton")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}` +
                         `${k("configsummary", "SettingsDialogButton")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" })}}` : "");
             } },
         // Search: the field by its own map now (the 3.3.8 structural rule stays as the fallback), results and suggestions.
@@ -22506,18 +22602,18 @@ function rules(mark) {
                 const field = k("searchbar", "SearchFieldBackground");
                 const results = [k("searchresults", "ResultTemplate"), k("suggestions", "Suggestion")].filter(Boolean);
                 // 3.3.14: no resting underline here either (search-field); crimson only while the field has focus.
-                return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": SQUARE, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
+                return (field ? `${field}{${imp({ "background-color": "transparent", "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", "backdrop-filter": "none" })}}` +
                     searchIdleCss(field, "transparent") + `${SEARCH_FOCUSED(field).join(",")}{${imp(SEARCH_FOCUS)}}` +
                     `${SEARCH_FOCUSED(field).map(sel => `${sel} input`).join(",")}{${imp({ color: C.white })}}` + searchUnderline(SEARCH_FOCUSED(field), field) + searchFocusIconCss(field) : "") +
                     (k("searchbar", "SearchBox") ? `${k("searchbar", "SearchBox")}{${imp({ color: C.steel, "background-color": "transparent", "caret-color": C.crimson })}}` : "") +
                     [k("searchbar", "SearchIconLeft"), k("searchbar", "SearchIconRight")].filter(Boolean).map(sel => `${sel},${sel} *{${imp({ color: C.steel, fill: C.steel })}}`).join("") +
                     ([k("searchresults", "GamepadSearch"), k("suggestions", "Suggestions")].filter(Boolean).map(sel => `${sel}{${imp(SOLID_BLACK)}}`).join("")) +
-                    (results.length ? `${results.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
-                        `${results.map(row => `${row}:is(.gpfocus,:focus-visible,:hover)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", outline: "none" })}}` : "") +
+                    (results.length ? `${results.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
+                        `${results.map(row => `${row}:is(.gpfocus,:focus-visible,:hover)`).join(",")}{${imp({ "background-color": C.raised, color: C.white, ...EDGE_BAR, filter: "none", outline: "none" })}}` : "") +
                     // 3.3.15 (in-game review I7, approved): a result without art (Steam's bright blue placeholder with the title) is a
                     // gunmetal tile with the title in steel; the category row (ALL, LIBRARY, FRIENDS, STORE, TOOLS) in Core's tab
                     // style (no pill: the open one white over its crimson marker) and without its counts, as the Library's tabs.
-                    (k("searchresults", "LibraryImageWithName") ? `${k("searchresults", "LibraryImageWithName")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none" })}}` +
+                    (k("searchresults", "LibraryImageWithName") ? `${k("searchresults", "LibraryImageWithName")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": TILE, "box-shadow": "none" })}}` +
                         `${k("searchresults", "LibraryImageWithName")} *{${imp({ color: C.steel, "text-shadow": "none" })}}` : "") +
                     (() => {
                         const scopes = [k("searchresults", "GamepadSearch") ? `${ROOT} :is(${s("searchresults", "GamepadSearch")} *, [data-core-route="search"] *)` : `${ROOT} :is([data-core-route="search"] *)`];
@@ -22530,13 +22626,14 @@ function rules(mark) {
                 const k = (key) => s("keyboard", key) ? `${ROOT} ${s("keyboard", key)}` : "";
                 const board = [k("Keyboard"), k("VirtualKeyboardContainer")].filter(Boolean);
                 const key = k("KeyboardKey");
-                return (board.length ? `${board.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": SQUARE })}}` : "") +
-                    `${key}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}` +
+                return (board.length ? `${board.join(",")}{${imp({ "background-color": C.black, "background-image": "none", "box-shadow": "none", "border-radius": PANEL })}}` : "") +
+                    `${key}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}` +
                     `${key}:is(.gpfocus,:focus-visible,:hover,:active){${imp({ "background-color": C.raised, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none", filter: "none" })}}` +
                     (k("KeyboardKeyDeadKeyActive") ? `${k("KeyboardKeyDeadKeyActive")}{${imp({ "background-color": C.raised, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` : "");
             } },
-        // Library grid (3.3.4): capsules drawn about 16% smaller inside their slots, so even black gutters (and the stars)
-        // show between them. Steam's slots and focus order are untouched; art stays art (no stars behind it).
+        // Library grid (3.3.4): capsules drawn at CORE_LIBRARY_CAPSULE_SCALE inside their slots (3.4.6: the full slot, see
+        // there), so even black gutters (and the stars) show between them. Steam's slots and focus order are untouched; art
+        // stays art (no stars behind it).
         { id: "library-capsules", needs: [], targets: ["libraryCapsule"], css: (_s, t) => libraryCapsuleCss(t("libraryCapsule")) },
         // 3.3.13 (TV: Steam's square focus outline still around rounded tiles and buttons outside Home's row): focus is a lift
         // with no ring, everywhere Core UI is on. Every focused element (Steam's gpfocus, the keyboard's :focus-visible)
@@ -22562,19 +22659,19 @@ function rules(mark) {
                 if (panels.length) {
                     const inPanel = (sel) => panels.map(panel => `${panel} ${sel}`).join(",");
                     const tick = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#FFFFFF" stroke-width="2.2"/></svg>')}")`;
-                    out.push(`${inPanel('input[type="checkbox"]')}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", margin: "0 8px 0 0", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SQUARE, "box-shadow": "none", "vertical-align": "middle", "flex": "none" })}}`);
+                    out.push(`${inPanel('input[type="checkbox"]')}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", margin: "0 8px 0 0", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SMALL, "box-shadow": "none", "vertical-align": "middle", "flex": "none" })}}`);
                     out.push(`${inPanel('input[type="checkbox"]:checked')}{${imp({ "background-color": C.crimson, "background-image": tick, "background-size": "16px 16px", "background-position": "center", "background-repeat": "no-repeat" })}}`);
                     out.push(`${inPanel(`input[type="checkbox"]${focus}`)}{${imp({ outline: "none", "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}`);
                     out.push(`${inPanel('input[type="range"]')}{${imp({ "accent-color": C.crimson })}}`);
                     const title = s("quickaccess", "Title");
                     if (title) {
                         const buttons = panels.map(panel => `${panel} ${title} :is(.DialogButton,button)`).join(",");
-                        out.push(`${buttons}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": SQUARE, "box-shadow": "none", border: "0" })}}`);
+                        out.push(`${buttons}{${imp({ "background-color": C.raised, "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none", border: "0" })}}`);
                         out.push(`${panels.map(panel => `${panel} ${title} :is(.DialogButton,button)${focus}`).join(",")}{${imp({ "background-color": C.raisedFocus, color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}`, outline: "none" })}}`);
                         out.push(`${panels.map(panel => `${panel} ${title} :is(.DialogButton,button) svg`).join(",")}{${imp({ fill: "currentColor", color: "inherit" })}}`);
                     }
                     // Panels a plugin draws on its page: square, no Steam blue border (the palette reader paints their fill).
-                    out.push(`${inPanel(`[data-core-pal="panel"]`)}{${imp({ "border-radius": SQUARE })}}`);
+                    out.push(`${inPanel(`[data-core-pal="panel"]`)}{${imp({ "border-radius": PANEL })}}`);
                 }
                 // F: Search's "In library" badge on library results (coreUiDom.ts markSearchBadges); the Store tab keeps it.
                 out.push(`${ROOT} [data-core-search-badge]:not([data-core-search-store] *){${imp({ display: "none" })}}`);
@@ -22598,7 +22695,7 @@ function rules(mark) {
     return list;
 }
 // Rules that need no class map (Steam's unhashed globals only): alone, they do not make a stylesheet.
-const ALWAYS_ON = new Set(["polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
+const ALWAYS_ON = new Set(["checkboxes", "polish-343", "game-palette", "media-page", "corners", "steam-dialogs", "steam-updater-hidden", "settings-route", "focus-no-ring", "fallback-pages", "weather-in-game", "decky-settings"]);
 const HEADER_BATTERY_KEY = /^(Controller|Battery)/i;
 // 3.3.15 (Home review F5): the hide no longer waits for the pip. 3.3.14 hid Steam's indicator only under
 // data-core-battery-known, which was never set (the pip read the controller list, which carries no battery level), so
@@ -22750,7 +22847,10 @@ const CORE_FLAT_ATTR = "data-core-flat";
 const CORE_INK_ATTR = "data-core-ink";
 // 3.3.15: equal to coreUiDom.ts's PALETTE_SEEN_ATTRIBUTE (a test keeps them equal).
 const PALETTE_SEEN_ATTR = "data-core-pal-seen";
-const CORE_LIBRARY_CAPSULE_SCALE = 0.84;
+// 3.4.6 (queue 14c, Library density, approved Dec 4): six covers a row as before, each drawn the full size of Steam's
+// slot (was 84%: about 19% larger), so the gaps between covers are Steam's own gutters (the Home row's spacing) and the
+// gap between rows shrinks by the same amount; the stars still show in every gutter and margin (no panel behind them).
+const CORE_LIBRARY_CAPSULE_SCALE = 1;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
 const CORE_TILE_FOCUS = { liftPx: 7, barPx: 4 };
@@ -22763,8 +22863,8 @@ function qamRowCss(buttons, fields = []) {
         return "";
     const at = (list, tail = "") => list.map(sel => `${ROOT} ${sel}${tail}`).join(",");
     const focus = ":is(.gpfocus,:focus-visible,:focus)";
-    return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": SQUARE, filter: "none" })}}` +
-        `${at(buttons, focus)}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, "box-shadow": `inset 3px 0 0 ${C.crimson}`, filter: "none", animation: "none", "border-radius": SQUARE, outline: "none" })}}` +
+    return `${at(buttons)}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.steel, "box-shadow": "none", "text-shadow": "none", "border-radius": CONTROL, filter: "none" })}}` +
+        `${at(buttons, focus)}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, ...EDGE_BAR, filter: "none", animation: "none", "border-radius": CONTROL, outline: "none" })}}` +
         `${at(buttons, `${focus} *`)}{${imp({ color: C.white })}}` +
         // 3.3.15 (QAM review Q5, Q10): a disabled button is the same gunmetal with hint-grey text (Steam dimmed it to a blue
         // grey); Decky's plugin rows put the name right after the icon (Decky spreads them to the two ends).
@@ -22787,7 +22887,7 @@ function libraryTabCss(parts) {
     const hover = tab.map(sel => `${sel}:is(:hover,.gpfocus,:focus-visible)`);
     const hoverLabel = title.length ? hover.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : hover;
     const activeLabel = title.length ? selected.flatMap(sel => title.map(inner => `${sel} ${inner}`)) : selected;
-    const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": SQUARE,
+    const marker = { content: '""', position: "absolute", left: "50%", bottom: "-8px", width: "28px", height: "3px", "margin-left": "-14px", "border-radius": PILL,
         "background-image": "none", "pointer-events": "none", opacity: "0" };
     return (row.length ? `${each(row)},${each(row, "::before")},${each(row, "::after")}{${imp({ "background-color": parts.rowFill ?? C.black, "background-image": "none", "backdrop-filter": "none", "box-shadow": "none" })}}` : "") +
         `${each(tab)}{${imp({ position: "relative", "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none",
@@ -22829,7 +22929,7 @@ function tabRowExtrasCss(scopes, t, reveal) {
     const groups = tabs.map(tab => `:has(> ${tab})`);
     const holders = tabs.map(tab => `:has(> * > ${tab})`);
     const key = (label) => imp({ content: `"${label}"`, display: "inline-flex", "align-items": "center", "justify-content": "center", "align-self": "center", flex: "none",
-        height: `${CORE_PAGE_KEY.heightPx}px`, padding: `0 ${CORE_PAGE_KEY.padPx}px`, margin: `0 ${CORE_PAGE_KEY.gapPx}px`, border: `${CORE_PAGE_KEY.borderPx}px solid ${C.hint}`, "border-radius": SQUARE,
+        height: `${CORE_PAGE_KEY.heightPx}px`, padding: `0 ${CORE_PAGE_KEY.padPx}px`, margin: `0 ${CORE_PAGE_KEY.gapPx}px`, border: `${CORE_PAGE_KEY.borderPx}px solid ${C.hint}`, "border-radius": SMALL,
         "font-size": `${CORE_PAGE_KEY.fontPx}px`, "font-weight": "700", color: C.hint, "line-height": "1", "letter-spacing": "0", "text-transform": "none", "background-color": "transparent", position: "static", opacity: "1" });
     // 3.4.0 (UI Tour 06-library.png: a wide gap after L1, no R1, COMPLETED cut mid-word): the keys sit on the box around
     // the scroller, outside it, so they never scroll away; the scroller may shrink (min-width 0) and scrolls its tabs
@@ -22895,7 +22995,7 @@ function collectionTileCss(tiles = [""]) {
     const all = (tail = "") => tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]${CORE_UI_BOOST}${tail}`).join(",");
     const iconed = (tail = "") => tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}][${CORE_UI_ICON_ATTRIBUTE}]${CORE_UI_BOOST}${tail}`).join(",");
     const toned = tiles.map(sel => `${ROOT} ${sel}[${CORE_UI_TILE_ATTRIBUTE}]${CORE_UI_BOOST}`);
-    return `/* library-collection-tiles */${all()}{${imp({ position: "relative", "border-radius": FLOAT, overflow: "hidden", "box-shadow": "none" })}}` +
+    return `/* library-collection-tiles */${all()}{${imp({ position: "relative", "border-radius": TILE, overflow: "hidden", "box-shadow": "none" })}}` +
         `${iconed()}{${imp({ "background-color": C.gunmetal, "background-image": "none", "min-height": "160px" })}}` +
         `${iconed(" > *")}{${imp({ opacity: "0" })}}` +
         `${iconed("::before")}{${imp({ content: '""', position: "absolute", left: "50%", top: "18%", width: "44%", height: "44%", "max-width": "112px", "max-height": "112px", translate: "-50% 0",
@@ -22904,7 +23004,7 @@ function collectionTileCss(tiles = [""]) {
             "font-size": "15px", "line-height": "20px", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", "pointer-events": "none", "z-index": "2" })}}` +
         // The tone: a 3px bar along the bottom edge (a background layer, so ::before and ::after stay free for icon and name).
         `${toned.map(sel => `${sel}[${CORE_UI_TONE_ATTRIBUTE}]`).join(",")}{${imp({ "box-shadow": "inset 0 -3px 0 var(--core-tone)" })}}` +
-        `${all(":is(.gpfocus,:focus)")}{${imp({ outline: `3px solid ${C.crimson}`, "outline-offset": "0", filter: "none", animation: "none" })}}` + toneVariables(toned);
+        `${all(":is(.gpfocus,:focus)")}{${imp({ outline: `${CORE_FOCUS_RING.widthPx}px solid ${C.crimson}`, "outline-offset": `${CORE_FOCUS_RING.offsetPx}px`, filter: "none", animation: "none" })}}` + toneVariables(toned);
 }
 const CORE_UI_HOSTS = [
     { id: "menu", map: "mainmenu", key: "Menu", minArea: 0, fullHeight: true, panel: true },
@@ -23978,12 +24078,12 @@ const homeScreenCss = `
 .core-pages .core-page.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#E0314A}
 .core-row{position:absolute;left:0;right:0;bottom:${HOME_ROW_BOTTOM_CSS};z-index:2;display:flex;align-items:flex-end;gap:${R.gapVw}vw;padding:12px ${R.insetVw}vw 0;overflow-x:auto;overflow-y:visible;scrollbar-width:none;scroll-padding-inline:${R.insetVw}vw}
 .core-row::-webkit-scrollbar{display:none}
-.core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:6px;overflow:hidden;opacity:${R.dim};outline:none;
+.core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:10px;overflow:hidden;opacity:${R.dim};outline:none;
   background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);box-shadow:0 10px 24px rgba(0,0,0,.6);transition:height .15s ease-out,translate .15s ease-out,opacity .15s ease-out}
 .core-tile.core-console{aspect-ratio:16/9;height:${R.consoleVh}vh}
 .core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;translate:0 -${R.liftPx}px;outline:none;box-shadow:0 14px 30px rgba(0,0,0,.75)}
 .core-tile::before{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
-.core-row .core-tile::after,.core-two-row .core-tile::after{content:"" !important;display:block !important;position:absolute;left:0;right:0;bottom:0;height:${R.focusBarPx}px;background:#E0314A;opacity:0;z-index:3;pointer-events:none;border-radius:0 !important;box-shadow:none !important;outline:none !important;transition:opacity .15s ease-out}
+.core-row .core-tile::after,.core-two-row .core-tile::after{content:"" !important;display:block !important;position:absolute;left:10px;right:10px;bottom:3px;height:${R.focusBarPx}px;background:#E0314A;opacity:0;z-index:3;pointer-events:none;border-radius:999px !important;box-shadow:none !important;outline:none !important;transition:opacity .15s ease-out}
 .core-row .core-tile:is(.gpfocus,:focus-visible,:focus)::after,.core-two-row .core-tile:is(.gpfocus,:focus-visible,:focus)::after{opacity:1}
 .core-tile.core-console.gpfocus,.core-tile.core-console:focus-visible,.core-tile.core-console:focus{height:${R.consoleFocusedVh}vh}
 .core-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -24489,7 +24589,7 @@ const css$8 = `
 .ph-club-lift::after{content:"";position:absolute;left:0;right:0;bottom:0;height:${CLUB_LAYOUT.barPx}px;background:${CORE.crimson};opacity:0;pointer-events:none}
 .ph-club-lift.gpfocus::after,.ph-club-lift:focus-visible::after{opacity:1}
 .ph-club-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:${CLUB_LAYOUT.gapVw}vw;margin:0 0 ${CLUB_LAYOUT.rowGapVh}vh}
-.ph-club-card{height:${CLUB_LAYOUT.cardVh}vh;border-radius:0;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
+.ph-club-card{height:${CLUB_LAYOUT.cardVh}vh;border-radius:${CORE_RADII$1.panel}px;overflow:hidden;background:${CORE.gunmetal};box-sizing:border-box}
 .ph-club-card.gpfocus,.ph-club-card:focus-visible{box-shadow:0 10px 21px ${coreAlpha(CORE.black, 0.75)}}
 .ph-club-art{position:relative;height:${CLUB_LAYOUT.artShare}%;overflow:hidden;background:${CORE.black}}
 .ph-club-art-fill{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);object-fit:cover;filter:blur(10px) brightness(.45);transform:scale(1.05)}
@@ -24502,13 +24602,13 @@ const css$8 = `
 .ph-club-meta{font-size:13.6px;color:${CORE.steel};margin-top:4px}
 .ph-club-left{font-size:13.6px;color:${CORE.hint};margin-top:3px}
 .ph-club-left.soon{color:${CORE.crimsonText}}
-.ph-club-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;margin-top:10px;font-size:12px;border-radius:0;background:${CORE.gunmetalRaised};color:${CORE.hint}}
+.ph-club-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;margin-top:10px;font-size:12px;border-radius:${CORE_RADII$1.small}px;background:${CORE.gunmetalRaised};color:${CORE.hint}}
 .ph-club-chip.owned{color:${CORE.steel}}
 .ph-club-card.gpfocus .ph-club-chip,.ph-club-card:focus-visible .ph-club-chip{background:${CORE.gunmetal}}
 .ph-club-status{font-size:12px;color:${CORE.hint};margin:-${CLUB_LAYOUT.rowGapVh / 2}vh 0 ${CLUB_LAYOUT.rowGapVh / 2}vh}
 .ph-club-status.error{color:${CORE.crimsonText}}
 .ph-club-boxes{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:${CLUB_LAYOUT.gapVw}vw}
-.ph-club-box{height:${CLUB_LAYOUT.boxVh}vh;box-sizing:border-box;padding:17px 20px;background:${CORE.gunmetal};border-radius:0;overflow:hidden}
+.ph-club-box{height:${CLUB_LAYOUT.boxVh}vh;box-sizing:border-box;padding:17px 20px;background:${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;overflow:hidden}
 .ph-club-big{font-size:16px;font-weight:600;color:${CORE.white}}
 .ph-club-note{font-size:13.6px;color:${CORE.steel};margin:0}
 .ph-club-line{font-size:13.6px;color:${CORE.hint};margin-top:7px}
@@ -24536,7 +24636,7 @@ const css$8 = `
 .ph-club-name-row{display:flex;flex-direction:row;align-items:flex-end;gap:10px;min-width:0}
 .ph-club-name-row>:first-child{flex:1 1 auto;min-width:0}
 .ph-club-name-row .DialogButton{flex:0 0 auto;width:auto!important;min-width:0!important;padding:0 16px!important;white-space:nowrap}
-.ph-club-name .DialogButton{border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
+.ph-club-name .DialogButton{border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
 .ph-club-name .DialogButton.gpfocus{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 .ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:13.6px;text-align:left;outline:none}
 @media(prefers-reduced-motion:reduce){.ph-club *{transition:none!important}}
@@ -24759,15 +24859,15 @@ const css$7 = `
 .core-home .core-home-label img{width:26px;height:26px;object-fit:contain}
 .core-home .core-home-label i{display:inline-block;width:24px;height:3px;background:var(--core-tone,#D6DCE4)}
 .core-home .core-home-row{display:flex;gap:14px;overflow-x:auto;overflow-y:visible;padding:8px 2px 10px;scrollbar-width:none}
-.core-home .core-home-tile{flex:0 0 120px;height:180px;position:relative;background:#1A1D21;border-radius:8px;overflow:hidden;transition:translate .15s ease-out}
+.core-home .core-home-tile{flex:0 0 120px;height:180px;position:relative;background:#1A1D21;border-radius:10px;overflow:hidden;transition:translate .15s ease-out}
 .core-home .core-home-tile img{width:100%;height:100%;object-fit:cover;display:block}
 .core-home .core-home-tile span{position:absolute;inset:auto 0 0 0;padding:8px;font-size:13px;color:#E6EAEE;background:#000000}
 .core-home .core-home-tile.gpfocus,.core-home .core-home-tile:focus-visible{outline:3px solid #E0314A;outline-offset:-3px}
 .core-home .core-home-actions{display:flex;gap:12px;flex-wrap:wrap}
-.core-home .core-home-actions .DialogButton{width:auto;min-width:200px;border-radius:0}
+.core-home .core-home-actions .DialogButton{width:auto;min-width:200px;border-radius:9px}
 .core-home .core-home-note{font-size:14px;color:#9AA4AE}
 .core-home .core-favorites{display:grid;grid-template-columns:repeat(${FAVORITE_TILE.across},minmax(0,1fr));gap:calc(${FAVORITE_TILE.gap} / 1920 * 100vw);padding:8px 2px 12px}
-.core-home .core-favorite{position:relative;aspect-ratio:2/3;background:linear-gradient(180deg,#1A1D21 0%,#000000 100%);border-radius:var(--core-radius-float,10px);overflow:hidden;display:flex;align-items:flex-end;transition:translate .15s ease-out}
+.core-home .core-favorite{position:relative;aspect-ratio:2/3;background:linear-gradient(180deg,#1A1D21 0%,#000000 100%);border-radius:var(--core-r-tile,10px);overflow:hidden;display:flex;align-items:flex-end;transition:translate .15s ease-out}
 .core-home .core-favorite img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .core-home .core-favorite .core-favorite-hero{filter:brightness(.7)}
 .core-home .core-favorite .core-favorite-logo{inset:auto 10% 0 10%;top:0;bottom:0;margin:auto;width:80%;height:40%;object-fit:contain}
@@ -26092,7 +26192,7 @@ let serial = 0;
 const useId = (prefix) => _global_SP_REACT.useMemo(() => `${prefix}${(serial = (serial + 1) % 1e9).toString(36)}-`, []);
 const svgBox = (size) => typeof size === "number" ? `${size}px` : size;
 const PLAIN_BELOW_PX = 32;
-function emblemMarkup(size, id, world = CRIMSON$7) {
+function emblemMarkup(size, id, world = CRIMSON$6) {
     return size < PLAIN_BELOW_PX ? prefixIds(CORE_EMBLEM_PLAIN_SVG, id) : coreEmblemSvg(world, id);
 }
 function CoreEmblem({ size = 32, world, label, style }) {
@@ -26390,6 +26490,20 @@ function coreStatus(core) {
 }
 const errorKey = (error) => "error_" + error.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
 const retryable = (error) => !["older", "no-installer", "no-digest", "not-newer", "damaged", "none"].includes(error);
+// 3.4.6 (queue 7: What's new did not scroll and cut long notes off): with the notes focused, up and down scroll them a
+// step at a time (NOTES_STEP of their height) and the D-pad leaves the notes only at their top or bottom edge. Answers
+// the new scrollTop, or undefined when the press should move the focus instead.
+const NOTES_STEP = 0.6;
+function notesScrollTarget(scrollTop, clientHeight, scrollHeight, direction, step = NOTES_STEP) {
+    const top = Math.max(0, Number(scrollTop) || 0), view = Math.max(0, Number(clientHeight) || 0), full = Math.max(0, Number(scrollHeight) || 0);
+    const max = Math.max(0, full - view);
+    if (max <= 1)
+        return undefined;
+    const by = Math.max(24, Math.round(view * step));
+    if (direction === "down")
+        return top >= max - 1 ? undefined : Math.min(max, top + by);
+    return top <= 1 ? undefined : Math.max(0, top - by);
+}
 
 // Eternal Core 3.4.3 (docs/eternal/UPDATES.md): the update notice and the Core Dashboard's Updates page in Core's 12
 // languages. Every sentence is for the TV: none sends anyone to the desktop or the PC (tests/core343.test.mjs
@@ -26728,6 +26842,15 @@ const copy$j = {
 function forkUpdatesCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     return copy$j[language === "ua" ? "uk" : language] ?? en$c;
+}
+
+// Eternal Core 3.4.6: small helpers for Core's buttons on its own pages. Pure: tests/core346ui.test.mjs.
+// 3.4.6 (queue 19: during an install focus could not move back up to the Core card, Install all or Check again): a
+// button that cannot act now stays focusable (Steam's focus skips a disabled one, so a page whose buttons were all
+// disabled had nowhere to go): it is dimmed, says so to assistive tech, and a press does nothing.
+function inertButtonProps(inert, onClick, className = "") {
+    const classes = [className, inert ? "core-inert" : ""].filter(Boolean).join(" ");
+    return { ...(classes ? { className: classes } : {}), ...(inert ? { "aria-disabled": true } : {}), onClick: inert ? () => { } : onClick };
 }
 
 // Eternal Core 3.4.2 (Mark IV, "everything updates from inside Core"; docs/eternal/PLUGIN-UPDATES.md): Quick Access >
@@ -27751,26 +27874,55 @@ function subscribePluginProgress(listener) {
 // follows the download and says when Core restarts), Install all (the plugins first, each through Decky's own install
 // route and its confirmation, then Core), Check again, Go back to the previous Core (two presses), and every failure in
 // plain words with Try again. Never during a game: the install buttons say why they wait instead.
-const { Focusable: Focusable$h, DialogButton: DialogButton$c } = CompatUI;
+const { Focusable: Focusable$h, DialogButton: DialogButton$c, GamepadButton: GamepadButton$2 } = CompatUI;
+// 3.4.6 (queue 7): release notes the controller scrolls (coreUpdates.ts notesScrollTarget): up and down move the text
+// while there is more of it that way, then the focus moves on as usual. The whole text is always there to read.
+function NotesBox({ children }) {
+    const box = _global_SP_REACT.useRef(null);
+    const up = GamepadButton$2?.DIR_UP ?? 9, down = GamepadButton$2?.DIR_DOWN ?? 10;
+    return SP_JSX.jsx(Focusable$h, { className: "core-updates-notes", focusable: true, noFocusRing: true, "data-core-notes": "true", ref: (element) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }, onGamepadDirection: (event) => {
+            const button = Number(event?.detail?.button);
+            if (button !== up && button !== down)
+                return;
+            const element = (box.current ?? event?.currentTarget);
+            if (!element)
+                return;
+            const next = notesScrollTarget(element.scrollTop, element.clientHeight, element.scrollHeight, button === up ? "up" : "down");
+            if (next === undefined)
+                return;
+            try {
+                event.preventDefault?.();
+                event.stopPropagation?.();
+            }
+            catch { /* Steam moves the focus. */ }
+            try {
+                element.scrollTo({ top: next, behavior: "smooth" });
+            }
+            catch {
+                element.scrollTop = next;
+            }
+        }, children: children });
+}
 const css$5 = `
 .core-updates{display:flex;flex-direction:column;gap:18px;max-width:1100px;color:${CORE.steel}}
-.core-updates-card{background:${CORE.gunmetal};padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.core-updates-card{background:${CORE.gunmetal};border:1px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII$1.panel}px;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
 .core-updates-card h3{margin:0;font-size:20px;font-weight:650;color:${CORE.white};display:flex;justify-content:space-between;gap:16px}
 .core-updates-card h3 small{font-size:14px;font-weight:500;color:${CORE.hint}}
 .core-updates-line{font-size:15px;line-height:1.45}
 .core-updates-line.problem{color:${CORE.crimsonText}}
 .core-updates-ring{display:flex;justify-content:center;padding:8px 0 4px}
-.core-updates-notes{max-height:34vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};padding:14px 16px;outline:none}
-.core-updates-notes.gpfocus,.core-updates-notes:focus-visible{box-shadow:inset 3px 0 0 ${CORE.crimson}}
+.core-updates-notes{max-height:40vh;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.5;color:${CORE.steel};background:${CORE.black};border-radius:${CORE_RADII$1.panel}px;padding:14px 16px 14px 20px;outline:none;scrollbar-width:thin;scrollbar-color:${CORE.gunmetalRaised} transparent}
+.core-updates-notes.gpfocus,.core-updates-notes:focus-visible{${coreEdgeBarCss()}}
 .core-updates-actions{display:flex;flex-wrap:wrap;gap:10px}
-.core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.core-updates .DialogButton{width:auto!important;min-width:220px;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .core-updates .DialogButton.gpfocus,.core-updates .DialogButton:focus-visible{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important;transform:translateY(-2px)}
 .core-updates .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.core-updates .DialogButton[disabled]{opacity:.45}
+.core-updates .DialogButton.core-primary.gpfocus,.core-updates .DialogButton.core-primary:focus-visible{box-shadow:inset 0 -3px 0 ${CORE.white}!important}
+.core-updates .DialogButton[disabled],.core-updates .DialogButton.core-inert{opacity:.45}
 .core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0}
 .core-updates-plugin b{color:${CORE.white};font-weight:600}
 .core-updates-plugin-notes{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
-.core-updates-plugin-notes .core-updates-notes{max-height:22vh}
+.core-updates-plugin-notes .core-updates-notes{max-height:26vh}
 `;
 const gameRunningNow = () => {
     try {
@@ -27945,7 +28097,7 @@ function CoreUpdatesPanel({ locale }) {
     const pending = installPlan(core, forks);
     const working = busy || coreBusy(core);
     return SP_JSX.jsxs(Focusable$h, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
-                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(Focusable$h, { className: "core-updates-notes", focusable: true, noFocusRing: true, children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$h, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$c, { className: "core-primary", disabled: working || inGame || !core.installable, onClick: () => void installCore(), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$c, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$c, { disabled: checking || working, onClick: () => void checkAgain(), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$c, { disabled: working || inGame, onClick: () => void goBack(), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$h, { "flow-children": "column", children: forks.map(row => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsxs("div", { className: "core-updates-plugin", children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: row.name }), " \u00B7 ", forkStatusLine(row, forkText)] }), row.state === "update" && row.latestVersion ? SP_JSX.jsx(DialogButton$c, { disabled: working || inGame, onClick: () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, children: fill$8(forkText.update, { name: row.name, version: row.latestVersion }) }) : null] }), row.state === "update" && row.latestVersion && row.notes ? SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(Focusable$h, { className: "core-updates-notes", focusable: true, noFocusRing: true, children: row.notes })] }) : null] }, row.id)) })] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$c, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$h, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$c, { className: "core-primary", disabled: working || inGame, onClick: () => void installAll(), children: text.installAll }) }) : null] });
+                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$h, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$c, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$h, { "flow-children": "column", children: forks.map(row => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsxs("div", { className: "core-updates-plugin", children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: row.name }), " \u00B7 ", forkStatusLine(row, forkText)] }), row.state === "update" && row.latestVersion ? SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }), children: fill$8(forkText.update, { name: row.name, version: row.latestVersion }) }) : null] }), row.state === "update" && row.latestVersion && row.notes ? SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { children: row.notes })] }) : null] }, row.id)) })] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$c, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$h, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$c, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
 }
 
 // Eternal Core 3.4.5 (docs/eternal/WINDOWS-UPDATES.md): Windows updates and drivers on the Core Dashboard's Updates page.
@@ -28268,23 +28420,28 @@ const isBusy = (state) => !!state && (state.job.stage === "working" || state.job
 const { Focusable: Focusable$g, DialogButton: DialogButton$b } = CompatUI;
 const css$4 = `
 .core-wu{display:flex;flex-direction:column;gap:18px;max-width:1100px;margin-top:18px;color:${CORE.steel}}
-.core-wu-card{background:${CORE.gunmetal};padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.core-wu-card{background:${CORE.gunmetal}!important;background-image:none!important;border:1px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII$1.panel}px;padding:20px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:none!important;color:${CORE.steel}}
 .core-wu-card h3{margin:0;font-size:20px;font-weight:650;color:${CORE.white};display:flex;justify-content:space-between;gap:16px}
 .core-wu-card h3 small{font-size:14px;font-weight:500;color:${CORE.hint}}
-.core-wu-card h4{margin:8px 0 0;font-size:15px;font-weight:650;color:${CORE.platinum}}
-.core-wu-line{font-size:15px;line-height:1.45}
+.core-wu-card h4{margin:8px 0 0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.platinum}}
+.core-wu-line{font-size:15px;line-height:1.45;color:${CORE.steel}}
 .core-wu-line.problem{color:${CORE.crimsonText}}
 .core-wu-hint{font-size:13px;line-height:1.45;color:${CORE.hint}}
 .core-wu-ring{display:flex;justify-content:center;padding:8px 0 4px}
-.core-wu-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0;border-top:1px solid ${CORE.black}}
+.core-wu-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 12px;margin:0 -12px;border-radius:${CORE_RADII$1.control}px;background:transparent!important;border-top:1px solid ${CORE.black}}
+.core-wu-item.gpfocuswithin,.core-wu-item:focus-within{background:${CORE.gunmetalRaised}!important}
 .core-wu-item b{display:block;color:${CORE.white};font-weight:600;font-size:15px}
 .core-wu-item span{display:block;font-size:13px;color:${CORE.hint}}
 .core-wu-actions{display:flex;flex-wrap:wrap;gap:10px}
-.core-wu .DialogButton{width:auto!important;min-width:180px;border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
-.core-wu .DialogButton.gpfocus,.core-wu .DialogButton:focus-visible{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important;transform:translateY(-2px)}
+.core-wu .DialogButton{width:auto!important;min-width:180px;border:0!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;filter:none!important}
+.core-wu .DialogButton.gpfocus,.core-wu .DialogButton:focus-visible{color:${CORE.white}!important;background:${CORE.gunmetalRaised}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important;transform:translateY(-2px);outline:none!important}
 .core-wu .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
-.core-wu .DialogButton[disabled]{opacity:.45}
+.core-wu .DialogButton.core-primary.gpfocus,.core-wu .DialogButton.core-primary:focus-visible{background:${CORE.crimson}!important;box-shadow:inset 0 -3px 0 ${CORE.white}!important}
+.core-wu .DialogButton[disabled],.core-wu .DialogButton.core-inert{opacity:.45}
 `;
+// Refusals Try again cannot change: a game or a stream must end first, and (3.4.6) an install refused because Windows
+// waits for a restart (restart-pending) needs the restart, which the page offers instead.
+const NO_RETRY_RESULTS = new Set(["game-running", "streaming", "restart-pending"]);
 function whenText(value, locale) {
     const when = value ? new Date(value) : undefined;
     if (!when || Number.isNaN(when.getTime()))
@@ -28362,7 +28519,7 @@ function WindowsUpdatesSection({ locale }) {
             const value = await call("core_windows_updates_install", selection);
             answer(value);
             if (value?.ok !== true)
-                setLine({ text: errorLine$1(value?.result, locale), problem: true, retry: value?.result === "game-running" || value?.result === "streaming" ? undefined : () => void install(selection) });
+                setLine({ text: errorLine$1(value?.result, locale), problem: true, retry: NO_RETRY_RESULTS.has(String(value?.result)) ? undefined : () => void install(selection) });
         }
         catch {
             setLine({ text: text.e_failed, problem: true, retry: () => void install(selection) });
@@ -28413,8 +28570,146 @@ function WindowsUpdatesSection({ locale }) {
     const allBytes = all.reduce((sum, item) => sum + item.bytes, 0);
     const disabled = busy || working || state.checking || !!blocked;
     const shown = line ?? (status ? { text: status.text, problem: status.problem, retry: status.retry ? () => void check() : undefined } : undefined);
-    const row = (item) => (SP_JSX.jsxs(Focusable$g, { className: "core-wu-item", "flow-children": "row", "data-core-wu-item": item.kind, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("b", { children: headline(item, locale) }), SP_JSX.jsx("span", { children: subline(item, locale) })] }), item.installable && SP_JSX.jsx(DialogButton$b, { disabled: disabled, onClick: () => void install(item.id), children: text.install })] }, item.id));
-    return (SP_JSX.jsxs(Focusable$g, { className: "core-wu", "flow-children": "vertical", "data-core-windows-updates": "true", children: [SP_JSX.jsx("style", { children: css$4 }), SP_JSX.jsxs("div", { className: "core-wu-card", children: [SP_JSX.jsxs("h3", { children: [text.title, SP_JSX.jsx("small", { children: state.checking ? text.checking : state.checkedAt ? fill$7(text.checked, { when: whenText(state.checkedAt, locale) }) : "" })] }), working && SP_JSX.jsx("div", { className: "core-wu-ring", children: SP_JSX.jsx(OrbitProgress, { progress: state.job.progress }) }), shown && SP_JSX.jsx("div", { className: `core-wu-line${shown.problem ? " problem" : ""}`, role: "status", children: shown.text }), !state.items.length && !state.checking && !state.checkError && SP_JSX.jsx("div", { className: "core-wu-line", children: text.upToDate }), state.items.length > 0 && SP_JSX.jsx("div", { className: "core-wu-line", children: fill$7(text.waiting, { n: state.items.length }) }), blocked && SP_JSX.jsx("div", { className: "core-wu-hint", children: blocked }), state.access === "windows" && (graphics.length > 0 || drivers.length > 0 || windows.some(item => !item.installable)) && SP_JSX.jsx("div", { className: "core-wu-hint", children: text.limited }), state.restartNeeded && !working && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-wu-line", children: state.restartChoice === "now" ? text.restartWaits : state.tonight ? fill$7(text.tonightSet, { time: timeText(state.tonight, locale) }) : text.restart }), state.restartChoice !== "now" && (SP_JSX.jsxs(Focusable$g, { className: "core-wu-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$b, { className: "core-primary", disabled: busy, onClick: () => void restart("now"), children: text.restartNow }), !state.tonight && SP_JSX.jsx(DialogButton$b, { disabled: busy, onClick: () => void restart("tonight"), children: text.restartTonight })] }))] })), SP_JSX.jsxs(Focusable$g, { className: "core-wu-actions", "flow-children": "row", children: [all.length > 0 && SP_JSX.jsx(DialogButton$b, { className: "core-primary", disabled: disabled, onClick: () => void install("all"), children: allBytes ? `${text.installAll} · ${formatSize(allBytes, locale)}` : text.installAll }), shown?.retry && !working && SP_JSX.jsx(DialogButton$b, { disabled: busy, onClick: shown.retry, children: text.tryAgain }), SP_JSX.jsx(DialogButton$b, { disabled: busy || working || state.checking, onClick: () => void check(), children: text.checkAgain })] }), windows.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secWindows }), windows.map(row)] }), (graphics.length > 0 || state.rollback) && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secGraphics }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.graphicsHint }), graphics.map(row)] }), state.rollback && state.access !== "windows" && (SP_JSX.jsx(Focusable$g, { className: "core-wu-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$b, { disabled: disabled, onClick: () => void rollback(), onBlur: () => setConfirmBack(false), children: confirmBack ? fill$7(text.rollbackConfirm, { name: [state.rollback.provider, state.rollback.version].filter(Boolean).join(" ") || state.rollback.title }) : text.rollback }) })), drivers.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secDrivers }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.driverHint }), drivers.map(row)] })] })] }));
+    const row = (item) => (SP_JSX.jsxs(Focusable$g, { className: "core-wu-item", "flow-children": "row", "data-core-wu-item": item.kind, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("b", { children: headline(item, locale) }), SP_JSX.jsx("span", { children: subline(item, locale) })] }), item.installable && SP_JSX.jsx(DialogButton$b, { ...inertButtonProps(disabled, () => void install(item.id)), children: text.install })] }, item.id));
+    return (SP_JSX.jsxs(Focusable$g, { className: "core-wu", "flow-children": "vertical", "data-core-windows-updates": "true", children: [SP_JSX.jsx("style", { children: css$4 }), SP_JSX.jsxs("div", { className: "core-wu-card", children: [SP_JSX.jsxs("h3", { children: [text.title, SP_JSX.jsx("small", { children: state.checking ? text.checking : state.checkedAt ? fill$7(text.checked, { when: whenText(state.checkedAt, locale) }) : "" })] }), working && SP_JSX.jsx("div", { className: "core-wu-ring", children: SP_JSX.jsx(OrbitProgress, { progress: state.job.progress }) }), shown && SP_JSX.jsx("div", { className: `core-wu-line${shown.problem ? " problem" : ""}`, role: "status", children: shown.text }), !state.items.length && !state.checking && !state.checkError && SP_JSX.jsx("div", { className: "core-wu-line", children: text.upToDate }), state.items.length > 0 && SP_JSX.jsx("div", { className: "core-wu-line", children: fill$7(text.waiting, { n: state.items.length }) }), blocked && SP_JSX.jsx("div", { className: "core-wu-hint", children: blocked }), state.access === "windows" && (graphics.length > 0 || drivers.length > 0 || windows.some(item => !item.installable)) && SP_JSX.jsx("div", { className: "core-wu-hint", children: text.limited }), state.restartNeeded && !working && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-wu-line", children: state.restartChoice === "now" ? text.restartWaits : state.tonight ? fill$7(text.tonightSet, { time: timeText(state.tonight, locale) }) : text.restart }), state.restartChoice !== "now" && (SP_JSX.jsxs(Focusable$g, { className: "core-wu-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$b, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), !state.tonight && SP_JSX.jsx(DialogButton$b, { ...inertButtonProps(busy, () => void restart("tonight")), children: text.restartTonight })] }))] })), SP_JSX.jsxs(Focusable$g, { className: "core-wu-actions", "flow-children": "row", children: [all.length > 0 && SP_JSX.jsx(DialogButton$b, { ...inertButtonProps(disabled, () => void install("all"), "core-primary"), children: allBytes ? `${text.installAll} · ${formatSize(allBytes, locale)}` : text.installAll }), shown?.retry && !working && SP_JSX.jsx(DialogButton$b, { ...inertButtonProps(busy, shown.retry), children: text.tryAgain }), SP_JSX.jsx(DialogButton$b, { ...inertButtonProps(busy || working || state.checking, () => void check()), children: text.checkAgain })] }), windows.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secWindows }), windows.map(row)] }), (graphics.length > 0 || state.rollback) && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secGraphics }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.graphicsHint }), graphics.map(row)] }), state.rollback && state.access !== "windows" && (SP_JSX.jsx(Focusable$g, { className: "core-wu-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$b, { ...inertButtonProps(disabled, () => void rollback()), onBlur: () => setConfirmBack(false), children: confirmBack ? fill$7(text.rollbackConfirm, { name: [state.rollback.provider, state.rollback.version].filter(Boolean).join(" ") || state.rollback.title }) : text.rollback }) })), drivers.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secDrivers }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.driverHint }), drivers.map(row)] })] })] }));
+}
+
+// Eternal Core 3.4.6 (queue 21 and 8): the Core Dashboard steps aside for Steam's own layers. The Dashboard is a fixed
+// layer at z-index DASHBOARD_Z (6500) so it covers Steam's page, its header and its own scrollers; Steam's modals
+// (.ModalPosition: a plugin install's confirmation, Steam's confirm dialogs), Big Picture's context menus (the power
+// menu, a game's menu) and their dialogs are drawn in the same window under that, so they opened behind it: the power
+// menu "could not be opened" over Updates and Decky's install confirmation sat behind the page. While any of those is
+// on screen the Dashboard drops to DASHBOARD_YIELD_Z (its own stacking context at 0, under every positioned Steam
+// layer) and comes back as soon as the last one closes. The Steam menu and Quick Access are popup windows of their own
+// (CORE-UI.md, 3.3.12): Steam draws them above the main window whatever the z-index, so they need nothing here.
+//
+// Pure apart from watchSteamLayers (a MutationObserver on the document the Dashboard is drawn in):
+// tests/core346ui.test.mjs.
+const DASHBOARD_Z = 6500;
+const DASHBOARD_YIELD_Z = 0;
+const DASHBOARD_YIELD_ATTRIBUTE = "data-ph-yield";
+// Steam's unhashed layer classes, Core's power-menu mark (powerMenuPatch.ts, coreUiStyles.ts CORE_POWER_MENU_ATTRIBUTE)
+// and the readable spelling of Big Picture's context menu class (older clients and the developer build). The hashed
+// context-menu classes come from Core's class maps (contextmenu.contextMenuContents / contextMenu) when Core UI found them.
+const STEAM_LAYER_SELECTORS = [
+    ".ModalPosition",
+    ".GenericConfirmDialog",
+    ".ModalPosition_Content",
+    "[data-core-power-menu]",
+    "[class*=\"contextMenuContents\"]",
+    "[class*=\"ContextMenuPopup\"]",
+];
+const CLASS_NAME = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
+// One selector per alternative of a class-map value ("a b|c d": each "|" part is one copy of the module, its space
+// separated names one element's classes).
+function classMapSelectors(value) {
+    if (typeof value !== "string" || !value.trim())
+        return [];
+    return value.split("|").map(part => part.trim().split(/\s+/).filter(Boolean)).filter(names => names.length && names.every(name => CLASS_NAME.test(name)))
+        .map(names => "." + names.join("."));
+}
+// The selector list for every Steam layer the Dashboard yields to, with Core's resolved context-menu classes added.
+function steamLayerSelector(maps) {
+    const menu = maps?.contextmenu ?? {};
+    const fromMaps = [...classMapSelectors(menu.contextMenuContents), ...classMapSelectors(menu.contextMenu)];
+    return Array.from(new Set([...STEAM_LAYER_SELECTORS, ...fromMaps])).join(",");
+}
+// Whether one of those layers is on screen in `doc`: an element with a box, outside the Dashboard itself (`root`).
+function steamLayerOpen(doc, selector, root) {
+    let found = [];
+    try {
+        found = Array.from(doc?.querySelectorAll?.(selector) ?? []).slice(0, 40);
+    }
+    catch {
+        return false;
+    }
+    return found.some(element => {
+        try {
+            if (root && (element === root || root.contains?.(element)))
+                return false;
+            const rect = element.getBoundingClientRect?.();
+            return !rect || (rect.width > 0 && rect.height > 0);
+        }
+        catch {
+            return false;
+        }
+    });
+}
+// The stylesheet part (DashboardPage.tsx STYLE): the attribute set by the watcher, and, without script, a confirm
+// dialog or a power menu present in the document (both exist only while shown).
+function dashboardYieldCss() {
+    return `.ph-dashboard[${DASHBOARD_YIELD_ATTRIBUTE}]{z-index:${DASHBOARD_YIELD_Z} !important}` +
+        `:root:has(.GenericConfirmDialog,[data-core-power-menu]) .ph-dashboard{z-index:${DASHBOARD_YIELD_Z} !important}`;
+}
+// Watches `doc` for Steam's layers and sets DASHBOARD_YIELD_ATTRIBUTE on `root` while one is open. `selector` is read on
+// every check (Core's class maps may arrive after the Dashboard opened). Answers the undo.
+function watchSteamLayers(doc, root, selector, onChange, frame) {
+    const view = doc?.defaultView;
+    const timing = {
+        request: run => (typeof view?.requestAnimationFrame === "function" ? view.requestAnimationFrame(run) : setTimeout(run, 16)),
+        cancel: handle => { try {
+            if (typeof view?.cancelAnimationFrame === "function")
+                view.cancelAnimationFrame(handle);
+            else
+                clearTimeout(handle);
+        }
+        catch { /* Gone. */ } },
+    };
+    let yielding = false, pending = null, disposed = false;
+    const check = () => {
+        pending = null;
+        if (disposed)
+            return;
+        const now = steamLayerOpen(doc, selector(), root);
+        if (now === yielding)
+            return;
+        yielding = now;
+        try {
+            if (now)
+                root?.setAttribute?.(DASHBOARD_YIELD_ATTRIBUTE, "");
+            else
+                root?.removeAttribute?.(DASHBOARD_YIELD_ATTRIBUTE);
+        }
+        catch { /* Detached. */ }
+        try {
+            onChange?.(now);
+        }
+        catch { /* Logging only. */ }
+    };
+    const schedule = () => { if (pending === null && !disposed)
+        pending = timing.request(check); };
+    let observer;
+    try {
+        const Observer = view?.MutationObserver ?? globalThis.MutationObserver;
+        if (typeof Observer === "function" && doc?.body) {
+            observer = new Observer((records) => {
+                // The Dashboard's own redraws (polls, clocks) never matter: only nodes added or removed outside it.
+                if (records.some(record => !(root && root.contains?.(record.target)) && ((record.addedNodes?.length ?? 0) + (record.removedNodes?.length ?? 0)) > 0))
+                    schedule();
+            });
+            observer.observe(doc.body, { childList: true, subtree: true });
+        }
+    }
+    catch {
+        observer = undefined;
+    }
+    // A layer can also appear by a class or style change (a menu shown again): a slow safety check covers it.
+    const timer = setInterval(schedule, 700);
+    check();
+    return () => {
+        disposed = true;
+        try {
+            observer?.disconnect?.();
+        }
+        catch { /* Gone. */ }
+        clearInterval(timer);
+        if (pending !== null)
+            timing.cancel(pending);
+        try {
+            root?.removeAttribute?.(DASHBOARD_YIELD_ATTRIBUTE);
+        }
+        catch { /* Gone. */ }
+    };
 }
 
 // Eternal Core 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): Quick Access > Core > System > Your plugins. One row per installed
@@ -30107,7 +30402,7 @@ function coreFontsCss() {
 // downloads, Steam's area is left as it is and Core's line goes. Self-contained (tests run it on fake elements).
 const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
 const DOWNLOADS_LINE_CLASS = "core-downloads-line";
-const WORDS = {
+const WORDS$1 = {
     en: { idle: "Nothing downloading", next: "Next" },
     it: { idle: "Nessun download in corso", next: "Prossimo" },
     es: { idle: "No se descarga nada", next: "Siguiente" },
@@ -30123,7 +30418,7 @@ const WORDS = {
 };
 function coreDownloadsWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS[language] ?? WORDS.en;
+    return WORDS$1[language] ?? WORDS$1.en;
 }
 const clean$3 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
 // The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
@@ -30131,6 +30426,11 @@ function downloadsLine(words, name, when) {
     const title = clean$3(name), at = clean$3(when);
     return title ? `${words.idle} · ${words.next}: ${title}${at ? `, ${at}` : ""}` : words.idle;
 }
+// 3.4.6 (queue 4: no Core empty screen with nothing downloading): with a queue, an unscheduled list or finished
+// downloads below, the page is not empty, so the full-page message (syncDownloadsEmpty) stays away; the idle top area
+// is now Core's empty screen in small: the emblem, the idle line in Core's display face and, when nothing is next, the
+// line about what shows up here (DOWNLOADS_BODY_ATTRIBUTE, drawn by the stylesheet).
+const DOWNLOADS_BODY_ATTRIBUTE = "data-core-body";
 // Answers whether the idle line is shown.
 function syncDownloadsLine(doc, parts, words) {
     if (!parts.top || !parts.item)
@@ -30160,6 +30460,16 @@ function syncDownloadsLine(doc, parts, words) {
     }
     if (line.textContent !== text)
         line.textContent = text;
+    const body = !name && words.body ? words.body : "";
+    try {
+        if (body) {
+            if (line.getAttribute?.(DOWNLOADS_BODY_ATTRIBUTE) !== body)
+                line.setAttribute(DOWNLOADS_BODY_ATTRIBUTE, body);
+        }
+        else if (line.hasAttribute?.(DOWNLOADS_BODY_ATTRIBUTE))
+            line.removeAttribute(DOWNLOADS_BODY_ATTRIBUTE);
+    }
+    catch { /* The line alone. */ }
     if (!top.hasAttribute(DOWNLOADS_IDLE_ATTRIBUTE))
         top.setAttribute(DOWNLOADS_IDLE_ATTRIBUTE, "");
     return true;
@@ -32330,7 +32640,8 @@ function createCoreUi(deps) {
         if (!dom.downloads?.page || !doc.querySelector(dom.downloads.page))
             return;
         try {
-            syncDownloadsLine(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en")));
+            const lang = String(doc.documentElement.lang || "en");
+            syncDownloadsLine(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody });
         }
         catch { /* Steam's page as it is. */ }
         // 3.4.0: nothing at all on the page (no top area, no item): Core's message in its middle.
@@ -35100,7 +35411,13 @@ async function runTour(deps) {
         // page's tab row may be drawn only once screen two is in view; it is revealed and waited for before the plan.
         if (scope === "game") {
             safe(() => deps.dom.revealTabs?.("game"), undefined);
-            await until(() => (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0, GAME_TABS_WAIT_MS);
+            // 3.4.6 (queue 6): revealed again on every look until a row is read (a ROM page draws screen two once in view).
+            await until(() => {
+                const found = (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
+                if (!found)
+                    safe(() => deps.dom.revealTabs?.("game"), undefined);
+                return found;
+            }, GAME_TABS_WAIT_MS);
         }
         const plan = planTabs(prefix, safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
         for (const tab of plan) {
@@ -35372,6 +35689,34 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
 const TAB_RETRY_MS = 2000;
 // Switches a tab row through its own model (what Steam's tab row calls when a tab is chosen). Never touches an element.
 // A tab already active is left as it is (no second call into Steam's setter).
+// 3.4.6 (queue 6: the ROM steps opened SoulCalibur III but said "tab not found on screen"): a ROM's page is The
+// Collector's, and its tab row is its own (`.romm-tab-bar`: one `.romm-tab` button per tab, `data-tab-id`, the open one
+// `.romm-tab-active`), not Steam's tabbed page, so no tab model could be read from React's props; and it sits on screen
+// two, below the hero. The tour scrolls the page down to it (CoreUiTourPanel.tsx revealTabs) and reads that row from
+// the page itself. `press` opens a tab the way A does (the button's own click).
+const COLLECTOR_TAB_BAR = ".romm-tab-bar";
+const COLLECTOR_TAB = ".romm-tab";
+const COLLECTOR_TAB_ACTIVE = "romm-tab-active";
+function collectorTabModel(bar, press = button => button?.click?.()) {
+    if (!bar?.querySelectorAll)
+        return undefined;
+    const buttons = () => { try {
+        return Array.from(bar.querySelectorAll(COLLECTOR_TAB));
+    }
+    catch {
+        return [];
+    } };
+    const idOf = (button) => String(button?.dataset?.tabId ?? button?.getAttribute?.("data-tab-id") ?? "");
+    const tabs = buttons().map(button => ({ id: idOf(button), title: String(button?.textContent ?? "").replace(/\s+/g, " ").trim() || idOf(button) })).filter(tab => tab.id);
+    if (!tabs.length)
+        return undefined;
+    return {
+        tabs,
+        active: () => { const open = buttons().find(button => button?.classList?.contains?.(COLLECTOR_TAB_ACTIVE)); return open ? idOf(open) : undefined; },
+        show: id => { const button = buttons().find(candidate => idOf(candidate) === id); if (!button)
+            throw new Error("tab gone"); press(button); },
+    };
+}
 function switchTab(model, id) {
     if (!model)
         return { ok: false, reason: "tab row not found" };
@@ -35576,7 +35921,7 @@ function tabModel(scope) {
     }
     const page = scope === "library" ? first(selectors("library")) : first([...selectors("gameScreenTwo"), ...selectors("collectorRomPage")]);
     if (!page)
-        return undefined;
+        return scope === "game" ? collectorTabModel(collectorTabBar()) : undefined;
     let row;
     for (const selector of selectors("libraryTabRow")) {
         try {
@@ -35588,7 +35933,13 @@ function tabModel(scope) {
         if (row)
             break;
     }
-    return row ? tabModelFromProps(fiberChain(row), steamLocalize) : undefined;
+    const steam = row ? tabModelFromProps(fiberChain(row), steamLocalize) : undefined;
+    // 3.4.6 (queue 6): a ROM's page has The Collector's own tab row, read from the page.
+    return steam ?? (scope === "game" ? collectorTabModel(collectorTabBar()) : undefined);
+}
+// 3.4.6: The Collector's tab row on a ROM's page (coreUiTour.ts collectorTabModel).
+function collectorTabBar() {
+    return first([COLLECTOR_TAB_BAR]);
 }
 // The open surface a menu step settles on: every visible root of it, in whichever window holds it.
 const SURFACE_TARGETS = { menu: "menu", context: "context", qam: "qamMenu", toast: "toast" };
@@ -35610,17 +35961,42 @@ function surface(kind) {
 // click), and whether the row is in the upper half of its window (the content under it on screen).
 function gameTabRow() {
     const page = first([...selectors("gameScreenTwo"), ...selectors("collectorRomPage")]);
-    if (!page)
-        return undefined;
-    for (const selector of selectors("libraryTabRow")) {
-        try {
-            const row = Array.from(page.querySelectorAll(selector)).find(visibleElement);
-            if (row)
-                return row;
+    if (page)
+        for (const selector of selectors("libraryTabRow")) {
+            try {
+                const row = Array.from(page.querySelectorAll(selector)).find(visibleElement);
+                if (row)
+                    return row;
+            }
+            catch { /* Next. */ }
         }
-        catch { /* Next. */ }
+    return collectorTabBar();
+}
+// 3.4.6 (queue 6): with no tab row drawn yet, the game page is scrolled down to screen two (a ROM's page draws The
+// Collector's row there): the page's scroller moves by most of a screen per look, never by focus or a press.
+function scrollPageDown() {
+    const rom = first(selectors("collectorRomPage"));
+    if (rom) {
+        try {
+            rom.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "auto" });
+        }
+        catch { /* Left where it is. */ }
+        return;
     }
-    return undefined;
+    const page = first(selectors("gameScreenTwo"));
+    const view = page?.ownerDocument?.defaultView ?? window;
+    for (let node = page; node; node = node.parentElement) {
+        try {
+            const overflow = view.getComputedStyle(node).overflowY;
+            if (/auto|scroll/.test(overflow) && node.scrollHeight > node.clientHeight + 1) {
+                node.scrollTop = Math.min(node.scrollHeight, node.scrollTop + Math.round(node.clientHeight * 0.8));
+                return;
+            }
+        }
+        catch {
+            return;
+        }
+    }
 }
 // 3.4.3: Home's (and the Consoles page's) tab row: Steam's tabbed page above Core's tab content (data-core-home-tab).
 function homeTabRow() {
@@ -35661,6 +36037,10 @@ function homeTabRow() {
 }
 function revealTabs(scope = "game") {
     const row = scope === "home" ? homeTabRow() : gameTabRow();
+    if (!row && scope === "game") {
+        scrollPageDown();
+        return;
+    }
     try {
         row?.scrollIntoView?.({ block: "start", inline: "nearest", behavior: "auto" });
     }
@@ -36540,20 +36920,12 @@ function getOnboardingActionCopy(locale, finish) {
     return { before, after: finish ? last : next };
 }
 
-// Core's Quick Access tab icon (Mark IV form): the plain reactor, Core's emblem at rail size (the orbit is left out below
-// 32 px; docs/eternal/brand/marks/core/emblem/core-emblem-plain.svg). One colour, so it takes Steam's normal, focused
-// and theme colours through currentColor, with the reactor's heart in Core crimson.
+// Core's Quick Access tab icon (Mark IV form). 3.4.6: the generated emblem alone (coreMarks.tsx CoreEmblem, at rail size
+// the plain reactor, data-core-emblem="plain", from coreMarkArt.ts), sized to the rail's 1em, so the rail shows the
+// same mark the brand masters draw instead of a hand-copied one. The heart stays Core crimson.
 const CORE_MARK_CRIMSON = "#E0314A";
-const BLADES = [
-    "M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z",
-    "M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z",
-    "M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z",
-    "M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z",
-    "M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z",
-    "M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z",
-];
 function PlayhubIcon() {
-    return (SP_JSX.jsxs("svg", { viewBox: "20 20 160 160", width: "1em", height: "1em", fill: "currentColor", "aria-hidden": "true", focusable: "false", "data-core-emblem": "plain", children: [SP_JSX.jsx("path", { fillRule: "evenodd", d: "M100 26A74 74 0 1 1 100 174A74 74 0 1 1 100 26ZM100 38A62 62 0 1 0 100 162A62 62 0 1 0 100 38Z" }), BLADES.map((d, i) => SP_JSX.jsx("path", { d: d }, i)), SP_JSX.jsx("circle", { cx: "100", cy: "100", r: "15.5", fill: CORE_MARK_CRIMSON, "data-core-mark-accent": "dot" })] }));
+    return SP_JSX.jsx(CoreEmblem, { size: 24, world: CORE_MARK_CRIMSON, style: { width: "1em", height: "1em" } });
 }
 
 const css$3 = `
@@ -38584,10 +38956,12 @@ const EXTRA_COPY = {
     hi: { sdl3: "SDL3 नेटिव कंट्रोलर", sdl3Description: "इस गेम को SDL3 की मूल कंट्रोलर पहचान सुविधा के साथ शुरू करें।", rename: "नाम बदलें", save: "सहेजें", options: "ऐप विकल्प", moveApp: "ऐप ले जाएं", placeApp: "स्थान तय करें", network: "नेटवर्क", disk: "डिस्क", pid: "PID", threads: "थ्रेड", protected: "सुरक्षित" },
     ru: { sdl3: "Нативный контроллер SDL3", sdl3Description: "Запускать эту игру с нативным распознаванием контроллеров SDL3.", rename: "Переименовать", save: "Сохранить", options: "Параметры приложения", moveApp: "Переместить приложение", placeApp: "Подтвердить позицию", network: "Сеть", disk: "Диск", pid: "PID", threads: "потоков", protected: "Защищено" },
 };
+// 3.4.6 (queue 2): the narrowest a Usage tile gets before the grid wraps to another row.
+const USAGE_TILE_MIN_PX = 200;
 const STYLE = `
   .ph-dashboard, .ph-dashboard * { box-sizing: border-box; letter-spacing: 0; }
   .ph-dashboard {
-    position: fixed; inset: 0; z-index: 6500; overflow: hidden;
+    position: fixed; inset: 0; z-index: ${DASHBOARD_Z}; overflow: hidden;
     color: ${CORE.white}; font-family: "Motiva Sans", "Segoe UI", sans-serif;
     background: ${CORE.black};
     isolation: isolate;
@@ -38776,6 +39150,11 @@ const STYLE = `
   .ph-taskman .ph-window-rail { padding-inline: 22px 54px; scroll-padding-inline: 22px 54px; gap: 18px; }
   .ph-taskman .ph-window-card { flex-basis: clamp(200px, 22%, 340px); }
   .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(380px, 40%, 680px); }
+  /* 3.4.6 (queue 2: the disk tile cut off at the right edge): on Usage, the page is the tiles alone, so they fit: a
+     grid of equal columns that wraps to a second row when more disks than fit share the width. Task manager keeps its
+     one scrolling row. */
+  .ph-system-usage .ph-metrics-rail { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(${USAGE_TILE_MIN_PX}px, 1fr)); gap: 13px; overflow: visible; scroll-snap-type: none; contain: none; }
+  .ph-system-usage .ph-history-card { flex: none; min-width: 0; width: auto; }
   .ph-window-rail[data-ph-overflow-right] { -webkit-mask-image: linear-gradient(90deg, ${CORE.black} 0, ${CORE.black} calc(100% - 72px), transparent 100%); mask-image: linear-gradient(90deg, ${CORE.black} 0, ${CORE.black} calc(100% - 72px), transparent 100%); }
   .ph-process-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .ph-process-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -38808,6 +39187,22 @@ const STYLE = `
   @media (max-width: 1180px) { .ph-nav { flex-basis: 236px; padding-left: 34px; } .ph-body .ph-main { padding-right: 34px; } .ph-settings-cats { flex-basis: 240px; } }
   @media (max-height: 760px) { .ph-body { top: 92px; } .ph-nav .ph-tab { height: 44px; font-size: 16px; } .ph-settings-cat { height: 44px; } }
   @media (prefers-reduced-motion: reduce) { .ph-dashboard *, .ph-dashboard::before { animation: none !important; transition-duration: 1ms !important; } }
+  /* 3.4.6 (queue 21, 8): the Dashboard steps under Steam's modals, context menus and dialogs while one is open (dashboardLayers.ts). */
+  ${dashboardYieldCss()}
+  /* 3.4.6 (queue 14b, the middle-ground corners): panels and cards ${CORE_RADII$1.panel} px, buttons, rows and tabs ${CORE_RADII$1.control} px, tiles and
+     window cards ${CORE_RADII$1.tile} px; the crimson edge is the inset rounded bar; focus rings follow the corner at a 2 px offset. */
+  .ph-tile, .ph-history-card, .ph-confirm, .ph-system-block, .ph-window-notice, .ph-process-panel, .ph-device-list, .ph-tabs { border-radius: ${CORE_RADII$1.panel}px; }
+  .ph-app-tile, .ph-window-card { border-radius: ${CORE_RADII$1.tile}px; }
+  .ph-window-frame { border-radius: ${CORE_RADII$1.tile}px; clip-path: none; overflow: hidden; }
+  .ph-tab, .ph-nav .ph-tab, .ph-settings-cat, .ph-system-action, .ph-confirm-button, .ph-restart-decky, .ph-background-toggle, .ph-process-row, .ph-device-row, .ph-tile-icon, .ph-window-meta { border-radius: ${CORE_RADII$1.control}px; }
+  .ph-pane .DialogButton, .ph-settings-body .DialogButton { border-radius: ${CORE_RADII$1.control}px !important; }
+  .ph-nav .ph-tab.ph-active, .ph-settings-cat.ph-active { ${coreEdgeBarCss()}; }
+  .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus { ${coreEdgeBarCss()}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
+  .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus { ${coreEdgeBarCss()}; }
+  .ph-tile.ph-focus, .ph-tile:focus, .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-history-card.ph-focus, .ph-history-card:focus, .ph-history-card:hover,
+  .ph-tab.ph-focus:not(.ph-nav .ph-tab), .ph-restart-decky.ph-focus, .ph-restart-decky:focus, .ph-confirm-button.ph-focus, .ph-confirm-button:focus { box-shadow: ${coreFocusRing()}; }
+  .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { box-shadow: ${coreFocusRing(CORE.white)}; }
+  .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { box-shadow: ${coreFocusRing()}; }
 `;
 let audioContext;
 function sound(kind) {
@@ -39728,6 +40123,31 @@ function DashboardSurface() {
                 setLogo(await loadImage(value.logoPath));
         });
         return () => { alive = false; };
+    }, []);
+    // 3.4.6 (queue 21, 8): Steam's modals, context menus (the power menu) and dialogs (a plugin install's confirmation)
+    // open over the Dashboard: it steps under them while one is on screen (dashboardLayers.ts).
+    useEffect$2(() => {
+        let stop;
+        let tries = 0;
+        const classMaps = () => { try {
+            const value = window[Symbol.for("core.ui.classMaps")];
+            return typeof value === "function" ? value() : value;
+        }
+        catch {
+            return undefined;
+        } };
+        const attach = () => {
+            const element = dashboardRoot();
+            if (!element)
+                return false;
+            stop = watchSteamLayers(element.ownerDocument, element, () => steamLayerSelector(classMaps()), (yielding) => logToAgent(yielding ? "Dashboard sotto un livello di Steam" : "Dashboard di nuovo in primo piano"));
+            return true;
+        };
+        const timer = window.setInterval(() => { if (attach() || ++tries > 40)
+            window.clearInterval(timer); }, 50);
+        if (attach())
+            window.clearInterval(timer);
+        return () => { window.clearInterval(timer); stop?.(); };
     }, []);
     useEffect$2(() => {
         logToAgent("pagina Dashboard aperta");
@@ -65078,7 +65498,7 @@ const STORE_STYLE = `
   .ph-store-sort-modal h2 { margin:0 0 16px; }
   .ph-store-sort-options { display:grid; gap:8px; }
   .ph-store-sort-options button { min-height:48px; }
-  .ph-store-sort-options button.ph-selected { background:${CORE.gunmetalRaised} !important; color:${CORE.white} !important; box-shadow:inset 3px 0 0 ${CORE.crimson} !important; }
+  .ph-store-sort-options button.ph-selected { background-color:${CORE.gunmetalRaised} !important; color:${CORE.white} !important; ${coreEdgeBarCss(CORE.crimson, true)}; }
   @media (max-width:700px) {
     .ph-store-tab-body { padding:16px 18px 62px; }
     .ph-store-page-header { align-items:center; gap:10px; }
@@ -65761,7 +66181,9 @@ const CONTROL_TABS = ["home", "store", "audio", "performance", "graphics", "cont
 const CORE_GROUPS = ["group/sound", "group/display", "group/power", "group/controller", "group/voice", "group/home-assistant", "group/downloads", "group/look", "group/system"];
 const CONTROL_SECTION_IDS = ["topbar-date", "device", "device/details", "news", "daily-history", "measurement", "display", "mixer", "devices", "power", "game", "shaders", "nvidia", "radeon", "lossless", "agent",
     // 3.3.12 (second pass): Display & performance's Performance profile and This game's graphics.
-    "performance-profile", "game-graphics", ...CORE_GROUPS];
+    "performance-profile", "game-graphics",
+    // 3.4.6: Look's Launch screen and Club sections (3.4.5 left them out, so they never opened) and the Weather block.
+    "launch-screen", "club", "weather", ...CORE_GROUPS];
 // The old tabs' persisted ids and the group each moved to. The ids never matched their icons: "audio" was Video (now
 // Display & graphics) and "performance" was Audio (now Sound); "graphics" was Performance & graphics.
 const TAB_GROUP = {
@@ -67517,6 +67939,102 @@ function pinScrollLeft(element, levels = 6) {
         }
         catch { /* Gone. */ }
     } };
+}
+// 3.4.6 (queue 20: Quick Access > Core scrolled again once focus moved past the volume slider, a 3.4.5 regression): the
+// Quick panel fits on one screen (coreQuickPanel.ts), but the tab's own bottom padding and Steam's slider row (its
+// notches and value under the track, taller than the 3.4.3 estimate) left the column a few pixels taller than Steam's
+// scroller, so Steam's scroll-into-view moved the whole panel up for every row below the slider and the column was no
+// longer the fixed panel 3.4.3 made. The padding is gone (ControlCenter.tsx) and, as long as the panel itself fits in
+// the scroller, the scroller is held at its top: only a panel really taller than the screen (a very large UI scale)
+// scrolls, so no row is ever out of reach.
+const QUICK_PANEL_SELECTOR = "[data-core-quick-panel]";
+// Whether a panel whose bottom edge sits `panelBottom` px below the scroller's content top fits in `clientHeight`.
+function quickPanelFits(panelBottom, clientHeight, slack = 1) {
+    return Number.isFinite(panelBottom) && Number.isFinite(clientHeight) && clientHeight > 0 && panelBottom <= clientHeight + slack;
+}
+function holdTopWhileFits(element, levels = 10, selector = QUICK_PANEL_SELECTOR) {
+    const undo = [];
+    let node = element?.parentElement;
+    for (let depth = 0; node && depth <= levels; depth++, node = node.parentElement) {
+        const target = node;
+        const hold = () => {
+            try {
+                if (!(Number(target.scrollTop) > 0))
+                    return;
+                const panel = element.querySelector?.(selector);
+                if (!panel)
+                    return;
+                const bottom = panel.getBoundingClientRect().bottom - target.getBoundingClientRect().top + Number(target.scrollTop);
+                if (quickPanelFits(bottom, Number(target.clientHeight)))
+                    target.scrollTop = 0;
+            }
+            catch { /* Detached. */ }
+        };
+        hold();
+        try {
+            target.addEventListener("scroll", hold, { passive: true });
+            undo.push(() => target.removeEventListener("scroll", hold));
+        }
+        catch { /* Not an element. */ }
+    }
+    return () => { for (const stop of undo) {
+        try {
+            stop();
+        }
+        catch { /* Gone. */ }
+    } };
+}
+
+// Eternal Core 3.4.6: Settings > Look > Boot sound (on by default). Stored as localStorage["core.ui.boot-sound"] = "on" |
+// "off"; the boot sequence's sound (coreBootSound.ts) reads that key. Self-contained: tests/core346ui.test.mjs.
+const BOOT_SOUND_KEY = "core.ui.boot-sound";
+const defaultStore = () => { try {
+    return globalThis.localStorage;
+}
+catch {
+    return undefined;
+} };
+function createBootSoundSetting(store = defaultStore) {
+    const listeners = new Set();
+    return {
+        // Anything but "off" (nothing saved yet included) is on.
+        get() { try {
+            return store()?.getItem(BOOT_SOUND_KEY) !== "off";
+        }
+        catch {
+            return true;
+        } },
+        set(on) {
+            try {
+                store()?.setItem(BOOT_SOUND_KEY, on ? "on" : "off");
+            }
+            catch { /* This session only. */ }
+            listeners.forEach(listener => { try {
+                listener();
+            }
+            catch { /* Next. */ } });
+        },
+        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    };
+}
+const bootSoundSetting = createBootSoundSetting();
+const WORDS = {
+    en: { label: "Boot sound", hint: "Core's sound while it starts up." },
+    it: { label: "Suono di avvio", hint: "Il suono di Core mentre si avvia." },
+    es: { label: "Sonido de inicio", hint: "El sonido de Core mientras se inicia." },
+    fr: { label: "Son de démarrage", hint: "Le son de Core pendant son démarrage." },
+    de: { label: "Startton", hint: "Cores Klang beim Starten." },
+    pt: { label: "Som de arranque", hint: "O som do Core enquanto arranca." },
+    uk: { label: "Звук запуску", hint: "Звук Core під час запуску." },
+    ru: { label: "Звук запуска", hint: "Звук Core во время запуска." },
+    zh: { label: "开机声音", hint: "Core 启动时的声音。" },
+    ja: { label: "起動音", hint: "Core の起動中に鳴る音。" },
+    ko: { label: "부팅 사운드", hint: "Core가 시작될 때 나는 소리." },
+    hi: { label: "बूट ध्वनि", hint: "Core के शुरू होते समय की ध्वनि।" },
+};
+function bootSoundWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return WORDS[language === "ua" ? "uk" : language] ?? WORDS.en;
 }
 
 // Eternal Core 3.3.18 (Vonn's decision): where pop-up notifications appear. Steam's, Decky's and Core's toasts are all
@@ -69682,7 +70200,7 @@ function jarvisTapLine(state, locale) {
 // keyboard (swipe typing applies), dictate into the field, talk to Jarvis, or ask about the screen. The agent does the
 // work (MarkIIIHost.Jarvis.cs); the combos and push-to-talk flow are jarvisRuntime.ts. Nothing is sent until asked.
 const { PanelSection: PanelSection$b, PanelSectionRow: PanelSectionRow$b, Focusable: Focusable$a, TextField: TextField$1, DialogButton: DialogButton$6, Navigation: Navigation$3 } = CompatUI;
-const { black: BLACK, steel: STEEL$6, gunmetal: GUNMETAL$6, gunmetalRaised: RAISED, white: WHITE$6, crimson: CRIMSON$6, crimsonText: CRIMSON_TEXT$4, hint: HINT$2, text: TEXT } = CORE;
+const { black: BLACK, steel: STEEL$6, gunmetal: GUNMETAL$6, gunmetalRaised: RAISED, white: WHITE$6, crimson: CRIMSON$5, crimsonText: CRIMSON_TEXT$4, hint: HINT$2, text: TEXT } = CORE;
 const JARVIS_ROUTE = "/core-jarvis";
 let runtime$1;
 function setJarvisRuntime(value) { runtime$1 = value; }
@@ -69699,18 +70217,18 @@ const style$7 = `
 .core-jarvis.full .core-jarvis-log{max-height:none}
 .core-jarvis-turn{background:${GUNMETAL$6};border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.45;color:${TEXT};outline:none;white-space:pre-wrap}
 .core-jarvis-turn.user{background:${BLACK};border:1px solid ${RAISED};color:${STEEL$6}}
-.core-jarvis-turn.gpfocus,.core-jarvis-turn:focus-visible{outline:2px solid ${CRIMSON$6};outline-offset:-2px}
+.core-jarvis-turn.gpfocus,.core-jarvis-turn:focus-visible{outline:2px solid ${CRIMSON$5};outline-offset:-2px}
 .core-jarvis-who{display:block;font-size:11px;font-weight:600;color:${HINT$2};margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
 .core-jarvis-buttons{display:flex;flex-wrap:wrap;gap:6px}
 .core-jarvis-buttons > *{flex:1 1 30%;min-width:0}
 .core-jarvis-buttons .DialogButton,.core-jarvis-buttons button{min-width:0!important;padding:8px 6px!important;font-size:12px!important}
-.core-jarvis-live{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:${BLACK};border:1px solid ${CRIMSON$6};color:${CRIMSON_TEXT$4};font-size:13px;font-weight:600}
-.core-jarvis-dot{width:10px;height:10px;border-radius:50%;background:${CRIMSON$6};flex:none}
+.core-jarvis-live{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:${BLACK};border:1px solid ${CRIMSON$5};color:${CRIMSON_TEXT$4};font-size:13px;font-weight:600}
+.core-jarvis-dot{width:10px;height:10px;border-radius:50%;background:${CRIMSON$5};flex:none}
 .core-jarvis-hint{padding:0 12px;font-size:12px;line-height:1.45;color:${HINT$2}!important}
 .core-jarvis-label{padding:0 2px;font-size:12px;line-height:1.4;color:${HINT$2}}
 .core-jarvis .DialogButton:disabled,.core-jarvis .DialogButton.Disabled,.core-jarvis .DialogButton[disabled]{background:${GUNMETAL$6}!important;color:${HINT$2}!important;opacity:1!important}
-.core-jarvis-screen{border-left:3px solid ${CRIMSON$6}}
-.core-jarvis-last{border-left:3px solid ${CRIMSON$6}}
+.core-jarvis-screen{border-left:3px solid ${CRIMSON$5}}
+.core-jarvis-last{border-left:3px solid ${CRIMSON$5}}
 .core-jarvis-ask{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}
 .core-jarvis-ask > *{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .core-jarvis-ask .DialogButton,.core-jarvis-ask button{height:100%!important;margin:0!important}
@@ -69738,18 +70256,18 @@ function useJarvisState() {
 // (or, for the Claude backend and the screen helper, the Anthropic key) is missing or refused, a field takes it: A opens
 // Steam's on-screen keyboard. Saved through the agent (sealed, never shown again); the field goes once it is saved.
 const SETUP_WORDS = {
-    en: { token: "Home Assistant token", key: "Anthropic key", save: "Save", failed: "Couldn't save it. Check Core's service is running, then try again.", setup: "Setup", needed: "needs a key" },
-    it: { token: "Token di Home Assistant", key: "Chiave di Anthropic", save: "Salva", failed: "Impossibile salvarlo. Controlla che il servizio di Core sia attivo, poi riprova.", setup: "Configurazione", needed: "manca una chiave" },
-    es: { token: "Token de Home Assistant", key: "Clave de Anthropic", save: "Guardar", failed: "No se pudo guardar. Comprueba que el servicio de Core esté en marcha e inténtalo de nuevo.", setup: "Configuración", needed: "falta una clave" },
-    fr: { token: "Jeton Home Assistant", key: "Clé Anthropic", save: "Enregistrer", failed: "Impossible de l'enregistrer. Vérifie que le service de Core tourne, puis réessaie.", setup: "Configuration", needed: "clé manquante" },
-    de: { token: "Home-Assistant-Token", key: "Anthropic-Schlüssel", save: "Speichern", failed: "Konnte nicht gespeichert werden. Prüfe, ob der Core-Dienst läuft, und versuche es erneut.", setup: "Einrichtung", needed: "Schlüssel fehlt" },
-    pt: { token: "Token do Home Assistant", key: "Chave da Anthropic", save: "Salvar", failed: "Não foi possível salvar. Verifique se o serviço do Core está em execução e tente de novo.", setup: "Configuração", needed: "falta uma chave" },
-    uk: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Зберегти", failed: "Не вдалося зберегти. Перевірте, чи працює служба Core, і спробуйте ще раз.", setup: "Налаштування", needed: "потрібен ключ" },
-    ru: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Сохранить", failed: "Не удалось сохранить. Проверьте, что служба Core запущена, и повторите.", setup: "Настройка", needed: "нужен ключ" },
-    zh: { token: "Home Assistant 令牌", key: "Anthropic 密钥", save: "保存", failed: "无法保存。请确认 Core 的服务正在运行，然后重试。", setup: "设置", needed: "需要密钥" },
-    ja: { token: "Home Assistant のトークン", key: "Anthropic のキー", save: "保存", failed: "保存できませんでした。Core のサービスが動作しているか確認して、もう一度お試しください。", setup: "セットアップ", needed: "キーが必要です" },
-    ko: { token: "Home Assistant 토큰", key: "Anthropic 키", save: "저장", failed: "저장하지 못했습니다. Core 서비스가 실행 중인지 확인한 뒤 다시 시도하세요.", setup: "설정", needed: "키가 필요합니다" },
-    hi: { token: "Home Assistant टोकन", key: "Anthropic कुंजी", save: "सहेजें", failed: "सहेजा नहीं जा सका। देखें कि Core की सेवा चल रही है, फिर कोशिश करें।", setup: "सेटअप", needed: "कुंजी चाहिए" },
+    en: { token: "Home Assistant token", key: "Anthropic key", save: "Save", failed: "Couldn't save it. Check Core's service is running, then try again.", setup: "Setup", needed: "needs a key", notSetUp: "Not set up yet: open Setup below." },
+    it: { token: "Token di Home Assistant", key: "Chiave di Anthropic", save: "Salva", failed: "Impossibile salvarlo. Controlla che il servizio di Core sia attivo, poi riprova.", setup: "Configurazione", needed: "manca una chiave", notSetUp: "Non ancora configurato: apri Configurazione qui sotto." },
+    es: { token: "Token de Home Assistant", key: "Clave de Anthropic", save: "Guardar", failed: "No se pudo guardar. Comprueba que el servicio de Core esté en marcha e inténtalo de nuevo.", setup: "Configuración", needed: "falta una clave", notSetUp: "Aún sin configurar: abre Configuración abajo." },
+    fr: { token: "Jeton Home Assistant", key: "Clé Anthropic", save: "Enregistrer", failed: "Impossible de l'enregistrer. Vérifie que le service de Core tourne, puis réessaie.", setup: "Configuration", needed: "clé manquante", notSetUp: "Pas encore configuré : ouvre Configuration ci-dessous." },
+    de: { token: "Home-Assistant-Token", key: "Anthropic-Schlüssel", save: "Speichern", failed: "Konnte nicht gespeichert werden. Prüfe, ob der Core-Dienst läuft, und versuche es erneut.", setup: "Einrichtung", needed: "Schlüssel fehlt", notSetUp: "Noch nicht eingerichtet: öffne unten die Einrichtung." },
+    pt: { token: "Token do Home Assistant", key: "Chave da Anthropic", save: "Salvar", failed: "Não foi possível salvar. Verifique se o serviço do Core está em execução e tente de novo.", setup: "Configuração", needed: "falta uma chave", notSetUp: "Ainda não configurado: abra Configuração abaixo." },
+    uk: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Зберегти", failed: "Не вдалося зберегти. Перевірте, чи працює служба Core, і спробуйте ще раз.", setup: "Налаштування", needed: "потрібен ключ", notSetUp: "Ще не налаштовано: відкрийте Налаштування нижче." },
+    ru: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Сохранить", failed: "Не удалось сохранить. Проверьте, что служба Core запущена, и повторите.", setup: "Настройка", needed: "нужен ключ", notSetUp: "Ещё не настроено: откройте Настройку ниже." },
+    zh: { token: "Home Assistant 令牌", key: "Anthropic 密钥", save: "保存", failed: "无法保存。请确认 Core 的服务正在运行，然后重试。", setup: "设置", needed: "需要密钥", notSetUp: "尚未设置：请打开下方的设置。" },
+    ja: { token: "Home Assistant のトークン", key: "Anthropic のキー", save: "保存", failed: "保存できませんでした。Core のサービスが動作しているか確認して、もう一度お試しください。", setup: "セットアップ", needed: "キーが必要です", notSetUp: "まだ設定されていません：下のセットアップを開いてください。" },
+    ko: { token: "Home Assistant 토큰", key: "Anthropic 키", save: "저장", failed: "저장하지 못했습니다. Core 서비스가 실행 중인지 확인한 뒤 다시 시도하세요.", setup: "설정", needed: "키가 필요합니다", notSetUp: "아직 설정되지 않았습니다: 아래 설정을 여세요." },
+    hi: { token: "Home Assistant टोकन", key: "Anthropic कुंजी", save: "सहेजें", failed: "सहेजा नहीं जा सका। देखें कि Core की सेवा चल रही है, फिर कोशिश करें।", setup: "सेटअप", needed: "कुंजी चाहिए", notSetUp: "अभी सेट अप नहीं है: नीचे सेटअप खोलें।" },
 };
 function jarvisSetupWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
@@ -69797,7 +70315,7 @@ function SetupDrawer({ state, locale, onSaved }) {
     const words = jarvisSetupWords(locale);
     const [open, setOpen] = _global_SP_REACT.useState(false);
     const needs = jarvisSetupNeeds(state);
-    return SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-setup-drawer", "flow-children": "column", "data-core-jarvis-drawer": open ? "open" : "closed", children: [SP_JSX.jsx(DialogButton$6, { className: "core-jarvis-setup-row", onClick: () => setOpen(!open), "aria-expanded": open, children: needs.length ? `${words.setup} · ${words.needed}` : words.setup }), open ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SetupField, { name: "haToken", locale: locale, onSaved: onSaved }), SP_JSX.jsx(SetupField, { name: "anthropicKey", locale: locale, onSaved: onSaved })] }) : null] });
+    return SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-setup-drawer", "flow-children": "column", "data-core-jarvis-drawer": open ? "open" : "closed", children: [SP_JSX.jsx(DialogButton$6, { className: "core-jarvis-setup-row", onClick: () => setOpen(!open), "aria-expanded": open, children: needs.length ? `${words.setup} · ${words.needed}` : words.setup }), open ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SetupField, { name: "haToken", locale: locale, onSaved: onSaved }), state?.screenHelper !== true ? SP_JSX.jsx("div", { className: "core-jarvis-hint", children: jarvisCopy(locale).helperOff }) : null, SP_JSX.jsx(SetupField, { name: "anthropicKey", locale: locale, onSaved: onSaved })] }) : null] });
 }
 // layout: "section" (inside Quick Access > Core), "page" (the full page) or "tab" (Jarvis's own Quick Access tab:
 // the input first, then What's on screen?, the hold-to-talk hint, the last answer and the chat).
@@ -69904,14 +70422,16 @@ function JarvisPanel({ locale, full = false, tab = false }) {
         catch { /* Router unavailable. */ }
     };
     const tone = statusTone(state);
+    // 3.4.6 (queue 17): the fields are inside the collapsed Setup now: not set up, the status says where, in one line.
+    const status = state?.status === "not-set-up" ? jarvisSetupWords(locale).notSetUp : statusLine(state, locale);
     const input = (SP_JSX.jsx("div", { ref: field, children: SP_JSX.jsx(TextField$1, { value: draft, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 2000)) }) }));
     if (tab) {
         const tapLine = jarvisTapLine(state, locale);
-        return (SP_JSX.jsxs(Focusable$a, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$6, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$6, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$6, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), lastAnswer && (SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$a, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
-                                speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index)))] }), SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$6, { onClick: more, children: text.more }), SP_JSX.jsx(DialogButton$6, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$6, { onClick: clear, children: text.clear }), SP_JSX.jsx(DialogButton$6, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint }), SP_JSX.jsx(SetupDrawer, { state: state, locale: locale, onSaved: reload })] }));
+        return (SP_JSX.jsxs(Focusable$a, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: status }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$6, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$6, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$6, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$5, color: WHITE$6 } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), lastAnswer && (SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$a, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+                                speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index)))] }), SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$6, { onClick: more, children: text.more }), SP_JSX.jsx(DialogButton$6, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$5, color: WHITE$6 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$6, { onClick: clear, children: text.clear }), SP_JSX.jsx(DialogButton$6, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint }), SP_JSX.jsx(SetupDrawer, { state: state, locale: locale, onSaved: reload })] }));
     }
-    const body = (SP_JSX.jsxs(Focusable$a, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), input, SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$6, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$6, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$6, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$6, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$a, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
-                            speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$6, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$6, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$6, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$6, { onClick: openPage, children: text.page })] }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint }), SP_JSX.jsx(SetupDrawer, { state: state, locale: locale, onSaved: reload })] }));
+    const body = (SP_JSX.jsxs(Focusable$a, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: status }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), input, SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$6, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$6, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$5, color: WHITE$6 } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$6, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$5, color: WHITE$6 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$6, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$a, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+                            speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), SP_JSX.jsxs(Focusable$a, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$6, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$6, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$6, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$6, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint }), SP_JSX.jsx(SetupDrawer, { state: state, locale: locale, onSaved: reload })] }));
     return full ? body : (SP_JSX.jsx(PanelSection$b, { title: text.title, children: SP_JSX.jsx(PanelSectionRow$b, { children: body }) }));
 }
 function JarvisSection({ locale }) {
@@ -69923,7 +70443,7 @@ function JarvisTab({ locale }) {
 }
 // The tab's icon: Core's ring in miniature, a crimson orb in a steel ring (no emoji, no glow).
 function JarvisOrbIcon() {
-    return (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", width: "1em", height: "1em", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "9.5", fill: "none", stroke: "currentColor", strokeWidth: "2", opacity: "0.55" }), SP_JSX.jsx("path", { d: "M2.5 12a9.5 9.5 0 0 1 9.5-9.5", fill: "none", stroke: CRIMSON$6, strokeWidth: "2.4", strokeLinecap: "round" }), SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "4.2", fill: CRIMSON$6 })] }));
+    return (SP_JSX.jsxs("svg", { viewBox: "0 0 24 24", width: "1em", height: "1em", "aria-hidden": "true", children: [SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "9.5", fill: "none", stroke: "currentColor", strokeWidth: "2", opacity: "0.55" }), SP_JSX.jsx("path", { d: "M2.5 12a9.5 9.5 0 0 1 9.5-9.5", fill: "none", stroke: CRIMSON$5, strokeWidth: "2.4", strokeLinecap: "round" }), SP_JSX.jsx("circle", { cx: "12", cy: "12", r: "4.2", fill: CRIMSON$5 })] }));
 }
 // The full page (Decky route): the same panel with the whole session, on AMOLED black.
 function JarvisPage({ locale }) {
@@ -70470,6 +70990,113 @@ function makeDisplayPayload(strTest, data, eventMeta) {
     };
 }
 
+// Eternal Core 3.3.15 (QAM review Q9, Vonn's decisions): what goes into Steam's notification history from Decky toasts.
+// Every plugin's toast passes through Decky's one toaster (window.DeckyPluginLoader.toaster); Core wraps its toast():
+// - Decky's own "Unsupported Installation! No official support will be provided." (Windows Decky) is never shown;
+// - the same title and body again within DUPLICATE_WINDOW_MS is dropped ("3 new VR releases" at 4:13 and 4:17 was Forge
+//   toasting its unseen releases again after a reload: Forge's repo is fixed separately, this catches every plugin);
+// - a progress line ("Restarting plugin services...", ending in "..." or "…") is shown but not kept: it expires from
+//   the history after TRANSIENT_MS, so only outcomes stay;
+// - 3.4.6: a routine outcome ("Library up to date", "No changes") is never shown (isRoutineToast).
+// Pure decision (toastDecision) plus a guarded installer; nothing here reads more than a toast's own title and body.
+const DUPLICATE_WINDOW_MS = 6 * 60 * 60 * 1000;
+const TRANSIENT_MS = 10000;
+const TOAST_MEMORY_KEY = "core.toasts.seen";
+const UNSUPPORTED_TITLE = /^\s*unsupported installation!?\s*$/i;
+const UNSUPPORTED_BODY = /no official support/i;
+const PROGRESS = /(\.\.\.|…)\s*$/;
+// 3.4.6 (queue 1: "The Collector · Library up to date" again and again): a routine outcome (nothing changed, already up
+// to date, nothing to sync) is no news on a console: it is never shown, from any plugin, in any of Core's languages
+// that plugins toast in (English is what The Collector and most plugins write).
+const ROUTINE_TOAST = [
+    /\b(?:already\s+)?up[\s-]to[\s-]date\b/i,
+    /\bno\s+(?:new\s+)?(?:changes|updates?)(?:\s+(?:found|available|needed))?\b/i,
+    /\bnothing\s+(?:new|changed|to\s+(?:sync|update|do))\b/i,
+    /\b(?:sync|synced|synchronised|synchronized)\b[^.]*\b(?:0|no)\s+(?:changes|games|roms|items)\b/i,
+    /(?:^|[\s·:,-])(?:è aggiornat[ao]|nessuna modifica|est à jour|aucun changement|está actualizad[ao]|sin cambios|ist aktuell|keine änderungen|está atualizad[ao]|sem alterações)(?=$|[\s.!,·])/i,
+];
+function isRoutineToast(title, body) {
+    const text = `${title} ${body}`.replace(/\s+/g, " ").trim();
+    if (!text)
+        return false;
+    return ROUTINE_TOAST.some(pattern => pattern.test(text));
+}
+function toastText(node, depth = 0) {
+    if (depth > 6 || node === null || node === undefined || typeof node === "boolean")
+        return "";
+    if (typeof node === "string" || typeof node === "number")
+        return String(node);
+    if (Array.isArray(node))
+        return node.map(child => toastText(child, depth + 1)).join("");
+    return toastText(node?.props?.children, depth + 1);
+}
+function toastDecision(data, seen, now) {
+    const title = toastText(data?.title).trim(), body = toastText(data?.body).trim();
+    if (UNSUPPORTED_TITLE.test(title) && UNSUPPORTED_BODY.test(body))
+        return "drop";
+    if (isRoutineToast(title, body))
+        return "drop";
+    const key = `${title}\n${body}`;
+    const last = seen.get(key);
+    if (title && last !== undefined && now - last >= 0 && now - last < DUPLICATE_WINDOW_MS)
+        return "drop";
+    seen.set(key, now);
+    if (PROGRESS.test(body) || (!body && PROGRESS.test(title)))
+        return "transient";
+    return "keep";
+}
+function readSeen(store, now) {
+    const seen = new Map();
+    try {
+        const raw = JSON.parse(store?.getItem(TOAST_MEMORY_KEY) ?? "[]");
+        for (const [key, at] of Array.isArray(raw) ? raw : [])
+            if (typeof key === "string" && Number.isFinite(at) && now - at < DUPLICATE_WINDOW_MS)
+                seen.set(key, at);
+    }
+    catch { /* Nothing remembered. */ }
+    return seen;
+}
+function writeSeen(store, seen) {
+    try {
+        store?.setItem(TOAST_MEMORY_KEY, JSON.stringify(Array.from(seen.entries()).slice(-50)));
+    }
+    catch { /* Session only. */ }
+}
+// Wraps the shared toaster's toast(); answers the undo, or undefined when there is no toaster to wrap.
+function installToastFilter(host, store, now = () => Date.now()) {
+    const toaster = host?.DeckyPluginLoader?.toaster;
+    const original = toaster?.toast;
+    if (!toaster || typeof original !== "function")
+        return undefined;
+    const seen = readSeen(store, now());
+    const wrapper = function (data) {
+        let decision = "keep";
+        try {
+            decision = toastDecision(data, seen, now());
+            writeSeen(store, seen);
+        }
+        catch {
+            decision = "keep";
+        }
+        if (decision === "drop")
+            return { data, dismiss() { } };
+        const next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
+        return original.call(this, next);
+    };
+    wrapper.__coreToastFilter = true;
+    try {
+        toaster.toast = wrapper;
+    }
+    catch {
+        return undefined;
+    }
+    return () => { try {
+        if (toaster.toast === wrapper)
+            toaster.toast = original;
+    }
+    catch { /* Gone with the loader. */ } };
+}
+
 // Eternal Core 3.4.5 (Vonn's decision: fold Playhub Notifications into Core): Core's own notifications. Steam's pop-ups
 // (achievements, messages, invites, friends, downloads, screenshots, controllers, warnings, system and community) are
 // drawn in Core's look by Core's toast window (quick_settings/core_notifications.py, helper/core_toast.ps1), over games
@@ -70564,7 +71191,20 @@ function reclaimStandaloneHook(store) {
 const DEDUP_WINDOW_MS = 4000, RATE_WINDOW_MS = 10000, RATE_LIMIT = 20;
 const newNotifyGuard = () => ({ recent: new Map(), windowStart: 0, count: 0 });
 const notifyKey = (payload) => [payload?.kind, payload?.title, payload?.body, payload?.appid, payload?.achievement_id].map(value => String(value ?? "")).join("|");
+// 3.4.6 (queue 1): a routine outcome a plugin toasts ("The Collector · Library up to date") is never drawn: it is no
+// news, and it came back after every sync. Steam's own notifications (achievements, friends, downloads...) are never
+// routine; only the generic kinds a plugin's toast lands in are read.
+const PLUGIN_KINDS = new Set(["system", "warning", "download"]);
+function routineNotice(payload) {
+    if (payload?.preview)
+        return false;
+    if (payload?.kind && !PLUGIN_KINDS.has(String(payload.kind)))
+        return false;
+    return isRoutineToast(String(payload?.title ?? ""), String(payload?.body ?? payload?.subtitle ?? ""));
+}
 function shouldForward(payload, guard, now) {
+    if (routineNotice(payload))
+        return "routine";
     for (const [key, at] of guard.recent)
         if (now - at > DEDUP_WINDOW_MS)
             guard.recent.delete(key);
@@ -70955,8 +71595,8 @@ const LAUNCH_CSS = `
 #${LAUNCH_ROOT_ID} .core-ls-logo{max-width:100%;max-height:26vh;object-fit:contain;filter:drop-shadow(0 6px 22px rgba(0,0,0,.65));opacity:0;transform:translateY(8px);transition:opacity 420ms ease-out 120ms,transform 520ms ease-out 120ms}
 #${LAUNCH_ROOT_ID}.core-ls-in .core-ls-logo.core-ls-loaded{opacity:1;transform:none}
 #${LAUNCH_ROOT_ID} .core-ls-name{font-size:4.4vh;font-weight:700;letter-spacing:.02em;text-align:center;color:#D6DCE4;text-shadow:0 4px 18px rgba(0,0,0,.7)}
-#${LAUNCH_ROOT_ID} .core-ls-line{position:relative;width:min(30vw,420px);height:3px;background:rgba(214,220,228,.14);overflow:hidden}
-#${LAUNCH_ROOT_ID} .core-ls-line::after{content:"";position:absolute;top:0;bottom:0;width:38%;background:#E0314A;animation:core-ls-run 1.4s cubic-bezier(.45,0,.2,1) infinite}
+#${LAUNCH_ROOT_ID} .core-ls-line{position:relative;width:min(30vw,420px);height:3px;border-radius:999px;background:rgba(214,220,228,.14);overflow:hidden}
+#${LAUNCH_ROOT_ID} .core-ls-line::after{content:"";position:absolute;top:0;bottom:0;width:38%;border-radius:999px;background:#E0314A;animation:core-ls-run 1.4s cubic-bezier(.45,0,.2,1) infinite}
 @keyframes core-ls-run{0%{left:-38%}100%{left:100%}}
 #${LAUNCH_ROOT_ID} .core-ls-step{min-height:2.6vh;font-size:2.1vh;color:#A9B2BC;letter-spacing:.03em;text-align:center;transition:opacity 200ms}
 #${LAUNCH_ROOT_ID} .core-ls-emblem{position:absolute;left:50%;bottom:6.5vh;transform:translateX(-50%);width:5.4vh;height:5.4vh;opacity:.9}
@@ -71390,7 +72030,7 @@ const TOP_FADE_PX = 20;
 const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
 const css$1 = `
 .ph-sound-page{display:flex;flex-direction:column;gap:14px}
-.ph-sound-group{background:${CORE.gunmetal};padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ph-sound-group{background:${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .ph-sound-heading{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
 /* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
@@ -71404,28 +72044,28 @@ const css$1 = `
 .ph-quick-label{margin:6px 2px 8px;font-size:11px;font-weight:600;letter-spacing:.14em!important;text-transform:uppercase;color:${CORE.hint}}
 .ph-quick{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
 .ph-controls .ph-quick-row{width:100%!important;min-width:0!important;max-width:100%!important;min-height:52px!important;margin:0!important;padding:0 14px!important;display:flex!important;align-items:center;gap:12px;
-  background:${CORE.gunmetal}!important;color:${CORE.steel}!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;font-size:16px!important;text-align:left}
-.ph-controls .ph-quick-row.gpfocus,.ph-controls .ph-quick-row:focus-visible,.ph-controls .ph-quick-row:hover{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
+  background:${CORE.gunmetal}!important;color:${CORE.steel}!important;border:0!important;border-radius:${CORE_RADII$1.control}px!important;box-shadow:none!important;transform:none!important;font-size:16px!important;text-align:left}
+.ph-controls .ph-quick-row.gpfocus,.ph-controls .ph-quick-row:focus-visible,.ph-controls .ph-quick-row:hover{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
 .ph-quick-row svg{width:20px;height:20px;flex:none}
 .ph-quick-row .ph-quick-value{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:${CORE.hint};min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ph-quick-row .ph-quick-value svg{width:14px;height:14px}
 .ph-quick-panel{padding:6px 4px 10px 14px}
 .ph-power-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;border-radius:0!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.ph-controls .ph-power-actions .DialogButton{min-width:0!important;height:44px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:14px!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetal}!important;color:${CORE.steel}!important;box-shadow:none!important}
 .ph-power-updates{margin-top:8px}
-.ph-controls .ph-power-actions .DialogButton.gpfocus{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
+.ph-controls .ph-power-actions .DialogButton.gpfocus{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
 .ph-control-section{width:100%;min-width:0;margin:0;border:0!important}
 .ph-controls .ph-control-section-title{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;min-height:48px!important;padding:10px 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:8px;border:0!important;
-  background:transparent!important;color:${CORE.steel}!important;border-radius:0!important;transform:none!important;font-size:16px!important;white-space:normal!important}
-.ph-controls .ph-control-section-title.gpfocus,.ph-controls .ph-control-section-title:focus-visible,.ph-controls .ph-control-section-title:hover{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:inset 3px 0 0 ${CORE.crimson}!important}
+  background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII$1.control}px!important;transform:none!important;font-size:16px!important;white-space:normal!important}
+.ph-controls .ph-control-section-title.gpfocus,.ph-controls .ph-control-section-title:focus-visible,.ph-controls .ph-control-section-title:hover{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
 .ph-control-section-title strong{font-weight:600;overflow-wrap:anywhere}
 .ph-control-section-title>span{display:flex;gap:12px;align-items:center;text-align:left;min-width:0}
 .ph-control-section-title svg{width:18px;height:18px;flex:none}
 .ph-control-section-body{min-height:0;padding:4px 0 10px}
 .ph-core-group>.ph-control-section>.ph-control-section-title{min-height:52px!important;box-shadow:inset 0 -1px 0 ${CORE.gunmetal}!important;font-size:17px!important}
-.ph-core-group>.ph-control-section>.ph-control-section-title.gpfocus{box-shadow:inset 3px 0 0 ${CORE.crimson},inset 0 -1px 0 ${CORE.gunmetal}!important}
+.ph-core-group>.ph-control-section>.ph-control-section-title.gpfocus{${coreEdgeBarCss(CORE.crimson, true)}}
 .ph-core-group .ph-control-section-body .ph-control-section-title{font-size:15px!important}
-.ph-controls .ph-settings-action{width:100%!important;display:flex!important;align-items:center;gap:10px;white-space:normal!important;text-align:left;border-radius:0!important}
+.ph-controls .ph-settings-action{width:100%!important;display:flex!important;align-items:center;gap:10px;white-space:normal!important;text-align:left;border-radius:${CORE_RADII$1.control}px!important}
 .ph-settings-action svg{flex:none;width:18px;height:18px}
 .ph-controls .qsRedesign{padding:0 0 4px!important}
 .ph-controls .qsCardBody{gap:12px;padding:8px 0!important}
@@ -71454,10 +72094,14 @@ const css$1 = `
 .ph-controls [class*="PanelSectionRow"]:has(> [data-ph-available-row]){padding-top:0!important;padding-bottom:0!important;margin:0!important}
 /* 3.4.3 (coreQuickPanel.ts): the Quick panel's control blocks (sound output and volume, the performance profile) on
    the rows' gunmetal, so the panel reads as one column of Core rows. */
-.ph-quick-controls{background:${CORE.gunmetal};padding:4px 14px}
+.ph-quick-controls{background:${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;padding:4px 14px}
 .ph-quick-controls:empty{display:none}
 .ph-quick-controls [class*="PanelSection"],.ph-quick-controls [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 .ph-quick .ph-power-actions{margin:0}
+/* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's
+   scroller by the padding alone (coreQamScroll.ts holdTopWhileFits holds it at its top). */
+.ph-controls:has([data-core-quick-panel]){padding-bottom:0}
+.ph-controls [data-core-quick-panel]{margin-bottom:0}
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}
 .ph-controls-page .ph-settings-page{display:flex;flex-direction:column;gap:6px}
@@ -71571,9 +72215,11 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
             const doc = onboardingRoot.current.ownerDocument;
             const stopOnboarding = registerOnboardingQamDocument(doc);
             const stopVisibility = registerQamVisibilityDocument(doc);
-            const stopPin = pinScrollLeft(onboardingRoot.current);
+            const stopPin = pinScrollLeft(onboardingRoot.current, 10);
+            // 3.4.6 (queue 20): the Quick panel stays a fixed panel while it fits (coreQamScroll.ts holdTopWhileFits).
+            const stopHold = holdTopWhileFits(onboardingRoot.current);
             const stopFade = watchTopFade(onboardingRoot.current);
-            return () => { stopFade(); stopPin(); stopVisibility(); stopOnboarding(); };
+            return () => { stopFade(); stopHold(); stopPin(); stopVisibility(); stopOnboarding(); };
         }
     }, [origin]);
     const [ready, setReady] = _global_SP_REACT.useState(loaded);
@@ -71631,7 +72277,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
                                             "home-assistant": homeAssistant ?? null,
                                             // 3.4.5: Core's own notifications (folded in from Playhub Notifications; CoreFoldSettings.tsx).
                                             notifications: SP_JSX.jsx(NotificationsSettings, { locale: locale }),
-                                            look: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), TOAST_POSITION_READY, SP_JSX.jsx(ControlSection, { id: "launch-screen", title: launchCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbBolt, {}), collapsed: !expanded.includes('launch-screen'), onToggle: toggleSection, children: SP_JSX.jsx(LaunchScreenSettings, { locale: locale }) }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) }), SP_JSX.jsx(ControlSection, { id: "club", title: clubCopy(locale).tab, locale: locale, icon: SP_JSX.jsx(TbHome, {}), collapsed: !expanded.includes('club'), onToggle: toggleSection, children: SP_JSX.jsx(ClubSettings, { locale: locale }) })] }),
+                                            look: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreUiSection, { locale: locale, bare: true }), SP_JSX.jsx(SettingToggle, { setting: fullPanelsSetting, label: text.fullPanels, hint: text.fullPanelsHint }), SP_JSX.jsx(SettingToggle, { setting: bootSoundSetting, label: bootSoundWords(locale).label, hint: bootSoundWords(locale).hint }), SP_JSX.jsx(SettingToggle, { setting: storeThemeSetting, label: text.storeTheme, hint: text.storeThemeHint }), TOAST_POSITION_READY, SP_JSX.jsx(ControlSection, { id: "launch-screen", title: launchCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbBolt, {}), collapsed: !expanded.includes('launch-screen'), onToggle: toggleSection, children: SP_JSX.jsx(LaunchScreenSettings, { locale: locale }) }), SP_JSX.jsx(ControlSection, { id: "topbar-date", title: topbarDateCopy(locale).title, locale: locale, icon: SP_JSX.jsx(TbSettings, {}), collapsed: !expanded.includes('topbar-date'), onToggle: toggleSection, children: SP_JSX.jsx(TopbarDateSettings, { state: state, update: update, locale: locale }) }), SP_JSX.jsx(ControlSection, { id: "club", title: clubCopy(locale).tab, locale: locale, icon: SP_JSX.jsx(TbHome, {}), collapsed: !expanded.includes('club'), onToggle: toggleSection, children: SP_JSX.jsx(ClubSettings, { locale: locale }) })] }),
                                             system: SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), view !== "page" && SP_JSX.jsxs(DialogButton$4, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }),
                                         };
                                         if (view === "page")
@@ -71821,6 +72467,20 @@ function PluginStoreIntro({ description, button }) {
 // loaded: re-checked every few seconds from Decky's plugin list, so putting a plugin away hands over without a restart
 // and a plugin brought back takes over again. Never two toasts for one notification, never two curtains for one launch.
 const STAND_DOWN_POLL_MS = 4000;
+// Big Picture's open side menu (MenuStore.GetOpenSideMenu: 1 the Steam menu, 2 Quick Access) as the side it covers.
+function sideFor(open) {
+    return open === 2 ? "right" : open === 1 ? "left" : "";
+}
+function sidePanel() {
+    try {
+        const instance = window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
+        const menu = instance?.MenuStore ?? instance?.m_MenuStore;
+        return sideFor(menu?.GetOpenSideMenu?.());
+    }
+    catch {
+        return "";
+    }
+}
 const HOOK_RETRY_MS = 500, HOOK_RETRIES = 60;
 function installCoreFold(locale) {
     const host = window;
@@ -71830,7 +72490,9 @@ function installCoreFold(locale) {
         store: () => host.NotificationStore,
         active: () => foldState.notifyActive(),
         sounds: () => foldState.get().notify.sounds,
-        emit: payload => { void call("core_notify_emit", payload).catch(() => undefined); },
+        // 3.4.6 (queue 1): the side a Steam panel covers now (Quick Access right, the Steam menu left), so the toast window
+        // never draws over it (quick_settings/helper/core_toast.ps1 moves it to the middle of its edge).
+        emit: payload => { void call("core_notify_emit", { ...payload, avoid: sidePanel() }).catch(() => undefined); },
         appStore: () => host.appStore,
         log: line => console.info(line),
     });
@@ -75720,94 +76382,6 @@ function checkedClassSelectors(rewrite, probe) {
     };
 }
 
-// Eternal Core 3.3.15 (QAM review Q9, Vonn's decisions): what goes into Steam's notification history from Decky toasts.
-// Every plugin's toast passes through Decky's one toaster (window.DeckyPluginLoader.toaster); Core wraps its toast():
-// - Decky's own "Unsupported Installation! No official support will be provided." (Windows Decky) is never shown;
-// - the same title and body again within DUPLICATE_WINDOW_MS is dropped ("3 new VR releases" at 4:13 and 4:17 was Forge
-//   toasting its unseen releases again after a reload: Forge's repo is fixed separately, this catches every plugin);
-// - a progress line ("Restarting plugin services...", ending in "..." or "…") is shown but not kept: it expires from
-//   the history after TRANSIENT_MS, so only outcomes stay.
-// Pure decision (toastDecision) plus a guarded installer; nothing here reads more than a toast's own title and body.
-const DUPLICATE_WINDOW_MS = 6 * 60 * 60 * 1000;
-const TRANSIENT_MS = 10000;
-const TOAST_MEMORY_KEY = "core.toasts.seen";
-const UNSUPPORTED_TITLE = /^\s*unsupported installation!?\s*$/i;
-const UNSUPPORTED_BODY = /no official support/i;
-const PROGRESS = /(\.\.\.|…)\s*$/;
-function toastText(node, depth = 0) {
-    if (depth > 6 || node === null || node === undefined || typeof node === "boolean")
-        return "";
-    if (typeof node === "string" || typeof node === "number")
-        return String(node);
-    if (Array.isArray(node))
-        return node.map(child => toastText(child, depth + 1)).join("");
-    return toastText(node?.props?.children, depth + 1);
-}
-function toastDecision(data, seen, now) {
-    const title = toastText(data?.title).trim(), body = toastText(data?.body).trim();
-    if (UNSUPPORTED_TITLE.test(title) && UNSUPPORTED_BODY.test(body))
-        return "drop";
-    const key = `${title}\n${body}`;
-    const last = seen.get(key);
-    if (title && last !== undefined && now - last >= 0 && now - last < DUPLICATE_WINDOW_MS)
-        return "drop";
-    seen.set(key, now);
-    if (PROGRESS.test(body) || (!body && PROGRESS.test(title)))
-        return "transient";
-    return "keep";
-}
-function readSeen(store, now) {
-    const seen = new Map();
-    try {
-        const raw = JSON.parse(store?.getItem(TOAST_MEMORY_KEY) ?? "[]");
-        for (const [key, at] of Array.isArray(raw) ? raw : [])
-            if (typeof key === "string" && Number.isFinite(at) && now - at < DUPLICATE_WINDOW_MS)
-                seen.set(key, at);
-    }
-    catch { /* Nothing remembered. */ }
-    return seen;
-}
-function writeSeen(store, seen) {
-    try {
-        store?.setItem(TOAST_MEMORY_KEY, JSON.stringify(Array.from(seen.entries()).slice(-50)));
-    }
-    catch { /* Session only. */ }
-}
-// Wraps the shared toaster's toast(); answers the undo, or undefined when there is no toaster to wrap.
-function installToastFilter(host, store, now = () => Date.now()) {
-    const toaster = host?.DeckyPluginLoader?.toaster;
-    const original = toaster?.toast;
-    if (!toaster || typeof original !== "function")
-        return undefined;
-    const seen = readSeen(store, now());
-    const wrapper = function (data) {
-        let decision = "keep";
-        try {
-            decision = toastDecision(data, seen, now());
-            writeSeen(store, seen);
-        }
-        catch {
-            decision = "keep";
-        }
-        if (decision === "drop")
-            return { data, dismiss() { } };
-        const next = decision === "transient" && data && typeof data === "object" && !data.expiration ? { ...data, expiration: TRANSIENT_MS } : data;
-        return original.call(this, next);
-    };
-    wrapper.__coreToastFilter = true;
-    try {
-        toaster.toast = wrapper;
-    }
-    catch {
-        return undefined;
-    }
-    return () => { try {
-        if (toaster.toast === wrapper)
-            toaster.toast = original;
-    }
-    catch { /* Gone with the loader. */ } };
-}
-
 // Eternal Core 3.3.13 (item 13): Steam's client channel in Quick Access > Core > Power, beside Core's Steam update card
 // (agent SteamChannel.cs). The current channel (Stable, Beta or another branch) and, per option, Core's
 // recommendation: Stable unless Core has evidence a beta works with Decky (it has none yet, so Beta is "Not
@@ -76078,12 +76652,12 @@ function deckyLoadedPlugins() {
 // (the home server's address with the on-screen keyboard, Home Assistant's settings, the old folders of renamed
 // plugins with one press...). The section is as wide as the Updates and Plugins pages, aligned left.
 const { PanelSection: PanelSection$6, PanelSectionRow: PanelSectionRow$6, ButtonItem: ButtonItem$3, Focusable: Focusable$7, ConfirmModal: ConfirmModal$1, showModal: showModal$2, DialogButton: DialogButton$3 } = CompatUI;
-const { crimson: CRIMSON$5, crimsonText: CRIMSON_TEXT$3, steel: STEEL$5, gunmetal: GUNMETAL$5, white: WHITE$5 } = CORE;
+const { crimson: CRIMSON$4, crimsonText: CRIMSON_TEXT$3, steel: STEEL$5, gunmetal: GUNMETAL$5, white: WHITE$5 } = CORE;
 const style$5 = `
 .core-health-page{width:100%;max-width:980px;margin:0 auto 0 0;box-sizing:border-box}
 .core-health{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
-.core-health-card{background:${GUNMETAL$5};border-left:4px solid ${CRIMSON$5};border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
-.core-health-card.gpfocus,.core-health-card:focus-within{outline:2px solid ${CRIMSON$5};outline-offset:-2px}
+.core-health-card{background:${GUNMETAL$5};border-left:4px solid ${CRIMSON$4};border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
+.core-health-card.gpfocus,.core-health-card:focus-within{outline:2px solid ${CRIMSON$4};outline-offset:-2px}
 .core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
 .core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT$3}}
 .core-health-card-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
@@ -76091,7 +76665,7 @@ const style$5 = `
 .core-health-summary{padding:8px 12px;font-size:14px;font-weight:650;color:${WHITE$5}}
 .core-health-summary.problem{color:${CRIMSON_TEXT$3}}
 .core-health-row{background:${GUNMETAL$5};border-radius:6px;padding:9px 12px;outline:none;box-shadow:none;text-shadow:none}
-.core-health-row.gpfocus,.core-health-row:focus-visible{outline:2px solid ${CRIMSON$5};outline-offset:-2px}
+.core-health-row.gpfocus,.core-health-row:focus-visible{outline:2px solid ${CRIMSON$4};outline-offset:-2px}
 .core-health-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .core-health-title{font-size:13px;color:${WHITE$5};font-weight:600;white-space:nowrap}
 .core-health-value{font-size:12px;color:${STEEL$5};text-align:right;overflow:hidden;text-overflow:ellipsis}
@@ -76462,13 +77036,13 @@ function discordInstalled(inventory) {
 // Below the button: the calls mic picker (makes a device Windows' default for calls, and for
 // everything with the toggle) and the mute scope (everything, the default, or calls only).
 const { PanelSection: PanelSection$5, PanelSectionRow: PanelSectionRow$5, Focusable: Focusable$6, DialogButton: DialogButton$2, DropdownItem: DropdownItem$1, ToggleField: ToggleField$5 } = CompatUI;
-const { crimson: CRIMSON$4, crimsonText: CRIMSON_TEXT$2, steel: STEEL$4, gunmetal: GUNMETAL$4, white: WHITE$4 } = CORE;
+const { crimson: CRIMSON$3, crimsonText: CRIMSON_TEXT$2, steel: STEEL$4, gunmetal: GUNMETAL$4, white: WHITE$4 } = CORE;
 const style$4 = `
 .core-voice{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:8px;width:100%}
 .core-voice .core-voice-button{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;background:${GUNMETAL$4}!important;color:${WHITE$4}!important;border-radius:6px!important;padding:12px 14px!important;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:none!important;text-shadow:none!important;filter:none!important;transform:none!important}
-.core-voice .core-voice-button.gpfocus,.core-voice .core-voice-button:focus-visible{outline:2px solid ${CRIMSON$4};outline-offset:-2px}
+.core-voice .core-voice-button.gpfocus,.core-voice .core-voice-button:focus-visible{outline:2px solid ${CRIMSON$3};outline-offset:-2px}
 .core-voice .core-voice-button.muted.gpfocus,.core-voice .core-voice-button.muted:focus-visible{outline-color:${WHITE$4}}
-.core-voice .core-voice-button.muted{background:${CRIMSON$4}!important}
+.core-voice .core-voice-button.muted{background:${CRIMSON$3}!important}
 .core-voice-icon{width:28px;height:28px;flex:0 0 auto}
 .core-voice-text{display:flex;flex-direction:column;gap:2px;min-width:0}
 .core-voice-label{font-size:15px;font-weight:650;line-height:1.2}
@@ -76689,12 +77263,12 @@ function apolloLine(answer, text) {
 // short lines say what happens to the PC's sound and whether Apollo's virtual display is active. While
 // Stream mode is on, Core sends nothing to the TV (GamingMode.Services/MarkIIIHost.Stream.cs).
 const { PanelSection: PanelSection$4, PanelSectionRow: PanelSectionRow$4, Focusable: Focusable$5, ToggleField: ToggleField$4 } = CompatUI;
-const { crimson: CRIMSON$3, crimsonText: CRIMSON_TEXT$1, steel: STEEL$3, gunmetal: GUNMETAL$3, white: WHITE$3 } = CORE;
+const { crimson: CRIMSON$2, crimsonText: CRIMSON_TEXT$1, steel: STEEL$3, gunmetal: GUNMETAL$3, white: WHITE$3 } = CORE;
 const style$3 = `
 .core-stream{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 .core-stream-row{background:${GUNMETAL$3};border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;outline:none;box-shadow:none;text-shadow:none}
-.core-stream-row.gpfocus,.core-stream-row:focus-visible{outline:2px solid ${CRIMSON$3};outline-offset:-2px}
-.core-stream-row.on{border-left:3px solid ${CRIMSON$3}}
+.core-stream-row.gpfocus,.core-stream-row:focus-visible{outline:2px solid ${CRIMSON$2};outline-offset:-2px}
+.core-stream-row.on{border-left:3px solid ${CRIMSON$2}}
 .core-stream-title{font-size:13px;color:${WHITE$3};font-weight:600;white-space:nowrap}
 .core-stream-value{font-size:12px;color:${STEEL$3};text-align:right;overflow:hidden;text-overflow:ellipsis}
 .core-stream-row.on .core-stream-value{color:${CRIMSON_TEXT$1};font-weight:600}
@@ -76945,12 +77519,12 @@ function launcherSwitches(answer) {
 // per-launcher switches for closing store launchers after a game (GamingMode.Services/MarkIIIHost.Emulators.cs).
 // 3.4.1 (Steam only): a switch per launcher a Steam game starts that is installed on this PC; none installed, no section.
 const { PanelSection: PanelSection$3, PanelSectionRow: PanelSectionRow$3, Focusable: Focusable$4, ToggleField: ToggleField$3, ButtonItem: ButtonItem$2 } = CompatUI;
-const { crimson: CRIMSON$2, steel: STEEL$2, gunmetal: GUNMETAL$2, white: WHITE$2 } = CORE;
+const { crimson: CRIMSON$1, steel: STEEL$2, gunmetal: GUNMETAL$2, white: WHITE$2 } = CORE;
 const style$2 = `
 .core-controls{display:flex;flex-direction:column;gap:4px;width:100%;padding:6px 0}
 .core-controls-head{font-size:11px;color:${STEEL$2};padding:6px 12px 2px;text-transform:uppercase;letter-spacing:.04em}
 .core-controls-row{background:${GUNMETAL$2};border-radius:6px;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;outline:none}
-.core-controls-row.gpfocus,.core-controls-row:focus-visible{outline:2px solid ${CRIMSON$2};outline-offset:-2px}
+.core-controls-row.gpfocus,.core-controls-row:focus-visible{outline:2px solid ${CRIMSON$1};outline-offset:-2px}
 .core-controls-label{font-size:12px;color:${WHITE$2}}
 .core-controls-buttons{font-size:12px;color:${STEEL$2};text-align:right}
 .core-controls-hint{padding:0 12px;font-size:11px;line-height:1.45;color:${STEEL$2}}
@@ -77679,13 +78253,13 @@ function sleepLine(answer, locale) {
 // app); private mode, the typing log, the keyboard's own settings and "forget everything" are VaporType's
 // (src/swipeTyping.ts). The keyboard's own settings panel is VaporType's and in English.
 const { PanelSection: PanelSection$2, PanelSectionRow: PanelSectionRow$2, Focusable: Focusable$3, ToggleField: ToggleField$2, ButtonItem: ButtonItem$1, Navigation: Navigation$2 } = CompatUI;
-const { steel: STEEL$1, gunmetal: GUNMETAL$1, white: WHITE$1, crimson: CRIMSON$1, crimsonText: CRIMSON_TEXT, hint: HINT$1 } = CORE;
+const { steel: STEEL$1, gunmetal: GUNMETAL$1, white: WHITE$1, crimson: CRIMSON, crimsonText: CRIMSON_TEXT, hint: HINT$1 } = CORE;
 let runtime;
 function setSwipeTypingRuntime(value) { runtime = value; }
 const style$1 = `
 .core-typing{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
 .core-typing-row{background:${GUNMETAL$1};border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;outline:none}
-.core-typing-row.gpfocus,.core-typing-row:focus-visible{outline:2px solid ${CRIMSON$1};outline-offset:-2px}
+.core-typing-row.gpfocus,.core-typing-row:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
 .core-typing-title{font-size:13px;color:${WHITE$1};font-weight:600;white-space:nowrap}
 .core-typing-value{font-size:12px;color:${STEEL$1};text-align:right}
 .core-typing-value.paused{color:${CRIMSON_TEXT}}
@@ -77741,17 +78315,20 @@ function SwipeTypingSection({ locale }) {
 // bridge's server, port, user name and password open Steam's on-screen keyboard; sleep after streaming is a switch and a
 // length. The agent checks and saves every value (MarkIIIHost.TvSettings.cs); nothing here needs the desktop.
 const { PanelSection: PanelSection$1, PanelSectionRow: PanelSectionRow$1, Focusable: Focusable$2, ToggleField: ToggleField$1, DialogButton: DialogButton$1, showModal: showModal$1 } = CompatUI;
-const { steel: STEEL, gunmetal: GUNMETAL, white: WHITE, crimson: CRIMSON, hint: HINT } = CORE;
+const { steel: STEEL, gunmetal: GUNMETAL, white: WHITE, hint: HINT } = CORE;
+// 3.4.6 (queue 15): the narrowest a stepper button gets (room for "Shorter" / "Longer" and their translations).
+const STEPPER_MIN_PX = 104;
 const style = `
 .core-autos{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%;max-width:980px}
-.core-autos-row{background:${GUNMETAL};border-radius:6px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;outline:none}
-.core-autos-row.gpfocus,.core-autos-row:focus-visible{outline:2px solid ${CRIMSON};outline-offset:-2px}
-.core-autos-title{font-size:13px;color:${WHITE};font-weight:600;white-space:nowrap}
+.core-autos-row{background:${GUNMETAL};border-radius:${CORE_RADII$1.control}px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;outline:none}
+.core-autos-row.gpfocus,.core-autos-row:focus-visible{outline:none;box-shadow:${coreFocusRing()}}
+.core-autos-title{font-size:13px;color:${WHITE};font-weight:600;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
 .core-autos-value{font-size:12px;color:${STEEL};text-align:right;overflow:hidden;text-overflow:ellipsis}
 .core-autos-hint{padding:0 12px;font-size:11px;line-height:1.45;color:${HINT}}
 .core-autos-result{padding:0 12px;font-size:12px;color:${STEEL}}
-.core-autos-buttons{display:flex;gap:6px}
-.core-autos-buttons .DialogButton{min-width:0!important;padding:6px 12px!important;font-size:12px!important}
+.core-autos-buttons{display:flex;gap:8px;flex:none}
+/* 3.4.6 (queue 15: "Shorter" showed as "Shorte"): the stepper buttons size to their word, never shrink or clip it. */
+.core-autos-buttons .DialogButton{width:auto!important;min-width:${STEPPER_MIN_PX}px!important;flex:none!important;padding:8px 18px!important;font-size:13px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;border-radius:${CORE_RADII$1.control}px!important}
 `;
 function AutomationsSection({ locale }) {
     const text = batchTwoCopy(locale);
@@ -78050,7 +78627,7 @@ const css = `
 .core-collection-head{position:relative;z-index:1;margin:0 0 20px;font-size:28px;font-weight:700;color:#FFFFFF}
 .core-collection-fade{position:absolute;left:0;right:0;bottom:0;height:${COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx}px;z-index:2;pointer-events:none;background:#000;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 ${Math.round(COLLECTION_FADE.fadePx / (COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx) * 100)}%);mask-image:linear-gradient(180deg,transparent 0%,#000 ${Math.round(COLLECTION_FADE.fadePx / (COLLECTION_FADE.footerPx + COLLECTION_FADE.fadePx) * 100)}%)}
 .core-collection-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
-.core-collection .core-ctile{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);outline:none;box-shadow:none;transition:translate .15s ease-out}
+.core-collection .core-ctile{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);outline:none;box-shadow:none;transition:translate .15s ease-out}
 .core-collection .core-ctile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .core-collection .core-ctile .core-ctile-logo{inset:auto 10% 12% 10%;width:80%;height:auto;object-fit:contain}
 .core-collection .core-ctile .core-ctile-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;text-align:center;font-size:14px;font-weight:700;color:#FFFFFF}
