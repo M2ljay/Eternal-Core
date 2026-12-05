@@ -56,3 +56,25 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
 20. Awesome Mix (eternal-mix) reported 16 errors in 6 hours in Health on 3.4.7, last "[youtube] ..." from its bundled
     yt-dlp: check the plugin log and update its vendored yt-dlp if YouTube extraction broke (Awesome Mix release).
 
+
+## Polish from the 3.4.7 tour (Gemini, Dec 5; original in docs/eternal/polish-gemini-3.4.7-tour.txt)
+21. Home's recents row: a clear crimson focus ring on the focused tile (today only a slight lift).
+22. Home > Achievements: make the progress bars read clearly (they are crimson but thin and short at low percentages;
+    a slightly taller bar with a visible gunmetal track).
+23. Club > Your standing: gunmetal name field with a border, Save name on the same row.
+24. Search: bottom fade or padding so the last row of covers doesn't sit under the footer hints.
+25. Game pages (Steam and ROM): a soft dark gradient behind the Play/metadata strip so text reads over bright art.
+26. Steam Game info: the cover inset with rounded corners like the ROM Game info card.
+27. Scrolled game tabs (Your stuff, Community): bottom fade under the footer.
+28. ROM Game info: "1 players" -> "1 player" (singular/plural).
+29. Steam Settings: the active sidebar row gets Core's crimson inset bar.
+30. Notifications in Quick Access: Core's own entries show the time twice (Core's and Steam's): drop Core's.
+31. Armory (plugin): "Steam..." truncated next to the Enabled pill in Portrait covers: compact the pill or use a dot.
+32. Jarvis in Quick Access: "Open full page" -> "Full page" so the three buttons stay one line.
+33. Dashboard Settings: Display & performance, Power, Controller and Voice cards still square: apply the card radius.
+34. Dashboard footer: the A hint says the page name (SETTINGS, UPDATES, HEALTH...) instead of the action (Select, Open,
+    Toggle).
+35. Plugins page: "Core keeps your own plugins up to date from their releases." appears twice; keep one.
+36. Plumbing words: Home Assistant switches show raw event names "(game-start)", "(game-stop)", "(stream-on)"; System
+    shows "Vibepollo"; "Swipe typing" repeated three times in a row. Plain words only.
+37. Dashboard pages that scroll (Look, System): a soft bottom fade instead of a hard cut-off.
