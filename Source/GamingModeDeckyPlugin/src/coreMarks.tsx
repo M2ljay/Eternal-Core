@@ -1,6 +1,7 @@
 import { SP_REACT as React } from "./decky";
 import { ALONE_BELOW_PX, FAMILY_BRANCHES, type FamilyBranch } from "./coreMarkArt";
 import { CRIMSON, FAMILY_NAMES, PLATINUM, coreEmblemSvg, emblemSvg, familyMarkSvg, markOf, type EmblemStyle } from "./coreMarkGeometry";
+import { buildFamilyWordmarkSvg, type WordmarkFinish } from "./coreWordmarks";
 
 // Eternal Core (Mark IV form, 3.4.6): Core's marks as components (docs/eternal/brand/README.md, "Two levels of mark").
 // - CoreEmblem: the emblem alone (platinum bezel, heart, hero orbit; the heart alone below 48 px): Core's everyday mark
@@ -9,6 +10,8 @@ import { CRIMSON, FAMILY_NAMES, PLATINUM, coreEmblemSvg, emblemSvg, familyMarkSv
 // - CoreLockup: the mark, CORE and "by Eternal" (heads the Control Center panel).
 // - OrbitProgress: Core's family mark with its orbit filling with crimson like a progress ring (the update screen).
 // - FamilyRow: the six family marks with one highlighted (About).
+// - FamilyWordmark: a branch's wordmark with its heart in one letter (coreWordmarks.ts). Preview only: not drawn by
+//   any surface yet (Phase 2 wires CORE and ETERNAL into the lockup, About and the Dashboard header).
 // All of them are the brand masters' own SVG (coreMarkArt.ts, generated from the family sheets); nothing here redraws.
 
 let serial = 0;
@@ -43,6 +46,16 @@ export function CoreMark({ branch = "core", size = 96, label, style }: { branch?
   return <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-core-family-mark={branch}
     style={{ display: "inline-block", width: svgBox(size), aspectRatio: "320 / 230", lineHeight: 0, flex: "none", ...style }}
     dangerouslySetInnerHTML={{ __html: familyMarkMarkup(branch, id) }} />;
+}
+
+// A wordmark is `height` px tall (its box; the cap height is 100/112 of it); its width follows from the word.
+export function FamilyWordmark({ branch = "core", height = 24, finish = "metal", tracking, label, style }: { branch?: FamilyBranch; height?: number; finish?: WordmarkFinish; tracking?: number; label?: string; style?: any }) {
+  const id = useId("cwm");
+  const svg = buildFamilyWordmarkSvg(branch, { height, finish, tracking, idPrefix: id });
+  const width = /width="([^"]+)"/.exec(svg)?.[1];
+  return <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-core-wordmark={branch}
+    style={{ display: "inline-block", width: `${width}px`, height: `${height}px`, lineHeight: 0, flex: "none", ...style }}
+    dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 const DISPLAY_FONT = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Arial, sans-serif)';
