@@ -21,6 +21,7 @@ import { matchesOverlayApp } from "./dashboardOverlay";
 import { DashboardPage, DASHBOARD_ROUTE, clearDashboardChrome, focusDashboardSurface, markDashboardChrome, preloadDashboardWindows, prepareDashboardOverlay, resetDashboardExit } from "./DashboardPage";
 import { configureNavigationHaptics, installNavigationHaptics, getNavigationHapticsConfig, getNavigationHapticsRevision, subscribeNavigationHaptics } from "./navigationHaptics";
 import { installPowerMenuPatch } from "./powerMenuPatch";
+import { bigPictureDoc, stopCoreSleep, triggerCoreSleep } from "./coreSleepPlayer";
 import { initPlayhubQam } from "./qam";
 import { PlayhubQamToggle } from "./PlayhubQamToggle";
 import { getPlayhubDiscoverCopy, getModeQuestion } from "./qamLocale";
@@ -1649,6 +1650,11 @@ export default definePlugin(() => {
     // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
     // 3.3.15 (K6): Restart and Turn off, Core's approved words.
     () => (coreUiSetting.get() ? { sleep: coreQamCopy(currentLocale).sleep, restart: coreQamCopy(currentLocale).restart, shutdown: coreQamCopy(currentLocale).turnOff } : undefined),
+    // 3.4.8: Sleep plays Core's sleep sequence, then calls Steam's own suspend (coreSleepPlayer.ts); Core UI off: Steam's.
+    (suspend) => {
+      if (!coreUiSetting.get()) { suspend(); return; }
+      triggerCoreSleep(bigPictureDoc(), suspend, line => console.info(line), { closeMenus: () => { (DFL as any).Navigation?.CloseSideMenus?.(); } });
+    },
   ));
 
   const hapticRevision = getNavigationHapticsRevision();
@@ -1696,7 +1702,7 @@ export default definePlugin(() => {
         uninstallDeckyHost, uninstallQuickSettings, uninstallControlledQamFocus, uninstallLivePerformance, uninstallHomeNews,
         clearDashboardChrome,
         stopOpenRequestWatcher, uninstallNavigationHaptics, uninstallVirtualControllerName,
-        uninstallPowerMenuPatch, stopCoreUi, uninstallPlayhubQam,
+        uninstallPowerMenuPatch, stopCoreSleep, stopCoreUi, uninstallPlayhubQam,
       ];
       for (const cleanup of cleanups) {
         try { cleanup(); } catch (error) {
