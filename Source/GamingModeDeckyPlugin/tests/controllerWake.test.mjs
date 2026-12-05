@@ -81,6 +81,6 @@ test("wiring: Settings > Controller draws the setting; main.py relays it and the
   for (const file of ["main.py", "../Playhub/Assets/GamingModeDeckyPlugin/gaming-mode/main.py"]) {
     const main = source(file);
     assert.ok(main.includes('"/controller/wake"') && main.includes('"/controller/wake?on="') && main.includes('"/controller/wake/arm"'), file);
-    assert.ok(/_HEALTH_ACTIONS = \([^)]*"controller-wake-arm"\)/.test(main), file);
+    assert.ok(/_HEALTH_ACTIONS = \([^)]*"controller-wake-arm"[^)]*\)/.test(main), file);
   }
 });

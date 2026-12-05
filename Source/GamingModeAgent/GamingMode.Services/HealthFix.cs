@@ -34,6 +34,7 @@ internal static class HealthFixPolicy
 		"prompts-off" => "Turn Windows' prompts off",
 		"wake-check-now" => "Check again now",
 		ControllerWakePolicy.ArmAction => "Let controllers wake the PC",
+		PcClockPolicy.SyncAction => "Sync now",
 		"game-exit-now" => "Close the game now",
 		"paddles-setup" => "Set up the back paddles",
 		ForkPresencePolicy.RestartAction => "Restart plugins",
@@ -82,6 +83,8 @@ internal static class HealthFixPolicy
 		["plugin-forks.broken"] = "Install the plugin again: its folder is incomplete, so it can't load.",
 		["health-error.error"] = "Restart plugins; Health builds its list again.",
 		// 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): Windows offers wake for none of the connected controllers' USB devices.
+		// 3.4.10 (docs/eternal/CLOCK.md): without Core's helper task, only Windows can set the clock.
+		["pc-clock.off-permission"] = "Core needs its one-time permission to set the clock (see the Windows updates row); after that, Sync now fixes it from here.",
 		["controller-wake.bios"] = "Turn on USB wake in the PC's BIOS (Resume by USB device or USB wake from S3) and turn off ErP; Core arms the receiver after that.",
 	};
 
@@ -95,6 +98,8 @@ internal static class HealthFixPolicy
 		["health-error.error"] = ForkPresencePolicy.RestartAction,
 		["controller-wake.not-armed"] = ControllerWakePolicy.ArmAction,
 		["controller-wake.failed"] = ControllerWakePolicy.ArmAction,
+		["pc-clock.off"] = PcClockPolicy.SyncAction,
+		["pc-clock.sync-failed"] = PcClockPolicy.SyncAction,
 	};
 
 	internal const string GenericKey = "generic";

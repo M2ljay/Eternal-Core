@@ -10,5 +10,7 @@
     <!-- Eternal Core 3.4.10: wake the PC with any controller (docs/eternal/CONTROLLER-WAKE.md). The pure rules; the device
          tree, the sleep capabilities and the SYSTEM helper's run are Windows-only and build in CI. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/ControllerWake.cs" Link="ControllerWake.cs" />
+    <!-- 3.4.10: the PC clock (docs/eternal/CLOCK.md): SNTP and HTTP Date offsets, the threshold, when to resync. -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/PcClock.cs" Link="PcClock.cs" />
   </ItemGroup>
 </Project>

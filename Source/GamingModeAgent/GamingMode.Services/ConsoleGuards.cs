@@ -98,7 +98,7 @@ internal static class ConsoleGuardPolicy
 
 	// The one-button fixes Quick Access can run (POST /health/action?id=), and the secondary actions
 	// shown when a row is open. Every other fix is a one-line instruction for the desktop.
-	internal static readonly string[] Actions = { "display-restore", "display-save", "sound-restore", "sound-save", "controllers-expect", "prompts-off", "bitlocker-suspend", "wake-check-now", "controller-wake-arm" };
+	internal static readonly string[] Actions = { "display-restore", "display-save", "sound-restore", "sound-save", "controllers-expect", "prompts-off", "bitlocker-suspend", "wake-check-now", "controller-wake-arm", "clock-sync-now" };
 
 	internal static IReadOnlyList<HealthRow> Rows(ConsoleGuardInputs input, DateTimeOffset now, List<HealthProblem> problems)
 	{

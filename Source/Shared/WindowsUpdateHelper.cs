@@ -43,6 +43,8 @@ namespace Playhub.Shared;
 // 3.4.10 (docs/eternal/CONTROLLER-WAKE.md), version 7: the controller-wake job turns Device Manager's "Allow this device
 // to wake the computer" on for the controllers, receivers and Bluetooth radio Core's agent chose (only devices Windows
 // lists as wake-programmable; it never runs anything a request names) and off again for only those it turned on.
+// The clock-sync job (docs/eternal/CLOCK.md) makes the Windows Time service start automatically, keeps any time server
+// the user set (time.windows.com only when none is set) and resyncs the clock.
 internal static class WindowsUpdateHelper
 {
 	internal const string TaskName = @"\Core\Windows updates";
@@ -106,11 +108,12 @@ internal static class WindowsUpdateHelper
 
 	// 3.4.8: the script inside the task without its comment lines (whole lines starting with #), to stay well under Task
 	// Scheduler's argument limit; the signed copy the agent offers keeps them.
-	// 3.4.10: also without the jobs marked signed-only (the controller-wake job, docs/eternal/CONTROLLER-WAKE.md): the task's
+	// 3.4.10: also without the jobs marked signed-only (controller-wake and clock-sync, docs/eternal/CONTROLLER-WAKE.md and
+	// CLOCK.md): the task's
 	// copy was at its size budget. In their place it refuses them with "signed-only"; a task from version 4 on runs the
 	// signed script, which has them, so only an unsigned build (or a task before 4) answers that.
 	internal const string SignedOnlyStart = "#core-helper-signed-only", SignedOnlyEnd = "#core-helper-signed-only-end";
-	internal const string SignedOnlyRefusal = "if ($op -eq 'controller-wake') { Fail 'signed-only' }";
+	internal const string SignedOnlyRefusal = "if ($op -in @('controller-wake', 'clock-sync')) { Fail 'signed-only' }";
 
 	internal static string Compact(string script)
 	{
@@ -270,7 +273,7 @@ $status = @{ helper = $Version; nonce = ''; op = ''; stage = 'running'; progress
 function Put {
 $status.at = (Get-Date).ToUniversalTime().ToString('o'); $json = $status | ConvertTo-Json -Depth 4 -Compress
 $t = Join-Path $dir ('status-' + [guid]::NewGuid().ToString('N') + '.tmp'); [IO.File]::WriteAllText($t, $json); Move-Item -LiteralPath $t -Destination (Join-Path $dir 'status.json') -Force
-if ($status.op -and $status.op -notin @('search-drivers', 'controller-wake')) { $t = Join-Path $dir ('last-job-' + [guid]::NewGuid().ToString('N') + '.tmp'); [IO.File]::WriteAllText($t, $json); Move-Item -LiteralPath $t -Destination (Join-Path $dir 'last-job.json') -Force }
+if ($status.op -and $status.op -notin @('search-drivers', 'controller-wake', 'clock-sync')) { $t = Join-Path $dir ('last-job-' + [guid]::NewGuid().ToString('N') + '.tmp'); [IO.File]::WriteAllText($t, $json); Move-Item -LiteralPath $t -Destination (Join-Path $dir 'last-job.json') -Force }
 }
 function Fail($code) { try { RestoreDrivers } catch { }; $status.stage = 'failed'; $status.error = $code; Put; exit 1 }
 function RestartPending {
@@ -302,7 +305,7 @@ $donePath = Join-Path $dir 'last-nonce'
 if ((Test-Path -LiteralPath $donePath) -and ([IO.File]::ReadAllText($donePath).Trim() -eq $status.nonce)) { exit 0 }
 [IO.File]::WriteAllText($donePath, $status.nonce)
 $op = [string]$q.op
-if ($op -notin @('install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd', 'controller-wake')) { Fail 'bad-request' }
+if ($op -notin @('install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd', 'controller-wake', 'clock-sync')) { Fail 'bad-request' }
 $status.op = $op
 $ids = @($q.ids | ForEach-Object { [string]$_ } | Where-Object { $_ -match '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' } | Select-Object -First 50)
 Put
@@ -339,6 +342,30 @@ $wake = ''; $wakeAt = ''
 try { $e = Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Power-Troubleshooter'; Id = 1 } -MaxEvents 1 -ErrorAction Stop; $wake = [string](([xml]$e.ToXml()).Event.EventData.Data | Where-Object { $_.Name -eq 'WakeSourceText' } | Select-Object -First 1).'#text'; $wakeAt = $e.TimeCreated.ToUniversalTime().ToString('o') } catch { }
 $rec = @{ helper = $Version; at = (Get-Date).ToUniversalTime().ToString('o'); mode = $mode; programmable = $all.Count; core = @($kept); devices = @($report); lastWake = $wake; lastWakeAt = $wakeAt }
 $t = $recPath + '.tmp'; [IO.File]::WriteAllText($t, ($rec | ConvertTo-Json -Depth 4 -Compress)); Move-Item -LiteralPath $t -Destination $recPath -Force
+$status.stage = 'done'; $status.progress = 1.0; Put; exit 0
+}
+# clock-sync (7, docs/eternal/CLOCK.md): the Windows Time service starts automatically and is running, syncs over NTP
+# (only when it was set to sync from nothing; a domain's NT5DS and any server the user set are kept), with
+# time.windows.com when no server is set at all; then it resyncs now (w32tm /resync /rediscover: the documented
+# resync after rediscovering the sources). Writes clock-sync.json; never last-job.json.
+if ($op -eq 'clock-sync') {
+$clk = @{ helper = $Version; at = ''; startBefore = ''; server = ''; type = ''; changed = @(); resync = -1 }
+try { $clk.startBefore = [string](Get-CimInstance -ClassName Win32_Service -Filter "Name='W32Time'" -ErrorAction Stop).StartMode } catch { Fail 'clock-unavailable' }
+try {
+if ($clk.startBefore -ne 'Auto') { Set-Service -Name W32Time -StartupType Automatic -ErrorAction Stop; $clk.changed += 'start' }
+$tp = 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\Parameters'
+$clk.server = [string](Get-ItemProperty -LiteralPath $tp -Name NtpServer -ErrorAction SilentlyContinue).NtpServer
+$clk.type = [string](Get-ItemProperty -LiteralPath $tp -Name Type -ErrorAction SilentlyContinue).Type
+if (-not $clk.server.Trim()) { Set-ItemProperty -LiteralPath $tp -Name NtpServer -Value 'time.windows.com,0x9' -Type String; $clk.server = 'time.windows.com,0x9'; $clk.changed += 'server' }
+if ($clk.type -notin @('NTP', 'NT5DS', 'AllSync')) { Set-ItemProperty -LiteralPath $tp -Name Type -Value 'NTP' -Type String; $clk.changed += 'type' }
+if ((Get-Service -Name W32Time).Status -ne 'Running') { Start-Service -Name W32Time -ErrorAction Stop; $clk.changed += 'running'; Start-Sleep -Seconds 2 }
+$w32 = Join-Path $env:SystemRoot 'System32\w32tm.exe'
+if (($clk.changed -contains 'server') -or ($clk.changed -contains 'type')) { & $w32 /config /update | Out-Null }
+& $w32 /resync /rediscover | Out-Null; $clk.resync = [int]$LASTEXITCODE
+} catch { $clk.error = 'refused' }
+$clk.at = (Get-Date).ToUniversalTime().ToString('o')
+$cp = Join-Path $dir 'clock-sync.json'; $t = $cp + '.tmp'; [IO.File]::WriteAllText($t, ($clk | ConvertTo-Json -Depth 3 -Compress)); Move-Item -LiteralPath $t -Destination $cp -Force
+if ($clk.error -or $clk.resync -ne 0) { Fail 'clock-sync' }
 $status.stage = 'done'; $status.progress = 1.0; Put; exit 0
 }
 #core-helper-signed-only-end

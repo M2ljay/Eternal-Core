@@ -112,6 +112,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 		catch (Exception error) { _logger.Error("Windows updates: could not start; the Updates page still checks when asked.", error); }
 		try { StartControllerWake(); }
 		catch (Exception error) { _logger.Error("Controller wake: could not start; controllers are armed again from the setting.", error); }
+		try { StartPcClock(); }
+		catch (Exception error) { _logger.Error("PC clock: could not start; Health has no clock row until the next start.", error); }
 		try { StartQuick(); }
 		catch (Exception error) { _logger.Error("Quick settings: could not start; HDR and the overlay still switch, profiles start empty.", error); }
 		_ = Task.Run(() => LoopAsync(stopping));
@@ -176,6 +178,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 			catch (Exception error) { _logger.Error("Windows updates: check failed this round.", error); }
 			try { CheckControllerWake(); }
 			catch (Exception error) { _logger.Error("Controller wake: check failed this round.", error); }
+			try { CheckPcClock(); }
+			catch (Exception error) { _logger.Error("PC clock: check failed this round.", error); }
 			if (tick % 60 != 0) continue; // every five minutes
 			SweepToursInBackground();
 			try { await CheckHealthAlertsAsync().ConfigureAwait(false); }
@@ -1003,6 +1007,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 		_logger.Info($"Mark III: resumed from sleep (Gaming Mode: {gaming}).");
 		// 3.4.10: controllers armed again a minute after a resume (and the wake source Windows logged is read).
 		RequestControllerWake(ControllerWakePolicy.AfterResume);
+		// 3.4.10: the clock measured a minute after a resume, and resynced (docs/eternal/CLOCK.md).
+		RequestPcClockCheck(PcClockPolicy.AfterResume, sync: true);
 		try { ReconcileMic("resume"); }
 		catch (Exception error) { _logger.Error("Voice: microphone check after resume failed.", error); }
 		try { OnResumeBatchTwo(); }

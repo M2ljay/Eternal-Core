@@ -97,7 +97,7 @@ static class Core348Tests
 			"steam-sign-in.signed-out", "steam-sign-in.no-remember", "auto-sign-in.off", "auto-sign-in.expires", "auto-sign-in.passwordless",
 			"bitlocker.suspended", "bitlocker.firmware-no-guard", "bitlocker.no-recovery-key", "decky-plugins.errors", "decky-plugins.not-loaded",
 			"plugin-failures.found", "wake-check.network-down", "wake-check.problem", "plugin-forks.broken", "health-error.error",
-			"controller-wake.bios", "controller-wake.not-armed", "controller-wake.failed",
+			"controller-wake.bios", "controller-wake.not-armed", "controller-wake.failed", "pc-clock.off-permission",
 		};
 		foreach (string key in attentionRows)
 		{
@@ -108,7 +108,7 @@ static class Core348Tests
 		// Rows whose fix is in data.fix (display, sound, BitLocker for firmware, a stuck game, the plugin rows, emulators).
 		foreach ((string id, string state, string action) in new[] { ("display", "changed", "display-restore"), ("sound-output", "changed", "sound-restore"), ("bitlocker", "firmware-pending", "bitlocker-suspend"),
 			("game-exit", "untracked", "game-exit-now"), ("plugin-tidy", "found", "plugins-tidy-0a1b2c3d"), ("armory-tidy", "old-plugin", "armory-tidy-0a1b2c3d"), ("fork-renames", "ready", "fork-renames-0a1b2c3d"),
-			("store-shortcuts", "found", "store-shortcuts-0a1b2c3d"), ("controller-wake", "not-armed", ControllerWakePolicy.ArmAction) })
+			("store-shortcuts", "found", "store-shortcuts-0a1b2c3d"), ("controller-wake", "not-armed", ControllerWakePolicy.ArmAction), ("pc-clock", "off", PcClockPolicy.SyncAction), ("pc-clock", "sync-failed", PcClockPolicy.SyncAction) })
 		{
 			HealthFix? row = HealthFixPolicy.For(new HealthRow(id, HealthLevel.Attention, state, new Dictionary<string, object?> { ["fix"] = action }));
 			Check(row is { Action: var a, Text.Length: > 5 } && a == action, $"348 fix: {id} runs {action} from the TV");

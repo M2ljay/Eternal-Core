@@ -338,6 +338,8 @@ internal sealed partial class MarkIIIHost
 				return (true, "checked");
 			case ControllerWakePolicy.ArmAction:
 				return await ArmControllerWakeNowAsync().ConfigureAwait(false);
+			case PcClockPolicy.SyncAction:
+				return await SyncPcClockNowAsync().ConfigureAwait(false);
 			case "normal-forget":
 				SaveConsole(saved => saved with { Display = null, Sound = null, ExpectedControllers = new List<string>() });
 				_logger.Info("Console guards: the saved display, sound output and expected controllers were forgotten.");

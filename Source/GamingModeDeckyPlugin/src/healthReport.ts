@@ -1206,9 +1206,55 @@ export function controllerWakeDetails(view: ControllerWakeView | undefined, loca
   return lines;
 }
 
+
+// ---------- 3.4.10: the PC clock (docs/eternal/CLOCK.md) ----------
+// The agent's "pc-clock" row: the offset in whole seconds (positive: the PC is behind). Amounts use the TV language's own
+// unit words and plurals (Intl's unit format); "behind" and "ahead" are ours, in Core's 12 languages.
+type ClockWords = { title: string; ok: string; behind: string; ahead: string; unknown: string; checking: string; syncFailed: string; permission: string; syncing: string; checked: string; server: string; internet: string; syncNow: string };
+const CLOCK_WORDS: Record<string, ClockWords> = {
+  en: { title: "PC clock", ok: "On time", behind: "{amount} behind", ahead: "{amount} ahead", unknown: "Couldn't reach a time server", checking: "Checking…", syncFailed: "Windows didn't take the new time. Try Sync now again.", permission: "Core needs its one-time permission to set the clock (see Windows updates).", syncing: "Syncing…", checked: "Checked against {source} {when}", server: "time.windows.com", internet: "the internet", syncNow: "Sync now" },
+  it: { title: "Orologio del PC", ok: "In orario", behind: "Indietro di {amount}", ahead: "Avanti di {amount}", unknown: "Nessun server dell'ora raggiungibile", checking: "Controllo…", syncFailed: "Windows non ha accettato l'ora nuova. Riprova con Sincronizza ora.", permission: "Core ha bisogno del permesso una tantum per regolare l'orologio (vedi Aggiornamenti di Windows).", syncing: "Sincronizzazione…", checked: "Confrontato con {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Sincronizza ora" },
+  es: { title: "Reloj del PC", ok: "En hora", behind: "{amount} de retraso", ahead: "{amount} de adelanto", unknown: "No se pudo contactar con un servidor de hora", checking: "Comprobando…", syncFailed: "Windows no aceptó la hora nueva. Vuelve a probar Sincronizar ahora.", permission: "Core necesita su permiso único para ajustar el reloj (ver Actualizaciones de Windows).", syncing: "Sincronizando…", checked: "Comparado con {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Sincronizar ahora" },
+  fr: { title: "Horloge du PC", ok: "À l'heure", behind: "{amount} de retard", ahead: "{amount} d'avance", unknown: "Aucun serveur de temps joignable", checking: "Vérification…", syncFailed: "Windows n'a pas pris la nouvelle heure. Réessaie Synchroniser.", permission: "Core a besoin de son autorisation unique pour régler l'horloge (voir Mises à jour de Windows).", syncing: "Synchronisation…", checked: "Comparée à {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Synchroniser" },
+  de: { title: "PC-Uhr", ok: "Pünktlich", behind: "{amount} nach", ahead: "{amount} vor", unknown: "Kein Zeitserver erreichbar", checking: "Prüfe…", syncFailed: "Windows hat die neue Zeit nicht übernommen. Versuche Jetzt synchronisieren erneut.", permission: "Core braucht seine einmalige Erlaubnis, um die Uhr zu stellen (siehe Windows-Updates).", syncing: "Synchronisiere…", checked: "Verglichen mit {source} {when}", server: "time.windows.com", internet: "dem Internet", syncNow: "Jetzt synchronisieren" },
+  pt: { title: "Relógio do PC", ok: "Na hora certa", behind: "{amount} atrasado", ahead: "{amount} adiantado", unknown: "Nenhum servidor de hora acessível", checking: "Verificando…", syncFailed: "O Windows não aceitou a nova hora. Tente Sincronizar agora de novo.", permission: "O Core precisa da sua autorização única para acertar o relógio (veja Atualizações do Windows).", syncing: "Sincronizando…", checked: "Comparado com {source} {when}", server: "time.windows.com", internet: "a internet", syncNow: "Sincronizar agora" },
+  uk: { title: "Годинник ПК", ok: "Точний час", behind: "Відстає на {amount}", ahead: "Поспішає на {amount}", unknown: "Не вдалося зв’язатися з сервером часу", checking: "Перевірка…", syncFailed: "Windows не прийняв новий час. Спробуйте «Синхронізувати» ще раз.", permission: "Core потрібен одноразовий дозвіл, щоб налаштувати годинник (див. Оновлення Windows).", syncing: "Синхронізація…", checked: "Звірено з {source} {when}", server: "time.windows.com", internet: "інтернетом", syncNow: "Синхронізувати" },
+  ru: { title: "Часы ПК", ok: "Точное время", behind: "Отстают на {amount}", ahead: "Спешат на {amount}", unknown: "Не удалось связаться с сервером времени", checking: "Проверка…", syncFailed: "Windows не принял новое время. Попробуйте «Синхронизировать» ещё раз.", permission: "Core нужно одноразовое разрешение, чтобы настроить часы (см. Обновления Windows).", syncing: "Синхронизация…", checked: "Сверено с {source} {when}", server: "time.windows.com", internet: "интернетом", syncNow: "Синхронизировать" },
+  zh: { title: "电脑时钟", ok: "时间准确", behind: "慢了 {amount}", ahead: "快了 {amount}", unknown: "无法连接时间服务器", checking: "正在检查…", syncFailed: "Windows 没有接受新时间。请再按一次“立即同步”。", permission: "Core 需要一次性授权才能校准时钟（见 Windows 更新）。", syncing: "正在同步…", checked: "{when}与 {source} 核对", server: "time.windows.com", internet: "互联网", syncNow: "立即同步" },
+  ja: { title: "PC の時計", ok: "正確です", behind: "{amount}遅れています", ahead: "{amount}進んでいます", unknown: "時刻サーバーに接続できません", checking: "確認しています…", syncFailed: "Windows が新しい時刻を受け付けませんでした。もう一度「今すぐ同期」を押してください。", permission: "時計を合わせるには Core の一度だけの許可が必要です（Windows の更新を参照）。", syncing: "同期しています…", checked: "{when} {source} と照合", server: "time.windows.com", internet: "インターネット", syncNow: "今すぐ同期" },
+  ko: { title: "PC 시계", ok: "정확함", behind: "{amount} 느림", ahead: "{amount} 빠름", unknown: "시간 서버에 연결할 수 없음", checking: "확인하는 중…", syncFailed: "Windows가 새 시간을 받아들이지 않았습니다. 지금 동기화를 다시 누르세요.", permission: "시계를 맞추려면 Core에 한 번만 권한이 필요합니다(Windows 업데이트 참조).", syncing: "동기화하는 중…", checked: "{when} {source}와 비교", server: "time.windows.com", internet: "인터넷", syncNow: "지금 동기화" },
+  hi: { title: "PC की घड़ी", ok: "समय सही है", behind: "{amount} पीछे", ahead: "{amount} आगे", unknown: "किसी टाइम सर्वर तक नहीं पहुँच पाए", checking: "जाँच हो रही है…", syncFailed: "Windows ने नया समय नहीं लिया। फिर से अभी सिंक करें दबाएँ।", permission: "घड़ी सेट करने के लिए Core को एक बार की अनुमति चाहिए (Windows अपडेट देखें)।", syncing: "सिंक हो रहा है…", checked: "{source} से {when} मिलाया गया", server: "time.windows.com", internet: "इंटरनेट", syncNow: "अभी सिंक करें" },
+};
+
+export const clockLanguages = Object.keys(CLOCK_WORDS);
+
+export function clockWords(locale: string): ClockWords {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return CLOCK_WORDS[language === "ua" ? "uk" : language] ?? CLOCK_WORDS.en;
+}
+
+// 45 → "45 seconds", 120 → "2 minutes", 5400 → "2 hours": seconds under 90, minutes under 90, hours under 36, then days.
+export function clockAmount(seconds: number, locale: string): string {
+  const s = Math.abs(Math.round(seconds));
+  const [value, unit] = s < 90 ? [s, "second"] : s < 5400 ? [Math.round(s / 60), "minute"] : s < 129600 ? [Math.round(s / 3600), "hour"] : [Math.round(s / 86400), "day"];
+  const language = clockLanguages.includes(String(locale || "en").toLowerCase().split(/[-_]/)[0]) ? String(locale).toLowerCase().split(/[-_]/)[0] : "en";
+  try { return new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "long" }).format(value); }
+  catch { return `${value} ${unit}${value === 1 ? "" : "s"}`; }
+}
+
+export function clockLine(state: string, offsetSeconds: unknown, locale: string): string {
+  const w = clockWords(locale);
+  const offset = typeof offsetSeconds === "number" && Number.isFinite(offsetSeconds) ? offsetSeconds : undefined;
+  if ((state === "off" || state === "sync-failed" || state === "off-permission") && offset !== undefined)
+    return (offset > 0 ? w.behind : w.ahead).replace("{amount}", clockAmount(offset, locale));
+  return state === "ok" ? w.ok : state === "unknown" ? w.unknown : w.checking;
+}
+
 for (const [language, table] of Object.entries(copy345)) Object.assign(copy[language] ?? {}, table);
 // 3.4.10: the controller-wake row's title (its words are WAKE_WORDS above).
 for (const language of controllerWakeLanguages) Object.assign(copy[language] ?? {}, { r_cwake: controllerWakeWords(language).health, aCwake: controllerWakeWords(language).tryAgain });
+// 3.4.10: the PC clock row's title and its Sync now button (CLOCK_WORDS above).
+for (const language of clockLanguages) Object.assign(copy[language] ?? {}, { r_clock: clockWords(language).title, aClockSync: clockWords(language).syncNow });
 
 export const healthLanguages = Object.keys(copy);
 
@@ -1252,7 +1298,7 @@ function formatTime(value: unknown, locale: string, hour: unknown): string {
 
 const titles: Record<string, string> = {
   "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
+  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
   // Console guards (ConsoleGuards.cs).
   display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
   "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -1261,7 +1307,7 @@ const titles: Record<string, string> = {
 // The console guards' actions the agent accepts, and their labels.
 const actionLabels: Record<string, string> = {
   "display-restore": "aDisplayRestore", "display-save": "aDisplaySave", "sound-restore": "aSoundRestore", "sound-save": "aSoundSave",
-  "controllers-expect": "aControllersExpect", "prompts-off": "aPromptsOff", "bitlocker-suspend": "aBitlockerSuspend", "wake-check-now": "aWakeNow", "controller-wake-arm": "aCwake",
+  "controllers-expect": "aControllersExpect", "prompts-off": "aPromptsOff", "bitlocker-suspend": "aBitlockerSuspend", "wake-check-now": "aWakeNow", "controller-wake-arm": "aCwake", "clock-sync-now": "aClockSync",
 };
 
 // Short, single-line text from the PC (device and monitor names): no control characters, at most 64 characters.
@@ -1367,6 +1413,15 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
         : row.state === "failed" ? (recent ? text.svFailedNight : fill(text.svFailedWhen, { when: when("at") }))
         : row.state === "not-installed" ? text.svNone : row.state === "off" ? text.svOff : row.state === "never" ? text.svNever : text.unknown;
       return { value, details };
+    }
+    case "pc-clock": {
+      // 3.4.10 (docs/eternal/CLOCK.md): "2 minutes behind"; what it was checked against; a failed resync or the permission.
+      const w = clockWords(locale);
+      if (data.syncing === true) details.push(w.syncing);
+      if (row.state === "sync-failed") details.push(w.syncFailed);
+      if (row.state === "off-permission") details.push(w.permission);
+      if (data.source === "sntp" || data.source === "https") details.push(fill(w.checked, { source: data.source === "sntp" ? w.server : w.internet, when: formatWhen(data.measuredAt, locale, now) }).trim());
+      return { value: clockLine(row.state, data.offsetSeconds, locale), details };
     }
     case "controller-wake": {
       // 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): the setting's status line; each way to wake, the BIOS check, the last wake.

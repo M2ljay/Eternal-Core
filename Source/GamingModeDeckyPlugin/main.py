@@ -245,7 +245,7 @@ _JARVIS_TEXT_MAXIMUM = 2000
 # Stream mode's state (src/StreamSection.tsx): a few short fields.
 _STREAM_STATE_MAXIMUM = 8192
 # Console guards: the actions Quick Access may ask the agent for (ConsoleGuardPolicy.Actions).
-_HEALTH_ACTIONS = ("display-restore", "display-save", "sound-restore", "sound-save", "controllers-expect", "prompts-off", "bitlocker-suspend", "wake-check-now", "controller-wake-arm")
+_HEALTH_ACTIONS = ("display-restore", "display-save", "sound-restore", "sound-save", "controllers-expect", "prompts-off", "bitlocker-suspend", "wake-check-now", "controller-wake-arm", "clock-sync-now")
 # 3.3.5: Core's Exit for a game Steam lost track of, Steam's controller layout, and the emulators' one-tap fixes,
 # hotkey re-apply and "Update now" (agent MarkIIIHost.Emulators.cs checks each id against its catalogue again).
 _EMULATOR_ACTION = r"game-exit-now|paddles-setup|emu-(?:fix|hotkeys|update)-[a-z0-9]{2,20}"

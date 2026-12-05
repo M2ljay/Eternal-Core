@@ -175,6 +175,8 @@ internal sealed partial class MarkIIIHost
 		if (HealthInput("windows-updates-permission", WindowsUpdatesPermissionRow, null) is { } permission) batchTwo.Add(permission);
 		// 3.4.10: wake the PC with a controller (docs/eternal/CONTROLLER-WAKE.md).
 		if (HealthInput("controller-wake", ControllerWakeRow, null) is { } controllerWake) batchTwo.Add(controllerWake);
+		// 3.4.10: the PC clock against network time (docs/eternal/CLOCK.md).
+		if (HealthInput("pc-clock", PcClockRow, null) is { } clock) batchTwo.Add(clock);
 		HealthReport report = CoreHealthPolicy.Evaluate(new CoreHealthInputs
 		{
 			Now = now, ServerName = gaming.CoreHealthServer, ServerRead = read, Server = status,

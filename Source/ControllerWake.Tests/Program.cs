@@ -155,4 +155,45 @@ Check(ControllerWakePolicy.Due(true, plugged, report, t.AddMinutes(-3), null, t)
 Check(!ControllerWakePolicy.Due(true, WakePlan.Empty, report, t.AddDays(-1), null, t), "due: nothing to arm");
 Check(ControllerWakePolicy.Due(false, plan, report, null, null, t) && !ControllerWakePolicy.Due(false, plan, report, t.AddMinutes(-1), null, t), "due: off: what Core armed is undone once");
 
+// ---------- 3.4.10: the PC clock (docs/eternal/CLOCK.md) ----------
+DateTimeOffset T1 = new(2026, 12, 5, 15, 0, 0, 250, TimeSpan.Zero);
+byte[] sntpRequest = Sntp.Request(T1);
+Check(sntpRequest.Length == 48 && sntpRequest[0] == 0x23 && Math.Abs((Sntp.Read(sntpRequest, 40) - T1).TotalMilliseconds) < 1, "clock: an SNTP v4 client request carrying our send time");
+byte[] Reply(TimeSpan pcBehind, TimeSpan rtt, byte first = 0x24, byte stratum = 2, bool echo = true)
+{
+	var reply = new byte[48]; reply[0] = first; reply[1] = stratum;
+	if (echo) Array.Copy(sntpRequest, 40, reply, 24, 8);
+	DateTimeOffset serverReceive = T1 + pcBehind + TimeSpan.FromTicks(rtt.Ticks / 2);
+	Sntp.Write(reply, 32, serverReceive); Sntp.Write(reply, 40, serverReceive.AddMilliseconds(1));
+	return reply;
+}
+TimeSpan? sntp = Sntp.Offset(Reply(TimeSpan.FromMinutes(2), TimeSpan.FromMilliseconds(40)), sntpRequest, T1.AddMilliseconds(41));
+Check(sntp is { } behind && Math.Abs(behind.TotalSeconds - 120) < 0.01, "clock: SNTP offset ((T2-T1)+(T3-T4))/2: a PC 2 minutes behind reads +120 s");
+Check(Sntp.Offset(Reply(TimeSpan.FromSeconds(-45), TimeSpan.FromMilliseconds(20)), sntpRequest, T1.AddMilliseconds(21)) is { } ahead && Math.Abs(ahead.TotalSeconds + 45) < 0.01, "clock: a PC 45 seconds ahead reads -45 s");
+Check(Sntp.Offset(Reply(TimeSpan.Zero, TimeSpan.Zero, echo: false), sntpRequest, T1) is null, "clock: a reply that does not echo our transmit time is not ours");
+Check(Sntp.Offset(Reply(TimeSpan.Zero, TimeSpan.Zero, first: 0xE4), sntpRequest, T1) is null && Sntp.Offset(Reply(TimeSpan.Zero, TimeSpan.Zero, stratum: 0), sntpRequest, T1) is null
+	&& Sntp.Offset(Reply(TimeSpan.Zero, TimeSpan.Zero, first: 0x23), sntpRequest, T1) is null && Sntp.Offset(new byte[20], sntpRequest, T1) is null && Sntp.Offset(null, sntpRequest, T1) is null,
+	"clock: unsynchronized (leap 3), kiss-of-death (stratum 0), not a server reply, short or no packet: no reading");
+Check(Sntp.Offset(Reply(TimeSpan.Zero, TimeSpan.Zero), sntpRequest, T1.AddSeconds(11)) is null, "clock: a reply after 10 seconds is not trusted");
+Check(Sntp.Read(new byte[] { 0, 0, 0, 0, 0, 0, 0, 0 }, 0).Year == 2036, "clock: NTP era 1 (after 2036) reads forward");
+Check(HttpDateClock.Offset("Sat, 05 Dec 2026 15:02:00 GMT", new DateTimeOffset(2026, 12, 5, 15, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 12, 5, 15, 0, 1, TimeSpan.Zero)) is { } date
+	&& Math.Abs(date.TotalSeconds - 120) < 0.01, "clock: HTTP Date against the request's middle, plus half a second for truncation");
+Check(HttpDateClock.Offset("yesterday", T1, T1) is null && HttpDateClock.Offset(null, T1, T1) is null && HttpDateClock.Offset("Sat, 05 Dec 2026 15:02:00 GMT", T1, T1.AddSeconds(12)) is null, "clock: no or bad Date header, or a slow request: no reading");
+Check(PcClockPolicy.Describe(TimeSpan.FromSeconds(120)) == "2 minutes behind" && PcClockPolicy.Describe(TimeSpan.FromSeconds(-45)) == "45 seconds ahead" && PcClockPolicy.Describe(TimeSpan.FromSeconds(1)) == "1 second behind"
+	&& PcClockPolicy.Describe(TimeSpan.FromHours(-3)) == "3 hours ahead" && PcClockPolicy.Describe(TimeSpan.FromDays(2)) == "2 days behind", "clock: plain words");
+Check(!PcClockPolicy.Off(TimeSpan.FromSeconds(30)) && PcClockPolicy.Off(TimeSpan.FromSeconds(31)) && PcClockPolicy.Off(TimeSpan.FromSeconds(-31)) && !PcClockPolicy.Off(null), "clock: more than 30 seconds either way is off");
+var good = new ClockReading(t, TimeSpan.FromSeconds(2), "sntp", null);
+var off = new ClockReading(t, TimeSpan.FromSeconds(121), "https", null);
+var offline = new ClockReading(t, null, "none", "sntp-unreachable; https-unreachable");
+Check(PcClockPolicy.Evaluate(good, true, null) is { State: "ok", Level: "ok", OffsetSeconds: 2, Fix: null }, "clock: within 30 s: green");
+Check(PcClockPolicy.Evaluate(off, true, null) is { State: "off", Level: "attention", OffsetSeconds: 121, Fix: PcClockPolicy.SyncAction }, "clock: off: attention with Sync now");
+Check(PcClockPolicy.Evaluate(off, true, "clock-sync") is { State: "sync-failed", Fix: PcClockPolicy.SyncAction } && PcClockPolicy.Evaluate(off, false, null) is { State: "off-permission", Fix: null }, "clock: a failed resync keeps Sync now; without the helper, the step");
+Check(PcClockPolicy.Evaluate(offline, true, null) is { State: "unknown", Level: "info" } && PcClockPolicy.Evaluate(null, true, null).State == "checking", "clock: offline is information, never a problem");
+Check(PcClockPolicy.MeasureDue(null, null, t) && !PcClockPolicy.MeasureDue(good, null, t.AddMinutes(29)) && PcClockPolicy.MeasureDue(good, null, t.AddMinutes(30))
+	&& PcClockPolicy.MeasureDue(offline, null, t.AddMinutes(5)) && !PcClockPolicy.MeasureDue(good, t.AddMinutes(1), t), "clock: measured every 30 minutes, offline every 5, or when asked");
+Check(PcClockPolicy.SyncWanted(off, false, null, t) && !PcClockPolicy.SyncWanted(off, false, t.AddMinutes(-10), t) && PcClockPolicy.SyncWanted(off, false, t.AddMinutes(-31), t)
+	&& !PcClockPolicy.SyncWanted(good, false, null, t) && PcClockPolicy.SyncWanted(good, true, t.AddMinutes(-1), t), "clock: resync when off (at most every 30 minutes) or after a start or resume");
+Check(ClockSyncRecord.Parse("{\"helper\":7,\"at\":\"2026-12-05T15:00:00Z\",\"startBefore\":\"Manual\",\"server\":\"time.windows.com,0x9\",\"type\":\"NTP\",\"changed\":\"start\",\"resync\":0}")
+	is { Helper: 7, StartBefore: "Manual", Resync: 0 } record && record.Changed.SequenceEqual(new[] { "start" }) && ClockSyncRecord.Parse("[]") is null, "clock: the helper's record (one-element array as a string)");
+
 Console.WriteLine($"{passed} checks passed.");
