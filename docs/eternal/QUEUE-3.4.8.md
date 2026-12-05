@@ -1,4 +1,4 @@
-# Queued for Core 3.4.7
+# Queued for Core 3.4.8
 
 Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini-2026-12-05.txt`. Checked against
 3.4.6: items 2-7 hold; item 1 is already handled differently in 3.4.6.
@@ -20,3 +20,10 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
    loop while the document is hidden; a shared AtomicFile.WriteAllText (unique temp name, short retry on Windows file
    locks) used by CoreSecretStore, JarvisSecretStore, StreamSettings, WindowsUpdates and CoreUpdateFlow; the AMD
    download through HttpClient with a timeout instead of Invoke-WebRequest; pin pnpm in the release workflow.
+
+## From the 3.4.6 UI Tour (Dec 5)
+8. Media and Downloads captured as blank black pages again (no "No screenshots yet", no Downloads empty screen). Check
+   on 3.4.7 first: the removed Home mask may have been covering them too.
+9. Home row 16 (slivers of screen one above the L1/R1 row) is open again: needs a test that really tells screen one
+   from screen two before any mask comes back.
+10. Collector ROM pages still use the box art blown up as the hero when there's no wide art (Super Punch-Out!!).
