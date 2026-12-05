@@ -29365,6 +29365,20 @@ function statusLine$1(state, locale) {
     return undefined;
 }
 const isBusy = (state) => !!state && (state.job.stage === "working" || state.job.stage === "paused");
+// 3.4.9 (TV: AMD's Install "just flashes"; the refusal was drawn at the top of the card, out of view): a refusal or a
+// failure that belongs to one row is shown in that row, beside the button that was pressed. `pressed`: the answer to an
+// Install press on one row (its id and result code); else a failed AMD job (the helper refused) belongs to AMD's row.
+// `restart`: the row also offers Restart now (restart-pending). Undefined when nothing belongs to a row.
+function rowRefusal(state, pressed, locale) {
+    if (pressed && pressed.id !== "all" && state.items.some(item => item.id === pressed.id))
+        return { id: pressed.id, text: errorLine$1(pressed.code, locale), restart: pressed.code === "restart-pending" };
+    if (state.job.stage === "failed" && state.job.step === "install-amd") {
+        const amd = state.items.find(item => item.source === "amd");
+        if (amd)
+            return { id: amd.id, text: errorLine$1(state.job.error, locale), restart: state.job.error === "restart-pending" };
+    }
+    return undefined;
+}
 
 // Eternal Core 3.4.5 (docs/eternal/WINDOWS-UPDATES.md): Windows updates and drivers on the Core Dashboard's Updates page,
 // under Core's own card. What is waiting with friendly names and sizes; Install all (Windows' security and quality
@@ -29387,6 +29401,8 @@ const css$6 = `
 .core-wu-item.gpfocuswithin,.core-wu-item:focus-within{background:${CORE.gunmetalRaised}!important}
 .core-wu-item b{display:block;color:${CORE.white};font-weight:600;font-size:15px}
 .core-wu-item span{display:block;font-size:13px;color:${CORE.hint}}
+.core-wu-item .core-wu-refusal{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:${CORE.crimsonText}}
+.core-wu-row-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;flex:0 0 auto}
 .core-wu-actions{display:flex;flex-wrap:wrap;gap:10px}
 .core-wu .DialogButton{width:auto!important;min-width:180px;border:0!important;border-radius:${CORE_RADII$1.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;filter:none!important}
 .core-wu .DialogButton.gpfocus,.core-wu .DialogButton:focus-visible{color:${CORE.white}!important;background:${CORE.gunmetalRaised}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important;transform:translateY(-2px);outline:none!important}
@@ -29425,6 +29441,7 @@ function WindowsUpdatesSection({ locale }) {
     const text = windowsUpdatesCopy(locale);
     const [state, setState] = _global_SP_REACT.useState(undefined);
     const [busy, setBusy] = _global_SP_REACT.useState(false);
+    // 3.4.9: `at` / `code`: the row whose Install was refused (its line is drawn in that row, beside the button).
     const [line, setLine] = _global_SP_REACT.useState(undefined);
     const [confirmBack, setConfirmBack] = _global_SP_REACT.useState(false);
     const read = _global_SP_REACT.useCallback(async () => {
@@ -29474,10 +29491,10 @@ function WindowsUpdatesSection({ locale }) {
             const value = await call("core_windows_updates_install", selection);
             answer(value);
             if (value?.ok !== true)
-                setLine({ text: errorLine$1(value?.result, locale), problem: true, retry: NO_RETRY_RESULTS.has(String(value?.result)) ? undefined : () => void install(selection) });
+                setLine({ text: errorLine$1(value?.result, locale), problem: true, retry: NO_RETRY_RESULTS.has(String(value?.result)) ? undefined : () => void install(selection), at: selection === "all" ? undefined : selection, code: String(value?.result ?? "") });
         }
         catch {
-            setLine({ text: text.e_failed, problem: true, retry: () => void install(selection) });
+            setLine({ text: text.e_failed, problem: true, retry: () => void install(selection), at: selection === "all" ? undefined : selection, code: "failed" });
         }
         finally {
             setBusy(false);
@@ -29524,8 +29541,13 @@ function WindowsUpdatesSection({ locale }) {
     const all = windows.filter(item => item.inAll && item.installable);
     const allBytes = all.reduce((sum, item) => sum + item.bytes, 0);
     const disabled = busy || working || state.checking || !!blocked;
-    const shown = line ?? (status ? { text: status.text, problem: status.problem, retry: status.retry ? () => void check() : undefined } : undefined);
-    const row = (item) => (SP_JSX.jsxs(Focusable$j, { className: "core-wu-item", "flow-children": "row", "data-core-wu-item": item.kind, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("b", { children: headline(item, locale) }), SP_JSX.jsx("span", { children: subline(item, locale) })] }), item.installable && SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(disabled, () => void install(item.id)), children: text.install })] }, item.id));
+    // 3.4.9: a refusal that belongs to one row is drawn in that row (with Try again or Restart now there), not at the top.
+    const refusal = rowRefusal(state, line?.at ? { id: line.at, code: line.code } : undefined, locale);
+    const lineAtTop = line && !(refusal && line.at === refusal.id) ? line : undefined;
+    const statusAtTop = status && !(refusal && !line?.at && state.job.stage === "failed") ? status : undefined;
+    const shown = lineAtTop ?? (statusAtTop ? { text: statusAtTop.text, problem: statusAtTop.problem, retry: statusAtTop.retry ? () => void check() : undefined } : undefined);
+    const rowRetry = refusal && line?.at === refusal.id ? line.retry : undefined;
+    const row = (item) => (SP_JSX.jsxs(Focusable$j, { className: "core-wu-item", "flow-children": "row", "data-core-wu-item": item.kind, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("b", { children: headline(item, locale) }), SP_JSX.jsx("span", { children: subline(item, locale) }), refusal?.id === item.id && SP_JSX.jsx("span", { className: "core-wu-refusal", role: "status", "data-core-wu-refusal": "true", children: refusal.text })] }), SP_JSX.jsxs("div", { className: "core-wu-row-actions", children: [item.installable && SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(disabled, () => void install(item.id)), children: text.install }), refusal?.id === item.id && refusal.restart && state.restartChoice !== "now" && SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), refusal?.id === item.id && rowRetry && !working && SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(busy, rowRetry), children: text.tryAgain })] })] }, item.id));
     return (SP_JSX.jsxs(Focusable$j, { className: "core-wu", "flow-children": "vertical", "data-core-windows-updates": "true", children: [SP_JSX.jsx("style", { children: css$6 }), SP_JSX.jsxs("div", { className: "core-wu-card", children: [SP_JSX.jsxs("h3", { children: [text.title, SP_JSX.jsx("small", { children: state.checking ? text.checking : state.checkedAt ? fill$8(text.checked, { when: whenText(state.checkedAt, locale) }) : "" })] }), working && SP_JSX.jsx("div", { className: "core-wu-ring", children: SP_JSX.jsx(OrbitProgress, { progress: state.job.progress }) }), shown && SP_JSX.jsx("div", { className: `core-wu-line${shown.problem ? " problem" : ""}`, role: "status", children: shown.text }), !state.items.length && !state.checking && !state.checkError && SP_JSX.jsx("div", { className: "core-wu-line", children: text.upToDate }), state.items.length > 0 && SP_JSX.jsx("div", { className: "core-wu-line", children: fill$8(text.waiting, { n: state.items.length }) }), blocked && SP_JSX.jsx("div", { className: "core-wu-hint", children: blocked }), state.access === "windows" && (graphics.length > 0 || drivers.length > 0 || windows.some(item => !item.installable)) && SP_JSX.jsx("div", { className: "core-wu-hint", children: text.limited }), state.restartNeeded && !working && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-wu-line", children: state.restartChoice === "now" ? text.restartWaits : state.tonight ? fill$8(text.tonightSet, { time: timeText(state.tonight, locale) }) : text.restart }), state.restartChoice !== "now" && (SP_JSX.jsxs(Focusable$j, { className: "core-wu-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), !state.tonight && SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(busy, () => void restart("tonight")), children: text.restartTonight })] }))] })), SP_JSX.jsxs(Focusable$j, { className: "core-wu-actions", "flow-children": "row", children: [all.length > 0 && SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(disabled, () => void install("all"), "core-primary"), children: allBytes ? `${text.installAll} · ${formatSize(allBytes, locale)}` : text.installAll }), shown?.retry && !working && SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(busy, shown.retry), children: text.tryAgain }), SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(busy || working || state.checking, () => void check()), children: text.checkAgain })] }), windows.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secWindows }), windows.map(row)] }), (graphics.length > 0 || state.rollback) && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secGraphics }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.graphicsHint }), graphics.map(row)] }), state.rollback && state.access !== "windows" && (SP_JSX.jsx(Focusable$j, { className: "core-wu-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$d, { ...inertButtonProps(disabled, () => void rollback()), onBlur: () => setConfirmBack(false), children: confirmBack ? fill$8(text.rollbackConfirm, { name: [state.rollback.provider, state.rollback.version].filter(Boolean).join(" ") || state.rollback.title }) : text.rollback }) })), drivers.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secDrivers }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.driverHint }), drivers.map(row)] })] })] }));
 }
 
