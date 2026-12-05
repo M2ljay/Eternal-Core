@@ -51,8 +51,8 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
 18. Steam menu rail: a faint right-edge hairline (rgba(255,255,255,0.06)) and a small tracked CORE wordmark beside the
     emblem (Vonn changed the rule, Dec 5: the Steam menu shows the emblem plus CORE; update the brand README and the
     coreUiPhase2 test that pinned "no wordmark").
-19. Quick Access > Core: remove the small emblem next to the word "Core" in the panel's title row (it duplicates the
-    mark in the CORE by Eternal lockup just below, which stays). Vonn, Dec 5.
+19. Quick Access > Core: superseded by item 61 (no logo at all in the panel; the CORE by Eternal lockup moves to the
+    Steam menu).
 20. Awesome Mix (eternal-mix) reported 16 errors in 6 hours in Health on 3.4.7, last "[youtube] ..." from its bundled
     yt-dlp: check the plugin log and update its vendored yt-dlp if YouTube extraction broke (Awesome Mix release).
 
@@ -78,3 +78,61 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
 36. Plumbing words: Home Assistant switches show raw event names "(game-start)", "(game-stop)", "(stream-on)"; System
     shows "Vibepollo"; "Swipe typing" repeated three times in a row. Plain words only.
 37. Dashboard pages that scroll (Look, System): a soft bottom fade instead of a hard cut-off.
+
+## Vonn's TV review of 3.4.7 (Dec 5, 02:41)
+Home
+38. L1/R1 tab bar hidden until Home is scrolled down to the tabs.
+39. Tab names show hover/focus with a highlight on the label itself, not only the underline.
+40. Achievements progress bar is square: round it (corner pass).
+41. The L1/R1 glyph boxes at the top are square on top and round on the bottom: one shape.
+42. Club tab: the text box area at the bottom is cut off.
+Library
+43. Tab-row bug still present: scrolling through tabs (often passing All Games) squeezes all tabs together and disturbs
+    the footer.
+44. The crimson focus bar sits at the top of the cover, mixing into the art: use the rounded focus ring around the cover.
+Steam game page
+45. Play/Install button: make it prettier (Core's style, with the new corners).
+46. Controller icons under the hero are cut off at the bottom.
+47. Tab cards below look squished, text runs to the edges: more inner padding.
+48. Cards look half square, half round: one radius everywhere.
+ROM game page
+49. Play/Install button clipped at the top on hover.
+50. Mods card has a square box on top of the rounded one.
+51. Game info's right-hand list needs icons like Steam's game pages.
+52. The selected-tab marker differs between stick and trigger (L1/R1) navigation: one behaviour.
+Awesome Mix (plugin release)
+53. The cards look cheap and homemade: all small; redesign to Core's rounded era with proper sizes.
+54. The top row is all tabs except Settings, which is a page needing Back: make Settings consistent with the tabs.
+55. Search shows recent music before typing.
+56. Toggles restyled to Core's.
+Media
+57. Opening the Steam menu on Media: the "No screenshots yet" text draws over the Steam menu (z-order).
+Power menu
+58. Too much spacing; the starfield behind it.
+Quick Access
+59. Tabs look cut off with the new rounded hover; the white separator line beside the tabs looks bad: rework.
+60. Jarvis: use Jarvis's family mark in its header.
+61. Core panel: no logo in the top left (it's the only panel with one); the CORE by Eternal lockup belongs on the Steam
+    menu (with item 18); the font is larger than other panels: match them; the volume slider runs off screen and shifts
+    the panel: fix and use the same slider style as everywhere; Windows power mode isn't useful here (desktop PC):
+    replace with better settings; put Settings and Power as icons at the top left.
+62. Notifications: half the entries are Core-styled, half Steam's default; Steam's default looks better: use Steam's
+    look for all (with Core's colours only where it helps).
+63. Assemble is missing from Quick Access: check why (put-away of the old Discord folder must not have taken Assemble).
+64. Awesome Mix panel: still homemade; follow the rounded era; speed dial must not be bigger than the player; drop the
+    Big Picture setting at the bottom and the full-screen icon in the player.
+65. Plugins list: most entries aren't needed: hide the ones Core manages (e.g. CSS Loader, TabMaster, Weather) from the
+    Quick Access list; all plugins stay manageable from Core Dashboard > Plugins.
+Core Dashboard
+66. Settings is too hard to find for how useful it is: consider merging Core's settings into Steam's Settings page
+    (Core's sections as categories in Steam Settings) - design first, show Vonn.
+67. Steam updates move from Settings > Power to the Updates page.
+68. The left list doesn't scroll all the way back up after scrolling down.
+69. Plugins page lists ALL plugins (not only Vonn's forks), with update and remove where possible.
+70. Health: every red row suggests a fix (button or one plain step).
+71. System page still cluttered: review what's needed, move or drop the rest.
+72. Selected-row highlight is both the left bar and an underline: one marker.
+Windows updates
+73. AMD Adrenalin: 3.4.6's fix is in place and the helper is current (v4); the install is refused while a restart is
+    pending, so restart, then retry. Keep this item until it installs on the TV.
+
