@@ -342,7 +342,7 @@ test("Quick Access > Core: Quick is Display, Sound and Power (Sleep, Restart, St
   // 3.3.13: no Quick block (the user's choice); Power is its own section after Display & performance (core3313.test.mjs).
   assert.doesNotMatch(center, /<QuickRow /);
   // 3.4.8 (queue 67): on the Dashboard, Steam updates moved to the Updates page; Quick Access's tour keeps them under Power.
-  assert.match(center, /power: view === "page" \? <><PowerActions text=\{text\} \/>\{updateNight \?\? null\}<\/> : <>[\s\S]*?\{steamUpdates && <div className="ph-power-updates"/);
+  assert.match(center, /power: view === "page" \? <PowerPage locale=\{locale\} streamSleep=\{powerExtras\} updateNight=\{updateNight\} \/> : <>[\s\S]*?\{steamUpdates && <div className="ph-power-updates"/);
   const groups = order(['group("group/sound"', 'group("group/display", text.displayPerformance', 'group("group/power"', 'group("group/controller"', 'group("group/voice"', 'group("group/home-assistant"',
     'group("group/look"', 'group("group/system"']);
   assert.deepEqual(groups, [...groups].sort((a, b) => a - b));

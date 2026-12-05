@@ -61,9 +61,11 @@ internal static class HealthFixPolicy
 		["server-drive.warning"] = "The home server's drive reports wear: plan to replace it, the backup still has your files.",
 		["server-drive.unhealthy"] = "Replace the home server's drive soon; your files are in the backup.",
 		["romm.unreachable"] = "Start RomM on the home server (its container may have stopped).",
-		["update-night.waiting"] = "Choose Restart tonight on the Update night card.",
+		["update-night.waiting"] = "Choose Restart tonight on the Update night card in Core Dashboard > Settings > Power.",
 		["steam-update.postponed"] = "Core holds Steam's update until it is safe and tries again by itself; if it stays, update Steam from Core Dashboard > Updates.",
-		["tv.not-paired"] = "Pair the TV in Core Dashboard > Settings > TV.",
+		// 3.5 (3.4.9 tour 64): TV pairing lives in the desktop app only (Core > Gaming Mode, LG webOS card, Pair); the TV has
+		// no TV section. Every path here names a place that exists (tests/core35.test.mjs checks them).
+		["tv.not-paired"] = "Pair the TV on the PC: Core > Gaming Mode > LG webOS, press Pair and accept the prompt on the TV with its remote.",
 		["tv.unreachable"] = "Turn the TV on and check it is on the same network.",
 		["microphone.partial"] = "Mute or unmute all microphones together with Mute microphone in Quick Access > Core.",
 		["pc-disk.low"] = "Free some space on the Windows drive: uninstall a game you have finished.",

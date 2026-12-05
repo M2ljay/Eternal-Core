@@ -16,7 +16,8 @@ overwhelming"):
 - One brand mark per screen. Never put a wordmark beside its own emblem: the CORE wordmark's O already carries the
   reactor, so it never sits next to Core's emblem or family mark.
 - CORE wordmark: the Steam menu rail (metal, alone, "by Eternal" as small dim plain text under it), the Dashboard
-  header (alone) and About's title (44 px, with no family mark beside it).
+  header (alone) and About's title (44 px). About is the CORE wordmark, "by" and the ETERNAL wordmark, the version and
+  the credits: no family mark and no family row (Vonn, Dec 5).
 - ETERNAL wordmark: only in About and credits, as the maker line (the plain "by" or its localized prefix, then the
   wordmark).
 - Below 16 px use the flat finish: the metal diamond's dark facets disappear at small sizes. Keep the ETERNAL wordmark
@@ -35,7 +36,7 @@ family row, the update ring and the icons, rendered from the shipped code; `tool
 `tools/render_boot_spark.py` make the icons and the agent's spark cue.
 
 Two levels of mark: the **family mark** (the solid platinum keyhole lock with the branch's heart, its orbit at -19.5
-degrees and its world) for boot, About's family row, the update screen and the app icon; the **emblem alone** (the heart in its
+degrees and its world) for boot, the update screen and the app icon; the **emblem alone** (the heart in its
 platinum bezel with the hero orbit, or the heart alone below 48 px) for the Quick Access tab, the top bar, glyphs and
 the screensaver.
 
@@ -69,7 +70,7 @@ writes the plugin's `src/coreMarkArt.ts`, the screensaver's `marks.js` and the a
 fails when a master changes and the copies do not. After editing a master: run `node tools/gen-core-marks.mjs` in
 `Source/GamingModeDeckyPlugin`, rebuild the plugin and copy the shipped files (see CORE-UI.md, "Mark IV form").
 
-- Family mark: boot (Eternal's, then Core's), About's family row (3.5: no large mark beside the CORE wordmark), the update screen (`OrbitProgress`: the orbit fills with crimson),
+- Family mark: boot (Eternal's, then Core's), the update screen (`OrbitProgress`: the orbit fills with crimson),
   the app, setup and agent icons (`tools/render_icons.py --write`).
 - The Steam menu's logo, at the top of the rail, beside a faint right-edge hairline: 3.4.8 showed the CORE by Eternal
   lockup (Core's family lock, a small tracked `CORE` and `by Eternal`); 3.5 shows the CORE wordmark alone with "by

@@ -45,7 +45,8 @@ test("1. a plugin Decky already has at the release's version is no longer waitin
   const center = source("ControlCenter.tsx");
   assert.match(center, /settleForks\(parseForkRows\(forks\), readInstalledPlugins\(\)\)/);
   assert.match(center, /subscribeInstalledPlugins\(read\)/);
-  assert.match(center, /window\.setInterval\(read, 30_000\)/);
+  // 3.5 (tour 52 vs 64): the half-minute timer reads the health count again too.
+  assert.match(center, /window\.setInterval\(\(\) => \{ read\(\); readHealth\(\); \}, 30_000\)/);
   assert.match(center, /\.catch\(\(\) => \{ if \(alive\) setWaiting\(\[\]\); \}\)/, "a failed read clears, never keeps the old line");
   assert.match(source("index.tsx"), /parseForks: answer => settleForks\(parseForkRows\(answer\), readInstalledPlugins\(\)\)/);
   assert.match(source("CoreUpdatesPanel.tsx"), /settleForks\(parseForkRows\(await call/);

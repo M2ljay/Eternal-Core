@@ -130,10 +130,13 @@ test("1. the toast never sits over Quick Access or the Steam menu, and is placed
   const py = plugin("quick_settings/core_notifications.py");
   assert.match(py, /avoid = data\.get\("avoid"\) if data\.get\("avoid"\) in \("left", "right"\) else ""/);
   const ps = plugin("quick_settings/helper/core_toast.ps1");
-  assert.match(ps, /if \(\(\$avoid -eq "right" -and \$position -like "\*right"\) -or \(\$avoid -eq "left" -and \$position -like "\*left"\)\) \{ \$position = \(\$position -split "-"\)\[0\] \+ "-center" \}/);
+  // 3.5 (3.4.9 tour 69): the toast keeps its corner and steps in past the panel, never to the middle of the edge.
+  assert.match(ps, /if \(\$avoid -eq "right" -and \$position -like "\*right"\) \{ \$inset = 0\.26 \} elseif \(\$avoid -eq "left" -and \$position -like "\*left"\) \{ \$inset = 0\.18 \}/);
+  assert.doesNotMatch(ps, /\+ "-center"/, "an open panel no longer sends the toast to the middle");
   assert.match(ps, /public static RECT PrimaryWork\(\)/);
   assert.match(ps, /\$window\.Show\(\)\n[\s\S]*Place-Toast\n/);
-  assert.match(ps, /\$x = if \(\$position -like "\*left"\) \{ \$work\.Left \+ \$gap \}[^\n]*else \{ \$work\.Right - \$w - \$gap \}/, "inside the work area's right edge");
+  assert.match(ps, /\$x = if \(\$position -like "\*left"\) \{ \$work\.Left \+ \$gap \+ \$step \}[^\n]*else \{ \$work\.Right - \$w - \$gap - \$step \}/, "inside the work area's right edge");
+  assert.match(ps, /\$W = 520; \$H = 104; \$margin = 24/, "3.5: tighter to the corner");
   // 14b: 12 px corners and the inset rounded bar.
   assert.match(ps, /\$card\.CornerRadius = \[System\.Windows\.CornerRadius\]::new\(12\)/);
   assert.match(ps, /\$accent\.Width = 3; \$accent\.CornerRadius = \[System\.Windows\.CornerRadius\]::new\(1\.5\)/);

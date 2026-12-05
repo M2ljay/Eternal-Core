@@ -99,7 +99,7 @@ test("components: the emblem goes Alone below 48 px; the lockup; OrbitProgress; 
   assert.match(about, /data-core-about-mark=""[^>]*>Mark IV</); assert.match(about, /Update 6/); assert.match(about, /Playhub · Andrea Sgarro \(LoZazaMastro\)/);
   // 3.5 (wordmarks): the CORE wordmark is the title and no large family mark sits beside it; the family row stays.
   assert.match(about, /data-core-wordmark="core"/, "About's title is the CORE wordmark");
-  assert.equal((about.match(/data-core-family-mark="core"/g) ?? []).length, 1, "Core's family mark only in the family row");
+  assert.doesNotMatch(about, /data-core-family-mark=|data-core-family-row=/, "3.5 (Vonn): no family mark and no family row in About");
   assert.deepEqual(geometry.markOf("3.4.2"), { mark: "Mark IV", update: 2 }); assert.deepEqual(geometry.markOf("v3.10.0"), { mark: "Mark X", update: 0 });
   assert.equal(geometry.markOf("2.9.1"), undefined); assert.equal(geometry.markOf(undefined), undefined);
 });

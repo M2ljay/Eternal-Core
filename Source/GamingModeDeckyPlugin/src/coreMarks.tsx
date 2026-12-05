@@ -9,7 +9,7 @@ import { buildFamilyWordmarkSvg, type WordmarkFinish } from "./coreWordmarks";
 // - CoreMark: a family mark (2.5D platinum keyhole lock, the branch's heart, its orbit and world): boot, About, update.
 // - CoreLockup: the mark, CORE and "by Eternal" (no caller since 3.4.8; the Steam menu's lockup is CSS, coreUiStyles.ts).
 // - OrbitProgress: Core's family mark with its orbit filling with crimson like a progress ring (the update screen).
-// - FamilyRow: the six family marks with one highlighted (About).
+// - FamilyRow: the six family marks with one highlighted (no longer drawn in About since 3.5).
 // - FamilyWordmark: a branch's wordmark with its heart in one letter (coreWordmarks.ts). Used sparingly (brand README,
 //   "Wordmarks"): CORE in the Dashboard header and About's title, ETERNAL only in About's maker line.
 // All of them are the brand masters' own SVG (coreMarkArt.ts, generated from the family sheets); nothing here redraws.
@@ -119,8 +119,8 @@ export function MakerLine({ maker, height = 16, fontSize = 18 }: { maker: string
 }
 
 // About: CORE (the wordmark; its O is the reactor, so no family mark beside it: one brand mark per screen), the maker
-// line with the ETERNAL wordmark, the Mark in crimson with its Update number, the Playhub credit (it must stay) and the
-// family with Core highlighted.
+// line with the ETERNAL wordmark, the Mark in crimson with its Update number and the Playhub credit (it must stay).
+// 3.5 (Vonn): no family row either; `copy.family` is kept in AboutCopy for callers but not drawn.
 export function CoreAbout({ version, copy }: { version?: string; copy: AboutCopy }) {
   const mark = markOf(version);
   const wordTitle = copy.title.trim().toUpperCase() === "CORE";
@@ -135,7 +135,5 @@ export function CoreAbout({ version, copy }: { version?: string; copy: AboutCopy
     </div>}
     <div style={{ fontSize: 17, marginTop: 8 }}>{copy.tagline}</div>
     <div data-core-about-credit="" style={{ fontSize: 13, color: "#9AA4AE" }}>{copy.credit}</div>
-    <div style={{ fontSize: 12, letterSpacing: "0.12em", color: "#9AA4AE", marginTop: 22 }}>{copy.family}</div>
-    <FamilyRow size={52} />
   </div>;
 }

@@ -4543,14 +4543,14 @@ function watchWalkthroughHistory(view, open, defer = run => setTimeout(run, 0)) 
 const { Focusable: Focusable$s, DialogButton: DialogButton$i } = CompatUI;
 const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
-const WORDS$2 = {
+const WORDS$3 = {
     en: "Walkthrough on YouTube", it: "Guida su YouTube", es: "Guía en YouTube", fr: "Soluce sur YouTube", de: "Komplettlösung auf YouTube",
     pt: "Detonado no YouTube", ru: "Прохождение на YouTube", uk: "Проходження на YouTube", zh: "YouTube 攻略", ja: "YouTube で攻略",
     ko: "YouTube 공략", hi: "YouTube पर वॉकथ्रू",
 };
 function walkthroughLabel(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$2[language === "ua" ? "uk" : language] ?? WORDS$2.en;
+    return WORDS$3[language === "ua" ? "uk" : language] ?? WORDS$3.en;
 }
 // The game a Guides page is for: the route's app id, else the running game.
 function guidesAppId(params, running) {
@@ -27074,7 +27074,7 @@ function hubCopy(locale) {
 // - CoreMark: a family mark (2.5D platinum keyhole lock, the branch's heart, its orbit and world): boot, About, update.
 // - CoreLockup: the mark, CORE and "by Eternal" (no caller since 3.4.8; the Steam menu's lockup is CSS, coreUiStyles.ts).
 // - OrbitProgress: Core's family mark with its orbit filling with crimson like a progress ring (the update screen).
-// - FamilyRow: the six family marks with one highlighted (About).
+// - FamilyRow: the six family marks with one highlighted (no longer drawn in About since 3.5).
 // - FamilyWordmark: a branch's wordmark with its heart in one letter (coreWordmarks.ts). Used sparingly (brand README,
 //   "Wordmarks"): CORE in the Dashboard header and About's title, ETERNAL only in About's maker line.
 // All of them are the brand masters' own SVG (coreMarkArt.ts, generated from the family sheets); nothing here redraws.
@@ -55566,7 +55566,7 @@ function coreFontsCss() {
 // downloads, Steam's area is left as it is and Core's line goes. Self-contained (tests run it on fake elements).
 const DOWNLOADS_IDLE_ATTRIBUTE = "data-core-downloads-idle";
 const DOWNLOADS_LINE_CLASS = "core-downloads-line";
-const WORDS$1 = {
+const WORDS$2 = {
     en: { idle: "Nothing downloading", next: "Next" },
     it: { idle: "Nessun download in corso", next: "Prossimo" },
     es: { idle: "No se descarga nada", next: "Siguiente" },
@@ -55582,7 +55582,7 @@ const WORDS$1 = {
 };
 function coreDownloadsWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WORDS$1[language] ?? WORDS$1.en;
+    return WORDS$2[language] ?? WORDS$2.en;
 }
 const clean$3 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
 // The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
@@ -64416,7 +64416,7 @@ const STYLE = `
   .ph-metrics-rail { flex: 0 0 158px; display: flex; gap: 13px; padding: 7px 7px 11px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: 7px; contain: paint; }
   .ph-metrics-rail::-webkit-scrollbar { display: none; }
   .ph-history-card { flex: 0 0 calc((100% - 52px) / 5); height: 140px; padding: 16px 17px 12px; border-radius: 23px; color: ${CORE.white}; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; scroll-snap-align: start; scroll-snap-stop: always; transition: transform 170ms ease, background 170ms ease, box-shadow 170ms ease; }
-  .ph-history-card:hover, .ph-history-card.ph-focus, .ph-history-card:focus { transform: translateY(-3px); background: ${CORE.gunmetalRaised}; box-shadow: 0 0 0 3px ${CORE.crimson}; }
+  .ph-history-card.ph-focus, .ph-history-card:focus { transform: translateY(-3px); background: ${CORE.gunmetalRaised}; box-shadow: 0 0 0 3px ${CORE.crimson}; }
   .ph-history-label { color: ${CORE.hint}; font-size: 12px; font-weight: 680; text-transform: uppercase; }
   .ph-history-value { margin-top: 2px; font-size: 26px; line-height: 1.08; font-weight: 720; }
   .ph-history-chart { display: block; width: 100%; height: 42px; margin-top: 5px; overflow: visible; }
@@ -64549,7 +64549,7 @@ const STYLE = `
   .ph-nav .ph-tab.ph-active, .ph-settings-cat.ph-active { ${coreEdgeBarCss()}; }
   .ph-nav .ph-tab.ph-active.ph-focus, .ph-nav .ph-tab.ph-active:focus { ${coreEdgeBarCss()}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
   .ph-process-row.ph-focus, .ph-process-row:focus, .ph-device-row.ph-focus, .ph-device-row:focus { ${coreEdgeBarCss()}; }
-  .ph-tile.ph-focus, .ph-tile:focus, .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-history-card.ph-focus, .ph-history-card:focus, .ph-history-card:hover,
+  .ph-tile.ph-focus, .ph-tile:focus, .ph-app-tile.ph-focus, .ph-app-tile:focus, .ph-history-card.ph-focus, .ph-history-card:focus,
   .ph-tab.ph-focus:not(.ph-nav .ph-tab), .ph-restart-decky.ph-focus, .ph-restart-decky:focus, .ph-confirm-button.ph-focus, .ph-confirm-button:focus { box-shadow: ${coreFocusRing()}; }
   .ph-confirm-button.ph-danger.ph-focus, .ph-confirm-button.ph-danger:focus { box-shadow: ${coreFocusRing(CORE.white)}; }
   .ph-window-card.ph-focus .ph-window-frame, .ph-window-card:focus .ph-window-frame { box-shadow: ${coreFocusRing()}; }
@@ -64582,6 +64582,9 @@ const STYLE = `
   .ph-usage-grid .ph-history-card { grid-column: span 4; }
   .ph-usage-grid .ph-history-card[data-ph-usage-row="2"] { grid-column: span var(--ph-span, 6); }
   .ph-history-chart .ph-spark-fill { opacity: 0; transition: opacity 170ms ease; }
+  /* 3.5 (3.4.9 tour 67: CPU focused and Memory hovered both wore the crimson ring): the ring is controller focus only (no
+     :hover, a resting mouse pointer never marks a card); a reading at or over USAGE_HIGH_PERCENT tints its value amber. */
+  .ph-history-value.ph-high { color: ${CORE.warning}; }
   .ph-history-card.ph-focus .ph-history-chart polyline, .ph-history-card:focus .ph-history-chart polyline { stroke: ${CORE.crimson}; }
   .ph-history-card.ph-focus .ph-spark-fill, .ph-history-card:focus .ph-spark-fill { opacity: 1; }
   .ph-telemetry { margin: 4px 7px 0; padding: 14px 20px; border-radius: ${CORE_RADII$1.panel}px; display: flex; align-items: baseline; gap: 18px; min-height: 52px; ${coreEdgeBarCss()}; padding-left: 22px; }
@@ -65233,9 +65236,12 @@ function formatRate(value) {
         return `${Math.round(value / 1024)} KB/s`;
     return `${Math.round(value)} B/s`;
 }
+// 3.5: a CPU, GPU or memory reading this high tints its value (Usage); a border is for controller focus only.
+const USAGE_HIGH_PERCENT = 90;
+const usageHigh = (percent) => Number.isFinite(Number(percent)) && Number(percent) >= USAGE_HIGH_PERCENT;
 // 3.4.5: the sparkline is the tile's kept history (the last HISTORY_SAMPLES readings, dashboardTasks.ts); the second
 // line is said only when it adds something (never the title again).
-function HistoryMetric({ title, value, detail, series, fixedPeak, index, row, span, onFocused }) {
+function HistoryMetric({ title, value, detail, series, fixedPeak, index, row, span, onFocused, high = false }) {
     const points = sparkPoints(series, fixedPeak);
     const gradient = `ph-spark-${index}`;
     // Up and down move between the grid's rows first; past them, as before (the section column, Restart plugins).
@@ -65266,7 +65272,7 @@ function HistoryMetric({ title, value, detail, series, fixedPeak, index, row, sp
             onFocused?.();
             const card = event?.currentTarget;
             card?.scrollIntoView?.({ behavior: "smooth", block: "nearest", inline: "nearest" });
-        }, children: [SP_JSX.jsx("div", { className: "ph-history-label", children: title }), SP_JSX.jsx("div", { className: "ph-history-value", children: value }), SP_JSX.jsxs("svg", { className: "ph-history-chart", viewBox: "0 0 184 40", preserveAspectRatio: "none", "aria-hidden": "true", children: [SP_JSX.jsx("defs", { children: SP_JSX.jsxs("linearGradient", { id: gradient, x1: "0", y1: "0", x2: "0", y2: "1", children: [SP_JSX.jsx("stop", { offset: "0%", stopColor: CORE.crimson, stopOpacity: "0.34" }), SP_JSX.jsx("stop", { offset: "100%", stopColor: CORE.crimson, stopOpacity: "0" })] }) }), points ? SP_JSX.jsx("polygon", { className: "ph-spark-fill", points: `0,40 ${points} 182,40`, fill: `url(#${gradient})` }) : null, SP_JSX.jsx("polyline", { points: points })] }), detail ? SP_JSX.jsx("div", { className: "ph-history-detail", children: detail }) : null] }));
+        }, children: [SP_JSX.jsx("div", { className: "ph-history-label", children: title }), SP_JSX.jsx("div", { className: `ph-history-value${high ? " ph-high" : ""}`, "data-ph-high": high ? "1" : undefined, children: value }), SP_JSX.jsxs("svg", { className: "ph-history-chart", viewBox: "0 0 184 40", preserveAspectRatio: "none", "aria-hidden": "true", children: [SP_JSX.jsx("defs", { children: SP_JSX.jsxs("linearGradient", { id: gradient, x1: "0", y1: "0", x2: "0", y2: "1", children: [SP_JSX.jsx("stop", { offset: "0%", stopColor: CORE.crimson, stopOpacity: "0.34" }), SP_JSX.jsx("stop", { offset: "100%", stopColor: CORE.crimson, stopOpacity: "0" })] }) }), points ? SP_JSX.jsx("polygon", { className: "ph-spark-fill", points: `0,40 ${points} 182,40`, fill: `url(#${gradient})` }) : null, SP_JSX.jsx("polyline", { points: points })] }), detail ? SP_JSX.jsx("div", { className: "ph-history-detail", children: detail }) : null] }));
 }
 // 3.4.5: Usage's history lives for the session (leaving Usage and coming back keeps the sparklines), and what Steam
 // says about the PC (its CPU and GPU names) is asked once.
@@ -65410,9 +65416,9 @@ function SystemTab({ copy, extra, onConfirm, part = "all", onSwitch }) {
     // 3.4.8 (queue 15): CPU, GPU and Memory on top; the disks and the network below, sharing the width (usageLayout).
     const disks = usage?.disks ?? [];
     const metrics = [
-        { key: "cpu", row: 1, title: copy.cpu, value: `${Math.round(usage?.cpuPercent ?? 0)}%`, detail: details.cpu, series: history.cpu ?? [], peak: 100 },
-        { key: "gpu", row: 1, title: copy.gpu, value: usage?.gpuAvailable ? `${Math.round(usage.gpuPercent)}%` : "--", detail: details.gpu, series: history.gpu ?? [], peak: 100 },
-        { key: "memory", row: 1, title: copy.memory, value: `${Math.round(usage?.memoryPercent ?? 0)}%`, detail: `${((usage?.memoryUsedMb ?? 0) / 1024).toFixed(1)} / ${((usage?.memoryTotalMb ?? 0) / 1024).toFixed(1)} GB`, series: history.memory ?? [], peak: 100 },
+        { key: "cpu", row: 1, title: copy.cpu, value: `${Math.round(usage?.cpuPercent ?? 0)}%`, detail: details.cpu, series: history.cpu ?? [], peak: 100, high: usageHigh(usage?.cpuPercent) },
+        { key: "gpu", row: 1, title: copy.gpu, value: usage?.gpuAvailable ? `${Math.round(usage.gpuPercent)}%` : "--", detail: details.gpu, series: history.gpu ?? [], peak: 100, high: !!usage?.gpuAvailable && usageHigh(usage.gpuPercent) },
+        { key: "memory", row: 1, title: copy.memory, high: usageHigh(usage?.memoryPercent), value: `${Math.round(usage?.memoryPercent ?? 0)}%`, detail: `${((usage?.memoryUsedMb ?? 0) / 1024).toFixed(1)} / ${((usage?.memoryTotalMb ?? 0) / 1024).toFixed(1)} GB`, series: history.memory ?? [], peak: 100 },
         ...disks.map(disk => ({ key: `disk:${disk.name}`, row: 2, title: `${extra.disk} ${disk.name}`, value: formatRate(disk.bytesPerSecond),
             detail: [disk.kind ? disk.kind.toUpperCase() : "", details[`disk:${disk.name}`]].filter(Boolean).join(" · "), series: history[`disk:${disk.name}`] ?? [] })),
         { key: "network", row: 2, title: extra.network, value: formatRate(usage?.networkBytesPerSecond ?? 0), detail: details.network, series: history.network ?? [] },
@@ -65425,7 +65431,7 @@ function SystemTab({ copy, extra, onConfirm, part = "all", onSwitch }) {
         ...split.apps, ...(showBackground ? split.background.map(process => ({ process, title: process.name, background: true })) : [])
     ];
     return (SP_JSX.jsxs("div", { ref: surfaceRef, className: `ph-page ph-page-scroll ph-system-page ph-system-${part}`, children: [SP_JSX.jsxs("div", { className: "ph-system-stack", children: [part !== "processes" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(FocusGrid, { className: "ph-metrics-rail ph-usage-grid", onWheel: (event) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX))
-                                    event.currentTarget.scrollLeft += event.deltaY; }, children: metrics.map((metric, index) => SP_JSX.jsx(HistoryMetric, { active: active, index: index, row: metric.row, span: metric.row === 2 ? lowerSpan : undefined, title: metric.title, value: metric.value, detail: metric.detail, series: metric.series, fixedPeak: metric.peak, onFocused: () => setFocusedMetric(metric.key) }, metric.key)) }), part === "usage" && telemetry ? SP_JSX.jsxs("div", { className: "ph-telemetry", "data-ph-telemetry": telemetry.key, role: "status", children: [SP_JSX.jsx("span", { className: "ph-telemetry-title", children: telemetry.title }), SP_JSX.jsx("span", { className: "ph-telemetry-value", children: telemetry.value }), telemetry.detail ? SP_JSX.jsx("span", { className: "ph-telemetry-detail", children: telemetry.detail }) : null] }) : null] }) : null, part !== "usage" ? SP_JSX.jsx("div", { className: "ph-system-lower", children: SP_JSX.jsxs("div", { className: "ph-tile ph-process-panel", children: [SP_JSX.jsxs("div", { className: "ph-process-heading", children: [SP_JSX.jsx("div", { className: "ph-device-list-head", style: { padding: 0 }, children: words.running }), SP_JSX.jsxs(FocusItem, { className: "ph-background-toggle", "data-ph-background": showBackground ? "shown" : "hidden", onPress: () => setShowBackground(value => !value), onOKActionDescription: showBackground ? words.hideBackground : words.showBackground, children: [SP_JSX.jsx("span", { children: showBackground ? words.hideBackground : words.showBackground }), SP_JSX.jsx("span", { className: "ph-process-count", children: split.background.length })] }), SP_JSX.jsxs(FocusItem, { className: `ph-restart-decky${deckyRestarting ? " ph-busy" : ""}`, "aria-busy": deckyRestarting ? "true" : "false", "aria-disabled": deckyRestarting ? "true" : "false", onPress: () => {
+                                    event.currentTarget.scrollLeft += event.deltaY; }, children: metrics.map((metric, index) => SP_JSX.jsx(HistoryMetric, { active: active, index: index, row: metric.row, span: metric.row === 2 ? lowerSpan : undefined, title: metric.title, value: metric.value, detail: metric.detail, series: metric.series, fixedPeak: metric.peak, high: metric.high === true, onFocused: () => setFocusedMetric(metric.key) }, metric.key)) }), part === "usage" && telemetry ? SP_JSX.jsxs("div", { className: "ph-telemetry", "data-ph-telemetry": telemetry.key, role: "status", children: [SP_JSX.jsx("span", { className: "ph-telemetry-title", children: telemetry.title }), SP_JSX.jsx("span", { className: "ph-telemetry-value", children: telemetry.value }), telemetry.detail ? SP_JSX.jsx("span", { className: "ph-telemetry-detail", children: telemetry.detail }) : null] }) : null] }) : null, part !== "usage" ? SP_JSX.jsx("div", { className: "ph-system-lower", children: SP_JSX.jsxs("div", { className: "ph-tile ph-process-panel", children: [SP_JSX.jsxs("div", { className: "ph-process-heading", children: [SP_JSX.jsx("div", { className: "ph-device-list-head", style: { padding: 0 }, children: words.running }), SP_JSX.jsxs(FocusItem, { className: "ph-background-toggle", "data-ph-background": showBackground ? "shown" : "hidden", onPress: () => setShowBackground(value => !value), onOKActionDescription: showBackground ? words.hideBackground : words.showBackground, children: [SP_JSX.jsx("span", { children: showBackground ? words.hideBackground : words.showBackground }), SP_JSX.jsx("span", { className: "ph-process-count", children: split.background.length })] }), SP_JSX.jsxs(FocusItem, { className: `ph-restart-decky${deckyRestarting ? " ph-busy" : ""}`, "aria-busy": deckyRestarting ? "true" : "false", "aria-disabled": deckyRestarting ? "true" : "false", onPress: () => {
                                                 if (deckyRestartingRef.current)
                                                     return;
                                                 onConfirm(copy.confirmAction, words.restartPlugins, requestDeckyRestart);
@@ -67370,6 +67376,99 @@ onSleep) {
     };
 }
 
+// Eternal Core 3.5 (3.4.9 tour 56: Settings > Power was one Sleep / Restart / Shut down bar over an empty page, the same
+// three buttons as the Steam menu's Power and Quick Access): Power is the place for how the PC sleeps and wakes.
+// - Sleep animation (new, on by default): Core's sleep sequence before Steam's suspend (coreSleepPlayer.ts). Stored as
+//   localStorage["core.ui.sleep-sequence"] = "on" | "off"; anything but "off" is on.
+// - Sleep after streaming (moved here from Home Assistant; AutomationsSection part "power").
+// - Update night: when Windows restarts for its updates (fixed by the agent, UpdateNight.RestartHour), and the offer card.
+// - TV power: set on the PC (the desktop app's LG webOS card); the line says where.
+// Self-contained: tests/core35.test.mjs.
+const SLEEP_SEQUENCE_KEY = "core.ui.sleep-sequence";
+const defaultStore$1 = () => { try {
+    return globalThis.localStorage;
+}
+catch {
+    return undefined;
+} };
+function createSleepSequenceSetting(store = defaultStore$1) {
+    const listeners = new Set();
+    return {
+        get() { try {
+            return store()?.getItem(SLEEP_SEQUENCE_KEY) !== "off";
+        }
+        catch {
+            return true;
+        } },
+        set(on) {
+            try {
+                store()?.setItem(SLEEP_SEQUENCE_KEY, on ? "on" : "off");
+            }
+            catch { /* This session only. */ }
+            listeners.forEach(listener => { try {
+                listener();
+            }
+            catch { /* Next. */ } });
+        },
+        subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    };
+}
+const sleepSequenceSetting = createSleepSequenceSetting();
+// The hour the agent restarts Windows on update night (GamingMode.Services/UpdateNight.cs RestartHour).
+const UPDATE_NIGHT_HOUR = 5;
+const WORDS$1 = {
+    en: { sleepAnim: "Sleep animation", sleepAnimHint: "Core's short sequence before the PC sleeps. Off: the PC sleeps at once.",
+        nightTitle: "Update night", nightLine: "When Windows has updates waiting, Core offers to restart at {time}. It never restarts during a game.",
+        tvTitle: "TV power", tvLine: "Turning the TV on with Core and off when Core sleeps is set on the PC: Core > Gaming Mode > LG webOS." },
+    it: { sleepAnim: "Animazione di sospensione", sleepAnimHint: "La breve sequenza di Core prima che il PC vada in sospensione. Spenta: il PC si sospende subito.",
+        nightTitle: "Notte degli aggiornamenti", nightLine: "Quando Windows ha aggiornamenti in attesa, Core propone di riavviare alle {time}. Non riavvia mai durante un gioco.",
+        tvTitle: "Accensione della TV", tvLine: "Accendere la TV con Core e spegnerla quando Core si sospende si imposta sul PC: Core > Gaming Mode > LG webOS." },
+    es: { sleepAnim: "Animación de suspensión", sleepAnimHint: "La breve secuencia de Core antes de que el PC se suspenda. Desactivada: el PC se suspende al momento.",
+        nightTitle: "Noche de actualizaciones", nightLine: "Cuando Windows tiene actualizaciones pendientes, Core ofrece reiniciar a las {time}. Nunca reinicia durante un juego.",
+        tvTitle: "Encendido de la TV", tvLine: "Encender la TV con Core y apagarla cuando Core se suspende se configura en el PC: Core > Gaming Mode > LG webOS." },
+    fr: { sleepAnim: "Animation de mise en veille", sleepAnimHint: "La courte séquence de Core avant la mise en veille du PC. Désactivée : le PC se met en veille aussitôt.",
+        nightTitle: "Nuit des mises à jour", nightLine: "Quand Windows a des mises à jour en attente, Core propose de redémarrer à {time}. Jamais pendant un jeu.",
+        tvTitle: "Alimentation de la TV", tvLine: "Allumer la TV avec Core et l'éteindre quand Core se met en veille se règle sur le PC : Core > Gaming Mode > LG webOS." },
+    de: { sleepAnim: "Standby-Animation", sleepAnimHint: "Cores kurze Sequenz, bevor der PC in den Standby geht. Aus: Der PC geht sofort in den Standby.",
+        nightTitle: "Update-Nacht", nightLine: "Wenn Windows Updates bereithält, bietet Core einen Neustart um {time} an. Nie während eines Spiels.",
+        tvTitle: "TV-Strom", tvLine: "Den Fernseher mit Core ein- und beim Standby ausschalten stellst du am PC ein: Core > Gaming Mode > LG webOS." },
+    pt: { sleepAnim: "Animação de suspensão", sleepAnimHint: "A curta sequência do Core antes de o PC suspender. Desligada: o PC suspende de imediato.",
+        nightTitle: "Noite de atualizações", nightLine: "Quando o Windows tem atualizações pendentes, o Core oferece reiniciar às {time}. Nunca reinicia durante um jogo.",
+        tvTitle: "Energia da TV", tvLine: "Ligar a TV com o Core e desligá-la quando o Core suspende configura-se no PC: Core > Gaming Mode > LG webOS." },
+    uk: { sleepAnim: "Анімація сну", sleepAnimHint: "Коротка послідовність Core перед сном ПК. Вимкнено: ПК засинає одразу.",
+        nightTitle: "Ніч оновлень", nightLine: "Коли Windows має оновлення, Core пропонує перезапуск о {time}. Ніколи під час гри.",
+        tvTitle: "Живлення ТВ", tvLine: "Увімкнення ТВ разом із Core і вимкнення, коли Core засинає, налаштовується на ПК: Core > Gaming Mode > LG webOS." },
+    ru: { sleepAnim: "Анимация сна", sleepAnimHint: "Короткая последовательность Core перед сном ПК. Выключено: ПК засыпает сразу.",
+        nightTitle: "Ночь обновлений", nightLine: "Когда у Windows есть обновления, Core предлагает перезагрузку в {time}. Никогда во время игры.",
+        tvTitle: "Питание ТВ", tvLine: "Включение ТВ вместе с Core и выключение, когда Core засыпает, настраивается на ПК: Core > Gaming Mode > LG webOS." },
+    zh: { sleepAnim: "睡眠动画", sleepAnimHint: "电脑睡眠前 Core 的简短动画。关闭：电脑立即睡眠。",
+        nightTitle: "更新之夜", nightLine: "Windows 有待安装的更新时，Core 会提议在 {time} 重启。游戏中绝不重启。",
+        tvTitle: "电视电源", tvLine: "随 Core 打开电视、Core 睡眠时关闭电视，请在电脑上设置：Core > Gaming Mode > LG webOS。" },
+    ja: { sleepAnim: "スリープアニメーション", sleepAnimHint: "PC がスリープする前の Core の短い演出。オフ：すぐにスリープします。",
+        nightTitle: "アップデートの夜", nightLine: "Windows に更新があると、Core は {time} の再起動を提案します。ゲーム中は再起動しません。",
+        tvTitle: "テレビの電源", tvLine: "Core と一緒にテレビをオンにし、スリープ時にオフにする設定は PC で行います：Core > Gaming Mode > LG webOS。" },
+    ko: { sleepAnim: "절전 애니메이션", sleepAnimHint: "PC가 절전되기 전 Core의 짧은 연출. 끄면 바로 절전됩니다.",
+        nightTitle: "업데이트의 밤", nightLine: "Windows에 대기 중인 업데이트가 있으면 Core가 {time}에 다시 시작을 제안합니다. 게임 중에는 다시 시작하지 않습니다.",
+        tvTitle: "TV 전원", tvLine: "Core와 함께 TV를 켜고 Core가 절전될 때 끄는 설정은 PC에서 합니다: Core > Gaming Mode > LG webOS." },
+    hi: { sleepAnim: "स्लीप एनिमेशन", sleepAnimHint: "PC के स्लीप होने से पहले Core का छोटा क्रम। बंद: PC तुरंत स्लीप होता है।",
+        nightTitle: "अपडेट की रात", nightLine: "Windows के अपडेट इंतज़ार में हों तो Core {time} बजे रीस्टार्ट का सुझाव देता है। गेम के दौरान कभी नहीं।",
+        tvTitle: "TV पावर", tvLine: "Core के साथ TV चालू करना और Core के स्लीप होने पर बंद करना PC पर सेट होता है: Core > Gaming Mode > LG webOS।" },
+};
+function powerWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return WORDS$1[language === "ua" ? "uk" : language] ?? WORDS$1.en;
+}
+// The update-night hour in the reader's clock ("5:00 AM", "05:00").
+function updateNightTime(locale, hour = UPDATE_NIGHT_HOUR) {
+    const when = new Date(2000, 0, 1, hour, 0, 0, 0);
+    try {
+        return when.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+    }
+    catch {
+        return `${hour}:00`;
+    }
+}
+
 // Eternal Core 3.4.8: the sleep sequence, "TO BE CONTINUED" (docs/eternal/CORE-UI.md, "Sleep sequence"; the approved
 // spec: docs/eternal/brand/gemini-sleep-sequence-2026-12-05.txt, Crimson Homage style, Cinematic pace, 3.85 s).
 //
@@ -67928,13 +68027,19 @@ function triggerCoreSleep(doc, suspend, log, options = {}) {
         options.closeMenus?.();
     }
     catch { /* Steam closes them itself on sleep. */ }
+    // 3.5: Settings > Power > Sleep animation off: Steam's suspend at once (the cooldown still guards a double press).
+    if (options.sequence === false || (options.sequence === undefined && !sleepSequenceSetting.get())) {
+        log?.("[Core] Sleep animation off: sleeping at once");
+        guardedSuspend(suspend, wall, log);
+        return;
+    }
     if (!doc) {
         log?.("[Core] Sleep sequence: no Big Picture document, sleeping at once");
         guardedSuspend(suspend, wall, log);
         return;
     }
     try {
-        const { closeMenus: _closeMenus, ...rest } = options;
+        const { closeMenus: _closeMenus, sequence: _sequence, ...rest } = options;
         playCoreSleep({ onWake: steamOnWake, ...rest, doc, onSuspend: suspend, log });
     }
     catch (error) {
@@ -73624,9 +73729,22 @@ function attentionFirst(lines) {
 function actionResultKind(result) {
     return result === "restarting" ? "restarting" : "other";
 }
+// 3.5 (3.4.9 tour 52 vs 64: Quick Access's badge said 2 while Health said "Needs attention: 3"): one count for every
+// surface, the cards Health actually shows (attentionFirst over healthLines), never the agent's own attention field,
+// which can disagree with the rows the plugin draws as needing attention.
+function healthAttentionCount(answer, locale) {
+    if (!answer)
+        return 0;
+    try {
+        return attentionFirst(healthLines(answer, locale)).attention.length;
+    }
+    catch {
+        return Math.max(0, Number(answer.attention) || 0);
+    }
+}
 function healthSummary(answer, locale) {
     const text = healthCopy(locale);
-    const attention = Math.max(0, Number(answer?.attention) || 0);
+    const attention = healthAttentionCount(answer, locale);
     return { line: attention === 0 ? text.allGood : fill$5(text.attention, { n: attention }), attention };
 }
 // 3.4.8 (queue 70): the row's suggested fix (see HealthFixData). A known action id reuses that action (its words and its
@@ -73928,8 +74046,11 @@ function mergedContent(category, steam, locale) {
     return SP_JSX.jsxs(Focusable$c, { className: "core-settings-merged", "flow-children": "column", "data-core-settings-page": category, children: [SP_JSX.jsx(CoreCard, { category: category, locale: locale, title: words[`${category}Core`] }), SP_JSX.jsx(SteamCard, { category: category, title: words[`${category}Steam`], children: steam })] });
 }
 // Steam's sidebar with Core's pages; Steam's own sidebar if anything about the merge fails.
-function MergedSidebar({ native, locale }) {
-    const language = locale();
+// 3.5 (3.4.9 tour 64, TabMaster: "Couldn't find home element to patch in settings"): the merged sidebar is Steam's own
+// element with the merged `pages` (inside an error boundary), built where the list is found, never a wrapper component
+// of Core's whose props hold no pages. Another plugin that patches Settings after Core (TabMaster looks for Steam's Home
+// page in that list) still finds the list, with every Steam page object in it unchanged.
+function mergedSidebar(native, language) {
     const merged = mergeSettingsPages(native.props.pages, {
         corePage: (id, route) => corePage(id, route, language),
         mergedContent: (category, steam) => mergedContent(category, steam, language),
@@ -73967,7 +74088,7 @@ function installSettingsMerge(locale) {
         try {
             const found = findSettingsPages(tree, isElement, clone);
             if (found)
-                return found.replace(SP_JSX.jsx(MergedSidebar, { native: found.element, locale: locale }));
+                return found.replace(mergedSidebar(found.element, locale()));
             return stage < SETTINGS_SEARCH_DEPTH ? wrap(tree, stage, 0) : tree;
         }
         catch (error) {
@@ -75289,6 +75410,9 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visi
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}
 .ph-controls-page .ph-settings-page{display:flex;flex-direction:column;gap:6px}
+.ph-power-page{display:flex;flex-direction:column;gap:10px}
+.ph-power-info{display:flex;flex-direction:column;gap:3px;padding:6px 0 2px;font-size:14px;line-height:1.45;color:${CORE.hint}}
+.ph-power-info b{font-size:15px;font-weight:600;color:${CORE.steel}}
 .ph-controls-page .ph-control-section-title{min-height:52px!important}
 [${SCROLLED_ATTRIBUTE}]:has(.ph-controls){-webkit-mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important;mask-image:linear-gradient(180deg,transparent 0,black ${TOP_FADE_PX}px)!important}
 `;
@@ -75374,17 +75498,20 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
             setWaiting(waitingItems(parseCoreUpdate(core), settleForks(parseForkRows(forks), readInstalledPlugins()))); })
             .catch(() => { if (alive)
             setWaiting([]); });
-        read();
-        const timer = window.setInterval(read, 30000);
-        const stopInstalled = subscribeInstalledPlugins(read);
-        const stopProgress = subscribePluginProgress(progress => { if (!progress.active)
-            read(); });
-        void call("core_health").then(answer => {
+        // 3.5 (tour 52 vs 64): the alert count is healthSummary's, the same count Health shows, and it is read again with
+        // the rest every half minute, so the badge never keeps an old number while Health shows a new one.
+        const readHealth = () => void call("core_health").then(answer => {
             if (!alive)
                 return;
             const summary = healthSummary(answer, locale);
             setAttention(summary.attention > 0 ? { line: summary.line, count: summary.attention } : undefined);
         }).catch(() => { });
+        read();
+        readHealth();
+        const timer = window.setInterval(() => { read(); readHealth(); }, 30000);
+        const stopInstalled = subscribeInstalledPlugins(read);
+        const stopProgress = subscribePluginProgress(progress => { if (!progress.active)
+            read(); });
         return () => { alive = false; window.clearInterval(timer); stopInstalled(); stopProgress(); };
     }, [locale]);
     // The quick features, the microphone and Stream mode: read while the panel is up (the same answers the Voice and
@@ -75515,6 +75642,13 @@ function SettingToggle({ setting, label, hint }) {
     const on = _global_SP_REACT.useSyncExternalStore(setting.subscribe, setting.get, setting.get);
     return SP_JSX.jsx(ToggleField$6, { bottomSeparator: "none", label: label, description: hint, checked: on, onChange: (value) => setting.set(value) });
 }
+// 3.5 (3.4.9 tour 56): Settings > Power is how the PC sleeps and wakes, not a second Sleep / Restart / Shut down bar (the
+// Steam menu's Power and Quick Access have those): the sleep animation, sleep after streaming, update night and where TV
+// power is set (corePowerSettings.ts).
+function PowerPage({ locale, streamSleep, updateNight }) {
+    const words = powerWords(locale);
+    return SP_JSX.jsxs("div", { className: "ph-power-page", "data-core-power-page": "", children: [SP_JSX.jsx(SettingToggle, { setting: sleepSequenceSetting, label: words.sleepAnim, hint: words.sleepAnimHint }), streamSleep ?? null, SP_JSX.jsxs("div", { className: "ph-power-info", "data-core-power-info": "update-night", children: [SP_JSX.jsx("b", { children: words.nightTitle }), SP_JSX.jsx("span", { children: words.nightLine.replace("{time}", updateNightTime(locale)) })] }), updateNight ?? null, SP_JSX.jsxs("div", { className: "ph-power-info", "data-core-power-info": "tv", children: [SP_JSX.jsx("b", { children: words.tvTitle }), SP_JSX.jsx("span", { children: words.tvLine })] })] });
+}
 // 3.3.11: L4/R4 as A/B and the trackpads as a mouse outside games (coreMenuInput.ts).
 function MenuInputToggle({ label, hint }) {
     const on = _global_SP_REACT.useSyncExternalStore(menuInputSetting.subscribe, menuInputSetting.get, menuInputSetting.get);
@@ -75524,7 +75658,7 @@ function MenuInputToggle({ label, hint }) {
 const SETTINGS_IN_CARD = ["display", "power", "controller", "voice", "home-assistant", "notifications", "look"];
 // The group ids each old tab showed (the onboarding tour still names tabs; it is pointed at their groups).
 const groupFor = (tab) => TAB_GROUP[tab];
-function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates, advanced, updateNight, view = "qam", category = "sound" }) {
+function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates, advanced, updateNight, powerExtras, view = "qam", category = "sound" }) {
     const state = _global_SP_REACT.useSyncExternalStore(subscribe, () => prefs);
     const onboardingRoot = _global_SP_REACT.useRef(null);
     _global_SP_REACT.useLayoutEffect(() => {
@@ -75591,7 +75725,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
                                         // panel (and the MSI charge limit) moved here from System.
                                         // 3.4.8 (one control per subject): on the Dashboard and in Steam Settings, Power is power, sleep and update
                                         // night; the device's own panel moved to System's Advanced row.
-                                        power: view === "page" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(PowerActions, { text: text }), updateNight ?? null] }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(PowerActions, { text: text }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates }), !showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
+                                        power: view === "page" ? SP_JSX.jsx(PowerPage, { locale: locale, streamSleep: powerExtras, updateNight: updateNight }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(PowerActions, { text: text }), steamUpdates && SP_JSX.jsx("div", { className: "ph-power-updates", "data-core-steam-updates": "true", children: steamUpdates }), !showcasing && SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
                                                                 toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] })] }),
                                         controller: SP_JSX.jsxs(SP_JSX.Fragment, { children: [controller, SP_JSX.jsx(MenuInputToggle, { label: text.menuInput, hint: text.menuInputHint })] }),
                                         voice: view === "page" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [micGroup, voice ?? null] }) : voice ?? null,
@@ -81259,7 +81393,9 @@ const style = `
 /* 3.4.6 (queue 15: "Shorter" showed as "Shorte"): the stepper buttons size to their word, never shrink or clip it. */
 .core-autos-buttons .DialogButton{width:auto!important;min-width:${STEPPER_MIN_PX}px!important;flex:none!important;padding:8px 18px!important;font-size:13px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;border-radius:${CORE_RADII$1.control}px!important}
 `;
-function AutomationsSection({ locale }) {
+// 3.5 (tour 56): `part` "power" draws only sleep after streaming (Settings > Power); the default, Home Assistant's page,
+// draws the automations and the bridge.
+function AutomationsSection({ locale, part = "home-assistant" }) {
     const text = batchTwoCopy(locale);
     const [settings, setSettings] = _global_SP_REACT.useState(undefined);
     const [busy, setBusy] = _global_SP_REACT.useState(false);
@@ -81303,7 +81439,10 @@ function AutomationsSection({ locale }) {
     const minutes = Number(sleep.minutes) || 10;
     const host = typeof bridge.host === "string" ? bridge.host : "";
     const user = typeof bridge.user === "string" ? bridge.user : "";
-    return (SP_JSX.jsxs(PanelSection$1, { title: text.autos, children: [SP_JSX.jsx("style", { children: style }), SP_JSX.jsx(PanelSectionRow$1, { children: SP_JSX.jsxs(Focusable$2, { className: "core-autos", "flow-children": "column", children: [ruleSwitches(autos, locale).map(rule => (SP_JSX.jsx(ToggleField$1, { label: rule.label, checked: rule.enabled, disabled: busy, bottomSeparator: "none", onChange: (on) => { void set(`rule:${rule.id}`, on); } }, rule.id))), SP_JSX.jsx(ToggleField$1, { label: text.sleep, description: sleepLine(autos, locale), checked: sleep.enabled === true, disabled: busy, bottomSeparator: "none", onChange: (on) => { void set("streamSleep", on); } }), sleep.enabled === true && (SP_JSX.jsxs(Focusable$2, { className: "core-autos-row", "flow-children": "row", children: [SP_JSX.jsx("span", { className: "core-autos-title", children: fill(text.minutes, { n: minutes }) }), SP_JSX.jsxs("span", { className: "core-autos-buttons", children: [SP_JSX.jsx(DialogButton$1, { disabled: busy || minutes <= 5, onClick: () => { void set("streamSleepMinutes", String(nextSleepMinutes(minutes, -1))); }, children: text.shorter }), SP_JSX.jsx(DialogButton$1, { disabled: busy || minutes >= 120, onClick: () => { void set("streamSleepMinutes", String(nextSleepMinutes(minutes, 1))); }, children: text.longer })] })] })), SP_JSX.jsx(ToggleField$1, { label: text.bridgeOn, description: bridgeLine(autos, locale), checked: bridge.enabled === true, disabled: busy, bottomSeparator: "none", onChange: (on) => { void set("bridge", on); } }), [
+    const sleepRows = SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ToggleField$1, { label: text.sleep, description: sleepLine(autos, locale), checked: sleep.enabled === true, disabled: busy, bottomSeparator: "none", onChange: (on) => { void set("streamSleep", on); } }), sleep.enabled === true && (SP_JSX.jsxs(Focusable$2, { className: "core-autos-row", "flow-children": "row", children: [SP_JSX.jsx("span", { className: "core-autos-title", children: fill(text.minutes, { n: minutes }) }), SP_JSX.jsxs("span", { className: "core-autos-buttons", children: [SP_JSX.jsx(DialogButton$1, { disabled: busy || minutes <= 5, onClick: () => { void set("streamSleepMinutes", String(nextSleepMinutes(minutes, -1))); }, children: text.shorter }), SP_JSX.jsx(DialogButton$1, { disabled: busy || minutes >= 120, onClick: () => { void set("streamSleepMinutes", String(nextSleepMinutes(minutes, 1))); }, children: text.longer })] })] })), result ? SP_JSX.jsx("div", { className: "core-autos-result", role: "status", children: result }) : null] });
+    if (part === "power")
+        return SP_JSX.jsxs(Focusable$2, { className: "core-autos", "flow-children": "column", "data-core-power-stream-sleep": "", children: [SP_JSX.jsx("style", { children: style }), sleepRows] });
+    return (SP_JSX.jsxs(PanelSection$1, { title: text.autos, children: [SP_JSX.jsx("style", { children: style }), SP_JSX.jsx(PanelSectionRow$1, { children: SP_JSX.jsxs(Focusable$2, { className: "core-autos", "flow-children": "column", children: [ruleSwitches(autos, locale).map(rule => (SP_JSX.jsx(ToggleField$1, { label: rule.label, checked: rule.enabled, disabled: busy, bottomSeparator: "none", onChange: (on) => { void set(`rule:${rule.id}`, on); } }, rule.id))), SP_JSX.jsx(ToggleField$1, { label: text.bridgeOn, description: bridgeLine(autos, locale), checked: bridge.enabled === true, disabled: busy, bottomSeparator: "none", onChange: (on) => { void set("bridge", on); } }), [
                             { name: "brokerHost", label: text.broker, value: host || text.notSet, initial: host, valid: brokerHostOk },
                             { name: "brokerPort", label: text.port, value: String(Number(bridge.port) || 1883), initial: String(Number(bridge.port) || 1883), valid: portOk },
                             { name: "brokerUser", label: text.user, value: user || text.notSet, initial: user, valid: userOk },
@@ -82087,13 +82226,17 @@ const playhubWordmarkImage = SP_JSX.jsx("img", { src: playhubWordmark, alt: "Cor
 // brings the wordmark back.
 const noSubscribe = () => () => { };
 const alwaysOff = () => false;
+// Steam's Quick Access title: 22 px, bold, left (quickaccess Title; coreUiStyles.ts qam-title gives Decky's tabs the same).
+const CORE_QAM_TITLE_STYLE = { fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", lineHeight: 1.2 };
 function CoreTitle() {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting?.subscribe ?? noSubscribe, coreUiSetting?.get ?? alwaysOff, coreUiSetting?.get ?? alwaysOff);
     // 3.3.11 (the QAMCore board): the Core ring, then "Core".
     // 3.4.9 (N8, 3.4.8 tour 52: Steam's title showed the emblem and "Core" above Core's own header row, which said "Core"
     // again): the panel's one title is this plain name, in Steam's title style like every other tab (no logo, no size of
     // its own); the header row below holds only the Settings and Power icons and the alert count.
-    return on ? SP_JSX.jsx("span", { className: "core-qam-title", style: { display: "flex", alignItems: "center", color: "#FFFFFF" }, children: "Core" }) : playhubWordmarkImage;
+    // 3.5 (3.4.9 tour 52 vs 53/47: "Core" smaller than Jarvis's and the plugins' titles): Core's own tab draws its title
+    // outside Steam's Title element, so it takes Steam's title size and weight itself (CORE_QAM_TITLE_STYLE, Jarvis's too).
+    return on ? SP_JSX.jsx("span", { className: "core-qam-title", style: { ...CORE_QAM_TITLE_STYLE, color: "#FFFFFF" }, children: "Core" }) : playhubWordmarkImage;
 }
 const playhubTitle = SP_JSX.jsx(CoreTitle, {});
 function ModeButtonLabel({ mode }) {
@@ -82980,7 +83123,9 @@ function Content({ origin = "decky", view = "qam", category = "sound" }) {
             // 3.4.8 (queue 71): on the Dashboard's System page, typing and the controller reference sit under Advanced.
             advanced: status && view === "page" ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SwipeTypingSection, { locale: locale }), SP_JSX.jsx(ControlsSection, { locale: locale })] }) : null, 
             // 3.4.8: update night on the Power page (Dashboard and Steam Settings).
-            updateNight: status && view === "page" ? SP_JSX.jsx(UpdateNightCard, { locale: locale }) : null, session: SP_JSX.jsxs(SP_JSX.Fragment, { children: [status && SP_JSX.jsx(StreamSection, { locale: locale }), status && view !== "page" && SP_JSX.jsx(SwipeTypingSection, { locale: locale }), status && view !== "page" && SP_JSX.jsx(UpdateNightCard, { locale: locale }), status && view !== "page" && SP_JSX.jsx(ControlsSection, { locale: locale }), status && view !== "page" && SP_JSX.jsx(HealthSection, { locale: locale }), !status && SP_JSX.jsx(PanelSection, { children: SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsxs("div", { role: "status", style: { margin: "8px 0 16px", padding: "16px", borderRadius: 10,
+            updateNight: status && view === "page" ? SP_JSX.jsx(UpdateNightCard, { locale: locale }) : null, 
+            // 3.5 (tour 56): sleep after streaming moved from Home Assistant to Power.
+            powerExtras: status && view === "page" ? SP_JSX.jsx(AutomationsSection, { locale: locale, part: "power" }) : null, session: SP_JSX.jsxs(SP_JSX.Fragment, { children: [status && SP_JSX.jsx(StreamSection, { locale: locale }), status && view !== "page" && SP_JSX.jsx(SwipeTypingSection, { locale: locale }), status && view !== "page" && SP_JSX.jsx(UpdateNightCard, { locale: locale }), status && view !== "page" && SP_JSX.jsx(ControlsSection, { locale: locale }), status && view !== "page" && SP_JSX.jsx(HealthSection, { locale: locale }), !status && SP_JSX.jsx(PanelSection, { children: SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsxs("div", { role: "status", style: { margin: "8px 0 16px", padding: "16px", borderRadius: 10,
                                     background: CORE.gunmetal, border: `1px solid ${CORE.gunmetalRaised}`, borderLeft: `3px solid ${CORE.warning}` }, children: [SP_JSX.jsx("div", { style: { fontSize: 16, fontWeight: 650, marginBottom: 8 }, children: optional.Title }), SP_JSX.jsx("div", { style: { fontSize: 13, lineHeight: 1.5, opacity: .8 }, children: optional.AgentRequired })] }) }) }), view !== "page" && SP_JSX.jsxs(PanelSection, { children: [SP_JSX.jsx(PanelSectionRow, { children: SP_JSX.jsx(ButtonItem, { disabled: !dashboardEnabled || !status, bottomSeparator: "none", layout: "below", onClick: () => openDashboard(), children: "Core Dashboard" }) }), SP_JSX.jsxs(PanelSectionRow, { children: [SP_JSX.jsx("style", { children: `
             @keyframes phShortcutPulse { 0%,100% { opacity:.62; transform:scale(.96); } 50% { opacity:1; transform:scale(1); } }
             @keyframes phShortcutTravel { 0%,100% { transform:translateX(-3px); opacity:.35; } 50% { transform:translateX(3px); opacity:1; } }
@@ -83552,7 +83697,7 @@ var index = definePlugin(() => {
         extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: SP_JSX.jsx(JarvisTab, { locale: () => currentLocale }), icon: SP_JSX.jsx(CoreRailIcon, { children: SP_JSX.jsx(JarvisOrbIcon, {}) }),
                 // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
                 // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
-                title: SP_JSX.jsxs("div", { style: { paddingInline: 16, boxSizing: "border-box", fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", gap: 10 }, children: [SP_JSX.jsx(JarvisMark, { size: 28 }), "Jarvis"] }) }] });
+                title: SP_JSX.jsxs("div", { style: { ...CORE_QAM_TITLE_STYLE, paddingInline: 16, boxSizing: "border-box", gap: 10 }, children: [SP_JSX.jsx(JarvisMark, { size: 28 }), "Jarvis"] }) }] });
     const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(() => ({ gaming: t().switchGaming, desktop: t().switchDesktop }), (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }), 
     // 3.3.12: while Core UI is on, the power menu is Sleep, Restart, Turn Off and Switch to Desktop Mode.
     // 3.3.15 (K6): Restart and Turn off, Core's approved words.

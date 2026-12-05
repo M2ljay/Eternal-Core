@@ -17,6 +17,7 @@
 // - Reduced motion: a 0.65 s fade in and out with still stars, no shockwave and no collapse line.
 import { CORE_FONT_DISPLAY_FAMILY, CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { FAMILY_EMBLEMS } from "./coreMarkArt";
+import { sleepSequenceSetting } from "./corePowerSettings";
 
 export const SLEEP_OVERLAY_ID = "core-sleep-sequence";
 export const SLEEP_CINEMATIC = { total: 3.85, holdEnd: 2.8, collapseStart: 3.47 } as const;
@@ -448,7 +449,8 @@ export function playCoreSleep(deps: CoreSleepDeps): CoreSleepPlayer {
   return player;
 }
 
-export type CoreSleepOptions = Omit<Partial<CoreSleepDeps>, "doc" | "onSuspend" | "log"> & { closeMenus?: () => void };
+// `sequence`: false plays no sequence (Settings > Power > Sleep animation off); left out, the saved setting decides.
+export type CoreSleepOptions = Omit<Partial<CoreSleepDeps>, "doc" | "onSuspend" | "log"> & { closeMenus?: () => void; sequence?: boolean };
 
 // Steam's resume-from-suspend registration, when Steam has it.
 export function steamOnWake(listener: () => void): (() => void) | undefined {
@@ -469,9 +471,11 @@ export function triggerCoreSleep(doc: Document | undefined, suspend: () => void,
   if (inCooldown(wall)) { log?.("[Core] Sleep: suspend already requested, ignored"); return; }
   // Quick Access and the Steam menu are windows above Big Picture: closed so the sequence is seen (and not stacked over).
   try { options.closeMenus?.(); } catch { /* Steam closes them itself on sleep. */ }
+  // 3.5: Settings > Power > Sleep animation off: Steam's suspend at once (the cooldown still guards a double press).
+  if (options.sequence === false || (options.sequence === undefined && !sleepSequenceSetting.get())) { log?.("[Core] Sleep animation off: sleeping at once"); guardedSuspend(suspend, wall, log); return; }
   if (!doc) { log?.("[Core] Sleep sequence: no Big Picture document, sleeping at once"); guardedSuspend(suspend, wall, log); return; }
   try {
-    const { closeMenus: _closeMenus, ...rest } = options;
+    const { closeMenus: _closeMenus, sequence: _sequence, ...rest } = options;
     playCoreSleep({ onWake: steamOnWake, ...rest, doc, onSuspend: suspend, log });
   } catch (error) {
     log?.(`[Core] Sleep sequence unavailable (${String(error)}), sleeping at once`);

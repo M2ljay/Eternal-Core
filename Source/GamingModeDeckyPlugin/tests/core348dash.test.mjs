@@ -88,7 +88,7 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.match(panel, /data-core-quick-icon="power"[^\n]*openPowerMenu\(\)/);
   // 3.4.9 (N8, tour 52): one title, Steam's own (plain "Core", no logo); the header row has no second "Core".
   assert.doesNotMatch(panel, /<span className="ph-quick-title">Core<\/span>/);
-  assert.match(source("index.tsx"), /return on \? <span className="core-qam-title" style=\{\{ display: "flex", alignItems: "center", color: "#FFFFFF" \}\}>Core<\/span>/);
+  assert.match(source("index.tsx"), /return on \? <span className="core-qam-title" style=\{\{ \.\.\.CORE_QAM_TITLE_STYLE, color: "#FFFFFF" \}\}>Core<\/span>/);
   assert.doesNotMatch(source("index.tsx").slice(source("index.tsx").indexOf("function CoreTitle("), source("index.tsx").indexOf("const playhubTitle")), /PlayhubIcon/);
   // The overlay control: segments outrank Core's row rule (html + five classes against four and an element) and size
   // to their words, so "Compact" is never cut and the active one is crimson.
@@ -183,7 +183,7 @@ test("B16/67. Updates: a compact two-column plugin list; Steam's updates move fr
   assert.ok(at("<CoreUpdatesPanel") < at("<WindowsUpdatesSection") && at("<WindowsUpdatesSection") < at('category: "steam-updates"'), "Core and plugins, Windows, then Steam");
   const center = source("ControlCenter.tsx");
   assert.match(center, /"steam-updates": steamUpdates \?\? null,/);
-  assert.match(center, /power: view === "page" \? <><PowerActions text=\{text\} \/>\{updateNight \?\? null\}<\/> : <>[\s\S]*?\{steamUpdates && <div className="ph-power-updates"/, "Power on the Dashboard no longer shows them");
+  assert.match(center, /power: view === "page" \? <PowerPage locale=\{locale\} streamSleep=\{powerExtras\} updateNight=\{updateNight\} \/> : <>[\s\S]*?\{steamUpdates && <div className="ph-power-updates"/, "Power on the Dashboard no longer shows them");
   const hub = load("dashboardSections.ts");
   assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Core Dashboard › Updates.");
   for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Power|Alimentazione|Energ|Питание|Живлення|电源|電源|전원|पावर/, language);
@@ -429,7 +429,7 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   assert.match(center, /\{view !== "page" && micGroup\}/, "Sound keeps output and mixer");
   assert.match(center, /voice: view === "page" \? <>\{micGroup\}\{voice \?\? null\}<\/> : voice \?\? null,/, "the microphone lives in Voice");
   assert.match(center, /\{view === "page" && <PerformanceExtras locale=\{locale\} \/>\}/, "overlay and this game's settings under Display & performance");
-  assert.match(center, /power: view === "page" \? <><PowerActions text=\{text\} \/>\{updateNight \?\? null\}<\/>/, "Power is power, sleep and update night");
+  assert.match(center, /power: view === "page" \? <PowerPage locale=\{locale\} streamSleep=\{powerExtras\} updateNight=\{updateNight\} \/>/, "3.5: Power is the sleep animation, sleep after streaming, update night and TV power (no duplicate action bar)");
   assert.match(center.slice(center.indexOf('"system-advanced": <>'), center.indexOf('"steam-updates":')), /<DeviceSettings locale=\{locale\}/, "the device panel under Advanced");
   const index = source("index.tsx");
   assert.match(index, /updateNight=\{status && view === "page" \? <UpdateNightCard locale=\{locale\} \/> : null\}/);

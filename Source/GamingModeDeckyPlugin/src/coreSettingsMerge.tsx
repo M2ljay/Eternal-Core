@@ -176,8 +176,11 @@ function mergedContent(category: string, steam: unknown, locale: string) {
 }
 
 // Steam's sidebar with Core's pages; Steam's own sidebar if anything about the merge fails.
-function MergedSidebar({ native, locale }: { native: any; locale: () => string }) {
-  const language = locale();
+// 3.5 (3.4.9 tour 64, TabMaster: "Couldn't find home element to patch in settings"): the merged sidebar is Steam's own
+// element with the merged `pages` (inside an error boundary), built where the list is found, never a wrapper component
+// of Core's whose props hold no pages. Another plugin that patches Settings after Core (TabMaster looks for Steam's Home
+// page in that list) still finds the list, with every Steam page object in it unchanged.
+function mergedSidebar(native: any, language: string) {
   const merged = mergeSettingsPages<SettingsEntry>(native.props.pages, {
     corePage: (id, route) => corePage(id, route, language),
     mergedContent: (category, steam) => mergedContent(category, steam, language),
@@ -209,7 +212,7 @@ export function installSettingsMerge(locale: () => string): () => void {
     if (!alive) return tree;
     try {
       const found = findSettingsPages(tree, isElement, clone);
-      if (found) return found.replace(<MergedSidebar native={found.element} locale={locale} />);
+      if (found) return found.replace(mergedSidebar(found.element, locale()));
       return stage < SETTINGS_SEARCH_DEPTH ? wrap(tree, stage, 0) : tree;
     } catch (error) { console.warn("[Core] Steam Settings left as they are", error); return tree; }
   };
