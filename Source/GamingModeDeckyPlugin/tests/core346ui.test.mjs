@@ -298,7 +298,8 @@ test("14b. the Dashboard, Quick Access and Home take the tokens: panels 8, rows 
   assert.match(qam, /\.ph-controls \.ph-quick-row\.gpfocus,[^{]*\{background-color:\$\{CORE\.gunmetalRaised\}!important;color:\$\{CORE\.white\}!important;\$\{coreEdgeBarCss\(CORE\.crimson, true\)\}\}/);
   assert.doesNotMatch(qam, /inset 3px 0 0 \$\{CORE\.crimson\}/);
   assert.match(source("coreHomeScreen.tsx"), /aspect-ratio:2\/3;border-radius:10px;overflow:hidden;/);
-  assert.match(source("coreHomeScreen.tsx"), /left:10px;right:10px;bottom:3px;height:\$\{R\.focusBarPx\}px;background:#E0314A;[^}]*border-radius:999px !important;/);
+  // 3.4.8 (queue 21): the focus bar became the ring (core348ui).
+  assert.match(source("coreHomeScreen.tsx"), /box-shadow:\$\{HOME_TILE_RING\},0 14px 30px/);
   assert.match(source("coreLaunchScreen.ts"), /\.core-ls-line\{[^}]*border-radius:999px;/);
   const gameView = plain(load("coreGameView.ts").CORE_GAME_VIEW_STYLE);
   assert.equal(plain(load("coreGameView.ts").CORE_PLAYBAR_LAYOUT).play.radiusPx, 9);
@@ -313,7 +314,8 @@ test("14c. Library covers fill their slots (about 19% larger), on the tile radiu
   assert.match(styles.libraryCapsuleCss(["._Lib ._Box"]), /scale:1 !important/);
   const css = source("coreUiStyles.ts");
   assert.match(css, /"aspect-ratio": "2 \/ 3", "background-color": C\.black, overflow: "hidden", "border-radius": TILE,/);
-  assert.match(css, /left: `\$\{CORE_RADII\.tile\}px`, right: `\$\{CORE_RADII\.tile\}px`, bottom: "3px", height: `\$\{CORE_TILE_FOCUS\.barPx\}px`, "background-color": C\.crimson,/);
+  // 3.4.8 (queue 44): the focused cover wears the ring, no bar (core348ui).
+  assert.match(css, /\$\{libFocused\.join\(","\)\}\{\$\{imp\(\{ translate: `0 -\$\{CORE_TILE_FOCUS\.liftPx\}px`, "box-shadow": focusRingShadow\(\) \}\)\}\}/);
 });
 
 // ---- 15: the stepper ----

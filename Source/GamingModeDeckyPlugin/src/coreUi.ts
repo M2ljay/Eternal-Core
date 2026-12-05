@@ -12,7 +12,7 @@
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
 
 import {
-  CORE_UI_LIVE_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
+  CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
@@ -140,6 +140,8 @@ export const READER_PAGES = new Set(["media", "guides", "achievements", "account
 
 // 3.3.15 (P1): the top bar's state from the page under it: hidden wins; backed once Home has scrolled past this.
 export const HOME_BACKED_AFTER_PX = 4;
+// 3.4.8 (queue 38): Home's L1/R1 row is hidden while Home's page is on screen and still at its top (screen one).
+export function homeTabsHidden(homeOnScreen: boolean, scrolled: boolean): boolean { return homeOnScreen && !scrolled; }
 export function headerState(hidden: boolean, backed: boolean): "hidden" | "backed" | "" {
   return hidden ? "hidden" : backed ? "backed" : "";
 }
@@ -646,7 +648,15 @@ export function createCoreUi(deps: CoreUiDeps) {
       hidden = headerHidden(Number(current.scrollTop) || 0, Number(doc.defaultView?.innerHeight) || 0, headerHeight(doc, dom), watch.hidden);
     } else watch.scroller = undefined;
     watch.hidden = hidden;
-    applyHeader(doc, dom, hidden, !hidden && homeScrolled(doc, watch));
+    const scrolled = homeScrolled(doc, watch);
+    applyHeader(doc, dom, hidden, !hidden && scrolled);
+    // 3.4.8 (queue 38): Home's L1/R1 row only once the page has scrolled down from screen one (coreUiStyles.ts).
+    try {
+      const want = homeTabsHidden(!!doc.querySelector("[data-core-home-one]"), scrolled);
+      const root = doc.documentElement;
+      if (want) { if (root.getAttribute(CORE_HOME_TABS_ATTRIBUTE) !== "hidden") root.setAttribute(CORE_HOME_TABS_ATTRIBUTE, "hidden"); }
+      else if (root.hasAttribute(CORE_HOME_TABS_ATTRIBUTE)) root.removeAttribute(CORE_HOME_TABS_ATTRIBUTE);
+    } catch { /* The row stays as it is. */ }
   }
   // Whether Home's page (screen one: data-core-home-one, either Home page) has moved down from its top.
   function homeScrolled(doc: Document, watch: { home?: Element }): boolean {

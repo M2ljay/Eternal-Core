@@ -106,8 +106,13 @@ const css = `
 .ph-club-box h3{color:${CORE.hint}}
 .ph-club-name [class*="Field"]{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .ph-club-name [class*="FieldLabel"]{font-size:12px!important;color:${CORE.hint}!important;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px!important}
-.ph-club-name input{height:40px!important;padding:0 12px!important;border:0!important;border-bottom:2px solid ${CORE.gunmetalRaised}!important;border-radius:0!important;background:${CORE.black}!important;color:${CORE.white}!important;box-shadow:none!important;font-size:15px!important}
-.ph-club-name input:focus,.ph-club-name .gpfocuswithin input,.ph-club-name .gpfocus input{border-bottom-color:${CORE.crimson}!important;outline:none!important}
+/* 3.4.8 (queue 23, 42): the name field is a gunmetal field with a hairline border on the control radius (the crimson
+   border with the focus), Save on the same row and the same height; the box never clips the field or its button. */
+.ph-club-name input{height:40px!important;box-sizing:border-box!important;padding:0 12px!important;border:1px solid ${coreAlpha(CORE.steel, 0.18)}!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:none!important;font-size:15px!important}
+.ph-club-name input:focus,.ph-club-name .gpfocuswithin input,.ph-club-name .gpfocus input{border-color:${CORE.crimson}!important;outline:none!important}
+.ph-club-box.ph-club-box-name{overflow:visible;padding:14px 18px}
+.ph-club-name{gap:6px!important}
+.ph-club-name-row>:first-child{margin:0!important}
 .ph-club-name .DialogButton{height:40px!important;min-height:40px!important}
 .ph-club-name-row{display:flex;flex-direction:row;align-items:flex-end;gap:10px;min-width:0}
 .ph-club-name-row>:first-child{flex:1 1 auto;min-width:0}

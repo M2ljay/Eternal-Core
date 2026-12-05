@@ -127,7 +127,7 @@ test("P1/L8: black bands that fade, drawn with the one allowed mask: behind the 
   assert.equal(ui.headerState(true, true), "hidden");
   assert.equal(ui.headerState(false, true), "backed");
   assert.equal(ui.headerState(false, false), "");
-  assert.match(source("coreUi.ts"), /applyHeader\(doc, dom, hidden, !hidden && homeScrolled\(doc, watch\)\);/);
+  assert.match(source("coreUi.ts"), /const scrolled = homeScrolled\(doc, watch\);\n\s*applyHeader\(doc, dom, hidden, !hidden && scrolled\);/);
 });
 
 test("I3/I4/I5/N1/N2/N4/L7: steel text, square hints, one glyph size, one left edge; the clock steel", () => {
@@ -172,23 +172,25 @@ test("I2/P3/N4, L3/L6: both tab rows: the open name white, Core's L1 / R1 keys b
   assert.match(screen, /\.core-pages \.core-page\{[^}]*font-size:12px/, "the page names on Core's 12 px size");
 });
 
-test("P2/I6/P7/P9: screen two is a screen tall; the focused tile lifts with a crimson bar; Consoles' recently played tiles one size", () => {
+test("P2/I6/P7/P9: screen two is a screen tall; the focused tile lifts with Core's focus (3.4.8: the ring); Consoles' recently played tiles one size", () => {
   const css = sheet({ header, gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T" }, mainmenu: { Menu: "_MM" } }).css;
   assert.match(part(css, "home-layers"), /\{min-height:100vh !important\}/);
   const screen = source("coreHomeScreen.tsx");
   assert.match(screen, /\.core-two\{position:relative;box-sizing:border-box;[\s\S]{0,80}min-height:100vh\}/);
-  assert.match(screen, /\.core-row \.core-tile::after,\.core-two-row \.core-tile::after\{content:"" !important;[^}]*height:\$\{R\.focusBarPx\}px;background:#E0314A;opacity:0/);
-  assert.match(screen, /:is\(\.gpfocus,:focus-visible,:focus\)::after[^{]*\{opacity:1\}/);
+  // 3.4.8 (queue 21): the lift with Core's focus ring instead of the bar (core348ui).
+  assert.match(screen, /\.core-row \.core-tile::after,\.core-two-row \.core-tile::after\{content:none !important/);
+  assert.match(screen, /\.core-tile\.gpfocus,[^{]*\{opacity:1;[^\n]*box-shadow:\$\{HOME_TILE_RING\}/);
   assert.match(screen, /\.core-two \.core-tile\{flex:0 0 auto;height:\$\{R\.twoTileVh\}vh;width:auto;aspect-ratio:2\/3/);
   assert.equal(load("coreHomePages.ts").HOME_ROW.focusBarPx, 4);
 });
 
-test("LP1/IMPROVE 1: a Library tile lifts with the crimson bar; every tile one 2:3 box, the cover letterboxed", () => {
+test("LP1/IMPROVE 1: a Library tile lifts with Core's focus ring (3.4.8); every tile one 2:3 box, the cover letterboxed", () => {
   const css = part(sheet({ header, library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" }, mainmenu: { Menu: "_MM" } }).css, "capsule-focus");
   assert.match(css, /_L\._L:not\(#core-ui-boost\) \._B\._B:not\(#core-ui-boost\)\{position:relative !important;aspect-ratio:2 \/ 3 !important;background-color:#000000/);
   assert.match(css, /\._B:not\(#core-ui-boost\) img\{object-fit:contain/);
-  assert.match(css, /:focus-within\)\{translate:0 -7px !important\}/);
-  assert.match(css, /::after\{content:"" !important;[^}]*height:4px !important;background-color:#E0314A/);
+  // 3.4.8 (queue 44): the lift with Core's ring, the bar gone.
+  assert.match(css, /:focus-within\)\{translate:0 -7px !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important\}/);
+  assert.match(css, /::after\{content:none !important;display:none/);
 });
 
 test("P8/I7/N6: the power menu as tall as its rows; every row steel", () => {
@@ -261,7 +263,7 @@ test("Achievements v2: five closest (Steam and RetroAchievements), six recent, t
   const tab = source("CoreAchievementsTab.tsx");
   assert.match(tab, /\.core-ach-cards\{display:grid;grid-template-columns:repeat\(\$\{CLOSEST_LIMIT\},minmax\(0,1fr\)\)/);
   assert.match(tab, /\.core-ach-card\{position:relative;height:\$\{L\.cardVh\}vh;box-sizing:border-box;background:#1A1D21;border-radius:8px;/, "gunmetal cards on the panel radius (3.4.6)");
-  assert.match(tab, /\.core-ach-track\{margin-top:12px;height:\$\{L\.trackPx\}px;background:#2A2F36 !important;background-image:none !important\}/, "gunmetal track, never Steam's blue");
+  assert.match(tab, /\.core-ach-track\{margin-top:12px;height:\$\{L\.trackPx\}px;background:#3A4048 !important;background-image:none !important;border-radius:999px;overflow:hidden\}/, "gunmetal track, never Steam's blue (3.4.8: raised, a pill)");
   // 3.3.15 (Vonn's review): nothing over a cover; the source is a chip at the start of the stats line (cards and rows).
   assert.doesNotMatch(tab, /core-ach-source/);
   assert.match(tab, /<div className="core-ach-art"><Cover sources=\{coverOf\(entry\.appId\)\} \/><\/div>/);

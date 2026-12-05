@@ -196,7 +196,7 @@ test("4, 23. the Club fits: shorter cards while the name is asked, field and Sav
   assert.match(club, /onFocusCapture=\{\(event: any\) => \{ try \{ event\?\.target\?\.scrollIntoView\?\.\(\{ block: "nearest"/);
   assert.match(club, /className=\{`ph-club\$\{snapshot && !name \? " ph-club-asks" : ""\}`\}/);
   assert.match(club, /\.ph-club-box\{border:1px solid \$\{CORE\.gunmetalRaised\}/);
-  assert.match(club, /\.ph-club-name input:focus,[^{]*\{border-bottom-color:\$\{CORE\.crimson\}!important/);
+  assert.match(club, /\.ph-club-name input:focus,[^{]*\{border-color:\$\{CORE\.crimson\}!important/);
 });
 
 // ---- 5, 10, 27. Task manager ----

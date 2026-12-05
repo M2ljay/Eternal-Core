@@ -653,6 +653,19 @@ export const HOME_TAB_FADE_PX = 36;
 // screen one's shelf, so on the TV it blacked out most of Home. Slivers above the row are the lesser evil until a test
 // that tells the two screens apart exists.
 export const HOME_TOP_MASK_VH = 100;
+// 3.4.8 (queue 38, Vonn: the L1/R1 bar hidden until Home is scrolled down to the tabs): coreUi.ts sets
+// CORE_HOME_TABS_ATTRIBUTE="hidden" on the document while Home's page (screen one) sits at its top (the same scroll
+// reading as the top bar's backing, homeScrolled); the row and its fade band are then not drawn, and fade in as the page
+// scrolls to screen two. Not a focus test (3.4.6's mask keyed on focus and blacked out Home).
+export const CORE_HOME_TABS_ATTRIBUTE = "data-core-home-tabs";
+export const HOME_TABS_FADE_MS = 150;
+function homeTabsHiddenCss(scopes: string[], row: string | undefined): string {
+  if (!row || !scopes.length) return "";
+  const rows = scopes.map(scope => `${scope} ${row}`);
+  return `${rows.join(",")}{${imp({ transition: `opacity ${HOME_TABS_FADE_MS}ms ease-out` })}}` +
+    `${rows.map(sel => `${sel}:is(html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] *)`).join(",")}{${imp({ opacity: "0", visibility: "hidden", "pointer-events": "none" })}}` +
+    `@media (prefers-reduced-motion: reduce){${rows.join(",")}{${imp({ transition: "none" })}}}`;
+}
 function homeTabFadeCss(scopes: string[], row: string | undefined): string {
   if (!row || !scopes.length) return "";
   const rows = scopes.map(scope => `${scope} ${row}`);
@@ -1129,6 +1142,8 @@ function rules(mark: string | undefined): Rule[] {
       // 3.3.15 (Library review LP1: a focused tile showed no focus at all): a Library tile lifts and draws the 4 px crimson
       // bar along its bottom edge, like Home's row; IMPROVE 1: every tile is one 2:3 box with the cover letterboxed in
       // black (Steam drew each cover at its own shape; covers that carry their own bars, like Scarface's, stay as drawn).
+      // 3.4.8 (queue 44, Vonn: the bar mixed into the art): the rounded crimson ring around the cover instead (Core's
+      // focusRingShadow, following the tile's radius), like Home's row; no bar.
       const lib = libraryScopes.map(scope => `${ROOT} ${scope} ${box}`);
       const libFocused = lib.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)`);
       const bar = (sel: string[]) => sel.map(item => `${item}::after`).join(",");
@@ -1137,10 +1152,8 @@ function rules(mark: string | undefined): Rule[] {
         (home.length ? `${home.map(item => `${item}:is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)::after`).join(",")}{${imp({ outline: "none", "box-shadow": "none" })}}` : "") +
         (lib.length ? `${lib.join(",")}{${imp({ position: "relative", "aspect-ratio": "2 / 3", "background-color": C.black, overflow: "hidden", "border-radius": TILE, transition: "translate 120ms ease-out" })}}` +
           `${lib.map(item => `${item} img`).join(",")}{${imp({ "object-fit": "contain", "object-position": "center" })}}` +
-          `${libFocused.join(",")}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}` +
-          `${bar(lib)}{${imp({ content: '""', display: "block", position: "absolute", left: `${CORE_RADII.tile}px`, right: `${CORE_RADII.tile}px`, bottom: "3px", height: `${CORE_TILE_FOCUS.barPx}px`, "background-color": C.crimson,
-            "background-image": "none", opacity: "0", "z-index": "3", "pointer-events": "none", outline: "none", "box-shadow": "none", "border-radius": PILL })}}` +
-          `${bar(libFocused)}{${imp({ opacity: "1" })}}` : "") +
+          `${libFocused.join(",")}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, "box-shadow": focusRingShadow() })}}` +
+          `${bar(lib)}{${imp({ content: "none", display: "none", "box-shadow": "none", outline: "none" })}}` : "") +
         (home.length ? `${home.join(",")}{${imp({ scale: String(CORE_HOME_CAPSULE_SCALE), "transform-origin": "50% 50%", translate: "none" })}}` : "");
     } },
     // The Library's tab bar (the game page has its own rule since 3.3.9, game-screen-two). 3.3.4, from the TV photos: one marker
@@ -1165,6 +1178,7 @@ function rules(mark: string | undefined): Rule[] {
         // 3.4.5 (approved): Favorites, Achievements, Recents and Club: whatever scrolls up under the L1/R1 row fades out
         // in a black band below it (masked, as the Library's row) instead of being cut hard at the row's edge.
         homeTabFadeCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
+        homeTabsHiddenCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
         tabRowExtrasCss(scopes, t, "");
     } },
     // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
@@ -1825,7 +1839,7 @@ function rules(mark: string | undefined): Rule[] {
       if (box && library) {
         const wrapper = `${ROOT} ${library} .Focusable${focus}:has(${box}):not(${box})`;
         out.push(`${wrapper},${wrapper}::before,${wrapper}::after{${imp({ outline: "none", "box-shadow": "none", "border-color": "transparent", border: "0" })}}`);
-        out.push(`${wrapper} ${box}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px` })}}${wrapper} ${box}::after{${imp({ opacity: "1" })}}`);
+        out.push(`${wrapper} ${box}{${imp({ translate: `0 -${CORE_TILE_FOCUS.liftPx}px`, "box-shadow": focusRingShadow() })}}`);
       }
       // E5: plugin pages in Quick Access. Native checkboxes square, raised, crimson when ticked; range sliders crimson;
       // a plugin title's own buttons (Assemble's blank white square) raised with steel, never white.
@@ -2092,7 +2106,12 @@ export function libraryTabCss(parts: { scopes: string[]; tab: string[]; selected
       "border-bottom-color": "transparent", "text-decoration": "none", "box-shadow": "none", "background-image": "none" })}}` +
     `${each(label, "::after")}{${imp({ ...marker, "background-color": `var(--core-tone, ${C.steel})` })}}` +
     `${each(hoverLabel, "::after")}{${imp({ opacity: "1" })}}` +
-    `${each(hover)}{${imp({ "background-color": C.gunmetal, color: C.white })}}` +
+    // 3.4.8 (queue 39, Vonn: the highlight on the label itself, not only the underline): the hovered or focused tab's
+    // name sits on a gunmetal pill-cornered plate (the control radius); the tab's own box stays clear.
+    (title.length ? `${each(label)}{${imp({ padding: "4px 10px", margin: "-4px -10px", "border-radius": CONTROL, transition: "background-color 120ms ease-out, color 120ms ease-out" })}}` +
+      `${each(hover)}{${imp({ "background-color": "transparent", color: C.white })}}` +
+      `${each(hoverLabel)}{${imp({ "background-color": C.gunmetal, color: C.white })}}`
+      : `${each(hover)}{${imp({ "background-color": C.gunmetal, color: C.white, "border-radius": CONTROL })}}`) +
     (activeLabel.length ? `${each(selected)}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "box-shadow": "none" })}}` +
       `${each(activeLabel, "::after")}{${imp({ opacity: "1", "background-color": C.crimson })}}` : "") +
     // The icon (the tagged tab's --core-icon) before the label, on the same line.

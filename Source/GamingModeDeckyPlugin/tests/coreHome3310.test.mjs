@@ -175,7 +175,7 @@ test("achievements: Steam's unlocks and progress, The Collector's bridge read de
   assert.match(tab, /window\.addEventListener\(COLLECTOR_ACHIEVEMENTS_READY, ready\)/, "a bridge that registers later is read");
   // 3.3.15 (HomeAchievementsV2): the source named in full on the cover, a gunmetal track with a crimson fill.
   assert.match(tab, /export const sourceName = \(source: string\) => source === "ra" \? "RetroAchievements" : "Steam"/, "the source in full");
-  assert.match(tab, /\.core-ach-track i\{display:block;height:\$\{L\.trackPx\}px;background:#E0314A !important\}/, "crimson progress");
+  assert.match(tab, /\.core-ach-track i\{display:block;height:\$\{L\.trackPx\}px;background:#E0314A !important;border-radius:999px\}/, "crimson progress (3.4.8: a pill)");
   assert.deepEqual([...source("coreAchievements.ts").matchAll(/export const (\w+_KEY) = "([^"]+)"/g)].map(m => m[2]), ["core.home.achievementRarity.v1", "core.home.achievements.v1"],
     "the only storage: the rarity cache and the last model");
 });
@@ -238,7 +238,8 @@ test("Quick Access's rail on the right: the row reversed, the D-pad true to the 
   const maps = { quickaccess: { Menu: "_QaMenu", Tabs: "_QaTabs", Tab: "_QaTab", Selected: "_QaSel" } };
   const sheet = styles.buildCoreUiCss(maps);
   assert.match(sheet.css, /\/\* qam-rail-right \*\/html\[data-core-ui\] \._QaMenu\._QaMenu:not\(#core-ui-boost\):not\(\[data-core-wide\]\)\{display:flex !important;flex-direction:row-reverse !important\}/);
-  assert.match(sheet.css, /\._QaTabs\._QaTabs:not\(#core-ui-boost\)\{[^}]*box-shadow:inset 1px 0 0 #1A1D21/, "the divider on the rail's left edge");
+  // 3.4.8 (queue 59): no divider beside the rail any more.
+  assert.match(sheet.css, /\._QaTabs\._QaTabs:not\(#core-ui-boost\)[^{]*\{[^}]*box-shadow:none !important;border:0/, "no divider on the rail's left edge");
   assert.equal(sheet.dom.qamMenu, "._QaMenu"); assert.equal(sheet.dom.qamRail, "._QaTabs"); assert.equal(sheet.dom.qamTabSelected, "._QaTab._QaSel");
 
   // The listener on a fake Quick Access: rail on the right, two rows of content on the left.

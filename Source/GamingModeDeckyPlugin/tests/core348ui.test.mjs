@@ -178,3 +178,59 @@ test("57. Media's and Downloads' empty states sit just above the page and hide w
   assert.match(css, /\.core-media-empty\{[^}]*z-index:1 !important/);
   assert.match(css, /:is\(\.core-media-empty,\[data-core-downloads-route-empty\]\):is\(html\[data-core-side-open\] \*\),[^{]*:is\(html:has\(\._MM\._MM:is\(\.gpfocuswithin\)\) \*\)\{visibility:hidden !important\}/);
 });
+
+// Items 21 and 44: one focus marker for covers, the rounded crimson ring with the lift.
+test("21, 44. Home's tiles and Library covers: the rounded crimson ring with the lift, no bar inside the art", () => {
+  const screen = source("coreHomeScreen.tsx");
+  assert.match(screen, /export const HOME_TILE_RING = focusRingShadow\(\);/);
+  assert.match(screen, /\.core-row \.core-tile::after,\.core-two-row \.core-tile::after\{content:none !important/);
+  assert.match(screen, /\.core-row\{[^\n]*padding:\$\{R\.liftPx \+ HOME_RING_PX \+ 4\}px \$\{R\.insetVw\}vw \$\{HOME_RING_PX\}px;/, "the row's scroller leaves room for the ring");
+  assert.match(screen, /\.core-two \.core-two-row\{[^\n]*padding:\$\{R\.liftPx \+ HOME_RING_PX \+ 4\}px \$\{HOME_RING_PX \+ 1\}px 14px;/);
+  const css = part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "capsule-focus");
+  assert.match(css, /:focus-within\)\{translate:0 -7px !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important\}/);
+  assert.doesNotMatch(css, /height:4px !important;background-color:#E0314A/, "no crimson bar");
+  assert.match(part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "polish-343"), /\._B\._B\{translate:0 -7px !important;box-shadow:0 0 0 2px #000000, 0 0 0 5px #E0314A !important\}/, "a wrapped capsule too");
+});
+
+// Items 22 and 40: achievements bars read, rounded.
+test("22, 40. Home > Achievements: an 8 px pill bar on a visible gunmetal track, at least a pill of crimson once started", () => {
+  const tab = source("CoreAchievementsTab.tsx");
+  assert.match(tab, /trackPx: 8 \}/);
+  assert.match(tab, /\.core-ach-track\{[^\n]*background:#3A4048 !important;[^\n]*border-radius:999px;overflow:hidden\}/);
+  assert.match(tab, /\.core-ach-track i\{[^\n]*border-radius:999px\}/);
+  assert.match(tab, /\.core-ach-track i:not\(\[style\*="width: 0%"\]\):not\(\[style\*="width:0%"\]\)\{min-width:\$\{L\.trackPx\}px\}/);
+});
+
+// Items 23 and 42: the Club's name field.
+test("23, 42. Club > Your standing: a gunmetal field with a border on the control radius, Save beside it, never clipped", () => {
+  const club = source("club/ClubTab.tsx");
+  assert.match(club, /\.ph-club-name input\{[^}]*border:1px solid \$\{coreAlpha\(CORE\.steel, 0\.18\)\}!important;border-radius:\$\{CORE_RADII\.control\}px!important;background:\$\{CORE\.gunmetalRaised\}!important/);
+  assert.match(club, /\.ph-club-box\.ph-club-box-name\{overflow:visible;padding:14px 18px\}/);
+  assert.match(club, /<Focusable className="ph-club-name-row" flow-children="row">\s*<TextField[\s\S]{0,300}<DialogButton/);
+});
+
+// Item 38 (with 16): Home's L1/R1 row is hidden until the page scrolls down from screen one.
+test("38. Home's L1/R1 row: hidden while Home's page sits at its top, by its scroll (never a focus test)", () => {
+  const ui = loadTs("coreUi.ts", { "./decky": {} }, new Map());
+  assert.equal(ui.homeTabsHidden(true, false), true);
+  assert.equal(ui.homeTabsHidden(true, true), false);
+  assert.equal(ui.homeTabsHidden(false, false), false, "no Home on screen: nothing hidden");
+  assert.match(source("coreUi.ts"), /const want = homeTabsHidden\(!!doc\.querySelector\("\[data-core-home-one\]"\), scrolled\);/);
+  const css = part(sheet({ gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T", TabRow: "_TR", TabHeaderRowWrapper: "_TW" } }).css, "home-tabs");
+  assert.match(css, /_TW\._TW:is\(html\[data-core-home-tabs="hidden"\] \*\)[^{]*\{opacity:0 !important;visibility:hidden !important;pointer-events:none !important\}/);
+  assert.doesNotMatch(css, /gpfocuswithin\)[^{]*_TW[^{]*\{[^}]*visibility:hidden/, "the row's visibility never keys on focus");
+});
+
+// Item 39: the tab name itself shows hover and focus.
+test("39. tab rows: the hovered or focused tab's name sits on a gunmetal plate (control radius); the tab's box stays clear", () => {
+  const css = part(sheet({ gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T", TabTitle: "_TT", TabRow: "_TR" } }).css, "home-tabs");
+  assert.match(css, /_T\._T \._TT\._TT[^{]*\{padding:4px 10px !important;margin:-4px -10px !important;border-radius:var\(--core-r-control, 9px\)/);
+  assert.match(css, /_T\._T:is\(:hover,\.gpfocus,:focus-visible\) \._TT\._TT[^{]*\{background-color:#1A1D21 !important;color:#FFFFFF/);
+  assert.match(css, /_T\._T:is\(:hover,\.gpfocus,:focus-visible\)(,[^{]*)?\{background-color:transparent !important;color:#FFFFFF/);
+});
+
+// Item 41: one shape for the L1/R1 key glyphs.
+test("41. Home's L1 / R1 keys: the tab rows' small radius, whole on every side", () => {
+  assert.match(source("coreHomeScreen.tsx"), /\.core-pages \.core-key\{[^\n]*overflow:visible;border-radius:\$\{CORE_RADII\.small\}px\}/);
+  assert.match(source("coreUiStyles.ts"), /border: `\$\{CORE_PAGE_KEY\.borderPx\}px solid \$\{C\.hint\}`, "border-radius": SMALL,/);
+});
