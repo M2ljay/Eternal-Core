@@ -98,4 +98,9 @@ Source: Gemini's spec, kept verbatim in `docs/eternal/brand/gemini-2.5d-spec-202
     continuous drift with parallax, gentle twinkle on a few stars, about 4.5-5% Core crimson stars, smooth 60 fps where
     it runs, and a few softer larger stars for depth. Stays subtle behind UI text (no busy motion behind lists), and
     keeps moving slowly so nothing burns in. Show Vonn a preview before shipping.
+13b. Screensaver reference: Gemini's working page is `docs/eternal/brand/gemini-screensaver-2026-12-04.html` (Vonn,
+    Dec 4: "do it exactly as Gemini did"). Match its starfield (depth by z, size and alpha by depth, ~4.8% crimson, warp
+    streaks on corner hits, 60 fps, devicePixelRatio), wall ripples, recoil, corner glint, Orbit halos, and its Now
+    Playing bar look and timing (it fades in and out on the minute beat, half a minute after the clock, drifting
+    between offsets). Its Core hero emblem SVG is the reference for Core's 2.5D emblem.
 

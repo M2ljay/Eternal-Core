@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Core Starfield — Polished DVD Bounce Screensaver</title>
+  <style>
+    :root {
+      --crimson: #e0314a;
+      --platinum: #dce3ec;
+      --muted: #8b93a6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: var(--platinum);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      animation: appear 1.2s ease forwards;
+    }
+
+    @keyframes appear { to { opacity: 1; } }
+
+    /* Sub-caption beneath the star-constellation clock */
+    #clockMeta {
+      position: absolute;
+      left: 50%;
+      top: 61vh;
+      opacity: 0;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    #dateText {
+      font-size: clamp(14px, 2.6vh, 24px);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: rgba(236, 241, 248, 0.88);
+    }
+
+    #weatherText {
+      font-size: clamp(12px, 2.0vh, 18px);
+      margin-top: 6px;
+      color: rgba(168, 178, 196, 0.72);
+      letter-spacing: 0.03em;
+    }
+
+    /* Friendly bottom Now-Playing Music Bar (OLED-safe gentle drift, frosted console glass) */
+    #card {
+      position: absolute;
+      left: 50%;
+      bottom: 6.5vh;
+      width: min(560px, 88vw);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-radius: 14px;
+      background: rgba(12, 13, 19, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .music-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px 11px;
+    }
+
+    .card-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(145deg, rgba(224, 49, 74, 0.42), rgba(18, 20, 30, 0.96));
+      border: 1px solid rgba(224, 49, 74, 0.45);
+      box-shadow: 0 0 16px rgba(224, 49, 74, 0.22);
+    }
+
+    .card-body { flex: 1; min-width: 0; }
+
+    .kind-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 10px;
+    }
+
+    .eq-bars i {
+      display: block;
+      width: 2.2px;
+      border-radius: 2px;
+      background: var(--crimson);
+      animation: eqBounce 0.9s ease-in-out infinite alternate;
+    }
+
+    .eq-bars i:nth-child(1) { height: 5px; animation-delay: 0s; }
+    .eq-bars i:nth-child(2) { height: 10px; animation-delay: 0.22s; }
+    .eq-bars i:nth-child(3) { height: 7px; animation-delay: 0.44s; }
+
+    @keyframes eqBounce {
+      0% { transform: scaleY(0.35); }
+      100% { transform: scaleY(1); }
+    }
+
+    #cardKind {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--crimson);
+    }
+
+    .track-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 3px;
+      min-width: 0;
+    }
+
+    #cardTitle {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #cardSubtitle {
+      font-size: 13px;
+      color: rgba(220, 227, 236, 0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-time {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(220, 227, 236, 0.52);
+      flex: none;
+      letter-spacing: 0.03em;
+    }
+
+    .music-progress {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .music-progress-fill {
+      height: 100%;
+      width: 54%;
+      background: linear-gradient(90deg, #b81e35, var(--crimson), #ff6b7f);
+      border-radius: 0 2px 2px 0;
+    }
+
+    #dim {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle interactive preview dock (for testing clock/card/corner hits immediately) */
+    .preview-dock {
+      position: fixed;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(14, 15, 22, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      padding: 6px 8px;
+      border-radius: 11px;
+      z-index: 30;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .preview-dock.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -14px);
+    }
+
+    .dock-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--platinum);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .dock-btn.active {
+      background: rgba(224, 49, 74, 0.22);
+      border-color: rgba(224, 49, 74, 0.72);
+      color: #ffffff;
+    }
+
+    .reveal-pill {
+      position: fixed;
+      right: 16px;
+      top: 14px;
+      background: rgba(14, 15, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(220, 227, 236, 0.65);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      z-index: 25;
+      display: none;
+    }
+
+    .reveal-pill:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.25); }
+  </style>
+</head>
+<body>
+  <canvas id="starCanvas"></canvas>
+
+  <div id="clockMeta">
+    <div id="dateText"></div>
+    <div id="weatherText">55°  ·  Cloudy</div>
+  </div>
+
+  <div id="card">
+    <div class="music-row">
+      <div class="card-thumb" id="cardThumb">♪</div>
+      <div class="card-body">
+        <div class="kind-row">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div id="cardKind">NOW PLAYING · AWESOME MIX</div>
+        </div>
+        <div class="track-line">
+          <div id="cardTitle">HBA</div>
+          <div id="cardSubtitle">· Playboi Carti</div>
+        </div>
+      </div>
+      <div class="music-time" id="musicTime">1:42 / 3:14</div>
+    </div>
+    <div class="music-progress"><div class="music-progress-fill" id="musicFill"></div></div>
+  </div>
+
+  <div id="dim"></div>
+
+  <div class="preview-dock" id="previewDock">
+    <button type="button" class="dock-btn active" id="modeBounceBtn">DVD Bounce</button>
+    <button type="button" class="dock-btn" id="modeOrbitBtn">Eternal Orbit</button>
+    <button type="button" class="dock-btn" id="triggerClockBtn">Gather Clock</button>
+    <button type="button" class="dock-btn" id="triggerCardBtn">Show Music Bar</button>
+    <button type="button" class="dock-btn" id="triggerCornerBtn">Corner Hit</button>
+    <button type="button" class="dock-btn" id="hideDockBtn">Hide UI</button>
+  </div>
+  <button type="button" class="reveal-pill" id="revealBtn">Controls</button>
+
+  <script>
+    (function () {
+      const TAU = Math.PI * 2;
+      // Locked 5-branch family colors (Core, Aincrad, Log Pose, Netrunner, Jarvis)
+      const FAMILY = ["#E0314A", "#3E8BFF", "#FF8A1F", "#D9F23A", "#39D0FF"];
+      const FAMILY_LIGHT = ["#FF8B9B", "#9CC4FF", "#FFC88A", "#F2FFA3", "#A8EBFF"];
+      const FAMILY_DARK = ["#7F1222", "#1A4EA6", "#A84E06", "#7A8C10", "#0D79A3"];
+
+      // Starfield colors (keeping Claude's signature ~4.5% Core crimson stars mixed into white & cool platinum!)
+      const CRIMSON_RGB = "224,49,74";
+      const WHITE_RGB = "234,240,248";
+      const PLAT_RGB = "214,220,228";
+
+      const CLOCK = { GATHER: 2.3, HOLD: 4.0, SCATTER: 2.3, FIRST: 2.2 };
+      const CLOCK_SPAN = CLOCK.GATHER + CLOCK.HOLD + CLOCK.SCATTER;
+      const EMBLEM_HALF = { x: 0.46, y: 0.36 };
+      const CORNER_SLOP = 8;
+
+      const SAMPLE_CARDS = [
+        { kind: "Now playing · Awesome Mix", title: "HBA", subtitle: "Playboi Carti", icon: "♪", elapsed: 102, total: 194 },
+        { kind: "Now playing · Awesome Mix", title: "Color Your Night", subtitle: "Persona 3 Reload OST", icon: "♪", elapsed: 74, total: 226 },
+        { kind: "Now playing · Awesome Mix", title: "I Really Want to Stay at Your House", subtitle: "Rosa Walton", icon: "♪", elapsed: 145, total: 247 }
+      ];
+      // Subtle OLED-safe horizontal offsets along the bottom bar (never static in one exact pixel spot)
+      const BAR_OFFSETS = [-48, 0, 48, 0];
+
+      // Locked 2.5D Sculpted Core Hero Emblem SVG template (zero stray orbit stub, 2-tier Arc Reactor, dynamic world color)
+      function makeCoreEmblemSVG(worldHex, lightHex, darkHex) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="r" x1="18%" y1="4%" x2="82%" y2="96%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="46%" stop-color="#D7E0EC"/>
+              <stop offset="100%" stop-color="#8B98AC"/>
+            </linearGradient>
+            <linearGradient id="of" x1="0%" y1="0%" x2="100%" y2="10%">
+              <stop offset="0%" stop-color="#A8B5C7"/>
+              <stop offset="45%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#98A5B8"/>
+            </linearGradient>
+            <radialGradient id="g" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#E0314A" stop-opacity="0.34"/>
+              <stop offset="68%" stop-color="#E0314A" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="#E0314A" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="w" cx="34%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="22%" stop-color="${lightHex}"/>
+              <stop offset="62%" stop-color="${worldHex}"/>
+              <stop offset="100%" stop-color="${darkHex}"/>
+            </radialGradient>
+          </defs>
+          <g transform="translate(100,110) rotate(-20)">
+            <path d="M -84 0 A 84 24 0 0 1 84 0" fill="none" stroke="#7D8A9F" stroke-width="5.6" stroke-linecap="round"/>
+          </g>
+          <circle cx="100" cy="100" r="60" fill="#08090E" stroke="url(#r)" stroke-width="9.5"/>
+          <circle cx="100" cy="100" r="54" fill="url(#g)"/>
+          <circle cx="100" cy="100" r="55" fill="none" stroke="#E0314A" stroke-opacity="0.38" stroke-width="1.3"/>
+          <g transform="translate(100,100) scale(2.15)">
+            <circle cx="0" cy="0" r="16" fill="#E0314A" fill-opacity="0.22"/>
+            <path d="M 4.94,-19.79 A 20.4,20.4 0 0 1 19.61,5.62 L 13.27,3.80 A 13.8,13.8 0 0 0 3.34,-13.39 Z" fill="#5A0E1B" stroke="#E0314A" stroke-width="1.15" stroke-linejoin="round"/>
+            <path d="M 14.67,14.17 A 20.4,20.4 0 0 1 -14.67,14.17 L -9.93,9.59 A 13.8,13.8 0 0 0 9.93,9.59 Z" fill="#5A0E1B" stroke="#E0314A" stroke-width="1.15" stroke-linejoin="round"/>
+            <path d="M -19.61,5.62 A 20.4,20.4 0 0 1 -4.94,-19.79 L -3.34,-13.39 A 13.8,13.8 0 0 0 -13.27,3.80 Z" fill="#5A0E1B" stroke="#E0314A" stroke-width="1.15" stroke-linejoin="round"/>
+            <path d="M -9.07,-8.16 A 12.2,12.2 0 0 1 9.07,-8.16 L 6.09,-5.49 A 8.2,8.2 0 0 0 -6.09,-5.49 Z" fill="#C8223C" stroke="#FF6B7F" stroke-width="0.9" stroke-linejoin="round"/>
+            <path d="M 11.60,-3.77 A 12.2,12.2 0 0 1 2.54,11.93 L 1.70,8.02 A 8.2,8.2 0 0 0 7.80,-2.53 Z" fill="#C8223C" stroke="#FF6B7F" stroke-width="0.9" stroke-linejoin="round"/>
+            <path d="M -2.54,11.93 A 12.2,12.2 0 0 1 -11.60,-3.77 L -7.80,-2.53 A 8.2,8.2 0 0 0 -1.70,8.02 Z" fill="#C8223C" stroke="#FF6B7F" stroke-width="0.9" stroke-linejoin="round"/>
+            <circle cx="0" cy="0" r="7.2" fill="#E0314A" fill-opacity="0.45"/>
+            <circle cx="0" cy="0" r="5.6" fill="#FFF7F6" stroke="#FF5E74" stroke-width="1.6"/>
+          </g>
+          <g transform="translate(100,110) rotate(-20)">
+            <path d="M 84 0 A 84 24 0 0 1 -84 0" fill="none" stroke="#000000" stroke-width="13" stroke-linecap="round"/>
+            <path d="M 84 0 A 84 24 0 0 1 -84 0" fill="none" stroke="url(#of)" stroke-width="7.2" stroke-linecap="round"/>
+            <path d="M 76 -1.5 A 80 22 0 0 1 -76 -1.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.68" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(178.9,81.3)">
+            <circle r="11.5" fill="#000000"/>
+            <circle r="8.6" fill="url(#w)"/>
+          </g>
+        </svg>`;
+      }
+
+      // Locked 2.5D Solid Platinum Eternal Lock SVG for Orbit mode
+      const ETERNAL_LOCK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 230">
+        <defs>
+          <linearGradient id="ph" x1="20%" y1="5%" x2="82%" y2="95%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="32%" stop-color="#E5ECF5"/><stop offset="68%" stop-color="#BFCAD9"/><stop offset="100%" stop-color="#8795AA"/></linearGradient>
+          <linearGradient id="ps" x1="12%" y1="0%" x2="88%" y2="100%"><stop offset="0%" stop-color="#DCE4EF"/><stop offset="45%" stop-color="#F1F5FB"/><stop offset="78%" stop-color="#BDC8D8"/><stop offset="100%" stop-color="#8B98AC"/></linearGradient>
+          <linearGradient id="pr" x1="15%" y1="0%" x2="85%" y2="100%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="45%" stop-color="#C8D3E2"/><stop offset="100%" stop-color="#69768A"/></linearGradient>
+          <linearGradient id="of2" x1="0%" y1="0%" x2="100%" y2="15%"><stop offset="0%" stop-color="#A6B3C5"/><stop offset="42%" stop-color="#FFFFFF"/><stop offset="72%" stop-color="#D7E0EC"/><stop offset="100%" stop-color="#8D9BB0"/></linearGradient>
+          <linearGradient id="ob2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#5D687A"/><stop offset="50%" stop-color="#9BA8BB"/><stop offset="100%" stop-color="#6E7A8E"/></linearGradient>
+          <clipPath id="kc"><path d="M 160 44 A 40 40 0 1 0 160 124 A 40 40 0 1 0 160 44 Z M 141 112 L 179 112 L 195 190 L 125 190 Z"/></clipPath>
+        </defs>
+        <g transform="translate(160,96) rotate(-19.5)">
+          <path d="M -98 0 A 98 29 0 0 1 98 0" fill="none" stroke="url(#ob2)" stroke-width="6.8" stroke-linecap="round"/>
+        </g>
+        <path d="M 140 112 L 180 112 L 195.5 190 Q 196 192.5 193.5 192.5 L 126.5 192.5 Q 124 192.5 124.5 190 Z" fill="url(#pr)"/>
+        <circle cx="160" cy="84" r="41.2" fill="url(#pr)"/>
+        <path d="M 142.5 113 L 177.5 113 L 191.8 188.5 Q 192.2 190 190.5 190 L 129.5 190 Q 127.8 190 128.2 188.5 Z" fill="url(#ps)"/>
+        <circle cx="160" cy="84" r="38.2" fill="url(#ph)"/>
+        <path d="M 127 68 A 37.5 37.5 0 0 1 190 64" fill="none" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M 126 119 Q 166 110 194 99 L 198 119 Q 167 129 125 137 Z" fill="#05070D" fill-opacity="0.44" clip-path="url(#kc)"/>
+        <g transform="translate(160,81) scale(0.86)">
+          <polygon points="0,-22.5 -12.5,0 0,22.5 12.5,0" fill="#3B0623" stroke="#101219" stroke-width="1.7" stroke-linejoin="round"/>
+          <polygon points="0,-21 -11,0 0,-3.5" fill="#FF6EC4"/>
+          <polygon points="0,-21 11,0 0,-3.5" fill="#D9268E"/>
+          <polygon points="0,21 -11,0 0,3.5" fill="#B51B74"/>
+          <polygon points="0,21 11,0 0,3.5" fill="#6E0B42"/>
+          <polygon points="0,-11.5 -5.8,0 0,11.5 5.8,0" fill="#FF4FB4" stroke="#FFC4E8" stroke-width="1.1" stroke-linejoin="round"/>
+          <polygon points="0,-6.2 -3.1,0 0,6.2 3.1,0" fill="#FFF3FA"/>
+          <path d="M 0,-26.5 L 1.4,-22 L 5.8,-20.6 L 1.4,-19.2 L 0,-14.8 L -1.4,-19.2 L -5.8,-20.6 L -1.4,-22 Z" fill="#FFFFFF"/>
+        </g>
+        <g transform="translate(160,96) rotate(-19.5)">
+          <path d="M 98 0 A 98 29 0 0 1 -98 0" fill="none" stroke="#000000" stroke-width="13.5" stroke-linecap="round"/>
+          <path d="M 98 -0.6 A 98 28.4 0 0 1 -98 -0.6" fill="none" stroke="url(#of2)" stroke-width="7.2" stroke-linecap="round"/>
+        </g>
+      </svg>`;
+
+      // DOM refs
+      const canvas = document.getElementById("starCanvas");
+      const ctx = canvas.getContext("2d");
+      const clockMeta = document.getElementById("clockMeta");
+      const dateText = document.getElementById("dateText");
+      const cardEl = document.getElementById("card");
+      const cardThumb = document.getElementById("cardThumb");
+      const cardKind = document.getElementById("cardKind");
+      const cardTitle = document.getElementById("cardTitle");
+      const cardSubtitle = document.getElementById("cardSubtitle");
+      const musicTime = document.getElementById("musicTime");
+      const musicFill = document.getElementById("musicFill");
+      const previewDock = document.getElementById("previewDock");
+      const revealBtn = document.getElementById("revealBtn");
+      const modeBounceBtn = document.getElementById("modeBounceBtn");
+      const modeOrbitBtn = document.getElementById("modeOrbitBtn");
+      const triggerClockBtn = document.getElementById("triggerClockBtn");
+      const triggerCardBtn = document.getElementById("triggerCardBtn");
+      const triggerCornerBtn = document.getElementById("triggerCornerBtn");
+      const hideDockBtn = document.getElementById("hideDockBtn");
+
+      // Cache rendered SVG images for razor-sharp 60fps Canvas drawing
+      const imgCache = new Map();
+      function getSvgImage(key, svg, w, h) {
+        const id = `${key}@${w}x${h}`;
+        let img = imgCache.get(id);
+        if (img) return img;
+        img = new Image();
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", `<svg width="${w}" height="${h}" `));
+        imgCache.set(id, img);
+        return img;
+      }
+
+      // Deterministic 420-star 3D field with ~4.5% Core crimson stars
+      let seed = 23;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const stars = Array.from({ length: 420 }, () => {
+        const c = rand();
+        return {
+          x: rand(),
+          y: rand(),
+          z: rand(),
+          c: c < 0.048 ? CRIMSON_RGB : c < 0.32 ? WHITE_RGB : PLAT_RGB,
+          isRed: c < 0.048
+        };
+      });
+
+      // State
+      const startTime = performance.now();
+      let width = 0, height = 0, dpr = 1, lastTs = null;
+      let mode = "bounce";
+      let zoff = 0;
+      let boostUntil = 0;
+      let flashUntil = 0;
+      let bounce = null;
+      let trail = [];
+      let ripples = [];
+      let recoil = 0;
+      let cons = null, clockStart = null, lastMinute = null, firstFormed = false;
+      let manualCardStart = startTime + 400, manualCardIdx = 0;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bounce = null;
+        imgCache.clear();
+      }
+
+      function initBounce() {
+        const size = Math.max(84, Math.min(width, height) * 0.21);
+        const hx = size * EMBLEM_HALF.x;
+        const hy = size * EMBLEM_HALF.y;
+        const angle = 0.62;
+        bounce = {
+          x: width * 0.34,
+          y: height * 0.42,
+          vx: Math.cos(angle),
+          vy: Math.sin(angle),
+          size, hx, hy,
+          colorIdx: 0
+        };
+      }
+
+      function formattedTime() {
+        const d = new Date();
+        let h = d.getHours() % 12 || 12;
+        let m = String(d.getMinutes()).padStart(2, "0");
+        return `${h}:${m}`;
+      }
+
+      function formattedDate() {
+        const d = new Date();
+        const wd = d.toLocaleDateString(undefined, { weekday: "long" });
+        const md = d.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+        return `${wd}  ·  ${md}`;
+      }
+
+      function formClock(now) {
+        clockStart = now;
+        if (!width || !height) { cons = null; return; }
+        const text = formattedTime();
+        const fontSize = Math.round(height * 0.28);
+        const off = document.createElement("canvas");
+        off.width = Math.ceil(width);
+        off.height = Math.ceil(height);
+        const o = off.getContext("2d");
+        o.fillStyle = "#fff";
+        o.textAlign = "center";
+        o.textBaseline = "middle";
+        o.font = `600 ${fontSize}px Inter, -apple-system, Helvetica, sans-serif`;
+        o.fillText(text, width / 2, height * 0.43);
+
+        const data = o.getImageData(0, 0, off.width, off.height).data;
+        const step = Math.max(3, Math.round(fontSize / 20));
+        const pts = [];
+        for (let y = 0; y < off.height; y += step) {
+          for (let x = 0; x < off.width; x += step) {
+            if (data[(y * off.width + x) * 4 + 3] > 140) pts.push([x, y]);
+          }
+        }
+        for (let i = pts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pts[i]; pts[i] = pts[j]; pts[j] = tmp;
+        }
+        cons = pts.slice(0, 420).map(([x, y]) => {
+          const a = Math.random() * TAU;
+          const r = Math.max(width, height) * (0.55 + Math.random() * 0.45);
+          const k = Math.random();
+          return {
+            tx: x, ty: y,
+            sx: Math.random() * width, sy: Math.random() * height,
+            ex: width / 2 + Math.cos(a) * r, ey: height / 2 + Math.sin(a) * r,
+            r: 0.85 + Math.random() * 1.25,
+            p: Math.random() * TAU,
+            c: k < 0.06 ? CRIMSON_RGB : k < 0.36 ? WHITE_RGB : PLAT_RGB
+          };
+        });
+      }
+
+      function clockPhaseAt(sec) {
+        if (!(sec >= 0) || sec > CLOCK_SPAN) return null;
+        if (sec < CLOCK.GATHER) { const k = sec / CLOCK.GATHER; return { stage: "gather", k, alpha: k }; }
+        if (sec < CLOCK.GATHER + CLOCK.HOLD) return { stage: "hold", k: 1, alpha: 1 };
+        const k = Math.min(1, (sec - CLOCK.GATHER - CLOCK.HOLD) / CLOCK.SCATTER);
+        return { stage: "scatter", k, alpha: 1 - k };
+      }
+
+      function drawDot(x, y, r, rgb, alpha) {
+        ctx.fillStyle = `rgba(${rgb},${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fill();
+      }
+
+      function drawConstellation(now) {
+        const curMin = Math.floor(Date.now() / 60000);
+        if (lastMinute === null) lastMinute = curMin;
+        if (!firstFormed && now - startTime > CLOCK.FIRST * 1000) {
+          firstFormed = true;
+          formClock(now);
+        } else if (curMin !== lastMinute) {
+          lastMinute = curMin;
+          formClock(now);
+        }
+        if (clockStart === null) return 0;
+        const phase = clockPhaseAt((now - clockStart) / 1000);
+        if (!phase) { cons = null; return 0; }
+        const ease = (v) => (v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2);
+        if (cons) {
+          for (let i = 0; i < cons.length; i++) {
+            const s = cons[i];
+            let x, y, a;
+            if (phase.stage === "gather") {
+              const k = ease(phase.k);
+              x = s.sx + (s.tx - s.sx) * k;
+              y = s.sy + (s.ty - s.sy) * k;
+              a = 0.25 + 0.65 * k;
+            } else if (phase.stage === "hold") {
+              x = s.tx; y = s.ty;
+              a = 0.72 + 0.24 * Math.sin((now / 1000) * 2.2 + s.p);
+            } else {
+              const e = phase.k * phase.k;
+              x = s.tx + (s.ex - s.tx) * e;
+              y = s.ty + (s.ey - s.ty) * e;
+              a = 0.88 * (1 - phase.k);
+            }
+            drawDot(x, y, s.r, s.c, a);
+          }
+        }
+        return phase.alpha;
+      }
+
+      function spawnWallRipple(x, y, colorHex, isCorner) {
+        ripples.push({ x, y, color: colorHex, born: performance.now(), dur: isCorner ? 950 : 520, maxR: isCorner ? 110 : 44 });
+      }
+
+      function triggerCornerGlint(now) {
+        flashUntil = now + 1350;
+        boostUntil = now + 1750;
+        if (bounce) {
+          bounce.colorIdx = (bounce.colorIdx + 1) % FAMILY.length;
+          spawnWallRipple(bounce.x, bounce.y, FAMILY[bounce.colorIdx], true);
+          recoil = 1;
+        }
+      }
+
+      function drawBounce(dt, now) {
+        if (!bounce) initBounce();
+        const speed = Math.min(width, height) * 0.21;
+        bounce.x += bounce.vx * speed * dt;
+        bounce.y += bounce.vy * speed * dt;
+
+        let hitX = false, hitY = false, rx = bounce.x, ry = bounce.y;
+        const right = width - bounce.hx, bottom = height - bounce.hy;
+        if (bounce.x <= bounce.hx) { bounce.x = bounce.hx; bounce.vx = Math.abs(bounce.vx); hitX = true; rx = 2; }
+        else if (bounce.x >= right) { bounce.x = right; bounce.vx = -Math.abs(bounce.vx); hitX = true; rx = width - 2; }
+        if (bounce.y <= bounce.hy) { bounce.y = bounce.hy; bounce.vy = Math.abs(bounce.vy); hitY = true; ry = 2; }
+        else if (bounce.y >= bottom) { bounce.y = bottom; bounce.vy = -Math.abs(bounce.vy); hitY = true; ry = height - 2; }
+
+        if (hitX || hitY) {
+          const nearX = bounce.x - bounce.hx <= CORNER_SLOP || right - bounce.x <= CORNER_SLOP;
+          const nearY = bounce.y - bounce.hy <= CORNER_SLOP || bottom - bounce.y <= CORNER_SLOP;
+          const isCorner = (hitX && hitY) || (hitX && nearY) || (hitY && nearX);
+          bounce.colorIdx = (bounce.colorIdx + 1) % FAMILY.length;
+          recoil = 1;
+          spawnWallRipple(rx, ry, FAMILY[bounce.colorIdx], isCorner);
+          if (isCorner) {
+            flashUntil = now + 1350;
+            boostUntil = now + 1750;
+          }
+        }
+
+        // Subtle stardust trail behind bouncing emblem
+        if (!trail.length || now - trail[trail.length - 1].at > 90) {
+          trail.push({ x: bounce.x, y: bounce.y, at: now, c: bounce.colorIdx });
+        }
+        while (trail.length && now - trail[0].at > 3600) trail.shift();
+        for (let i = 0; i < trail.length; i++) {
+          const p = trail[i];
+          const life = 1 - (now - p.at) / 3600;
+          drawDot(p.x, p.y + bounce.size * 0.1, 1.35, i % 5 === 0 ? CRIMSON_RGB : PLAT_RGB, life * 0.22);
+        }
+
+        // Tactile wall-contact ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          const k = (now - rp.born) / rp.dur;
+          if (k >= 1) { ripples.splice(i, 1); continue; }
+          const ease = 1 - Math.pow(1 - k, 3);
+          ctx.save();
+          ctx.strokeStyle = rp.color;
+          ctx.globalAlpha = (1 - k) * 0.55;
+          ctx.lineWidth = 2 * (1 - k * 0.5);
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, 6 + rp.maxR * ease, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Elastic micro-recoil settle
+        recoil = Math.max(0, recoil - dt * 4.2);
+        const bounceScale = 1 - 0.035 * Math.sin(recoil * Math.PI);
+
+        const idx = bounce.colorIdx;
+        const px = Math.round(bounce.size * dpr);
+        const img = getSvgImage("core-" + idx, makeCoreEmblemSVG(FAMILY[idx], FAMILY_LIGHT[idx], FAMILY_DARK[idx]), px, px);
+        if (img.complete && img.naturalWidth > 0) {
+          const s = bounce.size * bounceScale;
+          ctx.drawImage(img, bounce.x - s / 2, bounce.y - s / 2, s, s);
+        }
+
+        // Corner 4-point star glint
+        const lit = flashUntil > now ? (flashUntil - now) / 1350 : 0;
+        if (lit > 0) {
+          const r = bounce.size * 0.55 * lit;
+          ctx.save();
+          ctx.globalAlpha = lit;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.moveTo(bounce.x, bounce.y - r);
+          ctx.lineTo(bounce.x + r * 0.07, bounce.y);
+          ctx.lineTo(bounce.x, bounce.y + r);
+          ctx.lineTo(bounce.x - r * 0.07, bounce.y);
+          ctx.moveTo(bounce.x - r * 0.8, bounce.y);
+          ctx.lineTo(bounce.x, bounce.y - r * 0.07);
+          ctx.lineTo(bounce.x + r * 0.8, bounce.y);
+          ctx.lineTo(bounce.x, bounce.y + r * 0.07);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawOrbit(now, clockAlpha) {
+        const idle = (now - startTime) / 1000;
+        const size = Math.min(width, height) * 0.52;
+        const dx = Math.sin(idle / 53) * Math.min(width, height) * 0.03;
+        const dy = Math.sin(idle / 37) * Math.min(width, height) * 0.02;
+        const cx = width / 2 + dx, cy = height * 0.46 + dy;
+        const tilt = (-15 * Math.PI) / 180;
+        const rx = size * 0.66, ry = size * 0.21;
+        const at = (a) => {
+          const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry;
+          return { x: cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), y: cy + ex * Math.sin(tilt) + ey * Math.cos(tilt) };
+        };
+
+        ctx.save();
+        ctx.globalAlpha = 1 - 0.72 * clockAlpha;
+
+        // Subtle orbital ring line
+        ctx.strokeStyle = "rgba(214,220,228,0.18)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 96; i++) {
+          const p = at((i / 96) * TAU);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+
+        const worlds = FAMILY.map((col, j) => {
+          const a = (idle / 42) * TAU + (j * TAU) / FAMILY.length;
+          return { col, a, front: Math.sin(a) > 0, sc: 0.76 + 0.24 * (Math.sin(a) + 1) / 2 };
+        });
+
+        const drawWorld = (w) => {
+          const p = at(w.a), r = size * 0.026 * w.sc;
+          // Subtle dark halo so cyan & lime worlds never wash out across solid platinum
+          ctx.fillStyle = "rgba(0,0,0,0.75)";
+          ctx.beginPath(); ctx.arc(p.x, p.y, r + 3.5, 0, TAU); ctx.fill();
+          ctx.fillStyle = w.col;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.82)";
+          ctx.beginPath(); ctx.arc(p.x - r * 0.28, p.y - r * 0.28, r * 0.3, 0, TAU); ctx.fill();
+        };
+
+        worlds.filter((w) => !w.front).forEach(drawWorld);
+
+        const imgW = Math.round(size * 1.15 * dpr);
+        const imgH = Math.round(size * 0.83 * dpr);
+        const lockImg = getSvgImage("eternal-lock", ETERNAL_LOCK_SVG, imgW, imgH);
+        if (lockImg.complete && lockImg.naturalWidth > 0) {
+          const dw = size * 1.15, dh = size * 0.83;
+          ctx.drawImage(lockImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        }
+
+        worlds.filter((w) => w.front).forEach(drawWorld);
+        ctx.restore();
+      }
+
+      function updateOverlays(now, clockAlpha) {
+        const idle = (now - startTime) / 1000;
+        const dx = Math.sin(idle / 53) * 12;
+        const dy = Math.sin(idle / 37) * 7;
+        dateText.textContent = formattedDate();
+        clockMeta.style.opacity = (clockAlpha * 0.86).toFixed(3);
+        clockMeta.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), ${dy.toFixed(1)}px)`;
+
+        // Bottom Now-Playing Music Bar (fades in smoothly on beat or manual preview, gently drifting for OLED safety)
+        let cardAlpha = 0, spotIdx = 0, activeCard = SAMPLE_CARDS[0];
+        if (manualCardStart !== null) {
+          const ph = clockPhaseAt((now - manualCardStart) / 1000);
+          if (ph) {
+            cardAlpha = ph.alpha;
+            activeCard = SAMPLE_CARDS[manualCardIdx % SAMPLE_CARDS.length];
+            spotIdx = manualCardIdx % BAR_OFFSETS.length;
+          } else if (now > manualCardStart) {
+            manualCardStart = null;
+          }
+        } else {
+          const epoch = Date.now();
+          const secIntoMin = (epoch % 60000) / 1000;
+          const ph = clockPhaseAt(secIntoMin - 30);
+          if (ph) {
+            const min = Math.floor(epoch / 60000);
+            cardAlpha = ph.alpha;
+            activeCard = SAMPLE_CARDS[min % SAMPLE_CARDS.length];
+            spotIdx = min % BAR_OFFSETS.length;
+          }
+        }
+
+        if (cardAlpha > 0.005) {
+          const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+          const liveElapsed = (activeCard.elapsed + idle) % activeCard.total;
+          const pct = Math.min(100, (liveElapsed / activeCard.total) * 100);
+          cardThumb.textContent = activeCard.icon;
+          cardKind.textContent = activeCard.kind;
+          cardTitle.textContent = activeCard.title;
+          cardSubtitle.textContent = `· ${activeCard.subtitle}`;
+          musicTime.textContent = `${fmt(liveElapsed)} / ${fmt(activeCard.total)}`;
+          musicFill.style.width = `${pct.toFixed(1)}%`;
+          const slideY = (1 - cardAlpha) * 12;
+          const xOffset = BAR_OFFSETS[spotIdx] + dx * 0.8;
+          cardEl.style.opacity = (cardAlpha * 0.95).toFixed(3);
+          cardEl.style.transform = `translate(calc(-50% + ${xOffset.toFixed(1)}px), ${(dy * 0.5 + slideY).toFixed(1)}px)`;
+        } else {
+          cardEl.style.opacity = "0";
+        }
+      }
+
+      function frame(now) {
+        requestAnimationFrame(frame);
+        const dt = lastTs === null ? 0 : Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // 3D Starfield with ~4.8% Core crimson accent stars + smooth corner-hit warp streaks
+        const warping = boostUntil > now;
+        const warpK = warping ? (boostUntil - now) / 1750 : 0;
+        zoff += dt * 0.036 * (1 + warpK * 6.5);
+        const cx = width / 2, cy = height / 2, f = Math.min(width, height) * 0.56;
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const z = Math.max(0.03, (((s.z - zoff) % 1) + 1) % 1);
+          const x = cx + ((s.x - 0.5) * f) / z;
+          const y = cy + ((s.y - 0.5) * f) / z;
+          if (x < -10 || x > width + 10 || y < -10 || y > height + 10) continue;
+          const rad = Math.max(0.45, (1 - z) * (s.isRed ? 2.1 : 1.75));
+          const alpha = Math.min(1, (1 - z) * 1.25) * (s.isRed ? 0.88 : 0.76);
+
+          if (warpK > 0.08) {
+            const prevZ = Math.min(1, z + 0.045 * warpK);
+            const px = cx + ((s.x - 0.5) * f) / prevZ;
+            const py = cy + ((s.y - 0.5) * f) / prevZ;
+            ctx.strokeStyle = `rgba(${s.c},${(alpha * 0.7).toFixed(3)})`;
+            ctx.lineWidth = rad * 0.9;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+          } else {
+            drawDot(x, y, rad, s.c, alpha);
+          }
+        }
+
+        const clockAlpha = drawConstellation(now);
+        if (mode === "orbit") drawOrbit(now, clockAlpha);
+        else drawBounce(dt, now);
+        updateOverlays(now, clockAlpha);
+      }
+
+      // Preview dock controls
+      modeBounceBtn.addEventListener("click", () => {
+        mode = "bounce";
+        modeBounceBtn.classList.add("active");
+        modeOrbitBtn.classList.remove("active");
+      });
+      modeOrbitBtn.addEventListener("click", () => {
+        mode = "orbit";
+        modeOrbitBtn.classList.add("active");
+        modeBounceBtn.classList.remove("active");
+      });
+      triggerClockBtn.addEventListener("click", () => formClock(performance.now()));
+      triggerCardBtn.addEventListener("click", () => {
+        manualCardStart = performance.now();
+        manualCardIdx += 1;
+      });
+      triggerCornerBtn.addEventListener("click", () => triggerCornerGlint(performance.now()));
+      hideDockBtn.addEventListener("click", () => {
+        previewDock.classList.add("hidden");
+        revealBtn.style.display = "block";
+      });
+      revealBtn.addEventListener("click", () => {
+        previewDock.classList.remove("hidden");
+        revealBtn.style.display = "none";
+      });
+
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
