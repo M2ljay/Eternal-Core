@@ -50,6 +50,8 @@
     <!-- 3.4.8: the user's own forks present and loading, and the suggested fix of every attention row. -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/ForkPresence.cs" Link="ForkPresence.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/HealthFix.cs" Link="HealthFix.cs" />
+    <!-- 3.4.10: the controller-wake row's fix (docs/eternal/CONTROLLER-WAKE.md). -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/ControllerWake.cs" Link="ControllerWake.cs" />
     <!-- 3.4.8: Quick Access > Core's desktop toggles (HDR, the overlay level, per-game profiles). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/QuickSettings.cs" Link="QuickSettings.cs" />
     <!-- 3.4.5: the settings the Core Dashboard sets from the TV (server, automations, Home Assistant). -->

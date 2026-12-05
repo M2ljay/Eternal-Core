@@ -98,7 +98,7 @@ internal static class ConsoleGuardPolicy
 
 	// The one-button fixes Quick Access can run (POST /health/action?id=), and the secondary actions
 	// shown when a row is open. Every other fix is a one-line instruction for the desktop.
-	internal static readonly string[] Actions = { "display-restore", "display-save", "sound-restore", "sound-save", "controllers-expect", "prompts-off", "bitlocker-suspend", "wake-check-now" };
+	internal static readonly string[] Actions = { "display-restore", "display-save", "sound-restore", "sound-save", "controllers-expect", "prompts-off", "bitlocker-suspend", "wake-check-now", "controller-wake-arm" };
 
 	internal static IReadOnlyList<HealthRow> Rows(ConsoleGuardInputs input, DateTimeOffset now, List<HealthProblem> problems)
 	{
@@ -388,12 +388,15 @@ internal static class ControllerCatalog
 	private static readonly Regex VidPid = new(@"VID[_&](?:[0-9A-F]{4})?([0-9A-F]{4})[_&]PID[_&]([0-9A-F]{4})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
 	// Known vendors and products. Valve's 2026 Steam Controller and its Puck receiver use Valve's vendor ID
-	// (28DE); their product IDs are not published, so any Valve HID device is shown as Valve hardware.
+	// (28DE): 28DE:1302 over USB-C and 28DE:1304 for the Puck, as Linux lists them (3.4.10, CONTROLLER-WAKE.md); any
+	// other Valve HID device is shown as Valve hardware.
 	// The Mayflash DolphinBar in mode 4 presents each Wii remote as Nintendo's RVL-CNT-01 (057E:0306).
 	private static readonly Dictionary<string, (string Kind, string Name)> Products = new(StringComparer.OrdinalIgnoreCase)
 	{
 		["28DE:1102"] = ("steam", "Steam Controller (2015, wired)"),
 		["28DE:1142"] = ("steam", "Steam Controller receiver (2015)"),
+		["28DE:1302"] = ("steam", "Steam Controller"),
+		["28DE:1304"] = ("steam", "Steam Controller Puck"),
 		["057E:0306"] = ("wii", "Wii Remote (DolphinBar)"),
 		["057E:0330"] = ("wii", "Wii Remote Plus (DolphinBar)"),
 		["057E:2009"] = ("nintendo", "Switch Pro Controller"),

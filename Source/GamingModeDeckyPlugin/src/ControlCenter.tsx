@@ -17,6 +17,7 @@ import { DeviceSettings } from "./DeviceSettings";
 import { useControlSections } from "./useControlSections";
 import { quickSettingsGroups } from "./quickSettings/groups";
 import { MsiChargeLimit } from "./quickSettings/MsiChargeLimit";
+import { ControllerWakeSetting } from "./ControllerWakeSetting";
 
 import { QamSettings } from "./QamSettings";
 import { coreQamCopy } from "./coreQamLocale";
@@ -639,7 +640,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
                 <MsiChargeLimit locale={locale} />
               </ControlSection>}
             </>,
-            controller: <>{controller}<MenuInputToggle label={text.menuInput} hint={text.menuInputHint} /></>,
+            // 3.4.10: wake the PC with a controller (ControllerWakeSetting.tsx, docs/eternal/CONTROLLER-WAKE.md).
+            controller: <>{controller}<MenuInputToggle label={text.menuInput} hint={text.menuInputHint} /><ControllerWakeSetting locale={locale} /></>,
             voice: view === "page" ? <>{micGroup}{voice ?? null}</> : voice ?? null,
             "home-assistant": homeAssistant ?? null,
             // 3.4.5: Core's own notifications (folded in from Playhub Notifications; CoreFoldSettings.tsx).

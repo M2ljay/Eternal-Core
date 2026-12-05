@@ -33,6 +33,7 @@ internal static class HealthFixPolicy
 		"bitlocker-suspend" => "Suspend BitLocker for the update",
 		"prompts-off" => "Turn Windows' prompts off",
 		"wake-check-now" => "Check again now",
+		ControllerWakePolicy.ArmAction => "Let controllers wake the PC",
 		"game-exit-now" => "Close the game now",
 		"paddles-setup" => "Set up the back paddles",
 		ForkPresencePolicy.RestartAction => "Restart plugins",
@@ -80,6 +81,8 @@ internal static class HealthFixPolicy
 		["decky-plugins.errors"] = "Restart plugins; if a plugin keeps reporting errors, update it from Core Dashboard > Plugins.",
 		["plugin-forks.broken"] = "Install the plugin again: its folder is incomplete, so it can't load.",
 		["health-error.error"] = "Restart plugins; Health builds its list again.",
+		// 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): Windows offers wake for none of the connected controllers' USB devices.
+		["controller-wake.bios"] = "Turn on USB wake in the PC's BIOS (Resume by USB device or USB wake from S3) and turn off ErP; Core arms the receiver after that.",
 	};
 
 	// Rows whose fix is an action Core runs but that do not carry it in data.fix.
@@ -90,6 +93,8 @@ internal static class HealthFixPolicy
 		["wake-check.network-down"] = "wake-check-now",
 		["wake-check.problem"] = "wake-check-now",
 		["health-error.error"] = ForkPresencePolicy.RestartAction,
+		["controller-wake.not-armed"] = ControllerWakePolicy.ArmAction,
+		["controller-wake.failed"] = ControllerWakePolicy.ArmAction,
 	};
 
 	internal const string GenericKey = "generic";

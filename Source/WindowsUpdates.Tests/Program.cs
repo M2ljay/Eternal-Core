@@ -303,7 +303,7 @@ Check(threw, "amd: any other URL is refused before it reaches the helper");
 		"amd: Windows' tar first, else the package into its own folder made protected first; anything it starts stopped; moved into the protected folder");
 	Check(amdScript.Contains("$status.amd.exitCode = $code") && amdScript.Contains("$status.amd.resultCode = $result") && amdScript.Contains("$status.amd.log = Join-Path $logs 'install-result.log'") && amdScript.Contains("$status.amd.reason = 'extract'")
 		&& amdScript.Contains("$status.amd.reason = 'setup-exit'") && amdScript.Contains("$status.amd.reason = 'setup-signature'"), "amd: exit code, AMD's result code, its log and the reason kept in status.json");
-	Check(amdScript.Contains("Join-Path $dir 'last-job.json'") && amdScript.Contains("if ($status.op -and $status.op -ne 'search-drivers')"), "amd: every job's result kept in last-job.json, never overwritten by a driver search");
+	Check(amdScript.Contains("Join-Path $dir 'last-job.json'") && amdScript.Contains("if ($status.op -and $status.op -notin @('search-drivers', 'controller-wake'))"), "amd: every job's result kept in last-job.json, never overwritten by a driver search (3.4.10: or a controller-wake run)");
 	Check(amdScript.Contains("$reuse = (Test-Path -LiteralPath $new) -and (Test-Path -LiteralPath $newUrl)") && amdScript.Contains("$drive.Free -lt 8GB"), "amd: a checked package from a failed attempt is used again; free space checked first");
 	int rollbackAmd = amdScript.IndexOf("if (InstallAmd $previous)", StringComparison.Ordinal);
 	Check(rollbackAmd > amdScript.IndexOf("if ($op -eq 'rollback-graphics') {", StringComparison.Ordinal) && !amdScript.Contains("RunAmd"), "amd: going back runs the previous package the same way (unpacked, Setup.exe)");
@@ -491,10 +491,27 @@ Check(mixRows.Select(row => row.Name).SequenceEqual(new[] { "Discord", "Google C
 	// The helper script (version 5): Fail is never blocked by restoring the driver policy; AMD's package downloads through
 	// HttpClient with deadlines and beats; tar's output is used only when tar succeeded.
 	string body = WindowsUpdateHelper.Body;
-	Check(WindowsUpdateHelper.Version == 6 && body.Contains("$Version = 6") && WindowsUpdateHelper.SelfUpdatingSince == 4, "helper 6 (3.4.9: the restart rule): the version moved with the script; a task from 4 on still takes it by itself");
+	Check(WindowsUpdateHelper.Version == 7 && body.Contains("$Version = 7") && WindowsUpdateHelper.SelfUpdatingSince == 4, "helper 7 (3.4.10: controller wake): the version moved with the script; a task from 4 on still takes it by itself");
+	// 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): the controller-wake job. USB instance IDs only (at most 64), only devices
+	// Windows lists as wake-programmable, disarm undoes only what Core turned on, and it never overwrites last-job.json.
+	Check(body.Contains("'install-amd', 'controller-wake')) { Fail 'bad-request' }") && body.Contains("if ($mode -notin @('arm', 'disarm')) { Fail 'bad-request' }")
+		&& body.Contains(@"Where-Object { $_ -match '^USB\\[A-Za-z0-9&_.#{}\\-]{3,200}$' } | Select-Object -First 64"), "helper 7: controller-wake takes arm or disarm and USB instance IDs only, at most 64");
+	Check(body.Contains("Get-CimInstance -Namespace 'root\\wmi' -ClassName MSPower_DeviceWakeEnable") && body.Contains("$w = (WakeFor $id); if (-not $w) { continue }")
+		&& body.Contains("elseif ($mode -eq 'disarm' -and $on -and ($mine -contains $id))"), "helper 7: only wake-programmable devices change; disarm only what Core armed");
+	Check(body.Contains("$status.op -notin @('search-drivers', 'controller-wake')") && body.Contains("Join-Path $dir 'controller-wake.json'"), "helper 7: the wake job keeps last-job.json for Windows updates and writes its own record");
+	int wakeAt = body.IndexOf("if ($op -eq 'controller-wake')", StringComparison.Ordinal);
+	Check(wakeAt > body.IndexOf("$status.op = $op", StringComparison.Ordinal) && wakeAt < body.IndexOf("function RestorePoint", StringComparison.Ordinal)
+		&& !body[wakeAt..body.IndexOf("function RestorePoint", StringComparison.Ordinal)].Contains("LiftDrivers") && !body.Contains("Invoke-Expression"), "helper 7: the wake job runs after the request checks, lifts nothing, runs nothing from the request");
+	Check(GamingMode.Services.ControllerWakeProtocol.MinHelper == WindowsUpdateHelper.Version, "helper 7: the agent's first helper that knows the job is this one");
 	string compact = WindowsUpdateHelper.Compact(body);
-	Check(!compact.Split('\n').Any(line => line.StartsWith('#')) && compact.Split('\n').Length == body.Split('\n').Count(line => !line.StartsWith('#')) && compact.Contains("function Download($url, $file)"),
-		"helper 5: only whole comment lines are left out of the task's copy");
+	int signedStart = body.IndexOf(WindowsUpdateHelper.SignedOnlyStart, StringComparison.Ordinal), signedEnd = body.IndexOf(WindowsUpdateHelper.SignedOnlyEnd, StringComparison.Ordinal);
+	string outside = body[..signedStart] + body[(body.IndexOf('\n', signedEnd) + 1)..];
+	Check(!compact.Split('\n').Any(line => line.StartsWith('#')) && compact.Split('\n').Length == outside.Split('\n').Count(line => !line.StartsWith('#')) + 1 && compact.Contains("function Download($url, $file)"),
+		"helper 5: only whole comment lines are left out of the task's copy (3.4.10: and the signed-only jobs, see below)");
+	Check(signedStart > 0 && signedEnd > signedStart && compact.Contains(WindowsUpdateHelper.SignedOnlyRefusal) && !compact.Contains("MSPower_DeviceWakeEnable") && body.Contains("MSPower_DeviceWakeEnable")
+		&& HelperSelfUpdate.Payload(WindowsUpdateHelper.Version, WindowsUpdateHelper.Body).Contains("MSPower_DeviceWakeEnable"),
+		"helper 7: the task's own copy refuses the controller-wake job (signed-only); the signed script the task runs has it");
+	Check(GamingMode.Services.ControllerWakeProtocol.HelperOutdated("signed-only", 7), "helper 7: the in-task refusal reads as 'waiting for the signed helper'");
 	Check(body.Contains("function Fail($code) { try { RestoreDrivers } catch { }; $status.stage = 'failed'"), "helper 5: Fail writes 'failed' even when restoring the driver policy throws");
 	Check(!body.Contains("Invoke-WebRequest") && body.Contains("try { Download $url $new }") && body.Contains("$c.Timeout = [TimeSpan]::FromMinutes(2)") && body.Contains("$t.Wait(120000)")
 		&& body.Contains("AddHours(3)") && body.Contains("$m.Headers.Referrer = [Uri]'https://www.amd.com/'") && body.Contains("throw 'download short'"), "helper 5: AMD's package through HttpClient: answer, stall and total deadlines, AMD's Referer, length checked");

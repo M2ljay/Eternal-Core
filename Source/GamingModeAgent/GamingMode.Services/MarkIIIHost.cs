@@ -110,6 +110,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 		catch (Exception error) { _logger.Error("UI Tour: the compact zip watcher could not start; the five-minute sweep still makes them.", error); }
 		try { StartWindowsUpdates(); }
 		catch (Exception error) { _logger.Error("Windows updates: could not start; the Updates page still checks when asked.", error); }
+		try { StartControllerWake(); }
+		catch (Exception error) { _logger.Error("Controller wake: could not start; controllers are armed again from the setting.", error); }
 		try { StartQuick(); }
 		catch (Exception error) { _logger.Error("Quick settings: could not start; HDR and the overlay still switch, profiles start empty.", error); }
 		_ = Task.Run(() => LoopAsync(stopping));
@@ -172,6 +174,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 			catch (Exception error) { _logger.Error("Wind-down: check failed this round.", error); }
 			try { await CheckWindowsUpdatesAsync().ConfigureAwait(false); }
 			catch (Exception error) { _logger.Error("Windows updates: check failed this round.", error); }
+			try { CheckControllerWake(); }
+			catch (Exception error) { _logger.Error("Controller wake: check failed this round.", error); }
 			if (tick % 60 != 0) continue; // every five minutes
 			SweepToursInBackground();
 			try { await CheckHealthAlertsAsync().ConfigureAwait(false); }
@@ -997,6 +1001,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 		ModeConfig config = _store.LoadConfig();
 		bool gaming = InGamingMode();
 		_logger.Info($"Mark III: resumed from sleep (Gaming Mode: {gaming}).");
+		// 3.4.10: controllers armed again a minute after a resume (and the wake source Windows logged is read).
+		RequestControllerWake(ControllerWakePolicy.AfterResume);
 		try { ReconcileMic("resume"); }
 		catch (Exception error) { _logger.Error("Voice: microphone check after resume failed.", error); }
 		try { OnResumeBatchTwo(); }
@@ -1174,6 +1180,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapBatchTwo(app);
 		MapTvSettings(app);
 		MapWindowsUpdates(app);
+		MapControllerWake(app);
 		MapQuick(app);
 		MapJarvis(app);
 		MapEmulators(app);

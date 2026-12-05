@@ -39,6 +39,10 @@ namespace Playhub.Shared;
 // restart state; the driver search reports the installed driver of each device so Core never offers an older one.
 // The registered task keeps the script it was registered with: Quiet Windows' Apply registers this version again
 // (RegisteredVersion reads which one is there).
+//
+// 3.4.10 (docs/eternal/CONTROLLER-WAKE.md), version 7: the controller-wake job turns Device Manager's "Allow this device
+// to wake the computer" on for the controllers, receivers and Bluetooth radio Core's agent chose (only devices Windows
+// lists as wake-programmable; it never runs anything a request names) and off again for only those it turned on.
 internal static class WindowsUpdateHelper
 {
 	internal const string TaskName = @"\Core\Windows updates";
@@ -46,7 +50,7 @@ internal static class WindowsUpdateHelper
 	internal const string StatusFolder = @"Core\WindowsUpdates";
 	internal const string StatusFileName = "status.json";
 	internal const string LastJobFileName = "last-job.json";
-	internal const int Version = 6;
+	internal const int Version = 7;
 
 	// 3.4.8: a registered task from version 4 on takes this Core's signed script by itself on its next run (the 3.4.6
 	// self-update below), so it counts as current for Health and the AMD gate; only a task from before needs Quiet
@@ -101,9 +105,26 @@ internal static class WindowsUpdateHelper
 	}
 
 	// 3.4.8: the script inside the task without its comment lines (whole lines starting with #), to stay well under Task
-	// Scheduler's argument limit; the signed copy the agent offers keeps them. Nothing else changes.
-	internal static string Compact(string script) =>
-		string.Join("\n", script.Split('\n').Where(line => !line.StartsWith('#')));
+	// Scheduler's argument limit; the signed copy the agent offers keeps them.
+	// 3.4.10: also without the jobs marked signed-only (the controller-wake job, docs/eternal/CONTROLLER-WAKE.md): the task's
+	// copy was at its size budget. In their place it refuses them with "signed-only"; a task from version 4 on runs the
+	// signed script, which has them, so only an unsigned build (or a task before 4) answers that.
+	internal const string SignedOnlyStart = "#core-helper-signed-only", SignedOnlyEnd = "#core-helper-signed-only-end";
+	internal const string SignedOnlyRefusal = "if ($op -eq 'controller-wake') { Fail 'signed-only' }";
+
+	internal static string Compact(string script)
+	{
+		var kept = new System.Collections.Generic.List<string>();
+		bool signedOnly = false;
+		foreach (string line in script.Split('\n'))
+		{
+			string bare = line.TrimEnd('\r');
+			if (bare == SignedOnlyStart) { signedOnly = true; kept.Add(SignedOnlyRefusal); continue; }
+			if (bare == SignedOnlyEnd) { signedOnly = false; continue; }
+			if (!signedOnly && !line.StartsWith('#')) kept.Add(line);
+		}
+		return string.Join("\n", kept);
+	}
 
 	// 3.4.6 (CoreHelperKey.cs, HelperSelfUpdate.Choose): the task's first step. The script Core's agent offers
 	// (<request folder>\helper-signed.txt and .sig) runs only when its ECDSA P-256 signature checks against the key in the
@@ -203,7 +224,7 @@ if ($best -and $best.version -ge $HelperEmbedded) { $HelperRun = $best.body }
 	internal const string Body = """"
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$Version = 6
+$Version = 7
 function Sid($o) { try { (Get-Acl -LiteralPath $o).GetOwner([Security.Principal.SecurityIdentifier]).Value } catch { '' } }
 function SafeDir($p) {
 if (Test-Path -LiteralPath $p) {
@@ -249,7 +270,7 @@ $status = @{ helper = $Version; nonce = ''; op = ''; stage = 'running'; progress
 function Put {
 $status.at = (Get-Date).ToUniversalTime().ToString('o'); $json = $status | ConvertTo-Json -Depth 4 -Compress
 $t = Join-Path $dir ('status-' + [guid]::NewGuid().ToString('N') + '.tmp'); [IO.File]::WriteAllText($t, $json); Move-Item -LiteralPath $t -Destination (Join-Path $dir 'status.json') -Force
-if ($status.op -and $status.op -ne 'search-drivers') { $t = Join-Path $dir ('last-job-' + [guid]::NewGuid().ToString('N') + '.tmp'); [IO.File]::WriteAllText($t, $json); Move-Item -LiteralPath $t -Destination (Join-Path $dir 'last-job.json') -Force }
+if ($status.op -and $status.op -notin @('search-drivers', 'controller-wake')) { $t = Join-Path $dir ('last-job-' + [guid]::NewGuid().ToString('N') + '.tmp'); [IO.File]::WriteAllText($t, $json); Move-Item -LiteralPath $t -Destination (Join-Path $dir 'last-job.json') -Force }
 }
 function Fail($code) { try { RestoreDrivers } catch { }; $status.stage = 'failed'; $status.error = $code; Put; exit 1 }
 function RestartPending {
@@ -281,10 +302,46 @@ $donePath = Join-Path $dir 'last-nonce'
 if ((Test-Path -LiteralPath $donePath) -and ([IO.File]::ReadAllText($donePath).Trim() -eq $status.nonce)) { exit 0 }
 [IO.File]::WriteAllText($donePath, $status.nonce)
 $op = [string]$q.op
-if ($op -notin @('install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd')) { Fail 'bad-request' }
+if ($op -notin @('install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd', 'controller-wake')) { Fail 'bad-request' }
 $status.op = $op
 $ids = @($q.ids | ForEach-Object { [string]$_ } | Where-Object { $_ -match '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' } | Select-Object -First 50)
 Put
+# controller-wake (7, docs/eternal/CONTROLLER-WAKE.md): Device Manager's "Allow this device to wake the computer"
+# (WMI MSPower_DeviceWakeEnable) for the USB devices Core's agent chose (controllers, receivers, the Bluetooth radio; at
+# most 64 instance IDs). Only devices Windows lists as wake-programmable change; arm turns wake on, disarm turns off only
+# what Core itself turned on (kept in controller-wake.json, which also reports every device's state and the last wake
+# source Windows logged). Idempotent: a device already on is left as it is.
+#core-helper-signed-only
+if ($op -eq 'controller-wake') {
+$mode = [string]$q.mode
+if ($mode -notin @('arm', 'disarm')) { Fail 'bad-request' }
+$want = @($q.devices | ForEach-Object { [string]$_ } | Where-Object { $_ -match '^USB\\[A-Za-z0-9&_.#{}\\-]{3,200}$' } | Select-Object -First 64)
+$recPath = Join-Path $dir 'controller-wake.json'
+$mine = @(); try { $mine = @(([IO.File]::ReadAllText($recPath) | ConvertFrom-Json).core | ForEach-Object { [string]$_ } | Where-Object { $_ -match '^USB\\' } | Select-Object -First 256) } catch { }
+function WakeAll { $m = @{}; foreach ($w in @(Get-CimInstance -Namespace 'root\wmi' -ClassName MSPower_DeviceWakeEnable -ErrorAction Stop)) { $m[([string]$w.InstanceName).ToUpperInvariant()] = $w }; return $m }
+try { $all = WakeAll } catch { Fail 'wake-unavailable' }
+function WakeFor($id) { $k = $id.ToUpperInvariant(); if ($all.ContainsKey($k + '_0')) { return $all[$k + '_0'] }; return $all[$k] }
+$targets = $want; if ($mode -eq 'disarm') { $targets = $mine }
+$errors = @{}
+foreach ($id in $targets) {
+$w = (WakeFor $id); if (-not $w) { continue }
+$on = [bool]$w.Enable
+try {
+if ($mode -eq 'arm' -and -not $on) { Set-CimInstance -InputObject $w -Property @{ Enable = $true } -ErrorAction Stop; $mine += $id }
+elseif ($mode -eq 'disarm' -and $on -and ($mine -contains $id)) { Set-CimInstance -InputObject $w -Property @{ Enable = $false } -ErrorAction Stop }
+} catch { $errors[$id] = 'refused' }
+}
+try { $all = WakeAll } catch { }
+$report = @(); $kept = @()
+foreach ($id in $targets) { $w = (WakeFor $id); $armed = [bool]($w -and $w.Enable); $c = ($mine -contains $id) -and ($armed -or -not $w); $report += @{ id = $id; programmable = [bool]$w; armed = $armed; core = $c; error = [string]$errors[$id] } }
+foreach ($id in ($mine | Select-Object -Unique)) { $w = (WakeFor $id); if ((-not $w) -or $w.Enable) { $kept += $id } }
+$wake = ''; $wakeAt = ''
+try { $e = Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Power-Troubleshooter'; Id = 1 } -MaxEvents 1 -ErrorAction Stop; $wake = [string](([xml]$e.ToXml()).Event.EventData.Data | Where-Object { $_.Name -eq 'WakeSourceText' } | Select-Object -First 1).'#text'; $wakeAt = $e.TimeCreated.ToUniversalTime().ToString('o') } catch { }
+$rec = @{ helper = $Version; at = (Get-Date).ToUniversalTime().ToString('o'); mode = $mode; programmable = $all.Count; core = @($kept); devices = @($report); lastWake = $wake; lastWakeAt = $wakeAt }
+$t = $recPath + '.tmp'; [IO.File]::WriteAllText($t, ($rec | ConvertTo-Json -Depth 4 -Compress)); Move-Item -LiteralPath $t -Destination $recPath -Force
+$status.stage = 'done'; $status.progress = 1.0; Put; exit 0
+}
+#core-helper-signed-only-end
 function RestorePoint {
 $k = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore'
 $old = (Get-ItemProperty -LiteralPath $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue).SystemRestorePointCreationFrequency

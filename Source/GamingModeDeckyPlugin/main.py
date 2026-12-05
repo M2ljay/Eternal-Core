@@ -245,7 +245,7 @@ _JARVIS_TEXT_MAXIMUM = 2000
 # Stream mode's state (src/StreamSection.tsx): a few short fields.
 _STREAM_STATE_MAXIMUM = 8192
 # Console guards: the actions Quick Access may ask the agent for (ConsoleGuardPolicy.Actions).
-_HEALTH_ACTIONS = ("display-restore", "display-save", "sound-restore", "sound-save", "controllers-expect", "prompts-off", "bitlocker-suspend", "wake-check-now")
+_HEALTH_ACTIONS = ("display-restore", "display-save", "sound-restore", "sound-save", "controllers-expect", "prompts-off", "bitlocker-suspend", "wake-check-now", "controller-wake-arm")
 # 3.3.5: Core's Exit for a game Steam lost track of, Steam's controller layout, and the emulators' one-tap fixes,
 # hotkey re-apply and "Update now" (agent MarkIIIHost.Emulators.cs checks each id against its catalogue again).
 _EMULATOR_ACTION = r"game-exit-now|paddles-setup|emu-(?:fix|hotkeys|update)-[a-z0-9]{2,20}"
@@ -1297,6 +1297,18 @@ class Plugin(QuickSettingsPlugin):
         if isinstance(confirm, bool) or confirm not in (0, 1):
             return {}
         return await asyncio.to_thread(self._agent_local, "POST", "/windows/updates/rollback?confirm=" + str(confirm), timeout=10, maximum=262144)
+
+    # 3.4.10 (docs/eternal/CONTROLLER-WAKE.md; agent MarkIIIHost.ControllerWake.cs): wake the PC with a controller.
+    async def core_controller_wake(self):
+        return await asyncio.to_thread(self._agent_local, "GET", "/controller/wake", timeout=6, maximum=65536)
+
+    async def core_controller_wake_set(self, on):
+        if not isinstance(on, bool):
+            return {}
+        return await asyncio.to_thread(self._agent_local, "POST", "/controller/wake?on=" + ("1" if on else "0"), timeout=6, maximum=65536)
+
+    async def core_controller_wake_arm(self):
+        return await asyncio.to_thread(self._agent_local, "POST", "/controller/wake/arm", timeout=60, maximum=65536)
 
     # Batch 2: swipe typing on Steam's keyboard, adapted from VaporType (MIT, github.com/dmitrii-galantsev/VaporType;
     # src/swipeTyping.ts). The on/off switch is Core's setting (config.json through the agent); learned words, the

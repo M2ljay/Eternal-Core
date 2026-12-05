@@ -96,7 +96,19 @@ internal static class WuAccessProbe
 // child process. Polls status.json until the helper says done or failed.
 internal static class WuHelperRunner
 {
+	// 3.4.10: one helper run at a time. The task ignores a second start while it runs (IgnoreNew) and every run shares one
+	// request file, so a controller-wake run (docs/eternal/CONTROLLER-WAKE.md), a driver search and an install wait their
+	// turn instead of overwriting each other's request.
+	private static readonly SemaphoreSlim Gate = new(1, 1);
+
 	internal static async Task<WuHelperStatus> RunAsync(string requestJson, string nonce, WuAccess access, Action<WuHelperStatus> progress, CancellationToken cancellation)
+	{
+		await Gate.WaitAsync(cancellation).ConfigureAwait(false);
+		try { return await RunOneAsync(requestJson, nonce, access, progress, cancellation).ConfigureAwait(false); }
+		finally { Gate.Release(); }
+	}
+
+	private static async Task<WuHelperStatus> RunOneAsync(string requestJson, string nonce, WuAccess access, Action<WuHelperStatus> progress, CancellationToken cancellation)
 	{
 		string request = WindowsUpdateHelperWindows.RequestPath(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
 		Directory.CreateDirectory(Path.GetDirectoryName(request)!);
