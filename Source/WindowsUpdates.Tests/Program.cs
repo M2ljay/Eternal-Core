@@ -152,8 +152,9 @@ try
 	string script;
 	using (var unzip = new GZipStream(new MemoryStream(Convert.FromBase64String(packedBody)), CompressionMode.Decompress))
 	using (var unzipped = new StreamReader(unzip, Encoding.UTF8)) script = unzipped.ReadToEnd();
-	Check(bootstrap.StartsWith("$RequestPath = '" + requestPath + "'\n") && script == WindowsUpdateHelper.Body && bootstrap.Contains("& ([scriptblock]::Create($r.ReadToEnd()))"),
-		"task: a fixed bootstrap unpacks exactly the script (compressed for Task Scheduler's limit)");
+	Check(bootstrap.StartsWith("$RequestPath = '" + requestPath + "'\n$HelperKey = '" + CoreHelperKey.PublicKey + "'\n$HelperEmbedded = " + WindowsUpdateHelper.Version + "\n")
+		&& script == WindowsUpdateHelper.Loader + WindowsUpdateHelper.LoaderMark + WindowsUpdateHelper.Body && bootstrap.Contains("& ([scriptblock]::Create($HelperAll.Substring(0, $HelperCut)))"),
+		"task: a fixed bootstrap unpacks exactly the loader and the script (compressed for Task Scheduler's limit) and runs the loader");
 	Check(script.Contains("'install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd'") && script.Contains("UpdateID='"), "task: the script reads the request and only those operations");
 	Check(script.Contains("S-1-5-32-545:(OI)(CI)RX") && script.Contains("ReparsePoint") && script.Contains("^[0-9a-f]{32}$"), "task: status folder protected, links refused, nonce checked");
 	Check(!script.Contains("Invoke-Expression") && !script.Contains("iex ") && !script.Contains("Start-Process"), "task: the script never runs anything a request names");
@@ -354,6 +355,55 @@ Check(threw, "amd: any other URL is refused before it reaches the helper");
 	Check(body.Contains("already = $true") && body.Contains("gone = $true") && body.Contains("$r.GetUpdateResult(0)") && body.Contains("restart = $again") && body.Contains("if (RestartPending) { $status.restart = $true }"),
 		"results: the helper reports already installed, gone, each update's own result and restart, and Windows' restart markers");
 	Check(body.Contains("'Component Based Servicing\\RebootPending'") || body.Contains("Component Based Servicing\\RebootPending"), "restart: the helper reads servicing's RebootPending too");
+}
+
+// ---------- 3.4.6: the helper updates itself (CoreHelperKey.cs, HelperSelfUpdate, WindowsUpdateHelper.Loader) ----------
+{
+	// Which script runs: never below the embedded one or anything accepted before (a replayed older release is refused).
+	Check(HelperSelfUpdate.Choose(4, null, null, null) == ("embedded", null) && HelperSelfUpdate.Choose(4, null, null, 5) == ("offered", 5), "self-update: first offer of a newer signed script is accepted and stored");
+	Check(HelperSelfUpdate.Choose(4, 6, 6, 5) == ("kept", null) && HelperSelfUpdate.Choose(4, 6, null, 5) == ("embedded", null), "self-update: an older signed release is refused after a newer one was accepted (rollback)");
+	Check(HelperSelfUpdate.Choose(4, null, null, 3) == ("embedded", null) && HelperSelfUpdate.Choose(5, 4, 4, 4) == ("embedded", null), "self-update: never below the script inside the task (a newer task wins over an older kept copy)");
+	Check(HelperSelfUpdate.Choose(4, 5, 5, 5) == ("offered", 5) && HelperSelfUpdate.Choose(4, 5, 5, 6) == ("offered", 6) && HelperSelfUpdate.Choose(4, 5, 5, null) == ("kept", null), "self-update: the same or a newer version replaces the kept copy; without an offer the kept copy runs");
+	Check(HelperSelfUpdate.Choose(4, 5, null, null) == ("embedded", null), "self-update: a kept copy that no longer checks: the embedded script (never an unsigned one)");
+
+	// The signature, with a throwaway key in Windows' ECCPUBLICBLOB form.
+	using var signer = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+	var q = signer.ExportParameters(false).Q;
+	byte[] blob = new byte[72]; BitConverter.GetBytes(0x31534345u).CopyTo(blob, 0); BitConverter.GetBytes(32u).CopyTo(blob, 4); q.X!.CopyTo(blob, 8); q.Y!.CopyTo(blob, 40);
+	string publicBlob = Convert.ToBase64String(blob);
+	byte[] signedPayload = new UTF8Encoding(false).GetBytes(HelperSelfUpdate.Payload(5, "Write-Output 'v5'\r\n"));
+	string goodSignature = Convert.ToBase64String(signer.SignData(signedPayload, System.Security.Cryptography.HashAlgorithmName.SHA256));
+	Check(CoreHelperKey.IsBlob(publicBlob) && HelperSelfUpdate.Verify(signedPayload, goodSignature, publicBlob) == (5, "Write-Output 'v5'\n"), "self-update: a signed script checks (version and LF body)");
+	byte[] tampered = (byte[])signedPayload.Clone(); tampered[^2] ^= 1;
+	Check(HelperSelfUpdate.Verify(tampered, goodSignature, publicBlob) is null && HelperSelfUpdate.Verify(signedPayload, "AAAA", publicBlob) is null && HelperSelfUpdate.Verify(signedPayload, goodSignature, "REPLACE_WITH_PUBLIC_KEY") is null,
+		"self-update: a changed script, a bad signature or no key is refused");
+	byte[] noHeader = new UTF8Encoding(false).GetBytes("Write-Output 'x'");
+	Check(HelperSelfUpdate.Verify(noHeader, Convert.ToBase64String(signer.SignData(noHeader, System.Security.Cryptography.HashAlgorithmName.SHA256)), publicBlob) is null, "self-update: a signed text without the header and version is refused");
+	using var otherKey = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+	Check(HelperSelfUpdate.Verify(signedPayload, Convert.ToBase64String(otherKey.SignData(signedPayload, System.Security.Cryptography.HashAlgorithmName.SHA256)), publicBlob) is null, "self-update: another key's signature is refused");
+
+	// What is signed in CI is what the agent offers: Source/tools/sign-helper.mjs reads the script out of WindowsUpdateHelper.cs.
+	string? sourceRoot = AppContext.BaseDirectory;
+	while (sourceRoot is not null && !File.Exists(Path.Combine(sourceRoot, "Shared", "WindowsUpdateHelper.cs"))) sourceRoot = Path.GetDirectoryName(sourceRoot);
+	if (sourceRoot is not null)
+	{
+		string helperSource = File.ReadAllText(Path.Combine(sourceRoot, "Shared", "WindowsUpdateHelper.cs")).Replace("\r\n", "\n");
+		const string open = "internal const string Body = \"\"\"\"\n";
+		int start = helperSource.IndexOf(open, StringComparison.Ordinal) + open.Length, end = helperSource.IndexOf("\n\"\"\"\";", start, StringComparison.Ordinal);
+		Check("core-helper-v1\n" + WindowsUpdateHelper.Version + "\n" + helperSource[start..end] == HelperSelfUpdate.Payload(WindowsUpdateHelper.Version, WindowsUpdateHelper.Body), "self-update: the signing tool's reading of the source is the payload the agent offers");
+	}
+	Check(CoreHelperSignature.Value.Length > 0 ? HelperSelfUpdate.Offer() is { } helperOffer && HelperSelfUpdate.Verify(helperOffer.Payload, helperOffer.Signature, CoreHelperKey.PublicKey) is { } checkedOffer && checkedOffer.Version == WindowsUpdateHelper.Version
+		: HelperSelfUpdate.Offer() is null, "self-update: a signed build offers a script that checks against the key; an unsigned build offers nothing");
+	Check(CoreHelperKey.Configured || CoreHelperKey.PublicKey == "REPLACE_WITH_PUBLIC_KEY", "self-update: the key is a P-256 ECCPUBLICBLOB or the marked placeholder");
+
+	string loader = WindowsUpdateHelper.Loader.Replace("\r\n", "\n");
+	Check(loader.StartsWith("$HelperRun = $HelperBody\n") && loader.Contains("} catch { $HelperRun = $HelperBody }") && loader.EndsWith("& ([scriptblock]::Create($HelperRun))"), "loader: the embedded script unless a checked one is chosen; any failure runs the embedded script");
+	Check(loader.Contains("[Security.Cryptography.CngKeyBlobFormat]::EccPublicBlob") && loader.Contains("ECDsaCng") && loader.Contains("CngAlgorithm]::Sha256") && loader.Contains("if ($HelperKey -like 'REPLACE*'"), "loader: ECDSA P-256 with SHA-256 against the key in the task; no key, nothing accepted");
+	Check(loader.Contains("$floor = $HelperEmbedded") && loader.Contains("if ($sv -gt $floor) { $floor = $sv }") && loader.Contains("$c.version -ge $floor") && loader.Contains("$best.version -ge $HelperEmbedded"), "loader: the rollback floor (embedded, then the highest accepted version)");
+	int trust = loader.IndexOf("$hok = (HelperTrusted $hb) -and (HelperTrusted $hd)", StringComparison.Ordinal), save = loader.IndexOf("if ($hok) { HelperSave $ht $c.data", StringComparison.Ordinal);
+	Check(trust > 0 && save > trust && loader.Contains("ReparsePoint") && loader.Contains("'S-1-5-18', 'S-1-5-32-544'"), "loader: keeps the accepted copy only in a status folder owned by SYSTEM or Administrators, never a link");
+	Check(!loader.Contains("Invoke-Expression") && !loader.Contains("Start-Process") && !loader.Contains("$q.") && loader.Contains("helper-signed.txt") && loader.Contains("helper-signed.sig"), "loader: reads only the offered script and signature (never the request), runs nothing else");
+	Check(WindowsUpdateHelper.Arguments(@"C:\Users\vonn\AppData\Local\Playhub\WindowsUpdates\request.json").Length < 30000, "loader: the task still fits Task Scheduler's argument limit");
 }
 
 // ---------- per-app mixer ----------

@@ -227,7 +227,8 @@ AMD SMBus driver (listed *needs a restart*); a 2015 Realtek driver offered over 
 minute (the package unpacked itself to `C:\AMD\AMD-Software-Installer` but ignored `-INSTALL -OUTPUT detail`).
 
 **The helper's script is version 4.** The registered task keeps the script it was registered with, so these changes
-reach a PC only after Quiet Windows' **Apply** once more (it registers the task again; no new prompt anywhere). The agent
+reach a PC only after Quiet Windows' **Apply** once more (it registers the task again; no new prompt anywhere). That
+Apply is the last one: from this task on, the helper takes newer signed scripts by itself (next section). The agent
 reads the running script's version from `status.json` / `last-job.json` (`helper`); while it is older, Health's Windows
 updates row is *One-time permission needed* again (`helperOutdated` in its data) and an AMD install is refused with the
 same one sanctioned sentence (`helper-outdated` shows the permission line). An unknown version counts as current.
@@ -273,7 +274,7 @@ same one sanctioned sentence (`helper-outdated` shows the permission line). An u
 
 TV checks (Windows only):
 
-1. On the desktop once: Core > Gaming Mode > Quiet Windows > **Apply**. Back at the TV, Health's Windows updates row is
+1. On the desktop once (the last time): Core > Gaming Mode > Quiet Windows > **Apply**. Back at the TV, Health's Windows updates row is
    green; `schtasks /Query /TN "\Core\Windows updates" /XML` shows `Core (Eternal) 4:` in the description.
 2. Install a Defender update: the job ends with it installed (not *installed 0*); `agent.log` says how many went in.
 3. Install a driver listed *needs a restart* (AMD SMBus): *A restart finishes the updates.* with Restart now / tonight;
@@ -288,3 +289,52 @@ TV checks (Windows only):
    and the logs in `amd\logs`; `amd\extract` is gone afterwards; after the restart AMD Software is installed. If it
    fails, `last-job.json` keeps the reason after the next check.
 7. Nothing in any of the above shows a desktop window, a permission prompt or a console.
+
+## The helper updates itself (3.4.6)
+
+Vonn: nothing may ever need the desktop again. The task registered by 3.4.6's Apply can replace its own script, and
+only with a script signed in Core's release build:
+
+- **The key.** The task's fixed bootstrap carries an ECDSA P-256 public key (`Source/Shared/CoreHelperKey.cs`,
+  `PublicKey`, a Windows `ECCPUBLICBLOB` in base64) and the embedded script's version. The private key exists only as the
+  release workflow's secret `CORE_HELPER_SIGNING_KEY` (PKCS#8 PEM). `node Source/tools/new-helper-key.mjs <path.pem>` makes a
+  pair, writes the private key to the path given (mode 600, never printed) and prints the public value for
+  `CoreHelperKey.cs` (replacing `REPLACE_WITH_PUBLIC_KEY`). The key must be in the source before the release whose Apply
+  registers the task (3.4.6); a new key later needs one more Apply.
+- **Signing (CI only).** `node Source/tools/sign-helper.mjs` (Node's crypto, no third-party action), the workflow step *Sign
+  the Windows updates helper*, before anything is built: it builds the signed bytes from `WindowsUpdateHelper.cs`
+  (`core-helper-v1\n<version>\n<script with LF line ends>`, exactly `HelperSelfUpdate.Payload`), checks the secret
+  matches `CoreHelperKey.PublicKey`, signs (SHA-256, IEEE P1363 `r||s`) and writes the signature and version into
+  `Source/Shared/CoreHelperSignature.cs` (committed empty). A run that makes a release (tag, `mark-*`, draft or publish)
+  fails with one clear line without the secret, with the placeholder key or with a key that does not match; any other
+  run builds unsigned.
+- **Offer.** Before each helper run the agent writes its release's signed script and signature beside the request
+  (`%LOCALAPPDATA%\Playhub\WindowsUpdates\helper-signed.txt`, `.sig`; `HelperSelfUpdate.Offer`). An unsigned build
+  offers nothing and removes an old offer.
+- **The loader** (`WindowsUpdateHelper.Loader`, compressed with the script inside the task; `HelperSelfUpdate.Choose` is
+  the same rule in C#): reads the offer into memory (no links, at most 1 MB), verifies it with `ECDsaCng` against the key
+  in the task, and takes it only when its version is at least the embedded version and the highest version accepted
+  before (`%ProgramData%\Core\WindowsUpdates\helper-accepted-version`): a replayed older signed release is refused. The
+  accepted copy and its signature are kept in the protected status folder (only when that folder and `Core` are owned by
+  SYSTEM or Administrators and are not links) and checked again on every run. It runs the newest checked script from
+  memory; anything wrong (no key, a bad signature, an older version, an error) runs the last accepted copy, else the
+  script inside the task. Nothing unsigned ever runs as SYSTEM, and nothing a user can change sits between the check and
+  the run.
+- **Health.** The running script reports its own version in `status.json`, so once a newer signed script has run the
+  *helper outdated* state clears with no desktop step.
+
+Tests: `WindowsUpdates.Tests` (the choice and rollback rule, signatures with a throwaway key, a changed script, another
+key, no key, the signing tool's reading of the source equal to the agent's offer, a signed build's offer checking against
+the key, the loader's text, the argument limit).
+
+TV checks (Windows only):
+
+1. After the 3.4.6 Apply, `schtasks /Query /TN "\Core\Windows updates" /XML`: the encoded command decodes to a bootstrap
+   with `$HelperKey = '<the public key>'` (not the placeholder).
+2. In a signed release, after the first check `%ProgramData%\Core\WindowsUpdates\helper-accepted-version` holds the
+   helper version and `helper-accepted.txt` exists; `status.json` reports the same `helper`.
+3. Edit one character of `%LOCALAPPDATA%\Playhub\WindowsUpdates\helper-signed.txt`, then start the task directly
+   (`schtasks /Run /TN "\Core\Windows updates"`, so the agent does not rewrite the offer first): it still runs (the kept
+   or embedded script) and `helper-accepted.txt` is unchanged.
+4. The next Core release with a newer helper version: after its first check `status.json` reports the new `helper`, with
+   no desktop step.

@@ -69,21 +69,71 @@ internal static class WindowsUpdateHelper
 	}
 
 	// Task Scheduler limits an action's arguments to 32767 characters, so the task carries the script gzip-compressed: a
-	// short fixed bootstrap sets $RequestPath, unpacks the constant Body and runs it. Nothing in it comes from a request.
+	// short fixed bootstrap sets $RequestPath, the helper key and the embedded version, unpacks the constant Loader and
+	// Body, and runs the Loader, which picks the script to run (3.4.6: a signed newer one, else the embedded Body).
+	// Nothing in it comes from a request.
+	internal const string LoaderMark = "\n#core-helper-body\n";
+
 	internal static string Bootstrap(string requestPath)
 	{
 		if (!ValidRequestPath(requestPath)) throw new ArgumentException("Not a request path.", nameof(requestPath));
+		if (!Regex.IsMatch(CoreHelperKey.PublicKey, "^[A-Za-z0-9+/=_]{1,200}$", RegexOptions.CultureInvariant)) throw new InvalidOperationException("Bad helper key.");
 		using var packed = new System.IO.MemoryStream();
 		using (var zip = new System.IO.Compression.GZipStream(packed, System.IO.Compression.CompressionLevel.SmallestSize, leaveOpen: true))
 		{
-			byte[] body = new UTF8Encoding(false).GetBytes(Body);
+			byte[] body = new UTF8Encoding(false).GetBytes(Loader + LoaderMark + Body);
 			zip.Write(body, 0, body.Length);
 		}
 		return "$RequestPath = '" + requestPath + "'\n"
+			+ "$HelperKey = '" + CoreHelperKey.PublicKey + "'\n"
+			+ "$HelperEmbedded = " + Version + "\n"
 			+ "$z = New-Object IO.Compression.GZipStream((New-Object IO.MemoryStream(,[Convert]::FromBase64String('" + Convert.ToBase64String(packed.ToArray()) + "'))), [IO.Compression.CompressionMode]::Decompress)\n"
 			+ "$r = New-Object IO.StreamReader($z, (New-Object Text.UTF8Encoding($false)))\n"
-			+ "& ([scriptblock]::Create($r.ReadToEnd()))\n";
+			+ "$HelperAll = $r.ReadToEnd(); $HelperMark = \"`n#core-helper-body`n\"; $HelperCut = $HelperAll.IndexOf($HelperMark)\n"
+			+ "$HelperBody = $HelperAll.Substring($HelperCut + $HelperMark.Length)\n"
+			+ "& ([scriptblock]::Create($HelperAll.Substring(0, $HelperCut)))\n";
 	}
+
+	// 3.4.6 (CoreHelperKey.cs, HelperSelfUpdate.Choose): the task's first step. The script Core's agent offers
+	// (<request folder>\helper-signed.txt and .sig) runs only when its ECDSA P-256 signature checks against the key in the
+	// task and its version is not below the script inside the task or the highest version accepted before (kept in the
+	// protected status folder with the accepted copy, which is checked again each time). Read into memory, checked and run
+	// from memory: nothing a user can change between the check and the run. Any failure: the embedded script.
+	internal const string Loader = """"
+$HelperRun = $HelperBody
+try {
+function HelperBytes($p) { try { $i = Get-Item -LiteralPath $p -Force -ErrorAction Stop; if (($i.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $i.Length -gt 1048576) { return $null }; return ,[IO.File]::ReadAllBytes($p) } catch { return $null } }
+function HelperCheck($d, $s) {
+if ($HelperKey -like 'REPLACE*' -or $null -eq $d -or $null -eq $s) { return $null }
+try {
+$k = [Security.Cryptography.CngKey]::Import([Convert]::FromBase64String($HelperKey), [Security.Cryptography.CngKeyBlobFormat]::EccPublicBlob)
+$e = New-Object Security.Cryptography.ECDsaCng($k); $e.HashAlgorithm = [Security.Cryptography.CngAlgorithm]::Sha256
+if (-not $e.VerifyData([byte[]]$d, [Convert]::FromBase64String([Text.Encoding]::ASCII.GetString([byte[]]$s).Trim()))) { return $null }
+$t = (New-Object Text.UTF8Encoding($false, $true)).GetString([byte[]]$d)
+$m = [regex]::Match($t, '\Acore-helper-v1\n(\d{1,6})\n')
+if (-not $m.Success) { return $null }
+return @{ version = [int]$m.Groups[1].Value; body = $t.Substring($m.Length); data = $d; sig = $s }
+} catch { return $null }
+}
+function HelperTrusted($p) { if (-not (Test-Path -LiteralPath $p)) { return $false }; $i = Get-Item -LiteralPath $p -Force; return (-not ($i.Attributes -band [IO.FileAttributes]::ReparsePoint)) -and ((Get-Acl -LiteralPath $p).GetOwner([Security.Principal.SecurityIdentifier]).Value -in @('S-1-5-18', 'S-1-5-32-544')) }
+function HelperSave($p, $b) { $t = $p + '.tmp'; [IO.File]::WriteAllBytes($t, [byte[]]$b); Move-Item -LiteralPath $t -Destination $p -Force }
+$hb = Join-Path $env:ProgramData 'Core'; $hd = Join-Path $hb 'WindowsUpdates'
+$hok = (HelperTrusted $hb) -and (HelperTrusted $hd)
+$ht = Join-Path $hd 'helper-accepted.txt'; $hs = Join-Path $hd 'helper-accepted.sig'; $hv = Join-Path $hd 'helper-accepted-version'
+$floor = $HelperEmbedded
+if ($hok) { try { $sv = [int]([IO.File]::ReadAllText($hv).Trim()); if ($sv -gt $floor) { $floor = $sv } } catch { } }
+$best = $null
+if ($hok) { $c = HelperCheck (HelperBytes $ht) (HelperBytes $hs); if ($c -and $c.version -ge $floor) { $best = $c } }
+$rq = Split-Path -Parent $RequestPath
+$c = HelperCheck (HelperBytes (Join-Path $rq 'helper-signed.txt')) (HelperBytes (Join-Path $rq 'helper-signed.sig'))
+if ($c -and $c.version -ge $floor -and ($null -eq $best -or $c.version -ge $best.version)) {
+$best = $c
+if ($hok) { HelperSave $ht $c.data; HelperSave $hs $c.sig; HelperSave $hv ([Text.Encoding]::ASCII.GetBytes([string]$c.version)) }
+}
+if ($best -and $best.version -ge $HelperEmbedded) { $HelperRun = $best.body }
+} catch { $HelperRun = $HelperBody }
+& ([scriptblock]::Create($HelperRun))
+"""";
 
 	internal static string EncodedCommand(string requestPath) => Convert.ToBase64String(Encoding.Unicode.GetBytes(Bootstrap(requestPath)));
 

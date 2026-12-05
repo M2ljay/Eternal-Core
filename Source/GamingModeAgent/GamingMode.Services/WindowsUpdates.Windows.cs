@@ -100,6 +100,23 @@ internal static class WuHelperRunner
 	{
 		string request = WindowsUpdateHelperWindows.RequestPath(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
 		Directory.CreateDirectory(Path.GetDirectoryName(request)!);
+		// 3.4.6: this release's signed helper script beside the request (HelperSelfUpdate): the task runs it only when the
+		// signature checks against the key it carries and the version is not older than what it accepted before. An
+		// unsigned build offers nothing (and removes an offer it cannot stand behind).
+		try
+		{
+			string folder = Path.GetDirectoryName(request)!;
+			string signed = Path.Combine(folder, HelperSelfUpdate.SignedFileName), signature = Path.Combine(folder, HelperSelfUpdate.SignatureFileName);
+			if (HelperSelfUpdate.Offer() is { } offer)
+			{
+				await File.WriteAllBytesAsync(signed + ".tmp", offer.Payload, cancellation).ConfigureAwait(false);
+				File.Move(signed + ".tmp", signed, true);
+				await File.WriteAllTextAsync(signature + ".tmp", offer.Signature, new UTF8Encoding(false), cancellation).ConfigureAwait(false);
+				File.Move(signature + ".tmp", signature, true);
+			}
+			else { File.Delete(signed); File.Delete(signature); }
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
 		string temporary = request + ".tmp";
 		await File.WriteAllTextAsync(temporary, requestJson, new UTF8Encoding(false), cancellation).ConfigureAwait(false);
 		File.Move(temporary, request, true);

@@ -245,6 +245,19 @@ jobs:
           "mark=$mark" >> $env:GITHUB_OUTPUT
           Write-Host "Eternal Core $mark ($version)"
 
+      # 3.4.6 (docs/eternal/WINDOWS-UPDATES.md, "The helper updates itself"): sign the SYSTEM Windows updates helper's
+      # script with the CORE_HELPER_SIGNING_KEY secret (ECDSA P-256, PKCS#8 PEM) into Source/Shared/CoreHelperSignature.cs
+      # before anything is built, so the task on each PC can take this release's script without the desktop. A run that
+      # makes a release (the draft step's condition below) fails here without the secret, with the placeholder key or
+      # with a key that does not match Source/Shared/CoreHelperKey.cs; any other run builds unsigned (the task keeps its
+      # own script). Node's crypto only, no third-party action.
+      - name: Sign the Windows updates helper
+        shell: pwsh
+        env:
+          CORE_HELPER_SIGNING_KEY: ${{ secrets.CORE_HELPER_SIGNING_KEY }}
+          CORE_HELPER_REQUIRE: ${{ (github.ref_type == 'tag' || startsWith(github.ref_name, 'mark-') || (github.event_name == 'workflow_dispatch' && (inputs.draft_release || inputs.publish_release))) && '1' || '0' }}
+        run: node Source/tools/sign-helper.mjs
+
       # build-plugin.bat skips its own unpinned `npm install` when these shims already exist.
       - name: Install Decky plugin dependencies (lockfile)
         working-directory: Source/GamingModeDeckyPlugin
