@@ -114,4 +114,10 @@ Source: Gemini's spec, kept verbatim in `docs/eternal/brand/gemini-2.5d-spec-202
     hand-off, Home sliding up 18 px), drawn over its starfield. Its playCue() Web Audio cues (spark, eternal, family,
     ignite) become Core's boot sound, replacing the old boot sound; respect Core's mute/volume and keep it quiet.
     Core's build plays the Core branch (the page can play any branch; keep that ability for the other family members).
+25. Eternal-Gauntlet fixes (second opinion, Dec 5; verified): percent-decode file:// artifact paths; retry Windows
+    file-lock errors on every rename in the install/uninstall transaction; a lock and unique temp names in
+    eternal_failures (several loader threads write it; all writers are in the loader process); no first-render flash
+    of hidden Store/Updater/Developer controls (cache the policy); reject Windows-invalid top folder names (trailing
+    dot/space, CON/PRN/AUX/NUL/COM/LPT). Both lines (eternal/main and eternal/v3); then update Core's pins in
+    Source/Playhub/Assets/DeckyRuntime/gauntlet.json.
 
