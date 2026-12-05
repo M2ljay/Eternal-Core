@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core 3.4.8 · Settings merge mockup (item 66, design only)</title>
+<!-- Design-only mockup for QUEUE-3.4.8 item 66 (docs/eternal/SETTINGS-MERGE.md). Not shipped. Everything is inline. -->
+<style>
+  :root {
+    --crimson: #E0314A; --crimson-text: #FF6B7F; --platinum: #D6DCE4; --white: #F4F7FA; --hint: #8F99A4;
+    --black: #000000; --gunmetal: #1A1D21; --raised: #2A2F36; --steam-bg: #1B2838; --steam-side: #0E141B; --steam-row: #23303D;
+    --r-panel: 8px; --r-control: 9px; --r-tile: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #050607; color: var(--platinum); font-family: "Motiva Sans", "Segoe UI", Arial, sans-serif; }
+  .page { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 16px 40px; }
+  .note { max-width: 1280px; width: 100%; font-size: 14px; line-height: 1.5; color: var(--hint); }
+  .note b { color: var(--platinum); }
+  .switcher { display: flex; gap: 8px; flex-wrap: wrap; }
+  .switcher button { background: var(--gunmetal); color: var(--platinum); border: 0; border-radius: var(--r-control); padding: 9px 16px; font: inherit; font-size: 14px; cursor: pointer; }
+  .switcher button.on { background: var(--crimson); color: var(--white); }
+  /* The TV frame: 1920 x 1080 drawn at 2/3 (1280 x 720). */
+  .tv { width: 1280px; height: 720px; position: relative; overflow: hidden; border-radius: 6px; background: var(--black); box-shadow: 0 0 0 1px #20252b; }
+  .stars { position: absolute; inset: 0; background:
+      radial-gradient(1px 1px at 12% 18%, rgba(234,240,248,.7), transparent 60%), radial-gradient(1px 1px at 33% 72%, rgba(214,220,228,.55), transparent 60%),
+      radial-gradient(1.5px 1.5px at 58% 26%, rgba(224,49,74,.8), transparent 60%), radial-gradient(1px 1px at 76% 64%, rgba(234,240,248,.6), transparent 60%),
+      radial-gradient(1px 1px at 88% 12%, rgba(214,220,228,.5), transparent 60%), radial-gradient(1px 1px at 46% 88%, rgba(234,240,248,.45), transparent 60%),
+      radial-gradient(1px 1px at 21% 52%, rgba(214,220,228,.5), transparent 60%), radial-gradient(1.2px 1.2px at 67% 44%, rgba(234,240,248,.55), transparent 60%); }
+  .topbar { position: absolute; top: 0; left: 0; right: 0; height: 40px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 26px;
+    font-size: 14px; color: var(--platinum); background: linear-gradient(180deg, rgba(0,0,0,.65), transparent); z-index: 3; }
+  .topbar .time { font-weight: 600; font-size: 15px; } .topbar .dot, .topbar .date { color: var(--hint); font-size: 12px; }
+  .shell { position: absolute; inset: 40px 0 40px 0; display: flex; z-index: 1; }
+  /* Steam's Settings sidebar, with Core's look applied (crimson inset bar, gunmetal, platinum). */
+  .side { width: 300px; padding: 14px 10px 30px 22px; overflow: hidden; display: flex; flex-direction: column; gap: 2px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 30px), transparent 100%); }
+  .side h2 { margin: 0 0 8px 12px; font-size: 22px; font-weight: 700; color: var(--white); }
+  .group { margin: 12px 0 4px 14px; font-size: 10.5px; font-weight: 700; letter-spacing: .16em; color: var(--hint); text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .group .emblem { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--platinum); position: relative; }
+  .group .emblem::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--crimson); }
+  .row { height: 34px; padding: 0 14px 0 20px; border-radius: var(--r-control); display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--platinum); cursor: pointer; position: relative; }
+  .row svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+  .row.core-badge::after { content: "CORE"; margin-left: auto; font-size: 9px; letter-spacing: .14em; color: var(--hint); }
+  .row:hover { background: rgba(42,47,54,.6); }
+  .row.on { background: var(--raised); color: var(--white); }
+  .row.on::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--crimson); }
+  .main { flex: 1; min-width: 0; padding: 16px 40px 30px 18px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 30px), transparent 100%); }
+  .main h1 { margin: 2px 0 14px; font-size: 24px; font-weight: 700; color: var(--white); display: flex; align-items: baseline; gap: 12px; }
+  .main h1 small { font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--hint); text-transform: uppercase; }
+  .pane { display: none; } .pane.on { display: block; }
+  .card { background: rgba(26,29,33,.9); border-radius: var(--r-panel); padding: 10px 16px 12px; margin-bottom: 12px; }
+  .card h3 { margin: 4px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--hint); display: flex; align-items: center; gap: 8px; }
+  .card h3 .from { margin-left: auto; letter-spacing: .08em; font-size: 10px; color: var(--hint); }
+  .card.steam { background: rgba(35,48,61,.55); }
+  .field { min-height: 46px; display: flex; align-items: center; gap: 14px; padding: 6px 10px 6px 16px; border-radius: var(--r-control); position: relative; }
+  .field + .field { border-top: 1px solid rgba(255,255,255,.04); }
+  .field .label { flex: 1; min-width: 0; font-size: 14px; color: var(--white); }
+  .field .label small { display: block; font-size: 12px; color: var(--hint); margin-top: 2px; }
+  .field.focus { background: var(--raised); }
+  .field.focus::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--crimson); }
+  .value { font-size: 13px; color: var(--hint); white-space: nowrap; }
+  .pill { width: 40px; height: 22px; padding: 3px; border-radius: 11px; background: var(--raised); flex: none; }
+  .pill span { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--platinum); }
+  .pill.on { background: var(--crimson); } .pill.on span { transform: translateX(18px); background: var(--white); }
+  .slider { width: 220px; height: 6px; border-radius: 3px; background: var(--raised); position: relative; flex: none; }
+  .slider i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--crimson); }
+  .slider b { position: absolute; top: -5px; width: 16px; height: 16px; border-radius: 50%; background: var(--white); }
+  .seg { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 3px; border-radius: 12px; background: var(--raised); }
+  .seg span { padding: 5px 12px; border-radius: var(--r-control); font-size: 12px; color: var(--platinum); }
+  .seg span.on { background: var(--crimson); color: var(--white); }
+  .footer { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; display: flex; align-items: center; justify-content: flex-end; gap: 22px; padding: 0 28px;
+    background: rgba(14,20,27,.92); font-size: 12px; color: var(--platinum); z-index: 3; }
+  .glyph { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--platinum); color: #0E141B; font-size: 10px; font-weight: 800; margin-right: 6px; }
+  .legend { max-width: 1280px; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .legend div { background: var(--gunmetal); border-radius: var(--r-panel); padding: 12px 14px; font-size: 13px; line-height: 1.45; color: var(--hint); }
+  .legend b { display: block; color: var(--white); margin-bottom: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="note"><b>Core 3.4.8 · item 66 · design only.</b> Steam's own Settings page with Core's settings merged in: where Steam already has the
+    category (Audio, Display, Controller, Notifications), Core's card sits at the top of Steam's page; Core's own categories (Voice, Home Assistant,
+    Look, Weather, Updates & plugins) form a <b>Core</b> group at the end of Steam's list. Everything in Core's look: crimson inset bar, gunmetal cards,
+    platinum text, the 3.4.6 corners. Pick a category on the left (or use the buttons) to see its page. Not shipped.</div>
+  <div class="switcher" id="switcher"></div>
+  <div class="tv" role="img" aria-label="Mockup of Steam Settings with Core's categories">
+    <div class="stars"></div>
+    <div class="topbar"><span class="time">1:20 AM</span><span class="dot">·</span><span class="date">Sat, Dec 5</span></div>
+    <div class="shell">
+      <nav class="side" id="side">
+        <h2>Settings</h2>
+      </nav>
+      <main class="main" id="main"></main>
+    </div>
+    <div class="footer"><span><span class="glyph">A</span>Select</span><span><span class="glyph">B</span>Back</span></div>
+  </div>
+  <div class="legend">
+    <div><b>Merged into Steam's pages</b>Audio, Display, Controller and Notifications: Core's card first ("Core · Sound"...), Steam's own fields
+      below it, unchanged. One place per subject.</div>
+    <div><b>Core's own categories</b>A "Core" group after Steam's list: Voice, Home Assistant, Look, Weather, Power &amp; performance, Updates &amp;
+      plugins. Same rows, cards and focus as Steam's categories.</div>
+    <div><b>Still reachable from Core</b>Quick Access &gt; Core's gear opens Steam Settings at Core's group; the Core Dashboard keeps Updates,
+      Plugins, Health, Apps, Task manager, Usage and System.</div>
+  </div>
+</div>
+<script>
+  const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  const I = {
+    system: "M4 5h16v11H4zM8 20h8M12 16v4", security: "M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z", internet: "M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20",
+    notifications: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4", display: "M3 4h18v12H3zM8 20h8", audio: "M11 5L6 9H2v6h4l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12",
+    controller: "M6 11h4M8 9v4M15 12h.01M18 10h.01M17 5H7a4 4 0 0 0-4 4l-1 7a3 3 0 0 0 5 2l2-2h6l2 2a3 3 0 0 0 5-2l-1-7a4 4 0 0 0-4-4z",
+    keyboard: "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10", downloads: "M12 3v12M7 10l5 5 5-5M5 21h14", storage: "M4 6h16v4H4zM4 14h16v4H4z",
+    remote: "M4 5h16v10H4zM10 19h4M12 15v4", accessibility: "M12 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2M5 8h14M12 8v6l-3 6M12 14l3 6",
+    voice: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3M19 10v2a7 7 0 0 1-14 0v-2M12 19v3", home: "M3 11l9-7 9 7M5 10v10h14V10",
+    look: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6", weather: "M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 18",
+    power: "M12 2v10M6.4 6.4a8 8 0 1 0 11.2 0", updates: "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
+  };
+  const steam = [["system", "System"], ["security", "Security"], ["internet", "Internet"], ["notifications", "Notifications", true], ["display", "Display", true],
+    ["audio", "Audio", true], ["controller", "Controller", true], ["keyboard", "Keyboard"], ["downloads", "Downloads"], ["storage", "Storage"], ["remote", "Remote Play"], ["accessibility", "Accessibility"]];
+  const core = [["voice", "Voice"], ["home", "Home Assistant"], ["look", "Look"], ["weather", "Weather"], ["power", "Power & performance"], ["updates", "Updates & plugins"]];
+  const pill = on => `<span class="pill${on ? " on" : ""}"><span></span></span>`;
+  const slider = pct => `<span class="slider"><i style="width:${pct}%"></i><b style="left:calc(${pct}% - 8px)"></b></span>`;
+  const field = (label, right, hint, focus) => `<div class="field${focus ? " focus" : ""}"><span class="label">${label}${hint ? `<small>${hint}</small>` : ""}</span>${right}</div>`;
+  const value = text => `<span class="value">${text} ›</span>`;
+  const coreCard = (title, body) => `<section class="card"><h3>Core · ${title}<span class="from">CORE</span></h3>${body}</section>`;
+  const steamCard = (title, body) => `<section class="card steam"><h3>${title}<span class="from">STEAM</span></h3>${body}</section>`;
+  const pages = {
+    audio: ["Audio", "Merged", coreCard("Sound", field("Audio output", value("LG TV SSCR2 (NVIDIA High Definition Audio)"), "", true) + field("Device volume", slider(62) + `<span class="value">62%</span>`)
+        + field("Per-app volume", value("Steam, Discord, Game"), "Each app's level, as Windows' mixer") + field("Mute microphone", pill(false), "Mutes the calls mic and the games and apps mic"))
+      + steamCard("Steam audio", field("Output device", value("Default")) + field("UI sounds", pill(true)) + field("Volume for UI sounds", slider(40)))],
+    display: ["Display", "Merged", coreCard("Display & performance", field("HDR output", pill(true), "Windows' HDR for the TV", true) + field("Resolution", value("3840 × 2160")) + field("Refresh rate", value("120 Hz"))
+        + field("Performance overlay", `<span class="seg"><span>Off</span><span class="on">FPS</span><span>Compact</span><span>Full</span></span>`) + field("AMD graphics", value("Anti-Lag, FreeSync, Radeon Super Resolution")))
+      + steamCard("Steam display", field("Scale", value("Automatic")) + field("Maximum game resolution", value("Native")))],
+    controller: ["Controller", "Merged", coreCard("Controller", field("Menu back buttons", pill(true), "L4 and R4 as A and B outside games", true) + field("Trackpads as a mouse", pill(true)) + field("Controller layout", value("This game")))
+      + steamCard("Steam controller settings", field("Guide button chord layout", value("Default")) + field("Enable Steam Input for Xbox controllers", pill(true)))],
+    notifications: ["Notifications", "Merged", coreCard("Notifications", field("Where pop-ups appear", value("Bottom right"), "", true) + field("Core's notices during games", pill(false)) + field("Bedtime reminder", pill(true)))
+      + steamCard("Steam notifications", field("Show notifications", pill(true)) + field("Play a sound", pill(true)))],
+    voice: ["Voice", "Core", coreCard("Microphone", field("Mute microphone", pill(false), "", true) + field("Calls mic", value("Windows' choice")) + field("Mute", value("Mute everything")))
+      + coreCard("Jarvis", field("Talk to Jarvis", value("Hold the right paddle")) + field("Answers read aloud", pill(true)))],
+    home: ["Home Assistant", "Core", coreCard("Connection", field("Server", value("Connected to serverv3"), "", true))
+      + coreCard("Rules", field("When a game starts: tell Home Assistant", pill(true)) + field("When a stream starts: keep the TV out", pill(true)) + field("When Core wakes: wake the TV", pill(true)))],
+    look: ["Look", "Core", coreCard("Core UI", field("Core UI", pill(true), "Core's look across Steam", true) + field("Full panels", pill(true)) + field("Boot sound", pill(true)) + field("Launch screen", value("Core")))
+      + coreCard("Top bar", field("Date next to the time", pill(true), "1:20 AM · Sat, Dec 5") + field("Date format", value("Automatic (Sat, Dec 5)")))],
+    weather: ["Weather", "Core", coreCard("Weather", field("Place", value("Your city"), "In the top bar and the screensaver", true) + field("Units", value("°F")) + field("Highs and lows", pill(true)))],
+    power: ["Power & performance", "Core", coreCard("Power", field("Sleep, restart, shut down", value("Power menu"), "", true) + field("Update night", value("Tonight, 4:30 AM")))
+      + coreCard("Per-game settings", field("Frame limit", value("Unlimited")) + field("Lossless Scaling", pill(false)))],
+    updates: ["Updates & plugins", "Core", coreCard("Updates", field("Core", value("Up to date · 3.4.8"), "", true) + field("Your plugins", value("Awesome Mix 1.4.0 available")) + field("Windows and drivers", value("Check now")))
+      + coreCard("Plugins", field("Installed plugins", value("9")) + field("Store", value("Open")))],
+  };
+  const side = document.getElementById("side"), main = document.getElementById("main"), switcher = document.getElementById("switcher");
+  const row = ([id, label, merged]) => `<div class="row${merged ? " core-badge" : ""}" data-id="${id}" tabindex="0">${icon(I[id])}<span>${label}</span></div>`;
+  side.insertAdjacentHTML("beforeend", steam.map(row).join("") + `<div class="group"><span class="emblem"></span>Core</div>` + core.map(row).join(""));
+  main.innerHTML = Object.entries(pages).map(([id, [title, kind, body]]) => `<section class="pane" data-pane="${id}"><h1>${title}<small>${kind === "Merged" ? "Steam + Core" : "Core"}</small></h1>${body}</section>`).join("")
+    + `<section class="pane" data-pane="steam-only"><h1 id="steam-title">System</h1>${steamCard("Steam's own page", field("Unchanged", value("Steam's fields")))}</section>`;
+  switcher.innerHTML = [["audio", "Merged: Audio"], ["display", "Merged: Display"], ["home", "Core: Home Assistant"], ["look", "Core: Look"], ["updates", "Core: Updates & plugins"]]
+    .map(([id, label]) => `<button data-go="${id}">${label}</button>`).join("");
+  function show(id) {
+    side.querySelectorAll(".row").forEach(el => el.classList.toggle("on", el.dataset.id === id));
+    switcher.querySelectorAll("button").forEach(el => el.classList.toggle("on", el.dataset.go === id));
+    const pane = pages[id] ? id : "steam-only";
+    if (pane === "steam-only") document.getElementById("steam-title").textContent = steam.find(entry => entry[0] === id)?.[1] ?? "System";
+    main.querySelectorAll(".pane").forEach(el => el.classList.toggle("on", el.dataset.pane === pane));
+  }
+  side.addEventListener("click", event => { const target = event.target.closest(".row"); if (target) show(target.dataset.id); });
+  switcher.addEventListener("click", event => { const target = event.target.closest("button"); if (target) show(target.dataset.go); });
+  document.addEventListener("keydown", event => {
+    const rows = [...side.querySelectorAll(".row")], at = rows.findIndex(el => el.classList.contains("on"));
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); const next = rows[(at + (event.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length]; show(next.dataset.id); }
+  });
+  show("audio");
+</script>
+</body>
+</html>
