@@ -23,7 +23,7 @@ import { InlineEdits, chromeState, chromeOverTabs, settleChrome, type ChromeMemo
 import { createFullHeight } from "./coreFullHeight";
 import { CORE_FONTS_STYLE_ID, coreFontsCss } from "./coreFonts";
 import { syncDownloadsLine, syncDownloadsEmpty, syncDownloadsRouteEmpty, coreDownloadsWords } from "./coreDownloads";
-import { clippedTabs, heroFallback, heroHasArt, revealScrollLeft, tabDensityStep, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE, TAB_DENSITY_ATTRIBUTE } from "./coreEmptyStates";
+import { clippedTabs, heroBoxArt, heroFallback, heroHasArt, revealScrollLeft, tabDensityStep, HERO_COVER_VAR, HERO_FALLBACK_ATTRIBUTE, TAB_CLIPPED_ATTRIBUTE, TAB_DENSITY_ATTRIBUTE } from "./coreEmptyStates";
 import { favoriteArt } from "./coreFavoriteArt";
 import { appIdFromPath, isShortcutApp, nonSteamNoticePatterns } from "./coreGameView";
 import { core345Copy } from "./core345Locale";
@@ -490,7 +490,13 @@ export function createCoreUi(deps: CoreUiDeps) {
         heroCovers.set(appid, covers);
         if (heroCovers.size > 40) heroCovers.delete(heroCovers.keys().next().value as number);
       }
-      const state = heroFallback(hasArt, covers ? { tried: covers.tried, total: covers.urls.length, loaded: covers.loaded } : { tried: 0, total: 0 });
+      // 3.4.8 (queue 10): box art standing in as the hero is shown as the blurred cover backdrop, never blown up.
+      const boxArt = hasArt ? heroBoxArt(images.map(image => ({ naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight, complete: image.complete, src: image.currentSrc || image.src }))) : undefined;
+      if (boxArt && appid) {
+        covers = { urls: [boxArt], tried: 0, loaded: boxArt };
+        heroCovers.set(appid, covers);
+      }
+      const state = boxArt ? "cover" : heroFallback(hasArt, covers ? { tried: covers.tried, total: covers.urls.length, loaded: covers.loaded } : { tried: 0, total: 0 });
       if (state === "pending" && covers && !covers.loading) {
         const entry = covers, url = entry.urls[entry.tried];
         entry.loading = true;

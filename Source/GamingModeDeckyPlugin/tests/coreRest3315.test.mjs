@@ -100,7 +100,7 @@ test("M3 to M5: Media tiles read like a game page, Core's focus (lift and crimso
   assert.match(css, /\.Focusable:is\(\[data-core-page="media"\] \*\):has\(img\):is\(\.gpfocus,:focus-visible\)\{outline:none !important;box-shadow:none !important;filter:none !important;translate:0 -7px/);
   assert.match(css, /::after\{content:"" !important;[^}]*height:4px !important;background-color:#E0314A/);
   const band = part(sheet({ header: { Header: "_H" }, footer: { BasicFooter: "_F" }, mainmenu: { Menu: "_MM" } }).css, "chrome-backing");
-  assert.match(band, /body:is\(\[data-core-page="media"\] \*\) \._F\._F:not\(#core-ui-boost\)::before\{[^}]*transform:rotate\(180deg\)/);
+  assert.match(band, /body:is\(\[data-core-page="media"\] \*\) \._F\._F:not\(#core-ui-boost\)::before(,[^{]*)?\{[^}]*transform:rotate\(180deg\)/);
   const dom = load("coreUiDom.ts");
   assert.deepEqual(plain(dom.paletteMarks({ backgroundColor: "rgb(0, 200, 255)", height: "20px", position: "absolute", color: "rgb(0, 200, 255)" })), { pal: "button", ink: "steel" }, "the REC badge (floating, cyan): raised, steel duration");
 });

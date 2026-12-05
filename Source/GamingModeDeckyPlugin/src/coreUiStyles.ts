@@ -741,7 +741,10 @@ function rules(mark: string | undefined): Rule[] {
       const band = { content: '""', display: "block", position: "absolute", left: "0", right: "0", "z-index": "-1", "pointer-events": "none", opacity: "1", "background-color": C.black, "background-image": "none" };
       const library = s("library", "GamepadLibrary"), footer = s("footer", "BasicFooter");
       // 3.3.15 (M5): the Media page gets the same band behind the footer (its last row ran under the hints).
-      const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`].filter(Boolean);
+      // 3.4.8 (queue 24, 27): Search, and a game page scrolled to its tabs (the top bar hidden), get it too: the last
+      // row of covers and the tabs' cards never sit hard under the hints.
+      const fadeScopes = [library ? `${ROOT} body:has(${library})` : "", `${ROOT} body:is([data-core-page="media"] *)`, `${ROOT} body:is([data-core-page="search"] *)`,
+        `${ROOT} body:is([data-core-page="game"] *):has(${s("header", "Header")}[${CORE_UI_HEADER_ATTRIBUTE}="hidden"])`].filter(Boolean);
       const onLibrary = fadeScopes.length ? "x" : "";
       const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
       const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
@@ -1389,6 +1392,52 @@ function rules(mark: string | undefined): Rule[] {
         (h("BoxSizer") ? `${h("BoxSizer")}{${imp({ left: "2.8vw", right: "auto", transform: "none" })}}` : "") +
         (h("TitleLogo") ? `${h("TitleLogo")}{${imp({ "object-position": "left bottom" })}}` : "");
     } },
+    // ---- 3.4.8: the game pages from Vonn's TV review of 3.4.7 and the 3.4.7 tour (queue 25, 26, 45 to 50). ----
+    { id: "game-page-348", needs: [["appdetails", "ActionRow"]], css: s => {
+      const d = (key: string) => s("appdetails", key) ? `${ROOT} ${s("appdetails", key)}` : "";
+      const a = (key: string) => s("actionbutton", key) ? `${ROOT} ${s("actionbutton", key)}` : "";
+      const p = (key: string) => s("playsection", key) ? `${ROOT} ${s("playsection", key)}` : "";
+      const row = d("ActionRow"), panel = d("ActionButtonAndStatusPanel"), buttons = d("AppButtons");
+      const rom = `${ROOT} .romm-game-view`;
+      const play = [a("PlayButton"), panel ? `${panel} > .DialogButton:first-child` : "", panel ? `${panel} > :first-child .DialogButton` : "",
+        `${rom} :is(.romm-native-play,.romm-btn-play)`].filter(Boolean);
+      // Everything around Play and the icons lets their lift and ring show (49: The Collector's Play was clipped at the
+      // top on hover; 46: the controller icons were cut off at the bottom).
+      const holders = [row, panel, a("PlayButtonContainer"), buttons, p("RightControls"), p("AppButtonsContainer"), d("PlaySection"), `${rom} .romm-core-playbar`].filter(Boolean);
+      const icons = [buttons ? `${buttons} > *` : "", buttons ? `${buttons} .DialogButton` : "", p("MenuButton"), p("GameInfoButton"), p("FavoriteButton"), p("ControllerConfigButton"),
+        `${rom} .romm-core-playbar .romm-native-menu-btn`].filter(Boolean);
+      const sections = ["AppDetailsSectionContainer", "RightColumnSection"].filter(key => s("appsection", key)).map(key => `${ROOT} ${s("appsection", key)}`);
+      const infoCards = ["GameInfoContainer", "GameInfoQuickLinks", "GameInfoCollections"].map(d).filter(Boolean);
+      const cards = [...sections, ...infoCards];
+      const onGame = `:is(html[data-core-page="game"] *)`;
+      const scrim = CORE_PLAY_SCRIM;
+      return `${holders.join(",")}{${imp({ overflow: "visible" })}}` +
+        `${row}{${imp({ position: "relative", isolation: "isolate", "padding-top": `${CORE_FOCUS_RING.offsetPx + CORE_FOCUS_RING.widthPx + 2}px` })}}` +
+        // 25: a soft dark band behind Play and the stats so they read over bright art, on both pages: a black layer
+        // masked from solid to clear and turned over (the one allowed mask), rising from the row's bottom.
+        `${row}::before{${imp({ content: '""', display: "block", position: "absolute", left: `-${scrim.sidePx}px`, right: `-${scrim.sidePx}px`, bottom: `-${CORE_GAME_VIEW.footer}px`,
+          height: `calc(100% + ${CORE_GAME_VIEW.footer + scrim.risePx}px)`, "background-color": C.black, "background-image": "none", opacity: String(scrim.opacity), transform: "rotate(180deg)",
+          "-webkit-mask-image": `linear-gradient(180deg, #000000 ${scrim.solidPct}%, transparent 100%)`, "mask-image": `linear-gradient(180deg, #000000 ${scrim.solidPct}%, transparent 100%)`,
+          "z-index": "-1", "pointer-events": "none" })}}` +
+        // 45: Play / Install in Core's look: the control radius, a confident label, an icon gap; focus is the lift and a
+        // platinum ring that follows the corner (crimson on crimson would not show), never Steam's glow.
+        `${play.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", gap: "10px", "letter-spacing": "0.02em", "font-weight": "700", "border-radius": CONTROL })}}` +
+        `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "box-shadow": focusRingShadow(C.steel) })}}` +
+        `${play.map(sel => `${sel} svg`).join(",")}{${imp({ flex: "none", width: "22px", height: "22px" })}}` +
+        // 46: each icon is a centred box its glyph fits in whole.
+        `${icons.join(",")}{${imp({ display: "inline-flex", "align-items": "center", "justify-content": "center", "box-sizing": "border-box", "line-height": "0", "border-radius": CONTROL })}}` +
+        `${icons.map(sel => `${sel} svg`).join(",")}{${imp({ display: "block", flex: "none", "max-height": "100%" })}}` +
+        // 47, 48: the cards below get room inside (the text never runs to their edges) and one radius: their own corner
+        // clips what they hold, so no square child shows at a rounded corner; panels Core read inside them follow it.
+        (cards.length ? `${cards.join(",")}{${imp({ padding: `${CORE_GAME_CARD_PAD.yPx}px ${CORE_GAME_CARD_PAD.xPx}px`, "box-sizing": "border-box", overflow: "hidden", "border-radius": PANEL })}}` : "") +
+        `${ROOT} [${CORE_PAL_ATTRIBUTE}="panel"]${onGame}{${imp({ "border-radius": PANEL })}}` +
+        // 26: Steam's Game info cover inset from the card's edge on the tile radius, as on a ROM page's Game info card.
+        (infoCards.length ? `${infoCards.map(sel => `${sel} img:is([src*="600x900"],[src*="library_capsule"],[src*="/customimages/"][src*="p."])`).join(",")}{${imp({ "border-radius": TILE, margin: "4px", "box-sizing": "border-box", "max-width": "calc(100% - 8px)" })}}` : "") +
+        // 50: The Collector's Mods card drew a square box on top of its rounded card: nothing inside a card has a corner
+        // or a fill of its own at the card's edge.
+        `${rom} :is(.romm-core-card,.romm-ext-card){${imp({ overflow: "hidden" })}}` +
+        `${rom} :is(.romm-core-card,.romm-ext-card) > :first-child:not(img){${imp({ "background-color": "transparent", "background-image": "none", "border-radius": "inherit", "box-shadow": "none", border: "0" })}}`;
+    } },
     // The Collector's screen two: tabs without Steam's focus box (the crimson underline marks the open tab), gunmetal
     // cards.
     { id: "rom-screen-two", needs: [["appdetails", "ActionRow"]], css: () => {
@@ -1397,8 +1446,10 @@ function rules(mark: string | undefined): Rule[] {
       return `${tab},${tab}.gpfocus,${tab}:focus,${tab}:focus-visible{${imp({ outline: "none", "outline-offset": "0", border: "0", filter: "none", animation: "none", "border-radius": CONTROL })}}` +
         `${tab}::before,${tab}::after{${imp({ content: "none", display: "none" })}}` +
         `${tab}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "box-shadow": "inset 0 -3px 0 transparent" })}}` +
-        `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, color: C.white })}}` +
-        `${tab}.romm-tab-active{${imp({ color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` +
+        // 3.4.8 (queue 52): one marker whichever way the tab was reached. The stick focuses a tab (and The Collector
+        // selects it on focus, PanelTabBar onGamepadFocus); L1 / R1 select it without moving the focus. Both show the
+        // same thing: the white name over the crimson underline, never a focus fill.
+        `${tab}:is(.gpfocus,:focus-visible),${tab}.romm-tab-active{${imp({ "background-color": "transparent", color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` +
         `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none" })}}` +
         `${view} .romm-core-card:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}`;
     } },
@@ -1445,13 +1496,17 @@ function rules(mark: string | undefined): Rule[] {
       const separators = pick("PageListSeparator");
       const disabled = pick("DisabledItem");
       const items = pick("PagedSettingsDialog_PageListItem", "PageListItem");
-      const active = s("settings", "Active") ? items.map(item => `${item}${s("settings", "Active")}`) : [];
+      // 3.4.8 (queue 29, 31-settings.jpg: the active row, System, plain grey without Core's bar): every way Steam may mark
+      // the page you are on carries the bar, and Steam's own fill behind the row (its pseudo-elements, its children) goes.
+      const active = items.flatMap(item => [s("settings", "Active") ? `${item}${s("settings", "Active")}` : "", `${item}[aria-selected="true"]`, `${item}[aria-current="page"]`,
+        `${item}.Active`, `${item}.Selected`].filter(Boolean));
       const focus = items.map(item => `${item}:is(.gpfocus,:focus-visible)`);
       return (black.length ? `${black.join(",")}{${imp(SOLID_BLACK)}}` : "") +
         (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
         (items.length ? `${items.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", color: C.steel, "border-radius": CONTROL, "box-shadow": "none" })}}` +
           `${items.map(item => `${item} *`).join(",")}{${imp({ color: "inherit" })}}` : "") +
-        (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", color: C.white, ...EDGE_BAR })}}` : "") +
+        (active.length ? `${active.join(",")}{${imp({ "background-color": C.gunmetal, color: C.white, ...EDGE_BAR })}}` +
+          `${active.flatMap(sel => [`${sel}::before`, `${sel}::after`, `${sel} > *`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` : "") +
         (focus.length ? `${focus.join(",")}{${imp({ "background-color": C.raised, "background-image": "none", color: C.white, ...EDGE_BAR, outline: "none", filter: "none" })}}` : "") +
         (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
         (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
@@ -2045,6 +2100,10 @@ export const CORE_HEADER_TEXT_SHADOW = "0 1px 3px rgba(0,0,0,0.65)";
 // 3.3.15: logoLeftPx, the page's left margin (the tabs, the sections, the play bar start there; 38 px on the TV);
 // headerInsetPx, the inset of Steam's header box that holds the logo (26 px on the TV, 3.3.14 snapshot).
 export const CORE_GAME_VIEW = { playbar: 80, footer: 40, logo: 120, brightness: 0.6, button: 48, enterMs: 600, logoLeftPx: 38, headerInsetPx: 26 } as const;
+// 3.4.8 (queue 25): the band behind Play and the stats: black at this opacity, solid for its lower solidPct, rising this far
+// above the row. Queue 47: the inner room of a game page's cards.
+export const CORE_PLAY_SCRIM = { opacity: 0.72, solidPct: 35, risePx: 140, sidePx: 64 } as const;
+export const CORE_GAME_CARD_PAD = { xPx: 22, yPx: 18 } as const;
 // 3.3.15: equal to coreUiDom.ts's CORE_PALETTE_ATTRIBUTE / CORE_FLAT_ATTRIBUTE / CORE_INK_ATTRIBUTE (a test keeps them equal).
 // 3.3.15: the dark scrim over a page behind a floating panel or behind a game page's own art (equal to coreGameView.ts
 // CORE_GAME_VIEW_STYLE.backdrop.scrim; a test keeps them equal).

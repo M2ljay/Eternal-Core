@@ -37,6 +37,18 @@ export type HeroImage = { naturalWidth: number; complete: boolean; width: number
 export function heroHasArt(images: HeroImage[]): boolean {
   return images.some(image => image.width > 0 && image.height > 0 && (!image.complete || image.naturalWidth > 0));
 }
+// 3.4.8 (queue 10, Super Punch-Out!! on The Collector's ROM page): a header whose only art is box art (no wide hero
+// exists, so the cover was set as the hero) showed that cover blown up across the screen. Art narrower than
+// HERO_WIDE_MIN_RATIO (width / height; Steam's heroes are about 3:1, covers 2:3 to 1:1) counts as box art: the header then
+// shows that same picture as the blurred, darkened backdrop ("cover") instead.
+export const HERO_WIDE_MIN_RATIO = 1.25;
+export type HeroArt = { naturalWidth: number; naturalHeight: number; complete: boolean; src?: string };
+// The box art's address when every loaded hero picture is box art, else undefined (no picture loaded yet: undefined).
+export function heroBoxArt(images: HeroArt[]): string | undefined {
+  const loaded = images.filter(image => image.complete && image.naturalWidth > 0 && image.naturalHeight > 0);
+  if (!loaded.length || !loaded.every(image => image.naturalWidth / image.naturalHeight < HERO_WIDE_MIN_RATIO)) return undefined;
+  return loaded.map(image => String(image.src ?? "")).find(src => /^(https?:|data:image\/|blob:)/i.test(src));
+}
 // The state for a header: undefined while it has art; "cover" once a cover loaded; "stars" when every cover failed (or
 // there is none); "pending" while one is being tried.
 export type HeroFallback = "cover" | "stars" | "pending" | undefined;

@@ -164,7 +164,7 @@ function checkSheet(sheet) {
   const later = new Set(["game-hero", "game-playbar", "game-cloud", "game-screen-two", "game-sections", "settings-pages", "toggles", "downloads-page",
     "download-bar", "ingame-menu", "overlay-configurator", "search-pages", "settings-text",
     // 3.3.11's game view (built in tests/coreUiMatchers.test.mjs from the live key lists).
-    "game-view-clear", "game-info-cards", "game-actions", "game-still-art", "rom-screen-two", "panels-full-height",
+    "game-view-clear", "game-info-cards", "game-actions", "game-still-art", "game-page-348", "rom-screen-two", "panels-full-height",
     // 3.3.12 (second pass): the header's badges and Steam's notification templates are not in these fake maps either.
     "game-no-badges", "notifications", "toasts",
     // 3.3.15 (in-game review I8): the on-screen keyboard is not in these fake maps.

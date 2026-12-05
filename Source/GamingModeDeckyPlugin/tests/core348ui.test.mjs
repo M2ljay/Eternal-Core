@@ -234,3 +234,52 @@ test("41. Home's L1 / R1 keys: the tab rows' small radius, whole on every side",
   assert.match(source("coreHomeScreen.tsx"), /\.core-pages \.core-key\{[^\n]*overflow:visible;border-radius:\$\{CORE_RADII\.small\}px\}/);
   assert.match(source("coreUiStyles.ts"), /border: `\$\{CORE_PAGE_KEY\.borderPx\}px solid \$\{C\.hint\}`, "border-radius": SMALL,/);
 });
+
+// Item 10: box art standing in as the hero becomes the blurred cover backdrop.
+test("10. a hero that is only box art (ratio under 1.25) is shown as the blurred, darkened cover backdrop", () => {
+  const empty = loadTs("coreEmptyStates.ts", {}, new Map());
+  const art = (w, h, src = "https://cdn/x.png") => ({ naturalWidth: w, naturalHeight: h, complete: true, src });
+  assert.equal(empty.heroBoxArt([art(600, 900)]), "https://cdn/x.png", "a portrait cover");
+  assert.equal(empty.heroBoxArt([art(512, 512)]), "https://cdn/x.png", "a square box");
+  assert.equal(empty.heroBoxArt([art(1920, 620)]), undefined, "a real hero stays");
+  assert.equal(empty.heroBoxArt([art(600, 900), art(1920, 620)]), undefined, "any wide art keeps the header as it is");
+  assert.equal(empty.heroBoxArt([{ naturalWidth: 0, naturalHeight: 0, complete: false }]), undefined, "still loading");
+  assert.equal(empty.heroBoxArt([art(600, 900, "javascript:alert(1)")]), undefined, "never an unsafe address");
+  const ui = source("coreUi.ts");
+  assert.match(ui, /const state = boxArt \? "cover" : heroFallback\(/);
+  assert.match(source("coreUiStyles.ts"), /filter: `blur\(\$\{HERO_COVER\.blurPx\}px\) brightness\(\$\{HERO_COVER\.brightness\}\)`/);
+});
+
+// Items 25, 45 to 50 and 52: the game pages.
+test("25, 45-50, 52. game pages: the band behind Play, Play in Core's look, nothing clipped, roomy cards on one radius, one ROM tab marker", () => {
+  const built = sheet({ appdetails: { ActionRow: "_AR", ActionButtonAndStatusPanel: "_AP", AppButtons: "_AB", PlaySection: "_PS", GameInfoContainer: "_GI" },
+    actionbutton: { PlayButton: "_PB", PlayButtonContainer: "_PC" }, appsection: { AppDetailsSectionContainer: "_SC" } }).css;
+  const css = part(built, "game-page-348");
+  assert.match(css, /_AR\._AR::before\{content:"" !important;[^}]*background-color:#000000 !important;[^}]*opacity:0\.72 !important;transform:rotate\(180deg\) !important;[^}]*mask-image:linear-gradient\(180deg, #000000 35%, transparent 100%\)/, "25: the scrim");
+  assert.match(css, /_PB\._PB:is\(\.gpfocus,:focus-visible\)[^{]*\{box-shadow:0 0 0 2px #000000, 0 0 0 5px #D6DCE4 !important\}/, "45: the ring on Play");
+  assert.match(css, /_PB\._PB,[^{]*\{display:inline-flex !important;[^}]*border-radius:var\(--core-r-control, 9px\)/);
+  assert.match(css, /\.romm-core-playbar\{overflow:visible !important\}/, "49: the ROM Play never clipped");
+  assert.match(css, /_AR\._AR\{position:relative !important;isolation:isolate !important;padding-top:7px/, "room for the lift and the ring");
+  assert.match(css, /_AB\._AB > \*,[^{]*\{display:inline-flex !important;align-items:center !important;justify-content:center/, "46: whole icons");
+  assert.match(css, /_SC\._SC,[^{]*_GI\._GI\{padding:18px 22px !important;box-sizing:border-box !important;overflow:hidden !important;border-radius:var\(--core-radius-float, 8px\)/, "47, 48");
+  assert.match(css, /\[data-core-pal="panel"\]:is\(html\[data-core-page="game"\] \*\)\{border-radius:var\(--core-radius-float, 8px\)/);
+  assert.match(css, /_GI\._GI img:is\(\[src\*="600x900"\][^{]*\{border-radius:var\(--core-r-tile, 10px\) !important;margin:4px/, "26: the cover inset, rounded");
+  assert.match(css, /\.romm-game-view :is\(\.romm-core-card,\.romm-ext-card\) > :first-child:not\(img\)\{background-color:transparent !important;[^}]*border-radius:inherit/, "50: no square box in a card");
+  const rom = part(built, "rom-screen-two");
+  assert.match(rom, /\.romm-tab\.romm-tab:is\(\.gpfocus,:focus-visible\),[^{]*\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/, "52: one marker");
+  assert.doesNotMatch(rom, /:focus-visible\)\{background-color:#1A1D21/, "no focus fill on a ROM tab");
+});
+
+// Items 24 and 27: the footer's fade band on Search and on a game page scrolled to its tabs.
+test("24, 27. Search and a game page's scrolled tabs fade out under the footer", () => {
+  const css = part(sheet({ header: { Header: "_H" }, footer: { BasicFooter: "_F" } }).css, "chrome-backing");
+  assert.match(css, /body:is\(\[data-core-page="search"\] \*\) \._F\._F::before/);
+  assert.match(css, /body:is\(\[data-core-page="game"\] \*\):has\(\._H\._H\[data-core-ui-header="hidden"\]\) \._F\._F::before/);
+});
+
+// Item 29: Steam Settings' active row.
+test("29. Steam Settings: the page you are on carries Core's crimson bar, however Steam marks it", () => {
+  const css = part(sheet({ settings: { PagedSettingsDialog_PageListColumn: "_PL", PagedSettingsDialog_PageListItem: "_PI", Active: "_A" } }).css, "settings-pages");
+  assert.match(css, /_PI\._PI\._A\._A,[^{]*_PI\._PI\[aria-selected="true"\],[^{]*_PI\._PI\.Selected\{background-color:#1A1D21 !important;color:#FFFFFF !important;background-image:radial-gradient/);
+  assert.match(css, /_PI\._PI\._A\._A::before,[^{]*\{background-color:transparent !important;background-image:none/);
+});

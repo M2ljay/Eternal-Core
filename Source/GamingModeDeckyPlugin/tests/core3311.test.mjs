@@ -140,7 +140,7 @@ test("the game view: one set of rules for Steam's page and The Collector's (Stea
   // 3.3.12 (second pass): the icon buttons are plain glyphs (no black box); square, 48px.
   assert.match(rule("game-actions"), /_PsMenu[^{]*\{width:48px[^}]*background-color:transparent[^}]*border-radius:var\(--core-r-control, 9px\)/, "plain icon buttons on the control radius");
   assert.match(rule("game-still-art"), /_AhTop[^{]* video\{display:none/, "still art only");
-  assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab\.romm-tab-active\{color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/);
+  assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/);
   assert.match(rule("rom-screen-two"), /\.romm-tab\.romm-tab::before,[^{]*::after\{content:none/, "no focus box");
   assert.ok(!sheet.hosts.some(host => host.id === "context"), "the context menu is a gunmetal panel, never a Starfield host");
 });
