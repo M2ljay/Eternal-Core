@@ -35,6 +35,14 @@ Found on the TV and in the 3.4.5 UI Tour (2026-12-04). Bundled for the next buil
 20. Quick Access > Core scrolls again when focus moves past the Device volume slider (regression in 3.4.5; likely the
     new slider styling or the panel's added rows changed the height or focus target that coreQamScroll relies on).
     Restore the fixed, non-scrolling panel and add a test.
+21. TOP PRIORITY. The Core Dashboard (.ph-dashboard: position fixed, z-index 6500) draws over Steam's own layers: the
+    power menu could not be opened over Updates, and a plugin install's confirmation appeared behind it (item 8). Drop
+    the Dashboard below Steam's modals, context menus and dialogs (for example lower it whenever .ModalPosition /
+    .GenericConfirmDialog / Big Picture's context menu is present, or pick a z-index under Steam's modal layer), and
+    check the Steam menu, power menu, QAM and confirmations all open over it.
+22. A PowerShell window flashes briefly at boot. Find the source (candidates: the custom gaming apps "Playhub Desktop
+    Safety" / "Playhub Focus Rescue" started at login, any script Core starts at sign-in) and start it truly hidden
+    (CreateNoWindow / a hidden launcher). Nothing may appear on screen at boot except Core's own boot.
 
 ## Improvement
 10. Weather built into Core (Open-Meteo, no key; carry over the saved location), then retire LoZazaMastro's Weather
