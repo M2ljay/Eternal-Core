@@ -107,4 +107,11 @@ Source: Gemini's spec, kept verbatim in `docs/eternal/brand/gemini-2.5d-spec-202
     `docs/eternal/brand/gemini-family-sheets-2026-12-04.html` (Dec 4). Its heartMarkup / buildEmblemSVG /
     buildDepthLockSVG are the masters for all six branches and every variant (Hero, Flat, One colour, Family mark,
     Alone, 128/64/32/16 px with Alone below 48 px). Use them as given.
+12b. Boot reference: Vonn supplied the boot as working code, `docs/eternal/brand/gemini-boot-sequence-2026-12-04.html`
+    (Dec 4). Its renderBoot(t) is the master for the 6.6 s timeline (spark, Eternal lock rise and orbit sweep, diamond
+    glint, five worlds stagger/glide, four fade, light-arc, Core's heart ignites on the solid head, 1.2 s zoom with the
+    stem and family orbit fading as the hero bezel and orbit emerge, breathing hold, CORE wordmark tracking, receding
+    hand-off, Home sliding up 18 px), drawn over its starfield. Its playCue() Web Audio cues (spark, eternal, family,
+    ignite) become Core's boot sound, replacing the old boot sound; respect Core's mute/volume and keep it quiet.
+    Core's build plays the Core branch (the page can play any branch; keep that ability for the other family members).
 
