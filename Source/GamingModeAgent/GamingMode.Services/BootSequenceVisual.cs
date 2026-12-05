@@ -36,7 +36,8 @@ internal sealed class BootSequencePlayer
 	private readonly FileLogger _logger;
 	private BootSequenceInput? _input;
 	private Dispatcher? _dispatcher;
-	private int _started, _finished, _proceed, _introDone;
+	private int _started, _finished, _proceed, _introDone, _introBegun;
+	private long _shownAt;
 
 	internal FrameworkElement Visual { get; }
 	internal Task Completion => _completion.Task;
@@ -59,46 +60,71 @@ internal sealed class BootSequencePlayer
 		catch (Exception error) { logger.Error("Boot sequence could not be built; showing the plain splash.", error); return null; }
 	}
 
-	// Called on the splash dispatcher once the first frame is on screen. The gate is the
-	// TV becoming ready (or nothing); it never delays the start beyond MaxStartDelay.
+	// Called on the splash dispatcher once the first frame is on screen. The gate is the TV becoming ready (or nothing).
+	//
+	// 3.4.9 (TV: "the boot gets stuck on the first frame for a while"): 3.4.6 started everything, the stars' clock
+	// included, only after the gate, which is the TV wake at power-on (MarkIIIHost.WakeTvForBootAsync: the in-use check,
+	// Wake-on-LAN, the webOS input switch, then 1.2 s more), up to MaxStartDelay (6 s). Until then the stars were drawn
+	// at second 0 every frame and the spark was invisible: one still frame on a TV already showing the PC. Now the clock
+	// starts on the first presented frame: the cue (the plugin's sky follows it), the drifting stars and the skip input
+	// begin at once; only the spark and its sound still wait for the gate (the TV may still be switching to Core), and
+	// never past Big Picture being ready. Each stage is timed in agent.log.
 	internal void Start(Dispatcher dispatcher, Task gate)
 	{
 		if (Interlocked.Exchange(ref _started, 1) != 0) return;
 		_dispatcher = dispatcher;
+		_shownAt = Environment.TickCount64;
+		BootHandoffWriter.Begin("boot", _reduced);
+		// The stars' clock is the cue's: the plugin places its stars from the same moment.
+		_stars.SkyStart = BootHandoffWriter.StartedAt;
+		_stars.SkyStart ??= DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 		_stars.Begin();
+		_input = BootSequenceInput.TryStart(() => dispatcher.BeginInvoke(new Action(Skip)), _logger);
+		if (gate.IsCompleted) { _logger.Info("Boot sequence: first frame on screen; stars drifting, the TV is ready."); BeginIntro("no TV wait"); return; }
+		_logger.Info($"Boot sequence: first frame on screen; stars drifting, the spark waits for the TV (at most {BootSequencePolicy.MaxStartDelay.TotalSeconds:0} s).");
 		_ = Task.Run(async () =>
 		{
+			string why = "the TV is ready";
 			try { await gate.WaitAsync(BootSequencePolicy.MaxStartDelay).ConfigureAwait(false); }
-			catch { /* Timed out or failed: start anyway. */ }
-			try
-			{
-				await dispatcher.InvokeAsync(() =>
-				{
-					if (Volatile.Read(ref _finished) != 0) return;
-					BootHandoffWriter.Begin("boot", _reduced);
-					// The stars' clock is the cue's: the plugin places its stars from the same moment.
-					_stars.SkyStart = BootHandoffWriter.StartedAt;
-					_intro.Begin(_canvas, true);
-					if (_sound) BootSequenceSound.Play(_logger);
-					_input = BootSequenceInput.TryStart(() => dispatcher.BeginInvoke(new Action(Skip)), _logger);
-				});
-			}
+			catch (TimeoutException) { why = "the TV wait timed out"; }
+			catch { why = "the TV wait failed"; }
+			try { await dispatcher.InvokeAsync(() => BeginIntro(why)); }
 			catch (Exception error) { _logger.Error("Boot sequence could not start.", error); Finish("failed"); }
 		});
 	}
 
-	// Big Picture is ready: hand over as soon as the spark has reached its held frame. Any thread.
+	// The spark scales in (0.42 s) and the spark sound plays. On the splash dispatcher; once.
+	private void BeginIntro(string why)
+	{
+		if (Volatile.Read(ref _finished) != 0 || Interlocked.Exchange(ref _introBegun, 1) != 0) return;
+		try
+		{
+			_intro.Begin(_canvas, true);
+			if (_sound) BootSequenceSound.Play(_logger);
+			_logger.Info($"Boot sequence: spark started {Environment.TickCount64 - _shownAt} ms after the first frame ({why}).");
+		}
+		catch (Exception error) { _logger.Error("Boot sequence could not start.", error); Finish("failed"); }
+	}
+
+	// Big Picture is ready: hand over as soon as the spark has reached its held frame (starting it now if it still
+	// waited for the TV). Any thread.
 	internal void Proceed()
 	{
 		if (Interlocked.Exchange(ref _proceed, 1) != 0) return;
 		var dispatcher = _dispatcher;
 		if (dispatcher is null) { Finish("not started"); return; }
-		dispatcher.BeginInvoke(new Action(() => { if (Volatile.Read(ref _introDone) != 0) Finish("finished"); }));
+		_logger.Info($"Boot sequence: Big Picture ready {Environment.TickCount64 - _shownAt} ms after the first frame.");
+		dispatcher.BeginInvoke(new Action(() =>
+		{
+			if (Volatile.Read(ref _introDone) != 0) { Finish("finished"); return; }
+			BeginIntro("Big Picture is ready");
+		}));
 	}
 
 	private void OnIntroDone()
 	{
 		Volatile.Write(ref _introDone, 1);
+		_logger.Info($"Boot sequence: held frame reached {Environment.TickCount64 - _shownAt} ms after the first frame{(Proceeded ? "" : "; holding until Big Picture is ready")}.");
 		if (Proceeded) Finish("finished");
 	}
 

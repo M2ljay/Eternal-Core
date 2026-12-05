@@ -143,6 +143,8 @@ public static class AgentHost
 			// Paint the login curtain before constructing any input, audio or dashboard service.
 			if (showSplash)
 			{
+				// 3.4.9: how long the process took to get here (the boot's first timing line; the splash logs its first frame).
+				try { using var self = System.Diagnostics.Process.GetCurrentProcess(); logger.Info($"Gaming splash requested {(long)(DateTime.Now - self.StartTime).TotalMilliseconds} ms after the agent process started."); } catch { }
 				splashScreen.Show(modeConfig.Gaming.Splash, maxSplashVisibleMs, tvAtBoot);
 			}
 			ProcessTools processTools = new ProcessTools(logger);

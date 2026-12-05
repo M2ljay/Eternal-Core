@@ -37,6 +37,16 @@ static class BootTests
 			Check(r.SparkScale == 1 && r.SparkRotate == 14 && r.SparkOpacity > 0 && r.SparkOpacity < 1 && BootPreludeTimeline.At(0.42, reduced: true) == held, "reduced motion: no movement, a fade to the same held frame");
 			var visual = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "BootSequenceVisual.cs.txt"));
 			Check(visual.Contains("BootPreludeArt.Spark") && visual.Contains("yield return to;") && visual.Contains("BootHandoffWriter.StartedAt"), "the splash draws the master's spark, ends its key frames on the held frame, and runs its stars on the cue's clock");
+			// 3.4.9 (TV: the boot sat on its first frame): the clock starts on the first presented frame, before the TV gate.
+			int start = visual.IndexOf("internal void Start(Dispatcher dispatcher, Task gate)", StringComparison.Ordinal);
+			int cue = visual.IndexOf("BootHandoffWriter.Begin(\"boot\", _reduced);", start, StringComparison.Ordinal), sky = visual.IndexOf("_stars.SkyStart = BootHandoffWriter.StartedAt;", start, StringComparison.Ordinal);
+			int drift = visual.IndexOf("_stars.Begin();", start, StringComparison.Ordinal), input = visual.IndexOf("_input = BootSequenceInput.TryStart(", start, StringComparison.Ordinal), wait = visual.IndexOf("gate.WaitAsync(", start, StringComparison.Ordinal);
+			Check(start > 0 && cue > start && sky > cue && drift > sky && input > drift && wait > input, "boot: the cue, the drifting stars and the skip input start on the first frame; only then the TV gate is awaited");
+			int intro = visual.IndexOf("private void BeginIntro(string why)", StringComparison.Ordinal);
+			Check(intro > 0 && visual.IndexOf("_intro.Begin(_canvas, true);", StringComparison.Ordinal) > intro && visual.IndexOf("_intro.Begin(", StringComparison.Ordinal) == visual.LastIndexOf("_intro.Begin(", StringComparison.Ordinal)
+				&& visual.Contains("BeginIntro(\"Big Picture is ready\");") && visual.Contains("BeginIntro(why)"), "boot: the spark starts once, after the TV gate or as soon as Big Picture is ready, whichever is first");
+			Check(visual.Contains("ms after the first frame ({why}).") && visual.Contains("Big Picture ready {Environment.TickCount64 - _shownAt} ms after the first frame.") && visual.Contains("held frame reached {Environment.TickCount64 - _shownAt} ms"),
+				"boot: agent.log times each stage from the first frame");
 			Check(BootPreludeArt.Spark.StartsWith("M") && BootPreludeArt.Stars.Length == 420, "the spark and the stars come from the masters (the plugin's own seeded field)");
 			int red = 0; foreach (var s in BootPreludeArt.Stars) if (s.Kind == 1) red++;
 			Check(red > 10 && red < 35, $"about 4.8% of the stars are Core crimson ({red} of 420)");
