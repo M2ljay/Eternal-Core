@@ -529,10 +529,12 @@ test("24. the walkthrough search carries only the game's title (and a ROM's plat
   assert.match(source("coreGamePage.tsx"), /openWalkthrough,/, "published in core.gameView for The Collector");
 });
 
-test("25. Core's rail mark has a crimson arc and centre, white elsewhere", () => {
+test("25. Core's rail mark is the generated Core emblem, alone at rail size, with Core's crimson heart", () => {
   const icon = source("PlayhubIcon.tsx");
-  // Mark IV form: the plain reactor (Core's emblem at rail size). 3.4.6: drawn by CoreEmblem from the generated marks.
-  assert.match(icon, /<CoreEmblem size=\{24\} world=\{CORE_MARK_CRIMSON\}/); assert.match(source("coreMarks.tsx"), /export const PLAIN_BELOW_PX = 32;/, "the plain reactor at rail size");
+  // 3.4.6: drawn by CoreEmblem from the generated marks; below ALONE_BELOW_PX (48, the brand's rule) it is the emblem alone.
+  assert.match(icon, /<CoreEmblem size=\{24\} world=\{CORE_MARK_CRIMSON\}/);
+  assert.match(source("coreMarkArt.ts"), /export const ALONE_BELOW_PX = 48;/);
+  assert.match(source("coreMarks.tsx"), /export const PLAIN_BELOW_PX = ALONE_BELOW_PX;/, "the emblem alone at rail size (24 < 48)");
   assert.match(icon, /CORE_MARK_CRIMSON = "#E0314A"/);
 });
 

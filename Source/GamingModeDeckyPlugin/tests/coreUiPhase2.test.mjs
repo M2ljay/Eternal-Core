@@ -75,7 +75,11 @@ test("Steam menu: the ring mark alone, 44px, top left, in its own band; Quick Ac
   assert.ok(styles.CORE_MENU_LOGO_SIZE >= 40 && styles.CORE_MENU_LOGO_SIZE <= 48);
   const css = rule("menu-panel");
   assert.match(css, new RegExp(`::before\\{[^}]*display:block[^}]*order:-1[^}]*flex:0 0 ${styles.CORE_MENU_LOGO_BAND}px[^}]*height:${styles.CORE_MENU_LOGO_BAND}px[^}]*24px center / 44px 44px no-repeat`));
-  assert.ok(css.includes(encodeURIComponent('viewBox="-6 -6 212 212"')) && css.includes(encodeURIComponent('fill="#E0314A"')), "Core's emblem (Mark IV form), no wordmark");
+  // 3.4.6: the generated Core emblem, its "alone" form (the logo is 44 px, under ALONE_BELOW_PX), no wordmark.
+  const art = load("coreMarkArt.ts");
+  assert.ok(styles.CORE_MENU_LOGO_SIZE < art.ALONE_BELOW_PX, "the logo is drawn below the size where the emblem goes alone");
+  assert.ok(css.includes(encodeURIComponent(art.FAMILY_EMBLEMS.core.alone)), "Core's generated emblem, alone, no wordmark");
+  assert.ok(art.FAMILY_EMBLEMS.core.alone.includes("#E0314A") || art.FAMILY_EMBLEMS.core.alone.toUpperCase().includes("E0314A"), "with Core's crimson");
   assert.doesNotMatch(css, /wordmark|playhub-wordmark/);
   assert.doesNotMatch(rule("qam-title") + rule("qam-panel"), /url\(/, "no logo in Quick Access");
 });

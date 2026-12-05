@@ -21,7 +21,7 @@ const fakeDfl = {
   showContextMenu: (element, target) => { shown.push({ element, target }); return { Hide() {} }; },
 };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts",
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts", "./coreChromeState": "coreChromeState.ts",
   "./coreHomePages": "coreHomePages.ts", "./coreHomeLocale": "coreHomeLocale.ts", "./coreAvatarRing": "coreAvatarRing.ts" };
 const sandboxWindow = {};
 function load(file) {

@@ -21,7 +21,9 @@
 
 import { findClassModule } from "./steamModules";
 
-import { CORE_EMBLEM_SVG } from "./coreMarkArt";
+import { FAMILY_EMBLEMS } from "./coreMarkArt";
+// 3.4.6: Core's generated emblem, alone (the form the brand uses below ALONE_BELOW_PX; the Steam menu's logo is 44 px).
+const CORE_EMBLEM_SVG = FAMILY_EMBLEMS.core.alone;
 export const CORE_UI_ATTRIBUTE = "data-core-ui";
 export const CORE_UI_STYLE_ID = "core-ui-style";
 export const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";

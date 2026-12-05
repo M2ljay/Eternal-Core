@@ -22,7 +22,7 @@ const fakeReact = {
 const fakeDfl = { MenuItem: function MenuItem() {}, MenuSeparator: function MenuSeparator() {} };
 const sandboxWindow = {};
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreMarkArt": "coreMarkArt.ts", "./decky": "__decky", "./coreNotes": "coreNotes.ts" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: fakeDfl };
   if (cache.has(file)) return cache.get(file);

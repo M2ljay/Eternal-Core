@@ -411,8 +411,10 @@ test("follow-up 2. an AMD install refused for a pending restart offers no Try ag
 
 test("follow-up 3. the Steam menu's logo and the Quick Access tab icon are the generated emblem", () => {
   const styles = load("coreUiStyles.ts"), art = load("coreMarkArt.ts");
-  assert.equal(styles.CORE_RING_MARK_SVG, art.CORE_EMBLEM_SVG);
-  assert.equal(styles.CORE_RING_MARK, "data:image/svg+xml," + encodeURIComponent(art.CORE_EMBLEM_SVG));
+  // The generated Core emblem in its alone form (the Steam menu's logo is 44 px, under ALONE_BELOW_PX).
+  assert.equal(styles.CORE_RING_MARK_SVG, art.FAMILY_EMBLEMS.core.alone);
+  assert.ok(styles.CORE_MENU_LOGO_SIZE < art.ALONE_BELOW_PX);
+  assert.equal(styles.CORE_RING_MARK, "data:image/svg+xml," + encodeURIComponent(art.FAMILY_EMBLEMS.core.alone));
   assert.match(source("PlayhubIcon.tsx"), /import \{ CoreEmblem \} from "\.\/coreMarks";/);
   assert.doesNotMatch(source("PlayhubIcon.tsx"), /const BLADES/, "no hand-copied paths");
 });
