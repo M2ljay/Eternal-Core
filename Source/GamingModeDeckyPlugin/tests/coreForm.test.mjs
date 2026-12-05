@@ -97,7 +97,9 @@ test("components: the emblem goes Alone below 48 px; the lockup; OrbitProgress; 
   const copy = look.coreLookCopy("en");
   const about = renderToStaticMarkup(React.createElement(marks.CoreAbout, { version: "3.4.6", copy: { title: "CORE", maker: copy.maker, tagline: copy.tagline, credit: copy.credit, family: copy.family, update: copy.update } }));
   assert.match(about, /data-core-about-mark=""[^>]*>Mark IV</); assert.match(about, /Update 6/); assert.match(about, /Playhub · Andrea Sgarro \(LoZazaMastro\)/);
-  assert.match(about, /data-core-family-mark="core"[^>]*><svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="100%" height="100%" viewBox="0 0 320 230"/, "About shows the family mark");
+  // 3.5 (wordmarks): the CORE wordmark is the title and no large family mark sits beside it; the family row stays.
+  assert.match(about, /data-core-wordmark="core"/, "About's title is the CORE wordmark");
+  assert.equal((about.match(/data-core-family-mark="core"/g) ?? []).length, 1, "Core's family mark only in the family row");
   assert.deepEqual(geometry.markOf("3.4.2"), { mark: "Mark IV", update: 2 }); assert.deepEqual(geometry.markOf("v3.10.0"), { mark: "Mark X", update: 0 });
   assert.equal(geometry.markOf("2.9.1"), undefined); assert.equal(geometry.markOf(undefined), undefined);
 });

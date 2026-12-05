@@ -27,7 +27,7 @@ const stubs = {
   "react-icons/tb": () => ({ TbStar: "TbStar", TbStarFilled: "TbStarFilled" }),
   "./coreUiSetting": () => ({ coreUiSetting: { get: () => true, subscribe: () => () => {} } }),
 };
-const files = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreHltb": "coreHltb.ts", "./coreGameView": "coreGameView.ts",
+const files = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreHltb": "coreHltb.ts", "./coreGameView": "coreGameView.ts",
   "./coreHomeTabs": "coreHomeTabs.ts" };
 const cache = new Map();
 function load(file) {

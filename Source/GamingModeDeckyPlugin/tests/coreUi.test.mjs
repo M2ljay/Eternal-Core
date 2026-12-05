@@ -18,7 +18,7 @@ function load(file, stubs = {}, globals = {}) {
   const code = ts.transpileModule(source, { compilerOptions }).outputText;
   const require = name => {
     if (name in stubs) return stubs[name];
-    const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreStarfield": "coreStarfield.ts",
+    const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreStarfield": "coreStarfield.ts",
       "./coreUiSetting": "coreUiSetting.ts", "./coreMenuEntries": "coreMenuEntries.ts", "./coreUiDom": "coreUiDom.ts",
       "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts", "./coreArtwork": "coreArtwork.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts" }[name];
     if (local) return load(local);
@@ -138,7 +138,7 @@ function checkSheet(sheet) {
   assert.match(css, /_QamMenu\._QamMenu \._DdButton\._DdButton/, "neutral dropdowns inside Quick Access");
   assert.match(css, /_HdHeader\._HdHeader[^{]*\{[^}]*background-color:transparent/, "clear top bar");
   assert.match(css, /_FtBasic\._FtBasic[^{]*\{[^}]*background-color:transparent/, "clear button-hint bar");
-  assert.match(css, /url\("http:\/\/127\.0\.0\.1:1337\/plugins\/Playhub\/assets\/w\.png"\) 20px center \/ 56px 40px/, "the mark on the Steam menu (3.4.8: the lockup's lock), top left");
+  assert.match(css, /url\("http:\/\/127\.0\.0\.1:1337\/plugins\/Playhub\/assets\/w\.png"\) 26px 18px \/ \d+px 26px/, "the mark on the Steam menu (3.5: the CORE wordmark), top left");
   // Context menus: the Context board, with the Steam menu's left bar for focus and crimson danger text.
   // 3.3.11 (TV: the menu showed no panel): solid gunmetal, no outline, the float corner token.
   assert.match(css, /_CmContents\._CmContents\{[^}]*background-color:#1A1D21[^}]*box-shadow:none[^}]*outline:none[^}]*border-radius:var\(--core-radius-float, 8px\)/, "gunmetal panel, no outline, the float corner token");

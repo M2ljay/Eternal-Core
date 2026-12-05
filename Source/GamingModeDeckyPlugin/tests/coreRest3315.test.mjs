@@ -10,7 +10,7 @@ import ts from "typescript";
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
 const cache = new Map();
-const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreMarkArt": "coreMarkArt.ts" };
+const local = { "./coreUiStyles": "coreUiStyles.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts" };
 function load(file) {
   if (cache.has(file)) return cache.get(file);
   const exports = {};

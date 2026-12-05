@@ -1,8 +1,8 @@
-// The family wordmarks (src/coreWordmarks.ts; docs/eternal/brand/gemini-wordmarks-2026-12-05.txt). Phase 1: the module
-// and FamilyWordmark exist; no surface draws them yet.
+// The family wordmarks (src/coreWordmarks.ts; docs/eternal/brand/gemini-wordmarks-2026-12-05.txt) and where Core uses
+// them (brand README, "Wordmarks").
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadTs } from "./coreTsLoader.mjs";
@@ -140,14 +140,42 @@ test("the full hearts are the family sheets' own (nothing redrawn)", () => {
   }
 });
 
-test("FamilyWordmark is exported but not drawn by any surface yet (Phase 1)", () => {
+test("Phase 2 wiring, by Vonn's rule: one brand mark per screen, never a wordmark beside its own emblem", () => {
   const marks = readFileSync(join(src, "coreMarks.tsx"), "utf8");
   assert.match(marks, /export function FamilyWordmark\(/);
   assert.match(marks, /useId\("cwm"\)/);
   assert.match(marks, /buildFamilyWordmarkSvg\(branch, \{ height, finish, tracking, idPrefix: id \}\)/);
-  const lockup = /export function CoreLockup[\s\S]*?\n}\n/.exec(marks)[0], about = /export function CoreAbout[\s\S]*?\n}\n?/.exec(marks)[0];
-  assert.ok(!lockup.includes("FamilyWordmark") && !about.includes("FamilyWordmark"));
-  assert.ok(!readFileSync(join(src, "DashboardPage.tsx"), "utf8").includes("FamilyWordmark"));
+  // About: CORE wordmark as the title, no large family mark beside it; ETERNAL (flat) only in the maker line.
+  const about = /export function CoreAbout[\s\S]*?\n}\n?/.exec(marks)[0];
+  assert.match(about, /<FamilyWordmark branch="core" height=\{44\}/);
+  assert.match(about, /<MakerLine maker=\{copy\.maker\} \/>/);
+  assert.doesNotMatch(about, /<CoreMark |<CoreEmblem /, "no emblem beside the wordmark");
+  const maker = /export function MakerLine[\s\S]*?\n}\n/.exec(marks)[0];
+  assert.match(maker, /<FamilyWordmark branch="eternal" height=\{height\} finish="flat" tracking=\{28\} \/>/);
+  assert.match(maker, /height = 16/, "the maker wordmark at 16 px or more");
+  // CoreLockup has no caller: left as it was (the Steam menu's lockup is CSS, coreUiStyles.ts).
+  const lockup = /export function CoreLockup[\s\S]*?\n}\n/.exec(marks)[0];
+  assert.ok(!lockup.includes("FamilyWordmark"));
+  // Dashboard header: the wordmark alone.
+  const dash = readFileSync(join(src, "DashboardPage.tsx"), "utf8");
+  const header = dash.slice(dash.indexOf("function Header"), dash.indexOf("ph-section-name", dash.indexOf("function Header")));
+  assert.match(header, /<FamilyWordmark branch="core" height=\{30\} \/>/);
+  assert.doesNotMatch(header, /CoreEmblem|ph-brand-word/);
+  // Only CORE and ETERNAL wordmarks anywhere in Core's UI, and ETERNAL only in coreMarks.tsx (About's maker line).
+  for (const file of readdirSync(src).filter((f) => /\.(ts|tsx)$/.test(f))) {
+    const text = readFileSync(join(src, file), "utf8");
+    for (const m of text.matchAll(/(?:FamilyWordmark branch=|buildFamilyWordmarkSvg\()"([a-z-]+)"/g)) {
+      assert.ok(m[1] === "core" || (m[1] === "eternal" && file === "coreMarks.tsx"), `${file}: ${m[1]} wordmark`);
+    }
+  }
+});
+
+test("the maker line keeps a localized prefix and falls back to plain text", () => {
+  const marks = loadTs("coreMarks.tsx", { "./decky": { SP_REACT: { useMemo: (f) => f() } } });
+  assert.deepEqual(marks.splitMaker("by Eternal"), { prefix: "by" });
+  assert.deepEqual(marks.splitMaker("di Eternal"), { prefix: "di" });
+  assert.deepEqual(marks.splitMaker("Eternal"), { prefix: "" });
+  assert.equal(marks.splitMaker("by Someone"), undefined);
 });
 
 test("an unknown branch throws instead of drawing nothing", () => {

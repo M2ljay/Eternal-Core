@@ -23,8 +23,8 @@ const PLAT = "#D6DCE4", HINT = "#9AA4AE", DISPLAY = "'Core Display', 'Rajdhani',
 // The prefix ("by") beside the ETERNAL wordmark: Core's body face in hint grey, a little larger than the wordmark's
 // box so its x-height sits near the caps' middle.
 const prefixPx = (h) => Math.max(11, Math.round(h * 1.1));
-const maker = (h, tracking, finish = "metal") =>
-  `<span class="maker" style="gap:${Math.max(4, Math.round(h * 0.45))}px"><span style="font-size:${prefixPx(h)}px;color:${HINT}">by</span>${word("eternal", h, finish, tracking)}</span>`;
+const maker = (h, tracking, finish = "metal", px = prefixPx(h)) =>
+  `<span class="maker" style="gap:${Math.max(4, Math.round(h * 0.45))}px"><span style="font-size:${px}px;color:${HINT}">by</span>${word("eternal", h, finish, tracking)}</span>`;
 
 // Section a: every wordmark in every finish at a 100 px cap (112 px box).
 const finishes = wm.WORDMARK_FINISHES;
@@ -33,7 +33,7 @@ const gridRows = wm.WORDMARK_BRANCHES.map((b) => `<div class="row">${finishes.ma
 
 // Section b/c: the three surfaces, now (as Core 3.4.9 draws them) and proposed.
 const dashNow = `<div class="dash"><div class="brand">${emblem40}<span style="font-family:${DISPLAY};font-size:28px;font-weight:600;letter-spacing:.04em;color:${PLAT};line-height:1">CORE</span></div><div class="section-name">Home</div><div class="clock">1:20 AM <span>· Sat, Dec 5</span></div></div>`;
-const dashNew = `<div class="dash"><div class="brand">${emblem40}${word("core", 24)}</div><div class="section-name">Home</div><div class="clock">1:20 AM <span>· Sat, Dec 5</span></div></div>`;
+const dashNew = `<div class="dash"><div class="brand">${word("core", 30)}</div><div class="section-name">Home</div><div class="clock">1:20 AM <span>· Sat, Dec 5</span></div></div>`;
 
 const MENU = { leftPx: 20, widthPx: 56, heightPx: 40, textLeftPx: 88, wordPx: 22, makerPx: 11, makerTopPx: 47, wordTopPx: 22 };
 const rows = ["Home", "Library", "Store", "Media", "Downloads", "Settings", "Power"].map((r) => `<div class="mrow"><span class="micon"></span>${r}</div>`).join("");
@@ -43,19 +43,18 @@ const menuNow = `<div class="rail"><div class="band">
   <div style="position:absolute;left:${MENU.textLeftPx}px;top:${MENU.makerTopPx}px;font-family:'Segoe UI','Motiva Sans',Arial,sans-serif;font-size:11px;letter-spacing:.88px;color:${HINT};line-height:14px">by Eternal</div>
 </div>${rows}</div>`;
 const menuNew = `<div class="rail"><div class="band">
-  <div style="position:absolute;left:${MENU.leftPx}px;top:20px;width:56px;height:40px">${lock(56).replace(/height="\d+"/, 'height="40"').replace('width="56"', 'width="56" preserveAspectRatio="xMidYMid meet"')}</div>
-  <div style="position:absolute;left:${MENU.textLeftPx}px;top:20px;line-height:0">${word("core", 18)}</div>
-  <div style="position:absolute;left:${MENU.textLeftPx}px;top:45px;line-height:0">${maker(11, 26)}</div>
+  <div style="position:absolute;left:26px;top:18px;line-height:0">${word("core", 26)}</div>
+  <div style="position:absolute;left:26px;top:50px;font-family:'Segoe UI','Motiva Sans',Arial,sans-serif;font-size:11px;letter-spacing:.88px;color:${HINT};line-height:14px">by Eternal</div>
 </div>${rows}</div>`;
 
-const about = (title, makerLine) => `<div class="about">${lock(340)}<div class="about-text">
+const about = (title, makerLine, mark = true) => `<div class="about">${mark ? lock(340) : ""}<div class="about-text">
   ${title}${makerLine}
   <div style="display:flex;align-items:baseline;gap:16px;margin-top:10px"><span style="font-family:${DISPLAY};font-weight:600;font-size:30px;color:#E0314A">MARK IV</span><span style="font-size:16px;color:${HINT}">Update 9</span></div>
   <div style="font-size:17px;margin-top:8px">Your console, made for the couch.</div>
   <div style="font-size:13px;color:${HINT}">Based on Playhub by Andrea Sgarro (LoZazaMastro).</div>
 </div></div>`;
 const aboutNow = about(`<div style="font-family:${DISPLAY};font-weight:600;font-size:56px;letter-spacing:.04em;line-height:1">CORE</div>`, `<div style="font-size:20px;color:${HINT}">by Eternal</div>`);
-const aboutNew = about(`<div style="line-height:0">${word("core", 44)}</div>`, `<div style="line-height:0;margin-top:4px">${maker(14, 28)}</div>`);
+const aboutNew = about(`<div style="line-height:0">${word("core", 44)}</div>`, `<div style="line-height:0;margin-top:4px">${maker(16, 28, "flat", 18)}</div>`, false);
 
 const makerSizes = [10, 12, 14, 16, 20].map((h) => `<div class="msize"><div class="tag">${h} px box (cap ${(h * 100 / 112).toFixed(1)} px)</div>
   <div class="mline">${maker(h, h <= 11 ? 26 : 28)}</div><div class="mline">${maker(h, h <= 11 ? 26 : 28, "flat")}</div><div class="mline">${word("eternal", h, "metal", 34)} <span class="tag">tracking 34</span></div></div>`).join("");
@@ -67,7 +66,7 @@ const stars = Array.from({ length: 70 }, (_, i) => {
 }).join("");
 
 const html = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Core family wordmarks: preview (Phase 1)</title>
+<html lang="en"><head><meta charset="utf-8"><title>Core family wordmarks: preview</title>
 <style>
 @font-face{font-family:"Core Display";src:url(${rajdhani}) format("woff");font-weight:600;font-style:normal;font-display:block}
 *{box-sizing:border-box}
@@ -108,7 +107,7 @@ p.note{color:#9AA4AE;font-size:15px;max-width:1300px;line-height:1.45;margin:4px
 </style></head>
 <body><div class="stars">${stars}</div><main>
 <h1>Core family wordmarks: preview</h1>
-<p class="note">Phase 1 (Vonn chose "preview first"): nothing in Core has changed. Every wordmark on this page is drawn by
+<p class="note">Phase 2 (approved by Vonn, Dec 5: one brand mark per screen, never a wordmark beside its own emblem; the "proposed" columns are what Core 3.5 draws). Every wordmark on this page is drawn by
 <code>src/coreWordmarks.ts</code>, the module Core would use; the "now" columns redraw what Core 3.4.9 shows today.</p>
 <div class="scale"><b>View 1:1.</b> Open this page full-screen on the 1920 x 1080 TV (or any 1080p screen) at 100 % zoom: one CSS pixel here is one
 TV pixel, so sections b and c show the real sizes. Big Picture renders at 1920 x 1080. <span id="dpr"></span></div>
@@ -118,15 +117,15 @@ TV pixel, so sections b and c show the real sizes. Big Picture renders at 1920 x
 ${gridRows}
 
 <h2>b + c. Where Core would use them, now vs proposed, at real TV size</h2>
-<p class="note">Dashboard header: the 40 px Core emblem with CORE beside it (today: 28 px Core Display text; proposed: the wordmark, 24 px box).</p>
-<div class="pair"><div class="side"><div class="tag"><b>Now</b> (3.4.9)</div>${dashNow}</div><div class="side"><div class="tag"><b>Proposed</b>: FamilyWordmark core, height 24</div>${dashNew}</div></div>
+<p class="note">Dashboard header: the 40 px Core emblem with CORE beside it (today: 28 px Core Display text; proposed: the CORE wordmark alone, 30 px box, no emblem beside it).</p>
+<div class="pair"><div class="side"><div class="tag"><b>Now</b> (3.4.9)</div>${dashNow}</div><div class="side"><div class="tag"><b>Proposed</b>: FamilyWordmark core, height 30, alone</div>${dashNew}</div></div>
 
 <p class="note">Steam menu rail (340 px wide, 80 px logo band): Core's family lock 56 x 40, then CORE and "by Eternal".
 Today CORE is 22 px Core Display tracked 0.2em and "by Eternal" an 11 px picture of Segoe UI text (this page falls back to Arial off Windows).
-Proposed: CORE wordmark 18 px box, "by" plus the ETERNAL wordmark 11 px box (tracking 26).</p>
+Proposed: the CORE wordmark alone (26 px box, no lock), "by Eternal" stays small dim plain text under it.</p>
 <div class="pair"><div class="side"><div class="tag"><b>Now</b> (3.4.9)</div>${menuNow}</div><div class="side"><div class="tag"><b>Proposed</b></div>${menuNew}</div></div>
 
-<p class="note">About (the modal from Settings, Core's look): today CORE is 56 px text and "by Eternal" 20 px text. Proposed: CORE wordmark 44 px, "by" plus ETERNAL 14 px (tracking 28).</p>
+<p class="note">About (the modal from Settings, Core's look): today CORE is 56 px text and "by Eternal" 20 px text. Proposed: CORE wordmark 44 px with no family mark beside it, "by" plus the ETERNAL wordmark (flat, 16 px), the only ETERNAL wordmark in Core.</p>
 <div class="pair" style="grid-template-columns:1fr"><div class="side"><div class="tag"><b>Now</b> (3.4.9)</div>${aboutNow}</div><div class="side"><div class="tag"><b>Proposed</b></div>${aboutNew}</div></div>
 
 <h2>b. The ETERNAL maker line at small sizes (is the diamond in the A still readable?)</h2>

@@ -63,7 +63,7 @@ import {
   type DashboardSection, type SettingsCategory,
 } from "./dashboardSections";
 import { CoreUpdatesPanel } from "./CoreUpdatesPanel";
-import { CoreEmblem } from "./coreMarks";
+import { FamilyWordmark } from "./coreMarks";
 import { CoreStars } from "./CoreStars";
 import { coreDateText, coreTimeText } from "./coreClock";
 import { dash348Copy } from "./core348DashLocale";
@@ -617,7 +617,6 @@ const STYLE = `
   .ph-brand { width: 190px; height: 54px; display: flex; align-items: center; }
   .ph-brand img { display: block; max-width: 184px; max-height: 44px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); }
   .ph-brand { gap: 12px; }
-  .ph-brand-word { font-family: var(--core-font-display, "Core Display", inherit); font-size: 28px; font-weight: 600; letter-spacing: .04em; color: ${CORE.steel}; line-height: 1; }
   .ph-brand-fallback { font-size: 37px; line-height: 1; font-weight: 780; text-transform: lowercase; }
   .ph-tabs { justify-self: center; width: 100%; height: 58px; padding: 6px; display: flex; align-items: stretch; gap: 11px; border-radius: 29px; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; }
   .ph-tab { min-width: 0; flex: 1 1 0; border-radius: 23px; color: ${CORE.steel}; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 17px; font-weight: 570; white-space: nowrap; transition: color 150ms ease, background 170ms ease, transform 170ms ease, box-shadow 170ms ease; }
@@ -1118,10 +1117,10 @@ function Header({ tab, locale, logo }: { tab: TabId; locale: string; logo: strin
   const use24HourClock = steamUses24HourClock(localeTag);
   return (
     <header className="ph-header">
-      {/* 3.4.5 (brand rule: the top bar uses the emblem alone): Core's reactor emblem beside the CORE wordmark, drawn from
-          the brand master (coreMarks.tsx), never the old ring image. */}
-      <div className="ph-brand" data-ph-brand="emblem" aria-label="Core">
-        <CoreEmblem size={40} /><span className="ph-brand-word">CORE</span>
+      {/* 3.4.5 drew Core's reactor emblem beside CORE text. 3.5 (wordmarks, Vonn's rule: one brand mark per screen, never
+          a wordmark beside its own emblem): the CORE wordmark alone; its O carries the reactor. */}
+      <div className="ph-brand" data-ph-brand="wordmark" aria-label="Core">
+        <FamilyWordmark branch="core" height={30} />
       </div>
       <div className="ph-section-name" role="heading" aria-level={1}>{hubCopy(locale)[tab]}</div>
       {/* 3.4.8 (queue 17): Steam's top bar and this header write one line, "1:20 AM · Sat, Dec 5" (coreClock.ts). */}

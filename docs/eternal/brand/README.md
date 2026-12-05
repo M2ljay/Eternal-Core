@@ -4,6 +4,26 @@ The settled marks, boot sequence and interface mockups for Eternal and its branc
 (colours, the family rule, the boot timing, where marks appear in the interface) are in the Core design guide,
 section "Mark IV form". These files are the source of truth for the Mark IV form work.
 
+## Wordmarks (3.5)
+
+Spec: `gemini-wordmarks-2026-12-05.txt`. Code: `Source/GamingModeDeckyPlugin/src/coreWordmarks.ts` (one geometric
+alphabet, 100-unit cap, each branch's heart inside one letter; finishes metal, flat, mono-white, mono-black), drawn by
+`FamilyWordmark` in `coreMarks.tsx`. The preview page is `preview/wordmarks-preview.html` (repository root, not shipped).
+
+Usage (Vonn, Dec 5: "classy and elegant ... use them neatly and sparingly to enhance the look, not make it
+overwhelming"):
+
+- One brand mark per screen. Never put a wordmark beside its own emblem: the CORE wordmark's O already carries the
+  reactor, so it never sits next to Core's emblem or family mark.
+- CORE wordmark: the Steam menu rail (metal, alone, "by Eternal" as small dim plain text under it), the Dashboard
+  header (alone) and About's title (44 px, with no family mark beside it).
+- ETERNAL wordmark: only in About and credits, as the maker line (the plain "by" or its localized prefix, then the
+  wordmark).
+- Below 16 px use the flat finish: the metal diamond's dark facets disappear at small sizes. Keep the ETERNAL wordmark
+  at 14 px or more; at 10 to 12 px the diamond in the A is no longer readable.
+- The other branches' wordmarks are not used in Core's interface yet; Jarvis, Aincrad, Log Pose and Netrunner keep
+  their emblems where they already appear.
+
 ## 3.4.6: the 2.5D family (current)
 
 Masters (Vonn, Dec 4; working pages, used as given): `gemini-family-sheets-2026-12-04.html` (every mark),
@@ -15,7 +35,7 @@ family row, the update ring and the icons, rendered from the shipped code; `tool
 `tools/render_boot_spark.py` make the icons and the agent's spark cue.
 
 Two levels of mark: the **family mark** (the solid platinum keyhole lock with the branch's heart, its orbit at -19.5
-degrees and its world) for boot, About, the update screen and the app icon; the **emblem alone** (the heart in its
+degrees and its world) for boot, About's family row, the update screen and the app icon; the **emblem alone** (the heart in its
 platinum bezel with the hero orbit, or the heart alone below 48 px) for the Quick Access tab, the top bar, glyphs and
 the screensaver.
 
@@ -49,11 +69,11 @@ writes the plugin's `src/coreMarkArt.ts`, the screensaver's `marks.js` and the a
 fails when a master changes and the copies do not. After editing a master: run `node tools/gen-core-marks.mjs` in
 `Source/GamingModeDeckyPlugin`, rebuild the plugin and copy the shipped files (see CORE-UI.md, "Mark IV form").
 
-- Family mark: boot (Eternal's, then Core's), About, the update screen (`OrbitProgress`: the orbit fills with crimson),
+- Family mark: boot (Eternal's, then Core's), About's family row (3.5: no large mark beside the CORE wordmark), the update screen (`OrbitProgress`: the orbit fills with crimson),
   the app, setup and agent icons (`tools/render_icons.py --write`).
-- The CORE by Eternal lockup (Core's family lock, a small tracked `CORE` and `by Eternal` under it): the Steam menu's
-  logo, at the top of the rail, beside a faint right-edge hairline (3.4.8; Vonn changed the rule on Dec 5: the Steam
-  menu shows the mark plus CORE). Quick Access carries no logo, the Core panel included.
+- The Steam menu's logo, at the top of the rail, beside a faint right-edge hairline: 3.4.8 showed the CORE by Eternal
+  lockup (Core's family lock, a small tracked `CORE` and `by Eternal`); 3.5 shows the CORE wordmark alone with "by
+  Eternal" under it (see Wordmarks). Quick Access carries no logo, the Core panel included.
 - Emblem alone: Core's small marks on Steam's pages; the plain reactor (no orbit) for the Quick Access tab icon and
   anything under 32 px; the bouncing screensaver.
 - Boot: the agent draws glint, Eternal, the family and the dive (WPF, from `BootPreludeArt.cs`); Core's plugin draws

@@ -379,7 +379,8 @@ test("21, 22, 26. no hairline crimson at Media's edge; the L1/R1 row fades what 
   assert.match(css, /homeTabFadeCss\(scopes, wrapper \|\| s\("tabbedpage", "TabRow"\)\)/);
   assert.match(css, /export const HOME_TAB_FADE_PX = 36;/);
   const page = source("DashboardPage.tsx");
-  assert.match(page, /<CoreEmblem size=\{40\} \/><span className="ph-brand-word">CORE<\/span>/);
+  // 3.5 (wordmarks: one brand mark per screen): the CORE wordmark alone, no emblem beside it (core35 pins it).
+  assert.match(page, /<FamilyWordmark branch="core" height=\{30\} \/>/);
   assert.doesNotMatch(page.slice(page.indexOf("function Header"), page.indexOf("const SECTION_ICONS")), /<img src=\{logo\}/, "never the old ring image");
 });
 
