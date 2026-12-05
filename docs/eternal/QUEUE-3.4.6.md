@@ -103,4 +103,8 @@ Source: Gemini's spec, kept verbatim in `docs/eternal/brand/gemini-2.5d-spec-202
     streaks on corner hits, 60 fps, devicePixelRatio), wall ripples, recoil, corner glint, Orbit halos, and its Now
     Playing bar look and timing (it fades in and out on the minute beat, half a minute after the clock, drifting
     between offsets). Its Core hero emblem SVG is the reference for Core's 2.5D emblem.
+11b. Emblem masters: Vonn supplied the family's spec sheets as working code,
+    `docs/eternal/brand/gemini-family-sheets-2026-12-04.html` (Dec 4). Its heartMarkup / buildEmblemSVG /
+    buildDepthLockSVG are the masters for all six branches and every variant (Hero, Flat, One colour, Family mark,
+    Alone, 128/64/32/16 px with Alone below 48 px). Use them as given.
 
