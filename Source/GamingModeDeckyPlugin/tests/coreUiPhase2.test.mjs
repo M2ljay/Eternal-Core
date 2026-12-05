@@ -502,5 +502,5 @@ test("3.4.9 dialogs: Steam's blue progress fill turns accent; panels, text and k
   assert.equal(dom.markBlueFills(dialog, view), 0, "read once");
   assert.match(dom.DIALOG_ROOTS, /\.ModalPosition_Content/);
   const ui = readFileSync(new URL("../src/coreUi.ts", import.meta.url), "utf8");
-  assert.match(ui, /markQuickAccess\(doc, dom\);\n\s*markDialogFills\(doc\);/);
+  assert.match(ui, /markQuickAccess\(doc, dom\);\r?\n\s*markDialogFills\(doc\);/);
 });
