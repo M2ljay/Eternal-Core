@@ -6,6 +6,7 @@ import { actionResultKind, attentionFirst, fill, healthCopy, healthLines, health
 import { openDashboardAt } from "./dashboardSections";
 import { serverInputOk, type TvSettingsAnswer } from "./coreTvSettings";
 import { TextEntryModal } from "./CoreTvSettingsModal";
+import { dash348Copy } from "./core348DashLocale";
 
 // 3.3.18: the plugins Decky has loaded (Decky's own state), for moving stale plugin folders.
 function deckyLoadedPlugins(): string[] {
@@ -39,6 +40,7 @@ const style = `
 .core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
 .core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT}}
 .core-health-card-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.core-health-fix-step{font-size:12px;line-height:1.45;color:${WHITE}}
 .core-health-card-buttons .DialogButton{width:auto!important;min-width:0!important;padding:6px 14px!important;font-size:12px!important}
 .core-health-summary{padding:8px 12px;font-size:14px;font-weight:650;color:${WHITE}}
 .core-health-summary.problem{color:${CRIMSON_TEXT}}
@@ -58,8 +60,11 @@ const style = `
 type ActionAnswer = { ok?: boolean; action?: string; result?: string; health?: HealthAnswer };
 
 // 3.4.5: a row that needs attention, open, with its fixes inside the card.
-function Card({ line, label, busy, onAction }: { line: HealthLine; label: string; busy: boolean; onAction: (action: HealthAction) => void }) {
+// 3.4.8 (queue 70): every red row suggests its fix: a button when the agent names an action, else one plain step.
+function Card({ line, label, busy, onAction, tryThis }: { line: HealthLine; label: string; busy: boolean; onAction: (action: HealthAction) => void; tryThis: string }) {
   const fixes = (line.actions ?? []).filter(action => action.fix);
+  if (line.fix?.action && !fixes.some(action => action.id === line.fix!.action!.id)) fixes.push(line.fix.action);
+  const step = fixes.length === 0 && line.fix?.step ? line.fix.step : "";
   return (
     <Focusable className="core-health-card" flow-children="column" data-core-health-card={line.id}>
       <span className="core-health-card-label">{label}</span>
@@ -68,7 +73,8 @@ function Card({ line, label, busy, onAction }: { line: HealthLine; label: string
         <span className="core-health-value">{line.value}</span>
       </div>
       {line.details.length > 0 && <div className="core-health-detail">{line.details.map((detail, index) => <div key={index}>{detail}</div>)}</div>}
-      {fixes.length > 0 && <Focusable className="core-health-card-buttons" flow-children="row">
+      {step && <div className="core-health-fix-step" data-core-health-fix="step">{tryThis.replace("{step}", step)}</div>}
+      {fixes.length > 0 && <Focusable className="core-health-card-buttons" flow-children="row" data-core-health-fix="action">
         {fixes.map(action => <DialogButton key={action.id} disabled={busy} onClick={() => onAction(action)}>{action.label}</DialogButton>)}
       </Focusable>}
     </Focusable>
@@ -197,7 +203,7 @@ export function HealthSection({ locale }: { locale: string }) {
           <div className={`core-health-summary${summary && summary.attention > 0 ? " problem" : ""}`} role="status">
             {answer === undefined ? text.checking : answer === null ? text.agentDown : summary!.line}
           </div>
-          {attention.map(line => <Card key={`card-${line.id}`} line={line} label={text.needsYou} busy={busy} onAction={ask} />)}
+          {attention.map(line => <Card key={`card-${line.id}`} line={line} label={text.needsYou} busy={busy} onAction={ask} tryThis={dash348Copy(locale).tryThis} />)}
           {rest.map(line => (
             <Row key={line.id} line={line} open={!!open[line.id]} onToggle={() => setOpen(state => ({ ...state, [line.id]: !state[line.id] }))} />
           ))}

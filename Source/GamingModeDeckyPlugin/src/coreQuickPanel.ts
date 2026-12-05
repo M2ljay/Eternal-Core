@@ -1,29 +1,37 @@
-// Eternal Core 3.4.3 (docs/eternal/CORE-UI.md, "Quick Access > Core: the Quick panel"): Quick Access > Core is a short
-// panel that fits on one screen without scrolling: status lines only when something needs attention (an update waiting,
+// Eternal Core 3.4.3 (docs/eternal/CORE-UI.md, "Quick Access > Core: the Quick panel"); redesigned in 3.4.8 (below).
+// Quick Access > Core is a short panel that fits on one screen without scrolling: status lines only when something needs attention (an update waiting,
 // a Health problem), the few controls people change during play (sound output and volume, the performance profile, the
 // controller layout, talk to Jarvis, sleep / restart / turn off), and two entries: "All settings" (the Core Dashboard at
 // Settings) and "Health" (the Dashboard at Health). Everything else lives in the Dashboard (dashboardSections.ts).
 //
 // Pure: tests/core343.test.mjs checks the rows and that the tallest panel fits at 1080p and at 4K.
 
-export type QuickRow = "updates" | "health" | "output" | "volume" | "performance" | "controller" | "jarvis" | "power" | "all-settings" | "health-entry";
-// The order, top to bottom. Status lines first, only when present.
-export const QUICK_ROWS: QuickRow[] = ["updates", "health", "output", "volume", "performance", "controller", "jarvis", "power", "all-settings", "health-entry"];
+// 3.4.8 (queue 11, 19, 61; design spec §2): the desktop-first redesign. No logo; a header row with Settings (gear) and
+// Power as icon buttons beside "Core" and the alert count on the right; the update line only while something waits;
+// Audio output with the device volume inside one card; the quick toggles (Mute microphone, HDR output, Keep TV out);
+// the performance overlay (Off | FPS | Compact | Full); the per-game settings row (it opens an inline subpane); the
+// controller layout and Talk to Jarvis at the bottom. Windows power mode, the Sleep/Restart/Shut down row, "All
+// settings" and the Health row are gone from the panel (Power, the gear and the alert count do their work).
+export type QuickRow = "header" | "updates" | "audio" | "toggles" | "overlay" | "per-game" | "controller" | "jarvis";
+// The order, top to bottom. The update line only when something waits; the others only when their feature answers.
+export const QUICK_ROWS: QuickRow[] = ["header", "updates", "audio", "toggles", "overlay", "per-game", "controller", "jarvis"];
 
-export type QuickState = { updates: boolean; health: boolean; jarvis: boolean; performance: boolean };
+export type QuickState = { updates: boolean; jarvis: boolean; toggles: boolean; overlay: boolean; perGame: boolean };
 export function quickRows(state: QuickState): QuickRow[] {
-  return QUICK_ROWS.filter(row => row === "updates" ? state.updates : row === "health" ? state.health : row === "jarvis" ? state.jarvis
-    : row === "performance" ? state.performance : true);
+  return QUICK_ROWS.filter(row => row === "updates" ? state.updates : row === "jarvis" ? state.jarvis : row === "toggles" ? state.toggles
+    : row === "overlay" ? state.overlay : row === "per-game" ? state.perGame : true);
 }
 
 // Heights in Steam's logical pixels (Big Picture lays Quick Access out at 1080 logical rows at 1080p and at 4K alike:
-// at 3840 x 2160 it scales by 2). Core's own CSS: a row is 52 px with a 4 px gap, the power row 44 px. Estimated, with
-// room to spare: a dropdown or slider row 64 px, the performance profile at most two rows (96 px). The TV check
-// (CORE-UI.md, 3.4.3) confirms them.
+// at 3840 x 2160 it scales by 2). Core's own CSS (ControlCenter.tsx): a row 48 px, a toggle row 44 px, gaps 6 px; the
+// audio card holds the output picker and the volume slider (64 px each, estimated with room to spare); the toggles card
+// holds at most three toggles; the overlay is its label and the segmented control. The TV check confirms them.
 export const ROW_HEIGHT: Record<QuickRow, number> = {
-  updates: 52, health: 52, output: 64, volume: 64, performance: 96, controller: 52, jarvis: 52, power: 44, "all-settings": 52, "health-entry": 52,
+  header: 44, updates: 48, audio: 144, toggles: 12 + 3 * 44 + 2 * 4, overlay: 74, "per-game": 48, controller: 48, jarvis: 48,
 };
-export const ROW_GAP = 4;
+export const ROW_GAP = 6;
+// The per-game subpane: Back, the profile switch, the frame-limit slider and up to three switches.
+export const GAME_PANE_HEIGHT = 44 + 52 + 72 + 3 * 44 + 4 * ROW_GAP;
 // The panel's own padding and the space Steam keeps for Quick Access's title and its footer hints.
 export const PANEL_CHROME = { title: 64, footer: 56, padding: 24 } as const;
 
@@ -36,6 +44,63 @@ export function quickAccessContentHeight(height: number, scale: number): number 
   return Math.floor(height / Math.max(1, scale)) - PANEL_CHROME.title - PANEL_CHROME.footer;
 }
 export const fitsOnScreen = (rows: QuickRow[], height: number, scale: number) => quickPanelHeight(rows) <= quickAccessContentHeight(height, scale);
+
+// ---- 3.4.8: the agent's quick features (GET/POST /core/quick, POST /core/quick/game; the agent answers the same shape) ----
+// Every part is optional: a feature that reports supported: false, or an agent without the endpoint, hides its control.
+
+export const OVERLAY_LEVELS = ["off", "fps", "compact", "full"] as const;
+export type OverlayLevel = typeof OVERLAY_LEVELS[number];
+export type CoreQuickGame = {
+  appId: number | null; name: string | null;
+  supported: { frameLimit: boolean; antiLag: boolean; lossless: boolean; hdr: boolean };
+  profile: { enabled: boolean; frameLimit: number | null; antiLag: boolean; lossless: boolean; hdr: boolean };
+};
+export type CoreQuickState = {
+  hdr?: { supported: boolean; on: boolean };
+  overlay?: { supported: boolean; levels: OverlayLevel[]; level: OverlayLevel };
+  game?: CoreQuickGame;
+};
+// The frame limit: 0 on the slider is "unlimited" (null); otherwise 20 to 240 frames a second.
+export const FRAME_LIMIT = { min: 0, max: 240, step: 5, lowest: 20 } as const;
+
+const yes = (value: unknown) => value === true;
+const plainName = (value: unknown) => typeof value === "string"
+  ? Array.from(value).filter(character => character >= " " && character !== "\u007f").join("").trim().slice(0, 80) || null : null;
+export function frameLimitValue(value: unknown): number | null {
+  const number = typeof value === "number" && Number.isFinite(value) ? Math.round(value) : NaN;
+  return Number.isNaN(number) || number <= 0 ? null : Math.min(FRAME_LIMIT.max, Math.max(FRAME_LIMIT.lowest, number));
+}
+export function parseCoreQuick(value: unknown): CoreQuickState | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const answer = value as Record<string, any>;
+  const out: CoreQuickState = {};
+  if (answer.hdr && typeof answer.hdr === "object") out.hdr = { supported: yes(answer.hdr.supported), on: yes(answer.hdr.on) };
+  if (answer.overlay && typeof answer.overlay === "object") {
+    const levels = (Array.isArray(answer.overlay.levels) ? answer.overlay.levels : []).filter((level: unknown): level is OverlayLevel => (OVERLAY_LEVELS as readonly unknown[]).includes(level));
+    const known = OVERLAY_LEVELS.filter(level => levels.includes(level));
+    const level = known.includes(answer.overlay.level) ? answer.overlay.level as OverlayLevel : "off";
+    out.overlay = { supported: yes(answer.overlay.supported) && known.length > 1, levels: known, level };
+  }
+  if (answer.game && typeof answer.game === "object") {
+    const game = answer.game, supported = game.supported ?? {}, profile = game.profile ?? {};
+    const appId = Number.isSafeInteger(game.appId) && game.appId > 0 && game.appId <= 0xffffffff ? game.appId as number : null;
+    out.game = {
+      appId, name: appId ? plainName(game.name) : null,
+      supported: { frameLimit: yes(supported.frameLimit), antiLag: yes(supported.antiLag), lossless: yes(supported.lossless), hdr: yes(supported.hdr) },
+      profile: { enabled: yes(profile.enabled), frameLimit: frameLimitValue(profile.frameLimit), antiLag: yes(profile.antiLag), lossless: yes(profile.lossless), hdr: yes(profile.hdr) },
+    };
+  }
+  return out;
+}
+// What the panel shows from an answer: each control only when its feature is supported.
+export function quickFeatures(state: CoreQuickState | null | undefined): { hdr: boolean; overlay: boolean; perGame: boolean } {
+  const game = state?.game;
+  return {
+    hdr: state?.hdr?.supported === true,
+    overlay: state?.overlay?.supported === true,
+    perGame: !!game && game.appId !== null && Object.values(game.supported).some(Boolean),
+  };
+}
 
 // ---- Words (Core's 12 languages) ----
 

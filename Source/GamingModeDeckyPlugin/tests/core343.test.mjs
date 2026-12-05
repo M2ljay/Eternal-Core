@@ -210,7 +210,7 @@ test("G. the Dashboard page: a left column of sections, every old Dashboard func
   assert.match(page, /const next = sectionForBumper\(tab, button, tabs\);/, "L1/R1 between sections");
   assert.match(page, /if \(active\?\.closest\?\.\("\.ph-settings-body"\)\) \{ focusDashboard\("\.ph-settings-cat\.ph-active"\)/, "B: a setting back to its category");
   assert.match(page, /if \(active\?\.closest\?\.\("\.ph-main"\)\) \{ focusDashboard\("\.ph-nav \.ph-tab\.ph-active"\)/, "B: a page back to the section column");
-  for (const piece of ["<TaskSwitcher copy={copy}", "<AppsTab copy={copy}", 'part="processes"', 'part="usage"', "<CoreUpdatesPanel", "<ForkUpdatesSection", "<UiTourRow", "core_repair_restart_plugins",
+  for (const piece of ["<TaskSwitcher copy={copy}", "<AppsTab copy={copy}", 'part="processes"', 'part="usage"', "<CoreUpdatesPanel", "<CorePluginsSection", "<UiTourRow", "core_repair_restart_plugins",
     "replayPlayhubOnboarding", "createPortal(<DashboardSurface />, portalTarget)", "restoreDashboardSourceFocus", "releaseDashboardFocus", "switchOverlayWindow", "launchOverlayShortcut"])
     assert.ok(page.includes(piece), piece);
   assert.match(page, /useState<TabId>\(initial\?\.section \?\? DEFAULT_SECTION\)/);
@@ -222,7 +222,8 @@ test("G. the Dashboard page: a left column of sections, every old Dashboard func
 
 test("G. every setting the Quick Access accordions held is in a Settings category (or the System page), unchanged", () => {
   const center = source("ControlCenter.tsx");
-  const bodies = center.slice(center.indexOf("const bodies: Record<string, React.ReactNode> = {"), center.indexOf('if (view === "page")'));
+  // 3.4.8: the microphone group is defined just above the bodies (Sound in Quick Access's tour, Voice on the pages).
+  const bodies = center.slice(center.indexOf("const micGroup = "), center.indexOf('if (view === "page")'));
   for (const piece of ["parts.sound.volume", "parts.sound.output", "parts.sound.microphone", "parts.sound.input", "parts.sound.spatial", "<CoreAppMixer", "parts.quick.power", "parts.sections.display", "frameTiming", "parts.sections.shaders",
     "parts.sections.nvidia", "parts.sections.radeon", "parts.sections.lossless", "<PowerActions", "{steamUpdates}", "<DeviceSettings", "<MsiChargeLimit", "{controller}",
     "<MenuInputToggle", "voice ??", "homeAssistant ??", "<CoreUiSection", "setting={fullPanelsSetting}", "setting={storeThemeSetting}", "<ToastPositionRow", "<TopbarDateSettings",
@@ -234,17 +235,18 @@ test("G. every setting the Quick Access accordions held is in a Settings categor
 });
 
 test("G. the Quick panel fits on one screen at 1080p and at 4K, and opens the Dashboard at Settings and Health", () => {
+  // 3.4.8 (queue 61, spec §2): the desktop-first panel; Settings and Health open from the header's gear and alert count.
   const quick = load("coreQuickPanel.ts");
-  const tallest = quick.quickRows({ updates: true, health: true, jarvis: true, performance: true });
+  const tallest = quick.quickRows({ updates: true, jarvis: true, toggles: true, overlay: true, perGame: true });
   assert.deepEqual(plain(tallest), plain(quick.QUICK_ROWS));
-  for (const [width, height, scale] of [[1920, 1080, 1], [3840, 2160, 2], [1280, 720, 1]]) {
-    if (width === 1280) continue;
+  for (const [width, height, scale] of [[1920, 1080, 1], [3840, 2160, 2]])
     assert.ok(quick.fitsOnScreen(tallest, height, scale), `${width}x${height}: ${quick.quickPanelHeight(tallest)} <= ${quick.quickAccessContentHeight(height, scale)}`);
-  }
-  assert.deepEqual(plain(quick.quickRows({ updates: false, health: false, jarvis: false, performance: true })), ["output", "volume", "performance", "controller", "power", "all-settings", "health-entry"]);
+  assert.deepEqual(plain(quick.quickRows({ updates: false, jarvis: false, toggles: false, overlay: false, perGame: false })), ["header", "audio", "controller"]);
   const center = source("ControlCenter.tsx");
-  assert.match(center, /row\("all-settings", <TbSettings \/>, words\.allSettings, \(\) => openDashboardAt\("settings"\)\)/);
-  assert.match(center, /row\("health-entry", <TbHeartbeat \/>, words\.health, \(\) => openDashboardAt\("health"\)/);
+  // 3.4.8 (item 66): the gear opens Core's group in Steam Settings, the Dashboard's Settings until the merge has drawn.
+  assert.match(center, /data-core-quick-icon="settings"[^\n]*onClick=\{openCoreSettings\}/);
+  assert.match(source("coreSettingsMerge.tsx"), /openDashboardAt\("settings"\);/);
+  assert.match(center, /data-core-quick-icon="alerts"[^\n]*onClick=\{\(\) => openDashboardAt\("health"\)\}/);
   assert.match(center, /row\("updates", <TbDownload \/>, fillCopy\(updateWords\.notice/);
   assert.match(center, /if \(!showcasing\) return <QuickPanel /, "the onboarding tour keeps the old list while it runs");
   for (const language of quick.quickLanguages) for (const key of Object.keys(quick.quickCopy("en"))) assert.ok(quick.quickCopy(language)[key], `${language}.${key}`);

@@ -65,7 +65,9 @@ export type DashboardPanes = {
   // Every Quick Access setting, as categories (ControlCenter in its page view).
   // `category` "system": the general settings (stream mode, typing, update night, stores, Quick Access shortcuts, the
   // Gaming/Desktop mode), shown on the Dashboard's System page.
-  settings?: (props: { category: SettingsCategory | "system"; onCategory: (category: SettingsCategory) => void; locale: string }) => unknown;
+  // 3.4.8: "system-advanced" (System's Advanced row: typing, the controller reference, stores, Quick Access shortcuts, the
+  // service controls) and "steam-updates" (Steam's update card and channel, on the Updates page).
+  settings?: (props: { category: SettingsCategory | "system" | "system-advanced" | "steam-updates"; onCategory: (category: SettingsCategory) => void; locale: string }) => unknown;
   health?: (props: { locale: string }) => unknown;
 };
 let panes: DashboardPanes = {};
@@ -143,18 +145,18 @@ export const hubLanguages = Object.keys(copy);
 
 // 3.4.3 (E5): Settings > System's Updates line as one sentence: where Steam stands, then where Core keeps it.
 const steamWhere: Record<string, string> = {
-  en: "Core looks after Steam's updates: Core Dashboard › Settings › Power.",
-  it: "Core gestisce gli aggiornamenti di Steam: Dashboard di Core › Impostazioni › Alimentazione.",
-  es: "Core se encarga de las actualizaciones de Steam: Dashboard de Core › Ajustes › Energía.",
-  fr: "Core s'occupe des mises à jour de Steam : Dashboard de Core › Paramètres › Alimentation.",
-  de: "Core kümmert sich um die Steam-Updates: Core Dashboard › Einstellungen › Energie.",
-  pt: "O Core trata das atualizações do Steam: Dashboard do Core › Definições › Energia.",
-  uk: "Core стежить за оновленнями Steam: панель Core › Налаштування › Живлення.",
-  ru: "Core следит за обновлениями Steam: панель Core › Настройки › Питание.",
-  zh: "Core 负责 Steam 的更新：Core 控制面板 › 设置 › 电源。",
-  ja: "Steam のアップデートは Core が管理します：Core ダッシュボード › 設定 › 電源。",
-  ko: "Steam 업데이트는 Core가 관리합니다: Core 대시보드 › 설정 › 전원.",
-  hi: "Steam के अपडेट Core सँभालता है: Core डैशबोर्ड › सेटिंग्स › पावर।",
+  en: "Core looks after Steam's updates: Core Dashboard › Updates.",
+  it: "Core gestisce gli aggiornamenti di Steam: Dashboard di Core › Aggiornamenti.",
+  es: "Core se encarga de las actualizaciones de Steam: Dashboard de Core › Actualizaciones.",
+  fr: "Core s'occupe des mises à jour de Steam : Dashboard de Core › Mises à jour.",
+  de: "Core kümmert sich um die Steam-Updates: Core Dashboard › Updates.",
+  pt: "O Core trata das atualizações do Steam: Dashboard do Core › Atualizações.",
+  uk: "Core стежить за оновленнями Steam: панель Core › Оновлення.",
+  ru: "Core следит за обновлениями Steam: панель Core › Обновления.",
+  zh: "Core 负责 Steam 的更新：Core 控制面板 › 更新。",
+  ja: "Steam のアップデートは Core が管理します：Core ダッシュボード › アップデート。",
+  ko: "Steam 업데이트는 Core가 관리합니다: Core 대시보드 › 업데이트.",
+  hi: "Steam के अपडेट Core सँभालता है: Core डैशबोर्ड › अपडेट।",
 };
 export function settingsUpdateSentence(locale: string, line: string): string {
   const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];

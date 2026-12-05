@@ -59,11 +59,9 @@ export function SwipeTypingSection({ locale }: { locale: string }) {
       <style>{style}</style>
       <PanelSectionRow>
         <Focusable className="core-typing" flow-children="column">
-          <Focusable className="core-typing-row" noFocusRing={true} onActivate={() => { /* Information only. */ }}>
-            <span className="core-typing-title">{text.typing}</span>
-            <span className={`core-typing-value${status.state === "paused" ? " paused" : ""}`} role="status">{typingStatus(status.state, locale, status.error ?? undefined)}</span>
-          </Focusable>
-          <ToggleField label={text.typing} description={text.typingHint} bottomSeparator="none" checked={typing.enabled()}
+          {/* 3.4.8 (queue 36): "Swipe typing" once, as the section's title; the switch says where it stands. */}
+          <ToggleField label={<span className={`core-typing-value${status.state === "paused" ? " paused" : ""}`} role="status">{typingStatus(status.state, locale, status.error ?? undefined)}</span>}
+            description={text.typingHint} bottomSeparator="none" checked={typing.enabled()}
             disabled={status.state === "loading" && !typing.enabled()} onChange={(on: boolean) => void typing.setEnabled(on)} />
           {running && <ToggleField label={text.private} description={text.privateHint} bottomSeparator="none"
             checked={typing.settingsValue("privateMode") === true} onChange={(on: boolean) => typing.setSetting("privateMode", on)} />}

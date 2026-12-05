@@ -85,7 +85,7 @@ test("S2: the beta picker section after the update check goes; Core's update lin
   // 3.4.3 (E5): one proper sentence: where Steam stands, then where Core keeps its updates.
   assert.match(source("index.tsx"), /setCoreUpdateLine\(state \? settingsUpdateSentence\(currentLocale, steamUpdateLine\(state, currentLocale\)\) : ""\)/);
   const hub = load("dashboardSections.ts");
-  assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Core Dashboard › Settings › Power.");
+  assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Core Dashboard › Updates.");
   assert.equal(hub.settingsUpdateSentence("en", ""), "");
   for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Quick Access|·/);
   assert.match(part(sheet({ mainmenu: { Menu: "_MM" } }).css, "settings-route"), /\.core-settings-update-line\{display:block !important;color:#D6DCE4/);

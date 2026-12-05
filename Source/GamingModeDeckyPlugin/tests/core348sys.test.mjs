@@ -99,3 +99,9 @@ test("Q5. The agent's endpoints: local only, the one answer shape, HDR through W
   assert.match(mark, /try \{ CheckQuick\(\); \}/);
   assert.doesNotMatch(host + policy, /Process\.Start|runas|Verb\s*=/, "nothing elevated, nothing started");
 });
+
+test('3.4.8: choosing an overlay level applies it to Steam\'s performance monitor after the agent answers', () => {
+  const api = readFileSync(new URL("../src/api.ts", import.meta.url), "utf8");
+  assert.match(api, /import \{ applyOverlayLevel \} from "\.\/coreQuickOverlay"/);
+  assert.match(api, /if \(change\.overlay\) void applyOverlayLevel\(/);
+});

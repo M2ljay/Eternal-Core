@@ -79,7 +79,9 @@ test("variant A: time in the display face, a divider, the date, the weather icon
   assert.ok(badge, "the date badge");
   assert.ok(p.clock.hasAttribute("data-core-clock") && p.clock.hasAttribute("data-playhub-clock-left"), "the clock, at the left");
   assert.deepEqual(badge.children.map(n => n.className), ["core-clock-divider", "core-clock-date", "core-clock-weather"]);
-  assert.match(badge.querySelector(".core-clock-date").textContent, /^[A-Z][a-z]{2} · [A-Z][a-z]{2} \d{1,2}$/, "Mon · Nov 30");
+  // 3.4.8 (queue 17): "1:20 AM · Sat, Dec 5": the time (Steam's), a middle dot, the locale's short weekday, month and day.
+  assert.equal(badge.querySelector(".core-clock-divider").textContent, "\u00b7");
+  assert.match(badge.querySelector(".core-clock-date").textContent, /^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/, "Mon, Nov 30");
   const weather = badge.querySelector(".core-clock-weather");
   assert.equal(weather.getAttribute("data-kind"), "cloud");
   assert.match(weather.querySelector(".core-clock-icon").innerHTML, /^<svg[^>]*stroke="currentColor"/, "a line icon, inline SVG");

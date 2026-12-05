@@ -1,0 +1,267 @@
+import { DFL, SP_REACT as React, routerHook } from "./decky";
+import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss } from "./corePalette";
+import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
+import { dash348Copy, fill348 } from "./core348DashLocale";
+import { CORE_LINKS, CORE_PAGE_PREFIX, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, type SettingsEntry } from "./coreSettingsMergeModel";
+import { CoreEmblem } from "./coreMarks";
+import { CORE_MARK_CRIMSON } from "./PlayhubIcon";
+import { coreUpdatesCopy } from "./coreUpdatesLocale";
+import { forkUpdatesCopy } from "./forkUpdatesLocale";
+import { windowsUpdatesCopy } from "./windowsUpdates";
+import { steamUpdateCopy } from "./SteamUpdateCard";
+
+// Eternal Core 3.4.8 (QUEUE item 66; docs/eternal/SETTINGS-MERGE.md, approved by Vonn): Core's settings in Steam's own
+// Settings page. Core's group (Voice, Home Assistant, Look, Power & performance, and the links Health and Updates) sits
+// at the top of Steam's list; Core's Sound, Display & performance, Controller and Notifications cards sit above Steam's
+// matching pages. coreSettingsMergeModel.ts recognises Steam's list by its structure and composes the merged one.
+//
+// - Every Core card is ControlCenter in its page view (the Core Dashboard's settings pane, registered by index.tsx): the
+//   same controls and the same saved preferences, drawn in a second place, so no setting is written twice.
+// - Safe fallback: no list found, a list already merged, a draw error in the merged list (an error boundary around it)
+//   or a Core card that throws (its own boundary): Steam's page as it was.
+// - Controller: a merged page is one column (Core's card, then Steam's fields), so down moves from Core's last control
+//   into Steam's first; a link page is one button. B is Steam's own (content, then the sidebar, then out).
+// - The Core Dashboard keeps its Settings section for this release.
+const { Focusable, DialogButton, Navigation } = DFL as any;
+const { cloneElement, createElement, forwardRef, isValidElement, memo } = React;
+
+// The route forms Steam's Settings page may be registered under; a form Steam does not use is never rendered.
+export const SETTINGS_ROUTES = ["/settings", "/settings/:category", "/settings/:page"];
+// How many component levels below the route the list is looked for.
+export const SETTINGS_SEARCH_DEPTH = 6;
+
+// Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session.
+export const settingsMergeStatus: { active: boolean; route?: string } = { active: false };
+
+// Gemini's review (approved): the Core group is marked by the real Core emblem (coreMarks.tsx CoreEmblem draws
+// FAMILY_EMBLEMS.core.alone at this size), the same mark Quick Access's rail shows. Steam's sidebar has no heading rows,
+// so each page of the group carries it.
+const groupIcon = () => <CoreEmblem size={24} world={CORE_MARK_CRIMSON} style={{ width: "1em", height: "1em" }} />;
+
+const css = `
+.core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
+.core-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII.panel}px;padding:12px 18px 14px;min-width:0}
+.core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
+.core-settings-link p{margin:0 0 12px;font-size:15px;line-height:1.45;color:${CORE.steel}}
+.core-settings-link ul{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
+.core-settings-link li{font-size:15px;color:${CORE.white}}
+/* No seams: Steam's own fields sit in the same gunmetal card as Core's, on one background; the redundant output picker
+   (Core's Audio output is on the page) is hidden. */
+.core-settings-steam [class*="Field"]{background:transparent!important}
+[data-core-redundant]{display:none!important}
+.core-settings-link .DialogButton{width:auto!important;min-width:220px!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;box-shadow:none!important}
+.core-settings-link .DialogButton.gpfocus,.core-settings-link .DialogButton:focus-visible{color:${CORE.white}!important;background-color:${CORE.gunmetalRaised}!important;${coreEdgeBarCss(CORE.crimson, true)}}
+`;
+
+let boundaryType: any;
+function Boundary({ fallback, children }: { fallback: any; children?: any }) {
+  if (!boundaryType) {
+    const Base = (React as any).Component;
+    boundaryType = typeof Base === "function" ? class extends Base {
+      state = { failed: false };
+      static getDerivedStateFromError() { return { failed: true }; }
+      componentDidCatch(error: unknown) { console.warn("[Core] Steam Settings shown without Core's part", error); }
+      render() { return (this as any).state.failed ? (this as any).props.fallback ?? null : (this as any).props.children; }
+    } : ({ children: inner }: any) => inner ?? null;
+  }
+  return createElement(boundaryType, { fallback }, children);
+}
+
+function Pane({ category, locale }: { category: string; locale: string }) {
+  const render = dashboardPanes().settings;
+  return render ? (render({ category: category as any, onCategory: () => {}, locale }) ?? null) as any : null;
+}
+
+// A Core card: "Core · Sound" and the category's controls.
+// A Core card: a plain section title (none on a page of Core's own group, whose page title says it) and the controls.
+function CoreCard({ category, locale, title }: { category: string; locale: string; title?: string }) {
+  return <section className="core-settings-card" data-core-settings-merged={category}>
+    <style>{css}</style>
+    {title ? <div className="core-settings-card-head">{title}</div> : null}
+    <Boundary fallback={null}><Pane category={category} locale={locale} /></Boundary>
+  </section>;
+}
+
+// Steam's own content on a merged page, in the same card with a plain title. On Audio, Steam's output-device picker is
+// hidden while Core's Audio output picker is on the page and usable (one control per subject); otherwise Steam's stays.
+function fiberOf(node: any): any {
+  try { const key = Object.keys(node).find(name => name.startsWith("__reactFiber$") || name.startsWith("__reactInternalInstance$")); return key ? node[key] : undefined; } catch { return undefined; }
+}
+function setsAudioOutput(element: Element): boolean {
+  let fiber = fiberOf(element);
+  for (let step = 0; fiber && step < 6; step += 1, fiber = fiber.return) {
+    const props = fiber.memoizedProps;
+    if (!props || typeof props !== "object") continue;
+    for (const name of ["onChange", "onSelected", "onValueChanged", "onClick", "onActivate"]) {
+      try { if (typeof props[name] === "function" && isAudioOutputHandler(Function.prototype.toString.call(props[name]))) return true; } catch { /* Next. */ }
+    }
+  }
+  return false;
+}
+export function hideRedundantOutput(card: Element, page: Element | null): number {
+  const core = page?.querySelector('[data-core-settings-merged="sound"] [data-core-audio-output]');
+  const picker = core?.querySelector(".DialogButton, button, [role='combobox']");
+  const usable = !!picker && !picker.hasAttribute("disabled") && picker.getAttribute("aria-disabled") !== "true" && !picker.closest("[disabled]");
+  let hidden = 0;
+  card.querySelectorAll("[data-core-redundant]").forEach(row => { if (!usable) row.removeAttribute("data-core-redundant"); });
+  if (!usable) return 0;
+  card.querySelectorAll(".DialogButton, button, [role='combobox']").forEach(control => {
+    if (!setsAudioOutput(control)) return;
+    for (let node = control.parentElement; node && node !== card; node = node.parentElement) {
+      if (isFieldRowClass(node.className)) { node.setAttribute("data-core-redundant", "audio-output"); hidden += 1; break; }
+    }
+  });
+  return hidden;
+}
+function SteamCard({ category, title, children }: { category: string; title: string; children?: any }) {
+  const ref = React.useRef<HTMLElement | null>(null);
+  React.useEffect(() => {
+    const card = ref.current;
+    if (category !== "sound" || !card) return;
+    const view = card.ownerDocument?.defaultView;
+    let timer: number | undefined;
+    const scan = () => { timer = undefined; try { hideRedundantOutput(card, card.closest(".core-settings-merged")); } catch { /* Steam's picker stays. */ } };
+    const later = () => { if (timer === undefined) timer = view?.setTimeout(scan, 120); };
+    scan();
+    const Observer = (view as any)?.MutationObserver;
+    const observer = Observer ? new Observer(later) : null;
+    observer?.observe(card.closest(".core-settings-merged") ?? card, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "aria-disabled"] });
+    return () => { observer?.disconnect(); if (timer !== undefined) view?.clearTimeout(timer); };
+  }, [category]);
+  return <section ref={ref as any} className="core-settings-card core-settings-steam" data-core-settings-steam={category}>
+    <div className="core-settings-card-head">{title}</div>
+    {children}
+  </section>;
+}
+
+// A link of Core's group: one line and one button that opens the Core Dashboard there (focusing the row never opens it).
+function CoreLink({ id, locale }: { id: "health" | "updates"; locale: string }) {
+  const words = dash348Copy(locale);
+  const name = hubCopy(locale)[id];
+  // Updates & plugins: what the Dashboard's Updates page holds (Core, your plugins, Windows and drivers, and Steam's own
+  // updates, which live there now); the button opens it. Not an inline copy.
+  const parts = id === "updates" ? [coreUpdatesCopy(locale).core, forkUpdatesCopy(locale).title, windowsUpdatesCopy(locale).title, steamUpdateCopy(locale).title] : [];
+  return <Focusable className="core-settings-card core-settings-link" flow-children="column" data-core-settings-link={id}>
+    <style>{css}</style>
+    <p>{id === "health" ? words.linkHealth : words.linkUpdates}</p>
+    {parts.length ? <ul data-core-settings-updates="">{parts.map(part => <li key={part}>{part}</li>)}</ul> : null}
+    <DialogButton onClick={() => { openDashboardAt(id); }}>{fill348(words.open, { section: name })}</DialogButton>
+  </Focusable>;
+}
+
+function corePage(id: string, route: string | undefined, locale: string) {
+  const title = id === "updates" ? dash348Copy(locale).updatesTitle : (hubCopy(locale) as any)[id] ?? id;
+  const content = CORE_LINKS.includes(id) ? <CoreLink id={id as "health" | "updates"} locale={locale} />
+    : <Focusable className="core-settings-merged" flow-children="column"><CoreCard category={id} locale={locale} /></Focusable>;
+  return { title, icon: groupIcon(), content, ...(route ? { route } : {}) };
+}
+
+// A merged page: Core's card, then Steam's own content in the same kind of card. Plain titles, no badges, no seams.
+function mergedContent(category: string, steam: unknown, locale: string) {
+  const words = dash348Copy(locale) as any;
+  return <Focusable className="core-settings-merged" flow-children="column" data-core-settings-page={category}>
+    <CoreCard category={category} locale={locale} title={words[`${category}Core`]} />
+    <SteamCard category={category} title={words[`${category}Steam`]}>{steam as any}</SteamCard>
+  </Focusable>;
+}
+
+// Steam's sidebar with Core's pages; Steam's own sidebar if anything about the merge fails.
+function MergedSidebar({ native, locale }: { native: any; locale: () => string }) {
+  const language = locale();
+  const merged = mergeSettingsPages<SettingsEntry>(native.props.pages, {
+    corePage: (id, route) => corePage(id, route, language),
+    mergedContent: (category, steam) => mergedContent(category, steam, language),
+  });
+  if (!merged) return native;
+  const first = merged.find(entry => typeof entry === "object" && typeof (entry as any).identifier === "string" && (entry as any).identifier.startsWith(CORE_PAGE_PREFIX)) as any;
+  settingsMergeStatus.active = true;
+  settingsMergeStatus.route = typeof first?.route === "string" ? first.route : undefined;
+  return <Boundary fallback={native}>{cloneElement(native, { pages: merged })}</Boundary>;
+}
+
+// Quick Access > Core's gear: Core's group in Steam Settings once the merge has drawn, else the Dashboard's Settings.
+export function openCoreSettings(): void {
+  if (settingsMergeStatus.active) {
+    try { Navigation?.Navigate?.(settingsMergeStatus.route ?? "/settings"); Navigation?.CloseSideMenus?.(); return; } catch { /* The Dashboard below. */ }
+  }
+  openDashboardAt("settings");
+}
+
+export function installSettingsMerge(locale: () => string): () => void {
+  let alive = true;
+  const caches = Array.from({ length: SETTINGS_SEARCH_DEPTH }, () => new WeakMap<object, any>());
+  const isElement = (node: any) => isValidElement(node);
+  const clone = (element: any, children: any) => cloneElement(element, {}, children);
+  // Look for the list in this output; when it is not there, wrap the components in it so their own output is looked at
+  // (at most SETTINGS_SEARCH_DEPTH levels). Steam's elements and types are never changed: wrappers are new types, made
+  // once per original type and level, so the page keeps a stable identity.
+  const transform = (tree: any, stage: number): any => {
+    if (!alive) return tree;
+    try {
+      const found = findSettingsPages(tree, isElement, clone);
+      if (found) return found.replace(<MergedSidebar native={found.element} locale={locale} />);
+      return stage < SETTINGS_SEARCH_DEPTH ? wrap(tree, stage, 0) : tree;
+    } catch (error) { console.warn("[Core] Steam Settings left as they are", error); return tree; }
+  };
+  const typeFor = (original: any, stage: number): any => {
+    if (!original || (typeof original !== "function" && typeof original !== "object")) return original;
+    const cache = caches[stage];
+    if (cache.has(original)) return cache.get(original);
+    const output = (tree: any) => transform(tree, stage + 1);
+    let wrapped: any;
+    if (typeof original === "function") {
+      wrapped = original.prototype?.isReactComponent || typeof original.prototype?.render === "function"
+        ? class extends original { render() { return output(super.render()); } }
+        : function (this: any, ...args: any[]) { return output(original.apply(this, args)); };
+      for (const key of ["defaultProps", "contextType", "displayName"]) {
+        try { const descriptor = Object.getOwnPropertyDescriptor(original, key); if (descriptor) Object.defineProperty(wrapped, key, descriptor); } catch { /* Optional. */ }
+      }
+    } else if (original.$$typeof === Symbol.for("react.memo")) {
+      const inner = typeFor(original.type, stage);
+      wrapped = inner === original.type ? original : memo(inner, original.compare);
+    } else if (original.$$typeof === Symbol.for("react.forward_ref") && typeof original.render === "function") {
+      wrapped = forwardRef((props: any, ref: any) => output(original.render(props, ref)));
+    } else return original;
+    cache.set(original, wrapped);
+    cache.set(wrapped, wrapped);
+    return wrapped;
+  };
+  const wrap = (tree: any, stage: number, depth: number): any => {
+    if (depth > 24) return tree;
+    if (Array.isArray(tree)) {
+      const result = tree.map(node => wrap(node, stage, depth + 1));
+      return result.some((node, index) => node !== tree[index]) ? result : tree;
+    }
+    if (!isValidElement<any>(tree)) return tree;
+    if (typeof tree.type !== "string") {
+      const type = typeFor(tree.type, stage);
+      if (type !== tree.type) {
+        const props: any = { ...tree.props, key: tree.key };
+        const ref = Object.getOwnPropertyDescriptor(tree, "ref");
+        if (!("ref" in props) && ref && "value" in ref && ref.value) props.ref = ref.value;
+        return createElement(type, props);
+      }
+      return tree;
+    }
+    const children = tree.props?.children;
+    if (children === undefined) return tree;
+    const result = wrap(children, stage, depth + 1);
+    return result === children ? tree : cloneElement(tree, {}, result);
+  };
+  const patches: Array<[string, any]> = [];
+  for (const path of SETTINGS_ROUTES) {
+    try {
+      const patch = routerHook?.addPatch?.(path, (props: any) => {
+        if (!alive) return props;
+        const children = transform(props.children, 0);
+        return children === props.children ? props : { ...props, children };
+      });
+      if (patch) patches.push([path, patch]);
+    } catch { /* That route form is not patched. */ }
+  }
+  return () => {
+    alive = false;
+    settingsMergeStatus.active = false;
+    for (const [path, patch] of patches.splice(0)) { try { routerHook?.removePatch?.(path, patch); } catch { /* Gone. */ } }
+  };
+}

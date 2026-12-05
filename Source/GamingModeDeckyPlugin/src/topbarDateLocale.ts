@@ -47,11 +47,13 @@ const FORMATS: Array<[string, Intl.DateTimeFormatOptions | null]> = [
   ["iso", null],
 ];
 
+// 3.4.8 (queue 17): automatic is the locale's short weekday, month and day ("Sat, Dec 5"), the date the top bar writes
+// after Steam's time and a middle dot, and the Core Dashboard's header too (coreClock.ts).
+// Inlined (the tests load this file alone); coreClock.ts coreDateText is the same.
 export function autoLabel(tag: string, sample: Date): string {
-  const cap = (value: string) => value ? value.charAt(0).toLocaleUpperCase(tag) + value.slice(1) : value;
   try {
-    const weekday = new Intl.DateTimeFormat(tag, { weekday: "short" }).format(sample).replace(/\.$/, "");
-    return `${cap(weekday)} \u00B7 ${cap(new Intl.DateTimeFormat(tag, { month: "short", day: "numeric" }).format(sample))}`;
+    return new Intl.DateTimeFormat(tag, { weekday: "short", month: "short", day: "numeric" }).formatToParts(sample)
+      .map(part => part.type === "weekday" || part.type === "month" ? part.value.charAt(0).toLocaleUpperCase(tag) + part.value.slice(1) : part.value).join("");
   } catch { return sample.toDateString(); }
 }
 
@@ -67,8 +69,7 @@ export function topbarDateOptions(locale: string, sample = new Date(2026, 8, 19)
           .join("");
       } catch { label = sample.toLocaleDateString(); }
     }
-    // 3.3.15 (top bar variant A): automatic is the short weekday, a middle dot, the short month and day ("Mon · Nov 30"),
-    // as main.py's date script writes it.
+    // 3.4.8: automatic is the short weekday, month and day ("Mon, Nov 30"), as main.py's date script writes it.
     if (data === "auto") label = `${copy[k][6]} (${autoLabel(tag, sample)})`;
     return { data, label };
   });
