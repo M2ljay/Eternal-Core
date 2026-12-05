@@ -42,6 +42,11 @@ internal sealed record WuRaw
 	public string? DriverModel { get; init; }
 	public string? DriverHardwareId { get; init; }
 	public IReadOnlyList<string> Kbs { get; init; } = Array.Empty<string>();
+	// 3.4.6: the offered driver's date (DriverVerDate, yyyy-MM-dd) and the driver the matching device runs now (read by the
+	// helper's driver search), so an offer that is not newer than what is installed is left out (DriverAge).
+	public string? DriverDate { get; init; }
+	public string? InstalledDriverVersion { get; init; }
+	public string? InstalledDriverDate { get; init; }
 }
 
 // One row the TV shows. Category: security, quality, feature, definitions, optional, graphics, driver.
@@ -128,14 +133,20 @@ internal static class WindowsUpdateClassifier
 		return (provider, version.Success ? version.Groups[1].Value : null);
 	}
 
-	// Only updates still to install, with a valid ID; at most 100, Windows updates first, then drivers.
+	// 3.4.6: a driver offer that is not newer than the device's installed driver (Vonn's Realtek Ethernet offer was a 2015
+	// driver, older than the one installed).
+	internal static bool OlderThanInstalled(WuRaw raw) =>
+		raw.Type == 2 && DriverAge.NotNewer(DriverParts(raw).Version, raw.DriverDate, raw.InstalledDriverVersion, raw.InstalledDriverDate);
+
+	// Only updates still to install, with a valid ID; at most 100, Windows updates first, then drivers. 3.4.6: never a
+	// driver older than (or the same as) the one installed.
 	internal static IReadOnlyList<WuItem> Items(IEnumerable<WuRaw> raws)
 	{
 		var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		var items = new List<WuItem>();
 		foreach (WuRaw raw in raws)
 		{
-			if (!ValidId(raw.Id) || raw.Installed || !seen.Add(raw.Id)) continue;
+			if (!ValidId(raw.Id) || raw.Installed || OlderThanInstalled(raw) || !seen.Add(raw.Id)) continue;
 			WuKind kind = Kind(raw);
 			(string? provider, string? version) = kind == WuKind.Windows ? (null, null) : DriverParts(raw);
 			items.Add(new WuItem(raw.Id.ToLowerInvariant(), kind, Category(raw), PlainTitle(raw.Title), Month(raw.Title), Kb(raw), Math.Max(0, raw.MaxBytes),
@@ -165,7 +176,17 @@ internal static class WindowsUpdateRules
 		access != WuAccess.WindowsOnly || WindowsUpdateClassifier.InAll(item);
 
 	// Health's permission row: "ready" once Core may install everything, "needed" while only Windows' usual set can go.
-	internal static string PermissionState(WuAccess access) => access == WuAccess.WindowsOnly ? "needed" : "ready";
+	// 3.4.6: also "needed" while the registered task still runs an older script than this Core's (Quiet Windows' Apply
+	// registers the current one); an unknown version counts as current.
+	internal static string PermissionState(WuAccess access, int? helperVersion = null) =>
+		access == WuAccess.WindowsOnly || access == WuAccess.Helper && !HelperCurrent(helperVersion) ? "needed" : "ready";
+
+	internal static bool HelperCurrent(int? registered) => registered is null || registered >= global::Playhub.Shared.WindowsUpdateHelper.Version;
+
+	// 3.4.6: AMD's installer never starts while Windows waits for a restart (it would install over a half-finished
+	// update), nor through a task registered before 3.4.6 (that script runs AMD's package directly, which does not install).
+	internal static string? AmdGate(bool restartPending, WuAccess access, int? helperVersion) =>
+		restartPending ? "restart-pending" : access == WuAccess.Helper && !HelperCurrent(helperVersion) ? "helper-outdated" : null;
 
 	// Never during a game (the gate every start goes through), nor while Core streams to another device.
 	internal static string? Blocked(bool gameRunning, bool streaming, bool busy) =>
@@ -252,27 +273,92 @@ internal static class WindowsUpdateMachine
 
 	// The helper's per-update results (ResultCode 2 succeeded, 3 succeeded with errors, 4 failed, 5 aborted): which
 	// went in and what to say if one did not.
+	// 3.4.6: an update Windows says needs a restart (the install's own answer) asks for one too.
 	internal static WuStepOutcome Outcome(WuHelperStatus status)
 	{
 		var installed = status.Results.Where(result => result.Code is 2 or 3 && WindowsUpdateClassifier.ValidId(result.Id)).Select(result => result.Id.ToLowerInvariant()).ToList();
 		var failedResults = status.Results.Where(result => result.Code is 4 or 5).ToList();
 		var failed = failedResults.Where(result => WindowsUpdateClassifier.ValidId(result.Id)).Select(result => result.Id.ToLowerInvariant()).ToList();
+		bool restart = status.Restart || status.Results.Any(result => result.Restart && result.Code is 2 or 3);
 		if (status.Stage == "failed")
-			return new(false, status.Restart, installed, failed, status.Error is "restore-point" or "no-previous" or "no-device" or "bad-request" or "signature" or "offline" ? status.Error
+			return new(false, restart, installed, failed, status.Error is "restore-point" or "no-previous" or "no-device" or "bad-request" or "signature" or "offline" or "restart-pending" or "disk-full" or "timeout" ? status.Error
 				: failedResults.Count > 0 ? WindowsUpdateRules.ErrorCode(failedResults[0].HResult) : "failed");
 		if (failedResults.Count > 0)
-			return new(false, status.Restart, installed, failed, WindowsUpdateRules.ErrorCode(failedResults[0].HResult));
-		return new(true, status.Restart, installed, failed, null);
+			return new(false, restart, installed, failed, WindowsUpdateRules.ErrorCode(failedResults[0].HResult));
+		return new(true, restart, installed, failed, null);
+	}
+
+	// 3.4.6 (TV: "installed 0" for a Defender update that did install): what really happened, after the step. An update
+	// asked for with no install result (Windows had already installed it, or no longer knows it) counts as installed once
+	// the next search no longer offers it (`stillOffered`: the ids still waiting; null when that search failed, then
+	// nothing is assumed). A restart is asked for when the step said so, when Windows' own markers say so (`restartPending`,
+	// WindowsRestartSignals), or when an update that went in was listed as "needs a restart".
+	internal static WuStepOutcome Reconcile(WuStepOutcome outcome, IReadOnlyList<string> requested, IReadOnlyCollection<string>? stillOffered, IReadOnlyList<WuItem> items, bool restartPending)
+	{
+		var installed = outcome.Installed.ToList();
+		if (stillOffered is not null)
+			foreach (string id in requested.Where(WindowsUpdateClassifier.ValidId).Select(id => id.ToLowerInvariant()))
+				if (!installed.Contains(id, StringComparer.OrdinalIgnoreCase) && !outcome.Failed.Contains(id, StringComparer.OrdinalIgnoreCase) && !stillOffered.Contains(id, StringComparer.OrdinalIgnoreCase))
+					installed.Add(id);
+		bool listedRestart = items.Any(item => item.Restart && installed.Contains(item.Id, StringComparer.OrdinalIgnoreCase));
+		return outcome with { Installed = installed, Restart = outcome.Restart || restartPending || listedRestart };
+	}
+}
+
+// 3.4.6: Windows wants a restart. The markers Windows Update and servicing leave in HKLM (readable without administrator
+// rights): Windows Update's RebootRequired key, servicing's RebootPending key, and files Windows replaces at the next start
+// (Session Manager's PendingFileRenameOperations, pairs of source and target; an empty list means nothing waits).
+internal static class WindowsRestartSignals
+{
+	internal static bool Pending(bool updateRebootRequired, bool servicingRebootPending, IEnumerable<string>? pendingRenames) =>
+		updateRebootRequired || servicingRebootPending || (pendingRenames ?? Array.Empty<string>()).Any(entry => !string.IsNullOrWhiteSpace(entry));
+
+	// A restart Core's own job asked for is remembered (WuMemory.RestartNeededAt) until the PC has started since.
+	internal static bool StillNeeded(DateTimeOffset? neededAt, DateTimeOffset bootedAt) => neededAt is { } at && at > bootedAt;
+}
+
+// 3.4.6: Windows ranks drivers by date, then version. An offer is not newer when its date is before the installed
+// driver's, or the same date with a version that is not higher; without dates, a version that is not higher. Nothing is
+// known about the installed driver: the offer stays.
+internal static class DriverAge
+{
+	internal static bool NotNewer(string? offeredVersion, string? offeredDate, string? installedVersion, string? installedDate)
+	{
+		DateTime? date(string? text) => DateTime.TryParseExact(text ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime value) ? value : null;
+		bool version(string? text) => Regex.IsMatch(text ?? "", @"^\d+(?:\.\d+){1,3}$");
+		DateTime? offered = date(offeredDate), installed = date(installedDate);
+		if (offered is { } o && installed is { } i)
+		{
+			if (o != i) return o < i;
+			return version(offeredVersion) && version(installedVersion) && CompareVersions(offeredVersion!, installedVersion!) <= 0;
+		}
+		return version(offeredVersion) && version(installedVersion) && CompareVersions(offeredVersion!, installedVersion!) <= 0;
+	}
+
+	internal static int CompareVersions(string a, string b)
+	{
+		long[] parse(string text) => text.Split('.').Select(part => long.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out long n) ? n : 0).Concat(new long[] { 0, 0, 0, 0 }).Take(4).ToArray();
+		long[] x = parse(a), y = parse(b);
+		for (int k = 0; k < 4; k++) if (x[k] != y[k]) return x[k].CompareTo(y[k]);
+		return 0;
 	}
 }
 
 // What the helper writes (status.json). Read only when its nonce is the one Core sent.
-internal sealed record WuHelperResult(string Id, int Code, int HResult);
+// 3.4.6: Restart (Windows' answer for that update), Already (installed before Core asked), Gone (Windows Update no longer
+// knows it; code 0, neither in nor failed until the next search says).
+internal sealed record WuHelperResult(string Id, int Code, int HResult, bool Restart = false, bool Already = false, bool Gone = false);
+
+// 3.4.6: what AMD's installer did (install-amd, or the rollback's previous package): how the package was unpacked (tar or
+// package), Setup.exe's exit code, the ResultCode in AMD's result log, the logs, and why it failed.
+internal sealed record WuAmdResult(string? Reason, int? ExitCode, int? ResultCode, string? ExtractedBy, string? Log, string? Detail, string? Reports);
 
 internal sealed record WuHelperStatus(string Nonce, string Op, string Stage, double Progress, string? Current, IReadOnlyList<WuHelperResult> Results, bool Restart, string? Error, int Helper)
 {
 	// search-drivers: the drivers Windows Update offers while the exclusion was lifted for that search.
 	public IReadOnlyList<WuRaw> Drivers { get; init; } = Array.Empty<WuRaw>();
+	public WuAmdResult? Amd { get; init; }
+	public string? At { get; init; }
 }
 
 internal static class WindowsUpdateHelperProtocol
@@ -310,7 +396,10 @@ internal static class WindowsUpdateHelperProtocol
 
 	// Null when unreadable or not for this nonce. A failure the helper reports before it could read the nonce (an
 	// unreadable request) comes back with an empty nonce and counts for whichever request is waiting.
-	internal static WuHelperStatus? Parse(string? json, string nonce)
+	// 3.4.6: the last job (last-job.json, any nonce): kept for Health and the log, never overwritten by a driver search.
+	internal static WuHelperStatus? ParseLastJob(string? json) => Parse(json, null);
+
+	internal static WuHelperStatus? Parse(string? json, string? nonce)
 	{
 		try
 		{
@@ -320,7 +409,7 @@ internal static class WindowsUpdateHelperProtocol
 			string text(string name) => root.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
 			string got = text("nonce"), stage = text("stage");
 			if (stage is not ("running" or "done" or "failed")) return null;
-			if (got != nonce && !(got.Length == 0 && stage == "failed")) return null;
+			if (nonce is not null && got != nonce && !(got.Length == 0 && stage == "failed")) return null;
 			double progress = root.TryGetProperty("progress", out JsonElement p) && p.ValueKind == JsonValueKind.Number ? Math.Clamp(p.GetDouble(), 0, 1) : 0;
 			var results = new List<WuHelperResult>();
 			if (root.TryGetProperty("results", out JsonElement list))
@@ -332,7 +421,8 @@ internal static class WindowsUpdateHelperProtocol
 					string id = entry.TryGetProperty("id", out JsonElement i) && i.ValueKind == JsonValueKind.String ? i.GetString() ?? "" : "";
 					int code = entry.TryGetProperty("code", out JsonElement c) && c.ValueKind == JsonValueKind.Number && c.TryGetInt32(out int cv) ? cv : 4;
 					int hresult = entry.TryGetProperty("hresult", out JsonElement h) && h.ValueKind == JsonValueKind.Number && h.TryGetInt32(out int hv) ? hv : 0;
-					results.Add(new WuHelperResult(id, code, hresult));
+					bool flag(string name) => entry.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.True;
+					results.Add(new WuHelperResult(id, code, hresult, flag("restart"), flag("already"), flag("gone")));
 				}
 			}
 			bool restart = root.TryGetProperty("restart", out JsonElement r) && r.ValueKind == JsonValueKind.True;
@@ -352,10 +442,19 @@ internal static class WindowsUpdateHelperProtocol
 					int reboot = entry.TryGetProperty("reboot", out JsonElement rb) && rb.ValueKind == JsonValueKind.Number && rb.TryGetInt32(out int rv) ? rv : 0;
 					string? opt(string name) => field(name) is { Length: > 0 } value ? value : null;
 					drivers.Add(new WuRaw { Id = id, Title = field("title"), Type = 2, MaxBytes = bytes, RebootBehavior = reboot, DriverClass = opt("driverClass"),
-						DriverProvider = opt("provider"), DriverManufacturer = opt("manufacturer"), DriverModel = opt("model"), Categories = new[] { "Drivers" } });
+						DriverProvider = opt("provider"), DriverManufacturer = opt("manufacturer"), DriverModel = opt("model"), Categories = new[] { "Drivers" },
+						DriverHardwareId = opt("hardwareId"), DriverDate = opt("date"), InstalledDriverVersion = opt("installedVersion"), InstalledDriverDate = opt("installedDate") });
 				}
 			}
-			return new WuHelperStatus(got, text("op"), stage, progress, current.Length == 0 ? null : current, results, restart, error.Length == 0 ? null : error, helper) { Drivers = drivers };
+			WuAmdResult? amd = null;
+			if (root.TryGetProperty("amd", out JsonElement a) && a.ValueKind == JsonValueKind.Object)
+			{
+				string? s(string name) => a.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } got2 ? WindowsUpdateClassifier.Clean(got2, 260) : null;
+				int? n(string name) => a.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;
+				amd = new WuAmdResult(s("reason"), n("exitCode"), n("resultCode"), s("extractedBy"), s("log"), s("detail"), s("reports"));
+			}
+			return new WuHelperStatus(got, text("op"), stage, progress, current.Length == 0 ? null : current, results, restart, error.Length == 0 ? null : error, helper)
+				{ Drivers = drivers, Amd = amd, At = text("at") is { Length: > 0 } at ? at : null };
 		}
 		catch (JsonException) { return null; }
 	}
@@ -458,6 +557,8 @@ internal sealed record WuMemory
 	public DateTimeOffset? LastCheck { get; init; }
 	public WuGraphicsInstall? Graphics { get; init; }
 	public string? RestartChoice { get; init; }
+	// 3.4.6: when a job of Core's ended wanting a restart (cleared once the PC has started since: WindowsRestartSignals).
+	public DateTimeOffset? RestartNeededAt { get; init; }
 }
 
 internal sealed record WuGraphicsInstall(string Title, string? Provider, string? Version, DateTimeOffset At);

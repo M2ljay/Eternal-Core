@@ -34,7 +34,7 @@ const en: Copy = {
   "e_restore-point": "Core couldn't make a restore point, so the driver wasn't installed.", "e_no-previous": "There's no previous graphics driver to go back to.",
   e_timeout: "Windows took too long. Try again.", e_busy: "Windows is busy with another update. Try again in a few minutes.", e_changed: "The list changed. Check again.",
   "e_helper-not-started": "Core couldn't start the installer. Try again.", e_failed: "That didn't install. Try again.", "e_game-running": "Updates never install during a game.",
-  e_streaming: "Updates wait while you stream to another device.", e_nothing: "Nothing to install.", "e_no-device": "Core couldn't find the graphics card.", e_unavailable: "Windows Update isn't available right now.",
+  e_streaming: "Updates wait while you stream to another device.", e_nothing: "Nothing to install.", "e_no-device": "Core couldn't find the graphics card.", e_unavailable: "Windows Update isn't available right now.", "e_restart-pending": "Restart first, then install the graphics driver.",
 };
 
 const copy: Record<string, Copy> = {
@@ -54,7 +54,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "Core non è riuscito a creare un punto di ripristino, quindi il driver non è stato installato.", "e_no-previous": "Non c'è un driver grafico precedente a cui tornare.",
     e_timeout: "Windows ci ha messo troppo. Riprova.", e_busy: "Windows è occupato con un altro aggiornamento. Riprova tra qualche minuto.", e_changed: "L'elenco è cambiato. Controlla di nuovo.",
     "e_helper-not-started": "Core non è riuscito ad avviare l'installazione. Riprova.", e_failed: "Non si è installato. Riprova.", "e_game-running": "Gli aggiornamenti non si installano mai durante un gioco.",
-    e_streaming: "Gli aggiornamenti aspettano mentre trasmetti a un altro dispositivo.", e_nothing: "Niente da installare.", "e_no-device": "Core non trova la scheda grafica.", e_unavailable: "Windows Update non è disponibile al momento." },
+    e_streaming: "Gli aggiornamenti aspettano mentre trasmetti a un altro dispositivo.", e_nothing: "Niente da installare.", "e_no-device": "Core non trova la scheda grafica.", e_unavailable: "Windows Update non è disponibile al momento.", "e_restart-pending": "Prima riavvia, poi installa il driver grafico." },
   es: { title: "Windows y controladores", checking: "Buscando actualizaciones…", upToDate: "Windows y los controladores están al día", checked: "Comprobado {when}", checkAgain: "Volver a buscar",
     installAll: "Instalar todo", install: "Instalar", waiting: "{n} pendientes", secWindows: "Actualizaciones de Windows", secGraphics: "Controlador gráfico", secDrivers: "Otros controladores",
     h_security: "Actualización de seguridad de Windows", h_quality: "Actualización de Windows", h_definitions: "Actualización de protección de Microsoft Defender", h_optional: "Actualización opcional de Windows", h_feature: "Actualización de características de Windows",
@@ -70,7 +70,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "Core no pudo crear un punto de restauración, así que el controlador no se instaló.", "e_no-previous": "No hay un controlador gráfico anterior al que volver.",
     e_timeout: "Windows tardó demasiado. Vuelve a intentarlo.", e_busy: "Windows está ocupado con otra actualización. Vuelve a intentarlo en unos minutos.", e_changed: "La lista cambió. Vuelve a buscar.",
     "e_helper-not-started": "Core no pudo iniciar la instalación. Vuelve a intentarlo.", e_failed: "No se instaló. Vuelve a intentarlo.", "e_game-running": "Las actualizaciones nunca se instalan durante un juego.",
-    e_streaming: "Las actualizaciones esperan mientras transmites a otro dispositivo.", e_nothing: "Nada que instalar.", "e_no-device": "Core no encontró la tarjeta gráfica.", e_unavailable: "Windows Update no está disponible ahora." },
+    e_streaming: "Las actualizaciones esperan mientras transmites a otro dispositivo.", e_nothing: "Nada que instalar.", "e_no-device": "Core no encontró la tarjeta gráfica.", e_unavailable: "Windows Update no está disponible ahora.", "e_restart-pending": "Reinicia primero y luego instala el controlador gráfico." },
   fr: { title: "Windows et pilotes", checking: "Recherche de mises à jour…", upToDate: "Windows et les pilotes sont à jour", checked: "Vérifié {when}", checkAgain: "Revérifier",
     installAll: "Tout installer", install: "Installer", waiting: "{n} en attente", secWindows: "Mises à jour de Windows", secGraphics: "Pilote graphique", secDrivers: "Autres pilotes",
     h_security: "Mise à jour de sécurité de Windows", h_quality: "Mise à jour de Windows", h_definitions: "Mise à jour de protection de Microsoft Defender", h_optional: "Mise à jour facultative de Windows", h_feature: "Mise à jour des fonctionnalités de Windows",
@@ -86,7 +86,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "Core n'a pas pu créer de point de restauration, le pilote n'a donc pas été installé.", "e_no-previous": "Il n'y a pas de pilote graphique précédent.",
     e_timeout: "Windows a mis trop de temps. Réessaie.", e_busy: "Windows est occupé par une autre mise à jour. Réessaie dans quelques minutes.", e_changed: "La liste a changé. Revérifie.",
     "e_helper-not-started": "Core n'a pas pu lancer l'installation. Réessaie.", e_failed: "Ça ne s'est pas installé. Réessaie.", "e_game-running": "Les mises à jour ne s'installent jamais pendant un jeu.",
-    e_streaming: "Les mises à jour attendent pendant que tu diffuses vers un autre appareil.", e_nothing: "Rien à installer.", "e_no-device": "Core ne trouve pas la carte graphique.", e_unavailable: "Windows Update n'est pas disponible pour le moment." },
+    e_streaming: "Les mises à jour attendent pendant que tu diffuses vers un autre appareil.", e_nothing: "Rien à installer.", "e_no-device": "Core ne trouve pas la carte graphique.", e_unavailable: "Windows Update n'est pas disponible pour le moment.", "e_restart-pending": "Redémarre d'abord, puis installe le pilote graphique." },
   de: { title: "Windows und Treiber", checking: "Suche nach Updates…", upToDate: "Windows und Treiber sind aktuell", checked: "Geprüft {when}", checkAgain: "Erneut prüfen",
     installAll: "Alle installieren", install: "Installieren", waiting: "{n} wartend", secWindows: "Windows-Updates", secGraphics: "Grafiktreiber", secDrivers: "Andere Treiber",
     h_security: "Windows-Sicherheitsupdate", h_quality: "Windows-Update", h_definitions: "Schutzupdate für Microsoft Defender", h_optional: "Optionales Windows-Update", h_feature: "Windows-Funktionsupdate",
@@ -102,7 +102,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "Core konnte keinen Wiederherstellungspunkt anlegen, darum wurde der Treiber nicht installiert.", "e_no-previous": "Es gibt keinen vorherigen Grafiktreiber.",
     e_timeout: "Windows hat zu lange gebraucht. Versuche es erneut.", e_busy: "Windows ist mit einem anderen Update beschäftigt. Versuche es in ein paar Minuten erneut.", e_changed: "Die Liste hat sich geändert. Prüfe erneut.",
     "e_helper-not-started": "Core konnte die Installation nicht starten. Versuche es erneut.", e_failed: "Das wurde nicht installiert. Versuche es erneut.", "e_game-running": "Updates werden nie während eines Spiels installiert.",
-    e_streaming: "Updates warten, während du auf ein anderes Gerät streamst.", e_nothing: "Nichts zu installieren.", "e_no-device": "Core findet die Grafikkarte nicht.", e_unavailable: "Windows Update ist gerade nicht verfügbar." },
+    e_streaming: "Updates warten, während du auf ein anderes Gerät streamst.", e_nothing: "Nichts zu installieren.", "e_no-device": "Core findet die Grafikkarte nicht.", e_unavailable: "Windows Update ist gerade nicht verfügbar.", "e_restart-pending": "Starte zuerst neu und installiere dann den Grafiktreiber." },
   pt: { title: "Windows e drivers", checking: "A procurar atualizações…", upToDate: "O Windows e os drivers estão atualizados", checked: "Verificado {when}", checkAgain: "Verificar de novo",
     installAll: "Instalar tudo", install: "Instalar", waiting: "{n} pendentes", secWindows: "Atualizações do Windows", secGraphics: "Driver gráfico", secDrivers: "Outros drivers",
     h_security: "Atualização de segurança do Windows", h_quality: "Atualização do Windows", h_definitions: "Atualização de proteção do Microsoft Defender", h_optional: "Atualização opcional do Windows", h_feature: "Atualização de funcionalidades do Windows",
@@ -118,7 +118,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "O Core não conseguiu criar um ponto de restauro, por isso o driver não foi instalado.", "e_no-previous": "Não há um driver gráfico anterior para onde voltar.",
     e_timeout: "O Windows demorou demasiado. Tente de novo.", e_busy: "O Windows está ocupado com outra atualização. Tente de novo dentro de alguns minutos.", e_changed: "A lista mudou. Verifique de novo.",
     "e_helper-not-started": "O Core não conseguiu iniciar a instalação. Tente de novo.", e_failed: "Não foi instalado. Tente de novo.", "e_game-running": "As atualizações nunca são instaladas durante um jogo.",
-    e_streaming: "As atualizações esperam enquanto transmite para outro dispositivo.", e_nothing: "Nada para instalar.", "e_no-device": "O Core não encontrou a placa gráfica.", e_unavailable: "O Windows Update não está disponível de momento." },
+    e_streaming: "As atualizações esperam enquanto transmite para outro dispositivo.", e_nothing: "Nada para instalar.", "e_no-device": "O Core não encontrou a placa gráfica.", e_unavailable: "O Windows Update não está disponível de momento.", "e_restart-pending": "Reinicie primeiro e depois instale o driver gráfico." },
   uk: { title: "Windows і драйвери", checking: "Пошук оновлень…", upToDate: "Windows і драйвери оновлено", checked: "Перевірено {when}", checkAgain: "Перевірити ще раз",
     installAll: "Установити все", install: "Установити", waiting: "Очікує: {n}", secWindows: "Оновлення Windows", secGraphics: "Графічний драйвер", secDrivers: "Інші драйвери",
     h_security: "Оновлення безпеки Windows", h_quality: "Оновлення Windows", h_definitions: "Оновлення захисту Microsoft Defender", h_optional: "Необов'язкове оновлення Windows", h_feature: "Оновлення функцій Windows",
@@ -134,7 +134,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "Core не вдалося створити точку відновлення, тож драйвер не встановлено.", "e_no-previous": "Немає попереднього графічного драйвера.",
     e_timeout: "Windows працювала надто довго. Спробуйте ще раз.", e_busy: "Windows зайнята іншим оновленням. Спробуйте за кілька хвилин.", e_changed: "Список змінився. Перевірте ще раз.",
     "e_helper-not-started": "Core не вдалося почати встановлення. Спробуйте ще раз.", e_failed: "Не встановилося. Спробуйте ще раз.", "e_game-running": "Оновлення ніколи не встановлюються під час гри.",
-    e_streaming: "Оновлення чекають, поки ви транслюєте на інший пристрій.", e_nothing: "Нічого встановлювати.", "e_no-device": "Core не знаходить відеокарту.", e_unavailable: "Windows Update зараз недоступна." },
+    e_streaming: "Оновлення чекають, поки ви транслюєте на інший пристрій.", e_nothing: "Нічого встановлювати.", "e_no-device": "Core не знаходить відеокарту.", e_unavailable: "Windows Update зараз недоступна.", "e_restart-pending": "Спочатку виконайте перезавантаження, потім установіть графічний драйвер." },
   ru: { title: "Windows и драйверы", checking: "Поиск обновлений…", upToDate: "Windows и драйверы обновлены", checked: "Проверено {when}", checkAgain: "Проверить снова",
     installAll: "Установить всё", install: "Установить", waiting: "Ожидает: {n}", secWindows: "Обновления Windows", secGraphics: "Графический драйвер", secDrivers: "Другие драйверы",
     h_security: "Обновление безопасности Windows", h_quality: "Обновление Windows", h_definitions: "Обновление защиты Microsoft Defender", h_optional: "Необязательное обновление Windows", h_feature: "Обновление функций Windows",
@@ -150,7 +150,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "Core не удалось создать точку восстановления, поэтому драйвер не установлен.", "e_no-previous": "Нет прежнего графического драйвера.",
     e_timeout: "Windows работала слишком долго. Попробуйте снова.", e_busy: "Windows занята другим обновлением. Попробуйте через несколько минут.", e_changed: "Список изменился. Проверьте снова.",
     "e_helper-not-started": "Core не удалось начать установку. Попробуйте снова.", e_failed: "Не установилось. Попробуйте снова.", "e_game-running": "Обновления никогда не устанавливаются во время игры.",
-    e_streaming: "Обновления ждут, пока вы транслируете на другое устройство.", e_nothing: "Нечего устанавливать.", "e_no-device": "Core не находит видеокарту.", e_unavailable: "Windows Update сейчас недоступна." },
+    e_streaming: "Обновления ждут, пока вы транслируете на другое устройство.", e_nothing: "Нечего устанавливать.", "e_no-device": "Core не находит видеокарту.", e_unavailable: "Windows Update сейчас недоступна.", "e_restart-pending": "Сначала выполните перезагрузку, затем установите графический драйвер." },
   zh: { title: "Windows 和驱动程序", checking: "正在检查更新…", upToDate: "Windows 和驱动程序都是最新的", checked: "{when}检查", checkAgain: "再次检查",
     installAll: "全部安装", install: "安装", waiting: "{n} 个待安装", secWindows: "Windows 更新", secGraphics: "显卡驱动程序", secDrivers: "其他驱动程序",
     h_security: "Windows 安全更新", h_quality: "Windows 更新", h_definitions: "Microsoft Defender 防护更新", h_optional: "可选 Windows 更新", h_feature: "Windows 功能更新",
@@ -166,7 +166,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "Core 无法创建还原点，因此没有安装驱动程序。", "e_no-previous": "没有可以回到的旧显卡驱动程序。",
     e_timeout: "Windows 用时太长。请重试。", e_busy: "Windows 正在进行其他更新。请几分钟后重试。", e_changed: "列表已变化。请再次检查。",
     "e_helper-not-started": "Core 无法开始安装。请重试。", e_failed: "安装没有成功。请重试。", "e_game-running": "游戏期间绝不安装更新。",
-    e_streaming: "向其他设备串流时，更新会等待。", e_nothing: "没有要安装的内容。", "e_no-device": "Core 找不到显卡。", e_unavailable: "Windows 更新暂时不可用。" },
+    e_streaming: "向其他设备串流时，更新会等待。", e_nothing: "没有要安装的内容。", "e_no-device": "Core 找不到显卡。", e_unavailable: "Windows 更新暂时不可用。", "e_restart-pending": "请先重启，再安装显卡驱动程序。" },
   ja: { title: "Windows とドライバー", checking: "更新プログラムを確認しています…", upToDate: "Windows とドライバーは最新です", checked: "{when}に確認", checkAgain: "もう一度確認",
     installAll: "すべてインストール", install: "インストール", waiting: "{n} 件待機中", secWindows: "Windows の更新", secGraphics: "グラフィックスドライバー", secDrivers: "その他のドライバー",
     h_security: "Windows セキュリティ更新プログラム", h_quality: "Windows の更新プログラム", h_definitions: "Microsoft Defender の保護の更新", h_optional: "オプションの Windows 更新プログラム", h_feature: "Windows の機能更新プログラム",
@@ -182,7 +182,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "復元ポイントを作成できなかったため、ドライバーはインストールされませんでした。", "e_no-previous": "戻せる以前のグラフィックスドライバーがありません。",
     e_timeout: "Windows の処理に時間がかかりすぎました。もう一度お試しください。", e_busy: "Windows は別の更新を処理中です。数分後にもう一度お試しください。", e_changed: "一覧が変わりました。もう一度確認してください。",
     "e_helper-not-started": "インストールを開始できませんでした。もう一度お試しください。", e_failed: "インストールできませんでした。もう一度お試しください。", "e_game-running": "ゲーム中に更新がインストールされることはありません。",
-    e_streaming: "別のデバイスにストリーミング中は更新を待ちます。", e_nothing: "インストールするものはありません。", "e_no-device": "グラフィックスカードが見つかりません。", e_unavailable: "Windows Update は現在使えません。" },
+    e_streaming: "別のデバイスにストリーミング中は更新を待ちます。", e_nothing: "インストールするものはありません。", "e_no-device": "グラフィックスカードが見つかりません。", e_unavailable: "Windows Update は現在使えません。", "e_restart-pending": "先に再起動してから、グラフィックスドライバーをインストールしてください。" },
   ko: { title: "Windows 및 드라이버", checking: "업데이트 확인 중…", upToDate: "Windows와 드라이버가 최신 상태입니다", checked: "{when} 확인함", checkAgain: "다시 확인",
     installAll: "모두 설치", install: "설치", waiting: "{n}개 대기 중", secWindows: "Windows 업데이트", secGraphics: "그래픽 드라이버", secDrivers: "기타 드라이버",
     h_security: "Windows 보안 업데이트", h_quality: "Windows 업데이트", h_definitions: "Microsoft Defender 보호 업데이트", h_optional: "선택적 Windows 업데이트", h_feature: "Windows 기능 업데이트",
@@ -198,7 +198,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "복원 지점을 만들지 못해 드라이버를 설치하지 않았습니다.", "e_no-previous": "돌아갈 이전 그래픽 드라이버가 없습니다.",
     e_timeout: "Windows가 너무 오래 걸렸습니다. 다시 시도하세요.", e_busy: "Windows가 다른 업데이트를 처리 중입니다. 몇 분 후 다시 시도하세요.", e_changed: "목록이 바뀌었습니다. 다시 확인하세요.",
     "e_helper-not-started": "설치를 시작하지 못했습니다. 다시 시도하세요.", e_failed: "설치되지 않았습니다. 다시 시도하세요.", "e_game-running": "게임 중에는 업데이트를 설치하지 않습니다.",
-    e_streaming: "다른 기기로 스트리밍하는 동안 업데이트는 기다립니다.", e_nothing: "설치할 항목이 없습니다.", "e_no-device": "그래픽 카드를 찾지 못했습니다.", e_unavailable: "지금은 Windows 업데이트를 사용할 수 없습니다." },
+    e_streaming: "다른 기기로 스트리밍하는 동안 업데이트는 기다립니다.", e_nothing: "설치할 항목이 없습니다.", "e_no-device": "그래픽 카드를 찾지 못했습니다.", e_unavailable: "지금은 Windows 업데이트를 사용할 수 없습니다.", "e_restart-pending": "먼저 다시 시작한 다음 그래픽 드라이버를 설치하세요." },
   hi: { title: "Windows और ड्राइवर", checking: "अपडेट जाँचे जा रहे हैं…", upToDate: "Windows और ड्राइवर अप टू डेट हैं", checked: "{when} जाँचा गया", checkAgain: "फिर जाँचें",
     installAll: "सब इंस्टॉल करें", install: "इंस्टॉल करें", waiting: "{n} बाकी", secWindows: "Windows अपडेट", secGraphics: "ग्राफ़िक्स ड्राइवर", secDrivers: "अन्य ड्राइवर",
     h_security: "Windows सुरक्षा अपडेट", h_quality: "Windows अपडेट", h_definitions: "Microsoft Defender सुरक्षा अपडेट", h_optional: "वैकल्पिक Windows अपडेट", h_feature: "Windows फ़ीचर अपडेट",
@@ -214,7 +214,7 @@ const copy: Record<string, Copy> = {
     "e_restore-point": "Core रिस्टोर पॉइंट नहीं बना सका, इसलिए ड्राइवर इंस्टॉल नहीं हुआ।", "e_no-previous": "लौटने के लिए कोई पिछला ग्राफ़िक्स ड्राइवर नहीं है।",
     e_timeout: "Windows ने बहुत देर लगाई। फिर कोशिश करें।", e_busy: "Windows दूसरे अपडेट में व्यस्त है। कुछ मिनट बाद फिर कोशिश करें।", e_changed: "सूची बदल गई। फिर जाँचें।",
     "e_helper-not-started": "Core इंस्टॉलेशन शुरू नहीं कर सका। फिर कोशिश करें।", e_failed: "इंस्टॉल नहीं हुआ। फिर कोशिश करें।", "e_game-running": "गेम के दौरान अपडेट कभी इंस्टॉल नहीं होते।",
-    e_streaming: "किसी दूसरे डिवाइस पर स्ट्रीम करते समय अपडेट रुके रहते हैं।", e_nothing: "इंस्टॉल करने को कुछ नहीं।", "e_no-device": "Core को ग्राफ़िक्स कार्ड नहीं मिला।", e_unavailable: "Windows Update अभी उपलब्ध नहीं है।" },
+    e_streaming: "किसी दूसरे डिवाइस पर स्ट्रीम करते समय अपडेट रुके रहते हैं।", e_nothing: "इंस्टॉल करने को कुछ नहीं।", "e_no-device": "Core को ग्राफ़िक्स कार्ड नहीं मिला।", e_unavailable: "Windows Update अभी उपलब्ध नहीं है।", "e_restart-pending": "पहले रीस्टार्ट करें, फिर ग्राफ़िक्स ड्राइवर इंस्टॉल करें।" },
 };
 
 export const windowsUpdatesLanguages = Object.keys(copy);
@@ -294,6 +294,8 @@ export function groups(state: WuState): { windows: WuItemView[]; graphics: WuIte
 
 export function errorLine(code: string | undefined, locale: string): string {
   const text = windowsUpdatesCopy(locale);
+  // 3.4.6: a task registered by an older Core: the same one sanctioned step (Quiet Windows' Apply) registers this one.
+  if (code === "helper-outdated") return text.limited;
   const key = `e_${code ?? "failed"}`;
   return key in en ? text[key] : text.e_failed;
 }
@@ -311,7 +313,7 @@ export function statusLine(state: WuState, locale: string): { text: string; prob
     return { text: current ? fill(text.workingOne, { title: headline(current, locale), pct }) : fill(text.working, { pct }), problem: false, retry: false };
   }
   if (job.stage === "paused") return { text: text.paused, problem: false, retry: false };
-  if (job.stage === "failed") return { text: errorLine(job.error, locale), problem: true, retry: !["no-previous", "nothing", "game-running", "streaming"].includes(job.error ?? "") };
+  if (job.stage === "failed") return { text: errorLine(job.error, locale), problem: true, retry: !["no-previous", "nothing", "game-running", "streaming", "restart-pending", "helper-outdated"].includes(job.error ?? "") };
   if (state.checkError && !state.items.length) return { text: errorLine(state.checkError, locale), problem: true, retry: true };
   if (job.stage === "done") return { text: job.step === "rollback-graphics" ? text.rolledBack : text.done, problem: false, retry: false };
   return undefined;
