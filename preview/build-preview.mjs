@@ -103,8 +103,8 @@ ${sheet}
 <div class="stage"><iframe id="boot" title="Boot sequence" srcdoc="${srcdoc(bootDoc)}"></iframe></div>
 
 <h2>Screensaver</h2>
-<p class="note">Bounce (default) and Orbit. Every minute the stars gather into the time and scatter; half a minute later, while a song plays, the Now Playing bar fades in and out at the bottom. The buttons move the frame's clock so the next beat comes round in a second or two.</p>
-<div class="bar"><button class="on" data-mode="bounce">Bounce</button><button data-mode="orbit">Orbit</button><button data-beat="59000">Gather the clock</button><button data-beat="29000">Show Now Playing</button></div>
+<p class="note">Bounce (default) and Orbit. Every minute the stars gather into the time and scatter; half a minute later, while a song plays, the Now Playing bar fades in and out at the bottom. The buttons move the frame's clock so the next beat comes round in a second or two. 3.4.8: Corner hit plays a corner (double shockwave, spark spray, halo; its corner keeps a beacon); four different corners play the Eternal Unlock (6.8 s).</p>
+<div class="bar"><button class="on" data-mode="bounce">Bounce</button><button data-mode="orbit">Orbit</button><button data-beat="59000">Gather the clock</button><button data-beat="29000">Show Now Playing</button><button data-corner="">Corner hit</button><button data-unlock="">Eternal Unlock</button></div>
 <div class="stage"><iframe id="saver" title="Screensaver"></iframe></div>
 
 <h2>Starfield behind Core's UI</h2>
@@ -124,6 +124,9 @@ var began=Date.now();function push(){try{var at=(72+(Date.now()-began)/1000)%214
 var beatTimer=0;function load(beat){saver.onload=function(){push();clearInterval(beatTimer);var n=0;beatTimer=setInterval(function(){push();if(++n>200)clearInterval(beatTimer);},1500);};saver.srcdoc=page.replace("location.hash||\\"\\"",JSON.stringify("#"+(beat||0)));}
 document.querySelectorAll("[data-mode]").forEach(function(b){b.onclick=function(){mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(function(x){x.classList.toggle("on",x===b);});push();};});
 document.querySelectorAll("[data-beat]").forEach(function(b){b.onclick=function(){load(Number(b.dataset.beat));};});
+var corners=["tl","tr","br","bl"],next=0;function hit(key){try{return saver.contentWindow.__playhubCircles.cornerHit(key);}catch(e){return false;}}
+document.querySelector("[data-corner]").onclick=function(){hit(corners[next++%4]);};
+document.querySelector("[data-unlock]").onclick=function(){corners.forEach(function(key,i){setTimeout(function(){hit(key);},i*450);});};
 load(29000);})();`)}</script></body></html>`;
 
 writeFileSync(join(here, "core-346-preview.html"), page);

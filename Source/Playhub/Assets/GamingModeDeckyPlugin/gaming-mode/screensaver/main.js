@@ -3,7 +3,10 @@
 // working page, docs/eternal/brand/gemini-screensaver-2026-12-04.html):
 // - Bounce (default; the DVD theme stays): Core's 2.5D emblem bounces round the screen; each wall it hits gives its
 //   world the next family colour, rings a coloured ripple where it touched and recoils a little; a corner glints and
-//   sends the stars past in radial streaks.
+//   sends the stars past in radial streaks. 3.4.8: a corner rings a double shockwave, sprays stardust along the rebound
+//   and lights a halo behind the turning glint; each hit corner keeps a small pulsing beacon, and the fourth unique
+//   corner plays the Eternal Unlock (6.8 s: the emblem glides into Eternal's lock, a key turns it, the worlds spin up,
+//   it bursts, and Core's emblem is reborn and bounces on). The beacons go with the unlock; reduced motion skips it all.
 // - Orbit: Eternal's solid platinum lock with the five worlds circling slowly, each on a dark halo.
 // Both (burn-in: nothing static): every minute the stars gather into the time in the middle of the screen, hold and
 // scatter, the date and weather fading in and out beneath it (logic.js clockAt); half a minute later, while a song
@@ -26,6 +29,11 @@
  let boostUntil = 0, flashUntil = 0, bounce = null, trail = [], trailSeq = 0, ripples = [], recoil = 0;
  // The minute's clock: the stars that form it, when it began, the minute it shows.
  let cons = null, clockStart = null, lastMinute = null, firstFormed = false;
+ // 3.4.8: the corners hit so far (their beacons), the finale while it plays, its particles. The objects below are
+ // reused every frame: only particles and rings are made, when something happens.
+ const cornersHit = L.createCorners();
+ let unlockAnim = null, sparks = [], shards = [], pendingCorner = null, awake = true, beaconsDrawn = 0;
+ const phase = {}, worldsOut = [], shake = { x: 0, y: 0 }, spot = { x: 0, y: 0 }, ring = {}, pt = { x: 0, y: 0 };
 
  // The marks as images, redrawn from the brand's SVG at the size they are shown (sharp at 4K).
  const images = new Map();
@@ -55,7 +63,7 @@
  function resize() {
   width = innerWidth; height = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  bounce = null; images.clear(); preload();
+  bounce = null; cancelUnlock(); images.clear(); preload();
  }
  function dot(x, y, r, color, alpha) { ctx.fillStyle = 'rgba(' + color + ',' + alpha.toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
 
@@ -158,28 +166,119 @@
 
  // ---------- the two modes ----------
  function corner(now) { flashUntil = now + L.GLINT_MS; boostUntil = now + L.WARP_MS; }
+ // Gradients are made once, at unit size, and placed with translate/scale: nothing new per frame.
+ const gradients = new Map();
+ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',');
+ function gradient(key) {
+  let g = gradients.get(key);
+  if (g || typeof ctx.createRadialGradient !== 'function') return g;
+  const stops = (list) => { list.forEach(([at, colour]) => g.addColorStop(at, colour)); return g; };
+  if (key.startsWith('halo:')) { const c = rgb(key.slice(5)); g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); stops([[0, `rgba(${c},0.95)`], [0.45, `rgba(${c},0.38)`], [1, `rgba(${c},0)`]]); }
+  else if (key === 'overload') { g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); stops([[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,214,238,0.8)'], [0.65, 'rgba(255,79,180,0.32)'], [1, 'rgba(255,79,180,0)']]); }
+  else if (key === 'flash') { g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); stops([[0, 'rgba(255,255,255,1)'], [0.32, 'rgba(255,236,240,0.92)'], [0.68, `rgba(${CRIMSON},0.5)`], [1, `rgba(${CRIMSON},0)`]]); }
+  else if (key === 'beam') { g = ctx.createLinearGradient(0, 0, 1, 0); stops([[0, 'rgba(255,79,180,0)'], [0.35, 'rgba(255,79,180,0.85)'], [1, 'rgba(255,255,255,1)']]); }
+  else if (key === 'plat') { g = ctx.createLinearGradient(-14, -50, 14, 12); stops([[0, '#FFFFFF'], [0.35, '#E5ECF5'], [0.7, '#BFCAD9'], [1, '#8795AA']]); }
+  else if (key === 'chamfer') { g = ctx.createLinearGradient(-9, -16, 9, 18); stops([[0, '#8B98AC'], [0.4, '#F1F5FB'], [0.7, '#BDC8D8'], [1, '#FFFFFF']]); }
+  if (g) gradients.set(key, g);
+  return g;
+ }
+ // A four-pointed star of light at the origin (the glint's shape, Gemini's), filled with the current style.
+ function star(r) {
+  ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.07, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.07, 0); ctx.closePath();
+  ctx.moveTo(-r * 0.8, 0); ctx.lineTo(0, -r * 0.07); ctx.lineTo(r * 0.8, 0); ctx.lineTo(0, r * 0.07); ctx.closePath(); ctx.fill();
+ }
+ // The corner's glint at (x, y): a soft halo in the new family colour behind a white star that turns as it fades.
+ function drawGlint(x, y, size, lit, colour, spinDir) {
+  if (!(lit > 0)) return;
+  ctx.save(); ctx.translate(x, y);
+  if (!reduced) {
+   const halo = gradient('halo:' + colour);
+   if (halo) {
+    const R = size * (L.HALO.R + (1 - lit) * L.HALO.GROW);
+    ctx.save(); ctx.globalAlpha = lit * L.HALO.ALPHA; ctx.scale(R, R); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore();
+   }
+   ctx.rotate((1 - lit) * L.HALO.TURN * spinDir);
+  }
+  ctx.globalAlpha = lit; ctx.fillStyle = '#FFFFFF'; star(size * 0.55 * lit); ctx.restore();
+ }
+ // A corner hit (a real one or the preview's): two rings, the rebound spray, the corner counted toward the unlock.
+ function cornerHit(event, now) {
+  const rings = L.CORNER_RINGS;
+  for (let i = 0; i < rings.length; i++) L.pushCapped(ripples, { x: event.at.x, y: event.at.y, color: rings[i].color || event.colour, born: now + rings[i].delay, spec: rings[i] }, L.CAPS.RIPPLES);
+  L.cornerSpray(sparks, event.at.x, event.at.y, bounce.vx, bounce.vy, event.colour, now, Math.random);
+  return awake && L.markCorner(cornersHit, event.key);
+ }
+ function drawTrail(now, size) {
+  while (trail.length && now - trail[0].at > 3600) trail.shift();
+  for (let i = 0; i < trail.length; i++) { const p = trail[i]; dot(p.x, p.y + size * 0.1, 1.35, p.red ? CRIMSON : PLAT, 0.22 * (1 - (now - p.at) / 3600)); }
+ }
+ // The rings: a wall's, a corner's two, the finale's shockwave. A ring waits (undrawn) until it is born.
+ function drawRipples(now) {
+  for (let i = ripples.length - 1; i >= 0; i--) {
+   const rp = ripples[i];
+   if (now < rp.born) continue;
+   if (!L.rippleAt(now - rp.born, rp.corner, rp.spec, ring)) { ripples.splice(i, 1); continue; }
+   ctx.save(); ctx.strokeStyle = rp.color; ctx.globalAlpha = ring.alpha; ctx.lineWidth = ring.width;
+   ctx.beginPath(); ctx.arc(rp.x, rp.y, ring.radius, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+ }
+ // Stardust sparks and the explosion's shards: moved on, faded, gone when their time is up.
+ function drawParticles(dt, now) {
+  if (sparks.length) {
+   L.stepParticles(sparks, dt, now, L.SPARK.DRAG); ctx.save();
+   for (let i = 0; i < sparks.length; i++) { const p = sparks[i]; ctx.globalAlpha = L.particleAlpha(p, now) * 0.9; ctx.fillStyle = p.colour; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
+   ctx.restore();
+  }
+  if (shards.length) {
+   L.stepParticles(shards, dt, now, L.SHARD.DRAG); ctx.save();
+   for (let i = 0; i < shards.length; i++) {
+    const p = shards[i], r = p.size; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = L.particleAlpha(p, now);
+    ctx.beginPath();
+    if (p.sides === 3) { ctx.moveTo(0, -r); ctx.lineTo(r * 0.82, r * 0.6); ctx.lineTo(-r * 0.7, r * 0.5); }
+    else { ctx.moveTo(0, -r); ctx.lineTo(r * 0.42, 0); ctx.lineTo(0, r * 0.7); ctx.lineTo(-r * 0.42, 0); }
+    ctx.closePath(); ctx.fillStyle = p.colour; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 0.8; ctx.stroke(); ctx.restore();
+   }
+   ctx.restore();
+  }
+ }
+ // A small pulsing star in from each corner hit so far (`fade` 1 shown, 0 gone). Never once motion is reduced.
+ function drawBeacons(now, fade) {
+  beaconsDrawn = 0;
+  if (reduced || !(fade > 0)) return;
+  ctx.save(); ctx.fillStyle = '#FFFFFF';
+  for (let i = 0; i < L.CORNER_KEYS.length; i++) {
+   const key = L.CORNER_KEYS[i];
+   if (!cornersHit[key]) continue;
+   L.beaconAt(key, width, height, spot);
+   const pulse = 0.5 + 0.5 * Math.sin((now / 1000) * 2.4 + i * 1.7);
+   ctx.save(); ctx.translate(spot.x, spot.y); ctx.rotate(Math.sin((now / 1000) * 0.6 + i) * 0.35);
+   ctx.globalAlpha = (0.3 + 0.42 * pulse) * fade; star(5 + 2.2 * pulse); ctx.restore();
+   beaconsDrawn++;
+  }
+  ctx.restore();
+ }
  function drawBounce(dt, now) {
   const size = emblemSize(), speed = Math.min(width, height) * 0.21;
   if (!bounce) bounce = L.createBounce(width, height, size, 7 + Math.floor(Math.random() * 1000));
-  const event = L.stepBounce(bounce, reduced ? 0 : dt, speed);
+  let event = L.stepBounce(bounce, reduced ? 0 : dt, speed), unlock = false;
+  // The corner-hit preview: a corner where the emblem is now (on the next frame without a real hit).
+  if (!event.hit && pendingCorner) { event = L.previewCorner(bounce, pendingCorner === 'auto' ? null : pendingCorner); pendingCorner = null; }
   if (event.hit) {
    recoil = reduced ? 0 : 1;
    // Zero-G spin: each wall flips the turn and kicks it a little, a corner more.
    bounce.spinDir = -bounce.spinDir; bounce.spinBoost = event.corner ? 2.2 : 0.7;
-   if (!reduced) ripples.push({ x: event.at.x, y: event.at.y, color: event.colour, born: now, corner: event.corner });
+   if (!reduced) {
+    if (event.corner) unlock = cornerHit(event, now);
+    else L.pushCapped(ripples, { x: event.at.x, y: event.at.y, color: event.colour, born: now, corner: false }, L.CAPS.RIPPLES);
+   }
    if (event.corner) corner(now);
   }
   // A faint trail of stardust behind the emblem.
   if (!reduced && (!trail.length || now - trail[trail.length - 1].at > 90)) trail.push({ x: bounce.x, y: bounce.y, at: now, red: trailSeq++ % 5 === 0 });
-  while (trail.length && now - trail[0].at > 3600) trail.shift();
-  trail.forEach((p) => dot(p.x, p.y + size * 0.1, 1.35, p.red ? CRIMSON : PLAT, 0.22 * (1 - (now - p.at) / 3600)));
+  drawTrail(now, size);
   // The wall's ripple rings.
-  for (let i = ripples.length - 1; i >= 0; i--) {
-   const rp = ripples[i], ring = L.rippleAt(now - rp.born, rp.corner);
-   if (!ring) { ripples.splice(i, 1); continue; }
-   ctx.save(); ctx.strokeStyle = rp.color; ctx.globalAlpha = ring.alpha; ctx.lineWidth = ring.width;
-   ctx.beginPath(); ctx.arc(rp.x, rp.y, ring.radius, 0, TAU); ctx.stroke(); ctx.restore();
-  }
+  drawRipples(now);
   recoil = Math.max(0, recoil - dt * L.RECOIL.SETTLE);
   const px = Math.round(size * dpr), img = image('core-' + bounce.colour, emblemSvg(bounce.colour), px, px);
   if (!reduced) {
@@ -191,14 +290,148 @@
    ctx.save(); ctx.translate(bounce.x, bounce.y); if (!reduced) ctx.rotate(bounce.rot);
    ctx.drawImage(img, -s / 2, -s / 2, s, s); ctx.restore();
   }
-  // The corner's glint: a four-pointed star of white light at the emblem's heart.
+  drawParticles(dt, now);
+  // The corner's glint: a four-pointed star of white light at the emblem's heart, a halo behind it.
   const lit = flashUntil > now ? (flashUntil - now) / L.GLINT_MS : 0;
-  if (lit > 0) {
-   const r = size * 0.55 * lit, x = bounce.x, y = bounce.y; ctx.save(); ctx.globalAlpha = lit; ctx.fillStyle = '#FFFFFF';
-   ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * 0.07, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.07, y);
-   ctx.moveTo(x - r * 0.8, y); ctx.lineTo(x, y - r * 0.07); ctx.lineTo(x + r * 0.8, y); ctx.lineTo(x, y + r * 0.07);
-   ctx.fill(); ctx.restore();
+  drawGlint(bounce.x, bounce.y, size, lit, L.FAMILY[bounce.colour], bounce.spinDir);
+  drawBeacons(now, 1);
+  // The fourth unique corner: the unlock starts next frame, from exactly where the emblem was just drawn.
+  if (unlock) unlockAnim = { start: null, t: 0, stage: 'glide', blasted: false, fromX: bounce.x, fromY: bounce.y, fromRot: bounce.rot, fromColor: bounce.colour, fromScale: L.recoilScale(recoil), spinDir: bounce.spinDir };
+ }
+
+ // ---------- 3.4.8: the Eternal Unlock ----------
+ function cancelUnlock() { unlockAnim = null; pendingCorner = null; L.resetCorners(cornersHit); shards.length = 0; beaconsDrawn = 0; }
+ // A point on the worlds' orbit (around the origin, tilted -15 degrees as in Orbit), written into `pt`.
+ const TILT = (-15 * Math.PI) / 180, TILT_C = Math.cos(TILT), TILT_S = Math.sin(TILT);
+ function orbitPoint(a, rx, ry) { const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry; pt.x = ex * TILT_C - ey * TILT_S; pt.y = ex * TILT_S + ey * TILT_C; return pt; }
+ function drawWorld(w, rx, ry, S, trailK, omega, base) {
+  const r = S * 0.026 * w.scale;
+  if (trailK > 0) {
+   // The motion arc: ten coloured steps behind the world, brighter near it.
+   const step = Math.min(0.14, omega * 0.022);
+   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = w.colour;
+   for (let i = 1; i <= L.UNLOCK.TRAIL_STEPS; i++) {
+    orbitPoint(w.t - i * step, rx, ry); ctx.globalAlpha = base * trailK * 0.6 * (1 - i / (L.UNLOCK.TRAIL_STEPS + 1));
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, r * (1 - i * 0.05), 0, TAU); ctx.fill();
+   }
+   ctx.restore();
   }
+  orbitPoint(w.t, rx, ry); ctx.globalAlpha = base;
+  ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.beginPath(); ctx.arc(pt.x, pt.y, r + 3.5, 0, TAU); ctx.fill();
+  ctx.fillStyle = w.colour; ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.beginPath(); ctx.arc(pt.x - r * 0.28, pt.y - r * 0.28, r * 0.3, 0, TAU); ctx.fill();
+ }
+ // The keyhole's outline: a round top and a slot widening downward (local units, about the lock's own), grown by g.
+ function keyholePath(g) {
+  ctx.beginPath(); ctx.arc(0, -6, 7.2 + g, 0, TAU); ctx.closePath();
+  ctx.moveTo(-3.2 - g, -1); ctx.lineTo(3.2 + g, -1); ctx.lineTo(5.4 + g, 16 + g); ctx.lineTo(-5.4 - g, 16 + g); ctx.closePath();
+ }
+ // The keyhole on the lock's stem, in the lock's frame: a brushed-platinum chamfer round a dark slot.
+ function drawKeyhole(a, dh, base) {
+  const k = (dh / 230) * L.UNLOCK.KEYHOLE_SCALE * (0.6 + 0.4 * a);
+  ctx.save(); ctx.translate(0, dh * L.UNLOCK.KEYHOLE_Y); ctx.scale(k, k); ctx.globalAlpha = base * a;
+  keyholePath(1.6); ctx.fillStyle = gradient('chamfer') || '#C8D3E2'; ctx.fill();
+  keyholePath(0); ctx.fillStyle = '#06070C'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 0.7; ctx.stroke();
+  ctx.restore();
+ }
+ // The platinum key, in the lock's frame, its collar on the keyhole's mouth: a vertical oval bow with Eternal's pink
+ // diamond, a collar, and a shaft that comes toward the slot from the viewer and goes into it (it shortens as it goes).
+ function drawKey(P, dh, base) {
+  const u = (dh / L.UNLOCK.KEY_UNITS) * P.keyScale, plat = gradient('plat') || '#E5ECF5';
+  ctx.save(); ctx.translate(0, dh * L.UNLOCK.KEYHOLE_Y - 6 * (dh / 230) * L.UNLOCK.KEYHOLE_SCALE); ctx.scale(u, u); ctx.globalAlpha = base * P.keyAlpha;
+  const len = 30 * (1 - P.keyDepth);
+  if (len > 0.5) {
+   ctx.fillStyle = plat; ctx.beginPath(); ctx.moveTo(-3.6, 3); ctx.lineTo(3.6, 3); ctx.lineTo(2.6, 3 + len); ctx.lineTo(-2.6, 3 + len); ctx.closePath(); ctx.fill();
+   if (len > 9) { ctx.fillRect(2.4, 3 + len - 9, 4.2, 3); ctx.fillRect(2.4, 3 + len - 4.5, 3, 3); }
+   ctx.strokeStyle = 'rgba(6,7,12,0.55)'; ctx.lineWidth = 0.8; ctx.stroke();
+  }
+  ctx.fillStyle = '#5A667A'; ctx.fillRect(-9.8, -3.8, 19.6, 7.6);
+  ctx.fillStyle = plat; ctx.fillRect(-9, -3, 18, 6); ctx.fillRect(-3.4, -13, 6.8, 10);
+  ctx.save(); ctx.translate(0, -30); ctx.scale(14, 19); ctx.fillStyle = '#5A667A'; ctx.beginPath(); ctx.arc(0, 0, 1.06, 0, TAU); ctx.fill();
+  ctx.fillStyle = plat; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#3B0623'; ctx.beginPath(); ctx.moveTo(0, -41.5); ctx.lineTo(-7.2, -30); ctx.lineTo(0, -18.5); ctx.lineTo(7.2, -30); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#FF4FB4'; ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(-6, -30); ctx.lineTo(0, -20); ctx.lineTo(6, -30); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#FFF3FA'; ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-2.4, -30); ctx.lineTo(0, -26); ctx.lineTo(2.4, -30); ctx.closePath(); ctx.fill();
+  ctx.restore();
+ }
+ // The four beacons become pink-to-white beams that run in to the centre.
+ function drawBeams(g, cx, cy) {
+  const beam = gradient('beam');
+  if (!beam || g >= 1) return;
+  const head = L.easeInOutCubic(g / 0.8), tail = L.easeInOutCubic((g - 0.25) / 0.75), alpha = g < 0.85 ? 1 : (1 - g) / 0.15;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = beam;
+  for (let i = 0; i < L.CORNER_KEYS.length; i++) {
+   L.beaconAt(L.CORNER_KEYS[i], width, height, spot);
+   const dx = cx - spot.x, dy = cy - spot.y, len = Math.hypot(dx, dy) * (head - tail);
+   if (len < 1) continue;
+   ctx.save(); ctx.translate(spot.x + dx * tail, spot.y + dy * tail); ctx.rotate(Math.atan2(dy, dx)); ctx.scale(len, 1);
+   ctx.globalAlpha = alpha * 0.35; ctx.fillRect(0, -4.5, 1, 9); ctx.globalAlpha = alpha; ctx.fillRect(0, -1.2, 1, 2.4); ctx.restore();
+  }
+  ctx.restore();
+ }
+ function radialAt(key, x, y, R, alpha, lighter) {
+  const g = gradient(key);
+  if (!g || !(alpha > 0)) return;
+  ctx.save(); if (lighter) ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, alpha); ctx.translate(x, y); ctx.scale(R, R);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, TAU); ctx.fill(); ctx.restore();
+ }
+ function blast(now, cx, cy, S) {
+  L.shardBurst(shards, cx, cy, S * 0.22, now, Math.random);
+  L.blastSparks(sparks, cx, cy, S * 0.3, now, Math.random);
+  const rings = L.BLAST_RINGS;
+  for (let i = 0; i < rings.length; i++) L.pushCapped(ripples, { x: cx, y: cy, color: rings[i].color, born: now + rings[i].delay, spec: rings[i] }, L.CAPS.RIPPLES);
+  boostUntil = now + L.UNLOCK.WARP_MS;
+ }
+ function drawUnlock(dt, now) {
+  const u = unlockAnim;
+  if (u.start === null) u.start = now;
+  const t = now - u.start, size = emblemSize(), cx = width / 2, cy = height * L.UNLOCK.CY;
+  if (t >= L.UNLOCK.DUR) {
+   // The handoff: the bounce goes on from the centre, turning as the reborn emblem was, the corners back to 0/4.
+   bounce.x = cx; bounce.y = cy; bounce.rot = L.rebirthRot(1, u.spinDir) % TAU; bounce.spinBoost = L.UNLOCK.SPIN_BOOST; bounce.colour = 0;
+   recoil = 0; cancelUnlock(); drawBounce(0, now); return;
+  }
+  const P = L.unlockAt(t, phase), { w: dw, h: dh } = lockSize(), S = Math.min(width, height) * 0.52;
+  u.t = t; u.stage = P.stage;
+  drawTrail(now, size);
+  if (P.beams < 1) { drawBeacons(now, 1 - Math.min(1, P.beams * 2.5)); drawBeams(P.beams, cx, cy); } else beaconsDrawn = 0;
+  drawRipples(now);
+  if (!P.exploded) {
+   L.tremorAt(t, P.tremor, Math.min(width, height) * 0.006, shake);
+   const ax = cx + shake.x, ay = cy + shake.y, rx = S * 0.66, ry = S * 0.21;
+   if (P.lock > 0) {
+    // The assembly turns as one: orbit, worlds, lock, keyhole and key.
+    ctx.save(); ctx.translate(ax, ay); if (P.turn) ctx.rotate(P.turn); ctx.globalAlpha = P.lock;
+    ctx.strokeStyle = 'rgba(214,220,228,0.18)'; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let i = 0; i <= 96; i++) { orbitPoint((i / 96) * TAU, rx, ry); if (i) ctx.lineTo(pt.x, pt.y); else ctx.moveTo(pt.x, pt.y); }
+    ctx.stroke();
+    L.worldsAt(P.orbitPhase, worldsOut);
+    for (let i = 0; i < worldsOut.length; i++) if (!worldsOut[i].front) drawWorld(worldsOut[i], rx, ry, S, P.trail, P.omega, P.lock);
+    const img = image('eternal', M.eternal, Math.round(dw * dpr), Math.round(dh * dpr)), k = 0.7 + 0.3 * P.lock;
+    ctx.globalAlpha = P.lock;
+    if (ready(img)) ctx.drawImage(img, (-dw * k) / 2, (-dh * k) / 2, dw * k, dh * k);
+    if (P.keyhole > 0) drawKeyhole(P.keyhole, dh, P.lock);
+    if (P.key > 0) drawKey(P, dh, P.lock);
+    for (let i = 0; i < worldsOut.length; i++) if (worldsOut[i].front) drawWorld(worldsOut[i], rx, ry, S, P.trail, P.omega, P.lock);
+    ctx.restore();
+   }
+   radialAt('overload', ax, ay, dw * (0.28 + 0.36 * P.overload), P.overload * 0.9, true);
+   if (P.emblem > 0) {
+    // Frame 1 draws the emblem exactly where the bounce left it (glide 0, spin 0, the same scale).
+    const g = P.glide, x = u.fromX + (cx - u.fromX) * g, y = u.fromY + (cy - u.fromY) * g, s = size * (u.fromScale + (1 - u.fromScale) * g);
+    const px = Math.round(size * dpr), img = image('core-' + u.fromColor, emblemSvg(u.fromColor), px, px);
+    if (ready(img)) { ctx.save(); ctx.globalAlpha = P.emblem; ctx.translate(x, y); ctx.rotate(u.fromRot + u.spinDir * P.spin); ctx.drawImage(img, -s / 2, -s / 2, s, s); ctx.restore(); }
+    const lit = flashUntil > now ? (flashUntil - now) / L.GLINT_MS : 0;
+    drawGlint(x, y, size, lit * P.emblem, L.FAMILY[u.fromColor], u.spinDir);
+   }
+  } else if (!u.blasted) { u.blasted = true; blast(now, cx, cy, S); }
+  drawParticles(dt, now);
+  if (P.reborn) {
+   const px = Math.round(size * dpr), img = image('core-0', emblemSvg(0), px, px), s = size * P.rebirthScale;
+   if (ready(img) && s > 0) { ctx.save(); ctx.globalAlpha = P.rebirthAlpha; ctx.translate(cx, cy); ctx.rotate(L.rebirthRot(P.rebirth, u.spinDir)); ctx.drawImage(img, -s / 2, -s / 2, s, s); ctx.restore(); }
+  }
+  if (P.flash > 0) radialAt('flash', cx, cy, Math.max(width, height) * (0.2 + 0.7 * (1 - P.flash)), 0.9 * Math.pow(P.flash, 1.5), false);
  }
 
  function drawOrbit(now, behind) {
@@ -236,25 +469,35 @@
   const dim = $('dim');
   if (dim) dim.style.opacity = String(1 - light);
   ctx.clearRect(0, 0, width, height);
+  // Dimming ends the unlock and forgets the corners (the beacons go with them).
+  awake = light >= 1;
+  if (!awake && (unlockAnim || L.cornerCount(cornersHit))) cancelUnlock();
   if (light <= 0) { text(now, 0); return; } // Black: nothing is drawn at all.
-  const warp = boostUntil > now ? (boostUntil - now) / L.WARP_MS : 0;
+  const warp = boostUntil > now ? Math.min(1, (boostUntil - now) / L.WARP_MS) : 0;
   if (field) { field.advance(dt, 1 + warp * 6.5); field.draw(ctx, width, height, { warp: reduced ? 0 : warp, clear: false }); }
   const clockShown = constellation(now);
-  if (L.mode(state.mode) === 'orbit') drawOrbit(now, clockShown); else drawBounce(dt, now);
+  if (L.mode(state.mode) === 'orbit') drawOrbit(now, clockShown); else if (unlockAnim) drawUnlock(dt, now); else drawBounce(dt, now);
   text(now, clockShown);
  }
 
  function timeText() { return timeParts().time; }
  window.__playhubCircles = {
-  update(value) { const before = state.mode; state = { ...state, ...value }; received = performance.now(); if (state.mode !== before) { bounce = null; trail = []; ripples = []; } },
+  update(value) { const before = state.mode; state = { ...state, ...value }; received = performance.now(); if (state.mode !== before) { bounce = null; trail = []; ripples = []; sparks = []; cancelUnlock(); } },
   timeText, state: () => state,
+  // The corner-hit preview (Gemini's "Corner Hit" button): the next Bounce frame is a corner hit ("tl", "tr", "br",
+  // "bl", or the nearest), counted toward the unlock like a real one. Nothing while the unlock plays or in Orbit.
+  cornerHit(key) { if (L.mode(state.mode) !== 'bounce' || unlockAnim || !awake) return false; pendingCorner = L.CORNER_KEYS.includes(key) ? key : 'auto'; return true; },
+  // What the saver is doing, for the preview page and the tests.
+  snapshot: () => ({ cornersHit: { ...cornersHit }, corners: L.cornerCount(cornersHit), beacons: beaconsDrawn, sparks: sparks.length, shards: shards.length, ripples: ripples.length,
+   unlock: unlockAnim && { t: unlockAnim.t, stage: unlockAnim.stage, fromX: unlockAnim.fromX, fromY: unlockAnim.fromY, fromRot: unlockAnim.fromRot },
+   bounce: bounce && { x: bounce.x, y: bounce.y, rot: bounce.rot, spinBoost: bounce.spinBoost, spinDir: bounce.spinDir, colour: bounce.colour } }),
  };
  resize(); frame = requestAnimationFrame(render); window.addEventListener('resize', resize);
- window.addEventListener('pagehide', () => { stopped = true; cancelAnimationFrame(frame); });
+ window.addEventListener('pagehide', () => { stopped = true; cancelUnlock(); cancelAnimationFrame(frame); });
  // Paused while the page is hidden; on return the clock steps on without a jump (dt is capped).
  if (typeof document.addEventListener === 'function') document.addEventListener('visibilitychange', () => {
   hidden = document.hidden === true;
-  if (hidden) { if (frame) cancelAnimationFrame(frame); frame = 0; }
+  if (hidden) { cancelUnlock(); if (frame) cancelAnimationFrame(frame); frame = 0; }
   else if (!frame && !stopped) { last = null; frame = requestAnimationFrame(render); }
  });
 })();

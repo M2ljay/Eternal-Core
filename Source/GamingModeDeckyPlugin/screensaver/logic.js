@@ -40,6 +40,30 @@
  // The elastic micro-recoil: 3.5% at most, settling at RECOIL_SETTLE per second.
  const RECOIL = { DEPTH: 0.035, SETTLE: 4.2 };
 
+ // 3.4.8 corner hits (Vonn's spec). Two rings from the hit: a crisp white-platinum one, then 90 ms later a wider one in
+ // the new family colour (color null). A spray of stardust sparks inward along the rebound, slowed by drag.
+ const CORNER_RINGS = [{ color: "#E8EEF5", delay: 0, dur: 680, maxR: 92, width: 2.2, alpha: 0.7 }, { color: null, delay: 90, dur: 1120, maxR: 158, width: 2.4, alpha: 0.55 }];
+ const SPARK = { CORNER: 16, R: [1.0, 2.35], SPREAD: 0.72, SPEED: [110, 330], LIFE: [680, 1100], DRAG: 0.94, COLOURS: ["#E0314A", "#E8EEF5"] };
+ // The lens halo behind the corner's glint and the glint's turn as it fades.
+ const HALO = { ALPHA: 0.42, R: 0.75, GROW: 0.35, TURN: 0.62 };
+ // Caps: particles and rings never pile up, whatever happens.
+ const CAPS = { SPARKS: 128, SHARDS: 30, RIPPLES: 32 };
+ // The four corners, and the beacon each hit corner shows (px in from the corner) until the unlock.
+ const CORNER_KEYS = ["tl", "tr", "br", "bl"];
+ const BEACON_INSET = 18;
+ // The 4-corner "Eternal Unlock" finale (ms from its first frame). Spans overlap where the spec overlaps them.
+ const UNLOCK = { DUR: 6800, CY: 0.48, GLIDE: [0, 1150], KEYHOLE: [1100, 1650], KEY: [1650, 2450], TURN: [2550, 3650], TURN_TO: -Math.PI / 2,
+  SPIN: [3650, 5050], OVERLOAD: [4150, 5050], TREMOR: [4550, 5050], BLAST: 5050, FLASH_MS: 480, REBIRTH: [5190, 6800],
+  SPIN_BOOST: 1.4, WARP_MS: 2300, KEY_SCALE: [1.58, 1], KEYHOLE_Y: 0.187, KEYHOLE_SCALE: 0.86, KEY_UNITS: 285, TRAIL_STEPS: 10,
+  ORBIT_RATE: 1.6, ORBIT_SPIN: 7.2, ORBIT_POW: 2.4, GLIDE_SPIN: 2.4 };
+ // The explosion: platinum/crimson/pink shards, family stardust, a staggered 5-colour + white/pink shockwave.
+ const SHARD = { N: 30, SPEED: [160, 520], SIZE: [5, 13], LIFE: [1300, 2100], SPIN: 9, DRAG: 0.95, COLOURS: ["#D6DCE4", "#E0314A", "#FF4FB4", "#F1F5FB"] };
+ const BLAST_SPARKS = { N: 54, SPEED: [140, 460], R: [1.0, 2.6], LIFE: [900, 1600], DRAG: 0.94 };
+ const BLAST_RINGS = FAMILY.concat(["#FFFFFF", "#FF4FB4"]).map((color, i) => ({ color, delay: i * 60, dur: 1000 + i * 90, maxR: 170 + i * 38, width: 2.6, alpha: 0.6 }));
+ // The rebirth's turn rate on the way in (rad/s, decaying) and the bounce's own rate at spinBoost 1.4, so the handoff
+ // keeps turning at the same speed.
+ const REBIRTH_SPIN = { EXTRA: 2.5, RATE: 0.42 + 1.4 * 0.65 };
+
  const mode = (value) => (MODES.includes(value) ? value : "bounce");
  // Frames a second: 60 while awake, 30 once the screen has started to dim.
  const fps = (light) => (light >= 1 ? 60 : 30);
@@ -69,15 +93,25 @@
   const corner = (hitX && hitY) || (hitX && nearY) || (hitY && nearX);
   state.colour = (state.colour + 1) % FAMILY.length;
   if (corner) state.corners += 1;
-  return { hit: true, corner, colour: FAMILY[state.colour], at: { x: corner ? state.x : rx, y: corner ? state.y : ry } };
+  return { hit: true, corner, key: corner ? cornerOf(state) : null, colour: FAMILY[state.colour], at: { x: corner ? state.x : rx, y: corner ? state.y : ry } };
+ }
+ // Which of the four corners ("tl", "tr", "br", "bl") the emblem is nearest: the one a corner hit belongs to.
+ const cornerOf = (s) => (s.y - s.hy <= s.height - s.hy - s.y ? "t" : "b") + (s.x - s.hx <= s.width - s.hx - s.x ? "l" : "r");
+ // The corner-hit preview: a corner hit where the emblem is now (the colour moves on, as on a real corner).
+ function previewCorner(state, key) {
+  state.colour = (state.colour + 1) % FAMILY.length; state.corners += 1;
+  return { hit: true, corner: true, key: CORNER_KEYS.includes(key) ? key : cornerOf(state), colour: FAMILY[state.colour], at: { x: state.x, y: state.y } };
  }
 
  // A ripple's ring at `age` ms: its radius and opacity, or null once it has gone (Gemini's easing).
- function rippleAt(age, corner) {
-  const r = corner ? RIPPLE.CORNER : RIPPLE.WALL, k = age / r.dur;
+ // `spec` (3.4.8: a corner's two rings, the finale's shockwave) gives its own dur, maxR, width and alpha; `out` is
+ // filled instead of a new object (the page draws every frame).
+ function rippleAt(age, corner, spec, out) {
+  const r = spec || (corner ? RIPPLE.CORNER : RIPPLE.WALL), k = age / r.dur;
   if (!(k >= 0) || k >= 1) return null;
-  const ease = 1 - Math.pow(1 - k, 3);
-  return { radius: 6 + r.maxR * ease, alpha: (1 - k) * 0.55, width: 2 * (1 - k * 0.5) };
+  const ease = 1 - Math.pow(1 - k, 3), o = out || {};
+  o.radius = 6 + r.maxR * ease; o.alpha = (1 - k) * (r.alpha || 0.55); o.width = (r.width || 2) * (1 - k * 0.5);
+  return o;
  }
  // The recoil's scale for a recoil value 1 (just hit) .. 0 (settled).
  const recoilScale = (recoil) => 1 - RECOIL.DEPTH * Math.sin(Math.max(0, Math.min(1, recoil)) * Math.PI);
@@ -89,6 +123,16 @@
    const a = base + (j * TAU) / FAMILY.length;
    return { colour, t: a, front: Math.sin(a) > 0, scale: 0.76 + 0.24 * (Math.sin(a) + 1) / 2 };
   });
+ }
+ // The same worlds for an orbit `phase` (radians), written into `out` (reused every frame by the finale).
+ function worldsAt(phase, out) {
+  const base = Math.PI / 2 + phase, o = out || [];
+  for (let j = 0; j < FAMILY.length; j++) {
+   const a = base + (j * TAU) / FAMILY.length, w = o[j] || (o[j] = {});
+   w.colour = FAMILY[j]; w.t = a; w.front = Math.sin(a) > 0; w.scale = 0.76 + 0.24 * (Math.sin(a) + 1) / 2;
+  }
+  o.length = FAMILY.length;
+  return o;
  }
 
  // Brightness (0..1) after `idle` ms of screensaver.
@@ -150,6 +194,127 @@
   return { elapsed, total, text: `${fmt(elapsed)} / ${fmt(total)}`, share: elapsed / total };
  }
 
+ // ---------- 3.4.8: corner tracking, particles, the Eternal Unlock ----------
+ const clamp01 = (v) => (v > 0 ? (v < 1 ? v : 1) : 0);
+ const smooth = (v) => { const k = clamp01(v); return k * k * (3 - 2 * k); };
+ const easeInOutCubic = (v) => { const k = clamp01(v); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+ // A gentle spring: 0 at 0, a small overshoot (about 6%), exactly 1 at 1.
+ const easeOutBack = (v, c1 = 1.1) => { const k = clamp01(v) - 1; return 1 + (c1 + 1) * k * k * k + c1 * k * k; };
+ const lerp = (a, b, k) => a + (b - a) * k;
+ const within = (t, span) => clamp01((t - span[0]) / (span[1] - span[0]));
+
+ const createCorners = () => ({ tl: false, tr: false, br: false, bl: false });
+ const cornerCount = (c) => (c.tl ? 1 : 0) + (c.tr ? 1 : 0) + (c.br ? 1 : 0) + (c.bl ? 1 : 0);
+ // Marks a corner as hit. True only on the hit that completes all four unique corners (a repeat never counts).
+ function markCorner(c, key) {
+  if (!c || !CORNER_KEYS.includes(key) || c[key]) return false;
+  c[key] = true;
+  return cornerCount(c) === 4;
+ }
+ function resetCorners(c) { c.tl = false; c.tr = false; c.br = false; c.bl = false; return c; }
+ // Where a corner's beacon sits: BEACON_INSET px in from that corner.
+ function beaconAt(key, width, height, out) {
+  const o = out || {};
+  o.x = key === "tr" || key === "br" ? width - BEACON_INSET : BEACON_INSET;
+  o.y = key === "bl" || key === "br" ? height - BEACON_INSET : BEACON_INSET;
+  return o;
+ }
+
+ // Adds to a list that never grows past `cap` (the oldest go first).
+ function pushCapped(list, item, cap) { list.push(item); while (list.length > cap) list.shift(); return item; }
+ // A spray of sparks: n of them from (x, y) (within `radius`), heading `angle` ± `spread`, at speed px/s, radius r,
+ // living `life` ms, colours taken in turn. Spans are [min, max].
+ function spray(list, o) {
+  const rand = o.rand || Math.random, cap = o.cap || CAPS.SPARKS;
+  for (let i = 0; i < o.n; i++) {
+   const a = o.angle + (rand() * 2 - 1) * o.spread, v = lerp(o.speed[0], o.speed[1], rand()), d = (o.radius || 0) * Math.sqrt(rand()), da = rand() * TAU;
+   pushCapped(list, { x: o.x + Math.cos(da) * d, y: o.y + Math.sin(da) * d, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: lerp(o.r[0], o.r[1], rand()),
+    colour: o.colours[i % o.colours.length], born: o.now, life: lerp(o.life[0], o.life[1], rand()) }, cap);
+  }
+  return list;
+ }
+ // A corner's rebound spray: inward along the rebound velocity (vx, vy), in the new family colour, crimson and platinum.
+ const cornerSpray = (list, x, y, vx, vy, colour, now, rand) => spray(list, { x, y, angle: Math.atan2(vy, vx), spread: SPARK.SPREAD, n: SPARK.CORNER,
+  speed: SPARK.SPEED, r: SPARK.R, life: SPARK.LIFE, colours: [colour, SPARK.COLOURS[0], SPARK.COLOURS[1]], now, rand });
+ // The explosion's family stardust, every way from the lock.
+ const blastSparks = (list, x, y, radius, now, rand) => spray(list, { x, y, radius, angle: 0, spread: Math.PI, n: BLAST_SPARKS.N, speed: BLAST_SPARKS.SPEED,
+  r: BLAST_SPARKS.R, life: BLAST_SPARKS.LIFE, colours: FAMILY, now, rand });
+ // The explosion's spinning geometric shards (triangles and kites).
+ function shardBurst(list, x, y, radius, now, rand) {
+  const r = rand || Math.random;
+  for (let i = 0; i < SHARD.N; i++) {
+   const a = r() * TAU, v = lerp(SHARD.SPEED[0], SHARD.SPEED[1], r()), d = radius * Math.sqrt(r());
+   pushCapped(list, { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: r() * TAU, vr: (r() * 2 - 1) * SHARD.SPIN,
+    size: lerp(SHARD.SIZE[0], SHARD.SIZE[1], r()), sides: r() < 0.5 ? 3 : 4, colour: SHARD.COLOURS[i % SHARD.COLOURS.length], born: now, life: lerp(SHARD.LIFE[0], SHARD.LIFE[1], r()) }, CAPS.SHARDS);
+  }
+  return list;
+ }
+ // Moves particles on by dt seconds with drag `drag` per 60th of a second (Math.pow(drag, dt * 60)); drops the dead.
+ function stepParticles(list, dt, now, drag) {
+  const k = Math.pow(drag, dt * 60);
+  for (let i = list.length - 1; i >= 0; i--) {
+   const p = list[i];
+   if (!(now - p.born < p.life)) { list.splice(i, 1); continue; }
+   p.vx *= k; p.vy *= k; p.x += p.vx * dt; p.y += p.vy * dt;
+   if (p.vr) p.rot += p.vr * dt;
+  }
+  return list;
+ }
+ const particleAlpha = (p, now) => clamp01(1 - (now - p.born) / p.life);
+
+ // The finale at `ms` from its first frame, written into `out`: each beat's progress (0..1) and the values drawn.
+ function unlockAt(ms, out) {
+  const o = out || {}, t = Math.max(0, ms), U = UNLOCK;
+  o.t = t;
+  o.stage = t < U.KEYHOLE[0] ? "glide" : t < U.KEY[0] ? "keyhole" : t < U.TURN[0] ? "key" : t < U.SPIN[0] ? "turn" : t < U.BLAST ? "spin" : t < U.REBIRTH[0] ? "blast" : t < U.DUR ? "rebirth" : "done";
+  // 0 to 1.15 s: the emblem glides (cubic ease-in-out) and turns, fading as the lock materialises; the beams converge.
+  const g = within(t, U.GLIDE);
+  o.beams = g; o.glide = easeInOutCubic(g); o.spin = U.GLIDE_SPIN * o.glide;
+  o.emblem = 1 - smooth((g - 0.45) / 0.55); o.lock = smooth((g - 0.3) / 0.7);
+  // 1.10 to 1.65 s: the keyhole is carved into the stem.
+  o.keyhole = smooth(within(t, U.KEYHOLE));
+  // 1.65 to 2.45 s: the key comes in from the viewer (1.58x to 1x) and its shaft goes into the slot.
+  const k = within(t, U.KEY);
+  o.key = k; o.keyAlpha = clamp01(k * 4);
+  o.keyScale = lerp(U.KEY_SCALE[0], U.KEY_SCALE[1], easeInOutCubic(k / 0.7));
+  o.keyDepth = easeInOutCubic((k - 0.45) / 0.55);
+  // 2.55 to 3.65 s: the whole lock turns 90 degrees to the left.
+  o.turn = U.TURN_TO * easeInOutCubic(within(t, U.TURN));
+  // 3.65 to 5.05 s: the worlds spin up; trails behind them; the overload builds from 4.15 s, the tremor from 4.55 s.
+  const spinUp = within(t, U.SPIN), sec = t / 1000;
+  o.spinUp = spinUp;
+  o.orbitPhase = sec * U.ORBIT_RATE + U.ORBIT_SPIN * Math.pow(spinUp, U.ORBIT_POW);
+  o.omega = U.ORBIT_RATE + (spinUp > 0 && spinUp < 1 ? (U.ORBIT_SPIN * U.ORBIT_POW * Math.pow(spinUp, U.ORBIT_POW - 1)) / ((U.SPIN[1] - U.SPIN[0]) / 1000) : 0);
+  o.exploded = t >= U.BLAST;
+  o.trail = o.exploded ? 0 : clamp01(spinUp * 3);
+  o.overload = o.exploded ? 0 : Math.pow(within(t, U.OVERLOAD), 2);
+  o.tremor = o.exploded ? 0 : within(t, U.TREMOR);
+  // 5.05 s: the explosion and its 0.48 s flash.
+  o.flash = o.exploded && t < U.BLAST + U.FLASH_MS ? 1 - (t - U.BLAST) / U.FLASH_MS : 0;
+  // 5.19 to 6.80 s: Core's emblem reforms with a gentle spring into its exact size.
+  const r = within(t, U.REBIRTH);
+  o.reborn = t >= U.REBIRTH[0]; o.rebirth = r;
+  o.rebirthScale = o.reborn ? easeOutBack(r) : 0; o.rebirthAlpha = o.reborn ? clamp01(r * 3) : 0;
+  o.done = t >= U.DUR;
+  return o;
+ }
+ // The overload's tremor (px) at `ms` for strength 0..1 and amplitude `amp`: quick, small, never a pattern.
+ function tremorAt(ms, strength, amp, out) {
+  const o = out || {}, a = amp * clamp01(strength);
+  o.x = a * (Math.sin(ms * 0.131) + 0.5 * Math.sin(ms * 0.377 + 1.1)) / 1.5;
+  o.y = a * (Math.cos(ms * 0.117) + 0.5 * Math.sin(ms * 0.291 + 2.3)) / 1.5;
+  return o;
+ }
+ // The reborn emblem's turn at rebirth progress k (0..1): upright out of the flash, turning fast and settling to the
+ // bounce's own rate at spinBoost 1.4, so the handoff does not jump.
+ function rebirthRot(k, spinDir) {
+  const span = (UNLOCK.REBIRTH[1] - UNLOCK.REBIRTH[0]) / 1000, q = clamp01(k), dir = spinDir < 0 ? -1 : 1;
+  return dir * (REBIRTH_SPIN.RATE * q * span + (REBIRTH_SPIN.EXTRA * span / 3) * (1 - Math.pow(1 - q, 3)));
+ }
+
  globalThis.CoreSaverLogic = { FAMILY, FAMILY_LIGHT, FAMILY_DARK, MODES, EMBLEM_HALF, CORNER_SLOP, BURN, CARD, CLOCK, CLOCK_SPAN, BAR_OFFSETS, RIPPLE, GLINT_MS, WARP_MS, RECOIL,
-  mode, fps, createBounce, stepBounce, rippleAt, recoilScale, orbitWorlds, brightness, drift, cardAt, clockAt, cardOnBeat, musicCards, musicTime };
+  CORNER_RINGS, SPARK, HALO, CAPS, CORNER_KEYS, BEACON_INSET, UNLOCK, SHARD, BLAST_SPARKS, BLAST_RINGS, REBIRTH_SPIN,
+  mode, fps, createBounce, stepBounce, cornerOf, previewCorner, rippleAt, recoilScale, orbitWorlds, worldsAt, brightness, drift, cardAt, clockAt, cardOnBeat, musicCards, musicTime,
+  clamp01, smooth, easeInOutCubic, easeOutBack, createCorners, cornerCount, markCorner, resetCorners, beaconAt, pushCapped, spray, cornerSpray, blastSparks,
+  shardBurst, stepParticles, particleAlpha, unlockAt, tremorAt, rebirthRot };
 })();

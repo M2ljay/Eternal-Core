@@ -88,6 +88,17 @@ the minute's words and formatters are worked out once a minute; the clock's star
   total, a slim crimson progress line. It shows only for a playing song: `saverCards` marks Awesome Mix's card
   `music: true` and passes `position`/`duration` (seconds) as `elapsed`/`total` when published; Jarvis notices and
   recent games no longer show on the saver. Burn-in dimming is unchanged.
+- **3.4.8 corners and the Eternal Unlock** (Vonn's spec): a corner rings two rings from the hit (white-platinum
+  `#E8EEF5` 680 ms / 92 px, then 90 ms later the new family colour 1120 ms / 158 px), sprays 16 stardust sparks inward
+  along the rebound (drag 0.94 per 60th) and lights a family-colour halo behind the glint, which turns as it fades.
+  Each corner hit keeps a small pulsing beacon 18 px in. The fourth unique corner plays the 6.8 s unlock: the emblem
+  glides to (50%, 48%) into Eternal's lock as the beacons become beams; a keyhole is carved in the stem; a platinum key
+  comes in from the viewer and seats; the whole lock turns 90 degrees left; the worlds spin up with trails, an
+  overload glow and tremor; it bursts (30 shards, 54 sparks, a 7-ring shockwave, warp, a 0.48 s flash); Core's emblem
+  is reborn in crimson and the bounce carries on from the centre (spinBoost 1.4, corners back to 0/4). Mode changes,
+  hiding, dimming, a resize or leaving cancel it and forget the corners; reduced motion skips all of it. Timeline and
+  particle maths in `logic.js` (`unlockAt`, `markCorner`, `spray`, `stepParticles`); `__playhubCircles.cornerHit(key)`
+  is the corner-hit preview (preview page buttons), `snapshot()` reports state for tests.
 
 ### Starfield (one generator)
 
