@@ -1,141 +1,125 @@
-// Eternal Core (Mark IV form): draws the boot sequence (coreBootTimeline.ts) over Big Picture, from the brand's own
-// SVG layers (coreMarkArt.ts): vectors, so it is sharp at 4K. One overlay element, one requestAnimationFrame loop,
-// removed when the sequence ends, is skipped, or the plugin unloads. Any button or key skips straight to Home.
-import { FAMILY_BRANCH_PARTS, FAMILY_LOCK, CORE_REACTOR_BLADES } from "./coreMarkArt";
-import { CRIMSON, FAMILY_COLOURS, HEART, NIGHT, PLATINUM, orbitPoint } from "./coreMarkGeometry";
-import { bootDuration, bootFrame, skipPlan, type BootFrame, type BootVariant } from "./coreBootTimeline";
+// Eternal Core (Mark IV form, 3.4.6): draws the boot sequence (coreBootTimeline.ts) over Big Picture: one continuous
+// vector frame on the master's 1600 x 900 stage (its own scene, from coreMarkArt.ts) over Core's starfield
+// (coreStarfield.ts, show profile), the branch's name below it, and its sound (coreBootSound.ts). One overlay, one
+// requestAnimationFrame loop, removed when the sequence ends, is skipped, or the plugin unloads. Any button skips.
+import { BOOT_STAGE_DEFS, BOOT_STAGE_SCENE, BOOT_WORLD_START_DEG, FAMILY_HEARTS, FAMILY_INFO, type FamilyBranch } from "./coreMarkArt";
+import { prefixIds } from "./coreMarkGeometry";
+import { createStarfield, STARFIELD_SHOW, type Starfield } from "./coreStarfield";
+import { createBootSound, type BootSound } from "./coreBootSound";
+import { bootDuration, bootFrame, cuesBetween, HANDOFF_AT, masterTime, skipPlan, STAGE, type BootBranch, type BootFrame, type BootVariant, type BootWorld } from "./coreBootTimeline";
 
 export const BOOT_OVERLAY_ID = "core-boot-sequence";
-// The scene: the mark's 200-unit box in the middle of a 16:9 view twice its height, so the lock fills about half the
-// screen (the mockups); "slice" keeps it full-bleed on any aspect.
-export const BOOT_VIEWBOX = { x: -255.6, y: -96, width: 711.1, height: 400 };
-const SVG = "http://www.w3.org/2000/svg";
-const FRONT_CENTRE = orbitPoint(Math.PI / 2);
+export const BOOT_VIEWBOX = { x: 0, y: 0, width: STAGE.width, height: STAGE.height };
+const ID = "cb-";
+// The half orbits' lengths (stroke-dash sweep): half the perimeter of the 186 x 56 ellipse (Ramanujan), a hair long.
+const HALF_ORBIT = (() => { const a = 186, b = 56; return 1.01 * Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))) / 2; })();
+const DISPLAY_FONT = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Inter, "Segoe UI", sans-serif)';
 
-function seededStars(count: number) {
-  let seed = 7;
-  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  return Array.from({ length: count }, () => ({ x: BOOT_VIEWBOX.x + rand() * BOOT_VIEWBOX.width, y: BOOT_VIEWBOX.y + rand() * BOOT_VIEWBOX.height,
-    r: [0.35, 0.55, 0.8][Math.floor(rand() * 3)], o: 0.25 + rand() * 0.6 }));
+export const bootWorlds = (): BootWorld[] => Object.entries(BOOT_WORLD_START_DEG).map(([id, startDeg]) => ({ id, startDeg }));
+export const bootBranch = (branch: FamilyBranch): BootBranch => ({ id: branch, hasWorld: FAMILY_INFO[branch].world });
+
+// The stage's markup for one branch: the master's scene with the hearts and worlds filled in.
+export function bootSceneMarkup(branch: FamilyBranch = "core"): string {
+  const info = FAMILY_INFO[branch];
+  const worlds = bootWorlds().map(w => {
+    const colour = FAMILY_INFO[w.id as FamilyBranch]?.colour ?? "#FFFFFF";
+    return `<g id="w-${w.id}" data-boot-world="${w.id}" opacity="0"><circle r="15.5" fill="#040407"/><circle r="17" fill="${colour}" opacity="0.32" filter="url(#softGlow)"/>` +
+      `<circle r="11.8" fill="${colour}"/><circle cx="-3.5" cy="-3.5" r="3.6" fill="#FFFFFF" fill-opacity="0.82"/></g>`;
+  }).join("");
+  let scene = BOOT_STAGE_SCENE
+    .replace('<g id="eternalHeartSlot"', `<g id="eternalHeartSlot" data-boot="eternal-heart"`).replace(/(<g id="eternalHeartSlot"[^>]*>)<\/g>/, `$1${FAMILY_HEARTS.eternal.hero}</g>`)
+    .replace(/(<g id="branchHeartSlot"[^>]*>)<\/g>/, `$1${FAMILY_HEARTS[branch].hero}</g>`)
+    .replace(/(<g id="worldsLayer"[^>]*>)<\/g>/, `$1${worlds}</g>`)
+    .replace(/(<circle id="heroBezelRim"[^>]*?)stroke="#E0314A"/, `$1stroke="${info.colour}"`)
+    .replace(/(<circle id="heroWorldGlow"[^>]*?)fill="#E0314A"/, `$1fill="${info.colour}"`)
+    .replace(/(<circle id="heroWorldFill"[^>]*?)fill="#E0314A"/, `$1fill="${info.colour}"`)
+    .replace(/(<circle id="orbitPulse"[^>]*?)fill="#FF7A89"/, `$1fill="${info.light}"`);
+  if (!info.world) scene = scene.replace('<g id="heroWorldDot"', '<g id="heroWorldDot" display="none"');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAGE.width} ${STAGE.height}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible">` +
+    BOOT_STAGE_DEFS + scene + `</svg>`;
+  return prefixIds(svg, ID);
 }
 
-const MASK = (id: string, inner: string) =>
-  `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="320"><rect x="-60" y="-60" width="320" height="320" fill="#fff"/>${inner}</mask>`;
-
-// The overlay's markup. Every part the frames move has a data-boot attribute.
-export function bootSceneMarkup(): string {
-  const eternal = FAMILY_BRANCH_PARTS.eternal, core = FAMILY_BRANCH_PARTS.core;
-  const stars = seededStars(260).map(s => `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r}" fill="#E8ECF2" opacity="${s.o.toFixed(2)}"/>`).join("");
-  // Each blade lights on its own as the sweep passes its angle (clockwise from twelve o'clock).
-  const blades = CORE_REACTOR_BLADES.map((d, i) => `<path data-boot-blade="${i}" d="${d}" fill="#3E0510"/>`).join("");
-  const vb = BOOT_VIEWBOX;
-  return `<svg xmlns="${SVG}" viewBox="${vb.x} ${vb.y} ${vb.width} ${vb.height}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">` +
-    `<defs>${MASK("cbk-e", FAMILY_LOCK.lockCut + eternal.socket)}${MASK("cbk-c", FAMILY_LOCK.lockCut + core.socket)}${MASK("cbb", FAMILY_LOCK.backMask)}` +
-    `<clipPath id="cblock"><path d="${FAMILY_LOCK.lock}"/></clipPath>` +
-    `<filter id="cbblur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2"/></filter>` +
-    `<filter id="cbbloom" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="6"/></filter>` +
-    `<radialGradient id="cbhot"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.35" stop-color="#FFE6EA"/><stop offset="1" stop-color="#FF8A9A" stop-opacity="0"/></radialGradient>` +
-    `<linearGradient id="cbflood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CRIMSON}" stop-opacity="0.55"/><stop offset="1" stop-color="${CRIMSON}" stop-opacity="0"/></linearGradient>` +
-    `</defs>` +
-    `<rect data-boot="night" x="${vb.x}" y="${vb.y}" width="${vb.width}" height="${vb.height}" fill="#000"/>` +
-    `<g data-boot="stars">${stars}</g>` +
-    `<g data-boot="camera">` +
-    `<g data-boot="eternal">` +
-    `<path d="${FAMILY_LOCK.back}" fill="${PLATINUM}" mask="url(#cbb)"/>` +
-    `<g data-boot="behind"></g>` +
-    `<path d="${FAMILY_LOCK.lock}" fill="${PLATINUM}" mask="url(#cbk-e)"/>${eternal.heart}` +
-    `<path d="${FAMILY_LOCK.front}" fill="${PLATINUM}"/>` +
-    `<g data-boot="before"></g>` +
-    `</g>` +
-    `<g data-boot="glint"><g filter="url(#cbblur)"><path d="M0,-1 L0.08,0 L0,1 L-0.08,0 Z M-0.75,0 L0,-0.08 L0.75,0 L0,0.08 Z" fill="#FFBEE6"/></g>` +
-    `<path d="M0,-1 L0.06,0 L0,1 L-0.06,0 Z M-0.75,0 L0,-0.06 L0.75,0 L0,0.06 Z" fill="#FFFFFF"/></g>` +
-    `</g>` +
-    `<g data-boot="core">` +
-    `<path d="${FAMILY_LOCK.back}" fill="${PLATINUM}" mask="url(#cbb)"/>` +
-    `<path d="${FAMILY_LOCK.lock}" fill="${PLATINUM}" mask="url(#cbk-c)"/>` +
-    `<rect data-boot="flood" x="60" y="70" width="80" height="0" fill="url(#cbflood)" clip-path="url(#cblock)" mask="url(#cbk-c)"/>` +
-    `<circle data-boot="chamber" cx="${HEART.x}" cy="${HEART.y}" r="11" fill="#2A0610"/>${blades}` +
-    `<circle data-boot="hot" cx="${HEART.x}" cy="${HEART.y}" r="2.9" fill="#3E0510"/>` +
-    `<circle data-boot="glow" cx="${HEART.x}" cy="${HEART.y}" r="18" fill="url(#cbhot)" opacity="0" filter="url(#cbbloom)"/>` +
-    `<path d="${FAMILY_LOCK.front}" fill="${PLATINUM}"/>${core.world}` +
-    `</g>` +
-    `<rect data-boot="crimson" x="${vb.x}" y="${vb.y}" width="${vb.width}" height="${vb.height}" fill="${CRIMSON}" opacity="0"/>` +
-    `</svg>`;
+function overlayMarkup(branch: FamilyBranch): string {
+  const info = FAMILY_INFO[branch];
+  return `<canvas data-boot="stars" style="position:absolute;inset:0;width:100%;height:100%"></canvas>` +
+    `<div data-boot="ambient-eternal" style="position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%, rgba(255,79,180,0.15) 0%, transparent 48%)"></div>` +
+    `<div data-boot="ambient-branch" style="position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 44%, ${info.colour}36 0%, ${info.colour}10 28%, transparent 58%)"></div>` +
+    bootSceneMarkup(branch) +
+    `<div data-boot="wordmark" style="position:absolute;left:0;right:0;top:72%;text-align:center;font-family:${DISPLAY_FONT};font-size:clamp(18px,2.5vw,30px);font-weight:500;color:#EEF2F8;letter-spacing:0.46em;padding-left:0.46em;opacity:0;text-shadow:0 0 24px rgba(255,255,255,0.16)">${info.name}</div>`;
 }
 
-// The blades' order round the reactor: the angle of each blade's first point from the heart, clockwise from twelve.
-export const BLADE_ORDER: readonly number[] = CORE_REACTOR_BLADES.map(d => {
-  const m = /M([-\d.]+),([-\d.]+)/.exec(d);
-  const x = Number(m?.[1] ?? HEART.x) - HEART.x, y = Number(m?.[2] ?? HEART.y) - HEART.y;
-  return ((Math.atan2(x, -y) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI);
-});
-export const bladeLight = (sweep: number, order: number) => Math.min(1, Math.max(0, (sweep - order) * 6));
-
-const mix = (a: string, b: string, k: number) => {
-  const pa = Number.parseInt(a.slice(1), 16), pb = Number.parseInt(b.slice(1), 16);
-  const c = (shift: number) => Math.round(((pa >> shift) & 255) + ((((pb >> shift) & 255) - ((pa >> shift) & 255)) * Math.min(1, Math.max(0, k))));
-  return `#${((1 << 24) | (c(16) << 16) | (c(8) << 8) | c(0)).toString(16).slice(1)}`;
-};
-
-function world(doc: Document, branch: keyof typeof FAMILY_COLOURS, x: number, y: number, r: number, alpha: number) {
-  const g = doc.createElementNS(SVG, "g");
-  g.setAttribute("opacity", alpha.toFixed(3));
-  const colour = FAMILY_COLOURS[branch];
-  g.innerHTML = `<circle cx="${x}" cy="${y}" r="${r * 2.2}" fill="${colour}" opacity="0.18" filter="url(#cbblur)"/>` +
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="${colour}"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.38}" fill="#FFFFFF" opacity="0.45"/>`;
-  return g;
-}
-
-// Applies one frame to the scene.
+// Applies one frame to the overlay (everything but the stars).
 export function drawBootFrame(root: Element, frame: BootFrame) {
-  const doc = root.ownerDocument!;
-  const part = (name: string) => root.querySelector(`[data-boot="${name}"]`) as SVGElement | null;
+  const by = (id: string) => root.querySelector(`#${ID}${id}`) as SVGElement | null;
+  const part = (name: string) => root.querySelector(`[data-boot="${name}"]`) as HTMLElement | null;
   const set = (el: Element | null, name: string, value: string | number) => el?.setAttribute(name, String(value));
-  set(part("night"), "opacity", (1 - frame.home).toFixed(3));
-  set(part("stars"), "opacity", frame.stars.toFixed(3));
-  const focus = frame.camera.focus === "front" ? FRONT_CENTRE : HEART;
-  set(part("camera"), "transform", `translate(${focus.x} ${focus.y}) scale(${frame.camera.scale.toFixed(4)}) translate(${-focus.x} ${-focus.y})`);
-  const eternal = part("eternal");
-  set(eternal, "opacity", frame.eternal.alpha.toFixed(3));
-  set(eternal, "transform", `translate(0 ${frame.eternal.rise.toFixed(2)}) translate(${HEART.x} ${HEART.y}) scale(${frame.eternal.scale.toFixed(4)}) translate(${-HEART.x} ${-HEART.y})`);
-  const behind = part("behind"), before = part("before");
-  if (behind && before) {
-    behind.replaceChildren(); before.replaceChildren();
-    // The streak: a short bright tail running round the orbit; behind the lock where the orbit is.
-    if (frame.streak && frame.streak.alpha > 0.002) {
-      for (let j = 0; j < 27; j++) {
-        const a = frame.streak.head - j * 0.04, b = a - 0.04, p = orbitPoint(a), q = orbitPoint(b);
-        const line = doc.createElementNS(SVG, "line");
-        line.setAttribute("x1", p.x.toFixed(2)); line.setAttribute("y1", p.y.toFixed(2)); line.setAttribute("x2", q.x.toFixed(2)); line.setAttribute("y2", q.y.toFixed(2));
-        line.setAttribute("stroke", "#FFE3F2"); line.setAttribute("stroke-linecap", "round");
-        line.setAttribute("stroke-width", (2.6 - j * 0.07).toFixed(2)); line.setAttribute("opacity", (frame.streak.alpha * (1 - j / 27)).toFixed(3));
-        (Math.sin(a) > 0 ? before : behind).appendChild(line);
-      }
-    }
-    for (const w of [...frame.worlds].sort((a, b) => Math.sin(a.t) - Math.sin(b.t))) {
-      if (w.alpha <= 0.002) continue;
-      const p = orbitPoint(w.t), front = Math.sin(w.t) > 0;
-      (front ? before : behind).appendChild(world(doc, w.branch, p.x, p.y, 7 * w.scale, w.alpha * (front ? 1 : 0.55)));
-    }
+  const n = (v: number, d = 3) => v.toFixed(d);
+  set(by("sparkStar"), "opacity", n(frame.spark.opacity));
+  set(by("sparkStar"), "transform", `translate(800, 412) rotate(${n(frame.spark.rotate, 1)}) scale(${n(frame.spark.scale)})`);
+  set(by("keyholeGroup"), "opacity", n(frame.keyhole.opacity));
+  set(by("keyholeGroup"), "transform", `translate(0, ${n(frame.keyhole.y, 2)})`);
+  const offset = n(HALF_ORBIT * (1 - frame.orbitDraw), 2);
+  for (const id of ["orbitBackPath", "orbitFrontPath", "orbitFrontKnockout", "orbitFrontSpec"]) { set(by(id), "stroke-dasharray", n(HALF_ORBIT, 2)); set(by(id), "stroke-dashoffset", offset); }
+  set(by("orbitNeckShadow"), "opacity", n(frame.orbitDraw));
+  set(by("eternalHeartSlot"), "opacity", n(frame.eternalHeart.opacity));
+  set(by("eternalHeartSlot"), "transform", `translate(800, ${n(frame.eternalHeart.y, 2)}) scale(${n(frame.eternalHeart.scale)})`);
+  for (const w of frame.worlds) {
+    const el = root.querySelector(`[data-boot-world="${w.branch}"]`);
+    set(el, "opacity", n(w.opacity));
+    set(el, "transform", `translate(${n(w.x, 1)}, ${n(w.y, 1)}) scale(${n(w.scale)})`);
   }
-  const glint = part("glint"), gs = 26 * frame.glint.size;
-  set(glint, "opacity", frame.glint.alpha.toFixed(3));
-  set(glint, "transform", `translate(${HEART.x} ${HEART.y}) scale(${Math.max(0.001, gs).toFixed(3)})`);
-  const core = part("core");
-  set(core, "opacity", frame.core.alpha.toFixed(3));
-  const breath = 1 + 0.012 * frame.core.breath;
-  set(core, "transform", `translate(${HEART.x} ${HEART.y}) scale(${(frame.core.scale * breath).toFixed(4)}) translate(${-HEART.x} ${-HEART.y})`);
-  root.querySelectorAll("[data-boot-blade]").forEach(el => {
-    const light = bladeLight(frame.core.sweep, BLADE_ORDER[Number(el.getAttribute("data-boot-blade"))] ?? 0);
-    el.setAttribute("fill", mix("#3E0510", CRIMSON, light * 0.85 + frame.core.ignite * 0.15));
-  });
-  set(part("chamber"), "fill", mix("#2A0610", "#9E1028", Math.max(frame.core.sweep * 0.6, frame.core.ignite)));
-  set(part("hot"), "fill", mix("#3E0510", "#FFE6EA", frame.core.ignite));
-  const glow = part("glow");
-  set(glow, "opacity", Math.min(1, frame.core.flash * 0.95 + frame.core.ignite * 0.55 + frame.core.breath * 0.25).toFixed(3));
-  set(glow, "r", (10 + 16 * frame.core.ignite + 8 * frame.core.flash).toFixed(2));
-  set(part("flood"), "height", (110 * frame.core.flood).toFixed(2));
-  set(part("crimson"), "opacity", frame.crimson.toFixed(3));
+  if (!frame.worlds.length) root.querySelectorAll("[data-boot-world]").forEach(el => el.setAttribute("opacity", "0"));
+  set(by("orbitPulse"), "cx", n(frame.pulse.x, 1)); set(by("orbitPulse"), "cy", n(frame.pulse.y, 1)); set(by("orbitPulse"), "opacity", n(frame.pulse.opacity));
+  set(by("keyholeStem"), "opacity", n(frame.shell));
+  set(by("keyholeStem"), "transform", `translate(0, ${n(frame.stemY, 2)})`);
+  set(by("keyholeHeadSolid"), "opacity", n(frame.shell));
+  set(by("orbitBackGroup"), "opacity", n(frame.orbitShown));
+  set(by("orbitFrontGroup"), "opacity", n(frame.orbitShown));
+  set(by("branchHeroGroup"), "opacity", n(frame.heart.opacity));
+  set(by("branchHeartSlot"), "transform", `scale(${n(frame.heart.scale)})`);
+  set(by("heroBezelBg"), "opacity", n(frame.bezel)); set(by("heroBezelRim"), "opacity", n(frame.bezel));
+  set(by("heroOrbitBack"), "opacity", n(frame.heroOrbit)); set(by("heroOrbitFront"), "opacity", n(frame.heroOrbit));
+  set(by("lockMaster"), "opacity", n(frame.lock.opacity));
+  set(by("lockMaster"), "transform", `translate(800, ${n(frame.lock.targetY, 2)}) scale(${n(frame.lock.scale, 4)}) translate(-800, ${n(-frame.lock.pivotY, 2)})`);
+  const ambientE = part("ambient-eternal"), ambientB = part("ambient-branch"), word = part("wordmark");
+  if (ambientE) ambientE.style.opacity = n(frame.ambientEternal * frame.backdrop);
+  if (ambientB) ambientB.style.opacity = n(frame.ambientBranch);
+  if (word) {
+    word.style.opacity = n(frame.wordmark.opacity);
+    word.style.letterSpacing = `${n(frame.wordmark.tracking)}em`;
+    word.style.paddingLeft = `${n(frame.wordmark.tracking)}em`;
+    word.style.transform = `translateY(${n(frame.wordmark.y, 1)}px)`;
+  }
+  const host = root as HTMLElement;
+  if (host.style) host.style.background = `rgba(0,0,0,${n(frame.backdrop)})`;
+  const stars = part("stars");
+  if (stars) stars.style.opacity = n(frame.backdrop);
+}
+
+// The stars on the stage's coordinates, sliced to the screen like the SVG ("xMidYMid slice").
+export function drawBootStars(canvas: HTMLCanvasElement, field: Starfield, warp = 0) {
+  const view = canvas.ownerDocument?.defaultView as any;
+  const dpr = Math.min(2, Number(view?.devicePixelRatio) || 1);
+  const w = Math.max(1, Math.round((canvas.clientWidth || view?.innerWidth || STAGE.width) * dpr));
+  const h = Math.max(1, Math.round((canvas.clientHeight || view?.innerHeight || STAGE.height) * dpr));
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  let context: any;
+  try { context = canvas.getContext?.("2d"); } catch { context = undefined; }
+  if (!context) return;
+  const s = Math.max(w / STAGE.width, h / STAGE.height);
+  context.setTransform?.(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, w, h);
+  context.setTransform?.(s, 0, 0, s, (w - STAGE.width * s) / 2, (h - STAGE.height * s) / 2);
+  field.draw(context, STAGE.width, STAGE.height, { clear: false, warp });
+}
+
+// Core's own Home rises 18 px into place as the overlay lets go (the master's Home hand-off).
+function homeShift(doc: Document, y: number) {
+  const home = doc.querySelector("[data-core-home-one]") as HTMLElement | null;
+  if (!home?.style) return;
+  home.style.transform = y > 0.05 ? `translateY(${y.toFixed(1)}px)` : "";
 }
 
 export type BootPlayerDeps = {
@@ -144,9 +128,14 @@ export type BootPlayerDeps = {
   raf?: (fn: (time: number) => void) => number;
   cancelRaf?: (handle: number) => void;
   reduced?: boolean;
-  // handoff: the agent's prelude ends on crimson; the overlay holds crimson until this answers true (or maxHoldMs).
+  branch?: FamilyBranch;
+  // handoff: the agent's prelude holds the spark; the overlay holds the same frame until this answers true.
   ready?: () => boolean;
   maxHoldMs?: number;
+  // When the sky began (epoch ms, the agent's cue): the stars stand where the agent's stars stand.
+  skyStart?: number;
+  epoch?: () => number;
+  sound?: BootSound | false;
   log?: (line: string) => void;
 };
 export type BootPlayer = { done: Promise<"finished" | "skipped" | "stopped" | "timed-out">; skip(): void; stop(): void; element: HTMLElement };
@@ -155,7 +144,9 @@ const SKIP_EVENTS = ["keydown", "mousedown", "vgp_onbuttondown", "gamepadbuttond
 
 export function playBoot(variant: BootVariant, deps: BootPlayerDeps): BootPlayer {
   const { doc } = deps;
+  const branchId = deps.branch ?? "core", branch = bootBranch(branchId), worlds = bootWorlds();
   const now = deps.now ?? (() => doc.defaultView?.performance?.now?.() ?? Date.now());
+  const epoch = deps.epoch ?? (() => Date.now());
   const raf = deps.raf ?? ((fn) => (doc.defaultView ?? window).requestAnimationFrame(fn));
   const cancelRaf = deps.cancelRaf ?? ((handle) => (doc.defaultView ?? window).cancelAnimationFrame(handle));
   const reduced = deps.reduced ?? (() => { try { return doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true; } catch { return false; } })();
@@ -163,22 +154,29 @@ export function playBoot(variant: BootVariant, deps: BootPlayerDeps): BootPlayer
   const element = doc.createElement("div");
   element.id = BOOT_OVERLAY_ID;
   element.setAttribute("data-core-boot", variant);
-  element.setAttribute("style", "position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:transparent;contain:strict");
-  element.innerHTML = bootSceneMarkup();
+  element.setAttribute("data-core-boot-branch", branchId);
+  element.setAttribute("style", "position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:#000;contain:strict;overflow:hidden");
+  element.innerHTML = overlayMarkup(branchId);
   (doc.body ?? doc.documentElement).appendChild(element);
+  const canvas = element.querySelector('[data-boot="stars"]') as HTMLCanvasElement | null;
+  const field = createStarfield(undefined, "show"), skyStart = deps.skyStart ?? epoch();
+  const sky = () => { const seconds = Math.max(0, (epoch() - skyStart) / 1000); field.setDepth(reduced ? 0 : seconds * STARFIELD_SHOW.speed, seconds); if (canvas) drawBootStars(canvas, field); };
+  const sound = deps.sound === false ? { cue() {}, stop() {} } : deps.sound ?? createBootSound(doc.defaultView as any);
   const total = bootDuration(variant, reduced);
   let holding = variant === "handoff" && !!deps.ready, holdStart = now(), start = holding ? Infinity : now();
-  let fadeFrom = 0, fadeStart = 0, handle = 0, finished = false;
+  let fadeFrom = 0, fadeStart = 0, handle = 0, finished = false, lastT = -1;
   let resolve!: (how: "finished" | "skipped" | "stopped" | "timed-out") => void;
   const done = new Promise<"finished" | "skipped" | "stopped" | "timed-out">(r => { resolve = r; });
-  // While holding, the screen is the prelude's last frame: crimson.
-  if (holding) drawBootFrame(element, { ...bootFrame("handoff", 0, reduced), crimson: 1, core: { ...bootFrame("handoff", 0, reduced).core, alpha: reduced ? 0 : 1 } });
-  else drawBootFrame(element, bootFrame(variant, 0, reduced));
+  const draw = (t: number) => { const frame = bootFrame(variant, t, reduced, branch, worlds); drawBootFrame(element, frame); homeShift(doc, frame.home.y * (frame.home.opacity > 0 ? 1 : 0)); return frame; };
+  // While holding, the screen is the agent's last frame: the spark at its fullest over the stars.
+  draw(0); sky();
   const end = (how: "finished" | "skipped" | "stopped" | "timed-out") => {
     if (finished) return;
     finished = true;
     cancelRaf(handle);
     for (const name of SKIP_EVENTS) doc.removeEventListener(name, onInput, true);
+    if (how !== "finished") sound.stop();
+    homeShift(doc, 0);
     element.remove();
     deps.log?.(`[Core] Boot sequence (${variant}) ${how}`);
     resolve(how);
@@ -186,6 +184,7 @@ export function playBoot(variant: BootVariant, deps: BootPlayerDeps): BootPlayer
   const skip = () => {
     if (finished || fadeStart) return;
     const elapsed = holding ? 0 : (now() - start) / 1000;
+    sound.stop();
     const plan = skipPlan(variant, elapsed, reduced);
     if (!plan.fade) { end("skipped"); return; }
     fadeStart = now(); fadeFrom = Number(element.style.opacity || 1);
@@ -198,15 +197,19 @@ export function playBoot(variant: BootVariant, deps: BootPlayerDeps): BootPlayer
     if (fadeStart) {
       const k = (at - fadeStart) / 250;
       element.style.opacity = String(Math.max(0, fadeFrom * (1 - k)));
+      homeShift(doc, 0);
       if (k >= 1) { end("skipped"); return; }
     } else if (holding) {
+      sky();
       let go = false;
       try { go = deps.ready!() === true; } catch { go = true; }
       if (go) { holding = false; start = at; }
       else if (at - holdStart > (deps.maxHoldMs ?? 25000)) { fadeStart = at; fadeFrom = 1; }
     } else {
       const t = (at - start) / 1000;
-      drawBootFrame(element, bootFrame(variant, t, reduced));
+      for (const cue of cuesBetween(variant, lastT, t, reduced)) sound.cue(cue);
+      lastT = t;
+      draw(t); sky();
       if (t >= total) { end("finished"); return; }
     }
     handle = raf(tick);
@@ -215,4 +218,4 @@ export function playBoot(variant: BootVariant, deps: BootPlayerDeps): BootPlayer
   return { done, skip, stop: () => end("stopped"), element };
 }
 
-export { NIGHT };
+export { HANDOFF_AT, masterTime };

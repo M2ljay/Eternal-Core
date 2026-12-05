@@ -141,11 +141,13 @@ internal sealed class SteamThemeStartupCover : IDisposable
                     {
                         // Mark III: let the boot sequence finish (or be skipped) before Big Picture
                         // shows. Time-boxed by BootSequencePolicy.HardLimit; Steam is already up.
-                        // Mark IV form: the prelude dives into crimson, then Core's plugin takes over from that crimson.
+                        // Mark IV form (3.4.6): the prelude reaches its held frame (the spark over the stars); Core's
+                        // plugin holds that same frame over Big Picture, so the splash fades away onto an identical
+                        // picture, and only then is the plugin told to carry on.
                         _splash.ProceedBootSequence();
                         await _splash.WaitForBootSequenceAsync().ConfigureAwait(false);
-                        BootHandoffWriter.HandedOff();
                         await _splash.HideAsync(fade: true, fadeMs: 300).ConfigureAwait(false);
+                        BootHandoffWriter.HandedOff();
                     }
                     else { BootHandoffWriter.Skipped(); _splash.CancelImmediately(); }
                     return result;

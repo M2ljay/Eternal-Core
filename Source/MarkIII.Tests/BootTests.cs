@@ -19,41 +19,29 @@ static class BootTests
 				&& !BootSequencePolicy.Decide(BootSequenceTrigger.Wake, true, true, true, true, false, true).Play, "anti-cheat safe mode engaged: never an overlay");
 			Check(BootSequencePolicy.Length < BootSequencePolicy.HardLimit && BootSequencePolicy.MaxStartDelay + BootSequencePolicy.Length <= BootSequencePolicy.HardLimit, "the sequence fits inside its hard time box");
 
-			// Mark IV form: the prelude (BootPreludeTimeline), the same numbers as the plugin's coreBootTimeline.ts.
-			Check(Math.Abs(BootPreludeTimeline.Length - 4.7) < 1e-9 && BootSequencePolicy.Length == TimeSpan.FromSeconds(4.7), "the prelude is glint, Eternal, the family and the dive: 4.7 s");
+			// Mark IV form (3.4.6): the prelude (BootPreludeTimeline), the same numbers as the plugin's coreBootTimeline.ts.
+			Check(Math.Abs(BootPreludeTimeline.HandoffAt - 0.42) < 1e-9 && BootSequencePolicy.Length == TimeSpan.FromSeconds(0.42), "the prelude is the spark's first 0.42 s, then it holds");
 			var first = BootPreludeTimeline.At(0);
-			Check(first.EternalAlpha == 0 && first.Crimson == 0 && first.Stars == 0 && first.GlintSize > 0, "it opens on black with a small glint");
-			var eternal = BootPreludeTimeline.At(0.9 + 1.4 - 1e-6);
-			Check(Math.Abs(eternal.EternalAlpha - 1) < 1e-3 && eternal.GlintAlpha < 1e-3 && eternal.StreakAlpha < 1e-3, "Eternal is assembled, the glint gone into the diamond, the streak done");
-			var settled = BootPreludeTimeline.At(3.9 - 1e-6);
-			Check(Math.Abs(Math.Sin(settled.Worlds[0].T) - 1) < 1e-3 && settled.Worlds.Count == 5, "Core's world settles front and centre");
-			var crimson = BootPreludeTimeline.At(4.7);
-			Check(Math.Abs(crimson.Crimson - 1) < 1e-9 && crimson.Camera > 14, "the dive ends on full crimson");
-			// 3.4.3 review: the dive ended pale pink. It now ends inside Core's world on solid crimson, and stays solid for the
-			// last fifth of the beat (the plugin's handoff holds that same frame).
-			bool solid = true;
-			for (double t = 3.9 + 0.8 * BootPreludeTimeline.DiveCrimsonFull; t <= 4.7 + 1e-9; t += 0.005) solid &= BootPreludeTimeline.At(t).Crimson == 1;
-			Check(solid, "the dive's last fifth is solid crimson (#E0314A), nothing pale shows through");
-			Check(BootPreludeTimeline.WorldColours[0] == "#E0314A" && BootPreludeTimeline.At(4.7).Camera == BootPreludeTimeline.DiveZoom
-				&& 7 * BootPreludeTimeline.DiveZoom > 423, "the camera ends inside Core's world: the world covers the whole scene");
-			var visual = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "BootSequenceVisual.cs.txt"));
-			Check(visual.Contains("Color.FromRgb(0xE0, 0x31, 0x4A)") && visual.Contains("yield return to;"), "the splash's crimson is #E0314A and its last key frame is the dive's last frame");
+			Check(first.SparkOpacity == 0 && first.SparkScale == 0, "it opens on the stars alone");
+			var held = BootPreludeTimeline.At(BootPreludeTimeline.HandoffAt);
+			Check(Math.Abs(held.SparkOpacity - 1) < 1e-9 && Math.Abs(held.SparkScale - 1) < 1e-9 && Math.Abs(held.SparkRotate - 14) < 1e-9, "the held frame: the spark at its fullest, turned 14 degrees");
+			Check(BootPreludeTimeline.At(5) == held, "after the prelude it holds that frame");
 			bool smooth = true;
-			for (double t = 0; t < 4.7; t += 0.01)
+			for (double t = 0; t < BootPreludeTimeline.HandoffAt; t += 0.005)
 			{
-				var a = BootPreludeTimeline.At(t); var b = BootPreludeTimeline.At(t + 0.01);
-				if (Math.Abs(a.EternalAlpha - b.EternalAlpha) > 0.1 || Math.Abs(a.Crimson - b.Crimson) > 0.1 || Math.Abs(a.Stars - b.Stars) > 0.1) smooth = false;
+				var x = BootPreludeTimeline.At(t); var y = BootPreludeTimeline.At(t + 0.005);
+				if (y.SparkOpacity < x.SparkOpacity || y.SparkOpacity - x.SparkOpacity > 0.15) smooth = false;
 			}
-			Check(smooth, "every hand-off flows: no jump between beats");
-			bool zoomSmooth = true;
-			for (double t = 3.9; t < 4.7; t += 0.01)
-			{
-				double a = BootPreludeTimeline.At(t).Camera, b = BootPreludeTimeline.At(t + 0.01).Camera;
-				if (b < a || b / a > 1.2) zoomSmooth = false;
-			}
-			Check(zoomSmooth, "the dive's zoom is one continuous move in, never a jump");
-			Check(BootPreludeTimeline.At(0.2, reduced: true).Camera == 1 && Math.Abs(BootPreludeTimeline.At(1.6, reduced: true).Crimson - 1) < 1e-9, "reduced motion: no zoom, a fade to crimson");
-			Check(BootPreludeArt.EternalHeart.Length == 4 && BootPreludeArt.Lock.StartsWith("M") && BootPreludeArt.Back.StartsWith("M"), "Eternal's mark comes from the brand masters");
+			Check(smooth, "the spark scales in in one continuous move");
+			var r = BootPreludeTimeline.At(0.2, reduced: true);
+			Check(r.SparkScale == 1 && r.SparkRotate == 14 && r.SparkOpacity > 0 && r.SparkOpacity < 1 && BootPreludeTimeline.At(0.42, reduced: true) == held, "reduced motion: no movement, a fade to the same held frame");
+			var visual = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "BootSequenceVisual.cs.txt"));
+			Check(visual.Contains("BootPreludeArt.Spark") && visual.Contains("yield return to;") && visual.Contains("BootHandoffWriter.StartedAt"), "the splash draws the master's spark, ends its key frames on the held frame, and runs its stars on the cue's clock");
+			Check(BootPreludeArt.Spark.StartsWith("M") && BootPreludeArt.Stars.Length == 420, "the spark and the stars come from the masters (the plugin's own seeded field)");
+			int red = 0; foreach (var s in BootPreludeArt.Stars) if (s.Kind == 1) red++;
+			Check(red > 10 && red < 35, $"about 4.8% of the stars are Core crimson ({red} of 420)");
+			var sky0 = new List<BootPreludeTimeline.StarDot>(BootPreludeTimeline.Stars(0)); var sky1 = new List<BootPreludeTimeline.StarDot>(BootPreludeTimeline.Stars(10));
+			Check(sky0.Count > 100 && sky1.Count > 100 && (sky0[0].X != sky1[0].X || sky0[0].Y != sky1[0].Y), "the stars drift with the clock");
 			var json = System.Text.Json.JsonDocument.Parse(BootHandoff.Json("boot", "id-1", 1700000000000, "prelude", false)).RootElement;
 			Check(json.GetProperty("kind").GetString() == "boot" && json.GetProperty("state").GetString() == "prelude" && json.GetProperty("at").GetInt64() == 1700000000000, "the cue's shape is what core_boot_cue.py reads");
 			string folder = Path.Combine(Path.GetTempPath(), "core-boot-cue-" + Guid.NewGuid().ToString("N"));

@@ -24,11 +24,14 @@ export function createSaverModeSetting(storage: () => Storage | undefined) {
 }
 export const saverModeSetting = createSaverModeSetting(() => { try { return window.localStorage; } catch { return undefined; } });
 
-export type SaverCard = { kind: string; title: string; subtitle?: string; image?: string };
+// 3.4.6: the saver shows only the Now Playing bar, and only for a song that is playing (`music: true`); elapsed and
+// total (seconds) drive its time line when Awesome Mix publishes them.
+export type SaverCard = { kind: string; title: string; subtitle?: string; image?: string; music?: boolean; elapsed?: number; total?: number };
 export type CardLabels = { nowPlaying: string; jarvis: string; recentGame: string };
 
 // The contracts other plugins publish on Steam's shared window (documented in CORE-UI.md):
-//   __eternalAwesomeMixNowPlaying: { title, artist?, art?, playing? }  (Awesome Mix; a paused track adds no card)
+//   __eternalAwesomeMixNowPlaying: { title, artist?, art?, playing?, position?, duration? }  (Awesome Mix; seconds;
+//                                                                       a paused track adds no card)
 //   __eternalJarvisNotices: [{ title, body? }]                         (Jarvis; newest first, at most two are shown)
 const text = (value: unknown, max = 120) => typeof value === "string" ? value.trim().slice(0, max) : "";
 // Only https or Steam's own loopback images reach the saver page (never file:, data: or javascript:).
@@ -55,7 +58,12 @@ export function recentGame(apps: any[] | undefined, store: any, now = Date.now()
 export function saverCards(sources: CardSources, labels: CardLabels): SaverCard[] {
   const cards: SaverCard[] = [];
   const music = sources.nowPlaying;
-  if (music && music.playing !== false && text(music.title)) cards.push({ kind: labels.nowPlaying, title: text(music.title), subtitle: text(music.artist) || undefined, image: safeImage(music.art) });
+  if (music && music.playing !== false && text(music.title)) {
+    const seconds = (value: unknown) => { const n = Number(value); return Number.isFinite(n) && n >= 0 && n < 86400 ? Math.round(n * 10) / 10 : undefined; };
+    const total = seconds(music.duration), elapsed = seconds(music.position);
+    cards.push({ kind: labels.nowPlaying, title: text(music.title), subtitle: text(music.artist) || undefined, image: safeImage(music.art), music: true,
+      ...(total && elapsed !== undefined ? { elapsed: Math.min(elapsed, total), total } : {}) });
+  }
   if (Array.isArray(sources.notices)) for (const notice of sources.notices.slice(0, 2)) if (text(notice?.title)) cards.push({ kind: labels.jarvis, title: text(notice.title), subtitle: text(notice?.body, 160) || undefined });
   const game = recentGame(sources.apps, sources.store, sources.now);
   if (game) cards.push({ ...game, kind: labels.recentGame });

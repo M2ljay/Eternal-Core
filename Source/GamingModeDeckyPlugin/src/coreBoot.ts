@@ -1,10 +1,11 @@
-// Eternal Core (Mark IV form): where the boot sequence runs (docs/eternal/CORE-UI.md, "Boot sequence (Mark IV)").
+// Eternal Core (Mark IV form, 3.4.6): where the boot sequence runs (docs/eternal/CORE-UI.md, "Boot sequence").
 //
-// Power-on: the Gaming Mode agent draws the prelude (glint, Eternal, the family, the dive) while Steam starts, holds
-// crimson until Big Picture is ready and leaves a cue (quick_settings/core_boot_cue.py). This plugin loads behind it,
-// reads the cue, puts up the same crimson over Big Picture and, once the agent says it handed off, plays Core's beat
-// and Home (variant "handoff"). Wake: the agent's cue "wake" plays the Core beat alone. A skip in the agent's prelude
-// is a skip here too. Preview: Quick Access > Core > Look > "Play the boot sequence" plays it all ("full").
+// Power-on: the Gaming Mode agent draws the sequence's first moments (the stars and the spark scaling in) while Steam
+// starts, holds that frame until Big Picture is ready and leaves a cue (quick_settings/core_boot_cue.py). This plugin
+// loads behind it, reads the cue, puts up the very same frame over Big Picture (the same stars, placed by the cue's
+// clock) and, once the agent says it handed off, plays the rest of the 6.6 s sequence and Home (variant "handoff").
+// Wake: the agent's cue "wake" plays Core's part alone. A skip in the agent's prelude is a skip here too. Preview:
+// Quick Access > Core > Look > "Play the boot sequence" plays it all ("full").
 import { playBoot, type BootPlayer } from "./coreBootPlayer";
 import type { BootVariant } from "./coreBootTimeline";
 
@@ -66,7 +67,9 @@ export function installCoreBoot(deps: CoreBootDeps): () => void {
           if (next.state === "skipped") { skipped = true; current?.skip(); }
         }).catch(() => {}).finally(() => { polling = false; });
       }, 150) : () => {};
-      current = playBoot(variant, { doc, reduced: latest.reducedMotion || undefined, ready: () => handed && !skipped, log: deps.log });
+      // The agent's stars started when its cue did: the plugin's sky stands exactly where the agent's stands.
+      const skyStart = Date.now() - Math.max(0, Number(latest.ageMs) || 0);
+      current = playBoot(variant, { doc, reduced: latest.reducedMotion || undefined, ready: () => handed && !skipped, skyStart, log: deps.log });
       const how = await current.done;
       stopPoll();
       current = undefined;

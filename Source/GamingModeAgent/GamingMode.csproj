@@ -77,7 +77,7 @@
   <ItemGroup><Compile Include="../Shared/EpicLaunchCatalog.cs" Link="EpicLaunchCatalog.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../Playhub/Services/PlayhubUpdateService.cs" Link="PlayhubUpdateService.cs" /><Compile Include="../Playhub/Services/AppPaths.cs" Link="PlayhubAppPaths.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../Shared/EpicLaunchPayload.cs" Link="EpicLaunchPayload.cs" /></ItemGroup>
-  <!-- Mark III boot sound (docs/eternal/brand/sound/eternal-core-boot.ogg as 16-bit PCM WAV), played by BootSequenceSound. -->
+  <!-- 3.4.6: the boot's spark cue (docs/eternal/brand/tools/render_boot_spark.py, 16-bit PCM WAV), played by BootSequenceSound. -->
   <ItemGroup><EmbeddedResource Include="Assets/eternal-core-boot.wav" LogicalName="GamingMode.BootSound.wav" /></ItemGroup>
   <!-- Eternal Core: 0.3 s of black that replaces Steam's startup movie (Shared/SteamStartupMovie.cs). -->
   <ItemGroup><EmbeddedResource Include="Assets/core-skip-startup.webm" LogicalName="GamingMode.SkipStartupMovie.webm" /></ItemGroup>

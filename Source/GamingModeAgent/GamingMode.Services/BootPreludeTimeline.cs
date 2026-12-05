@@ -5,81 +5,54 @@ using System.Text.Json;
 
 namespace GamingMode.Services;
 
-// Eternal Core Mark IV form: the boot sequence's prelude, the part the agent draws before Big Picture exists
-// (docs/eternal/CORE-UI.md, "Boot sequence (Mark IV)"). Same numbers as the plugin's coreBootTimeline.ts "full" variant
-// up to the dive (tests on both sides pin them):
-//   glint 0.9 s, Eternal assembles 1.4 s, the family 1.6 s, the dive 0.8 s, then crimson, held until Big Picture is
-//   ready. Core's beat and Home are drawn by Core's plugin over Big Picture (handoff); BootHandoff carries the cue.
-// Pure: no WPF. BootSequenceVisual.cs samples it into key frames.
+// Eternal Core Mark IV form (3.4.6): the boot sequence's prelude, the part the agent draws before Big Picture exists
+// (docs/eternal/CORE-UI.md, "Boot sequence"). The sequence is one continuous 6.6 s vector frame (the master:
+// docs/eternal/brand/gemini-boot-sequence-2026-12-04.html, ported to the plugin's coreBootTimeline.ts). The agent draws
+// its first HandoffAt seconds: the stars and the white four-point spark scaling in (easeOutExpo) and turning; then it
+// holds that frame, the stars still drifting, until Big Picture is ready. Core's plugin holds the very same frame over
+// Big Picture (the same seeded stars, placed by the cue's clock) and plays the rest from it; BootHandoff carries the
+// cue. Same numbers as coreBootTimeline.ts (tests on both sides pin them). Pure: no WPF; BootSequenceVisual.cs draws it.
 internal static class BootPreludeTimeline
 {
-	internal const double Glint = 0.9, Eternal = 1.4, Family = 1.6, Dive = 0.8;
-	internal const double Length = Glint + Eternal + Family + Dive; // 4.7 s
-	internal const double ReducedLength = 1.6;
-	internal const int WorldCount = 5;
-	// Crimson (Core), purple (Aincrad), tangerine (Log Pose), green (Netrunner), cyan (Jarvis).
-	internal static readonly string[] WorldColours = { "#E0314A", "#8B6CFF", "#FF8A1F", "#8CE43A", "#39D0FF" };
-	// The family mark's orbit (viewBox 0 -2 200 200), measured from the brand masters.
-	internal const double OrbitCx = 100, OrbitCy = 64, OrbitRx = 86, OrbitRy = 20, OrbitRotation = -16, HeartX = 100, HeartY = 57.6;
-	// The dive goes all the way into Core's world: at DiveZoom the world (radius 7 at the orbit's front) covers the whole
-	// scene, and the crimson is opaque from DiveCrimsonFull of the beat on, so the prelude ends on solid #E0314A, the
-	// frame Core's plugin holds and comes "out of the crimson" from (coreBootTimeline.ts: DIVE_ZOOM, diveCrimson).
-	internal const double DiveZoom = 64, DiveCrimsonStart = 0.35, DiveCrimsonFull = 0.8;
-	internal static double DiveCamera(double u) => Math.Pow(DiveZoom, Ease(u));
-	internal static double DiveCrimson(double u) => Ease((u - DiveCrimsonStart) / (DiveCrimsonFull - DiveCrimsonStart));
+	// The spark at its fullest: scaled in, turned 14 degrees, nothing else on screen (coreBootTimeline.ts HANDOFF_AT).
+	internal const double HandoffAt = 0.42;
+	internal const double Length = HandoffAt;
+	internal const double ReducedLength = HandoffAt;
+	// The stage (the master's 1600 x 900) and where the spark stands on it.
+	internal const double StageWidth = 1600, StageHeight = 900, SparkX = 800, SparkY = 412;
+	internal const double SparkIn0 = 0.04, SparkIn1 = 0.34, SparkTurn = 14;
 
-	internal readonly record struct World(double T, double Alpha, double Scale);
-	internal sealed record Frame(double Stars, double GlintAlpha, double GlintSize, double EternalAlpha, double Rise, double EternalScale,
-		double? StreakHead, double StreakAlpha, IReadOnlyList<World> Worlds, double Camera, double Crimson);
+	internal sealed record Frame(double SparkOpacity, double SparkRotate, double SparkScale);
 
-	internal static double Ease(double t) { double v = Math.Clamp(t, 0, 1); return v * v * (3 - 2 * v); }
-
-	internal static (double X, double Y) OrbitPoint(double t)
-	{
-		double r = OrbitRotation * Math.PI / 180, x = OrbitRx * Math.Cos(t), y = OrbitRy * Math.Sin(t);
-		return (OrbitCx + x * Math.Cos(r) - y * Math.Sin(r), OrbitCy + x * Math.Sin(r) + y * Math.Cos(r));
-	}
-
-	private static IReadOnlyList<World> Worlds(double baseT, double alpha, double others)
-	{
-		var list = new World[WorldCount];
-		for (int j = 0; j < WorldCount; j++)
-		{
-			double t = baseT + j * 2 * Math.PI / WorldCount;
-			list[j] = new World(t, alpha * (j == 0 ? 1 : others), 0.75 + 0.25 * (Math.Sin(t) + 1) / 2);
-		}
-		return list;
-	}
+	internal static double Range(double t, double a, double b) => Math.Clamp((t - a) / (b - a), 0, 1);
+	internal static double EaseOutExpo(double x) => x >= 1 ? 1 : 1 - Math.Pow(2, -10 * x);
 
 	internal static Frame At(double time, bool reduced = false)
 	{
-		double t = Math.Max(0, time);
-		if (reduced)
+		double t = Math.Clamp(time, 0, HandoffAt);
+		// Reduced motion: no movement, the spark only fades in where it will hold.
+		if (reduced) return new Frame(Range(t, 0, HandoffAt), SparkTurn, 1);
+		double sIn = EaseOutExpo(Range(t, SparkIn0, SparkIn1));
+		return new Frame(sIn, sIn * SparkTurn, sIn);
+	}
+
+	// Core's starfield at `seconds` since the sky began (src/coreStarfield.ts, show profile; BootPreludeArt carries the
+	// stars): where each star stands on the stage, how large and how bright.
+	internal readonly record struct StarDot(double X, double Y, double Radius, double Alpha, int Kind, bool Soft);
+
+	internal static IEnumerable<StarDot> Stars(double seconds)
+	{
+		double zoff = ((seconds * BootPreludeArt.StarSpeed) % 1 + 1) % 1, f = Math.Min(StageWidth, StageHeight) * BootPreludeArt.StarFocal;
+		foreach (var s in BootPreludeArt.Stars)
 		{
-			// No movement: Eternal's mark fades in, holds, and gives way to crimson.
-			double a = Ease(t / 0.5), c = Ease((t - 1.0) / 0.6);
-			return new Frame(0.6, 0, 0, a, 0, 1, null, 0, Array.Empty<World>(), 1, c);
-		}
-		const double front = Math.PI / 2;
-		if (t < Glint)
-		{
-			double u = t / Glint;
-			return new Frame(0.6 * Ease(u), Ease(u / 0.6), 0.25 + 0.75 * Ease(u), 0, 0, 1, null, 0, Array.Empty<World>(), 1, 0);
-		}
-		if (t < Glint + Eternal)
-		{
-			double u = (t - Glint) / Eternal;
-			return new Frame(0.6, 1 - Ease(u / 0.85), 1 - 0.65 * Ease(u), Ease(u / 0.7), 14 * (1 - Ease(u / 0.8)), 0.92 + 0.08 * Ease(u / 0.8),
-				-Math.PI / 2 + u * 2 * Math.PI, Math.Min(1, Ease(u / 0.15)) * (1 - Ease((u - 0.7) / 0.3)), Array.Empty<World>(), 1, 0);
-		}
-		if (t < Glint + Eternal + Family)
-		{
-			double u = (t - Glint - Eternal) / Family;
-			return new Frame(0.6, 0, 0, 1, 0, 1, null, 0, Worlds(front + (1 - Ease(u)) * -2 * Math.PI, Ease(u / 0.4), 1), 1, 0);
-		}
-		{
-			double u = Math.Min(1, (t - Glint - Eternal - Family) / Dive);
-			return new Frame(0.6 * (1 - Ease(u)), 0, 0, 1, 0, 1, null, 0, Worlds(front, 1, 1 - Ease(u / 0.45)), DiveCamera(u), DiveCrimson(u));
+			double z = Math.Max(BootPreludeArt.StarMinZ, ((s.Z - zoff) % 1 + 1) % 1);
+			double x = StageWidth / 2 + (s.X - 0.5) * f / z, y = StageHeight / 2 + (s.Y - 0.5) * f / z;
+			if (x < -10 || x > StageWidth + 10 || y < -10 || y > StageHeight + 10) continue;
+			bool red = s.Kind == 1;
+			double r = Math.Max(BootPreludeArt.StarMinRadius, (1 - z) * (red ? BootPreludeArt.StarRadiusRed : BootPreludeArt.StarRadius)) * (s.Soft ? 2.1 : 1);
+			double twinkle = s.Twinkle < 0 ? 1 : 0.78 + 0.22 * Math.Sin(seconds * 2.1 + s.Twinkle);
+			double a = Math.Min(1, (1 - z) * BootPreludeArt.StarAlphaRamp) * (red ? BootPreludeArt.StarAlphaRed : BootPreludeArt.StarAlpha) * twinkle * (s.Soft ? 0.42 : 1);
+			yield return new StarDot(x, y, r, a, s.Kind, s.Soft);
 		}
 	}
 }
@@ -140,6 +113,8 @@ internal static class BootHandoffWriter
 	}
 
 	internal static bool HandedOff() { lock (Sync) return _current is { Kind: "boot" } && Write("handedOff"); }
+	// When the current cue began (unix ms): the moment the boot's stars started drifting, on both sides of the hand-over.
+	internal static long? StartedAt { get { lock (Sync) return _current?.At; } }
 	internal static bool Skipped() { lock (Sync) return _current is not null && Write("skipped"); }
 	internal static void Forget() { lock (Sync) _current = null; }
 }

@@ -1,11 +1,11 @@
 # Eternal Core (Mark IV form): the boot sequence's hand-off between the Gaming Mode agent and Core's plugin
 # (docs/eternal/CORE-UI.md, "Boot sequence (Mark IV)").
 #
-# The agent draws the prelude (glint, Eternal, the family, the dive into crimson) before Big Picture exists and writes
+# The agent draws the sequence's first moments (the stars and the spark) before Big Picture exists and writes
 # %APPDATA%\GamingMode\core-boot-cue.json (BootHandoff.cs):
 #   {"kind": "boot" | "wake", "id": "<unique>", "at": <unix ms>, "state": "prelude" | "handedOff" | "skipped",
 #    "reducedMotion": bool}
-# Core's plugin reads it here and plays the rest over Big Picture (Core's beat and Home), or the wake beat. The plugin
+# Core's plugin reads it here and plays the rest over Big Picture (from the same frame), or Core's wake beat. The plugin
 # only reads: it never writes or deletes the file. A cue is fresh for BOOT_FRESH_MS (boot) or WAKE_FRESH_MS (wake).
 import json
 import os
