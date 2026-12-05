@@ -45,7 +45,8 @@ test("1. a plugin Decky already has at the release's version is no longer waitin
   const center = source("ControlCenter.tsx");
   assert.match(center, /settleForks\(parseForkRows\(forks\), readInstalledPlugins\(\)\)/);
   assert.match(center, /subscribeInstalledPlugins\(read\)/);
-  assert.match(center, /window\.setInterval\(read, 30_000\)/);
+  // 3.5 (tour 52 vs 64): the half-minute timer reads the health count again too.
+  assert.match(center, /window\.setInterval\(\(\) => \{ read\(\); readHealth\(\); \}, 30_000\)/);
   assert.match(center, /\.catch\(\(\) => \{ if \(alive\) setWaiting\(\[\]\); \}\)/, "a failed read clears, never keeps the old line");
   assert.match(source("index.tsx"), /parseForks: answer => settleForks\(parseForkRows\(answer\), readInstalledPlugins\(\)\)/);
   assert.match(source("CoreUpdatesPanel.tsx"), /settleForks\(parseForkRows\(await call/);
@@ -379,7 +380,8 @@ test("21, 22, 26. no hairline crimson at Media's edge; the L1/R1 row fades what 
   assert.match(css, /homeTabFadeCss\(scopes, wrapper \|\| s\("tabbedpage", "TabRow"\)\)/);
   assert.match(css, /export const HOME_TAB_FADE_PX = 36;/);
   const page = source("DashboardPage.tsx");
-  assert.match(page, /<CoreEmblem size=\{40\} \/><span className="ph-brand-word">CORE<\/span>/);
+  // 3.5 (wordmarks: one brand mark per screen): the CORE wordmark alone, no emblem beside it (core35 pins it).
+  assert.match(page, /<FamilyWordmark branch="core" height=\{30\} \/>/);
   assert.doesNotMatch(page.slice(page.indexOf("function Header"), page.indexOf("const SECTION_ICONS")), /<img src=\{logo\}/, "never the old ring image");
 });
 

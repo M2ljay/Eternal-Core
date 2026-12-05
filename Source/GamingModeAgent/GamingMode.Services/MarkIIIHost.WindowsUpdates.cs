@@ -236,6 +236,8 @@ internal sealed partial class MarkIIIHost
 		// 3.4.6: Restart now / tonight stays offered after an agent restart, until the PC has restarted.
 		if (end.Restart) { try { WuMemoryStore.Save(_wuMemoryPath, WuMemoryStore.Load(_wuMemoryPath) with { RestartNeededAt = DateTimeOffset.Now }); } catch (Exception) { } }
 		StartWindowsUpdateCheck("after installing");
+		// 3.4.10: a driver update can reset a device's wake setting: controllers are armed again after any job.
+		RequestControllerWake(TimeSpan.FromMinutes(2));
 	}
 
 	private async Task<WuStepOutcome> RunHelperStepAsync(WuStep step, WuAccess access)

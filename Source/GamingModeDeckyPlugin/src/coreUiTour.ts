@@ -769,6 +769,10 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // The Library: every tab of its tab row (collections and console tabs included).
     await runStep({ key: "library", title: t.library, enter: navigate("/library"), expect: { route: /^\/library(?!\/home|\/app)/ } });
     await tabSteps("library", "library", [], { route: /^\/library(?!\/home|\/app)/ });
+    // 3.4.10 (queue 6, Vonn: "switching back and forth from Retro to Completed makes it happen every time"): the last two
+    // tabs switched back and forth LIBRARY_TOGGLES times, then the row and the footer captured right after the last
+    // switch (the snapshot's diagnostics.tabRows holds what the runtime did on each pass).
+    await libraryToggleStep(deps, runStep, missing, t);
 
     // A Steam game's page and a ROM's (non-Steam) page, each tab.
     const steamGame = safe(() => deps.steam.steamGame?.(), undefined);
@@ -795,6 +799,9 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
     const ready = (page: "media" | "downloads") => () => !deps.dom.pageReady || safe(() => deps.dom.pageReady!(page), false);
     await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") } });
+    // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
+    if (deps.steam.openSteamMenu) await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
+      enter: () => { deps.steam.openSteamMenu!(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
     await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") } });
     await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ } });
 
@@ -870,6 +877,25 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
   }
   const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
   return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
+}
+
+// 3.4.10 (queue 6): the Library's last two tabs, switched back and forth through Steam's own tab model (never a click).
+// Odd, so the loop ends on the next-to-last tab and the captured switch is a real one, onto the last.
+export const LIBRARY_TOGGLES = 5;
+export const LIBRARY_TOGGLE_GAP_MS = 450;
+export const LIBRARY_TOGGLE_KEY = "library-tabs-toggle";
+async function libraryToggleStep(deps: TourDeps, runStep: (step: Step) => Promise<void>, missing: (key: string, title: string, why: string) => Promise<void>, t: typeof PAGE_TITLES) {
+  if (deps.cancelled()) return;
+  const tabs = safe(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
+  const title = `${t.library}: ${tabs.length >= 2 ? `${tabTitle(tabs[tabs.length - 2].title, tabs[tabs.length - 2].id)} / ${tabTitle(tabs[tabs.length - 1].title, tabs[tabs.length - 1].id)}` : "last two tabs"}`;
+  if (tabs.length < 2) { await missing(LIBRARY_TOGGLE_KEY, title, "fewer than two Library tabs"); return; }
+  const before = tabs[tabs.length - 2].id, last = tabs[tabs.length - 1].id;
+  for (let i = 0; i < LIBRARY_TOGGLES && !deps.cancelled(); i++) {
+    safe(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
+    await deps.wait(LIBRARY_TOGGLE_GAP_MS);
+  }
+  await runStep({ key: LIBRARY_TOGGLE_KEY, title, settle: SETTLE_MENU, enter: () => switchTab(deps.dom.tabModel("library"), last),
+    expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
 }
 
 // 3.4.2: the warning a toast that was not seen leaves on its page.

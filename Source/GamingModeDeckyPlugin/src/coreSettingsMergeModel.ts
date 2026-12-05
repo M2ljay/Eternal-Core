@@ -22,12 +22,24 @@ export type SettingsEntry = SettingsPageLike | "separator";
 
 // Core's Settings categories (dashboardSections.ts SETTINGS_CATEGORIES) that join a Steam page, by the Steam page's
 // route name.
-export const MERGED_CATEGORIES: ReadonlyArray<{ category: string; steam: readonly string[] }> = [
+// 3.5 (3.4.9 tour 31: "Controller" stood both in Core's group and as Steam's own row): Steam's Controller page is not
+// always routed "controller"; any route name that names a controller or gamepad joins it (`match`), so Core's
+// controller settings sit on Steam's page (the merge) and join Core's group only when Steam has no such page.
+export const MERGED_CATEGORIES: ReadonlyArray<{ category: string; steam: readonly string[]; match?: RegExp }> = [
   { category: "sound", steam: ["audio", "sound"] },
   { category: "display", steam: ["display"] },
-  { category: "controller", steam: ["controller", "controllers"] },
+  { category: "controller", steam: ["controller", "controllers"], match: /controller|gamepad/ },
   { category: "notifications", steam: ["notifications"] },
 ];
+export function matchesCategory(entry: { steam: readonly string[]; match?: RegExp }, key: string): boolean {
+  return !!key && (entry.steam.includes(key) || !!entry.match?.test(key));
+}
+// Each page of Core's group carries its own icon (3.5, tour 31: every row showed the same crimson dot), drawn in Steam's
+// monochrome sidebar style by coreSettingsMerge.tsx.
+export const GROUP_ICONS: Readonly<Record<string, string>> = {
+  voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download",
+  sound: "speaker", display: "display", controller: "gamepad", notifications: "bell",
+};
 // Core's own group, top to bottom. "health" and "updates" are links to the Core Dashboard.
 export const CORE_GROUP: readonly string[] = ["voice", "home-assistant", "look", "power", "health", "updates"];
 export const CORE_LINKS: readonly string[] = ["health", "updates"];
@@ -76,8 +88,9 @@ export function planMerge(pages: readonly SettingsEntry[]): MergePlan | undefine
   if (!isSettingsPages(pages) || pages.some(isCorePage)) return undefined;
   const merged: Record<number, string> = {};
   const missing: string[] = [];
-  for (const { category, steam } of MERGED_CATEGORIES) {
-    const index = pages.findIndex((page, at) => !(at in merged) && steam.includes(pageKey(page)));
+  for (const entry of MERGED_CATEGORIES) {
+    const { category } = entry;
+    const index = pages.findIndex((page, at) => !(at in merged) && matchesCategory(entry, pageKey(page)));
     if (index >= 0) merged[index] = category; else missing.push(category);
   }
   const links = CORE_GROUP.filter(id => CORE_LINKS.includes(id));

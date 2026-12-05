@@ -424,6 +424,26 @@ TV checks (Windows only):
    row; **Restart now** there restarts as the card's does.
 4. After the first check on 3.4.9, `status.json` reports `helper` 6 and, after an AMD attempt, `restartSignal`.
 
+## 3.4.10: helper 7, the controller-wake job
+
+- **Helper script 7** adds the `controller-wake` job: Device Manager's *Allow this device to wake the computer* for the
+  controllers, receivers and Bluetooth radio Core's agent chose (USB instance IDs only, at most 64, only devices Windows
+  lists as wake-programmable; disarm undoes only what Core turned on). It writes its own record,
+  `controller-wake.json`, never `last-job.json`, and lifts no driver policy. Everything about it is in
+  [CONTROLLER-WAKE.md](CONTROLLER-WAKE.md).
+- **Signed-only jobs.** The task's own compressed copy was at its argument budget, so `WindowsUpdateHelper.Compact` now
+  also leaves out the lines between `#core-helper-signed-only` and `#core-helper-signed-only-end` and puts one refusal
+  in their place (`Fail 'signed-only'`). The signed script the task runs (a task from version 4 on, signed release)
+  keeps them. Nothing else in the self-update changed.
+- **Helper script 7 also adds `clock-sync`** (signed-only too): Windows Time set to start automatically and running,
+  `time.windows.com` only when no server is set, then `w32tm /resync /rediscover`. See [CLOCK.md](CLOCK.md).
+- **One helper run at a time.** `WuHelperRunner.RunAsync` holds a gate around each run: the task ignores a second start
+  while it runs and every run shares one request file, so a driver search, an install, a controller-wake run and a clock resync now
+  wait for each other instead of overwriting the request.
+
+TV check: after the first run on 3.4.10, `status.json` reports `helper` 7 (signed releases only).
+
+
 ## 3.4.10: the restart prompt
 
 A finished job that needs a restart now also asks in the middle of the screen, wherever the user is: "Restart to

@@ -11,7 +11,7 @@ const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarge
 const cache = new Map();
 const created = [];
 const fakeReact = { createElement: (type, props) => { const element = { type, props }; created.push(element); return element; } };
-const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./decky": "__decky" };
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./decky": "__decky" };
 function load(file) {
   if (file === "__decky") return { SP_REACT: fakeReact, DFL: {} };
   if (cache.has(file)) return cache.get(file);

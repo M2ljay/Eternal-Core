@@ -30,6 +30,10 @@ the list of what deliberately still says Playhub, and the image inventory: [REBR
 - **Windows updates from the TV (3.4.5):** [WINDOWS-UPDATES.md](WINDOWS-UPDATES.md) covers Windows updates and
   driver updates from the Core Dashboard: what is waiting, Install all, the graphics driver with a restore point and a
   way back, other drivers one at a time, never during a game, restart now or tonight, and the one-time permission.
+- **Wake the PC with a controller (3.4.10):** [CONTROLLER-WAKE.md](CONTROLLER-WAKE.md) covers how Core lets every
+  controller and receiver wake the PC from sleep, what it can't do (Bluetooth, the BIOS) and the one BIOS check.
+- **The PC clock (3.4.10):** [CLOCK.md](CLOCK.md) covers how Core checks Windows' clock against network time, keeps
+  Windows Time syncing and resyncs it after sleep, with Health's PC clock row.
 - **Plugin updates (Mark IV, 3.4.2):** [PLUGIN-UPDATES.md](PLUGIN-UPDATES.md) covers how Core updates your own
   plugin forks from their own releases (the release contract, the check, the install, the renamed folders).
 - **Identity (Mark IV):** [IDENTITY.md](IDENTITY.md) covers leaving the Playhub names behind layer by layer: the

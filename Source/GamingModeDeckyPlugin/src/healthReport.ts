@@ -987,7 +987,274 @@ const copy345: Record<string, Copy> = {
     rnRestarting: "पुराने फ़ोल्डर हटाकर रखे जा रहे हैं। Core के प्लगइन अभी फिर शुरू होंगे।", fxServer: "सर्वर का पता सेट करें", fxHa: "Home Assistant सेट करें", needsYou: "ध्यान चाहिए",
     srvTitle: "घर का सर्वर", srvHint: "इसका नाम या पता, जैसे serverv3 या 192.168.1.109।", srvSave: "सहेजें", srvCancel: "रद्द करें", srvBad: "यह सर्वर का पता नहीं लगता।", srvSaved: "सहेजा गया। सर्वर जाँचा जा रहा है…", srvClear: "साफ़ करें" },
 };
+// ---------- 3.4.10: wake the PC with any controller (docs/eternal/CONTROLLER-WAKE.md) ----------
+// The agent's answer (GET /controller/wake, relayed by main.py's core_controller_wake) and its Health row
+// ("controller-wake") read into one status line and a few detail lines. Settings > Controller (ControllerWakeSetting.tsx)
+// imports these; they live here because this file stays self-contained (tests load it alone).
+export type ControllerWakeState = "armed" | "checking" | "failed" | "off" | "no-sleep" | "permission" | "helper-outdated" | "no-devices"
+  | "not-armed" | "bios" | "modern-standby" | "bluetooth-only";
+export type WakePathData = { name: string; connection: "usb" | "receiver" | "bluetooth"; armed: boolean; programmable: boolean };
+export type ControllerWakeView = {
+  enabled: boolean; state: ControllerWakeState; armed: number; sleep: string; running: boolean; fix: boolean;
+  paths: WakePathData[]; bluetooth: string[]; lastWake?: string; lastWakeAt?: string;
+};
+
+type WakeWords = {
+  title: string; hint: string; health: string; armedOne: string; armedMany: string; checking: string; failed: string; off: string; noSleep: string;
+  permission: string; outdated: string; noDevices: string; notArmed: string; bios: string; modern: string; btOnly: string;
+  pathArmed: string; pathNotArmed: string; pathNoWake: string; btNote: string; biosHint: string; lastWake: string; tryAgain: string;
+  usb: string; receiver: string; bluetooth: string;
+};
+
+const WAKE_WORDS: Record<string, WakeWords> = {
+  en: {
+    title: "Wake the PC with a controller", hint: "Press the controller's Steam or Guide button to wake the PC from sleep, through its receiver or cable.", health: "Controller wake",
+    armedOne: "On · 1 device can wake the PC", armedMany: "On · {n} devices can wake the PC", checking: "Checking…", failed: "Core couldn't turn wake on. Try again.", off: "Off",
+    noSleep: "This PC has no sleep to wake from", permission: "Core needs its one-time permission first (Health: Windows updates)", outdated: "Arrives with Core's next update",
+    noDevices: "No controller receiver or USB controller connected", notArmed: "Wake is off for a connected controller. Try again.", bios: "Turn on USB wake in the PC's BIOS",
+    modern: "This PC uses Modern Standby: Windows decides what wakes it", btOnly: "Bluetooth controllers can't wake this PC from sleep; a USB receiver can",
+    pathArmed: "{name} ({how}): can wake the PC", pathNotArmed: "{name} ({how}): wake is off", pathNoWake: "{name} ({how}): Windows offers no wake for it",
+    btNote: "Over Bluetooth ({names}): this PC's Bluetooth can't wake it. Use the controller's USB receiver or a cable.",
+    biosHint: "If the controller still doesn't wake the PC, check the BIOS once: turn on USB wake (Resume by USB device) and turn off ErP.",
+    lastWake: "Last woke from: {source}", tryAgain: "Try again", usb: "USB", receiver: "receiver", bluetooth: "Bluetooth",
+  },
+  it: {
+    title: "Risveglia il PC con un controller", hint: "Premi il tasto Steam o Guide del controller per risvegliare il PC, tramite il suo ricevitore o il cavo.", health: "Risveglio con il controller",
+    armedOne: "Attivo · 1 dispositivo può risvegliare il PC", armedMany: "Attivo · {n} dispositivi possono risvegliare il PC", checking: "Controllo…", failed: "Core non è riuscito ad attivare il risveglio. Riprova.", off: "Spento",
+    noSleep: "Questo PC non ha una sospensione da cui risvegliarsi", permission: "Prima serve il permesso una tantum di Core (Salute: Aggiornamenti di Windows)", outdated: "Arriva con il prossimo aggiornamento di Core",
+    noDevices: "Nessun ricevitore o controller USB collegato", notArmed: "Il risveglio è spento per un controller collegato. Riprova.", bios: "Attiva il risveglio USB nel BIOS del PC",
+    modern: "Questo PC usa Modern Standby: è Windows a decidere cosa lo risveglia", btOnly: "I controller Bluetooth non possono risvegliare questo PC; un ricevitore USB sì",
+    pathArmed: "{name} ({how}): può risvegliare il PC", pathNotArmed: "{name} ({how}): risveglio spento", pathNoWake: "{name} ({how}): Windows non offre il risveglio",
+    btNote: "Via Bluetooth ({names}): il Bluetooth di questo PC non può risvegliarlo. Usa il ricevitore USB del controller o un cavo.",
+    biosHint: "Se il controller ancora non risveglia il PC, controlla una volta il BIOS: attiva il risveglio USB (Resume by USB device) e disattiva ErP.",
+    lastWake: "Ultimo risveglio da: {source}", tryAgain: "Riprova", usb: "USB", receiver: "ricevitore", bluetooth: "Bluetooth",
+  },
+  es: {
+    title: "Activar el PC con un mando", hint: "Pulsa el botón Steam o Guía del mando para sacar el PC de la suspensión, por su receptor o por cable.", health: "Activar con el mando",
+    armedOne: "Activado · 1 dispositivo puede activar el PC", armedMany: "Activado · {n} dispositivos pueden activar el PC", checking: "Comprobando…", failed: "Core no pudo activar el despertar. Vuelve a intentarlo.", off: "Desactivado",
+    noSleep: "Este PC no tiene suspensión de la que despertar", permission: "Core necesita antes su permiso único (Salud: Actualizaciones de Windows)", outdated: "Llega con la próxima actualización de Core",
+    noDevices: "No hay ningún receptor ni mando USB conectado", notArmed: "El despertar está desactivado para un mando conectado. Vuelve a intentarlo.", bios: "Activa el despertar por USB en la BIOS del PC",
+    modern: "Este PC usa Modern Standby: Windows decide qué lo despierta", btOnly: "Los mandos Bluetooth no pueden despertar este PC; un receptor USB sí",
+    pathArmed: "{name} ({how}): puede activar el PC", pathNotArmed: "{name} ({how}): despertar desactivado", pathNoWake: "{name} ({how}): Windows no ofrece despertar",
+    btNote: "Por Bluetooth ({names}): el Bluetooth de este PC no puede despertarlo. Usa el receptor USB del mando o un cable.",
+    biosHint: "Si el mando sigue sin despertar el PC, revisa la BIOS una vez: activa el despertar por USB (Resume by USB device) y desactiva ErP.",
+    lastWake: "Se despertó por última vez por: {source}", tryAgain: "Reintentar", usb: "USB", receiver: "receptor", bluetooth: "Bluetooth",
+  },
+  fr: {
+    title: "Réveiller le PC avec une manette", hint: "Appuie sur le bouton Steam ou Guide de la manette pour sortir le PC de veille, par son récepteur ou un câble.", health: "Réveil par la manette",
+    armedOne: "Activé · 1 appareil peut réveiller le PC", armedMany: "Activé · {n} appareils peuvent réveiller le PC", checking: "Vérification…", failed: "Core n'a pas pu activer le réveil. Réessaie.", off: "Désactivé",
+    noSleep: "Ce PC n'a pas de veille dont se réveiller", permission: "Core a d'abord besoin de son autorisation unique (Santé : Mises à jour de Windows)", outdated: "Arrive avec la prochaine mise à jour de Core",
+    noDevices: "Aucun récepteur ni manette USB branché", notArmed: "Le réveil est désactivé pour une manette branchée. Réessaie.", bios: "Active le réveil par USB dans le BIOS du PC",
+    modern: "Ce PC utilise Modern Standby : Windows décide de ce qui le réveille", btOnly: "Les manettes Bluetooth ne peuvent pas réveiller ce PC ; un récepteur USB, si",
+    pathArmed: "{name} ({how}) : peut réveiller le PC", pathNotArmed: "{name} ({how}) : réveil désactivé", pathNoWake: "{name} ({how}) : Windows ne propose pas le réveil",
+    btNote: "En Bluetooth ({names}) : le Bluetooth de ce PC ne peut pas le réveiller. Utilise le récepteur USB de la manette ou un câble.",
+    biosHint: "Si la manette ne réveille toujours pas le PC, vérifie une fois le BIOS : active le réveil par USB (Resume by USB device) et désactive ErP.",
+    lastWake: "Dernier réveil par : {source}", tryAgain: "Réessayer", usb: "USB", receiver: "récepteur", bluetooth: "Bluetooth",
+  },
+  de: {
+    title: "PC mit einem Controller aufwecken", hint: "Drücke die Steam- oder Guide-Taste des Controllers, um den PC über seinen Empfänger oder per Kabel aus dem Standby zu holen.", health: "Wecken per Controller",
+    armedOne: "An · 1 Gerät kann den PC wecken", armedMany: "An · {n} Geräte können den PC wecken", checking: "Prüfe…", failed: "Core konnte das Wecken nicht einschalten. Versuche es erneut.", off: "Aus",
+    noSleep: "Dieser PC hat keinen Standby, aus dem er geweckt werden kann", permission: "Core braucht zuerst seine einmalige Erlaubnis (Zustand: Windows-Updates)", outdated: "Kommt mit dem nächsten Core-Update",
+    noDevices: "Kein Empfänger und kein USB-Controller angeschlossen", notArmed: "Das Wecken ist für einen angeschlossenen Controller aus. Versuche es erneut.", bios: "USB-Wecken im BIOS des PCs einschalten",
+    modern: "Dieser PC nutzt Modern Standby: Windows entscheidet, was ihn weckt", btOnly: "Bluetooth-Controller können diesen PC nicht wecken; ein USB-Empfänger schon",
+    pathArmed: "{name} ({how}): kann den PC wecken", pathNotArmed: "{name} ({how}): Wecken aus", pathNoWake: "{name} ({how}): Windows bietet kein Wecken an",
+    btNote: "Über Bluetooth ({names}): Das Bluetooth dieses PCs kann ihn nicht wecken. Nimm den USB-Empfänger des Controllers oder ein Kabel.",
+    biosHint: "Weckt der Controller den PC immer noch nicht, prüfe einmal das BIOS: USB-Wecken (Resume by USB device) einschalten und ErP ausschalten.",
+    lastWake: "Zuletzt geweckt von: {source}", tryAgain: "Erneut versuchen", usb: "USB", receiver: "Empfänger", bluetooth: "Bluetooth",
+  },
+  pt: {
+    title: "Ativar o PC com um controle", hint: "Prima o botão Steam ou Guide do controle para tirar o PC da suspensão, pelo receptor ou pelo cabo.", health: "Ativar pelo controle",
+    armedOne: "Ligado · 1 dispositivo pode ativar o PC", armedMany: "Ligado · {n} dispositivos podem ativar o PC", checking: "Verificando…", failed: "O Core não conseguiu ligar a ativação. Tente de novo.", off: "Desligado",
+    noSleep: "Este PC não tem suspensão da qual acordar", permission: "O Core precisa antes da sua autorização única (Saúde: Atualizações do Windows)", outdated: "Chega com a próxima atualização do Core",
+    noDevices: "Nenhum receptor ou controle USB conectado", notArmed: "A ativação está desligada para um controle conectado. Tente de novo.", bios: "Ligue a ativação por USB na BIOS do PC",
+    modern: "Este PC usa Modern Standby: o Windows decide o que o acorda", btOnly: "Controles Bluetooth não podem acordar este PC; um receptor USB pode",
+    pathArmed: "{name} ({how}): pode ativar o PC", pathNotArmed: "{name} ({how}): ativação desligada", pathNoWake: "{name} ({how}): o Windows não oferece ativação",
+    btNote: "Por Bluetooth ({names}): o Bluetooth deste PC não consegue acordá-lo. Use o receptor USB do controle ou um cabo.",
+    biosHint: "Se o controle ainda não acordar o PC, verifique a BIOS uma vez: ligue a ativação por USB (Resume by USB device) e desligue o ErP.",
+    lastWake: "Acordou pela última vez por: {source}", tryAgain: "Tentar de novo", usb: "USB", receiver: "receptor", bluetooth: "Bluetooth",
+  },
+  uk: {
+    title: "Будити ПК контролером", hint: "Натисніть кнопку Steam або Guide на контролері, щоб розбудити ПК через його приймач або кабель.", health: "Пробудження контролером",
+    armedOne: "Увімкнено · 1 пристрій може будити ПК", armedMany: "Увімкнено · пристроїв, що можуть будити ПК: {n}", checking: "Перевірка…", failed: "Core не вдалося ввімкнути пробудження. Спробуйте ще раз.", off: "Вимкнено",
+    noSleep: "Цей ПК не має сну, з якого його можна розбудити", permission: "Спершу Core потрібен одноразовий дозвіл (Стан: Оновлення Windows)", outdated: "З’явиться з наступним оновленням Core",
+    noDevices: "Не підключено ні приймача, ні USB-контролера", notArmed: "Пробудження вимкнене для підключеного контролера. Спробуйте ще раз.", bios: "Увімкніть пробудження через USB у BIOS ПК",
+    modern: "Цей ПК використовує Modern Standby: Windows сам вирішує, що його будить", btOnly: "Контролери Bluetooth не можуть будити цей ПК; USB-приймач може",
+    pathArmed: "{name} ({how}): може будити ПК", pathNotArmed: "{name} ({how}): пробудження вимкнене", pathNoWake: "{name} ({how}): Windows не пропонує пробудження",
+    btNote: "Через Bluetooth ({names}): Bluetooth цього ПК не може його розбудити. Використовуйте USB-приймач контролера або кабель.",
+    biosHint: "Якщо контролер і далі не будить ПК, один раз перевірте BIOS: увімкніть пробудження через USB (Resume by USB device) і вимкніть ErP.",
+    lastWake: "Востаннє розбудив: {source}", tryAgain: "Спробувати ще раз", usb: "USB", receiver: "приймач", bluetooth: "Bluetooth",
+  },
+  ru: {
+    title: "Будить ПК контроллером", hint: "Нажмите кнопку Steam или Guide на контроллере, чтобы разбудить ПК через его приёмник или кабель.", health: "Пробуждение контроллером",
+    armedOne: "Включено · 1 устройство может будить ПК", armedMany: "Включено · устройств, которые могут будить ПК: {n}", checking: "Проверка…", failed: "Core не удалось включить пробуждение. Попробуйте ещё раз.", off: "Выключено",
+    noSleep: "У этого ПК нет сна, из которого его можно разбудить", permission: "Сначала Core нужно одноразовое разрешение (Состояние: Обновления Windows)", outdated: "Появится со следующим обновлением Core",
+    noDevices: "Не подключены ни приёмник, ни USB-контроллер", notArmed: "Пробуждение выключено для подключённого контроллера. Попробуйте ещё раз.", bios: "Включите пробуждение по USB в BIOS ПК",
+    modern: "Этот ПК использует Modern Standby: Windows сама решает, что его будит", btOnly: "Контроллеры Bluetooth не могут будить этот ПК; USB-приёмник может",
+    pathArmed: "{name} ({how}): может будить ПК", pathNotArmed: "{name} ({how}): пробуждение выключено", pathNoWake: "{name} ({how}): Windows не предлагает пробуждение",
+    btNote: "По Bluetooth ({names}): Bluetooth этого ПК не может его разбудить. Используйте USB-приёмник контроллера или кабель.",
+    biosHint: "Если контроллер всё ещё не будит ПК, один раз проверьте BIOS: включите пробуждение по USB (Resume by USB device) и выключите ErP.",
+    lastWake: "Последний раз разбудил: {source}", tryAgain: "Попробовать ещё раз", usb: "USB", receiver: "приёмник", bluetooth: "Bluetooth",
+  },
+  zh: {
+    title: "用控制器唤醒电脑", hint: "按控制器的 Steam 或 Guide 键，即可通过接收器或数据线将电脑从睡眠中唤醒。", health: "控制器唤醒",
+    armedOne: "已开启 · 1 个设备可以唤醒电脑", armedMany: "已开启 · {n} 个设备可以唤醒电脑", checking: "正在检查…", failed: "Core 无法开启唤醒。请重试。", off: "已关闭",
+    noSleep: "这台电脑没有可以唤醒的睡眠状态", permission: "Core 需要先获得一次性授权（健康：Windows 更新）", outdated: "将随 Core 的下一次更新提供",
+    noDevices: "未连接接收器或 USB 控制器", notArmed: "已连接的控制器的唤醒已关闭。请重试。", bios: "请在电脑的 BIOS 中开启 USB 唤醒",
+    modern: "这台电脑使用新式待机：由 Windows 决定什么可以唤醒它", btOnly: "蓝牙控制器无法将这台电脑从睡眠中唤醒；USB 接收器可以",
+    pathArmed: "{name}（{how}）：可以唤醒电脑", pathNotArmed: "{name}（{how}）：唤醒已关闭", pathNoWake: "{name}（{how}）：Windows 不提供唤醒",
+    btNote: "通过蓝牙连接（{names}）：这台电脑的蓝牙无法唤醒它。请使用控制器的 USB 接收器或数据线。",
+    biosHint: "如果控制器仍然无法唤醒电脑，请检查一次 BIOS：开启 USB 唤醒（Resume by USB device）并关闭 ErP。",
+    lastWake: "上次唤醒来源：{source}", tryAgain: "重试", usb: "USB", receiver: "接收器", bluetooth: "蓝牙",
+  },
+  ja: {
+    title: "コントローラーで PC を起こす", hint: "コントローラーの Steam ボタンまたはガイドボタンを押すと、レシーバーやケーブル経由で PC がスリープから復帰します。", health: "コントローラーで復帰",
+    armedOne: "オン · 1 台のデバイスで PC を起こせます", armedMany: "オン · {n} 台のデバイスで PC を起こせます", checking: "確認しています…", failed: "Core は復帰をオンにできませんでした。もう一度お試しください。", off: "オフ",
+    noSleep: "この PC には復帰するスリープがありません", permission: "先に Core の一度だけの許可が必要です（ヘルス: Windows の更新）", outdated: "Core の次の更新で使えるようになります",
+    noDevices: "レシーバーも USB コントローラーも接続されていません", notArmed: "接続中のコントローラーの復帰がオフです。もう一度お試しください。", bios: "PC の BIOS で USB からの復帰をオンにしてください",
+    modern: "この PC はモダンスタンバイを使います。何で復帰するかは Windows が決めます", btOnly: "Bluetooth コントローラーではこの PC をスリープから起こせません。USB レシーバーなら起こせます",
+    pathArmed: "{name}（{how}）: PC を起こせます", pathNotArmed: "{name}（{how}）: 復帰がオフ", pathNoWake: "{name}（{how}）: Windows が復帰に対応していません",
+    btNote: "Bluetooth 接続（{names}）: この PC の Bluetooth では起こせません。コントローラーの USB レシーバーかケーブルを使ってください。",
+    biosHint: "それでもコントローラーで PC が起きない場合は、一度 BIOS を確認してください: USB からの復帰（Resume by USB device）をオンにし、ErP をオフにします。",
+    lastWake: "前回の復帰元: {source}", tryAgain: "もう一度", usb: "USB", receiver: "レシーバー", bluetooth: "Bluetooth",
+  },
+  ko: {
+    title: "컨트롤러로 PC 깨우기", hint: "컨트롤러의 Steam 또는 가이드 버튼을 누르면 수신기나 케이블을 통해 PC가 절전에서 깨어납니다.", health: "컨트롤러로 깨우기",
+    armedOne: "켜짐 · 장치 1개로 PC를 깨울 수 있음", armedMany: "켜짐 · 장치 {n}개로 PC를 깨울 수 있음", checking: "확인하는 중…", failed: "Core가 깨우기를 켜지 못했습니다. 다시 시도하세요.", off: "꺼짐",
+    noSleep: "이 PC에는 깨울 절전 상태가 없습니다", permission: "먼저 Core에 한 번만 권한이 필요합니다(상태: Windows 업데이트)", outdated: "Core의 다음 업데이트와 함께 제공됩니다",
+    noDevices: "연결된 수신기나 USB 컨트롤러가 없음", notArmed: "연결된 컨트롤러의 깨우기가 꺼져 있습니다. 다시 시도하세요.", bios: "PC의 BIOS에서 USB 깨우기를 켜세요",
+    modern: "이 PC는 모던 대기를 사용합니다. 무엇으로 깨울지는 Windows가 정합니다", btOnly: "블루투스 컨트롤러로는 이 PC를 절전에서 깨울 수 없습니다. USB 수신기는 가능합니다",
+    pathArmed: "{name}({how}): PC를 깨울 수 있음", pathNotArmed: "{name}({how}): 깨우기 꺼짐", pathNoWake: "{name}({how}): Windows가 깨우기를 제공하지 않음",
+    btNote: "블루투스 연결({names}): 이 PC의 블루투스로는 깨울 수 없습니다. 컨트롤러의 USB 수신기나 케이블을 쓰세요.",
+    biosHint: "그래도 컨트롤러로 PC가 깨어나지 않으면 BIOS를 한 번 확인하세요: USB 깨우기(Resume by USB device)를 켜고 ErP를 끄세요.",
+    lastWake: "마지막으로 깨운 장치: {source}", tryAgain: "다시 시도", usb: "USB", receiver: "수신기", bluetooth: "블루투스",
+  },
+  hi: {
+    title: "कंट्रोलर से PC जगाएँ", hint: "कंट्रोलर का Steam या Guide बटन दबाएँ, उसके रिसीवर या केबल से PC स्लीप से जाग जाएगा।", health: "कंट्रोलर से जगाना",
+    armedOne: "चालू · 1 डिवाइस PC जगा सकता है", armedMany: "चालू · {n} डिवाइस PC जगा सकते हैं", checking: "जाँच हो रही है…", failed: "Core जगाना चालू नहीं कर सका। फिर कोशिश करें।", off: "बंद",
+    noSleep: "इस PC में जगाने लायक स्लीप नहीं है", permission: "पहले Core को एक बार की अनुमति चाहिए (हेल्थ: Windows अपडेट)", outdated: "Core के अगले अपडेट के साथ आएगा",
+    noDevices: "कोई रिसीवर या USB कंट्रोलर जुड़ा नहीं है", notArmed: "जुड़े कंट्रोलर के लिए जगाना बंद है। फिर कोशिश करें।", bios: "PC के BIOS में USB से जगाना चालू करें",
+    modern: "यह PC Modern Standby इस्तेमाल करता है: इसे क्या जगाएगा, Windows तय करता है", btOnly: "Bluetooth कंट्रोलर इस PC को स्लीप से नहीं जगा सकते; USB रिसीवर जगा सकता है",
+    pathArmed: "{name} ({how}): PC जगा सकता है", pathNotArmed: "{name} ({how}): जगाना बंद", pathNoWake: "{name} ({how}): Windows इसके लिए जगाना नहीं देता",
+    btNote: "Bluetooth से ({names}): इस PC का Bluetooth इसे नहीं जगा सकता। कंट्रोलर का USB रिसीवर या केबल इस्तेमाल करें।",
+    biosHint: "अगर कंट्रोलर फिर भी PC नहीं जगाता, तो एक बार BIOS जाँचें: USB से जगाना (Resume by USB device) चालू करें और ErP बंद करें।",
+    lastWake: "पिछली बार जगाया: {source}", tryAgain: "फिर कोशिश करें", usb: "USB", receiver: "रिसीवर", bluetooth: "Bluetooth",
+  },
+};
+
+export const controllerWakeLanguages = Object.keys(WAKE_WORDS);
+
+export function controllerWakeWords(locale: string): WakeWords {
+  const aliases: Record<string, string> = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", ua: "uk", schinese: "zh", tchinese: "zh", japanese: "ja", koreana: "ko", hindi: "hi" };
+  const key = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return WAKE_WORDS[aliases[key] ?? key] ?? WAKE_WORDS.en;
+}
+
+const WAKE_STATES: readonly ControllerWakeState[] = ["armed", "checking", "failed", "off", "no-sleep", "permission", "helper-outdated", "no-devices", "not-armed", "bios", "modern-standby", "bluetooth-only"];
+
+export function parseControllerWake(answer: unknown): ControllerWakeView | undefined {
+  if (!answer || typeof answer !== "object") return undefined;
+  const data = answer as Record<string, unknown>;
+  const state = WAKE_STATES.includes(data.state as ControllerWakeState) ? data.state as ControllerWakeState : undefined;
+  if (!state) return undefined;
+  const paths = (Array.isArray(data.paths) ? data.paths : []).slice(0, 16).flatMap((item): WakePathData[] => {
+    if (!item || typeof item !== "object") return [];
+    const path = item as Record<string, unknown>;
+    const name = clean(path.name);
+    const connection = path.connection === "usb" || path.connection === "receiver" || path.connection === "bluetooth" ? path.connection : undefined;
+    return name && connection ? [{ name, connection, armed: path.armed === true, programmable: path.programmable === true }] : [];
+  });
+  return {
+    enabled: data.enabled !== false, state, armed: Math.max(0, Math.floor(Number(data.armed) || 0)), sleep: clean(data.sleep, 20), running: data.running === true,
+    fix: data.fix === "controller-wake-arm", paths, bluetooth: (Array.isArray(data.bluetooth) ? data.bluetooth : []).map(name => clean(name)).filter(Boolean).slice(0, 6),
+    lastWake: clean(data.lastWake, 80) || undefined, lastWakeAt: typeof data.lastWakeAt === "string" ? data.lastWakeAt : undefined,
+  };
+}
+
+
+// The one-line status under the setting, and the Health row's value.
+export function controllerWakeLine(view: ControllerWakeView | undefined, locale: string): string {
+  const w = controllerWakeWords(locale);
+  if (!view) return w.checking;
+  switch (view.state) {
+    case "armed": return view.armed === 1 ? w.armedOne : fill(w.armedMany, { n: view.armed });
+    case "checking": return w.checking;
+    case "failed": return w.failed;
+    case "off": return w.off;
+    case "no-sleep": return w.noSleep;
+    case "permission": return w.permission;
+    case "helper-outdated": return w.outdated;
+    case "no-devices": return w.noDevices;
+    case "not-armed": return w.notArmed;
+    case "bios": return w.bios;
+    case "modern-standby": return w.modern;
+    case "bluetooth-only": return w.btOnly;
+  }
+}
+
+// Health's detail lines: each way a controller can wake the PC, the Bluetooth note, the BIOS check, the last wake.
+export function controllerWakeDetails(view: ControllerWakeView | undefined, locale: string): string[] {
+  if (!view || view.state === "off") return [];
+  const w = controllerWakeWords(locale);
+  const how = (connection: WakePathData["connection"]) => connection === "usb" ? w.usb : connection === "receiver" ? w.receiver : w.bluetooth;
+  const lines = view.paths.filter(path => path.connection !== "bluetooth" || path.armed)
+    .map(path => fill(path.armed ? w.pathArmed : path.programmable ? w.pathNotArmed : w.pathNoWake, { name: path.name, how: how(path.connection) }));
+  const bluetooth = view.paths.filter(path => path.connection === "bluetooth" && !path.armed).map(path => path.name);
+  if (bluetooth.length && view.state !== "bluetooth-only") lines.push(fill(w.btNote, { names: [...new Set(bluetooth)].join(", ") }));
+  // Core can't read the BIOS: whenever Windows says a path is armed on a PC that sleeps in S3, the one check left is there.
+  if ((view.state === "armed" && view.sleep === "s3") || view.state === "bios") lines.push(w.biosHint);
+  if (view.lastWake) lines.push(fill(w.lastWake, { source: view.lastWake }));
+  return lines;
+}
+
+
+// ---------- 3.4.10: the PC clock (docs/eternal/CLOCK.md) ----------
+// The agent's "pc-clock" row: the offset in whole seconds (positive: the PC is behind). Amounts use the TV language's own
+// unit words and plurals (Intl's unit format); "behind" and "ahead" are ours, in Core's 12 languages.
+type ClockWords = { title: string; ok: string; behind: string; ahead: string; unknown: string; checking: string; syncFailed: string; permission: string; syncing: string; checked: string; server: string; internet: string; syncNow: string };
+const CLOCK_WORDS: Record<string, ClockWords> = {
+  en: { title: "PC clock", ok: "On time", behind: "{amount} behind", ahead: "{amount} ahead", unknown: "Couldn't reach a time server", checking: "Checking…", syncFailed: "Windows didn't take the new time. Try Sync now again.", permission: "Core needs its one-time permission to set the clock (see Windows updates).", syncing: "Syncing…", checked: "Checked against {source} {when}", server: "time.windows.com", internet: "the internet", syncNow: "Sync now" },
+  it: { title: "Orologio del PC", ok: "In orario", behind: "Indietro di {amount}", ahead: "Avanti di {amount}", unknown: "Nessun server dell'ora raggiungibile", checking: "Controllo…", syncFailed: "Windows non ha accettato l'ora nuova. Riprova con Sincronizza ora.", permission: "Core ha bisogno del permesso una tantum per regolare l'orologio (vedi Aggiornamenti di Windows).", syncing: "Sincronizzazione…", checked: "Confrontato con {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Sincronizza ora" },
+  es: { title: "Reloj del PC", ok: "En hora", behind: "{amount} de retraso", ahead: "{amount} de adelanto", unknown: "No se pudo contactar con un servidor de hora", checking: "Comprobando…", syncFailed: "Windows no aceptó la hora nueva. Vuelve a probar Sincronizar ahora.", permission: "Core necesita su permiso único para ajustar el reloj (ver Actualizaciones de Windows).", syncing: "Sincronizando…", checked: "Comparado con {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Sincronizar ahora" },
+  fr: { title: "Horloge du PC", ok: "À l'heure", behind: "{amount} de retard", ahead: "{amount} d'avance", unknown: "Aucun serveur de temps joignable", checking: "Vérification…", syncFailed: "Windows n'a pas pris la nouvelle heure. Réessaie Synchroniser.", permission: "Core a besoin de son autorisation unique pour régler l'horloge (voir Mises à jour de Windows).", syncing: "Synchronisation…", checked: "Comparée à {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Synchroniser" },
+  de: { title: "PC-Uhr", ok: "Pünktlich", behind: "{amount} nach", ahead: "{amount} vor", unknown: "Kein Zeitserver erreichbar", checking: "Prüfe…", syncFailed: "Windows hat die neue Zeit nicht übernommen. Versuche Jetzt synchronisieren erneut.", permission: "Core braucht seine einmalige Erlaubnis, um die Uhr zu stellen (siehe Windows-Updates).", syncing: "Synchronisiere…", checked: "Verglichen mit {source} {when}", server: "time.windows.com", internet: "dem Internet", syncNow: "Jetzt synchronisieren" },
+  pt: { title: "Relógio do PC", ok: "Na hora certa", behind: "{amount} atrasado", ahead: "{amount} adiantado", unknown: "Nenhum servidor de hora acessível", checking: "Verificando…", syncFailed: "O Windows não aceitou a nova hora. Tente Sincronizar agora de novo.", permission: "O Core precisa da sua autorização única para acertar o relógio (veja Atualizações do Windows).", syncing: "Sincronizando…", checked: "Comparado com {source} {when}", server: "time.windows.com", internet: "a internet", syncNow: "Sincronizar agora" },
+  uk: { title: "Годинник ПК", ok: "Точний час", behind: "Відстає на {amount}", ahead: "Поспішає на {amount}", unknown: "Не вдалося зв’язатися з сервером часу", checking: "Перевірка…", syncFailed: "Windows не прийняв новий час. Спробуйте «Синхронізувати» ще раз.", permission: "Core потрібен одноразовий дозвіл, щоб налаштувати годинник (див. Оновлення Windows).", syncing: "Синхронізація…", checked: "Звірено з {source} {when}", server: "time.windows.com", internet: "інтернетом", syncNow: "Синхронізувати" },
+  ru: { title: "Часы ПК", ok: "Точное время", behind: "Отстают на {amount}", ahead: "Спешат на {amount}", unknown: "Не удалось связаться с сервером времени", checking: "Проверка…", syncFailed: "Windows не принял новое время. Попробуйте «Синхронизировать» ещё раз.", permission: "Core нужно одноразовое разрешение, чтобы настроить часы (см. Обновления Windows).", syncing: "Синхронизация…", checked: "Сверено с {source} {when}", server: "time.windows.com", internet: "интернетом", syncNow: "Синхронизировать" },
+  zh: { title: "电脑时钟", ok: "时间准确", behind: "慢了 {amount}", ahead: "快了 {amount}", unknown: "无法连接时间服务器", checking: "正在检查…", syncFailed: "Windows 没有接受新时间。请再按一次“立即同步”。", permission: "Core 需要一次性授权才能校准时钟（见 Windows 更新）。", syncing: "正在同步…", checked: "{when}与 {source} 核对", server: "time.windows.com", internet: "互联网", syncNow: "立即同步" },
+  ja: { title: "PC の時計", ok: "正確です", behind: "{amount}遅れています", ahead: "{amount}進んでいます", unknown: "時刻サーバーに接続できません", checking: "確認しています…", syncFailed: "Windows が新しい時刻を受け付けませんでした。もう一度「今すぐ同期」を押してください。", permission: "時計を合わせるには Core の一度だけの許可が必要です（Windows の更新を参照）。", syncing: "同期しています…", checked: "{when} {source} と照合", server: "time.windows.com", internet: "インターネット", syncNow: "今すぐ同期" },
+  ko: { title: "PC 시계", ok: "정확함", behind: "{amount} 느림", ahead: "{amount} 빠름", unknown: "시간 서버에 연결할 수 없음", checking: "확인하는 중…", syncFailed: "Windows가 새 시간을 받아들이지 않았습니다. 지금 동기화를 다시 누르세요.", permission: "시계를 맞추려면 Core에 한 번만 권한이 필요합니다(Windows 업데이트 참조).", syncing: "동기화하는 중…", checked: "{when} {source}와 비교", server: "time.windows.com", internet: "인터넷", syncNow: "지금 동기화" },
+  hi: { title: "PC की घड़ी", ok: "समय सही है", behind: "{amount} पीछे", ahead: "{amount} आगे", unknown: "किसी टाइम सर्वर तक नहीं पहुँच पाए", checking: "जाँच हो रही है…", syncFailed: "Windows ने नया समय नहीं लिया। फिर से अभी सिंक करें दबाएँ।", permission: "घड़ी सेट करने के लिए Core को एक बार की अनुमति चाहिए (Windows अपडेट देखें)।", syncing: "सिंक हो रहा है…", checked: "{source} से {when} मिलाया गया", server: "time.windows.com", internet: "इंटरनेट", syncNow: "अभी सिंक करें" },
+};
+
+export const clockLanguages = Object.keys(CLOCK_WORDS);
+
+export function clockWords(locale: string): ClockWords {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return CLOCK_WORDS[language === "ua" ? "uk" : language] ?? CLOCK_WORDS.en;
+}
+
+// 45 → "45 seconds", 120 → "2 minutes", 5400 → "2 hours": seconds under 90, minutes under 90, hours under 36, then days.
+export function clockAmount(seconds: number, locale: string): string {
+  const s = Math.abs(Math.round(seconds));
+  const [value, unit] = s < 90 ? [s, "second"] : s < 5400 ? [Math.round(s / 60), "minute"] : s < 129600 ? [Math.round(s / 3600), "hour"] : [Math.round(s / 86400), "day"];
+  const language = clockLanguages.includes(String(locale || "en").toLowerCase().split(/[-_]/)[0]) ? String(locale).toLowerCase().split(/[-_]/)[0] : "en";
+  try { return new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "long" }).format(value); }
+  catch { return `${value} ${unit}${value === 1 ? "" : "s"}`; }
+}
+
+export function clockLine(state: string, offsetSeconds: unknown, locale: string): string {
+  const w = clockWords(locale);
+  const offset = typeof offsetSeconds === "number" && Number.isFinite(offsetSeconds) ? offsetSeconds : undefined;
+  if ((state === "off" || state === "sync-failed" || state === "off-permission") && offset !== undefined)
+    return (offset > 0 ? w.behind : w.ahead).replace("{amount}", clockAmount(offset, locale));
+  return state === "ok" ? w.ok : state === "unknown" ? w.unknown : w.checking;
+}
+
 for (const [language, table] of Object.entries(copy345)) Object.assign(copy[language] ?? {}, table);
+// 3.4.10: the controller-wake row's title (its words are WAKE_WORDS above).
+for (const language of controllerWakeLanguages) Object.assign(copy[language] ?? {}, { r_cwake: controllerWakeWords(language).health, aCwake: controllerWakeWords(language).tryAgain });
+// 3.4.10: the PC clock row's title and its Sync now button (CLOCK_WORDS above).
+for (const language of clockLanguages) Object.assign(copy[language] ?? {}, { r_clock: clockWords(language).title, aClockSync: clockWords(language).syncNow });
 
 export const healthLanguages = Object.keys(copy);
 
@@ -1031,7 +1298,7 @@ function formatTime(value: unknown, locale: string, hour: unknown): string {
 
 const titles: Record<string, string> = {
   "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
+  "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
   // Console guards (ConsoleGuards.cs).
   display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
   "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
@@ -1040,7 +1307,7 @@ const titles: Record<string, string> = {
 // The console guards' actions the agent accepts, and their labels.
 const actionLabels: Record<string, string> = {
   "display-restore": "aDisplayRestore", "display-save": "aDisplaySave", "sound-restore": "aSoundRestore", "sound-save": "aSoundSave",
-  "controllers-expect": "aControllersExpect", "prompts-off": "aPromptsOff", "bitlocker-suspend": "aBitlockerSuspend", "wake-check-now": "aWakeNow",
+  "controllers-expect": "aControllersExpect", "prompts-off": "aPromptsOff", "bitlocker-suspend": "aBitlockerSuspend", "wake-check-now": "aWakeNow", "controller-wake-arm": "aCwake", "clock-sync-now": "aClockSync",
 };
 
 // Short, single-line text from the PC (device and monitor names): no control characters, at most 64 characters.
@@ -1146,6 +1413,20 @@ function rowValue(row: HealthRowData, text: Copy, locale: string, now: Date): { 
         : row.state === "failed" ? (recent ? text.svFailedNight : fill(text.svFailedWhen, { when: when("at") }))
         : row.state === "not-installed" ? text.svNone : row.state === "off" ? text.svOff : row.state === "never" ? text.svNever : text.unknown;
       return { value, details };
+    }
+    case "pc-clock": {
+      // 3.4.10 (docs/eternal/CLOCK.md): "2 minutes behind"; what it was checked against; a failed resync or the permission.
+      const w = clockWords(locale);
+      if (data.syncing === true) details.push(w.syncing);
+      if (row.state === "sync-failed") details.push(w.syncFailed);
+      if (row.state === "off-permission") details.push(w.permission);
+      if (data.source === "sntp" || data.source === "https") details.push(fill(w.checked, { source: data.source === "sntp" ? w.server : w.internet, when: formatWhen(data.measuredAt, locale, now) }).trim());
+      return { value: clockLine(row.state, data.offsetSeconds, locale), details };
+    }
+    case "controller-wake": {
+      // 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): the setting's status line; each way to wake, the BIOS check, the last wake.
+      const view = parseControllerWake({ ...data, state: row.state });
+      return { value: controllerWakeLine(view, locale), details: controllerWakeDetails(view, locale) };
     }
     case "windows-updates-permission":
       // 3.4.5: the one sanctioned desktop step (Vonn): shown only while the permission is missing, in the details.
@@ -1598,9 +1879,17 @@ export function actionResultKind(result: unknown): "restarting" | "other" {
   return result === "restarting" ? "restarting" : "other";
 }
 
+// 3.5 (3.4.9 tour 52 vs 64: Quick Access's badge said 2 while Health said "Needs attention: 3"): one count for every
+// surface, the cards Health actually shows (attentionFirst over healthLines), never the agent's own attention field,
+// which can disagree with the rows the plugin draws as needing attention.
+export function healthAttentionCount(answer: HealthAnswer | undefined, locale: string): number {
+  if (!answer) return 0;
+  try { return attentionFirst(healthLines(answer, locale)).attention.length; } catch { return Math.max(0, Number(answer.attention) || 0); }
+}
+
 export function healthSummary(answer: HealthAnswer | undefined, locale: string): { line: string; attention: number } {
   const text = healthCopy(locale);
-  const attention = Math.max(0, Number(answer?.attention) || 0);
+  const attention = healthAttentionCount(answer, locale);
   return { line: attention === 0 ? text.allGood : fill(text.attention, { n: attention }), attention };
 }
 

@@ -16,6 +16,8 @@
     <Compile Include="../Shared/CoreHelperKey.cs" Link="CoreHelperKey.cs" />
     <Compile Include="../Shared/CoreHelperSignature.cs" Link="CoreHelperSignature.cs" />
     <Compile Include="../GamingModeAgent/GamingMode.Services/AmdAdrenalin.cs" Link="AmdAdrenalin.cs" />
+    <!-- 3.4.10: the controller-wake protocol (the helper version that first knows the job). -->
+    <Compile Include="../GamingModeAgent/GamingMode.Services/ControllerWake.cs" Link="ControllerWake.cs" />
     <!-- 3.4.5: the per-app mixer's rules (the Core Audio calls build only in CI). -->
     <Compile Include="../GamingModeAgent/GamingMode.Services/AppAudioMixerPolicy.cs" Link="AppAudioMixerPolicy.cs" />
   </ItemGroup>

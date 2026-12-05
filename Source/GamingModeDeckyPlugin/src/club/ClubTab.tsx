@@ -76,7 +76,7 @@ const css = `
 .ph-club-details{padding:14px 15px ${CLUB_LAYOUT.detailsBottomPx}px}
 .ph-club-tag{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-club-tag::before{content:"";flex:none;width:6px;height:6px;background:${CORE.crimson}}
-.ph-club-title{font-size:16px;font-weight:600;color:${CORE.white};margin-top:7px;line-height:1.2;height:2.4em;overflow:hidden}
+.ph-club-title{font-size:16px;font-weight:600;color:${CORE.white};margin-top:7px;line-height:1.2;height:2.4em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-overflow:ellipsis}
 .ph-club-meta{font-size:13.6px;color:${CORE.steel};margin-top:4px}
 .ph-club-left{font-size:13.6px;color:${CORE.hint};margin-top:3px}
 .ph-club-left.soon{color:${CORE.crimsonText}}

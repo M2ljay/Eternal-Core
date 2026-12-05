@@ -10,7 +10,7 @@ import ts from "typescript";
 // the snapshot probe's capture of the current screen only.
 
 const compilerOptions = { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React };
-const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
+const local = { "./steamModules": "steamModules.ts", "./coreMarkArt": "coreMarkArt.ts", "./coreWordmarks": "coreWordmarks.ts", "./coreUiStyles": "coreUiStyles.ts", "./coreFocus": "coreFocus.ts", "./coreUiDom": "coreUiDom.ts", "./coreFullHeight": "coreFullHeight.ts", "./coreFonts": "coreFonts.ts",
   "./coreArtwork": "coreArtwork.ts", "./coreStarfield": "coreStarfield.ts", "./coreUiSetting": "coreUiSetting.ts", "./coreInputPrompts": "coreInputPrompts.ts", "./coreQamRail": "coreQamRail.ts", "./coreLabels": "coreLabels.ts", "./coreHomePages": "coreHomePages.ts", "./coreChromeState": "coreChromeState.ts", "./coreNotes": "coreNotes.ts",
   "./coreHomeLocale": "coreHomeLocale.ts", "./coreBriefLocale": "coreBriefLocale.ts" };
 const cache = new Map();
@@ -212,7 +212,8 @@ test("a whole run over the fake React: every Library and game tab is reached (wa
     ["library-installed", "library-playstation", "library-sega", "library-retro", "game-steam-your-stuff", "game-steam-community", "game-rom-your-stuff", "game-rom-community"]);
   assert.ok(before.filter(page => page.failure).every(page => page.failure === "timeout: page not reached"));
   const after = await run(tree => tour.fiberPropsChain(tree.element));
-  assert.equal(after.length, library.length + 2 * game.length);
+  // 3.4.10: plus the Retro / Completed toggle page (library-tabs-toggle).
+  assert.equal(after.length, library.length + 1 + 2 * game.length);
   assert.deepEqual(after.filter(page => page.failure || page.warning).map(page => page.key), []);
 });
 
@@ -498,10 +499,10 @@ test("a whole run: every group in order, tabs switched through their models, the
   const keys = pages.map(page => page.key);
   assert.deepEqual(keys, [
     "home", "home-favorites", "home-achievements", "home-consoles", "consoles-recents", "consoles-club",
-    "library", "library-all-games", "library-installed", "library-collections", "library-playstation-2", "library-play-next",
+    "library", "library-all-games", "library-installed", "library-collections", "library-playstation-2", "library-play-next", "library-tabs-toggle",
     "game-steam", "game-steam-activity", "game-steam-your-stuff", "game-steam-game-info",
     "game-rom", "game-rom-activity", "game-rom-your-stuff", "game-rom-game-info",
-    "media", "downloads", "settings", "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
+    "media", "media-steam-menu", "downloads", "settings", "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
     "qam-notifications", "qam-friends", "qam-core", "qam-decky", "qam-decky-awesome-mix", "qam-decky-the-collector",
     ...tour.DASHBOARD_TOUR.map(tour.dashboardKey), "toast"]);
   assert.deepEqual(tour.DASHBOARD_TOUR.map(tour.dashboardKey), tour.FALLBACK_PAGES.dashboard, "every Dashboard section and Settings category");

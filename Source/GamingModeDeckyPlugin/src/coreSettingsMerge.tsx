@@ -2,9 +2,8 @@ import { DFL, SP_REACT as React, routerHook } from "./decky";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
 import { dash348Copy, fill348 } from "./core348DashLocale";
-import { CORE_LINKS, CORE_PAGE_PREFIX, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, type SettingsEntry } from "./coreSettingsMergeModel";
-import { CoreEmblem } from "./coreMarks";
-import { CORE_MARK_CRIMSON } from "./PlayhubIcon";
+import { FaBell, FaDesktop, FaDownload, FaGamepad, FaHeartbeat, FaHome, FaMicrophone, FaPalette, FaPowerOff, FaVolumeUp } from "react-icons/fa";
+import { CORE_LINKS, CORE_PAGE_PREFIX, GROUP_ICONS, findSettingsPages, isAudioOutputHandler, isFieldRowClass, mergeSettingsPages, type SettingsEntry } from "./coreSettingsMergeModel";
 import { coreUpdatesCopy } from "./coreUpdatesLocale";
 import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { windowsUpdatesCopy } from "./windowsUpdates";
@@ -33,15 +32,26 @@ export const SETTINGS_SEARCH_DEPTH = 6;
 // Seen by Quick Access > Core's gear: where Core's group opens once the merge has drawn this session.
 export const settingsMergeStatus: { active: boolean; route?: string } = { active: false };
 
-// Gemini's review (approved): the Core group is marked by the real Core emblem (coreMarks.tsx CoreEmblem draws
-// FAMILY_EMBLEMS.core.alone at this size), the same mark Quick Access's rail shows. Steam's sidebar has no heading rows,
-// so each page of the group carries it.
-const groupIcon = () => <CoreEmblem size={24} world={CORE_MARK_CRIMSON} style={{ width: "1em", height: "1em" }} />;
+// 3.4.8 marked every page of Core's group with the Core emblem; on the TV (3.4.9 tour 31) that was a column of identical
+// crimson dots. 3.5: each page carries its own icon in Steam's sidebar style: one filled glyph in the text colour
+// (currentColor, 1em, like Steam's System and Internet), so focus and selection colour it as Steam does.
+const GROUP_ICON_COMPONENTS: Record<string, any> = {
+  mic: FaMicrophone, house: FaHome, palette: FaPalette, power: FaPowerOff, "heart-pulse": FaHeartbeat, download: FaDownload,
+  speaker: FaVolumeUp, display: FaDesktop, gamepad: FaGamepad, bell: FaBell,
+};
+const groupIcon = (id: string) => {
+  const Icon = GROUP_ICON_COMPONENTS[GROUP_ICONS[id] ?? ""] ?? FaHome;
+  return <Icon data-core-settings-icon={GROUP_ICONS[id] ?? "house"} aria-hidden="true" style={{ width: "1em", height: "1em" }} />;
+};
 
 const css = `
 .core-settings-merged{display:flex;flex-direction:column;gap:14px;min-width:0}
 .core-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII.panel}px;padding:12px 18px 14px;min-width:0}
 .core-settings-card-head{margin:2px 0 8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${CORE.hint}}
+/* 3.5 (3.4.9 tour 31: Voice drew a card inside a card inside a card): Core's part draws no surface of its own; the
+   settings pane already sits in its card (ControlCenter's page view, .ph-settings-card or Sound's groups). */
+.core-settings-core{min-width:0}
+.core-settings-core>.core-settings-card-head{padding:0 18px}
 .core-settings-link p{margin:0 0 12px;font-size:15px;line-height:1.45;color:${CORE.steel}}
 .core-settings-link ul{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
 .core-settings-link li{font-size:15px;color:${CORE.white}}
@@ -72,10 +82,10 @@ function Pane({ category, locale }: { category: string; locale: string }) {
   return render ? (render({ category: category as any, onCategory: () => {}, locale }) ?? null) as any : null;
 }
 
-// A Core card: "Core · Sound" and the category's controls.
-// A Core card: a plain section title (none on a page of Core's own group, whose page title says it) and the controls.
+// Core's part of a page: a plain section title (none on a page of Core's own group, whose page title says it) and the
+// category's controls, in the settings pane's own card (no second surface around it).
 function CoreCard({ category, locale, title }: { category: string; locale: string; title?: string }) {
-  return <section className="core-settings-card" data-core-settings-merged={category}>
+  return <section className="core-settings-core" data-core-settings-merged={category}>
     <style>{css}</style>
     {title ? <div className="core-settings-card-head">{title}</div> : null}
     <Boundary fallback={null}><Pane category={category} locale={locale} /></Boundary>
@@ -153,7 +163,7 @@ function corePage(id: string, route: string | undefined, locale: string) {
   const title = id === "updates" ? dash348Copy(locale).updatesTitle : (hubCopy(locale) as any)[id] ?? id;
   const content = CORE_LINKS.includes(id) ? <CoreLink id={id as "health" | "updates"} locale={locale} />
     : <Focusable className="core-settings-merged" flow-children="column"><CoreCard category={id} locale={locale} /></Focusable>;
-  return { title, icon: groupIcon(), content, ...(route ? { route } : {}) };
+  return { title, icon: groupIcon(id), content, ...(route ? { route } : {}) };
 }
 
 // A merged page: Core's card, then Steam's own content in the same kind of card. Plain titles, no badges, no seams.
@@ -166,8 +176,11 @@ function mergedContent(category: string, steam: unknown, locale: string) {
 }
 
 // Steam's sidebar with Core's pages; Steam's own sidebar if anything about the merge fails.
-function MergedSidebar({ native, locale }: { native: any; locale: () => string }) {
-  const language = locale();
+// 3.5 (3.4.9 tour 64, TabMaster: "Couldn't find home element to patch in settings"): the merged sidebar is Steam's own
+// element with the merged `pages` (inside an error boundary), built where the list is found, never a wrapper component
+// of Core's whose props hold no pages. Another plugin that patches Settings after Core (TabMaster looks for Steam's Home
+// page in that list) still finds the list, with every Steam page object in it unchanged.
+function mergedSidebar(native: any, language: string) {
   const merged = mergeSettingsPages<SettingsEntry>(native.props.pages, {
     corePage: (id, route) => corePage(id, route, language),
     mergedContent: (category, steam) => mergedContent(category, steam, language),
@@ -199,7 +212,7 @@ export function installSettingsMerge(locale: () => string): () => void {
     if (!alive) return tree;
     try {
       const found = findSettingsPages(tree, isElement, clone);
-      if (found) return found.replace(<MergedSidebar native={found.element} locale={locale} />);
+      if (found) return found.replace(mergedSidebar(found.element, locale()));
       return stage < SETTINGS_SEARCH_DEPTH ? wrap(tree, stage, 0) : tree;
     } catch (error) { console.warn("[Core] Steam Settings left as they are", error); return tree; }
   };

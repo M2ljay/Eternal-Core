@@ -1,0 +1,64 @@
+Upgrade the Eternal Family wordmarks to the new geometric vector wordmark system (shared 100-unit cap height, 14-unit stroke weight, 2.5D metallic platinum lettering, each branch holding its final locked 2.5D heart inside one signature letter) and wire CORE / ETERNAL into CoreLockup, CoreAbout, and DashboardPage.
+
+1. New pure module: Source/GamingModeDeckyPlugin/src/coreWordmarks.ts
+Export:
+  export type WordmarkFinish = "metal" | "flat" | "mono-white" | "mono-black";
+  export function buildFamilyWordmarkSvg(
+    branch: FamilyBranch,
+    options?: { height?: number; finish?: WordmarkFinish; tracking?: number; idPrefix?: string }
+  ): string
+
+Implementation details:
+- Shared geometric vector alphabet (100-unit cap height, 14-unit stroke, default tracking = 24, padding = 6):
+  A:      { w: 78, d: "M0,100 L31,0 L47,0 L78,100 L61,100 L54,76 L24,76 L17,100 Z M28,62 L50,62 L39,22 Z" }
+  A_OPEN: { w: 80, d: "M0,100 L32,0 L48,0 L80,100 L63,100 L40,22 L17,100 Z" }
+  C:      { w: 72, d: "M72,22 L59,28 C54,19 46,14 36,14 C21,14 14,27 14,50 C14,73 21,86 36,86 C46,86 54,81 59,72 L72,78 C64,92 52,100 36,100 C13,100 0,82 0,50 C0,18 13,0 36,0 C52,0 64,8 72,22 Z" }
+  D:      { w: 74, d: "M0,0 L35,0 C59,0 74,17 74,50 C74,83 59,100 35,100 L0,100 Z M15,14 L15,86 L34,86 C50,86 59,74 59,50 C59,26 50,14 34,14 Z" }
+  E:      { w: 62, d: "M0,0 L62,0 L62,14 L15,14 L15,43 L54,43 L54,57 L15,57 L15,86 L62,86 L62,100 L0,100 Z" }
+  G:      { w: 76, d: "M75,20 L62,27 C57,18 49,14 38,14 C22,14 15,27 15,50 C15,73 23,86 39,86 C52,86 60,79 61,64 L39,64 L39,50 L76,50 L76,61 C76,86 61,100 38,100 C13,100 0,82 0,50 C0,18 13,0 38,0 C54,0 67,7 75,20 Z" }
+  I:      { w: 20, d: "M3,0 L17,0 L17,100 L3,100 Z" }
+  J:      { w: 58, d: "M43,0 L58,0 L58,66 C58,88 45,100 25,100 C12,100 3,95 0,89 L8,77 C12,83 18,86 25,86 C36,86 43,79 43,65 Z" }
+  L:      { w: 58, d: "M0,0 L15,0 L15,86 L58,86 L58,100 L0,100 Z" }
+  N:      { w: 74, d: "M0,0 L15,0 L59,72 L59,0 L74,0 L74,100 L59,100 L15,28 L15,100 L0,100 Z" }
+  O:      { w: 78, d: "M39,0 C64,0 78,18 78,50 C78,82 64,100 39,100 C14,100 0,82 0,50 C0,18 14,0 39,0 Z M39,14 C22,14 15,27 15,50 C15,73 22,86 39,86 C56,86 63,73 63,50 C63,27 56,14 39,14 Z" }
+  P:      { w: 68, d: "M0,0 L39,0 C57,0 68,11 68,30 C68,49 57,60 39,60 L15,60 L15,100 L0,100 Z M15,14 L15,46 L38,46 C48,46 53,40 53,30 C53,20 48,14 38,14 Z" }
+  R:      { w: 72, d: "M0,0 L39,0 C57,0 68,11 68,29 C68,44 60,53 47,56 L72,100 L55,100 L32,58 L15,58 L15,100 L0,100 Z M15,14 L15,45 L38,45 C48,45 53,39 53,29 C53,20 48,14 38,14 Z" }
+  S:      { w: 66, d: "M62,15 L51,25 C46,18 40,14 32,14 C22,14 16,19 16,27 C16,35 22,38 35,42 C53,47 66,54 66,72 C66,89 52,100 32,100 C17,100 5,94 0,83 L12,73 C17,82 24,86 33,86 C44,86 51,81 51,73 C51,64 44,60 30,56 C13,51 1,44 1,28 C1,11 14,0 33,0 C46,0 56,5 62,15 Z" }
+  T:      { w: 68, d: "M0,0 L68,0 L68,14 L41.5,14 L41.5,100 L26.5,100 L26.5,14 L0,14 Z" }
+  U:      { w: 74, d: "M0,0 L15,0 L15,61 C15,78 23,86 37,86 C51,86 59,78 59,61 L59,0 L74,0 L74,62 C74,87 60,100 37,100 C14,100 0,87 0,62 Z" }
+  V:      { w: 78, d: "M0,0 L17,0 L39,77 L61,0 L78,0 L47,100 L31,100 Z" }
+  " ":    { w: 34, d: "" }
+
+- Letter finish (default "metal"):
+  - "metal": vertical linearGradient (#FFFFFF 0%, #E4EBF4 38%, #B8C4D4 72%, #8795A8 100%) with unique gradient ID scoped by idPrefix.
+  - "flat": solid #D6DCE4.
+  - "mono-white": #FFFFFF letters + monochrome white stone.
+  - "mono-black": #000000 letters + monochrome black stone.
+
+- Six locked branch wordmark placements (using the final 2.5D hearts from docs/eternal/brand/gemini-family-sheets-2026-12-04.html):
+  1. "eternal" (#FF4FB4): word "ETERNAL", accentIndex 5 (uses A_OPEN), luminous 4-facet pink diamond at translate(40 76) scale(0.88).
+  2. "core" (#E0314A): word "CORE", accentIndex 1 (O), dual-ring 3-blade crimson arc reactor + #FFF7F6 hot core at translate(39 50) scale(0.96).
+  3. "aincrad" (#3E8BFF): word "AINCRAD", accentIndex 4 (R), curved electric-blue NerveGear visor ONLY (no outer helmet shell: visorPath M -14.2,-5.6 C -8,-3.0 -3.5,-2.2 0,-2.2 C 3.5,-2.2 8,-3.0 14.2,-5.6 L 13.0,4.4 C 7.5,6.8 -7.5,6.8 -13.0,4.4 Z with #0C2252 base, #5AA0FF stroke, #3E8BFF inner glow lens, and #F0F8FF curved highlight) centered in R's upper bowl at translate(34 30) scale(1.02).
+  4. "log-pose" (#FF8A1F): word "LOG POSE", accentIndex 5 (O in POSE), ringless triple amber compass domes ONLY (outer circular bezel omitted since the letter O acts as the bezel; 3 domes at (-6.8,-4.4), (6.8,-4.4), (0,7.2) with white needles) at translate(39 50) scale(1.18).
+  5. "netrunner" (#D9F23A): word "NETRUNNER", accentIndex 4 (central U), Cyberpunk Quickhack eye (almond eye + dashed #D9F23A iris + glowing hex pupil) at translate(37 44) scale(0.92).
+  6. "jarvis" (#39D0FF): word "JARVIS", accentIndex 1 (uses A_OPEN), 5-bar symmetric cyan voice core with bright #F2FDFF center filament at translate(40 78) scale(0.90).
+
+2. Wire into React components: Source/GamingModeDeckyPlugin/src/coreMarks.tsx
+- Export FamilyWordmark({ branch = "core", height = 24, finish = "metal", tracking, label, style }) using useId("cwm") + buildFamilyWordmarkSvg.
+- Update CoreLockup (around line 45):
+  - Replace the plain text CORE <span> with <FamilyWordmark branch="core" height={Math.round(size * 0.44)} />.
+  - For the maker line (default "by Eternal"): if maker ends with "Eternal" (case-insensitive, preserving localized prefixes like "by", "di", "par", "de"), render the prefix text inline followed by <FamilyWordmark branch="eternal" height={Math.max(10, Math.round(size * 0.19))} tracking={26} /> in a flex row (alignItems: "center", gap: 6). Otherwise fall back to plain maker text.
+- Update CoreAbout (around line 91):
+  - Replace the plain text title (when copy.title is "CORE") with <FamilyWordmark branch="core" height={44} />.
+  - Render copy.maker using the same localized-prefix + <FamilyWordmark branch="eternal" height={14} tracking={28} /> lockup.
+
+3. Wire into Dashboard header: Source/GamingModeDeckyPlugin/src/DashboardPage.tsx
+- Around line 1034, replace <span className="ph-brand-word">CORE</span> next to <CoreEmblem size={40} /> with <FamilyWordmark branch="core" height={24} />.
+
+4. Tests
+- Add Source/GamingModeDeckyPlugin/tests/coreWordmarks.test.mjs verifying:
+  - All 6 FAMILY_BRANCHES return valid <svg> markup with unique gradient IDs per idPrefix.
+  - Each branch contains its locked colour (#FF4FB4, #E0314A, #3E8BFF, #FF8A1F, #D9F23A, #39D0FF) in metal/flat modes.
+  - Log Pose omits the outer bezel circle (only the 3 domes) and Aincrad renders only the visor inside R.
+  - Monochrome modes ("mono-white", "mono-black") emit no colour hexes.
+- Run the plugin test suite and TypeScript build to confirm zero errors.

@@ -214,7 +214,7 @@ class CoreNotifications:
         if not data.get("preview") and (not settings["enabled"] or not settings["visible_kinds"].get(kind, True)):
             return None
         # 3.4.6 (queue 1): "avoid" names the side a Steam panel covers right now (Quick Access on the right, the Steam
-        # menu on the left); a toast placed on that side moves to the middle of its edge (helper/core_toast.ps1).
+        # menu on the left); a toast placed on that side keeps its corner and steps in past the panel (helper/core_toast.ps1).
         avoid = data.get("avoid") if data.get("avoid") in ("left", "right") else ""
         return {"kind": kind, "title": clean_text(data.get("title"), 140) or "Steam", "body": clean_text(data.get("body"), 260),
                 "subtitle": clean_text(data.get("subtitle"), 140), "image_url": safe_image_url(data.get("image")),

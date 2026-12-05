@@ -33,6 +33,8 @@ internal static class HealthFixPolicy
 		"bitlocker-suspend" => "Suspend BitLocker for the update",
 		"prompts-off" => "Turn Windows' prompts off",
 		"wake-check-now" => "Check again now",
+		ControllerWakePolicy.ArmAction => "Let controllers wake the PC",
+		PcClockPolicy.SyncAction => "Sync now",
 		"game-exit-now" => "Close the game now",
 		"paddles-setup" => "Set up the back paddles",
 		ForkPresencePolicy.RestartAction => "Restart plugins",
@@ -61,9 +63,11 @@ internal static class HealthFixPolicy
 		["server-drive.warning"] = "The home server's drive reports wear: plan to replace it, the backup still has your files.",
 		["server-drive.unhealthy"] = "Replace the home server's drive soon; your files are in the backup.",
 		["romm.unreachable"] = "Start RomM on the home server (its container may have stopped).",
-		["update-night.waiting"] = "Choose Restart tonight on the Update night card.",
+		["update-night.waiting"] = "Choose Restart tonight on the Update night card in Core Dashboard > Settings > Power.",
 		["steam-update.postponed"] = "Core holds Steam's update until it is safe and tries again by itself; if it stays, update Steam from Core Dashboard > Updates.",
-		["tv.not-paired"] = "Pair the TV in Core Dashboard > Settings > TV.",
+		// 3.5 (3.4.9 tour 64): TV pairing lives in the desktop app only (Core > Gaming Mode, LG webOS card, Pair); the TV has
+		// no TV section. Every path here names a place that exists (tests/core35.test.mjs checks them).
+		["tv.not-paired"] = "Pair the TV on the PC: Core > Gaming Mode > LG webOS, press Pair and accept the prompt on the TV with its remote.",
 		["tv.unreachable"] = "Turn the TV on and check it is on the same network.",
 		["microphone.partial"] = "Mute or unmute all microphones together with Mute microphone in Quick Access > Core.",
 		["pc-disk.low"] = "Free some space on the Windows drive: uninstall a game you have finished.",
@@ -80,6 +84,10 @@ internal static class HealthFixPolicy
 		["decky-plugins.errors"] = "Restart plugins; if a plugin keeps reporting errors, update it from Core Dashboard > Plugins.",
 		["plugin-forks.broken"] = "Install the plugin again: its folder is incomplete, so it can't load.",
 		["health-error.error"] = "Restart plugins; Health builds its list again.",
+		// 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): Windows offers wake for none of the connected controllers' USB devices.
+		// 3.4.10 (docs/eternal/CLOCK.md): without Core's helper task, only Windows can set the clock.
+		["pc-clock.off-permission"] = "Core needs its one-time permission to set the clock (see the Windows updates row); after that, Sync now fixes it from here.",
+		["controller-wake.bios"] = "Turn on USB wake in the PC's BIOS (Resume by USB device or USB wake from S3) and turn off ErP; Core arms the receiver after that.",
 	};
 
 	// Rows whose fix is an action Core runs but that do not carry it in data.fix.
@@ -90,6 +98,10 @@ internal static class HealthFixPolicy
 		["wake-check.network-down"] = "wake-check-now",
 		["wake-check.problem"] = "wake-check-now",
 		["health-error.error"] = ForkPresencePolicy.RestartAction,
+		["controller-wake.not-armed"] = ControllerWakePolicy.ArmAction,
+		["controller-wake.failed"] = ControllerWakePolicy.ArmAction,
+		["pc-clock.off"] = PcClockPolicy.SyncAction,
+		["pc-clock.sync-failed"] = PcClockPolicy.SyncAction,
 	};
 
 	internal const string GenericKey = "generic";

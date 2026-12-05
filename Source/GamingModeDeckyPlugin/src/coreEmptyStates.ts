@@ -116,6 +116,16 @@ export function revealScrollLeft(scrollLeft: number, view: Span, tab: Span, pad 
   else if (tab.right > view.right - pad) next = scrollLeft + (tab.right - (view.right - pad));
   return Math.round(Math.min(Math.max(0, next), Math.max(0, max)));
 }
+// 3.4.10 (queue 6, Vonn: "switching back and forth from Retro to Completed makes it happen every time"): whether the
+// tabs themselves are wider than the scroller, from the tabs' own boxes. The scroller's scrollWidth also counts what
+// bleeds out of the last tab (the hover plate around a tab's name sits 10 px outside its text, wider than the tightest
+// density's 6 px padding), so with every tab fitting, COMPLETED (the last tab) read as "overflowing": selecting it
+// scrolled the row by the bleed, ALL GAMES was then cut at the left edge and hidden, and selecting RETRO left it so.
+export function tabsOverflow(view: Span, tabs: Span[], tolerance = 1): boolean {
+  if (!tabs.length) return false;
+  const left = Math.min(...tabs.map(tab => tab.left)), right = Math.max(...tabs.map(tab => tab.right));
+  return right - left > view.right - view.left + tolerance;
+}
 // Which tabs are cut by the scroller's edges (never drawn half: hidden until scrolled fully into view). 1 px of
 // tolerance for sub-pixel layout.
 export function clippedTabs(view: Span, tabs: Span[]): number[] {

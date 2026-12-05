@@ -88,7 +88,7 @@ test("A. the panel: header, update line, audio card, toggles, overlay, per-game,
   assert.match(panel, /data-core-quick-icon="power"[^\n]*openPowerMenu\(\)/);
   // 3.4.9 (N8, tour 52): one title, Steam's own (plain "Core", no logo); the header row has no second "Core".
   assert.doesNotMatch(panel, /<span className="ph-quick-title">Core<\/span>/);
-  assert.match(source("index.tsx"), /return on \? <span className="core-qam-title" style=\{\{ display: "flex", alignItems: "center", color: "#FFFFFF" \}\}>Core<\/span>/);
+  assert.match(source("index.tsx"), /return on \? <span className="core-qam-title" style=\{\{ \.\.\.CORE_QAM_TITLE_STYLE, color: "#FFFFFF" \}\}>Core<\/span>/);
   assert.doesNotMatch(source("index.tsx").slice(source("index.tsx").indexOf("function CoreTitle("), source("index.tsx").indexOf("const playhubTitle")), /PlayhubIcon/);
   // The overlay control: segments outrank Core's row rule (html + five classes against four and an element) and size
   // to their words, so "Compact" is never cut and the active one is crimson.
@@ -183,7 +183,7 @@ test("B16/67. Updates: a compact two-column plugin list; Steam's updates move fr
   assert.ok(at("<CoreUpdatesPanel") < at("<WindowsUpdatesSection") && at("<WindowsUpdatesSection") < at('category: "steam-updates"'), "Core and plugins, Windows, then Steam");
   const center = source("ControlCenter.tsx");
   assert.match(center, /"steam-updates": steamUpdates \?\? null,/);
-  assert.match(center, /power: view === "page" \? <><PowerActions text=\{text\} \/>\{updateNight \?\? null\}<\/> : <>[\s\S]*?\{steamUpdates && <div className="ph-power-updates"/, "Power on the Dashboard no longer shows them");
+  assert.match(center, /power: view === "page" \? <PowerPage locale=\{locale\} streamSleep=\{powerExtras\} updateNight=\{updateNight\} \/> : <>[\s\S]*?\{steamUpdates && <div className="ph-power-updates"/, "Power on the Dashboard no longer shows them");
   const hub = load("dashboardSections.ts");
   assert.equal(hub.settingsUpdateSentence("en", "Steam is up to date."), "Steam is up to date. Core looks after Steam's updates: Core Dashboard › Updates.");
   for (const language of hub.hubLanguages) assert.doesNotMatch(hub.settingsUpdateSentence(language, "x"), /Power|Alimentazione|Energ|Питание|Живлення|电源|電源|전원|पावर/, language);
@@ -345,6 +345,20 @@ test("66. the merged list: Core's group first (Health and Updates as links), a s
   assert.equal(model.mergeSettingsPages([{ title: "a", content: 1 }], { corePage: () => ({}), mergedContent: () => "" }), undefined);
 });
 
+test("3.5 (tour 31): Core's controller settings sit on Steam's Controller page whatever its route name; the group has no Controller row", () => {
+  const model = load("coreSettingsMergeModel.ts");
+  for (const controller of [{ title: "Controller", route: "/settings/gamecontroller", content: "c" }, { title: "Controller", identifier: "ControllerSettings", content: "c" },
+    { title: "Controller", route: "/settings/gamepad", content: "c" }]) {
+    const pages = steamPages().map(page => page !== "separator" && page.title === "Controller" ? controller : page);
+    const plan = model.planMerge(pages);
+    assert.ok(!plan.group.includes("controller"), `${controller.route ?? controller.identifier}: no Controller row in Core's group`);
+    assert.equal(plan.merged[pages.indexOf(controller)], "controller", "Core's card on Steam's page");
+  }
+  const none = model.planMerge(steamPages().filter(page => page === "separator" || page.title !== "Controller"));
+  assert.ok(none.group.includes("controller"), "no Steam Controller page: Core's controller settings join the group");
+  assert.ok(!model.matchesCategory(model.MERGED_CATEGORIES[0], "controller"), "sound does not take the controller page");
+});
+
 test("66. the list is found anywhere in the rendered tree; nothing found leaves the tree alone", () => {
   const model = load("coreSettingsMergeModel.ts");
   const el = (type, props) => ({ $el: true, type, props });
@@ -400,8 +414,13 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   assert.match(merge, /\.core-settings-steam \[class\*="Field"\]\{background:transparent!important\}/);
   assert.match(merge, /const usable = !!picker && !picker\.hasAttribute\("disabled"\)/, "Steam's picker hides only while Core's is usable");
   assert.match(merge, /if \(!usable\) row\.removeAttribute\("data-core-redundant"\)/, "and comes back when it is not");
-  assert.match(merge, /<CoreEmblem size=\{24\} world=\{CORE_MARK_CRIMSON\}/);
-  assert.match(merge, /icon: groupIcon\(\)/);
+  // 3.5 (tour 31): each page of Core's group has its own monochrome icon, not the Core emblem on every row.
+  assert.doesNotMatch(merge, /CoreEmblem/);
+  assert.match(merge, /icon: groupIcon\(id\)/);
+  assert.deepEqual({ ...model.GROUP_ICONS }, { voice: "mic", "home-assistant": "house", look: "palette", power: "power", health: "heart-pulse", updates: "download",
+    sound: "speaker", display: "display", controller: "gamepad", notifications: "bell" });
+  for (const id of model.CORE_GROUP) assert.ok(model.GROUP_ICONS[id], `${id} has an icon`);
+  for (const { category } of model.MERGED_CATEGORIES) assert.ok(model.GROUP_ICONS[category], `${category} has an icon (when it joins the group)`);
   assert.match(merge, /\[coreUpdatesCopy\(locale\)\.core, forkUpdatesCopy\(locale\)\.title, windowsUpdatesCopy\(locale\)\.title, steamUpdateCopy\(locale\)\.title\]/);
   assert.match(source("quickSettings/index.tsx"), /output: <div data-core-audio-output="">\{outputControl\}<\/div>/);
   const words = load("core348DashLocale.ts");
@@ -411,7 +430,7 @@ test("66 (review): no seams, plain titles, one control per subject, the real emb
   assert.match(center, /\{view !== "page" && micGroup\}/, "Sound keeps output and mixer");
   assert.match(center, /voice: view === "page" \? <>\{micGroup\}\{voice \?\? null\}<\/> : voice \?\? null,/, "the microphone lives in Voice");
   assert.match(center, /\{view === "page" && <PerformanceExtras locale=\{locale\} \/>\}/, "overlay and this game's settings under Display & performance");
-  assert.match(center, /power: view === "page" \? <><PowerActions text=\{text\} \/>\{updateNight \?\? null\}<\/>/, "Power is power, sleep and update night");
+  assert.match(center, /power: view === "page" \? <PowerPage locale=\{locale\} streamSleep=\{powerExtras\} updateNight=\{updateNight\} \/>/, "3.5: Power is the sleep animation, sleep after streaming, update night and TV power (no duplicate action bar)");
   assert.match(center.slice(center.indexOf('"system-advanced": <>'), center.indexOf('"steam-updates":')), /<DeviceSettings locale=\{locale\}/, "the device panel under Advanced");
   const index = source("index.tsx");
   assert.match(index, /updateNight=\{status && view === "page" \? <UpdateNightCard locale=\{locale\} \/> : null\}/);
