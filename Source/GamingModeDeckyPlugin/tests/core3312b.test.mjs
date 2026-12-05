@@ -303,11 +303,9 @@ test("styles: notifications and toasts per the Notifications board", () => {
   assert.equal(styles.matchesSignature({ ShortTemplate: "_x" }, styles.CORE_UI_MAP_SIGNATURES.toasttemplates), false);
   const sheet = styles.buildCoreUiCss({ ...gameMaps(), toasttemplates: templates }, {});
   const rows = part(sheet.css, "notifications");
-  assert.match(rows, /_STC\._STC:not\(#core-ui-boost\),html\[data-core-ui\] \._STD\._STD:not\(#core-ui-boost\)\{background-color:#1A1D21 !important;background-image:none !important;border-radius:var\(--core-r-control, 9px\)/);
-  assert.match(rows, /:is\(\.gpfocus,\.gpfocuswithin,:focus-visible\)\{background-color:#2A2F36 !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A 1\.5px/, "focus: raised card, the inset crimson bar");
+  // 3.4.8 (queue 62): Steam's own look for every entry; Core keeps only the crimson unread dot (core348ui).
+  assert.doesNotMatch(rows, /background-color:#1A1D21|border-radius/, "no Core card over Steam's rows");
   assert.match(rows, /_NI\._NI:not\(#core-ui-boost\)\{color:#E0314A !important\}/, "unread: the crimson dot");
-  assert.match(rows, /_TI\._TI:not\(#core-ui-boost\)\{color:#FFFFFF !important;font-weight:600/);
-  assert.match(rows, /border-top:0 !important;border-bottom:0/, "no hairline dividers");
   const toast = part(sheet.css, "toasts");
   // 3.4.5: 92% gunmetal over a blur, the 3 px crimson accent (tests/core345.test.mjs).
   assert.match(toast, /_ST\._ST:not\(#core-ui-boost\)\{background-color:rgba\(26, 29, 33, 0\.92\) !important;background-image:radial-gradient\(circle at 8\.5px 13\.5px, #E0314A 1\.5px[^}]*backdrop-filter:blur\(14px\) !important;-webkit-backdrop-filter:blur\(14px\) !important;border-radius:var\(--core-r-toast, 12px\) !important/);

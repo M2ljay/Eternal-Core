@@ -75,3 +75,51 @@ test("60, 32. Jarvis: the family logo in the rail and the panel header; Full pag
   assert.equal(jarvisCopy("en").page, "Full page");
   for (const locale of ["it", "es", "fr", "de", "pt", "uk", "zh", "ja", "ko", "hi", "ru"]) assert.ok(jarvisCopy(locale).page.length <= jarvisCopy("en").page.length + 8, locale);
 });
+
+// Item 12: 12-14 px between the toast's crimson bar and its text, a little more vertical padding.
+test("12. toasts: the text starts 12-14 px after the crimson bar", () => {
+  const T = styles.CORE_TOAST;
+  assert.ok(T.textGapPx >= 12 && T.textGapPx <= 14 && T.padYPx >= 10);
+  assert.equal(styles.CORE_TOAST_TEXT_LEFT_PX, T.accentInsetPx + T.accentPx + T.textGapPx);
+  const css = part(sheet({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI", Body: "_BO", Header: "_HD" } }).css, "toasts");
+  assert.match(css, new RegExp(`_ST\\._ST\\{[^}]*padding-left:${styles.CORE_TOAST_TEXT_LEFT_PX}px !important;padding-right:16px !important;padding-top:${T.padYPx}px !important;padding-bottom:${T.padYPx}px`));
+  assert.match(css, /_ST\._ST > \*\{margin-left:0 !important;padding-left:0/);
+});
+
+// Items 62 and 30: Steam's own look for every notification entry; Core's (Decky-drawn) entries lose their extra time.
+test("62, 30. Quick Access notifications: Steam's look for all entries, Core's colour on the unread dot only, one time", () => {
+  const css = part(sheet({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", StandardTemplateContainer: "_STC", Title: "_TI", Timestamp: "_TS", NewIndicator: "_NI", Body: "_BO" } }).css, "notifications");
+  assert.doesNotMatch(css, /background|border-radius|font-weight|transform/, "no Core card");
+  assert.match(css, /_NI\._NI\{color:#E0314A !important\}/);
+  assert.match(css, /html\[data-core-ui\] \.DeckyGamepadUIQAMToast \._TS\._TS\{display:none !important\}/, "Decky's own time is hidden; Steam's stays");
+  assert.equal(styles.DECKY_QAM_TOAST_CLASS, "DeckyGamepadUIQAMToast");
+});
+
+// Item 65: Core-managed plugins are not listed in Quick Access.
+test("65. Quick Access plugin list: CSS Loader, TabMaster and Weather rows are hidden; nothing else", () => {
+  const labels = loadTs("coreLabels.ts", {}, new Map());
+  assert.equal(labels.CORE_MANAGED_PLUGIN_ATTRIBUTE, styles.CORE_MANAGED_PLUGIN_ATTRIBUTE);
+  for (const name of ["CSS Loader", "CSSLoader", "TabMaster", "Tab Master", "Weather", "Minimal Weather", "Weather-Project"]) assert.ok(labels.managedPluginId(name), name);
+  for (const name of ["The Collector", "Awesome Mix", "Core", "Weather Station Pro", "CSS Loader Themes", ""]) assert.equal(labels.managedPluginId(name), undefined, name);
+  // A fake list: two rows shaped like Decky's PluginView, one text inside a plugin page.
+  const make = (tag, cls = "") => { const el = { tag, className: cls, children: [], childNodes: [], attrs: {}, parentElement: null,
+    classList: { contains: c => el.className.split(" ").includes(c) }, setAttribute(k, v) { el.attrs[k] = v; }, removeAttribute(k) { delete el.attrs[k]; } };
+    return el; };
+  const add = (parent, child) => { child.parentElement = parent; if (child.nodeType !== 3) parent.children.push(child); parent.childNodes.push(child); return child; };
+  const text = (parent, value) => add(parent, { nodeType: 3, nodeValue: value, parentElement: parent });
+  const root = make("div");
+  const row = name => { const button = add(root, make("div", "DialogButton")); const flex = add(button, make("div")); add(flex, make("svg")); text(add(flex, make("div")), name); return button; };
+  const css = row("CSS Loader"), collector = row("The Collector");
+  const page = add(root, make("div")); text(add(page, make("p")), "Weather");
+  const all = [];
+  const walk = node => { for (const child of node.childNodes) { if (child.nodeType === 3) all.push(child); else walk(child); } };
+  walk(root);
+  const doc = { querySelectorAll: () => [root], createTreeWalker: () => { let i = -1; return { nextNode: () => all[++i] ?? null }; } };
+  root.querySelectorAll = () => [css, collector].filter(el => "data-core-managed-plugin" in el.attrs);
+  assert.equal(labels.markManagedPluginRows(doc, "._QaMenu"), 1);
+  assert.equal(css.attrs["data-core-managed-plugin"], "css-loader");
+  assert.equal(collector.attrs["data-core-managed-plugin"], undefined);
+  const hide = part(sheet({ quickaccess: { Menu: "_QaMenu" }, gamepaddialog: { Field: "_F" } }).css, "qam-managed-plugins");
+  assert.match(hide, /_QaMenu\._QaMenu \._F\._F:has\(\[data-core-managed-plugin\]\)[^{]*\{display:none !important\}/);
+  assert.match(source("coreUi.ts"), /relabelQuickAccess\(doc, dom\.qamMenu\);\n[^\n]*\n\s*markManagedPluginRows\(doc, dom\.qamMenu\);/);
+});

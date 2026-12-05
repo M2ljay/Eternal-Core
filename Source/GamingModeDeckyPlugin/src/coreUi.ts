@@ -33,7 +33,7 @@ import { pinControllerPrompts, promptsMemory } from "./coreInputPrompts";
 import { browserViewDocuments, invalidateOnboardingBrowserViewOwners } from "./onboardingAnchors";
 import { installQamRail, installWrapNav, measureQamVisible, qamVisibleOrDefault, widenQamPlaceholder } from "./coreQamRail";
 import { backToScreenOne } from "./coreHomePages";
-import { relabelContextMenus, relabelQuickAccess } from "./coreLabels";
+import { markManagedPluginRows, relabelContextMenus, relabelQuickAccess } from "./coreLabels";
 import { hideSteamUpdaterRows, lastUpdaterScan } from "./coreSteamSettingsGuard";
 import { coreNote } from "./coreNotes";
 import { CORE_FALLBACK_ATTRIBUTE, CORE_HOME_CUT_VAR, CORE_PAGE_ATTRIBUTE, CORE_ROUTE_ATTRIBUTE, CORE_SIDE_OPEN_ATTRIBUTE, FALLBACK_LAYER_ATTRIBUTE, homeCutFor, needsFallback, routeHead, routeName, routePage, sideMenuName, syncSideOpen } from "./coreChromeState";
@@ -1216,6 +1216,8 @@ export function createCoreUi(deps: CoreUiDeps) {
         relabelContextMenus(doc, dom.contextMenu);
         // 3.3.15 (QAM review Q5): Decky's plugin list names the suite's plugins as Core does.
         relabelQuickAccess(doc, dom.qamMenu);
+        // 3.4.8 (queue 65): the plugins Core manages are not listed in Quick Access (coreUiStyles.ts hides the marked rows).
+        markManagedPluginRows(doc, dom.qamMenu);
         // 3.3.12: Steam's own updater rows in Settings > System are hidden (they bypass Core's update hold).
         // 3.3.13: also by the route when Settings' class map finds no page; what it found goes to the snapshot's notes.
         try {

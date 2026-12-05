@@ -28,6 +28,8 @@ export const CORE_UI_ATTRIBUTE = "data-core-ui";
 export const CORE_UI_STYLE_ID = "core-ui-style";
 export const CORE_UI_STARS_ATTRIBUTE = "data-core-ui-stars";
 export const CORE_UI_HOST_ATTRIBUTE = "data-core-ui-host";
+// 3.4.8: equal to coreLabels.ts CORE_MANAGED_PLUGIN_ATTRIBUTE (a test keeps them equal; this module has two imports).
+export const CORE_MANAGED_PLUGIN_ATTRIBUTE = "data-core-managed-plugin";
 // 3.3.8: set by the runtime on a Starfield canvas only while its surface is on screen; without it the canvas is hidden.
 export const CORE_UI_LIVE_ATTRIBUTE = "data-core-ui-live";
 // Set by the runtime on large opaque layers inside a black panel (they would hide the stars).
@@ -599,30 +601,25 @@ const ICON_FOCUS = { "background-color": C.gunmetal, color: C.white, outline: "n
 export const CORE_PLAYBAR = { playMinPx: 140, playMaxPx: 170, playPadPx: 24, heightPx: 48, statsGapPx: 24, statsFontPx: 14, iconPx: 48, glyphPx: 26, iconGapPx: 8, barGapPx: 28 } as const;
 export const CORE_PLAY_MIN_WIDTH = `${CORE_PLAYBAR.playMinPx}px`;
 
-// Quick Access > Notifications (Steam's rows and Decky's): gunmetal cards with no dividers, the tag-and-time line in
-// hint grey, a bold white title, one steel line of detail, a black icon tile; unread is the crimson dot; focus is the
-// raised card and the square crimson bar.
+// Quick Access > Notifications. 3.4.8 (queue 62, Vonn: half the entries were Core-styled, half Steam's default, and
+// Steam's looks better): every entry keeps Steam's own look, Core's included (Decky draws them with Steam's own
+// template classes); Core adds only its colour where it helps, the unread dot in crimson.
+// Queue 30: Core's entries showed the time twice ("Core · 01:20 1:20 AM"): Decky's QAM toast prints its own Timestamp
+// (DeckyGamepadUIQAMToast, decky-loader frontend/src/components/Toast.tsx) next to the time Steam already shows; Decky's
+// copy is hidden.
+export const DECKY_QAM_TOAST_CLASS = "DeckyGamepadUIQAMToast";
 function notificationsCss(s: (map: CoreUiMapName, key: string) => string): string {
   const t = (key: string) => s("toasttemplates", key);
   const row = [t("StandardTemplateContainer"), t("StandardTemplate")].filter(Boolean).map(sel => `${ROOT} ${sel}`);
-  const container = t("StandardTemplateContainer") ? `${ROOT} ${t("StandardTemplateContainer")}` : row[0];
   const inside = (key: string) => t(key) ? row.map(sel => `${sel} ${t(key)}`).join(",") : "";
-  const detail = [inside("StandardNotificationDescription"), inside("Body"), inside("StandardNotificationSubText")].filter(Boolean).join(",");
-  return `${row.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": CONTROL, "box-shadow": "none", border: "0", outline: "none", color: C.steel })}}` +
-    `${container}{${imp({ margin: "0 0 10px", position: "relative", transition: "transform 120ms ease-out" })}}` +
-    `${row.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "border-top": "0", "border-bottom": "0", "background-image": "none" })}}` +
-    `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "background-color": C.raised, ...EDGE_BAR, outline: "none", filter: "none", transform: "translateY(-2px)" })}}` +
-    (t("StandardTemplate") && t("StandardTemplateContainer") ? `${container}:is(.gpfocus,.gpfocuswithin,:focus-visible) ${t("StandardTemplate")}{${imp({ "background-color": "transparent" })}}` : "") +
-    (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600" })}}` : "") +
-    (inside("Timestamp") ? `${inside("Timestamp")}{${imp({ color: C.hint })}}` : "") +
-    (inside("Icon") ? `${inside("Icon")}{${imp({ color: C.steel })}}` : "") +
-    (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "background-color": C.black, "border-radius": SMALL })}}` : "") +
-    (detail ? `${detail}{${imp({ color: C.steel })}}` : "") +
-    (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "");
+  return (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "") +
+    (t("Timestamp") ? `${ROOT} .${DECKY_QAM_TOAST_CLASS} ${t("Timestamp")}{${imp({ display: "none" })}}` : "");
 }
 
 // 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it, the crimson accent's width.
-export const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 3 } as const;
+export const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 3, accentInsetPx: 7, textGapPx: 13, padYPx: 12, padRightPx: 16 } as const;
+// 3.4.8 (queue 12, 69-toast: the bar nearly touched the text, about 2 px): the text starts textGapPx after the bar ends.
+export const CORE_TOAST_TEXT_LEFT_PX = CORE_TOAST.accentInsetPx + CORE_TOAST.accentPx + CORE_TOAST.textGapPx;
 // The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
 // the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
 function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
@@ -634,8 +631,11 @@ function toastCss(s: (map: CoreUiMapName, key: string) => string): string {
   // with Core's 3 px crimson accent on its left edge.
   return `${toast}{${imp({ "background-color": CORE_TOAST.background, "background-image": "none", "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
       // 3.4.6 (14b): 12 px corners and the inset rounded bar instead of the edge shadow.
-      "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...edgeBarLayers(C.crimson, { widthPx: CORE_TOAST.accentPx, insetPx: 7, endPx: 12 }),
-      border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
+      "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": TOAST_RADIUS, ...edgeBarLayers(C.crimson, { widthPx: CORE_TOAST.accentPx, insetPx: CORE_TOAST.accentInsetPx, endPx: 12 }),
+      border: "0", outline: "none", color: C.steel, overflow: "hidden", "box-sizing": "border-box",
+      "padding-left": `${CORE_TOAST_TEXT_LEFT_PX}px`, "padding-right": `${CORE_TOAST.padRightPx}px`, "padding-top": `${CORE_TOAST.padYPx}px`, "padding-bottom": `${CORE_TOAST.padYPx}px` })}}` +
+    // The toast's own first box (Steam's content wrapper) starts at the toast's padding, never with a margin of its own.
+    `${toast} > *{${imp({ "margin-left": "0", "padding-left": "0" })}}` +
     (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
     (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
     // 3.3.15 (N1, TV 000029: a lone (i) stayed on screen after the text faded): no icon in a toast, so nothing of it
@@ -979,6 +979,11 @@ function rules(mark: string | undefined): Rule[] {
     // square crimson left bar (never Steam's white); the title's Store / Settings buttons gunmetal with the same bar.
     // A button that sets its own background inline (Jarvis's crimson "listening" buttons) keeps it.
     { id: "qam-controls", needs: [], targets: ["qamRowButton"], css: (_s, t) => qamRowCss(t("qamRowButton"), t("qamRowField")) },
+    // 3.4.8 (queue 65): the plugins Core manages (CSS Loader, TabMaster, Weather) are not listed in Quick Access: their
+    // rows in Decky's list carry CORE_MANAGED_PLUGIN_ATTRIBUTE (coreLabels.ts markManagedPluginRows); Core Dashboard >
+    // Plugins still lists and manages them.
+    { id: "qam-managed-plugins", needs: [], targets: ["qamRowField"], css: (_s, t) =>
+      `${under(t("qamRowField"), `:has([${CORE_MANAGED_PLUGIN_ATTRIBUTE}])`)}{${imp({ display: "none" })}}` },
 
     // Context menus and their submenus (a game's Options / "..." menu, Manage, and the menus the Steam menu and
     // Quick Access open). The Context board: black panel with a 1px gunmetal edge and 10px corners, 8px top and
