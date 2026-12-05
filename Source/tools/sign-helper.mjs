@@ -30,7 +30,17 @@ if (!pem) {
 }
 if (configured.startsWith("REPLACE")) fail("Source/Shared/CoreHelperKey.cs still holds REPLACE_WITH_PUBLIC_KEY: put the public key from Source/tools/new-helper-key.mjs there.");
 let key;
-try { key = createPrivateKey(pem); } catch { fail("CORE_HELPER_SIGNING_KEY is not a readable PEM private key."); }
+// A secret pasted from a phone can lose its line breaks or gain spaces: rebuild a clean PKCS#8 PEM from the base64
+// between the markers (or from bare base64) before reading it.
+function normalizePem(text) {
+  const raw = String(text ?? "").replace(/\r/g, "").trim();
+  const body = raw.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----/, "").replace(/-----END [A-Z ]*PRIVATE KEY-----/, "").replace(/[^A-Za-z0-9+/=]/g, "");
+  const label = /-----BEGIN EC PRIVATE KEY-----/.test(raw) ? "EC PRIVATE KEY" : "PRIVATE KEY";
+  return `-----BEGIN ${label}-----\n${(body.match(/.{1,64}/g) ?? []).join("\n")}\n-----END ${label}-----\n`;
+}
+try { key = createPrivateKey(pem); } catch {
+  try { key = createPrivateKey(normalizePem(pem)); } catch { fail("CORE_HELPER_SIGNING_KEY is not a readable PEM private key."); }
+}
 if (eccPublicBlob(key) !== configured) fail("CORE_HELPER_SIGNING_KEY does not match the public key in Source/Shared/CoreHelperKey.cs.");
 const signature = sign("sha256", payload, { key, dsaEncoding: "ieee-p1363" }).toString("base64");
 
