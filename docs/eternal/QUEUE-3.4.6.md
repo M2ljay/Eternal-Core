@@ -89,4 +89,8 @@ Source: Gemini's spec, kept verbatim in `docs/eternal/brand/gemini-2.5d-spec-202
     12 px with the same inset bar, the crimson focus ring following the element's corner with a 2 to 3 px offset;
     toggles stay pills. One set of radius tokens in Core's styles, applied across Core UI, the Dashboard, Quick
     Access, Home/Consoles/Library and Core's toasts and launch screen.
+14c. Library density (Vonn approved, Dec 4): keep 6 covers a row but make each about 25% larger, narrow the gaps between
+    covers to the Home row's spacing, and shorten the row gap so about 2.5 rows show (a peek of the next row). Same in
+    every Library tab, with the new corners and focus ring. Rule: Core's starfield must stay visible behind the grid
+    (no solid panel behind the covers; keep visible margins and gaps where the stars show through).
 
