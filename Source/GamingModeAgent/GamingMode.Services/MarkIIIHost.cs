@@ -257,21 +257,30 @@ internal sealed partial class MarkIIIHost : IDisposable
 		_toastsQuiet = quiet;
 	}
 
-	// Restart-pending markers Windows Update and servicing leave in HKLM (readable without admin).
+	// Restart-pending markers Windows Update and servicing leave in HKLM (readable without admin). 3.4.6: also files
+	// Windows replaces at the next start (PendingFileRenameOperations), the rule in WindowsRestartSignals.
 	private static bool WindowsRestartPending()
 	{
-		foreach (string key in new[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired",
-			@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending" })
+		bool exists(string key)
 		{
 			try
 			{
 				using RegistryKey root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
 				using RegistryKey? found = root.OpenSubKey(key);
-				if (found is not null) return true;
+				return found is not null;
 			}
-			catch { }
+			catch { return false; }
 		}
-		return false;
+		string[]? renames = null;
+		try
+		{
+			using RegistryKey root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+			using RegistryKey? manager = root.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Session Manager");
+			renames = manager?.GetValue("PendingFileRenameOperations") as string[];
+		}
+		catch { }
+		return WindowsRestartSignals.Pending(exists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"),
+			exists(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending"), renames);
 	}
 
 	private async Task CheckUpdateNightAsync()

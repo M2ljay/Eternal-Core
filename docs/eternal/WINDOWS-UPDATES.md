@@ -137,9 +137,12 @@ driver group, **never both**:
 - **Install** (helper op `install-amd`): the restore point first (as for every graphics driver); then the helper, as
   SYSTEM, downloads the installer itself (the URL must be AMD's: checked by the agent and again by the script) into its
   protected `%ProgramData%\Core\WindowsUpdates\amd` folder, with the Referer; checks the file's Authenticode signature is
-  valid and signed by Advanced Micro Devices (otherwise it deletes it: *That didn't install*); and runs it silently with
-  `-INSTALL -OUTPUT detail` (AMD's documented silent switches; no `-boot`, Core restarts as for other drivers; no factory
-  reset), no window (session 0, `CreateNoWindow`). Exit 0 or 3010 is success; a restart is always asked for.
+  valid and signed by Advanced Micro Devices (otherwise it deletes it: *That didn't install*); 3.4.6: unpacks the package
+  (AMD documents `-INSTALL` for the `Setup.exe` inside it, not for the downloaded package: see "3.4.6" below), checks
+  `Setup.exe`'s AMD signature and runs it silently with `-INSTALL -OUTPUT detail -LOG <amd\logs\install-result.log>`
+  (AMD's documented silent switches; no `-boot`, Core restarts as for other drivers; no factory reset), no window
+  (session 0, `CreateNoWindow`). Exit 0 or 3010 (and no failing `ResultCode` in AMD's result log) is success; a restart is
+  always asked for.
 - **Going back.** The installer that was current is kept as `adrenalin-previous.exe` in the same protected folder.
   **Go back to the previous graphics driver** first uses Windows' own driver rollback (`DiRollbackDriver`); when Windows
   has no previous driver for the card, it runs the kept previous AMD installer (signature checked again).
@@ -213,7 +216,125 @@ progress and failure lines, 12 languages with no desktop or PC words, the page w
     AMD Software is installed and Device Manager shows the new driver version. **Go back to the previous graphics
     driver** brings back the previous version. Unplug the network before a check: the group shows Windows Update's
     entry (or nothing) with no error line.
-13. Check that AMD's installer accepted `-INSTALL -OUTPUT detail` when run directly (the documented switches are for its
-    extracted `Setup.exe`); if it shows any window or does nothing, the helper must extract the package first.
+13. (3.4.5, answered on the TV: it did not; 3.4.6 unpacks the package first, see "3.4.6" below.)
 14. Dashboard > Usage shows the GPU temperature on the AMD card (and on an NVIDIA card); it disappears rather than
     showing a wrong value when unreadable.
+
+## 3.4.6: real results, the restart Windows wants, no older drivers, AMD from the TV
+
+Found on the TV (Dec 4): the job said *installed 0* for a Defender update that did install; no restart prompt after the
+AMD SMBus driver (listed *needs a restart*); a 2015 Realtek driver offered over a newer one; AMD Adrenalin failed in a
+minute (the package unpacked itself to `C:\AMD\AMD-Software-Installer` but ignored `-INSTALL -OUTPUT detail`).
+
+**The helper's script is version 4.** The registered task keeps the script it was registered with, so these changes
+reach a PC only after Quiet Windows' **Apply** once more (it registers the task again; no new prompt anywhere). That
+Apply is the last one: from this task on, the helper takes newer signed scripts by itself (next section). The agent
+reads the running script's version from `status.json` / `last-job.json` (`helper`); while it is older, Health's Windows
+updates row is *One-time permission needed* again (`helperOutdated` in its data) and an AMD install is refused with the
+same one sanctioned sentence (`helper-outdated` shows the permission line). An unknown version counts as current.
+
+- **Real results** (`WindowsUpdateMachine.Outcome` / `Reconcile`): the helper reports each update's own result
+  (`IInstallationResult.GetUpdateResult`), an update already installed when asked (`already`: Defender updates itself)
+  as installed, and one Windows Update no longer knows as `gone` (code 0). After a Windows-updates step the agent searches
+  again: an update with no result that is no longer offered counts as installed. Drivers are never assumed (a search
+  without the helper's lift cannot see them).
+- **Restart** (`WindowsRestartSignals`): Windows Update's `RebootRequired` key, servicing's `RebootPending` key and
+  Session Manager's `PendingFileRenameOperations` (read by the agent without rights, and by the helper after every
+  install); an update's own *reboot required*; and an installed update the list showed as *needs a restart*. A restart a
+  job asked for is remembered (`windows-updates.json` `restartNeededAt`) until the PC has started since, so **Restart now**
+  / **Restart tonight** survive an agent restart.
+- **No older drivers** (`DriverAge`, `WindowsUpdateClassifier.OlderThanInstalled`): the helper's driver search reads the
+  installed driver of each present device (`Win32_PnPEntity` hardware IDs, then compatible IDs, to `Win32_PnPSignedDriver`
+  `DriverVersion` / `DriverDate`) and the offer's `DriverVerDate`. Windows ranks drivers by date, then version: an offer
+  dated before the installed driver, or the same date and not a higher version, is left out (also the same driver). With
+  nothing known about the installed driver the offer stays.
+- **AMD** (helper op `install-amd`; also the rollback's previous package):
+  1. Refused while Windows waits for a restart (agent `WindowsUpdateRules.AmdGate`, and the script again before the
+     restore point): *Restart first, then install the graphics driver.* with Restart now / tonight shown.
+  2. Free space: at least 8 GB on the Windows drive, else *There isn't enough free space on the Windows drive.*
+  3. Download (or the package a failed attempt downloaded and checked for the same release: `adrenalin-new.exe` +
+     `adrenalin-new.url`), AMD's signature on it.
+  4. Unpack into the protected `amd\extract` only: first Windows' own `tar.exe` (libarchive reads 7-Zip self-extractors);
+     else the package itself, which unpacks to its fixed `C:\AMD\AMD-Software-Installer`: `C:\AMD` is made protected
+     first (as the status folder: a link or a folder someone else owns is moved aside; SYSTEM and Administrators write,
+     Users read), an old `AMD-Software-Installer` is removed, whatever the package starts once it has unpacked is stopped
+     (it waits until the unpacked files stop changing, 15 minutes at most), and the folder is moved into `amd\extract`
+     and its permissions reset to the protected folder's. Nothing runs from a folder a user can write to.
+  5. `Setup.exe` (root, else `Bin64\Setup.exe`) must be signed by Advanced Micro Devices.
+  6. `Setup.exe -INSTALL -OUTPUT detail -LOG "<amd\logs\install-result.log>"`, hidden, its console output kept in
+     `amd\logs\install-detail.log`, 90 minutes at most (then it is stopped with its children: *Windows took too long*).
+  7. The unpacked files are removed whatever happened. On success the package becomes `adrenalin-current.exe` and the one
+     before `adrenalin-previous.exe` (Go back); on failure the checked package stays for Try again.
+  8. `status.json` and `last-job.json` carry `amd`: `reason` (`restart-pending`, `disk`, `download`, `signature`,
+     `extract`, `setup-signature`, `setup-exit`, `timeout`), `exitCode`, `resultCode` (AMD's log), `extractedBy` (`tar`
+     or `package`), `log`, `detail` and `reports` (AMD's own `Program Files\AMD\CIM\Reports`). `agent.log` has one line.
+- **Last job** (`last-job.json` beside `status.json`): every job but a driver search writes it too, so the driver
+  search that follows a job no longer overwrites its result. `GET /windows/updates/state` shows it as `lastJob` (op,
+  stage, error, time, AMD result), plus `helperCurrent`.
+
+TV checks (Windows only):
+
+1. On the desktop once (the last time): Core > Gaming Mode > Quiet Windows > **Apply**. Back at the TV, Health's Windows updates row is
+   green; `schtasks /Query /TN "\Core\Windows updates" /XML` shows `Core (Eternal) 4:` in the description.
+2. Install a Defender update: the job ends with it installed (not *installed 0*); `agent.log` says how many went in.
+3. Install a driver listed *needs a restart* (AMD SMBus): *A restart finishes the updates.* with Restart now / tonight;
+   restart only the agent (Health's restart, or sign out and in without restarting Windows): the restart line is still
+   there; after a PC restart it is gone.
+4. Drivers: the 2015 Realtek Ethernet driver (9.1.409.2015) is no longer listed; `status.json` after a check lists
+   `installedVersion` / `installedDate` for the drivers it offers.
+5. With a restart pending, **Install** on AMD Software: *Restart first, then install the graphics driver.*; nothing is
+   downloaded.
+6. After a restart, **Install** on AMD Software: restore point, download (or reuse), then no window at any moment;
+   `%ProgramData%\Core\WindowsUpdates\last-job.json` shows `amd.extractedBy` (`tar` or `package`), `exitCode` 0 or 3010,
+   and the logs in `amd\logs`; `amd\extract` is gone afterwards; after the restart AMD Software is installed. If it
+   fails, `last-job.json` keeps the reason after the next check.
+7. Nothing in any of the above shows a desktop window, a permission prompt or a console.
+
+## The helper updates itself (3.4.6)
+
+Vonn: nothing may ever need the desktop again. The task registered by 3.4.6's Apply can replace its own script, and
+only with a script signed in Core's release build:
+
+- **The key.** The task's fixed bootstrap carries an ECDSA P-256 public key (`Source/Shared/CoreHelperKey.cs`,
+  `PublicKey`, a Windows `ECCPUBLICBLOB` in base64) and the embedded script's version. The private key exists only as the
+  release workflow's secret `CORE_HELPER_SIGNING_KEY` (PKCS#8 PEM). `node Source/tools/new-helper-key.mjs <path.pem>` makes a
+  pair, writes the private key to the path given (mode 600, never printed) and prints the public value for
+  `CoreHelperKey.cs` (replacing `REPLACE_WITH_PUBLIC_KEY`). The key must be in the source before the release whose Apply
+  registers the task (3.4.6); a new key later needs one more Apply.
+- **Signing (CI only).** `node Source/tools/sign-helper.mjs` (Node's crypto, no third-party action), the workflow step *Sign
+  the Windows updates helper*, before anything is built: it builds the signed bytes from `WindowsUpdateHelper.cs`
+  (`core-helper-v1\n<version>\n<script with LF line ends>`, exactly `HelperSelfUpdate.Payload`), checks the secret
+  matches `CoreHelperKey.PublicKey`, signs (SHA-256, IEEE P1363 `r||s`) and writes the signature and version into
+  `Source/Shared/CoreHelperSignature.cs` (committed empty). A run that makes a release (tag, `mark-*`, draft or publish)
+  fails with one clear line without the secret, with the placeholder key or with a key that does not match; any other
+  run builds unsigned.
+- **Offer.** Before each helper run the agent writes its release's signed script and signature beside the request
+  (`%LOCALAPPDATA%\Playhub\WindowsUpdates\helper-signed.txt`, `.sig`; `HelperSelfUpdate.Offer`). An unsigned build
+  offers nothing and removes an old offer.
+- **The loader** (`WindowsUpdateHelper.Loader`, compressed with the script inside the task; `HelperSelfUpdate.Choose` is
+  the same rule in C#): reads the offer into memory (no links, at most 1 MB), verifies it with `ECDsaCng` against the key
+  in the task, and takes it only when its version is at least the embedded version and the highest version accepted
+  before (`%ProgramData%\Core\WindowsUpdates\helper-accepted-version`): a replayed older signed release is refused. The
+  accepted copy and its signature are kept in the protected status folder (only when that folder and `Core` are owned by
+  SYSTEM or Administrators and are not links) and checked again on every run. It runs the newest checked script from
+  memory; anything wrong (no key, a bad signature, an older version, an error) runs the last accepted copy, else the
+  script inside the task. Nothing unsigned ever runs as SYSTEM, and nothing a user can change sits between the check and
+  the run.
+- **Health.** The running script reports its own version in `status.json`, so once a newer signed script has run the
+  *helper outdated* state clears with no desktop step.
+
+Tests: `WindowsUpdates.Tests` (the choice and rollback rule, signatures with a throwaway key, a changed script, another
+key, no key, the signing tool's reading of the source equal to the agent's offer, a signed build's offer checking against
+the key, the loader's text, the argument limit).
+
+TV checks (Windows only):
+
+1. After the 3.4.6 Apply, `schtasks /Query /TN "\Core\Windows updates" /XML`: the encoded command decodes to a bootstrap
+   with `$HelperKey = '<the public key>'` (not the placeholder).
+2. In a signed release, after the first check `%ProgramData%\Core\WindowsUpdates\helper-accepted-version` holds the
+   helper version and `helper-accepted.txt` exists; `status.json` reports the same `helper`.
+3. Edit one character of `%LOCALAPPDATA%\Playhub\WindowsUpdates\helper-signed.txt`, then start the task directly
+   (`schtasks /Run /TN "\Core\Windows updates"`, so the agent does not rewrite the offer first): it still runs (the kept
+   or embedded script) and `helper-accepted.txt` is unchanged.
+4. The next Core release with a newer helper version: after its first check `status.json` reports the new `helper`, with
+   no desktop step.

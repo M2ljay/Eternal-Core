@@ -77,6 +77,18 @@ otherwise it still refuses a wrong pair.
   `DECKY_QUIET_DEVELOPER=1` and `DECKY_HIDE_STORE=1` (`Shared/GauntletSwitches.cs`; a value already set is kept).
   `DECKY_STORE_URL` stays unset: Core has its own plugin store, Gauntlet's store button is hidden. Upstream Decky ignores
   them. No `loader.json` keys are written (Decky owns that file).
+- **Sign-in entry, no console (3.4.6).** Decky's `HKCU\...\Run` value `DeckyLoader` starts `Playhub-StartDecky.ps1` (the
+  guarded start). Windows runs it at sign-in, and `powershell.exe` is a console program: Windows opened its console
+  window (conhost, or Windows Terminal as the default terminal) before PowerShell read `-WindowStyle Hidden`, so a
+  PowerShell window flashed at boot (TV, Dec 4). The entry now starts PowerShell through Windows' headless console host:
+  `"%SystemRoot%\System32\conhost.exe" --headless "<...>\powershell.exe" -NoProfile -NonInteractive -WindowStyle Hidden
+  ... -File "<services>\Playhub-StartDecky.ps1" -Loader <loader>` (`DeckyStartupGuard.AutostartCommand`; Windows 10 1809
+  and later; the old form where conhost is missing). The agent rewrites an existing entry on its next start
+  (`UpgradeExistingAutostart`, before it starts Explorer). Every other launch Core makes at boot was already windowless:
+  the custom gaming apps *Playhub Desktop Safety* / *Playhub Focus Rescue* (`CreateNoWindow` for a hidden PowerShell,
+  `BackgroundProcessPolicy`), the SYSTEM tasks (session 0), the plugin's Python helpers (`CREATE_NO_WINDOW`). TV check:
+  restart the PC into Gaming Mode; nothing but Core's boot appears; `reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v DeckyLoader`
+  shows the `conhost.exe --headless` form, and Decky's plugins load as before.
 
 ## Core Health: plugin problems
 

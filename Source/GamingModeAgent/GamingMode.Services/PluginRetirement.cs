@@ -261,6 +261,8 @@ internal static class ForkRenameCleanupPolicy
 // copy, "none" when there was nothing to copy; quick_settings/core_notifications.py, core_launch_screen.py). Found by
 // folder name or plugin.json name; never a link, never one of the user's protected forks. Only the plugin folder moves:
 // the plugin's own settings and data stay, so it can be brought back from homebrew\plugins-removed as it was.
+// 3.4.6: LoZazaMastro's Weather (folder weather, plugin.json name Weather), once Core's own weather has its place
+// (quick_settings/core_weather.py writes .core-weather-migration.json: "done" with a place, "none" with nothing to carry).
 internal static class FoldedPluginRetirement
 {
 	internal sealed record Folded(string Owner, string Folder, string PluginName, string DisplayName, string Marker);
@@ -269,6 +271,7 @@ internal static class FoldedPluginRetirement
 	{
 		new Folded("core-notifications", "playhub-notifications", "Playhub Notifications", "Core Notifications", ".core-notifications-migration.json"),
 		new Folded("core-launch-screen", "launch-curtain", "Launch Curtain", "Core launch screen", ".core-launch-screen-migration.json"),
+		new Folded("core-weather", "weather", "Weather", "Core Weather", ".core-weather-migration.json"),
 	};
 
 	// Core's own plugin folder (its settings folder has the same name).

@@ -39,7 +39,7 @@ and a way back, other drivers one at a time): [WINDOWS-UPDATES.md](WINDOWS-UPDAT
 | Step | Where | What |
 | --- | --- | --- |
 | Check while running | `src/coreUpdates.ts` `installUpdateNotice` | 20 s after Big Picture starts; every 4 h ± 30 min; on wake (Steam's `RegisterForOnResumeFromSuspend`, or the clock jumping more than a minute ahead); 15 s after a game ends. A check during a game is held until the game ends. |
-| Core's release | agent `PlayhubUpdateNotice` (30 min cache; `Invalidate` for *Check again*, at most every 2 min) | `PlayhubUpdateService.CheckAsync` on `M2ljay/Eternal-Core` (`releases/latest`). |
+| Core's release | agent `PlayhubUpdateNotice` (30 min cache; 3.4.6: *Check again* (`force=1`, `Force`) always asks GitHub again, at most every 15 s; the Updates page opening asks again when the last answer is older than 5 min (`Refresh`, the previous answer shows meanwhile); a background check every 30 min, the first a minute after the agent starts) | `PlayhubUpdateService.CheckAsync` on `M2ljay/Eternal-Core` (`releases/latest`), with `Cache-Control: no-cache` (the app's checker, `PlayhubUpdatePolicy`, reads through the same service every 5 min). |
 | The forks | agent `PluginForkUpdateChecker` | Unchanged (PLUGIN-UPDATES.md): six hours per fork, ETag, rate limit. |
 | Seen versions | `localStorage["core.update-notice.seen"]` | `{ product: version }`; a product is announced again only for a newer version. |
 | State | `GET /core/update/state` (`core_update_state`) | Version, notes, size, `installable` / `blocked`, `stage` (idle, downloading, verifying, starting, failed), `progress`, `error`, `gameRunning`, the last fresh `result`, the `previous` Core kept. |

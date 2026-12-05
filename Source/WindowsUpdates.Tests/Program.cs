@@ -3,6 +3,7 @@
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using GamingMode.Services;
 using Playhub.Shared;
 
@@ -151,8 +152,9 @@ try
 	string script;
 	using (var unzip = new GZipStream(new MemoryStream(Convert.FromBase64String(packedBody)), CompressionMode.Decompress))
 	using (var unzipped = new StreamReader(unzip, Encoding.UTF8)) script = unzipped.ReadToEnd();
-	Check(bootstrap.StartsWith("$RequestPath = '" + requestPath + "'\n") && script == WindowsUpdateHelper.Body && bootstrap.Contains("& ([scriptblock]::Create($r.ReadToEnd()))"),
-		"task: a fixed bootstrap unpacks exactly the script (compressed for Task Scheduler's limit)");
+	Check(bootstrap.StartsWith("$RequestPath = '" + requestPath + "'\n$HelperKey = '" + CoreHelperKey.PublicKey + "'\n$HelperEmbedded = " + WindowsUpdateHelper.Version + "\n")
+		&& script == WindowsUpdateHelper.Loader + WindowsUpdateHelper.LoaderMark + WindowsUpdateHelper.Body && bootstrap.Contains("& ([scriptblock]::Create($HelperAll.Substring(0, $HelperCut)))"),
+		"task: a fixed bootstrap unpacks exactly the loader and the script (compressed for Task Scheduler's limit) and runs the loader");
 	Check(script.Contains("'install', 'restore-point', 'rollback-graphics', 'search-drivers', 'install-amd'") && script.Contains("UpdateID='"), "task: the script reads the request and only those operations");
 	Check(script.Contains("S-1-5-32-545:(OI)(CI)RX") && script.Contains("ReparsePoint") && script.Contains("^[0-9a-f]{32}$"), "task: status folder protected, links refused, nonce checked");
 	Check(!script.Contains("Invoke-Expression") && !script.Contains("iex ") && !script.Contains("Start-Process"), "task: the script never runs anything a request names");
@@ -283,10 +285,125 @@ try { WindowsUpdateHelperProtocol.Request("install-amd", new[] { offer.Id }, non
 Check(threw, "amd: any other URL is refused before it reaches the helper");
 {
 	string amdScript = WindowsUpdateHelper.Body.Replace("\r\n", "\n");
-	int signed = amdScript.IndexOf("if (-not (AmdSigned $new))", StringComparison.Ordinal), run = amdScript.IndexOf("$code = RunAmd $new", StringComparison.Ordinal), restore = amdScript.IndexOf("if ([bool]$q.restorePoint -and -not (RestorePoint)) { Fail 'restore-point' }\n$status.current = 'download'", StringComparison.Ordinal);
+	int signed = amdScript.IndexOf("if (-not (AmdSigned $new))", StringComparison.Ordinal), run = amdScript.IndexOf("if (-not (InstallAmd $new))", StringComparison.Ordinal), restore = amdScript.IndexOf("if ([bool]$q.restorePoint -and -not (RestorePoint)) { Fail 'restore-point' }\n$status.current = 'download'", StringComparison.Ordinal);
 	Check(restore > 0 && signed > restore && run > signed, "amd: restore point first, then AMD's signature on the downloaded file, then the silent install");
-	Check(amdScript.Contains("Referer = 'https://www.amd.com/'") && amdScript.Contains("O=\"?Advanced Micro Devices") && amdScript.Contains("'-INSTALL -OUTPUT detail'") && amdScript.Contains("$si.CreateNoWindow = $true")
+	Check(amdScript.Contains("Referer = 'https://www.amd.com/'") && amdScript.Contains("O=\"?Advanced Micro Devices") && amdScript.Contains("$si.CreateNoWindow = $true")
 		&& amdScript.Contains("'adrenalin-previous.exe'") && amdScript.Contains("$amdDir = Join-Path $dir 'amd'"), "amd: Referer, AMD signer, silent and windowless, previous installer kept in the protected folder");
+	// 3.4.6 (TV, Dec 4: AMD's switches given to the downloaded package were not honoured): unpack, check Setup.exe, run it.
+	int amdBlock = amdScript.IndexOf("if ($op -eq 'install-amd') {", StringComparison.Ordinal);
+	int pendingCheck = amdScript.IndexOf("if (RestartPending) { $status.amd.reason = 'restart-pending'; Fail 'restart-pending' }", amdBlock, StringComparison.Ordinal);
+	Check(amdBlock > 0 && pendingCheck > amdBlock && pendingCheck < restore && restore > amdBlock, "amd: refused while Windows waits for a restart, before the restore point or the download");
+	int installFn = amdScript.IndexOf("function InstallAmd($pkg) {", StringComparison.Ordinal);
+	int unpack = amdScript.IndexOf("$setup = Unpack $pkg $extract", installFn, StringComparison.Ordinal), setupSigned = amdScript.IndexOf("if (-not (AmdSigned $setup))", installFn, StringComparison.Ordinal),
+		setupRun = amdScript.IndexOf("$code = RunHidden $setup ('-INSTALL -OUTPUT detail -LOG \"' + $status.amd.log + '\"')", installFn, StringComparison.Ordinal), wiped = amdScript.IndexOf("Wipe $extract\nif ($code -eq -1)", installFn, StringComparison.Ordinal);
+	Check(installFn > 0 && unpack > installFn && setupSigned > unpack && setupRun > setupSigned && wiped > setupRun, "amd: unpacked first, Setup.exe's AMD signature checked, then Setup.exe -INSTALL -OUTPUT detail; the unpacked files removed after");
+	int unpackFn = amdScript.IndexOf("function Unpack($pkg, $dest) {", StringComparison.Ordinal);
+	Check(unpackFn > 0 && amdScript.IndexOf("System32\\tar.exe", unpackFn, StringComparison.Ordinal) > unpackFn && amdScript.IndexOf("SafeDir $root", unpackFn, StringComparison.Ordinal) > amdScript.IndexOf("System32\\tar.exe", unpackFn, StringComparison.Ordinal)
+		&& amdScript.Contains("$out = Join-Path $root 'AMD-Software-Installer'") && amdScript.Contains("KillUnder $out") && amdScript.Contains("[IO.Directory]::Move($out, $dest)") && amdScript.Contains("& icacls.exe $dest /reset /T /C /Q"),
+		"amd: Windows' tar first, else the package into its own folder made protected first; anything it starts stopped; moved into the protected folder");
+	Check(amdScript.Contains("$status.amd.exitCode = $code") && amdScript.Contains("$status.amd.resultCode = $result") && amdScript.Contains("$status.amd.log = Join-Path $logs 'install-result.log'") && amdScript.Contains("$status.amd.reason = 'extract'")
+		&& amdScript.Contains("$status.amd.reason = 'setup-exit'") && amdScript.Contains("$status.amd.reason = 'setup-signature'"), "amd: exit code, AMD's result code, its log and the reason kept in status.json");
+	Check(amdScript.Contains("Join-Path $dir 'last-job.json'") && amdScript.Contains("if ($status.op -and $status.op -ne 'search-drivers')"), "amd: every job's result kept in last-job.json, never overwritten by a driver search");
+	Check(amdScript.Contains("$reuse = (Test-Path -LiteralPath $new) -and (Test-Path -LiteralPath $newUrl)") && amdScript.Contains("$drive.Free -lt 8GB"), "amd: a checked package from a failed attempt is used again; free space checked first");
+	int rollbackAmd = amdScript.IndexOf("if (InstallAmd $previous)", StringComparison.Ordinal);
+	Check(rollbackAmd > amdScript.IndexOf("if ($op -eq 'rollback-graphics') {", StringComparison.Ordinal) && !amdScript.Contains("RunAmd"), "amd: going back runs the previous package the same way (unpacked, Setup.exe)");
+	Check(Regex.Matches(amdScript, @"\bStart-Process\b").Count == 0 && amdScript.Contains("function TreeKill($id)"), "amd: no Start-Process; a stuck installer is stopped with its children");
+}
+
+// ---------- 3.4.6: real install results, restart state, older drivers, the helper's version ----------
+{
+	WuHelperStatus? real = WindowsUpdateHelperProtocol.Parse("{\"nonce\":\"" + nonce + "\",\"stage\":\"done\",\"helper\":4,\"results\":[{\"id\":\"" + IdB + "\",\"code\":2,\"hresult\":0,\"already\":true},{\"id\":\"" + IdA + "\",\"code\":2,\"hresult\":0,\"restart\":true},{\"id\":\"" + IdC + "\",\"code\":0,\"gone\":true}]}", nonce);
+	Check(real is not null && real.Results[0].Already && real.Results[1].Restart && real.Results[2].Gone && !real.Restart, "results: already installed, restart and gone flags read");
+	WuStepOutcome realOutcome = WindowsUpdateMachine.Outcome(real!);
+	Check(realOutcome.Ok && realOutcome.Restart && realOutcome.Installed.SequenceEqual(new[] { IdB, IdA }), "results: an update Windows says needs a restart asks for one; an already installed update counts");
+	var defenderOnly = new WuStepOutcome(true, false, Array.Empty<string>(), Array.Empty<string>(), null);
+	Check(WindowsUpdateMachine.Reconcile(defenderOnly, new[] { IdB }, new List<string>(), items, false).Installed.Single() == IdB, "results: Defender with no result and no longer offered is installed (not \"installed 0\")");
+	Check(WindowsUpdateMachine.Reconcile(defenderOnly, new[] { IdB }, new[] { IdB }, items, false).Installed.Count == 0 && WindowsUpdateMachine.Reconcile(defenderOnly, new[] { IdB }, null, items, false).Installed.Count == 0,
+		"results: still offered, or the search failed: nothing assumed");
+	Check(WindowsUpdateMachine.Reconcile(new WuStepOutcome(false, false, Array.Empty<string>(), new[] { IdB }, "failed"), new[] { IdB }, new List<string>(), items, false).Installed.Count == 0, "results: a failed update never counts as installed");
+	WuItem smbus = new(IdE, WuKind.Driver, "driver", "AMD SMBus", null, null, 1, false, false, true, "Advanced Micro Devices", "5.12.0.38", null);
+	Check(WindowsUpdateMachine.Reconcile(new WuStepOutcome(true, false, new[] { IdE }, Array.Empty<string>(), null), new[] { IdE }, null, new[] { smbus }, false).Restart, "restart: a driver listed as needing a restart asks for one once installed (AMD SMBus)");
+	Check(WindowsUpdateMachine.Reconcile(defenderOnly, new[] { IdB }, null, items, true).Restart && !WindowsUpdateMachine.Reconcile(defenderOnly, new[] { IdB }, null, items, false).Restart, "restart: Windows' own markers ask for one");
+	Check(WindowsRestartSignals.Pending(true, false, null) && WindowsRestartSignals.Pending(false, true, null) && WindowsRestartSignals.Pending(false, false, new[] { @"\??\C:\x.tmp", "" })
+		&& !WindowsRestartSignals.Pending(false, false, new[] { "", "" }) && !WindowsRestartSignals.Pending(false, false, null), "restart: RebootRequired, RebootPending, PendingFileRenameOperations");
+	Check(WindowsRestartSignals.StillNeeded(now, now.AddHours(-2)) && !WindowsRestartSignals.StillNeeded(now.AddHours(-3), now.AddHours(-2)) && !WindowsRestartSignals.StillNeeded(null, now), "restart: a job's restart is remembered until the PC has started since");
+	WuHelperStatus failedAmd = WindowsUpdateHelperProtocol.Parse("{\"nonce\":\"" + nonce + "\",\"stage\":\"failed\",\"error\":\"restart-pending\",\"amd\":{\"reason\":\"restart-pending\"}}", nonce)!;
+	Check(WindowsUpdateMachine.Outcome(failedAmd).Error == "restart-pending" && failedAmd.Amd?.Reason == "restart-pending", "amd: a refusal because of a pending restart keeps its own code");
+	WuHelperStatus? lastJob = WindowsUpdateHelperProtocol.ParseLastJob("{\"nonce\":\"" + WindowsUpdateHelperProtocol.NewNonce() + "\",\"op\":\"install-amd\",\"stage\":\"failed\",\"error\":\"failed\",\"helper\":4,\"at\":\"2026-12-04T23:17:00Z\",\"amd\":{\"reason\":\"setup-exit\",\"exitCode\":1603,\"resultCode\":1,\"extractedBy\":\"tar\",\"log\":\"C:\\\\ProgramData\\\\Core\\\\WindowsUpdates\\\\amd\\\\logs\\\\install-result.log\"}}");
+	Check(lastJob is { Op: "install-amd", Helper: 4, At: "2026-12-04T23:17:00Z" } && lastJob.Amd is { Reason: "setup-exit", ExitCode: 1603, ResultCode: 1, ExtractedBy: "tar" } && lastJob.Amd.Log!.EndsWith("install-result.log"), "last job: read whatever its nonce (exit code, result code, log, reason)");
+	Check(WindowsUpdateRules.AmdGate(true, WuAccess.Helper, 4) == "restart-pending" && WindowsUpdateRules.AmdGate(false, WuAccess.Helper, 3) == "helper-outdated" && WindowsUpdateRules.AmdGate(false, WuAccess.Helper, null) is null
+		&& WindowsUpdateRules.AmdGate(false, WuAccess.Agent, 3) is null, "amd: gate (pending restart, a task registered before 3.4.6; the elevated agent runs this script itself)");
+	Check(WindowsUpdateRules.PermissionState(WuAccess.Helper, 3) == "needed" && WindowsUpdateRules.PermissionState(WuAccess.Helper, WindowsUpdateHelper.Version) == "ready" && WindowsUpdateRules.PermissionState(WuAccess.Helper, null) == "ready",
+		"permission: a task from an older Core asks for Quiet Windows' Apply again");
+	Check(WindowsUpdateHelper.RegisteredVersion("<Task><RegistrationInfo><Description>Core (Eternal) 3: installs the Windows updates</Description>") == 3 && WindowsUpdateHelper.RegisteredVersion("<Description>Something else</Description>") is null
+		&& WindowsUpdateHelper.TaskXml("S-1-5-21-1-2-3-1001", @"C:\Users\vonn\AppData\Local\Playhub\WindowsUpdates\request.json", @"C:\Windows\System32").Contains($"Core (Eternal) {WindowsUpdateHelper.Version}:"), "helper: the registered version is read from the task's description");
+	Check(WindowsUpdateHelper.Version >= 4 && WindowsUpdateHelper.Body.Contains("$Version = " + WindowsUpdateHelper.Version), "helper: the script reports the same version as the task");
+
+	// Older drivers (TV: Realtek's 2015 driver 9.1.409.2015 offered over a newer one).
+	Check(DriverAge.NotNewer("9.1.409.2015", "2015-04-09", "10.68.815.2023", "2023-08-15"), "drivers: an older date is not newer (Realtek)");
+	Check(!DriverAge.NotNewer("10.70.1.2024", "2024-05-01", "10.68.815.2023", "2023-08-15") && DriverAge.NotNewer("10.68.815.2023", "2023-08-15", "10.68.815.2023", "2023-08-15")
+		&& !DriverAge.NotNewer("10.69.0.0", "2023-08-15", "10.68.815.2023", "2023-08-15"), "drivers: a newer date is offered; the same driver is not; same date, higher version is offered");
+	Check(DriverAge.NotNewer("1.0.0.0", null, "2.0.0.0", null) && !DriverAge.NotNewer("3.0", null, "2.0.0.0", null) && !DriverAge.NotNewer("1.0", "2015-01-01", null, null) && !DriverAge.NotNewer(null, "2015-01-01", "x", "garbage"),
+		"drivers: versions alone when dates are missing; nothing known about the installed driver keeps the offer");
+	var realtek = new WuRaw { Id = IdF.Replace('6', '9'), Type = 2, Title = "Realtek Semiconductor Corp. - Net - 9.1.409.2015", DriverClass = "Net", DriverProvider = "Realtek", Categories = new[] { "Drivers" },
+		DriverDate = "2015-04-09", InstalledDriverVersion = "10.68.815.2023", InstalledDriverDate = "2023-08-15" };
+	Check(WindowsUpdateClassifier.OlderThanInstalled(realtek) && WindowsUpdateClassifier.Items(new[] { realtek, nvAudio }).Single().Id == IdE, "drivers: the older Realtek driver is left out of the list");
+	WuHelperStatus? searched = WindowsUpdateHelperProtocol.Parse("{\"nonce\":\"" + nonce + "\",\"stage\":\"done\",\"drivers\":[{\"id\":\"" + IdE + "\",\"title\":\"Realtek - Net - 9.1.409.2015\",\"driverClass\":\"Net\",\"hardwareId\":\"PCI\\\\VEN_10EC&DEV_8168\",\"date\":\"2015-04-09\",\"installedVersion\":\"10.68.815.2023\",\"installedDate\":\"2023-08-15\"}]}", nonce);
+	Check(searched!.Drivers.Single() is { DriverDate: "2015-04-09", InstalledDriverVersion: "10.68.815.2023", InstalledDriverDate: "2023-08-15" } && WindowsUpdateClassifier.Items(searched.Drivers).Count == 0, "drivers: the helper's search carries the installed driver; the older offer is dropped");
+	string body = WindowsUpdateHelper.Body.Replace("\r\n", "\n");
+	Check(body.Contains("Win32_PnPSignedDriver") && body.Contains("installedVersion = $(if ($cur)") && body.Contains("DriverVerDate"), "drivers: the helper's search reads each device's installed driver and the offer's date");
+	Check(body.Contains("already = $true") && body.Contains("gone = $true") && body.Contains("$r.GetUpdateResult(0)") && body.Contains("restart = $again") && body.Contains("if (RestartPending) { $status.restart = $true }"),
+		"results: the helper reports already installed, gone, each update's own result and restart, and Windows' restart markers");
+	Check(body.Contains("'Component Based Servicing\\RebootPending'") || body.Contains("Component Based Servicing\\RebootPending"), "restart: the helper reads servicing's RebootPending too");
+}
+
+// ---------- 3.4.6: the helper updates itself (CoreHelperKey.cs, HelperSelfUpdate, WindowsUpdateHelper.Loader) ----------
+{
+	// Which script runs: never below the embedded one or anything accepted before (a replayed older release is refused).
+	Check(HelperSelfUpdate.Choose(4, null, null, null) == ("embedded", null) && HelperSelfUpdate.Choose(4, null, null, 5) == ("offered", 5), "self-update: first offer of a newer signed script is accepted and stored");
+	Check(HelperSelfUpdate.Choose(4, 6, 6, 5) == ("kept", null) && HelperSelfUpdate.Choose(4, 6, null, 5) == ("embedded", null), "self-update: an older signed release is refused after a newer one was accepted (rollback)");
+	Check(HelperSelfUpdate.Choose(4, null, null, 3) == ("embedded", null) && HelperSelfUpdate.Choose(5, 4, 4, 4) == ("embedded", null), "self-update: never below the script inside the task (a newer task wins over an older kept copy)");
+	Check(HelperSelfUpdate.Choose(4, 5, 5, 5) == ("offered", 5) && HelperSelfUpdate.Choose(4, 5, 5, 6) == ("offered", 6) && HelperSelfUpdate.Choose(4, 5, 5, null) == ("kept", null), "self-update: the same or a newer version replaces the kept copy; without an offer the kept copy runs");
+	Check(HelperSelfUpdate.Choose(4, 5, null, null) == ("embedded", null), "self-update: a kept copy that no longer checks: the embedded script (never an unsigned one)");
+
+	// The signature, with a throwaway key in Windows' ECCPUBLICBLOB form.
+	using var signer = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+	var q = signer.ExportParameters(false).Q;
+	byte[] blob = new byte[72]; BitConverter.GetBytes(0x31534345u).CopyTo(blob, 0); BitConverter.GetBytes(32u).CopyTo(blob, 4); q.X!.CopyTo(blob, 8); q.Y!.CopyTo(blob, 40);
+	string publicBlob = Convert.ToBase64String(blob);
+	byte[] signedPayload = new UTF8Encoding(false).GetBytes(HelperSelfUpdate.Payload(5, "Write-Output 'v5'\r\n"));
+	string goodSignature = Convert.ToBase64String(signer.SignData(signedPayload, System.Security.Cryptography.HashAlgorithmName.SHA256));
+	Check(CoreHelperKey.IsBlob(publicBlob) && HelperSelfUpdate.Verify(signedPayload, goodSignature, publicBlob) == (5, "Write-Output 'v5'\n"), "self-update: a signed script checks (version and LF body)");
+	byte[] tampered = (byte[])signedPayload.Clone(); tampered[^2] ^= 1;
+	Check(HelperSelfUpdate.Verify(tampered, goodSignature, publicBlob) is null && HelperSelfUpdate.Verify(signedPayload, "AAAA", publicBlob) is null && HelperSelfUpdate.Verify(signedPayload, goodSignature, "REPLACE_WITH_PUBLIC_KEY") is null,
+		"self-update: a changed script, a bad signature or no key is refused");
+	byte[] noHeader = new UTF8Encoding(false).GetBytes("Write-Output 'x'");
+	Check(HelperSelfUpdate.Verify(noHeader, Convert.ToBase64String(signer.SignData(noHeader, System.Security.Cryptography.HashAlgorithmName.SHA256)), publicBlob) is null, "self-update: a signed text without the header and version is refused");
+	using var otherKey = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+	Check(HelperSelfUpdate.Verify(signedPayload, Convert.ToBase64String(otherKey.SignData(signedPayload, System.Security.Cryptography.HashAlgorithmName.SHA256)), publicBlob) is null, "self-update: another key's signature is refused");
+
+	// What is signed in CI is what the agent offers: Source/tools/sign-helper.mjs reads the script out of WindowsUpdateHelper.cs.
+	string? sourceRoot = AppContext.BaseDirectory;
+	while (sourceRoot is not null && !File.Exists(Path.Combine(sourceRoot, "Shared", "WindowsUpdateHelper.cs"))) sourceRoot = Path.GetDirectoryName(sourceRoot);
+	if (sourceRoot is not null)
+	{
+		string helperSource = File.ReadAllText(Path.Combine(sourceRoot, "Shared", "WindowsUpdateHelper.cs")).Replace("\r\n", "\n");
+		const string open = "internal const string Body = \"\"\"\"\n";
+		int start = helperSource.IndexOf(open, StringComparison.Ordinal) + open.Length, end = helperSource.IndexOf("\n\"\"\"\";", start, StringComparison.Ordinal);
+		Check("core-helper-v1\n" + WindowsUpdateHelper.Version + "\n" + helperSource[start..end] == HelperSelfUpdate.Payload(WindowsUpdateHelper.Version, WindowsUpdateHelper.Body), "self-update: the signing tool's reading of the source is the payload the agent offers");
+	}
+	Check(CoreHelperSignature.Value.Length > 0 ? HelperSelfUpdate.Offer() is { } helperOffer && HelperSelfUpdate.Verify(helperOffer.Payload, helperOffer.Signature, CoreHelperKey.PublicKey) is { } checkedOffer && checkedOffer.Version == WindowsUpdateHelper.Version
+		: HelperSelfUpdate.Offer() is null, "self-update: a signed build offers a script that checks against the key; an unsigned build offers nothing");
+	Check(CoreHelperKey.Configured || CoreHelperKey.PublicKey == "REPLACE_WITH_PUBLIC_KEY", "self-update: the key is a P-256 ECCPUBLICBLOB or the marked placeholder");
+
+	string loader = WindowsUpdateHelper.Loader.Replace("\r\n", "\n");
+	Check(loader.StartsWith("$HelperRun = $HelperBody\n") && loader.Contains("} catch { $HelperRun = $HelperBody }") && loader.EndsWith("& ([scriptblock]::Create($HelperRun))"), "loader: the embedded script unless a checked one is chosen; any failure runs the embedded script");
+	Check(loader.Contains("[Security.Cryptography.CngKeyBlobFormat]::EccPublicBlob") && loader.Contains("ECDsaCng") && loader.Contains("CngAlgorithm]::Sha256") && loader.Contains("if ($HelperKey -like 'REPLACE*'"), "loader: ECDSA P-256 with SHA-256 against the key in the task; no key, nothing accepted");
+	Check(loader.Contains("$floor = $HelperEmbedded") && loader.Contains("if ($sv -gt $floor) { $floor = $sv }") && loader.Contains("$c.version -ge $floor") && loader.Contains("$best.version -ge $HelperEmbedded"), "loader: the rollback floor (embedded, then the highest accepted version)");
+	int trust = loader.IndexOf("$hok = (HelperTrusted $hb) -and (HelperTrusted $hd)", StringComparison.Ordinal), save = loader.IndexOf("if ($hok) { HelperSave $ht $c.data", StringComparison.Ordinal);
+	Check(trust > 0 && save > trust && loader.Contains("ReparsePoint") && loader.Contains("'S-1-5-18', 'S-1-5-32-544'"), "loader: keeps the accepted copy only in a status folder owned by SYSTEM or Administrators, never a link");
+	Check(!loader.Contains("Invoke-Expression") && !loader.Contains("Start-Process") && !loader.Contains("$q.") && loader.Contains("helper-signed.txt") && loader.Contains("helper-signed.sig"), "loader: reads only the offered script and signature (never the request), runs nothing else");
+	Check(WindowsUpdateHelper.Arguments(@"C:\Users\vonn\AppData\Local\Playhub\WindowsUpdates\request.json").Length < 30000, "loader: the task still fits Task Scheduler's argument limit");
 }
 
 // ---------- per-app mixer ----------

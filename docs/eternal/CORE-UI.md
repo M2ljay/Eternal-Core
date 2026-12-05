@@ -3639,3 +3639,46 @@ the lowered Dashboard while they are open); a toast with Quick Access open and a
 Media's left edge; Downloads idle with and without a queue; the 24-hour clock box; the ROM tab captures in the UI Tour;
 What's new scrolling; the corners everywhere (rows, cards, toasts, the inset bar's ends); the Library's density and
 rows visible; Favorites / Achievements above the tab row; Quick Access > Core past the volume slider.
+
+  and data stay. 3.4.6: LoZazaMastro's Weather too (`weather`, or plugin.json "Weather"), once Core's own weather has
+  its place (`.core-weather-migration.json`; see Weather below).
+
+## Weather (3.4.6, built into Core)
+
+Core's top bar temperature and the screensaver's weather line came from LoZazaMastro's Weather plugin
+(`window.__deckyWeatherTopbarState`). Core reads the weather itself now (`quick_settings/core_weather.py`):
+
+- **Source.** Open-Meteo (free, no key): `api.open-meteo.com/v1/forecast` (current temperature, weather code, day or
+  night, today's high and low, in the chosen unit) and its geocoding search for a city. Nothing about the user is sent
+  but the place's coordinates (or the city typed) and the unit; a generic client name.
+- **Cached, offline-tolerant.** Read every 15 minutes (5 after a failure) from the plugin's 15-second top bar loop; the
+  reading is kept in `settings\<Core>\core-weather-cache.json` and shown for up to three hours without a connection, then
+  the top bar shows no weather (never an error).
+- **Carried over once** from the Weather plugin's own settings file only (`homebrew\settings\<its folder>\minimal-weather.json`,
+  folder `weather`, `Weather`, `Weather-Project` or any folder whose plugin.json says "Weather"): `location` (a city is
+  looked up once; coordinates as they are), `units` (imperial = °F) and `topbar_enabled`. Its default place nobody chose
+  (Milano, `location_set` false) is not carried. Without a carried unit: °F for a US locale, else °C.
+- **Marker and put away.** `settings\<Core>\.core-weather-migration.json` says `done` once Core has the place, `none`
+  when there was nothing to carry; not written while a carried city still waits to be looked up (offline), so the Weather
+  plugin stays until then. Then the agent puts its folder away with the other folded plugins (above).
+- **Top bar.** `_topbar_date_script` gets `coreWeather` (Core decides: it has a place, or the setting is off) and
+  `weather` (`kind`, `temp` "44°", `high`, `low`); Core's icon set and "H 51 L 38" as before. Before Core has a place,
+  the Weather plugin's reading as in 3.4.5.
+- **Screensaver.** `sync_circles_screensaver` replaces the frontend's weather fields with Core's reading once Core
+  decides (temperature and the weather symbol).
+- **Setting.** Core Dashboard > Settings > Look > **Weather** (`src/CoreWeatherSettings.tsx`, words in
+  `src/coreWeatherLocale.ts`, 12 languages): Weather in the top bar on or off, °F or °C, the place (typed with Steam's
+  on-screen keyboard, **Search**, then one of up to six places found). A failed search is one sentence with **Try again**.
+  Callables: `core_weather_state(locale)`, `core_weather_search(query, locale)`, `core_weather_save(patch)`.
+
+TV checks (Windows only):
+
+1. With the Weather plugin installed and its place set: after the plugin restart, the top bar shows the same
+   temperature in Core's icon set, with H and L; Settings > Look > Weather shows the carried place and unit.
+2. On the next plugin restart (or Health's Renamed plugins button) the Weather plugin's folder is in
+   `homebrew\plugins-removed`; the top bar keeps the temperature.
+3. Search "Brooklyn" with the on-screen keyboard: several places; pick one; the line says the weather follows it and the
+   top bar changes within 15 seconds. °C/°F switches the top bar within 15 seconds.
+4. Screensaver: the weather line shows Core's temperature and symbol.
+5. Unplug the network: the top bar keeps the last temperature; a search says *Core couldn't reach the weather service.
+   Try again.*

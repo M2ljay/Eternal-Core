@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using GamingMode.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Playhub.Shared;
 
 namespace GamingMode.Services;
 
@@ -40,7 +41,45 @@ internal sealed partial class MarkIIIHost
 		WuMemory memory = WuMemoryStore.Load(_wuMemoryPath);
 		lock (_wuSync) _wuCheckedAt = null;
 		// A "restart now" chosen before the agent stopped is not carried over a restart (the restart happened, or not).
-		if (memory.RestartChoice is not null) WuMemoryStore.Save(_wuMemoryPath, memory with { RestartChoice = null });
+		if (memory.RestartChoice is not null) memory = memory with { RestartChoice = null };
+		// 3.4.6: a restart a job asked for stays offered until the PC has started since.
+		if (memory.RestartNeededAt is not null && !WindowsRestartSignals.StillNeeded(memory.RestartNeededAt, BootedAt())) memory = memory with { RestartNeededAt = null };
+		try { WuMemoryStore.Save(_wuMemoryPath, memory); }
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { _logger.Error("Windows updates: the memory file could not be written.", error); }
+	}
+
+	private static DateTimeOffset BootedAt() => DateTimeOffset.Now - TimeSpan.FromMilliseconds(Environment.TickCount64);
+
+	// 3.4.6: the script version of the registered task, as its last run reported it (status.json, else last-job.json);
+	// null before it has run (then it counts as current).
+	private static int? WindowsUpdateHelperVersion()
+	{
+		foreach (string path in new[] { WindowsUpdateHelperWindows.StatusPath(), Path.Combine(Path.GetDirectoryName(WindowsUpdateHelperWindows.StatusPath())!, global::Playhub.Shared.WindowsUpdateHelper.LastJobFileName) })
+		{
+			try
+			{
+				if (!File.Exists(path) || new FileInfo(path).Length > 1024 * 1024) continue;
+				if (WindowsUpdateHelperProtocol.ParseLastJob(File.ReadAllText(path)) is { Helper: > 0 } status) return status.Helper;
+			}
+			catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+		}
+		return null;
+	}
+
+	private static WuHelperStatus? WindowsUpdateLastJob()
+	{
+		try
+		{
+			string path = Path.Combine(Path.GetDirectoryName(WindowsUpdateHelperWindows.StatusPath())!, global::Playhub.Shared.WindowsUpdateHelper.LastJobFileName);
+			return File.Exists(path) && new FileInfo(path).Length <= 1024 * 1024 ? WindowsUpdateHelperProtocol.ParseLastJob(File.ReadAllText(path)) : null;
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return null; }
+	}
+
+	private bool WindowsRestartWanted(WuMemory memory)
+	{
+		bool job; lock (_wuSync) job = _wuJob.Restart;
+		return job || WindowsRestartPending() || WindowsRestartSignals.StillNeeded(memory.RestartNeededAt, BootedAt());
 	}
 
 	private WuAccess WindowsUpdateAccess()
@@ -61,9 +100,7 @@ internal sealed partial class MarkIIIHost
 		lock (_wuSync) due = !_wuChecking && !_wuJob.Active && (_wuCheckedAt is not { } at || DateTimeOffset.Now - at >= WuCheckEvery);
 		if (due && InGamingMode() && !GameRunning()) StartWindowsUpdateCheck("every six hours");
 		WuMemory memory = WuMemoryStore.Load(_wuMemoryPath);
-		bool restartNeeded;
-		lock (_wuSync) restartNeeded = _wuJob.Restart;
-		restartNeeded |= WindowsRestartPending();
+		bool restartNeeded = WindowsRestartWanted(memory);
 		DateTimeOffset? tonight = UpdateNightPolicy.Load(_updateNightPath).ScheduledFor;
 		if (WindowsRestartPolicy.Decide(restartNeeded, memory.RestartChoice, GameRunning(), tonight) != WuRestartAction.RestartNow) return;
 		WuMemoryStore.Save(_wuMemoryPath, memory with { RestartChoice = null });
@@ -133,7 +170,13 @@ internal sealed partial class MarkIIIHost
 		if (blocked is not null) return (false, blocked);
 		(IReadOnlyList<WuStep> steps, string? error) = WindowsUpdateRules.Plan(items, all, id, access);
 		// AMD Software: Adrenalin Edition: AMD's installer through the helper (restore point first), not Windows Update.
-		if (error is null && !all && AmdAdrenalin.IsOffer(id, amd)) steps = new[] { new WuStep("install-amd", new[] { amd!.Id }, true, WuKind.GraphicsDriver) };
+		// 3.4.6: never while Windows waits for a restart, nor through a task registered before 3.4.6.
+		if (error is null && !all && AmdAdrenalin.IsOffer(id, amd))
+		{
+			string? gate = WindowsUpdateRules.AmdGate(WindowsRestartPending(), access, WindowsUpdateHelperVersion());
+			if (gate is not null) { _logger.Info($"Windows updates: AMD Software not started ({gate})."); return (false, gate); }
+			steps = new[] { new WuStep("install-amd", new[] { amd!.Id }, true, WuKind.GraphicsDriver) };
+		}
 		if (error is not null) return (false, error);
 		WuJob job = WindowsUpdateMachine.Start(steps, DateTimeOffset.Now);
 		lock (_wuSync) _wuJob = job;
@@ -182,6 +225,8 @@ internal sealed partial class MarkIIIHost
 		}
 		WuJob end; lock (_wuSync) end = _wuJob;
 		_logger.Info($"Windows updates: job {end.Stage}{(end.Error is null ? "" : " (" + end.Error + ")")}; installed {end.Installed.Count}, failed {end.Failed.Count}{(end.Restart ? ", restart needed" : "")}.");
+		// 3.4.6: Restart now / tonight stays offered after an agent restart, until the PC has restarted.
+		if (end.Restart) { try { WuMemoryStore.Save(_wuMemoryPath, WuMemoryStore.Load(_wuMemoryPath) with { RestartNeededAt = DateTimeOffset.Now }); } catch (Exception) { } }
 		StartWindowsUpdateCheck("after installing");
 	}
 
@@ -200,7 +245,23 @@ internal sealed partial class MarkIIIHost
 		{
 			lock (_wuSync) _wuJob = WindowsUpdateMachine.Progress(_wuJob, read.Progress, read.Current);
 		}, CancellationToken.None).ConfigureAwait(false);
-		return WindowsUpdateMachine.Outcome(status);
+		if (status.Amd is { } amdResult)
+			_logger.Info($"Windows updates: AMD Software {(status.Stage == "done" ? "installed" : "failed (" + (amdResult.Reason ?? status.Error ?? "failed") + ")")}; unpacked by {amdResult.ExtractedBy ?? "nothing"}, Setup.exe exit {(amdResult.ExitCode?.ToString() ?? "none")}, result code {(amdResult.ResultCode?.ToString() ?? "none")}, log {amdResult.Log ?? "none"}.");
+		WuStepOutcome outcome = WindowsUpdateMachine.Outcome(status);
+		if (step.Op != "install") return outcome;
+		// 3.4.6: what really went in. Only Windows updates are searched again here: drivers stay hidden from a search
+		// without the helper's lift, so a driver's missing result is never taken as installed.
+		IReadOnlyCollection<string>? stillOffered = null;
+		if (step.Kind == WuKind.Windows && step.Ids.Any(id => !outcome.Installed.Contains(id, StringComparer.OrdinalIgnoreCase) && !outcome.Failed.Contains(id, StringComparer.OrdinalIgnoreCase)))
+		{
+			(IReadOnlyList<WuRaw>? raws, _) = WuaReader.Search(TimeSpan.FromMinutes(3));
+			stillOffered = raws?.Where(raw => !raw.Installed && !raw.RebootRequired).Select(raw => raw.Id.ToLowerInvariant()).ToList();
+		}
+		IReadOnlyList<WuItem> listed; lock (_wuSync) listed = _wuItems;
+		WuStepOutcome real = WindowsUpdateMachine.Reconcile(outcome, step.Ids, stillOffered, listed, WindowsRestartPending());
+		if (real.Installed.Count != outcome.Installed.Count || real.Restart != outcome.Restart)
+			_logger.Info($"Windows updates: after the step, {real.Installed.Count} installed (Windows reported {outcome.Installed.Count}){(real.Restart ? ", Windows wants a restart" : "")}.");
+		return real;
 	}
 
 	// Without Core's task: Windows' own service installs its usual set; Core follows by searching again every minute
@@ -259,9 +320,12 @@ internal sealed partial class MarkIIIHost
 	private HealthRow? WindowsUpdatesPermissionRow()
 	{
 		WuAccess access = WindowsUpdateAccess();
-		string mode = WindowsUpdateRules.PermissionState(access);
-		return new HealthRow("windows-updates-permission", mode == "ready" ? HealthLevel.Ok : HealthLevel.Info, mode,
-			new Dictionary<string, object?> { ["access"] = access.ToString().ToLowerInvariant() });
+		int? helper = access == WuAccess.Helper ? WindowsUpdateHelperVersion() : null;
+		string mode = WindowsUpdateRules.PermissionState(access, helper);
+		var data = new Dictionary<string, object?> { ["access"] = access.ToString().ToLowerInvariant() };
+		// 3.4.6: a task registered by an older Core: the same one-time step (Quiet Windows' Apply) registers this one.
+		if (!WindowsUpdateRules.HelperCurrent(helper)) data["helperOutdated"] = true;
+		return new HealthRow("windows-updates-permission", mode == "ready" ? HealthLevel.Ok : HealthLevel.Info, mode, data);
 	}
 
 	private object WindowsUpdatesView()
@@ -269,7 +333,9 @@ internal sealed partial class MarkIIIHost
 		WuAccess access = WindowsUpdateAccess();
 		WuMemory memory = _wuMemoryPath.Length == 0 ? new WuMemory() : WuMemoryStore.Load(_wuMemoryPath);
 		UpdateNightState night = UpdateNightPolicy.Load(_updateNightPath);
-		bool pending = WindowsRestartPending();
+		bool pending = WindowsRestartPending() || WindowsRestartSignals.StillNeeded(memory.RestartNeededAt, BootedAt());
+		int? helper = access == WuAccess.Helper ? WindowsUpdateHelperVersion() : null;
+		WuHelperStatus? last = WindowsUpdateLastJob();
 		lock (_wuSync)
 		{
 			return new
@@ -296,6 +362,14 @@ internal sealed partial class MarkIIIHost
 				gameRunning = GameRunning(),
 				streaming = StreamingNow(),
 				rollback = WuMemoryStore.OfferRollback(memory, DateTimeOffset.Now) ? new { title = memory.Graphics!.Title, provider = memory.Graphics.Provider, version = memory.Graphics.Version, at = memory.Graphics.At.ToString("o") } : null,
+				// 3.4.6: the helper's script is older than this Core's (Quiet Windows' Apply registers it again).
+				helperCurrent = WindowsUpdateRules.HelperCurrent(helper),
+				// 3.4.6: the helper's last job (last-job.json), kept apart from the driver searches that follow it.
+				lastJob = last is null ? null : new
+				{
+					op = last.Op, stage = last.Stage, error = last.Error, at = last.At, restart = last.Restart,
+					amd = last.Amd is null ? null : new { reason = last.Amd.Reason, exitCode = last.Amd.ExitCode, resultCode = last.Amd.ResultCode, extractedBy = last.Amd.ExtractedBy, log = last.Amd.Log },
+				},
 			};
 		}
 	}

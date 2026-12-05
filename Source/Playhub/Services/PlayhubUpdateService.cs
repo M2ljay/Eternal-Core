@@ -38,6 +38,9 @@ public sealed class PlayhubUpdateService
         var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Playhub/1.0");
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        // Eternal Core 3.4.6: Check again must see a release published a minute ago, never a cached answer (both update
+        // checkers read through here: the app's PlayhubUpdatePolicy and the agent's PlayhubUpdateNotice).
+        client.DefaultRequestHeaders.TryAddWithoutValidation("Cache-Control", "no-cache");
         return client;
     }
 

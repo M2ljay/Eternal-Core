@@ -46,6 +46,14 @@ var command = DeckyStartupGuard.CreateCommand(loader);
 var script = File.ReadAllText(Path.Combine(folder, "Playhub-StartDecky.ps1"));
 Check(script.Contains("Global\\Playhub.Decky.Start") && script.Contains("Test-DeckyListener"), "Autostart bypasses shared lock/listener check");
 Check(command.Contains("-WindowStyle Hidden"), "Autostart window is visible");
+// 3.4.6: started at sign-in through Windows' headless console host, so no console window opens even for a moment.
+Check(!File.Exists(Path.Combine(Environment.SystemDirectory, "conhost.exe")) || command.StartsWith("\"" + Path.Combine(Environment.SystemDirectory, "conhost.exe") + "\" --headless ", StringComparison.OrdinalIgnoreCase), "Autostart flashes a console at sign-in");
+var fakeSystem = Path.Combine(folder, "System32");
+Directory.CreateDirectory(Path.Combine(fakeSystem, "WindowsPowerShell", "v1.0"));
+Check(DeckyStartupGuard.AutostartCommand(@"C:\x\Playhub-StartDecky.ps1", "PluginLoader.exe", fakeSystem).StartsWith("powershell.exe -NoProfile"), "Autostart fallback without conhost missing");
+File.WriteAllText(Path.Combine(fakeSystem, "conhost.exe"), ""); File.WriteAllText(Path.Combine(fakeSystem, "WindowsPowerShell", "v1.0", "powershell.exe"), "");
+var headless = DeckyStartupGuard.AutostartCommand(@"C:\x\Playhub-StartDecky.ps1", "PluginLoader_noconsole.exe", fakeSystem);
+Check(headless.Contains("conhost.exe\" --headless \"") && headless.EndsWith(" -Loader PluginLoader_noconsole.exe") && headless.Contains("-File \"C:\\x\\Playhub-StartDecky.ps1\""), "Headless autostart shape (Run-entry upgrade and console preference still match it)");
 Check(script.Contains("Playhub-DeckyHost.exe") && script.Contains("PYINSTALLER_RESET_ENVIRONMENT"), "Autostart bypasses runtime lifetime/environment boundary");
 var runtime = Path.Combine(folder, "PlayhubRuntime");
 var version = new string('A', 64);
