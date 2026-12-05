@@ -28,3 +28,21 @@ Found on the TV and in the 3.4.5 UI Tour (2026-12-04). Bundled for the next buil
   Health's button.
 - Still unconfirmed from 3.4.3: boot sequence and its skip, Play on an uninstalled Club game, The Collector's ROM page
   moving down in one press.
+
+## Brand and motion redesign (Vonn approved, Dec 4)
+Source: Gemini's spec, kept verbatim in `docs/eternal/brand/gemini-2.5d-spec-2026-12-04.txt`.
+11. Emblems: adopt the 2.5D solid-platinum family system (solid keyhole head and stem, bevels, satin face, orbit at
+    -19.5 degrees, four-value luminous hearts, six variants per branch, Alone below 48 px), replacing the approved set
+    everywhere it is generated (tools/gen-core-marks.mjs, coreMarks.tsx / coreMarkArt.ts, app and setup icons,
+    screensaver marks). Hearts stay original designs that nod to their themes, not copies of the source props
+    (NerveGear, Quickhack eye, Log Pose, Arc Reactor), since Core ships publicly. Check the stray sliver behind the
+    orbit's world dot.
+12. Boot: adopt the 6.6 s sequence (spark; Eternal draws in; the five worlds, four fade, Core's arcs into the head; Core's
+    lock ignites; 1.2 s zoom to Core's emblem; CORE wordmark; Home slides up), one continuous vector frame over the
+    starfield, replacing the dive into the crimson sphere. Keep the agent prelude / plugin hand-off timing seamless and
+    any button skipping.
+13. Screensaver: 60 fps (lift the frame cap if the GPU cost is fine), new FAMILY hexes and marks; Bounce gets a
+    coloured ripple at each wall hit, a small elastic recoil, and corner hits as radial speed streaks with the glint;
+    Orbit gets a dark halo behind each world. Now playing keeps fading in and out each minute (nothing static) but takes
+    the new look: frosted dark glass, album art with crimson edge, a 3-bar crimson equalizer by NOW PLAYING, title and
+    artist on one line, a slim crimson progress line.
