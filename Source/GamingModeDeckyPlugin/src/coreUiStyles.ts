@@ -903,15 +903,23 @@ function rules(mark: string | undefined): Rule[] {
           `${title} > :first-child{${imp({ "text-align": "left", "justify-content": "flex-start", "margin-left": "0", "font-weight": "700" })}}` +
           `${title} .DialogButton{${imp({ "min-width": "0", width: "auto", flex: "0 1 auto", "padding-left": "8px", "padding-right": "8px", "box-sizing": "border-box" })}}` : "");
     } },
-    // The tab rail: clear over the panel's black and stars, a thin gunmetal divider; the open tab gunmetal (its
-    // crimson bar is Core's own).
+    // The tab rail: clear over the panel's black and stars; the open tab gunmetal.
     // 3.3.8: the rail's inner list and bottom group (TabList, BottomTabs; new on the November 2026 client) go clear too.
-    { id: "qam-tabs", needs: [["quickaccess", "Tab"]], needsAny: [["quickaccess", "Tabs"], ["quickaccess", "TabsWithFooter"], ["quickaccess", "TabList"]], css: s =>
-      (s("quickaccess", "Tabs") ? `${ROOT} ${s("quickaccess", "Tabs")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": `inset 1px 0 0 ${C.gunmetal}` })}}` : "") +
-      (["TabList", "BottomTabs"].filter(key => s("quickaccess", key)).map(key => `${ROOT} ${s("quickaccess", key)}`).join(",") || `${ROOT} [data-core-ui-none]`) +
-      `{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
-      `${ROOT} ${s("quickaccess", "Tab")}{${imp({ "background-color": "transparent", "background-image": "none" })}}` +
-      `${ROOT} ${s("quickaccess", "Tab")}:is(.gpfocus,:focus-visible){${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` },
+    // 3.4.8 (queue 59, design spec 2): no divider at all beside the rail (Core's 1 px line and any border, shadow or
+    // pseudo-element line of Steam's), and the open or focused tab's fill is drawn CORE_QAM_TAB_FILL_INSET_PX inside the
+    // tab (its ::before), so its rounded corners never meet the screen's edge, the panel's clip or a neighbour.
+    { id: "qam-tabs", needs: [["quickaccess", "Tab"]], needsAny: [["quickaccess", "Tabs"], ["quickaccess", "TabsWithFooter"], ["quickaccess", "TabList"]], css: s => {
+      const rails = ["Tabs", "TabsWithFooter", "TabList", "BottomTabs"].filter(key => s("quickaccess", key)).map(key => `${ROOT} ${s("quickaccess", key)}`);
+      const tab = `${ROOT} ${s("quickaccess", "Tab")}`;
+      const inset = `${CORE_QAM_TAB_FILL_INSET_PX}px`;
+      return `${rails.join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", outline: "none", "border-image": "none" })}}` +
+        `${rails.flatMap(sel => [`${sel}::before`, `${sel}::after`]).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", opacity: "0" })}}` +
+        `${tab}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", border: "0", position: "relative", isolation: "isolate", overflow: "visible" })}}` +
+        `${tab}::before{${imp({ content: '""', display: "block", position: "absolute", inset, "border-radius": CONTROL, "background-color": "transparent", "background-image": "none",
+          "box-shadow": "none", "pointer-events": "none", "z-index": "-1", opacity: "1", transform: "none" })}}` +
+        `${tab}:is(.gpfocus,:focus-visible){${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
+        `${tab}:is(.gpfocus,:focus-visible)::before{${imp({ "background-color": C.raised })}}`;
+    } },
     // 3.3.10 (the approved board, QAMDecky): the rail on the RIGHT of the panel, the content to its left. Steam's Menu
     // holds the rail and the content column side by side; its row is reversed. The D-pad follows the picture
     // (coreQamRail.ts: left from the rail goes into the content, right from the content's edge into the rail).
@@ -938,9 +946,12 @@ function rules(mark: string | undefined): Rule[] {
     // The open tab: gunmetal, never Steam's grey-blue gradient (TV photo, 3.3.3). Every way Steam may mark it is in the
     // selector table (qamTabSelected).
     // 3.3.10: the fill is the tab's own box (48 x 64, square); any fill Steam draws in a pseudo-element goes.
+    // 3.4.8 (queue 59): the fill is the inset ::before (qam-tabs), never the tab's own box.
     { id: "qam-tab-selected", needs: [], targets: ["qamTabSelected"], css: (_s, t) =>
-      `${under(t("qamTabSelected"))}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
-      `${under(t("qamTabSelected"), "::before")},${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` },
+      `${under(t("qamTabSelected"))}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none", "border-radius": CONTROL })}}` +
+      `${under(t("qamTabSelected"), "::after")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` +
+      `${under(t("qamTabSelected"), "::before")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "box-shadow": "none", "border-radius": CONTROL })}}` +
+      `${under(t("qamTabSelected"), ":is(.gpfocus,:focus-visible)::before")}{${imp({ "background-color": C.raised })}}` },
     // Rail icons. 3.3.10 (TV photo: plugin icons sat ~17px high, off the selected fill): live geometry, every tab is
     // 48 x 64; Steam's own svg icons are 24px centred by a 20px 12px margin, plugin icons a 30px span pinned to the
     // tab's top. Now every tab is a flex box that centres its child both ways, every icon (Steam's svg, a plugin's span,
@@ -1904,6 +1915,8 @@ export function headerNetworkCss(maps: CoreUiMaps): { css: string; keys: string[
 
 // 3.3.10: 24px, the size of Steam's own rail icons (were 30, which sat off-centre in the 48 x 64 tab).
 export const CORE_RAIL_ICON_PX = 24;
+// 3.4.8 (queue 59): how far inside the tab its rounded fill is drawn.
+export const CORE_QAM_TAB_FILL_INSET_PX = 4;
 // 3.3.11: the measured visible width of the Quick Access panel (coreQamRail.ts, measureQamVisible).
 export const CORE_QAM_VISIBLE_ATTRIBUTE = "data-core-qam-visible";
 export const CORE_QAM_VISIBLE_VAR = "--core-qam-visible";

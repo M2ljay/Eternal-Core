@@ -132,7 +132,7 @@ function checkSheet(sheet) {
   assert.match(css, /_2w9TpItem\._2w9TpItem\{[^}]*padding-left:24px[^}]*transform:none/, "one left inset, no drift");
   assert.match(css, /_FbsMain\._FbsMain\{[^}]*background-color:#000000/, "the MENU footer is black");
   assert.match(css, /_QamTitle\._QamTitle,[^{]*_QamHead\._QamHead\{[^}]*background-color:transparent[^}]*background-image:none/, "clear title strip over the stars");
-  assert.match(css, /_QamTab\._QamTab\._QamSel\._QamSel,[^{]*\{[^}]*background-color:#1A1D21/, "selected tab gunmetal");
+  assert.match(css, /_QamTab\._QamTab\._QamSel\._QamSel::before,[^{]*\{[^}]*background-color:#1A1D21/, "selected tab gunmetal (3.4.8: its inset fill)");
   assert.match(css, /_FtQam\._FtQam[^{]*\{[^}]*background-color:#000000/, "black Quick Access footer");
   assert.match(css, /_QamMenu\._QamMenu \.DialogButton:not\(\[style\*="background"\]\)[^{]*\{[^}]*background-color:#1A1D21/, "neutral buttons inside Quick Access, inline colours kept");
   assert.match(css, /_QamMenu\._QamMenu \._DdButton\._DdButton/, "neutral dropdowns inside Quick Access");

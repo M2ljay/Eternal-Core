@@ -78,7 +78,7 @@ function fixture(failing, runtime = {}) {
     './coreGuides':{installGuidesWalkthrough:()=>noop,installWalkthroughMenu:()=>noop},
     './coreStoreTheme':{installStoreThemeSync:()=>noop},
     './jarvisRuntime':{createJarvisRuntime:()=>({press:noop,release:noop,cancel:async()=>{},subscribe:()=>noop,snapshot:()=>({listening:null,working:false})})},
-    './JarvisSection':{JarvisSection:noop,JarvisPage:noop,JarvisTab:noop,JarvisOrbIcon:noop,setJarvisRuntime:noop,setJarvisPresence:noop,JARVIS_ROUTE:'/core-jarvis'},
+    './JarvisSection':{JarvisSection:noop,JarvisPage:noop,JarvisTab:noop,JarvisOrbIcon:noop,JarvisMark:noop,setJarvisRuntime:noop,setJarvisPresence:noop,JARVIS_ROUTE:'/core-jarvis'},
     './jarvisPresence':jarvisPresence,
     // Core UI phase 1 is an optional integration like the others.
     // 3.3.5: the game exit watch (Steam's app lifetime and Exit Game) is an optional integration like the others.

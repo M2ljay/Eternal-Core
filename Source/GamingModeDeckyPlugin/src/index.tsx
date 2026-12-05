@@ -68,7 +68,7 @@ import { SwipeTypingSection, setSwipeTypingRuntime } from "./SwipeTypingSection"
 import { AutomationsSection } from "./AutomationsSection";
 import { installLocalInputWatch } from "./localInput";
 import { keyboardBase } from "./keyboardBase";
-import { JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JARVIS_ROUTE, setJarvisPresence, setJarvisRuntime } from "./JarvisSection";
+import { JarvisMark, JarvisOrbIcon, JarvisPage, JarvisSection, JarvisTab, JARVIS_ROUTE, setJarvisPresence, setJarvisRuntime } from "./JarvisSection";
 import { createPresence, jarvisMenuStore, orbState, toggleJarvisTab, JARVIS_TAB_ID } from "./jarvisPresence";
 import { toggleCoreMenu } from "./coreMenuKey";
 import { jarvisRelease } from "./jarvisCombos";
@@ -1634,7 +1634,8 @@ export default definePlugin(() => {
     // Core UI phase 1: Jarvis's own tab, right after Core's.
     extraTabs: [{ id: JARVIS_TAB_ID, name: "Jarvis", content: <JarvisTab locale={() => currentLocale} />, icon: <CoreRailIcon><JarvisOrbIcon /></CoreRailIcon>,
       // 3.3.15 (QAM review Q3): Core's title style (Steam's 22 px bold, left), as Core's own tab title.
-      title: <div style={{ paddingInline: 16, boxSizing: "border-box", fontSize: 22, fontWeight: 700, textAlign: "left" }}>Jarvis</div> }] });
+      // 3.4.8 (queue 60, design spec 3): Jarvis's family mark before its name.
+      title: <div style={{ paddingInline: 16, boxSizing: "border-box", fontSize: 22, fontWeight: 700, textAlign: "left", display: "flex", alignItems: "center", gap: 10 }}><JarvisMark size={28} />Jarvis</div> }] });
   const uninstallPowerMenuPatch = installOptionalHook("Power menu", () => installPowerMenuPatch(
     () => ({ gaming: t().switchGaming, desktop: t().switchDesktop }),
     (mode) => confirmModeSwitch(mode, () => { void post(`/mode/${mode}/switch`).catch((error) => toaster.toast({ title: "Core", body: humanToastBody(error, optionalAgentCopy(currentLocale).AgentRequired) })); }),

@@ -7,7 +7,7 @@ type Copy = Record<string, string>;
 
 const en: Copy = {
   title: "Jarvis", placeholder: "Ask Jarvis…", send: "Send", dictate: "Dictate", dictateStop: "Stop and type", talk: "Talk to Jarvis", talkStop: "Stop and send",
-  screen: "What's on screen?", more: "More", speak: "Speak", clear: "Clear", page: "Open full page", you: "You", listening: "Listening… press again to stop", thinking: "Thinking…",
+  screen: "What's on screen?", more: "More", speak: "Speak", clear: "Clear", page: "Full page", you: "You", listening: "Listening… press again to stop", thinking: "Thinking…",
   stConnectedHa: "Connected through Home Assistant", stConnectedClaude: "Connected to the Claude API", stReady: "Ready", stOff: "Off",
   stNotSetUp: "Not set up: enter your Home Assistant token below", stHaDown: "Home Assistant unreachable", stClaudeDown: "Claude API unreachable",
   stToken: "Home Assistant refused the token", stKey: "Anthropic refused the key", stAgent: "Home Assistant has no Jarvis agent with that name",
@@ -24,7 +24,7 @@ const copy: Record<string, Copy> = {
   en,
   it: {
     title: "Jarvis", placeholder: "Chiedi a Jarvis…", send: "Invia", dictate: "Detta", dictateStop: "Ferma e scrivi", talk: "Parla con Jarvis", talkStop: "Ferma e invia",
-    screen: "Cosa c'è sullo schermo?", more: "Altro", speak: "Leggi", clear: "Cancella", page: "Apri a pagina intera", you: "Tu", listening: "In ascolto… premi di nuovo per fermare", thinking: "Ci penso…",
+    screen: "Cosa c'è sullo schermo?", more: "Altro", speak: "Leggi", clear: "Cancella", page: "Pagina intera", you: "Tu", listening: "In ascolto… premi di nuovo per fermare", thinking: "Ci penso…",
     stConnectedHa: "Collegato tramite Home Assistant", stConnectedClaude: "Collegato all'API di Claude", stReady: "Pronto", stOff: "Spento",
     stNotSetUp: "Non configurato: inserisci qui sotto il token di Home Assistant", stHaDown: "Home Assistant non raggiungibile", stClaudeDown: "API di Claude non raggiungibile",
     stToken: "Home Assistant ha rifiutato il token", stKey: "Anthropic ha rifiutato la chiave", stAgent: "Home Assistant non ha un agente Jarvis con quel nome",
@@ -38,7 +38,7 @@ const copy: Record<string, Copy> = {
   },
   es: {
     title: "Jarvis", placeholder: "Pregunta a Jarvis…", send: "Enviar", dictate: "Dictar", dictateStop: "Parar y escribir", talk: "Hablar con Jarvis", talkStop: "Parar y enviar",
-    screen: "¿Qué hay en pantalla?", more: "Más", speak: "Leer", clear: "Borrar", page: "Abrir a pantalla completa", you: "Tú", listening: "Escuchando… pulsa otra vez para parar", thinking: "Pensando…",
+    screen: "¿Qué hay en pantalla?", more: "Más", speak: "Leer", clear: "Borrar", page: "Pantalla completa", you: "Tú", listening: "Escuchando… pulsa otra vez para parar", thinking: "Pensando…",
     stConnectedHa: "Conectado mediante Home Assistant", stConnectedClaude: "Conectado a la API de Claude", stReady: "Listo", stOff: "Desactivado",
     stNotSetUp: "Sin configurar: introduce abajo el token de Home Assistant", stHaDown: "No se puede contactar con Home Assistant", stClaudeDown: "No se puede contactar con la API de Claude",
     stToken: "Home Assistant rechazó el token", stKey: "Anthropic rechazó la clave", stAgent: "Home Assistant no tiene un agente Jarvis con ese nombre",
@@ -52,7 +52,7 @@ const copy: Record<string, Copy> = {
   },
   fr: {
     title: "Jarvis", placeholder: "Demande à Jarvis…", send: "Envoyer", dictate: "Dicter", dictateStop: "Arrêter et écrire", talk: "Parler à Jarvis", talkStop: "Arrêter et envoyer",
-    screen: "Qu'y a-t-il à l'écran ?", more: "Plus", speak: "Lire", clear: "Effacer", page: "Ouvrir en plein écran", you: "Toi", listening: "J'écoute… appuie à nouveau pour arrêter", thinking: "Je réfléchis…",
+    screen: "Qu'y a-t-il à l'écran ?", more: "Plus", speak: "Lire", clear: "Effacer", page: "Plein écran", you: "Toi", listening: "J'écoute… appuie à nouveau pour arrêter", thinking: "Je réfléchis…",
     stConnectedHa: "Connecté via Home Assistant", stConnectedClaude: "Connecté à l'API Claude", stReady: "Prêt", stOff: "Désactivé",
     stNotSetUp: "Non configuré : saisis ci-dessous le jeton Home Assistant", stHaDown: "Home Assistant injoignable", stClaudeDown: "API Claude injoignable",
     stToken: "Home Assistant a refusé le jeton", stKey: "Anthropic a refusé la clé", stAgent: "Home Assistant n'a pas d'agent Jarvis de ce nom",
@@ -66,7 +66,7 @@ const copy: Record<string, Copy> = {
   },
   de: {
     title: "Jarvis", placeholder: "Frag Jarvis…", send: "Senden", dictate: "Diktieren", dictateStop: "Stopp und schreiben", talk: "Mit Jarvis sprechen", talkStop: "Stopp und senden",
-    screen: "Was ist auf dem Bildschirm?", more: "Mehr", speak: "Vorlesen", clear: "Löschen", page: "Ganze Seite öffnen", you: "Du", listening: "Ich höre zu… noch einmal drücken zum Beenden", thinking: "Ich denke nach…",
+    screen: "Was ist auf dem Bildschirm?", more: "Mehr", speak: "Vorlesen", clear: "Löschen", page: "Ganze Seite", you: "Du", listening: "Ich höre zu… noch einmal drücken zum Beenden", thinking: "Ich denke nach…",
     stConnectedHa: "Über Home Assistant verbunden", stConnectedClaude: "Mit der Claude-API verbunden", stReady: "Bereit", stOff: "Aus",
     stNotSetUp: "Nicht eingerichtet: Home-Assistant-Token unten eingeben", stHaDown: "Home Assistant nicht erreichbar", stClaudeDown: "Claude-API nicht erreichbar",
     stToken: "Home Assistant hat das Token abgelehnt", stKey: "Anthropic hat den Schlüssel abgelehnt", stAgent: "Home Assistant hat keinen Jarvis-Agenten mit diesem Namen",
@@ -80,7 +80,7 @@ const copy: Record<string, Copy> = {
   },
   pt: {
     title: "Jarvis", placeholder: "Pergunte ao Jarvis…", send: "Enviar", dictate: "Ditar", dictateStop: "Parar e digitar", talk: "Falar com o Jarvis", talkStop: "Parar e enviar",
-    screen: "O que há na tela?", more: "Mais", speak: "Ler", clear: "Limpar", page: "Abrir em tela cheia", you: "Você", listening: "Ouvindo… aperte de novo para parar", thinking: "Pensando…",
+    screen: "O que há na tela?", more: "Mais", speak: "Ler", clear: "Limpar", page: "Tela cheia", you: "Você", listening: "Ouvindo… aperte de novo para parar", thinking: "Pensando…",
     stConnectedHa: "Conectado pelo Home Assistant", stConnectedClaude: "Conectado à API do Claude", stReady: "Pronto", stOff: "Desligado",
     stNotSetUp: "Não configurado: digite abaixo o token do Home Assistant", stHaDown: "Não foi possível alcançar o Home Assistant", stClaudeDown: "Não foi possível alcançar a API do Claude",
     stToken: "O Home Assistant recusou o token", stKey: "A Anthropic recusou a chave", stAgent: "O Home Assistant não tem um agente Jarvis com esse nome",
@@ -94,7 +94,7 @@ const copy: Record<string, Copy> = {
   },
   uk: {
     title: "Jarvis", placeholder: "Запитайте Jarvis…", send: "Надіслати", dictate: "Диктувати", dictateStop: "Зупинити й надрукувати", talk: "Говорити з Jarvis", talkStop: "Зупинити й надіслати",
-    screen: "Що на екрані?", more: "Більше", speak: "Озвучити", clear: "Очистити", page: "Відкрити на всю сторінку", you: "Ви", listening: "Слухаю… натисніть ще раз, щоб зупинити", thinking: "Думаю…",
+    screen: "Що на екрані?", more: "Більше", speak: "Озвучити", clear: "Очистити", page: "Уся сторінка", you: "Ви", listening: "Слухаю… натисніть ще раз, щоб зупинити", thinking: "Думаю…",
     stConnectedHa: "Під’єднано через Home Assistant", stConnectedClaude: "Під’єднано до API Claude", stReady: "Готово", stOff: "Вимкнено",
     stNotSetUp: "Не налаштовано: введіть нижче токен Home Assistant", stHaDown: "Home Assistant недоступний", stClaudeDown: "API Claude недоступне",
     stToken: "Home Assistant відхилив токен", stKey: "Anthropic відхилив ключ", stAgent: "У Home Assistant немає агента Jarvis із такою назвою",
@@ -108,7 +108,7 @@ const copy: Record<string, Copy> = {
   },
   zh: {
     title: "Jarvis", placeholder: "问问 Jarvis…", send: "发送", dictate: "听写", dictateStop: "停止并输入", talk: "与 Jarvis 对话", talkStop: "停止并发送",
-    screen: "屏幕上是什么？", more: "更多", speak: "朗读", clear: "清除", page: "打开整页", you: "你", listening: "正在聆听…再按一次停止", thinking: "正在思考…",
+    screen: "屏幕上是什么？", more: "更多", speak: "朗读", clear: "清除", page: "整页", you: "你", listening: "正在聆听…再按一次停止", thinking: "正在思考…",
     stConnectedHa: "已通过 Home Assistant 连接", stConnectedClaude: "已连接 Claude API", stReady: "就绪", stOff: "已关闭",
     stNotSetUp: "尚未设置：请在下方输入 Home Assistant 令牌", stHaDown: "无法连接 Home Assistant", stClaudeDown: "无法连接 Claude API",
     stToken: "Home Assistant 拒绝了令牌", stKey: "Anthropic 拒绝了密钥", stAgent: "Home Assistant 中没有该名称的 Jarvis 代理",
@@ -122,7 +122,7 @@ const copy: Record<string, Copy> = {
   },
   ja: {
     title: "Jarvis", placeholder: "Jarvis に聞く…", send: "送信", dictate: "音声入力", dictateStop: "止めて入力", talk: "Jarvis と話す", talkStop: "止めて送信",
-    screen: "画面に何がある？", more: "もっと", speak: "読み上げ", clear: "消去", page: "全画面で開く", you: "あなた", listening: "聞いています… もう一度押すと止まります", thinking: "考え中…",
+    screen: "画面に何がある？", more: "もっと", speak: "読み上げ", clear: "消去", page: "全画面", you: "あなた", listening: "聞いています… もう一度押すと止まります", thinking: "考え中…",
     stConnectedHa: "Home Assistant 経由で接続", stConnectedClaude: "Claude API に接続", stReady: "準備完了", stOff: "オフ",
     stNotSetUp: "未設定：下に Home Assistant のトークンを入力してください", stHaDown: "Home Assistant に接続できません", stClaudeDown: "Claude API に接続できません",
     stToken: "Home Assistant がトークンを拒否しました", stKey: "Anthropic がキーを拒否しました", stAgent: "Home Assistant にその名前の Jarvis エージェントがありません",
@@ -136,7 +136,7 @@ const copy: Record<string, Copy> = {
   },
   ko: {
     title: "Jarvis", placeholder: "Jarvis에게 물어보기…", send: "보내기", dictate: "받아쓰기", dictateStop: "멈추고 입력", talk: "Jarvis와 대화", talkStop: "멈추고 보내기",
-    screen: "화면에 뭐가 있지?", more: "더 보기", speak: "읽어 주기", clear: "지우기", page: "전체 페이지로 열기", you: "나", listening: "듣는 중… 다시 누르면 멈춰요", thinking: "생각하는 중…",
+    screen: "화면에 뭐가 있지?", more: "더 보기", speak: "읽어 주기", clear: "지우기", page: "전체 페이지", you: "나", listening: "듣는 중… 다시 누르면 멈춰요", thinking: "생각하는 중…",
     stConnectedHa: "Home Assistant로 연결됨", stConnectedClaude: "Claude API에 연결됨", stReady: "준비됨", stOff: "꺼짐",
     stNotSetUp: "설정되지 않음: 아래에 Home Assistant 토큰을 입력하세요", stHaDown: "Home Assistant에 연결할 수 없음", stClaudeDown: "Claude API에 연결할 수 없음",
     stToken: "Home Assistant가 토큰을 거부함", stKey: "Anthropic이 키를 거부함", stAgent: "Home Assistant에 그 이름의 Jarvis 에이전트가 없음",
@@ -150,7 +150,7 @@ const copy: Record<string, Copy> = {
   },
   hi: {
     title: "Jarvis", placeholder: "Jarvis से पूछें…", send: "भेजें", dictate: "बोलकर लिखें", dictateStop: "रोकें और लिखें", talk: "Jarvis से बात करें", talkStop: "रोकें और भेजें",
-    screen: "स्क्रीन पर क्या है?", more: "और", speak: "पढ़कर सुनाएँ", clear: "मिटाएँ", page: "पूरे पेज पर खोलें", you: "आप", listening: "सुन रहा है… रोकने के लिए फिर दबाएँ", thinking: "सोच रहा है…",
+    screen: "स्क्रीन पर क्या है?", more: "और", speak: "पढ़कर सुनाएँ", clear: "मिटाएँ", page: "पूरा पेज", you: "आप", listening: "सुन रहा है… रोकने के लिए फिर दबाएँ", thinking: "सोच रहा है…",
     stConnectedHa: "Home Assistant से जुड़ा", stConnectedClaude: "Claude API से जुड़ा", stReady: "तैयार", stOff: "बंद",
     stNotSetUp: "सेट नहीं है: नीचे अपना Home Assistant टोकन लिखें", stHaDown: "Home Assistant तक नहीं पहुँच पा रहे", stClaudeDown: "Claude API तक नहीं पहुँच पा रहे",
     stToken: "Home Assistant ने टोकन ठुकराया", stKey: "Anthropic ने कुंजी ठुकराई", stAgent: "Home Assistant में इस नाम का कोई Jarvis एजेंट नहीं है",
@@ -164,7 +164,7 @@ const copy: Record<string, Copy> = {
   },
   ru: {
     title: "Jarvis", placeholder: "Спросите Jarvis…", send: "Отправить", dictate: "Диктовать", dictateStop: "Остановить и напечатать", talk: "Говорить с Jarvis", talkStop: "Остановить и отправить",
-    screen: "Что на экране?", more: "Ещё", speak: "Озвучить", clear: "Очистить", page: "Открыть на всю страницу", you: "Вы", listening: "Слушаю… нажмите ещё раз, чтобы остановить", thinking: "Думаю…",
+    screen: "Что на экране?", more: "Ещё", speak: "Озвучить", clear: "Очистить", page: "Вся страница", you: "Вы", listening: "Слушаю… нажмите ещё раз, чтобы остановить", thinking: "Думаю…",
     stConnectedHa: "Подключено через Home Assistant", stConnectedClaude: "Подключено к API Claude", stReady: "Готово", stOff: "Выключено",
     stNotSetUp: "Не настроено: введите ниже токен Home Assistant", stHaDown: "Home Assistant недоступен", stClaudeDown: "API Claude недоступен",
     stToken: "Home Assistant отклонил токен", stKey: "Anthropic отклонил ключ", stAgent: "В Home Assistant нет агента Jarvis с таким именем",

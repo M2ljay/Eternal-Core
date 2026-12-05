@@ -6,6 +6,7 @@ import type { JarvisRuntime } from "./jarvisRuntime";
 import { jarvisTabCopy, jarvisTapLine } from "./jarvisTabLocale";
 import { subscribeJarvisFocus, takeJarvisFocus, type Presence } from "./jarvisPresence";
 import { CoreStars } from "./CoreStars";
+import { CoreEmblem } from "./coreMarks";
 
 // Eternal Core: Jarvis in Quick Access > Core and on its own full page (docs/eternal/JARVIS.md). Type with Steam's
 // keyboard (swipe typing applies), dictate into the field, talk to Jarvis, or ask about the screen. The agent does the
@@ -35,7 +36,7 @@ const style = `
 .core-jarvis-who{display:block;font-size:11px;font-weight:600;color:${HINT};margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
 .core-jarvis-buttons{display:flex;flex-wrap:wrap;gap:6px}
 .core-jarvis-buttons > *{flex:1 1 30%;min-width:0}
-.core-jarvis-buttons .DialogButton,.core-jarvis-buttons button{min-width:0!important;padding:8px 6px!important;font-size:12px!important}
+.core-jarvis-buttons .DialogButton,.core-jarvis-buttons button{min-width:0!important;padding:8px 6px!important;font-size:12px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 .core-jarvis-live{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:${BLACK};border:1px solid ${CRIMSON};color:${CRIMSON_TEXT};font-size:13px;font-weight:600}
 .core-jarvis-dot{width:10px;height:10px;border-radius:50%;background:${CRIMSON};flex:none}
 .core-jarvis-hint{padding:0 12px;font-size:12px;line-height:1.45;color:${HINT}!important}
@@ -318,15 +319,14 @@ export function JarvisTab({ locale }: { locale: () => string }) {
   return <div style={{ padding: "8px 12px 16px", boxSizing: "border-box" }}><JarvisPanel locale={locale()} tab={true} /></div>;
 }
 
-// The tab's icon: Core's ring in miniature, a crimson orb in a steel ring (no emoji, no glow).
+// The tab's icon and the panel's header mark. 3.4.8 (queue 60, design spec 3): Jarvis's locked family logo, the emblem
+// alone (the #39D0FF five-bar voice core in its bezel, FAMILY_EMBLEMS.jarvis.alone from the brand masters), never a
+// hand-drawn orb.
 export function JarvisOrbIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
-      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.55" />
-      <path d="M2.5 12a9.5 9.5 0 0 1 9.5-9.5" fill="none" stroke={CRIMSON} strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="12" cy="12" r="4.2" fill={CRIMSON} />
-    </svg>
-  );
+  return <CoreEmblem branch="jarvis" variant="alone" size={24} style={{ width: "1em", height: "1em" }} />;
+}
+export function JarvisMark({ size = 28 }: { size?: number }) {
+  return <CoreEmblem branch="jarvis" variant="alone" size={size} />;
 }
 
 // The full page (Decky route): the same panel with the whole session, on AMOLED black.
