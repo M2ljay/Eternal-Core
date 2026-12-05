@@ -883,8 +883,8 @@ function readCardSources(host = globalThis) {
 // the Playhub credit stay as they are in every language. Self-contained: tests/coreForm.test.mjs loads it alone.
 // The Playhub credit must stay (Andrea Sgarro's work, MIT): only "Based on" is translated.
 const CREDIT = "Playhub · Andrea Sgarro (LoZazaMastro)";
-const en$i = {
-    saverStyle: "Screensaver style", saverStyleHint: "Bounce: Core's reactor bounces round the stars and counts the corners it hits. Orbit: Eternal's lock with the family's worlds circling.",
+const en$j = {
+    saverStyle: "Screensaver style", saverStyleHint: "Bounce: Core's reactor bounces round the stars and changes colour at every wall. Orbit: Eternal's lock with the family's worlds circling.",
     bounce: "Bounce", orbit: "Orbit", corners: "Corners",
     bootPreview: "Play the boot sequence", bootPreviewHint: "Eternal, the family, then Core, as at power-on. Any button skips.",
     about: "About Core", aboutHint: "Version, credits and the Eternal family.",
@@ -892,22 +892,22 @@ const en$i = {
     nowPlaying: "Now playing", jarvis: "Jarvis", recentGame: "Recently played",
 };
 const copy$q = {
-    en: en$i,
-    it: { saverStyle: "Stile del salvaschermo", saverStyleHint: "Rimbalzo: il reattore di Core rimbalza tra le stelle e conta gli angoli colpiti. Orbita: il lucchetto di Eternal con i mondi della famiglia in orbita.", bounce: "Rimbalzo", orbit: "Orbita", corners: "Angoli", bootPreview: "Riproduci la sequenza di avvio", bootPreviewHint: "Eternal, la famiglia, poi Core, come all'accensione. Qualsiasi tasto la salta.", about: "Informazioni su Core", aboutHint: "Versione, riconoscimenti e la famiglia Eternal.", maker: "by Eternal", tagline: "La tua console, fatta per il divano.", credit: `Basato su ${CREDIT}.`, family: "LA FAMIGLIA", update: "Aggiornamento {n}", nowPlaying: "In riproduzione", jarvis: "Jarvis", recentGame: "Giocato di recente" },
-    es: { saverStyle: "Estilo del salvapantallas", saverStyleHint: "Rebote: el reactor de Core rebota entre las estrellas y cuenta las esquinas que toca. Órbita: el candado de Eternal con los mundos de la familia girando.", bounce: "Rebote", orbit: "Órbita", corners: "Esquinas", bootPreview: "Reproducir la secuencia de inicio", bootPreviewHint: "Eternal, la familia y luego Core, como al encender. Cualquier botón la salta.", about: "Acerca de Core", aboutHint: "Versión, créditos y la familia Eternal.", maker: "by Eternal", tagline: "Tu consola, hecha para el sofá.", credit: `Basado en ${CREDIT}.`, family: "LA FAMILIA", update: "Actualización {n}", nowPlaying: "Sonando", jarvis: "Jarvis", recentGame: "Jugado recientemente" },
-    fr: { saverStyle: "Style de l'économiseur", saverStyleHint: "Rebond : le réacteur de Core rebondit parmi les étoiles et compte les coins touchés. Orbite : le cadenas d'Eternal avec les mondes de la famille en orbite.", bounce: "Rebond", orbit: "Orbite", corners: "Coins", bootPreview: "Lire la séquence de démarrage", bootPreviewHint: "Eternal, la famille, puis Core, comme à l'allumage. N'importe quel bouton la passe.", about: "À propos de Core", aboutHint: "Version, crédits et la famille Eternal.", maker: "by Eternal", tagline: "Votre console, faite pour le canapé.", credit: `D'après ${CREDIT}.`, family: "LA FAMILLE", update: "Mise à jour {n}", nowPlaying: "En lecture", jarvis: "Jarvis", recentGame: "Joué récemment" },
-    de: { saverStyle: "Bildschirmschoner-Stil", saverStyleHint: "Abprallen: Cores Reaktor prallt durch die Sterne und zählt die getroffenen Ecken. Orbit: Eternals Schloss, umkreist von den Welten der Familie.", bounce: "Abprallen", orbit: "Orbit", corners: "Ecken", bootPreview: "Startsequenz abspielen", bootPreviewHint: "Eternal, die Familie, dann Core, wie beim Einschalten. Jede Taste überspringt sie.", about: "Über Core", aboutHint: "Version, Danksagungen und die Eternal-Familie.", maker: "by Eternal", tagline: "Deine Konsole, gemacht fürs Sofa.", credit: `Basiert auf ${CREDIT}.`, family: "DIE FAMILIE", update: "Update {n}", nowPlaying: "Läuft gerade", jarvis: "Jarvis", recentGame: "Zuletzt gespielt" },
-    pt: { saverStyle: "Estilo do protetor de tela", saverStyleHint: "Quicar: o reator do Core quica entre as estrelas e conta os cantos que acerta. Órbita: o cadeado do Eternal com os mundos da família em órbita.", bounce: "Quicar", orbit: "Órbita", corners: "Cantos", bootPreview: "Reproduzir a sequência de início", bootPreviewHint: "Eternal, a família e depois o Core, como ao ligar. Qualquer botão pula.", about: "Sobre o Core", aboutHint: "Versão, créditos e a família Eternal.", maker: "by Eternal", tagline: "Seu console, feito para o sofá.", credit: `Baseado em ${CREDIT}.`, family: "A FAMÍLIA", update: "Atualização {n}", nowPlaying: "Tocando agora", jarvis: "Jarvis", recentGame: "Jogado recentemente" },
-    uk: { saverStyle: "Стиль заставки", saverStyleHint: "Відскок: реактор Core відскакує серед зірок і рахує кути, у які влучив. Орбіта: замок Eternal зі світами родини на орбіті.", bounce: "Відскок", orbit: "Орбіта", corners: "Кути", bootPreview: "Відтворити заставку запуску", bootPreviewHint: "Eternal, родина, потім Core, як під час увімкнення. Будь-яка кнопка пропускає.", about: "Про Core", aboutHint: "Версія, подяки та родина Eternal.", maker: "by Eternal", tagline: "Твоя консоль, створена для дивана.", credit: `На основі ${CREDIT}.`, family: "РОДИНА", update: "Оновлення {n}", nowPlaying: "Зараз грає", jarvis: "Jarvis", recentGame: "Нещодавно грали" },
-    ru: { saverStyle: "Стиль заставки", saverStyleHint: "Отскок: реактор Core отскакивает среди звёзд и считает углы, в которые попал. Орбита: замок Eternal с мирами семьи на орбите.", bounce: "Отскок", orbit: "Орбита", corners: "Углы", bootPreview: "Показать заставку запуска", bootPreviewHint: "Eternal, семья, затем Core, как при включении. Любая кнопка пропускает.", about: "О Core", aboutHint: "Версия, благодарности и семья Eternal.", maker: "by Eternal", tagline: "Твоя консоль, созданная для дивана.", credit: `На основе ${CREDIT}.`, family: "СЕМЬЯ", update: "Обновление {n}", nowPlaying: "Сейчас играет", jarvis: "Jarvis", recentGame: "Недавно играли" },
-    zh: { saverStyle: "屏幕保护样式", saverStyleHint: "弹跳：Core 的反应堆在星空中弹跳，并统计撞到的角。轨道：Eternal 的锁，家族的星球环绕运行。", bounce: "弹跳", orbit: "轨道", corners: "角", bootPreview: "播放启动动画", bootPreviewHint: "Eternal、家族，然后是 Core，与开机时相同。按任意键跳过。", about: "关于 Core", aboutHint: "版本、致谢和 Eternal 家族。", maker: "by Eternal", tagline: "为沙发打造的游戏机。", credit: `基于 ${CREDIT}。`, family: "家族", update: "更新 {n}", nowPlaying: "正在播放", jarvis: "Jarvis", recentGame: "最近玩过" },
-    ja: { saverStyle: "スクリーンセーバーのスタイル", saverStyleHint: "バウンス：Core のリアクターが星空を跳ね回り、当たった角を数えます。オービット：Eternal のロックの周りをファミリーの星が回ります。", bounce: "バウンス", orbit: "オービット", corners: "コーナー", bootPreview: "起動シーケンスを再生", bootPreviewHint: "電源投入時と同じく、Eternal、ファミリー、そして Core。どのボタンでもスキップします。", about: "Core について", aboutHint: "バージョン、クレジット、Eternal ファミリー。", maker: "by Eternal", tagline: "ソファのためのコンソール。", credit: `${CREDIT} をもとにしています。`, family: "ファミリー", update: "アップデート {n}", nowPlaying: "再生中", jarvis: "Jarvis", recentGame: "最近プレイ" },
-    ko: { saverStyle: "화면 보호기 스타일", saverStyleHint: "바운스: Core의 리액터가 별 사이를 튕기며 맞힌 모서리를 셉니다. 오빗: Eternal의 자물쇠 주위를 패밀리의 행성이 돕니다.", bounce: "바운스", orbit: "오빗", corners: "모서리", bootPreview: "부팅 시퀀스 재생", bootPreviewHint: "전원을 켤 때처럼 Eternal, 패밀리, 그리고 Core. 아무 버튼이나 누르면 건너뜁니다.", about: "Core 정보", aboutHint: "버전, 크레딧, Eternal 패밀리.", maker: "by Eternal", tagline: "소파를 위한 콘솔.", credit: `${CREDIT} 기반.`, family: "패밀리", update: "업데이트 {n}", nowPlaying: "재생 중", jarvis: "Jarvis", recentGame: "최근 플레이" },
-    hi: { saverStyle: "स्क्रीनसेवर शैली", saverStyleHint: "बाउंस: Core का रिएक्टर तारों के बीच उछलता है और टकराए कोने गिनता है। ऑर्बिट: Eternal का ताला, जिसके चारों ओर परिवार के ग्रह घूमते हैं।", bounce: "बाउंस", orbit: "ऑर्बिट", corners: "कोने", bootPreview: "बूट अनुक्रम चलाएँ", bootPreviewHint: "चालू करने जैसा ही: Eternal, परिवार, फिर Core। कोई भी बटन छोड़ देता है।", about: "Core के बारे में", aboutHint: "संस्करण, श्रेय और Eternal परिवार।", maker: "by Eternal", tagline: "सोफ़े के लिए बना आपका कंसोल।", credit: `${CREDIT} पर आधारित।`, family: "परिवार", update: "अपडेट {n}", nowPlaying: "अभी चल रहा है", jarvis: "Jarvis", recentGame: "हाल में खेला" },
+    en: en$j,
+    it: { saverStyle: "Stile del salvaschermo", saverStyleHint: "Rimbalzo: il reattore di Core rimbalza tra le stelle e cambia colore a ogni parete. Orbita: il lucchetto di Eternal con i mondi della famiglia in orbita.", bounce: "Rimbalzo", orbit: "Orbita", corners: "Angoli", bootPreview: "Riproduci la sequenza di avvio", bootPreviewHint: "Eternal, la famiglia, poi Core, come all'accensione. Qualsiasi tasto la salta.", about: "Informazioni su Core", aboutHint: "Versione, riconoscimenti e la famiglia Eternal.", maker: "by Eternal", tagline: "La tua console, fatta per il divano.", credit: `Basato su ${CREDIT}.`, family: "LA FAMIGLIA", update: "Aggiornamento {n}", nowPlaying: "In riproduzione", jarvis: "Jarvis", recentGame: "Giocato di recente" },
+    es: { saverStyle: "Estilo del salvapantallas", saverStyleHint: "Rebote: el reactor de Core rebota entre las estrellas y cambia de color en cada borde. Órbita: el candado de Eternal con los mundos de la familia girando.", bounce: "Rebote", orbit: "Órbita", corners: "Esquinas", bootPreview: "Reproducir la secuencia de inicio", bootPreviewHint: "Eternal, la familia y luego Core, como al encender. Cualquier botón la salta.", about: "Acerca de Core", aboutHint: "Versión, créditos y la familia Eternal.", maker: "by Eternal", tagline: "Tu consola, hecha para el sofá.", credit: `Basado en ${CREDIT}.`, family: "LA FAMILIA", update: "Actualización {n}", nowPlaying: "Sonando", jarvis: "Jarvis", recentGame: "Jugado recientemente" },
+    fr: { saverStyle: "Style de l'économiseur", saverStyleHint: "Rebond : le réacteur de Core rebondit parmi les étoiles et change de couleur à chaque bord. Orbite : le cadenas d'Eternal avec les mondes de la famille en orbite.", bounce: "Rebond", orbit: "Orbite", corners: "Coins", bootPreview: "Lire la séquence de démarrage", bootPreviewHint: "Eternal, la famille, puis Core, comme à l'allumage. N'importe quel bouton la passe.", about: "À propos de Core", aboutHint: "Version, crédits et la famille Eternal.", maker: "by Eternal", tagline: "Votre console, faite pour le canapé.", credit: `D'après ${CREDIT}.`, family: "LA FAMILLE", update: "Mise à jour {n}", nowPlaying: "En lecture", jarvis: "Jarvis", recentGame: "Joué récemment" },
+    de: { saverStyle: "Bildschirmschoner-Stil", saverStyleHint: "Abprallen: Cores Reaktor prallt durch die Sterne und wechselt an jeder Wand die Farbe. Orbit: Eternals Schloss, umkreist von den Welten der Familie.", bounce: "Abprallen", orbit: "Orbit", corners: "Ecken", bootPreview: "Startsequenz abspielen", bootPreviewHint: "Eternal, die Familie, dann Core, wie beim Einschalten. Jede Taste überspringt sie.", about: "Über Core", aboutHint: "Version, Danksagungen und die Eternal-Familie.", maker: "by Eternal", tagline: "Deine Konsole, gemacht fürs Sofa.", credit: `Basiert auf ${CREDIT}.`, family: "DIE FAMILIE", update: "Update {n}", nowPlaying: "Läuft gerade", jarvis: "Jarvis", recentGame: "Zuletzt gespielt" },
+    pt: { saverStyle: "Estilo do protetor de tela", saverStyleHint: "Quicar: o reator do Core quica entre as estrelas e muda de cor a cada borda. Órbita: o cadeado do Eternal com os mundos da família em órbita.", bounce: "Quicar", orbit: "Órbita", corners: "Cantos", bootPreview: "Reproduzir a sequência de início", bootPreviewHint: "Eternal, a família e depois o Core, como ao ligar. Qualquer botão pula.", about: "Sobre o Core", aboutHint: "Versão, créditos e a família Eternal.", maker: "by Eternal", tagline: "Seu console, feito para o sofá.", credit: `Baseado em ${CREDIT}.`, family: "A FAMÍLIA", update: "Atualização {n}", nowPlaying: "Tocando agora", jarvis: "Jarvis", recentGame: "Jogado recentemente" },
+    uk: { saverStyle: "Стиль заставки", saverStyleHint: "Відскок: реактор Core відскакує серед зірок і змінює колір біля кожного краю. Орбіта: замок Eternal зі світами родини на орбіті.", bounce: "Відскок", orbit: "Орбіта", corners: "Кути", bootPreview: "Відтворити заставку запуску", bootPreviewHint: "Eternal, родина, потім Core, як під час увімкнення. Будь-яка кнопка пропускає.", about: "Про Core", aboutHint: "Версія, подяки та родина Eternal.", maker: "by Eternal", tagline: "Твоя консоль, створена для дивана.", credit: `На основі ${CREDIT}.`, family: "РОДИНА", update: "Оновлення {n}", nowPlaying: "Зараз грає", jarvis: "Jarvis", recentGame: "Нещодавно грали" },
+    ru: { saverStyle: "Стиль заставки", saverStyleHint: "Отскок: реактор Core отскакивает среди звёзд и меняет цвет у каждого края. Орбита: замок Eternal с мирами семьи на орбите.", bounce: "Отскок", orbit: "Орбита", corners: "Углы", bootPreview: "Показать заставку запуска", bootPreviewHint: "Eternal, семья, затем Core, как при включении. Любая кнопка пропускает.", about: "О Core", aboutHint: "Версия, благодарности и семья Eternal.", maker: "by Eternal", tagline: "Твоя консоль, созданная для дивана.", credit: `На основе ${CREDIT}.`, family: "СЕМЬЯ", update: "Обновление {n}", nowPlaying: "Сейчас играет", jarvis: "Jarvis", recentGame: "Недавно играли" },
+    zh: { saverStyle: "屏幕保护样式", saverStyleHint: "弹跳：Core 的反应堆在星空中弹跳，每碰到边缘就换一种颜色。轨道：Eternal 的锁，家族的星球环绕运行。", bounce: "弹跳", orbit: "轨道", corners: "角", bootPreview: "播放启动动画", bootPreviewHint: "Eternal、家族，然后是 Core，与开机时相同。按任意键跳过。", about: "关于 Core", aboutHint: "版本、致谢和 Eternal 家族。", maker: "by Eternal", tagline: "为沙发打造的游戏机。", credit: `基于 ${CREDIT}。`, family: "家族", update: "更新 {n}", nowPlaying: "正在播放", jarvis: "Jarvis", recentGame: "最近玩过" },
+    ja: { saverStyle: "スクリーンセーバーのスタイル", saverStyleHint: "バウンス：Core のリアクターが星空を跳ね回り、壁に当たるたびに色が変わります。オービット：Eternal のロックの周りをファミリーの星が回ります。", bounce: "バウンス", orbit: "オービット", corners: "コーナー", bootPreview: "起動シーケンスを再生", bootPreviewHint: "電源投入時と同じく、Eternal、ファミリー、そして Core。どのボタンでもスキップします。", about: "Core について", aboutHint: "バージョン、クレジット、Eternal ファミリー。", maker: "by Eternal", tagline: "ソファのためのコンソール。", credit: `${CREDIT} をもとにしています。`, family: "ファミリー", update: "アップデート {n}", nowPlaying: "再生中", jarvis: "Jarvis", recentGame: "最近プレイ" },
+    ko: { saverStyle: "화면 보호기 스타일", saverStyleHint: "바운스: Core의 리액터가 별 사이를 튕기며 벽에 닿을 때마다 색이 바뀝니다. 오빗: Eternal의 자물쇠 주위를 패밀리의 행성이 돕니다.", bounce: "바운스", orbit: "오빗", corners: "모서리", bootPreview: "부팅 시퀀스 재생", bootPreviewHint: "전원을 켤 때처럼 Eternal, 패밀리, 그리고 Core. 아무 버튼이나 누르면 건너뜁니다.", about: "Core 정보", aboutHint: "버전, 크레딧, Eternal 패밀리.", maker: "by Eternal", tagline: "소파를 위한 콘솔.", credit: `${CREDIT} 기반.`, family: "패밀리", update: "업데이트 {n}", nowPlaying: "재생 중", jarvis: "Jarvis", recentGame: "최근 플레이" },
+    hi: { saverStyle: "स्क्रीनसेवर शैली", saverStyleHint: "बाउंस: Core का रिएक्टर तारों के बीच उछलता है और हर किनारे पर रंग बदलता है। ऑर्बिट: Eternal का ताला, जिसके चारों ओर परिवार के ग्रह घूमते हैं।", bounce: "बाउंस", orbit: "ऑर्बिट", corners: "कोने", bootPreview: "बूट अनुक्रम चलाएँ", bootPreviewHint: "चालू करने जैसा ही: Eternal, परिवार, फिर Core। कोई भी बटन छोड़ देता है।", about: "Core के बारे में", aboutHint: "संस्करण, श्रेय और Eternal परिवार।", maker: "by Eternal", tagline: "सोफ़े के लिए बना आपका कंसोल।", credit: `${CREDIT} पर आधारित।`, family: "परिवार", update: "अपडेट {n}", nowPlaying: "अभी चल रहा है", jarvis: "Jarvis", recentGame: "हाल में खेला" },
 };
 function coreLookCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$q[language === "ua" ? "uk" : language] ?? en$i;
+    return copy$q[language === "ua" ? "uk" : language] ?? en$j;
 }
 
 // Generated by tools/gen-core-marks.mjs from docs/eternal/brand (marks/family, marks/emblems, boot/layers).
@@ -948,6 +948,8 @@ const FAMILY_BRANCH_PARTS = {
         "world": "<circle cx=\"175.58\" cy=\"52.10\" r=\"13.0\" fill=\"#0B0710\"/><circle cx=\"175.58\" cy=\"52.10\" r=\"8.5\" fill=\"#137FAA\"/><circle cx=\"174.68\" cy=\"51.20\" r=\"7.1\" fill=\"#39D0FF\"/><circle cx=\"172.78\" cy=\"49.30\" r=\"2.8\" fill=\"#B8F0FF\"/>"
     }
 };
+const CORE_EMBLEM_PLAIN_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-6 -6 212 212\"><circle cx=\"100\" cy=\"100\" r=\"74\" fill=\"#D6DCE4\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"#0B0710\"/><defs><radialGradient id=\"g\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\"0.3\" stop-color=\"#FFB3C0\"/><stop offset=\"0.62\" stop-color=\"#E0314A\"/><stop offset=\"1\" stop-color=\"#6E0A1C\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"58\" fill=\"url(#g)\"/><path d=\"M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"15.5\" fill=\"#E0314A\"/><circle cx=\"100\" cy=\"100\" r=\"12\" fill=\"#FFFFFF\"/></svg>";
+const CORE_EMBLEM_TEMPLATE = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-6 -6 212 212\"><path d=\"M5.80,139.01 L5.62,138.19 L5.56,137.34 L5.62,136.45 L5.79,135.54 L6.08,134.60 L6.48,133.63 L6.99,132.63 L7.62,131.61 L8.36,130.56 L9.21,129.49 L10.18,128.40 L11.25,127.29 L12.43,126.17 L13.72,125.02 L15.11,123.86 L16.61,122.68 L18.20,121.49 L19.90,120.29 L21.69,119.08 L23.58,117.86 L25.57,116.64 L27.64,115.41 L29.80,114.17 L32.05,112.93 L34.38,111.69 L36.79,110.45 L39.28,109.21 L41.84,107.98 L44.47,106.75 L47.17,105.53 L49.93,104.31 L52.76,103.11 L55.64,101.91 L58.58,100.73 L61.56,99.56 L64.60,98.41 L67.67,97.27 L70.79,96.15 L73.94,95.05 L77.13,93.97 L80.34,92.91 L83.57,91.88 L86.83,90.87 L90.10,89.89 L93.38,88.93 L96.68,88.00 L99.97,87.10 L103.27,86.23 L106.56,85.39 L109.84,84.59 L113.12,83.82 L116.37,83.08 L119.61,82.38 L122.82,81.71 L126.00,81.08 L129.16,80.49 L132.27,79.94 L135.35,79.42 L138.38,78.95 L141.37,78.51 L144.31,78.12 L147.19,77.77 L150.02,77.46 L152.78,77.19 L155.49,76.96 L158.12,76.78 L160.68,76.64 L163.17,76.54 L165.58,76.49 L167.91,76.48 L170.16,76.51 L172.32,76.59 L174.40,76.70 L176.38,76.87 L178.28,77.07 L180.07,77.32 L181.77,77.61 L183.37,77.94 L184.87,78.31 L186.26,78.73 L187.55,79.18 L188.73,79.67 L189.81,80.21 L190.77,80.78 L191.62,81.39 L192.37,82.04 L193.00,82.72 L193.51,83.44 L193.92,84.20 L194.20,84.99\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"74\" fill=\"#D6DCE4\"/><circle cx=\"100\" cy=\"100\" r=\"64\" fill=\"#0B0710\"/><defs><radialGradient id=\"gc\"><stop offset=\"0\" stop-color=\"#FFFFFF\"/><stop offset=\"0.3\" stop-color=\"#FFB3C0\"/><stop offset=\"0.62\" stop-color=\"#E0314A\"/><stop offset=\"1\" stop-color=\"#6E0A1C\"/></radialGradient></defs><circle cx=\"100\" cy=\"100\" r=\"58\" fill=\"url(#gc)\"/><path d=\"M112.37,46.41 A55.0,55.0 0 0 1 152.60,116.08 L137.30,111.40 A39.0,39.0 0 0 0 108.77,62.00 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M140.22,137.51 A55.0,55.0 0 0 1 59.78,137.51 L71.48,126.60 A39.0,39.0 0 0 0 128.52,126.60 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M47.40,116.08 A55.0,55.0 0 0 1 87.63,46.41 L91.23,62.00 A39.0,39.0 0 0 0 62.70,111.40 Z\" fill=\"#3E0510\" stroke=\"#FF6F86\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M134.10,92.13 A35.0,35.0 0 0 1 110.23,133.47 L106.72,122.00 A23.0,23.0 0 0 0 122.41,94.83 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M89.77,133.47 A35.0,35.0 0 0 1 65.90,92.13 L77.59,94.83 A23.0,23.0 0 0 0 93.28,122.00 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M76.13,74.40 A35.0,35.0 0 0 1 123.87,74.40 L115.69,83.18 A23.0,23.0 0 0 0 84.31,83.18 Z\" fill=\"#5A0A1A\" stroke=\"#FF8A9A\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"100\" cy=\"100\" r=\"15.5\" fill=\"#E0314A\"/><circle cx=\"100\" cy=\"100\" r=\"12\" fill=\"#FFFFFF\"/><path d=\"M194.20,84.99 L194.38,85.81 L194.44,86.66 L194.38,87.55 L194.21,88.46 L193.92,89.40 L193.52,90.37 L193.01,91.37 L192.38,92.39 L191.64,93.44 L190.79,94.51 L189.82,95.60 L188.75,96.71 L187.57,97.83 L186.28,98.98 L184.89,100.14 L183.39,101.32 L181.80,102.51 L180.10,103.71 L178.31,104.92 L176.42,106.14 L174.43,107.36 L172.36,108.59 L170.20,109.83 L167.95,111.07 L165.62,112.31 L163.21,113.55 L160.72,114.79 L158.16,116.02 L155.53,117.25 L152.83,118.47 L150.07,119.69 L147.24,120.89 L144.36,122.09 L141.42,123.27 L138.44,124.44 L135.40,125.59 L132.33,126.73 L129.21,127.85 L126.06,128.95 L122.87,130.03 L119.66,131.09 L116.43,132.12 L113.17,133.13 L109.90,134.11 L106.62,135.07 L103.32,136.00 L100.03,136.90 L96.73,137.77 L93.44,138.61 L90.16,139.41 L86.88,140.18 L83.63,140.92 L80.39,141.62 L77.18,142.29 L74.00,142.92 L70.84,143.51 L67.73,144.06 L64.65,144.58 L61.62,145.05 L58.63,145.49 L55.69,145.88 L52.81,146.23 L49.98,146.54 L47.22,146.81 L44.51,147.04 L41.88,147.22 L39.32,147.36 L36.83,147.46 L34.42,147.51 L32.09,147.52 L29.84,147.49 L27.68,147.41 L25.60,147.30 L23.62,147.13 L21.72,146.93 L19.93,146.68 L18.23,146.39 L16.63,146.06 L15.13,145.69 L13.74,145.27 L12.45,144.82 L11.27,144.33 L10.19,143.79 L9.23,143.22 L8.38,142.61 L7.63,141.96 L7.00,141.28 L6.49,140.56 L6.08,139.80 L5.80,139.01\" fill=\"none\" stroke=\"#0B0710\" stroke-width=\"15\" stroke-linecap=\"round\"/><path d=\"M194.44,86.66 L194.38,87.51 L194.23,88.38 L193.97,89.28 L193.60,90.20 L193.13,91.15 L192.56,92.12 L191.88,93.11 L191.10,94.12 L190.22,95.16 L189.24,96.21 L188.16,97.28 L186.98,98.37 L185.71,99.47 L184.34,100.58 L182.87,101.71 L181.32,102.85 L179.67,104.00 L177.94,105.16 L176.11,106.33 L174.21,107.50 L172.22,108.68 L170.15,109.86 L168.00,111.04 L165.78,112.23 L163.48,113.41 L161.12,114.59 L158.68,115.77 L156.18,116.95 L153.62,118.12 L151.00,119.28 L148.32,120.44 L145.58,121.59 L142.80,122.72 L139.97,123.84 L137.09,124.95 L134.18,126.05 L131.22,127.13 L128.23,128.19 L125.21,129.24 L122.16,130.27 L119.09,131.27 L115.99,132.26 L112.88,133.22 L109.75,134.16 L106.62,135.07 L103.47,135.96 L100.32,136.82 L97.17,137.65 L94.03,138.46 L90.89,139.23 L87.76,139.98 L84.64,140.69 L81.54,141.38 L78.46,142.03 L75.41,142.64 L72.38,143.22 L69.39,143.77 L66.42,144.28 L63.50,144.76 L60.61,145.20 L57.77,145.60 L54.98,145.97 L52.24,146.30 L49.55,146.59 L46.91,146.84 L44.34,147.05 L41.82,147.22 L39.38,147.36 L36.99,147.45 L34.68,147.51 L32.45,147.52 L30.28,147.50 L28.20,147.44 L26.19,147.33 L24.27,147.19 L22.43,147.01 L20.68,146.79 L19.01,146.53 L17.44,146.24 L15.95,145.90 L14.56,145.53 L13.27,145.12 L12.07,144.67 L10.97,144.19 L9.97,143.67 L9.07,143.11 L8.27,142.52 L7.57,141.90 L6.98,141.24 L6.49,140.56\" fill=\"none\" stroke=\"#D6DCE4\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"12.5\" fill=\"#0B0710\"/><circle cx=\"188.17\" cy=\"97.27\" r=\"9\" fill=\"{WORLD}\"/></svg>";
 const CORE_REACTOR_BLADES = ["M102.32,47.56 A10.299999999999999,10.299999999999999 0 0 1 109.85,60.61 L106.79,59.68 A7.1,7.1 0 0 0 101.60,50.68 Z", "M107.53,64.62 A10.299999999999999,10.299999999999999 0 0 1 92.47,64.62 L94.81,62.44 A7.1,7.1 0 0 0 105.19,62.44 Z", "M90.15,60.61 A10.299999999999999,10.299999999999999 0 0 1 97.68,47.56 L98.40,50.68 A7.1,7.1 0 0 0 93.21,59.68 Z", "M106.43,56.12 A6.6000000000000005,6.6000000000000005 0 0 1 101.93,63.91 L101.23,61.62 A4.2,4.2 0 0 0 104.09,56.66 Z", "M98.07,63.91 A6.6000000000000005,6.6000000000000005 0 0 1 93.57,56.12 L95.91,56.66 A4.2,4.2 0 0 0 98.77,61.62 Z", "M95.50,52.77 A6.6000000000000005,6.6000000000000005 0 0 1 104.50,52.77 L102.86,54.53 A4.2,4.2 0 0 0 97.14,54.53 Z"];
 
 // Eternal Core (Mark IV form): the family mark's geometry and SVG builders, shared by the marks (coreMarks.tsx), the
@@ -985,6 +987,10 @@ function orbitDash(progress) {
     const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
     return `${f(p * 100)} ${f(100 - p * 100 + 0.01)}`;
 }
+// SVG ids must be unique per document: every id (and every url(#id) that points at it) gets the prefix.
+function prefixIds(svg, prefix) {
+    return svg.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`);
+}
 const MASK$1 = (id, inner) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="320" height="320"><rect x="-60" y="-60" width="320" height="320" fill="#fff"/>${inner}</mask>`;
 // A family mark's inner SVG (no <svg> wrapper), built from the masters' parts.
 function familyMarkBody(branch, options) {
@@ -1012,6 +1018,10 @@ function familyMarkBody(branch, options) {
     if (options.world !== false)
         body += p.world;
     return body;
+}
+// Core's emblem (housing, reactor, orbit) with its world in any colour (the screensaver repaints it per wall hit).
+function coreEmblemSvg(world = CRIMSON$7, idPrefix = "ce") {
+    return prefixIds(CORE_EMBLEM_TEMPLATE.replace("{WORLD}", world), idPrefix);
 }
 
 // Eternal Core (Mark IV form): the boot sequence's timeline (docs/eternal/CORE-UI.md, "Boot sequence (Mark IV)").
@@ -1627,7 +1637,7 @@ function installCirclesScreensaver(locale) {
                 console.debug("Core Starfield cards", error);
             }
             await call("sync_circles_screensaver", { locale: locale(), header, clockText, dateText, weatherIcon: weather?.enabled ? weather.iconText : "", weatherTemp: weather?.enabled ? weather.tempText : "", weatherText: weather?.enabled ? (weather.conditionText ?? weather.description ?? "") : "",
-                mode: saverModeSetting.get(), labels: { corners: look.corners }, cards });
+                mode: saverModeSetting.get(), cards });
         }
         catch (error) {
             console.debug("Core Starfield", error);
@@ -3455,6 +3465,113 @@ const CORE_PLAY_BAR = Object.freeze({
     playMinWidth: CORE_PLAYBAR_LAYOUT.play.minWidthPx, playMaxWidth: CORE_PLAYBAR_LAYOUT.play.maxWidthPx, playHeight: CORE_PLAYBAR_LAYOUT.play.heightPx,
     statSeparator: CORE_PLAYBAR_LAYOUT.stats.separator, iconsAtEnd: CORE_PLAYBAR_LAYOUT.icons.align === "end",
 });
+// ---- 3.4.5: a non-Steam game's page (a shortcut Steam draws itself: an app, a ROM outside The Collector's page) ----
+// Steam's shortcut ids (non-Steam games and apps) have the top bit set; Steam's app_type for a shortcut is 1 << 30.
+const SHORTCUT_APP_TYPE$1 = 1073741824;
+const isShortcutApp = (appId, overview) => appId >= 0x80000000 || overview?.app_type === SHORTCUT_APP_TYPE$1;
+// The tabs Steam draws empty for a non-Steam game: Community has no hub, no guides, no reviews for a shortcut (the
+// 3.4.4 tour: Nuvio's Community was a blank page). Dropped from a shortcut's tab row; a Steam game keeps every tab.
+const isCommunityTab = (tab) => /community|communaut|comunidad|comunit|gemeinschaft|сообществ|спільнот|社区|コミュニティ|커뮤니티|समुदाय/i.test(tabText(tab));
+function planShortcutTabs(tabs) {
+    if (!Array.isArray(tabs))
+        return undefined;
+    const kept = tabs.filter(tab => !isCommunityTab(tab));
+    // Never a page without tabs, and never a row of one Mods tab alone.
+    return kept.length === tabs.length || !kept.some(tab => !isModsTab(tab)) ? undefined : kept;
+}
+function shortcutActivityLines(overview, words, when, hours) {
+    const out = [];
+    const last = Number(overview?.rt_last_time_played ?? overview?.rt_last_time_locally_played ?? 0);
+    const minutes = Number(overview?.minutes_playtime_forever ?? 0);
+    if (Number.isFinite(last) && last > 86400)
+        out.push(words.lastPlayed.replace("{when}", when(last)));
+    if (Number.isFinite(minutes) && minutes > 0)
+        out.push(words.playTime.replace("{hours}", hours(minutes)));
+    return out.length ? out : [words.notPlayed];
+}
+// Steam's own notice under a shortcut's page ("Some detailed information on <name> is unavailable because it is a
+// non-Steam game or mod…"): found by its words, in Steam's language. Steam's localization tokens whose key names a
+// non-Steam game give the patterns (their %1$s / {name} placeholders match anything); English stays as the fallback.
+const NONSTEAM_NOTICE_EN = /is unavailable because it is a non-Steam game/i;
+function nonSteamNoticePatterns(tokens) {
+    const out = [NONSTEAM_NOTICE_EN];
+    if (!tokens)
+        return out;
+    let looked = 0;
+    for (const [key, value] of tokens) {
+        if (++looked > 60000 || out.length > 6)
+            break;
+        if (typeof value !== "string" || !/non_?steam/i.test(String(key)) || !/disclaim|unavail|detail|limited/i.test(String(key)) || value.length < 24)
+            continue;
+        const parts = value.split(/%\d\$s|%s|\{\w+\}/).map(part => part.trim()).filter(part => part.length >= 12);
+        const longest = parts.sort((a, b) => b.length - a.length)[0];
+        if (longest)
+            out.push(new RegExp(longest.slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"), "i"));
+    }
+    return out;
+}
+
+// Eternal Core 3.4.5 (docs/eternal/CORE-UI.md, "3.4.5"): the words the 3.4.5 pass adds, in Core's 12 languages
+// (English is the fallback for any other). Self-contained: tests load it on its own.
+const en$i = {
+    appsEmptyTitle: "No apps yet", appsEmptyBody: "Add the apps you use on the TV and open them from here.",
+    downloadsEmptyBody: "Games you install or update show up here.",
+    running: "Running now", background: "Background", showBackground: "Show background apps", hideBackground: "Hide background apps", switchTo: "Switch to", closeApp: "Close app",
+    restartPlugins: "Restart plugins", game: "Game", app: "App",
+    peak: "Peak {value}", cores: "{n} cores", vram: "{n} GB VRAM",
+    activity: "Your activity", lastPlayed: "Last played {when}", playTime: "{hours} played", notPlayed: "Not played yet", added: "Added {when}",
+    output: "Output", input: "Input", apps: "Apps",
+};
+const copies$2 = {
+    it: { appsEmptyTitle: "Ancora nessuna app", appsEmptyBody: "Aggiungi le app che usi sulla TV e aprile da qui.", downloadsEmptyBody: "I giochi che installi o aggiorni compaiono qui.",
+        running: "In esecuzione", background: "In background", showBackground: "Mostra le app in background", hideBackground: "Nascondi le app in background", switchTo: "Passa a", closeApp: "Chiudi app",
+        restartPlugins: "Riavvia i plugin", game: "Gioco", app: "App", peak: "Picco {value}", cores: "{n} core", vram: "{n} GB di VRAM",
+        activity: "La tua attività", lastPlayed: "Ultima partita {when}", playTime: "{hours} di gioco", notPlayed: "Non ancora giocato", added: "Aggiunto {when}", output: "Uscita", input: "Ingresso", apps: "App" },
+    es: { appsEmptyTitle: "Aún no hay apps", appsEmptyBody: "Añade las apps que usas en la tele y ábrelas desde aquí.", downloadsEmptyBody: "Los juegos que instales o actualices aparecen aquí.",
+        running: "En ejecución", background: "En segundo plano", showBackground: "Mostrar apps en segundo plano", hideBackground: "Ocultar apps en segundo plano", switchTo: "Cambiar a", closeApp: "Cerrar app",
+        restartPlugins: "Reiniciar plugins", game: "Juego", app: "App", peak: "Pico {value}", cores: "{n} núcleos", vram: "{n} GB de VRAM",
+        activity: "Tu actividad", lastPlayed: "Jugado por última vez {when}", playTime: "{hours} jugadas", notPlayed: "Aún sin jugar", added: "Añadido {when}", output: "Salida", input: "Entrada", apps: "Apps" },
+    fr: { appsEmptyTitle: "Aucune app pour l'instant", appsEmptyBody: "Ajoute les apps que tu utilises sur la télé et ouvre-les d'ici.", downloadsEmptyBody: "Les jeux que tu installes ou mets à jour apparaissent ici.",
+        running: "En cours", background: "Arrière-plan", showBackground: "Afficher les apps en arrière-plan", hideBackground: "Masquer les apps en arrière-plan", switchTo: "Passer à", closeApp: "Fermer l'app",
+        restartPlugins: "Redémarrer les plugins", game: "Jeu", app: "App", peak: "Pic {value}", cores: "{n} cœurs", vram: "{n} Go de VRAM",
+        activity: "Ton activité", lastPlayed: "Dernière partie {when}", playTime: "{hours} de jeu", notPlayed: "Pas encore joué", added: "Ajouté {when}", output: "Sortie", input: "Entrée", apps: "Apps" },
+    de: { appsEmptyTitle: "Noch keine Apps", appsEmptyBody: "Füge die Apps hinzu, die du am Fernseher nutzt, und öffne sie von hier.", downloadsEmptyBody: "Spiele, die du installierst oder aktualisierst, erscheinen hier.",
+        running: "Läuft gerade", background: "Hintergrund", showBackground: "Hintergrund-Apps zeigen", hideBackground: "Hintergrund-Apps ausblenden", switchTo: "Wechseln zu", closeApp: "App schließen",
+        restartPlugins: "Plugins neu starten", game: "Spiel", app: "App", peak: "Spitze {value}", cores: "{n} Kerne", vram: "{n} GB VRAM",
+        activity: "Deine Aktivität", lastPlayed: "Zuletzt gespielt {when}", playTime: "{hours} gespielt", notPlayed: "Noch nicht gespielt", added: "Hinzugefügt {when}", output: "Ausgabe", input: "Eingabe", apps: "Apps" },
+    pt: { appsEmptyTitle: "Ainda sem apps", appsEmptyBody: "Adicione os apps que você usa na TV e abra-os daqui.", downloadsEmptyBody: "Os jogos que você instalar ou atualizar aparecem aqui.",
+        running: "Em execução", background: "Em segundo plano", showBackground: "Mostrar apps em segundo plano", hideBackground: "Ocultar apps em segundo plano", switchTo: "Mudar para", closeApp: "Fechar app",
+        restartPlugins: "Reiniciar plugins", game: "Jogo", app: "App", peak: "Pico {value}", cores: "{n} núcleos", vram: "{n} GB de VRAM",
+        activity: "Sua atividade", lastPlayed: "Jogado por último {when}", playTime: "{hours} jogadas", notPlayed: "Ainda não jogado", added: "Adicionado {when}", output: "Saída", input: "Entrada", apps: "Apps" },
+    uk: { appsEmptyTitle: "Програм ще немає", appsEmptyBody: "Додайте програми, якими користуєтеся на телевізорі, і відкривайте їх звідси.", downloadsEmptyBody: "Ігри, які ви встановлюєте чи оновлюєте, з'являються тут.",
+        running: "Запущено", background: "У фоні", showBackground: "Показати фонові програми", hideBackground: "Сховати фонові програми", switchTo: "Перейти", closeApp: "Закрити програму",
+        restartPlugins: "Перезапустити плагіни", game: "Гра", app: "Програма", peak: "Пік {value}", cores: "{n} ядер", vram: "{n} ГБ VRAM",
+        activity: "Ваша активність", lastPlayed: "Остання гра {when}", playTime: "Зіграно {hours}", notPlayed: "Ще не грали", added: "Додано {when}", output: "Вихід", input: "Вхід", apps: "Програми" },
+    ru: { appsEmptyTitle: "Приложений пока нет", appsEmptyBody: "Добавьте приложения, которыми пользуетесь на телевизоре, и открывайте их отсюда.", downloadsEmptyBody: "Игры, которые вы устанавливаете или обновляете, появляются здесь.",
+        running: "Запущено", background: "В фоне", showBackground: "Показать фоновые приложения", hideBackground: "Скрыть фоновые приложения", switchTo: "Перейти", closeApp: "Закрыть приложение",
+        restartPlugins: "Перезапустить плагины", game: "Игра", app: "Приложение", peak: "Пик {value}", cores: "{n} ядер", vram: "{n} ГБ VRAM",
+        activity: "Ваша активность", lastPlayed: "Последний запуск {when}", playTime: "Сыграно {hours}", notPlayed: "Ещё не запускалась", added: "Добавлено {when}", output: "Выход", input: "Вход", apps: "Приложения" },
+    zh: { appsEmptyTitle: "还没有应用", appsEmptyBody: "添加你在电视上使用的应用，从这里打开它们。", downloadsEmptyBody: "你安装或更新的游戏会显示在这里。",
+        running: "正在运行", background: "后台", showBackground: "显示后台应用", hideBackground: "隐藏后台应用", switchTo: "切换到", closeApp: "关闭应用",
+        restartPlugins: "重新启动插件", game: "游戏", app: "应用", peak: "峰值 {value}", cores: "{n} 核", vram: "{n} GB 显存",
+        activity: "你的动态", lastPlayed: "上次游玩：{when}", playTime: "已玩 {hours}", notPlayed: "尚未游玩", added: "添加于 {when}", output: "输出", input: "输入", apps: "应用" },
+    ja: { appsEmptyTitle: "アプリはまだありません", appsEmptyBody: "テレビで使うアプリを追加すると、ここから開けます。", downloadsEmptyBody: "インストールやアップデートをしたゲームがここに表示されます。",
+        running: "実行中", background: "バックグラウンド", showBackground: "バックグラウンドのアプリを表示", hideBackground: "バックグラウンドのアプリを隠す", switchTo: "切り替え", closeApp: "アプリを閉じる",
+        restartPlugins: "プラグインを再起動", game: "ゲーム", app: "アプリ", peak: "最大 {value}", cores: "{n} コア", vram: "VRAM {n} GB",
+        activity: "アクティビティ", lastPlayed: "最終プレイ：{when}", playTime: "プレイ時間 {hours}", notPlayed: "まだプレイしていません", added: "{when} に追加", output: "出力", input: "入力", apps: "アプリ" },
+    ko: { appsEmptyTitle: "아직 앱이 없습니다", appsEmptyBody: "TV에서 쓰는 앱을 추가하고 여기서 여세요.", downloadsEmptyBody: "설치하거나 업데이트하는 게임이 여기에 표시됩니다.",
+        running: "실행 중", background: "백그라운드", showBackground: "백그라운드 앱 보기", hideBackground: "백그라운드 앱 숨기기", switchTo: "전환", closeApp: "앱 닫기",
+        restartPlugins: "플러그인 다시 시작", game: "게임", app: "앱", peak: "최고 {value}", cores: "{n}코어", vram: "VRAM {n}GB",
+        activity: "내 활동", lastPlayed: "마지막 플레이: {when}", playTime: "{hours} 플레이", notPlayed: "아직 플레이하지 않음", added: "{when} 추가됨", output: "출력", input: "입력", apps: "앱" },
+    hi: { appsEmptyTitle: "अभी कोई ऐप नहीं", appsEmptyBody: "टीवी पर इस्तेमाल होने वाले ऐप जोड़ें और उन्हें यहाँ से खोलें।", downloadsEmptyBody: "आप जो गेम इंस्टॉल या अपडेट करते हैं, वे यहाँ दिखते हैं।",
+        running: "अभी चल रहे", background: "पृष्ठभूमि", showBackground: "पृष्ठभूमि ऐप दिखाएँ", hideBackground: "पृष्ठभूमि ऐप छिपाएँ", switchTo: "इस पर जाएँ", closeApp: "ऐप बंद करें",
+        restartPlugins: "प्लगइन फिर से शुरू करें", game: "गेम", app: "ऐप", peak: "अधिकतम {value}", cores: "{n} कोर", vram: "{n} GB VRAM",
+        activity: "आपकी गतिविधि", lastPlayed: "पिछली बार खेला {when}", playTime: "{hours} खेला", notPlayed: "अभी नहीं खेला", added: "{when} जोड़ा गया", output: "आउटपुट", input: "इनपुट", apps: "ऐप" },
+};
+function core345Copy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return { ...en$i, ...(copies$2[language === "ua" ? "uk" : language] ?? {}) };
+}
 
 const { Focusable: Focusable$o, DialogButton: DialogButton$d } = CompatUI;
 const host$4 = () => (typeof window === "undefined" ? {} : window);
@@ -3527,7 +3644,7 @@ function playedMinutes(appid) {
     return Number.isFinite(value) && value > 0 ? value : 0;
 }
 // Steam's shortcut ids (ROMs and other non-Steam games) have the top bit set.
-const isShortcut = (appid) => appid >= 0x80000000 || overviewOf(appid)?.app_type === 1073741824;
+const isShortcut = (appid) => isShortcutApp(appid, overviewOf(appid));
 function CoreHltbCard({ appId, name, rom, placement }) {
     const title = name || String(overviewOf(appId)?.display_name ?? "");
     const game = { name: title, appId, rom: rom ?? isShortcut(appId) };
@@ -3546,6 +3663,22 @@ function CoreHltbCard({ appId, name, rom, placement }) {
     const progress = progressLine(copy, times, playedMinutes(appId));
     const rows = [[copy.main, times.main], [copy.extras, times.extras], [copy.completionist, times.completionist]];
     return SP_JSX.jsxs(Focusable$o, { className: `core-hltb-card core-hltb-${placement}`, "data-core-hltb": placement, focusable: true, noFocusRing: true, "aria-label": copy.title, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: copy.title }), SP_JSX.jsxs("div", { className: "core-hltb-lead", children: [SP_JSX.jsx("span", { className: "core-hltb-big", children: formatHours(times.main || times.extras || times.completionist) }), " ", SP_JSX.jsx("span", { children: times.main ? copy.main : times.extras ? copy.extras : copy.completionist })] }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: rows.map(([label, value]) => SP_JSX.jsxs("div", { className: "core-hltb-row", children: [SP_JSX.jsx("span", { children: label }), SP_JSX.jsx("span", { children: formatHours(value) })] }, label)) }), progress ? SP_JSX.jsx("div", { className: "core-hltb-progress", children: progress }) : null] });
+}
+// ---- 3.4.5: a non-Steam game's Activity ----
+// Core's summary of what Steam knows about a non-Steam game (last played, play time), first in its Activity: the tab is
+// never only another plugin's card (the 3.4.4 tour: Nuvio's Activity was Forge's Mods card alone).
+function CoreShortcutActivity({ appId }) {
+    const overview = overviewOf(appId);
+    const locale = String(host$4().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en");
+    const words = core345Copy(locale);
+    const when = (seconds) => { try {
+        return new Date(seconds * 1000).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    }
+    catch {
+        return "";
+    } };
+    const lines = shortcutActivityLines(overview, words, when, minutes => formatHours(minutes / 60));
+    return SP_JSX.jsxs(Focusable$o, { className: "core-hltb-card core-activity-card", "data-core-activity": "shortcut", focusable: true, noFocusRing: true, "aria-label": words.activity, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: words.activity }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: lines.map(line => SP_JSX.jsx("div", { className: "core-hltb-row", children: SP_JSX.jsx("span", { children: line }) }, line)) })] });
 }
 // ---- The Favorite star ----
 function favorites() {
@@ -3606,10 +3739,16 @@ function tabbedWrapper(original) {
             const route = routeAppId();
             if (route && isGameTabs(props?.tabs, route)) {
                 const appId = overviewAppId({ props: { children: props.tabs.map((tab) => tab.content) } }) || route;
-                const next = planGameTabs(props.tabs, {
-                    activity: content => SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "activity" }, "core-hltb-activity"), content] }),
+                // 3.4.5: a non-Steam game loses the tabs Steam leaves empty for it (Community), and its Activity opens with
+                // Core's summary of what Steam knows.
+                const shortcut = isShortcut(appId);
+                const tabs = (shortcut ? planShortcutTabs(props.tabs) : undefined) ?? props.tabs;
+                const next = planGameTabs(tabs, {
+                    activity: content => shortcut
+                        ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreShortcutActivity, { appId: appId }, "core-activity"), SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "activity" }, "core-hltb-activity"), content] })
+                        : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "activity" }, "core-hltb-activity"), content] }),
                     info: content => SP_JSX.jsxs(SP_JSX.Fragment, { children: [content, SP_JSX.jsx(CoreHltbCard, { appId: appId, placement: "info" }, "core-hltb-info")] }),
-                });
+                }) ?? (tabs !== props.tabs ? tabs : undefined);
                 if (next)
                     return original.call(this, { ...props, tabs: next }, ...rest);
             }
@@ -10221,6 +10360,7 @@ function QuickSettingsContent({ page, expanded = [], onToggle, locale, gameAppId
     const refreshControl = caps?.display && refreshOptions.length > 0 && SP_JSX.jsx(QuickDropdown, { fullWidth: true, label: local.refreshRate, options: refreshOptions, value: currentRefresh, onChange: onRefresh }, `hz-${currentRefresh}`);
     const hdrControl = SP_JSX.jsx(CompatUI.ToggleField, { bottomSeparator: "none", label: local.hdr, checked: Boolean(hdr.enabled), disabled: hdr.available !== true || hdr.supported !== true, onChange: onHdr });
     const outputControl = SP_JSX.jsx(QuickDropdown, { fullWidth: true, label: local.audioOutput, options: outputOptions, value: audio.default_output_id || "", disabled: !audio.ok || audio.outputs.length === 0, onChange: onOutput });
+    const inputControl = SP_JSX.jsx(QuickDropdown, { fullWidth: true, label: local.microphoneInput, options: inputOptions, value: audio.default_input_id || "", disabled: !audio.ok || audio.inputs.length === 0, onChange: onInput });
     const displayQuick = SP_JSX.jsxs("div", { className: "qsCardBody", children: [resolutionControl, refreshControl, hdrControl] });
     const soundQuick = SP_JSX.jsx("div", { className: "qsCardBody", children: outputControl });
     const volumeQuick = SP_JSX.jsx(QuickSlider, { label: local.volume, value: volume.level, min: 0, max: 100, suffix: "%", disabled: !volume.available, onChange: onVolume });
@@ -10232,7 +10372,7 @@ function QuickSettingsContent({ page, expanded = [], onToggle, locale, gameAppId
     const powerPart = section(SP_JSX.jsx(FaBolt, {}), groups.power, powerBody, ["graphics", "power"]);
     const shadersPart = (page === "graphics" || core) ? SP_JSX.jsx(ShaderCompatibility, { appId: gameAppId, locale: locale, renderSection: body => section(SP_JSX.jsx(FaMicrochip, {}), groups.shaders, body, ["graphics", "shaders"]) }, gameAppId) : null;
     const mixerPart = section(SP_JSX.jsx(FaVolumeUp, {}), groups.mixer, SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(QuickSlider, { label: local.volume, value: volume.level, min: 0, max: 100, suffix: "%", disabled: !volume.available, onChange: onVolume }), SP_JSX.jsx(QuickSlider, { label: local.microphoneVolume, value: clampPercent(audio.input_volume), min: 0, max: 100, suffix: "%", disabled: !audio.ok, onChange: onMicVolume })] }), ["performance", "mixer"]);
-    const devicesPart = section(SP_JSX.jsx(FaVolumeUp, {}), groups.devices, SP_JSX.jsxs(SP_JSX.Fragment, { children: [outputControl, SP_JSX.jsx(SpatialAudioControls, { locale: locale, endpointId: audio.default_output_id || "" }), SP_JSX.jsx(QuickDropdown, { fullWidth: true, label: local.microphoneInput, options: inputOptions, value: audio.default_input_id || "", disabled: !audio.ok || audio.inputs.length === 0, onChange: onInput })] }), ["performance", "devices"]);
+    const devicesPart = section(SP_JSX.jsx(FaVolumeUp, {}), groups.devices, SP_JSX.jsxs(SP_JSX.Fragment, { children: [outputControl, SP_JSX.jsx(SpatialAudioControls, { locale: locale, endpointId: audio.default_output_id || "" }), inputControl] }), ["performance", "devices"]);
     const displayPart = section(SP_JSX.jsx(FaDesktop, {}), local.display, SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(PanelBrightness, { locale: locale }), SP_JSX.jsx(QuickSlider, { label: softwareBrightnessLabel(locale), value: dimmerToBrightness(dimmer.level), min: 0, max: 100, suffix: "%", onChange: onBrightness }), resolutionControl, refreshControl, hdrControl, SP_JSX.jsx(PerformanceSettings, { locale: locale, appId: gameAppId }), gamingMode && gameAppId === 0 && SP_JSX.jsx(SteamDownloadPower, { locale: locale })] }));
     const nvidiaPart = (page === "graphics" || core) && SP_JSX.jsx(NvidiaControls, { locale: locale, collapsed: !expanded.includes("nvidia"), onToggle: onToggle });
     const radeonPart = caps?.amd_radeon && amd?.available && section(SP_JSX.jsx(FaMicrochip, {}), local.amd, SP_JSX.jsxs(SP_JSX.Fragment, { children: [amdPending && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: controlLocale(locale).loading }), amdReadbackUnknown && SP_JSX.jsxs("div", { className: "qsMeta", role: "status", children: [nvidiaLocale(locale).failed, SP_JSX.jsx(CompatUI.DialogButton, { onClick: () => void loadAmd(), children: controlLocale(locale).retry })] }), amd.rsr?.supported && SP_JSX.jsx(CompatUI.ToggleField, { disabled: amdReadbackUnknown, bottomSeparator: "none", label: local.amdRsr, description: local.amdRsrHint, checked: Boolean(amd.rsr.enabled), onChange: (v) => onAmdToggle("rsr", v) }), amd.rsr?.supported && amd.rsr.enabled && SP_JSX.jsx(QuickSlider, { disabled: amdReadbackUnknown, label: local.amdRsrSharpness, value: amd.rsr.sharpness ?? 0, min: amd.rsr.smin ?? 0, max: amd.rsr.smax ?? 100, onChange: (v) => queueAmdWrite("rsr_sharpness", v, AMD_SLIDER_SETTLE) }), amd.afmf?.supported && SP_JSX.jsx(CompatUI.ToggleField, { disabled: amdReadbackUnknown, bottomSeparator: "none", label: local.amdAfmf, description: local.amdAfmfHint, checked: Boolean(amd.afmf.enabled), onChange: (v) => onAmdToggle("afmf", v) }), amd.antilag?.supported && SP_JSX.jsx(CompatUI.ToggleField, { disabled: amdReadbackUnknown, bottomSeparator: "none", label: local.amdAntilag, description: local.amdAntilagHint, checked: Boolean(amd.antilag.enabled), onChange: (v) => onAmdToggle("antilag", v) }), amd.boost?.supported && SP_JSX.jsx(CompatUI.ToggleField, { disabled: amdReadbackUnknown, bottomSeparator: "none", label: local.amdBoost, description: local.amdBoostHint, checked: Boolean(amd.boost.enabled), onChange: (v) => onAmdToggle("boost", v) }), amd.boost?.supported && amd.boost.enabled && SP_JSX.jsx(QuickSlider, { disabled: amdReadbackUnknown, label: local.amdBoostResolution, value: amd.boost.resolution ?? 50, min: amd.boost.rmin ?? 50, max: amd.boost.rmax ?? 100, suffix: "%", onChange: (v) => queueAmdWrite("boost_resolution", v, AMD_SLIDER_SETTLE) }), amd.enhanced_sync?.supported && SP_JSX.jsx(CompatUI.ToggleField, { disabled: amdReadbackUnknown, bottomSeparator: "none", label: local.amdEnhancedSync, description: local.amdEnhancedSyncHint, checked: Boolean(amd.enhanced_sync.enabled), onChange: (v) => onAmdToggle("enhanced_sync", v) }), amd.chill?.supported && SP_JSX.jsx(CompatUI.ToggleField, { disabled: amdReadbackUnknown, bottomSeparator: "none", label: local.amdChill, description: local.amdChillHint, checked: Boolean(amd.chill.enabled), onChange: (v) => onAmdToggle("chill", v) }), amd.chill?.supported && amd.chill.enabled && SP_JSX.jsx(QuickSlider, { disabled: amdReadbackUnknown, label: local.amdChillMin, value: amd.chill.min ?? 0, min: amd.chill.fmin ?? 0, max: amd.chill.fmax ?? 240, onChange: (v) => queueAmdWrite("chill_min", v, AMD_SLIDER_SETTLE) }), amd.chill?.supported && amd.chill.enabled && SP_JSX.jsx(QuickSlider, { disabled: amdReadbackUnknown, label: local.amdChillMax, value: amd.chill.max ?? 0, min: amd.chill.fmin ?? 0, max: amd.chill.fmax ?? 240, onChange: (v) => queueAmdWrite("chill_max", v, AMD_SLIDER_SETTLE) }), amd.sharpening?.supported && SP_JSX.jsx(CompatUI.ToggleField, { disabled: amdReadbackUnknown, bottomSeparator: "none", label: local.amdSharpening, description: local.amdSharpeningHint, checked: Boolean(amd.sharpening.enabled), onChange: (v) => onAmdToggle("sharpening", v) }), amd.sharpening?.supported && amd.sharpening.enabled && SP_JSX.jsx(QuickSlider, { disabled: amdReadbackUnknown, label: local.amdSharpeningValue, value: amd.sharpening.value ?? 0, min: amd.sharpening.smin ?? 0, max: amd.sharpening.smax ?? 100, step: amd.sharpening.step ?? 10, onChange: (v) => queueAmdWrite("sharpening_value", v, AMD_SLIDER_SETTLE) }), amd.display_color?.available && SP_JSX.jsx("div", { className: "qsMeta", children: local.amdDisplayColor }), amd.display_color?.brightness?.supported && SP_JSX.jsx(QuickSlider, { disabled: amdReadbackUnknown, label: local.amdDisplayBrightness, value: amd.display_color.brightness.value ?? 0, min: amd.display_color.brightness.min ?? -100, max: amd.display_color.brightness.max ?? 100, onChange: (v) => queueAmdWrite("display_brightness", v, AMD_SLIDER_SETTLE) }), amd.display_color?.contrast?.supported && SP_JSX.jsx(QuickSlider, { disabled: amdReadbackUnknown, label: local.amdDisplayContrast, value: amd.display_color.contrast.value ?? 100, min: amd.display_color.contrast.min ?? 0, max: amd.display_color.contrast.max ?? 200, onChange: (v) => queueAmdWrite("display_contrast", v, AMD_SLIDER_SETTLE) }), amd.display_color?.saturation?.supported && SP_JSX.jsx(QuickSlider, { disabled: amdReadbackUnknown, label: local.amdDisplaySaturation, value: amd.display_color.saturation.value ?? 100, min: amd.display_color.saturation.min ?? 0, max: amd.display_color.saturation.max ?? 200, onChange: (v) => queueAmdWrite("display_saturation", v, AMD_SLIDER_SETTLE) }), amd.display_color?.temperature?.supported && SP_JSX.jsx(QuickSlider, { disabled: amdReadbackUnknown, label: local.amdDisplayTemperature, value: amd.display_color.temperature.value ?? 6500, min: amd.display_color.temperature.min ?? 4000, max: amd.display_color.temperature.max ?? 10000, step: 100, suffix: " K", onChange: (v) => queueAmdWrite("display_temperature", v, AMD_SLIDER_SETTLE) })] }));
@@ -10257,6 +10397,10 @@ function QuickSettingsContent({ page, expanded = [], onToggle, locale, gameAppId
                     sections: { power: powerPart, shaders: shadersPart, mixer: mixerPart, devices: devicesPart, display: displayPart, nvidia: nvidiaPart,
                         radeon: radeonPart, lossless: losslessPart, agent: agentPart },
                     quick: { display: displayQuick, sound: soundQuick, power: powerBody, displayLabel, soundLabel, volume: volumeQuick, profile: profileQuick },
+                    sound: { volume: volumeQuick, output: outputControl,
+                        microphone: SP_JSX.jsx(QuickSlider, { label: local.microphoneVolume, value: clampPercent(audio.input_volume), min: 0, max: 100, suffix: "%", disabled: !audio.ok, onChange: onMicVolume }),
+                        input: inputControl,
+                        spatial: SP_JSX.jsx(SpatialAudioControls, { locale: locale, endpointId: audio.default_output_id || "" }) },
                     status: statusPart,
                 }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [powerPart, shadersPart, mixerPart, devicesPart, displayPart, nvidiaPart, radeonPart, losslessPart, agentPart] })] }) }));
 }
@@ -16621,9 +16765,9 @@ const TEXT$1 = {
         remove: "Remove from QAM",
         add: "Add to QAM",
         active: "The selected tabs are active in the QAM.",
-        waiting: "Decky's QAM is not available yet. Preferences will be applied automatically.",
-        unsupported: "This Decky version cannot update QAM tabs safely.",
-        failed: "QAM tabs could not be updated. Reload Decky and try again.",
+        waiting: "Quick Access is not ready yet. Preferences will be applied automatically.",
+        unsupported: "This version cannot update Quick Access tabs safely.",
+        failed: "Quick Access tabs could not be updated. Restart plugins and try again.",
         pending: "Preferences were saved. Close and reopen the QAM if the tab bar does not update immediately.",
         count: "{count} active tabs",
         singleCount: "1 active tab",
@@ -16645,9 +16789,9 @@ const TEXT$1 = {
         remove: "Rimuovi dal QAM",
         add: "Aggiungi al QAM",
         active: "Le schede selezionate sono attive nel QAM.",
-        waiting: "Il QAM di Decky non è ancora disponibile. Le preferenze verranno applicate automaticamente.",
-        unsupported: "Questa versione di Decky non consente di aggiornare le schede del QAM in modo sicuro.",
-        failed: "Non è stato possibile aggiornare le schede del QAM. Ricarica Decky e riprova.",
+        waiting: "Il QAM di Core non è ancora disponibile. Le preferenze verranno applicate automaticamente.",
+        unsupported: "Questa versione di Core non consente di aggiornare le schede del QAM in modo sicuro.",
+        failed: "Non è stato possibile aggiornare le schede del QAM. Ricarica Core e riprova.",
         pending: "Le preferenze sono state salvate. Chiudi e riapri il QAM se la barra non si aggiorna subito.",
         count: "{count} schede attive",
         singleCount: "1 scheda attiva",
@@ -16669,9 +16813,9 @@ const TEXT$1 = {
         remove: "Aus QAM entfernen",
         add: "Zum QAM hinzufügen",
         active: "Die ausgewählten Tabs sind im QAM aktiv.",
-        waiting: "Deckys QAM ist noch nicht verfügbar. Die Einstellungen werden automatisch angewendet.",
-        unsupported: "Diese Decky-Version kann QAM-Tabs nicht sicher aktualisieren.",
-        failed: "Die QAM-Tabs konnten nicht aktualisiert werden. Lade Decky neu und versuche es erneut.",
+        waiting: "Core QAM ist noch nicht verfügbar. Die Einstellungen werden automatisch angewendet.",
+        unsupported: "Diese Core-Version kann QAM-Tabs nicht sicher aktualisieren.",
+        failed: "Die QAM-Tabs konnten nicht aktualisiert werden. Lade Core neu und versuche es erneut.",
         pending: "Die Einstellungen wurden gespeichert. Schließe und öffne das QAM erneut, falls die Tab-Leiste nicht sofort aktualisiert wird.",
         count: "{count} aktive Tabs",
         singleCount: "1 aktiver Tab",
@@ -16693,9 +16837,9 @@ const TEXT$1 = {
         remove: "Retirer du QAM",
         add: "Ajouter au QAM",
         active: "Les onglets sélectionnés sont actifs dans le QAM.",
-        waiting: "Le QAM de Decky n'est pas encore disponible. Les préférences seront appliquées automatiquement.",
-        unsupported: "Cette version de Decky ne peut pas mettre à jour les onglets QAM en toute sécurité.",
-        failed: "Impossible de mettre à jour les onglets QAM. Rechargez Decky et réessayez.",
+        waiting: "Le QAM de Core n'est pas encore disponible. Les préférences seront appliquées automatiquement.",
+        unsupported: "Cette version de Core ne peut pas mettre à jour les onglets QAM en toute sécurité.",
+        failed: "Impossible de mettre à jour les onglets QAM. Rechargez Core et réessayez.",
         pending: "Les préférences ont été enregistrées. Fermez puis rouvrez le QAM si la barre ne se met pas à jour immédiatement.",
         count: "{count} onglets actifs",
         singleCount: "1 onglet actif",
@@ -16717,9 +16861,9 @@ const TEXT$1 = {
         remove: "Quitar del QAM",
         add: "Añadir al QAM",
         active: "Las pestañas seleccionadas están activas en el QAM.",
-        waiting: "El QAM de Decky aún no está disponible. Las preferencias se aplicarán automáticamente.",
-        unsupported: "Esta versión de Decky no puede actualizar las pestañas QAM de forma segura.",
-        failed: "No se pudieron actualizar las pestañas QAM. Recarga Decky e inténtalo de nuevo.",
+        waiting: "El QAM de Core aún no está disponible. Las preferencias se aplicarán automáticamente.",
+        unsupported: "Esta versión de Core no puede actualizar las pestañas QAM de forma segura.",
+        failed: "No se pudieron actualizar las pestañas QAM. Recarga Core e inténtalo de nuevo.",
         pending: "Las preferencias se guardaron. Cierra y vuelve a abrir el QAM si la barra no se actualiza de inmediato.",
         count: "{count} pestañas activas",
         singleCount: "1 pestaña activa",
@@ -16741,9 +16885,9 @@ const TEXT$1 = {
         remove: "Remover do QAM",
         add: "Adicionar ao QAM",
         active: "As abas selecionadas estão ativas no QAM.",
-        waiting: "O QAM do Decky ainda não está disponível. As preferências serão aplicadas automaticamente.",
-        unsupported: "Esta versão do Decky não pode atualizar as abas do QAM com segurança.",
-        failed: "Não foi possível atualizar as abas do QAM. Recarregue o Decky e tente novamente.",
+        waiting: "O QAM do Core ainda não está disponível. As preferências serão aplicadas automaticamente.",
+        unsupported: "Esta versão do Core não pode atualizar as abas do QAM com segurança.",
+        failed: "Não foi possível atualizar as abas do QAM. Recarregue o Core e tente novamente.",
         pending: "As preferências foram salvas. Feche e reabra o QAM se a barra não atualizar imediatamente.",
         count: "{count} abas ativas",
         singleCount: "1 aba ativa",
@@ -16765,9 +16909,9 @@ const TEXT$1 = {
         remove: "Remover do QAM",
         add: "Adicionar ao QAM",
         active: "Os separadores selecionados estão ativos no QAM.",
-        waiting: "O QAM do Decky ainda não está disponível. As preferências serão aplicadas automaticamente.",
-        unsupported: "Esta versão do Decky não consegue atualizar os separadores QAM em segurança.",
-        failed: "Não foi possível atualizar os separadores QAM. Recarregue o Decky e tente novamente.",
+        waiting: "O QAM do Core ainda não está disponível. As preferências serão aplicadas automaticamente.",
+        unsupported: "Esta versão do Core não consegue atualizar os separadores QAM em segurança.",
+        failed: "Não foi possível atualizar os separadores QAM. Recarregue o Core e tente novamente.",
         pending: "As preferências foram guardadas. Feche e volte a abrir o QAM se a barra não atualizar de imediato.",
         count: "{count} separadores ativos",
         singleCount: "1 separador ativo",
@@ -16789,9 +16933,9 @@ const TEXT$1 = {
         remove: "Удалить из QAM",
         add: "Добавить в QAM",
         active: "Выбранные вкладки активны в QAM.",
-        waiting: "QAM Decky пока недоступен. Настройки будут применены автоматически.",
-        unsupported: "Эта версия Decky не может безопасно обновлять вкладки QAM.",
-        failed: "Не удалось обновить вкладки QAM. Перезагрузите Decky и попробуйте снова.",
+        waiting: "QAM Core пока недоступен. Настройки будут применены автоматически.",
+        unsupported: "Эта версия Core не может безопасно обновлять вкладки QAM.",
+        failed: "Не удалось обновить вкладки QAM. Перезагрузите Core и попробуйте снова.",
         pending: "Настройки сохранены. Закройте и снова откройте QAM, если панель вкладок не обновилась сразу.",
         count: "Активных вкладок: {count}",
         singleCount: "1 активная вкладка",
@@ -16813,9 +16957,9 @@ const TEXT$1 = {
         remove: "Usuń z QAM",
         add: "Dodaj do QAM",
         active: "Wybrane karty są aktywne w QAM.",
-        waiting: "QAM Decky nie jest jeszcze dostępne. Ustawienia zostaną zastosowane automatycznie.",
-        unsupported: "Ta wersja Decky nie może bezpiecznie aktualizować kart QAM.",
-        failed: "Nie udało się zaktualizować kart QAM. Przeładuj Decky i spróbuj ponownie.",
+        waiting: "QAM Core nie jest jeszcze dostępne. Ustawienia zostaną zastosowane automatycznie.",
+        unsupported: "Ta wersja Core nie może bezpiecznie aktualizować kart QAM.",
+        failed: "Nie udało się zaktualizować kart QAM. Przeładuj Core i spróbuj ponownie.",
         pending: "Ustawienia zapisano. Zamknij i ponownie otwórz QAM, jeśli pasek kart nie zaktualizuje się od razu.",
         count: "Aktywne karty: {count}",
         singleCount: "1 aktywna karta",
@@ -16837,9 +16981,9 @@ const TEXT$1 = {
         remove: "QAM'dan kaldır",
         add: "QAM'a ekle",
         active: "Seçilen sekmeler QAM'da etkin.",
-        waiting: "Decky QAM henüz kullanılamıyor. Tercihler otomatik uygulanacak.",
-        unsupported: "Bu Decky sürümü QAM sekmelerini güvenle güncelleyemiyor.",
-        failed: "QAM sekmeleri güncellenemedi. Decky'yi yeniden yükleyip tekrar deneyin.",
+        waiting: "Core QAM henüz kullanılamıyor. Tercihler otomatik uygulanacak.",
+        unsupported: "Bu Core sürümü QAM sekmelerini güvenle güncelleyemiyor.",
+        failed: "QAM sekmeleri güncellenemedi. Coreyi yeniden yükleyip tekrar deneyin.",
         pending: "Tercihler kaydedildi. Sekme çubuğu hemen güncellenmezse QAM'ı kapatıp yeniden açın.",
         count: "{count} etkin sekme",
         singleCount: "1 etkin sekme",
@@ -16861,9 +17005,9 @@ const TEXT$1 = {
         remove: "Видалити з QAM",
         add: "Додати до QAM",
         active: "Вибрані вкладки активні в QAM.",
-        waiting: "QAM Decky ще недоступний. Налаштування буде застосовано автоматично.",
-        unsupported: "Ця версія Decky не може безпечно оновлювати вкладки QAM.",
-        failed: "Не вдалося оновити вкладки QAM. Перезавантажте Decky та спробуйте ще раз.",
+        waiting: "QAM Core ще недоступний. Налаштування буде застосовано автоматично.",
+        unsupported: "Ця версія Core не може безпечно оновлювати вкладки QAM.",
+        failed: "Не вдалося оновити вкладки QAM. Перезавантажте Core та спробуйте ще раз.",
         pending: "Налаштування збережено. Закрийте та знову відкрийте QAM, якщо панель вкладок не оновилася одразу.",
         count: "Активних вкладок: {count}",
         singleCount: "1 активна вкладка",
@@ -16885,9 +17029,9 @@ const TEXT$1 = {
         remove: "QAMから削除",
         add: "QAMに追加",
         active: "選択したタブはQAMで有効です。",
-        waiting: "DeckyのQAMはまだ利用できません。設定は自動的に適用されます。",
-        unsupported: "このDeckyバージョンではQAMタブを安全に更新できません。",
-        failed: "QAMタブを更新できませんでした。Deckyを再読み込みして再試行してください。",
+        waiting: "CoreのQAMはまだ利用できません。設定は自動的に適用されます。",
+        unsupported: "このCoreバージョンではQAMタブを安全に更新できません。",
+        failed: "QAMタブを更新できませんでした。Coreを再読み込みして再試行してください。",
         pending: "設定を保存しました。タブバーがすぐ更新されない場合はQAMを閉じて開き直してください。",
         count: "有効なタブ: {count}",
         singleCount: "有効なタブ: 1",
@@ -16909,9 +17053,9 @@ const TEXT$1 = {
         remove: "QAM에서 제거",
         add: "QAM에 추가",
         active: "선택한 탭이 QAM에서 활성화되었습니다.",
-        waiting: "Decky QAM을 아직 사용할 수 없습니다. 설정은 자동으로 적용됩니다.",
-        unsupported: "이 Decky 버전에서는 QAM 탭을 안전하게 업데이트할 수 없습니다.",
-        failed: "QAM 탭을 업데이트할 수 없습니다. Decky를 다시 불러오고 다시 시도하세요.",
+        waiting: "Core QAM을 아직 사용할 수 없습니다. 설정은 자동으로 적용됩니다.",
+        unsupported: "이 Core 버전에서는 QAM 탭을 안전하게 업데이트할 수 없습니다.",
+        failed: "QAM 탭을 업데이트할 수 없습니다. Core를 다시 불러오고 다시 시도하세요.",
         pending: "설정이 저장되었습니다. 탭 바가 바로 업데이트되지 않으면 QAM을 닫았다가 다시 여세요.",
         count: "활성 탭 {count}개",
         singleCount: "활성 탭 1개",
@@ -16933,9 +17077,9 @@ const TEXT$1 = {
         remove: "从 QAM 移除",
         add: "添加到 QAM",
         active: "所选标签页已在 QAM 中启用。",
-        waiting: "Decky 的 QAM 尚不可用。设置将自动应用。",
-        unsupported: "此 Decky 版本无法安全更新 QAM 标签页。",
-        failed: "无法更新 QAM 标签页。请重新加载 Decky 后重试。",
+        waiting: "Core 的 QAM 尚不可用。设置将自动应用。",
+        unsupported: "此 Core 版本无法安全更新 QAM 标签页。",
+        failed: "无法更新 QAM 标签页。请重新加载 Core 后重试。",
         pending: "设置已保存。如果标签栏没有立即更新，请关闭并重新打开 QAM。",
         count: "{count} 个活动标签页",
         singleCount: "1 个活动标签页",
@@ -16957,9 +17101,9 @@ const TEXT$1 = {
         remove: "從 QAM 移除",
         add: "加入 QAM",
         active: "所選分頁已在 QAM 中啟用。",
-        waiting: "Decky 的 QAM 尚無法使用。設定將自動套用。",
-        unsupported: "此 Decky 版本無法安全更新 QAM 分頁。",
-        failed: "無法更新 QAM 分頁。請重新載入 Decky 後再試一次。",
+        waiting: "Core 的 QAM 尚無法使用。設定將自動套用。",
+        unsupported: "此 Core 版本無法安全更新 QAM 分頁。",
+        failed: "無法更新 QAM 分頁。請重新載入 Core 後再試一次。",
         pending: "設定已儲存。如果分頁列沒有立即更新，請關閉並重新開啟 QAM。",
         count: "{count} 個啟用分頁",
         singleCount: "1 個啟用分頁",
@@ -16981,9 +17125,9 @@ const TEXT$1 = {
         remove: "Uit QAM verwijderen",
         add: "Aan QAM toevoegen",
         active: "De geselecteerde tabbladen zijn actief in het QAM.",
-        waiting: "Decky's QAM is nog niet beschikbaar. Voorkeuren worden automatisch toegepast.",
-        unsupported: "Deze Decky-versie kan QAM-tabbladen niet veilig bijwerken.",
-        failed: "QAM-tabbladen konden niet worden bijgewerkt. Herlaad Decky en probeer opnieuw.",
+        waiting: "Core QAM is nog niet beschikbaar. Voorkeuren worden automatisch toegepast.",
+        unsupported: "Deze Core-versie kan QAM-tabbladen niet veilig bijwerken.",
+        failed: "QAM-tabbladen konden niet worden bijgewerkt. Herlaad Core en probeer opnieuw.",
         pending: "Voorkeuren zijn opgeslagen. Sluit en open het QAM opnieuw als de tabbalk niet direct wordt bijgewerkt.",
         count: "{count} actieve tabbladen",
         singleCount: "1 actief tabblad",
@@ -17005,9 +17149,9 @@ const TEXT$1 = {
         remove: "Odebrat z QAM",
         add: "Přidat do QAM",
         active: "Vybrané karty jsou v QAM aktivní.",
-        waiting: "QAM Decky zatím není dostupné. Nastavení se použije automaticky.",
-        unsupported: "Tato verze Decky neumí bezpečně aktualizovat karty QAM.",
-        failed: "Karty QAM se nepodařilo aktualizovat. Znovu načtěte Decky a zkuste to znovu.",
+        waiting: "QAM Core zatím není dostupné. Nastavení se použije automaticky.",
+        unsupported: "Tato verze Core neumí bezpečně aktualizovat karty QAM.",
+        failed: "Karty QAM se nepodařilo aktualizovat. Znovu načtěte Core a zkuste to znovu.",
         pending: "Nastavení bylo uloženo. Pokud se panel karet neaktualizuje hned, zavřete a znovu otevřete QAM.",
         count: "Aktivní karty: {count}",
         singleCount: "1 aktivní karta",
@@ -17029,9 +17173,9 @@ const TEXT$1 = {
         remove: "Ta bort från QAM",
         add: "Lägg till i QAM",
         active: "De valda flikarna är aktiva i QAM.",
-        waiting: "Deckys QAM är inte tillgängligt ännu. Inställningarna tillämpas automatiskt.",
-        unsupported: "Den här Decky-versionen kan inte uppdatera QAM-flikar säkert.",
-        failed: "QAM-flikarna kunde inte uppdateras. Ladda om Decky och försök igen.",
+        waiting: "Core QAM är inte tillgängligt ännu. Inställningarna tillämpas automatiskt.",
+        unsupported: "Den här Core-versionen kan inte uppdatera QAM-flikar säkert.",
+        failed: "QAM-flikarna kunde inte uppdateras. Ladda om Core och försök igen.",
         pending: "Inställningarna sparades. Stäng och öppna QAM igen om flikraden inte uppdateras direkt.",
         count: "{count} aktiva flikar",
         singleCount: "1 aktiv flik",
@@ -17053,9 +17197,9 @@ const TEXT$1 = {
         remove: "Poista QAM-valikosta",
         add: "Lisää QAM-valikkoon",
         active: "Valitut välilehdet ovat käytössä QAM-valikossa.",
-        waiting: "Deckyn QAM ei ole vielä käytettävissä. Asetukset otetaan käyttöön automaattisesti.",
-        unsupported: "Tämä Decky-versio ei voi päivittää QAM-välilehtiä turvallisesti.",
-        failed: "QAM-välilehtiä ei voitu päivittää. Lataa Decky uudelleen ja yritä uudelleen.",
+        waiting: "Core QAM ei ole vielä käytettävissä. Asetukset otetaan käyttöön automaattisesti.",
+        unsupported: "Tämä Core-versio ei voi päivittää QAM-välilehtiä turvallisesti.",
+        failed: "QAM-välilehtiä ei voitu päivittää. Lataa Core uudelleen ja yritä uudelleen.",
         pending: "Asetukset tallennettiin. Sulje ja avaa QAM uudelleen, jos välilehtipalkki ei päivity heti.",
         count: "{count} aktiivista välilehteä",
         singleCount: "1 aktiivinen välilehti",
@@ -17077,9 +17221,9 @@ const TEXT$1 = {
         remove: "Fjern fra QAM",
         add: "Føj til QAM",
         active: "De valgte faner er aktive i QAM.",
-        waiting: "Deckys QAM er ikke tilgængeligt endnu. Indstillingerne anvendes automatisk.",
-        unsupported: "Denne Decky-version kan ikke opdatere QAM-faner sikkert.",
-        failed: "QAM-fanerne kunne ikke opdateres. Genindlæs Decky og prøv igen.",
+        waiting: "Core QAM er ikke tilgængeligt endnu. Indstillingerne anvendes automatisk.",
+        unsupported: "Denne Core-version kan ikke opdatere QAM-faner sikkert.",
+        failed: "QAM-fanerne kunne ikke opdateres. Genindlæs Core og prøv igen.",
         pending: "Indstillingerne er gemt. Luk og åbn QAM igen, hvis fanebjælken ikke opdateres med det samme.",
         count: "{count} aktive faner",
         singleCount: "1 aktiv fane",
@@ -17101,9 +17245,9 @@ const TEXT$1 = {
         remove: "Fjern fra QAM",
         add: "Legg til i QAM",
         active: "De valgte fanene er aktive i QAM.",
-        waiting: "Deckys QAM er ikke tilgjengelig ennå. Innstillingene brukes automatisk.",
-        unsupported: "Denne Decky-versjonen kan ikke oppdatere QAM-faner sikkert.",
-        failed: "QAM-fanene kunne ikke oppdateres. Last Decky på nytt og prøv igjen.",
+        waiting: "Core QAM er ikke tilgjengelig ennå. Innstillingene brukes automatisk.",
+        unsupported: "Denne Core-versjonen kan ikke oppdatere QAM-faner sikkert.",
+        failed: "QAM-fanene kunne ikke oppdateres. Last Core på nytt og prøv igjen.",
         pending: "Innstillingene er lagret. Lukk og åpne QAM igjen hvis fanelinjen ikke oppdateres med en gang.",
         count: "{count} aktive faner",
         singleCount: "1 aktiv fane",
@@ -20850,6 +20994,7 @@ const CORE_UI_MAP_SIGNATURES = {
     // (decky-loader frontend/src/components/Toast.tsx: findClassModule(m => m.ShortTemplate), then StandardTemplate,
     // StandardTemplateContainer, Header, Title, Body, Timestamp, NewIndicator...). Not yet read live: TV check.
     focusring: { all: ["FocusRing"], none: ["Menu", "TabRow", "Field"] },
+    slider: { all: ["SliderControl", "SliderTrack", "SliderHandle"], any: [["SliderControlAndNotches", "SliderHandleContainer", "SliderNotchContainer"]] },
     toasttemplates: { all: ["ShortTemplate"], any: [["StandardTemplate", "StandardTemplateContainer"], ["Title", "Body", "Header"]],
         prefer: ["StandardTemplateContainer", "StandardNotificationDescription", "NewIndicator"] },
     // Settings (the paged settings dialog; an older module has the keys without the PagedSettingsDialog_ prefix).
@@ -21272,6 +21417,8 @@ function notificationsCss(s) {
         (detail ? `${detail}{${imp({ color: C.steel })}}` : "") +
         (inside("NewIndicator") ? `${inside("NewIndicator")}{${imp({ color: C.crimson })}}` : "");
 }
+// 3.4.5: the toast's ground: gunmetal #1A1D21 at 92%, the blur behind it, the crimson accent's width.
+const CORE_TOAST = { background: "rgba(26, 29, 33, 0.92)", blurPx: 14, accentPx: 3 };
 // The pop-up toast: one floating gunmetal card (no drop shadow: Core draws no glow), the float radius, the crimson edge, the small header in crimson text,
 // the title white and the line steel. Where on screen and for how long stays Steam's (its notification settings).
 function toastCss(s) {
@@ -21279,7 +21426,10 @@ function toastCss(s) {
     const toast = `${ROOT} ${t("ShortTemplate")}`;
     const inside = (key) => t(key) ? `${toast} ${t(key)}` : "";
     const detail = [inside("Body"), inside("StandardNotificationDescription")].filter(Boolean).join(",");
-    return `${toast}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": `inset 4px 0 0 ${C.crimson}`,
+    // 3.4.5 (approved): about 92% opaque gunmetal over a blur of what is behind, so a toast reads over bright game art,
+    // with Core's 3 px crimson accent on its left edge.
+    return `${toast}{${imp({ "background-color": CORE_TOAST.background, "background-image": "none", "backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`,
+        "-webkit-backdrop-filter": `blur(${CORE_TOAST.blurPx}px)`, "border-radius": FLOAT, "box-shadow": `inset ${CORE_TOAST.accentPx}px 0 0 ${C.crimson}`,
         border: "0", outline: "none", color: C.steel, overflow: "hidden" })}}` +
         (inside("Header") ? `${inside("Header")}{${imp({ color: C.crimsonText, "font-size": "12px", "font-weight": "600", "letter-spacing": "0.14em", "text-transform": "uppercase" })}}` : "") +
         (inside("Title") ? `${inside("Title")}{${imp({ color: C.white, "font-weight": "600", "letter-spacing": "0", "text-transform": "none", "font-size": "18px" })}}` : "") +
@@ -21288,6 +21438,17 @@ function toastCss(s) {
         (inside("Icon") ? `${inside("Icon")}{${imp({ display: "none" })}}` : "") +
         (inside("StandardLogoDimensions") ? `${inside("StandardLogoDimensions")}{${imp({ "border-radius": "6px", "background-color": C.black })}}` : "") +
         (detail ? `${detail}{${imp({ color: C.steel })}}` : "");
+}
+// 3.4.5: the fade under Home's (and Consoles') L1/R1 row: a black box masked from solid to clear, above the content.
+const HOME_TAB_FADE_PX = 36;
+function homeTabFadeCss(scopes, row) {
+    if (!row || !scopes.length)
+        return "";
+    const rows = scopes.map(scope => `${scope} ${row}`);
+    const mask = "linear-gradient(180deg, #000000 0%, transparent 100%)";
+    return `${rows.join(",")}{${imp({ position: "relative", "z-index": "2" })}}` +
+        `${rows.map(sel => `${sel}::after`).join(",")}{${imp({ content: '""', display: "block", position: "absolute", left: "0", right: "0", top: "100%", height: `${HOME_TAB_FADE_PX}px`,
+            "pointer-events": "none", "background-color": C.black, "background-image": "none", "-webkit-mask-image": mask, "mask-image": mask, "z-index": "2" })}}`;
 }
 function rules(mark) {
     // Rule-local helper: one ROOT-prefixed list for a target.
@@ -21742,6 +21903,9 @@ function rules(mark) {
                 const wrapper = s("tabbedpage", "TabHeaderRowWrapper");
                 return libraryTabCss({ scopes, tab: t("libraryTab"), selected: t("libraryTabSelected"), title: t("libraryTabTitle"), row: t("libraryTabRow"), rowFill: "transparent" }) +
                     (wrapper ? `${scopes.map(scope => `${scope} ${wrapper}`).join(",")}{${imp({ position: "relative", top: "auto", bottom: "auto", "z-index": "1" })}}` : "") +
+                    // 3.4.5 (approved): Favorites, Achievements, Recents and Club: whatever scrolls up under the L1/R1 row fades out
+                    // in a black band below it (masked, as the Library's row) instead of being cut hard at the row's edge.
+                    homeTabFadeCss(scopes, wrapper || s("tabbedpage", "TabRow")) +
                     tabRowExtrasCss(scopes, t, "");
             } },
         // 3.3.10: Home's tabbed page is its own layer above the hero's art, in the flow: nothing is drawn over or under it.
@@ -21920,6 +22084,13 @@ function rules(mark) {
                         "padding-left": `${CORE_PLAYBAR.playPadPx}px`, "padding-right": `${CORE_PLAYBAR.playPadPx}px`, flex: "0 0 auto", "font-size": "18px", "font-weight": "600",
                         transition: "transform 120ms ease-out" })}}` +
                     `${play.map(sel => `${sel} *`).join(",")}{${imp({ color: C.white })}}` +
+                    // 3.4.5 (TV: Play looked magenta-pink): Steam lays its own gradient, glow and hover tint over the button (its
+                    // pseudo-elements, its children, a filter or opacity on hover/focus). All gone: Play is exactly Core crimson in
+                    // every state; focus is Core's lift plus the white 3 px bar along its bottom edge.
+                    `${play.map(sel => `${sel}::before,${sel}::after`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}` +
+                    `${play.map(sel => `${sel} *`).join(",")}{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", filter: "none" })}}` +
+                    `${[...play, ...green].map(sel => `${sel}:is(:hover,.gpfocus,:focus-visible,:focus,:active)`).join(",")}{${imp({ "background-color": C.crimson, "background-image": "none", filter: "none", opacity: "1", "mix-blend-mode": "normal" })}}` +
+                    `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible)`).join(",")}{${imp({ "box-shadow": `inset 0 -3px 0 ${C.white}` })}}` +
                     // 3.3.12 (second pass): focus is a lift, never a ring (no white outline or box-shadow; The Collector's own ring too).
                     `${play.map(sel => `${sel}:is(.gpfocus,:focus-visible,:focus)`).join(",")}{${imp(LIFT)}}` +
                     // 3.3.14 (TV: "the text looks bad"): Steam's own typography in the stats (its sizes, weights, letter-spacing,
@@ -22155,6 +22326,41 @@ function rules(mark) {
                 }
                 return out.join("");
             } },
+        // 3.4.5 (approved): every slider Core styles (Quick Access > Core's volume, Settings > Controller's feedback intensity,
+        // any Steam page Core skins): the fill Core crimson up to the value (Steam's own --normalized-slider-value), the rest
+        // of the track gunmetal raised, the knob platinum; native range inputs crimson too.
+        { id: "sliders", needs: [["slider", "SliderTrack"]], css: s => {
+                const out = [`${ROOT} input[type="range"]{${imp({ "accent-color": C.crimson })}}`];
+                const k = (key) => s("slider", key) ? `${ROOT} ${s("slider", key)}` : "";
+                if (k("SliderTrack")) {
+                    const value = "calc(var(--normalized-slider-value, 0) * 100%)";
+                    out.push(`${k("SliderTrack")}{${imp({ "background-color": C.raised, "background-image": `linear-gradient(90deg, ${C.crimson} 0%, ${C.crimson} ${value}, ${C.raised} ${value}, ${C.raised} 100%)`, "box-shadow": "none", border: "0" })}}`);
+                    out.push(`${k("SliderTrack")}::before,${k("SliderTrack")}::after{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}`);
+                }
+                if (k("SliderTrackDark"))
+                    out.push(`${k("SliderTrackDark")}{${imp({ "background-color": C.raised })}}`);
+                if (k("SliderHandle"))
+                    out.push(`${k("SliderHandle")}{${imp({ "background-color": C.steel, "background-image": "none", "border-color": C.steel, "box-shadow": "none" })}}`);
+                if (k("SliderNotchTick"))
+                    out.push(`${k("SliderNotchTick")}{${imp({ "background-color": C.raised })}}`);
+                if (k("TickActive"))
+                    out.push(`${k("TickActive")}{${imp({ "background-color": C.crimson })}}`);
+                return out.join("");
+            } },
+        // 3.4.5 (approved): one checkbox everywhere Core styles (Steam Settings' boxes such as 24-hour clock, Core's pages,
+        // plugin pages): square, raised, crimson with a white tick when on, the crimson bar on focus. A toggle (its rail) is
+        // never taken for a checkbox.
+        { id: "checkboxes", needs: [["gamepaddialog", "Field"]], css: () => {
+                const native = `${ROOT} input[type="checkbox"]`, role = `${ROOT} [role="checkbox"]:not(:has([class*="Toggle"])):not([class*="Toggle"])`;
+                // The tick is drawn with borders (no image): two white strokes on the crimson box.
+                return `${native}{${imp({ appearance: "none", "-webkit-appearance": "none", width: "22px", height: "22px", position: "relative", "background-color": C.raised, "background-image": "none", border: "0", "border-radius": SQUARE, "box-shadow": "none", "vertical-align": "middle" })}}` +
+                    `${native}:checked{${imp({ "background-color": C.crimson })}}` +
+                    `${native}:checked::after{${imp({ content: '""', position: "absolute", left: "7px", top: "3px", width: "6px", height: "11px", border: `solid ${C.white}`, "border-width": "0 2.5px 2.5px 0", transform: "rotate(45deg)" })}}` +
+                    `${role}{${imp({ "border-radius": SQUARE, "border-color": C.raised, "box-shadow": "none" })}}` +
+                    `${role}[aria-checked="true"]{${imp({ "background-color": C.crimson, "border-color": C.crimson, color: C.white })}}` +
+                    `${role}[aria-checked="true"] svg{${imp({ color: C.white, fill: C.white })}}` +
+                    `${native}:is(.gpfocus,:focus-visible),${role}:is(.gpfocus,:focus-visible){${imp({ outline: "none", "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}`;
+            } },
         { id: "downloads-page", needs: [["downloads", "DownloadsPage"]], css: s => {
                 const d = (key) => s("downloads", key) ? `${ROOT} ${s("downloads", key)}` : "";
                 const item = d("SectionItem");
@@ -22173,6 +22379,9 @@ function rules(mark) {
                     `${page} > .${DOWNLOADS_EMPTY_CLASS$1}{${imp({ position: "absolute", inset: "0", "z-index": "1", display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center",
                         gap: "10px", "pointer-events": "none", "text-align": "center", padding: "0 10vw" })}}` +
                     `${page} > .${DOWNLOADS_EMPTY_CLASS$1}::before{${imp({ content: '""', display: "block", width: "48px", height: "48px", background: `url("${CORE_RING_MARK}") center / contain no-repeat`, opacity: "0.5" })}}` +
+                    // 3.4.5: the empty screen's second line, and Steam's idle top area hidden while it is up (one message, not two).
+                    `${page} > .${DOWNLOADS_EMPTY_CLASS$1} > .${DOWNLOADS_EMPTY_CLASS$1}-body{${imp({ "font-size": "16px", "line-height": "1.45", color: C.hint, "max-width": "560px" })}}` +
+                    `${page}:has(> .${DOWNLOADS_EMPTY_CLASS$1}) [data-core-downloads-idle]{${imp({ visibility: "hidden" })}}` +
                     `${page} > .${DOWNLOADS_EMPTY_CLASS$1} > span{${imp({ "font-family": "var(--core-font-display, inherit)", "font-size": "28px", "font-weight": "600", "letter-spacing": "0.04em", color: C.steel, "line-height": "1.2" })}}` +
                     (clear.length ? `${clear.join(",")}{${imp({ ...CLEAR, "backdrop-filter": "none" })}}` : "") +
                     (anims.length ? `${anims.join(",")}{${imp({ animation: "none", "background-image": "none" })}}` : "") +
@@ -22224,6 +22433,10 @@ function rules(mark) {
                         "background-color": C.crimson, "background-image": "none", "border-radius": SQUARE, outline: "none", "box-shadow": "none", border: "0", "z-index": "3", "pointer-events": "none", opacity: "1" })}}` +
                     `${tile}{${imp({ "border-radius": SQUARE, transition: "translate 120ms ease-out" })}}` +
                     `${media}[data-core-pal="accent"]{${imp({ "border-radius": SQUARE })}}` +
+                    // 3.4.5 (the stray crimson line at Media's left edge): a Steam hairline is clear (coreUiDom.ts "sliver"), and on
+                    // Media a panel Core read (the page's own wide containers) never draws the crimson focus edge: tiles show focus.
+                    `${ROOT} [data-core-pal="sliver"]{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none" })}}` +
+                    `${media}[data-core-pal="panel"]:is(.gpfocus,.gpfocuswithin,:focus-visible){${imp({ "box-shadow": "none" })}}` +
                     // 3.3.15 (in-game review I4): on Guides, a guide row's embedded player (a video or a frame) stays inside its row:
                     // rows Core read clip what they hold, players are at most their row's width.
                     `${ROOT} :is([data-core-page="guides"] *)[data-core-pal]{${imp({ overflow: "hidden", contain: "paint" })}}` +
@@ -22353,6 +22566,8 @@ function rules(mark) {
                 }
                 // F: Search's "In library" badge on library results (coreUiDom.ts markSearchBadges); the Store tab keeps it.
                 out.push(`${ROOT} [data-core-search-badge]:not([data-core-search-store] *){${imp({ display: "none" })}}`);
+                // 3.4.5: Steam's "non-Steam game" notice on a shortcut's page (coreUiDom.ts hideNonSteamNotice).
+                out.push(`${ROOT} [data-core-nonsteam-note]{${imp({ display: "none" })}}`);
                 // F: Media's empty state (coreUiDom.ts syncMediaEmpty), in the middle of the page.
                 out.push(`${ROOT} .core-media-empty{${imp({ position: "absolute", left: "50%", top: "45%", translate: "-50% -50%", "max-width": "560px", "text-align": "center", color: C.steel, "z-index": "2", "pointer-events": "none" })}}` +
                     `${ROOT} .core-media-empty-title{${imp({ "font-size": "22px", "font-weight": "600", color: C.white, "margin-bottom": "8px" })}}` +
@@ -23292,7 +23507,7 @@ function matchPick(pick, library) {
 // Eternal Core: the Club tab's view of the Steam library: entries for matching (with the platforms The
 // Collector's collections give them), Steam's own artwork, and play / game page actions. Every Steam call is
 // guarded: a missing store or method leaves the pick unmatched or without art, never broken.
-const SHORTCUT_TYPE$2 = 1073741824;
+const SHORTCUT_TYPE$1 = 1073741824;
 const plausibleAppId = (value) => {
     const id = Number(value);
     return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
@@ -23366,7 +23581,7 @@ function readLibrary() {
         if (!appId || !name || seen.has(appId))
             continue;
         seen.add(appId);
-        const shortcut = overview?.app_type === SHORTCUT_TYPE$2 || appId >= 0x80000000;
+        const shortcut = overview?.app_type === SHORTCUT_TYPE$1 || appId >= 0x80000000;
         entries.push({ appId, name, shortcut, platforms: platforms.get(appId) ?? [] });
     }
     return entries;
@@ -23439,7 +23654,7 @@ function installedRomIds() {
 }
 function installState(appId, shortcut) {
     const overview = overviewFor(appId);
-    const isShortcut = shortcut ?? (overview?.app_type === SHORTCUT_TYPE$2 || appId >= 0x80000000);
+    const isShortcut = shortcut ?? (overview?.app_type === SHORTCUT_TYPE$1 || appId >= 0x80000000);
     if (isShortcut)
         return installedRomIds().has(appId) ? "installed" : "not-installed";
     try {
@@ -24198,7 +24413,7 @@ function clubCopy(locale) {
     // 3.4.3: the name is entered on the Club card itself (there is no Quick Access > Core > Club any more).
     return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$k[language], setName: clubCopy343(language).nameHere };
 }
-function fill$7(template, values) {
+function fill$8(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 }
 function daysLeftText(locale, days) {
@@ -24211,7 +24426,7 @@ function daysLeftText(locale, days) {
     catch {
         category = days === 1 ? "one" : "other";
     }
-    return fill$7(forms[category] ?? forms.other, { n: days });
+    return fill$8(forms[category] ?? forms.other, { n: days });
 }
 
 // Eternal Core: the Club tab on Core's Home: Play Retro Games Club's current picks (matched to the Steam library, A plays),
@@ -24248,11 +24463,14 @@ function clubArtUrl(pick) {
 // completion), Y (Open in Library) and A (Play) act on the focused pick and are named in the footer. Focus starts on
 // the first pick; it lifts the card and draws the 4 px crimson bar along its bottom edge. Every box is focusable.
 // Board measures (1920 x 1080) in viewport units; its 26 / 18 / 14 px text on Core's 16 / 13.6 / 12 px.
-const CLUB_LAYOUT = { cardVh: 50, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6 };
+// 3.4.5 (TV: "Save name" cut off at the bottom of the screen): with the name still to enter, the cards are shorter
+// (askCardVh), the field and its button share one row, the page keeps the footer's height free below the boxes
+// (bottomPx) and whatever takes the focus is scrolled into view.
+const CLUB_LAYOUT = { cardVh: 50, askCardVh: 40, artShare: 53.7, boxVh: 18.5, gapVw: 1.04, rowGapVh: 3.7, liftPx: 7, barPx: 4, maxPicks: 6, bottomPx: 96 };
 // Days left in crimson only at one day or less (was two).
 const CLUB_SOON_DAYS = 1;
 const css$7 = `
-.ph-club{position:relative;isolation:isolate;min-height:100%;padding:8px 2px 56px;color:${CORE.text};box-sizing:border-box}
+.ph-club{position:relative;isolation:isolate;min-height:100%;padding:8px 2px ${CLUB_LAYOUT.bottomPx}px;color:${CORE.text};box-sizing:border-box}
 .ph-club h3{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
 .ph-club-lift{position:relative;outline:none;transition:translate .15s ease-out,background-color .15s ease-out}
 .ph-club-lift.gpfocus,.ph-club-lift:focus-visible{translate:0 -${CLUB_LAYOUT.liftPx}px;outline:none;background:${CORE.gunmetalRaised}}
@@ -24290,7 +24508,22 @@ const css$7 = `
 .ph-club-noms span{color:${CORE.steel}}
 .ph-club-noms b{color:${CORE.hint};font-weight:400;white-space:nowrap}
 .ph-club-box-name{height:auto;min-height:${CLUB_LAYOUT.boxVh}vh}
+.ph-club-asks .ph-club-card{height:${CLUB_LAYOUT.askCardVh}vh}
+.ph-club-asks .ph-club-picks{margin-bottom:${CLUB_LAYOUT.rowGapVh / 2}vh}
 .ph-club-name{display:flex;flex-direction:column;gap:8px}
+/* 3.4.5 (approved): Your standing, Coming up and Nominations as one family of quiet Core cards (gunmetal on the stars, a
+   hairline raised edge, the same padding), and the club name field in Core's own look: a square dark field with a raised
+   underline that turns crimson with the focus, its Save beside it. */
+.ph-club-box{border:1px solid ${CORE.gunmetalRaised};background:${coreAlpha(CORE.gunmetal, 0.94)}}
+.ph-club-box h3{color:${CORE.hint}}
+.ph-club-name [class*="Field"]{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.ph-club-name [class*="FieldLabel"]{font-size:12px!important;color:${CORE.hint}!important;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px!important}
+.ph-club-name input{height:40px!important;padding:0 12px!important;border:0!important;border-bottom:2px solid ${CORE.gunmetalRaised}!important;border-radius:0!important;background:${CORE.black}!important;color:${CORE.white}!important;box-shadow:none!important;font-size:15px!important}
+.ph-club-name input:focus,.ph-club-name .gpfocuswithin input,.ph-club-name .gpfocus input{border-bottom-color:${CORE.crimson}!important;outline:none!important}
+.ph-club-name .DialogButton{height:40px!important;min-height:40px!important}
+.ph-club-name-row{display:flex;flex-direction:row;align-items:flex-end;gap:10px;min-width:0}
+.ph-club-name-row>:first-child{flex:1 1 auto;min-width:0}
+.ph-club-name-row .DialogButton{flex:0 0 auto;width:auto!important;min-width:0!important;padding:0 16px!important;white-space:nowrap}
 .ph-club-name .DialogButton{border-radius:0!important;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important}
 .ph-club-name .DialogButton.gpfocus{color:${CORE.white}!important;box-shadow:inset 0 -3px 0 ${CORE.crimson}!important}
 .ph-club-empty{padding:8px 2px;color:${CORE.hint};font-size:13.6px;text-align:left;outline:none}
@@ -24321,7 +24554,7 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
     const left = leftTextFor(pick, copy, locale, now);
     const platform = pick.platform ? (pick.romhack ? `${pick.platform} romhack` : pick.platform) : "";
     const meta = [platform, hoursText(pick.hours)].filter(Boolean).join(" · ");
-    const beaten = typeof pick.beaten === "number" ? fill$7(copy.beatenCount, { n: pick.beaten }) : "";
+    const beaten = typeof pick.beaten === "number" ? fill$8(copy.beatenCount, { n: pick.beaten }) : "";
     const action = pickAction(match, installState);
     const navigate = (path) => Navigation$a?.Navigate?.(path);
     const act = () => {
@@ -24362,20 +24595,23 @@ function NameEntry({ copy, more }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsxs(Focusable$j, { className: "ph-club-name", "flow-children": "column", "data-club-name-entry": "true", children: [SP_JSX.jsx("p", { className: "ph-club-note", children: more.nameHere }), SP_JSX.jsx(TextField$4, { label: more.enterName, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
-                    void save(); } }), SP_JSX.jsx(DialogButton$a, { disabled: busy || !value.trim(), onClick: () => void save(), children: copy.nameSave }), note ? SP_JSX.jsx("p", { className: "ph-club-line", role: "status", children: note }) : null] });
+    return SP_JSX.jsxs(Focusable$j, { className: "ph-club-name", "flow-children": "column", "data-club-name-entry": "true", onFocusCapture: (event) => { try {
+            event?.target?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
+        }
+        catch { /* Stays. */ } }, children: [SP_JSX.jsx("p", { className: "ph-club-note", children: more.nameHere }), SP_JSX.jsxs(Focusable$j, { className: "ph-club-name-row", "flow-children": "row", children: [SP_JSX.jsx(TextField$4, { label: more.enterName, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
+                            void save(); } }), SP_JSX.jsx(DialogButton$a, { disabled: busy || !value.trim(), onClick: () => void save(), children: copy.nameSave })] }), note ? SP_JSX.jsx("p", { className: "ph-club-line", role: "status", children: note }) : null] });
 }
 function Standing({ member, name, top, copy, more }) {
     const leaders = top.slice(0, 3).map(row => `${row.name} ${row.beaten}`).join(" · ");
     return SP_JSX.jsxs(SP_JSX.Fragment, { children: [!name ? SP_JSX.jsx(NameEntry, { copy: copy, more: more })
-                : !member ? SP_JSX.jsx("p", { className: "ph-club-note", children: fill$7(copy.notFound, { name }) })
-                    : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-club-big", children: [member.rank ? `#${member.rank}` : "", member.beaten !== null ? fill$7(copy.beatenCount, { n: member.beaten }) : ""].filter(Boolean).join(" · ") || "—" }), member.rank && member.of ? SP_JSX.jsx("p", { className: "ph-club-line", children: fill$7(copy.rankOf, { rank: member.rank, of: member.of }) }) : null] }), leaders && SP_JSX.jsxs("div", { className: "ph-club-line", children: [copy.topLine, ": ", leaders] })] });
+                : !member ? SP_JSX.jsx("p", { className: "ph-club-note", children: fill$8(copy.notFound, { name }) })
+                    : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-club-big", children: [member.rank ? `#${member.rank}` : "", member.beaten !== null ? fill$8(copy.beatenCount, { n: member.beaten }) : ""].filter(Boolean).join(" · ") || "—" }), member.rank && member.of ? SP_JSX.jsx("p", { className: "ph-club-line", children: fill$8(copy.rankOf, { rank: member.rank, of: member.of }) }) : null] }), leaders && SP_JSX.jsxs("div", { className: "ph-club-line", children: [copy.topLine, ": ", leaders] })] });
 }
 function ComingUp({ items, locale }) {
     return SP_JSX.jsx("div", { className: "ph-club-dates", children: items.slice(0, 3).map((item, index) => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsx("b", { children: formatClubDate(locale, item.at) }), SP_JSX.jsx("span", { children: item.title || item.text })] }, index)) });
 }
 function Nominations({ groups, copy }) {
-    return SP_JSX.jsx("div", { className: "ph-club-noms", children: groups.slice(0, 3).map((group, index) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("span", { children: nominationTitle(group) }), SP_JSX.jsx("b", { children: fill$7(copy.nominationsCount, { n: group.count ?? group.items.length }) })] }, index)) });
+    return SP_JSX.jsx("div", { className: "ph-club-noms", children: groups.slice(0, 3).map((group, index) => SP_JSX.jsxs("div", { children: [SP_JSX.jsx("span", { children: nominationTitle(group) }), SP_JSX.jsx("b", { children: fill$8(copy.nominationsCount, { n: group.count ?? group.items.length }) })] }, index)) });
 }
 // Log completion (X) on the focused pick: Assemble opens the game's thread on the club's Discord with /completed ready;
 // the user sends it. Without Assemble, or for a pick that is over, the button says how instead.
@@ -24431,7 +24667,7 @@ function ClubTab({ locale, getLocale }) {
     const name = feed?.display_name ?? state.settings?.display_name ?? "";
     const open = (target) => { if (target)
         openGamePage(target.appId, (path) => Navigation$a?.Navigate?.(path)); };
-    return SP_JSX.jsxs(Focusable$j, { className: "ph-club", "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$j, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$j, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, more: more, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$j, { className: "ph-club-boxes", "flow-children": "row", children: [name ? SP_JSX.jsxs(Focusable$j, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }) : SP_JSX.jsxs(Focusable$j, { className: "ph-club-box ph-club-box-name", "flow-children": "column", role: "group", "aria-label": copy.standing, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }), SP_JSX.jsxs(Focusable$j, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$j, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
+    return SP_JSX.jsxs(Focusable$j, { className: `ph-club${snapshot && !name ? " ph-club-asks" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$j, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$j, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, more: more, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$j, { className: "ph-club-boxes", "flow-children": "row", children: [name ? SP_JSX.jsxs(Focusable$j, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }) : SP_JSX.jsxs(Focusable$j, { className: "ph-club-box ph-club-box-name", "flow-children": "column", role: "group", "aria-label": copy.standing, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }), SP_JSX.jsxs(Focusable$j, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$j, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
 }
 
 // Eternal Core: whether Home shows the Club tab. False while the "Show the Club tab" setting is off, and until
@@ -25694,6 +25930,15 @@ function hubCopy(locale) {
 let serial = 0;
 const useId = (prefix) => _global_SP_REACT.useMemo(() => `${prefix}${(serial = (serial + 1) % 1e9).toString(36)}-`, []);
 const svgBox = (size) => typeof size === "number" ? `${size}px` : size;
+const PLAIN_BELOW_PX = 32;
+function emblemMarkup(size, id, world = CRIMSON$7) {
+    return size < PLAIN_BELOW_PX ? prefixIds(CORE_EMBLEM_PLAIN_SVG, id) : coreEmblemSvg(world, id);
+}
+function CoreEmblem({ size = 32, world, label, style }) {
+    const id = useId("cem");
+    const html = emblemMarkup(size, id, world);
+    return SP_JSX.jsx("span", { role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, "data-core-emblem": size < PLAIN_BELOW_PX ? "plain" : "orbit", style: { display: "inline-block", width: svgBox(size), height: svgBox(size), lineHeight: 0, flex: "none", ...style }, dangerouslySetInnerHTML: { __html: html.replace("<svg ", '<svg width="100%" height="100%" ') } });
+}
 function familyMarkMarkup(branch, id, options = {}) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_VIEWBOX}" width="100%" height="100%">${familyMarkBody(branch, { id, lock: options.lock, progress: options.progress })}</svg>`;
 }
@@ -25751,7 +25996,7 @@ const ERROR_CODES = ["none", "game-running", "busy", "offline", "no-installer", 
 const code = (value) => value === undefined || value === null || value === "" ? undefined
     : ERROR_CODES.includes(value) ? value : "unexpected";
 // Release notes as plain text for the TV: Markdown and the release feed's HTML reduced to lines, bounded.
-function plainNotes(raw, max = 4000) {
+function plainNotes$1(raw, max = 4000) {
     let value = typeof raw === "string" ? raw : "";
     value = value.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|li|h\d|div)>/gi, "\n").replace(/<li[^>]*>/gi, "• ").replace(/<[^>]+>/g, "")
         .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'")
@@ -25775,7 +26020,7 @@ function parseCoreUpdate(answer) {
     return {
         current: text$3(value.current, 20), known: value.known !== false, available,
         ...(available ? { version } : {}),
-        ...(available && plainNotes(value.notes) ? { notes: plainNotes(value.notes) } : {}),
+        ...(available && plainNotes$1(value.notes) ? { notes: plainNotes$1(value.notes) } : {}),
         size: available && Number.isFinite(Number(value.size)) ? Math.max(0, Number(value.size)) : 0,
         installable: available && value.installable === true,
         ...(available && code(value.blocked) ? { blocked: code(value.blocked) } : {}),
@@ -25797,6 +26042,18 @@ function waitingItems(core, forks = []) {
         if (row.state === "update" && row.latestVersion)
             out.push({ product: row.id, name: row.name, version: row.latestVersion });
     return out;
+}
+// 3.4.5 (TV: Quick Access > Core still said "Updates available: Armory 1.3.1, …" after each was installed): the agent's
+// rows can lag behind an install Decky has just finished (its cache is read again in the background). A row whose
+// plugin Decky already has at the release's version (or newer) is up to date, whatever the agent's last answer says.
+function settleForks(rows, installed = []) {
+    const byName = new Map(installed.filter(plugin => plugin && typeof plugin.name === "string").map(plugin => [plugin.name, String(plugin.version ?? "")]));
+    return rows.map(row => {
+        if (row.state !== "update" || !row.latestVersion)
+            return row;
+        const have = [row.pluginName, row.installedName].map(name => byName.get(name)).find(version => !!version && VERSION$1.test(version));
+        return have && !newer(row.latestVersion, have) ? { ...row, state: "up-to-date", installedVersion: have } : row;
+    });
 }
 // "Core 3.4.3, The Collector 0.34.0".
 const itemList = (items) => items.map(item => `${item.name} ${item.version}`).join(", ");
@@ -26328,6 +26585,16 @@ const STATES = ["update", "up-to-date", "no-release", "unknown", "not-installed"
 const ID = /^eternal-[a-z]{2,24}$/;
 const VERSION = /^\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 const text$2 = (value, max = 80) => typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
+// 3.4.5: release notes as plain text for the TV (the same reduction as coreUpdates.ts plainNotes; this module stays
+// self-contained for its tests): Markdown and HTML reduced to lines, bounded.
+function plainNotes(raw, max = 3000) {
+    let value = typeof raw === "string" ? raw : "";
+    value = value.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|li|h\d|div)>/gi, "\n").replace(/<li[^>]*>/gi, "• ").replace(/<[^>]+>/g, "")
+        .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'")
+        .replace(/^\s{0,3}#{1,6}\s*/gm, "").replace(/^\s*[-*]\s+/gm, "• ").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\n{3,}/g, "\n\n").trim();
+    return value.length > max ? value.slice(0, max).replace(/\s+\S*$/, "") + "…" : value;
+}
 // The agent's answer (GET /plugins/forks), checked field by field: anything odd is dropped, never shown raw.
 function parseForkRows(answer) {
     const forks = Array.isArray(answer?.forks) ? answer.forks : [];
@@ -26345,6 +26612,7 @@ function parseForkRows(answer) {
             moves: item?.moves === true,
             ...(VERSION.test(latest) ? { latestVersion: latest } : {}),
             ...(text$2(item?.checkedAt, 40) ? { checkedAt: text$2(item?.checkedAt, 40) } : {}),
+            ...(state === "update" && VERSION.test(latest) && plainNotes(item?.notes ?? item?.releaseNotes ?? item?.release?.notes, 3000) ? { notes: plainNotes(item?.notes ?? item?.releaseNotes ?? item?.release?.notes, 3000) } : {}),
         });
     }
     // An update first, then the rest by name.
@@ -26414,13 +26682,13 @@ function safeLoaded(deps) {
         return [];
     }
 }
-function fill$6(template, values) {
+function fill$7(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => values[key] === undefined ? match : String(values[key]));
 }
 function forkStatusLine(row, copy) {
-    const installed = row.installedVersion ? fill$6(copy.installed, { version: row.installedVersion }) : "";
+    const installed = row.installedVersion ? fill$7(copy.installed, { version: row.installedVersion }) : "";
     switch (row.state) {
-        case "update": return [installed, fill$6(copy.available, { version: row.latestVersion ?? "" })].filter(Boolean).join(" · ");
+        case "update": return [installed, fill$7(copy.available, { version: row.latestVersion ?? "" })].filter(Boolean).join(" · ");
         case "up-to-date": return [installed, copy.upToDate].filter(Boolean).join(" · ");
         case "no-release": return [installed, copy.noRelease].filter(Boolean).join(" · ");
         default: return [installed, copy.notChecked].filter(Boolean).join(" · ");
@@ -26428,9 +26696,9 @@ function forkStatusLine(row, copy) {
 }
 function installResultLine(row, outcome, copy) {
     if (outcome.ok)
-        return fill$6(copy.handedOver, { name: row.name, version: outcome.version });
+        return fill$7(copy.handedOver, { name: row.name, version: outcome.version });
     const key = { busy: "failedBusy", offline: "failedOffline", "sha256-mismatch": "failedCheck", "digest-mismatch": "failedCheck", "sha256-missing": "failedCheck", layout: "failedCheck", "too-large": "failedCheck", "no-release": "noRelease", "up-to-date": "upToDate" }[outcome.result] ?? "failed";
-    return fill$6(copy[key] ?? copy.failed, { name: row.name });
+    return fill$7(copy[key] ?? copy.failed, { name: row.name });
 }
 
 const PLAYHUB_CATALOG_URL = "https://raw.githubusercontent.com/LoZazaMastro/Playhub/main/catalog/plugins.json";
@@ -27339,6 +27607,8 @@ const css$4 = `
 .core-updates .DialogButton[disabled]{opacity:.45}
 .core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0}
 .core-updates-plugin b{color:${CORE.white};font-weight:600}
+.core-updates-plugin-notes{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
+.core-updates-plugin-notes .core-updates-notes{max-height:22vh}
 `;
 const gameRunningNow = () => {
     try {
@@ -27376,7 +27646,7 @@ function CoreUpdatesPanel({ locale }) {
     }, []);
     const readForks = _global_SP_REACT.useCallback(async (refresh = false) => {
         try {
-            setForks(parseForkRows(await call("core_plugin_updates", refresh)).filter(row => row.state !== "not-installed"));
+            setForks(settleForks(parseForkRows(await call("core_plugin_updates", refresh)), readInstalledPlugins()).filter(row => row.state !== "not-installed"));
         }
         catch { /* Keep the rows. */ }
     }, []);
@@ -27452,7 +27722,7 @@ function CoreUpdatesPanel({ locale }) {
             setLine({ text: text.error_gameRunning, problem: true });
             return false;
         }
-        setLine({ text: fill$6(forkText.updating, { name: row.name }), problem: false });
+        setLine({ text: fill$7(forkText.updating, { name: row.name }), problem: false });
         const outcome = await installForkUpdate(row, {
             prepare: id => call("core_plugin_update_prepare", id),
             decky: (route, ...args) => {
@@ -27513,7 +27783,7 @@ function CoreUpdatesPanel({ locale }) {
     const pending = installPlan(core, forks);
     const working = busy || coreBusy(core);
     return SP_JSX.jsxs(Focusable$f, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$4 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
-                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(Focusable$f, { className: "core-updates-notes", focusable: true, noFocusRing: true, children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$f, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$8, { className: "core-primary", disabled: working || inGame || !core.installable, onClick: () => void installCore(), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$8, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$8, { disabled: checking || working, onClick: () => void checkAgain(), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$8, { disabled: working || inGame, onClick: () => void goBack(), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$f, { "flow-children": "column", children: forks.map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin", children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: row.name }), " \u00B7 ", forkStatusLine(row, forkText)] }), row.state === "update" && row.latestVersion ? SP_JSX.jsx(DialogButton$8, { disabled: working || inGame, onClick: () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, children: fill$6(forkText.update, { name: row.name, version: row.latestVersion }) }) : null] }, row.id)) })] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$8, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$f, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$8, { className: "core-primary", disabled: working || inGame, onClick: () => void installAll(), children: text.installAll }) }) : null] });
+                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(Focusable$f, { className: "core-updates-notes", focusable: true, noFocusRing: true, children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$f, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$8, { className: "core-primary", disabled: working || inGame || !core.installable, onClick: () => void installCore(), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$8, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$8, { disabled: checking || working, onClick: () => void checkAgain(), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$8, { disabled: working || inGame, onClick: () => void goBack(), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$f, { "flow-children": "column", children: forks.map(row => SP_JSX.jsxs(_global_SP_REACT.Fragment, { children: [SP_JSX.jsxs("div", { className: "core-updates-plugin", children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: row.name }), " \u00B7 ", forkStatusLine(row, forkText)] }), row.state === "update" && row.latestVersion ? SP_JSX.jsx(DialogButton$8, { disabled: working || inGame, onClick: () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, children: fill$7(forkText.update, { name: row.name, version: row.latestVersion }) }) : null] }), row.state === "update" && row.latestVersion && row.notes ? SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(Focusable$f, { className: "core-updates-notes", focusable: true, noFocusRing: true, children: row.notes })] }) : null] }, row.id)) })] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$8, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$f, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$8, { className: "core-primary", disabled: working || inGame, onClick: () => void installAll(), children: text.installAll }) }) : null] });
 }
 
 // Eternal Core 3.4.2 (docs/eternal/PLUGIN-UPDATES.md): Quick Access > Core > System > Your plugins. One row per installed
@@ -27549,7 +27819,7 @@ function ForkUpdatesSection({ locale }) {
     }, [load]);
     const update = async (row) => {
         setBusy(row.id);
-        setLine({ text: fill$6(text.updating, { name: row.name }), problem: false });
+        setLine({ text: fill$7(text.updating, { name: row.name }), problem: false });
         try {
             const outcome = await installForkUpdate(row, {
                 prepare: id => call("core_plugin_update_prepare", id),
@@ -27582,7 +27852,7 @@ function ForkUpdatesSection({ locale }) {
     if (rows === undefined)
         return null;
     return (SP_JSX.jsxs("div", { "data-core-plugin-updates": "true", children: [rows.length === 0 ? SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(Field, { bottomSeparator: "none", label: text.none }) }) : null, rows.map(row => (SP_JSX.jsx(PanelSectionRow$e, { children: row.state === "update" && row.latestVersion
-                    ? SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", disabled: busy !== undefined, description: `${row.name} · ${forkStatusLine(row, text)}`, onClick: () => void update(row), children: fill$6(text.update, { name: row.name, version: row.latestVersion }) })
+                    ? SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", disabled: busy !== undefined, description: `${row.name} · ${forkStatusLine(row, text)}`, onClick: () => void update(row), children: fill$7(text.update, { name: row.name, version: row.latestVersion }) })
                     : SP_JSX.jsx(Field, { bottomSeparator: "none", focusable: true, label: row.name, description: forkStatusLine(row, text) }) }, row.id))), line ? SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx("div", { className: `core-plugin-updates-line${line.problem ? " problem" : ""}`, role: "status", style: { fontSize: 13, padding: "4px 0", overflowWrap: "anywhere" }, children: line.text }) }) : null, rows.length > 0 ? SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$a, { bottomSeparator: "none", layout: "below", disabled: busy !== undefined, description: text.hint, onClick: () => void check(), children: text.checkNow }) }) : null] }));
 }
 
@@ -28595,6 +28865,7 @@ const greyish = (c) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
 const whiteish = (c) => Math.min(c.r, c.g, c.b) >= 235;
 const CORE_FILLS = new Set(["0,0,0", "26,29,33", "42,47,54", "58,64,72", "215,38,61", "224,49,74"]);
 const PILL_MAX_HEIGHT_PX = 56;
+const SLIVER_MAX_PX = 3;
 function isButtonLike(hint) {
     if (!hint)
         return false;
@@ -28626,7 +28897,12 @@ function paletteMarks(computed, hint, options = {}) {
     const round = radius.includes("%") ? parseFloat(radius) >= 30 : height > 0 && radiusPx >= height / 2 - 0.5;
     const knob = round && height > 0 && width > 0 && width <= height * 2.5;
     if (bg && bg.a > 0.02 && !knob && !CORE_FILLS.has(`${bg.r},${bg.g},${bg.b}`)) {
-        if (steamBlue(bg))
+        // 3.4.5 (Media capture: a stray 1 px crimson line down the far left edge): a hairline of Steam's blue standing on its
+        // end (an edge or scroll marker, at most SLIVER_MAX_PX wide and taller than it is wide many times) is no fill to
+        // recolour: it goes clear instead of crimson.
+        if (steamBlue(bg) && width > 0 && width <= SLIVER_MAX_PX && height >= width * 8)
+            out.pal = "sliver";
+        else if (steamBlue(bg))
             out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
         else if (greyish(bg) || bg.b >= bg.r)
             out.pal = isButtonLike(hint) ? "button" : height > 0 && height <= 12 ? "track" : "panel";
@@ -28818,7 +29094,9 @@ function markSearchBadges(root, limit = 400) {
 // page has held no tile for two passes (never over a page still loading), gone as soon as a tile appears.
 const MEDIA_EMPTY_ATTRIBUTE = "data-core-media-empty";
 const MEDIA_EMPTY_PASSES = "data-core-media-empty-passes";
-function syncMediaEmpty(doc, hasTiles, loading, words) {
+// 3.4.5 (3.4.4 tour: Media captured as a blank black page): `rendered`, the page has drawn its own frame (its tab row)
+// with no tile and nothing loading: the empty state shows on that very pass instead of waiting for a second one.
+function syncMediaEmpty(doc, hasTiles, loading, words, rendered = false) {
     try {
         const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
         const existing = doc.querySelector(`[${MEDIA_EMPTY_ATTRIBUTE}]`);
@@ -28835,7 +29113,7 @@ function syncMediaEmpty(doc, hasTiles, loading, words) {
             return "shown";
         const passes = Number(html.getAttribute(MEDIA_EMPTY_PASSES) ?? 0) + 1;
         html.setAttribute(MEDIA_EMPTY_PASSES, String(passes));
-        if (passes < 2)
+        if (passes < 2 && !rendered)
             return "waiting";
         const box = doc.createElement("div");
         box.setAttribute(MEDIA_EMPTY_ATTRIBUTE, "");
@@ -29005,6 +29283,40 @@ function hideUnsupportedNotice(root, card) {
     }
     catch { /* Left as Steam shows it. */ }
     return hidden;
+}
+// 3.4.5 (the 3.4.4 tour, Nuvio's page): Steam's own notice on a non-Steam game's page ("Some detailed information on
+// <name> is unavailable because it is a non-Steam game or mod…") is plumbing on a console: its block is marked and the
+// stylesheet hides it. Only an element whose own text (no element children) matches one of `patterns` is taken; the
+// block is that element, or its parent when the parent holds little else (an icon beside it). Answers how many.
+const NONSTEAM_NOTICE_ATTRIBUTE = "data-core-nonsteam-note";
+function hideNonSteamNotice(root, patterns, limit = 3000) {
+    if (!root || !patterns.length)
+        return 0;
+    let nodes = [];
+    try {
+        nodes = Array.from(root.querySelectorAll("div,span,p")).slice(0, limit);
+    }
+    catch {
+        return 0;
+    }
+    let marked = 0;
+    for (const node of nodes) {
+        try {
+            if (node.children?.length)
+                continue;
+            const text = String(node.textContent ?? "").replace(/\s+/g, " ").trim();
+            if (text.length < 24 || text.length > 400 || !patterns.some(pattern => pattern.test(text)))
+                continue;
+            const parent = node.parentElement;
+            const block = parent && parent !== root && (parent.children?.length ?? 0) <= 2 && String(parent.textContent ?? "").trim().length <= text.length + 40 ? parent : node;
+            if (!block.hasAttribute(NONSTEAM_NOTICE_ATTRIBUTE)) {
+                block.setAttribute(NONSTEAM_NOTICE_ATTRIBUTE, "");
+                marked++;
+            }
+        }
+        catch { /* Next. */ }
+    }
+    return marked;
 }
 
 // Eternal Core: the Steam menu and Quick Access from the top edge of the screen to the bottom one (Core UI,
@@ -29226,6 +29538,9 @@ function syncDownloadsLine(doc, parts, words) {
 // in Core's display face ("Nothing downloading", the same words as the idle line, so every language Core has). It goes
 // as soon as Steam shows anything of its own: an item, or the idle line's top area. Answers whether it is shown.
 const DOWNLOADS_EMPTY_CLASS = "core-downloads-empty";
+// 3.4.5 (3.4.4 tour): also over Steam's idle top area: with nothing downloading and nothing queued the page is Core's
+// empty screen (the idle words, then a line about what shows up here), and the idle line under the top bar goes (the
+// stylesheet hides it while the empty screen is up), so the words are never said twice.
 function syncDownloadsEmpty(doc, parts, words) {
     if (!parts.page)
         return false;
@@ -29234,8 +29549,7 @@ function syncDownloadsEmpty(doc, parts, words) {
         return false;
     let empty = page.querySelector(`:scope > .${DOWNLOADS_EMPTY_CLASS}`);
     const busy = !!(parts.item && page.querySelector(parts.item));
-    const line = !!page.querySelector(`.${DOWNLOADS_LINE_CLASS}`);
-    if (busy || line) {
+    if (busy) {
         try {
             empty?.remove();
         }
@@ -29245,7 +29559,7 @@ function syncDownloadsEmpty(doc, parts, words) {
     if (!empty) {
         empty = doc.createElement("div");
         empty.className = DOWNLOADS_EMPTY_CLASS;
-        empty.setAttribute("aria-hidden", "true");
+        empty.setAttribute("role", "status");
         const text = doc.createElement("span");
         empty.appendChild(text);
         page.appendChild(empty);
@@ -29253,6 +29567,16 @@ function syncDownloadsEmpty(doc, parts, words) {
     const text = empty.querySelector("span") ?? empty;
     if (text.textContent !== words.idle)
         text.textContent = words.idle;
+    if (words.body) {
+        let body = empty.querySelector(`.${DOWNLOADS_EMPTY_CLASS}-body`);
+        if (!body) {
+            body = doc.createElement("div");
+            body.className = `${DOWNLOADS_EMPTY_CLASS}-body`;
+            empty.appendChild(body);
+        }
+        if (body.textContent !== words.body)
+            body.textContent = words.body;
+    }
     return true;
 }
 
@@ -31317,15 +31641,25 @@ function createCoreUi(deps) {
             }
             // 3.4.3 (F): Media with nothing in it: the screenshot button, taught in Core's look.
             if (page === "media") {
-                let tiles = false, loading = false;
+                // 3.4.5: only a spinner that is on screen means loading (a hidden one elsewhere held the empty state back), and
+                // a page whose own frame (its tab row) is drawn shows the empty state at once.
+                let tiles = false, loading = false, rendered = false;
+                const shown = (element) => { try {
+                    const r = element.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                }
+                catch {
+                    return false;
+                } };
                 try {
                     tiles = !!root.querySelector(MEDIA_TILE_SELECTOR);
-                    loading = Array.from(doc.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"]')).length > 0;
+                    loading = Array.from(root.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"]')).some(shown);
+                    rendered = !!dom.tabRow && Array.from(root.querySelectorAll(dom.tabRow)).some(shown);
                 }
                 catch {
                     tiles = true;
                 }
-                syncMediaEmpty(doc, tiles, loading, mediaEmptyWords(String(doc.documentElement.lang || "en")));
+                syncMediaEmpty(doc, tiles, loading, mediaEmptyWords(String(doc.documentElement.lang || "en")), rendered);
             }
             // A game page: Core draws its tab row and play bar; The Collector's ROM page is its own (never read).
             if (page === "game") {
@@ -31370,7 +31704,8 @@ function createCoreUi(deps) {
         catch { /* Steam's page as it is. */ }
         // 3.4.0: nothing at all on the page (no top area, no item): Core's message in its middle.
         try {
-            syncDownloadsEmpty(doc, dom.downloads, coreDownloadsWords(String(doc.documentElement.lang || "en")));
+            const lang = String(doc.documentElement.lang || "en");
+            syncDownloadsEmpty(doc, dom.downloads, { ...coreDownloadsWords(lang), body: core345Copy(lang).downloadsEmptyBody });
         }
         catch { /* Steam's page as it is. */ }
     }
@@ -31414,6 +31749,29 @@ function createCoreUi(deps) {
             }
             catch { /* Steam's row as it is. */ }
         }
+    }
+    // 3.4.5 (the 3.4.4 tour): a non-Steam game's page drops Steam's "is unavailable because it is a non-Steam game"
+    // notice (coreUiDom.ts hideNonSteamNotice). The patterns come from Steam's own words in its language, read once.
+    let nonSteamPatterns;
+    function markNonSteamPage(doc, path) {
+        const appid = appIdFromPath(path);
+        if (!appid)
+            return;
+        try {
+            const overview = globalThis.appStore?.GetAppOverviewByAppID?.(appid);
+            if (!isShortcutApp(appid, overview))
+                return;
+            if (!nonSteamPatterns) {
+                const manager = globalThis.LocalizationManager;
+                const tokens = manager?.m_mapTokens instanceof Map ? manager.m_mapTokens.entries() : undefined;
+                nonSteamPatterns = nonSteamNoticePatterns(tokens);
+            }
+            const root = doc.querySelector("[data-react-nav-root]") ?? doc.body;
+            if (root.querySelector?.(".romm-core-page, .romm-game-view"))
+                return;
+            hideNonSteamNotice(root, nonSteamPatterns);
+        }
+        catch { /* Steam's notice stays. */ }
     }
     // 3.4.0 (UI Tour 22-game-rom.png): a game page whose header shows no art at all (a non-Steam shortcut Steam never
     // fetched art for) gets the game's cover blurred and dimmed in its place, else black with the Starfield
@@ -32628,6 +32986,8 @@ function createCoreUi(deps) {
                 markTabRows(doc, dom);
                 if (route === "library")
                     markGameHero(doc, dom, String(read$2(() => deps.route?.()) ?? ""));
+                if (route === "library")
+                    markNonSteamPage(doc, String(read$2(() => deps.route?.()) ?? ""));
                 markMediaPage(doc, dom);
                 markQuickAccess(doc, dom);
                 // 3.3.17: Decky's "Unsupported Installation!" toast shown before Core's toast filter was installed: hidden too.
@@ -33215,7 +33575,7 @@ function coreUiTourCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     return copy$g[language === "ua" ? "uk" : language] ?? en$a;
 }
-function fill$5(template, values) {
+function fill$6(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
 }
 
@@ -33708,6 +34068,52 @@ const GAME_TAB_FALLBACK = ["Activity", "Your stuff", "Community", "Game info"];
 // 3.4.3: Media and Downloads fill in after their route: a longer minimum, and their content (or empty state) required.
 const SETTLE_CONTENT = { timeoutMs: 15000, quietMs: 900, minMs: 1500, pollMs: 200 };
 const QAM_NOT_ON_RAIL = "not on the rail";
+function qamRailVerdict(id, facts) {
+    if ((facts.hidden ?? []).includes(`steam:${id}`))
+        return false;
+    if (facts.railKeys && facts.railKeys.length)
+        return facts.railKeys.includes(String(id));
+    if (facts.node === "hidden")
+        return false;
+    if (facts.node === "shown")
+        return true;
+    if (facts.node === "absent" && (facts.railNodes ?? 0) > 0)
+        return false;
+    return undefined;
+}
+const NO_COLLECTOR_ROM = "no ROM from The Collector in the library";
+// 3.4.5: the ROM the tour opens is one of The Collector's: a non-Steam shortcut whose exe is The Collector's launcher
+// (rom-launcher, under its plugin folder), or that sits in one of its collections ("RomM: ...", "... (RomM)", "Installed
+// ROMs"). Any other shortcut (an app such as Nuvio) never counts. The most recently played wins. Pure: the panel passes
+// Steam's overviews, collections (name and app ids) and, where Steam has it, a shortcut's exe.
+const COLLECTOR_COLLECTION = /^romm:\s|\(romm\)\s*$|^(?:romm:\s*)?installed roms(?:\s*\([^()]*\))?$/i;
+const COLLECTOR_LAUNCHER = /[\\/](?:eternal-collector|romm-dock|the collector)[\\/].*rom-launcher(?:\.exe)?|[\\/]rom-launcher(?:\.exe)?["']?$/i;
+function pickCollectorRom(overviews, collections, exeOf) {
+    const members = new Set();
+    for (const collection of collections.slice(0, 400))
+        if (COLLECTOR_COLLECTION.test(String(collection?.name ?? "").trim()))
+            for (const id of (collection.ids ?? []).slice(0, 20000))
+                members.add(Number(id));
+    let best;
+    for (const app of overviews.slice(0, 20000)) {
+        const appid = Number(app?.appid);
+        if (!Number.isFinite(appid) || appid <= 0 || app?.app_type !== 1073741824)
+            continue;
+        let exe = "";
+        try {
+            exe = String(exeOf?.(appid) ?? "");
+        }
+        catch {
+            exe = "";
+        }
+        if (!members.has(appid) && !COLLECTOR_LAUNCHER.test(exe))
+            continue;
+        const played = Number(app?.rt_last_time_played ?? 0) || 0;
+        if (!best || played > best.played)
+            best = { appid, played };
+    }
+    return best?.appid;
+}
 // A pure, stateful judge fed one sample at a time: settled once the route (or menu) is reached, no image is loading, no
 // finite animation runs, and the element count has held still for quietMs, but never before minMs. At timeoutMs it
 // names what was still missing; `imagesOnly` says the page had arrived and held still and images still loading were
@@ -33805,7 +34211,11 @@ function contains$1(roots, node) {
 // What a set of Steam documents shows right now (the DOM half of a sample; `reached` is the step's own test). With
 // `roots` (the open menu, Quick Access panel or toast, found by the step's `surface`) only what is inside them counts:
 // elements, images and animations of the page behind a menu say nothing about the menu.
-function domSample(docs, reached, roots = []) {
+// 3.4.5 (3.4.4 tour: the toast failed "1 animation(s) still running"): a toast's card carries an animation that lasts as
+// long as the toast itself (its countdown, its slide out); waiting for it would outlast the toast. On a toast only the
+// short ones count (its entrance): an animation longer than this, or one that loops, is not waited for.
+const TOAST_ENTRANCE_MAX_MS = 1500;
+function domSample(docs, reached, roots = [], maxAnimationMs) {
     let pendingImages = 0, animations = 0, nodes = 0;
     const scoped = Array.isArray(roots) && roots.length > 0;
     const areas = scoped ? roots.slice(0, 16) : docs.slice(0, 48);
@@ -33844,8 +34254,20 @@ function domSample(docs, reached, roots = []) {
                     end = Infinity;
                 }
                 // An endless animation (a pulse, a spinner that never ends) never settles: only finite ones count.
-                if (Number.isFinite(end))
-                    animations++;
+                if (!Number.isFinite(end))
+                    continue;
+                if (maxAnimationMs !== undefined) {
+                    let iterations = 1;
+                    try {
+                        iterations = Number(animation.effect?.getComputedTiming?.().iterations ?? 1);
+                    }
+                    catch {
+                        iterations = 1;
+                    }
+                    if (!Number.isFinite(iterations) || iterations > 1 || end > maxAnimationMs)
+                        continue;
+                }
+                animations++;
             }
         }
         catch { /* No animation API. */ }
@@ -34005,7 +34427,7 @@ async function runTour(deps) {
                 catch { /* The settle decides. */ }
             }
             const roots = step.surface ? safe(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
-            return domSample(deps.dom.docs(), now, roots);
+            return domSample(deps.dom.docs(), now, roots, step.surface === "toast" ? TOAST_ENTRANCE_MAX_MS : undefined);
         };
     };
     const missing = async (key, title, why) => { if (!deps.cancelled() && await begin(key, title))
@@ -34112,6 +34534,10 @@ async function runTour(deps) {
             steamGameTabs = (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
         }
         const romGame = safe(() => deps.steam.romGame?.(), undefined);
+        // 3.4.5 (the 3.4.4 tour opened Nuvio, an app): the ROM steps need a ROM from The Collector; without one they are
+        // Skipped with the reason, never captured on some other non-Steam shortcut.
+        if (!romGame && deps.steam.romGame)
+            await skip("game-rom", deps.words.romGame, NO_COLLECTOR_ROM);
         if (romGame) {
             const route = new RegExp(`^/library/app/${romGame}(?:/|$)`);
             await runStep({ key: "game-rom", title: deps.words.romGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${romGame}`), expect: { route } });
@@ -34264,7 +34690,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
             if (deps.cancelled())
                 return;
             const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
-            await runStep({ key, title: `Decky: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
+            await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
                 after: () => deps.steam.closeDeckyPlugin?.() });
         }
     };
@@ -34356,7 +34782,7 @@ function UiTourRow({ locale }) {
     const pending = _global_SP_REACT.useSyncExternalStore(subscribePending, () => pendingTour, () => pendingTour);
     if (!coreUiSnapshotControl.available())
         return null;
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: fill$5(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: fill$6(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$9, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
 }
 // Quick Access > Core > Look through Core's own section state (ControlCenter.tsx hands it over; no import cycle).
 let lookSection;
@@ -34384,7 +34810,7 @@ function installUiTourRecovery(getLocale) {
         if (!answer.fresh)
             return;
         const text = coreUiTourCopy(getLocale());
-        toaster?.toast?.({ title: "Core", body: `${fill$5(text.reloaded, { title: pending.title || pending.key })} ${text.resume}`,
+        toaster?.toast?.({ title: "Core", body: `${fill$6(text.reloaded, { title: pending.title || pending.key })} ${text.resume}`,
             onClick: () => void resumeUiTour(getLocale()) });
     }, RECOVERY_DELAY_MS);
     // 3.4.2: after Core updated itself, once per version, a notification offers the tour (coreUpdatePrompt.ts).
@@ -34705,26 +35131,48 @@ function toastState(text) {
 }
 // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music saved as the Jarvis page): a Quick Access tab is on
 // Core's rail unless its rail button is hidden (qamTabVisibility.ts writes display: none on #quickaccess_tab_<id>).
+// 3.4.5: the rail model decides (coreUiTour.ts qamRailVerdict): the tab editor's hidden tabs, the ids Core's rail last
+// rendered (qam.ts, Symbol.for("core.qam.rail")), then the rail button in any window Core reads.
 function qamTabShown(id) {
+    let hidden = [], railKeys;
+    try {
+        hidden = getQamLayoutPreferences().hidden ?? [];
+    }
+    catch {
+        hidden = [];
+    }
+    try {
+        const rail = window[Symbol.for("core.qam.rail")];
+        if (rail && Array.isArray(rail.keys) && Date.now() - Number(rail.at ?? 0) < 10 * 60000)
+            railKeys = rail.keys.map(String);
+    }
+    catch {
+        railKeys = undefined;
+    }
+    let node = "absent", railNodes = 0;
     for (const doc of lookupDocs()) {
-        let node;
         try {
-            node = doc.getElementById(`quickaccess_tab_${id}`);
+            railNodes += doc.querySelectorAll('[id^="quickaccess_tab_"]').length;
+        }
+        catch { /* Next. */ }
+        let found;
+        try {
+            found = doc.getElementById(`quickaccess_tab_${id}`);
         }
         catch {
-            node = null;
+            found = null;
         }
-        if (!node)
+        if (!found || node !== "absent")
             continue;
         try {
-            const style = node.ownerDocument?.defaultView?.getComputedStyle?.(node);
-            if (node.style?.getPropertyValue?.("display") === "none" || style?.display === "none" || style?.visibility === "hidden")
-                return false;
+            const style = found.ownerDocument?.defaultView?.getComputedStyle?.(found);
+            node = found.style?.getPropertyValue?.("display") === "none" || style?.display === "none" || style?.visibility === "hidden" ? "hidden" : "shown";
         }
-        catch { /* Shown. */ }
-        return true;
+        catch {
+            node = "shown";
+        }
     }
-    return undefined;
+    return qamRailVerdict(id, { hidden, railKeys, node, railNodes });
 }
 // The page Quick Access shows is the tab asked for: Core's is the Quick panel, Jarvis's his tab; any other tab must show
 // neither (the wrong page those tabs landed on was always Core's or Jarvis's).
@@ -34796,14 +35244,37 @@ function overviews() {
         return [];
     }
 }
-const SHORTCUT_TYPE$1 = 1073741824;
+// 3.4.5: a ROM from The Collector (by its launcher or its collections), never just any non-Steam shortcut.
+function collectorRom() {
+    const collections = [];
+    try {
+        for (const collection of (window.collectionStore?.userCollections ?? []).slice(0, 400)) {
+            const apps = collection?.allApps ?? collection?.apps, ids = [];
+            const add = (value, key) => { const id = Number(value?.appid ?? key ?? value); if (Number.isFinite(id) && id > 0)
+                ids.push(id); };
+            if (apps instanceof Map)
+                apps.forEach((value, key) => add(value, key));
+            else if (Array.isArray(apps) || apps instanceof Set)
+                apps.forEach((value) => add(value));
+            collections.push({ name: String(collection?.displayName ?? collection?.strName ?? collection?.m_strName ?? ""), ids });
+        }
+    }
+    catch { /* By launcher only. */ }
+    const details = window.appDetailsStore;
+    return pickCollectorRom(overviews(), collections, appid => { try {
+        return details?.GetAppDetails?.(appid)?.strShortcutExe;
+    }
+    catch {
+        return undefined;
+    } });
+}
 function lastPlayed(type) {
     let best;
     for (const app of overviews().slice(0, 20000)) {
         const appid = Number(app?.appid), played = Number(app?.rt_last_time_played ?? 0) || 0;
         if (!Number.isFinite(appid) || appid <= 0 || app?.app_type !== type)
             continue;
-        if (type === 1 && appid > 0x7fffffff)
+        if (appid > 0x7fffffff)
             continue;
         if (!best || played > best.played)
             best = { appid, played };
@@ -34910,7 +35381,7 @@ function createOverlay(text) {
         resolve();
     } });
     return {
-        progress: (done, current) => { line.textContent = fill$5(text.progress, { done, title: current }); },
+        progress: (done, current) => { line.textContent = fill$6(text.progress, { done, title: current }); },
         // Hidden, then two frames and a little more so the compositor has drawn the screen without it.
         hide: async () => { panel.style.visibility = "hidden"; await frame(); await frame(); await new Promise(resolve => window.setTimeout(resolve, 120)); },
         show: () => { panel.style.visibility = "visible"; },
@@ -35042,7 +35513,7 @@ async function startUiTour(locale, resumeRun) {
             openDeckyPlugin: name => deckyState()?.setActivePlugin?.(name),
             closeDeckyPlugin: () => deckyState()?.closeActivePlugin?.(),
             steamGame: () => lastPlayed(1),
-            romGame: () => lastPlayed(SHORTCUT_TYPE$1),
+            romGame: () => collectorRom(),
             // 3.4.0: long enough to be captured (TOAST_SHOWN_MS), Core's own toast.
             toast: body => toaster?.toast?.({ title: "Core", body, duration: TOAST_SHOWN_MS }),
         };
@@ -35105,7 +35576,7 @@ function announce(summary, text) {
         return;
     }
     const counts = summary.counts ?? { changed: 0, failed: 0};
-    const body = summary.cancelled ? fill$5(text.cancelled, { count: summary.pages?.length ?? 0 }) : fill$5(text.finished, { changed: counts.changed, failed: counts.failed });
+    const body = summary.cancelled ? fill$6(text.cancelled, { count: summary.pages?.length ?? 0 }) : fill$6(text.finished, { changed: counts.changed, failed: counts.failed });
     // The time in the title: the toast filter would drop a second tour's identical line within six hours.
     toaster?.toast?.({ title: `Core · ${new Date().toTimeString().slice(0, 5)}`, body });
 }
@@ -35159,11 +35630,11 @@ function TourResults({ summary, text, closeModal, close }) {
         if (!answer?.ok)
             setFolderLine(text.folderFailed);
     };
-    const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$5(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
+    const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$6(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
     return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
-    SP_JSX.jsxs(ModalRoot$1, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$5(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$e, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$e, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$e, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$7, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$7, { onClick: done, children: text.close })] })] })] }));
+    SP_JSX.jsxs(ModalRoot$1, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$6(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$e, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$e, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$e, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$7, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$7, { onClick: done, children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
     if (!summary.ok || typeof showModal$4 !== "function" || !ModalRoot$1)
@@ -36876,6 +37347,116 @@ function installPlayhubOnboarding(getLocale) {
     };
 }
 
+// Eternal Core 3.4.5 (docs/eternal/CORE-UI.md, "3.4.5"): the Core Dashboard's Task manager and Usage, the parts that
+// can be decided without Steam. Pure: DashboardPage.tsx draws them; tests/core345.test.mjs drives them.
+// ---- Task manager: what runs, by friendly name; background helpers out of the main list ----
+// Processes that are never one of the user's games or apps: Windows' own, Steam's and Core's helpers, runtimes. They sit
+// under "Background" (shown on request), never in the main list. Names are compared without ".exe", case ignored.
+const BACKGROUND_PROCESSES = new Set([
+    "system", "system idle process", "idle", "registry", "memory compression", "secure system", "smss", "csrss", "wininit", "winlogon", "services", "lsass",
+    "lsaiso", "svchost", "fontdrvhost", "dwm", "sihost", "taskhostw", "ctfmon", "explorer", "runtimebroker", "searchhost", "searchindexer", "searchapp",
+    "searchprotocolhost", "searchfilterhost", "startmenuexperiencehost", "shellexperiencehost", "textinputhost", "applicationframehost", "systemsettings",
+    "securityhealthservice", "securityhealthsystray", "msmpeng", "nissrv", "smartscreen", "spoolsv", "audiodg", "conhost", "dllhost", "wmiprvse", "wudfhost",
+    "dashost", "lockapp", "useroobebroker", "backgroundtaskhost", "gamebar", "gamebarftserver", "gamebarpresencewriter", "gameinputsvc", "widgets",
+    "widgetservice", "phoneexperiencehost", "crossdeviceresume", "msedgewebview2", "msedge", "onedrive", "nvcontainer", "nvdisplay.container", "nvsphelper64",
+    "nvidia share", "nvidia web helper", "radeonsoftware", "amdrsserv", "amdrssrcext", "atieclxx", "atiesrxx", "rtkauduservice64", "igfxem",
+    "steam", "steamwebhelper", "steamservice", "steamerrorreporter", "gameoverlayui", "gameoverlayui64", "steam_monitor",
+    "python", "pythonw", "plugin_loader", "pluginloader", "playhub", "playhub.gamesession", "playhub.agent", "gamingmodeagent", "gamingmode.agent", "core",
+    "mediabridge", "node", "tailscaled", "tailscale-ipn",
+]);
+const processKey = (name) => String(name ?? "").trim().toLowerCase().replace(/\.exe$/, "");
+const isBackgroundProcess = (name) => {
+    const key = processKey(name);
+    return !key || BACKGROUND_PROCESSES.has(key) || /^(svchost|runtimebroker|backgroundtask|microsoft\.|windows\.|nv|amd|intel)/.test(key) && !/^nvidia geforce now/.test(key);
+};
+// The main list: processes that own one of the open windows and are not helpers, named by their window ("Hades II",
+// "Nuvio"), most CPU first. Everything else is Background, by its process name.
+function splitProcesses(processes, windows) {
+    const byPid = new Map();
+    for (const window of windows ?? [])
+        if (window && Number.isFinite(window.processId) && !byPid.has(window.processId))
+            byPid.set(window.processId, window);
+    const apps = [], background = [];
+    for (const process of processes ?? []) {
+        const window = byPid.get(process.id);
+        if (window && !isBackgroundProcess(process.name) && !isBackgroundProcess(window.processName))
+            apps.push({ process, title: friendlyTitle(window.title, process.name), window });
+        else
+            background.push(process);
+    }
+    apps.sort((a, b) => b.process.cpuPercent - a.process.cpuPercent || a.title.localeCompare(b.title));
+    return { apps, background };
+}
+// A window title as a name: the app's own part ("Document - Notepad" stays whole; trailing build tags and paths go),
+// else the process name without ".exe".
+function friendlyTitle(title, processName) {
+    const clean = String(title ?? "").replace(/[\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim();
+    if (clean && !/^[A-Za-z]:\\/.test(clean))
+        return clean.slice(0, 80);
+    const base = String(processName ?? "").replace(/\.exe$/i, "").trim();
+    return base ? base.charAt(0).toUpperCase() + base.slice(1) : "";
+}
+// Whether the task carousel runs on past its right edge (the fade shows there until the last card is reached).
+const railOverflowsRight = (scrollLeft, clientWidth, scrollWidth) => Number(scrollWidth) > Number(clientWidth) + 1 && Number(scrollLeft) + Number(clientWidth) < Number(scrollWidth) - 2;
+// ---- Usage: history, sublabels, temperatures ----
+// The last HISTORY_SAMPLES readings per tile, kept in memory for the session (leaving Usage and coming back keeps them).
+const HISTORY_SAMPLES = 60;
+function pushSamples(history, samples, max = HISTORY_SAMPLES) {
+    const next = { ...history };
+    for (const [key, value] of Object.entries(samples)) {
+        if (!Number.isFinite(value))
+            continue;
+        next[key] = [...(history[key] ?? []), value].slice(-max);
+    }
+    return next;
+}
+function readPcInfo(answer) {
+    const text = (value) => typeof value === "string" ? value.replace(/\((?:R|TM)\)|\s+CPU\b|\s+Processor\b|\s+with\s+Radeon\s+Graphics/gi, "").replace(/\s+/g, " ").trim().slice(0, 48) : "";
+    const count = (value) => { const n = Number(value); return Number.isFinite(n) && n > 0 ? n : undefined; };
+    const out = {};
+    const cpu = text(answer?.sCPUName), gpu = text(answer?.sVideoCardName);
+    if (cpu)
+        out.cpuName = cpu;
+    if (gpu && !/^(unknown|microsoft basic)/i.test(gpu))
+        out.gpuName = gpu;
+    const cores = count(answer?.nCPULogicalCores) ?? count(answer?.nCPUPhysicalCores);
+    if (cores)
+        out.cores = cores;
+    const vram = count(answer?.nVideoRAMSizeMB);
+    if (vram)
+        out.vramMb = vram;
+    return out;
+}
+// A temperature the usage answer carries (°C), only when it is a plausible reading; anything else is no reading.
+function temperature(value) {
+    const n = Number(value);
+    return value !== null && value !== undefined && value !== "" && Number.isFinite(n) && n >= 5 && n <= 125 ? Math.round(n) : undefined;
+}
+const fill$5 = (template, values) => template.replace(/\{(\w+)\}/g, (m, k) => values[k] === undefined ? m : String(values[k]));
+// The tiles' second lines: never the tile's own title again. CPU: its name (or its core count) and temperature; GPU: its
+// name and VRAM and temperature; a rate (network, a disk): the highest reading of the history; nothing when nothing is known.
+function usageDetails(info, words, history, temps, rate) {
+    const join = (...parts) => parts.filter(Boolean).join(" · ");
+    const peak = (key) => { const values = history[key] ?? []; const top = values.length >= 2 ? Math.max(...values) : 0; return top > 0 ? fill$5(words.peak, { value: rate(top) }) : ""; };
+    const out = {
+        cpu: join(info.cpuName ?? (info.cores ? fill$5(words.cores, { n: info.cores }) : undefined), temps.cpu !== undefined ? `${temps.cpu} °C` : undefined),
+        gpu: join(info.gpuName, info.vramMb ? fill$5(words.vram, { n: Math.round(info.vramMb / 1024) || 1 }) : undefined, temps.gpu !== undefined ? `${temps.gpu} °C` : undefined),
+        network: peak("network"),
+    };
+    for (const key of Object.keys(history))
+        if (key.startsWith("disk:"))
+            out[key] = peak(key);
+    return out;
+}
+// The sparkline's points for `values` (oldest first) in a 184 x 40 box, against `peak` (or the history's own top).
+function sparkPoints(values, peak, width = 182, height = 38, top = 4) {
+    const list = (values ?? []).filter(Number.isFinite);
+    if (list.length < 2)
+        return "";
+    const max = Math.max(1, peak ?? Math.max(...list));
+    return list.map((value, i) => `${((i / (list.length - 1)) * width).toFixed(2)},${(height - Math.min(1, Math.max(0, value) / max) * (height - top)).toFixed(2)}`).join(" ");
+}
+
 const { useCallback: useCallback$1, useEffect: useEffect$2, useLayoutEffect, useMemo: useMemo$2, useRef: useRef$1, useState: useState$2 } = _global_SP_REACT;
 const { Focusable: Focusable$d, GamepadButton: GamepadButton$1, Navigation: Navigation$6, TextField: TextField$2, ToggleField: ToggleField$7 } = CompatUI;
 const DASHBOARD_ROUTE = "/playhub-dashboard";
@@ -37229,7 +37810,7 @@ const COPY = {
         muted: "Muted", connected: "Connected", disconnected: "Not connected", paired: "Paired", available: "Available",
         scan: "Scan again", scanning: "Looking for devices...", pair: "Pair", forget: "Forget", bluetoothOff: "Bluetooth is off",
         bluetoothOffBody: "Turn it on to find controllers, headsets and nearby devices.", cpu: "CPU", gpu: "GPU", memory: "Memory",
-        processes: "Running processes", restartDecky: "Restart Decky", desktopMode: "Desktop Mode", forceClose: "Force close",
+        processes: "Running processes", restartDecky: "Restart plugins", desktopMode: "Desktop Mode", forceClose: "Force close",
         confirmClose: "Close this window?", confirmRemove: "Remove this shortcut?", confirmAction: "Continue with this action?",
         agentUnavailable: "Quick Settings is installed, but its agent is not responding.", keyboardHint: "Ctrl + Alt + P",
         minimized: "Minimized", devices: "devices", continue: "Continue",
@@ -37242,7 +37823,7 @@ const COPY = {
         muted: "Silenzioso", connected: "Connesso", disconnected: "Non connesso", paired: "Associato", available: "Disponibile",
         scan: "Cerca di nuovo", scanning: "Ricerca dei dispositivi...", pair: "Associa", forget: "Dimentica", bluetoothOff: "Bluetooth disattivato",
         bluetoothOffBody: "Attivalo per trovare controller, cuffie e dispositivi nelle vicinanze.", cpu: "CPU", gpu: "GPU", memory: "Memoria",
-        processes: "Processi attivi", restartDecky: "Riavvia Decky", desktopMode: "Modalita Desktop", forceClose: "Termina",
+        processes: "Processi attivi", restartDecky: "Riavvia i plugin", desktopMode: "Modalita Desktop", forceClose: "Termina",
         confirmClose: "Chiudere questa finestra?", confirmRemove: "Rimuovere questa scorciatoia?", confirmAction: "Continuare con questa azione?",
         agentUnavailable: "Quick Settings e installato, ma il suo agent non risponde.", keyboardHint: "Ctrl + Alt + P",
         minimized: "Ridotta a icona", devices: "dispositivi", continue: "Continua",
@@ -37255,7 +37836,7 @@ const COPY = {
         muted: "Silenciado", connected: "Conectado", disconnected: "Sin conexion", paired: "Emparejado", available: "Disponible", scan: "Buscar de nuevo",
         scanning: "Buscando dispositivos...", pair: "Emparejar", forget: "Olvidar", bluetoothOff: "Bluetooth desactivado",
         bluetoothOffBody: "Activalo para encontrar mandos, auriculares y dispositivos cercanos.", cpu: "CPU", gpu: "GPU", memory: "Memoria",
-        processes: "Procesos activos", restartDecky: "Reiniciar Decky", desktopMode: "Modo Escritorio", forceClose: "Forzar cierre",
+        processes: "Procesos activos", restartDecky: "Reiniciar plugins", desktopMode: "Modo Escritorio", forceClose: "Forzar cierre",
         confirmClose: "Cerrar esta ventana?", confirmRemove: "Eliminar este acceso directo?", confirmAction: "Continuar con esta accion?",
         agentUnavailable: "Quick Settings esta instalado, pero su agente no responde.", keyboardHint: "Ctrl + Alt + P",
         minimized: "Minimizada", devices: "dispositivos", continue: "Continuar",
@@ -37267,7 +37848,7 @@ const COPY = {
         noApps: "Aucune app trouvee", volume: "Volume", brightness: "Luminosite", wifi: "Wi-Fi", muted: "Silencieux", connected: "Connecte",
         disconnected: "Non connecte", paired: "Associe", available: "Disponible", scan: "Rechercher", scanning: "Recherche des appareils...",
         pair: "Associer", forget: "Oublier", bluetoothOff: "Bluetooth desactive", bluetoothOffBody: "Activez-le pour trouver les appareils proches.",
-        cpu: "CPU", gpu: "GPU", memory: "Memoire", processes: "Processus actifs", restartDecky: "Redemarrer Decky", desktopMode: "Mode Bureau",
+        cpu: "CPU", gpu: "GPU", memory: "Memoire", processes: "Processus actifs", restartDecky: "Redemarrer les plugins", desktopMode: "Mode Bureau",
         forceClose: "Forcer l'arret", confirmClose: "Fermer cette fenetre ?", confirmRemove: "Retirer ce raccourci ?",
         confirmAction: "Continuer cette action ?", agentUnavailable: "Quick Settings est installe, mais son agent ne repond pas.", keyboardHint: "Ctrl + Alt + P",
         minimized: "Reduite", devices: "appareils", continue: "Continuer",
@@ -37279,7 +37860,7 @@ const COPY = {
         noApps: "Keine Apps gefunden", volume: "Lautstarke", brightness: "Helligkeit", wifi: "WLAN", muted: "Stumm", connected: "Verbunden",
         disconnected: "Nicht verbunden", paired: "Gekoppelt", available: "Verfugbar", scan: "Erneut suchen", scanning: "Gerate werden gesucht...",
         pair: "Koppeln", forget: "Entfernen", bluetoothOff: "Bluetooth ist aus", bluetoothOffBody: "Einschalten, um Gerate in der Nahe zu finden.",
-        cpu: "CPU", gpu: "GPU", memory: "Arbeitsspeicher", processes: "Aktive Prozesse", restartDecky: "Decky neu starten", desktopMode: "Desktop-Modus",
+        cpu: "CPU", gpu: "GPU", memory: "Arbeitsspeicher", processes: "Aktive Prozesse", restartDecky: "Plugins neu starten", desktopMode: "Desktop-Modus",
         forceClose: "Beenden erzwingen", confirmClose: "Dieses Fenster schliessen?", confirmRemove: "Diese Verknupfung entfernen?",
         confirmAction: "Mit dieser Aktion fortfahren?", agentUnavailable: "Quick Settings ist installiert, aber der Agent antwortet nicht.", keyboardHint: "Ctrl + Alt + P",
         minimized: "Minimiert", devices: "Gerate", continue: "Fortfahren",
@@ -37291,7 +37872,7 @@ const COPY = {
         noApps: "Nenhuma app encontrada", volume: "Volume", brightness: "Brilho", wifi: "Wi-Fi", muted: "Sem som", connected: "Ligado",
         disconnected: "Desligado", paired: "Emparelhado", available: "Disponivel", scan: "Procurar novamente", scanning: "A procurar dispositivos...",
         pair: "Emparelhar", forget: "Esquecer", bluetoothOff: "Bluetooth desligado", bluetoothOffBody: "Ligue-o para encontrar dispositivos proximos.",
-        cpu: "CPU", gpu: "GPU", memory: "Memoria", processes: "Processos ativos", restartDecky: "Reiniciar Decky", desktopMode: "Modo Desktop",
+        cpu: "CPU", gpu: "GPU", memory: "Memoria", processes: "Processos ativos", restartDecky: "Reiniciar plugins", desktopMode: "Modo Desktop",
         forceClose: "Forcar encerramento", confirmClose: "Fechar esta janela?", confirmRemove: "Remover este atalho?", confirmAction: "Continuar com esta acao?",
         agentUnavailable: "Quick Settings esta instalado, mas o agente nao responde.", keyboardHint: "Ctrl + Alt + P",
         minimized: "Minimizada", devices: "dispositivos", continue: "Continuar",
@@ -37303,7 +37884,7 @@ const COPY = {
         noApps: "Програм не знайдено", volume: "Гучність", brightness: "Яскравість", wifi: "Wi-Fi", muted: "Без звуку", connected: "Підключено",
         disconnected: "Не підключено", paired: "Сполучені", available: "Доступні", scan: "Шукати знову", scanning: "Пошук пристроїв...",
         pair: "Сполучити", forget: "Забути", bluetoothOff: "Bluetooth вимкнено", bluetoothOffBody: "Увімкніть його, щоб знайти контролери, навушники та інші пристрої.",
-        cpu: "ЦП", gpu: "ГП", memory: "Пам'ять", processes: "Активні процеси", restartDecky: "Перезапустити Decky", desktopMode: "Режим робочого столу",
+        cpu: "ЦП", gpu: "ГП", memory: "Пам'ять", processes: "Активні процеси", restartDecky: "Перезапустити плагіни", desktopMode: "Режим робочого столу",
         forceClose: "Примусово закрити", confirmClose: "Закрити це вікно?", confirmRemove: "Видалити цей ярлик?", confirmAction: "Продовжити цю дію?",
         agentUnavailable: "Quick Settings встановлено, але агент не відповідає.", keyboardHint: "Ctrl + Alt + P", minimized: "Згорнуто", devices: "пристроїв", continue: "Продовжити",
     },
@@ -37313,7 +37894,7 @@ const COPY = {
         addApp: "添加应用", appLibrary: "选择应用", loadingApps: "正在加载应用...", noApps: "未找到应用", volume: "音量", brightness: "亮度", wifi: "Wi-Fi",
         muted: "静音", connected: "已连接", disconnected: "未连接", paired: "已配对", available: "可用设备", scan: "再次扫描", scanning: "正在查找设备...",
         pair: "配对", forget: "忽略", bluetoothOff: "蓝牙已关闭", bluetoothOffBody: "开启蓝牙以查找控制器、耳机和附近设备。", cpu: "CPU", gpu: "GPU", memory: "内存",
-        processes: "运行中的进程", restartDecky: "重启 Decky", desktopMode: "桌面模式", forceClose: "强制关闭", confirmClose: "关闭此窗口？",
+        processes: "运行中的进程", restartDecky: "重新启动插件", desktopMode: "桌面模式", forceClose: "强制关闭", confirmClose: "关闭此窗口？",
         confirmRemove: "移除此快捷方式？", confirmAction: "继续执行此操作？", agentUnavailable: "Quick Settings 已安装，但代理没有响应。", keyboardHint: "Ctrl + Alt + P",
         minimized: "已最小化", devices: "台设备", continue: "继续",
     },
@@ -37323,7 +37904,7 @@ const COPY = {
         addApp: "アプリを追加", appLibrary: "アプリを選択", loadingApps: "アプリを読み込み中...", noApps: "アプリが見つかりません", volume: "音量", brightness: "明るさ", wifi: "Wi-Fi",
         muted: "ミュート", connected: "接続済み", disconnected: "未接続", paired: "ペアリング済み", available: "利用可能", scan: "再スキャン", scanning: "デバイスを検索中...",
         pair: "ペアリング", forget: "登録解除", bluetoothOff: "Bluetooth はオフです", bluetoothOffBody: "オンにすると、コントローラーやヘッドセットなどを検索できます。",
-        cpu: "CPU", gpu: "GPU", memory: "メモリ", processes: "実行中のプロセス", restartDecky: "Decky を再起動", desktopMode: "デスクトップモード", forceClose: "強制終了",
+        cpu: "CPU", gpu: "GPU", memory: "メモリ", processes: "実行中のプロセス", restartDecky: "プラグインを再起動", desktopMode: "デスクトップモード", forceClose: "強制終了",
         confirmClose: "このウィンドウを閉じますか？", confirmRemove: "このショートカットを削除しますか？", confirmAction: "この操作を続けますか？",
         agentUnavailable: "Quick Settings はインストール済みですが、エージェントが応答していません。", keyboardHint: "Ctrl + Alt + P", minimized: "最小化", devices: "台", continue: "続ける",
     },
@@ -37333,7 +37914,7 @@ const COPY = {
         addApp: "앱 추가", appLibrary: "앱 선택", loadingApps: "앱 불러오는 중...", noApps: "앱을 찾을 수 없습니다", volume: "음량", brightness: "밝기", wifi: "Wi-Fi",
         muted: "음소거", connected: "연결됨", disconnected: "연결 안 됨", paired: "페어링됨", available: "사용 가능", scan: "다시 검색", scanning: "기기 검색 중...",
         pair: "페어링", forget: "등록 해제", bluetoothOff: "Bluetooth가 꺼져 있습니다", bluetoothOffBody: "컨트롤러, 헤드셋 및 주변 기기를 찾으려면 켜세요.",
-        cpu: "CPU", gpu: "GPU", memory: "메모리", processes: "실행 중인 프로세스", restartDecky: "Decky 다시 시작", desktopMode: "데스크톱 모드", forceClose: "강제 종료",
+        cpu: "CPU", gpu: "GPU", memory: "메모리", processes: "실행 중인 프로세스", restartDecky: "플러그인 다시 시작", desktopMode: "데스크톱 모드", forceClose: "강제 종료",
         confirmClose: "이 창을 닫을까요?", confirmRemove: "이 바로가기를 제거할까요?", confirmAction: "이 작업을 계속할까요?",
         agentUnavailable: "Quick Settings가 설치되어 있지만 에이전트가 응답하지 않습니다.", keyboardHint: "Ctrl + Alt + P", minimized: "최소화됨", devices: "개 기기", continue: "계속",
     },
@@ -37343,7 +37924,7 @@ const COPY = {
         addApp: "ऐप जोड़ें", appLibrary: "ऐप चुनें", loadingApps: "ऐप लोड हो रहे हैं...", noApps: "कोई ऐप नहीं मिला", volume: "वॉल्यूम", brightness: "ब्राइटनेस", wifi: "Wi-Fi",
         muted: "म्यूट", connected: "कनेक्टेड", disconnected: "कनेक्टेड नहीं", paired: "पेयर किए गए", available: "उपलब्ध", scan: "फिर खोजें", scanning: "डिवाइस खोजे जा रहे हैं...",
         pair: "पेयर करें", forget: "हटाएं", bluetoothOff: "Bluetooth बंद है", bluetoothOffBody: "कंट्रोलर, हेडसेट और आस-पास के डिवाइस खोजने के लिए इसे चालू करें।",
-        cpu: "CPU", gpu: "GPU", memory: "मेमोरी", processes: "चल रही प्रक्रियाएं", restartDecky: "Decky रीस्टार्ट करें", desktopMode: "डेस्कटॉप मोड", forceClose: "जबरन बंद करें",
+        cpu: "CPU", gpu: "GPU", memory: "मेमोरी", processes: "चल रही प्रक्रियाएं", restartDecky: "प्लगइन फिर से शुरू करें", desktopMode: "डेस्कटॉप मोड", forceClose: "जबरन बंद करें",
         confirmClose: "यह विंडो बंद करें?", confirmRemove: "यह शॉर्टकट हटाएं?", confirmAction: "यह कार्रवाई जारी रखें?",
         agentUnavailable: "Quick Settings इंस्टॉल है, लेकिन उसका एजेंट जवाब नहीं दे रहा।", keyboardHint: "Ctrl + Alt + P", minimized: "मिनिमाइज्ड", devices: "डिवाइस", continue: "जारी रखें",
     },
@@ -37353,7 +37934,7 @@ const COPY = {
         addApp: "Добавить приложение", appLibrary: "Выбрать приложение", loadingApps: "Загрузка приложений...", noApps: "Приложения не найдены", volume: "Громкость", brightness: "Яркость", wifi: "Wi-Fi",
         muted: "Без звука", connected: "Подключено", disconnected: "Не подключено", paired: "Сопряженные", available: "Доступные", scan: "Искать снова", scanning: "Поиск устройств...",
         pair: "Подключить", forget: "Забыть", bluetoothOff: "Bluetooth выключен", bluetoothOffBody: "Включите его, чтобы найти контроллеры, гарнитуры и другие устройства.",
-        cpu: "ЦП", gpu: "ГП", memory: "Память", processes: "Запущенные процессы", restartDecky: "Перезапустить Decky", desktopMode: "Режим рабочего стола", forceClose: "Завершить принудительно",
+        cpu: "ЦП", gpu: "ГП", memory: "Память", processes: "Запущенные процессы", restartDecky: "Перезапустить плагины", desktopMode: "Режим рабочего стола", forceClose: "Завершить принудительно",
         confirmClose: "Закрыть это окно?", confirmRemove: "Удалить этот ярлык?", confirmAction: "Продолжить это действие?",
         agentUnavailable: "Quick Settings установлен, но агент не отвечает.", keyboardHint: "Ctrl + Alt + P", minimized: "Свернуто", devices: "устройств", continue: "Продолжить",
     },
@@ -37386,6 +37967,8 @@ const STYLE = `
   .ph-header { height: 108px; padding: 30px 54px 18px; display: grid; grid-template-columns: 200px minmax(680px, 900px) minmax(170px, 1fr); align-items: center; gap: 16px; }
   .ph-brand { width: 190px; height: 54px; display: flex; align-items: center; }
   .ph-brand img { display: block; max-width: 184px; max-height: 44px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); }
+  .ph-brand { gap: 12px; }
+  .ph-brand-word { font-family: var(--core-font-display, "Core Display", inherit); font-size: 28px; font-weight: 600; letter-spacing: .04em; color: ${CORE.steel}; line-height: 1; }
   .ph-brand-fallback { font-size: 37px; line-height: 1; font-weight: 780; text-transform: lowercase; }
   .ph-tabs { justify-self: center; width: 100%; height: 58px; padding: 6px; display: flex; align-items: stretch; gap: 11px; border-radius: 29px; background: ${CORE.gunmetal}; border: 1px solid ${CORE.gunmetalRaised}; box-shadow: none; }
   .ph-tab { min-width: 0; flex: 1 1 0; border-radius: 23px; color: ${CORE.steel}; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 17px; font-weight: 570; white-space: nowrap; transition: color 150ms ease, background 170ms ease, transform 170ms ease, box-shadow 170ms ease; }
@@ -37557,6 +38140,23 @@ const STYLE = `
   .ph-taskman { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
   .ph-taskman > .ph-switcher-page { flex: 1 1 56%; height: auto; min-height: 0; }
   .ph-taskman > .ph-system-page { flex: 1 1 44%; height: auto; min-height: 0; }
+  /* 3.4.5 (TV: the third card cut at the right edge): in Task manager the cards are sized by the rail, not the screen,
+     so three fit beside the section column; more scroll, and the focused one is always brought whole into view. */
+  .ph-taskman .ph-window-rail { padding-inline: 22px 54px; scroll-padding-inline: 22px 54px; gap: 18px; }
+  .ph-taskman .ph-window-card { flex-basis: clamp(200px, 22%, 340px); }
+  .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(380px, 40%, 680px); }
+  .ph-window-rail[data-ph-overflow-right] { -webkit-mask-image: linear-gradient(90deg, ${CORE.black} 0, ${CORE.black} calc(100% - 72px), transparent 100%); mask-image: linear-gradient(90deg, ${CORE.black} 0, ${CORE.black} calc(100% - 72px), transparent 100%); }
+  .ph-process-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ph-process-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ph-process-name .ph-app-icon, .ph-process-name svg { flex: none; width: 26px; height: 26px; object-fit: contain; }
+  .ph-process-background { color: ${CORE.hint}; }
+  .ph-background-toggle { margin-left: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; color: ${CORE.steel}; background: ${CORE.gunmetalRaised}; font-size: 14px; font-weight: 600; }
+  .ph-background-toggle.ph-focus, .ph-background-toggle:focus { color: ${CORE.white}; box-shadow: inset 0 -3px 0 ${CORE.crimson}; }
+  .ph-process-count { color: ${CORE.hint}; font-weight: 500; }
+  .ph-process-empty { padding: 10px 13px; }
+  .ph-apps-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 8px 22px; max-width: 640px; }
+  .ph-apps-empty svg { width: 40px; height: 40px; color: ${CORE.steel}; opacity: .7; margin-bottom: 6px; }
+  .ph-apps-empty .ph-empty-title { font-size: 26px; margin: 0; color: ${CORE.white}; }
   .ph-pane { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 6px 28px; scrollbar-width: none; animation: phPageIn 260ms cubic-bezier(.2,.8,.2,1); }
   .ph-pane::-webkit-scrollbar { display: none; }
   .ph-pane-narrow { max-width: 980px; }
@@ -37788,7 +38388,7 @@ function Header({ tab, locale, logo }) {
     const now = useClock();
     const localeTag = STEAM_LOCALE_TAGS[locale] ?? STEAM_LOCALE_TAGS.en;
     const use24HourClock = steamUses24HourClock(localeTag);
-    return (SP_JSX.jsxs("header", { className: "ph-header", children: [SP_JSX.jsx("div", { className: "ph-brand", children: logo ? SP_JSX.jsx("img", { src: logo, alt: "Core" }) : SP_JSX.jsx("div", { className: "ph-brand-fallback", children: "core" }) }), SP_JSX.jsx("div", { className: "ph-section-name", role: "heading", "aria-level": 1, children: hubCopy(locale)[tab] }), SP_JSX.jsxs("div", { className: "ph-clock", children: [SP_JSX.jsx("span", { className: "ph-clock-date", children: now.toLocaleDateString(localeTag, { weekday: "short", day: "numeric", month: "short" }) }), SP_JSX.jsx("span", { className: "ph-clock-time", children: now.toLocaleTimeString(localeTag, { hour: "2-digit", minute: "2-digit", hour12: !use24HourClock }) })] })] }));
+    return (SP_JSX.jsxs("header", { className: "ph-header", children: [SP_JSX.jsxs("div", { className: "ph-brand", "data-ph-brand": "emblem", "aria-label": "Core", children: [SP_JSX.jsx(CoreEmblem, { size: 40 }), SP_JSX.jsx("span", { className: "ph-brand-word", children: "CORE" })] }), SP_JSX.jsx("div", { className: "ph-section-name", role: "heading", "aria-level": 1, children: hubCopy(locale)[tab] }), SP_JSX.jsxs("div", { className: "ph-clock", children: [SP_JSX.jsx("span", { className: "ph-clock-date", children: now.toLocaleDateString(localeTag, { weekday: "short", day: "numeric", month: "short" }) }), SP_JSX.jsx("span", { className: "ph-clock-time", children: now.toLocaleTimeString(localeTag, { hour: "2-digit", minute: "2-digit", hour12: !use24HourClock }) })] })] }));
 }
 const SECTION_ICONS = {
     settings: TbSettings, updates: TbDownload, plugins: TbPuzzle, health: TbHeartbeat,
@@ -37802,10 +38402,15 @@ function SectionNav({ tab, setTab, locale }) {
             return (SP_JSX.jsxs(FocusItem, { className: `ph-tab ${tab === id ? "ph-active" : ""}`, "data-ph-section": id, onPress: () => setTab(id), onOKActionDescription: words[id], children: [SP_JSX.jsx(Icon, {}), SP_JSX.jsx("span", { children: words[id] })] }, id));
         }) }));
 }
+function AppIcon({ source, fallback: Fallback = FiGrid }) {
+    return source ? SP_JSX.jsx("img", { className: "ph-app-icon", src: source, alt: "" }) : SP_JSX.jsx(Fallback, {});
+}
 function WindowCard({ entry, artwork, index, copy, onSelect, onAskClose }) {
+    // 3.4.5 (TV: the hints read "CLOSE OPEN CLOSE", B's Close beside X's): A switches to the app, X closes the app.
+    const words = core345Copy(detectSteamLocale$1());
     const icon = iconSource$1(entry.iconBase64);
     const isSteam = /^(steam|steamwebhelper)$/i.test(entry.processName);
-    return (SP_JSX.jsxs(FocusItem, { className: "ph-window-card", "data-ph-grid-index": index, "data-window-card-handle": entry.handle, "data-window-primary": entry.primary ? "true" : "false", style: { animationDelay: `${Math.min(index, 6) * 36}ms` }, onPress: onSelect, onButtonDown: (event) => moveGridFocus(event, gridDirectionFromGamepad(event?.detail?.button)), onSecondaryButton: (event) => { stopEvent$1(event, true); onAskClose(); }, onOKActionDescription: copy.open, onSecondaryActionDescription: copy.close, onFocus: (event) => {
+    return (SP_JSX.jsxs(FocusItem, { className: "ph-window-card", "data-ph-grid-index": index, "data-window-card-handle": entry.handle, "data-window-primary": entry.primary ? "true" : "false", style: { animationDelay: `${Math.min(index, 6) * 36}ms` }, onPress: onSelect, onButtonDown: (event) => moveGridFocus(event, gridDirectionFromGamepad(event?.detail?.button)), onSecondaryButton: (event) => { stopEvent$1(event, true); onAskClose(); }, onOKActionDescription: words.switchTo, onSecondaryActionDescription: words.closeApp, onFocus: (event) => {
             const item = event?.currentTarget;
             const container = item?.closest?.(".ph-window-rail");
             if (!item || !container)
@@ -37828,6 +38433,10 @@ async function loadFallback(entry) {
 let cachedSwitcherWindows = [];
 let cachedSwitcherArtwork = {};
 let switcherWindowsRequest = null;
+// 3.4.5: Task manager's process list names its apps from the same window list the switcher keeps fresh.
+const switcherListeners = new Set();
+const subscribeSwitcherWindows = (listener) => { switcherListeners.add(listener); return () => { switcherListeners.delete(listener); }; };
+const readSwitcherWindows = () => cachedSwitcherWindows;
 function sortSwitcherWindows(windows) {
     return windows.slice().sort((left, right) => Number(right.primary) - Number(left.primary) || Number(right.foreground) - Number(left.foreground));
 }
@@ -37840,6 +38449,12 @@ function preloadDashboardWindows(force = false) {
         .then((windows) => {
         const latest = sortSwitcherWindows(windows);
         cachedSwitcherWindows = latest;
+        for (const listener of [...switcherListeners]) {
+            try {
+                listener();
+            }
+            catch { /* Others still hear it. */ }
+        }
         return latest;
     })
         .finally(() => {
@@ -37930,6 +38545,19 @@ function TaskSwitcher({ copy, onReady, onSelectWindow }) {
             return next;
         });
     }, [windows.map((entry) => entry.handle).join("|")]);
+    // 3.4.5 (approved): while cards run past the rail's right edge, the rail fades out there (railOverflowsRight).
+    useEffect$2(() => {
+        const element = (rail.current?.getElement?.() ?? rail.current);
+        const view = element?.ownerDocument?.defaultView;
+        if (!element || !view || typeof element.addEventListener !== "function")
+            return;
+        const sync = () => element.toggleAttribute("data-ph-overflow-right", railOverflowsRight(element.scrollLeft, element.clientWidth, element.scrollWidth));
+        sync();
+        element.addEventListener("scroll", sync, { passive: true });
+        view.addEventListener("resize", sync);
+        const timer = view.setInterval(sync, 400);
+        return () => { element.removeEventListener("scroll", sync); view.removeEventListener("resize", sync); view.clearInterval(timer); };
+    }, [orderedWindows.length]);
     const closeEntry = useCallback$1(async (entry, index) => {
         if (closingHandles.current.has(entry.handle))
             return;
@@ -38156,7 +38784,9 @@ function AppsTab({ copy, extra, onOptions, onLaunch, library, setLibrary }) {
     if (library) {
         return (SP_JSX.jsxs("div", { className: "ph-page ph-app-library", children: [SP_JSX.jsx("div", { className: "ph-toolbar", children: SP_JSX.jsxs("div", { className: "ph-back", children: [SP_JSX.jsx(FiGrid, {}), SP_JSX.jsx("span", { children: copy.appLibrary })] }) }), loading ? SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "ph-spinner" }), SP_JSX.jsx("div", { children: copy.loadingApps })] }) }) : programs.length === 0 ? (SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { className: "ph-empty-inner", children: [SP_JSX.jsx(FiSearch, {}), SP_JSX.jsx("div", { className: "ph-empty-title", children: copy.noApps })] }) })) : (SP_JSX.jsx("div", { className: "ph-app-grid-viewport", ref: pickerViewport, children: SP_JSX.jsx(FocusGrid, { className: "ph-grid", children: programs.map((program, index) => (SP_JSX.jsx(AppTile, { title: program.name, icon: iconSource$1(program.iconBase64), copy: copy, index: index, onPress: () => void addShortcut(program.target, program.name, program.kind).then(() => { void refresh(); setLibrary(false); }) }, `${program.kind}-${program.target}`))) }) }))] }));
     }
-    return (SP_JSX.jsx("div", { className: "ph-page ph-page-scroll", children: SP_JSX.jsxs(FocusGrid, { className: "ph-grid", children: [SP_JSX.jsx(AppTile, { title: copy.addApp, fallback: FiPlus, copy: copy, extra: extra, onPress: () => void openLibrary() }), shortcuts.map((shortcut, index) => (SP_JSX.jsx(AppTile, { title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), copy: copy, extra: extra, index: index + 1, shortcutId: shortcut.id, moving: movingShortcutId === shortcut.id, onPress: () => onLaunch(shortcut), onOptions: () => onOptions(shortcut, refresh), onMoveToggle: () => toggleShortcutMove(shortcut.id), onMoveDirection: (event, direction) => moveShortcut(event, direction, shortcut.id), onCancelMove: cancelShortcutMove }, shortcut.id)))] }) }));
+    // 3.4.5: with no app added yet, a Core empty screen under Add app (which stays the first tile).
+    const words = core345Copy(detectSteamLocale$1());
+    return (SP_JSX.jsxs("div", { className: "ph-page ph-page-scroll", children: [shortcuts.length === 0 ? SP_JSX.jsxs("div", { className: "ph-apps-empty", role: "status", "data-ph-apps-empty": "true", children: [SP_JSX.jsx(FiGrid, {}), SP_JSX.jsx("div", { className: "ph-empty-title", children: words.appsEmptyTitle }), SP_JSX.jsx("div", { className: "ph-muted", children: words.appsEmptyBody })] }) : null, SP_JSX.jsxs(FocusGrid, { className: "ph-grid", children: [SP_JSX.jsx(AppTile, { title: copy.addApp, fallback: FiPlus, copy: copy, extra: extra, onPress: () => void openLibrary() }), shortcuts.map((shortcut, index) => (SP_JSX.jsx(AppTile, { title: shortcut.name, icon: iconSource$1(shortcut.iconBase64), copy: copy, extra: extra, index: index + 1, shortcutId: shortcut.id, moving: movingShortcutId === shortcut.id, onPress: () => onLaunch(shortcut), onOptions: () => onOptions(shortcut, refresh), onMoveToggle: () => toggleShortcutMove(shortcut.id), onMoveDirection: (event, direction) => moveShortcut(event, direction, shortcut.id), onCancelMove: cancelShortcutMove }, shortcut.id)))] })] }));
 }
 function formatRate(value) {
     if (value >= 1024 ** 3)
@@ -38167,56 +38797,10 @@ function formatRate(value) {
         return `${Math.round(value / 1024)} KB/s`;
     return `${Math.round(value)} B/s`;
 }
-function HistoryMetric({ title, value, detail, series, fixedPeak, index, active }) {
-    const lineRef = useRef$1(null);
-    const samplesRef = useRef$1([]);
-    const targetRef = useRef$1(0);
-    const displayedRef = useRef$1(0);
-    const hasSampleRef = useRef$1(false);
-    useEffect$2(() => {
-        if (!series.length)
-            return;
-        const next = Number(series[series.length - 1]) || 0;
-        if (!hasSampleRef.current) {
-            hasSampleRef.current = true;
-            targetRef.current = next;
-            displayedRef.current = next;
-            return;
-        }
-        const clock = lineRef.current?.ownerDocument.defaultView?.performance ?? performance;
-        samplesRef.current.push({ value: displayedRef.current, at: clock.now() });
-        targetRef.current = next;
-        if (samplesRef.current.length > 32)
-            samplesRef.current.splice(0, samplesRef.current.length - 32);
-    }, [series]);
-    useEffect$2(() => {
-        const view = lineRef.current?.ownerDocument.defaultView;
-        if (!active || !view || view.closed)
-            return;
-        const windowMs = 65000;
-        let frame = 0;
-        let previousFrame = view.performance.now();
-        const paint = (now) => {
-            const elapsed = Math.min(50, now - previousFrame);
-            previousFrame = now;
-            const smoothing = 1 - Math.exp(-elapsed / 420);
-            displayedRef.current += (targetRef.current - displayedRef.current) * smoothing;
-            samplesRef.current = samplesRef.current.filter((sample) => now - sample.at <= windowMs);
-            const samples = samplesRef.current;
-            const peak = Math.max(1, fixedPeak ?? Math.max(displayedRef.current, ...samples.map((sample) => sample.value), 1));
-            const historyPoints = samples.map((sample) => {
-                const x = 182 - Math.min(1, (now - sample.at) / windowMs) * 182;
-                const y = 38 - Math.min(1, sample.value / peak) * 34;
-                return `${x.toFixed(2)},${y.toFixed(2)}`;
-            });
-            const liveY = 38 - Math.min(1, displayedRef.current / peak) * 34;
-            const points = historyPoints.length ? [...historyPoints, `182.00,${liveY.toFixed(2)}`].join(" ") : "";
-            lineRef.current?.setAttribute("points", points);
-            frame = view.requestAnimationFrame(paint);
-        };
-        frame = view.requestAnimationFrame(paint);
-        return () => view.cancelAnimationFrame(frame);
-    }, [active, fixedPeak]);
+// 3.4.5: the sparkline is the tile's kept history (the last HISTORY_SAMPLES readings, dashboardTasks.ts); the second
+// line is said only when it adds something (never the title again).
+function HistoryMetric({ title, value, detail, series, fixedPeak, index }) {
+    const points = sparkPoints(series, fixedPeak);
     return (SP_JSX.jsxs(FocusItem, { className: "ph-history-card", "data-ph-grid-index": index, onPress: () => { }, onButtonDown: (event) => {
             const direction = gridDirectionFromGamepad(event?.detail?.button);
             if (direction === "down") {
@@ -38247,16 +38831,37 @@ function HistoryMetric({ title, value, detail, series, fixedPeak, index, active 
             sound("move");
             const card = event?.currentTarget;
             card?.scrollIntoView?.({ behavior: "smooth", block: "nearest", inline: "nearest" });
-        }, children: [SP_JSX.jsx("div", { className: "ph-history-label", children: title }), SP_JSX.jsx("div", { className: "ph-history-value", children: value }), SP_JSX.jsx("svg", { className: "ph-history-chart", viewBox: "0 0 184 40", preserveAspectRatio: "none", "aria-hidden": "true", children: SP_JSX.jsx("polyline", { ref: lineRef, points: "" }) }), SP_JSX.jsx("div", { className: "ph-history-detail", children: detail })] }));
+        }, children: [SP_JSX.jsx("div", { className: "ph-history-label", children: title }), SP_JSX.jsx("div", { className: "ph-history-value", children: value }), SP_JSX.jsx("svg", { className: "ph-history-chart", viewBox: "0 0 184 40", preserveAspectRatio: "none", "aria-hidden": "true", children: SP_JSX.jsx("polyline", { points: points }) }), detail ? SP_JSX.jsx("div", { className: "ph-history-detail", children: detail }) : null] }));
+}
+// 3.4.5: Usage's history lives for the session (leaving Usage and coming back keeps the sparklines), and what Steam
+// says about the PC (its CPU and GPU names) is asked once.
+let usageHistory = {};
+let pcInfo;
+let pcInfoRequest;
+function readPc() {
+    if (pcInfo)
+        return Promise.resolve(pcInfo);
+    pcInfoRequest ?? (pcInfoRequest = Promise.resolve().then(() => window.SteamClient?.System?.GetSystemInfo?.()).then(answer => (pcInfo = readPcInfo(answer))).catch(() => (pcInfo = {})));
+    return pcInfoRequest;
 }
 // 3.4.3: `part` "usage" is the Usage section (the history cards), "processes" the lower half of Task manager (the process
 // list and Restart Decky); "all" is the whole page as it was.
-function SystemTab({ copy, extra, onConfirm, part = "all" }) {
+function SystemTab({ copy, extra, onConfirm, part = "all", onSwitch }) {
+    const words = core345Copy(detectSteamLocale$1());
     const focusAbove = () => part === "processes" ? focusDashboard(".ph-window-card") || focusDashboard(".ph-nav .ph-tab.ph-active") : focusSystemMetric(0);
     const [usage, setUsage] = useState$2(null);
     const [processes, setProcesses] = useState$2([]);
     const [selectedProcess, setSelectedProcess] = useState$2(null);
-    const [history, setHistory] = useState$2({});
+    const [history, setHistory] = useState$2(() => usageHistory);
+    const [pc, setPc] = useState$2(() => pcInfo ?? {});
+    const windows = _global_SP_REACT.useSyncExternalStore(subscribeSwitcherWindows, readSwitcherWindows, readSwitcherWindows);
+    const [showBackground, setShowBackground] = useState$2(false);
+    useEffect$2(() => {
+        let alive = true;
+        void readPc().then(info => { if (alive)
+            setPc(info); });
+        return () => { alive = false; };
+    }, []);
     const [deckyRestarting, setDeckyRestarting] = useState$2(false);
     const deckyRestartingRef = useRef$1(false);
     const surfaceRef = useRef$1(null);
@@ -38293,11 +38898,7 @@ function SystemTab({ copy, extra, onConfirm, part = "all" }) {
                     network: nextUsage.networkBytesPerSecond,
                 };
                 nextUsage.disks.forEach((disk) => { samples[`disk:${disk.name}`] = disk.bytesPerSecond; });
-                setHistory((current) => {
-                    const next = { ...current };
-                    Object.entries(samples).forEach(([key, value]) => { next[key] = [...(current[key] ?? []), value].slice(-28); });
-                    return next;
-                });
+                setHistory((current) => (usageHistory = pushSamples(current, samples)));
             } });
         const processPoll = createDashboardPoll({ read: listProcesses, interval: 8000, visible, publish: (nextProcesses) => {
                 setProcesses((current) => {
@@ -38367,11 +38968,19 @@ function SystemTab({ copy, extra, onConfirm, part = "all" }) {
         // richiesta HTTP termina prima del riavvio effettivo.
         void restartDecky();
     }, []);
+    // 3.4.5: temperatures only when the usage answer carries a reading (Windows has no driver-free one today).
+    const temps = { cpu: temperature(usage?.cpuTemperatureC), gpu: temperature(usage?.gpuTemperatureC) };
+    const details = usageDetails(pc.cores || !navigator.hardwareConcurrency ? pc : { ...pc, cores: navigator.hardwareConcurrency }, words, history, temps, formatRate);
+    // 3.4.5: games and apps by their window's name first; helpers under Background, shown on request.
+    const split = splitProcesses(processes, windows);
+    const rows = [
+        ...split.apps, ...(showBackground ? split.background.map(process => ({ process, title: process.name, background: true })) : [])
+    ];
     return (SP_JSX.jsxs("div", { ref: surfaceRef, className: `ph-page ph-page-scroll ph-system-page ph-system-${part}`, children: [SP_JSX.jsxs("div", { className: "ph-system-stack", children: [part !== "processes" ? SP_JSX.jsxs(FocusGrid, { className: "ph-metrics-rail", onWheel: (event) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX))
-                            event.currentTarget.scrollLeft += event.deltaY; }, children: [SP_JSX.jsx(HistoryMetric, { active: active, index: 0, title: copy.cpu, value: `${Math.round(usage?.cpuPercent ?? 0)}%`, detail: `${navigator.hardwareConcurrency || "--"} core`, series: history.cpu ?? [], fixedPeak: 100 }), SP_JSX.jsx(HistoryMetric, { active: active, index: 1, title: copy.gpu, value: usage?.gpuAvailable ? `${Math.round(usage.gpuPercent)}%` : "--", detail: usage?.gpuAvailable ? "GPU" : "--", series: history.gpu ?? [], fixedPeak: 100 }), SP_JSX.jsx(HistoryMetric, { active: active, index: 2, title: copy.memory, value: `${Math.round(usage?.memoryPercent ?? 0)}%`, detail: `${((usage?.memoryUsedMb ?? 0) / 1024).toFixed(1)} / ${((usage?.memoryTotalMb ?? 0) / 1024).toFixed(1)} GB`, series: history.memory ?? [], fixedPeak: 100 }), SP_JSX.jsx(HistoryMetric, { active: active, index: 3, title: extra.network, value: formatRate(usage?.networkBytesPerSecond ?? 0), detail: extra.network, series: history.network ?? [] }), (usage?.disks ?? []).map((disk, diskIndex) => SP_JSX.jsx(HistoryMetric, { active: active, index: 4 + diskIndex, title: `${extra.disk} ${disk.name}`, value: formatRate(disk.bytesPerSecond), detail: disk.kind ? disk.kind.toUpperCase() : extra.disk, series: history[`disk:${disk.name}`] ?? [] }, disk.name))] }) : null, part !== "usage" ? SP_JSX.jsx("div", { className: "ph-system-lower", children: SP_JSX.jsxs("div", { className: "ph-tile ph-process-panel", children: [SP_JSX.jsxs("div", { className: "ph-process-heading", children: [SP_JSX.jsx("div", { className: "ph-device-list-head", style: { padding: 0 }, children: copy.processes }), SP_JSX.jsxs(FocusItem, { className: `ph-restart-decky${deckyRestarting ? " ph-busy" : ""}`, "aria-busy": deckyRestarting ? "true" : "false", "aria-disabled": deckyRestarting ? "true" : "false", onPress: () => {
+                            event.currentTarget.scrollLeft += event.deltaY; }, children: [SP_JSX.jsx(HistoryMetric, { active: active, index: 0, title: copy.cpu, value: `${Math.round(usage?.cpuPercent ?? 0)}%`, detail: details.cpu, series: history.cpu ?? [], fixedPeak: 100 }), SP_JSX.jsx(HistoryMetric, { active: active, index: 1, title: copy.gpu, value: usage?.gpuAvailable ? `${Math.round(usage.gpuPercent)}%` : "--", detail: details.gpu, series: history.gpu ?? [], fixedPeak: 100 }), SP_JSX.jsx(HistoryMetric, { active: active, index: 2, title: copy.memory, value: `${Math.round(usage?.memoryPercent ?? 0)}%`, detail: `${((usage?.memoryUsedMb ?? 0) / 1024).toFixed(1)} / ${((usage?.memoryTotalMb ?? 0) / 1024).toFixed(1)} GB`, series: history.memory ?? [], fixedPeak: 100 }), SP_JSX.jsx(HistoryMetric, { active: active, index: 3, title: extra.network, value: formatRate(usage?.networkBytesPerSecond ?? 0), detail: details.network, series: history.network ?? [] }), (usage?.disks ?? []).map((disk, diskIndex) => SP_JSX.jsx(HistoryMetric, { active: active, index: 4 + diskIndex, title: `${extra.disk} ${disk.name}`, value: formatRate(disk.bytesPerSecond), detail: [disk.kind ? disk.kind.toUpperCase() : "", details[`disk:${disk.name}`]].filter(Boolean).join(" · "), series: history[`disk:${disk.name}`] ?? [] }, disk.name))] }) : null, part !== "usage" ? SP_JSX.jsx("div", { className: "ph-system-lower", children: SP_JSX.jsxs("div", { className: "ph-tile ph-process-panel", children: [SP_JSX.jsxs("div", { className: "ph-process-heading", children: [SP_JSX.jsx("div", { className: "ph-device-list-head", style: { padding: 0 }, children: words.running }), SP_JSX.jsxs(FocusItem, { className: "ph-background-toggle", "data-ph-background": showBackground ? "shown" : "hidden", onPress: () => setShowBackground(value => !value), onOKActionDescription: showBackground ? words.hideBackground : words.showBackground, children: [SP_JSX.jsx("span", { children: showBackground ? words.hideBackground : words.showBackground }), SP_JSX.jsx("span", { className: "ph-process-count", children: split.background.length })] }), SP_JSX.jsxs(FocusItem, { className: `ph-restart-decky${deckyRestarting ? " ph-busy" : ""}`, "aria-busy": deckyRestarting ? "true" : "false", "aria-disabled": deckyRestarting ? "true" : "false", onPress: () => {
                                                 if (deckyRestartingRef.current)
                                                     return;
-                                                onConfirm(copy.confirmAction, copy.restartDecky, requestDeckyRestart);
+                                                onConfirm(copy.confirmAction, words.restartPlugins, requestDeckyRestart);
                                             }, onButtonDown: (event) => {
                                                 const direction = gridDirectionFromGamepad(event?.detail?.button);
                                                 if (direction === "up") {
@@ -38392,35 +39001,35 @@ function SystemTab({ copy, extra, onConfirm, part = "all" }) {
                                                     stopDirectionalEvent(event);
                                                     focusDashboard(".ph-process-row");
                                                 }
-                                            }, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: copy.restartDecky })] })] }), SP_JSX.jsx(Focusable$d, { className: "ph-process-list", "flow-children": "vertical", children: processes.slice(0, 18).map((process) => (SP_JSX.jsxs(FocusItem, { className: "ph-process-row", onPress: () => setSelectedProcess(process), onOKActionDescription: copy.open, onButtonDown: (event) => {
-                                            const direction = gridDirectionFromGamepad(event?.detail?.button);
-                                            if (direction === "up" && process === processes[0]) {
-                                                stopDirectionalEvent(event);
-                                                focusDashboard(".ph-restart-decky");
-                                            }
-                                            if (direction === "right") {
-                                                stopDirectionalEvent(event);
-                                                focusDashboard(".ph-restart-decky");
-                                            }
-                                        }, onKeyDown: (event) => {
-                                            const direction = gridDirectionFromKey(event.key);
-                                            if (direction === "up" && process === processes[0]) {
-                                                stopDirectionalEvent(event);
-                                                focusDashboard(".ph-restart-decky");
-                                            }
-                                            if (direction === "right") {
-                                                stopDirectionalEvent(event);
-                                                focusDashboard(".ph-restart-decky");
-                                            }
-                                        }, onFocus: (event) => {
-                                            const item = event?.currentTarget;
-                                            const container = item?.closest?.(".ph-process-list");
-                                            if (!item || !container)
-                                                return;
-                                            const itemTop = item.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
-                                            const top = itemTop - Math.max(0, (container.clientHeight - item.offsetHeight) / 2);
-                                            container.scrollTo({ top: Math.max(0, top), behavior: "auto" });
-                                        }, children: [SP_JSX.jsx("div", { className: "ph-process-name", children: process.name }), SP_JSX.jsxs("div", { className: "ph-process-stat", children: [process.cpuPercent, "%"] }), SP_JSX.jsxs("div", { className: "ph-process-stat", children: [Math.round(process.memoryMb), " MB"] })] }, process.id))) })] }) }) : null] }), selectedProcess ? (SP_JSX.jsx(ProcessOptionsSheet, { process: selectedProcess, copy: copy, onCancel: () => setSelectedProcess(null), onClose: () => {
+                                            }, children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] })] }), SP_JSX.jsxs(Focusable$d, { className: "ph-process-list", "flow-children": "vertical", children: [rows.slice(0, 40).map(({ process, title, window: owner, background }, rowIndex) => (SP_JSX.jsxs(FocusItem, { className: `ph-process-row${background ? " ph-process-background" : ""}`, "data-ph-process": background ? "background" : "app", onPress: () => owner && onSwitch ? onSwitch(owner) : setSelectedProcess(process), onSecondaryButton: (event) => { stopEvent$1(event, true); setSelectedProcess(process); }, onOKActionDescription: owner && onSwitch ? words.switchTo : copy.open, onSecondaryActionDescription: words.closeApp, onButtonDown: (event) => {
+                                                const direction = gridDirectionFromGamepad(event?.detail?.button);
+                                                if (direction === "up" && rowIndex === 0) {
+                                                    stopDirectionalEvent(event);
+                                                    focusDashboard(".ph-restart-decky");
+                                                }
+                                                if (direction === "right") {
+                                                    stopDirectionalEvent(event);
+                                                    focusDashboard(".ph-restart-decky");
+                                                }
+                                            }, onKeyDown: (event) => {
+                                                const direction = gridDirectionFromKey(event.key);
+                                                if (direction === "up" && rowIndex === 0) {
+                                                    stopDirectionalEvent(event);
+                                                    focusDashboard(".ph-restart-decky");
+                                                }
+                                                if (direction === "right") {
+                                                    stopDirectionalEvent(event);
+                                                    focusDashboard(".ph-restart-decky");
+                                                }
+                                            }, onFocus: (event) => {
+                                                const item = event?.currentTarget;
+                                                const container = item?.closest?.(".ph-process-list");
+                                                if (!item || !container)
+                                                    return;
+                                                const itemTop = item.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+                                                const top = itemTop - Math.max(0, (container.clientHeight - item.offsetHeight) / 2);
+                                                container.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+                                            }, children: [SP_JSX.jsxs("div", { className: "ph-process-name", children: [owner ? SP_JSX.jsx(AppIcon, { source: iconSource$1(owner.iconBase64), fallback: FiMonitor }) : null, SP_JSX.jsx("span", { children: title })] }), SP_JSX.jsxs("div", { className: "ph-process-stat", children: [process.cpuPercent, "%"] }), SP_JSX.jsxs("div", { className: "ph-process-stat", children: [Math.round(process.memoryMb), " MB"] })] }, process.id))), rows.length === 0 ? SP_JSX.jsx("div", { className: "ph-muted ph-process-empty", children: copy.noWindows }) : null] })] }) }) : null] }), selectedProcess ? (SP_JSX.jsx(ProcessOptionsSheet, { process: selectedProcess, copy: copy, onCancel: () => setSelectedProcess(null), onClose: () => {
                     const current = selectedProcess;
                     setSelectedProcess(null);
                     void closeProcess(current.id).then(() => processPollRef.current?.refresh(450));
@@ -38735,7 +39344,7 @@ function DashboardSurface() {
             }
             if (button === 5 || button === 6)
                 stopEvent$1(event, true);
-        }, onCancel: cancelDashboard, onCancelButton: cancelDashboard, onCancelActionDescription: copy.close, children: [SP_JSX.jsx("style", { children: STYLE }), SP_JSX.jsx(Header, { tab: tab, locale: steamLocale, logo: logo }), SP_JSX.jsxs(Focusable$d, { className: "ph-body", "flow-children": "horizontal", children: [SP_JSX.jsx(SectionNav, { tab: tab, setTab: changeTab, locale: steamLocale }), SP_JSX.jsxs("main", { className: "ph-main", ref: mainRef, "data-ph-section-page": tab, children: [tab === "settings" ? SP_JSX.jsx(SettingsPane, { locale: steamLocale, category: category, setCategory: setCategory }) : null, tab === "updates" ? SP_JSX.jsx("div", { className: "ph-pane ph-pane-narrow", children: SP_JSX.jsx(CoreUpdatesPanel, { locale: steamLocale }) }) : null, tab === "plugins" ? SP_JSX.jsx(PluginsPane, { locale: steamLocale }) : null, tab === "health" ? SP_JSX.jsx(PanePlaceholder, { render: dashboardPanes().health, locale: steamLocale }) : null, tab === "apps" ? SP_JSX.jsx(AppsTab, { copy: copy, extra: extra, onOptions: (shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }, onLaunch: launchShortcut, library: appsLibrary, setLibrary: setAppsLibrary }) : null, tab === "switcher" ? SP_JSX.jsxs("div", { className: "ph-taskman", children: [SP_JSX.jsx(TaskSwitcher, { copy: copy, onReady: focusInitialSwitcher, onSelectWindow: selectWindow }), SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "processes" })] }) : null, tab === "usage" ? SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "usage" }) : null, tab === "system" ? SP_JSX.jsx(SystemPane, { locale: steamLocale, onConfirm: ask }) : null] }, tab)] }), confirm ? (SP_JSX.jsx(ConfirmSheet, { title: confirm.title, name: confirm.name, copy: copy, onCancel: dismissConfirm, onConfirm: () => { const action = confirm.action; dismissConfirm(); action(); window.setTimeout(ensureDashboardFocus, 520); } })) : null, appOptions ? (SP_JSX.jsx(AppOptionsSheet, { shortcut: appOptions.shortcut, copy: copy, extra: extra, onCancel: dismissAppOptions, onRemove: () => {
+        }, onCancel: cancelDashboard, onCancelButton: cancelDashboard, onCancelActionDescription: copy.close, children: [SP_JSX.jsx("style", { children: STYLE }), SP_JSX.jsx(Header, { tab: tab, locale: steamLocale, logo: logo }), SP_JSX.jsxs(Focusable$d, { className: "ph-body", "flow-children": "horizontal", children: [SP_JSX.jsx(SectionNav, { tab: tab, setTab: changeTab, locale: steamLocale }), SP_JSX.jsxs("main", { className: "ph-main", ref: mainRef, "data-ph-section-page": tab, children: [tab === "settings" ? SP_JSX.jsx(SettingsPane, { locale: steamLocale, category: category, setCategory: setCategory }) : null, tab === "updates" ? SP_JSX.jsx("div", { className: "ph-pane ph-pane-narrow", children: SP_JSX.jsx(CoreUpdatesPanel, { locale: steamLocale }) }) : null, tab === "plugins" ? SP_JSX.jsx(PluginsPane, { locale: steamLocale }) : null, tab === "health" ? SP_JSX.jsx(PanePlaceholder, { render: dashboardPanes().health, locale: steamLocale }) : null, tab === "apps" ? SP_JSX.jsx(AppsTab, { copy: copy, extra: extra, onOptions: (shortcut, refresh) => { rememberModalFocus(); setAppOptions({ shortcut, refresh }); }, onLaunch: launchShortcut, library: appsLibrary, setLibrary: setAppsLibrary }) : null, tab === "switcher" ? SP_JSX.jsxs("div", { className: "ph-taskman", children: [SP_JSX.jsx(TaskSwitcher, { copy: copy, onReady: focusInitialSwitcher, onSelectWindow: selectWindow }), SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "processes", onSwitch: selectWindow })] }) : null, tab === "usage" ? SP_JSX.jsx(SystemTab, { copy: copy, extra: extra, onConfirm: ask, part: "usage" }) : null, tab === "system" ? SP_JSX.jsx(SystemPane, { locale: steamLocale, onConfirm: ask }) : null] }, tab)] }), confirm ? (SP_JSX.jsx(ConfirmSheet, { title: confirm.title, name: confirm.name, copy: copy, onCancel: dismissConfirm, onConfirm: () => { const action = confirm.action; dismissConfirm(); action(); window.setTimeout(ensureDashboardFocus, 520); } })) : null, appOptions ? (SP_JSX.jsx(AppOptionsSheet, { shortcut: appOptions.shortcut, copy: copy, extra: extra, onCancel: dismissAppOptions, onRemove: () => {
                     const current = appOptions;
                     setAppOptions(null);
                     ask(copy.confirmRemove, current.shortcut.name, () => void removeShortcut(current.shortcut.id).then(current.refresh));
@@ -41052,6 +41661,11 @@ function installStandaloneQam(hook, options, isVisible) {
             layout.afterRender(tabs, visible);
             deckyHost.afterRender(tabs, visible);
             visibility.update(layout.getManagedVisibility());
+            // 3.4.5: the tab ids the rail shows now (the UI Tour skips the others as "not on the rail").
+            try {
+                window[Symbol.for("core.qam.rail")] = { keys: tabs.map((tab) => String(tab.key)), at: Date.now() };
+            }
+            catch { /* Tour only. */ }
         }
         catch {
             detach();
@@ -63892,10 +64506,11 @@ function useGuardedCancel(action) {
     }, [action]);
 }
 function sourceLabel(source) {
+    // 3.4.5 (no visible plumbing): Core's own catalog and the community store, by what they are.
     if (source === "playhub")
-        return "Playhub";
+        return "Core";
     if (source === "decky-store")
-        return "Decky Store";
+        return "Community";
     return "GitHub";
 }
 function SourceBadge({ source }) {
@@ -64168,8 +64783,8 @@ function PluginRows({ plugins, shared, onOpen, manage = false }) {
 function SourceFilters({ value, onChange, copy }) {
     const options = [
         { id: "all", label: copy.allSources },
-        { id: "playhub", label: "Playhub" },
-        { id: "decky-store", label: "Decky Store" },
+        { id: "playhub", label: sourceLabel("playhub") },
+        { id: "decky-store", label: sourceLabel("decky-store") },
         { id: "outside-store", label: "GitHub" },
     ];
     return (SP_JSX.jsx(Focusable$c, { className: "ph-store-filter", "flow-children": "row", noFocusRing: true, children: options.map((option) => (SP_JSX.jsx(DialogButton$6, { className: value === option.id ? "ph-selected" : "", onClick: () => onChange(option.id), children: option.id === "all" ? option.label : SP_JSX.jsx(SourceBadge, { source: option.id }) }, option.id))) }));
@@ -66058,21 +66673,21 @@ const menuInputSetting = {
 const en$8 = {
     section: "Look", label: "Core UI",
     hint: "Core's black, gunmetal and crimson look, with the Starfield, on the Steam menu, Quick Access and the top and bottom bars. Off gives them back to Steam.",
-    screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus Core's and Decky's logs in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
+    screensaver: "Use Core Starfield as screensaver", screensaverHint: "Steam's screensaver becomes the Core Starfield. Off goes back to Steam's slideshow.", snapshot: "Save Core UI snapshot", snapshotHint: "Writes how Steam's screens are built right now to a file for diagnosis, plus the logs of Core and its plugins in a zip beside it. Never passwords or tokens.", snapshotSaved: "Snapshot saved", snapshotFailed: "Could not save the snapshot.",
 };
 const copy$c = {
     en: en$8,
-    it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e di Decky. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
-    es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y Decky. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
-    fr: { section: "Apparence", label: "Core UI", hint: "L'apparence de Core en noir, gris acier et cramoisi, avec le champ d'étoiles, sur le menu Steam, l'Accès rapide et les barres du haut et du bas. Désactivé, Steam reprend la sienne.", screensaver: "Utiliser Core Starfield comme économiseur d'écran", screensaverHint: "L'économiseur d'écran de Steam devient le champ d'étoiles de Core. Désactivé, Steam reprend son diaporama.", snapshot: "Enregistrer un instantané de Core UI", snapshotHint: "Écrit dans un fichier la structure actuelle des écrans de Steam, pour le diagnostic, et à côté un zip avec les journaux de Core et de Decky. Jamais de mots de passe ni de jetons.", snapshotSaved: "Instantané enregistré", snapshotFailed: "Impossible d'enregistrer l'instantané." },
-    de: { section: "Aussehen", label: "Core UI", hint: "Der Look von Core in Schwarz, Gunmetal und Karmesin mit dem Sternenfeld im Steam-Menü, im Schnellzugriff und in der oberen und unteren Leiste. Aus gibt sie an Steam zurück.", screensaver: "Core Starfield als Bildschirmschoner", screensaverHint: "Steams Bildschirmschoner wird das Sternenfeld von Core. Aus kehrt zu Steams Diashow zurück.", snapshot: "Core-UI-Momentaufnahme speichern", snapshotHint: "Schreibt zur Diagnose in eine Datei, wie Steams Bildschirme gerade aufgebaut sind, und daneben ein Zip mit den Logs von Core und Decky. Nie Passwörter oder Tokens.", snapshotSaved: "Momentaufnahme gespeichert", snapshotFailed: "Die Momentaufnahme konnte nicht gespeichert werden." },
-    pt: { section: "Aparência", label: "Core UI", hint: "O visual do Core em preto, cinza-chumbo e carmesim, com o campo estelar, no menu Steam, no Acesso rápido e nas barras superior e inferior. Desligado devolve tudo ao Steam.", screensaver: "Usar Core Starfield como protetor de tela", screensaverHint: "O protetor de tela do Steam passa a ser o campo estelar do Core. Desligado volta à apresentação do Steam.", snapshot: "Salvar instantâneo do Core UI", snapshotHint: "Grava num arquivo como as telas do Steam estão montadas agora, para diagnóstico, e ao lado um zip com os logs do Core e do Decky. Nunca senhas ou tokens.", snapshotSaved: "Instantâneo salvo", snapshotFailed: "Não foi possível salvar o instantâneo." },
-    uk: { section: "Вигляд", label: "Core UI", hint: "Вигляд Core у чорному, сталевому й багряному кольорах із зоряним полем у меню Steam, швидкому доступі та на верхній і нижній панелях. Вимкнення повертає вигляд Steam.", screensaver: "Core Starfield як заставка", screensaverHint: "Заставкою Steam стає зоряне поле Core. Вимкнення повертає слайд-шоу Steam.", snapshot: "Зберегти знімок Core UI", snapshotHint: "Записує у файл, як зараз побудовані екрани Steam, для діагностики, а поруч zip із журналами Core і Decky. Ніколи паролі чи токени.", snapshotSaved: "Знімок збережено", snapshotFailed: "Не вдалося зберегти знімок." },
-    ru: { section: "Внешний вид", label: "Core UI", hint: "Оформление Core в чёрном, стальном и багровом цветах со звёздным полем в меню Steam, быстром доступе и на верхней и нижней панелях. Если выключить, вернётся оформление Steam.", screensaver: "Core Starfield как заставка", screensaverHint: "Заставкой Steam станет звёздное поле Core. Если выключить, вернётся слайд-шоу Steam.", snapshot: "Сохранить снимок Core UI", snapshotHint: "Записывает в файл, как сейчас устроены экраны Steam, для диагностики, а рядом zip с журналами Core и Decky. Никогда пароли или токены.", snapshotSaved: "Снимок сохранён", snapshotFailed: "Не удалось сохранить снимок." },
-    zh: { section: "外观", label: "Core UI", hint: "在 Steam 菜单、快速访问以及顶部和底部栏使用 Core 的黑色、炮铜色和深红色外观，并显示星空。关闭后恢复 Steam 的外观。", screensaver: "使用 Core Starfield 作为屏幕保护程序", screensaverHint: "Steam 的屏幕保护程序改为 Core 星空。关闭后恢复 Steam 的幻灯片。", snapshot: "保存 Core UI 快照", snapshotHint: "将 Steam 各界面当前的结构写入文件用于诊断，并在旁边保存包含 Core 和 Decky 日志的 zip。绝不包含密码或令牌。", snapshotSaved: "快照已保存", snapshotFailed: "无法保存快照。" },
-    ja: { section: "外観", label: "Core UI", hint: "Steam メニュー、クイックアクセス、上下のバーに、星空と黒・ガンメタル・クリムゾンの Core の外観を使います。オフにすると Steam の外観に戻ります。", screensaver: "Core Starfield をスクリーンセーバーにする", screensaverHint: "Steam のスクリーンセーバーを Core の星空にします。オフにすると Steam のスライドショーに戻ります。", snapshot: "Core UI のスナップショットを保存", snapshotHint: "診断用に、Steam の各画面の現在の構造をファイルに書き出し、隣に Core と Decky のログの zip を保存します。パスワードやトークンは含みません。", snapshotSaved: "スナップショットを保存しました", snapshotFailed: "スナップショットを保存できませんでした。" },
-    ko: { section: "모양", label: "Core UI", hint: "Steam 메뉴, 빠른 실행, 위아래 막대에 별빛 배경과 검정·건메탈·진홍색의 Core 모양을 적용합니다. 끄면 Steam 모양으로 돌아갑니다.", screensaver: "Core Starfield를 화면 보호기로 사용", screensaverHint: "Steam 화면 보호기가 Core 별빛으로 바뀝니다. 끄면 Steam 슬라이드쇼로 돌아갑니다.", snapshot: "Core UI 스냅샷 저장", snapshotHint: "진단을 위해 Steam 화면의 현재 구조를 파일로 저장하고, 옆에 Core와 Decky 로그 zip을 둡니다. 비밀번호나 토큰은 절대 포함되지 않습니다.", snapshotSaved: "스냅샷을 저장했습니다", snapshotFailed: "스냅샷을 저장할 수 없습니다." },
-    hi: { section: "रूप", label: "Core UI", hint: "Steam मेनू, क्विक एक्सेस और ऊपर-नीचे की पट्टियों पर तारों भरी पृष्ठभूमि के साथ Core का काला, गनमेटल और क्रिमसन रूप। बंद करने पर Steam का रूप लौट आता है।", screensaver: "Core Starfield को स्क्रीनसेवर बनाएँ", screensaverHint: "Steam का स्क्रीनसेवर Core का तारामंडल बन जाता है। बंद करने पर Steam का स्लाइडशो लौट आता है।", snapshot: "Core UI स्नैपशॉट सहेजें", snapshotHint: "जाँच के लिए Steam की स्क्रीनों की मौजूदा बनावट एक फ़ाइल में लिखता है, और साथ में Core व Decky के लॉग की zip। पासवर्ड या टोकन कभी नहीं।", snapshotSaved: "स्नैपशॉट सहेजा गया", snapshotFailed: "स्नैपशॉट सहेजा नहीं जा सका।" },
+    it: { section: "Aspetto", label: "Core UI", hint: "L'aspetto di Core in nero, canna di fucile e cremisi, con il campo stellare, sul menu di Steam, sull'Accesso rapido e sulle barre in alto e in basso. Spento li restituisce a Steam.", screensaver: "Usa Core Starfield come salvaschermo", screensaverHint: "Il salvaschermo di Steam diventa il campo stellare di Core. Spento torna alla presentazione di Steam.", snapshot: "Salva istantanea di Core UI", snapshotHint: "Scrive in un file come sono costruite ora le schermate di Steam, per la diagnosi, e accanto uno zip con i log di Core e dei plugin. Mai password o token.", snapshotSaved: "Istantanea salvata", snapshotFailed: "Impossibile salvare l'istantanea." },
+    es: { section: "Aspecto", label: "Core UI", hint: "El aspecto de Core en negro, gris metal y carmesí, con el campo de estrellas, en el menú de Steam, el Acceso rápido y las barras superior e inferior. Desactivado los devuelve a Steam.", screensaver: "Usar Core Starfield como salvapantallas", screensaverHint: "El salvapantallas de Steam pasa a ser el campo de estrellas de Core. Desactivado vuelve a la presentación de Steam.", snapshot: "Guardar instantánea de Core UI", snapshotHint: "Guarda en un archivo cómo están construidas ahora las pantallas de Steam, para el diagnóstico, y al lado un zip con los registros de Core y de los plugins. Nunca contraseñas ni tokens.", snapshotSaved: "Instantánea guardada", snapshotFailed: "No se pudo guardar la instantánea." },
+    fr: { section: "Apparence", label: "Core UI", hint: "L'apparence de Core en noir, gris acier et cramoisi, avec le champ d'étoiles, sur le menu Steam, l'Accès rapide et les barres du haut et du bas. Désactivé, Steam reprend la sienne.", screensaver: "Utiliser Core Starfield comme économiseur d'écran", screensaverHint: "L'économiseur d'écran de Steam devient le champ d'étoiles de Core. Désactivé, Steam reprend son diaporama.", snapshot: "Enregistrer un instantané de Core UI", snapshotHint: "Écrit dans un fichier la structure actuelle des écrans de Steam, pour le diagnostic, et à côté un zip avec les journaux de Core et des plugins. Jamais de mots de passe ni de jetons.", snapshotSaved: "Instantané enregistré", snapshotFailed: "Impossible d'enregistrer l'instantané." },
+    de: { section: "Aussehen", label: "Core UI", hint: "Der Look von Core in Schwarz, Gunmetal und Karmesin mit dem Sternenfeld im Steam-Menü, im Schnellzugriff und in der oberen und unteren Leiste. Aus gibt sie an Steam zurück.", screensaver: "Core Starfield als Bildschirmschoner", screensaverHint: "Steams Bildschirmschoner wird das Sternenfeld von Core. Aus kehrt zu Steams Diashow zurück.", snapshot: "Core-UI-Momentaufnahme speichern", snapshotHint: "Schreibt zur Diagnose in eine Datei, wie Steams Bildschirme gerade aufgebaut sind, und daneben ein Zip mit den Logs von Core und den Plugins. Nie Passwörter oder Tokens.", snapshotSaved: "Momentaufnahme gespeichert", snapshotFailed: "Die Momentaufnahme konnte nicht gespeichert werden." },
+    pt: { section: "Aparência", label: "Core UI", hint: "O visual do Core em preto, cinza-chumbo e carmesim, com o campo estelar, no menu Steam, no Acesso rápido e nas barras superior e inferior. Desligado devolve tudo ao Steam.", screensaver: "Usar Core Starfield como protetor de tela", screensaverHint: "O protetor de tela do Steam passa a ser o campo estelar do Core. Desligado volta à apresentação do Steam.", snapshot: "Salvar instantâneo do Core UI", snapshotHint: "Grava num arquivo como as telas do Steam estão montadas agora, para diagnóstico, e ao lado um zip com os logs do Core e dos plugins. Nunca senhas ou tokens.", snapshotSaved: "Instantâneo salvo", snapshotFailed: "Não foi possível salvar o instantâneo." },
+    uk: { section: "Вигляд", label: "Core UI", hint: "Вигляд Core у чорному, сталевому й багряному кольорах із зоряним полем у меню Steam, швидкому доступі та на верхній і нижній панелях. Вимкнення повертає вигляд Steam.", screensaver: "Core Starfield як заставка", screensaverHint: "Заставкою Steam стає зоряне поле Core. Вимкнення повертає слайд-шоу Steam.", snapshot: "Зберегти знімок Core UI", snapshotHint: "Записує у файл, як зараз побудовані екрани Steam, для діагностики, а поруч zip із журналами Core і плагінів. Ніколи паролі чи токени.", snapshotSaved: "Знімок збережено", snapshotFailed: "Не вдалося зберегти знімок." },
+    ru: { section: "Внешний вид", label: "Core UI", hint: "Оформление Core в чёрном, стальном и багровом цветах со звёздным полем в меню Steam, быстром доступе и на верхней и нижней панелях. Если выключить, вернётся оформление Steam.", screensaver: "Core Starfield как заставка", screensaverHint: "Заставкой Steam станет звёздное поле Core. Если выключить, вернётся слайд-шоу Steam.", snapshot: "Сохранить снимок Core UI", snapshotHint: "Записывает в файл, как сейчас устроены экраны Steam, для диагностики, а рядом zip с журналами Core и плагинов. Никогда пароли или токены.", snapshotSaved: "Снимок сохранён", snapshotFailed: "Не удалось сохранить снимок." },
+    zh: { section: "外观", label: "Core UI", hint: "在 Steam 菜单、快速访问以及顶部和底部栏使用 Core 的黑色、炮铜色和深红色外观，并显示星空。关闭后恢复 Steam 的外观。", screensaver: "使用 Core Starfield 作为屏幕保护程序", screensaverHint: "Steam 的屏幕保护程序改为 Core 星空。关闭后恢复 Steam 的幻灯片。", snapshot: "保存 Core UI 快照", snapshotHint: "将 Steam 各界面当前的结构写入文件用于诊断，并在旁边保存包含 Core 和插件日志的 zip。绝不包含密码或令牌。", snapshotSaved: "快照已保存", snapshotFailed: "无法保存快照。" },
+    ja: { section: "外観", label: "Core UI", hint: "Steam メニュー、クイックアクセス、上下のバーに、星空と黒・ガンメタル・クリムゾンの Core の外観を使います。オフにすると Steam の外観に戻ります。", screensaver: "Core Starfield をスクリーンセーバーにする", screensaverHint: "Steam のスクリーンセーバーを Core の星空にします。オフにすると Steam のスライドショーに戻ります。", snapshot: "Core UI のスナップショットを保存", snapshotHint: "診断用に、Steam の各画面の現在の構造をファイルに書き出し、隣に Core とプラグインのログの zip を保存します。パスワードやトークンは含みません。", snapshotSaved: "スナップショットを保存しました", snapshotFailed: "スナップショットを保存できませんでした。" },
+    ko: { section: "모양", label: "Core UI", hint: "Steam 메뉴, 빠른 실행, 위아래 막대에 별빛 배경과 검정·건메탈·진홍색의 Core 모양을 적용합니다. 끄면 Steam 모양으로 돌아갑니다.", screensaver: "Core Starfield를 화면 보호기로 사용", screensaverHint: "Steam 화면 보호기가 Core 별빛으로 바뀝니다. 끄면 Steam 슬라이드쇼로 돌아갑니다.", snapshot: "Core UI 스냅샷 저장", snapshotHint: "진단을 위해 Steam 화면의 현재 구조를 파일로 저장하고, 옆에 Core와 플러그인 로그 zip을 둡니다. 비밀번호나 토큰은 절대 포함되지 않습니다.", snapshotSaved: "스냅샷을 저장했습니다", snapshotFailed: "스냅샷을 저장할 수 없습니다." },
+    hi: { section: "रूप", label: "Core UI", hint: "Steam मेनू, क्विक एक्सेस और ऊपर-नीचे की पट्टियों पर तारों भरी पृष्ठभूमि के साथ Core का काला, गनमेटल और क्रिमसन रूप। बंद करने पर Steam का रूप लौट आता है।", screensaver: "Core Starfield को स्क्रीनसेवर बनाएँ", screensaverHint: "Steam का स्क्रीनसेवर Core का तारामंडल बन जाता है। बंद करने पर Steam का स्लाइडशो लौट आता है।", snapshot: "Core UI स्नैपशॉट सहेजें", snapshotHint: "जाँच के लिए Steam की स्क्रीनों की मौजूदा बनावट एक फ़ाइल में लिखता है, और साथ में Core व प्लगइन के लॉग की zip। पासवर्ड या टोकन कभी नहीं।", snapshotSaved: "स्नैपशॉट सहेजा गया", snapshotFailed: "स्नैपशॉट सहेजा नहीं जा सका।" },
 };
 function coreUiCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
@@ -68347,6 +68962,8 @@ const jarvisRuntime = () => runtime$1;
 let presence;
 function setJarvisPresence(value) { presence = value; }
 const style$7 = `
+.core-jarvis-setup-drawer{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.core-jarvis-setup-row{min-height:36px!important;padding:6px 12px!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;border-radius:0!important}
 .core-jarvis{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:8px;width:100%}
 .core-jarvis-status{padding:0 12px;font-size:12px;line-height:1.4}
 .core-jarvis-log{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding:0 2px}
@@ -68392,18 +69009,18 @@ function useJarvisState() {
 // (or, for the Claude backend and the screen helper, the Anthropic key) is missing or refused, a field takes it: A opens
 // Steam's on-screen keyboard. Saved through the agent (sealed, never shown again); the field goes once it is saved.
 const SETUP_WORDS = {
-    en: { token: "Home Assistant token", key: "Anthropic key", save: "Save", failed: "Couldn't save it. Check Core's service is running, then try again." },
-    it: { token: "Token di Home Assistant", key: "Chiave di Anthropic", save: "Salva", failed: "Impossibile salvarlo. Controlla che il servizio di Core sia attivo, poi riprova." },
-    es: { token: "Token de Home Assistant", key: "Clave de Anthropic", save: "Guardar", failed: "No se pudo guardar. Comprueba que el servicio de Core esté en marcha e inténtalo de nuevo." },
-    fr: { token: "Jeton Home Assistant", key: "Clé Anthropic", save: "Enregistrer", failed: "Impossible de l'enregistrer. Vérifie que le service de Core tourne, puis réessaie." },
-    de: { token: "Home-Assistant-Token", key: "Anthropic-Schlüssel", save: "Speichern", failed: "Konnte nicht gespeichert werden. Prüfe, ob der Core-Dienst läuft, und versuche es erneut." },
-    pt: { token: "Token do Home Assistant", key: "Chave da Anthropic", save: "Salvar", failed: "Não foi possível salvar. Verifique se o serviço do Core está em execução e tente de novo." },
-    uk: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Зберегти", failed: "Не вдалося зберегти. Перевірте, чи працює служба Core, і спробуйте ще раз." },
-    ru: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Сохранить", failed: "Не удалось сохранить. Проверьте, что служба Core запущена, и повторите." },
-    zh: { token: "Home Assistant 令牌", key: "Anthropic 密钥", save: "保存", failed: "无法保存。请确认 Core 的服务正在运行，然后重试。" },
-    ja: { token: "Home Assistant のトークン", key: "Anthropic のキー", save: "保存", failed: "保存できませんでした。Core のサービスが動作しているか確認して、もう一度お試しください。" },
-    ko: { token: "Home Assistant 토큰", key: "Anthropic 키", save: "저장", failed: "저장하지 못했습니다. Core 서비스가 실행 중인지 확인한 뒤 다시 시도하세요." },
-    hi: { token: "Home Assistant टोकन", key: "Anthropic कुंजी", save: "सहेजें", failed: "सहेजा नहीं जा सका। देखें कि Core की सेवा चल रही है, फिर कोशिश करें।" },
+    en: { token: "Home Assistant token", key: "Anthropic key", save: "Save", failed: "Couldn't save it. Check Core's service is running, then try again.", setup: "Setup", needed: "needs a key" },
+    it: { token: "Token di Home Assistant", key: "Chiave di Anthropic", save: "Salva", failed: "Impossibile salvarlo. Controlla che il servizio di Core sia attivo, poi riprova.", setup: "Configurazione", needed: "manca una chiave" },
+    es: { token: "Token de Home Assistant", key: "Clave de Anthropic", save: "Guardar", failed: "No se pudo guardar. Comprueba que el servicio de Core esté en marcha e inténtalo de nuevo.", setup: "Configuración", needed: "falta una clave" },
+    fr: { token: "Jeton Home Assistant", key: "Clé Anthropic", save: "Enregistrer", failed: "Impossible de l'enregistrer. Vérifie que le service de Core tourne, puis réessaie.", setup: "Configuration", needed: "clé manquante" },
+    de: { token: "Home-Assistant-Token", key: "Anthropic-Schlüssel", save: "Speichern", failed: "Konnte nicht gespeichert werden. Prüfe, ob der Core-Dienst läuft, und versuche es erneut.", setup: "Einrichtung", needed: "Schlüssel fehlt" },
+    pt: { token: "Token do Home Assistant", key: "Chave da Anthropic", save: "Salvar", failed: "Não foi possível salvar. Verifique se o serviço do Core está em execução e tente de novo.", setup: "Configuração", needed: "falta uma chave" },
+    uk: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Зберегти", failed: "Не вдалося зберегти. Перевірте, чи працює служба Core, і спробуйте ще раз.", setup: "Налаштування", needed: "потрібен ключ" },
+    ru: { token: "Токен Home Assistant", key: "Ключ Anthropic", save: "Сохранить", failed: "Не удалось сохранить. Проверьте, что служба Core запущена, и повторите.", setup: "Настройка", needed: "нужен ключ" },
+    zh: { token: "Home Assistant 令牌", key: "Anthropic 密钥", save: "保存", failed: "无法保存。请确认 Core 的服务正在运行，然后重试。", setup: "设置", needed: "需要密钥" },
+    ja: { token: "Home Assistant のトークン", key: "Anthropic のキー", save: "保存", failed: "保存できませんでした。Core のサービスが動作しているか確認して、もう一度お試しください。", setup: "セットアップ", needed: "キーが必要です" },
+    ko: { token: "Home Assistant 토큰", key: "Anthropic 키", save: "저장", failed: "저장하지 못했습니다. Core 서비스가 실행 중인지 확인한 뒤 다시 시도하세요.", setup: "설정", needed: "키가 필요합니다" },
+    hi: { token: "Home Assistant टोकन", key: "Anthropic कुंजी", save: "सहेजें", failed: "सहेजा नहीं जा सका। देखें कि Core की सेवा चल रही है, फिर कोशिश करें।", setup: "सेटअप", needed: "कुंजी चाहिए" },
 };
 function jarvisSetupWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
@@ -68443,6 +69060,15 @@ function SetupField({ name, locale, onSaved }) {
     };
     return SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-setup", "flow-children": "column", "data-core-jarvis-setup": name, children: [SP_JSX.jsx(TextField, { label: name === "haToken" ? words.token : words.key, bIsPassword: true, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 4096)), onKeyDown: (event) => { if (event?.key === "Enter")
                     void save(); } }), SP_JSX.jsx(DialogButton$3, { disabled: busy || !value.trim(), onClick: () => void save(), children: words.save }), failed ? SP_JSX.jsx("div", { className: "core-jarvis-hint", role: "status", children: words.failed }) : null] });
+}
+// 3.4.5 (approved): the secrets sit in a "Setup" drawer at the bottom, collapsed: asking and talking lead the panel. The
+// row says when something is missing; opened, it holds both fields (masked; values never kept in state after a save,
+// never logged). With both set it is only the small row.
+function SetupDrawer({ state, locale, onSaved }) {
+    const words = jarvisSetupWords(locale);
+    const [open, setOpen] = _global_SP_REACT.useState(false);
+    const needs = jarvisSetupNeeds(state);
+    return SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-setup-drawer", "flow-children": "column", "data-core-jarvis-drawer": open ? "open" : "closed", children: [SP_JSX.jsx(DialogButton$3, { className: "core-jarvis-setup-row", onClick: () => setOpen(!open), "aria-expanded": open, children: needs.length ? `${words.setup} · ${words.needed}` : words.setup }), open ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SetupField, { name: "haToken", locale: locale, onSaved: onSaved }), SP_JSX.jsx(SetupField, { name: "anthropicKey", locale: locale, onSaved: onSaved })] }) : null] });
 }
 // layout: "section" (inside Quick Access > Core), "page" (the full page) or "tab" (Jarvis's own Quick Access tab:
 // the input first, then What's on screen?, the hold-to-talk hint, the last answer and the chat).
@@ -68552,11 +69178,11 @@ function JarvisPanel({ locale, full = false, tab = false }) {
     const input = (SP_JSX.jsx("div", { ref: field, children: SP_JSX.jsx(TextField, { value: draft, onChange: (event) => setDraft(String(event?.target?.value ?? "").slice(0, 2000)) }) }));
     if (tab) {
         const tapLine = jarvisTapLine(state, locale);
-        return (SP_JSX.jsxs(Focusable$9, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), jarvisSetupNeeds(state).filter(name => name === "haToken" || state?.backend === "claude").map(name => SP_JSX.jsx(SetupField, { name: name, locale: locale, onSaved: reload }, name)), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$3, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$3, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), state?.screenHelper !== true && state?.backend !== "claude" && SP_JSX.jsx(SetupField, { name: "anthropicKey", locale: locale, onSaved: reload }), lastAnswer && (SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$9, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
-                                speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index)))] }), SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$3, { onClick: more, children: text.more }), SP_JSX.jsx(DialogButton$3, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$3, { onClick: clear, children: text.clear }), SP_JSX.jsx(DialogButton$3, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint })] }));
+        return (SP_JSX.jsxs(Focusable$9, { className: "core-jarvis tab", "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-ask", "flow-children": "row", children: [input, SP_JSX.jsx(DialogButton$3, { onClick: send, disabled: !draft.trim() || pending, children: text.send })] }), SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), SP_JSX.jsx(DialogButton$3, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "talk" ? text.talkStop : text.talk })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), tapLine && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: tapLine }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), lastAnswer && (SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-turn core-jarvis-last", noFocusRing: true, onActivate: () => speak(lastAnswer), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: tabText.last }), lastAnswer] })), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [screen && (SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] })), turns.map((turn, index) => (SP_JSX.jsxs(Focusable$9, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+                                speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index)))] }), SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$3, { onClick: more, children: text.more }), SP_JSX.jsx(DialogButton$3, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$3, { onClick: clear, children: text.clear }), SP_JSX.jsx(DialogButton$3, { onClick: openPage, children: text.page })] }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint }), SP_JSX.jsx(SetupDrawer, { state: state, locale: locale, onSaved: reload })] }));
     }
-    const body = (SP_JSX.jsxs(Focusable$9, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), jarvisSetupNeeds(state).map(name => SP_JSX.jsx(SetupField, { name: name, locale: locale, onSaved: reload }, name)), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$9, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
-                            speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), input, SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$3, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$3, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$3, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen }), screen?.more && SP_JSX.jsx(DialogButton$3, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$3, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$3, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$3, { onClick: openPage, children: text.page })] }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint })] }));
+    const body = (SP_JSX.jsxs(Focusable$9, { className: `core-jarvis${full ? " full" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: jarvisStyle() }), SP_JSX.jsx("div", { className: "core-jarvis-status", role: "status", style: { color: CORE_STATUS[tone] }, children: statusLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-label", children: text.placeholder }), input, SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-buttons", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$3, { onClick: send, disabled: !draft.trim() || pending, children: text.send }), SP_JSX.jsx(DialogButton$3, { onClick: talk, style: listening === "talk" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "talk" ? text.talkStop : text.talk }), SP_JSX.jsx(DialogButton$3, { onClick: dictate, style: listening === "dictate" ? { background: CRIMSON$6, color: WHITE$6 } : undefined, children: listening === "dictate" ? text.dictateStop : text.dictate }), SP_JSX.jsx(DialogButton$3, { onClick: askScreen, disabled: state?.screenHelper !== true, children: text.screen })] }), listening && SP_JSX.jsxs("div", { className: "core-jarvis-live", role: "status", children: [SP_JSX.jsx("span", { className: "core-jarvis-dot" }), text.listening] }), (pending || live?.working) && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.thinking }), SP_JSX.jsxs("div", { className: "core-jarvis-log", children: [turns.map((turn, index) => (SP_JSX.jsxs(Focusable$9, { className: `core-jarvis-turn ${turn.role}`, noFocusRing: true, onActivate: () => { if (turn.role === "assistant")
+                            speak(turn.text); }, children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: turn.role === "user" ? text.you : text.title }), turn.text] }, index))), screen && (SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-turn core-jarvis-screen", noFocusRing: true, onActivate: () => speak(screen.text), children: [SP_JSX.jsx("span", { className: "core-jarvis-who", children: text.screen }), screen.text] }))] }), SP_JSX.jsxs(Focusable$9, { className: "core-jarvis-buttons", "flow-children": "row", children: [screen?.more && SP_JSX.jsx(DialogButton$3, { onClick: more, children: text.more }), lastAnswer && SP_JSX.jsx(DialogButton$3, { onClick: () => speak(lastAnswer), children: text.speak }), SP_JSX.jsx(DialogButton$3, { onClick: clear, children: text.clear }), !full && SP_JSX.jsx(DialogButton$3, { onClick: openPage, children: text.page })] }), state?.screenHelper !== true && SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.helperOff }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: combosLine(state, locale) }), SP_JSX.jsx("div", { className: "core-jarvis-hint", children: text.hint }), SP_JSX.jsx(SetupDrawer, { state: state, locale: locale, onSaved: reload })] }));
     return full ? body : (SP_JSX.jsx(PanelSection$b, { title: text.title, children: SP_JSX.jsx(PanelSectionRow$b, { children: body }) }));
 }
 function JarvisSection({ locale }) {
@@ -68573,6 +69199,61 @@ function JarvisOrbIcon() {
 // The full page (Decky route): the same panel with the whole session, on AMOLED black.
 function JarvisPage({ locale }) {
     return (SP_JSX.jsxs("div", { style: { background: BLACK, color: WHITE$6, minHeight: "100%", boxSizing: "border-box", padding: "56px 64px 40px", overflowY: "auto", height: "100%", position: "relative", isolation: "isolate" }, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("div", { style: { maxWidth: 900, margin: "0 auto" }, children: [SP_JSX.jsx("div", { style: { fontSize: 28, fontWeight: 700, marginBottom: 12 }, children: jarvisCopy(locale()).title }), SP_JSX.jsx(JarvisPanel, { locale: locale(), full: true })] })] }));
+}
+
+// Eternal Core 3.4.5 (Settings > Sound): a volume per app, straight on the Sound page. The source is Steam's own audio
+// service (SteamClient.System.Audio: GetApps / SetAppVolume), where this Steam client offers it; with no per-app source
+// nothing is drawn (never an empty heading). Pure parts exported for tests/core345.test.mjs.
+const { SliderField: SliderField$1 } = CompatUI;
+// Steam's answer, field by field: { apps | vecApps: [{ id | nAppID | unID, strName | name, flVolume | volume, bMuted }] }.
+function parseMixerApps(answer) {
+    const list = Array.isArray(answer) ? answer : Array.isArray(answer?.apps) ? answer.apps : Array.isArray(answer?.vecApps) ? answer.vecApps : [];
+    const out = [];
+    for (const item of list.slice(0, 24)) {
+        const id = item?.id ?? item?.nAppID ?? item?.unID ?? item?.appid;
+        const name = String(item?.strName ?? item?.name ?? "").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 60);
+        let volume = Number(item?.flVolume ?? item?.volume);
+        if (!Number.isFinite(volume) || (typeof id !== "number" && typeof id !== "string") || !name)
+            continue;
+        if (volume > 1)
+            volume /= 100;
+        out.push({ id, name, volume: Math.min(1, Math.max(0, volume)), muted: item?.bMuted === true || item?.muted === true });
+    }
+    return out;
+}
+const audio = () => { try {
+    return window.SteamClient?.System?.Audio;
+}
+catch {
+    return undefined;
+} };
+function CoreAppMixer({ title }) {
+    const [apps, setApps] = _global_SP_REACT.useState([]);
+    _global_SP_REACT.useEffect(() => {
+        let alive = true;
+        const read = () => {
+            const service = audio();
+            if (typeof service?.GetApps !== "function")
+                return;
+            Promise.resolve().then(() => service.GetApps()).then((answer) => { if (alive)
+                setApps(parseMixerApps(answer)); }).catch(() => { if (alive)
+                setApps([]); });
+        };
+        read();
+        const timer = window.setInterval(read, 5000);
+        return () => { alive = false; window.clearInterval(timer); };
+    }, []);
+    if (!apps.length || typeof audio()?.SetAppVolume !== "function")
+        return null;
+    const set = (app, percent) => {
+        const volume = Math.min(1, Math.max(0, percent / 100));
+        setApps(current => current.map(item => item.id === app.id ? { ...item, volume } : item));
+        try {
+            void Promise.resolve(audio()?.SetAppVolume?.(app.id, volume)).catch(() => { });
+        }
+        catch { /* Kept as it was. */ }
+    };
+    return SP_JSX.jsxs("div", { className: "ph-sound-group", "data-core-sound": "apps", children: [SP_JSX.jsx("h4", { className: "ph-sound-heading", children: title }), apps.map(app => SP_JSX.jsx(SliderField$1, { bottomSeparator: "none", label: app.name, value: Math.round(app.volume * 100), min: 0, max: 100, step: 1, showValue: true, valueSuffix: "%", onChange: (value) => set(app, value) }, String(app.id)))] });
 }
 
 const { Focusable: Focusable$8, DialogButton: DialogButton$2, ToggleField: ToggleField$5, DropdownItem: DropdownItem$2, ScrollPanel} = CompatUI;
@@ -68644,6 +69325,9 @@ function update(next, locale) {
 const TOP_FADE_PX = 20;
 const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
 const css$1 = `
+.ph-sound-page{display:flex;flex-direction:column;gap:14px}
+.ph-sound-group{background:${CORE.gunmetal};padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ph-sound-heading{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${CORE.steel}}
 .ph-controls{width:100%;max-width:100%;min-width:0;box-sizing:border-box;color:inherit;letter-spacing:0;padding:0 12px 24px}
 /* Backstop: overflow-x clip (unlike hidden, it has no scroll position) keeps anything inside Core's tab from widening the tab's scroller. */
 .ph-controls{overflow-x:clip}
@@ -68762,16 +69446,25 @@ function QuickPanel({ locale, parts, text, gameAppId }) {
     const listening = _global_SP_REACT.useSyncExternalStore(jarvis?.subscribe ?? noSubscribe$1, () => jarvis?.snapshot().listening ?? null, () => null);
     _global_SP_REACT.useEffect(() => {
         let alive = true;
-        void Promise.all([call("core_update_state").catch(() => undefined), call("core_plugin_updates", false).catch(() => undefined)])
+        // 3.4.5: the list is read again whenever it could have changed (an install Decky finished, every half minute while
+        // the panel is up) and always replaced by what the answers say now: nothing waiting clears the row.
+        const read = () => void Promise.all([call("core_update_state").catch(() => undefined), call("core_plugin_updates", false).catch(() => undefined)])
             .then(([core, forks]) => { if (alive)
-            setWaiting(waitingItems(parseCoreUpdate(core), parseForkRows(forks))); });
+            setWaiting(waitingItems(parseCoreUpdate(core), settleForks(parseForkRows(forks), readInstalledPlugins()))); })
+            .catch(() => { if (alive)
+            setWaiting([]); });
+        read();
+        const timer = window.setInterval(read, 30000);
+        const stopInstalled = subscribeInstalledPlugins(read);
+        const stopProgress = subscribePluginProgress(progress => { if (!progress.active)
+            read(); });
         void call("core_health").then(answer => {
             if (!alive)
                 return;
             const summary = healthSummary(answer, locale);
             setAttention(summary.attention > 0 ? { line: summary.line, count: summary.attention } : undefined);
         }).catch(() => { });
-        return () => { alive = false; };
+        return () => { alive = false; window.clearInterval(timer); stopInstalled(); stopProgress(); };
     }, [locale]);
     const rows = quickRows({ updates: waiting.length > 0, health: !!attention, jarvis: !!jarvis, performance: true });
     const row = (key, icon, label, onClick, value) => SP_JSX.jsxs(DialogButton$2, { className: "ph-quick-row", "data-core-quick": key, onClick: onClick, children: [icon, SP_JSX.jsx("span", { children: label }), value ? SP_JSX.jsx("span", { className: "ph-quick-value", children: value }) : null] }, key);
@@ -68822,6 +69515,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
     const [ready, setReady] = _global_SP_REACT.useState(loaded);
     const copy = controlLocale(locale);
     const text = coreQamCopy(locale);
+    const more = core345Copy(locale);
     const deckyHost = _global_SP_REACT.useSyncExternalStore(subscribeDeckyHost, getDeckyHostSnapshot);
     _global_SP_REACT.useEffect(() => {
         // 3.3.11: no Decky inside Core: Decky's own tab on Steam's rail stays visible and nothing is hosted here.
@@ -68861,7 +69555,8 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
                                         // 3.4.3: every control of the old accordions, by Settings category (the Core Dashboard's Settings page), plus
                                         // "system", the general settings the Dashboard's System page shows. Nothing changed in behaviour or keys.
                                         const bodies = {
-                                            sound: SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.mixer, parts.sections.devices] }),
+                                            // 3.4.5: volume, the output device and the per-app mixer straight on the page; then the microphone.
+                                            sound: SP_JSX.jsxs("div", { className: "ph-sound-page", "data-core-sound-page": "true", children: [SP_JSX.jsxs("div", { className: "ph-sound-group", "data-core-sound": "output", children: [SP_JSX.jsx("h4", { className: "ph-sound-heading", children: more.output }), SP_JSX.jsxs("div", { className: "qsCardBody", children: [parts.sound.volume, parts.sound.output, parts.sound.spatial] })] }), SP_JSX.jsx(CoreAppMixer, { title: more.apps }), SP_JSX.jsxs("div", { className: "ph-sound-group", "data-core-sound": "input", children: [SP_JSX.jsx("h4", { className: "ph-sound-heading", children: more.input }), SP_JSX.jsxs("div", { className: "qsCardBody", children: [parts.sound.microphone, parts.sound.input] })] })] }),
                                             display: SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(ControlSection, { id: "performance-profile", title: text.performanceProfile, icon: SP_JSX.jsx(TbBolt, {}), locale: locale, collapsed: !expanded.includes("performance-profile"), onToggle: toggleSection, children: SP_JSX.jsx("div", { className: "qsCardBody", children: parts.quick.power }) }), parts.sections.display, frameTiming && SP_JSX.jsx(ControlSection, { id: "measurement", title: quickSettingsGroups(locale).measurement, icon: SP_JSX.jsx(TbGauge, {}), locale: locale, collapsed: !expanded.includes("measurement"), onToggle: toggleSection, children: frameTiming }), parts.sections.shaders && SP_JSX.jsx(ControlSection, { id: "game-graphics", title: text.gameGraphics, icon: SP_JSX.jsx(TbPhoto, {}), locale: locale, collapsed: !expanded.includes("game-graphics"), onToggle: toggleSection, children: parts.sections.shaders }), parts.sections.nvidia, parts.sections.radeon, parts.sections.lossless] }),
                                             // 3.3.13: Power: Steam's Sleep, Restart and Shut down, then Core's Steam update card. 3.4.3: the device's own
                                             // panel (and the MSI charge limit) moved here from System.
@@ -72731,22 +73426,22 @@ function UpdateNightCard({ locale }) {
 // Eternal Core: Steam updates in Quick Access > Core (agent SteamUpdateHold.cs, docs/eternal/STEAM-UPDATES.md).
 // One line for where Steam stands (up to date, a new version soaking, due, postponed and why, waiting after a
 // failed try) and "Update Steam now": the same backup, smoke test and rollback as the automatic update. The
-// agent's gate may ask for confirmation first: once when it cannot tell whether the new Steam works with Decky,
+// agent's gate may ask for confirmation first: once when it cannot tell whether the new Steam works with your plugins,
 // twice when it knows it does not. Each confirmation is another press of the same button.
 const { PanelSection: PanelSection$8, PanelSectionRow: PanelSectionRow$8, ButtonItem: ButtonItem$5 } = CompatUI;
 const copy$5 = {
-    en: { title: "Steam updates", current: "Steam is up to date.", soaking: "A new Steam version is waiting: Core installs it in {n} days, at night, if it works with Decky.", due: "Core updates Steam on the next update night, when you're not playing.", waiting: "The last Steam update failed its check and was undone. Core tries again when a fix arrives.", off: "Steam updates itself, as usual.", now: "Update Steam now", again: "Update anyway", started: "Updating Steam: Core saves a copy first and is back in a few minutes.", busy: "An update is already running.", confirmCantTell: "Core can't tell whether the new Steam works with Decky. Press again to update anyway: Core saves a copy first and rolls back if something goes wrong.", confirmIncompatible: "The new Steam doesn't work with the installed Decky: plugins will stop loading. Press again if you want to update anyway.", confirmAgain: "Last confirmation: press once more to update Steam knowing that plugins won't work." },
-    it: { title: "Aggiornamenti di Steam", current: "Steam è aggiornato.", soaking: "C'è una nuova versione di Steam: Core la installa tra {n} giorni, di notte, se funziona con Decky.", due: "Core aggiorna Steam la prossima notte degli aggiornamenti, quando non giochi.", waiting: "L'ultimo aggiornamento di Steam non ha superato il controllo ed è stato annullato. Core riprova quando arriva una correzione.", off: "Steam si aggiorna da solo, come al solito.", now: "Aggiorna Steam ora", again: "Aggiorna comunque", started: "Aggiornamento di Steam in corso: Core salva prima una copia e torna tra qualche minuto.", busy: "Un aggiornamento è già in corso.", confirmCantTell: "Core non sa se il nuovo Steam funziona con Decky. Premi di nuovo per aggiornare comunque: Core salva prima una copia e torna indietro se qualcosa non va.", confirmIncompatible: "Il nuovo Steam non funziona con il Decky installato: i plugin smetteranno di caricarsi. Premi di nuovo se vuoi aggiornare lo stesso.", confirmAgain: "Ultima conferma: premi ancora una volta per aggiornare Steam sapendo che i plugin non funzioneranno." },
-    es: { title: "Actualizaciones de Steam", current: "Steam está actualizado.", soaking: "Hay una nueva versión de Steam: Core la instalará dentro de {n} días, de noche, si funciona con Decky.", due: "Core actualizará Steam la próxima noche de actualizaciones, cuando no estés jugando.", waiting: "La última actualización de Steam no pasó la comprobación y se deshizo. Core lo volverá a intentar cuando llegue una corrección.", off: "Steam se actualiza solo, como siempre.", now: "Actualizar Steam ahora", again: "Actualizar igualmente", started: "Actualizando Steam: Core guarda antes una copia y vuelve en unos minutos.", busy: "Ya hay una actualización en curso.", confirmCantTell: "Core no sabe si el nuevo Steam funciona con Decky. Pulsa de nuevo para actualizar igualmente: Core guarda antes una copia y vuelve atrás si algo falla.", confirmIncompatible: "El nuevo Steam no funciona con el Decky instalado: los plugins dejarán de cargarse. Pulsa de nuevo si quieres actualizar igualmente.", confirmAgain: "Última confirmación: pulsa una vez más para actualizar Steam sabiendo que los plugins no funcionarán." },
-    fr: { title: "Mises à jour de Steam", current: "Steam est à jour.", soaking: "Une nouvelle version de Steam attend : Core l'installera dans {n} jours, la nuit, si elle fonctionne avec Decky.", due: "Core mettra Steam à jour la prochaine nuit des mises à jour, quand tu ne joues pas.", waiting: "La dernière mise à jour de Steam n'a pas passé la vérification et a été annulée. Core réessaiera quand un correctif arrivera.", off: "Steam se met à jour tout seul, comme d'habitude.", now: "Mettre à jour Steam maintenant", again: "Mettre à jour quand même", started: "Mise à jour de Steam : Core fait d'abord une copie et revient dans quelques minutes.", busy: "Une mise à jour est déjà en cours.", confirmCantTell: "Core ne sait pas si le nouveau Steam fonctionne avec Decky. Appuie de nouveau pour mettre à jour quand même : Core fait d'abord une copie et revient en arrière si quelque chose ne va pas.", confirmIncompatible: "Le nouveau Steam ne fonctionne pas avec le Decky installé : les plugins ne se chargeront plus. Appuie de nouveau si tu veux mettre à jour quand même.", confirmAgain: "Dernière confirmation : appuie encore une fois pour mettre Steam à jour en sachant que les plugins ne fonctionneront pas." },
-    de: { title: "Steam-Updates", current: "Steam ist aktuell.", soaking: "Eine neue Steam-Version wartet: Core installiert sie in {n} Tagen nachts, wenn sie mit Decky funktioniert.", due: "Core aktualisiert Steam in der nächsten Update-Nacht, wenn du nicht spielst.", waiting: "Das letzte Steam-Update hat die Prüfung nicht bestanden und wurde rückgängig gemacht. Core versucht es erneut, sobald es eine Korrektur gibt.", off: "Steam aktualisiert sich wie gewohnt selbst.", now: "Steam jetzt aktualisieren", again: "Trotzdem aktualisieren", started: "Steam wird aktualisiert: Core sichert vorher und ist in ein paar Minuten zurück.", busy: "Ein Update läuft bereits.", confirmCantTell: "Core weiß nicht, ob das neue Steam mit Decky funktioniert. Drücke erneut, um trotzdem zu aktualisieren: Core sichert vorher und setzt zurück, wenn etwas schiefgeht.", confirmIncompatible: "Das neue Steam funktioniert nicht mit dem installierten Decky: Plugins werden nicht mehr geladen. Drücke erneut, wenn du trotzdem aktualisieren willst.", confirmAgain: "Letzte Bestätigung: Drücke noch einmal, um Steam zu aktualisieren, obwohl die Plugins dann nicht funktionieren." },
-    pt: { title: "Atualizações do Steam", current: "O Steam está atualizado.", soaking: "Há uma nova versão do Steam esperando: o Core vai instalá-la em {n} dias, de noite, se funcionar com o Decky.", due: "O Core vai atualizar o Steam na próxima noite de atualizações, quando você não estiver jogando.", waiting: "A última atualização do Steam não passou na verificação e foi desfeita. O Core tenta de novo quando chegar uma correção.", off: "O Steam se atualiza sozinho, como de costume.", now: "Atualizar o Steam agora", again: "Atualizar mesmo assim", started: "Atualizando o Steam: o Core salva uma cópia antes e volta em alguns minutos.", busy: "Já há uma atualização em andamento.", confirmCantTell: "O Core não sabe se o novo Steam funciona com o Decky. Pressione de novo para atualizar mesmo assim: o Core salva uma cópia antes e volta atrás se algo der errado.", confirmIncompatible: "O novo Steam não funciona com o Decky instalado: os plugins vão parar de carregar. Pressione de novo se quiser atualizar mesmo assim.", confirmAgain: "Última confirmação: pressione mais uma vez para atualizar o Steam sabendo que os plugins não vão funcionar." },
-    uk: { title: "Оновлення Steam", current: "Steam оновлено.", soaking: "Нова версія Steam чекає: Core встановить її через {n} дн., уночі, якщо вона працює з Decky.", due: "Core оновить Steam наступної ночі оновлень, коли ви не граєте.", waiting: "Останнє оновлення Steam не пройшло перевірку й було скасоване. Core спробує знову, коли з'явиться виправлення.", off: "Steam оновлюється сам, як зазвичай.", now: "Оновити Steam зараз", again: "Усе одно оновити", started: "Оновлення Steam: Core спершу зберігає копію й повернеться за кілька хвилин.", busy: "Оновлення вже триває.", confirmCantTell: "Core не знає, чи працює новий Steam з Decky. Натисніть ще раз, щоб усе одно оновити: Core спершу збереже копію й поверне попередню версію, якщо щось піде не так.", confirmIncompatible: "Новий Steam не працює з установленим Decky: плагіни перестануть завантажуватися. Натисніть ще раз, якщо все одно хочете оновити.", confirmAgain: "Останнє підтвердження: натисніть ще раз, щоб оновити Steam, знаючи, що плагіни не працюватимуть." },
-    zh: { title: "Steam 更新", current: "Steam 已是最新版本。", soaking: "有新版 Steam 等待安装：如果与 Decky 兼容，Core 会在 {n} 天后的夜里安装。", due: "Core 会在下一个更新之夜、你不玩游戏时更新 Steam。", waiting: "上一次 Steam 更新未通过检查，已被撤销。修复发布后 Core 会再试。", off: "Steam 会照常自行更新。", now: "立即更新 Steam", again: "仍然更新", started: "正在更新 Steam：Core 会先备份，几分钟后回来。", busy: "已有更新正在进行。", confirmCantTell: "Core 无法判断新版 Steam 是否能与 Decky 配合使用。再按一次即可仍然更新：Core 会先备份，出问题时自动回退。", confirmIncompatible: "新版 Steam 无法与已安装的 Decky 配合使用：插件将无法加载。如果仍要更新，请再按一次。", confirmAgain: "最后确认：再按一次即会更新 Steam，但插件将无法使用。" },
-    ja: { title: "Steam の更新", current: "Steam は最新です。", soaking: "新しい Steam が待機中です。Decky で動くなら、Core が {n} 日後の夜にインストールします。", due: "プレイしていなければ、Core は次の更新の夜に Steam を更新します。", waiting: "前回の Steam の更新はチェックに通らず、元に戻されました。修正が届いたら Core がもう一度試します。", off: "Steam はいつも通り自動で更新されます。", now: "今すぐ Steam を更新", again: "それでも更新", started: "Steam を更新中：Core は先にコピーを保存し、数分で戻ります。", busy: "すでに更新が実行中です。", confirmCantTell: "新しい Steam が Decky で動くかどうか Core にはわかりません。それでも更新するにはもう一度押してください。Core は先にコピーを保存し、問題があれば元に戻します。", confirmIncompatible: "新しい Steam はインストール済みの Decky では動作せず、プラグインが読み込まれなくなります。それでも更新する場合はもう一度押してください。", confirmAgain: "最終確認：プラグインが動かなくなることを承知で Steam を更新するには、もう一度押してください。" },
-    ko: { title: "Steam 업데이트", current: "Steam이 최신 상태입니다.", soaking: "새 Steam 버전이 대기 중입니다. Decky와 작동하면 Core가 {n}일 뒤 밤에 설치합니다.", due: "게임을 하고 있지 않으면 Core가 다음 업데이트 밤에 Steam을 업데이트합니다.", waiting: "마지막 Steam 업데이트가 확인을 통과하지 못해 취소되었습니다. 수정이 나오면 Core가 다시 시도합니다.", off: "Steam이 평소처럼 스스로 업데이트됩니다.", now: "지금 Steam 업데이트", again: "그래도 업데이트", started: "Steam 업데이트 중: Core가 먼저 사본을 저장하고 몇 분 뒤 돌아옵니다.", busy: "이미 업데이트가 진행 중입니다.", confirmCantTell: "Core는 새 Steam이 Decky와 작동하는지 알 수 없습니다. 그래도 업데이트하려면 다시 누르세요. Core가 먼저 사본을 저장하고 문제가 생기면 되돌립니다.", confirmIncompatible: "새 Steam은 설치된 Decky와 작동하지 않아 플러그인이 로드되지 않습니다. 그래도 업데이트하려면 다시 누르세요.", confirmAgain: "마지막 확인: 플러그인이 작동하지 않는다는 것을 알고도 Steam을 업데이트하려면 한 번 더 누르세요." },
-    hi: { title: "Steam अपडेट", current: "Steam अपडेट है।", soaking: "Steam का नया संस्करण इंतज़ार में है: अगर वह Decky के साथ काम करता है तो Core उसे {n} दिन बाद रात में इंस्टॉल करेगा।", due: "जब आप नहीं खेल रहे होंगे, Core अगली अपडेट वाली रात Steam को अपडेट करेगा।", waiting: "पिछला Steam अपडेट जाँच में पास नहीं हुआ और वापस ले लिया गया। सुधार आने पर Core फिर कोशिश करेगा।", off: "Steam हमेशा की तरह खुद अपडेट होता है।", now: "Steam अभी अपडेट करें", again: "फिर भी अपडेट करें", started: "Steam अपडेट हो रहा है: Core पहले एक कॉपी सहेजता है और कुछ मिनट में लौटता है।", busy: "एक अपडेट पहले से चल रहा है।", confirmCantTell: "Core नहीं बता सकता कि नया Steam Decky के साथ काम करता है या नहीं। फिर भी अपडेट करने के लिए दोबारा दबाएँ: Core पहले एक कॉपी सहेजता है और कुछ गलत हो तो वापस लौट जाता है।", confirmIncompatible: "नया Steam इंस्टॉल किए गए Decky के साथ काम नहीं करता: प्लगइन लोड होना बंद हो जाएँगे। फिर भी अपडेट करना हो तो दोबारा दबाएँ।", confirmAgain: "आख़िरी पुष्टि: यह जानते हुए कि प्लगइन काम नहीं करेंगे, Steam अपडेट करने के लिए एक बार और दबाएँ।" },
-    ru: { title: "Обновления Steam", current: "Steam обновлён.", soaking: "Новая версия Steam ждёт: Core установит её через {n} дн., ночью, если она работает с Decky.", due: "Core обновит Steam в следующую ночь обновлений, когда вы не играете.", waiting: "Последнее обновление Steam не прошло проверку и было отменено. Core попробует снова, когда выйдет исправление.", off: "Steam обновляется сам, как обычно.", now: "Обновить Steam сейчас", again: "Всё равно обновить", started: "Обновление Steam: Core сначала сохраняет копию и вернётся через несколько минут.", busy: "Обновление уже идёт.", confirmCantTell: "Core не знает, работает ли новый Steam с Decky. Нажмите ещё раз, чтобы всё равно обновить: Core сначала сохранит копию и вернёт прежнюю версию, если что-то пойдёт не так.", confirmIncompatible: "Новый Steam не работает с установленным Decky: плагины перестанут загружаться. Нажмите ещё раз, если всё равно хотите обновить.", confirmAgain: "Последнее подтверждение: нажмите ещё раз, чтобы обновить Steam, зная, что плагины не будут работать." },
+    en: { title: "Steam updates", current: "Steam is up to date.", soaking: "A new Steam version is waiting: Core installs it in {n} days, at night, if it works with your plugins.", due: "Core updates Steam on the next update night, when you're not playing.", waiting: "The last Steam update failed its check and was undone. Core tries again when a fix arrives.", off: "Steam updates itself, as usual.", now: "Update Steam now", again: "Update anyway", started: "Updating Steam: Core saves a copy first and is back in a few minutes.", busy: "An update is already running.", confirmCantTell: "Core can't tell whether the new Steam works with your plugins. Press again to update anyway: Core saves a copy first and rolls back if something goes wrong.", confirmIncompatible: "The new Steam doesn't work with your plugins: they will stop loading. Press again if you want to update anyway.", confirmAgain: "Last confirmation: press once more to update Steam knowing that plugins won't work." },
+    it: { title: "Aggiornamenti di Steam", current: "Steam è aggiornato.", soaking: "C'è una nuova versione di Steam: Core la installa tra {n} giorni, di notte, se funziona con i tuoi plugin.", due: "Core aggiorna Steam la prossima notte degli aggiornamenti, quando non giochi.", waiting: "L'ultimo aggiornamento di Steam non ha superato il controllo ed è stato annullato. Core riprova quando arriva una correzione.", off: "Steam si aggiorna da solo, come al solito.", now: "Aggiorna Steam ora", again: "Aggiorna comunque", started: "Aggiornamento di Steam in corso: Core salva prima una copia e torna tra qualche minuto.", busy: "Un aggiornamento è già in corso.", confirmCantTell: "Core non sa se il nuovo Steam funziona con i tuoi plugin. Premi di nuovo per aggiornare comunque: Core salva prima una copia e torna indietro se qualcosa non va.", confirmIncompatible: "Il nuovo Steam non funziona con i tuoi plugin: smetteranno di caricarsi. Premi di nuovo se vuoi aggiornare lo stesso.", confirmAgain: "Ultima conferma: premi ancora una volta per aggiornare Steam sapendo che i plugin non funzioneranno." },
+    es: { title: "Actualizaciones de Steam", current: "Steam está actualizado.", soaking: "Hay una nueva versión de Steam: Core la instalará dentro de {n} días, de noche, si funciona con tus plugins.", due: "Core actualizará Steam la próxima noche de actualizaciones, cuando no estés jugando.", waiting: "La última actualización de Steam no pasó la comprobación y se deshizo. Core lo volverá a intentar cuando llegue una corrección.", off: "Steam se actualiza solo, como siempre.", now: "Actualizar Steam ahora", again: "Actualizar igualmente", started: "Actualizando Steam: Core guarda antes una copia y vuelve en unos minutos.", busy: "Ya hay una actualización en curso.", confirmCantTell: "Core no sabe si el nuevo Steam funciona con tus plugins. Pulsa de nuevo para actualizar igualmente: Core guarda antes una copia y vuelve atrás si algo falla.", confirmIncompatible: "El nuevo Steam no funciona con tus plugins: dejarán de cargarse. Pulsa de nuevo si quieres actualizar igualmente.", confirmAgain: "Última confirmación: pulsa una vez más para actualizar Steam sabiendo que los plugins no funcionarán." },
+    fr: { title: "Mises à jour de Steam", current: "Steam est à jour.", soaking: "Une nouvelle version de Steam attend : Core l'installera dans {n} jours, la nuit, si elle fonctionne avec tes plugins.", due: "Core mettra Steam à jour la prochaine nuit des mises à jour, quand tu ne joues pas.", waiting: "La dernière mise à jour de Steam n'a pas passé la vérification et a été annulée. Core réessaiera quand un correctif arrivera.", off: "Steam se met à jour tout seul, comme d'habitude.", now: "Mettre à jour Steam maintenant", again: "Mettre à jour quand même", started: "Mise à jour de Steam : Core fait d'abord une copie et revient dans quelques minutes.", busy: "Une mise à jour est déjà en cours.", confirmCantTell: "Core ne sait pas si le nouveau Steam fonctionne avec tes plugins. Appuie de nouveau pour mettre à jour quand même : Core fait d'abord une copie et revient en arrière si quelque chose ne va pas.", confirmIncompatible: "Le nouveau Steam ne fonctionne pas avec tes plugins : ils ne se chargeront plus. Appuie de nouveau si tu veux mettre à jour quand même.", confirmAgain: "Dernière confirmation : appuie encore une fois pour mettre Steam à jour en sachant que les plugins ne fonctionneront pas." },
+    de: { title: "Steam-Updates", current: "Steam ist aktuell.", soaking: "Eine neue Steam-Version wartet: Core installiert sie in {n} Tagen nachts, wenn sie mit deinen Plugins funktioniert.", due: "Core aktualisiert Steam in der nächsten Update-Nacht, wenn du nicht spielst.", waiting: "Das letzte Steam-Update hat die Prüfung nicht bestanden und wurde rückgängig gemacht. Core versucht es erneut, sobald es eine Korrektur gibt.", off: "Steam aktualisiert sich wie gewohnt selbst.", now: "Steam jetzt aktualisieren", again: "Trotzdem aktualisieren", started: "Steam wird aktualisiert: Core sichert vorher und ist in ein paar Minuten zurück.", busy: "Ein Update läuft bereits.", confirmCantTell: "Core weiß nicht, ob das neue Steam mit deinen Plugins funktioniert. Drücke erneut, um trotzdem zu aktualisieren: Core sichert vorher und setzt zurück, wenn etwas schiefgeht.", confirmIncompatible: "Das neue Steam funktioniert nicht mit deinen Plugins: Diese würden nicht mehr geladen. Drücke erneut, wenn du trotzdem aktualisieren willst.", confirmAgain: "Letzte Bestätigung: Drücke noch einmal, um Steam zu aktualisieren, obwohl die Plugins dann nicht funktionieren." },
+    pt: { title: "Atualizações do Steam", current: "O Steam está atualizado.", soaking: "Há uma nova versão do Steam esperando: o Core vai instalá-la em {n} dias, de noite, se funcionar com os seus plugins.", due: "O Core vai atualizar o Steam na próxima noite de atualizações, quando você não estiver jogando.", waiting: "A última atualização do Steam não passou na verificação e foi desfeita. O Core tenta de novo quando chegar uma correção.", off: "O Steam se atualiza sozinho, como de costume.", now: "Atualizar o Steam agora", again: "Atualizar mesmo assim", started: "Atualizando o Steam: o Core salva uma cópia antes e volta em alguns minutos.", busy: "Já há uma atualização em andamento.", confirmCantTell: "O Core não sabe se o novo Steam funciona com os seus plugins. Pressione de novo para atualizar mesmo assim: o Core salva uma cópia antes e volta atrás se algo der errado.", confirmIncompatible: "O novo Steam não funciona com os seus plugins: eles vão parar de carregar. Pressione de novo se quiser atualizar mesmo assim.", confirmAgain: "Última confirmação: pressione mais uma vez para atualizar o Steam sabendo que os plugins não vão funcionar." },
+    uk: { title: "Оновлення Steam", current: "Steam оновлено.", soaking: "Нова версія Steam чекає: Core встановить її через {n} дн., уночі, якщо вона працює з вашими плагінами.", due: "Core оновить Steam наступної ночі оновлень, коли ви не граєте.", waiting: "Останнє оновлення Steam не пройшло перевірку й було скасоване. Core спробує знову, коли з'явиться виправлення.", off: "Steam оновлюється сам, як зазвичай.", now: "Оновити Steam зараз", again: "Усе одно оновити", started: "Оновлення Steam: Core спершу зберігає копію й повернеться за кілька хвилин.", busy: "Оновлення вже триває.", confirmCantTell: "Core не знає, чи працює новий Steam з вашими плагінами. Натисніть ще раз, щоб усе одно оновити: Core спершу збереже копію й поверне попередню версію, якщо щось піде не так.", confirmIncompatible: "Новий Steam не працює з вашими плагінами: вони перестануть завантажуватися. Натисніть ще раз, якщо все одно хочете оновити.", confirmAgain: "Останнє підтвердження: натисніть ще раз, щоб оновити Steam, знаючи, що плагіни не працюватимуть." },
+    zh: { title: "Steam 更新", current: "Steam 已是最新版本。", soaking: "有新版 Steam 等待安装：如果与你的插件兼容，Core 会在 {n} 天后的夜里安装。", due: "Core 会在下一个更新之夜、你不玩游戏时更新 Steam。", waiting: "上一次 Steam 更新未通过检查，已被撤销。修复发布后 Core 会再试。", off: "Steam 会照常自行更新。", now: "立即更新 Steam", again: "仍然更新", started: "正在更新 Steam：Core 会先备份，几分钟后回来。", busy: "已有更新正在进行。", confirmCantTell: "Core 无法判断新版 Steam 是否能与你的插件配合使用。再按一次即可仍然更新：Core 会先备份，出问题时自动回退。", confirmIncompatible: "新版 Steam 无法与你的插件配合使用：插件将无法加载。如果仍要更新，请再按一次。", confirmAgain: "最后确认：再按一次即会更新 Steam，但插件将无法使用。" },
+    ja: { title: "Steam の更新", current: "Steam は最新です。", soaking: "新しい Steam が待機中です。プラグインで動くなら、Core が {n} 日後の夜にインストールします。", due: "プレイしていなければ、Core は次の更新の夜に Steam を更新します。", waiting: "前回の Steam の更新はチェックに通らず、元に戻されました。修正が届いたら Core がもう一度試します。", off: "Steam はいつも通り自動で更新されます。", now: "今すぐ Steam を更新", again: "それでも更新", started: "Steam を更新中：Core は先にコピーを保存し、数分で戻ります。", busy: "すでに更新が実行中です。", confirmCantTell: "新しい Steam が プラグインで動くかどうか Core にはわかりません。それでも更新するにはもう一度押してください。Core は先にコピーを保存し、問題があれば元に戻します。", confirmIncompatible: "新しい Steam はお使いのプラグインでは動作せず、プラグインが読み込まれなくなります。それでも更新する場合はもう一度押してください。", confirmAgain: "最終確認：プラグインが動かなくなることを承知で Steam を更新するには、もう一度押してください。" },
+    ko: { title: "Steam 업데이트", current: "Steam이 최신 상태입니다.", soaking: "새 Steam 버전이 대기 중입니다. 플러그인과 작동하면 Core가 {n}일 뒤 밤에 설치합니다.", due: "게임을 하고 있지 않으면 Core가 다음 업데이트 밤에 Steam을 업데이트합니다.", waiting: "마지막 Steam 업데이트가 확인을 통과하지 못해 취소되었습니다. 수정이 나오면 Core가 다시 시도합니다.", off: "Steam이 평소처럼 스스로 업데이트됩니다.", now: "지금 Steam 업데이트", again: "그래도 업데이트", started: "Steam 업데이트 중: Core가 먼저 사본을 저장하고 몇 분 뒤 돌아옵니다.", busy: "이미 업데이트가 진행 중입니다.", confirmCantTell: "Core는 새 Steam이 플러그인과 작동하는지 알 수 없습니다. 그래도 업데이트하려면 다시 누르세요. Core가 먼저 사본을 저장하고 문제가 생기면 되돌립니다.", confirmIncompatible: "새 Steam은 플러그인과 작동하지 않아 플러그인이 로드되지 않습니다. 그래도 업데이트하려면 다시 누르세요.", confirmAgain: "마지막 확인: 플러그인이 작동하지 않는다는 것을 알고도 Steam을 업데이트하려면 한 번 더 누르세요." },
+    hi: { title: "Steam अपडेट", current: "Steam अपडेट है।", soaking: "Steam का नया संस्करण इंतज़ार में है: अगर वह आपके प्लगइन के साथ काम करता है तो Core उसे {n} दिन बाद रात में इंस्टॉल करेगा।", due: "जब आप नहीं खेल रहे होंगे, Core अगली अपडेट वाली रात Steam को अपडेट करेगा।", waiting: "पिछला Steam अपडेट जाँच में पास नहीं हुआ और वापस ले लिया गया। सुधार आने पर Core फिर कोशिश करेगा।", off: "Steam हमेशा की तरह खुद अपडेट होता है।", now: "Steam अभी अपडेट करें", again: "फिर भी अपडेट करें", started: "Steam अपडेट हो रहा है: Core पहले एक कॉपी सहेजता है और कुछ मिनट में लौटता है।", busy: "एक अपडेट पहले से चल रहा है।", confirmCantTell: "Core नहीं बता सकता कि नया Steam आपके प्लगइन के साथ काम करता है या नहीं। फिर भी अपडेट करने के लिए दोबारा दबाएँ: Core पहले एक कॉपी सहेजता है और कुछ गलत हो तो वापस लौट जाता है।", confirmIncompatible: "नया Steam आपके प्लगइन के साथ काम नहीं करता: प्लगइन लोड होना बंद हो जाएँगे। फिर भी अपडेट करना हो तो दोबारा दबाएँ।", confirmAgain: "आख़िरी पुष्टि: यह जानते हुए कि प्लगइन काम नहीं करेंगे, Steam अपडेट करने के लिए एक बार और दबाएँ।" },
+    ru: { title: "Обновления Steam", current: "Steam обновлён.", soaking: "Новая версия Steam ждёт: Core установит её через {n} дн., ночью, если она работает с вашими плагинами.", due: "Core обновит Steam в следующую ночь обновлений, когда вы не играете.", waiting: "Последнее обновление Steam не прошло проверку и было отменено. Core попробует снова, когда выйдет исправление.", off: "Steam обновляется сам, как обычно.", now: "Обновить Steam сейчас", again: "Всё равно обновить", started: "Обновление Steam: Core сначала сохраняет копию и вернётся через несколько минут.", busy: "Обновление уже идёт.", confirmCantTell: "Core не знает, работает ли новый Steam с вашими плагинами. Нажмите ещё раз, чтобы всё равно обновить: Core сначала сохранит копию и вернёт прежнюю версию, если что-то пойдёт не так.", confirmIncompatible: "Новый Steam не работает с вашими плагинами: они перестанут загружаться. Нажмите ещё раз, если всё равно хотите обновить.", confirmAgain: "Последнее подтверждение: нажмите ещё раз, чтобы обновить Steam, зная, что плагины не будут работать." },
 };
 function steamUpdateCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
@@ -72958,18 +73653,18 @@ function installToastFilter(host, store, now = () => Date.now()) {
 // Steam's own picker in Settings stays hidden (coreSteamSettingsGuard.ts).
 const { PanelSection: PanelSection$7, PanelSectionRow: PanelSectionRow$7, ButtonItem: ButtonItem$4 } = CompatUI;
 const copy$4 = {
-    en: { title: "Steam channel", stable: "Stable", beta: "Beta", other: "Other", current: "Current", recommended: "Recommended", notRecommended: "Not recommended: Core has not checked this beta with Decky", switchTo: "Switch to {c}", confirm: "Press again to switch: Core saves a copy of Steam first and rolls back if its check fails.", confirmNot: "Not recommended: Core has not checked this beta with Decky. Press again to switch anyway; Core saves a copy first.", again: "Last confirmation: press once more to switch.", started: "Switching: Core saves a copy, updates Steam and checks it. Back in a few minutes.", busy: "A Steam job is already running." },
-    it: { title: "Canale di Steam", stable: "Stabile", beta: "Beta", other: "Altro", current: "Attuale", recommended: "Consigliato", notRecommended: "Sconsigliato: Core non ha verificato questa beta con Decky", switchTo: "Passa a {c}", confirm: "Premi di nuovo per cambiare: Core salva prima una copia di Steam e torna indietro se il controllo fallisce.", confirmNot: "Sconsigliato: Core non ha verificato questa beta con Decky. Premi di nuovo per cambiare comunque; Core salva prima una copia.", again: "Ultima conferma: premi ancora una volta per cambiare.", started: "Cambio in corso: Core salva una copia, aggiorna Steam e lo controlla. Torna tra qualche minuto.", busy: "C'è già un'operazione su Steam in corso." },
-    es: { title: "Canal de Steam", stable: "Estable", beta: "Beta", other: "Otro", current: "Actual", recommended: "Recomendado", notRecommended: "No recomendado: Core no ha comprobado esta beta con Decky", switchTo: "Cambiar a {c}", confirm: "Pulsa de nuevo para cambiar: Core guarda antes una copia de Steam y vuelve atrás si la comprobación falla.", confirmNot: "No recomendado: Core no ha comprobado esta beta con Decky. Pulsa de nuevo para cambiar igualmente; Core guarda antes una copia.", again: "Última confirmación: pulsa una vez más para cambiar.", started: "Cambiando: Core guarda una copia, actualiza Steam y lo comprueba. Vuelve en unos minutos.", busy: "Ya hay una tarea de Steam en curso." },
-    fr: { title: "Canal de Steam", stable: "Stable", beta: "Bêta", other: "Autre", current: "Actuel", recommended: "Recommandé", notRecommended: "Déconseillé : Core n'a pas vérifié cette bêta avec Decky", switchTo: "Passer à {c}", confirm: "Appuie de nouveau pour changer : Core fait d'abord une copie de Steam et revient en arrière si la vérification échoue.", confirmNot: "Déconseillé : Core n'a pas vérifié cette bêta avec Decky. Appuie de nouveau pour changer quand même ; Core fait d'abord une copie.", again: "Dernière confirmation : appuie encore une fois pour changer.", started: "Changement : Core fait une copie, met Steam à jour et le vérifie. Retour dans quelques minutes.", busy: "Une tâche Steam est déjà en cours." },
-    de: { title: "Steam-Kanal", stable: "Stabil", beta: "Beta", other: "Anderer", current: "Aktuell", recommended: "Empfohlen", notRecommended: "Nicht empfohlen: Core hat diese Beta nicht mit Decky geprüft", switchTo: "Zu {c} wechseln", confirm: "Drücke erneut zum Wechseln: Core sichert Steam vorher und setzt zurück, wenn die Prüfung fehlschlägt.", confirmNot: "Nicht empfohlen: Core hat diese Beta nicht mit Decky geprüft. Drücke erneut, um trotzdem zu wechseln; Core sichert vorher.", again: "Letzte Bestätigung: Drücke noch einmal zum Wechseln.", started: "Wechsel läuft: Core sichert, aktualisiert Steam und prüft es. In ein paar Minuten zurück.", busy: "Eine Steam-Aufgabe läuft bereits." },
-    pt: { title: "Canal do Steam", stable: "Estável", beta: "Beta", other: "Outro", current: "Atual", recommended: "Recomendado", notRecommended: "Não recomendado: o Core não verificou esta beta com o Decky", switchTo: "Mudar para {c}", confirm: "Pressione de novo para mudar: o Core salva uma cópia do Steam antes e volta atrás se a verificação falhar.", confirmNot: "Não recomendado: o Core não verificou esta beta com o Decky. Pressione de novo para mudar mesmo assim; o Core salva uma cópia antes.", again: "Última confirmação: pressione mais uma vez para mudar.", started: "Mudando: o Core salva uma cópia, atualiza o Steam e o verifica. Volta em alguns minutos.", busy: "Já há uma tarefa do Steam em andamento." },
-    uk: { title: "Канал Steam", stable: "Стабільний", beta: "Бета", other: "Інший", current: "Поточний", recommended: "Рекомендовано", notRecommended: "Не рекомендовано: Core не перевіряв цю бету з Decky", switchTo: "Перейти на {c}", confirm: "Натисніть ще раз, щоб перейти: Core спершу збереже копію Steam і поверне її, якщо перевірка не пройде.", confirmNot: "Не рекомендовано: Core не перевіряв цю бету з Decky. Натисніть ще раз, щоб усе одно перейти; Core спершу збереже копію.", again: "Останнє підтвердження: натисніть ще раз, щоб перейти.", started: "Перехід: Core зберігає копію, оновлює Steam і перевіряє його. За кілька хвилин.", busy: "Завдання Steam уже виконується." },
-    zh: { title: "Steam 通道", stable: "稳定版", beta: "测试版", other: "其他", current: "当前", recommended: "推荐", notRecommended: "不推荐：Core 尚未用 Decky 检查此测试版", switchTo: "切换到{c}", confirm: "再按一次即切换：Core 会先备份 Steam，检查失败时自动回退。", confirmNot: "不推荐：Core 尚未用 Decky 检查此测试版。再按一次仍然切换；Core 会先备份。", again: "最后确认：再按一次即切换。", started: "正在切换：Core 先备份，更新 Steam 并检查，几分钟后回来。", busy: "已有 Steam 任务在进行。" },
-    ja: { title: "Steam のチャンネル", stable: "安定版", beta: "ベータ", other: "その他", current: "現在", recommended: "おすすめ", notRecommended: "非推奨：Core はこのベータを Decky で確認していません", switchTo: "{c}に切り替え", confirm: "もう一度押すと切り替えます。Core は先に Steam のコピーを保存し、チェックに失敗したら元に戻します。", confirmNot: "非推奨：Core はこのベータを Decky で確認していません。それでも切り替えるにはもう一度押してください。Core は先にコピーを保存します。", again: "最終確認：もう一度押すと切り替えます。", started: "切り替え中：Core はコピーを保存し、Steam を更新して確認します。数分で戻ります。", busy: "Steam の処理がすでに実行中です。" },
-    ko: { title: "Steam 채널", stable: "안정", beta: "베타", other: "기타", current: "현재", recommended: "권장", notRecommended: "권장하지 않음: Core가 이 베타를 Decky와 확인하지 않았습니다", switchTo: "{c}(으)로 전환", confirm: "전환하려면 다시 누르세요. Core가 먼저 Steam 사본을 저장하고 확인에 실패하면 되돌립니다.", confirmNot: "권장하지 않음: Core가 이 베타를 Decky와 확인하지 않았습니다. 그래도 전환하려면 다시 누르세요. Core가 먼저 사본을 저장합니다.", again: "마지막 확인: 전환하려면 한 번 더 누르세요.", started: "전환 중: Core가 사본을 저장하고 Steam을 업데이트한 뒤 확인합니다. 몇 분 뒤 돌아옵니다.", busy: "이미 Steam 작업이 진행 중입니다." },
-    hi: { title: "Steam चैनल", stable: "स्थिर", beta: "बीटा", other: "अन्य", current: "मौजूदा", recommended: "अनुशंसित", notRecommended: "अनुशंसित नहीं: Core ने इस बीटा को Decky के साथ नहीं जाँचा है", switchTo: "{c} पर जाएँ", confirm: "बदलने के लिए दोबारा दबाएँ: Core पहले Steam की कॉपी सहेजता है और जाँच विफल हो तो वापस लौटता है।", confirmNot: "अनुशंसित नहीं: Core ने इस बीटा को Decky के साथ नहीं जाँचा है। फिर भी बदलने के लिए दोबारा दबाएँ; Core पहले कॉपी सहेजता है।", again: "आख़िरी पुष्टि: बदलने के लिए एक बार और दबाएँ।", started: "बदल रहा है: Core कॉपी सहेजता है, Steam अपडेट करता है और जाँचता है। कुछ मिनट में लौटेगा।", busy: "एक Steam काम पहले से चल रहा है।" },
-    ru: { title: "Канал Steam", stable: "Стабильный", beta: "Бета", other: "Другой", current: "Текущий", recommended: "Рекомендуется", notRecommended: "Не рекомендуется: Core не проверял эту бету с Decky", switchTo: "Перейти на {c}", confirm: "Нажмите ещё раз, чтобы перейти: Core сначала сохранит копию Steam и вернёт её, если проверка не пройдёт.", confirmNot: "Не рекомендуется: Core не проверял эту бету с Decky. Нажмите ещё раз, чтобы всё равно перейти; Core сначала сохранит копию.", again: "Последнее подтверждение: нажмите ещё раз, чтобы перейти.", started: "Переход: Core сохраняет копию, обновляет Steam и проверяет его. Через несколько минут.", busy: "Задача Steam уже выполняется." },
+    en: { title: "Steam channel", stable: "Stable", beta: "Beta", other: "Other", current: "Current", recommended: "Recommended", notRecommended: "Not recommended: Core has not checked this beta with your plugins", switchTo: "Switch to {c}", confirm: "Press again to switch: Core saves a copy of Steam first and rolls back if its check fails.", confirmNot: "Not recommended: Core has not checked this beta with your plugins. Press again to switch anyway; Core saves a copy first.", again: "Last confirmation: press once more to switch.", started: "Switching: Core saves a copy, updates Steam and checks it. Back in a few minutes.", busy: "A Steam job is already running." },
+    it: { title: "Canale di Steam", stable: "Stabile", beta: "Beta", other: "Altro", current: "Attuale", recommended: "Consigliato", notRecommended: "Sconsigliato: Core non ha verificato questa beta con i tuoi plugin", switchTo: "Passa a {c}", confirm: "Premi di nuovo per cambiare: Core salva prima una copia di Steam e torna indietro se il controllo fallisce.", confirmNot: "Sconsigliato: Core non ha verificato questa beta con i tuoi plugin. Premi di nuovo per cambiare comunque; Core salva prima una copia.", again: "Ultima conferma: premi ancora una volta per cambiare.", started: "Cambio in corso: Core salva una copia, aggiorna Steam e lo controlla. Torna tra qualche minuto.", busy: "C'è già un'operazione su Steam in corso." },
+    es: { title: "Canal de Steam", stable: "Estable", beta: "Beta", other: "Otro", current: "Actual", recommended: "Recomendado", notRecommended: "No recomendado: Core no ha comprobado esta beta con tus plugins", switchTo: "Cambiar a {c}", confirm: "Pulsa de nuevo para cambiar: Core guarda antes una copia de Steam y vuelve atrás si la comprobación falla.", confirmNot: "No recomendado: Core no ha comprobado esta beta con tus plugins. Pulsa de nuevo para cambiar igualmente; Core guarda antes una copia.", again: "Última confirmación: pulsa una vez más para cambiar.", started: "Cambiando: Core guarda una copia, actualiza Steam y lo comprueba. Vuelve en unos minutos.", busy: "Ya hay una tarea de Steam en curso." },
+    fr: { title: "Canal de Steam", stable: "Stable", beta: "Bêta", other: "Autre", current: "Actuel", recommended: "Recommandé", notRecommended: "Déconseillé : Core n'a pas vérifié cette bêta avec tes plugins", switchTo: "Passer à {c}", confirm: "Appuie de nouveau pour changer : Core fait d'abord une copie de Steam et revient en arrière si la vérification échoue.", confirmNot: "Déconseillé : Core n'a pas vérifié cette bêta avec tes plugins. Appuie de nouveau pour changer quand même ; Core fait d'abord une copie.", again: "Dernière confirmation : appuie encore une fois pour changer.", started: "Changement : Core fait une copie, met Steam à jour et le vérifie. Retour dans quelques minutes.", busy: "Une tâche Steam est déjà en cours." },
+    de: { title: "Steam-Kanal", stable: "Stabil", beta: "Beta", other: "Anderer", current: "Aktuell", recommended: "Empfohlen", notRecommended: "Nicht empfohlen: Core hat diese Beta nicht mit deinen Plugins geprüft", switchTo: "Zu {c} wechseln", confirm: "Drücke erneut zum Wechseln: Core sichert Steam vorher und setzt zurück, wenn die Prüfung fehlschlägt.", confirmNot: "Nicht empfohlen: Core hat diese Beta nicht mit deinen Plugins geprüft. Drücke erneut, um trotzdem zu wechseln; Core sichert vorher.", again: "Letzte Bestätigung: Drücke noch einmal zum Wechseln.", started: "Wechsel läuft: Core sichert, aktualisiert Steam und prüft es. In ein paar Minuten zurück.", busy: "Eine Steam-Aufgabe läuft bereits." },
+    pt: { title: "Canal do Steam", stable: "Estável", beta: "Beta", other: "Outro", current: "Atual", recommended: "Recomendado", notRecommended: "Não recomendado: o Core não verificou esta beta com os seus plugins", switchTo: "Mudar para {c}", confirm: "Pressione de novo para mudar: o Core salva uma cópia do Steam antes e volta atrás se a verificação falhar.", confirmNot: "Não recomendado: o Core não verificou esta beta com os seus plugins. Pressione de novo para mudar mesmo assim; o Core salva uma cópia antes.", again: "Última confirmação: pressione mais uma vez para mudar.", started: "Mudando: o Core salva uma cópia, atualiza o Steam e o verifica. Volta em alguns minutos.", busy: "Já há uma tarefa do Steam em andamento." },
+    uk: { title: "Канал Steam", stable: "Стабільний", beta: "Бета", other: "Інший", current: "Поточний", recommended: "Рекомендовано", notRecommended: "Не рекомендовано: Core не перевіряв цю бету з вашими плагінами", switchTo: "Перейти на {c}", confirm: "Натисніть ще раз, щоб перейти: Core спершу збереже копію Steam і поверне її, якщо перевірка не пройде.", confirmNot: "Не рекомендовано: Core не перевіряв цю бету з вашими плагінами. Натисніть ще раз, щоб усе одно перейти; Core спершу збереже копію.", again: "Останнє підтвердження: натисніть ще раз, щоб перейти.", started: "Перехід: Core зберігає копію, оновлює Steam і перевіряє його. За кілька хвилин.", busy: "Завдання Steam уже виконується." },
+    zh: { title: "Steam 通道", stable: "稳定版", beta: "测试版", other: "其他", current: "当前", recommended: "推荐", notRecommended: "不推荐：Core 尚未检查此测试版能否与你的插件配合使用", switchTo: "切换到{c}", confirm: "再按一次即切换：Core 会先备份 Steam，检查失败时自动回退。", confirmNot: "不推荐：Core 尚未检查此测试版能否与你的插件配合使用。再按一次仍然切换；Core 会先备份。", again: "最后确认：再按一次即切换。", started: "正在切换：Core 先备份，更新 Steam 并检查，几分钟后回来。", busy: "已有 Steam 任务在进行。" },
+    ja: { title: "Steam のチャンネル", stable: "安定版", beta: "ベータ", other: "その他", current: "現在", recommended: "おすすめ", notRecommended: "非推奨：Core はこのベータがプラグインで動くか確認していません", switchTo: "{c}に切り替え", confirm: "もう一度押すと切り替えます。Core は先に Steam のコピーを保存し、チェックに失敗したら元に戻します。", confirmNot: "非推奨：Core はこのベータがプラグインで動くか確認していません。それでも切り替えるにはもう一度押してください。Core は先にコピーを保存します。", again: "最終確認：もう一度押すと切り替えます。", started: "切り替え中：Core はコピーを保存し、Steam を更新して確認します。数分で戻ります。", busy: "Steam の処理がすでに実行中です。" },
+    ko: { title: "Steam 채널", stable: "안정", beta: "베타", other: "기타", current: "현재", recommended: "권장", notRecommended: "권장하지 않음: Core가 이 베타가 플러그인과 작동하는지 확인하지 않았습니다", switchTo: "{c}(으)로 전환", confirm: "전환하려면 다시 누르세요. Core가 먼저 Steam 사본을 저장하고 확인에 실패하면 되돌립니다.", confirmNot: "권장하지 않음: Core가 이 베타가 플러그인과 작동하는지 확인하지 않았습니다. 그래도 전환하려면 다시 누르세요. Core가 먼저 사본을 저장합니다.", again: "마지막 확인: 전환하려면 한 번 더 누르세요.", started: "전환 중: Core가 사본을 저장하고 Steam을 업데이트한 뒤 확인합니다. 몇 분 뒤 돌아옵니다.", busy: "이미 Steam 작업이 진행 중입니다." },
+    hi: { title: "Steam चैनल", stable: "स्थिर", beta: "बीटा", other: "अन्य", current: "मौजूदा", recommended: "अनुशंसित", notRecommended: "अनुशंसित नहीं: Core ने इस बीटा को आपके प्लगइन के साथ नहीं जाँचा है", switchTo: "{c} पर जाएँ", confirm: "बदलने के लिए दोबारा दबाएँ: Core पहले Steam की कॉपी सहेजता है और जाँच विफल हो तो वापस लौटता है।", confirmNot: "अनुशंसित नहीं: Core ने इस बीटा को आपके प्लगइन के साथ नहीं जाँचा है। फिर भी बदलने के लिए दोबारा दबाएँ; Core पहले कॉपी सहेजता है।", again: "आख़िरी पुष्टि: बदलने के लिए एक बार और दबाएँ।", started: "बदल रहा है: Core कॉपी सहेजता है, Steam अपडेट करता है और जाँचता है। कुछ मिनट में लौटेगा।", busy: "एक Steam काम पहले से चल रहा है।" },
+    ru: { title: "Канал Steam", stable: "Стабильный", beta: "Бета", other: "Другой", current: "Текущий", recommended: "Рекомендуется", notRecommended: "Не рекомендуется: Core не проверял эту бету с вашими плагинами", switchTo: "Перейти на {c}", confirm: "Нажмите ещё раз, чтобы перейти: Core сначала сохранит копию Steam и вернёт её, если проверка не пройдёт.", confirmNot: "Не рекомендуется: Core не проверял эту бету с вашими плагинами. Нажмите ещё раз, чтобы всё равно перейти; Core сначала сохранит копию.", again: "Последнее подтверждение: нажмите ещё раз, чтобы перейти.", started: "Переход: Core сохраняет копию, обновляет Steam и проверяет его. Через несколько минут.", busy: "Задача Steam уже выполняется." },
 };
 function steamChannelCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
@@ -73281,7 +73976,7 @@ const en$3 = {
     mutedElsewhere: "Muted outside Core", hotkey: "Shortcut {keys}: bind it to a controller chord in Steam",
     party: "Xbox party", partyHint: "Opens the Xbox Game Bar over Big Picture. Close it with B or Esc, or press the Steam button, to come back.",
     notInstalled: "The Xbox Game Bar is not installed.", protectedGame: "Not while a game with anti-cheat is running.", alreadyOpen: "The Game Bar is already open.", inputRefused: "Windows did not accept the Game Bar shortcut.", uriFailed: "Windows could not open the Game Bar.",
-    discord: "Discord", discordInstalled: "Installed: open it from Decky's tab", discordMissing: "Plugin not installed",
+    discord: "Discord", discordInstalled: "Installed: open it from Quick Access > Plugins", discordMissing: "Plugin not installed",
     callsMic: "Calls mic", callsMicHint: "Windows' default microphone for calls: Xbox party, Discord.", windowsChoice: "Windows' choice", unnamed: "Microphone", tagCalls: "calls", tagApps: "games and apps", notConnected: "not connected", cmActive: "Connected and used for calls.", cmAbsent: "Not connected. Calls use Windows' default microphone.", cmChanged: "Windows uses another microphone for calls. Pick it again to use it.", cmFailed: "Windows did not let Core set the default. Pick it again, or set it in Windows' sound settings.", cmNotFound: "That microphone is no longer connected.",
     everything: "Use for everything", everythingHint: "Also the default for games and apps.", scope: "Mute", scopeAll: "Mute everything", scopeCalls: "Mute calls only", scopeAllHint: "Mutes the calls mic and the games and apps mic.", scopeCallsHint: "Mutes only the calls mic; the games and apps mic stays live. Windows mutes a microphone for every app at once, so an app that records from the calls mic itself (like OBS) is muted too.",
 };
@@ -73293,7 +73988,7 @@ const copy$3 = {
         mutedElsewhere: "Silenziato fuori da Core", hotkey: "Scorciatoia {keys}: legala a una combinazione del controller in Steam",
         party: "Party Xbox", partyHint: "Apre la Xbox Game Bar sopra la Big Picture. Chiudila con B o Esc, oppure premi il tasto Steam, per tornare.",
         notInstalled: "La Xbox Game Bar non è installata.", protectedGame: "Non mentre è aperto un gioco con anti-cheat.", alreadyOpen: "La Game Bar è già aperta.", inputRefused: "Windows non ha accettato la scorciatoia della Game Bar.", uriFailed: "Windows non è riuscito ad aprire la Game Bar.",
-        discord: "Discord", discordInstalled: "Installato: aprilo dalla scheda di Decky", discordMissing: "Plugin non installato",
+        discord: "Discord", discordInstalled: "Installato: aprilo da Accesso rapido > Plugin", discordMissing: "Plugin non installato",
         callsMic: "Microfono per le chiamate", callsMicHint: "Il microfono predefinito di Windows per le chiamate: party Xbox, Discord.", windowsChoice: "Scelta di Windows", unnamed: "Microfono", tagCalls: "chiamate", tagApps: "giochi e app", notConnected: "non collegato", cmActive: "Collegato e usato per le chiamate.", cmAbsent: "Non collegato. Le chiamate usano il microfono predefinito di Windows.", cmChanged: "Windows usa un altro microfono per le chiamate. Sceglilo di nuovo per usarlo.", cmFailed: "Windows non ha permesso a Core di impostarlo come predefinito. Sceglilo di nuovo o impostalo nelle impostazioni audio di Windows.", cmNotFound: "Quel microfono non è più collegato.",
         everything: "Usalo per tutto", everythingHint: "Predefinito anche per giochi e app.", scope: "Silenzia", scopeAll: "Silenzia tutto", scopeCalls: "Silenzia solo le chiamate", scopeAllHint: "Silenzia il microfono delle chiamate e quello di giochi e app.", scopeCallsHint: "Silenzia solo il microfono delle chiamate; quello di giochi e app resta attivo. Windows silenzia un microfono per tutte le app insieme, quindi anche un'app che registra direttamente dal microfono delle chiamate (come OBS) viene silenziata.",
     },
@@ -73303,7 +73998,7 @@ const copy$3 = {
         mutedElsewhere: "Silenciado fuera de Core", hotkey: "Atajo {keys}: asígnalo a una combinación del mando en Steam",
         party: "Grupo de Xbox", partyHint: "Abre la Xbox Game Bar sobre Big Picture. Ciérrala con B o Esc, o pulsa el botón Steam, para volver.",
         notInstalled: "La Xbox Game Bar no está instalada.", protectedGame: "No mientras haya un juego con antitrampas abierto.", alreadyOpen: "La Game Bar ya está abierta.", inputRefused: "Windows no aceptó el atajo de la Game Bar.", uriFailed: "Windows no pudo abrir la Game Bar.",
-        discord: "Discord", discordInstalled: "Instalado: ábrelo desde la pestaña de Decky", discordMissing: "Plugin no instalado",
+        discord: "Discord", discordInstalled: "Instalado: ábrelo desde Acceso rápido > Plugins", discordMissing: "Plugin no instalado",
         callsMic: "Micrófono de llamadas", callsMicHint: "El micrófono predeterminado de Windows para llamadas: grupo de Xbox, Discord.", windowsChoice: "Elección de Windows", unnamed: "Micrófono", tagCalls: "llamadas", tagApps: "juegos y apps", notConnected: "no conectado", cmActive: "Conectado y usado para llamadas.", cmAbsent: "No conectado. Las llamadas usan el micrófono predeterminado de Windows.", cmChanged: "Windows usa otro micrófono para llamadas. Elígelo de nuevo para usarlo.", cmFailed: "Windows no dejó que Core lo pusiera como predeterminado. Elígelo de nuevo o cámbialo en la configuración de sonido de Windows.", cmNotFound: "Ese micrófono ya no está conectado.",
         everything: "Usar para todo", everythingHint: "También predeterminado para juegos y apps.", scope: "Silenciar", scopeAll: "Silenciar todo", scopeCalls: "Silenciar solo llamadas", scopeAllHint: "Silencia el micrófono de llamadas y el de juegos y apps.", scopeCallsHint: "Silencia solo el micrófono de llamadas; el de juegos y apps sigue activo. Windows silencia un micrófono para todas las apps a la vez, así que una app que grabe directamente del micrófono de llamadas (como OBS) también queda silenciada.",
     },
@@ -73313,7 +74008,7 @@ const copy$3 = {
         mutedElsewhere: "Coupé en dehors de Core", hotkey: "Raccourci {keys} : associez-le à une combinaison de la manette dans Steam",
         party: "Groupe Xbox", partyHint: "Ouvre la Xbox Game Bar par-dessus Big Picture. Fermez-la avec B ou Échap, ou appuyez sur le bouton Steam, pour revenir.",
         notInstalled: "La Xbox Game Bar n'est pas installée.", protectedGame: "Pas pendant un jeu protégé par un anti-triche.", alreadyOpen: "La Game Bar est déjà ouverte.", inputRefused: "Windows a refusé le raccourci de la Game Bar.", uriFailed: "Windows n'a pas pu ouvrir la Game Bar.",
-        discord: "Discord", discordInstalled: "Installé : ouvrez-le depuis l'onglet Decky", discordMissing: "Plugin non installé",
+        discord: "Discord", discordInstalled: "Installé : ouvrez-le depuis Accès rapide > Plugins", discordMissing: "Plugin non installé",
         callsMic: "Micro des appels", callsMicHint: "Le micro par défaut de Windows pour les appels : groupe Xbox, Discord.", windowsChoice: "Choix de Windows", unnamed: "Micro", tagCalls: "appels", tagApps: "jeux et applis", notConnected: "non connecté", cmActive: "Connecté et utilisé pour les appels.", cmAbsent: "Non connecté. Les appels utilisent le micro par défaut de Windows.", cmChanged: "Windows utilise un autre micro pour les appels. Choisissez-le à nouveau pour l'utiliser.", cmFailed: "Windows n'a pas laissé Core le définir par défaut. Choisissez-le à nouveau ou réglez-le dans les paramètres son de Windows.", cmNotFound: "Ce micro n'est plus connecté.",
         everything: "Utiliser pour tout", everythingHint: "Aussi par défaut pour les jeux et les applis.", scope: "Couper", scopeAll: "Tout couper", scopeCalls: "Couper les appels seulement", scopeAllHint: "Coupe le micro des appels et celui des jeux et applis.", scopeCallsHint: "Coupe seulement le micro des appels ; celui des jeux et applis reste actif. Windows coupe un micro pour toutes les applis à la fois : une appli qui enregistre directement depuis le micro des appels (comme OBS) est coupée aussi.",
     },
@@ -73323,7 +74018,7 @@ const copy$3 = {
         mutedElsewhere: "Außerhalb von Core stummgeschaltet", hotkey: "Tastenkürzel {keys}: lege es in Steam auf eine Controller-Kombination",
         party: "Xbox-Party", partyHint: "Öffnet die Xbox Game Bar über Big Picture. Schließe sie mit B oder Esc oder drücke die Steam-Taste, um zurückzukehren.",
         notInstalled: "Die Xbox Game Bar ist nicht installiert.", protectedGame: "Nicht während ein Spiel mit Anti-Cheat läuft.", alreadyOpen: "Die Game Bar ist schon offen.", inputRefused: "Windows hat das Game-Bar-Kürzel nicht angenommen.", uriFailed: "Windows konnte die Game Bar nicht öffnen.",
-        discord: "Discord", discordInstalled: "Installiert: öffne es über den Decky-Tab", discordMissing: "Plugin nicht installiert",
+        discord: "Discord", discordInstalled: "Installiert: öffne es über Schnellzugriff > Plugins", discordMissing: "Plugin nicht installiert",
         callsMic: "Anruf-Mikrofon", callsMicHint: "Das Standardmikrofon von Windows für Anrufe: Xbox-Party, Discord.", windowsChoice: "Auswahl von Windows", unnamed: "Mikrofon", tagCalls: "Anrufe", tagApps: "Spiele und Apps", notConnected: "nicht verbunden", cmActive: "Verbunden und für Anrufe genutzt.", cmAbsent: "Nicht verbunden. Anrufe nutzen das Standardmikrofon von Windows.", cmChanged: "Windows nutzt ein anderes Mikrofon für Anrufe. Wähle es erneut, um es zu nutzen.", cmFailed: "Windows hat Core nicht erlaubt, es als Standard festzulegen. Wähle es erneut oder stelle es in den Soundeinstellungen von Windows ein.", cmNotFound: "Dieses Mikrofon ist nicht mehr verbunden.",
         everything: "Für alles verwenden", everythingHint: "Auch Standard für Spiele und Apps.", scope: "Stummschalten", scopeAll: "Alles stummschalten", scopeCalls: "Nur Anrufe stummschalten", scopeAllHint: "Schaltet das Anruf-Mikrofon und das Mikrofon für Spiele und Apps stumm.", scopeCallsHint: "Schaltet nur das Anruf-Mikrofon stumm; das für Spiele und Apps bleibt an. Windows schaltet ein Mikrofon für alle Apps zugleich stumm, also auch eine App, die direkt vom Anruf-Mikrofon aufnimmt (etwa OBS).",
     },
@@ -73333,7 +74028,7 @@ const copy$3 = {
         mutedElsewhere: "Silenciado fora do Core", hotkey: "Atalho {keys}: associe-o a uma combinação do controle no Steam",
         party: "Grupo Xbox", partyHint: "Abre a Xbox Game Bar sobre o Big Picture. Feche-a com B ou Esc, ou aperte o botão Steam, para voltar.",
         notInstalled: "A Xbox Game Bar não está instalada.", protectedGame: "Não enquanto um jogo com antitrapaça estiver aberto.", alreadyOpen: "A Game Bar já está aberta.", inputRefused: "O Windows não aceitou o atalho da Game Bar.", uriFailed: "O Windows não conseguiu abrir a Game Bar.",
-        discord: "Discord", discordInstalled: "Instalado: abra-o pela aba do Decky", discordMissing: "Plugin não instalado",
+        discord: "Discord", discordInstalled: "Instalado: abra-o em Acesso rápido > Plugins", discordMissing: "Plugin não instalado",
         callsMic: "Microfone das chamadas", callsMicHint: "O microfone padrão do Windows para chamadas: grupo Xbox, Discord.", windowsChoice: "Escolha do Windows", unnamed: "Microfone", tagCalls: "chamadas", tagApps: "jogos e apps", notConnected: "não conectado", cmActive: "Conectado e usado nas chamadas.", cmAbsent: "Não conectado. As chamadas usam o microfone padrão do Windows.", cmChanged: "O Windows usa outro microfone nas chamadas. Escolha-o de novo para usá-lo.", cmFailed: "O Windows não deixou o Core defini-lo como padrão. Escolha-o de novo ou defina-o nas configurações de som do Windows.", cmNotFound: "Esse microfone não está mais conectado.",
         everything: "Usar para tudo", everythingHint: "Também padrão para jogos e apps.", scope: "Silenciar", scopeAll: "Silenciar tudo", scopeCalls: "Silenciar só as chamadas", scopeAllHint: "Silencia o microfone das chamadas e o de jogos e apps.", scopeCallsHint: "Silencia só o microfone das chamadas; o de jogos e apps continua ativo. O Windows silencia um microfone para todos os apps ao mesmo tempo, então um app que grava direto do microfone das chamadas (como o OBS) também fica silenciado.",
     },
@@ -73343,7 +74038,7 @@ const copy$3 = {
         mutedElsewhere: "Вимкнено поза Core", hotkey: "Скорочення {keys}: призначте його комбінації контролера в Steam",
         party: "Група Xbox", partyHint: "Відкриває Xbox Game Bar поверх Big Picture. Щоб повернутися, закрийте її кнопкою B чи Esc або натисніть кнопку Steam.",
         notInstalled: "Xbox Game Bar не встановлено.", protectedGame: "Не під час гри з античитом.", alreadyOpen: "Game Bar уже відкрито.", inputRefused: "Windows не прийняла скорочення Game Bar.", uriFailed: "Windows не вдалося відкрити Game Bar.",
-        discord: "Discord", discordInstalled: "Встановлено: відкрийте його на вкладці Decky", discordMissing: "Плагін не встановлено",
+        discord: "Discord", discordInstalled: "Встановлено: відкрийте його в Швидкому доступі > Плагіни", discordMissing: "Плагін не встановлено",
         callsMic: "Мікрофон для дзвінків", callsMicHint: "Мікрофон Windows за замовчуванням для дзвінків: група Xbox, Discord.", windowsChoice: "Вибір Windows", unnamed: "Мікрофон", tagCalls: "дзвінки", tagApps: "ігри й програми", notConnected: "не підключено", cmActive: "Підключено й використовується для дзвінків.", cmAbsent: "Не підключено. Дзвінки використовують мікрофон Windows за замовчуванням.", cmChanged: "Windows використовує інший мікрофон для дзвінків. Виберіть його знову, щоб використовувати.", cmFailed: "Windows не дозволила Core зробити його мікрофоном за замовчуванням. Виберіть його знову або налаштуйте в параметрах звуку Windows.", cmNotFound: "Цей мікрофон більше не підключено.",
         everything: "Використовувати для всього", everythingHint: "Також за замовчуванням для ігор і програм.", scope: "Вимкнення", scopeAll: "Вимикати все", scopeCalls: "Вимикати лише дзвінки", scopeAllHint: "Вимикає мікрофон для дзвінків і мікрофон для ігор і програм.", scopeCallsHint: "Вимикає лише мікрофон для дзвінків; мікрофон для ігор і програм лишається ввімкненим. Windows вимикає мікрофон одразу для всіх програм, тож програма, що записує прямо з мікрофона для дзвінків (як OBS), теж вимикається.",
     },
@@ -73353,7 +74048,7 @@ const copy$3 = {
         mutedElsewhere: "Выключен вне Core", hotkey: "Сочетание {keys}: назначьте его комбинации контроллера в Steam",
         party: "Группа Xbox", partyHint: "Открывает Xbox Game Bar поверх Big Picture. Чтобы вернуться, закройте её кнопкой B или Esc либо нажмите кнопку Steam.",
         notInstalled: "Xbox Game Bar не установлена.", protectedGame: "Не во время игры с античитом.", alreadyOpen: "Game Bar уже открыта.", inputRefused: "Windows не приняла сочетание Game Bar.", uriFailed: "Windows не удалось открыть Game Bar.",
-        discord: "Discord", discordInstalled: "Установлен: откройте его на вкладке Decky", discordMissing: "Плагин не установлен",
+        discord: "Discord", discordInstalled: "Установлен: откройте его в Быстром доступе > Плагины", discordMissing: "Плагин не установлен",
         callsMic: "Микрофон для звонков", callsMicHint: "Микрофон Windows по умолчанию для звонков: группа Xbox, Discord.", windowsChoice: "Выбор Windows", unnamed: "Микрофон", tagCalls: "звонки", tagApps: "игры и приложения", notConnected: "не подключён", cmActive: "Подключён и используется для звонков.", cmAbsent: "Не подключён. Звонки используют микрофон Windows по умолчанию.", cmChanged: "Windows использует другой микрофон для звонков. Выберите его снова, чтобы использовать.", cmFailed: "Windows не позволила Core сделать его микрофоном по умолчанию. Выберите его снова или настройте в параметрах звука Windows.", cmNotFound: "Этот микрофон больше не подключён.",
         everything: "Использовать для всего", everythingHint: "Также по умолчанию для игр и приложений.", scope: "Выключение", scopeAll: "Выключать всё", scopeCalls: "Выключать только звонки", scopeAllHint: "Выключает микрофон для звонков и микрофон для игр и приложений.", scopeCallsHint: "Выключает только микрофон для звонков; микрофон для игр и приложений остаётся включённым. Windows выключает микрофон сразу для всех приложений, поэтому приложение, которое пишет прямо с микрофона для звонков (например, OBS), тоже выключается.",
     },
@@ -73363,7 +74058,7 @@ const copy$3 = {
         mutedElsewhere: "已在 Core 之外静音", hotkey: "快捷键 {keys}：在 Steam 中将其绑定到手柄组合键",
         party: "Xbox 派对", partyHint: "在 Big Picture 上打开 Xbox Game Bar。按 B 或 Esc 关闭它，或按 Steam 键返回。",
         notInstalled: "未安装 Xbox Game Bar。", protectedGame: "运行带反作弊的游戏时不可用。", alreadyOpen: "Game Bar 已打开。", inputRefused: "Windows 未接受 Game Bar 快捷键。", uriFailed: "Windows 无法打开 Game Bar。",
-        discord: "Discord", discordInstalled: "已安装：从 Decky 标签页打开", discordMissing: "未安装插件",
+        discord: "Discord", discordInstalled: "已安装：从快速访问 > 插件打开", discordMissing: "未安装插件",
         callsMic: "通话麦克风", callsMicHint: "Windows 用于通话的默认麦克风：Xbox 派对、Discord。", windowsChoice: "由 Windows 决定", unnamed: "麦克风", tagCalls: "通话", tagApps: "游戏和应用", notConnected: "未连接", cmActive: "已连接，用于通话。", cmAbsent: "未连接。通话使用 Windows 的默认麦克风。", cmChanged: "Windows 正在用另一个麦克风通话。再次选择它即可使用。", cmFailed: "Windows 不允许 Core 将其设为默认。请再次选择，或在 Windows 声音设置中设置。", cmNotFound: "该麦克风已不再连接。",
         everything: "用于所有用途", everythingHint: "同时设为游戏和应用的默认麦克风。", scope: "静音", scopeAll: "全部静音", scopeCalls: "仅静音通话", scopeAllHint: "静音通话麦克风以及游戏和应用的麦克风。", scopeCallsHint: "只静音通话麦克风；游戏和应用的麦克风保持开启。Windows 会对所有应用同时静音一个麦克风，所以直接从通话麦克风录音的应用（例如 OBS）也会被静音。",
     },
@@ -73373,7 +74068,7 @@ const copy$3 = {
         mutedElsewhere: "Core 以外でミュート", hotkey: "ショートカット {keys}：Steam でコントローラーのコードに割り当ててください",
         party: "Xbox パーティー", partyHint: "Big Picture の上に Xbox Game Bar を開きます。戻るには B か Esc で閉じるか、Steam ボタンを押します。",
         notInstalled: "Xbox Game Bar がインストールされていません。", protectedGame: "アンチチート付きのゲーム中は使えません。", alreadyOpen: "Game Bar はすでに開いています。", inputRefused: "Windows が Game Bar のショートカットを受け付けませんでした。", uriFailed: "Windows で Game Bar を開けませんでした。",
-        discord: "Discord", discordInstalled: "インストール済み：Decky のタブから開きます", discordMissing: "プラグイン未インストール",
+        discord: "Discord", discordInstalled: "インストール済み：クイックアクセス > プラグインから開きます", discordMissing: "プラグイン未インストール",
         callsMic: "通話用マイク", callsMicHint: "通話（Xbox パーティー、Discord）に使う Windows の既定のマイクです。", windowsChoice: "Windows の選択", unnamed: "マイク", tagCalls: "通話", tagApps: "ゲームとアプリ", notConnected: "未接続", cmActive: "接続済みで、通話に使われています。", cmAbsent: "未接続です。通話には Windows の既定のマイクが使われます。", cmChanged: "Windows は通話に別のマイクを使っています。使うにはもう一度選んでください。", cmFailed: "Windows が Core による既定の設定を許可しませんでした。もう一度選ぶか、Windows のサウンド設定で設定してください。", cmNotFound: "そのマイクはもう接続されていません。",
         everything: "すべてに使う", everythingHint: "ゲームとアプリの既定にもします。", scope: "ミュート", scopeAll: "すべてミュート", scopeCalls: "通話のみミュート", scopeAllHint: "通話用マイクと、ゲームとアプリ用のマイクをミュートします。", scopeCallsHint: "通話用マイクだけをミュートし、ゲームとアプリ用のマイクはオンのままです。Windows はマイクをすべてのアプリで同時にミュートするため、通話用マイクから直接録音するアプリ（OBS など）もミュートされます。",
     },
@@ -73383,7 +74078,7 @@ const copy$3 = {
         mutedElsewhere: "Core 밖에서 음소거됨", hotkey: "단축키 {keys}: Steam에서 컨트롤러 조합에 연결하세요",
         party: "Xbox 파티", partyHint: "Big Picture 위에 Xbox Game Bar를 엽니다. 돌아오려면 B나 Esc로 닫거나 Steam 버튼을 누르세요.",
         notInstalled: "Xbox Game Bar가 설치되어 있지 않습니다.", protectedGame: "안티치트 게임 실행 중에는 사용할 수 없습니다.", alreadyOpen: "Game Bar가 이미 열려 있습니다.", inputRefused: "Windows가 Game Bar 단축키를 받아들이지 않았습니다.", uriFailed: "Windows에서 Game Bar를 열지 못했습니다.",
-        discord: "Discord", discordInstalled: "설치됨: Decky 탭에서 여세요", discordMissing: "플러그인 미설치",
+        discord: "Discord", discordInstalled: "설치됨: 빠른 액세스 > 플러그인에서 여세요", discordMissing: "플러그인 미설치",
         callsMic: "통화용 마이크", callsMicHint: "통화(Xbox 파티, Discord)에 쓰는 Windows 기본 마이크입니다.", windowsChoice: "Windows 선택", unnamed: "마이크", tagCalls: "통화", tagApps: "게임 및 앱", notConnected: "연결 안 됨", cmActive: "연결되어 통화에 쓰이고 있습니다.", cmAbsent: "연결되지 않았습니다. 통화에는 Windows 기본 마이크가 쓰입니다.", cmChanged: "Windows가 통화에 다른 마이크를 쓰고 있습니다. 쓰려면 다시 선택하세요.", cmFailed: "Windows가 Core의 기본값 설정을 허용하지 않았습니다. 다시 선택하거나 Windows 소리 설정에서 설정하세요.", cmNotFound: "그 마이크는 더 이상 연결되어 있지 않습니다.",
         everything: "모든 용도에 사용", everythingHint: "게임 및 앱의 기본값으로도 설정합니다.", scope: "음소거", scopeAll: "모두 음소거", scopeCalls: "통화만 음소거", scopeAllHint: "통화용 마이크와 게임 및 앱용 마이크를 음소거합니다.", scopeCallsHint: "통화용 마이크만 음소거하고 게임 및 앱용 마이크는 켜 둡니다. Windows는 마이크를 모든 앱에서 한꺼번에 음소거하므로, 통화용 마이크에서 직접 녹음하는 앱(OBS 등)도 음소거됩니다.",
     },
@@ -73393,7 +74088,7 @@ const copy$3 = {
         mutedElsewhere: "Core के बाहर म्यूट किया गया", hotkey: "शॉर्टकट {keys}: इसे Steam में कंट्रोलर कॉम्बिनेशन से जोड़ें",
         party: "Xbox पार्टी", partyHint: "Big Picture के ऊपर Xbox Game Bar खोलता है। लौटने के लिए इसे B या Esc से बंद करें, या Steam बटन दबाएँ।",
         notInstalled: "Xbox Game Bar इंस्टॉल नहीं है।", protectedGame: "एंटी-चीट वाला गेम चलते समय नहीं।", alreadyOpen: "Game Bar पहले से खुला है।", inputRefused: "Windows ने Game Bar का शॉर्टकट स्वीकार नहीं किया।", uriFailed: "Windows Game Bar नहीं खोल सका।",
-        discord: "Discord", discordInstalled: "इंस्टॉल है: इसे Decky टैब से खोलें", discordMissing: "प्लगइन इंस्टॉल नहीं है",
+        discord: "Discord", discordInstalled: "इंस्टॉल है: इसे क्विक एक्सेस > प्लगइन से खोलें", discordMissing: "प्लगइन इंस्टॉल नहीं है",
         callsMic: "कॉल माइक", callsMicHint: "कॉल (Xbox पार्टी, Discord) के लिए Windows का डिफ़ॉल्ट माइक्रोफ़ोन।", windowsChoice: "Windows की पसंद", unnamed: "माइक्रोफ़ोन", tagCalls: "कॉल", tagApps: "गेम और ऐप", notConnected: "कनेक्ट नहीं", cmActive: "कनेक्ट है और कॉल के लिए इस्तेमाल हो रहा है।", cmAbsent: "कनेक्ट नहीं है। कॉल Windows का डिफ़ॉल्ट माइक्रोफ़ोन इस्तेमाल करती हैं।", cmChanged: "Windows कॉल के लिए दूसरा माइक्रोफ़ोन इस्तेमाल कर रहा है। इसे इस्तेमाल करने के लिए फिर से चुनें।", cmFailed: "Windows ने Core को इसे डिफ़ॉल्ट बनाने नहीं दिया। फिर से चुनें, या Windows की साउंड सेटिंग में सेट करें।", cmNotFound: "वह माइक्रोफ़ोन अब कनेक्ट नहीं है।",
         everything: "हर चीज़ के लिए इस्तेमाल करें", everythingHint: "गेम और ऐप के लिए भी डिफ़ॉल्ट।", scope: "म्यूट", scopeAll: "सब म्यूट करें", scopeCalls: "सिर्फ़ कॉल म्यूट करें", scopeAllHint: "कॉल माइक और गेम व ऐप का माइक म्यूट करता है।", scopeCallsHint: "सिर्फ़ कॉल माइक म्यूट करता है; गेम और ऐप का माइक चालू रहता है। Windows किसी माइक्रोफ़ोन को सभी ऐप के लिए एक साथ म्यूट करता है, इसलिए कॉल माइक से सीधे रिकॉर्ड करने वाला ऐप (जैसे OBS) भी म्यूट हो जाता है।",
     },
@@ -76639,7 +77334,8 @@ var index = definePlugin(() => {
     const stopUpdateNotice = installOptionalHook("Update notice", () => installUpdateNotice({
         core: () => call("core_update_state"),
         forks: () => call("core_plugin_updates", false),
-        parseForks: parseForkRows,
+        // 3.4.5: rows Decky has already installed at the release's version never count as waiting.
+        parseForks: answer => settleForks(parseForkRows(answer), readInstalledPlugins()),
         inGame: () => {
             const steam = window.SteamUIStore;
             return Number(steam?.MainRunningAppID ?? CompatUI.Router?.MainRunningAppID ?? 0) > 0 || steam?.IsAnyAppRunning?.() === true;
