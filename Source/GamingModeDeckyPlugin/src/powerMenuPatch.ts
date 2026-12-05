@@ -248,7 +248,14 @@ function powerRow(menuItem: any, key: string, kind: string, action: any, label: 
 // 3.3.15 (K6, approved naming): the rows say Sleep, Restart and Turn off, Core's words (Steam's were "Restart System" and
 // "Turn Off System"); a label left out keeps Steam's localized one.
 export type PowerLabels = { sleep: string; restart?: string; shutdown?: string };
-export function trimPowerItems(children: any, sleepLabel: string | PowerLabels, menuItem?: any, separator?: () => any): any {
+// 3.4.8 (sleep sequence, coreSleepPlayer.ts): `onSleep`, when given, receives Steam's own suspend instead of Sleep calling
+// it directly; Core plays its sleep sequence and calls it at the end (or at once when it cannot play).
+export type SleepHook = (suspend: () => void) => void;
+function sleepAction(action: any, onSleep?: SleepHook): any {
+  if (typeof action !== "function" || typeof onSleep !== "function") return action;
+  return (...args: any[]) => onSleep(() => action(...args));
+}
+export function trimPowerItems(children: any, sleepLabel: string | PowerLabels, menuItem?: any, separator?: () => any, onSleep?: SleepHook): any {
   const names: PowerLabels = typeof sleepLabel === "string" ? { sleep: sleepLabel } : sleepLabel;
   const items = flatItems(children);
   const tokenedPower = (item: any) => { const kind = powerItemKind(tokenOf(item)); return kind === "sleep" || kind === "restart" || kind === "shutdown"; };
@@ -280,7 +287,11 @@ export function trimPowerItems(children: any, sleepLabel: string | PowerLabels, 
     const action = actionOf(item);
     if (kind === "sleep") {
       // Renamed through DFL's MenuItem with Steam's own action; without an action Steam's item stays as it is.
-      kept.set(kind, action && menuItem && names.sleep ? powerRow(menuItem, "core-power-sleep", "sleep", action, names.sleep) : item);
+      const sleep = sleepAction(action, onSleep);
+      if (action && menuItem && names.sleep) { kept.set(kind, powerRow(menuItem, "core-power-sleep", "sleep", sleep, names.sleep)); return; }
+      // Steam's own row, its handler routed through onSleep as well.
+      const handler = typeof item?.props?.onSelected === "function" ? "onSelected" : "onClick";
+      kept.set(kind, action && sleep !== action && React.isValidElement(item) ? React.cloneElement(item as any, { [handler]: sleep }) : item);
       return;
     }
     const label = (kind === "restart" ? names.restart : names.shutdown) || localized(tokenOf(item));
@@ -300,21 +311,21 @@ export function trimPowerItems(children: any, sleepLabel: string | PowerLabels, 
 }
 
 // The tree with its power items trimmed: the element whose children hold Steam's power items gets the trimmed list.
-export function trimPowerTree(node: any, sleepLabel: string | PowerLabels, menuItem?: any, separator?: () => any, depth = 0): any {
+export function trimPowerTree(node: any, sleepLabel: string | PowerLabels, menuItem?: any, separator?: () => any, depth = 0, onSleep?: SleepHook): any {
   if (depth > 12 || !node || typeof node !== "object") return node;
   if (Array.isArray(node)) {
-    if (holdsPowerItems(node)) return trimPowerItems(node, sleepLabel, menuItem, separator);
+    if (holdsPowerItems(node)) return trimPowerItems(node, sleepLabel, menuItem, separator, onSleep);
     let changed = false;
-    const out = node.map(child => { const next = trimPowerTree(child, sleepLabel, menuItem, separator, depth + 1); if (next !== child) changed = true; return next; });
+    const out = node.map(child => { const next = trimPowerTree(child, sleepLabel, menuItem, separator, depth + 1, onSleep); if (next !== child) changed = true; return next; });
     return changed ? out : node;
   }
   if (!React.isValidElement(node)) return node;
   const children = (node as any).props?.children;
   if (children === undefined) return node;
   if (holdsPowerItems(children) && !flatItems(children).some(child => holdsPowerItems(child?.props?.children))) {
-    return React.cloneElement(node as any, undefined, trimPowerItems(children, sleepLabel, menuItem, separator));
+    return React.cloneElement(node as any, undefined, trimPowerItems(children, sleepLabel, menuItem, separator, onSleep));
   }
-  const next = trimPowerTree(children, sleepLabel, menuItem, separator, depth + 1);
+  const next = trimPowerTree(children, sleepLabel, menuItem, separator, depth + 1, onSleep);
   return next === children ? node : React.cloneElement(node as any, undefined, next);
 }
 
@@ -323,6 +334,8 @@ export function installPowerMenuPatch(
   restart: (mode: RestartMode) => void,
   // 3.3.12: the Sleep label while Core UI trims the menu; undefined leaves the menu as Steam draws it (Core UI off).
   trim: () => string | PowerLabels | undefined = () => undefined,
+  // 3.4.8: Sleep's handler while the menu is trimmed (Core UI on): Core's sleep sequence, then Steam's suspend.
+  onSleep?: SleepHook,
 ): () => void {
   type Subscriber = { labels: () => Labels; restart: (mode: RestartMode) => void; trimmed: (tree: any) => any };
   type SharedPatch = { patch: any; subscribers: Map<symbol, Subscriber> };
@@ -342,7 +355,7 @@ export function installPowerMenuPatch(
     if (!sleep) return tree;
     try {
       const MenuSeparator = (DFL as any).MenuSeparator;
-      return trimPowerTree(tree, sleep, (DFL as any).MenuItem, MenuSeparator ? () => React.createElement(MenuSeparator, { key: "core-power-separator" }) : undefined);
+      return trimPowerTree(tree, sleep, (DFL as any).MenuItem, MenuSeparator ? () => React.createElement(MenuSeparator, { key: "core-power-separator" }) : undefined, 0, onSleep);
     } catch (error) {
       console.warn("[Core] power menu left as Steam's", error);
       return tree;

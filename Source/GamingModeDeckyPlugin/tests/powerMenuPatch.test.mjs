@@ -98,7 +98,7 @@ function fixture({ popupImmediately = true } = {}) {
   vm.runInNewContext(compiled, {
     exports,
     window: host,
-    require: () => ({ DFL, SP_REACT: React }),
+    require: () => ({ DFL, SP_REACT: React, coreNote: () => {} }),
   });
 
   const calls = [];
@@ -168,6 +168,8 @@ function fixture({ popupImmediately = true } = {}) {
       () => labels,
       (mode) => calls.push(mode),
     ),
+    exports,
+    installWith: (trim, onSleep) => exports.installPowerMenuPatch(() => labels, (mode) => calls.push(mode), trim, onSleep),
   };
 }
 
@@ -345,4 +347,59 @@ test("single restart child gains both actions", () => {
   const stop = f.install();
   try { f.flush(); assert.equal(f.actions(menu.result).length, 2); }
   finally { stop(); }
+});
+
+// 3.4.8 (sleep sequence): with onSleep, Sleep hands Steam's own suspend to Core (coreSleepPlayer.ts); without it,
+// Steam's action runs directly.
+function sleepMenu(f, suspend) {
+  return [
+    f.React.createElement("NativeItem", { strDisplayNameLocToken: "#Power_Suspend", onSelected: suspend }),
+    f.React.createElement("NativeItem", { strDisplayNameLocToken: "#Quit_Shutdown", onSelected: () => {} }),
+    f.React.createElement("NativeItem", { strDisplayNameLocToken: "#Quit_Restart", onSelected: () => {} }),
+  ];
+}
+const sleepRow = (items) => items.find(item => item.key === "core-power-sleep" || item.props?.strDisplayNameLocToken === "#Power_Suspend");
+
+test("Sleep with onSleep hands Steam's suspend to Core instead of calling it", () => {
+  const f = fixture();
+  const steam = [];
+  const hooked = [];
+  const out = f.exports.trimPowerItems(sleepMenu(f, (...args) => steam.push(args)), "Sleep", "MenuItem", undefined, (suspend) => hooked.push(suspend));
+  sleepRow(out).props.onSelected("evt");
+  assert.equal(steam.length, 0, "not suspended yet");
+  assert.equal(hooked.length, 1);
+  hooked[0]();
+  assert.deepEqual(steam, [["evt"]], "Core calls Steam's own suspend, with its arguments");
+});
+
+test("Sleep without onSleep runs Steam's action directly", () => {
+  const f = fixture();
+  const steam = [];
+  const out = f.exports.trimPowerItems(sleepMenu(f, () => steam.push("suspend")), "Sleep", "MenuItem");
+  sleepRow(out).props.onSelected();
+  assert.deepEqual(steam, ["suspend"]);
+  // Steam's own row kept (no MenuItem to rename it) is routed through onSleep too.
+  const hooked = [];
+  const kept = f.exports.trimPowerItems(sleepMenu(f, () => steam.push("again")), "Sleep", undefined, undefined, (suspend) => hooked.push(suspend));
+  sleepRow(kept).props.onSelected();
+  assert.equal(hooked.length, 1);
+  hooked[0]();
+  assert.deepEqual(steam, ["suspend", "again"]);
+});
+
+test("the installed patch passes onSleep through to the power menu's Sleep", () => {
+  const f = fixture();
+  const steam = [], hooked = [];
+  const stop = f.installWith(() => ({ sleep: "Sleep" }), (suspend) => hooked.push(suspend));
+  const PowerMenu = { type: () => f.React.createElement("NativeMenu", { children: sleepMenu(f, () => steam.push("suspend")) }) };
+  try {
+    const element = f.manager.CreateContextMenuInstance(f.React.createElement(PowerMenu, {}));
+    const result = element.type(element.props);
+    const sleepItem = sleepRow(result.props.children);
+    assert.equal(sleepItem.key, "core-power-sleep");
+    sleepItem.props.onSelected();
+    assert.equal(steam.length, 0);
+    hooked[0]();
+    assert.deepEqual(steam, ["suspend"]);
+  } finally { stop(); }
 });

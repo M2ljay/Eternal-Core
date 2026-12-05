@@ -21,7 +21,8 @@ import { MsiChargeLimit } from "./quickSettings/MsiChargeLimit";
 import { QamSettings } from "./QamSettings";
 import { coreQamCopy } from "./coreQamLocale";
 import { menuInputSetting } from "./coreMenuInput";
-import { fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
+import { coreUiSetting, fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
+import { bigPictureDoc, triggerCoreSleep } from "./coreSleepPlayer";
 import { CoreUiSection } from "./CoreUiSection";
 import { setUiTourLookSection } from "./CoreUiTourPanel";
 import { holdTopWhileFits, pinScrollLeft } from "./coreQamScroll";
@@ -271,10 +272,23 @@ function watchTopFade(element: HTMLElement): () => void {
 // Steam's own power calls (the same the Steam menu's Power entry makes).
 const steamSystem = () => (window as any).SteamClient?.System;
 const powerAction = (name: "SuspendPC" | "RestartPC" | "ShutdownPC") => () => { try { steamSystem()?.[name]?.(); } catch { /* Steam keeps running. */ } };
+// 3.4.8: Sleep plays Core's sleep sequence over Big Picture (coreSleepPlayer.ts) and then calls Steam's SuspendPC; with
+// Core UI off it is Steam's plain sleep. Quick Access is closed first (a window above Big Picture), and input in the
+// window the button was pressed in is swallowed with Big Picture's while the sequence plays.
+const sleepAction = (event?: any) => {
+  const suspend = powerAction("SuspendPC");
+  if (!coreUiSetting.get()) { suspend(); return; }
+  let here: Document | undefined;
+  try { here = event?.currentTarget?.ownerDocument ?? event?.target?.ownerDocument ?? undefined; } catch { here = undefined; }
+  triggerCoreSleep(bigPictureDoc(), suspend, line => console.info(line), {
+    inputDocs: here ? [here] : [],
+    closeMenus: () => { (DFL as any).Navigation?.CloseSideMenus?.(); },
+  });
+};
 
 function PowerActions({ text }: { text: ReturnType<typeof coreQamCopy> }) {
   return <Focusable className="ph-power-actions" flow-children="row">
-    <DialogButton onClick={powerAction("SuspendPC")}>{text.sleep}</DialogButton>
+    <DialogButton onClick={sleepAction}>{text.sleep}</DialogButton>
     <DialogButton onClick={powerAction("RestartPC")}>{text.restart}</DialogButton>
     <DialogButton onClick={powerAction("ShutdownPC")}>{text.shutDown}</DialogButton>
   </Focusable>;

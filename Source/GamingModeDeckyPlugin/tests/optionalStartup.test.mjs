@@ -51,6 +51,8 @@ function fixture(failing, runtime = {}) {
     './virtualControllerName':{installVirtualControllerName:install('virtual controller name')},
     './qam':{initPlayhubQam:install('qam')},
     './powerMenuPatch':{installPowerMenuPatch:install('power menu')},
+    // 3.4.8: the sleep sequence (coreSleepPlayer.ts); its unload cleanup runs with the others.
+    './coreSleepPlayer':{bigPictureDoc:()=>undefined,triggerCoreSleep:noop,stopCoreSleep:noop},
     './deckyIpcRecovery':{installDeckyIpcRecovery:install('ipc recovery')},
     './coreUpdates':{installUpdateNotice:install('update notice'),itemList:()=>'',parseCoreUpdate:()=>undefined},
     './dashboardSections':{openDashboardAt:noop,registerDashboardOpener:()=>noop,registerDashboardPanes:()=>noop},

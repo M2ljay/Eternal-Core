@@ -1,0 +1,54 @@
+Add the Eternal Core "TO BE CONTINUED" console sleep animation (Crimson Homage style, Cinematic 3.85s pace, using Core's bundled "Core Display" / Rajdhani SemiBold font) and wire it into both Sleep entry points (Steam's Power Menu and QAM PowerActions) so the sequence plays to pure OLED black before invoking Steam's SuspendPC.
+
+1. New module: Source/GamingModeDeckyPlugin/src/coreSleepPlayer.ts
+Export SLEEP_OVERLAY_ID = "core-sleep-sequence" and:
+  export function playCoreSleep(deps: {
+    doc: Document;
+    onSuspend: () => void;
+    reduced?: boolean;
+    log?: (line: string) => void;
+  }): { done: Promise<"finished" | "stopped">; stop(): void }
+
+Implementation requirements:
+- Singleton guard: if a sleep sequence is already active, ignore duplicate calls so mashing A never double-triggers SuspendPC.
+- Mount a full-screen fixed overlay (<div id="core-sleep-sequence"> with position:fixed;inset:0;z-index:2147483647;background:#000;pointer-events:all;contain:strict) holding a full-bleed <canvas> sized to window.innerWidth x window.innerHeight with dpr = Math.min(window.devicePixelRatio || 1, 2).
+- Font loading: reuse Core's bundled CORE_FONT_DISPLAY_FAMILY ("Core Display" / Rajdhani SemiBold from coreFonts.ts; ensure coreFontsCss() is injected if not already present on doc) and trigger doc.fonts?.load?.('600 120px "Core Display"').catch(() => {}) on start so the canvas uses "Core Display" immediately.
+- Respect reduced motion (deps.reduced ?? matchMedia("(prefers-reduced-motion: reduce)").matches): full Cinematic duration is 3.85s (holdEnd = 2.80s, OLED collapse line in final 0.38s: 3.47s..3.85s); reduced motion uses a 0.65s fade-in/out with static stars, no shockwave, and no collapse line.
+- Visual spec (match the approved preview exactly):
+  - Starfield: 240 seeded stars (LCG seed = 23, ~4.8% crimson "224,49,74", rest cool platinum/white). Decelerates smoothly as sleep engages: starFade = t < 2.80 ? 1 : clamp(1 - (t - 2.80) / (3.85 - 2.80 - 0.15)), starSpeed = 0.032 * max(0.04, 1 - easeOutCubic(t / 1.4)) * starFade.
+  - Cinema letterbox bars: top & bottom #000 bars closing to height * 0.105 * easeOutCubic(t / 0.45) with a 1px rgba(255,255,255, 0.07 * starFade) inner hairline.
+  - Monumental stacked "T [Core] BE" / "CONTINUED" typography:
+    - unit = Math.min(width, height); topFont = Math.round(clamp(unit * 0.255, 72, 235)); botFont = Math.round(clamp(unit * 0.235, 64, 212)).
+    - Tall vertical stretch tuned for Rajdhani: scaleX = 0.86, scaleY = 1.24; cy = height * 0.49; rowGap = topFont * 0.62; topY = cy - rowGap * 0.92; botY = cy + rowGap * 0.96.
+    - Font: `600 ${sz}px "${CORE_FONT_DISPLAY_FAMILY}", "Rajdhani", "Motiva Sans", sans-serif`.
+    - Crimson Homage vertical linear gradients:
+      - Top row: 0:#FF425C, 0.38:#E0314A, 0.82:#C21B35, 1:#8A0E22
+      - Bottom row: 0:#FF3B56, 0.42:#E0314A, 0.84:#BA1831, 1:#7F0C1E
+    - Bold glyph rendering: #08090E outline (lineWidth = max(4, fontPx * 0.048), lineJoin = "round") with crimson outer glow (shadowColor = "rgba(224,49,74,0.45)", shadowBlur = 22), gradient fill, and crisp top bevel rim stroke (rgba(255,155,170,0.35), lineWidth = max(1.2, fontPx * 0.011)).
+    - Stamp-in & exit: enter = easeOutCubic((t - 0.14) / 0.48), exit = t < 2.80 ? 0 : easeInOutCubic((t - 2.80) / (3.85 - 2.80 - 0.26)), textAlpha = enter * (1 - exit), stampScale = 1.12 - 0.12 * enter.
+    - "CONTINUED" row: botEnter = easeOutCubic((t - 0.22) / 0.48), tracking tightens from 0.09 to 0.015 * botFont, horizontal fit clamped to Math.min(1, (width * 0.86) / Math.max(1, totalBotW)).
+  - Locked 2.5D Core Emblem as the "O" in "TO BE":
+    - Preload the locked 2.5D solid-platinum Core SVG (viewBox="10 10 180 180", -19.5deg tilted platinum orbit, crimson #E0314A reactor blades + heart) once into an Image (reuse the same SVG data URI / art constants without altering the emblem geometry).
+    - Sizing/placement: emblemH = topFont * 1.18, emblemW = emblemH * 0.88, tightGap = topFont * 0.03, wordSpace = topFont * 0.22.
+    - Motion: breath = 0.5 + 0.5 * Math.sin(t * 3.4), oScale = (0.76 + 0.24 * enter) * (1 + 0.022 * breath), oSpin = (1 - enter) * -0.5 + (t - 0.7) * 0.14, s = emblemH * 1.06 * oScale, drawn at (oCX, topY - topFont * 0.02) with shadowBlur = 26, shadowColor = "rgba(224,49,74,0.55)".
+    - Deep crimson radial glow behind the Core "O" (radius emblemH * 1.15, stops 0:rgba(224,49,74,0.52), 0.5:rgba(224,49,74,0.14), 1:rgba(0,0,0,0)).
+    - Crimson shockwave ring on stamp-in (0.22s..1.08s): stroke #E0314A, alpha (1 - rk) * 0.72, lineWidth 4 * (1 - rk * 0.55), radius emblemH * (0.45 + 0.95 * easeOutCubic(rk)).
+  - Final OLED Sleep Collapse Line (last 0.38s: 3.47s..3.85s):
+    - White horizontal beam (width * 0.42 * (1 - easeInOutCubic(ck)), height 2.4px) + center dot (r = 4.5 * (1 - ck * 0.7)) with shadowColor #E0314A, shadowBlur 16, alpha Math.sin(ck * Math.PI) * 0.9, resolving cleanly to pure #000000.
+- Suspend handoff & wake safety:
+  - When t >= totalDur (pure #000000 frame), call onSuspend() inside try/catch.
+  - Keep the pure-black overlay mounted for 600ms so Steam's UI cannot flash back before Windows enters sleep, then remove the overlay and release the singleton lock (also clean up immediately on stop() / plugin unload or if the document regains focus after wake) so waking the console never reveals a stuck black overlay and coreBoot.ts handles the wake beat cleanly.
+  - Export a helper triggerCoreSleep(doc: Document | undefined, suspend: () => void, log?: (line: string) => void) that plays the animation when doc is available and falls back directly to suspend() if doc is missing or playCoreSleep throws.
+
+2. Wire Steam's Power Menu: Source/GamingModeDeckyPlugin/src/powerMenuPatch.ts & src/index.tsx
+- In powerMenuPatch.ts, add an optional onSleep?: (suspend: () => void) => void parameter to trimPowerItems, trimPowerTree, and installPowerMenuPatch.
+- In trimPowerItems (around line 281, kind === "sleep"), when onSleep is provided and action exists, pass () => onSleep(() => action()) as the MenuItem's onSelected handler instead of calling action directly.
+- In index.tsx (around line 1638 where installPowerMenuPatch is called), pass the onSleep callback using triggerCoreSleep(bigPictureDoc(), suspend, ...) whenever coreUiSetting.get() is true (otherwise call suspend() directly). Ensure plugin unload stops any active sleep overlay.
+
+3. Wire QAM PowerActions: Source/GamingModeDeckyPlugin/src/ControlCenter.tsx
+- Around line 222 (powerAction("SuspendPC")), route "SuspendPC" through triggerCoreSleep(bigPictureDoc(), () => { try { steamSystem()?.SuspendPC?.(); } catch {} }) when Core UI is active so hitting Sleep in QAM plays the exact same "TO BE CONTINUED" sequence as Steam's Power Menu.
+
+4. Tests
+- Update Source/GamingModeDeckyPlugin/tests/powerMenuPatch.test.mjs to verify that when onSleep is provided, selecting the Sleep item invokes onSleep with Steam's original suspend callback, and when omitted, Steam's action runs directly.
+- Add Source/GamingModeDeckyPlugin/tests/coreSleepPlayer.test.mjs verifying: 3.85s cinematic duration, "Core Display" font usage, reduced-motion fast path, singleton guard (no duplicate onSuspend), onSuspend firing at the end of the sequence, and overlay removal after the 600ms post-suspend hold.
+- Run the plugin test suite and TypeScript build to verify zero errors.

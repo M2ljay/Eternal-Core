@@ -3818,3 +3818,41 @@ mark; the toast spacing; Notifications looking like Steam's with one time each; 
 CSS Loader, TabMaster and Weather; empty Downloads; Media's empty text with the Steam menu open; the ring on Home and
 Library covers (not cut at the grid's edges); Home's L1/R1 row appearing only on the way down; scrolling the Library's
 tabs past All Games; Super Punch-Out!!'s page; Play / Install on both pages; the screensaver's date line.
+
+### Sleep sequence (3.4.8, "TO BE CONTINUED")
+
+Spec: `docs/eternal/brand/gemini-sleep-sequence-2026-12-05.txt` (Gemini, approved by Vonn "if it works"): Crimson Homage
+style, Cinematic pace. Code: `coreSleepPlayer.ts`; tests: `tests/coreSleepPlayer.test.mjs`, `tests/powerMenuPatch.test.mjs`.
+
+- **What plays.** One canvas over Big Picture (`#core-sleep-sequence`, the top z-index, pure black): 240 seeded stars
+  (seed 23, about 5 % crimson) slowing down, cinema bars closing in, "T [Core] BE / CONTINUED" in Core Display (Rajdhani
+  SemiBold, `coreFonts.ts`) stretched tall, crimson gradients with a dark outline, a glow and a top rim. The Core emblem
+  (`FAMILY_EMBLEMS.core.hero`, unchanged) is the O. It breathes and turns slowly over a crimson glow, with one shockwave
+  ring as it stamps in. The words fade from 2.80 s, then a white collapse line with a crimson dot closes to black
+  (3.47-3.85 s). On the pure black frame (3.85 s) Core calls Steam's own suspend.
+- **Where.** Steam's power menu Sleep (`installPowerMenuPatch`'s `onSleep`, which receives Steam's own suspend) and
+  Quick Access > Core's Sleep button (`ControlCenter.tsx`, `sleepAction`). The header's Power button opens Steam's power
+  menu, so the power menu wiring covers it. Quick Access and the Steam menu are closed first: they are windows above
+  Big Picture and would hide the sequence.
+- **Core UI off:** Steam's plain sleep, unchanged (the power menu is not trimmed, and the button calls `SuspendPC`).
+- **Reduced motion:** a 0.65 s fade in and out with still stars, no shockwave and no collapse line.
+- **Safety, before the look.**
+  - Sleep always happens. No Big Picture document, no 2D canvas, Core Display failing to load, or any drawing error
+    calls Steam's suspend at once. A watchdog calls it 1.5 s after the sequence should have ended.
+  - Suspend is called once. One sequence at a time, and after a suspend call further Sleep requests are ignored for
+    5 s of wall-clock time. A real sleep moves the clock on, so after a wake Sleep works at once.
+  - No stuck black screen. The black overlay stays 600 ms after the suspend call, so Steam's UI does not flash back
+    before Windows sleeps. It also goes on Steam's resume-from-suspend event, when the window gets focus or visibility
+    back after losing it, on plugin unload, and on a hard timeout.
+  - Input is swallowed while the overlay is up: keys, controller buttons and pointer, in Big Picture and in the window
+    Sleep was pressed in. B does not navigate Steam underneath.
+  - A button press does not cancel. Sleep was chosen, and a cancel would be one more path that leaves the PC awake.
+    Plugin unload during the sequence also still suspends.
+
+TV checks (sleep): Sleep from the power menu (Steam menu > Power) and from Quick Access > Core plays the whole sequence
+once, then the PC sleeps. Check the emblem sits as the O in "TO BE" and the words are crisp in Core Display, not a
+fallback font. Mash A and B during it: one sleep, nothing moves underneath. Waking shows Core's wake beat, never a black
+screen. Turn Core UI off: Steam's plain sleep. With Windows' "Animation effects" off (reduced motion): the short fade.
+Watch for a flash of Steam's UI between the sequence and the screen going dark: if seen, the 600 ms hold
+(`SLEEP_HOLD_MS`) needs to be longer. The QAM and Steam buttons are Steam's own and are not swallowed: pressing one
+during the 3.85 s may open its menu over the sequence. Sleep still happens.

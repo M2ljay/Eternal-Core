@@ -117,7 +117,10 @@ test("2. no Quick block; Power (Sleep, Restart, Shut down, Steam updates) is a s
   const body = center.slice(center.indexOf("power: view"), center.indexOf("controller: <>"));
   for (const piece of ["<PowerActions", "{steamUpdates}"]) assert.ok(body.includes(piece), piece);
   const actions = center.slice(center.indexOf("function PowerActions"), center.indexOf("function QuickPanel"));
-  for (const piece of ['powerAction("SuspendPC")', 'powerAction("RestartPC")', 'powerAction("ShutdownPC")']) assert.ok(actions.includes(piece), piece);
+  // 3.4.8: Sleep goes through sleepAction (Core's sleep sequence, then Steam's SuspendPC; Steam's plain sleep with Core UI off).
+  for (const piece of ["onClick={sleepAction}", 'powerAction("RestartPC")', 'powerAction("ShutdownPC")']) assert.ok(actions.includes(piece), piece);
+  const sleepAction = center.slice(center.indexOf("const sleepAction"), center.indexOf("function PowerActions"));
+  for (const piece of ['powerAction("SuspendPC")', "coreUiSetting.get()", "triggerCoreSleep(bigPictureDoc()"]) assert.ok(sleepAction.includes(piece), piece);
   // The Quick rows' controls are the same elements the sections show.
   const qs = source("quickSettings/index.tsx");
   assert.match(qs, /\{outputControl\}/); assert.match(qs, /\{resolutionControl\}/); assert.match(qs, /\{hdrControl\}/);
