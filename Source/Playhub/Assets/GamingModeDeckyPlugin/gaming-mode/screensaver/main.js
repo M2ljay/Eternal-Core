@@ -23,7 +23,7 @@
  let width = 0, height = 0, dpr = 1, frame = 0, stopped = false, hidden = false, last = null;
  // Core's one starfield (src/coreStarfield.ts, shipped in marks.js), Gemini's depth model and its 4.8% crimson.
  const field = S && S.createStarfield ? S.createStarfield(S.STARFIELD_MAX_COUNT, 'show') : null;
- let boostUntil = 0, flashUntil = 0, bounce = null, trail = [], ripples = [], recoil = 0;
+ let boostUntil = 0, flashUntil = 0, bounce = null, trail = [], trailSeq = 0, ripples = [], recoil = 0;
  // The minute's clock: the stars that form it, when it began, the minute it shows.
  let cons = null, clockStart = null, lastMinute = null, firstFormed = false;
 
@@ -168,9 +168,9 @@
    if (event.corner) corner(now);
   }
   // A faint trail of stardust behind the emblem.
-  if (!reduced && (!trail.length || now - trail[trail.length - 1].at > 90)) trail.push({ x: bounce.x, y: bounce.y, at: now });
+  if (!reduced && (!trail.length || now - trail[trail.length - 1].at > 90)) trail.push({ x: bounce.x, y: bounce.y, at: now, red: trailSeq++ % 5 === 0 });
   while (trail.length && now - trail[0].at > 3600) trail.shift();
-  trail.forEach((p, i) => dot(p.x, p.y + size * 0.1, 1.35, i % 5 === 0 ? CRIMSON : PLAT, 0.22 * (1 - (now - p.at) / 3600)));
+  trail.forEach((p) => dot(p.x, p.y + size * 0.1, 1.35, p.red ? CRIMSON : PLAT, 0.22 * (1 - (now - p.at) / 3600)));
   // The wall's ripple rings.
   for (let i = ripples.length - 1; i >= 0; i--) {
    const rp = ripples[i], ring = L.rippleAt(now - rp.born, rp.corner);

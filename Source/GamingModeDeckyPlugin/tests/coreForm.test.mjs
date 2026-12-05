@@ -370,3 +370,16 @@ test("the screensaver ships its logic, the marks and Core's face; the backend in
   assert.match(main, /for name in \("index\.html", "logic\.js", "marks\.js", "main\.js", "core-display\.woff"\):/);
   assert.match(main, /async def core_boot_cue\(self\):/); assert.match(main, /async def core_about\(self\):/);
 });
+
+test("3.4.6 polish: the trail's crimson dots keep their colour; no unused defs in Alone or Eternal marks", async () => {
+  const fs = await import("node:fs");
+  const main = fs.readFileSync(new URL("../screensaver/main.js", import.meta.url), "utf8");
+  assert.match(main, /red: trailSeq\+\+ % 5 === 0/);
+  assert.match(main, /p\.red \? CRIMSON : PLAT/);
+  const dir = new URL("../../../docs/eternal/brand/marks/2.5d/", import.meta.url);
+  for (const name of ["core-alone.svg", "eternal-hero.svg", "eternal-family.svg", "jarvis-16.svg"]) {
+    const svg = fs.readFileSync(new URL(name, dir), "utf8");
+    for (const m of svg.matchAll(/<(?:linearGradient|radialGradient|filter|clipPath)\b[^>]*\bid="([^"]+)"/g))
+      assert.ok(svg.includes(`url(#${m[1]})`), `${name}: ${m[1]} is unused`);
+  }
+});

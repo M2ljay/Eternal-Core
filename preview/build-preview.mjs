@@ -121,7 +121,7 @@ document.querySelector("[data-branch]").onclick=function(){boot.contentWindow.re
 var saver=document.getElementById("saver"),mode="bounce",page=${JSON.stringify(saverPage(offsetScript))};
 var song={kind:"Now playing",title:"Neon Skyline",subtitle:"Sample Artist",music:true,elapsed:72,total:214,image:${JSON.stringify(art)}};
 var began=Date.now();function push(){try{var at=(72+(Date.now()-began)/1000)%214;saver.contentWindow.__playhubCircles.update({mode:mode,cards:[Object.assign({},song,{elapsed:Math.round(at*10)/10})],weatherTemp:"55°",weatherText:"Cloudy"});}catch(e){}}
-function load(beat){saver.onload=function(){push();var n=0,t=setInterval(function(){push();if(++n>200)clearInterval(t);},1500);};saver.srcdoc=page.replace("location.hash||\\"\\"",JSON.stringify("#"+(beat||0)));}
+var beatTimer=0;function load(beat){saver.onload=function(){push();clearInterval(beatTimer);var n=0;beatTimer=setInterval(function(){push();if(++n>200)clearInterval(beatTimer);},1500);};saver.srcdoc=page.replace("location.hash||\\"\\"",JSON.stringify("#"+(beat||0)));}
 document.querySelectorAll("[data-mode]").forEach(function(b){b.onclick=function(){mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(function(x){x.classList.toggle("on",x===b);});push();};});
 document.querySelectorAll("[data-beat]").forEach(function(b){b.onclick=function(){load(Number(b.dataset.beat));};});
 load(29000);})();`)}</script></body></html>`;

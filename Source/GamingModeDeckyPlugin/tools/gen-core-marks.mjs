@@ -46,6 +46,17 @@ export function tidy(svg) {
     .replace(/ class="fit-svg"/g, "").replace(/ aria-label="[^"]*"/g, "").trim();
 }
 
+// Drop every gradient, filter or clip path the drawing never references (Alone has no orbit or world; Eternal has
+// no world), then an empty <defs>. Drawing is unchanged.
+export function pruneDefs(svg) {
+  let out = svg;
+  for (const m of [...svg.matchAll(/<(linearGradient|radialGradient|filter|clipPath)\b[^>]*\bid="([^"]+)"[^>]*>.*?<\/\1>/gs)]) {
+    const id = m[2], rest = out.replace(m[0], "");
+    if (!rest.includes(`url(#${id})`) && !rest.includes(`href="#${id}"`)) out = rest;
+  }
+  return out.replace(/<defs><\/defs>/g, "").replace(/<defs\/>/g, "");
+}
+
 // The sheets' own functions, run as written (the slice between their BRANCHES table and the page's DOM code).
 export function loadSheets() {
   const html = read(SHEETS);
@@ -92,13 +103,13 @@ export function familyArt() {
     info[id] = { name: b.name, role: b.role, heart: b.heartName, alone: b.aloneTitle, source: b.source, colour: b.color, light: b.light, dark: b.dark, world: b.hasWorld };
     hearts[id] = { hero: tidy(heartMarkup(b, "hero", false)), onDark: tidy(heartMarkup(b, "hero", true)), flat: tidy(heartMarkup(b, "flat", true)), mono: tidy(heartMarkup(b, "mono", true)) };
     emblems[id] = Object.fromEntries(["hero", "flat", "mono", "alone"].map((style) => {
-      const svg = standalone(tidy(buildEmblemSVG(b, style, uid(id, style))), 180, 180);
+      const svg = standalone(pruneDefs(tidy(buildEmblemSVG(b, style, uid(id, style)))), 180, 180);
       if (style !== "flat" && style !== "mono") return [style, svg];
       const bare = noDefs(svg);
       if (/url\(#/.test(bare)) throw new Error(`${id} ${style}: refers to a removed gradient or filter`);
       return [style, bare];
     }));
-    locks[id] = standalone(tidy(buildDepthLockSVG(b, uid(id, "lock"))), 320, 230);
+    locks[id] = standalone(pruneDefs(tidy(buildDepthLockSVG(b, uid(id, "lock")))), 320, 230);
     // The family mark in the layers the interface animates: the orbit's far half, the platinum lock, the heart's
     // setting, the orbit's near half, the world (Eternal has none).
     const { open, defs, body } = svgParts(locks[id]);
@@ -115,7 +126,7 @@ export function familyArt() {
   if (!template.includes('fill="{WORLD}" opacity="0.4"') || template.includes(`stop-color="{WORLD}" stop-opacity`)) throw new Error("emblem template: world not isolated");
   // Fixed-size renders (128, 64, 32, 16): the sheets switch to Alone below 48 px.
   const sizes = {};
-  for (const b of BRANCHES) sizes[IDS[b.id]] = Object.fromEntries([128, 64, 32, 16].map((px) => [px, standalone(tidy(buildEmblemSVG(b, "hero", uid(IDS[b.id], px < ALONE_BELOW_PX ? `alone-${px}` : `hero-${px}`), px)), px, px)]));
+  for (const b of BRANCHES) sizes[IDS[b.id]] = Object.fromEntries([128, 64, 32, 16].map((px) => [px, standalone(pruneDefs(tidy(buildEmblemSVG(b, "hero", uid(IDS[b.id], px < ALONE_BELOW_PX ? `alone-${px}` : `hero-${px}`), px))), px, px)]));
   return { info, hearts, emblems, locks, lockParts, template, sizes, order: BRANCHES.map((b) => IDS[b.id]) };
 }
 
