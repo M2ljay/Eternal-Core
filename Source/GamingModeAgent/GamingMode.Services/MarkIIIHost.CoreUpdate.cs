@@ -14,7 +14,7 @@ namespace GamingMode.Services;
 //
 //   GET  /core/update/state     what is waiting (version, release notes), where an install stands (downloading,
 //                               starting), the last outcome the setup wrote, and the previous Core kept for going back.
-//   POST /core/update/check     reads the release again (at most every two minutes when forced).
+//   POST /core/update/check     reads the release again (3.4.6: force=1 always asks GitHub, at most every 15 seconds).
 //   POST /core/update/install   never during a game: downloads Core-Setup.exe from the published release, checks its
 //                               size, SHA-256 (required here: nobody watches the download) and shape, then runs it with
 //                               --update --unattended, detached. The setup stops this agent, keeps the previous version
@@ -30,7 +30,6 @@ internal sealed partial class MarkIIIHost
 	private double _coreUpdateProgress;
 	private string? _coreUpdateError;
 	private string? _coreUpdateVersion;
-	private long _coreUpdateForcedAt = long.MinValue;
 
 	private object CoreUpdateView(PlayhubUpdateService.UpdateInfo? info, bool known)
 	{
@@ -75,6 +74,9 @@ internal sealed partial class MarkIIIHost
 			var notice = PlayhubUpdateNotice.Shared;
 			if (notice is null) return Results.Json(CoreUpdateView(null, false));
 			// Answers at once: a check still running is reported as not known yet, never waited for here.
+			// 3.4.6: the Updates page opening asks GitHub again when the last answer is older than 5 minutes (the previous
+			// answer shows meanwhile).
+			notice.Refresh(PlayhubUpdateNotice.DashboardFreshMs);
 			(bool known, PlayhubUpdateService.UpdateInfo? info) = notice.Peek();
 			await Task.CompletedTask.ConfigureAwait(false);
 			return Results.Json(CoreUpdateView(info, known));
@@ -84,9 +86,8 @@ internal sealed partial class MarkIIIHost
 			if (!Local(context)) return Results.StatusCode(403);
 			var notice = PlayhubUpdateNotice.Shared;
 			if (notice is null) return Results.Json(CoreUpdateView(null, false));
-			bool force = context.Request.Query["force"].ToString() == "1";
-			long now = Environment.TickCount64;
-			if (force && (now - _coreUpdateForcedAt) >= 2 * 60 * 1000) { _coreUpdateForcedAt = now; notice.Invalidate(); }
+			// 3.4.6: Check again always asks GitHub (no 30-minute memory), at most once every 15 seconds.
+			if (context.Request.Query["force"].ToString() == "1") notice.Force();
 			PlayhubUpdateService.UpdateInfo? info = await notice.Read().ConfigureAwait(false);
 			return Results.Json(CoreUpdateView(info, true));
 		}));
