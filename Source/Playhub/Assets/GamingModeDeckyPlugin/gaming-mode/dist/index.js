@@ -22873,11 +22873,16 @@ function rules(mark) {
                 const tab = `${view} .romm-tab.romm-tab`;
                 return `${tab},${tab}.gpfocus,${tab}:focus,${tab}:focus-visible{${imp({ outline: "none", "outline-offset": "0", border: "0", filter: "none", animation: "none", "border-radius": CONTROL })}}` +
                     `${tab}::before,${tab}::after{${imp({ content: "none", display: "none" })}}` +
-                    `${tab}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "box-shadow": "inset 0 -3px 0 transparent" })}}` +
+                    `${tab}{${imp({ "background-color": "transparent", "background-image": "none", color: C.hint, "box-shadow": "none" })}}` +
                     // 3.4.8 (queue 52): one marker whichever way the tab was reached. The stick focuses a tab (and The Collector
                     // selects it on focus, PanelTabBar onGamepadFocus); L1 / R1 select it without moving the focus. Both show the
                     // same thing: the white name over the crimson underline, never a focus fill.
-                    `${tab}:is(.gpfocus,:focus-visible),${tab}.romm-tab-active{${imp({ "background-color": "transparent", color: C.white, "box-shadow": `inset 0 -3px 0 ${C.crimson}` })}}` +
+                    // 3.4.9 (3.4.8 tour 24, 27, 28: the open ROM tab wore two markers, a crimson "smile" and a short bar): 3.4.8's
+                    // underline was an inset shadow on the tab's rounded box, so it bent up at both corners, and The Collector draws
+                    // its own short centred bar under the label (.romm-tab-label::after, crimson on the open tab). That bar, the shape
+                    // Steam's tab rows use, is now the one marker; Core only keeps the name white and the box clear.
+                    `${tab}:is(.gpfocus,:focus-visible),${tab}.romm-tab-active{${imp({ "background-color": "transparent", color: C.white, "box-shadow": "none" })}}` +
+                    `${tab}.romm-tab-active .romm-tab-label::after{${imp({ opacity: "1", "background-color": C.crimson, "border-radius": "2px" })}}` +
                     `${view} :is(.romm-core-card,.romm-ext-card,.romm-core-chip){${imp({ "background-color": C.gunmetal, "background-image": "none", "border-radius": FLOAT, "box-shadow": "none" })}}` +
                     `${view} .romm-core-card:is(.gpfocus,:focus-visible){${imp({ "background-color": C.raised, outline: `2px solid ${C.crimson}`, "outline-offset": "0", filter: "none" })}}`;
             } },

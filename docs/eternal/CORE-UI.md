@@ -3830,6 +3830,40 @@ CSS Loader, TabMaster and Weather; empty Downloads; Media's empty text with the 
 Library covers (not cut at the grid's edges); Home's L1/R1 row appearing only on the way down; scrolling the Library's
 tabs past All Games; Super Punch-Out!!'s page; Play / Install on both pages; the screensaver's date line.
 
+## 3.4.9: what the 3.4.8 tour showed did not reach the screen (QUEUE-3.4.9.md)
+
+Judged from the 3.4.8 UI Tour images (`ui-tour-3.4.8-20261205-052305`), not from the stylesheet's text.
+
+- **Steam menu lockup (N7, tour 36).** Steam centres the menu's rows in the column; the band (`::before`, in flow) moved
+  down with them while 3.4.8's absolute `::after` ("by Eternal") stayed at the menu's top. "by Eternal" is now a
+  background layer of the band (`CORE_MENU_MAKER_ART`), so lock, CORE and maker are one box.
+- **Quick Access > Core (N8, tour 52).** One title: Steam's, the plain name (`CoreTitle`, no emblem, Steam's title style);
+  the header row holds Settings, Power and the alert count only. The overlay segments now outrank Core's row rule
+  (`qamRowCss`, four classes and an element, had kept them gunmetal and the active one never crimson) and size to their
+  words (flex, no ellipsis: no "Compa..."). The output picker uses the panel's 15 px.
+- **Dashboard fade (N6, tour 54-67).** The bottom mask only on a box that scrolls and has more below
+  (`data-ph-more-below`, `moreBelow`).
+- **What's new (N1).** At Big Picture's scale the notes' real end can sit over a pixel short of
+  scrollHeight - clientHeight, so every Down asked for a scroll that could not happen. 2 px edge; a press that finds the
+  notes where the last press left them lets the focus go (`notesStalled`); instant scroll.
+- **Installing-plugin bar (N2).** Steam's blue fills inside Steam's dialogs are marked accent (`markBlueFills`,
+  `DIALOG_ROOTS`); nothing else in a dialog is read.
+- **UI Tour (N5).** Settings > Notifications (3.4.5) was never a tour page; it is now. Core's notifications draw toasts in
+  Core's own window (seen in tour 31, not in any document), so the toast page is captured 1.2 s after the toast is sent
+  (`toastDrawnByCore`, `CORE_TOAST_CAPTURE_MS`) instead of after the 6 s wait for a Steam card.
+- **Assemble on the rail.** Rail shortcuts are saved by Decky name; Eternal-Assemble went from "Discord" to "Assemble",
+  so the saved shortcut matched nothing. A saved name now finds the loaded plugin of the same Eternal family
+  (`resolveSelectedPlugin`; exact names win). The Steam tabs 39-43 "not on the rail" are the user's own hidden tabs
+  (Customize Quick Access, `steam:<id>`), skipped since 3.4.3: not new and not Core's doing.
+- **Home.** L1 / R1 beside HOME / CONSOLES wait for `data-core-home-tabs` (Home scrolled). The Club's pick cards keep
+  their art height and grow to hold their text (tour 06: the chip was cut).
+- **ROM tabs (tour 24, 27, 28).** 3.4.8's underline was an inset shadow on the rounded tab, so it bent at the corners, on
+  top of The Collector's own short bar. The Collector's bar is the one marker; Core keeps the name white.
+
+TV checks: the lockup in one piece; Quick Access > Core with one "Core" and a crimson overlay segment, "Compact" whole;
+a short Settings page with no fade; What's new releasing the focus at its end; a plugin install's bar crimson; the tour's
+Notifications and Toast pages; Assemble back on the rail; Home's top without L1 / R1; the Club's chips whole.
+
 ### Sleep sequence (3.4.8, "TO BE CONTINUED")
 
 Spec: `docs/eternal/brand/gemini-sleep-sequence-2026-12-05.txt` (Gemini, approved by Vonn "if it works"): Crimson Homage

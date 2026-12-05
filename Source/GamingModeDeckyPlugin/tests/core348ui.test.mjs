@@ -269,7 +269,10 @@ test("25, 45-50, 52. game pages: the band behind Play, Play in Core's look, noth
   assert.match(css, /_GI\._GI img:is\(\[src\*="600x900"\][^{]*\{border-radius:var\(--core-r-tile, 10px\) !important;margin:4px/, "26: the cover inset, rounded");
   assert.match(css, /\.romm-game-view :is\(\.romm-core-card,\.romm-ext-card\) > :first-child:not\(img\)\{background-color:transparent !important;[^}]*border-radius:inherit/, "50: no square box in a card");
   const rom = part(built, "rom-screen-two");
-  assert.match(rom, /\.romm-tab\.romm-tab:is\(\.gpfocus,:focus-visible\),[^{]*\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;box-shadow:inset 0 -3px 0 #E0314A/, "52: one marker");
+  // 3.4.9 (tour 24/27/28: a bent inset underline plus The Collector's own bar): The Collector's short bar is the marker.
+  assert.match(rom, /\.romm-tab\.romm-tab:is\(\.gpfocus,:focus-visible\),[^{]*\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;box-shadow:none !important/, "52: one marker");
+  assert.match(rom, /\.romm-tab\.romm-tab\.romm-tab-active \.romm-tab-label::after\{opacity:1 !important;background-color:#E0314A !important/);
+  assert.doesNotMatch(rom, /romm-tab[^{]*\{[^}]*box-shadow:inset 0 -3px/, "no underline drawn as a shadow on the rounded tab");
   assert.doesNotMatch(rom, /:focus-visible\)\{background-color:#1A1D21/, "no focus fill on a ROM tab");
 });
 
