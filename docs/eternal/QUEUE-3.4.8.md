@@ -22,8 +22,8 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
    download through HttpClient with a timeout instead of Invoke-WebRequest; pin pnpm in the release workflow.
 
 ## From the 3.4.6 UI Tour (Dec 5)
-8. Media and Downloads captured as blank black pages again (no "No screenshots yet", no Downloads empty screen). Check
-   on 3.4.7 first: the removed Home mask may have been covering them too.
+8. Downloads still captures as a blank page with no Core empty screen (3.4.7 tour; Media's empty state is back since
+   the Home mask was removed, so Downloads has its own cause).
 9. Home row 16 (slivers of screen one above the L1/R1 row) is open again: needs a test that really tells screen one
    from screen two before any mask comes back.
 10. Collector ROM pages still use the box art blown up as the hero when there's no wide art (Super Punch-Out!!).
@@ -49,3 +49,6 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
     coreUiPhase2 test that pinned "no wordmark").
 19. Quick Access > Core: remove the small emblem next to the word "Core" in the panel's title row (it duplicates the
     mark in the CORE by Eternal lockup just below, which stays). Vonn, Dec 5.
+20. Awesome Mix (eternal-mix) reported 16 errors in 6 hours in Health on 3.4.7, last "[youtube] ..." from its bundled
+    yt-dlp: check the plugin log and update its vendored yt-dlp if YouTube extraction broke (Awesome Mix release).
+
