@@ -51,8 +51,12 @@ const css = `
 .core-updates .DialogButton.core-primary{background:${CORE.crimson}!important;color:${CORE.white}!important}
 .core-updates .DialogButton.core-primary.gpfocus,.core-updates .DialogButton.core-primary:focus-visible{box-shadow:inset 0 -3px 0 ${CORE.white}!important}
 .core-updates .DialogButton[disabled],.core-updates .DialogButton.core-inert{opacity:.45}
-.core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0}
-.core-updates-plugin b{color:${CORE.white};font-weight:600}
+.core-updates-plugins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:2px}
+.core-updates-plugin{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px;padding:4px 10px;font-size:15px;min-width:0}
+.core-updates-plugin b{color:${CORE.white};font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.core-updates-plugin-state{color:${CORE.hint};font-size:13px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.core-updates .DialogButton.core-updates-plugin{min-width:0!important;width:100%!important;height:auto!important;display:flex!important;justify-content:space-between!important;padding:4px 10px!important;background:${CORE.gunmetalRaised}!important}
+.core-updates .DialogButton.core-updates-plugin .core-updates-plugin-state{color:${CORE.crimsonText}}
 .core-updates-plugin-notes{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
 .core-updates-plugin-notes .core-updates-notes{max-height:26vh}
 `;
@@ -202,18 +206,20 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
       <h3><span>{text.plugins}</span></h3>
       <div className="core-updates-line">{text.pluginsLine}</div>
       {forks.length === 0 ? <div className="core-updates-line">{forkText.none}</div> : null}
-      <Focusable flow-children="column">
-        {forks.map(row => <React.Fragment key={row.id}><div className="core-updates-plugin">
-          <span><b>{row.name}</b> · {forkStatusLine(row, forkText)}</span>
-          {row.state === "update" && row.latestVersion ? <DialogButton {...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); })}>
-            {fill(forkText.update, { name: row.name, version: row.latestVersion })}</DialogButton> : null}
-        </div>
-        {/* 3.4.5: "What's new" for a waiting plugin update, only when its release notes reached Core. */}
-        {row.state === "update" && row.latestVersion && row.notes ? <div className="core-updates-plugin-notes" data-core-updates-notes={row.id}>
-          <div className="core-updates-line"><b>{fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` })}</b></div>
-          <NotesBox>{row.notes}</NotesBox>
-        </div> : null}</React.Fragment>)}
+      {/* 3.4.8 (queue 16, spec §5): a compact two-column list (name left, version and state right, muted), so Windows and
+          drivers sit on screen without scrolling. A waiting update is its own cell's button. */}
+      <Focusable className="core-updates-plugins-grid" flow-children="grid" data-core-updates-grid="true">
+        {forks.map(row => row.state === "update" && row.latestVersion
+          ? <DialogButton key={row.id} {...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, "core-updates-plugin core-updates-plugin-update")}
+              data-core-updates-plugin={row.id} aria-label={fill(forkText.update, { name: row.name, version: row.latestVersion })}>
+              <b>{row.name}</b><span className="core-updates-plugin-state">{fill(forkText.available, { version: row.latestVersion })}</span></DialogButton>
+          : <div key={row.id} className="core-updates-plugin" data-core-updates-plugin={row.id}><b>{row.name}</b><span className="core-updates-plugin-state">{forkStatusLine(row, forkText)}</span></div>)}
       </Focusable>
+      {/* 3.4.5: "What's new" for a waiting plugin update, only when its release notes reached Core. */}
+      {forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => <div key={`notes-${row.id}`} className="core-updates-plugin-notes" data-core-updates-notes={row.id}>
+        <div className="core-updates-line"><b>{fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` })}</b></div>
+        <NotesBox>{row.notes}</NotesBox>
+      </div>)}
     </section>
     {line ? <div className={`core-updates-line${line.problem ? " problem" : ""}`} role="status">{line.text}
       {line.retry && !working ? <> <DialogButton onClick={() => { const retry = line.retry; setLine(undefined); retry?.(); }}>{text.retry}</DialogButton></> : null}</div> : null}

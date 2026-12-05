@@ -3534,9 +3534,8 @@ function text() {
   if (config.format === 'iso') return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
   if (config.format === 'auto') {
     try {
-      const weekday = new Intl.DateTimeFormat(navigator.language || undefined, {weekday:'short'}).format(d).replace(/\.$/, '');
-      const day = new Intl.DateTimeFormat(navigator.language || undefined, {month:'short', day:'numeric'}).format(d);
-      return cap(weekday) + ' · ' + cap(day);
+      // 3.4.8 (queue 17): one format with the Core Dashboard (src/coreClock.ts): "1:20 AM · Sat, Dec 5".
+      return new Intl.DateTimeFormat(navigator.language || undefined, {weekday:'short', month:'short', day:'numeric'}).formatToParts(d).map(p => p.type === 'weekday' || p.type === 'month' ? cap(p.value) : p.value).join('');
     } catch { return d.toDateString(); }
   }
   const formats = {
@@ -3574,7 +3573,7 @@ function weather() {
 function part(cls, tag) { let node = badge.querySelector('.' + cls); if (!node) { node = document.createElement(tag || 'span'); node.className = cls; badge.appendChild(node); } return node; }
 function setText(node, value) { if (node.textContent !== value) node.textContent = value; }
 function render() {
-  const divider = part('core-clock-divider'); divider.setAttribute('aria-hidden', 'true');
+  const divider = part('core-clock-divider'); divider.setAttribute('aria-hidden', 'true'); setText(divider, '\u00b7');
   const date = part('core-clock-date'); setText(date, text());
   const color = config.eventColor || window.__coreTopbarEventColor || '';
   if (date.style.color !== color) date.style.color = color;
@@ -3588,8 +3587,8 @@ function render() {
 }
 const CSS = '[data-playhub-clock-left]{order:-2!important;}'
   + '[data-core-clock]{display:inline-flex!important;align-items:center!important;white-space:nowrap!important;font-family:var(--core-font-display,inherit)!important;font-weight:600!important;font-size:20px!important;letter-spacing:.02em!important;color:#D6DCE4!important;}'
-  + '#'+config.badge+'{display:inline-flex;align-items:center;gap:10px;margin-left:12px;font-family:"Motiva Sans",Arial,Helvetica,sans-serif;font-weight:400;font-size:13px;letter-spacing:0;line-height:1;color:#9AA4AE;white-space:nowrap;pointer-events:none;}'
-  + '#'+config.badge+' .core-clock-divider{display:block;width:1px;height:18px;background:#3A4048;}'
+  + '#'+config.badge+'{display:inline-flex;align-items:center;gap:8px;margin-left:8px;font-family:"Motiva Sans",Arial,Helvetica,sans-serif;font-weight:400;font-size:13px;letter-spacing:0;line-height:1;color:#9AA4AE;white-space:nowrap;pointer-events:none;}'
+  + '#'+config.badge+' .core-clock-divider{display:inline;color:#9AA4AE;font-size:16px;}'
   + '#'+config.badge+' .core-clock-weather{display:inline-flex;align-items:center;gap:6px;margin-left:4px;}'
   + '#'+config.badge+' .core-clock-weather[hidden],#'+config.badge+' .core-clock-hl[hidden]{display:none;}'
   + '#'+config.badge+' .core-clock-icon{display:inline-flex;width:18px;height:18px;color:#D6DCE4;}'

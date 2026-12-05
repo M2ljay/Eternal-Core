@@ -57,7 +57,7 @@ test("automations summary: enabled rules, TV-on-wake shown once, events named", 
   assert.deepEqual(plain(report.automationLines(answer, "en")), [
     "When Core wakes: wake the TV and switch to Core",
     "When a controller connects: wake the TV and switch to Core",
-    "When a game starts: tell Home Assistant (lights-down)",
+    "When a game starts: tell Home Assistant", // 3.4.8 (queue 36): no event slug on screen
   ]);
   assert.equal(report.automationLines({ rules: [] }, "en").length, 0);
   assert.equal(report.bridgeLine(answer, "en"), "Connected to serverv3");

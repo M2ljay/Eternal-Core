@@ -81,11 +81,10 @@ export function streamView(answer: StreamAnswer | null | undefined, locale: stri
   const text = streamCopy(locale);
   if (!answer || typeof answer.active !== "boolean") return { state: "unknown", line: answer === null ? text.agentDown : "…", detail: "", forced: false, audio: "", apollo: "" };
   const forced = answer.forced === true;
-  // 3.3.5: Vibepollo installs into Apollo's folder and is named as itself.
-  const vibepollo = answer.apollo?.flavour === "vibepollo";
-  const apollo = vibepollo ? apolloLine(answer, text).replace(/Apollo/g, "Vibepollo") : apolloLine(answer, text);
+  // 3.4.8 (queue 36): Apollo's variants (Vibepollo installs into Apollo's folder) are all named Apollo: one plain name.
+  const apollo = apolloLine(answer, text);
   if (!answer.active) return { state: "off", line: text.off, detail: text.offDetail, forced, audio: "", apollo };
-  const device = clean(answer.device), source = vibepollo && answer.source === "apollo" ? "Vibepollo" : streamSourceLabel(answer.source);
+  const device = clean(answer.device), source = streamSourceLabel(answer.source);
   const line = answer.detected ? (device ? fill(text.onDevice, { device }) : source ? fill(text.onSource, { source }) : text.forcedOn) : text.forcedOn;
   return { state: "on", line, detail: text.heldDetail, forced, audio: audioLine(answer, text), apollo };
 }

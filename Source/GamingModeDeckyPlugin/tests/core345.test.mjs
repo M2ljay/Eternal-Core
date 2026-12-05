@@ -65,7 +65,8 @@ test("13. a waiting plugin's release notes are plain text and shown only when th
   assert.equal(byId["eternal-mix"].notes, undefined, "no notes for a plugin that is up to date");
   assert.equal(byId["eternal-forge"].notes, undefined, "no notes field: no section");
   const panel = source("CoreUpdatesPanel.tsx");
-  assert.match(panel, /row\.state === "update" && row\.latestVersion && row\.notes \? <div className="core-updates-plugin-notes"/);
+  // 3.4.8 (queue 16): the notes sit under the compact two-column list, one block per waiting plugin that has them.
+  assert.match(panel, /forks\.filter\(row => row\.state === "update" && row\.latestVersion && row\.notes\)\.map\(row => <div key=\{`notes-\$\{row\.id\}`\} className="core-updates-plugin-notes"/);
   assert.match(panel, /core\.notes \|\| text\.noNotes/, "Core's own notes stay for a waiting Core update");
 });
 

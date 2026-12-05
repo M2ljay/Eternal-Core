@@ -1041,11 +1041,13 @@ function Content({ origin = "decky", view = "qam", category = "sound" }: { origi
       voice={status ? <>{<VoiceSection locale={locale} />}{status && origin !== "qam" && <JarvisSection locale={locale} />}</> : null}
       homeAssistant={status ? <AutomationsSection locale={locale} /> : null}
       steamUpdates={status ? <><SteamUpdateCard locale={locale} /><SteamChannelCard locale={locale} /></> : null}
+      // 3.4.8 (queue 71): on the Dashboard's System page, typing and the controller reference sit under Advanced.
+      advanced={status && view === "page" ? <><SwipeTypingSection locale={locale} /><ControlsSection locale={locale} /></> : null}
       session={<>
       {status && <StreamSection locale={locale} />}
-      {status && <SwipeTypingSection locale={locale} />}
+      {status && view !== "page" && <SwipeTypingSection locale={locale} />}
       {status && <UpdateNightCard locale={locale} />}
-      {status && <ControlsSection locale={locale} />}
+      {status && view !== "page" && <ControlsSection locale={locale} />}
       {/* 3.4.3: Health has its own section in the Core Dashboard. */}
       {status && view !== "page" && <HealthSection locale={locale} />}
       {!status && <PanelSection><PanelSectionRow>

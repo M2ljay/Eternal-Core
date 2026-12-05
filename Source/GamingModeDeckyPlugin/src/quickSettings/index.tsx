@@ -402,7 +402,10 @@ export function disposeDisplayConfirmation() {
 export type CoreQuickParts = {
   sections: Record<"power" | "shaders" | "mixer" | "devices" | "display" | "nvidia" | "radeon" | "lossless" | "agent", ReactNode>;
   // 3.4.3: volume and profile are the Quick panel's own rows (the volume slider, the performance profile alone).
-  quick: { display: ReactNode; sound: ReactNode; power: ReactNode; displayLabel: string; soundLabel: string; volume: ReactNode; profile: ReactNode };
+  quick: { display: ReactNode; sound: ReactNode; power: ReactNode; displayLabel: string; soundLabel: string; volume: ReactNode; profile: ReactNode;
+    // 3.4.8: Windows' HDR switch as the Display section has it, for Quick Access > Core's HDR toggle when the agent has
+    // no /core/quick answer.
+    hdr: { supported: boolean; on: boolean; set: (on: boolean) => void } };
   // 3.4.5: Settings > Sound lays these out directly on its page (no "Mixer >" / "Devices >" to open first).
   sound: { volume: ReactNode; output: ReactNode; microphone: ReactNode; input: ReactNode; spatial: ReactNode };
   status: ReactNode;
@@ -1207,7 +1210,8 @@ export function QuickSettingsContent({ page, expanded = [], onToggle, locale, ga
         {core && layout ? layout({
           sections: { power: powerPart, shaders: shadersPart, mixer: mixerPart, devices: devicesPart, display: displayPart, nvidia: nvidiaPart,
             radeon: radeonPart, lossless: losslessPart, agent: agentPart },
-          quick: { display: displayQuick, sound: soundQuick, power: powerBody, displayLabel, soundLabel, volume: volumeQuick, profile: profileQuick },
+          quick: { display: displayQuick, sound: soundQuick, power: powerBody, displayLabel, soundLabel, volume: volumeQuick, profile: profileQuick,
+            hdr: { supported: hdr.available === true && hdr.supported === true, on: Boolean(hdr.enabled), set: onHdr } },
           sound: { volume: volumeQuick, output: outputControl,
             microphone: <QuickSlider label={local.microphoneVolume} value={clampPercent(audio.input_volume)} min={0} max={100} suffix="%" disabled={!audio.ok} onChange={onMicVolume} />,
             input: inputControl,

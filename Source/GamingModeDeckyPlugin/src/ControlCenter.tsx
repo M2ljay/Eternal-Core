@@ -1,9 +1,8 @@
 import { registerQamVisibilityDocument } from './qamTabVisibility';
-import { CoreLockup } from "./coreMarks";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreEdgeBarCss } from "./corePalette";
+import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss } from "./corePalette";
 import { DFL, SP_REACT as React, toaster } from "./decky";
-import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbHeartbeat } from "react-icons/tb";
+import { TbPower, TbDeviceTv, TbVolume, TbDeviceGamepad2, TbSettings, TbRestore, TbGauge, TbBolt, TbEye, TbMicrophone, TbHome, TbPhoto, TbDownload, TbAdjustments, TbAlertTriangle, TbArrowLeft } from "react-icons/tb";
 import { controlLocale, controlStatus } from "./controlCenterLocale";
 import { normalizeControlPreferences, visibleControlTabs, TAB_GROUP, type ControlPreferences, type ControlTab, type CoreGroup } from "./controlCenterState";
 import { topbarDateCopy, topbarDateOptions } from "./topbarDateLocale";
@@ -29,7 +28,11 @@ import { holdTopWhileFits, pinScrollLeft } from "./coreQamScroll";
 import { bootSoundSetting, bootSoundWords } from "./coreBootSoundSetting";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
-import { quickCopy, quickRows } from "./coreQuickPanel";
+import { quickCopy, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, type CoreQuickGame, type CoreQuickState, type OverlayLevel } from "./coreQuickPanel";
+import { readCoreQuick, setCoreQuick, setCoreQuickGame } from "./api";
+import { qam348Copy, fill348 } from "./core348DashLocale";
+import { micView, type VoiceAnswer } from "./voiceReport";
+import { type StreamAnswer } from "./streamReport";
 import { ClubSettings } from "./club";
 import { clubCopy } from "./club/clubLocale";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
@@ -46,7 +49,7 @@ import { CoreWeatherSettings } from "./CoreWeatherSettings";
 import { weatherCopy } from "./coreWeatherLocale";
 import { core345Copy } from "./core345Locale";
 
-const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton } = DFL as any;
+const { Focusable, DialogButton, ToggleField, DropdownItem, ScrollPanel, GamepadButton, SliderField } = DFL as any;
 let prefs = normalizeControlPreferences({});
 let loaded = false;
 let loading: Promise<void> | undefined;
@@ -192,10 +195,49 @@ const css = `
 .ph-quick-controls:empty{display:none}
 .ph-quick-controls [class*="PanelSection"],.ph-quick-controls [class*="Field"]{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 .ph-quick .ph-power-actions{margin:0}
+/* 3.4.8 (queue 11, 61; spec §2): the desktop-first panel. Steam's Quick Access type size (15 px rows, 13 px hints), no
+   logo; a header of icon buttons; cards that hold their controls strictly inside (Steam's slider fields carry negative
+   margins and a min-width that pushed the volume slider past the right edge and shifted the panel sideways). */
+.ph-quick{gap:6px;font-size:15px}
+.ph-controls .ph-quick-row{min-height:48px!important;font-size:15px!important;padding:0 14px 0 16px!important}
+.ph-quick-row .ph-quick-value{font-size:13px}
+.ph-quick-header{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 2px}
+.ph-quick-title{font-size:15px;font-weight:600;letter-spacing:.02em;color:${CORE.white};margin-left:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-controls .ph-quick-icon,.ph-controls .ph-quick-alerts{flex:none;width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;
+  background:${CORE.gunmetal}!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important}
+.ph-controls .ph-quick-alerts{width:auto!important;min-width:52px!important;margin-left:auto;gap:6px;padding:0 12px!important;color:${CORE.crimsonText}!important;font-size:14px!important;font-weight:700}
+.ph-quick-icon svg,.ph-quick-alerts svg{width:20px;height:20px}
+.ph-controls .ph-quick-icon.gpfocus,.ph-controls .ph-quick-icon:focus-visible,.ph-controls .ph-quick-alerts.gpfocus,.ph-controls .ph-quick-alerts:focus-visible{background:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;box-shadow:0 0 0 2px ${CORE.black},0 0 0 4px ${CORE.crimson}!important}
+.ph-quick-card{background:${CORE.gunmetal};border-radius:${CORE_RADII.panel}px;padding:4px 12px;min-width:0;max-width:100%;overflow-x:clip}
+.ph-quick-card [class*="Field"],.ph-quick-card [class*="FieldChildren"],.ph-quick-card [class*="SliderControl"]{min-width:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+.ph-quick-card [class*="FieldChildren"]{flex:1 1 auto!important;width:100%!important}
+.ph-quick-card [class*="FieldLabel"]{font-size:15px!important}
+.ph-quick-toggles{display:flex;flex-direction:column;gap:4px;padding:6px 6px}
+.ph-controls .ph-quick-toggle{width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:0 10px 0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;
+  background:transparent!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important;box-shadow:none!important;transform:none!important;font-size:15px!important;text-align:left}
+.ph-controls .ph-quick-toggle.gpfocus,.ph-controls .ph-quick-toggle:focus-visible{background-color:${CORE.gunmetalRaised}!important;color:${CORE.white}!important;${coreEdgeBarCss(CORE.crimson, true)}}
+.ph-controls .ph-quick-toggle[aria-disabled="true"]{opacity:.45}
+.ph-quick-toggle-label{display:flex;flex-direction:column;min-width:0}
+.ph-quick-toggle-label small{font-size:12px;color:${CORE.hint};white-space:normal}
+.ph-pill{flex:none;width:44px;height:24px;padding:3px;border-radius:12px;background:${CORE.gunmetalRaised};transition:background 140ms ease}
+.ph-pill span{display:block;width:18px;height:18px;border-radius:50%;background:${CORE.steel};transition:transform 160ms cubic-bezier(.2,.8,.2,1)}
+.ph-pill.on{background:${CORE.crimson}}.ph-pill.on span{transform:translateX(20px);background:${CORE.white}}
+.ph-quick-overlay{display:flex;flex-direction:column;gap:6px;padding:2px 0}
+.ph-quick-caption{font-size:13px;color:${CORE.hint};padding:0 4px}
+.ph-segmented{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:${CORE_RADII.control + 3}px;background:${CORE.gunmetal}}
+.ph-controls .ph-segment{min-width:0!important;height:36px!important;padding:0 4px!important;border-radius:${CORE_RADII.control}px!important;background:transparent!important;color:${CORE.steel}!important;box-shadow:none!important;font-size:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-controls .ph-segment.on{background:${CORE.crimson}!important;color:${CORE.white}!important}
+.ph-controls .ph-segment.gpfocus,.ph-controls .ph-segment:focus-visible{box-shadow:0 0 0 2px ${CORE.black},0 0 0 4px ${CORE.steel}!important;color:${CORE.white}!important}
+.ph-quick-slider{padding:0 6px}
+.ph-quick-off .ph-quick-slider{opacity:.45}
 /* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's
    scroller by the padding alone (coreQamScroll.ts holdTopWhileFits holds it at its top). */
 .ph-controls:has([data-core-quick-panel]){padding-bottom:0}
 .ph-controls [data-core-quick-panel]{margin-bottom:0}
+/* 3.4.8 (queue 33, spec §5): each Settings subpage in a rounded card over the starfield (~90% gunmetal). */
+.ph-controls-page .ph-settings-card{background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII.panel}px;padding:10px 20px 14px}
+.ph-controls-page .ph-sound-group{background:${coreAlpha(CORE.gunmetal, 0.9)}}
+.ph-controls-page .core-voice-button,.ph-controls-page .core-voice-row,.ph-controls-page .core-stream-row,.ph-controls-page .core-typing-row{border-radius:${CORE_RADII.control}px!important}
 /* The Core Dashboard's Settings page: the same controls, a wider column. */
 .ph-controls.ph-controls-page{padding:0 0 24px}
 .ph-controls-page .ph-settings-page{display:flex;flex-direction:column;gap:6px}
@@ -236,13 +278,32 @@ function PowerActions({ text }: { text: ReturnType<typeof coreQamCopy> }) {
   </Focusable>;
 }
 
-// 3.4.3 (coreQuickPanel.ts): Quick Access > Core, one screen, no scrolling. Status lines only when something needs
-// attention; the controls people change during play; "All settings" and "Health" open the Core Dashboard there.
+// 3.4.8 (queue 11, 19, 61; design spec §2): Quick Access > Core, desktop first, one screen with no scrolling
+// (coreQuickPanel.ts). A header (Settings and Power as icon buttons beside "Core", the alert count on the right), the
+// update line while something waits, the audio card, the quick toggles, the performance overlay, the per-game settings
+// (an inline subpane) and, at the bottom, the controller layout and Talk to Jarvis. Each control the agent cannot serve
+// (a feature it reports unsupported, or an agent without /core/quick) hides itself.
+type VoiceState = { state: string; muted: boolean } | null;
+type StreamState = { active: boolean; forced: boolean } | null;
+function QuickToggle({ id, label, hint, on, disabled, onChange }: { id: string; label: string; hint?: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
+  return <DialogButton className={`ph-quick-toggle${on ? " on" : ""}`} data-core-quick-toggle={id} role="switch" aria-checked={on} aria-disabled={disabled || undefined}
+    onClick={() => { if (!disabled) onChange(!on); }}>
+    <span className="ph-quick-toggle-label"><span>{label}</span>{hint ? <small>{hint}</small> : null}</span>
+    <span className={`ph-pill${on ? " on" : ""}`} aria-hidden="true"><span /></span>
+  </DialogButton>;
+}
+
 function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts: any; text: ReturnType<typeof coreQamCopy>; gameAppId: number }) {
   const words = quickCopy(locale);
+  const more = qam348Copy(locale);
   const updateWords = coreUpdatesCopy(locale);
   const [waiting, setWaiting] = React.useState<WaitingItem[]>([]);
   const [attention, setAttention] = React.useState<{ line: string; count: number } | undefined>(undefined);
+  const [quick, setQuick] = React.useState<CoreQuickState | null>(null);
+  const [voice, setVoice] = React.useState<VoiceState>(null);
+  const [stream, setStream] = React.useState<StreamState>(null);
+  const [pane, setPane] = React.useState<"main" | "game">("main");
+  const [powerRow, setPowerRow] = React.useState(false);
   const jarvis = jarvisRuntime();
   const listening = React.useSyncExternalStore(jarvis?.subscribe ?? noSubscribe, () => jarvis?.snapshot().listening ?? null, () => null);
   React.useEffect(() => {
@@ -263,21 +324,113 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     }).catch(() => {});
     return () => { alive = false; window.clearInterval(timer); stopInstalled(); stopProgress(); };
   }, [locale]);
-  const rows = quickRows({ updates: waiting.length > 0, health: !!attention, jarvis: !!jarvis, performance: true });
+  // The quick features, the microphone and Stream mode: read while the panel is up (the same answers the Voice and
+  // Stream sections read).
+  React.useEffect(() => {
+    let alive = true;
+    const load = () => {
+      void readCoreQuick().then(value => { if (alive) setQuick(value); }).catch(() => { if (alive) setQuick(null); });
+      void call<[], VoiceAnswer>("core_voice_state").then(value => { if (!alive) return; const view = value && value.mic ? micView(value, locale) : null;
+        setVoice(view && view.state !== "none" && view.state !== "unknown" ? { state: view.state, muted: view.muted } : null); }).catch(() => { if (alive) setVoice(null); });
+      void call<[], StreamAnswer>("core_stream_state").then(value => { if (alive) setStream(value && typeof value.active === "boolean" ? { active: value.active, forced: value.forced === true } : null); })
+        .catch(() => { if (alive) setStream(null); });
+    };
+    load();
+    const timer = window.setInterval(load, 5000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, [locale]);
+  const features = quickFeatures(quick);
+  // HDR: the agent's answer when it has one, else Windows' switch as the Display section has it.
+  const hdr = features.hdr ? { on: quick!.hdr!.on, set: (on: boolean) => { setQuick(current => current?.hdr ? { ...current, hdr: { ...current.hdr, on } } : current); void setCoreQuick({ hdr: on }).then(value => { if (value) setQuick(value); }); } }
+    : !quick?.hdr && parts.quick.hdr?.supported ? { on: parts.quick.hdr.on as boolean, set: parts.quick.hdr.set as (on: boolean) => void } : null;
+  const toggleMic = (mute: boolean) => {
+    setVoice(current => current ? { ...current, muted: mute } : current);
+    void call<[string], VoiceAnswer>("core_voice_mic", mute ? "mute" : "unmute").then(value => { const view = value && value.mic ? micView(value, locale) : null; if (view) setVoice({ state: view.state, muted: view.muted }); }).catch(() => {});
+  };
+  const keepTvOut = (on: boolean) => {
+    setStream(current => current ? { ...current, forced: on } : current);
+    void call<[boolean], StreamAnswer>("core_stream_keep_tv_out", on).then(value => { if (value && typeof value.active === "boolean") setStream({ active: value.active, forced: value.forced === true }); }).catch(() => {});
+  };
+  const setOverlay = (level: OverlayLevel) => {
+    setQuick(current => current?.overlay ? { ...current, overlay: { ...current.overlay, level } } : current);
+    void setCoreQuick({ overlay: level }).then(value => { if (value) setQuick(value); });
+  };
+  const toggles = (voice ? 1 : 0) + (hdr ? 1 : 0) + (stream ? 1 : 0);
+  const rows = quickRows({ updates: waiting.length > 0, jarvis: !!jarvis, toggles: toggles > 0, overlay: features.overlay, perGame: features.perGame });
   const row = (key: string, icon: React.ReactNode, label: string, onClick: () => void, value?: string) =>
     <DialogButton key={key} className="ph-quick-row" data-core-quick={key} onClick={onClick}>{icon}<span>{label}</span>{value ? <span className="ph-quick-value">{value}</span> : null}</DialogButton>;
+  const game = quick?.game;
+  if (pane === "game" && features.perGame && game) return <PerGamePane locale={locale} game={game} onBack={() => setPane("main")} onChange={setQuick} />;
   return <div className="ph-quick" data-core-quick-panel="true" data-core-quick-rows={rows.join(" ")}>
+    <Focusable className="ph-quick-header" flow-children="row" data-core-quick="header">
+      <DialogButton className="ph-quick-icon" data-core-quick-icon="settings" aria-label={more.settings} onOKActionDescription={more.settings} onClick={() => openDashboardAt("settings")}><TbSettings /></DialogButton>
+      <DialogButton className="ph-quick-icon" data-core-quick-icon="power" aria-label={more.power} onOKActionDescription={more.power} onClick={() => { if (!openPowerMenu()) setPowerRow(shown => !shown); }}><TbPower /></DialogButton>
+      <span className="ph-quick-title">Core</span>
+      {attention ? <DialogButton className="ph-quick-alerts" data-core-quick-icon="alerts" aria-label={fill348(more.alerts, { n: attention.count })} onClick={() => openDashboardAt("health")}>
+        <TbAlertTriangle /><span>{attention.count}</span></DialogButton> : null}
+    </Focusable>
+    {powerRow ? <PowerActions text={text} /> : null}
     {rows.includes("updates") && row("updates", <TbDownload />, fillCopy(updateWords.notice, { list: itemList(waiting) }), () => openDashboardAt("updates"))}
-    {rows.includes("health") && attention && row("health", <TbHeartbeat />, attention.line, () => openDashboardAt("health"))}
-    <div className="ph-quick-controls" data-core-quick="sound">{parts.quick.sound}{parts.quick.volume}</div>
-    <div className="ph-quick-controls" data-core-quick="performance">{parts.quick.profile}</div>
+    <div className="ph-quick-controls ph-quick-card" data-core-quick="audio">{parts.quick.sound}{parts.quick.volume}</div>
+    {rows.includes("toggles") && <Focusable className="ph-quick-card ph-quick-toggles" flow-children="column" data-core-quick="toggles">
+      {voice ? <QuickToggle id="mic" label={more.muteMic} on={voice.muted} onChange={toggleMic} /> : null}
+      {hdr ? <QuickToggle id="hdr" label={more.hdr} on={hdr.on} onChange={hdr.set} /> : null}
+      {stream ? <QuickToggle id="stream" label={more.keepTvOut} hint={more.streamMode} on={stream.forced} onChange={keepTvOut} /> : null}
+    </Focusable>}
+    {rows.includes("overlay") && quick?.overlay && <div className="ph-quick-overlay" data-core-quick="overlay">
+      <div className="ph-quick-caption">{more.overlay}</div>
+      <Focusable className="ph-segmented" flow-children="row" role="radiogroup" aria-label={more.overlay}>
+        {quick.overlay.levels.map(level => <DialogButton key={level} className={`ph-segment${quick.overlay!.level === level ? " on" : ""}`} role="radio" aria-checked={quick.overlay!.level === level}
+          data-core-overlay={level} onClick={() => setOverlay(level)}>{more[level]}</DialogButton>)}
+      </Focusable>
+    </div>}
+    {rows.includes("per-game") && game && row("per-game", <TbAdjustments />, more.perGame, () => setPane("game"), game.name ?? "")}
     {row("controller", <TbDeviceGamepad2 />, words.controllerLayout, () => openControllerLayout(gameAppId))}
     {rows.includes("jarvis") && jarvis && row("jarvis", <TbMicrophone />, listening ? words.jarvisListening : words.jarvisTalk,
       () => { void (listening ? jarvis.stop() : jarvis.start("talk")); })}
-    <PowerActions text={text} />
-    {row("all-settings", <TbSettings />, words.allSettings, () => openDashboardAt("settings"))}
-    {row("health-entry", <TbHeartbeat />, words.health, () => openDashboardAt("health"), attention ? String(attention.count) : undefined)}
   </div>;
+}
+
+// 3.4.8 (spec §2): the running game's own settings, inline: Back, the profile switch, the frame limit, AMD Anti-Lag,
+// Lossless Scaling and HDR for this game, each only when the agent supports it. Changes apply through the profile.
+function PerGamePane({ locale, game, onBack, onChange }: { locale: string; game: CoreQuickGame; onBack: () => void; onChange: (state: CoreQuickState | null) => void }) {
+  const more = qam348Copy(locale);
+  const [profile, setProfile] = React.useState(game.profile);
+  React.useEffect(() => setProfile(game.profile), [game.appId, game.profile.enabled, game.profile.frameLimit, game.profile.antiLag, game.profile.lossless, game.profile.hdr]);
+  const change = (patch: Partial<CoreQuickGame["profile"]>) => {
+    if (game.appId === null) return;
+    setProfile(current => ({ ...current, ...patch }));
+    void setCoreQuickGame({ appId: game.appId, ...patch }).then(value => { if (value) onChange(value); });
+  };
+  const off = !profile.enabled;
+  return <Focusable className="ph-quick ph-quick-game" flow-children="column" data-core-quick-panel="game" data-core-quick-game={game.appId ?? ""}>
+    <Focusable className="ph-quick-header" flow-children="row">
+      <DialogButton className="ph-quick-icon" data-core-quick-icon="back" aria-label={more.back} onOKActionDescription={more.back} onClick={onBack}><TbArrowLeft /></DialogButton>
+      <span className="ph-quick-title">{game.name ?? more.perGame}</span>
+    </Focusable>
+    <Focusable className="ph-quick-card ph-quick-toggles" flow-children="column">
+      <QuickToggle id="game-profile" label={more.profile} hint={more.profileHint} on={profile.enabled} onChange={on => change({ enabled: on })} />
+    </Focusable>
+    {Object.values(game.supported).some(Boolean) ? <Focusable className={`ph-quick-card ph-quick-toggles${off ? " ph-quick-off" : ""}`} flow-children="column">
+      {game.supported.frameLimit ? <div className="ph-quick-slider" data-core-quick-toggle="frame-limit">
+        <SliderField bottomSeparator="none" label={more.frameLimit} min={FRAME_LIMIT.min} max={FRAME_LIMIT.max} step={FRAME_LIMIT.step} disabled={off}
+          value={profile.frameLimit ?? 0} showValue valueSuffix={profile.frameLimit ? " FPS" : ""}
+          description={profile.frameLimit ? undefined : more.unlimited}
+          onChange={(value: number) => change({ frameLimit: frameLimitValue(value) })} />
+      </div> : null}
+      {game.supported.antiLag ? <QuickToggle id="anti-lag" label={more.antiLag} on={profile.antiLag} disabled={off} onChange={on => change({ antiLag: on })} /> : null}
+      {game.supported.lossless ? <QuickToggle id="lossless" label={more.lossless} on={profile.lossless} disabled={off} onChange={on => change({ lossless: on })} /> : null}
+      {game.supported.hdr ? <QuickToggle id="game-hdr" label={more.gameHdr} on={profile.hdr} disabled={off} onChange={on => change({ hdr: on })} /> : null}
+    </Focusable> : null}
+  </Focusable>;
+}
+
+// Power: Steam's own power menu (Sleep, Restart, Shut down...), the one the Steam menu's Power entry opens.
+// False when Steam has no such call: the panel then shows Sleep, Restart and Shut down under its header.
+function openPowerMenu(): boolean {
+  const navigation = (DFL as any).Navigation;
+  try { if (typeof navigation?.OpenPowerMenu === "function") { navigation.OpenPowerMenu(); return true; } } catch { /* Core's own row. */ }
+  return false;
 }
 const noSubscribe = () => () => {};
 
@@ -311,15 +464,20 @@ function MenuInputToggle({ label, hint }: { label: string; hint: string }) {
   return <ToggleField bottomSeparator="none" label={label} description={hint} checked={on} onChange={(value: boolean) => menuInputSetting.set(value)} />;
 }
 
+// 3.4.8 (queue 33): the Settings categories drawn inside one rounded card on the Dashboard (Sound has its own cards).
+export const SETTINGS_IN_CARD: readonly string[] = ["display", "power", "controller", "voice", "home-assistant", "notifications", "look"];
+
 // The group ids each old tab showed (the onboarding tour still names tabs; it is pointed at their groups).
 const groupFor = (tab: ControlTab): CoreGroup | undefined => TAB_GROUP[tab];
 
-export function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates, view = "qam", category = "sound" }: {
+export function ControlCenter({ locale, origin, session, store, controller, settings, gameAppId = 0, frameTiming, gamingMode = false, voice, homeAssistant, steamUpdates, advanced, view = "qam", category = "sound" }: {
   locale: string; origin: "qam" | "decky"; session: React.ReactNode; store: React.ReactNode; controller: React.ReactNode; settings: React.ReactNode; homeTitle?: string; gameAppId?: number; frameTiming?: React.ReactNode; gamingMode?: boolean;
   // 3.4.3: "qam" is Quick Access > Core (the Quick panel); "page" is one Settings category in the Core Dashboard.
   view?: "qam" | "page"; category?: string;
   // 3.3.12 (second pass): the parts that have their own place now (they were inside `session`).
   voice?: React.ReactNode; homeAssistant?: React.ReactNode; steamUpdates?: React.ReactNode;
+  // 3.4.8 (queue 71): the System page's rarely used settings (typing, the controller reference), under Advanced.
+  advanced?: React.ReactNode;
 }) {
   const state = React.useSyncExternalStore(subscribe, () => prefs);
   const onboardingRoot = React.useRef<HTMLDivElement>(null);
@@ -379,8 +537,7 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
     <OnboardingInputCapture active={origin === "qam" && showcasing} />
     <div className={`ph-controls${view === "page" ? " ph-controls-page" : ""}`} ref={onboardingRoot}><style>{((DFL as any).coreClassSelectors?.(css) ?? css)}</style>
     <ScrollPanel><Focusable flow-children="column">
-      {/* Mark IV form: the Core lockup (mark, CORE, by Eternal) heads the panel. */}
-      {origin === "qam" && <div data-core-control-lockup="" style={{ padding: "14px 16px 10px" }}><CoreLockup size={44} /></div>}
+      {/* 3.4.8 (queue 61): no logo in the panel; the CORE by Eternal lockup lives on the Steam menu. */}
       <QuickSettingsContent page="core" locale={locale} expanded={expanded} onToggle={toggleSection} gameAppId={gameAppId} gamingMode={gamingMode}
         layout={parts => {
           // 3.4.3: every control of the old accordions, by Settings category (the Core Dashboard's Settings page), plus
@@ -411,7 +568,8 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
             // panel (and the MSI charge limit) moved here from System.
             power: <>
               <PowerActions text={text} />
-              {steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
+              {/* 3.4.8 (queue 67): on the Dashboard, Steam updates live on the Updates page ("steam-updates" below). */}
+              {view !== "page" && steamUpdates && <div className="ph-power-updates" data-core-steam-updates="true">{steamUpdates}</div>}
               {!showcasing && <ControlSection id="device" title={copy.device} locale={locale} icon={<TbDeviceGamepad2/>} collapsed={!expanded.includes('device')} onToggle={toggleSection}>
                 <DeviceSettings locale={locale} openVideo={() => openGroup("group/display")} openPerformance={() => { openGroup("group/display"); if (!expanded.includes("performance-profile")) toggleSection("performance-profile"); }}
                   detailsOpen={expanded.includes("device/details")} onDetailsToggle={() => toggleSection("device/details")} />
@@ -443,19 +601,34 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
               <ControlSection id="club" title={clubCopy(locale).tab} locale={locale} icon={<TbHome/>} collapsed={!expanded.includes('club')} onToggle={toggleSection}>
                 <ClubSettings locale={locale} /></ControlSection>
             </>,
-            system: <>
+            // 3.4.8 (queue 71): the Dashboard's System page shows the everyday settings (Stream mode, update night, the
+            // default mode); the rarely used ones are "system-advanced", under System's Advanced row. Quick Access's tour
+            // still shows everything in one list.
+            system: view === "page" ? <div data-playhub-onboarding-content={origin === "qam" ? "home" : undefined}>{session}</div> : <>
               {parts.sections.agent}
               <div data-playhub-onboarding-content={origin === "qam" ? "home" : undefined}>{session}</div>
               <div className="ph-core-subhead">{text.stores}</div>
               <div data-playhub-onboarding-content={origin === "qam" ? "store" : undefined}>{store}</div>
               <div className="ph-core-subhead" data-playhub-onboarding={origin === "qam" ? "customize" : undefined}>{text.shortcuts}</div>
               <QamSettings locale={locale}>{settings}</QamSettings>
-              {view !== "page" && <DialogButton className="ph-settings-action" onClick={() => replayPlayhubOnboarding()}>
+              <DialogButton className="ph-settings-action" onClick={() => replayPlayhubOnboarding()}>
                 <TbRestore /> {getOnboardingExtraCopy(locale).replay}
-              </DialogButton>}
+              </DialogButton>
             </>,
+            "system-advanced": <>
+              {advanced}
+              <div className="ph-core-subhead">{text.stores}</div>
+              {store}
+              <div className="ph-core-subhead">{text.shortcuts}</div>
+              <QamSettings locale={locale}>{settings}</QamSettings>
+              {parts.sections.agent}
+            </>,
+            // 3.4.8 (queue 67): Steam's update card and channel, shown on the Dashboard's Updates page.
+            "steam-updates": steamUpdates ?? null,
           };
-          if (view === "page") return <div className="ph-settings-page" data-core-settings-category={category}>{bodies[category] ?? null}</div>;
+          // 3.4.8 (queue 33): every Settings subpage sits in a rounded card (Sound already has its own cards).
+          if (view === "page") return <div className="ph-settings-page" data-core-settings-category={category}>
+            {SETTINGS_IN_CARD.includes(category) ? <div className="ph-settings-card" data-core-settings-card={category}>{bodies[category] ?? null}</div> : bodies[category] ?? null}</div>;
           // The onboarding tour shows the old accordion list (its anchors live there) while it runs; otherwise Quick.
           if (!showcasing) return <QuickPanel locale={locale} parts={parts} text={text} gameAppId={gameAppId} />;
           return <>

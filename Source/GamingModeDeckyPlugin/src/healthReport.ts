@@ -4,7 +4,11 @@
 // tests/coreHealthSection.test.mjs and tests/consoleGuards.test.mjs load this file alone.
 
 export type HealthLevel = "ok" | "attention" | "info" | "unknown";
-export type HealthRowData = { id: string; level: HealthLevel; state: string; data?: Record<string, unknown> };
+// 3.4.8 (queue 70): a row that needs attention may carry its suggested fix: `fix` (or `suggestion`) as { action?, label?,
+// step? } or a plain one-line step. An action is a Health action id (POST /health/action) shown as a button; without one
+// the step is shown as one plain line. healthLines parses it into HealthLine.fix.
+export type HealthFixData = { action?: unknown; actionId?: unknown; label?: unknown; step?: unknown; text?: unknown } | string;
+export type HealthRowData = { id: string; level: HealthLevel; state: string; data?: Record<string, unknown>; fix?: HealthFixData; suggestion?: HealthFixData };
 export type HealthAlert = { id: string; rowId: string; dismissed: boolean };
 export type HealthAnswer = { attention?: number; alertsEnabled?: boolean; rows?: HealthRowData[]; alerts?: HealthAlert[] };
 // tone "crimson": shown in Core crimson (a muted microphone; a partly muted one also counts as attention).
@@ -12,7 +16,9 @@ export type HealthAnswer = { attention?: number; alertsEnabled?: boolean; rows?:
 // the others (save as normal, mark as expected, check now) only while the row is open.
 // confirm (3.3.12): the section asks before running it (moving plugin folders), with this title, text and list.
 export type HealthAction = { id: string; label: string; fix: boolean; confirm?: { title: string; text: string; items: string[]; ok: string; cancel: string } };
-export type HealthLine = { id: string; level: HealthLevel; title: string; value: string; details: string[]; alertId?: string; tone?: "crimson"; actions?: HealthAction[] };
+export type HealthLine = { id: string; level: HealthLevel; title: string; value: string; details: string[]; alertId?: string; tone?: "crimson"; actions?: HealthAction[];
+  // 3.4.8 (queue 70): the suggested fix: a button (action) when there is one, else one plain step.
+  fix?: { action?: HealthAction; step?: string } };
 
 type Copy = Record<string, string>;
 
@@ -1598,6 +1604,26 @@ export function healthSummary(answer: HealthAnswer | undefined, locale: string):
   return { line: attention === 0 ? text.allGood : fill(text.attention, { n: attention }), attention };
 }
 
+// 3.4.8 (queue 70): the row's suggested fix (see HealthFixData). A known action id reuses that action (its words and its
+// confirmation); a new id needs its own label. Text is plain: no control characters, at most 240 characters.
+const plainText = (value: unknown, max: number) => typeof value === "string"
+  ? Array.from(value).filter(character => character >= " " && character !== "\u007f").join("").replace(/\s+/g, " ").trim().slice(0, max) : "";
+export function rowFix(row: HealthRowData, actions: HealthAction[] = []): HealthLine["fix"] | undefined {
+  const source = row?.fix ?? row?.suggestion ?? (row?.data && typeof row.data === "object" ? (row.data as Record<string, unknown>).suggestion as HealthFixData | undefined : undefined);
+  if (source === undefined || source === null) return undefined;
+  if (typeof source === "string") { const step = plainText(source, 240); return step ? { step } : undefined; }
+  if (typeof source !== "object") return undefined;
+  const step = plainText(source.step ?? source.text, 240);
+  const id = typeof (source.action ?? source.actionId) === "string" ? String(source.action ?? source.actionId) : "";
+  let action: HealthAction | undefined;
+  if (id && /^[a-z0-9][a-z0-9:_-]{0,63}$/i.test(id)) {
+    const known = actions.find(item => item.id === id);
+    const label = plainText(source.label, 60);
+    action = known ? { ...known, fix: true } : label ? { id, label, fix: true } : undefined;
+  }
+  return action || step ? { ...(action ? { action } : {}), ...(step ? { step } : {}) } : undefined;
+}
+
 export function healthLines(answer: HealthAnswer | undefined, locale: string, now = new Date()): HealthLine[] {
   const text = healthCopy(locale);
   const alerts = Array.isArray(answer?.alerts) ? answer!.alerts : [];
@@ -1609,6 +1635,8 @@ export function healthLines(answer: HealthAnswer | undefined, locale: string, no
     if (row.id === "microphone" && (row.state === "muted" || row.state === "partial")) line.tone = "crimson";
     const actions = rowActions(row, text, locale);
     if (actions.length) line.actions = actions;
+    const fix = rowFix(row, actions);
+    if (fix) line.fix = fix;
     return line;
   });
 }

@@ -11,6 +11,7 @@
 import { agentAvailability } from "./agentAvailability";
 import type { SteamReturnConfirmation } from "./steamNavigationReturn";
 import { steamModeCommand, type SteamModeCommand } from "./steamModeCommands";
+import { parseCoreQuick, type CoreQuickState, type OverlayLevel } from "./coreQuickPanel";
 export const API_BASE = "http://127.0.0.1:47991";
 
 // L'helper che salva il primo piano quando l'overlay di Steam si apre sopra un
@@ -502,4 +503,18 @@ export function setMixerVolume(pid: number, volume: number) {
 }
 export function setMixerMute(pid: number, muted: boolean) {
   return post<{ ok: boolean }>("/dash/mixer/mute", { pid, muted });
+}
+
+// ---------- 3.4.8: Quick Access > Core's quick features (agent GET/POST /core/quick, POST /core/quick/game) ----------
+// HDR output, the performance overlay and the running game's settings (coreQuickPanel.ts parses the answer). An agent
+// without the endpoint answers 404 (null here): the panel then hides those controls.
+
+export async function readCoreQuick(signal?: AbortSignal): Promise<CoreQuickState | null> {
+  return parseCoreQuick(await request<unknown>("/core/quick", signal ? { signal } : undefined, 2500));
+}
+export async function setCoreQuick(change: { hdr?: boolean; overlay?: OverlayLevel }): Promise<CoreQuickState | null> {
+  return parseCoreQuick(await post<unknown>("/core/quick", change));
+}
+export async function setCoreQuickGame(change: { appId: number; enabled?: boolean; frameLimit?: number | null; antiLag?: boolean; lossless?: boolean; hdr?: boolean }): Promise<CoreQuickState | null> {
+  return parseCoreQuick(await post<unknown>("/core/quick/game", change));
 }

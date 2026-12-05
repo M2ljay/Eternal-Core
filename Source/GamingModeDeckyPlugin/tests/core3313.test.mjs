@@ -504,16 +504,16 @@ test("15. the date is the short numeric month and day in the locale's order, sma
   const date = load("topbarDateLocale.ts");
   const options = date.topbarDateOptions("en", new Date(2026, 10, 29));
   assert.equal(options[0].data, "auto");
-  // 3.3.15 (top bar variant A): automatic is "Sun · Nov 29" in en-US (the date script writes the same).
-  assert.match(options[0].label, /\(Sun \u00B7 Nov 29\)$/, "automatic: Sun \u00B7 Nov 29 in en-US");
+  // 3.4.8 (queue 17): automatic is "Sun, Nov 29" in en-US (the date script writes the same, after the time and a dot).
+  assert.match(options[0].label, /\(Sun, Nov 29\)$/, "automatic: Sun, Nov 29 in en-US");
   assert.equal(options.find(option => option.data === "short_numeric").label, "11/29");
   const main = readFileSync(new URL("../main.py", import.meta.url), "utf8");
   assert.match(main, /short_numeric: \{month:'numeric',day:'numeric'\},/);
-  assert.match(main, /if \(config\.format === 'auto'\) \{/, "automatic: variant A's weekday \u00B7 month day");
+  assert.match(main, /if \(config\.format === 'auto'\) \{/, "automatic: the weekday, month and day");
   assert.match(main, /"iso", "short_numeric"\)/);
-  // 3.3.15 (variant A): the date in hint grey after a thin divider (tests/coreTopbarClock.test.mjs).
+  // 3.4.8 (queue 17): the date in hint grey after a middle dot, "1:20 AM · Sat, Dec 5" (tests/coreTopbarClock.test.mjs).
   assert.match(main, /font-size:13px;letter-spacing:0;line-height:1;color:#9AA4AE;/);
-  assert.match(main, /\.core-clock-divider\{display:block;width:1px;height:18px;background:#3A4048;\}/);
+  assert.match(main, /\.core-clock-divider\{display:inline;color:#9AA4AE;font-size:16px;\}/);
   assert.match(main, /"group\/voice", "group\/home-assistant", "group\/power"\)/, "the groups' open state is saved");
   assert.ok(load("controlCenterState.ts").normalizeControlPreferences({ topbarDateFormat: "short_numeric" }).topbarDateFormat === "short_numeric");
   assert.equal(load("controlCenterState.ts").normalizeControlPreferences({ topbarDateFormat: "dd_mm_yyyy" }).topbarDateFormat, "dd_mm_yyyy", "an explicit choice stays");
