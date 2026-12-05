@@ -23,7 +23,11 @@ Source: Gemini's code audit (Dec 5), kept verbatim in `docs/eternal/audit-gemini
 
 ## From the 3.4.6 UI Tour (Dec 5)
 8. Downloads still captures as a blank page with no Core empty screen (3.4.7 tour; Media's empty state is back since
-   the Home mask was removed, so Downloads has its own cause).
+   the Home mask was removed, so Downloads has its own cause). Lead (second opinion, Dec 5): the 3.4.7 tour's DOM
+   capture of /downloads shows no downloads region at all, so the empty-state code (coreDownloads.ts) likely bails out
+   because dom.downloads.page (coreUiStyles.ts, maps.downloads "DownloadsPage") matches nothing on an empty Downloads
+   page. Check with a Core UI snapshot on the empty page; if so, mount the empty screen on the active route container
+   when the route is /downloads and no download items exist.
 9. Home row 16 (slivers of screen one above the L1/R1 row) is open again: needs a test that really tells screen one
    from screen two before any mask comes back.
 10. Collector ROM pages still use the box art blown up as the hero when there's no wide art (Super Punch-Out!!).
