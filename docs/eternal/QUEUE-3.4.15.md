@@ -254,3 +254,12 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - X7. Library tab row (09, 10) collides with the status bar: RETRO and COMPLETED run under Search · Globe · clock. Move the row down ~20 px (or end it before the status cluster). Also 09 (Sega): first tile (Batman & Robin) shows a crimson outline: check whether it is a focus ring (rule: no rings on art) or the cover itself.
 - X8. Steam Game Info (24) and Mods (25): the first line of content scrolls up under the tab row and is cut through. Tab content must start below the tab row and clip there (~16 px top padding); check every Steam game tab.
 - X9. Steam Play (20) renders #FF567D, ROM Play (26) exact #E0314A (measured). Steam's focus brightness/overlay stacks on Core's crimson; neutralise it so both are #E0314A.
+- X10. (Vonn 18:54) TOP PRIORITY: Library has HEAVY slowdown. Profile Library (all tabs, long grids: All games, PlayStation, Nintendo) on the PC; likely suspects: per-tile Kinetic Dock work, starfield redraws, observers/re-renders on focus. Measure before and after; target smooth rapid scrolling.
+- X11. (Vonn) Copy the Favorites hover (Kinetic Dock as tuned there, "works perfectly") to Library tiles exactly, replacing Library's current focus.
+- X12. (Vonn) Animations play when a screen loads with focus already on something (entrance lift/sheen/plate fade on first paint). Rule: no focus animation on page load or tab switch; animate only when the user moves focus. Sweep all screens.
+- X13. (Vonn) Home hero: remove the grey box behind the new game title (title sits straight on the art/scrim). Copy the same title treatment to the Consoles row.
+- X14. (Vonn) Home Achievements: no achievements shown at all ("This month: 0", Recent unlocks empty). Always show SOME: fall back to the most recent unlocks of any date (Steam + RetroAchievements); if truly none, show a few next achievements to earn from the Closest games.
+- X15. (Vonn) Library: the title and count (W21 Library polish) did not land. Apply them.
+- X16. (Vonn) Steam game view Game Info and Mods: top text cut off (same as X8).
+- X17. (Vonn) Downloads page: none of the W17 download spec landed (ring, side bars cut off). Re-apply W17 in full and verify with an active download in the tour.
+- X18. (Vonn) Updates tab retires (X1): Jarvis's suggestion pending Vonn's OK: Core/Windows/driver updates move to Steam Settings > System next to Steam's own updates, and the Power menu shows an "Update and restart" row only when an update is waiting. Task manager moves into Health (decided).
