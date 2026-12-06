@@ -10,7 +10,6 @@ import { installNotifyHook, reclaimStandaloneHook, standaloneNotifyRunning } fro
 import { installLaunchScreen, wireLaunchScreen, launchCurtainRunning, reclaimLaunchCurtain } from "./coreLaunchScreen";
 import { launchCopy } from "./coreFoldLocale";
 import { favoriteArt } from "./coreFavoriteArt";
-import { emblemMarkup } from "./coreMarks";
 
 const STAND_DOWN_POLL_MS = 4000;
 
@@ -63,10 +62,10 @@ export function installCoreFold(locale: () => string): () => void {
       const art = favoriteArt(appid, host.appStore);
       let name = "";
       try { name = String(host.appStore?.GetAppOverviewByAppID?.(appid)?.display_name ?? ""); } catch { name = ""; }
-      return { hero: art.hero, logo: art.logo, name };
+      // 3.4.18 (Warp): the logo or the name only; no hero art on the launch screen.
+      return { logo: art.logo, name };
     },
     doc: mainDoc,
-    emblem: size => emblemMarkup(size, "core-ls"),
     log: line => console.info(line),
   });
   const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; } });

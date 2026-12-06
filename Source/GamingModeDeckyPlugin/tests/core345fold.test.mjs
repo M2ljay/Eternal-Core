@@ -138,19 +138,21 @@ test("B2. settings carried over are clamped", () => {
   assert.equal(s.enabled, true);
 });
 
-function fakeDom() {
+// `parts`: elements the screen looks up by selector (a canvas with a 2D context, say). `view`: the window's extras.
+function fakeDom({ parts = {}, view = {} } = {}) {
   const make = tag => {
     const el = { tag, id: "", attrs: {}, children: [], parts: {}, hidden: false, style: {}, textContent: "", removed: false,
       classList: { set: new Set(), add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); }, contains(c) { return this.set.has(c); } },
-      setAttribute(k, v) { this.attrs[k] = v; }, appendChild(child) { this.children.push(child); child.parent = this; return child; },
+      setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
+      appendChild(child) { this.children.push(child); child.parent = this; return child; },
       remove() { this.removed = true; if (this.parent) this.parent.children = this.parent.children.filter(c => c !== this); },
-      querySelector(sel) { return this.parts[sel] ??= make("part"); } };
+      querySelector(sel) { return this.parts[sel] ??= parts[sel] ?? make("part"); } };
     Object.defineProperty(el, "innerHTML", { set(v) { el.html = v; }, get() { return el.html; } });
     return el;
   };
   const body = make("body"), head = make("head");
   class Img { set src(v) { this._src = v; (this.onerror ?? (() => {}))(); } }
-  const doc = { body, head, documentElement: body, createElement: make, defaultView: { Image: Img, requestAnimationFrame: fn => fn() },
+  const doc = { body, head, documentElement: body, createElement: make, defaultView: { Image: Img, requestAnimationFrame: fn => fn(), ...view },
     getElementById(id) { return [...head.children, ...body.children].find(c => c.id === id) ?? null; } };
   return doc;
 }
@@ -159,27 +161,31 @@ function clock() {
   return { now: () => t, timers: { set(fn, ms) { const h = { fn, at: t + ms }; queue.push(h); return h; }, clear(h) { const i = queue.indexOf(h); if (i >= 0) queue.splice(i, 1); } },
     advance(ms) { t += ms; for (;;) { queue.sort((a, b) => a.at - b.at); const next = queue[0]; if (!next || next.at > t) break; queue.shift(); next.fn(); } } };
 }
-function screenWith(settings = {}, standDown = false) {
-  const doc = fakeDom(), c = clock();
+function screenWith(settings = {}, standDown = false, extra = {}) {
+  const doc = fakeDom(extra), c = clock();
   const screen = launch.installLaunchScreen({
     settings: () => ({ ...launch.DEFAULT_LAUNCH_SETTINGS, ...settings }), standDown: () => standDown, copy: () => locale.launchCopy("en"),
-    art: () => ({ hero: ["h.jpg"], logo: ["l.png"], name: "Dota 2" }), doc: () => doc, emblem: () => "<svg></svg>", now: c.now, timers: c.timers,
+    art: () => ({ hero: ["h.jpg"], logo: ["l.png"], name: "Dota 2" }), doc: () => doc, now: c.now, timers: c.timers,
+    ...(extra.reduced !== undefined ? { reduced: () => extra.reduced } : {}),
   });
   return { doc, c, screen, root: () => doc.getElementById(launch.LAUNCH_ROOT_ID) };
 }
+// The step line's words now (the one span fading in), and every span still there.
+const stepNow = el => el.querySelector(".core-ls-step").getAttribute("data-step");
+const stepSpans = el => el.querySelector(".core-ls-step").children;
 
-test("B3. a launch shows Core's screen (emblem, B hint, name when no logo loads) and it closes once the game takes the foreground plus the exit delay", () => {
+test("B3. a launch shows Warp (stars, the name when no logo loads, the diamond Close) and it closes once the game takes the foreground plus the exit delay", () => {
   const { c, screen, root } = screenWith({ exit_delay_seconds: 2 });
   screen.start([1, "570", "LaunchApp"]);
   assert.equal(screen.visible(), true);
   const el = root();
-  assert.match(el.html, /core-ls-emblem/);
-  assert.match(el.html, /core-ls-b">B</);
+  assert.match(el.html, /<canvas class="core-ls-stars"/);
   assert.match(el.html, /Dota 2/);
+  assert.match(el.html, /core-ls-line"><div class="core-ls-fill">/);
   assert.equal(el.classList.contains("core-ls-in"), true);
-  assert.equal(el.querySelector(".core-ls-step").textContent, "Starting");
+  assert.equal(stepNow(el), "Starting");
   screen.task([1, "570", "SynchronizingCloud"]);
-  assert.equal(el.querySelector(".core-ls-step").textContent, "Syncing your saves");
+  assert.equal(stepNow(el), "Syncing your saves");
   c.advance(1000);
   screen.lifetime(570, true);
   screen.blur();
@@ -188,7 +194,33 @@ test("B3. a launch shows Core's screen (emblem, B hint, name when no logo loads)
   c.advance(200);
   assert.equal(screen.visible(), false);
   c.advance(500);
-  assert.equal(root(), null, "removed after the fade");
+  assert.equal(root(), null, "removed after the cut");
+});
+
+test("B3a. no hero art and no Core emblem on the launch screen (Warp is the game and the stars)", () => {
+  const { screen, root } = screenWith();
+  screen.start(["570"]);
+  const el = root();
+  assert.doesNotMatch(el.html, /core-ls-hero|core-ls-shade|core-ls-emblem|<svg[^>]*core-mark|h\.jpg/);
+  assert.doesNotMatch(launch.LAUNCH_CSS, /core-ls-hero|core-ls-emblem|background-image/);
+  assert.doesNotMatch(source("coreLaunchScreen.ts"), /^\s*emblem\??:|art\.hero|tryHero/m);
+  assert.doesNotMatch(source("coreFoldRuntime.ts"), /emblemMarkup|emblem:/);
+});
+
+test("B3b. Close is Core's four-dot diamond: the right dot lit #E8EEF5, the other three rgba(154,164,174,.38); no B letter", () => {
+  const { screen, root } = screenWith();
+  screen.start(["570"]);
+  const html = root().html;
+  assert.match(html, /core-ls-hint"><svg class="core-ls-glyph"/);
+  assert.match(html, /<span>Close<\/span>/);
+  assert.doesNotMatch(html, /core-ls-b|>B</);
+  const dots = [...launch.CLOSE_GLYPH_SVG.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="3" fill="([^"]+)"\/>/g)].map(m => ({ x: +m[1], y: +m[2], fill: m[3] }));
+  assert.equal(dots.length, 4);
+  const right = dots.reduce((a, b) => (b.x > a.x ? b : a));
+  assert.equal(right.fill, "#E8EEF5");
+  assert.deepEqual(dots.filter(d => d !== right).map(d => d.fill), Array(3).fill("rgba(154,164,174,.38)"));
+  // A diamond: top, left, right, bottom around one centre.
+  assert.deepEqual(dots.map(d => `${d.x},${d.y}`).sort(), ["12,19.5", "12,4.5", "19.5,12", "4.5,12"]);
 });
 
 test("B4. Steam asking the user, a cancel, the game stopping, the timeout and B all close it; the launching press does not", () => {
@@ -198,18 +230,153 @@ test("B4. Steam asking the user, a cancel, the game stopping, the timeout and B 
   s = screenWith({ timeout_enabled: true, timeout_seconds: 10 }); s.screen.start(["570"]); s.c.advance(9999); assert.equal(s.screen.visible(), true); s.c.advance(2); assert.equal(s.screen.visible(), false);
   s = screenWith(); s.screen.start(["570"]); s.screen.close("B"); assert.equal(s.screen.visible(), true, "the press that launched"); s.c.advance(1000); s.screen.close("B"); assert.equal(s.screen.visible(), false);
   s = screenWith(); s.screen.start(["570"]); s.c.advance(launch.FAIL_OPEN_MS); assert.equal(s.screen.visible(), false, "fail-open");
+  // Closes other than the hand-off fade as before (no warp, no cut).
+  s = screenWith(); s.screen.start(["570"]); const el = s.root(); s.c.advance(1000); s.screen.close("B");
+  assert.equal(el.classList.contains("core-ls-out"), true); assert.equal(el.classList.contains("core-ls-cutting"), false);
 });
 
 test("B5. off, or the standalone plugin still loaded: no screen; launch steps off: no text", () => {
   let s = screenWith({ enabled: false }); s.screen.start(["570"]); assert.equal(s.screen.visible(), false);
   s = screenWith({}, true); s.screen.start(["570"]); assert.equal(s.screen.visible(), false);
-  s = screenWith({ launch_info: false }); s.screen.start(["570"]); assert.equal(s.root().querySelector(".core-ls-step").textContent, "");
+  s = screenWith({ launch_info: false }); s.screen.start(["570"]); assert.equal(stepNow(s.root()), ""); assert.equal(stepSpans(s.root()).length, 0);
 });
 
-test("B6. the curtain is Core's look: crimson line, platinum text, no Launch Curtain yellow", () => {
-  assert.match(launch.LAUNCH_CSS, /#E0314A/);
-  assert.match(launch.LAUNCH_CSS, /#D6DCE4/);
-  assert.doesNotMatch(launch.LAUNCH_CSS, /FCCC01/i);
+test("B6. the curtain is Core's look: black, a 2 px rgba(255,255,255,.12) track, a 3 px #E0314A sweep, grey caps, no Launch Curtain yellow", () => {
+  const css = launch.LAUNCH_CSS;
+  assert.match(css, /#core-launch-screen\{[^}]*background:#000;/);
+  assert.match(css, /\.core-ls-line::before\{[^}]*height:2px;[^}]*background:rgba\(255,255,255,\.12\)\}/);
+  assert.match(css, /\.core-ls-fill\{[^}]*height:3px;[^}]*background:#E0314A;/);
+  assert.match(css, /\.core-ls-fill::after\{[^}]*width:34%;[^}]*animation:core-ls-sweep /);
+  assert.match(css, /\.core-ls-step-text\{[^}]*text-transform:uppercase;[^}]*color:#9AA4AE;/);
+  assert.match(css, /#D6DCE4/);
+  assert.doesNotMatch(css, /FCCC01/i);
+});
+
+test("B7. the steps crossfade over 180 ms: the new words fade in as the old fade out, then the old are removed", () => {
+  assert.equal(launch.STEP_FADE_MS, 180);
+  assert.match(launch.LAUNCH_CSS, /\.core-ls-step-text\{[^}]*transition:opacity 180ms ease-in-out\}/);
+  assert.match(launch.LAUNCH_CSS, /\.core-ls-step-text\.core-ls-step-on\{opacity:1\}/);
+  const { c, screen, root } = screenWith();
+  screen.start(["570"]);
+  const el = root();
+  const [first] = stepSpans(el);
+  assert.equal(first.textContent, "Starting");
+  assert.equal(first.classList.contains("core-ls-step-on"), true);
+  screen.task(["VerifyingFiles"]);
+  const spans = stepSpans(el);
+  assert.equal(spans.length, 2, "both words on screen while they cross");
+  assert.equal(spans[0].classList.contains("core-ls-step-on"), false, "the old words fade out");
+  assert.equal(spans[1].textContent, "Checking files");
+  assert.equal(spans[1].classList.contains("core-ls-step-on"), true, "the new words fade in");
+  c.advance(launch.STEP_FADE_MS + 40);
+  assert.deepEqual(stepSpans(el).map(s => s.textContent), ["Checking files"]);
+  screen.task(["VerifyingFiles"]);
+  assert.equal(stepSpans(el).length, 1, "the same step does not crossfade again");
+});
+
+test("B8. the line advances with Steam's steps and never goes back; the hand-off fills it", () => {
+  assert.equal(launch.launchProgress(0, "starting"), launch.STEP_PROGRESS.starting);
+  assert.equal(launch.launchProgress(0.6, "license"), 0.6, "never back");
+  const order = ["starting", "license", "files", "cloud", "waitingGame"].map(k => launch.STEP_PROGRESS[k]);
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.ok(order.every(v => v > 0 && v < 1));
+  const { screen, root } = screenWith();
+  screen.start(["570"]);
+  const fill = root().querySelector(".core-ls-fill");
+  assert.equal(fill.style.width, "8.0%");
+  screen.task(["SynchronizingCloud"]); assert.equal(fill.style.width, "60.0%");
+  screen.task(["UpdatingAppTicket"]); assert.equal(fill.style.width, "60.0%");
+  assert.equal(screen.state().progress, 0.6);
+});
+
+test("B9. at the hand-off the stars warp in the last 900 ms of the exit delay, then the screen cuts to black", () => {
+  assert.equal(launch.WARP_MS, 900);
+  assert.deepEqual(plain(launch.warpPlan(3000, false)), { startMs: 2100, lengthMs: 900 });
+  assert.deepEqual(plain(launch.warpPlan(500, false)), { startMs: 0, lengthMs: 500 }, "a short delay warps all of it");
+  assert.equal(launch.warpPlan(3000, true), undefined, "reduced motion: no warp");
+  assert.equal(launch.warpFrame(0).boost, 1);
+  assert.equal(launch.warpFrame(1).boost, 47);
+  assert.equal(launch.warpFrame(0.1).streak, 0, "the stars speed up before they streak");
+  assert.equal(launch.warpFrame(1).streak, 1);
+  const { c, screen, root } = screenWith({ exit_delay_seconds: 3 });
+  screen.start(["570"]);
+  const el = root();
+  c.advance(1000); screen.blur();
+  assert.equal(screen.state().phase, "ready");
+  assert.equal(screen.state().progress, 1, "ready fills the line");
+  assert.equal(root().querySelector(".core-ls-fill").style.width, "100.0%");
+  c.advance(2099);
+  assert.equal(el.classList.contains("core-ls-warp"), false);
+  c.advance(1);
+  assert.equal(screen.state().phase, "warp");
+  assert.equal(el.classList.contains("core-ls-warp"), true);
+  screen.blur();
+  assert.equal(screen.state().phase, "warp", "a later blur does not restart a running warp");
+  c.advance(900);
+  assert.equal(screen.visible(), false);
+  assert.equal(el.classList.contains("core-ls-cutting"), true, "cut to black");
+  assert.equal(el.classList.contains("core-ls-out"), false, "no fade after the warp");
+  c.advance(60);
+  assert.equal(el.removed, true);
+  assert.match(launch.LAUNCH_CSS, /\.core-ls-cutting \.core-ls-cut\{opacity:1\}/);
+  assert.match(launch.LAUNCH_CSS, /\.core-ls-cut\{[^}]*background:#000;/);
+});
+
+test("B10. reduced motion: no warp and no settle; it fades", () => {
+  const { c, screen, root } = screenWith({ exit_delay_seconds: 3 }, false, { reduced: true });
+  screen.start(["570"]);
+  const el = root();
+  c.advance(1000); screen.blur(); c.advance(2500);
+  assert.notEqual(screen.state().phase, "warp");
+  assert.equal(el.classList.contains("core-ls-warp"), false);
+  c.advance(500);
+  assert.equal(screen.visible(), false);
+  assert.equal(el.classList.contains("core-ls-out"), true, "the plain fade");
+  assert.equal(el.classList.contains("core-ls-cutting"), false);
+  // The logo's settle (0.985 to 1) is off under reduced motion; the sweep stands still.
+  assert.equal(launch.LOGO_SETTLE, 0.985);
+  assert.match(launch.LAUNCH_CSS, /\.core-ls-logo\{[^}]*transform:scale\(0\.985\);[^}]*transition:opacity 700ms[^}]*transform 700ms/);
+  assert.match(launch.LAUNCH_CSS, /\.core-ls-in \.core-ls-logo\.core-ls-loaded,[^{]*\{opacity:1;transform:scale\(1\)\}/);
+  assert.match(launch.LAUNCH_CSS, /@media \(prefers-reduced-motion: reduce\)\{[^\n]*\.core-ls-logo,[^{]*\{transform:none!important;transition:opacity 300ms\}[^\n]*\.core-ls-fill::after\{animation:none\}/);
+});
+
+test("B11. the stars are Core's starfield (show profile) at the device pixel ratio; still under reduced motion; the warp streaks them", () => {
+  const run = reduced => {
+    const calls = { arc: 0, stroke: 0, transform: [] };
+    const context = { clearRect() {}, beginPath() {}, arc() { calls.arc++; }, fill() {}, moveTo() {}, lineTo() {}, stroke() { calls.stroke++; },
+      setTransform(...m) { calls.transform.push(m); }, fillStyle: "", strokeStyle: "", lineWidth: 1 };
+    const canvas = { width: 0, height: 0, getContext: () => context };
+    let t = 0; const frames = [];
+    const view = { innerWidth: 1348, innerHeight: 758, devicePixelRatio: 2, performance: { now: () => t },
+      requestAnimationFrame: fn => { frames.push(fn); return frames.length; }, cancelAnimationFrame() {} };
+    const s = screenWith({ exit_delay_seconds: 1 }, false, { parts: { ".core-ls-stars": canvas }, view, reduced });
+    const step = ms => { t += ms; const queued = frames.splice(0); for (const fn of queued) fn(); };
+    s.screen.start(["570"]);
+    return { s, canvas, calls, step, frames };
+  };
+  const live = run(false);
+  assert.equal(live.canvas.width, 2696, "backed at devicePixelRatio 2");
+  assert.equal(live.canvas.height, 1516);
+  assert.deepEqual(live.calls.transform[0], [2, 0, 0, 2, 0, 0], "drawn in CSS pixels");
+  assert.ok(live.calls.arc > 50, "the seeded field is drawn");
+  for (let i = 0; i < 10; i++) live.step(16);
+  assert.equal(live.calls.stroke, 0, "no streaks before the hand-off");
+  live.s.c.advance(1000); live.s.screen.blur(); live.s.c.advance(100);
+  assert.equal(live.s.screen.state().phase, "warp");
+  for (let i = 0; i < 40; i++) live.step(16);
+  assert.ok(live.calls.stroke > 50, "the warp streaks the stars toward the centre");
+  live.s.c.advance(1000);
+  live.step(16);
+  assert.equal(live.frames.length, 0, "the loop stops with the screen");
+  const still = run(true);
+  assert.ok(still.calls.arc > 50, "drawn once");
+  const drawn = still.calls.arc;
+  still.step(16); still.step(16);
+  assert.equal(still.frames.length, 0, "no animation loop under reduced motion");
+  assert.equal(still.calls.arc, drawn, "the stars stand still");
+  const src = source("coreLaunchScreen.ts");
+  assert.match(src, /createStarfield\(STARFIELD_MAX_COUNT, "show"\)/);
+  assert.match(src, /prepareSurface\(canvas, width, height, Number\(view\.devicePixelRatio\) \|\| 1\)/);
 });
 
 // ---- State, words and wiring ----

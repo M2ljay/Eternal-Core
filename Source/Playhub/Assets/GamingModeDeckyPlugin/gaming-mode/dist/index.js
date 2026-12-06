@@ -1825,7 +1825,7 @@ const BOOT_OVERLAY_ID = "core-boot-sequence";
 const ID$1 = "cb-";
 // The half orbits' lengths (stroke-dash sweep): half the perimeter of the 186 x 56 ellipse (Ramanujan), a hair long.
 const HALF_ORBIT = (() => { const a = 186, b = 56; return 1.01 * Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b))) / 2; })();
-const DISPLAY_FONT = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Inter, "Segoe UI", sans-serif)';
+const DISPLAY_FONT$1 = 'var(--core-font-display, "Rajdhani", "Motiva Sans", Inter, "Segoe UI", sans-serif)';
 const bootWorlds = () => Object.entries(BOOT_WORLD_START_DEG).map(([id, startDeg]) => ({ id, startDeg }));
 const bootBranch = (branch) => ({ id: branch, hasWorld: FAMILY_INFO[branch].world });
 // The stage's markup for one branch: the master's scene with the hearts and worlds filled in.
@@ -1856,7 +1856,7 @@ function overlayMarkup(branch) {
         `<div data-boot="ambient-eternal" style="position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%, rgba(255,79,180,0.15) 0%, transparent 48%)"></div>` +
         `<div data-boot="ambient-branch" style="position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 44%, ${info.colour}36 0%, ${info.colour}10 28%, transparent 58%)"></div>` +
         bootSceneMarkup(branch) +
-        `<div data-boot="wordmark" style="position:absolute;left:0;right:0;top:72%;text-align:center;font-family:${DISPLAY_FONT};font-size:clamp(18px,2.5vw,30px);font-weight:500;color:#EEF2F8;letter-spacing:0.46em;padding-left:0.46em;opacity:0;text-shadow:0 0 24px rgba(255,255,255,0.16)">${info.name}</div>`;
+        `<div data-boot="wordmark" style="position:absolute;left:0;right:0;top:72%;text-align:center;font-family:${DISPLAY_FONT$1};font-size:clamp(18px,2.5vw,30px);font-weight:500;color:#EEF2F8;letter-spacing:0.46em;padding-left:0.46em;opacity:0;text-shadow:0 0 24px rgba(255,255,255,0.16)">${info.name}</div>`;
 }
 // Applies one frame to the overlay (everything but the stars).
 function drawBootFrame(root, frame) {
@@ -64594,8 +64594,8 @@ function previewPayload(kind, sample) {
 
 // Eternal Core 3.4.5 (Vonn's decision: fold Launch Curtain into Core): Core's launch screen. From the moment Steam starts
 // launching a game until the game's window takes over, Big Picture shows Core's screen instead of desktop flashes and
-// launcher windows: the game's hero art darkened, its logo (or name), Core's emblem and a crimson line that runs while
-// Steam works, with what Steam is doing under it when "Launch steps" is on. B closes it at any time. Settings: Core
+// launcher windows: since 3.4.18 "Warp" (below, "The screen"): Core's starfield, the game's logo (or name) and a crimson
+// line that runs while Steam works, with what Steam is doing under it when "Launch steps" is on. B closes it at any time. Settings: Core
 // Dashboard > Settings > Look > Launch screen (quick_settings/core_launch_screen.py, carried over once from Launch
 // Curtain's own settings).
 //
@@ -64699,34 +64699,68 @@ function reclaimLaunchCurtain(host) {
     return released;
 }
 const LAUNCH_ROOT_ID = "core-launch-screen";
+// The step text's crossfade, the logo's entrance settle and the hand-off warp (the mock-up's 5.3 s to 6.2 s).
+const STEP_FADE_MS = 180;
+const LOGO_SETTLE = 0.985;
+const WARP_MS = 900;
+// How far the line has come at each of Steam's steps (it never goes back; the hand-off fills it).
+const STEP_PROGRESS = {
+    starting: 0.08, updating: 0.14, delayed: 0.18, license: 0.25, installing: 0.36, files: 0.48, cloud: 0.6, stats: 0.68,
+    controller: 0.74, preparing: 0.8, confirm: 0.82, waitingGame: 0.9,
+};
+const launchProgress = (previous, key) => Math.max(previous, key ? STEP_PROGRESS[key] ?? previous : previous);
+// The warp at `k` (0..1 of its run), as the mock-up draws it: the field's speed multiplier (1 + 46 ease-in-cubic) and
+// how much the stars streak (the starfield's own warp option). The logo and the line leave by CSS (core-ls-warp).
+function warpFrame(k) {
+    const t = Math.max(0, Math.min(1, k));
+    const x = Math.max(0, Math.min(1, (t - 0.22) / 0.61));
+    return { boost: 1 + 46 * t * t * t, streak: x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 };
+}
+// When the warp starts after the game is ready, and how long it runs: the last WARP_MS of the exit delay (all of a
+// shorter one). Reduced motion: none.
+function warpPlan(exitDelayMs, reduced) {
+    if (reduced)
+        return undefined;
+    const delay = Math.max(0, exitDelayMs), length = Math.min(WARP_MS, delay);
+    return { startMs: delay - length, lengthMs: length };
+}
 const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-const cssUrl = (value) => `url("${String(value).replace(/["\\\n\r]/g, "")}")`;
+// Core's four-dot diamond (the face buttons), the right one (B) lit.
+const CLOSE_GLYPH_SVG = `<svg class="core-ls-glyph" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">`
+    + `<circle cx="12" cy="4.5" r="3" fill="rgba(154,164,174,.38)"/><circle cx="4.5" cy="12" r="3" fill="rgba(154,164,174,.38)"/>`
+    + `<circle cx="19.5" cy="12" r="3" fill="#E8EEF5"/><circle cx="12" cy="19.5" r="3" fill="rgba(154,164,174,.38)"/></svg>`;
+const DISPLAY_FONT = `var(${CORE_FONT_DISPLAY_VAR},"${CORE_FONT_DISPLAY_FAMILY}","Rajdhani","Motiva Sans",Arial,sans-serif)`;
 const LAUNCH_CSS = `
-#${LAUNCH_ROOT_ID}{position:fixed;inset:0;z-index:2147483600;background:#050608;color:#D6DCE4;opacity:0;transition:opacity 220ms ease-out;pointer-events:auto;overflow:hidden;font-family:inherit}
+#${LAUNCH_ROOT_ID}{position:fixed;inset:0;z-index:2147483600;background:#000;color:#D6DCE4;opacity:0;transition:opacity 220ms ease-out;pointer-events:auto;overflow:hidden;font-family:inherit}
 #${LAUNCH_ROOT_ID}.core-ls-in{opacity:1}
 #${LAUNCH_ROOT_ID}.core-ls-out{opacity:0;transition:opacity 450ms ease-in}
-#${LAUNCH_ROOT_ID} .core-ls-hero{position:absolute;inset:-3%;background-size:cover;background-position:center;opacity:0;filter:saturate(.85) brightness(.42);transform:scale(1.04);transition:opacity 600ms ease-out,transform 9s linear}
-#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-hero.core-ls-loaded{opacity:1;transform:scale(1)}
-#${LAUNCH_ROOT_ID} .core-ls-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(5,6,8,.15) 0%,rgba(5,6,8,.75) 70%,#050608 100%)}
-#${LAUNCH_ROOT_ID} .core-ls-center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(56vw,900px);display:flex;flex-direction:column;align-items:center;gap:3.2vh}
-#${LAUNCH_ROOT_ID} .core-ls-logo{max-width:100%;max-height:26vh;object-fit:contain;filter:drop-shadow(0 6px 22px rgba(0,0,0,.65));opacity:0;transform:translateY(8px);transition:opacity 420ms ease-out 120ms,transform 520ms ease-out 120ms}
-#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-logo.core-ls-loaded{opacity:1;transform:none}
-#${LAUNCH_ROOT_ID} .core-ls-name{font-size:4.4vh;font-weight:700;letter-spacing:.02em;text-align:center;color:#D6DCE4;text-shadow:0 4px 18px rgba(0,0,0,.7)}
-#${LAUNCH_ROOT_ID} .core-ls-line{position:relative;width:min(30vw,420px);height:3px;border-radius:999px;background:rgba(214,220,228,.14);overflow:hidden}
-#${LAUNCH_ROOT_ID} .core-ls-line::after{content:"";position:absolute;top:0;bottom:0;width:38%;border-radius:999px;background:#E0314A;animation:core-ls-run 1.4s cubic-bezier(.45,0,.2,1) infinite}
-@keyframes core-ls-run{0%{left:-38%}100%{left:100%}}
-#${LAUNCH_ROOT_ID} .core-ls-step{min-height:2.6vh;font-size:2.1vh;color:#A9B2BC;letter-spacing:.03em;text-align:center;transition:opacity 200ms}
-#${LAUNCH_ROOT_ID} .core-ls-emblem{position:absolute;left:50%;bottom:6.5vh;transform:translateX(-50%);width:5.4vh;height:5.4vh;opacity:.9}
-#${LAUNCH_ROOT_ID} .core-ls-emblem svg{width:100%;height:100%;display:block}
-#${LAUNCH_ROOT_ID} .core-ls-hint{position:absolute;right:3.2vw;bottom:6.8vh;display:flex;align-items:center;gap:.8vh;font-size:1.8vh;color:#A9B2BC}
-#${LAUNCH_ROOT_ID} .core-ls-b{display:inline-flex;align-items:center;justify-content:center;width:2.8vh;height:2.8vh;border-radius:50%;background:#2A2F36;color:#D6DCE4;font-weight:700;font-size:1.5vh}
-@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-line::after{animation-duration:3s}#${LAUNCH_ROOT_ID} .core-ls-hero{transition:opacity 300ms}}
+#${LAUNCH_ROOT_ID} .core-ls-stars{position:absolute;inset:0;width:100%;height:100%;display:block}
+#${LAUNCH_ROOT_ID} .core-ls-center{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(56vw,900px);display:flex;flex-direction:column;align-items:center}
+#${LAUNCH_ROOT_ID} .core-ls-logo{max-width:min(40vw,760px);max-height:22vh;object-fit:contain;opacity:0;transform:scale(${LOGO_SETTLE});transition:opacity 700ms cubic-bezier(.22,1,.36,1) 150ms,transform 700ms cubic-bezier(.22,1,.36,1) 150ms}
+#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-logo.core-ls-loaded,#${LAUNCH_ROOT_ID}.core-ls-in .core-ls-name{opacity:1;transform:scale(1)}
+#${LAUNCH_ROOT_ID} .core-ls-name{font-size:4.4vh;font-weight:700;letter-spacing:.02em;text-align:center;color:#D6DCE4;opacity:0;transform:scale(${LOGO_SETTLE});transition:opacity 700ms cubic-bezier(.22,1,.36,1) 150ms,transform 700ms cubic-bezier(.22,1,.36,1) 150ms}
+#${LAUNCH_ROOT_ID} .core-ls-line{position:relative;margin-top:3.7vh;width:min(22vw,420px);height:3px;border-radius:999px;overflow:hidden}
+#${LAUNCH_ROOT_ID} .core-ls-line::before{content:"";position:absolute;left:0;right:0;top:.5px;height:2px;border-radius:999px;background:rgba(255,255,255,.12)}
+#${LAUNCH_ROOT_ID} .core-ls-fill{position:absolute;left:0;top:0;height:3px;width:0;border-radius:999px;background:#E0314A;overflow:hidden;transition:width 600ms cubic-bezier(.65,0,.35,1)}
+#${LAUNCH_ROOT_ID} .core-ls-fill::after{content:"";position:absolute;top:0;bottom:0;width:34%;left:-34%;background:linear-gradient(90deg,rgba(255,139,155,0),rgba(255,139,155,.85),rgba(255,139,155,0));animation:core-ls-sweep 1.6s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes core-ls-sweep{0%{left:-34%}100%{left:100%}}
+#${LAUNCH_ROOT_ID} .core-ls-step{position:relative;margin-top:2.2vh;min-height:2.4vh;width:100%}
+#${LAUNCH_ROOT_ID} .core-ls-step-text{position:absolute;left:0;right:0;top:0;text-align:center;white-space:nowrap;text-transform:uppercase;letter-spacing:.24em;font-family:${DISPLAY_FONT};font-weight:600;font-size:1.75vh;color:#9AA4AE;opacity:0;transition:opacity ${STEP_FADE_MS}ms ease-in-out}
+#${LAUNCH_ROOT_ID} .core-ls-step-text.core-ls-step-on{opacity:1}
+#${LAUNCH_ROOT_ID} .core-ls-hint{position:absolute;right:3.2vw;bottom:6.8vh;display:flex;align-items:center;gap:.9vh;font-family:${DISPLAY_FONT};font-weight:600;font-size:1.8vh;letter-spacing:.06em;color:#9AA4AE}
+#${LAUNCH_ROOT_ID} .core-ls-glyph{width:2.6vh;height:2.6vh;display:block}
+#${LAUNCH_ROOT_ID} .core-ls-cut{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-line,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-step,#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-hint{opacity:0;transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .33) cubic-bezier(.65,0,.35,1)}
+#${LAUNCH_ROOT_ID}.core-ls-warp .core-ls-center{opacity:0;transform:translate(-50%,-50%) scale(1.06);transition:opacity calc(var(--core-ls-warp,${WARP_MS}ms) * .6) cubic-bezier(.65,0,.35,1) calc(var(--core-ls-warp,${WARP_MS}ms) * .28),transform var(--core-ls-warp,${WARP_MS}ms) cubic-bezier(.55,.055,.675,.19)}
+#${LAUNCH_ROOT_ID}.core-ls-cutting .core-ls-cut{opacity:1}
+@media (prefers-reduced-motion: reduce){#${LAUNCH_ROOT_ID} .core-ls-logo,#${LAUNCH_ROOT_ID} .core-ls-name{transform:none!important;transition:opacity 300ms}#${LAUNCH_ROOT_ID} .core-ls-fill::after{animation:none}#${LAUNCH_ROOT_ID} .core-ls-fill{transition:none}}
 `;
 function installLaunchScreen(deps) {
     const now = deps.now ?? (() => Date.now());
     const timers = deps.timers ?? { set: (fn, ms) => setTimeout(fn, ms), clear: (h) => clearTimeout(h) };
-    let root;
-    let appid = 0, step = "", running = false, ready = false, shownAt = 0;
+    let root, rootDoc;
+    let appid = 0, step = "", running = false, ready = false, shownAt = 0, progress = 0, phase = "";
+    let sky;
     const handles = {};
     const arm = (name, ms, fn) => { if (handles[name] !== undefined)
         timers.clear(handles[name]); handles[name] = timers.set(() => { handles[name] = undefined; fn(); }, Math.max(0, ms)); };
@@ -64735,27 +64769,111 @@ function installLaunchScreen(deps) {
             timers.clear(handles[name]);
         handles[name] = undefined;
     } };
+    const reducedNow = (doc) => {
+        try {
+            return deps.reduced ? deps.reduced() === true : doc?.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+        }
+        catch {
+            return false;
+        }
+    };
+    const setProgress = (value) => {
+        progress = Math.max(progress, Math.min(1, value));
+        const fill = root?.querySelector?.(".core-ls-fill");
+        if (fill?.style)
+            fill.style.width = `${(progress * 100).toFixed(1)}%`;
+    };
+    // The step: the old words fade out while the new ones fade in (STEP_FADE_MS), then the old are removed.
     const setStep = (key) => {
         step = key;
+        setProgress(launchProgress(progress, key));
         if (!root)
             return;
         const line = root.querySelector?.(".core-ls-step");
-        if (line)
-            line.textContent = key && deps.settings().launch_info ? deps.copy().steps[key] : "";
+        if (!line)
+            return;
+        const words = key && deps.settings().launch_info ? deps.copy().steps[key] : "";
+        if (line.getAttribute?.("data-step") === words)
+            return;
+        line.setAttribute?.("data-step", words);
+        line.setAttribute?.("aria-label", words);
+        const doc = rootDoc;
+        const old = Array.from(line.children ?? []);
+        for (const el of old) {
+            el.classList?.remove("core-ls-step-on");
+            timers.set(() => { try {
+                el.remove();
+            }
+            catch { /* Gone. */ } }, STEP_FADE_MS + 40);
+        }
+        if (!words || !doc?.createElement)
+            return;
+        const next = doc.createElement("span");
+        next.className = "core-ls-step-text";
+        next.textContent = words;
+        line.appendChild(next);
+        (doc.defaultView?.requestAnimationFrame ?? ((fn) => timers.set(fn, 16)))(() => next.classList?.add("core-ls-step-on"));
+    };
+    // Core's starfield on a canvas the size of the screen, backed at the device pixel ratio. Under reduced motion it is
+    // drawn once and stands still. Nothing when the document has no 2D canvas.
+    const startSky = (doc, el, reduced) => {
+        const view = doc.defaultView;
+        const canvas = el.querySelector?.(".core-ls-stars");
+        if (!view || !canvas || typeof canvas.getContext !== "function")
+            return undefined;
+        const field = createStarfield(STARFIELD_MAX_COUNT, "show");
+        const clock = () => (typeof view.performance?.now === "function" ? view.performance.now() : now());
+        let alive = true, last = clock(), warpFrom = 0, warpLength = 0, raf;
+        const draw = () => {
+            const width = view.innerWidth || el.clientWidth || 0, height = view.innerHeight || el.clientHeight || 0;
+            const context = prepareSurface(canvas, width, height, Number(view.devicePixelRatio) || 1);
+            if (!context)
+                return;
+            const t = clock(), dt = (t - last) / 1000;
+            last = t;
+            const frame = warpLength > 0 ? warpFrame((t - warpFrom) / warpLength) : undefined;
+            if (!reduced)
+                field.advance(dt, frame?.boost ?? 1);
+            field.draw(context, width, height, { warp: frame?.streak ?? 0 });
+        };
+        const loop = () => { if (!alive)
+            return; try {
+            draw();
+        }
+        catch {
+            alive = false;
+            return;
+        } raf = view.requestAnimationFrame?.(loop); };
+        try {
+            draw();
+        }
+        catch {
+            return undefined;
+        }
+        if (!reduced && typeof view.requestAnimationFrame === "function")
+            raf = view.requestAnimationFrame(loop);
+        return {
+            stop() { alive = false; try {
+                if (raf !== undefined)
+                    view.cancelAnimationFrame?.(raf);
+            }
+            catch { /* Stopped. */ } },
+            warp(lengthMs) { warpFrom = clock(); warpLength = Math.max(1, lengthMs); },
+        };
     };
     const render = (doc, id) => {
         const art = (() => { try {
             return deps.art(id);
         }
         catch {
-            return { hero: [], logo: [], name: "" };
+            return { logo: [], name: "" };
         } })();
         const copy = deps.copy();
         let style = doc.getElementById(`${LAUNCH_ROOT_ID}-style`);
         if (!style) {
             style = doc.createElement("style");
             style.id = `${LAUNCH_ROOT_ID}-style`;
-            style.textContent = LAUNCH_CSS;
+            style.textContent = (doc.getElementById(CORE_FONTS_STYLE_ID) ? "" : coreFontsCss()) + LAUNCH_CSS;
             (doc.head ?? doc.documentElement).appendChild(style);
         }
         doc.getElementById(LAUNCH_ROOT_ID)?.remove();
@@ -64763,16 +64881,12 @@ function installLaunchScreen(deps) {
         el.id = LAUNCH_ROOT_ID;
         el.setAttribute("data-core-launch-screen", String(id));
         el.setAttribute("role", "status");
-        el.innerHTML = `<div class="core-ls-hero"></div><div class="core-ls-shade"></div>`
+        el.innerHTML = `<canvas class="core-ls-stars" aria-hidden="true"></canvas>`
             + `<div class="core-ls-center">${art.name ? `<div class="core-ls-name" hidden>${esc(art.name)}</div>` : ""}<img class="core-ls-logo" alt="" hidden>`
-            + `<div class="core-ls-line"></div><div class="core-ls-step"></div></div>`
-            + `<div class="core-ls-emblem">${deps.emblem(64)}</div>`
-            + `<div class="core-ls-hint"><span class="core-ls-b">B</span><span>${esc(copy.close)}</span></div>`;
+            + `<div class="core-ls-line"><div class="core-ls-fill"></div></div><div class="core-ls-step" aria-live="polite"></div></div>`
+            + `<div class="core-ls-hint">${CLOSE_GLYPH_SVG}<span>${esc(copy.close)}</span></div>`
+            + `<div class="core-ls-cut"></div>`;
         (doc.body ?? doc.documentElement).appendChild(el);
-        // Hero: the first source that loads; none, the dark backdrop stays.
-        const hero = el.querySelector(".core-ls-hero");
-        const tryHero = (i) => { if (i >= art.hero.length)
-            return; const img = new (doc.defaultView ?? globalThis).Image(); img.onload = () => { hero.style.backgroundImage = cssUrl(art.hero[i]); hero.classList.add("core-ls-loaded"); }; img.onerror = () => tryHero(i + 1); img.src = art.hero[i]; };
         // Logo: the first source that loads; none, the game's name.
         const logo = el.querySelector(".core-ls-logo"), name = el.querySelector(".core-ls-name");
         const tryLogo = (i) => { if (i >= art.logo.length) {
@@ -64780,10 +64894,6 @@ function installLaunchScreen(deps) {
                 name.hidden = false;
             return;
         } logo.onload = () => { logo.hidden = false; logo.classList.add("core-ls-loaded"); }; logo.onerror = () => tryLogo(i + 1); logo.src = art.logo[i]; };
-        try {
-            tryHero(0);
-        }
-        catch { /* Backdrop only. */ }
         try {
             tryLogo(0);
         }
@@ -64797,22 +64907,42 @@ function installLaunchScreen(deps) {
     };
     const close = (reason) => {
         disarm();
-        const el = root;
+        const el = root, warped = phase === "warp";
+        const stars = sky;
         root = undefined;
+        sky = undefined;
         const was = appid;
         appid = 0;
         step = "";
         running = false;
         ready = false;
-        if (!el)
+        progress = 0;
+        phase = "";
+        if (!el) {
+            stars?.stop();
             return;
+        }
         deps.log?.(`[Core] launch screen closed (${reason}, app ${was})`);
+        // The hand-off after the warp: a cut to black, then gone. Anything else fades.
+        if (warped || (reason === "game ready" && warpPlan(0, reducedNow(rootDoc)))) {
+            phase = "";
+            try {
+                el.classList.add("core-ls-cutting");
+            }
+            catch { /* Removed below. */ }
+            stars?.stop();
+            timers.set(() => { try {
+                el.remove();
+            }
+            catch { /* Gone with the page. */ } }, 60);
+            return;
+        }
         try {
             el.classList.remove("core-ls-in");
             el.classList.add("core-ls-out");
         }
         catch { /* Removed below. */ }
-        timers.set(() => { try {
+        timers.set(() => { stars?.stop(); try {
             el.remove();
         }
         catch { /* Gone with the page. */ } }, 480);
@@ -64833,6 +64963,7 @@ function installLaunchScreen(deps) {
             return;
         if (root)
             close("next launch");
+        rootDoc = doc;
         try {
             root = render(doc, id);
         }
@@ -64841,20 +64972,52 @@ function installLaunchScreen(deps) {
             deps.log?.(`[Core] launch screen could not be drawn`);
             return;
         }
+        try {
+            sky = startSky(doc, root, reducedNow(doc));
+        }
+        catch {
+            sky = undefined;
+        }
         appid = id;
         shownAt = now();
         running = false;
         ready = false;
+        progress = 0;
+        phase = "showing";
         setStep("starting");
         arm("failOpen", FAIL_OPEN_MS, () => close("fail-open"));
         if (settings.timeout_enabled)
             arm("timeout", settings.timeout_seconds * 1000, () => close("timeout"));
     };
-    const finishSoon = (reason) => { if (!root)
-        return; ready = true; arm("finish", deps.settings().exit_delay_seconds * 1000, () => close(reason)); };
+    // The game is up: the exit delay runs (again from here, on every later blur, as before), its last stretch the warp.
+    const finishSoon = (reason) => {
+        if (!root || phase === "warp")
+            return;
+        ready = true;
+        phase = "ready";
+        setProgress(1);
+        const delay = deps.settings().exit_delay_seconds * 1000;
+        const plan = warpPlan(delay, reducedNow(rootDoc));
+        if (plan && plan.lengthMs > 0)
+            arm("warp", plan.startMs, () => {
+                if (!root)
+                    return;
+                phase = "warp";
+                try {
+                    root.classList.add("core-ls-warp");
+                }
+                catch { /* Still closes. */ }
+                try {
+                    root.style?.setProperty?.("--core-ls-warp", `${Math.round(plan.lengthMs)}ms`);
+                }
+                catch { /* The CSS default. */ }
+                sky?.warp(plan.lengthMs);
+            });
+        arm("finish", delay, () => close(reason));
+    };
     return {
         visible: () => !!root,
-        state: () => ({ appid, step, running, ready }),
+        state: () => ({ appid, step, running, ready, phase, progress }),
         start(args) { const { appid: id, launch } = launchStart(args); if (launch)
             show(id); },
         task(args) {
@@ -65259,10 +65422,10 @@ function installCoreFold(locale) {
             catch {
                 name = "";
             }
-            return { hero: art.hero, logo: art.logo, name };
+            // 3.4.18 (Warp): the logo or the name only; no hero art on the launch screen.
+            return { logo: art.logo, name };
         },
         doc: mainDoc,
-        emblem: size => emblemMarkup(size, "core-ls"),
         log: line => console.info(line),
     });
     const unwire = wireLaunchScreen(screen, host.SteamClient, mainDoc, () => { try {
