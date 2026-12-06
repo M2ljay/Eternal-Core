@@ -150,3 +150,11 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 | U11 Plugins icon on the rail | Cause found in code: Core's tab matched by key only (differs from its id through the Shortcuts bridge). Fixed; snapshot records the filter's reason. TV check |
 | U12 Last rows under the footer | Done: bottom room on every Core page; footerClear probe |
 
+
+## Tour 3.4.17 (6 Dec 12:37) — findings for 3.4.18 (checked against the Core guide)
+- V1. Two markers on EVERY tab row, every page (Home top + bottom, Library, Consoles, game page tabs, Power menu): the open tab has the line and a second tab has the grey plate — the plate is always on tab 0, or on tab 1 when tab 0 is open. The probe now reports it reliably (per tab: "1 0p …"). Find the rule or state that plates that tab (a sibling/nth selector, Steam's remembered gpfocus on the row while focus is in the content, or Core's tab-follow) and fix; the plate may only show on the tab that has controller focus.
+- V2. QAM Core 2×2 toggle grid looks broken: labels truncated ("Mute mic", "HDR outp", "Keep TV c", "Do not dis") and each switch floats above its label. Make each cell a proper compact row (label left, Steam-shaped switch right, vertically centred, full label visible — shorter labels like "Mic off", "HDR", "Keep TV out", "Do not disturb" if needed) or go back to single rows and move something else out.
+- V3. The Plugins (plug) icon is STILL on the Quick Access rail (U11 didn't take). Read the UI snapshot's recorded reason for keeping it and fix.
+- V4. Updates & plugins lists every plugin twice ("Your plugins" and "Installed plugins"). One list: name, version and status, Open, Remove.
+- V5. Steam game page tab panes (Activity, Your stuff, Community, Game info, Mods) still have no stars; the news rows keep faint box outlines.
+- V6. Tour step settings-core-controller still times out.
