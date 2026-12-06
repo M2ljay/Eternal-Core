@@ -113,3 +113,7 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 | G7 Toggles | Done: one colour rule on Steam's toggle, Core pills removed, toggles probe |
 | G8 Retire the Dashboard | Partial: Updates, Plugins, Health, System moved to Steam Settings > Core and every link goes there. Open: Apps (Home tab), Usage (Quick Access row), Task manager page, route redirect, Steam-menu entry |
 | G9 Screensaver corners | Done: kept for the day in localStorage; shown briefly at start |
+
+## Carried to 3.4.17
+- G8 remainder: Apps → Home tab; Usage → Quick Access Core row; Task manager → Steam Settings > Core page; /playhub-dashboard redirect; remove the Dashboard's Steam-menu entry and rail (then the Dashboard is gone).
+- Check on the TV: Activity pane shows no stars despite a star layer (new probe should explain); screensaver corner storage survives a Windows restart; QAM Core fits one screen; focused covers no longer grow.
