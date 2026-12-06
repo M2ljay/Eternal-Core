@@ -13,6 +13,12 @@ namespace GamingMode.Services;
 // Two presses: the first answers which version is kept ("confirm": "rollback-core") or that none is; the second
 // (confirm=1) checks the copy's size and SHA-256 again and starts it with --update --rollback, detached. The setup then
 // stops Core (this agent included) and installs the older version over the newer one; settings and games stay.
+//
+// restore=1 (Mark IV safety net, "Go back and restore settings"): the data backup taken while the kept version was installed
+// (CoreDataBackup.ForVersion) is verified too, and the running Core's own setup runs with --restore-data <name>
+// --rollback-after (MarkIIIHost.SafetyNet.cs, PlayhubSetup/DataRestore.cs): Core stops, the data goes back (after a safety
+// copy of the current state), then the kept setup installs the previous Core. A newer Core's migrated data may not be
+// readable by an older one; this is the way back for that.
 internal sealed partial class MarkIIIHost
 {
 	private static string RollbackRoot() => CoreRollback.Root(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
@@ -24,11 +30,26 @@ internal sealed partial class MarkIIIHost
 		try { entry = CoreRollback.Offer(RollbackRoot(), EternalRelease.Version); }
 		catch (Exception error) when (error is IOException or UnauthorizedAccessException) { entry = null; }
 		if (entry is null) return Results.Json(new { ok = false, reason = "none" });
-		if (confirm == 0) return Results.Json(new { ok = false, confirm = "rollback-core", version = entry.Version });
+		bool restore = context.Request.Query["restore"].ToString() == "1";
+		CoreDataBackupInfo? data = restore ? BackupForVersion(entry.Version) : null;
+		if (restore && data is null) return Results.Json(new { ok = false, reason = "no-backup", version = entry.Version });
+		if (confirm == 0) return Results.Json(new { ok = false, confirm = restore ? "rollback-core-restore" : "rollback-core", version = entry.Version, backupAt = data?.CreatedAt });
 		if (!CoreRollback.Verify(entry))
 		{
 			_logger.Info($"Core Repair: the kept installer of Core {entry.Version} does not match its SHA-256; nothing was run.");
 			return Results.Json(new { ok = false, reason = "damaged", version = entry.Version });
+		}
+		if (restore)
+		{
+			CoreDataVerifyResult check = CoreDataBackup.Verify(DataBackupRoot(), data!.Name);
+			if (!check.Ok)
+			{
+				_logger.Info($"Core Repair: the data backup {data.Name} does not verify ({check.Code}); nothing was run.");
+				return Results.Json(new { ok = false, reason = "backup-damaged", version = entry.Version });
+			}
+			if (!StartDataRestore(data.Name, rollbackAfter: true)) return Results.Json(new { ok = false, reason = "start-failed", version = entry.Version });
+			_logger.Info($"Core Repair: going back from Core {EternalRelease.Version} to {entry.Version} with the data of {data.Name} (both verified).");
+			return Results.Json(new { ok = true, started = "rollback-core-restore", version = entry.Version, backupAt = data.CreatedAt }, statusCode: 202);
 		}
 		// 3.4.3 (docs/eternal/UPDATES.md): unattended, no window; a kept setup from before 3.4.3 still shows its own, which
 		// the agent hides and closes once the install is done (MarkIIIHost.CoreUpdate.cs).

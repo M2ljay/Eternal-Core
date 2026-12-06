@@ -20,6 +20,9 @@ export type CoreUpdateView = {
   current: string; known: boolean; available: boolean; version?: string; notes?: string; size: number;
   installable: boolean; blocked?: string; stage: CoreUpdateStage; progress: number; error?: string; installing?: string;
   gameRunning: boolean; result?: CoreUpdateOutcome; previous?: string;
+  // Mark IV safety net (docs/eternal/SAFETY-NET.md): the settings saved while the previous Core was installed (going back
+  // can bring them too), and the last restore's outcome.
+  previousData?: { at: string }; dataRestore?: { ok: boolean; code: string; at: string; rollback: boolean };
 };
 const STAGES: CoreUpdateStage[] = ["idle", "downloading", "verifying", "starting", "failed"];
 // The codes the agent and the setup answer; anything else is "unexpected" (never raw text on screen).
@@ -50,6 +53,11 @@ export function parseCoreUpdate(answer: unknown): CoreUpdateView | undefined {
     ...(value.result.ok === true ? {} : { error: code(value.result.error) ?? "unexpected" }),
   } : undefined;
   const previous = text(value.previous?.version, 20);
+  const dataAt = text(value.previousData?.at, 40);
+  const restore = value.dataRestore && typeof value.dataRestore === "object" && text(value.dataRestore.at, 40) ? {
+    ok: value.dataRestore.ok === true, code: /^[a-z-]{1,40}$/.test(text(value.dataRestore.code, 40)) ? text(value.dataRestore.code, 40) : "unexpected",
+    at: text(value.dataRestore.at, 40), rollback: value.dataRestore.rollback === true,
+  } : undefined;
   const progress = Number(value.progress);
   return {
     current: text(value.current, 20), known: value.known !== false, available,
@@ -65,6 +73,8 @@ export function parseCoreUpdate(answer: unknown): CoreUpdateView | undefined {
     gameRunning: value.gameRunning === true,
     ...(result ? { result } : {}),
     ...(VERSION.test(previous) ? { previous } : {}),
+    ...(VERSION.test(previous) && dataAt && !Number.isNaN(Date.parse(dataAt)) ? { previousData: { at: dataAt } } : {}),
+    ...(restore ? { dataRestore: restore } : {}),
   };
 }
 

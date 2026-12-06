@@ -1193,5 +1193,6 @@ internal sealed partial class MarkIIIHost : IDisposable
 		MapEmulators(app);
 		MapPluginUpdates(app);
 		MapCoreUpdate(app);
+		MapSafetyNet(app);
 	}
 }

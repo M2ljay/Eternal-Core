@@ -888,7 +888,7 @@ function readCardSources(host = globalThis) {
 // the Playhub credit stay as they are in every language. Self-contained: tests/coreForm.test.mjs loads it alone.
 // The Playhub credit must stay (Andrea Sgarro's work, MIT): only "Based on" is translated.
 const CREDIT = "Playhub · Andrea Sgarro (LoZazaMastro)";
-const en$k = {
+const en$l = {
     saverStyle: "Screensaver style", saverStyleHint: "Bounce: Core's reactor bounces round the stars and changes colour at every wall. Orbit: Eternal's lock with the family's worlds circling.",
     bounce: "Bounce", orbit: "Orbit", corners: "Corners",
     bootPreview: "Play the boot sequence", bootPreviewHint: "Eternal, the family, then Core, as at power-on. Any button skips.",
@@ -896,8 +896,8 @@ const en$k = {
     maker: "by Eternal", tagline: "Your console, made for the couch.", credit: `Based on ${CREDIT}.`, family: "THE FAMILY", update: "Update {n}",
     nowPlaying: "Now playing", jarvis: "Jarvis", recentGame: "Recently played",
 };
-const copy$u = {
-    en: en$k,
+const copy$v = {
+    en: en$l,
     it: { saverStyle: "Stile del salvaschermo", saverStyleHint: "Rimbalzo: il reattore di Core rimbalza tra le stelle e cambia colore a ogni parete. Orbita: il lucchetto di Eternal con i mondi della famiglia in orbita.", bounce: "Rimbalzo", orbit: "Orbita", corners: "Angoli", bootPreview: "Riproduci la sequenza di avvio", bootPreviewHint: "Eternal, la famiglia, poi Core, come all'accensione. Qualsiasi tasto la salta.", about: "Informazioni su Core", aboutHint: "Versione, riconoscimenti e la famiglia Eternal.", maker: "by Eternal", tagline: "La tua console, fatta per il divano.", credit: `Basato su ${CREDIT}.`, family: "LA FAMIGLIA", update: "Aggiornamento {n}", nowPlaying: "In riproduzione", jarvis: "Jarvis", recentGame: "Giocato di recente" },
     es: { saverStyle: "Estilo del salvapantallas", saverStyleHint: "Rebote: el reactor de Core rebota entre las estrellas y cambia de color en cada borde. Órbita: el candado de Eternal con los mundos de la familia girando.", bounce: "Rebote", orbit: "Órbita", corners: "Esquinas", bootPreview: "Reproducir la secuencia de inicio", bootPreviewHint: "Eternal, la familia y luego Core, como al encender. Cualquier botón la salta.", about: "Acerca de Core", aboutHint: "Versión, créditos y la familia Eternal.", maker: "by Eternal", tagline: "Tu consola, hecha para el sofá.", credit: `Basado en ${CREDIT}.`, family: "LA FAMILIA", update: "Actualización {n}", nowPlaying: "Sonando", jarvis: "Jarvis", recentGame: "Jugado recientemente" },
     fr: { saverStyle: "Style de l'économiseur", saverStyleHint: "Rebond : le réacteur de Core rebondit parmi les étoiles et change de couleur à chaque bord. Orbite : le cadenas d'Eternal avec les mondes de la famille en orbite.", bounce: "Rebond", orbit: "Orbite", corners: "Coins", bootPreview: "Lire la séquence de démarrage", bootPreviewHint: "Eternal, la famille, puis Core, comme à l'allumage. N'importe quel bouton la passe.", about: "À propos de Core", aboutHint: "Version, crédits et la famille Eternal.", maker: "by Eternal", tagline: "Votre console, faite pour le canapé.", credit: `D'après ${CREDIT}.`, family: "LA FAMILLE", update: "Mise à jour {n}", nowPlaying: "En lecture", jarvis: "Jarvis", recentGame: "Joué récemment" },
@@ -912,7 +912,7 @@ const copy$u = {
 };
 function coreLookCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$u[language === "ua" ? "uk" : language] ?? en$k;
+    return copy$v[language === "ua" ? "uk" : language] ?? en$l;
 }
 
 // Core Starfield (Mark III) replaces Playhub Circles in the same uioverride folder. The
@@ -2931,9 +2931,9 @@ const storeThemeSetting = createFlagSetting(STORE_THEME_SETTING_KEY, defaultStor
 // internals; an unavailable tab (isAvailable() false or throwing) is left out.
 const registry = new Map();
 const unsubscribers = new Map();
-const listeners$e = new Set();
+const listeners$f = new Set();
 let revision = 0;
-const notify$6 = () => { revision++; for (const listener of [...listeners$e]) {
+const notify$6 = () => { revision++; for (const listener of [...listeners$f]) {
     try {
         listener();
     }
@@ -2962,7 +2962,7 @@ function registerHomeTab(tab) {
         notify$6();
     } };
 }
-function subscribeHomeTabs(listener) { listeners$e.add(listener); return () => { listeners$e.delete(listener); }; }
+function subscribeHomeTabs(listener) { listeners$f.add(listener); return () => { listeners$f.delete(listener); }; }
 const homeTabsRevision = () => revision;
 // Registered tabs that are available now, by order.
 function availableHomeTabs() {
@@ -3991,7 +3991,7 @@ function nonSteamNoticePatterns(tokens) {
 
 // Eternal Core 3.4.5 (docs/eternal/CORE-UI.md, "3.4.5"): the words the 3.4.5 pass adds, in Core's 12 languages
 // (English is the fallback for any other). Self-contained: tests load it on its own.
-const en$j = {
+const en$k = {
     appsEmptyTitle: "No apps yet", appsEmptyBody: "Add the apps you use on the TV and open them from here.",
     downloadsEmptyBody: "Games you install or update show up here.",
     running: "Running now", background: "Background", showBackground: "Show background apps", hideBackground: "Hide background apps", switchTo: "Switch to", closeApp: "Close app",
@@ -4048,12 +4048,12 @@ const copies$2 = {
 };
 function core345Copy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$j, ...(copies$2[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$k, ...(copies$2[language === "ua" ? "uk" : language] ?? {}) };
 }
 
-const { Focusable: Focusable$w, DialogButton: DialogButton$m } = CompatUI;
+const { Focusable: Focusable$x, DialogButton: DialogButton$n } = CompatUI;
 const host$6 = () => (typeof window === "undefined" ? {} : window);
-const en$i = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
+const en$j = { title: "How long to beat", main: "Main story", extras: "Main + extras", completionist: "Completionist",
     through: "About {n}% through {target}", beyond: "Past {target}'s usual length", noData: "No data",
     favorite: "Add to Favorites", unfavorite: "Remove from Favorites",
     targets: { main: "the main story", extras: "main + extras", completionist: "everything" } };
@@ -4077,7 +4077,7 @@ const copies$1 = {
 function gameViewCopy(locale) {
     const key = String(locale ?? host$6().LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en").toLowerCase().slice(0, 2);
     const extra = copies$1[key] ?? {};
-    return { ...en$i, ...extra, targets: { ...en$i.targets, ...(extra.targets ?? {}) } };
+    return { ...en$j, ...extra, targets: { ...en$j.targets, ...(extra.targets ?? {}) } };
 }
 function progressLine(copy, times, playedMinutes) {
     const progress = hltbProgress(times, playedMinutes);
@@ -4140,7 +4140,7 @@ function CoreHltbCard({ appId, name, rom, placement }) {
     const copy = gameViewCopy();
     const progress = progressLine(copy, times, playedMinutes(appId));
     const rows = [[copy.main, times.main], [copy.extras, times.extras], [copy.completionist, times.completionist]];
-    return SP_JSX.jsxs(Focusable$w, { className: `core-hltb-card core-hltb-${placement}`, "data-core-hltb": placement, focusable: true, noFocusRing: true, "aria-label": copy.title, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: copy.title }), SP_JSX.jsxs("div", { className: "core-hltb-lead", children: [SP_JSX.jsx("span", { className: "core-hltb-big", children: formatHours(times.main || times.extras || times.completionist) }), " ", SP_JSX.jsx("span", { children: times.main ? copy.main : times.extras ? copy.extras : copy.completionist })] }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: rows.map(([label, value]) => SP_JSX.jsxs("div", { className: "core-hltb-row", children: [SP_JSX.jsx("span", { children: label }), SP_JSX.jsx("span", { children: formatHours(value) })] }, label)) }), progress ? SP_JSX.jsx("div", { className: "core-hltb-progress", children: progress }) : null] });
+    return SP_JSX.jsxs(Focusable$x, { className: `core-hltb-card core-hltb-${placement}`, "data-core-hltb": placement, focusable: true, noFocusRing: true, "aria-label": copy.title, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: copy.title }), SP_JSX.jsxs("div", { className: "core-hltb-lead", children: [SP_JSX.jsx("span", { className: "core-hltb-big", children: formatHours(times.main || times.extras || times.completionist) }), " ", SP_JSX.jsx("span", { children: times.main ? copy.main : times.extras ? copy.extras : copy.completionist })] }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: rows.map(([label, value]) => SP_JSX.jsxs("div", { className: "core-hltb-row", children: [SP_JSX.jsx("span", { children: label }), SP_JSX.jsx("span", { children: formatHours(value) })] }, label)) }), progress ? SP_JSX.jsx("div", { className: "core-hltb-progress", children: progress }) : null] });
 }
 // ---- 3.4.5: a non-Steam game's Activity ----
 // Core's summary of what Steam knows about a non-Steam game (last played, play time), first in its Activity: the tab is
@@ -4156,7 +4156,7 @@ function CoreShortcutActivity({ appId }) {
         return "";
     } };
     const lines = shortcutActivityLines(overview, words, when, minutes => formatHours(minutes / 60));
-    return SP_JSX.jsxs(Focusable$w, { className: "core-hltb-card core-activity-card", "data-core-activity": "shortcut", focusable: true, noFocusRing: true, "aria-label": words.activity, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: words.activity }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: lines.map(line => SP_JSX.jsx("div", { className: "core-hltb-row", children: SP_JSX.jsx("span", { children: line }) }, line)) })] });
+    return SP_JSX.jsxs(Focusable$x, { className: "core-hltb-card core-activity-card", "data-core-activity": "shortcut", focusable: true, noFocusRing: true, "aria-label": words.activity, onActivate: () => { }, children: [SP_JSX.jsx("div", { className: "core-hltb-label", children: words.activity }), SP_JSX.jsx("div", { className: "core-hltb-rows", children: lines.map(line => SP_JSX.jsx("div", { className: "core-hltb-row", children: SP_JSX.jsx("span", { children: line }) }, line)) })] });
 }
 // ---- The Favorite star ----
 function favorites() {
@@ -4178,7 +4178,7 @@ function CoreFavoriteButton({ appId }) {
         // Steam updates the collection a moment later: read it back.
         host$6().setTimeout?.(() => setOn(read()), 400);
     };
-    return SP_JSX.jsx(DialogButton$m, { className: "core-favorite-btn", "data-core-favorite": on ? "on" : "off", "aria-pressed": on, "aria-label": on ? copy.unfavorite : copy.favorite, onClick: toggle, noFocusRing: true, children: on ? SP_JSX.jsx(TbStarFilled, {}) : SP_JSX.jsx(TbStar, {}) }, "core-favorite");
+    return SP_JSX.jsx(DialogButton$n, { className: "core-favorite-btn", "data-core-favorite": on ? "on" : "off", "aria-pressed": on, "aria-label": on ? copy.unfavorite : copy.favorite, onClick: toggle, noFocusRing: true, children: on ? SP_JSX.jsx(TbStarFilled, {}) : SP_JSX.jsx(TbStar, {}) }, "core-favorite");
 }
 // ---- Steam's page: the tabbed page and the play section ----
 let unloaded = false;
@@ -4533,7 +4533,7 @@ function watchWalkthroughHistory(view, open, defer = run => setTimeout(run, 0)) 
 // between Steam builds and was never captured in a snapshot, so each known form is patched (a path Steam does not use
 // is never rendered). The game is the route's own app id, else the game running (Guides from the in-game menu); its
 // title comes from Steam's app store; only the title goes into the URL (walkthroughUrl, coreGameView.ts).
-const { Focusable: Focusable$v, DialogButton: DialogButton$l } = CompatUI;
+const { Focusable: Focusable$w, DialogButton: DialogButton$m } = CompatUI;
 const GUIDES_ROUTES = ["/library/app/:appid/guides", "/app/:appid/guides", "/guides/:appid", "/library/app/:appid/guides/:tab"];
 const GUIDES_BUTTON_CLASS = "core-guides-walkthrough";
 const WORDS$4 = {
@@ -4575,7 +4575,7 @@ function WalkthroughButton({ locale }) {
     const title = appTitle(guidesAppId(params, running));
     if (!title)
         return null;
-    return (SP_JSX.jsx(Focusable$v, { className: GUIDES_BUTTON_CLASS, style: { position: "absolute", top: 12, right: 38, zIndex: 20 }, children: SP_JSX.jsx(DialogButton$l, { onClick: () => openWalkthrough(title), style: { minWidth: 0, width: "auto", padding: "0 16px" }, children: walkthroughLabel(locale()) }) }));
+    return (SP_JSX.jsx(Focusable$w, { className: GUIDES_BUTTON_CLASS, style: { position: "absolute", top: 12, right: 38, zIndex: 20 }, children: SP_JSX.jsx(DialogButton$m, { onClick: () => openWalkthrough(title), style: { minWidth: 0, width: "auto", padding: "0 16px" }, children: walkthroughLabel(locale()) }) }));
 }
 function installGuidesWalkthrough(locale) {
     const patches = [];
@@ -4866,10 +4866,10 @@ function quickFeatures(state) {
         perGame: !!game && game.appId !== null && Object.values(game.supported).some(Boolean),
     };
 }
-const en$h = { quick: "Quick", allSettings: "All settings", allSettingsHint: "Every setting, updates and plugins, in the Core Dashboard.", health: "Health",
+const en$i = { quick: "Quick", allSettings: "All settings", allSettingsHint: "Every setting, updates and plugins, in the Core Dashboard.", health: "Health",
     controllerLayout: "Controller layout", jarvisTalk: "Talk to Jarvis", jarvisListening: "Jarvis is listening…" };
-const copy$t = {
-    en: en$h,
+const copy$u = {
+    en: en$i,
     it: { quick: "Rapide", allSettings: "Tutte le impostazioni", allSettingsHint: "Tutte le impostazioni, gli aggiornamenti e i plugin, nel Dashboard di Core.", health: "Stato",
         controllerLayout: "Configurazione controller", jarvisTalk: "Parla con Jarvis", jarvisListening: "Jarvis ti ascolta…" },
     es: { quick: "Rápido", allSettings: "Todos los ajustes", allSettingsHint: "Todos los ajustes, las actualizaciones y los plugins, en el Dashboard de Core.", health: "Estado",
@@ -4895,7 +4895,7 @@ const copy$t = {
 };
 function quickCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$h, ...(copy$t[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$i, ...(copy$u[language === "ua" ? "uk" : language] ?? {}) };
 }
 
 const CORNER = "overlay_fps_counter_corner";
@@ -5271,7 +5271,7 @@ function setShortcutSdl3(id, enabled) {
 function removeShortcut(id) {
     return post$1("/dash/shortcuts/remove", { id });
 }
-function addShortcut(target, name, kind) {
+function addShortcut$1(target, name, kind) {
     return post$1("/dash/shortcuts/add", { target, name, kind });
 }
 async function listPrograms() {
@@ -5409,7 +5409,7 @@ function translationController(store) {
     }
 }
 
-const { PanelSectionRow: PanelSectionRow$e, ToggleField: ToggleField$e } = CompatUI;
+const { PanelSectionRow: PanelSectionRow$f, ToggleField: ToggleField$e } = CompatUI;
 const descriptions$1 = {
     en: "Makes the Steam Controller appear as an Xbox controller.",
     it: "Fa riconoscere lo Steam Controller come un pad Xbox.",
@@ -5458,7 +5458,7 @@ function TranslationControllerToggle({ locale }) {
     }, []);
     if (!connected || enabled === null)
         return null;
-    return SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ToggleField$e, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
+    return SP_JSX.jsx(PanelSectionRow$f, { children: SP_JSX.jsx(ToggleField$e, { bottomSeparator: "none", label: "Translation Controller", description: descriptions$1[locale] ?? descriptions$1.en, checked: enabled, disabled: busy || !available, onChange: async (value) => {
                 if (typeof value !== "boolean" || writing.current || !available || !mounted.current || !translationController(window.ControllerStore))
                     return;
                 writing.current = true;
@@ -5536,7 +5536,7 @@ function pollStatus(read, update) {
     return () => { stopped = true; clearTimeout(timer); controller?.abort(); };
 }
 
-const copy$s = {
+const copy$t = {
     "en": {
         "Title": "Gaming Mode optional",
         "Description": "Start in Big Picture, switch to the desktop and open the Core Dashboard with a controller.",
@@ -5706,7 +5706,7 @@ const copy$s = {
         "Ready": "Gaming Mode तैयार है।"
     }
 };
-function optionalAgentCopy(locale) { return copy$s[locale] ?? copy$s.en; }
+function optionalAgentCopy(locale) { return copy$t[locale] ?? copy$t.en; }
 
 // THIS FILE IS AUTO GENERATED
 function FaVolumeUp (props) {
@@ -5912,7 +5912,7 @@ function gameSettingsLabel(_language) {
     return "Core Game Settings";
 }
 
-const copy$r = {
+const copy$s = {
     en: ["Session", "Audio", "Display", "Performance", "Graphics", "Controller", "System", "Settings", "Customize your panel", "Show tabs", "Move up", "Move down", "Restore defaults", "Back", "Hide a tab without changing its settings or disabling its features.", "Expand", "Collapse", "Switch tab", "Settings could not be saved. Try again."],
     it: ["Sessione", "Audio", "Schermo", "Prestazioni", "Grafica", "Controller", "Sistema", "Impostazioni", "Personalizza il pannello", "Mostra le schede", "Sposta su", "Sposta giù", "Ripristina predefiniti", "Indietro", "Nascondere una scheda non modifica le impostazioni e non disattiva le sue funzioni.", "Espandi", "Comprimi", "Cambia scheda", "Impossibile salvare le impostazioni. Riprova."],
     de: ["Sitzung", "Audio", "Bildschirm", "Leistung", "Grafik", "Controller", "System", "Einstellungen", "Panel anpassen", "Tabs anzeigen", "Nach oben", "Nach unten", "Standard wiederherstellen", "Zurück", "Das Ausblenden eines Tabs ändert keine Einstellungen und deaktiviert keine Funktionen.", "Ausklappen", "Einklappen", "Tab wechseln", "Einstellungen konnten nicht gespeichert werden. Erneut versuchen."],
@@ -5929,7 +5929,7 @@ const copy$r = {
 function controlLocale(locale) {
     const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", japanese: "ja", koreana: "ko", schinese: "zh", tchinese: "zh", hindi: "hi" };
     const key = aliases[locale] ?? locale.split(/[-_]/)[0];
-    const row = copy$r[key] ?? copy$r.en;
+    const row = copy$s[key] ?? copy$s.en;
     const tabs = tabCopy[key] ?? tabCopy.en;
     const video = { en: "Video", it: "Video", de: "Video", es: "Vídeo", fr: "Vidéo", pt: "Vídeo", ru: "Видео", uk: "Відео", ja: "映像", ko: "비디오", zh: "视频", hi: "वीडियो" };
     return { home: row[0], audio: video[key] ?? video.en, display: row[2], performance: row[1], graphics: row[3], controller: row[5], tools: row[6], store: 'Plugin Store', decky: 'Decky', settings: row[7], customize: tabs[1], show: tabs[4], up: tabs[2], down: tabs[3], reset: row[12], back: row[13], hint: row[14], expand: row[15], collapse: row[16], switchTab: row[17], saveError: row[18], device: tabs[5], unavailable: tabs[6], loading: tabs[7], retry: tabs[8] };
@@ -6078,7 +6078,7 @@ const amdIt = {
     amdDisplayTemperature: "Temperatura colore",
     amdDriverRejected: "Il driver AMD non ha confermato questa modifica. Il valore precedente è stato ripristinato.",
 };
-const en$g = {
+const en$h = {
     title: "Quick Settings",
     audio: "Audio",
     volume: "Device volume",
@@ -6320,7 +6320,7 @@ const it = {
     cancel: "Annulla",
     notConnected: "Agent Quick Settings non collegato",
 };
-const strings$2 = { en: en$g, it };
+const strings$2 = { en: en$h, it };
 function t$1(locale = navigator.language) {
     const language = locale.split("-")[0];
     return { ...(strings$2[language] ?? strings$2.en), ...quickCoreLocale(language), title: "Core" };
@@ -7152,10 +7152,10 @@ function losslessCaptureLabel(locale, state) {
     return index < 0 ? "" : (rows$6[aliases[key] ?? key] ?? rows$6.en)[index];
 }
 
-const { DialogButton: DialogButton$k, Focusable: Focusable$u } = CompatUI;
+const { DialogButton: DialogButton$l, Focusable: Focusable$v } = CompatUI;
 function ControlSection({ id, title, icon, children, collapsed, onToggle, locale }) {
     const copy = controlLocale(locale);
-    return SP_JSX.jsxs(Focusable$u, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$k, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-chevron${collapsed ? "" : " open"}` })] }), !collapsed && SP_JSX.jsx(Focusable$u, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
+    return SP_JSX.jsxs(Focusable$v, { className: "ph-control-section", "flow-children": "column", children: [SP_JSX.jsxs(DialogButton$l, { className: "ph-control-section-title", "aria-expanded": !collapsed, onClick: () => onToggle(id), onOKActionDescription: collapsed ? copy.expand : copy.collapse, children: [SP_JSX.jsxs("span", { children: [icon, SP_JSX.jsx("strong", { children: title })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-chevron${collapsed ? "" : " open"}` })] }), !collapsed && SP_JSX.jsx(Focusable$v, { className: "ph-control-section-body", "flow-children": "column", children: children })] });
 }
 
 /** One writer per independent setting/resource; callbacks receive only current results. */
@@ -7646,7 +7646,7 @@ function performanceMonitorHost() {
 }
 const activatedOverlays = new Map();
 let observedRunningApp = 0;
-function runningApp() {
+function runningApp$1() {
     const app = readOwnedGameApp(steamAppId(performanceMonitorHost().SteamUIStore?.MainRunningAppID ?? CompatUI.Router?.MainRunningAppID));
     if (app !== observedRunningApp) {
         activatedOverlays.clear();
@@ -7656,7 +7656,7 @@ function runningApp() {
 }
 function menuOpen() {
     try {
-        const app = runningApp();
+        const app = runningApp$1();
         if (!app)
             return true;
         const store = performanceMonitorHost().SteamUIStore?.WindowStore ?? CompatUI.Router?.WindowStore;
@@ -7733,7 +7733,7 @@ function livePerformanceRuntime() {
         controller = createLivePerformanceController({
             get: () => call("get_live_performance"),
             send: request => call("set_live_performance", request),
-            app: runningApp, resolveApp: async () => resolveOwnedGameApp(steamAppId(performanceMonitorHost().SteamUIStore?.MainRunningAppID ?? CompatUI.Router?.MainRunningAppID)), suspended: menuOpen,
+            app: runningApp$1, resolveApp: async () => resolveOwnedGameApp(steamAppId(performanceMonitorHost().SteamUIStore?.MainRunningAppID ?? CompatUI.Router?.MainRunningAppID)), suspended: menuOpen,
             schedule: (callback, delay) => window.setTimeout(callback, delay), cancel: timer => window.clearTimeout(timer),
             suspendSteam: () => suspendSteamMonitor(),
         });
@@ -7813,7 +7813,7 @@ function watchSteamMenus(refresh) {
             const nativeApp = steamAppId(appId);
             // Track the exact current overlay host. A dead host's last active=true
             // must not suspend a later launch of the same game indefinitely.
-            const app = runningApp();
+            const app = runningApp$1();
             if (app > 0 && nativeApp > 0 && Number.isInteger(pid) && pid > 0 && typeof active === "boolean") {
                 const store = performanceMonitorHost().SteamUIStore?.WindowStore ?? ui.Router?.WindowStore;
                 const matches = (store?.OverlayWindows ?? []).filter((entry) => performanceOverlayMatches(entry, store, app, readOwnedGameRoute(app)?.observedSteamGameId, readOwnedNativeOverlay(app))
@@ -8204,7 +8204,7 @@ function bounded$1(operation) {
         operation.then(value => { window.clearTimeout(timer); resolve(value); }, error => { window.clearTimeout(timer); reject(error); });
     });
 }
-const copy$q = {
+const copy$r = {
     en: ["Check shader support", "Graphics requirements met", "Requirements unmet", "Needs verification", "Listed by Intel · cache unverified", "Graphics adapter unavailable"],
     it: ["Verifica supporto shader", "Requisiti grafici soddisfatti", "Fuori requisiti", "Da verificare", "Nel catalogo Intel · cache da verificare", "Scheda grafica da rilevare"],
     de: ["Shader-Unterstützung prüfen", "Grafikanforderungen erfüllt", "Nicht unterstützt", "Nicht geprüft", "Bei Intel gelistet · Cache nicht geprüft", "Keine Grafikkarte erkannt"],
@@ -8243,7 +8243,7 @@ function ShaderCompatibility({ appId, locale, renderSection }) {
         return () => { mounted.current = false; ++epoch.current; window.removeEventListener("focus", onFocus); };
     }, [appId]);
     const text = shaderCacheCopy(locale);
-    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$q[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$q.en;
+    const [check, eligible, unsupported, unknown, listed, noAdapter] = copy$r[aliases$2[locale] ?? locale.split(/[-_]/)[0]] ?? copy$r.en;
     const labels = { eligible, unsupported, unverified: unknown };
     const current = (generation) => mounted.current && epoch.current === generation;
     function accept(next, generation) {
@@ -9794,7 +9794,7 @@ function createSteamDownloadPower(read, send) {
     };
 }
 
-const copy$p = {
+const copy$q = {
     en: ["Finish Steam download", "Stop keeping awake", "On AC power, Windows can turn off the display while Steam finishes the current download.", "PC stays awake for this download.", "Could not start download power mode."],
     it: ["Completa il download Steam", "Termina modalità download", "Con l’alimentazione collegata, Windows può spegnere lo schermo mentre Steam completa il download.", "Il PC resta sveglio per questo download.", "Impossibile avviare la modalità download."],
     de: ["Steam-Download abschließen", "Wachhalten beenden", "Am Netz kann Windows den Bildschirm ausschalten, während Steam den Download beendet.", "Der PC bleibt für diesen Download wach.", "Downloadmodus konnte nicht gestartet werden."],
@@ -9862,7 +9862,7 @@ function SteamDownloadPower({ locale }) {
     }, []);
     if (!state.available && !state.active)
         return null;
-    const [start, stop, detail, active, failed] = copy$p[locale.split(/[-_]/)[0]] ?? copy$p.en;
+    const [start, stop, detail, active, failed] = copy$q[locale.split(/[-_]/)[0]] ?? copy$q.en;
     return SP_JSX.jsxs("div", { className: "qsCardBody", "aria-busy": state.busy, children: [SP_JSX.jsx(CompatUI.DialogButton, { disabled: state.busy, onClick: () => void (state.active ? downloadPower.stop() : downloadPower.start()), children: SP_JSX.jsx("span", { style: { whiteSpace: "normal", overflowWrap: "anywhere" }, children: state.active ? stop : start }) }), SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: state.failed ? failed : state.active ? active : detail })] });
 }
 
@@ -9880,8 +9880,8 @@ const brightnessLabels = {
     zh: ["内置屏幕亮度", "软件亮度"],
     hi: ["अंतर्निहित स्क्रीन की चमक", "सॉफ़्टवेयर की चमक"],
 };
-const language$4 = (locale) => locale.toLowerCase().split(/[-_]/)[0];
-const labels$1 = (locale) => brightnessLabels[language$4(locale)] ?? brightnessLabels.en;
+const language$5 = (locale) => locale.toLowerCase().split(/[-_]/)[0];
+const labels$1 = (locale) => brightnessLabels[language$5(locale)] ?? brightnessLabels.en;
 const softwareBrightnessLabel = (locale) => labels$1(locale)[1];
 function PanelBrightness({ locale }) {
     const [state, setState] = SP_REACT.useState();
@@ -9950,7 +9950,7 @@ function PanelBrightness({ locale }) {
     }, []);
     if (!state)
         return null;
-    const key = language$4(locale);
+    const key = language$5(locale);
     const formatted = new Intl.NumberFormat(brightnessLabels[key] ? key : "en", { style: "percent" }).format(state.level / 100);
     return SP_JSX.jsxs("div", { children: [SP_JSX.jsx(DFL.SliderField, { bottomSeparator: "none", label: labels$1(locale)[0], description: formatted, min: 0, max: state.levels.length - 1, step: 1, value: state.levels.indexOf(state.level), minimumDpadGranularity: 1, onChange: index => {
                     const level = state.levels[Math.round(index)];
@@ -10165,7 +10165,7 @@ function preloadAudioControls() {
 const clampPercent = (v) => Math.max(0, Math.min(100, Math.round(v)));
 const dimmerToBrightness = (d) => clampPercent(100 - d);
 const brightnessToDimmer = (b) => clampPercent(100 - b);
-const sleep = (ms) => new Promise((r) => window.setTimeout(r, ms));
+const sleep$1 = (ms) => new Promise((r) => window.setTimeout(r, ms));
 // MMDevice endpoint ids are case-insensitive; the picker takes them from the
 // registry and the readback from IMMDevice::GetId, and the GUID casing of the
 // two does not always match.
@@ -10524,7 +10524,7 @@ function QuickSettingsContent({ page, expanded = [], onToggle, locale, gameAppId
                 setAgentRunning(running);
                 if (!running)
                     return;
-                await sleep(120);
+                await sleep$1(120);
                 try {
                     const qs = await getQuickSettings();
                     audioStartupSnapshot = {
@@ -17514,8 +17514,8 @@ function renderQamIcon(id, original = null, size = '1em', style) {
 // SPDX-License-Identifier: GPL-3.0-only
 // Original card/picker inline styles and navigation preserved from Shortcuts 1.2.2.
 const h = _global_SP_REACT.createElement;
-let language$3 = 'en';
-function currentLanguage() { return language$3; }
+let language$4 = 'en';
+function currentLanguage() { return language$4; }
 const CustomIcon = ({ id, size = '1em', style }) => renderQamIcon(id, undefined, size, style);
 const TEXT$1 = {
     en: {
@@ -19003,7 +19003,7 @@ function ShortcutsSettings({ runtime }) {
         ? h(EmptyRow, null, text$7("emptyAvailable"))
         : availableEntries.map((entry, index) => h(AvailableRow, { key: entry.name, entry, runtime, rowIndex: selectedCount + index, selectedCount, totalRows }))));
 }
-function QamShortcutsView({ runtime, locale }) { language$3 = locale.split(/[-_]/)[0]; return h(ShortcutsSettings, { runtime }); }
+function QamShortcutsView({ runtime, locale }) { language$4 = locale.split(/[-_]/)[0]; return h(ShortcutsSettings, { runtime }); }
 function qamNativeLabel(key, fallback, locale) {
     if (!/^Steam \d+$/.test(fallback))
         return fallback;
@@ -19013,14 +19013,14 @@ function qamNativeLabel(key, fallback, locale) {
 
 let preferences = { version: 3, selected: ["Playhub"], icons: {}, order: [], hidden: [], updated_at: 0 };
 let snapshot$2 = { active: false, native: [], plugins: [] };
-const listeners$d = new Set();
+const listeners$e = new Set();
 const refreshers = new Set();
 let pending$3 = false;
 function notify$5() { if (pending$3)
-    return; pending$3 = true; void Promise.resolve().then(() => { pending$3 = false; listeners$d.forEach(fn => fn()); }); }
+    return; pending$3 = true; void Promise.resolve().then(() => { pending$3 = false; listeners$e.forEach(fn => fn()); }); }
 const getQamLayoutPreferences = () => preferences;
 const getQamLayoutSnapshot = () => snapshot$2;
-function subscribeQamLayout(fn) { listeners$d.add(fn); return () => { listeners$d.delete(fn); }; }
+function subscribeQamLayout(fn) { listeners$e.add(fn); return () => { listeners$e.delete(fn); }; }
 function setQamLayoutPreferences(value) {
     const strings = (items) => Array.isArray(items) ? [...new Set(items.filter((v) => typeof v === "string" && !!v))] : [];
     const next = { version: 3, selected: strings(value?.selected), order: strings(value?.order),
@@ -19716,8 +19716,8 @@ function openHistoryImage(url, subject, locale, ownerWindow = window) {
 @media(max-width:550px){.ph-history-card{grid-template-columns:1fr}.ph-history-card.reverse .ph-history-image,.ph-history-card.reverse .ph-history-copy{grid-column:auto;grid-row:auto}.ph-history-sub{max-width:180px}}
 @media(prefers-reduced-motion:reduce){.ph-history *{transition:none!important}}
 `;
-const listeners$c = new Set();
-const notify$4 = () => listeners$c.forEach(listener => listener());
+const listeners$d = new Set();
+const notify$4 = () => listeners$d.forEach(listener => listener());
 const notifyHistoryLanguageChanged = () => { notify$4(); };
 
 const words$3 = {
@@ -19790,15 +19790,15 @@ const extra3315$1 = {
     ko: { thisMonth: "이번 달: {n}개 달성", noUnlocks: "아직 달성한 도전 과제가 없습니다. 다음 도전 과제(Steam 또는 RetroAchievements)가 여기에 표시됩니다.", leftPct: "{n}개 남음 · {pct}%", play: "플레이", openGame: "게임 페이지 열기" },
     hi: { thisMonth: "इस महीने: {n} अनलॉक", noUnlocks: "अभी कोई अनलॉक नहीं। अगला, Steam या RetroAchievements, यहाँ दिखेगा।", leftPct: "{n} बाकी · {pct}%", play: "खेलें", openGame: "गेम पेज खोलें" },
 };
-const en$f = {
+const en$g = {
     brief: "Today", consoles: "Consoles", favorites: "Favorites", favoritesEmpty: "Star a game to add it here",
     morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening", night: "Up late",
     lastPlayed: "You were last playing {game}.", nothingYet: "Nothing on the go yet. Pick something and I'll keep track.",
     talk: "Talk to Jarvis", mods: "{count} mods have updates in Forge", modsOne: "1 mod has an update in Forge",
     updates: "News and updates for your games", empty: "No games in this collection yet", vr: "VR", retro: "Retro",
 };
-const copy$o = {
-    en: en$f,
+const copy$p = {
+    en: en$g,
     it: { brief: "Oggi", consoles: "Console", favorites: "Preferiti", favoritesEmpty: "Aggiungi una stella a un gioco per vederlo qui", morning: "Buongiorno", afternoon: "Buon pomeriggio", evening: "Buonasera", night: "Ancora sveglio",
         lastPlayed: "L'ultima volta giocavi a {game}.", nothingYet: "Ancora niente in corso. Scegli un gioco e ne terrò traccia.", talk: "Parla con Jarvis",
         mods: "{count} mod hanno aggiornamenti in Forge", modsOne: "1 mod ha un aggiornamento in Forge", updates: "Notizie e aggiornamenti dei tuoi giochi", empty: "Ancora nessun gioco in questa raccolta", vr: "VR", retro: "Retro" },
@@ -19845,7 +19845,7 @@ function recentsLabel(locale) {
 function coreHomeCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     const key = language === "ua" ? "uk" : language;
-    return { ...extra$1.en, ...extra3315$1.en, ...(copy$o[key] ? extra$1[key] ?? {} : {}), ...(copy$o[key] ? extra3315$1[key] ?? {} : {}), ...(copy$o[key] ?? en$f) };
+    return { ...extra$1.en, ...extra3315$1.en, ...(copy$p[key] ? extra$1[key] ?? {} : {}), ...(copy$p[key] ? extra3315$1[key] ?? {} : {}), ...(copy$p[key] ?? en$g) };
 }
 
 // Eternal Core 3.3.11: Steam's own game context menu for Core's tiles (Home's row, Favorites, the Achievements rows,
@@ -20574,7 +20574,7 @@ function storedModel(raw) {
     return { recent, closest, ...(month !== undefined && month >= 0 && month <= 100000 ? { month: Math.floor(month) } : {}) };
 }
 
-const { Focusable: Focusable$t, Navigation: Navigation$d } = CompatUI;
+const { Focusable: Focusable$u, Navigation: Navigation$e } = CompatUI;
 // Steam's achievement progress cache (index.tsx hands in its finder: it is a Steam store found by module search).
 let progressSource = () => undefined;
 function setAchievementProgressSource(source) { progressSource = source; }
@@ -20697,7 +20697,7 @@ async function loadAchievements() {
 }
 const openAchievements = (appId) => { if (appId) {
     try {
-        Navigation$d?.Navigate?.(`/library/app/${appId}/achievements`);
+        Navigation$e?.Navigate?.(`/library/app/${appId}/achievements`);
     }
     catch { /* Stay on Home. */ }
 } };
@@ -20757,11 +20757,11 @@ function CoreAchievementsTab({ locale }) {
     const recent = (data?.recent ?? []).map(unlock => withRarity(unlock, rarity)), closest = data?.closest ?? [];
     // Nothing to show at all (once read): one line of hint text where the lists would start.
     if (data && !recent.length && !closest.length)
-        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$c }), SP_JSX.jsx(Focusable$t, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
-    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$c }), SP_JSX.jsxs(Focusable$t, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), typeof data?.month === "number" ? SP_JSX.jsxs("span", { className: "core-ach-month", children: [text.thisMonth.split("{n}")[0], SP_JSX.jsx("b", { children: text.thisMonth.includes("{n}") ? data.month : "" }), text.thisMonth.split("{n}").slice(1).join("{n}")] }) : null] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$t, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
+        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$c }), SP_JSX.jsx(Focusable$u, { className: "core-ach-empty", focusable: true, children: text.achievementsEmpty })] });
+    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$c }), SP_JSX.jsxs(Focusable$u, { className: "core-ach", "flow-children": "column", children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsxs("div", { className: "core-ach-head-row", children: [SP_JSX.jsx("h3", { children: text.closest }), typeof data?.month === "number" ? SP_JSX.jsxs("span", { className: "core-ach-month", children: [text.thisMonth.split("{n}")[0], SP_JSX.jsx("b", { children: text.thisMonth.includes("{n}") ? data.month : "" }), text.thisMonth.split("{n}").slice(1).join("{n}")] }) : null] }), !closest.length ? SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? text.achievementsEmpty : "…" }) : SP_JSX.jsx(Focusable$u, { className: "core-ach-cards", "flow-children": "row", children: closest.map((entry, i) => {
                                     const pct = percentOf(entry);
-                                    return SP_JSX.jsxs(Focusable$t, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
-                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$t, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$t, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), children: [unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: unlock.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText$1(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
+                                    return SP_JSX.jsxs(Focusable$u, { className: "core-ach-card", focusable: true, "aria-label": `${entry.game}, ${pct}%`, onActivate: () => openAchievements(entry.appId), onClick: () => openAchievements(entry.appId), ...gameMenuProps(entry.appId), children: [SP_JSX.jsx("div", { className: "core-ach-art", children: SP_JSX.jsx(Cover, { sources: coverOf(entry.appId) }) }), SP_JSX.jsxs("div", { className: "core-ach-body", children: [SP_JSX.jsx("div", { className: "core-ach-name", children: entry.game }), SP_JSX.jsx("div", { className: "core-ach-track", children: SP_JSX.jsx("i", { style: { width: `${pct}%` } }) }), SP_JSX.jsxs("div", { className: "core-ach-left", children: [SP_JSX.jsx(SourceChip, { source: entry.source }), text.leftPct.replace("{n}", String(entry.total - entry.unlocked)).replace("{pct}", String(pct))] })] })] }, `${entry.source}-${entry.appId ?? entry.game}-${i}`);
+                                }) })] }), SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "core-ach-head-row", children: SP_JSX.jsx("h3", { children: text.recentUnlocks }) }), recent.length ? SP_JSX.jsx(Focusable$u, { className: "core-ach-strip", "flow-children": "row", children: recent.map((unlock, i) => SP_JSX.jsxs(Focusable$u, { className: "core-ach-row", focusable: true, "aria-label": `${unlock.name}, ${unlock.game}, ${sourceName(unlock.source)}`, onActivate: () => openAchievements(unlock.appId), onClick: () => openAchievements(unlock.appId), ...gameMenuProps(unlock.appId), children: [unlock.icon ? SP_JSX.jsx("img", { className: "core-ach-icon", alt: "", src: unlock.icon }) : SP_JSX.jsx("span", { className: "core-ach-icon" }), SP_JSX.jsxs("div", { className: "core-ach-text", children: [SP_JSX.jsx("div", { className: "core-ach-unlock", children: unlock.name }), SP_JSX.jsxs("div", { className: "core-ach-sub", children: [SP_JSX.jsx(SourceChip, { source: unlock.source }), [unlock.game, whenText$1(unlock.at, now, locale)].filter(Boolean).join(" · ")] })] })] }, `${unlock.source}-${unlock.appId ?? unlock.game}-${unlock.name}-${i}`)) })
                                 : SP_JSX.jsx("p", { className: "core-ach-quiet", children: data ? text.noUnlocks : "…" })] })] })] });
 }
 
@@ -20776,8 +20776,8 @@ const HOME_PAGES = ["home", "consoles"];
 const BUTTON = { BUMPER_LEFT: 5, BUMPER_RIGHT: 6};
 let page = "home";
 let focusedConsole = "";
-const listeners$b = new Set();
-const notify$3 = () => { for (const listener of [...listeners$b]) {
+const listeners$c = new Set();
+const notify$3 = () => { for (const listener of [...listeners$c]) {
     try {
         listener();
     }
@@ -20785,7 +20785,7 @@ const notify$3 = () => { for (const listener of [...listeners$b]) {
 } };
 const homePage = () => page;
 const focusedConsoleId = () => focusedConsole;
-function subscribeHomePage(listener) { listeners$b.add(listener); return () => { listeners$b.delete(listener); }; }
+function subscribeHomePage(listener) { listeners$c.add(listener); return () => { listeners$c.delete(listener); }; }
 function setHomePage(next) {
     if (!HOME_PAGES.includes(next) || next === page)
         return;
@@ -24412,10 +24412,10 @@ function clippedTabs(view, tabs) {
 // Eternal Core: the Club tab's shared state. The backend (quick_settings/club_feed.py) owns fetching, caching and
 // politeness; this only asks it for the cached feed (cheap), or for a refresh when the user presses Refresh.
 let state$1 = { settings: null, feed: null, loading: false, failed: false };
-const listeners$a = new Set();
+const listeners$b = new Set();
 let inflight = null;
-const set = (patch) => { state$1 = { ...state$1, ...patch }; listeners$a.forEach(listener => listener()); };
-const subscribeClub = (listener) => { listeners$a.add(listener); return () => { listeners$a.delete(listener); }; };
+const set = (patch) => { state$1 = { ...state$1, ...patch }; listeners$b.forEach(listener => listener()); };
+const subscribeClub = (listener) => { listeners$b.add(listener); return () => { listeners$b.delete(listener); }; };
 const clubState = () => state$1;
 function loadClub(force = false) {
     if (inflight && !force)
@@ -24642,7 +24642,7 @@ function matchPick(pick, library) {
 // Eternal Core: the Club tab's view of the Steam library: entries for matching (with the platforms The
 // Collector's collections give them), Steam's own artwork, and play / game page actions. Every Steam call is
 // guarded: a missing store or method leaves the pick unmatched or without art, never broken.
-const SHORTCUT_TYPE$1 = 1073741824;
+const SHORTCUT_TYPE$2 = 1073741824;
 const plausibleAppId = (value) => {
     const id = Number(value);
     return Number.isSafeInteger(id) && id > 0 && id <= 0xffffffff ? id : null;
@@ -24716,7 +24716,7 @@ function readLibrary() {
         if (!appId || !name || seen.has(appId))
             continue;
         seen.add(appId);
-        const shortcut = overview?.app_type === SHORTCUT_TYPE$1 || appId >= 0x80000000;
+        const shortcut = overview?.app_type === SHORTCUT_TYPE$2 || appId >= 0x80000000;
         entries.push({ appId, name, shortcut, platforms: platforms.get(appId) ?? [] });
     }
     return entries;
@@ -24789,7 +24789,7 @@ function installedRomIds() {
 }
 function installState(appId, shortcut) {
     const overview = overviewFor(appId);
-    const isShortcut = shortcut ?? (overview?.app_type === SHORTCUT_TYPE$1 || appId >= 0x80000000);
+    const isShortcut = shortcut ?? (overview?.app_type === SHORTCUT_TYPE$2 || appId >= 0x80000000);
     if (isShortcut)
         return installedRomIds().has(appId) ? "installed" : "not-installed";
     try {
@@ -24894,15 +24894,15 @@ function nominationTitle(group) {
 // answer for the tab and Quick Access > Core > Look ("Re-import icon pack"), loaded once and on demand.
 let pack;
 let pending$1;
-const listeners$9 = new Set();
-const notify$2 = () => { for (const listener of [...listeners$9]) {
+const listeners$a = new Set();
+const notify$2 = () => { for (const listener of [...listeners$a]) {
     try {
         listener();
     }
     catch { /* Others still hear it. */ }
 } };
 const consolePack = () => pack;
-function subscribeConsolePack(listener) { listeners$9.add(listener); return () => { listeners$9.delete(listener); }; }
+function subscribeConsolePack(listener) { listeners$a.add(listener); return () => { listeners$a.delete(listener); }; }
 function loadConsolePack(force = false) {
     if (pending$1 && !force)
         return pending$1;
@@ -24981,7 +24981,7 @@ function wantConsoleHeroes(slugs) {
     void pump();
 }
 
-const { Focusable: Focusable$s, Navigation: Navigation$c } = CompatUI;
+const { Focusable: Focusable$t, Navigation: Navigation$d } = CompatUI;
 const steamWindow$2 = () => window;
 // 3.3.11: Steam's own route builders for a collection, looked up once in Steam's modules (route tables nest two or
 // three levels deep); coreConsoles.ts calls only short one-argument builders whose source builds a collection path.
@@ -25060,7 +25060,7 @@ const openCollection = (id) => {
     }
     catch { /* Diagnostics only. */ }
     try {
-        Navigation$c?.Navigate?.(target.route);
+        Navigation$d?.Navigate?.(target.route);
     }
     catch { /* Stay on Home. */ }
 };
@@ -25080,7 +25080,7 @@ catch {
     return "";
 } };
 const openGame$1 = (appid) => { try {
-    Navigation$c?.Navigate?.(`/library/app/${appid}`);
+    Navigation$d?.Navigate?.(`/library/app/${appid}`);
 }
 catch { /* Stay on Home. */ } };
 const R = HOME_ROW;
@@ -25180,7 +25180,7 @@ function GameTile({ appid, autoFocus, onFocus }) {
     const fail = (kind) => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
     // The name is drawn only in place of art, never beside it (the name tile, 3.4.0).
     const fallbackName = tileShowsName(layers) ? appName(appid) : "";
-    return SP_JSX.jsx(Focusable$s, { className: "core-tile", focusable: true, noFocusRing: true, "aria-label": appName(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
+    return SP_JSX.jsx(Focusable$t, { className: "core-tile", focusable: true, noFocusRing: true, "aria-label": appName(appid), autoFocus: autoFocus, onActivate: () => openGame$1(appid), onClick: () => openGame$1(appid), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait") }, layers.src)
             : tileShowsName(layers)
                 // 3.4.0 (TV: Nuvio HTPC, a shortcut with no art at all, was a bare grey box): Core's name tile.
@@ -25200,13 +25200,13 @@ function ConsoleTile({ card, logo, hero, tag, autoFocus, onFocus }) {
         return undefined;
     } }, [card.name]);
     const mark = !logoFailed && logo ? logo : icon;
-    return SP_JSX.jsxs(Focusable$s, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: tag.tone }, children: tag.label })] });
+    return SP_JSX.jsxs(Focusable$t, { className: `core-tile core-console${hero ? "" : " core-plain"}`, focusable: true, noFocusRing: true, "aria-label": card.name, autoFocus: autoFocus, onActivate: open, onClick: open, onGamepadFocus: onFocus, onFocus: onFocus, children: [hero && SP_JSX.jsx("img", { alt: "", src: hero }), hero && SP_JSX.jsx("span", { className: "core-tile-shade" }), mark ? SP_JSX.jsx("img", { className: "core-tile-logo", alt: "", src: mark, onError: () => setLogoFailed(true) }) : SP_JSX.jsx("span", { className: "core-tile-name", children: card.name }), tag && SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: tag.tone }, children: tag.label })] });
 }
 // A club pick the user owns, leading the Consoles row: the game's hero (else its box art) at the console tiles' size,
 // the pick's tag at the top; A opens the game page.
 function PickTile({ pick, autoFocus, onFocus }) {
     const art = _global_SP_REACT.useMemo(() => favoriteArt(pick.appId, steamWindow$2().appStore), [pick.appId]);
-    return SP_JSX.jsxs(Focusable$s, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: pick.tone }, children: pick.label })] });
+    return SP_JSX.jsxs(Focusable$t, { className: "core-tile core-console core-plain", focusable: true, noFocusRing: true, "aria-label": `${pick.label}: ${pick.title}`, autoFocus: autoFocus, onActivate: () => openGame$1(pick.appId), onClick: () => openGame$1(pick.appId), onGamepadFocus: onFocus, onFocus: onFocus, ...gameMenuProps(pick.appId), children: [SP_JSX.jsx(Art, { sources: [...art.hero, ...art.portrait] }), SP_JSX.jsx("span", { className: "core-tile-shade" }), SP_JSX.jsx("span", { className: "core-tile-tag", style: { background: pick.tone }, children: pick.label })] });
 }
 // The club's owned picks for the Consoles row, from the Club's own data (refreshed hourly by clubStore.ts; no extra fetch).
 function useConsolePicks() {
@@ -25323,9 +25323,9 @@ function HomeScreenOne({ games, autoFocus, getLocale }) {
         setHomePage(next);
     };
     const locale = getLocale();
-    return SP_JSX.jsxs(Focusable$s, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), !items.length
-                ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$s, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
-                : SP_JSX.jsx(Focusable$s, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
+    return SP_JSX.jsxs(Focusable$t, { className: "core-screen", ref: root, "data-core-home-one": page, onButtonDown: onButtonDown, children: [SP_JSX.jsx("style", { children: homeScreenCss }), SP_JSX.jsx(Hero, { sources: heroOf(items[heroAt]) }), SP_JSX.jsx("div", { className: "core-screen-fade" }), SP_JSX.jsx(PageTabs, { page: page, locale: locale }), !items.length
+                ? SP_JSX.jsx("div", { className: "core-row", children: SP_JSX.jsx(Focusable$t, { className: `core-tile${page === "consoles" ? " core-console" : ""} core-plain`, focusable: true, noFocusRing: true, autoFocus: autoFocus, "aria-label": page === "consoles" ? coreHomeCopy(locale).consolesEmpty : "" }) })
+                : SP_JSX.jsx(Focusable$t, { className: "core-row", "flow-children": "row", children: items.map((item, i) => {
                         const first = autoFocus && i === 0, onFocus = () => setFocused(i);
                         if (item.kind === "pick")
                             return SP_JSX.jsx(PickTile, { pick: item.pick, autoFocus: first, onFocus: onFocus }, itemKey(item));
@@ -25346,7 +25346,7 @@ function ConsoleScreenTwo({ getLocale, asTab = false }) {
     const text = coreHomeCopy(getLocale());
     const card = cards.find(item => item.id === focusedConsoleId()) ?? cards[0];
     const games = (card?.games ?? []).slice(0, 16);
-    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs(Focusable$s, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => { } }, game.appid)), card ? SP_JSX.jsx(Focusable$s, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
+    return SP_JSX.jsxs("div", { className: `core-two${asTab ? " core-two-tab" : ""}`, "data-core-home-two": asTab ? undefined : "consoles", "data-core-console-recents": asTab ? "true" : undefined, children: [SP_JSX.jsx("style", { children: homeScreenCss }), asTab ? null : SP_JSX.jsx("p", { className: "core-two-label", children: text.recentlyPlayed }), games.length ? SP_JSX.jsxs(Focusable$t, { className: "core-two-row", "flow-children": "row", children: [games.map(game => SP_JSX.jsx(GameTile, { appid: game.appid, onFocus: () => { } }, game.appid)), card ? SP_JSX.jsx(Focusable$t, { className: "core-tile core-plain core-all", focusable: true, noFocusRing: true, "aria-label": text.all, onActivate: () => openCollection(card.id), onClick: () => openCollection(card.id), children: SP_JSX.jsx("span", { className: "core-tile-name", children: text.all }) }) : null] }) : SP_JSX.jsx("p", { className: "core-two-empty", children: text.empty })] });
 }
 class HomeScreenBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -25389,7 +25389,7 @@ const extra3315 = {
     uk: { nominationsCount: "номінацій: {n}" }, ru: { nominationsCount: "номинаций: {n}" }, zh: { nominationsCount: "{n} 个提名" },
     ja: { nominationsCount: "{n} 件のノミネート" }, ko: { nominationsCount: "후보 {n}개" }, hi: { nominationsCount: "{n} नामांकन" },
 };
-const en$e = {
+const en$f = {
     tab: "Club", title: "Play Retro Games Club", playing: "Playing now",
     daysLeft: { one: "{n} day left", other: "{n} days left" }, lastDay: "Last day", ended: "Ended", noDate: "Dates on the club site",
     notInLibrary: "Not in your library", play: "Play", details: "Game page", standing: "Your standing", beaten: "games beaten",
@@ -25406,9 +25406,9 @@ const en$e = {
     logAssemble: "Assemble opens the game's thread on the club's Discord with /completed ready. Choose the options there and send it yourself.", logButton: "Log completion", logOpening: "Opening Assemble…",
     logOpened: "Opened in Assemble: choose the options and send it there.", logFailed: "Assemble could not open the thread.",
 };
-const copy$n = {
-    en: en$e,
-    it: { ...en$e, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
+const copy$o = {
+    en: en$f,
+    it: { ...en$f, tab: "Club", playing: "In gioco ora", daysLeft: { one: "Manca {n} giorno", other: "Mancano {n} giorni" }, lastDay: "Ultimo giorno", ended: "Terminato", noDate: "Date sul sito del club",
         notInLibrary: "Non è nella tua libreria", play: "Gioca", details: "Pagina del gioco", standing: "La tua posizione", beaten: "giochi completati", streak: "serie", rank: "posizione",
         rankOf: "#{rank} su {of}", crowns: "Corone", setName: "Inserisci il tuo nome nel club in Accesso rapido > Core > Club per vedere la tua posizione.",
         notFound: "Nessun membro chiamato \"{name}\" nella classifica per ora.", top: "Top 5", nominations: "Candidature", voteOpens: "Il voto apre il {date}",
@@ -25420,7 +25420,7 @@ const copy$n = {
         nameSave: "Salva nome", saveFailed: "Impossibile salvare le impostazioni del Club.",
         logAssemble: "Assemble apre il thread del gioco sul Discord del club con /completed pronto. Scegli le opzioni lì e invialo tu.", logButton: "Registra completamento", logOpening: "Apertura di Assemble…",
         logOpened: "Aperto in Assemble: scegli le opzioni e invialo da lì.", logFailed: "Assemble non è riuscito ad aprire il thread." },
-    es: { ...en$e, playing: "Jugando ahora", daysLeft: { one: "Queda {n} día", other: "Quedan {n} días" }, lastDay: "Último día", ended: "Terminado", noDate: "Fechas en la web del club",
+    es: { ...en$f, playing: "Jugando ahora", daysLeft: { one: "Queda {n} día", other: "Quedan {n} días" }, lastDay: "Último día", ended: "Terminado", noDate: "Fechas en la web del club",
         notInLibrary: "No está en tu biblioteca", play: "Jugar", details: "Página del juego", standing: "Tu posición", beaten: "juegos superados", streak: "racha", rank: "puesto",
         rankOf: "#{rank} de {of}", crowns: "Coronas", setName: "Escribe tu nombre del club en Acceso rápido > Core > Club para ver tu posición.",
         notFound: "Aún no hay ningún miembro llamado \"{name}\" en la clasificación.", top: "Top 5", nominations: "Nominaciones", voteOpens: "La votación abre el {date}",
@@ -25432,7 +25432,7 @@ const copy$n = {
         nameSave: "Guardar nombre", saveFailed: "No se pudo guardar la configuración del Club.",
         logAssemble: "Assemble abre el hilo del juego en el Discord del club con /completed listo. Elige las opciones allí y envíalo tú.", logButton: "Registrar completado", logOpening: "Abriendo Assemble…",
         logOpened: "Abierto en Assemble: elige las opciones y envíalo allí.", logFailed: "Assemble no pudo abrir el hilo." },
-    fr: { ...en$e, playing: "En cours", daysLeft: { one: "{n} jour restant", other: "{n} jours restants" }, lastDay: "Dernier jour", ended: "Terminé", noDate: "Dates sur le site du club",
+    fr: { ...en$f, playing: "En cours", daysLeft: { one: "{n} jour restant", other: "{n} jours restants" }, lastDay: "Dernier jour", ended: "Terminé", noDate: "Dates sur le site du club",
         notInLibrary: "Absent de votre bibliothèque", play: "Jouer", details: "Page du jeu", standing: "Votre classement", beaten: "jeux terminés", streak: "série", rank: "rang",
         rankOf: "#{rank} sur {of}", crowns: "Couronnes", setName: "Saisissez votre nom de membre dans Accès rapide > Core > Club pour voir votre classement.",
         notFound: "Aucun membre nommé « {name} » dans le classement pour l'instant.", top: "Top 5", nominations: "Nominations", voteOpens: "Vote le {date}",
@@ -25444,7 +25444,7 @@ const copy$n = {
         nameSave: "Enregistrer le nom", saveFailed: "Impossible d'enregistrer les paramètres du Club.",
         logAssemble: "Assemble ouvre le fil du jeu sur le Discord du club avec /completed prêt. Choisissez les options et envoyez-le vous-même.", logButton: "Enregistrer la complétion", logOpening: "Ouverture d'Assemble…",
         logOpened: "Ouvert dans Assemble : choisissez les options et envoyez-le depuis là.", logFailed: "Assemble n'a pas pu ouvrir le fil." },
-    de: { ...en$e, playing: "Läuft gerade", daysLeft: { one: "Noch {n} Tag", other: "Noch {n} Tage" }, lastDay: "Letzter Tag", ended: "Beendet", noDate: "Termine auf der Club-Website",
+    de: { ...en$f, playing: "Läuft gerade", daysLeft: { one: "Noch {n} Tag", other: "Noch {n} Tage" }, lastDay: "Letzter Tag", ended: "Beendet", noDate: "Termine auf der Club-Website",
         notInLibrary: "Nicht in deiner Bibliothek", play: "Spielen", details: "Spielseite", standing: "Dein Stand", beaten: "Spiele geschafft", streak: "Serie", rank: "Platz",
         rankOf: "Platz {rank} von {of}", crowns: "Kronen", setName: "Gib deinen Club-Namen unter Schnellzugriff > Core > Club ein, um deinen Stand zu sehen.",
         notFound: "Noch kein Mitglied namens „{name}“ in der Rangliste.", top: "Top 5", nominations: "Nominierungen", voteOpens: "Abstimmung ab {date}",
@@ -25456,7 +25456,7 @@ const copy$n = {
         nameSave: "Namen speichern", saveFailed: "Club-Einstellungen konnten nicht gespeichert werden.",
         logAssemble: "Assemble öffnet den Thread des Spiels im Discord des Clubs mit /completed. Wähle dort die Optionen und sende ihn selbst.", logButton: "Abschluss eintragen", logOpening: "Assemble wird geöffnet…",
         logOpened: "In Assemble geöffnet: Wähle die Optionen und sende ihn dort.", logFailed: "Assemble konnte den Thread nicht öffnen." },
-    pt: { ...en$e, playing: "Jogando agora", daysLeft: { one: "Falta {n} dia", other: "Faltam {n} dias" }, lastDay: "Último dia", ended: "Encerrado", noDate: "Datas no site do clube",
+    pt: { ...en$f, playing: "Jogando agora", daysLeft: { one: "Falta {n} dia", other: "Faltam {n} dias" }, lastDay: "Último dia", ended: "Encerrado", noDate: "Datas no site do clube",
         notInLibrary: "Não está na sua biblioteca", play: "Jogar", details: "Página do jogo", standing: "Sua posição", beaten: "jogos zerados", streak: "sequência", rank: "posição",
         rankOf: "#{rank} de {of}", crowns: "Coroas", setName: "Digite seu nome no clube em Acesso rápido > Core > Club para ver sua posição.",
         notFound: "Ainda não há membro chamado \"{name}\" no ranking.", top: "Top 5", nominations: "Indicações", voteOpens: "Votação abre em {date}",
@@ -25468,7 +25468,7 @@ const copy$n = {
         nameSave: "Salvar nome", saveFailed: "Não foi possível salvar as configurações do Club.",
         logAssemble: "O Assemble abre o tópico do jogo no Discord do clube com /completed pronto. Escolha as opções lá e envie você mesmo.", logButton: "Registrar conclusão", logOpening: "Abrindo o Assemble…",
         logOpened: "Aberto no Assemble: escolha as opções e envie por lá.", logFailed: "O Assemble não conseguiu abrir o tópico." },
-    uk: { ...en$e, tab: "Клуб", playing: "Зараз грають", daysLeft: { one: "Залишився {n} день", few: "Залишилося {n} дні", many: "Залишилося {n} днів", other: "Залишилося {n} дня" },
+    uk: { ...en$f, tab: "Клуб", playing: "Зараз грають", daysLeft: { one: "Залишився {n} день", few: "Залишилося {n} дні", many: "Залишилося {n} днів", other: "Залишилося {n} дня" },
         lastDay: "Останній день", ended: "Завершено", noDate: "Дати на сайті клубу", notInLibrary: "Немає у вашій бібліотеці", play: "Грати", details: "Сторінка гри",
         standing: "Ваше місце", beaten: "ігор пройдено", streak: "серія", rank: "місце", rankOf: "№{rank} з {of}", crowns: "Корони",
         setName: "Введіть своє ім'я в клубі в Швидкий доступ > Core > Club, щоб бачити своє місце.", notFound: "У рейтингу поки немає учасника «{name}».",
@@ -25480,7 +25480,7 @@ const copy$n = {
         nameSave: "Зберегти ім'я", saveFailed: "Не вдалося зберегти налаштування клубу.",
         logAssemble: "Assemble відкриває гілку гри в Discord клубу з готовою командою /completed. Виберіть параметри там і надішліть самі.", logButton: "Зареєструвати проходження", logOpening: "Відкриваємо Assemble…",
         logOpened: "Відкрито в Assemble: виберіть параметри й надішліть там.", logFailed: "Assemble не вдалося відкрити гілку." },
-    ru: { ...en$e, tab: "Клуб", playing: "Сейчас играют", daysLeft: { one: "Остался {n} день", few: "Осталось {n} дня", many: "Осталось {n} дней", other: "Осталось {n} дня" },
+    ru: { ...en$f, tab: "Клуб", playing: "Сейчас играют", daysLeft: { one: "Остался {n} день", few: "Осталось {n} дня", many: "Осталось {n} дней", other: "Осталось {n} дня" },
         lastDay: "Последний день", ended: "Завершено", noDate: "Даты на сайте клуба", notInLibrary: "Нет в вашей библиотеке", play: "Играть", details: "Страница игры",
         standing: "Ваше место", beaten: "игр пройдено", streak: "серия", rank: "место", rankOf: "№{rank} из {of}", crowns: "Короны",
         setName: "Введите своё имя в клубе в Быстрый доступ > Core > Club, чтобы видеть своё место.", notFound: "В рейтинге пока нет участника «{name}».",
@@ -25492,7 +25492,7 @@ const copy$n = {
         nameSave: "Сохранить имя", saveFailed: "Не удалось сохранить настройки клуба.",
         logAssemble: "Assemble открывает ветку игры в Discord клуба с готовой командой /completed. Выберите параметры там и отправьте сами.", logButton: "Записать прохождение", logOpening: "Открываем Assemble…",
         logOpened: "Открыто в Assemble: выберите параметры и отправьте там.", logFailed: "Assemble не удалось открыть ветку." },
-    zh: { ...en$e, tab: "俱乐部", playing: "正在游玩", daysLeft: { other: "还剩 {n} 天" }, lastDay: "最后一天", ended: "已结束", noDate: "日期见俱乐部网站",
+    zh: { ...en$f, tab: "俱乐部", playing: "正在游玩", daysLeft: { other: "还剩 {n} 天" }, lastDay: "最后一天", ended: "已结束", noDate: "日期见俱乐部网站",
         notInLibrary: "不在你的库中", play: "开始游戏", details: "游戏页面", standing: "你的排名", beaten: "款已通关", streak: "连续", rank: "排名", rankOf: "第 {rank} 名，共 {of} 人",
         crowns: "王冠", setName: "在 快速访问 > Core > Club 中输入你的俱乐部名称即可查看排名。", notFound: "排行榜上还没有名为“{name}”的成员。", top: "前 5 名",
         nominations: "提名", voteOpens: "{date} 开始投票", logTitle: "如何登记通关", logDiscord: "在 Discord 上，于该游戏的帖子中：",
@@ -25503,7 +25503,7 @@ const copy$n = {
         nameSave: "保存名称", saveFailed: "无法保存俱乐部设置。",
         logAssemble: "Assemble 会在俱乐部的 Discord 中打开该游戏的帖子，并准备好 /completed。请在那里选择选项并自行发送。", logButton: "登记通关", logOpening: "正在打开 Assemble…",
         logOpened: "已在 Assemble 中打开：请在那里选择选项并发送。", logFailed: "Assemble 无法打开该帖子。" },
-    ja: { ...en$e, tab: "クラブ", playing: "プレイ中", daysLeft: { other: "残り{n}日" }, lastDay: "最終日", ended: "終了", noDate: "日程はクラブのサイトで",
+    ja: { ...en$f, tab: "クラブ", playing: "プレイ中", daysLeft: { other: "残り{n}日" }, lastDay: "最終日", ended: "終了", noDate: "日程はクラブのサイトで",
         notInLibrary: "ライブラリにありません", play: "プレイ", details: "ゲームページ", standing: "あなたの順位", beaten: "本クリア", streak: "連続", rank: "順位",
         rankOf: "{of}人中{rank}位", crowns: "クラウン", setName: "クイックアクセス > Core > Club でクラブの表示名を入力すると順位が表示されます。",
         notFound: "「{name}」というメンバーはまだランキングにいません。", top: "トップ5", nominations: "ノミネート", voteOpens: "{date}に投票開始",
@@ -25515,7 +25515,7 @@ const copy$n = {
         nameSave: "名前を保存", saveFailed: "クラブの設定を保存できませんでした。",
         logAssemble: "Assemble がクラブの Discord でゲームのスレッドを開き、/completed を用意します。オプションを選んでご自身で送信してください。", logButton: "クリアを記録", logOpening: "Assemble を開いています…",
         logOpened: "Assemble で開きました。オプションを選んで送信してください。", logFailed: "Assemble はスレッドを開けませんでした。" },
-    ko: { ...en$e, tab: "클럽", playing: "지금 플레이 중", daysLeft: { other: "{n}일 남음" }, lastDay: "마지막 날", ended: "종료", noDate: "날짜는 클럽 사이트에서",
+    ko: { ...en$f, tab: "클럽", playing: "지금 플레이 중", daysLeft: { other: "{n}일 남음" }, lastDay: "마지막 날", ended: "종료", noDate: "날짜는 클럽 사이트에서",
         notInLibrary: "라이브러리에 없음", play: "플레이", details: "게임 페이지", standing: "내 순위", beaten: "개 클리어", streak: "연속", rank: "순위",
         rankOf: "{of}명 중 {rank}위", crowns: "크라운", setName: "빠른 실행 > Core > Club에서 클럽 이름을 입력하면 순위가 표시됩니다.",
         notFound: "아직 순위표에 \"{name}\" 멤버가 없습니다.", top: "상위 5명", nominations: "후보", voteOpens: "{date} 투표 시작",
@@ -25527,7 +25527,7 @@ const copy$n = {
         nameSave: "이름 저장", saveFailed: "클럽 설정을 저장하지 못했습니다.",
         logAssemble: "Assemble이 클럽 Discord에서 게임 스레드를 열고 /completed를 준비합니다. 옵션을 고른 뒤 직접 보내세요.", logButton: "클리어 기록", logOpening: "Assemble 여는 중…",
         logOpened: "Assemble에서 열렸습니다. 옵션을 고르고 보내세요.", logFailed: "Assemble이 스레드를 열지 못했습니다." },
-    hi: { ...en$e, tab: "क्लब", playing: "अभी खेल रहे हैं", daysLeft: { one: "{n} दिन बाकी", other: "{n} दिन बाकी" }, lastDay: "आखिरी दिन", ended: "समाप्त",
+    hi: { ...en$f, tab: "क्लब", playing: "अभी खेल रहे हैं", daysLeft: { one: "{n} दिन बाकी", other: "{n} दिन बाकी" }, lastDay: "आखिरी दिन", ended: "समाप्त",
         noDate: "तारीखें क्लब की साइट पर", notInLibrary: "आपकी लाइब्रेरी में नहीं", play: "खेलें", details: "गेम पेज", standing: "आपकी स्थिति", beaten: "गेम पूरे किए",
         streak: "लगातार", rank: "रैंक", rankOf: "{of} में #{rank}", crowns: "ताज", setName: "अपनी स्थिति देखने के लिए क्विक एक्सेस > Core > Club में अपना क्लब नाम डालें।",
         notFound: "लीडरबोर्ड पर अभी \"{name}\" नाम का कोई सदस्य नहीं है।", top: "शीर्ष 5", nominations: "नामांकन", voteOpens: "मतदान {date} से",
@@ -25557,19 +25557,19 @@ const extra343 = {
 function clubCopy343(locale) { return extra343[clubLanguage(locale)] ?? extra343.en; }
 function clubLanguage(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return language === "ua" ? "uk" : language in copy$n ? language : "en";
+    return language === "ua" ? "uk" : language in copy$o ? language : "en";
 }
 function clubCopy(locale) {
     const language = clubLanguage(locale);
     // 3.4.3: the name is entered on the Club card itself (there is no Quick Access > Core > Club any more).
-    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$n[language], setName: clubCopy343(language).nameHere };
+    return { ...extra.en, ...extra3315.en, ...(extra[language] ?? {}), ...(extra3315[language] ?? {}), ...copy$o[language], setName: clubCopy343(language).nameHere };
 }
 function fill$b(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => key in values ? String(values[key]) : match);
 }
 function daysLeftText(locale, days) {
     const language = clubLanguage(locale);
-    const forms = copy$n[language].daysLeft;
+    const forms = copy$o[language].daysLeft;
     let category = "other";
     try {
         category = new Intl.PluralRules(language).select(days);
@@ -25584,7 +25584,7 @@ function daysLeftText(locale, days) {
 // Log completion (X: with Eternal-Assemble loaded, the pick's Discord thread opens with /completed ready) and Open in
 // Library (Y), the user's standing with the top three, what is coming up, and nominations.
 // Core palette: black with the Starfield, square gunmetal cards, focus lifts with the crimson bar, steel text.
-const { Focusable: Focusable$r, DialogButton: DialogButton$j, Navigation: Navigation$b, TextField: TextField$6 } = CompatUI;
+const { Focusable: Focusable$s, DialogButton: DialogButton$k, Navigation: Navigation$c, TextField: TextField$6 } = CompatUI;
 function pickAction(match, state) {
     if (!match)
         return "open";
@@ -25715,7 +25715,7 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
     const meta = [platform, hoursText(pick.hours)].filter(Boolean).join(" · ");
     const beaten = typeof pick.beaten === "number" ? fill$b(copy.beatenCount, { n: pick.beaten }) : "";
     const action = pickAction(match, installState);
-    const navigate = (path) => Navigation$b?.Navigate?.(path);
+    const navigate = (path) => Navigation$c?.Navigate?.(path);
     const act = () => {
         if (action === "play" && match) {
             if (installState(match.appId, match.shortcut) === "installed")
@@ -25726,10 +25726,10 @@ function PickCard({ pick, match, copy, more, locale, now, first, onFocus, onLog,
         else if (action === "install" && match)
             installApp(match.appId, navigate, match.shortcut);
         else
-            openClubPage(pick.url, url => Navigation$b?.NavigateToExternalWeb?.(url));
+            openClubPage(pick.url, url => Navigation$c?.NavigateToExternalWeb?.(url));
     };
     const chip = !match ? copy.notInLibrary : action === "play" ? `✓ ${copy.inLibrary}` : more.notInstalled;
-    return SP_JSX.jsxs(Focusable$r, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("img", { className: "ph-club-art-fill", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer" }), SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })] })
+    return SP_JSX.jsxs(Focusable$s, { className: "ph-club-card ph-club-lift", focusable: true, role: "button", autoFocus: first, "data-club-action": action, "aria-label": `${pick.label}: ${pick.title}. ${left.text}. ${chip}`, onGamepadFocus: onFocus, onFocus: onFocus, onActivate: act, onClick: act, onOKActionDescription: action === "play" ? copy.play : action === "install" ? more.install : more.open, onSecondaryButton: (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onLog(); }, onSecondaryActionDescription: copy.logButton, onOptionsButton: match ? (event) => { event?.preventDefault?.(); event?.stopPropagation?.(); onOpen(); } : undefined, onOptionsActionDescription: match ? copy.openInLibrary : undefined, children: [SP_JSX.jsx("div", { className: "ph-club-art", children: image ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("img", { className: "ph-club-art-fill", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer" }), SP_JSX.jsx("img", { className: "ph-club-card-art", src: image, alt: "", loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(image) })] })
                     : SP_JSX.jsx("span", { className: "ph-club-badge", children: pick.platform || "?" }) }), SP_JSX.jsxs("div", { className: "ph-club-details", children: [SP_JSX.jsx("div", { className: "ph-club-tag", children: pick.label }), SP_JSX.jsx("div", { className: "ph-club-title", children: pick.title }), meta && SP_JSX.jsx("div", { className: "ph-club-meta", children: meta }), SP_JSX.jsx("div", { className: `ph-club-left${left.soon ? " soon" : ""}`, children: [left.text, beaten].filter(Boolean).join(" · ") }), SP_JSX.jsx("span", { className: `ph-club-chip${action === "play" ? " owned" : ""}`, children: chip })] })] });
 }
 // 3.4.3: with no club name yet, the Standing card asks for it: A on the field opens Steam's on-screen keyboard.
@@ -25754,11 +25754,11 @@ function NameEntry({ copy, more }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsxs(Focusable$r, { className: "ph-club-name", "flow-children": "column", "data-club-name-entry": "true", onFocusCapture: (event) => { try {
+    return SP_JSX.jsxs(Focusable$s, { className: "ph-club-name", "flow-children": "column", "data-club-name-entry": "true", onFocusCapture: (event) => { try {
             event?.target?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
         }
-        catch { /* Stays. */ } }, children: [SP_JSX.jsx("p", { className: "ph-club-note", children: more.nameHere }), SP_JSX.jsxs(Focusable$r, { className: "ph-club-name-row", "flow-children": "row", children: [SP_JSX.jsx(TextField$6, { label: more.enterName, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
-                            void save(); } }), SP_JSX.jsx(DialogButton$j, { disabled: busy || !value.trim(), onClick: () => void save(), children: copy.nameSave })] }), note ? SP_JSX.jsx("p", { className: "ph-club-line", role: "status", children: note }) : null] });
+        catch { /* Stays. */ } }, children: [SP_JSX.jsx("p", { className: "ph-club-note", children: more.nameHere }), SP_JSX.jsxs(Focusable$s, { className: "ph-club-name-row", "flow-children": "row", children: [SP_JSX.jsx(TextField$6, { label: more.enterName, value: value, disabled: busy, onChange: (event) => setValue(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
+                            void save(); } }), SP_JSX.jsx(DialogButton$k, { disabled: busy || !value.trim(), onClick: () => void save(), children: copy.nameSave })] }), note ? SP_JSX.jsx("p", { className: "ph-club-line", role: "status", children: note }) : null] });
 }
 function Standing({ member, name, top, copy, more }) {
     const leaders = top.slice(0, 3).map(row => `${row.name} ${row.beaten}`).join(" · ");
@@ -25825,8 +25825,8 @@ function ClubTab({ locale, getLocale }) {
     const { log, status } = useLog(copy, now);
     const name = feed?.display_name ?? state.settings?.display_name ?? "";
     const open = (target) => { if (target)
-        openGamePage(target.appId, (path) => Navigation$b?.Navigate?.(path)); };
-    return SP_JSX.jsxs(Focusable$r, { className: `ph-club${snapshot && !name ? " ph-club-asks" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$b }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$r, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$r, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, more: more, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$r, { className: "ph-club-boxes", "flow-children": "row", children: [name ? SP_JSX.jsxs(Focusable$r, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }) : SP_JSX.jsxs(Focusable$r, { className: "ph-club-box ph-club-box-name", "flow-children": "column", role: "group", "aria-label": copy.standing, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }), SP_JSX.jsxs(Focusable$r, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$r, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
+        openGamePage(target.appId, (path) => Navigation$c?.Navigate?.(path)); };
+    return SP_JSX.jsxs(Focusable$s, { className: `ph-club${snapshot && !name ? " ph-club-asks" : ""}`, "flow-children": "column", children: [SP_JSX.jsx("style", { children: css$b }), SP_JSX.jsx(CoreStars, {}), !snapshot ? SP_JSX.jsx(Focusable$s, { className: "ph-club-empty", focusable: true, role: "status", children: state.loading && !feed ? copy.loading : copy.unreachable }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(Focusable$s, { className: "ph-club-picks", "flow-children": "row", children: picks.map((item, index) => SP_JSX.jsx(PickCard, { pick: item, match: matches.get(item) ?? null, copy: copy, more: more, locale: resolved, now: now, first: index === 0, onFocus: () => setFocused(index), onLog: () => void log(item), onOpen: () => open(matches.get(item) ?? null) }, `${item.kind}-${item.slug}`)) }), status && SP_JSX.jsx("div", { className: `ph-club-status${status.error ? " error" : ""}`, role: "status", children: status.text }), SP_JSX.jsxs(Focusable$s, { className: "ph-club-boxes", "flow-children": "row", children: [name ? SP_JSX.jsxs(Focusable$s, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.standing, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }) : SP_JSX.jsxs(Focusable$s, { className: "ph-club-box ph-club-box-name", "flow-children": "column", role: "group", "aria-label": copy.standing, children: [SP_JSX.jsx("h3", { children: copy.standing }), SP_JSX.jsx(Standing, { member: snapshot.member, name: name, top: snapshot.top, copy: copy, more: more })] }), SP_JSX.jsxs(Focusable$s, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.comingUp, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.comingUp }), SP_JSX.jsx(ComingUp, { items: snapshot.schedule, locale: resolved })] }), SP_JSX.jsxs(Focusable$s, { className: "ph-club-box ph-club-lift", focusable: true, role: "group", "aria-label": copy.nominations, onActivate: () => { }, children: [SP_JSX.jsx("h3", { children: copy.nominations }), SP_JSX.jsx(Nominations, { groups: snapshot.nominations, copy: copy })] })] })] })] });
 }
 
 // Eternal Core: whether Home shows the Club tab. False while the "Show the Club tab" setting is off, and until
@@ -25844,7 +25844,7 @@ function clubAvailable() {
 
 // Eternal Core: the Club's settings (Quick Access > Core): "Show the Club tab" (on by default) and the member's
 // club display name, typed once with Steam's on-screen keyboard (Steam opens it when the field is activated).
-const { Focusable: Focusable$q, ToggleField: ToggleField$d, TextField: TextField$5, DialogButton: DialogButton$i } = CompatUI;
+const { Focusable: Focusable$r, ToggleField: ToggleField$d, TextField: TextField$5, DialogButton: DialogButton$j } = CompatUI;
 function ClubSettings({ locale }) {
     const copy = clubCopy(locale);
     const state = _global_SP_REACT.useSyncExternalStore(subscribeClub, clubState, clubState);
@@ -25869,8 +25869,8 @@ function ClubSettings({ locale }) {
             setBusy(false);
         }
     };
-    return SP_JSX.jsxs(Focusable$q, { "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx(ToggleField$d, { label: copy.setting, description: copy.settingHint, bottomSeparator: "none", checked: settings?.enabled !== false, disabled: busy || !settings, onChange: (enabled) => void save(enabled, settings?.display_name ?? "") }), SP_JSX.jsx(TextField$5, { label: copy.nameLabel, value: value, disabled: busy || !settings, onChange: (event) => setName(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
-                    void save(settings?.enabled !== false, value); } }), SP_JSX.jsx(DialogButton$i, { disabled: busy || !settings || value.trim() === (settings?.display_name ?? ""), onClick: () => void save(settings?.enabled !== false, value), children: copy.nameSave })] });
+    return SP_JSX.jsxs(Focusable$r, { "flow-children": "column", style: { padding: "8px 0", display: "flex", flexDirection: "column", gap: 12 }, children: [SP_JSX.jsx(ToggleField$d, { label: copy.setting, description: copy.settingHint, bottomSeparator: "none", checked: settings?.enabled !== false, disabled: busy || !settings, onChange: (enabled) => void save(enabled, settings?.display_name ?? "") }), SP_JSX.jsx(TextField$5, { label: copy.nameLabel, value: value, disabled: busy || !settings, onChange: (event) => setName(String(event?.target?.value ?? "").slice(0, 64)), onKeyDown: (event) => { if (event?.key === "Enter")
+                    void save(settings?.enabled !== false, value); } }), SP_JSX.jsx(DialogButton$j, { disabled: busy || !settings || value.trim() === (settings?.display_name ?? ""), onClick: () => void save(settings?.enabled !== false, value), children: copy.nameSave })] });
 }
 
 // Eternal Core: the Club tab's public surface for Home and Jarvis.
@@ -25889,7 +25889,7 @@ const clubHomeTab = {
 // 3.3.9: Favorites as big portrait art. 3.3.10 (the approved board): eight across, 20px apart at 1920 px (206 x 309), so
 // about 145 x 217 px at the TV's 1348 px.
 const FAVORITE_TILE = { across: 8, gap: 20 };
-const { Focusable: Focusable$p, Navigation: Navigation$a } = CompatUI;
+const { Focusable: Focusable$q, Navigation: Navigation$b } = CompatUI;
 // The Club tab (src/club/): registered through Home's registry like any other module's tab; shown once the Club is on
 // and has data (clubAvailable), re-checked whenever the Club's store changes.
 try {
@@ -25954,10 +25954,10 @@ function FavoriteTile({ app }) {
     const fail = (kind) => () => setFailed(prior => ({ ...prior, [kind]: prior[kind] + 1 }));
     const layers = favoriteLayers(art, failed);
     const open = () => { try {
-        Navigation$a?.Navigate?.(`/library/app/${app.appid}`);
+        Navigation$b?.Navigate?.(`/library/app/${app.appid}`);
     }
     catch { /* Stay on Home. */ } };
-    return SP_JSX.jsx(Focusable$p, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
+    return SP_JSX.jsx(Focusable$q, { className: "core-favorite", focusable: true, "aria-label": app.name, onActivate: open, onClick: open, ...gameMenuProps(app.appid), children: layers.kind === "portrait"
             ? SP_JSX.jsx("img", { alt: "", loading: "lazy", src: layers.src, onError: fail("portrait") }, layers.src)
             : tileShowsName(layers)
                 // 3.4.0: no art at all (a shortcut Steam never fetched art for): Core's name tile, never a bare box.
@@ -25970,8 +25970,8 @@ function Favorites({ locale }) {
     const apps = favoriteApps(favoritesCollection(steamWindow$1().collectionStore), 200, collectorFavorites(userCollections()));
     // 3.3.10: empty, one line of hint text where the grid would start.
     if (!apps.length)
-        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$a }), SP_JSX.jsx(Focusable$p, { className: "core-home-empty", focusable: true, children: text.favoritesEmpty })] });
-    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$a }), SP_JSX.jsx(Focusable$p, { className: "core-favorites", "flow-children": "grid", children: apps.map(app => SP_JSX.jsx(FavoriteTile, { app: app }, app.appid)) })] });
+        return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$a }), SP_JSX.jsx(Focusable$q, { className: "core-home-empty", focusable: true, children: text.favoritesEmpty })] });
+    return SP_JSX.jsxs("div", { className: "core-home", children: [SP_JSX.jsx("style", { children: css$a }), SP_JSX.jsx(Focusable$q, { className: "core-favorites", "flow-children": "grid", children: apps.map(app => SP_JSX.jsx(FavoriteTile, { app: app }, app.appid)) })] });
 }
 class HomeBoundary extends _global_SP_REACT.Component {
     constructor() {
@@ -26032,11 +26032,11 @@ function CoreHomeTabs({ native, getLocale, render }) {
     return SP_JSX.jsx(HomeBoundary, { fallback: fallback, children: render(tree) });
 }
 
-const { Focusable: Focusable$o, Navigation: Navigation$9 } = CompatUI;
+const { Focusable: Focusable$p, Navigation: Navigation$a } = CompatUI;
 let config$1 = { enabled: true, country: "auto" };
-const listeners$8 = new Set();
-const subscribe$1 = (f) => { listeners$8.add(f); return () => { listeners$8.delete(f); }; };
-const notify$1 = () => listeners$8.forEach(f => f());
+const listeners$9 = new Set();
+const subscribe$1 = (f) => { listeners$9.add(f); return () => { listeners$9.delete(f); }; };
+const notify$1 = () => listeners$9.forEach(f => f());
 const notifyHomeNewsLanguageChanged = () => { config$1 = { ...config$1 }; notify$1(); notifyHistoryLanguageChanged(); };
 const readConfig = async () => { config$1 = await call("get_home_news_settings"); notify$1(); };
 function nativeNewsRows(tree) {
@@ -26084,9 +26084,9 @@ function NewsCard({ item, width, height, locale, skin }) {
     const [missing, setMissing] = _global_SP_REACT.useState(false);
     const c = skin.classes;
     const date = item.published > 0 ? new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "long" }).format(new Date(item.published * 1000)) : "";
-    return SP_JSX.jsxs("div", { className: `${c.OuterWrapper} ph-news-card`, style: { width, height }, "data-news-url": item.url, children: [SP_JSX.jsx("div", { className: c.EventType, children: item.source }), SP_JSX.jsxs(Focusable$o, { className: `${c.EventPreviewContainer} ph-news-content`, focusable: true, "aria-label": `${item.title} Â· ${item.source}`, onActivate: () => {
+    return SP_JSX.jsxs("div", { className: `${c.OuterWrapper} ph-news-card`, style: { width, height }, "data-news-url": item.url, children: [SP_JSX.jsx("div", { className: c.EventType, children: item.source }), SP_JSX.jsxs(Focusable$p, { className: `${c.EventPreviewContainer} ph-news-content`, focusable: true, "aria-label": `${item.title} Â· ${item.source}`, onActivate: () => {
                     if (/^https?:\/\//i.test(item.url))
-                        Navigation$9.NavigateToExternalWeb(item.url);
+                        Navigation$a.NavigateToExternalWeb(item.url);
                 }, children: [SP_JSX.jsx("div", { className: `${c.EventImageWrapper} ph-news-cover`, style: { height: Math.round(width * 9 / 16), minHeight: Math.round(width * 9 / 16), flexShrink: 0 }, "data-logo": fallback, children: !missing ? SP_JSX.jsx("img", { className: `${c.EventImage} ph-news-image`, loading: "lazy", alt: "", src: fallback ? item.logo : item.image, onError: () => fallback ? setMissing(true) : setFallback(true) }) : SP_JSX.jsx("span", { children: item.source }) }), SP_JSX.jsxs("div", { className: `${c.EventInfo} ph-news-info`, children: [SP_JSX.jsx("div", { className: "ph-news-date", children: date }), SP_JSX.jsx("div", { className: `${c.Title} ph-news-title`, children: item.title })] })] })] });
 }
 function NewsRow({ locale, country }) {
@@ -26199,7 +26199,7 @@ function installHomeNews(getLocale) {
 // The agent's answer (GET /windows/updates/state) becomes what the page shows: friendly headlines in Core's 12
 // languages, the three groups (Windows, the graphics driver, other drivers), what may be pressed, where a job stands, the
 // restart choice and every failure as one plain sentence. Self-contained on purpose: tests/core345.test.mjs loads it alone.
-const en$d = {
+const en$e = {
     title: "Windows and drivers", checking: "Checking for updates…", upToDate: "Windows and drivers are up to date", checked: "Checked {when}", checkAgain: "Check again",
     installAll: "Install all", install: "Install", waiting: "{n} waiting", secWindows: "Windows updates", secGraphics: "Graphics driver", secDrivers: "Other drivers",
     h_security: "Windows security update", h_quality: "Windows update", h_definitions: "Microsoft Defender protection update", h_optional: "Optional Windows update", h_feature: "Windows feature update",
@@ -26217,8 +26217,8 @@ const en$d = {
     "e_helper-not-started": "Core couldn't start the installer. Try again.", e_failed: "That didn't install. Try again.", "e_game-running": "Updates never install during a game.",
     e_streaming: "Updates wait while you stream to another device.", e_nothing: "Nothing to install.", "e_no-device": "Core couldn't find the graphics card.", e_unavailable: "Windows Update isn't available right now.", "e_restart-pending": "Restart first, then install the graphics driver.",
 };
-const copy$m = {
-    en: en$d,
+const copy$n = {
+    en: en$e,
     it: { title: "Windows e driver", checking: "Controllo degli aggiornamenti…", upToDate: "Windows e i driver sono aggiornati", checked: "Controllato {when}", checkAgain: "Controlla di nuovo",
         installAll: "Installa tutto", install: "Installa", waiting: "{n} in attesa", secWindows: "Aggiornamenti di Windows", secGraphics: "Driver grafico", secDrivers: "Altri driver",
         h_security: "Aggiornamento di sicurezza di Windows", h_quality: "Aggiornamento di Windows", h_definitions: "Aggiornamento della protezione di Microsoft Defender", h_optional: "Aggiornamento facoltativo di Windows", h_feature: "Aggiornamento delle funzionalità di Windows",
@@ -26398,8 +26398,8 @@ const copy$m = {
 };
 function windowsUpdatesCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const table = copy$m[language === "ua" ? "uk" : language] ?? en$d;
-    return new Proxy(table, { get: (target, key) => target[key] ?? en$d[key] ?? key });
+    const table = copy$n[language === "ua" ? "uk" : language] ?? en$e;
+    return new Proxy(table, { get: (target, key) => target[key] ?? en$e[key] ?? key });
 }
 function fill$a(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
@@ -26487,7 +26487,7 @@ function errorLine$1(code, locale) {
     if (code === "helper-outdated")
         return text.limited;
     const key = `e_${code ?? "failed"}`;
-    return key in en$d ? text[key] : text.e_failed;
+    return key in en$e ? text[key] : text.e_failed;
 }
 // What the page says about where things stand, and whether Try again makes sense.
 function statusLine$1(state, locale) {
@@ -26594,7 +26594,7 @@ function rememberJobItem(state, remembered) {
     const entry = { kind: item.kind, category: item.category, title: item.title, month: item.month, provider: item.provider, version: item.version, source: item.source };
     return remembered.some(known => known.title === entry.title && known.kind === entry.kind) ? remembered : [...remembered, entry].slice(-8);
 }
-const copy$l = {
+const copy$m = {
     en: { title: "Restart to finish", one: "Restart the PC to finish installing {what}.", many: "Restart the PC to finish installing {what} and {n} more.",
         now: "Restart now", tonight: "Tonight", later: "Later", windows: "Windows updates", graphics: "the graphics driver", driver: "a driver update", failed: "That didn't work. Try again." },
     it: { title: "Riavvia per completare", one: "Riavvia il PC per completare l'installazione di {what}.", many: "Riavvia il PC per completare l'installazione di {what} e di altri {n}.",
@@ -26622,7 +26622,7 @@ const copy$l = {
 };
 function restartPromptCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$l[language === "ua" ? "uk" : language] ?? copy$l.en;
+    return copy$m[language === "ua" ? "uk" : language] ?? copy$m.en;
 }
 // One item by name: AMD's product name, else the Updates page's headline with its detail in brackets
 // ("Graphics driver (NVIDIA 32.0.15.6614)", "Windows security update (November 2026)").
@@ -26649,7 +26649,7 @@ function restartPromptText(state, locale, remembered = []) {
 // the page underneath must never restart the PC (a game's unsaved progress, a download, a stream would go with it);
 // B is Later too. Restart now is one press to the left. Watched from plugin load (startRestartPrompt), so it appears
 // wherever the user is, once per job, never during a game (it waits for the game to end).
-const { ModalRoot: ModalRoot$2, DialogButton: DialogButton$h, Focusable: Focusable$n, showModal: showModal$7 } = CompatUI;
+const { ModalRoot: ModalRoot$3, DialogButton: DialogButton$i, Focusable: Focusable$o, showModal: showModal$8 } = CompatUI;
 const RESTART_PROMPT_ATTRIBUTE = "data-core-restart-prompt";
 const css$8 = `
 [${RESTART_PROMPT_ATTRIBUTE}]{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:min(640px,86vw);padding:30px 32px 26px;background:${CORE.black};border:1px solid ${CORE.gunmetal};border-radius:${CORE_RADII$1.panel}px;color:${CORE.steel};font-family:"Motiva Sans","Segoe UI",sans-serif}
@@ -26689,7 +26689,7 @@ function CoreRestartPromptDialog({ state, locale, remembered, onAnswer, closeMod
         catch { /* Steam keeps its own focus. */ } }, 60);
         return () => window.clearTimeout(timer);
     }, []);
-    return (SP_JSX.jsxs(ModalRoot$2, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$8 }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$n, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$h, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$h, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$h, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
+    return (SP_JSX.jsxs(ModalRoot$3, { closeModal: () => { void answer("later"); }, onCancel: () => { void answer("later"); }, bAllowFullSize: false, style: { width: "auto", maxWidth: "none", boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }, children: [SP_JSX.jsx("style", { children: css$8 }), SP_JSX.jsxs("div", { [RESTART_PROMPT_ATTRIBUTE]: "true", role: "alertdialog", "aria-label": text.title, children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsx("h2", { children: text.title }), SP_JSX.jsx("p", { children: text.body }), failed ? SP_JSX.jsx("div", { className: "core-restart-error", role: "status", children: text.failed }) : null, SP_JSX.jsxs(Focusable$o, { className: "core-restart-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$i, { className: "core-primary", disabled: busy, onClick: () => { void answer("now"); }, children: text.now }), SP_JSX.jsx(DialogButton$i, { disabled: busy, onClick: () => { void answer("tonight"); }, children: text.tonight }), SP_JSX.jsx(DialogButton$i, { ref: later, autoFocus: true, disabled: busy, onClick: () => { void answer("later"); }, children: text.later })] })] })] }));
 }
 function readAnswered() {
     try {
@@ -26741,7 +26741,7 @@ function startRestartPrompt(locale) {
         const decision = restartPromptDecision(state, readAnswered(), steamGameRunning());
         if (!decision.show && decision.reason === "chosen" && decision.key)
             writeAnswered(decision.key);
-        if (decision.show && state && !open && typeof showModal$7 === "function" && ModalRoot$2) {
+        if (decision.show && state && !open && typeof showModal$8 === "function" && ModalRoot$3) {
             open = true;
             const key = decision.key, shown = state, items = remembered;
             const onAnswer = async (choice) => {
@@ -26755,7 +26755,7 @@ function startRestartPrompt(locale) {
                 return true;
             };
             try {
-                showModal$7(SP_JSX.jsx(CoreRestartPromptDialog, { state: shown, locale: locale(), remembered: items, onAnswer: onAnswer }));
+                showModal$8(SP_JSX.jsx(CoreRestartPromptDialog, { state: shown, locale: locale(), remembered: items, onAnswer: onAnswer }));
             }
             catch {
                 open = false;
@@ -27580,7 +27580,7 @@ const notify = {
         standDown: "अलग सूचना प्लगइन अभी चल रहा है, इसलिए Core की सूचनाएँ फ़िलहाल बंद हैं। Core पर जाने के लिए उसे स्थिति में हटा दें।",
         kinds: { achievement: "उपलब्धि", message: "संदेश", invite: "आमंत्रण", friend: "मित्र स्थिति", download: "डाउनलोड", screenshot: "स्क्रीनशॉट", controller: "कंट्रोलर", warning: "चेतावनी", system: "सिस्टम", community: "समुदाय" } },
 };
-const launch = {
+const launch$1 = {
     en: { title: "Launch screen", on: "Launch screen", onHint: "Core's screen while a game starts, until the game is ready.", info: "Launch steps", infoHint: "Shows what Steam is doing: checking files, syncing saves…",
         timeout: "Close after a while", timeoutHint: "Closes even if the game has not shown up yet.", timeoutAfter: "Close after", exitDelay: "Stay once the game is ready", exitDelayHint: "Hides the game's first black frames.", seconds: "{n} s",
         standDown: "The separate Launch Curtain plugin is still running, so Core's launch screen stays off for now. Put it away in Health to switch to Core's.", close: "Close",
@@ -27630,9 +27630,9 @@ const launch = {
         standDown: "अलग Launch Curtain प्लगइन अभी चल रहा है, इसलिए Core की लॉन्च स्क्रीन फ़िलहाल बंद है। Core पर जाने के लिए उसे स्थिति में हटा दें।", close: "बंद करें",
         steps: { starting: "शुरू हो रहा है", license: "लाइसेंस जाँचा जा रहा है", files: "फ़ाइलें जाँची जा रही हैं", installing: "घटक इंस्टॉल हो रहे हैं", cloud: "सेव सिंक हो रहे हैं", stats: "आँकड़े सिंक हो रहे हैं", controller: "कंट्रोलर सेटिंग सिंक हो रही हैं", preparing: "तैयारी हो रही है", delayed: "दूसरे काम का इंतज़ार", confirm: "आपके जवाब का इंतज़ार", waitingGame: "गेम का इंतज़ार", updating: "अपडेट हो रहा है" } },
 };
-const language$2 = (locale) => { const l = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return l === "ua" ? "uk" : l; };
-const notifyCopy = (locale) => notify[language$2(locale)] ?? notify.en;
-const launchCopy = (locale) => launch[language$2(locale)] ?? launch.en;
+const language$3 = (locale) => { const l = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return l === "ua" ? "uk" : l; };
+const notifyCopy = (locale) => notify[language$3(locale)] ?? notify.en;
+const launchCopy = (locale) => launch$1[language$3(locale)] ?? launch$1.en;
 const secondsText = (template, value) => template.replace("{n}", (Math.round(value * 10) / 10).toLocaleString(undefined, { maximumFractionDigits: 1 }));
 // About (Core Dashboard > System): the credit for what Core folded in. Names stay as their authors wrote them.
 const credit = {
@@ -27649,7 +27649,7 @@ const credit = {
     ko: "알림과 실행 화면은 Andrea Sgarro (LoZazaMastro)의 Playhub Notifications와 Launch Curtain을 기반으로 합니다(MIT 라이선스).",
     hi: "सूचनाएँ और लॉन्च स्क्रीन Andrea Sgarro (LoZazaMastro) के Playhub Notifications और Launch Curtain पर आधारित हैं, MIT लाइसेंस।",
 };
-const foldCredit = (locale) => credit[language$2(locale)] ?? credit.en;
+const foldCredit = (locale) => credit[language$3(locale)] ?? credit.en;
 
 // Eternal Core 3.4.3 (docs/eternal/CORE-UI.md, "The Core Dashboard: one system hub"): the Core Dashboard is Core's one
 // full-screen system hub, console-style: a left column of sections, the section's page on the right.
@@ -27682,12 +27682,12 @@ function sectionForBumper(current, button, sections = DASHBOARD_SECTIONS) {
 }
 // The section to open next time the Dashboard mounts (set by "All settings", "Health" and the update notice).
 let requested$1;
-const listeners$7 = new Set();
+const listeners$8 = new Set();
 function requestDashboardSection(section, category) {
     if (!isDashboardSection(section))
         return;
     requested$1 = { section, ...(isSettingsCategory(category) ? { category } : {}) };
-    for (const listener of [...listeners$7]) {
+    for (const listener of [...listeners$8]) {
         try {
             listener();
         }
@@ -27700,7 +27700,7 @@ function takeRequestedSection() {
     return value;
 }
 // A Dashboard already on screen follows a new request (the update notice pressed while it is open).
-function subscribeSectionRequests(listener) { listeners$7.add(listener); return () => { listeners$7.delete(listener); }; }
+function subscribeSectionRequests(listener) { listeners$8.add(listener); return () => { listeners$8.delete(listener); }; }
 let panes = {};
 let opener;
 function registerDashboardPanes(next) { panes = { ...panes, ...next }; return () => { panes = {}; }; }
@@ -27720,15 +27720,15 @@ function openDashboardAt(section, category) {
         return false;
     }
 }
-const en$c = {
+const en$d = {
     settings: "Settings", updates: "Updates", plugins: "Plugins", health: "Health", apps: "Apps", switcher: "Task manager", usage: "Usage", system: "System",
     sound: "Sound", display: "Display & performance", power: "Power", controller: "Controller", voice: "Voice", "home-assistant": "Home Assistant", notifications: "Notifications", look: "Look",
     about: "About", version: "Version {version}", credit: "Core by Eternal. Based on Playhub by Andrea Sgarro (LoZazaMastro).",
     repair: "Core Repair", restartPlugins: "Restart Core's plugins", restartPluginsHint: "Reloads the plugins in Big Picture. Games and settings are not touched.",
     categories: "Categories",
 };
-const copy$k = {
-    en: en$c,
+const copy$l = {
+    en: en$d,
     it: { settings: "Impostazioni", updates: "Aggiornamenti", plugins: "Plugin", health: "Stato", apps: "App", switcher: "Gestione attività", usage: "Utilizzo", system: "Sistema",
         sound: "Audio", display: "Schermo e prestazioni", power: "Alimentazione", controller: "Controller", voice: "Voce", "home-assistant": "Home Assistant", notifications: "Notifiche", look: "Aspetto",
         about: "Informazioni", version: "Versione {version}", credit: "Core by Eternal. Basato su Playhub di Andrea Sgarro (LoZazaMastro).",
@@ -27797,7 +27797,7 @@ function settingsUpdateSentence(locale, line) {
 }
 function hubCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$c, ...(copy$k[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$d, ...(copy$l[language === "ua" ? "uk" : language] ?? {}) };
 }
 
 // Eternal Core (Mark IV form, 3.4.6): Core's marks as components (docs/eternal/brand/README.md, "Two levels of mark").
@@ -27900,6 +27900,11 @@ function parseCoreUpdate(answer) {
         ...(value.result.ok === true ? {} : { error: code(value.result.error) ?? "unexpected" }),
     } : undefined;
     const previous = text$3(value.previous?.version, 20);
+    const dataAt = text$3(value.previousData?.at, 40);
+    const restore = value.dataRestore && typeof value.dataRestore === "object" && text$3(value.dataRestore.at, 40) ? {
+        ok: value.dataRestore.ok === true, code: /^[a-z-]{1,40}$/.test(text$3(value.dataRestore.code, 40)) ? text$3(value.dataRestore.code, 40) : "unexpected",
+        at: text$3(value.dataRestore.at, 40), rollback: value.dataRestore.rollback === true,
+    } : undefined;
     const progress = Number(value.progress);
     return {
         current: text$3(value.current, 20), known: value.known !== false, available,
@@ -27915,6 +27920,8 @@ function parseCoreUpdate(answer) {
         gameRunning: value.gameRunning === true,
         ...(result ? { result } : {}),
         ...(VERSION$1.test(previous) ? { previous } : {}),
+        ...(VERSION$1.test(previous) && dataAt && !Number.isNaN(Date.parse(dataAt)) ? { previousData: { at: dataAt } } : {}),
+        ...(restore ? { dataRestore: restore } : {}),
     };
 }
 const CORE_PRODUCT = "core";
@@ -27989,7 +27996,7 @@ function installUpdateNotice(deps) {
     let lastTick = deps.now();
     let dueAt = lastTick + FIRST_CHECK_MS;
     let reason = "start";
-    let wasInGame = safe$1(deps.inGame, false);
+    let wasInGame = safe$2(deps.inGame, false);
     let pending = false; // a check that came during a game: runs when the game ends
     const log = (line) => { try {
         deps.log?.(`[Core updates] ${line}`);
@@ -28016,12 +28023,12 @@ function installUpdateNotice(deps) {
                 rows = [];
             }
             const items = waitingItems(parseCoreUpdate(core), rows);
-            if (safe$1(deps.inGame, true) || !safe$1(deps.ready, false)) {
+            if (safe$2(deps.inGame, true) || !safe$2(deps.ready, false)) {
                 if (items.length)
                     pending = true;
                 return;
             }
-            const seen = readSeen$1(safe$1(deps.read, null));
+            const seen = readSeen$1(safe$2(deps.read, null));
             const fresh = unseen(items, seen);
             log(`${why}: ${items.length} waiting, ${fresh.length} new`);
             if (!fresh.length)
@@ -28047,7 +28054,7 @@ function installUpdateNotice(deps) {
             plan(now + SETTLE_MS$1, "wake");
         }
         lastTick = now;
-        const inGame = safe$1(deps.inGame, true);
+        const inGame = safe$2(deps.inGame, true);
         if (wasInGame && !inGame)
             plan(now + SETTLE_MS$1, "home");
         if (!inGame && pending) {
@@ -28057,7 +28064,7 @@ function installUpdateNotice(deps) {
         wasInGame = inGame;
         if (!busy && now >= dueAt) {
             const why = reason;
-            dueAt = now + nextCheckDelay(safe$1(deps.random, 0.5));
+            dueAt = now + nextCheckDelay(safe$2(deps.random, 0.5));
             reason = "interval";
             if (inGame)
                 pending = true;
@@ -28079,7 +28086,7 @@ function installUpdateNotice(deps) {
     }
     catch { /* Gone. */ } };
 }
-function safe$1(run, fallback) { try {
+function safe$2(run, fallback) { try {
     const value = run();
     return value === undefined ? fallback : value;
 }
@@ -28145,7 +28152,7 @@ function notesStalled(last, direction, scrollTop) {
 // Eternal Core 3.4.3 (docs/eternal/UPDATES.md): the update notice and the Core Dashboard's Updates page in Core's 12
 // languages. Every sentence is for the TV: none sends anyone to the desktop or the PC (tests/core343.test.mjs
 // checks every language). Error lines say what happened and what to do, never a raw code. Self-contained.
-const en$b = {
+const en$c = {
     notice: "Updates available: {list}", title: "Updates", core: "Core", current: "Installed: {version}", available: "{version} is ready to install",
     upToDate: "Core is up to date.", checking: "Checking for updates…", notChecked: "Not checked yet.",
     checkAgain: "Check again", installAll: "Install all", installCore: "Install Core {version}", whatsNew: "What's new in {version}", noNotes: "No release notes for this version.",
@@ -28177,8 +28184,8 @@ const en$b = {
     error_agent: "Core's Gaming Mode service didn't finish updating. Try again.",
     error_unexpected: "The update didn't finish. Try again, or go back to the previous Core.",
 };
-const copy$j = {
-    en: en$b,
+const copy$k = {
+    en: en$c,
     it: { notice: "Aggiornamenti disponibili: {list}", title: "Aggiornamenti", current: "Installata: {version}", available: "La {version} è pronta da installare",
         upToDate: "Core è aggiornato.", checking: "Cerco aggiornamenti…", notChecked: "Non ancora controllato.", checkAgain: "Controlla di nuovo", installAll: "Installa tutto",
         installCore: "Installa Core {version}", whatsNew: "Novità della {version}", noNotes: "Nessuna nota per questa versione.", size: "Download di {size} MB",
@@ -28390,7 +28397,7 @@ const copy$j = {
 };
 function coreUpdatesCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return { ...en$b, ...(copy$j[language === "ua" ? "uk" : language] ?? {}) };
+    return { ...en$c, ...(copy$k[language === "ua" ? "uk" : language] ?? {}) };
 }
 function fillCopy(template, values) {
     return template.replace(/\{(\w+)\}/g, (match, key) => values[key] === undefined ? match : String(values[key]));
@@ -28399,7 +28406,7 @@ function fillCopy(template, values) {
 // Eternal Core 3.4.2: Quick Access > Core > System > Your plugins (forkUpdates.ts) in Core's 12 languages. Plugin names
 // (The Collector, Awesome Mix, Forge, Assemble, Armory) are names and stay as they are. Self-contained: the tests load
 // it alone.
-const en$a = {
+const en$b = {
     title: "Your plugins", hint: "Core keeps your own plugins up to date from their releases.", checkNow: "Check for updates", checking: "Checking…",
     none: "None of your plugins is installed.",
     installed: "Version {version}", available: "{version} available", upToDate: "Up to date", noRelease: "No release yet", notChecked: "Not checked yet",
@@ -28407,8 +28414,8 @@ const en$a = {
     failed: "{name} could not be updated. Try again later.", failedBusy: "{name} is busy. Try again in a moment.",
     failedOffline: "{name} could not be downloaded. Check the connection and try again.", failedCheck: "{name}'s download did not pass Core's checks, so nothing was installed.",
 };
-const copy$i = {
-    en: en$a,
+const copy$j = {
+    en: en$b,
     it: { title: "I tuoi plugin", hint: "Core tiene aggiornati i tuoi plugin con le loro release.", checkNow: "Cerca aggiornamenti", checking: "Controllo…",
         none: "Nessuno dei tuoi plugin è installato.",
         installed: "Versione {version}", available: "Disponibile la {version}", upToDate: "Aggiornato", noRelease: "Ancora nessuna release", notChecked: "Non ancora controllato",
@@ -28478,7 +28485,7 @@ const copy$i = {
 };
 function forkUpdatesCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$i[language === "ua" ? "uk" : language] ?? en$a;
+    return copy$j[language === "ua" ? "uk" : language] ?? en$b;
 }
 
 // Eternal Core 3.4.6: small helpers for Core's buttons on its own pages. Pure: tests/core346ui.test.mjs.
@@ -29505,19 +29512,2381 @@ function subscribePluginProgress(listener) {
     };
 }
 
+// Eternal Core: Core Health in Quick Access. Turns the agent's GET /health answer
+// (GamingMode.Services/CoreHealth.cs) into the lines HealthSection.tsx shows, in Core's 12
+// languages, including the console guards' rows and buttons (CONSOLE-GUARDS.md). Self-contained on purpose:
+// tests/coreHealthSection.test.mjs and tests/consoleGuards.test.mjs load this file alone.
+const en$a = {
+    title: "Health", allGood: "All good", attention: "Needs attention: {n}", checking: "Checking…", agentDown: "Core's service is not answering.", dismiss: "Dismiss alert",
+    r_backup: "Server backup", r_restore: "Restore check", r_drive: "Server drive", r_romm: "RomM", r_restart: "Windows restart", r_night: "Update night", r_tv: "TV", r_pc: "PC disk space", r_core: "Core update",
+    notConfigured: "Set the server in Core > Gaming Mode", unreachable: "Server not reachable", missing: "No status file on the server", unreadable: "Status file unreadable", stale: "Last news {when}", unknown: "Unknown",
+    bOk: "OK · {when}", bPartial: "Partly failed", bFailed: "Failed", bNever: "No backup yet", lastSuccess: "Last success {when}", failures: "{n} runs in a row not OK", skipped: "ROMs skipped: {list}",
+    rOk: "Passed {when}", rFailed: "Failed", rOverdue: "Overdue (last {when})", rNever: "Not run yet",
+    dHealthy: "Healthy · {free} free", dWarning: "Warning", dUnhealthy: "Failing",
+    mUp: "Running", mDown: "Not answering", pending: "Pending", notNeeded: "Not needed",
+    nScheduled: "Restart at {time}", nWaiting: "Updates waiting", nNothing: "Nothing waiting",
+    tOff: "TV control off", tNotPaired: "Not paired", tOk: "Paired, answering", tDown: "Not answering",
+    pcOk: "{free} free", pcLow: "Only {free} free", cAvail: "Core {latest} available", cCurrent: "Up to date · {current}",
+    r_mic: "Microphone", micMuted: "Muted", micLive: "Live", micNone: "No microphone", micPartial: "Partly muted",
+    micCalls: "Calls mic: {name}", micAway: "calls mic not connected", micAwayDetail: "Not connected. Calls use Windows' default microphone.", micActiveDetail: "Connected and used for calls.", micChangedDetail: "Connected; Windows uses another microphone for calls.", micFailedDetail: "Windows did not let Core make it the default.",
+    r_stream: "Streaming", sIdle: "Idle", sTo: "Streaming to {device}", sVia: "Streaming · {source}", sKept: "TV kept out by you", tHeld: "Left alone (Stream mode)", sThrough: "Through {source}", sVd: "Apollo's virtual display is active",
+    r_steam: "Steam update", stPostponed: "Postponed: {reason}", stUnsupported: "the new Steam doesn't work with the installed Decky", stUnknown: "Core can't tell yet if the new Steam works with Decky", stCantCheck: "Core can't check compatibility with Decky", stFailed: "the last try failed its check and was undone", stPending: "Waiting version: {version}",
+};
+const copy$i = {
+    en: en$a,
+    it: {
+        title: "Salute", allGood: "Tutto a posto", attention: "Da controllare: {n}", checking: "Controllo…", agentDown: "Il servizio di Core non risponde.", dismiss: "Ignora l'avviso",
+        r_backup: "Backup del server", r_restore: "Prova di ripristino", r_drive: "Disco del server", r_romm: "RomM", r_restart: "Riavvio di Windows", r_night: "Notte degli aggiornamenti", r_tv: "TV", r_pc: "Spazio sul PC", r_core: "Aggiornamento di Core",
+        notConfigured: "Imposta il server in Core > Gaming Mode", unreachable: "Server non raggiungibile", missing: "Nessun file di stato sul server", unreadable: "File di stato illeggibile", stale: "Ultime notizie {when}", unknown: "Sconosciuto",
+        bOk: "OK · {when}", bPartial: "In parte fallito", bFailed: "Fallito", bNever: "Ancora nessun backup", lastSuccess: "Ultimo riuscito {when}", failures: "{n} esecuzioni di fila non OK", skipped: "ROM saltate: {list}",
+        rOk: "Superata {when}", rFailed: "Fallita", rOverdue: "In ritardo (l'ultima {when})", rNever: "Mai eseguita",
+        dHealthy: "In salute · {free} liberi", dWarning: "Attenzione", dUnhealthy: "Si sta guastando",
+        mUp: "Attivo", mDown: "Non risponde", pending: "In attesa", notNeeded: "Non serve",
+        nScheduled: "Riavvio alle {time}", nWaiting: "Aggiornamenti in attesa", nNothing: "Niente in attesa",
+        tOff: "Controllo TV spento", tNotPaired: "Non abbinata", tOk: "Abbinata, risponde", tDown: "Non risponde",
+        pcOk: "{free} liberi", pcLow: "Solo {free} liberi", cAvail: "Core {latest} disponibile", cCurrent: "Aggiornato · {current}",
+        r_mic: "Microfono", micMuted: "Silenziato", micLive: "Attivo", micNone: "Nessun microfono", micPartial: "Silenziato in parte",
+        micCalls: "Microfono per le chiamate: {name}", micAway: "microfono per le chiamate non collegato", micAwayDetail: "Non collegato. Le chiamate usano il microfono predefinito di Windows.", micActiveDetail: "Collegato e usato per le chiamate.", micChangedDetail: "Collegato; Windows usa un altro microfono per le chiamate.", micFailedDetail: "Windows non ha permesso a Core di impostarlo come predefinito.",
+        r_stream: "Streaming", sIdle: "Inattivo", sTo: "Streaming verso {device}", sVia: "Streaming · {source}", sKept: "TV lasciata stare da te", tHeld: "Lasciata stare (modalità streaming)", sThrough: "Tramite {source}", sVd: "Lo schermo virtuale di Apollo è attivo",
+        r_steam: "Aggiornamento di Steam", stPostponed: "Rimandato: {reason}", stUnsupported: "il nuovo Steam non funziona con il Decky installato", stUnknown: "Core non sa ancora se il nuovo Steam funziona con Decky", stCantCheck: "Core non riesce a verificare la compatibilità con Decky", stFailed: "l'ultimo tentativo non ha superato il controllo ed è stato annullato", stPending: "Versione in attesa: {version}",
+    },
+    es: {
+        title: "Estado", allGood: "Todo bien", attention: "Necesita atención: {n}", checking: "Comprobando…", agentDown: "El servicio de Core no responde.", dismiss: "Descartar aviso",
+        r_backup: "Copia del servidor", r_restore: "Prueba de restauración", r_drive: "Disco del servidor", r_romm: "RomM", r_restart: "Reinicio de Windows", r_night: "Noche de actualizaciones", r_tv: "TV", r_pc: "Espacio en el PC", r_core: "Actualización de Core",
+        notConfigured: "Configura el servidor en Core > Gaming Mode", unreachable: "Servidor inaccesible", missing: "No hay archivo de estado en el servidor", unreadable: "Archivo de estado ilegible", stale: "Últimas noticias {when}", unknown: "Desconocido",
+        bOk: "OK · {when}", bPartial: "Falló en parte", bFailed: "Falló", bNever: "Aún no hay copia", lastSuccess: "Último correcto {when}", failures: "{n} ejecuciones seguidas sin OK", skipped: "ROM omitidas: {list}",
+        rOk: "Superada {when}", rFailed: "Falló", rOverdue: "Atrasada (la última {when})", rNever: "Aún no se ha hecho",
+        dHealthy: "Sano · {free} libres", dWarning: "Advertencia", dUnhealthy: "Fallando",
+        mUp: "En marcha", mDown: "No responde", pending: "Pendiente", notNeeded: "No hace falta",
+        nScheduled: "Reinicio a las {time}", nWaiting: "Actualizaciones pendientes", nNothing: "Nada pendiente",
+        tOff: "Control de TV desactivado", tNotPaired: "Sin vincular", tOk: "Vinculada, responde", tDown: "No responde",
+        pcOk: "{free} libres", pcLow: "Solo {free} libres", cAvail: "Core {latest} disponible", cCurrent: "Actualizado · {current}",
+        r_mic: "Micrófono", micMuted: "Silenciado", micLive: "Activo", micNone: "No hay micrófono", micPartial: "Silenciado en parte",
+        micCalls: "Micrófono de llamadas: {name}", micAway: "micrófono de llamadas no conectado", micAwayDetail: "No conectado. Las llamadas usan el micrófono predeterminado de Windows.", micActiveDetail: "Conectado y usado para llamadas.", micChangedDetail: "Conectado; Windows usa otro micrófono para llamadas.", micFailedDetail: "Windows no dejó que Core lo pusiera como predeterminado.",
+        r_stream: "Streaming", sIdle: "Inactivo", sTo: "Transmitiendo a {device}", sVia: "Transmitiendo · {source}", sKept: "TV apartada por ti", tHeld: "Sin tocar (modo streaming)", sThrough: "Mediante {source}", sVd: "La pantalla virtual de Apollo está activa",
+        r_steam: "Actualización de Steam", stPostponed: "Aplazada: {reason}", stUnsupported: "el nuevo Steam no funciona con el Decky instalado", stUnknown: "Core aún no sabe si el nuevo Steam funciona con Decky", stCantCheck: "Core no puede comprobar la compatibilidad con Decky", stFailed: "el último intento no pasó la comprobación y se deshizo", stPending: "Versión en espera: {version}",
+    },
+    fr: {
+        title: "Santé", allGood: "Tout va bien", attention: "À vérifier : {n}", checking: "Vérification…", agentDown: "Le service de Core ne répond pas.", dismiss: "Ignorer l'alerte",
+        r_backup: "Sauvegarde du serveur", r_restore: "Test de restauration", r_drive: "Disque du serveur", r_romm: "RomM", r_restart: "Redémarrage de Windows", r_night: "Nuit des mises à jour", r_tv: "TV", r_pc: "Espace sur le PC", r_core: "Mise à jour de Core",
+        notConfigured: "Indiquez le serveur dans Core > Gaming Mode", unreachable: "Serveur injoignable", missing: "Aucun fichier d'état sur le serveur", unreadable: "Fichier d'état illisible", stale: "Dernières nouvelles {when}", unknown: "Inconnu",
+        bOk: "OK · {when}", bPartial: "Échec partiel", bFailed: "Échec", bNever: "Pas encore de sauvegarde", lastSuccess: "Dernière réussite {when}", failures: "{n} exécutions de suite non OK", skipped: "ROM ignorées : {list}",
+        rOk: "Réussi {when}", rFailed: "Échec", rOverdue: "En retard (dernier {when})", rNever: "Jamais lancé",
+        dHealthy: "Sain · {free} libres", dWarning: "Avertissement", dUnhealthy: "Défaillant",
+        mUp: "En marche", mDown: "Ne répond pas", pending: "En attente", notNeeded: "Inutile",
+        nScheduled: "Redémarrage à {time}", nWaiting: "Mises à jour en attente", nNothing: "Rien en attente",
+        tOff: "Contrôle de la TV désactivé", tNotPaired: "Non appairée", tOk: "Appairée, répond", tDown: "Ne répond pas",
+        pcOk: "{free} libres", pcLow: "Seulement {free} libres", cAvail: "Core {latest} disponible", cCurrent: "À jour · {current}",
+        r_mic: "Micro", micMuted: "Coupé", micLive: "Actif", micNone: "Aucun micro", micPartial: "Coupé en partie",
+        micCalls: "Micro des appels : {name}", micAway: "micro des appels non connecté", micAwayDetail: "Non connecté. Les appels utilisent le micro par défaut de Windows.", micActiveDetail: "Connecté et utilisé pour les appels.", micChangedDetail: "Connecté ; Windows utilise un autre micro pour les appels.", micFailedDetail: "Windows n'a pas laissé Core le définir par défaut.",
+        r_stream: "Streaming", sIdle: "Inactif", sTo: "Streaming vers {device}", sVia: "Streaming · {source}", sKept: "TV tenue à l'écart par vous", tHeld: "Laissée tranquille (mode streaming)", sThrough: "Via {source}", sVd: "L'écran virtuel d'Apollo est actif",
+        r_steam: "Mise à jour de Steam", stPostponed: "Reportée : {reason}", stUnsupported: "le nouveau Steam ne fonctionne pas avec le Decky installé", stUnknown: "Core ne sait pas encore si le nouveau Steam fonctionne avec Decky", stCantCheck: "Core ne parvient pas à vérifier la compatibilité avec Decky", stFailed: "la dernière tentative n'a pas passé la vérification et a été annulée", stPending: "Version en attente : {version}",
+    },
+    de: {
+        title: "Status", allGood: "Alles in Ordnung", attention: "Zu prüfen: {n}", checking: "Wird geprüft…", agentDown: "Der Core-Dienst antwortet nicht.", dismiss: "Warnung ausblenden",
+        r_backup: "Server-Backup", r_restore: "Wiederherstellungstest", r_drive: "Server-Laufwerk", r_romm: "RomM", r_restart: "Windows-Neustart", r_night: "Update-Nacht", r_tv: "TV", r_pc: "Speicher am PC", r_core: "Core-Update",
+        notConfigured: "Server unter Core > Gaming Mode eintragen", unreachable: "Server nicht erreichbar", missing: "Keine Statusdatei auf dem Server", unreadable: "Statusdatei unlesbar", stale: "Letzte Meldung {when}", unknown: "Unbekannt",
+        bOk: "OK · {when}", bPartial: "Teilweise fehlgeschlagen", bFailed: "Fehlgeschlagen", bNever: "Noch kein Backup", lastSuccess: "Zuletzt erfolgreich {when}", failures: "{n} Läufe in Folge nicht OK", skipped: "ROMs übersprungen: {list}",
+        rOk: "Bestanden {when}", rFailed: "Fehlgeschlagen", rOverdue: "Überfällig (zuletzt {when})", rNever: "Noch nie ausgeführt",
+        dHealthy: "Gesund · {free} frei", dWarning: "Warnung", dUnhealthy: "Fällt aus",
+        mUp: "Läuft", mDown: "Antwortet nicht", pending: "Ausstehend", notNeeded: "Nicht nötig",
+        nScheduled: "Neustart um {time}", nWaiting: "Updates warten", nNothing: "Nichts ausstehend",
+        tOff: "TV-Steuerung aus", tNotPaired: "Nicht gekoppelt", tOk: "Gekoppelt, antwortet", tDown: "Antwortet nicht",
+        pcOk: "{free} frei", pcLow: "Nur {free} frei", cAvail: "Core {latest} verfügbar", cCurrent: "Aktuell · {current}",
+        r_mic: "Mikrofon", micMuted: "Stumm", micLive: "An", micNone: "Kein Mikrofon", micPartial: "Teilweise stumm",
+        micCalls: "Anruf-Mikrofon: {name}", micAway: "Anruf-Mikrofon nicht verbunden", micAwayDetail: "Nicht verbunden. Anrufe nutzen das Standardmikrofon von Windows.", micActiveDetail: "Verbunden und für Anrufe genutzt.", micChangedDetail: "Verbunden; Windows nutzt ein anderes Mikrofon für Anrufe.", micFailedDetail: "Windows hat Core nicht erlaubt, es als Standard festzulegen.",
+        r_stream: "Streaming", sIdle: "Inaktiv", sTo: "Streamt an {device}", sVia: "Streamt · {source}", sKept: "Fernseher von dir ausgenommen", tHeld: "In Ruhe gelassen (Streaming-Modus)", sThrough: "Über {source}", sVd: "Der virtuelle Bildschirm von Apollo ist aktiv",
+        r_steam: "Steam-Update", stPostponed: "Verschoben: {reason}", stUnsupported: "das neue Steam funktioniert nicht mit dem installierten Decky", stUnknown: "Core weiß noch nicht, ob das neue Steam mit Decky funktioniert", stCantCheck: "Core kann die Kompatibilität mit Decky nicht prüfen", stFailed: "der letzte Versuch hat die Prüfung nicht bestanden und wurde rückgängig gemacht", stPending: "Wartende Version: {version}",
+    },
+    pt: {
+        title: "Saúde", allGood: "Tudo certo", attention: "Precisa de atenção: {n}", checking: "Verificando…", agentDown: "O serviço do Core não responde.", dismiss: "Dispensar alerta",
+        r_backup: "Backup do servidor", r_restore: "Teste de restauração", r_drive: "Disco do servidor", r_romm: "RomM", r_restart: "Reinício do Windows", r_night: "Noite de atualizações", r_tv: "TV", r_pc: "Espaço no PC", r_core: "Atualização do Core",
+        notConfigured: "Defina o servidor em Core > Gaming Mode", unreachable: "Servidor inacessível", missing: "Nenhum arquivo de estado no servidor", unreadable: "Arquivo de estado ilegível", stale: "Últimas notícias {when}", unknown: "Desconhecido",
+        bOk: "OK · {when}", bPartial: "Falhou em parte", bFailed: "Falhou", bNever: "Ainda sem backup", lastSuccess: "Último sucesso {when}", failures: "{n} execuções seguidas sem OK", skipped: "ROMs ignoradas: {list}",
+        rOk: "Aprovado {when}", rFailed: "Falhou", rOverdue: "Atrasado (último {when})", rNever: "Ainda não feito",
+        dHealthy: "Saudável · {free} livres", dWarning: "Aviso", dUnhealthy: "Falhando",
+        mUp: "Funcionando", mDown: "Não responde", pending: "Pendente", notNeeded: "Não é preciso",
+        nScheduled: "Reinício às {time}", nWaiting: "Atualizações pendentes", nNothing: "Nada pendente",
+        tOff: "Controle da TV desligado", tNotPaired: "Não pareada", tOk: "Pareada, responde", tDown: "Não responde",
+        pcOk: "{free} livres", pcLow: "Só {free} livres", cAvail: "Core {latest} disponível", cCurrent: "Atualizado · {current}",
+        r_mic: "Microfone", micMuted: "Silenciado", micLive: "Ativo", micNone: "Sem microfone", micPartial: "Silenciado em parte",
+        micCalls: "Microfone das chamadas: {name}", micAway: "microfone das chamadas não conectado", micAwayDetail: "Não conectado. As chamadas usam o microfone padrão do Windows.", micActiveDetail: "Conectado e usado nas chamadas.", micChangedDetail: "Conectado; o Windows usa outro microfone nas chamadas.", micFailedDetail: "O Windows não deixou o Core defini-lo como padrão.",
+        r_stream: "Streaming", sIdle: "Inativo", sTo: "Transmitindo para {device}", sVia: "Transmitindo · {source}", sKept: "TV deixada de fora por você", tHeld: "Deixada em paz (modo streaming)", sThrough: "Via {source}", sVd: "A tela virtual do Apollo está ativa",
+        r_steam: "Atualização do Steam", stPostponed: "Adiada: {reason}", stUnsupported: "o novo Steam não funciona com o Decky instalado", stUnknown: "o Core ainda não sabe se o novo Steam funciona com o Decky", stCantCheck: "o Core não consegue verificar a compatibilidade com o Decky", stFailed: "a última tentativa não passou na verificação e foi desfeita", stPending: "Versão em espera: {version}",
+    },
+    uk: {
+        title: "Стан", allGood: "Усе гаразд", attention: "Потребує уваги: {n}", checking: "Перевірка…", agentDown: "Служба Core не відповідає.", dismiss: "Приховати сповіщення",
+        r_backup: "Резервна копія сервера", r_restore: "Перевірка відновлення", r_drive: "Диск сервера", r_romm: "RomM", r_restart: "Перезапуск Windows", r_night: "Ніч оновлень", r_tv: "Телевізор", r_pc: "Місце на ПК", r_core: "Оновлення Core",
+        notConfigured: "Укажіть сервер у Core > Gaming Mode", unreachable: "Сервер недоступний", missing: "На сервері немає файлу стану", unreadable: "Файл стану не читається", stale: "Останні вісті {when}", unknown: "Невідомо",
+        bOk: "OK · {when}", bPartial: "Частково не вдалося", bFailed: "Не вдалося", bNever: "Ще немає копії", lastSuccess: "Остання вдала {when}", failures: "{n} запусків поспіль не OK", skipped: "Пропущені ROM: {list}",
+        rOk: "Пройдено {when}", rFailed: "Не вдалося", rOverdue: "Прострочено (остання {when})", rNever: "Ще не запускалася",
+        dHealthy: "Справний · вільно {free}", dWarning: "Попередження", dUnhealthy: "Виходить з ладу",
+        mUp: "Працює", mDown: "Не відповідає", pending: "Очікує", notNeeded: "Не потрібен",
+        nScheduled: "Перезапуск о {time}", nWaiting: "Оновлення очікують", nNothing: "Нічого не очікує",
+        tOff: "Керування ТВ вимкнено", tNotPaired: "Не з'єднано", tOk: "З'єднано, відповідає", tDown: "Не відповідає",
+        pcOk: "Вільно {free}", pcLow: "Вільно лише {free}", cAvail: "Доступний Core {latest}", cCurrent: "Актуальний · {current}",
+        r_mic: "Мікрофон", micMuted: "Вимкнено", micLive: "Увімкнено", micNone: "Немає мікрофона", micPartial: "Вимкнено частково",
+        micCalls: "Мікрофон для дзвінків: {name}", micAway: "мікрофон для дзвінків не підключено", micAwayDetail: "Не підключено. Дзвінки використовують мікрофон Windows за замовчуванням.", micActiveDetail: "Підключено й використовується для дзвінків.", micChangedDetail: "Підключено; Windows використовує інший мікрофон для дзвінків.", micFailedDetail: "Windows не дозволила Core зробити його мікрофоном за замовчуванням.",
+        r_stream: "Трансляція", sIdle: "Немає", sTo: "Трансляція на {device}", sVia: "Трансляція · {source}", sKept: "Телевізор не чіпати (вами)", tHeld: "Не чіпаємо (режим трансляції)", sThrough: "Через {source}", sVd: "Віртуальний екран Apollo активний",
+        r_steam: "Оновлення Steam", stPostponed: "Відкладено: {reason}", stUnsupported: "новий Steam не працює з установленим Decky", stUnknown: "Core ще не знає, чи працює новий Steam з Decky", stCantCheck: "Core не може перевірити сумісність із Decky", stFailed: "остання спроба не пройшла перевірку й була скасована", stPending: "Версія в очікуванні: {version}",
+    },
+    ru: {
+        title: "Состояние", allGood: "Всё в порядке", attention: "Требует внимания: {n}", checking: "Проверка…", agentDown: "Служба Core не отвечает.", dismiss: "Скрыть оповещение",
+        r_backup: "Резервная копия сервера", r_restore: "Проверка восстановления", r_drive: "Диск сервера", r_romm: "RomM", r_restart: "Перезагрузка Windows", r_night: "Ночь обновлений", r_tv: "Телевизор", r_pc: "Место на ПК", r_core: "Обновление Core",
+        notConfigured: "Укажите сервер в Core > Gaming Mode", unreachable: "Сервер недоступен", missing: "На сервере нет файла состояния", unreadable: "Файл состояния не читается", stale: "Последние вести {when}", unknown: "Неизвестно",
+        bOk: "OK · {when}", bPartial: "Частично не удалось", bFailed: "Не удалось", bNever: "Копий ещё нет", lastSuccess: "Последняя удачная {when}", failures: "{n} запусков подряд не OK", skipped: "Пропущены ROM: {list}",
+        rOk: "Пройдена {when}", rFailed: "Не удалась", rOverdue: "Просрочена (последняя {when})", rNever: "Ещё не запускалась",
+        dHealthy: "Исправен · свободно {free}", dWarning: "Предупреждение", dUnhealthy: "Выходит из строя",
+        mUp: "Работает", mDown: "Не отвечает", pending: "Ожидает", notNeeded: "Не нужна",
+        nScheduled: "Перезагрузка в {time}", nWaiting: "Обновления ждут", nNothing: "Ничего не ждёт",
+        tOff: "Управление ТВ выключено", tNotPaired: "Не сопряжён", tOk: "Сопряжён, отвечает", tDown: "Не отвечает",
+        pcOk: "Свободно {free}", pcLow: "Свободно всего {free}", cAvail: "Доступен Core {latest}", cCurrent: "Актуален · {current}",
+        r_mic: "Микрофон", micMuted: "Выключен", micLive: "Включён", micNone: "Нет микрофона", micPartial: "Выключен частично",
+        micCalls: "Микрофон для звонков: {name}", micAway: "микрофон для звонков не подключён", micAwayDetail: "Не подключён. Звонки используют микрофон Windows по умолчанию.", micActiveDetail: "Подключён и используется для звонков.", micChangedDetail: "Подключён; Windows использует другой микрофон для звонков.", micFailedDetail: "Windows не позволила Core сделать его микрофоном по умолчанию.",
+        r_stream: "Трансляция", sIdle: "Нет", sTo: "Трансляция на {device}", sVia: "Трансляция · {source}", sKept: "Телевизор не трогать (вами)", tHeld: "Не трогаем (режим трансляции)", sThrough: "Через {source}", sVd: "Виртуальный экран Apollo активен",
+        r_steam: "Обновление Steam", stPostponed: "Отложено: {reason}", stUnsupported: "новый Steam не работает с установленным Decky", stUnknown: "Core пока не знает, работает ли новый Steam с Decky", stCantCheck: "Core не может проверить совместимость с Decky", stFailed: "последняя попытка не прошла проверку и была отменена", stPending: "Ожидающая версия: {version}",
+    },
+    zh: {
+        title: "健康", allGood: "一切正常", attention: "需要注意：{n}", checking: "正在检查…", agentDown: "Core 服务没有响应。", dismiss: "忽略提醒",
+        r_backup: "服务器备份", r_restore: "恢复测试", r_drive: "服务器硬盘", r_romm: "RomM", r_restart: "Windows 重启", r_night: "更新之夜", r_tv: "电视", r_pc: "电脑磁盘空间", r_core: "Core 更新",
+        notConfigured: "请在 Core > Gaming Mode 中设置服务器", unreachable: "无法连接服务器", missing: "服务器上没有状态文件", unreadable: "状态文件无法读取", stale: "最后消息 {when}", unknown: "未知",
+        bOk: "正常 · {when}", bPartial: "部分失败", bFailed: "失败", bNever: "尚无备份", lastSuccess: "上次成功 {when}", failures: "连续 {n} 次未成功", skipped: "已跳过的 ROM：{list}",
+        rOk: "已通过 {when}", rFailed: "失败", rOverdue: "已逾期（上次 {when}）", rNever: "尚未运行",
+        dHealthy: "健康 · 剩余 {free}", dWarning: "警告", dUnhealthy: "正在损坏",
+        mUp: "运行中", mDown: "没有响应", pending: "待处理", notNeeded: "不需要",
+        nScheduled: "{time} 重启", nWaiting: "有更新等待中", nNothing: "没有等待项",
+        tOff: "电视控制已关闭", tNotPaired: "未配对", tOk: "已配对，有响应", tDown: "没有响应",
+        pcOk: "剩余 {free}", pcLow: "仅剩 {free}", cAvail: "Core {latest} 可用", cCurrent: "已是最新 · {current}",
+        r_mic: "麦克风", micMuted: "已静音", micLive: "已开启", micNone: "没有麦克风", micPartial: "部分静音",
+        micCalls: "通话麦克风：{name}", micAway: "通话麦克风未连接", micAwayDetail: "未连接。通话使用 Windows 的默认麦克风。", micActiveDetail: "已连接，用于通话。", micChangedDetail: "已连接；Windows 正在用另一个麦克风通话。", micFailedDetail: "Windows 不允许 Core 将其设为默认。",
+        r_stream: "串流", sIdle: "空闲", sTo: "正在串流到 {device}", sVia: "正在串流 · {source}", sKept: "你已设置不动电视", tHeld: "不动电视（串流模式）", sThrough: "通过 {source}", sVd: "Apollo 虚拟显示器已启用",
+        r_steam: "Steam 更新", stPostponed: "已推迟：{reason}", stUnsupported: "新版 Steam 无法与已安装的 Decky 配合使用", stUnknown: "Core 还无法判断新版 Steam 是否能与 Decky 配合使用", stCantCheck: "Core 无法检查与 Decky 的兼容性", stFailed: "上次尝试未通过检查，已被撤销", stPending: "等待中的版本：{version}",
+    },
+    ja: {
+        title: "状態", allGood: "問題なし", attention: "要確認: {n}", checking: "確認中…", agentDown: "Core のサービスが応答しません。", dismiss: "お知らせを閉じる",
+        r_backup: "サーバーのバックアップ", r_restore: "復元テスト", r_drive: "サーバーのドライブ", r_romm: "RomM", r_restart: "Windows の再起動", r_night: "更新の夜", r_tv: "テレビ", r_pc: "PC の空き容量", r_core: "Core の更新",
+        notConfigured: "Core > Gaming Mode でサーバーを設定してください", unreachable: "サーバーに接続できません", missing: "サーバーに状態ファイルがありません", unreadable: "状態ファイルを読めません", stale: "最後の連絡 {when}", unknown: "不明",
+        bOk: "OK · {when}", bPartial: "一部失敗", bFailed: "失敗", bNever: "まだバックアップなし", lastSuccess: "最後の成功 {when}", failures: "{n} 回続けて OK でない", skipped: "スキップした ROM: {list}",
+        rOk: "合格 {when}", rFailed: "失敗", rOverdue: "期限切れ（前回 {when}）", rNever: "未実行",
+        dHealthy: "正常 · 空き {free}", dWarning: "警告", dUnhealthy: "故障しかけています",
+        mUp: "動作中", mDown: "応答なし", pending: "保留中", notNeeded: "不要",
+        nScheduled: "{time} に再起動", nWaiting: "更新が待機中", nNothing: "待機中のものなし",
+        tOff: "テレビ操作はオフ", tNotPaired: "未ペアリング", tOk: "ペアリング済み・応答あり", tDown: "応答なし",
+        pcOk: "空き {free}", pcLow: "空きは {free} のみ", cAvail: "Core {latest} を利用可能", cCurrent: "最新 · {current}",
+        r_mic: "マイク", micMuted: "ミュート中", micLive: "オン", micNone: "マイクなし", micPartial: "一部ミュート中",
+        micCalls: "通話用マイク：{name}", micAway: "通話用マイク未接続", micAwayDetail: "未接続です。通話には Windows の既定のマイクが使われます。", micActiveDetail: "接続済みで、通話に使われています。", micChangedDetail: "接続済み。Windows は通話に別のマイクを使っています。", micFailedDetail: "Windows が Core による既定の設定を許可しませんでした。",
+        r_stream: "ストリーミング", sIdle: "待機中", sTo: "{device} にストリーミング中", sVia: "ストリーミング中 · {source}", sKept: "手動でテレビに触れない設定", tHeld: "触れていません（ストリーミングモード）", sThrough: "{source} 経由", sVd: "Apollo の仮想ディスプレイが有効です",
+        r_steam: "Steam の更新", stPostponed: "延期：{reason}", stUnsupported: "新しい Steam はインストール済みの Decky では動作しません", stUnknown: "新しい Steam が Decky で動くか Core にはまだわかりません", stCantCheck: "Core は Decky との互換性を確認できません", stFailed: "前回の試行はチェックに通らず、元に戻されました", stPending: "待機中のバージョン：{version}",
+    },
+    ko: {
+        title: "상태", allGood: "모두 정상", attention: "확인 필요: {n}", checking: "확인 중…", agentDown: "Core 서비스가 응답하지 않습니다.", dismiss: "알림 닫기",
+        r_backup: "서버 백업", r_restore: "복원 테스트", r_drive: "서버 드라이브", r_romm: "RomM", r_restart: "Windows 다시 시작", r_night: "업데이트의 밤", r_tv: "TV", r_pc: "PC 디스크 공간", r_core: "Core 업데이트",
+        notConfigured: "Core > Gaming Mode에서 서버를 설정하세요", unreachable: "서버에 연결할 수 없음", missing: "서버에 상태 파일이 없음", unreadable: "상태 파일을 읽을 수 없음", stale: "마지막 소식 {when}", unknown: "알 수 없음",
+        bOk: "정상 · {when}", bPartial: "일부 실패", bFailed: "실패", bNever: "아직 백업 없음", lastSuccess: "마지막 성공 {when}", failures: "{n}회 연속 정상 아님", skipped: "건너뛴 ROM: {list}",
+        rOk: "통과 {when}", rFailed: "실패", rOverdue: "기한 지남(마지막 {when})", rNever: "아직 실행 안 함",
+        dHealthy: "정상 · {free} 남음", dWarning: "경고", dUnhealthy: "고장 중",
+        mUp: "실행 중", mDown: "응답 없음", pending: "대기 중", notNeeded: "필요 없음",
+        nScheduled: "{time}에 다시 시작", nWaiting: "업데이트 대기 중", nNothing: "대기 중인 항목 없음",
+        tOff: "TV 제어 꺼짐", tNotPaired: "페어링 안 됨", tOk: "페어링됨, 응답함", tDown: "응답 없음",
+        pcOk: "{free} 남음", pcLow: "{free}만 남음", cAvail: "Core {latest} 사용 가능", cCurrent: "최신 · {current}",
+        r_mic: "마이크", micMuted: "음소거됨", micLive: "켜짐", micNone: "마이크 없음", micPartial: "일부 음소거됨",
+        micCalls: "통화용 마이크: {name}", micAway: "통화용 마이크 연결 안 됨", micAwayDetail: "연결되지 않았습니다. 통화에는 Windows 기본 마이크가 쓰입니다.", micActiveDetail: "연결되어 통화에 쓰이고 있습니다.", micChangedDetail: "연결됨. Windows가 통화에 다른 마이크를 쓰고 있습니다.", micFailedDetail: "Windows가 Core의 기본값 설정을 허용하지 않았습니다.",
+        r_stream: "스트리밍", sIdle: "대기 중", sTo: "{device}(으)로 스트리밍 중", sVia: "스트리밍 중 · {source}", sKept: "직접 TV 건드리지 않기 켬", tHeld: "건드리지 않음 (스트리밍 모드)", sThrough: "{source} 통해", sVd: "Apollo 가상 디스플레이 사용 중",
+        r_steam: "Steam 업데이트", stPostponed: "연기됨: {reason}", stUnsupported: "새 Steam은 설치된 Decky와 작동하지 않습니다", stUnknown: "Core는 새 Steam이 Decky와 작동하는지 아직 알 수 없습니다", stCantCheck: "Core가 Decky와의 호환성을 확인할 수 없습니다", stFailed: "마지막 시도가 확인을 통과하지 못해 취소되었습니다", stPending: "대기 중인 버전: {version}",
+    },
+    hi: {
+        title: "हेल्थ", allGood: "सब ठीक है", attention: "ध्यान चाहिए: {n}", checking: "जाँच हो रही है…", agentDown: "Core की सेवा जवाब नहीं दे रही।", dismiss: "अलर्ट हटाएँ",
+        r_backup: "सर्वर बैकअप", r_restore: "रीस्टोर जाँच", r_drive: "सर्वर ड्राइव", r_romm: "RomM", r_restart: "Windows रीस्टार्ट", r_night: "अपडेट की रात", r_tv: "टीवी", r_pc: "पीसी डिस्क स्पेस", r_core: "Core अपडेट",
+        notConfigured: "Core > Gaming Mode में सर्वर सेट करें", unreachable: "सर्वर तक नहीं पहुँच सके", missing: "सर्वर पर स्टेटस फ़ाइल नहीं है", unreadable: "स्टेटस फ़ाइल पढ़ी नहीं जा सकी", stale: "आख़िरी खबर {when}", unknown: "अज्ञात",
+        bOk: "ठीक · {when}", bPartial: "आंशिक रूप से विफल", bFailed: "विफल", bNever: "अभी कोई बैकअप नहीं", lastSuccess: "आख़िरी सफलता {when}", failures: "लगातार {n} बार ठीक नहीं", skipped: "छोड़े गए ROM: {list}",
+        rOk: "पास {when}", rFailed: "विफल", rOverdue: "देर हो गई (पिछली {when})", rNever: "अभी नहीं चली",
+        dHealthy: "स्वस्थ · {free} खाली", dWarning: "चेतावनी", dUnhealthy: "ख़राब हो रही है",
+        mUp: "चल रहा है", mDown: "जवाब नहीं", pending: "बाकी है", notNeeded: "ज़रूरत नहीं",
+        nScheduled: "{time} बजे रीस्टार्ट", nWaiting: "अपडेट इंतज़ार में", nNothing: "कुछ बाकी नहीं",
+        tOff: "टीवी कंट्रोल बंद", tNotPaired: "पेयर नहीं है", tOk: "पेयर है, जवाब दे रहा है", tDown: "जवाब नहीं",
+        pcOk: "{free} खाली", pcLow: "सिर्फ़ {free} खाली", cAvail: "Core {latest} उपलब्ध", cCurrent: "अप टू डेट · {current}",
+        r_mic: "माइक्रोफ़ोन", micMuted: "म्यूट", micLive: "चालू", micNone: "कोई माइक्रोफ़ोन नहीं", micPartial: "आंशिक रूप से म्यूट",
+        micCalls: "कॉल माइक: {name}", micAway: "कॉल माइक कनेक्ट नहीं", micAwayDetail: "कनेक्ट नहीं है। कॉल Windows का डिफ़ॉल्ट माइक्रोफ़ोन इस्तेमाल करती हैं।", micActiveDetail: "कनेक्ट है और कॉल के लिए इस्तेमाल हो रहा है।", micChangedDetail: "कनेक्ट है; Windows कॉल के लिए दूसरा माइक्रोफ़ोन इस्तेमाल कर रहा है।", micFailedDetail: "Windows ने Core को इसे डिफ़ॉल्ट बनाने नहीं दिया।",
+        r_stream: "स्ट्रीमिंग", sIdle: "निष्क्रिय", sTo: "{device} पर स्ट्रीमिंग", sVia: "स्ट्रीमिंग · {source}", sKept: "आपने टीवी को अलग रखा", tHeld: "नहीं छुआ गया (स्ट्रीम मोड)", sThrough: "{source} के ज़रिए", sVd: "Apollo का वर्चुअल डिस्प्ले चालू है",
+        r_steam: "Steam अपडेट", stPostponed: "टाला गया: {reason}", stUnsupported: "नया Steam इंस्टॉल किए गए Decky के साथ काम नहीं करता", stUnknown: "Core अभी नहीं बता सकता कि नया Steam Decky के साथ काम करता है या नहीं", stCantCheck: "Core Decky के साथ संगतता नहीं जाँच पा रहा", stFailed: "पिछली कोशिश जाँच में पास नहीं हुई और वापस ले ली गई", stPending: "इंतज़ार में संस्करण: {version}",
+    },
+};
+// Console guards (CONSOLE-GUARDS.md): the rows that keep the PC a console, merged into each language below.
+const consoleCopy = {
+    en: {
+        r_display: "Display", r_sound: "Sound output", r_controllers: "Controllers", r_steamSign: "Steam sign-in", r_autoSign: "Automatic sign-in", r_bitlocker: "BitLocker",
+        r_prompts: "Windows setup screens", r_updPolicy: "Update policy", r_launchUpd: "Launcher updates", r_launchFocus: "Launcher pop-ups", r_wake: "After waking",
+        dpNormal: "Normal · {mode}", dpChanged: "Changed: {what}", dpNotSaved: "Not saved yet", dpMissing: "TV not connected", dpSaved: "Normal: {mode}", dpNow: "Now: {mode}",
+        dpResolution: "resolution", dpRefresh: "refresh rate", dpHdr: "HDR", dpPrimary: "main display", dpVrr: "variable refresh",
+        dpVrrNote: "G-Sync and FreeSync can't be read from Windows; only Windows' variable refresh switch is compared.",
+        soNormal: "{name}", soChanged: "Now: {name}", soNotSaved: "Not saved yet", soMissing: "{name} not connected", soStream: "Left to Stream mode", soSaved: "Normal: {name}",
+        coSeen: "{n} connected", coNone: "None connected", coMissing: "Expected, not seen: {n}",
+        siSigned: "Signed in · {name}", siOffline: "Offline mode · {name}", siOut: "Not signed in", siOutDetail: "A sign-in or Steam Guard screen is probably on the TV: sign in there with the controller.",
+        siNoRemember: "Signed in; the next start will ask for the password", siNoRememberDetail: "Sign out and back in with Remember me ticked.", siNotRunning: "Steam not running",
+        asOn: "On · {user}", asOff: "Off: Windows will ask for the password", asExpires: "Ends after {n} more sign-ins", asHello: "Blocked by Windows Hello-only sign-in",
+        asGuide: "Set it up again on the desktop: Core > Gaming Mode > Stays a console.", asPlain: "Windows keeps this password in plain text; Sysinternals Autologon keeps it encrypted.",
+        blOff: "Off", blOn: "On · recovery key protector", blEncrypting: "Encrypting · recovery key protector", blUnchecked: "On · check it on the desktop", blNoKey: "On · no recovery key",
+        blFw: "Firmware update waiting", blFwNoGuard: "Firmware update waiting: may ask for the key", blSuspended: "Suspended", blSuspendedUpd: "Suspended for one restart", blWaiting: "Waiting for activation",
+        blConfirm: "Confirm the key backup at {url}", blBackup: "Windows logged a backup {when}", blCheckDesktop: "Check it on the desktop: Core > Gaming Mode > Stays a console.",
+        blGuardHint: "Turn on BitLocker protection on the desktop so Core can suspend it for one restart.", blNoKeyDetail: "Add a recovery key on the desktop, then back it up to your Microsoft account.",
+        blSuspendedDetail: "Resume it on the desktop: Control Panel > BitLocker > Resume protection.",
+        prOff: "Off", prOn: "On", prDetail: "Undo it any time from Core > Gaming Mode > Quiet Windows.",
+        upApplied: "Drivers held · feature updates stay on {version}", upHome: "Drivers held · Home can't hold feature updates", upNot: "Not applied",
+        upNotDetail: "Apply it on the desktop: Core > Gaming Mode > Quiet Windows.", upHomeDetail: "Windows Home ignores the feature-update pin.",
+        luNone: "Nothing waiting", luPending: "Waiting: {list}", luDetail: "These may ask for administrator rights: let them finish on the desktop.",
+        lfOn: "Watching · {n} today", lfOff: "Off", lfLast: "Last pushed back: {name}",
+        wkNone: "No wake checked yet", wkOk: "OK · {when}", wkFixed: "Fixed by Core · {when}", wkProblem: "Needs a look · {when}", wkNet: "Network cable unplugged", wkOff: "Off",
+        wkFocus: "Big Picture was brought back to the front.", wkInput: "The TV input switch was sent again.", wkNoBp: "Big Picture was not visible.", wkTvNo: "The TV was not on Core's input.",
+        wkTemps: "Temperatures: not shown (Windows has no driver-free reading).", wkAdapter: "Adapter: {name}",
+        aDisplayRestore: "Restore display settings", aDisplaySave: "Save current display as normal", aSoundRestore: "Switch sound back", aSoundSave: "Save current sound output as normal",
+        aControllersExpect: "Mark these controllers as expected", aPromptsOff: "Turn off setup screens", aBitlockerSuspend: "Suspend BitLocker for one restart", aWakeNow: "Run the wake check now",
+        aDone: "Done", aFailed: "That didn't work", aNotWhilePlaying: "Not while a game runs",
+    },
+    it: {
+        r_display: "Schermo", r_sound: "Uscita audio", r_controllers: "Controller", r_steamSign: "Accesso a Steam", r_autoSign: "Accesso automatico", r_bitlocker: "BitLocker",
+        r_prompts: "Schermate di configurazione", r_updPolicy: "Criteri di aggiornamento", r_launchUpd: "Aggiornamenti dei launcher", r_launchFocus: "Finestre dei launcher", r_wake: "Dopo il risveglio",
+        dpNormal: "Normale · {mode}", dpChanged: "Cambiato: {what}", dpNotSaved: "Non ancora salvato", dpMissing: "TV non collegata", dpSaved: "Normale: {mode}", dpNow: "Ora: {mode}",
+        dpResolution: "risoluzione", dpRefresh: "frequenza", dpHdr: "HDR", dpPrimary: "schermo principale", dpVrr: "frequenza variabile",
+        dpVrrNote: "G-Sync e FreeSync non si leggono da Windows; si confronta solo l'interruttore della frequenza variabile di Windows.",
+        soNormal: "{name}", soChanged: "Ora: {name}", soNotSaved: "Non ancora salvata", soMissing: "{name} non collegato", soStream: "Lasciata alla modalità streaming", soSaved: "Normale: {name}",
+        coSeen: "{n} collegati", coNone: "Nessuno collegato", coMissing: "Attesi, non visti: {n}",
+        siSigned: "Connesso · {name}", siOffline: "Modalità offline · {name}", siOut: "Non connesso", siOutDetail: "Sulla TV c'è probabilmente l'accesso o Steam Guard: accedi lì con il controller.",
+        siNoRemember: "Connesso; al prossimo avvio chiederà la password", siNoRememberDetail: "Esci e rientra con Ricordami selezionato.", siNotRunning: "Steam non è avviato",
+        asOn: "Attivo · {user}", asOff: "Spento: Windows chiederà la password", asExpires: "Finisce tra {n} accessi", asHello: "Bloccato dall'accesso solo con Windows Hello",
+        asGuide: "Configuralo di nuovo dal desktop: Core > Gaming Mode > Resta una console.", asPlain: "Windows conserva questa password in chiaro; Autologon di Sysinternals la conserva cifrata.",
+        blOff: "Spento", blOn: "Attivo · chiave di ripristino presente", blEncrypting: "Crittografia in corso · chiave di ripristino presente", blUnchecked: "Attivo · controllalo dal desktop", blNoKey: "Attivo · nessuna chiave di ripristino",
+        blFw: "Aggiornamento del firmware in attesa", blFwNoGuard: "Firmware in attesa: potrebbe chiedere la chiave", blSuspended: "Sospeso", blSuspendedUpd: "Sospeso per un riavvio", blWaiting: "In attesa di attivazione",
+        blConfirm: "Conferma il backup della chiave su {url}", blBackup: "Windows ha registrato un backup {when}", blCheckDesktop: "Controllalo dal desktop: Core > Gaming Mode > Resta una console.",
+        blGuardHint: "Attiva la protezione BitLocker dal desktop così Core può sospenderlo per un riavvio.", blNoKeyDetail: "Aggiungi una chiave di ripristino dal desktop e salvala nel tuo account Microsoft.",
+        blSuspendedDetail: "Riattivalo dal desktop: Pannello di controllo > BitLocker > Riprendi la protezione.",
+        prOff: "Spente", prOn: "Attive", prDetail: "Puoi annullare quando vuoi da Core > Gaming Mode > Windows tranquillo.",
+        upApplied: "Driver bloccati · funzionalità ferme alla {version}", upHome: "Driver bloccati · Home non può fermare le funzionalità", upNot: "Non applicati",
+        upNotDetail: "Applicali dal desktop: Core > Gaming Mode > Windows tranquillo.", upHomeDetail: "Windows Home ignora il blocco della versione.",
+        luNone: "Niente in attesa", luPending: "In attesa: {list}", luDetail: "Potrebbero chiedere i permessi di amministratore: lasciali finire sul desktop.",
+        lfOn: "Attivo · {n} oggi", lfOff: "Spento", lfLast: "Ultima rimandata dietro: {name}",
+        wkNone: "Nessun risveglio controllato", wkOk: "OK · {when}", wkFixed: "Sistemato da Core · {when}", wkProblem: "Da controllare · {when}", wkNet: "Cavo di rete scollegato", wkOff: "Spento",
+        wkFocus: "La Big Picture è stata riportata in primo piano.", wkInput: "Il cambio di ingresso della TV è stato ripetuto.", wkNoBp: "La Big Picture non era visibile.", wkTvNo: "La TV non era sull'ingresso di Core.",
+        wkTemps: "Temperature: non mostrate (Windows non le legge senza driver).", wkAdapter: "Scheda: {name}",
+        aDisplayRestore: "Ripristina le impostazioni dello schermo", aDisplaySave: "Salva lo schermo attuale come normale", aSoundRestore: "Riporta indietro l'audio", aSoundSave: "Salva l'uscita audio attuale come normale",
+        aControllersExpect: "Segna questi controller come attesi", aPromptsOff: "Spegni le schermate di configurazione", aBitlockerSuspend: "Sospendi BitLocker per un riavvio", aWakeNow: "Controlla ora il risveglio",
+        aDone: "Fatto", aFailed: "Non ha funzionato", aNotWhilePlaying: "Non durante un gioco",
+    },
+    es: {
+        r_display: "Pantalla", r_sound: "Salida de sonido", r_controllers: "Mandos", r_steamSign: "Sesión de Steam", r_autoSign: "Inicio de sesión automático", r_bitlocker: "BitLocker",
+        r_prompts: "Pantallas de configuración", r_updPolicy: "Directiva de actualizaciones", r_launchUpd: "Actualizaciones de launchers", r_launchFocus: "Ventanas de launchers", r_wake: "Al despertar",
+        dpNormal: "Normal · {mode}", dpChanged: "Cambiado: {what}", dpNotSaved: "Aún sin guardar", dpMissing: "TV no conectada", dpSaved: "Normal: {mode}", dpNow: "Ahora: {mode}",
+        dpResolution: "resolución", dpRefresh: "frecuencia", dpHdr: "HDR", dpPrimary: "pantalla principal", dpVrr: "frecuencia variable",
+        dpVrrNote: "G-Sync y FreeSync no se pueden leer desde Windows; solo se compara el interruptor de frecuencia variable de Windows.",
+        soNormal: "{name}", soChanged: "Ahora: {name}", soNotSaved: "Aún sin guardar", soMissing: "{name} no conectado", soStream: "En manos del modo streaming", soSaved: "Normal: {name}",
+        coSeen: "{n} conectados", coNone: "Ninguno conectado", coMissing: "Esperados, no vistos: {n}",
+        siSigned: "Sesión iniciada · {name}", siOffline: "Modo sin conexión · {name}", siOut: "Sin sesión", siOutDetail: "Probablemente hay una pantalla de inicio de sesión o Steam Guard en la TV: inicia sesión allí con el mando.",
+        siNoRemember: "Sesión iniciada; el próximo arranque pedirá la contraseña", siNoRememberDetail: "Cierra sesión y vuelve a entrar con Recordarme marcado.", siNotRunning: "Steam no está abierto",
+        asOn: "Activado · {user}", asOff: "Desactivado: Windows pedirá la contraseña", asExpires: "Termina tras {n} inicios más", asHello: "Bloqueado por el inicio solo con Windows Hello",
+        asGuide: "Vuelve a configurarlo en el escritorio: Core > Gaming Mode > Sigue siendo una consola.", asPlain: "Windows guarda esta contraseña en texto plano; Autologon de Sysinternals la guarda cifrada.",
+        blOff: "Desactivado", blOn: "Activado · con clave de recuperación", blEncrypting: "Cifrando · con clave de recuperación", blUnchecked: "Activado · compruébalo en el escritorio", blNoKey: "Activado · sin clave de recuperación",
+        blFw: "Actualización de firmware pendiente", blFwNoGuard: "Firmware pendiente: puede pedir la clave", blSuspended: "Suspendido", blSuspendedUpd: "Suspendido durante un reinicio", blWaiting: "Esperando activación",
+        blConfirm: "Confirma la copia de la clave en {url}", blBackup: "Windows registró una copia {when}", blCheckDesktop: "Compruébalo en el escritorio: Core > Gaming Mode > Sigue siendo una consola.",
+        blGuardHint: "Activa la protección de BitLocker en el escritorio para que Core pueda suspenderlo durante un reinicio.", blNoKeyDetail: "Añade una clave de recuperación en el escritorio y guárdala en tu cuenta Microsoft.",
+        blSuspendedDetail: "Reanúdalo en el escritorio: Panel de control > BitLocker > Reanudar protección.",
+        prOff: "Desactivadas", prOn: "Activadas", prDetail: "Puedes deshacerlo cuando quieras en Core > Gaming Mode > Windows tranquilo.",
+        upApplied: "Controladores retenidos · características en {version}", upHome: "Controladores retenidos · Home no puede retener características", upNot: "No aplicada",
+        upNotDetail: "Aplícala en el escritorio: Core > Gaming Mode > Windows tranquilo.", upHomeDetail: "Windows Home ignora la fijación de versión.",
+        luNone: "Nada pendiente", luPending: "Pendiente: {list}", luDetail: "Pueden pedir permisos de administrador: deja que terminen en el escritorio.",
+        lfOn: "Vigilando · {n} hoy", lfOff: "Desactivado", lfLast: "Última enviada detrás: {name}",
+        wkNone: "Ningún despertar comprobado", wkOk: "OK · {when}", wkFixed: "Arreglado por Core · {when}", wkProblem: "Revisar · {when}", wkNet: "Cable de red desconectado", wkOff: "Desactivado",
+        wkFocus: "Big Picture volvió al frente.", wkInput: "Se repitió el cambio de entrada de la TV.", wkNoBp: "Big Picture no estaba visible.", wkTvNo: "La TV no estaba en la entrada de Core.",
+        wkTemps: "Temperaturas: no se muestran (Windows no las lee sin controladores).", wkAdapter: "Adaptador: {name}",
+        aDisplayRestore: "Restaurar la configuración de pantalla", aDisplaySave: "Guardar la pantalla actual como normal", aSoundRestore: "Volver al sonido anterior", aSoundSave: "Guardar la salida de sonido actual como normal",
+        aControllersExpect: "Marcar estos mandos como esperados", aPromptsOff: "Desactivar las pantallas de configuración", aBitlockerSuspend: "Suspender BitLocker durante un reinicio", aWakeNow: "Comprobar el despertar ahora",
+        aDone: "Hecho", aFailed: "No funcionó", aNotWhilePlaying: "No durante una partida",
+    },
+    fr: {
+        r_display: "Affichage", r_sound: "Sortie audio", r_controllers: "Manettes", r_steamSign: "Connexion Steam", r_autoSign: "Connexion automatique", r_bitlocker: "BitLocker",
+        r_prompts: "Écrans de configuration", r_updPolicy: "Stratégie de mise à jour", r_launchUpd: "Mises à jour des launchers", r_launchFocus: "Fenêtres des launchers", r_wake: "Au réveil",
+        dpNormal: "Normal · {mode}", dpChanged: "Modifié : {what}", dpNotSaved: "Pas encore enregistré", dpMissing: "TV non connectée", dpSaved: "Normal : {mode}", dpNow: "Actuel : {mode}",
+        dpResolution: "résolution", dpRefresh: "fréquence", dpHdr: "HDR", dpPrimary: "écran principal", dpVrr: "fréquence variable",
+        dpVrrNote: "G-Sync et FreeSync ne sont pas lisibles depuis Windows ; seul l'interrupteur de fréquence variable de Windows est comparé.",
+        soNormal: "{name}", soChanged: "Actuel : {name}", soNotSaved: "Pas encore enregistrée", soMissing: "{name} non connecté", soStream: "Laissée au mode streaming", soSaved: "Normal : {name}",
+        coSeen: "{n} connectées", coNone: "Aucune connectée", coMissing: "Attendues, non vues : {n}",
+        siSigned: "Connecté · {name}", siOffline: "Mode hors ligne · {name}", siOut: "Non connecté", siOutDetail: "Un écran de connexion ou Steam Guard est sans doute sur la TV : connectez-vous là avec la manette.",
+        siNoRemember: "Connecté ; le prochain démarrage demandera le mot de passe", siNoRememberDetail: "Déconnectez-vous puis reconnectez-vous en cochant Se souvenir de moi.", siNotRunning: "Steam n'est pas lancé",
+        asOn: "Active · {user}", asOff: "Désactivée : Windows demandera le mot de passe", asExpires: "S'arrête après {n} connexions", asHello: "Bloquée par la connexion Windows Hello uniquement",
+        asGuide: "Reconfigurez-la depuis le bureau : Core > Gaming Mode > Reste une console.", asPlain: "Windows garde ce mot de passe en clair ; Autologon de Sysinternals le garde chiffré.",
+        blOff: "Désactivé", blOn: "Actif · clé de récupération présente", blEncrypting: "Chiffrement en cours · clé de récupération présente", blUnchecked: "Actif · vérifiez-le depuis le bureau", blNoKey: "Actif · aucune clé de récupération",
+        blFw: "Mise à jour du firmware en attente", blFwNoGuard: "Firmware en attente : la clé pourrait être demandée", blSuspended: "Suspendu", blSuspendedUpd: "Suspendu pour un redémarrage", blWaiting: "En attente d'activation",
+        blConfirm: "Vérifiez la sauvegarde de la clé sur {url}", blBackup: "Windows a noté une sauvegarde {when}", blCheckDesktop: "Vérifiez-le depuis le bureau : Core > Gaming Mode > Reste une console.",
+        blGuardHint: "Activez la protection BitLocker depuis le bureau pour que Core puisse le suspendre pour un redémarrage.", blNoKeyDetail: "Ajoutez une clé de récupération depuis le bureau, puis sauvegardez-la dans votre compte Microsoft.",
+        blSuspendedDetail: "Reprenez-le depuis le bureau : Panneau de configuration > BitLocker > Reprendre la protection.",
+        prOff: "Désactivés", prOn: "Actifs", prDetail: "Annulable à tout moment dans Core > Gaming Mode > Windows tranquille.",
+        upApplied: "Pilotes bloqués · fonctionnalités en {version}", upHome: "Pilotes bloqués · Famille ne peut pas bloquer les fonctionnalités", upNot: "Non appliquée",
+        upNotDetail: "Appliquez-la depuis le bureau : Core > Gaming Mode > Windows tranquille.", upHomeDetail: "Windows Famille ignore le blocage de version.",
+        luNone: "Rien en attente", luPending: "En attente : {list}", luDetail: "Elles peuvent demander les droits d'administrateur : laissez-les finir sur le bureau.",
+        lfOn: "Surveillance · {n} aujourd'hui", lfOff: "Désactivé", lfLast: "Dernière renvoyée derrière : {name}",
+        wkNone: "Aucun réveil vérifié", wkOk: "OK · {when}", wkFixed: "Corrigé par Core · {when}", wkProblem: "À vérifier · {when}", wkNet: "Câble réseau débranché", wkOff: "Désactivé",
+        wkFocus: "Big Picture a été ramené au premier plan.", wkInput: "Le changement d'entrée de la TV a été renvoyé.", wkNoBp: "Big Picture n'était pas visible.", wkTvNo: "La TV n'était pas sur l'entrée de Core.",
+        wkTemps: "Températures : non affichées (Windows ne les lit pas sans pilote).", wkAdapter: "Carte : {name}",
+        aDisplayRestore: "Restaurer les réglages d'affichage", aDisplaySave: "Enregistrer l'affichage actuel comme normal", aSoundRestore: "Revenir à la sortie audio", aSoundSave: "Enregistrer la sortie audio actuelle comme normale",
+        aControllersExpect: "Marquer ces manettes comme attendues", aPromptsOff: "Désactiver les écrans de configuration", aBitlockerSuspend: "Suspendre BitLocker pour un redémarrage", aWakeNow: "Vérifier le réveil maintenant",
+        aDone: "Fait", aFailed: "Cela n'a pas marché", aNotWhilePlaying: "Pas pendant une partie",
+    },
+    de: {
+        r_display: "Anzeige", r_sound: "Tonausgabe", r_controllers: "Controller", r_steamSign: "Steam-Anmeldung", r_autoSign: "Automatische Anmeldung", r_bitlocker: "BitLocker",
+        r_prompts: "Windows-Einrichtungsseiten", r_updPolicy: "Update-Richtlinie", r_launchUpd: "Launcher-Updates", r_launchFocus: "Launcher-Fenster", r_wake: "Nach dem Aufwachen",
+        dpNormal: "Normal · {mode}", dpChanged: "Geändert: {what}", dpNotSaved: "Noch nicht gespeichert", dpMissing: "TV nicht verbunden", dpSaved: "Normal: {mode}", dpNow: "Jetzt: {mode}",
+        dpResolution: "Auflösung", dpRefresh: "Bildwiederholrate", dpHdr: "HDR", dpPrimary: "Hauptanzeige", dpVrr: "variable Bildwiederholrate",
+        dpVrrNote: "G-Sync und FreeSync sind unter Windows nicht lesbar; verglichen wird nur der Windows-Schalter für variable Bildwiederholrate.",
+        soNormal: "{name}", soChanged: "Jetzt: {name}", soNotSaved: "Noch nicht gespeichert", soMissing: "{name} nicht verbunden", soStream: "Dem Streaming-Modus überlassen", soSaved: "Normal: {name}",
+        coSeen: "{n} verbunden", coNone: "Keiner verbunden", coMissing: "Erwartet, nicht gesehen: {n}",
+        siSigned: "Angemeldet · {name}", siOffline: "Offlinemodus · {name}", siOut: "Nicht angemeldet", siOutDetail: "Auf dem Fernseher ist wohl eine Anmeldung oder Steam Guard zu sehen: melde dich dort mit dem Controller an.",
+        siNoRemember: "Angemeldet; der nächste Start fragt nach dem Passwort", siNoRememberDetail: "Ab- und wieder anmelden, dabei Angemeldet bleiben ankreuzen.", siNotRunning: "Steam läuft nicht",
+        asOn: "An · {user}", asOff: "Aus: Windows fragt nach dem Passwort", asExpires: "Endet nach {n} weiteren Anmeldungen", asHello: "Blockiert durch Anmeldung nur mit Windows Hello",
+        asGuide: "Am Desktop neu einrichten: Core > Gaming Mode > Bleibt eine Konsole.", asPlain: "Windows speichert dieses Passwort im Klartext; Sysinternals Autologon speichert es verschlüsselt.",
+        blOff: "Aus", blOn: "An · Wiederherstellungsschlüssel vorhanden", blEncrypting: "Verschlüsselt gerade · Wiederherstellungsschlüssel vorhanden", blUnchecked: "An · am Desktop prüfen", blNoKey: "An · kein Wiederherstellungsschlüssel",
+        blFw: "Firmware-Update wartet", blFwNoGuard: "Firmware wartet: fragt evtl. nach dem Schlüssel", blSuspended: "Ausgesetzt", blSuspendedUpd: "Für einen Neustart ausgesetzt", blWaiting: "Wartet auf Aktivierung",
+        blConfirm: "Prüfe die Schlüsselsicherung unter {url}", blBackup: "Windows hat {when} eine Sicherung vermerkt", blCheckDesktop: "Am Desktop prüfen: Core > Gaming Mode > Bleibt eine Konsole.",
+        blGuardHint: "Schalte am Desktop den BitLocker-Schutz ein, damit Core BitLocker für einen Neustart aussetzen kann.", blNoKeyDetail: "Füge am Desktop einen Wiederherstellungsschlüssel hinzu und sichere ihn in deinem Microsoft-Konto.",
+        blSuspendedDetail: "Am Desktop fortsetzen: Systemsteuerung > BitLocker > Schutz fortsetzen.",
+        prOff: "Aus", prOn: "An", prDetail: "Jederzeit rückgängig unter Core > Gaming Mode > Ruhiges Windows.",
+        upApplied: "Treiber gesperrt · Funktionsupdates bleiben bei {version}", upHome: "Treiber gesperrt · Home kann Funktionsupdates nicht halten", upNot: "Nicht angewendet",
+        upNotDetail: "Am Desktop anwenden: Core > Gaming Mode > Ruhiges Windows.", upHomeDetail: "Windows Home ignoriert die Versionsfixierung.",
+        luNone: "Nichts wartet", luPending: "Wartet: {list}", luDetail: "Diese fragen evtl. nach Administratorrechten: lass sie am Desktop fertig werden.",
+        lfOn: "Wacht · {n} heute", lfOff: "Aus", lfLast: "Zuletzt nach hinten geschoben: {name}",
+        wkNone: "Noch kein Aufwachen geprüft", wkOk: "OK · {when}", wkFixed: "Von Core behoben · {when}", wkProblem: "Bitte prüfen · {when}", wkNet: "Netzwerkkabel getrennt", wkOff: "Aus",
+        wkFocus: "Big Picture wurde wieder nach vorn geholt.", wkInput: "Der Eingangswechsel des Fernsehers wurde erneut gesendet.", wkNoBp: "Big Picture war nicht sichtbar.", wkTvNo: "Der Fernseher war nicht auf dem Eingang von Core.",
+        wkTemps: "Temperaturen: nicht angezeigt (Windows liest sie nicht ohne Treiber).", wkAdapter: "Adapter: {name}",
+        aDisplayRestore: "Anzeigeeinstellungen wiederherstellen", aDisplaySave: "Aktuelle Anzeige als normal speichern", aSoundRestore: "Ton zurückwechseln", aSoundSave: "Aktuelle Tonausgabe als normal speichern",
+        aControllersExpect: "Diese Controller als erwartet markieren", aPromptsOff: "Einrichtungsseiten ausschalten", aBitlockerSuspend: "BitLocker für einen Neustart aussetzen", aWakeNow: "Aufwach-Prüfung jetzt ausführen",
+        aDone: "Erledigt", aFailed: "Hat nicht geklappt", aNotWhilePlaying: "Nicht während eines Spiels",
+    },
+    pt: {
+        r_display: "Tela", r_sound: "Saída de som", r_controllers: "Controles", r_steamSign: "Login no Steam", r_autoSign: "Login automático", r_bitlocker: "BitLocker",
+        r_prompts: "Telas de configuração", r_updPolicy: "Política de atualizações", r_launchUpd: "Atualizações de launchers", r_launchFocus: "Janelas de launchers", r_wake: "Ao despertar",
+        dpNormal: "Normal · {mode}", dpChanged: "Alterada: {what}", dpNotSaved: "Ainda não salva", dpMissing: "TV não conectada", dpSaved: "Normal: {mode}", dpNow: "Agora: {mode}",
+        dpResolution: "resolução", dpRefresh: "taxa de atualização", dpHdr: "HDR", dpPrimary: "tela principal", dpVrr: "taxa variável",
+        dpVrrNote: "G-Sync e FreeSync não podem ser lidos pelo Windows; só o botão de taxa variável do Windows é comparado.",
+        soNormal: "{name}", soChanged: "Agora: {name}", soNotSaved: "Ainda não salva", soMissing: "{name} não conectado", soStream: "Deixada ao modo streaming", soSaved: "Normal: {name}",
+        coSeen: "{n} conectados", coNone: "Nenhum conectado", coMissing: "Esperados, não vistos: {n}",
+        siSigned: "Conectado · {name}", siOffline: "Modo offline · {name}", siOut: "Não conectado", siOutDetail: "Provavelmente há uma tela de login ou do Steam Guard na TV: entre lá com o controle.",
+        siNoRemember: "Conectado; a próxima inicialização pedirá a senha", siNoRememberDetail: "Saia e entre de novo com Lembrar de mim marcado.", siNotRunning: "Steam não está aberto",
+        asOn: "Ativo · {user}", asOff: "Desativado: o Windows pedirá a senha", asExpires: "Termina após mais {n} logins", asHello: "Bloqueado pela entrada somente com Windows Hello",
+        asGuide: "Configure de novo na área de trabalho: Core > Gaming Mode > Continua sendo um console.", asPlain: "O Windows guarda esta senha em texto simples; o Autologon do Sysinternals a guarda criptografada.",
+        blOff: "Desativado", blOn: "Ativo · com chave de recuperação", blEncrypting: "Criptografando · com chave de recuperação", blUnchecked: "Ativo · verifique na área de trabalho", blNoKey: "Ativo · sem chave de recuperação",
+        blFw: "Atualização de firmware aguardando", blFwNoGuard: "Firmware aguardando: pode pedir a chave", blSuspended: "Suspenso", blSuspendedUpd: "Suspenso por um reinício", blWaiting: "Aguardando ativação",
+        blConfirm: "Confirme o backup da chave em {url}", blBackup: "O Windows registrou um backup {when}", blCheckDesktop: "Verifique na área de trabalho: Core > Gaming Mode > Continua sendo um console.",
+        blGuardHint: "Ative a proteção do BitLocker na área de trabalho para o Core poder suspendê-lo por um reinício.", blNoKeyDetail: "Adicione uma chave de recuperação na área de trabalho e salve-a na sua conta Microsoft.",
+        blSuspendedDetail: "Retome na área de trabalho: Painel de Controle > BitLocker > Retomar proteção.",
+        prOff: "Desativadas", prOn: "Ativas", prDetail: "Desfaça quando quiser em Core > Gaming Mode > Windows tranquilo.",
+        upApplied: "Drivers retidos · recursos ficam na {version}", upHome: "Drivers retidos · o Home não retém recursos", upNot: "Não aplicada",
+        upNotDetail: "Aplique na área de trabalho: Core > Gaming Mode > Windows tranquilo.", upHomeDetail: "O Windows Home ignora a fixação de versão.",
+        luNone: "Nada aguardando", luPending: "Aguardando: {list}", luDetail: "Podem pedir permissão de administrador: deixe terminar na área de trabalho.",
+        lfOn: "Vigiando · {n} hoje", lfOff: "Desativado", lfLast: "Última mandada para trás: {name}",
+        wkNone: "Nenhum despertar verificado", wkOk: "OK · {when}", wkFixed: "Corrigido pelo Core · {when}", wkProblem: "Verificar · {when}", wkNet: "Cabo de rede desconectado", wkOff: "Desativado",
+        wkFocus: "O Big Picture voltou para a frente.", wkInput: "A troca de entrada da TV foi enviada de novo.", wkNoBp: "O Big Picture não estava visível.", wkTvNo: "A TV não estava na entrada do Core.",
+        wkTemps: "Temperaturas: não mostradas (o Windows não as lê sem driver).", wkAdapter: "Adaptador: {name}",
+        aDisplayRestore: "Restaurar as configurações de tela", aDisplaySave: "Salvar a tela atual como normal", aSoundRestore: "Voltar o som", aSoundSave: "Salvar a saída de som atual como normal",
+        aControllersExpect: "Marcar estes controles como esperados", aPromptsOff: "Desativar as telas de configuração", aBitlockerSuspend: "Suspender o BitLocker por um reinício", aWakeNow: "Verificar o despertar agora",
+        aDone: "Feito", aFailed: "Não funcionou", aNotWhilePlaying: "Não durante um jogo",
+    },
+    uk: {
+        r_display: "Екран", r_sound: "Виведення звуку", r_controllers: "Контролери", r_steamSign: "Вхід у Steam", r_autoSign: "Автоматичний вхід", r_bitlocker: "BitLocker",
+        r_prompts: "Екрани налаштування Windows", r_updPolicy: "Політика оновлень", r_launchUpd: "Оновлення лаунчерів", r_launchFocus: "Вікна лаунчерів", r_wake: "Після пробудження",
+        dpNormal: "Звичайно · {mode}", dpChanged: "Змінено: {what}", dpNotSaved: "Ще не збережено", dpMissing: "Телевізор не підключено", dpSaved: "Звичайно: {mode}", dpNow: "Зараз: {mode}",
+        dpResolution: "роздільна здатність", dpRefresh: "частота оновлення", dpHdr: "HDR", dpPrimary: "основний екран", dpVrr: "змінна частота",
+        dpVrrNote: "G-Sync і FreeSync не читаються з Windows; порівнюється лише перемикач змінної частоти Windows.",
+        soNormal: "{name}", soChanged: "Зараз: {name}", soNotSaved: "Ще не збережено", soMissing: "{name} не підключено", soStream: "Залишено режиму трансляції", soSaved: "Звичайно: {name}",
+        coSeen: "Підключено: {n}", coNone: "Немає підключених", coMissing: "Очікувані, не видно: {n}",
+        siSigned: "Вхід виконано · {name}", siOffline: "Офлайн-режим · {name}", siOut: "Вхід не виконано", siOutDetail: "На телевізорі, мабуть, екран входу або Steam Guard: увійдіть там контролером.",
+        siNoRemember: "Вхід виконано; наступний запуск попросить пароль", siNoRememberDetail: "Вийдіть і увійдіть знову з позначкою Запам'ятати мене.", siNotRunning: "Steam не запущено",
+        asOn: "Увімкнено · {user}", asOff: "Вимкнено: Windows попросить пароль", asExpires: "Закінчиться через {n} входів", asHello: "Заблоковано входом лише через Windows Hello",
+        asGuide: "Налаштуйте знову на робочому столі: Core > Gaming Mode > Лишається консоллю.", asPlain: "Windows зберігає цей пароль відкритим текстом; Autologon від Sysinternals зберігає його зашифрованим.",
+        blOff: "Вимкнено", blOn: "Увімкнено · є ключ відновлення", blEncrypting: "Шифрування · є ключ відновлення", blUnchecked: "Увімкнено · перевірте на робочому столі", blNoKey: "Увімкнено · немає ключа відновлення",
+        blFw: "Оновлення прошивки чекає", blFwNoGuard: "Прошивка чекає: може знадобитися ключ", blSuspended: "Призупинено", blSuspendedUpd: "Призупинено на один перезапуск", blWaiting: "Чекає активації",
+        blConfirm: "Перевірте резервну копію ключа на {url}", blBackup: "Windows записала резервну копію {when}", blCheckDesktop: "Перевірте на робочому столі: Core > Gaming Mode > Лишається консоллю.",
+        blGuardHint: "Увімкніть захист BitLocker на робочому столі, щоб Core міг призупинити його на один перезапуск.", blNoKeyDetail: "Додайте ключ відновлення на робочому столі й збережіть його в обліковому записі Microsoft.",
+        blSuspendedDetail: "Відновіть на робочому столі: Панель керування > BitLocker > Відновити захист.",
+        prOff: "Вимкнено", prOn: "Увімкнено", prDetail: "Скасувати можна будь-коли в Core > Gaming Mode > Тихий Windows.",
+        upApplied: "Драйвери затримано · функції лишаються на {version}", upHome: "Драйвери затримано · Home не може затримати функції", upNot: "Не застосовано",
+        upNotDetail: "Застосуйте на робочому столі: Core > Gaming Mode > Тихий Windows.", upHomeDetail: "Windows Home ігнорує фіксацію версії.",
+        luNone: "Нічого не чекає", luPending: "Чекають: {list}", luDetail: "Вони можуть попросити права адміністратора: дайте їм завершитися на робочому столі.",
+        lfOn: "Стежить · {n} сьогодні", lfOff: "Вимкнено", lfLast: "Останнє відсунуте: {name}",
+        wkNone: "Пробудження ще не перевірялося", wkOk: "OK · {when}", wkFixed: "Виправлено Core · {when}", wkProblem: "Варто глянути · {when}", wkNet: "Мережевий кабель від'єднано", wkOff: "Вимкнено",
+        wkFocus: "Big Picture повернуто наперед.", wkInput: "Перемикання входу телевізора надіслано знову.", wkNoBp: "Big Picture не було видно.", wkTvNo: "Телевізор був не на вході Core.",
+        wkTemps: "Температури: не показано (Windows не читає їх без драйвера).", wkAdapter: "Адаптер: {name}",
+        aDisplayRestore: "Відновити налаштування екрана", aDisplaySave: "Зберегти поточний екран як звичайний", aSoundRestore: "Повернути звук", aSoundSave: "Зберегти поточне виведення звуку як звичайне",
+        aControllersExpect: "Позначити ці контролери як очікувані", aPromptsOff: "Вимкнути екрани налаштування", aBitlockerSuspend: "Призупинити BitLocker на один перезапуск", aWakeNow: "Перевірити пробудження зараз",
+        aDone: "Готово", aFailed: "Не вдалося", aNotWhilePlaying: "Не під час гри",
+    },
+    ru: {
+        r_display: "Экран", r_sound: "Вывод звука", r_controllers: "Контроллеры", r_steamSign: "Вход в Steam", r_autoSign: "Автоматический вход", r_bitlocker: "BitLocker",
+        r_prompts: "Экраны настройки Windows", r_updPolicy: "Политика обновлений", r_launchUpd: "Обновления лаунчеров", r_launchFocus: "Окна лаунчеров", r_wake: "После пробуждения",
+        dpNormal: "Обычно · {mode}", dpChanged: "Изменено: {what}", dpNotSaved: "Ещё не сохранено", dpMissing: "Телевизор не подключён", dpSaved: "Обычно: {mode}", dpNow: "Сейчас: {mode}",
+        dpResolution: "разрешение", dpRefresh: "частота обновления", dpHdr: "HDR", dpPrimary: "основной экран", dpVrr: "переменная частота",
+        dpVrrNote: "G-Sync и FreeSync не читаются из Windows; сравнивается только переключатель переменной частоты Windows.",
+        soNormal: "{name}", soChanged: "Сейчас: {name}", soNotSaved: "Ещё не сохранено", soMissing: "{name} не подключено", soStream: "Оставлено режиму трансляции", soSaved: "Обычно: {name}",
+        coSeen: "Подключено: {n}", coNone: "Нет подключённых", coMissing: "Ожидаемые, не видны: {n}",
+        siSigned: "Вход выполнен · {name}", siOffline: "Автономный режим · {name}", siOut: "Вход не выполнен", siOutDetail: "На телевизоре, вероятно, экран входа или Steam Guard: войдите там с контроллера.",
+        siNoRemember: "Вход выполнен; следующий запуск спросит пароль", siNoRememberDetail: "Выйдите и войдите снова с отметкой Запомнить меня.", siNotRunning: "Steam не запущен",
+        asOn: "Включён · {user}", asOff: "Выключен: Windows спросит пароль", asExpires: "Закончится через {n} входов", asHello: "Заблокирован входом только через Windows Hello",
+        asGuide: "Настройте снова на рабочем столе: Core > Gaming Mode > Остаётся консолью.", asPlain: "Windows хранит этот пароль открытым текстом; Autologon от Sysinternals хранит его зашифрованным.",
+        blOff: "Выключен", blOn: "Включён · есть ключ восстановления", blEncrypting: "Шифрование · есть ключ восстановления", blUnchecked: "Включён · проверьте на рабочем столе", blNoKey: "Включён · нет ключа восстановления",
+        blFw: "Обновление прошивки ждёт", blFwNoGuard: "Прошивка ждёт: может понадобиться ключ", blSuspended: "Приостановлен", blSuspendedUpd: "Приостановлен на одну перезагрузку", blWaiting: "Ждёт активации",
+        blConfirm: "Проверьте резервную копию ключа на {url}", blBackup: "Windows записала резервную копию {when}", blCheckDesktop: "Проверьте на рабочем столе: Core > Gaming Mode > Остаётся консолью.",
+        blGuardHint: "Включите защиту BitLocker на рабочем столе, чтобы Core мог приостановить его на одну перезагрузку.", blNoKeyDetail: "Добавьте ключ восстановления на рабочем столе и сохраните его в учётной записи Microsoft.",
+        blSuspendedDetail: "Возобновите на рабочем столе: Панель управления > BitLocker > Возобновить защиту.",
+        prOff: "Выключены", prOn: "Включены", prDetail: "Отменить можно в любой момент в Core > Gaming Mode > Тихий Windows.",
+        upApplied: "Драйверы задержаны · компоненты остаются на {version}", upHome: "Драйверы задержаны · Home не может задержать компоненты", upNot: "Не применена",
+        upNotDetail: "Примените на рабочем столе: Core > Gaming Mode > Тихий Windows.", upHomeDetail: "Windows Home игнорирует фиксацию версии.",
+        luNone: "Ничего не ждёт", luPending: "Ждут: {list}", luDetail: "Они могут запросить права администратора: дайте им завершиться на рабочем столе.",
+        lfOn: "Следит · {n} сегодня", lfOff: "Выключено", lfLast: "Последнее отодвинутое: {name}",
+        wkNone: "Пробуждение ещё не проверялось", wkOk: "OK · {when}", wkFixed: "Исправлено Core · {when}", wkProblem: "Стоит взглянуть · {when}", wkNet: "Сетевой кабель отключён", wkOff: "Выключено",
+        wkFocus: "Big Picture возвращён вперёд.", wkInput: "Переключение входа телевизора отправлено снова.", wkNoBp: "Big Picture не был виден.", wkTvNo: "Телевизор был не на входе Core.",
+        wkTemps: "Температуры: не показаны (Windows не читает их без драйвера).", wkAdapter: "Адаптер: {name}",
+        aDisplayRestore: "Восстановить настройки экрана", aDisplaySave: "Сохранить текущий экран как обычный", aSoundRestore: "Вернуть звук", aSoundSave: "Сохранить текущий вывод звука как обычный",
+        aControllersExpect: "Отметить эти контроллеры как ожидаемые", aPromptsOff: "Выключить экраны настройки", aBitlockerSuspend: "Приостановить BitLocker на одну перезагрузку", aWakeNow: "Проверить пробуждение сейчас",
+        aDone: "Готово", aFailed: "Не получилось", aNotWhilePlaying: "Не во время игры",
+    },
+    zh: {
+        r_display: "显示", r_sound: "声音输出", r_controllers: "控制器", r_steamSign: "Steam 登录", r_autoSign: "自动登录", r_bitlocker: "BitLocker",
+        r_prompts: "Windows 设置页面", r_updPolicy: "更新策略", r_launchUpd: "启动器更新", r_launchFocus: "启动器弹窗", r_wake: "唤醒后",
+        dpNormal: "常用 · {mode}", dpChanged: "已更改：{what}", dpNotSaved: "尚未保存", dpMissing: "电视未连接", dpSaved: "常用：{mode}", dpNow: "当前：{mode}",
+        dpResolution: "分辨率", dpRefresh: "刷新率", dpHdr: "HDR", dpPrimary: "主显示器", dpVrr: "可变刷新率",
+        dpVrrNote: "Windows 无法读取 G-Sync 和 FreeSync；只比较 Windows 的可变刷新率开关。",
+        soNormal: "{name}", soChanged: "当前：{name}", soNotSaved: "尚未保存", soMissing: "{name} 未连接", soStream: "交给串流模式", soSaved: "常用：{name}",
+        coSeen: "已连接 {n} 个", coNone: "未连接", coMissing: "预期但未见：{n}",
+        siSigned: "已登录 · {name}", siOffline: "离线模式 · {name}", siOut: "未登录", siOutDetail: "电视上可能是登录或 Steam 令牌页面：请用控制器在那里登录。",
+        siNoRemember: "已登录；下次启动会要求密码", siNoRememberDetail: "退出后勾选“记住我”重新登录。", siNotRunning: "Steam 未运行",
+        asOn: "已开启 · {user}", asOff: "已关闭：Windows 会要求密码", asExpires: "再登录 {n} 次后结束", asHello: "被“仅允许 Windows Hello 登录”阻止",
+        asGuide: "请在桌面上重新设置：Core > Gaming Mode > 保持主机体验。", asPlain: "Windows 以明文保存此密码；Sysinternals Autologon 会加密保存。",
+        blOff: "已关闭", blOn: "已开启 · 有恢复密钥", blEncrypting: "正在加密 · 有恢复密钥", blUnchecked: "已开启 · 请在桌面上检查", blNoKey: "已开启 · 没有恢复密钥",
+        blFw: "固件更新等待中", blFwNoGuard: "固件等待中：可能要求输入密钥", blSuspended: "已暂停", blSuspendedUpd: "暂停一次重启", blWaiting: "等待激活",
+        blConfirm: "请在 {url} 确认密钥备份", blBackup: "Windows 于 {when} 记录了备份", blCheckDesktop: "请在桌面上检查：Core > Gaming Mode > 保持主机体验。",
+        blGuardHint: "请在桌面上开启 BitLocker 保护，以便 Core 暂停它一次重启。", blNoKeyDetail: "请在桌面上添加恢复密钥，并备份到你的 Microsoft 帐户。",
+        blSuspendedDetail: "请在桌面上恢复：控制面板 > BitLocker > 恢复保护。",
+        prOff: "已关闭", prOn: "已开启", prDetail: "可随时在 Core > Gaming Mode > 安静的 Windows 中撤销。",
+        upApplied: "驱动已暂缓 · 功能更新保持在 {version}", upHome: "驱动已暂缓 · 家庭版无法暂缓功能更新", upNot: "未应用",
+        upNotDetail: "请在桌面上应用：Core > Gaming Mode > 安静的 Windows。", upHomeDetail: "Windows 家庭版会忽略版本固定。",
+        luNone: "没有等待中的更新", luPending: "等待中：{list}", luDetail: "它们可能会要求管理员权限：请在桌面上让它们完成。",
+        lfOn: "监视中 · 今天 {n} 次", lfOff: "已关闭", lfLast: "上次移到后面：{name}",
+        wkNone: "尚未检查唤醒", wkOk: "正常 · {when}", wkFixed: "已由 Core 修复 · {when}", wkProblem: "需要查看 · {when}", wkNet: "网线已断开", wkOff: "已关闭",
+        wkFocus: "Big Picture 已调回前台。", wkInput: "已重新发送电视输入切换。", wkNoBp: "Big Picture 不可见。", wkTvNo: "电视不在 Core 的输入源。",
+        wkTemps: "温度：不显示（Windows 无驱动时无法读取）。", wkAdapter: "网卡：{name}",
+        aDisplayRestore: "恢复显示设置", aDisplaySave: "将当前显示保存为常用", aSoundRestore: "切换回声音设备", aSoundSave: "将当前声音输出保存为常用",
+        aControllersExpect: "将这些控制器标为预期", aPromptsOff: "关闭设置页面", aBitlockerSuspend: "暂停 BitLocker 一次重启", aWakeNow: "立即检查唤醒",
+        aDone: "完成", aFailed: "没有成功", aNotWhilePlaying: "游戏运行时不可用",
+    },
+    ja: {
+        r_display: "画面", r_sound: "サウンド出力", r_controllers: "コントローラー", r_steamSign: "Steam のサインイン", r_autoSign: "自動サインイン", r_bitlocker: "BitLocker",
+        r_prompts: "Windows の設定画面", r_updPolicy: "更新ポリシー", r_launchUpd: "ランチャーの更新", r_launchFocus: "ランチャーのポップアップ", r_wake: "スリープ解除後",
+        dpNormal: "通常 · {mode}", dpChanged: "変更あり：{what}", dpNotSaved: "まだ保存していません", dpMissing: "テレビ未接続", dpSaved: "通常：{mode}", dpNow: "現在：{mode}",
+        dpResolution: "解像度", dpRefresh: "リフレッシュレート", dpHdr: "HDR", dpPrimary: "メイン ディスプレイ", dpVrr: "可変リフレッシュレート",
+        dpVrrNote: "G-Sync と FreeSync は Windows から読めません。Windows の可変リフレッシュレートの設定だけを比べます。",
+        soNormal: "{name}", soChanged: "現在：{name}", soNotSaved: "まだ保存していません", soMissing: "{name} は未接続", soStream: "ストリーミング モードに任せています", soSaved: "通常：{name}",
+        coSeen: "{n} 台接続", coNone: "接続なし", coMissing: "見当たらない予定のもの：{n}",
+        siSigned: "サインイン中 · {name}", siOffline: "オフライン モード · {name}", siOut: "サインインしていません", siOutDetail: "テレビにサインインか Steam Guard の画面が出ているはずです。コントローラーでサインインしてください。",
+        siNoRemember: "サインイン中。次回起動時にパスワードを求められます", siNoRememberDetail: "「ログイン情報を保存」にチェックして入り直してください。", siNotRunning: "Steam は起動していません",
+        asOn: "オン · {user}", asOff: "オフ：Windows がパスワードを求めます", asExpires: "あと {n} 回のサインインで終了", asHello: "Windows Hello のみのサインインでブロック",
+        asGuide: "デスクトップで設定し直してください：Core > Gaming Mode > ゲーム機のまま。", asPlain: "Windows はこのパスワードを平文で保管しています。Sysinternals Autologon なら暗号化されます。",
+        blOff: "オフ", blOn: "オン · 回復キーあり", blEncrypting: "暗号化中 · 回復キーあり", blUnchecked: "オン · デスクトップで確認してください", blNoKey: "オン · 回復キーなし",
+        blFw: "ファームウェア更新が待機中", blFwNoGuard: "ファームウェア待機中：キーを求められる可能性", blSuspended: "一時停止中", blSuspendedUpd: "再起動 1 回分だけ一時停止", blWaiting: "アクティブ化待ち",
+        blConfirm: "キーのバックアップを {url} で確認してください", blBackup: "Windows が {when} にバックアップを記録", blCheckDesktop: "デスクトップで確認してください：Core > Gaming Mode > ゲーム機のまま。",
+        blGuardHint: "デスクトップで BitLocker 保護をオンにすると、Core が再起動 1 回分だけ一時停止できます。", blNoKeyDetail: "デスクトップで回復キーを追加し、Microsoft アカウントにバックアップしてください。",
+        blSuspendedDetail: "デスクトップで再開してください：コントロール パネル > BitLocker > 保護の再開。",
+        prOff: "オフ", prOn: "オン", prDetail: "Core > Gaming Mode > 静かな Windows からいつでも元に戻せます。",
+        upApplied: "ドライバーを保留 · 機能更新は {version} のまま", upHome: "ドライバーを保留 · Home は機能更新を保留できません", upNot: "未適用",
+        upNotDetail: "デスクトップで適用してください：Core > Gaming Mode > 静かな Windows。", upHomeDetail: "Windows Home はバージョンの固定を無視します。",
+        luNone: "待機中のものはありません", luPending: "待機中：{list}", luDetail: "管理者権限を求められる場合があります。デスクトップで完了させてください。",
+        lfOn: "監視中 · 今日 {n} 回", lfOff: "オフ", lfLast: "最後に後ろへ回したもの：{name}",
+        wkNone: "まだスリープ解除を確認していません", wkOk: "OK · {when}", wkFixed: "Core が修正 · {when}", wkProblem: "確認が必要 · {when}", wkNet: "LAN ケーブルが抜けています", wkOff: "オフ",
+        wkFocus: "Big Picture を前面に戻しました。", wkInput: "テレビの入力切り替えをもう一度送りました。", wkNoBp: "Big Picture が見えていませんでした。", wkTvNo: "テレビが Core の入力になっていませんでした。",
+        wkTemps: "温度：表示しません（Windows はドライバーなしで読めません）。", wkAdapter: "アダプター：{name}",
+        aDisplayRestore: "画面の設定を元に戻す", aDisplaySave: "今の画面を通常として保存", aSoundRestore: "音を元に戻す", aSoundSave: "今のサウンド出力を通常として保存",
+        aControllersExpect: "これらのコントローラーを予定として登録", aPromptsOff: "設定画面をオフにする", aBitlockerSuspend: "BitLocker を再起動 1 回分だけ一時停止", aWakeNow: "今すぐスリープ解除チェック",
+        aDone: "完了", aFailed: "うまくいきませんでした", aNotWhilePlaying: "ゲーム中はできません",
+    },
+    ko: {
+        r_display: "디스플레이", r_sound: "소리 출력", r_controllers: "컨트롤러", r_steamSign: "Steam 로그인", r_autoSign: "자동 로그인", r_bitlocker: "BitLocker",
+        r_prompts: "Windows 설정 화면", r_updPolicy: "업데이트 정책", r_launchUpd: "런처 업데이트", r_launchFocus: "런처 팝업", r_wake: "절전 해제 후",
+        dpNormal: "기본 · {mode}", dpChanged: "변경됨: {what}", dpNotSaved: "아직 저장 안 함", dpMissing: "TV 연결 안 됨", dpSaved: "기본: {mode}", dpNow: "현재: {mode}",
+        dpResolution: "해상도", dpRefresh: "주사율", dpHdr: "HDR", dpPrimary: "주 디스플레이", dpVrr: "가변 주사율",
+        dpVrrNote: "G-Sync와 FreeSync는 Windows에서 읽을 수 없습니다. Windows의 가변 주사율 스위치만 비교합니다.",
+        soNormal: "{name}", soChanged: "현재: {name}", soNotSaved: "아직 저장 안 함", soMissing: "{name} 연결 안 됨", soStream: "스트리밍 모드에 맡김", soSaved: "기본: {name}",
+        coSeen: "{n}개 연결됨", coNone: "연결된 컨트롤러 없음", coMissing: "예상했지만 안 보임: {n}",
+        siSigned: "로그인됨 · {name}", siOffline: "오프라인 모드 · {name}", siOut: "로그인 안 됨", siOutDetail: "TV에 로그인 또는 Steam Guard 화면이 떠 있을 것입니다. 컨트롤러로 로그인하세요.",
+        siNoRemember: "로그인됨. 다음 시작 때 암호를 묻습니다", siNoRememberDetail: "로그아웃한 뒤 '로그인 정보 기억'을 체크하고 다시 로그인하세요.", siNotRunning: "Steam 실행 안 됨",
+        asOn: "켜짐 · {user}", asOff: "꺼짐: Windows가 암호를 묻습니다", asExpires: "로그인 {n}번 후 종료", asHello: "Windows Hello 전용 로그인으로 차단됨",
+        asGuide: "데스크톱에서 다시 설정하세요: Core > Gaming Mode > 콘솔처럼 유지.", asPlain: "Windows가 이 암호를 일반 텍스트로 보관합니다. Sysinternals Autologon은 암호화해 보관합니다.",
+        blOff: "꺼짐", blOn: "켜짐 · 복구 키 있음", blEncrypting: "암호화 중 · 복구 키 있음", blUnchecked: "켜짐 · 데스크톱에서 확인하세요", blNoKey: "켜짐 · 복구 키 없음",
+        blFw: "펌웨어 업데이트 대기 중", blFwNoGuard: "펌웨어 대기 중: 키를 물을 수 있음", blSuspended: "일시 중단됨", blSuspendedUpd: "재시작 한 번 동안 일시 중단", blWaiting: "활성화 대기 중",
+        blConfirm: "{url}에서 키 백업을 확인하세요", blBackup: "Windows가 {when} 백업을 기록함", blCheckDesktop: "데스크톱에서 확인하세요: Core > Gaming Mode > 콘솔처럼 유지.",
+        blGuardHint: "데스크톱에서 BitLocker 보호를 켜면 Core가 재시작 한 번 동안 일시 중단할 수 있습니다.", blNoKeyDetail: "데스크톱에서 복구 키를 추가하고 Microsoft 계정에 백업하세요.",
+        blSuspendedDetail: "데스크톱에서 다시 시작하세요: 제어판 > BitLocker > 보호 다시 시작.",
+        prOff: "꺼짐", prOn: "켜짐", prDetail: "Core > Gaming Mode > 조용한 Windows에서 언제든 되돌릴 수 있습니다.",
+        upApplied: "드라이버 보류 · 기능 업데이트는 {version} 유지", upHome: "드라이버 보류 · Home은 기능 업데이트를 보류할 수 없음", upNot: "적용 안 됨",
+        upNotDetail: "데스크톱에서 적용하세요: Core > Gaming Mode > 조용한 Windows.", upHomeDetail: "Windows Home은 버전 고정을 무시합니다.",
+        luNone: "대기 중인 항목 없음", luPending: "대기 중: {list}", luDetail: "관리자 권한을 요구할 수 있습니다. 데스크톱에서 마치게 하세요.",
+        lfOn: "감시 중 · 오늘 {n}회", lfOff: "꺼짐", lfLast: "마지막으로 뒤로 보냄: {name}",
+        wkNone: "아직 확인한 절전 해제 없음", wkOk: "정상 · {when}", wkFixed: "Core가 해결 · {when}", wkProblem: "확인 필요 · {when}", wkNet: "네트워크 케이블 빠짐", wkOff: "꺼짐",
+        wkFocus: "Big Picture를 다시 앞으로 가져왔습니다.", wkInput: "TV 입력 전환을 다시 보냈습니다.", wkNoBp: "Big Picture가 보이지 않았습니다.", wkTvNo: "TV가 Core의 입력에 있지 않았습니다.",
+        wkTemps: "온도: 표시 안 함(Windows는 드라이버 없이 읽을 수 없음).", wkAdapter: "어댑터: {name}",
+        aDisplayRestore: "디스플레이 설정 복원", aDisplaySave: "현재 디스플레이를 기본으로 저장", aSoundRestore: "소리 되돌리기", aSoundSave: "현재 소리 출력을 기본으로 저장",
+        aControllersExpect: "이 컨트롤러를 예상 목록에 추가", aPromptsOff: "설정 화면 끄기", aBitlockerSuspend: "재시작 한 번 동안 BitLocker 일시 중단", aWakeNow: "지금 절전 해제 확인",
+        aDone: "완료", aFailed: "실패했습니다", aNotWhilePlaying: "게임 중에는 안 됨",
+    },
+    hi: {
+        r_display: "डिस्प्ले", r_sound: "आवाज़ आउटपुट", r_controllers: "कंट्रोलर", r_steamSign: "Steam साइन-इन", r_autoSign: "अपने-आप साइन-इन", r_bitlocker: "BitLocker",
+        r_prompts: "Windows सेटअप स्क्रीन", r_updPolicy: "अपडेट नीति", r_launchUpd: "लॉन्चर अपडेट", r_launchFocus: "लॉन्चर पॉप-अप", r_wake: "जागने के बाद",
+        dpNormal: "सामान्य · {mode}", dpChanged: "बदला: {what}", dpNotSaved: "अभी सेव नहीं", dpMissing: "TV जुड़ा नहीं", dpSaved: "सामान्य: {mode}", dpNow: "अभी: {mode}",
+        dpResolution: "रिज़ॉल्यूशन", dpRefresh: "रिफ़्रेश रेट", dpHdr: "HDR", dpPrimary: "मुख्य डिस्प्ले", dpVrr: "वेरिएबल रिफ़्रेश",
+        dpVrrNote: "G-Sync और FreeSync को Windows से पढ़ा नहीं जा सकता; सिर्फ़ Windows का वेरिएबल रिफ़्रेश स्विच मिलाया जाता है।",
+        soNormal: "{name}", soChanged: "अभी: {name}", soNotSaved: "अभी सेव नहीं", soMissing: "{name} जुड़ा नहीं", soStream: "स्ट्रीम मोड पर छोड़ा", soSaved: "सामान्य: {name}",
+        coSeen: "{n} जुड़े", coNone: "कोई नहीं जुड़ा", coMissing: "अपेक्षित, नहीं दिखे: {n}",
+        siSigned: "साइन-इन · {name}", siOffline: "ऑफ़लाइन मोड · {name}", siOut: "साइन-इन नहीं", siOutDetail: "TV पर शायद साइन-इन या Steam Guard स्क्रीन है: कंट्रोलर से वहीं साइन-इन करें।",
+        siNoRemember: "साइन-इन है; अगली बार शुरू होने पर पासवर्ड माँगेगा", siNoRememberDetail: "साइन-आउट करके 'मुझे याद रखें' चुनकर फिर साइन-इन करें।", siNotRunning: "Steam नहीं चल रहा",
+        asOn: "चालू · {user}", asOff: "बंद: Windows पासवर्ड माँगेगा", asExpires: "{n} और साइन-इन के बाद खत्म", asHello: "सिर्फ़ Windows Hello साइन-इन ने रोका",
+        asGuide: "डेस्कटॉप पर फिर से सेट करें: Core > Gaming Mode > कंसोल बना रहे।", asPlain: "Windows यह पासवर्ड सादे टेक्स्ट में रखता है; Sysinternals Autologon इसे एन्क्रिप्ट करके रखता है।",
+        blOff: "बंद", blOn: "चालू · रिकवरी कुंजी मौजूद", blEncrypting: "एन्क्रिप्ट हो रहा · रिकवरी कुंजी मौजूद", blUnchecked: "चालू · डेस्कटॉप पर जाँचें", blNoKey: "चालू · कोई रिकवरी कुंजी नहीं",
+        blFw: "फ़र्मवेयर अपडेट इंतज़ार में", blFwNoGuard: "फ़र्मवेयर इंतज़ार में: कुंजी माँग सकता है", blSuspended: "रुका हुआ", blSuspendedUpd: "एक रीस्टार्ट के लिए रुका", blWaiting: "सक्रिय होने का इंतज़ार",
+        blConfirm: "कुंजी का बैकअप {url} पर पक्का करें", blBackup: "Windows ने {when} बैकअप दर्ज किया", blCheckDesktop: "डेस्कटॉप पर जाँचें: Core > Gaming Mode > कंसोल बना रहे।",
+        blGuardHint: "डेस्कटॉप पर BitLocker सुरक्षा चालू करें ताकि Core इसे एक रीस्टार्ट के लिए रोक सके।", blNoKeyDetail: "डेस्कटॉप पर रिकवरी कुंजी जोड़ें और उसे अपने Microsoft खाते में बैकअप करें।",
+        blSuspendedDetail: "डेस्कटॉप पर फिर शुरू करें: कंट्रोल पैनल > BitLocker > सुरक्षा फिर शुरू करें।",
+        prOff: "बंद", prOn: "चालू", prDetail: "Core > Gaming Mode > शांत Windows से कभी भी वापस लें।",
+        upApplied: "ड्राइवर रोके · फ़ीचर अपडेट {version} पर", upHome: "ड्राइवर रोके · Home फ़ीचर अपडेट नहीं रोक सकता", upNot: "लागू नहीं",
+        upNotDetail: "डेस्कटॉप पर लागू करें: Core > Gaming Mode > शांत Windows।", upHomeDetail: "Windows Home वर्ज़न पिन को नहीं मानता।",
+        luNone: "कुछ इंतज़ार में नहीं", luPending: "इंतज़ार में: {list}", luDetail: "ये एडमिनिस्ट्रेटर अनुमति माँग सकते हैं: इन्हें डेस्कटॉप पर पूरा होने दें।",
+        lfOn: "निगरानी · आज {n}", lfOff: "बंद", lfLast: "आख़िरी बार पीछे भेजा: {name}",
+        wkNone: "अभी कोई जागना नहीं जाँचा", wkOk: "ठीक · {when}", wkFixed: "Core ने ठीक किया · {when}", wkProblem: "देखना चाहिए · {when}", wkNet: "नेटवर्क केबल निकला है", wkOff: "बंद",
+        wkFocus: "Big Picture को फिर सामने लाया गया।", wkInput: "TV का इनपुट बदलना फिर भेजा गया।", wkNoBp: "Big Picture दिख नहीं रहा था।", wkTvNo: "TV, Core के इनपुट पर नहीं था।",
+        wkTemps: "तापमान: नहीं दिखाया (Windows बिना ड्राइवर के इसे नहीं पढ़ता)।", wkAdapter: "अडैप्टर: {name}",
+        aDisplayRestore: "डिस्प्ले सेटिंग्स वापस लाएँ", aDisplaySave: "मौजूदा डिस्प्ले को सामान्य के रूप में सेव करें", aSoundRestore: "आवाज़ वापस बदलें", aSoundSave: "मौजूदा आवाज़ आउटपुट को सामान्य के रूप में सेव करें",
+        aControllersExpect: "इन कंट्रोलरों को अपेक्षित चिह्नित करें", aPromptsOff: "सेटअप स्क्रीन बंद करें", aBitlockerSuspend: "BitLocker को एक रीस्टार्ट के लिए रोकें", aWakeNow: "अभी जागने की जाँच करें",
+        aDone: "हो गया", aFailed: "काम नहीं हुआ", aNotWhilePlaying: "गेम चलते समय नहीं",
+    },
+};
+for (const [language, table] of Object.entries(consoleCopy))
+    Object.assign(copy$i[language] ?? {}, table);
+// Batch 1 (BATCH-1.md): the save backup before update night and Decky with the plugins that report errors.
+const batchCopy = {
+    en: {
+        r_saves: "Save backup", svOkNight: "Last night OK", svOkWhen: "OK {when}", svFailedNight: "Last night failed", svFailedWhen: "Failed {when}", svNone: "Ludusavi not installed", svOff: "Off", svNever: "Not run yet", svGames: "{n} games backed up", svLimit: "Took longer than 10 minutes and was stopped", svSome: "Some games' saves could not be copied", svNoAnswer: "Ludusavi gave no answer", svExit: "Ludusavi stopped with code {code}", svNotStarted: "Ludusavi could not start", svInstall: "Install it on the desktop: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins loaded", dkWaiting: "Waiting for plugins", dkNa: "Not in Gaming Mode", dkNotLoaded: "Plugins not loaded", dkErrOne: "{name} is reporting errors", dkErrMany: "{names} are reporting errors", dkLast: "Last error: {line}", dkCount: "{n} errors in the last 6 hours", dkFrom: "Errors from: {names}",
+    },
+    it: {
+        r_saves: "Backup dei salvataggi", svOkNight: "Stanotte OK", svOkWhen: "OK {when}", svFailedNight: "Stanotte non riuscito", svFailedWhen: "Non riuscito {when}", svNone: "Ludusavi non installato", svOff: "Spento", svNever: "Non ancora eseguito", svGames: "Backup di {n} giochi", svLimit: "Ci ha messo più di 10 minuti ed è stato fermato", svSome: "Non è stato possibile copiare i salvataggi di alcuni giochi", svNoAnswer: "Ludusavi non ha risposto", svExit: "Ludusavi si è fermato con il codice {code}", svNotStarted: "Ludusavi non è partito", svInstall: "Installalo sul desktop: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugin caricati", dkWaiting: "In attesa dei plugin", dkNa: "Non in Gaming Mode", dkNotLoaded: "Plugin non caricati", dkErrOne: "{name} segnala errori", dkErrMany: "{names} segnalano errori", dkLast: "Ultimo errore: {line}", dkCount: "{n} errori nelle ultime 6 ore", dkFrom: "Errori da: {names}",
+    },
+    es: {
+        r_saves: "Copia de partidas", svOkNight: "Anoche OK", svOkWhen: "OK {when}", svFailedNight: "Anoche falló", svFailedWhen: "Falló {when}", svNone: "Ludusavi no está instalado", svOff: "Desactivado", svNever: "Aún no se ha hecho", svGames: "Copia de {n} juegos", svLimit: "Tardó más de 10 minutos y se detuvo", svSome: "No se pudieron copiar las partidas de algunos juegos", svNoAnswer: "Ludusavi no respondió", svExit: "Ludusavi se detuvo con el código {code}", svNotStarted: "Ludusavi no pudo iniciarse", svInstall: "Instálalo en el escritorio: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins cargados", dkWaiting: "Esperando a los plugins", dkNa: "Fuera de Gaming Mode", dkNotLoaded: "Plugins no cargados", dkErrOne: "{name} informa de errores", dkErrMany: "{names} informan de errores", dkLast: "Último error: {line}", dkCount: "{n} errores en las últimas 6 horas", dkFrom: "Errores de: {names}",
+    },
+    fr: {
+        r_saves: "Sauvegarde des parties", svOkNight: "Cette nuit OK", svOkWhen: "OK {when}", svFailedNight: "Échec cette nuit", svFailedWhen: "Échec {when}", svNone: "Ludusavi n'est pas installé", svOff: "Désactivé", svNever: "Pas encore lancé", svGames: "{n} jeux sauvegardés", svLimit: "A duré plus de 10 minutes et a été arrêté", svSome: "Les parties de certains jeux n'ont pas pu être copiées", svNoAnswer: "Ludusavi n'a pas répondu", svExit: "Ludusavi s'est arrêté avec le code {code}", svNotStarted: "Ludusavi n'a pas pu démarrer", svInstall: "Installe-le sur le bureau : winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins chargés", dkWaiting: "En attente des plugins", dkNa: "Hors Gaming Mode", dkNotLoaded: "Plugins non chargés", dkErrOne: "{name} signale des erreurs", dkErrMany: "{names} signalent des erreurs", dkLast: "Dernière erreur : {line}", dkCount: "{n} erreurs ces 6 dernières heures", dkFrom: "Erreurs de : {names}",
+    },
+    de: {
+        r_saves: "Spielstand-Backup", svOkNight: "Letzte Nacht OK", svOkWhen: "OK {when}", svFailedNight: "Letzte Nacht fehlgeschlagen", svFailedWhen: "Fehlgeschlagen {when}", svNone: "Ludusavi nicht installiert", svOff: "Aus", svNever: "Noch nicht gelaufen", svGames: "{n} Spiele gesichert", svLimit: "Dauerte länger als 10 Minuten und wurde gestoppt", svSome: "Die Spielstände einiger Spiele konnten nicht kopiert werden", svNoAnswer: "Ludusavi hat nicht geantwortet", svExit: "Ludusavi wurde mit Code {code} beendet", svNotStarted: "Ludusavi konnte nicht starten", svInstall: "Auf dem Desktop installieren: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins geladen", dkWaiting: "Warte auf Plugins", dkNa: "Nicht im Gaming Mode", dkNotLoaded: "Plugins nicht geladen", dkErrOne: "{name} meldet Fehler", dkErrMany: "{names} melden Fehler", dkLast: "Letzter Fehler: {line}", dkCount: "{n} Fehler in den letzten 6 Stunden", dkFrom: "Fehler von: {names}",
+    },
+    pt: {
+        r_saves: "Backup dos jogos salvos", svOkNight: "Ontem à noite OK", svOkWhen: "OK {when}", svFailedNight: "Falhou ontem à noite", svFailedWhen: "Falhou {when}", svNone: "Ludusavi não instalado", svOff: "Desligado", svNever: "Ainda não executado", svGames: "Backup de {n} jogos", svLimit: "Demorou mais de 10 minutos e foi parado", svSome: "Não foi possível copiar os jogos salvos de alguns jogos", svNoAnswer: "O Ludusavi não respondeu", svExit: "O Ludusavi parou com o código {code}", svNotStarted: "O Ludusavi não conseguiu iniciar", svInstall: "Instale-o na área de trabalho: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins carregados", dkWaiting: "Aguardando os plugins", dkNa: "Fora do Gaming Mode", dkNotLoaded: "Plugins não carregados", dkErrOne: "{name} está relatando erros", dkErrMany: "{names} estão relatando erros", dkLast: "Último erro: {line}", dkCount: "{n} erros nas últimas 6 horas", dkFrom: "Erros de: {names}",
+    },
+    uk: {
+        r_saves: "Резервна копія збережень", svOkNight: "Минулої ночі OK", svOkWhen: "OK {when}", svFailedNight: "Минулої ночі не вдалося", svFailedWhen: "Не вдалося {when}", svNone: "Ludusavi не встановлено", svOff: "Вимкнено", svNever: "Ще не запускалося", svGames: "Збережено {n} ігор", svLimit: "Тривало понад 10 хвилин і було зупинено", svSome: "Збереження деяких ігор не вдалося скопіювати", svNoAnswer: "Ludusavi не відповів", svExit: "Ludusavi зупинився з кодом {code}", svNotStarted: "Ludusavi не запустився", svInstall: "Установіть його на робочому столі: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Плагіни завантажено", dkWaiting: "Очікування плагінів", dkNa: "Не в Gaming Mode", dkNotLoaded: "Плагіни не завантажено", dkErrOne: "{name} повідомляє про помилки", dkErrMany: "{names} повідомляють про помилки", dkLast: "Остання помилка: {line}", dkCount: "{n} помилок за останні 6 годин", dkFrom: "Помилки від: {names}",
+    },
+    ru: {
+        r_saves: "Резервная копия сохранений", svOkNight: "Прошлой ночью OK", svOkWhen: "OK {when}", svFailedNight: "Прошлой ночью не удалось", svFailedWhen: "Не удалось {when}", svNone: "Ludusavi не установлен", svOff: "Выключено", svNever: "Ещё не запускалось", svGames: "Сохранено игр: {n}", svLimit: "Длилось больше 10 минут и было остановлено", svSome: "Сохранения некоторых игр не удалось скопировать", svNoAnswer: "Ludusavi не ответил", svExit: "Ludusavi остановился с кодом {code}", svNotStarted: "Ludusavi не запустился", svInstall: "Установите его на рабочем столе: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Плагины загружены", dkWaiting: "Ожидание плагинов", dkNa: "Не в Gaming Mode", dkNotLoaded: "Плагины не загружены", dkErrOne: "{name} сообщает об ошибках", dkErrMany: "{names} сообщают об ошибках", dkLast: "Последняя ошибка: {line}", dkCount: "Ошибок за последние 6 часов: {n}", dkFrom: "Ошибки от: {names}",
+    },
+    zh: {
+        r_saves: "存档备份", svOkNight: "昨晚成功", svOkWhen: "成功 {when}", svFailedNight: "昨晚失败", svFailedWhen: "失败 {when}", svNone: "未安装 Ludusavi", svOff: "已关闭", svNever: "尚未运行", svGames: "已备份 {n} 个游戏", svLimit: "超过 10 分钟，已停止", svSome: "部分游戏的存档无法复制", svNoAnswer: "Ludusavi 没有响应", svExit: "Ludusavi 以代码 {code} 退出", svNotStarted: "Ludusavi 无法启动", svInstall: "请在桌面安装：winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "插件已加载", dkWaiting: "正在等待插件", dkNa: "不在 Gaming Mode", dkNotLoaded: "插件未加载", dkErrOne: "{name} 正在报告错误", dkErrMany: "{names} 正在报告错误", dkLast: "最近的错误：{line}", dkCount: "过去 6 小时 {n} 个错误", dkFrom: "错误来自：{names}",
+    },
+    ja: {
+        r_saves: "セーブのバックアップ", svOkNight: "昨夜 OK", svOkWhen: "OK {when}", svFailedNight: "昨夜は失敗", svFailedWhen: "失敗 {when}", svNone: "Ludusavi 未インストール", svOff: "オフ", svNever: "まだ実行していません", svGames: "{n} 本のゲームをバックアップ", svLimit: "10 分を超えたため停止しました", svSome: "一部のゲームのセーブをコピーできませんでした", svNoAnswer: "Ludusavi が応答しませんでした", svExit: "Ludusavi がコード {code} で終了しました", svNotStarted: "Ludusavi を起動できませんでした", svInstall: "デスクトップでインストール: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "プラグイン読み込み済み", dkWaiting: "プラグインを待っています", dkNa: "Gaming Mode ではありません", dkNotLoaded: "プラグイン未読み込み", dkErrOne: "{name} がエラーを報告しています", dkErrMany: "{names} がエラーを報告しています", dkLast: "最新のエラー: {line}", dkCount: "過去 6 時間のエラー: {n}", dkFrom: "エラーの発生元: {names}",
+    },
+    ko: {
+        r_saves: "세이브 백업", svOkNight: "어젯밤 정상", svOkWhen: "정상 {when}", svFailedNight: "어젯밤 실패", svFailedWhen: "실패 {when}", svNone: "Ludusavi 미설치", svOff: "꺼짐", svNever: "아직 실행 안 함", svGames: "게임 {n}개 백업", svLimit: "10분이 넘게 걸려 중지됨", svSome: "일부 게임의 세이브를 복사하지 못함", svNoAnswer: "Ludusavi가 응답하지 않음", svExit: "Ludusavi가 코드 {code}로 종료됨", svNotStarted: "Ludusavi를 시작하지 못함", svInstall: "데스크톱에서 설치: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "플러그인 로드됨", dkWaiting: "플러그인 기다리는 중", dkNa: "Gaming Mode 아님", dkNotLoaded: "플러그인 로드 안 됨", dkErrOne: "{name}에서 오류 보고 중", dkErrMany: "{names}에서 오류 보고 중", dkLast: "마지막 오류: {line}", dkCount: "최근 6시간 오류 {n}개", dkFrom: "오류 출처: {names}",
+    },
+    hi: {
+        r_saves: "सेव बैकअप", svOkNight: "कल रात ठीक", svOkWhen: "ठीक {when}", svFailedNight: "कल रात विफल", svFailedWhen: "विफल {when}", svNone: "Ludusavi इंस्टॉल नहीं है", svOff: "बंद", svNever: "अभी तक नहीं चला", svGames: "{n} गेम का बैकअप", svLimit: "10 मिनट से ज़्यादा लगा और रोक दिया गया", svSome: "कुछ गेम के सेव कॉपी नहीं हो सके", svNoAnswer: "Ludusavi ने जवाब नहीं दिया", svExit: "Ludusavi कोड {code} के साथ रुका", svNotStarted: "Ludusavi शुरू नहीं हो सका", svInstall: "डेस्कटॉप पर इंस्टॉल करें: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "प्लगइन लोड हैं", dkWaiting: "प्लगइन का इंतज़ार", dkNa: "Gaming Mode में नहीं", dkNotLoaded: "प्लगइन लोड नहीं हुए", dkErrOne: "{name} त्रुटियाँ बता रहा है", dkErrMany: "{names} त्रुटियाँ बता रहे हैं", dkLast: "आख़िरी त्रुटि: {line}", dkCount: "पिछले 6 घंटों में {n} त्रुटियाँ", dkFrom: "त्रुटियाँ इनसे: {names}",
+    },
+};
+for (const [language, table] of Object.entries(batchCopy))
+    Object.assign(copy$i[language] ?? {}, table);
+// Batch 2 (BATCH-2.md): sleep after streaming, Wake-on-LAN readiness and the Home Assistant bridge.
+const batchTwoCopy$1 = {
+    en: {
+        r_streamSleep: "Sleep after streaming", ssOff: "Off", ssReady: "On · after {n} min", ssCounting: "Sleeping at {time} unless someone plays here", ssLast: "Last slept {when}", r_wol: "Wake-on-LAN", wolReady: "Ready", wolCheck: "Check the network adapter", wolWifi: "Wi-Fi only", wolNone: "No network adapter", wolUnknown: "Unknown", wolMac: "Wake address (MAC): {mac}", wolMagic: "Turn on \"Wake on Magic Packet\" in the adapter's Advanced settings (Device Manager)", wolPower: "Let the adapter wake the PC: Device Manager > adapter > Power Management", wolArmed: "Windows does not let the adapter wake the PC (Power Management)", wolCable: "Network cable unplugged", wolFast: "Fast startup is on: waking from shutdown may fail; waking from sleep works", wolCableHint: "Use a network cable to wake the PC from a handheld", r_ha: "Home Assistant", haOff: "Off", haNotConfigured: "Set the server in Core > Gaming Mode", haConnected: "Connected · {host}", haConnecting: "Connecting…", haRefused: "Login refused by {host}", haUnreachable: "Can't reach {host}",
+    },
+    it: {
+        r_streamSleep: "Sospensione dopo lo streaming", ssOff: "Spenta", ssReady: "Attiva · dopo {n} min", ssCounting: "Sospensione alle {time}, a meno che qualcuno giochi qui", ssLast: "Ultima sospensione {when}", r_wol: "Wake-on-LAN", wolReady: "Pronto", wolCheck: "Controlla la scheda di rete", wolWifi: "Solo Wi-Fi", wolNone: "Nessuna scheda di rete", wolUnknown: "Sconosciuto", wolMac: "Indirizzo di risveglio (MAC): {mac}", wolMagic: "Attiva \"Wake on Magic Packet\" nelle impostazioni avanzate della scheda (Gestione dispositivi)", wolPower: "Lascia che la scheda risvegli il PC: Gestione dispositivi > scheda > Risparmio energia", wolArmed: "Windows non permette alla scheda di risvegliare il PC (Risparmio energia)", wolCable: "Cavo di rete scollegato", wolFast: "Avvio rapido attivo: il risveglio da spento può non riuscire; da sospensione funziona", wolCableHint: "Usa un cavo di rete per risvegliare il PC da una console portatile", r_ha: "Home Assistant", haOff: "Spento", haNotConfigured: "Imposta il server in Core > Gaming Mode", haConnected: "Collegato · {host}", haConnecting: "Collegamento…", haRefused: "Accesso rifiutato da {host}", haUnreachable: "{host} non raggiungibile",
+    },
+    es: {
+        r_streamSleep: "Suspensión tras la transmisión", ssOff: "Desactivada", ssReady: "Activa · tras {n} min", ssCounting: "Suspensión a las {time} salvo que alguien juegue aquí", ssLast: "Última suspensión {when}", r_wol: "Wake-on-LAN", wolReady: "Listo", wolCheck: "Revisa el adaptador de red", wolWifi: "Solo Wi-Fi", wolNone: "Sin adaptador de red", wolUnknown: "Desconocido", wolMac: "Dirección de activación (MAC): {mac}", wolMagic: "Activa \"Wake on Magic Packet\" en las opciones avanzadas del adaptador (Administrador de dispositivos)", wolPower: "Deja que el adaptador active el PC: Administrador de dispositivos > adaptador > Administración de energía", wolArmed: "Windows no deja que el adaptador active el PC (Administración de energía)", wolCable: "Cable de red desconectado", wolFast: "El inicio rápido está activado: activar desde apagado puede fallar; desde suspensión funciona", wolCableHint: "Usa un cable de red para activar el PC desde una portátil", r_ha: "Home Assistant", haOff: "Desactivado", haNotConfigured: "Configura el servidor en Core > Gaming Mode", haConnected: "Conectado · {host}", haConnecting: "Conectando…", haRefused: "{host} rechazó el inicio de sesión", haUnreachable: "No se puede contactar con {host}",
+    },
+    fr: {
+        r_streamSleep: "Veille après le streaming", ssOff: "Désactivée", ssReady: "Active · après {n} min", ssCounting: "Veille à {time} sauf si quelqu'un joue ici", ssLast: "Dernière veille {when}", r_wol: "Wake-on-LAN", wolReady: "Prêt", wolCheck: "Vérifie la carte réseau", wolWifi: "Wi-Fi uniquement", wolNone: "Aucune carte réseau", wolUnknown: "Inconnu", wolMac: "Adresse de réveil (MAC) : {mac}", wolMagic: "Active « Wake on Magic Packet » dans les paramètres avancés de la carte (Gestionnaire de périphériques)", wolPower: "Autorise la carte à réveiller le PC : Gestionnaire de périphériques > carte > Gestion de l'alimentation", wolArmed: "Windows n'autorise pas la carte à réveiller le PC (Gestion de l'alimentation)", wolCable: "Câble réseau débranché", wolFast: "Le démarrage rapide est activé : réveiller depuis l'arrêt peut échouer ; depuis la veille, ça marche", wolCableHint: "Utilise un câble réseau pour réveiller le PC depuis une console portable", r_ha: "Home Assistant", haOff: "Désactivé", haNotConfigured: "Configure le serveur dans Core > Gaming Mode", haConnected: "Connecté · {host}", haConnecting: "Connexion…", haRefused: "Connexion refusée par {host}", haUnreachable: "{host} injoignable",
+    },
+    de: {
+        r_streamSleep: "Standby nach dem Streamen", ssOff: "Aus", ssReady: "An · nach {n} Min.", ssCounting: "Standby um {time}, außer jemand spielt hier", ssLast: "Zuletzt im Standby {when}", r_wol: "Wake-on-LAN", wolReady: "Bereit", wolCheck: "Netzwerkadapter prüfen", wolWifi: "Nur WLAN", wolNone: "Kein Netzwerkadapter", wolUnknown: "Unbekannt", wolMac: "Weckadresse (MAC): {mac}", wolMagic: "„Wake on Magic Packet“ in den erweiterten Adaptereinstellungen einschalten (Geräte-Manager)", wolPower: "Adapter darf den PC wecken: Geräte-Manager > Adapter > Energieverwaltung", wolArmed: "Windows lässt den Adapter den PC nicht wecken (Energieverwaltung)", wolCable: "Netzwerkkabel getrennt", wolFast: "Schnellstart ist an: Wecken aus dem ausgeschalteten Zustand kann fehlschlagen; aus dem Standby klappt es", wolCableHint: "Nimm ein Netzwerkkabel, um den PC vom Handheld aus zu wecken", r_ha: "Home Assistant", haOff: "Aus", haNotConfigured: "Server in Core > Gaming Mode festlegen", haConnected: "Verbunden · {host}", haConnecting: "Verbinde…", haRefused: "Anmeldung von {host} abgelehnt", haUnreachable: "{host} nicht erreichbar",
+    },
+    pt: {
+        r_streamSleep: "Suspensão após a transmissão", ssOff: "Desligada", ssReady: "Ligada · após {n} min", ssCounting: "Suspensão às {time}, a menos que alguém jogue aqui", ssLast: "Última suspensão {when}", r_wol: "Wake-on-LAN", wolReady: "Pronto", wolCheck: "Verifique o adaptador de rede", wolWifi: "Só Wi-Fi", wolNone: "Nenhum adaptador de rede", wolUnknown: "Desconhecido", wolMac: "Endereço de ativação (MAC): {mac}", wolMagic: "Ative \"Wake on Magic Packet\" nas configurações avançadas do adaptador (Gerenciador de Dispositivos)", wolPower: "Deixe o adaptador ativar o PC: Gerenciador de Dispositivos > adaptador > Gerenciamento de Energia", wolArmed: "O Windows não deixa o adaptador ativar o PC (Gerenciamento de Energia)", wolCable: "Cabo de rede desconectado", wolFast: "A inicialização rápida está ligada: ativar a partir de desligado pode falhar; da suspensão funciona", wolCableHint: "Use um cabo de rede para ativar o PC a partir de um portátil", r_ha: "Home Assistant", haOff: "Desligado", haNotConfigured: "Defina o servidor em Core > Gaming Mode", haConnected: "Conectado · {host}", haConnecting: "Conectando…", haRefused: "Login recusado por {host}", haUnreachable: "Não foi possível alcançar {host}",
+    },
+    uk: {
+        r_streamSleep: "Сон після трансляції", ssOff: "Вимкнено", ssReady: "Увімкнено · через {n} хв", ssCounting: "Сон о {time}, якщо тут ніхто не грає", ssLast: "Востаннє засинав {when}", r_wol: "Wake-on-LAN", wolReady: "Готово", wolCheck: "Перевірте мережевий адаптер", wolWifi: "Лише Wi-Fi", wolNone: "Немає мережевого адаптера", wolUnknown: "Невідомо", wolMac: "Адреса пробудження (MAC): {mac}", wolMagic: "Увімкніть «Wake on Magic Packet» у додаткових параметрах адаптера (Диспетчер пристроїв)", wolPower: "Дозвольте адаптеру будити ПК: Диспетчер пристроїв > адаптер > Керування живленням", wolArmed: "Windows не дозволяє адаптеру будити ПК (Керування живленням)", wolCable: "Мережевий кабель від’єднано", wolFast: "Швидкий запуск увімкнено: пробудження з вимкненого стану може не спрацювати; зі сну працює", wolCableHint: "Щоб будити ПК з портативної консолі, використовуйте мережевий кабель", r_ha: "Home Assistant", haOff: "Вимкнено", haNotConfigured: "Вкажіть сервер у Core > Gaming Mode", haConnected: "Підключено · {host}", haConnecting: "Підключення…", haRefused: "{host} відхилив вхід", haUnreachable: "{host} недоступний",
+    },
+    ru: {
+        r_streamSleep: "Сон после трансляции", ssOff: "Выключено", ssReady: "Включено · через {n} мин", ssCounting: "Сон в {time}, если здесь никто не играет", ssLast: "Последний сон {when}", r_wol: "Wake-on-LAN", wolReady: "Готово", wolCheck: "Проверьте сетевой адаптер", wolWifi: "Только Wi-Fi", wolNone: "Нет сетевого адаптера", wolUnknown: "Неизвестно", wolMac: "Адрес пробуждения (MAC): {mac}", wolMagic: "Включите «Wake on Magic Packet» в дополнительных параметрах адаптера (Диспетчер устройств)", wolPower: "Разрешите адаптеру будить ПК: Диспетчер устройств > адаптер > Управление электропитанием", wolArmed: "Windows не разрешает адаптеру будить ПК (Управление электропитанием)", wolCable: "Сетевой кабель отключён", wolFast: "Быстрый запуск включён: пробуждение из выключенного состояния может не сработать; из сна работает", wolCableHint: "Чтобы будить ПК с портативной консоли, используйте сетевой кабель", r_ha: "Home Assistant", haOff: "Выключено", haNotConfigured: "Укажите сервер в Core > Gaming Mode", haConnected: "Подключено · {host}", haConnecting: "Подключение…", haRefused: "{host} отклонил вход", haUnreachable: "{host} недоступен",
+    },
+    zh: {
+        r_streamSleep: "串流后睡眠", ssOff: "已关闭", ssReady: "已开启 · {n} 分钟后", ssCounting: "将在 {time} 睡眠，除非有人在这里玩", ssLast: "上次睡眠 {when}", r_wol: "网络唤醒", wolReady: "就绪", wolCheck: "请检查网络适配器", wolWifi: "仅 Wi-Fi", wolNone: "没有网络适配器", wolUnknown: "未知", wolMac: "唤醒地址（MAC）：{mac}", wolMagic: "在适配器的高级设置中打开“Wake on Magic Packet”（设备管理器）", wolPower: "允许适配器唤醒电脑：设备管理器 > 适配器 > 电源管理", wolArmed: "Windows 不允许适配器唤醒电脑（电源管理）", wolCable: "网线已拔出", wolFast: "快速启动已开启：从关机唤醒可能失败；从睡眠唤醒没问题", wolCableHint: "要从掌机唤醒电脑，请使用网线", r_ha: "Home Assistant", haOff: "已关闭", haNotConfigured: "在 Core > Gaming Mode 中设置服务器", haConnected: "已连接 · {host}", haConnecting: "正在连接…", haRefused: "{host} 拒绝登录", haUnreachable: "无法连接 {host}",
+    },
+    ja: {
+        r_streamSleep: "ストリーミング後にスリープ", ssOff: "オフ", ssReady: "オン · {n} 分後", ssCounting: "{time} にスリープ（ここで誰かが遊ばない限り）", ssLast: "前回のスリープ {when}", r_wol: "Wake-on-LAN", wolReady: "準備完了", wolCheck: "ネットワークアダプターを確認してください", wolWifi: "Wi-Fi のみ", wolNone: "ネットワークアダプターがありません", wolUnknown: "不明", wolMac: "復帰用アドレス（MAC）：{mac}", wolMagic: "アダプターの詳細設定で「Wake on Magic Packet」をオンにします（デバイス マネージャー）", wolPower: "アダプターで PC を復帰できるようにします：デバイス マネージャー > アダプター > 電源の管理", wolArmed: "Windows がアダプターによる復帰を許可していません（電源の管理）", wolCable: "ネットワークケーブルが抜けています", wolFast: "高速スタートアップがオン：シャットダウンからの起動は失敗することがあります。スリープからの復帰は問題ありません", wolCableHint: "携帯機から PC を起こすにはネットワークケーブルを使ってください", r_ha: "Home Assistant", haOff: "オフ", haNotConfigured: "Core > Gaming Mode でサーバーを設定してください", haConnected: "接続済み · {host}", haConnecting: "接続しています…", haRefused: "{host} にログインを拒否されました", haUnreachable: "{host} に接続できません",
+    },
+    ko: {
+        r_streamSleep: "스트리밍 후 절전", ssOff: "꺼짐", ssReady: "켜짐 · {n}분 후", ssCounting: "여기서 누가 플레이하지 않으면 {time}에 절전", ssLast: "마지막 절전 {when}", r_wol: "Wake-on-LAN", wolReady: "준비됨", wolCheck: "네트워크 어댑터를 확인하세요", wolWifi: "Wi-Fi만 있음", wolNone: "네트워크 어댑터 없음", wolUnknown: "알 수 없음", wolMac: "깨우기 주소(MAC): {mac}", wolMagic: "어댑터의 고급 설정에서 \"Wake on Magic Packet\"을 켜세요(장치 관리자)", wolPower: "어댑터가 PC를 깨울 수 있게 하세요: 장치 관리자 > 어댑터 > 전원 관리", wolArmed: "Windows가 어댑터의 PC 깨우기를 허용하지 않음(전원 관리)", wolCable: "네트워크 케이블 분리됨", wolFast: "빠른 시작이 켜져 있음: 종료 상태에서 깨우기는 실패할 수 있고, 절전에서는 됩니다", wolCableHint: "휴대용 기기에서 PC를 깨우려면 네트워크 케이블을 쓰세요", r_ha: "Home Assistant", haOff: "꺼짐", haNotConfigured: "Core > Gaming Mode에서 서버를 설정하세요", haConnected: "연결됨 · {host}", haConnecting: "연결하는 중…", haRefused: "{host}에서 로그인 거부", haUnreachable: "{host}에 연결할 수 없음",
+    },
+    hi: {
+        r_streamSleep: "स्ट्रीमिंग के बाद स्लीप", ssOff: "बंद", ssReady: "चालू · {n} मिनट बाद", ssCounting: "{time} पर स्लीप, जब तक कोई यहाँ न खेले", ssLast: "पिछली बार स्लीप {when}", r_wol: "Wake-on-LAN", wolReady: "तैयार", wolCheck: "नेटवर्क एडैप्टर जाँचें", wolWifi: "सिर्फ़ Wi-Fi", wolNone: "कोई नेटवर्क एडैप्टर नहीं", wolUnknown: "अज्ञात", wolMac: "जगाने का पता (MAC): {mac}", wolMagic: "एडैप्टर की Advanced सेटिंग में \"Wake on Magic Packet\" चालू करें (Device Manager)", wolPower: "एडैप्टर को PC जगाने दें: Device Manager > एडैप्टर > Power Management", wolArmed: "Windows एडैप्टर को PC जगाने नहीं देता (Power Management)", wolCable: "नेटवर्क केबल निकली हुई है", wolFast: "फ़ास्ट स्टार्टअप चालू है: बंद PC को जगाना विफल हो सकता है; स्लीप से जगाना ठीक है", wolCableHint: "हैंडहेल्ड से PC जगाने के लिए नेटवर्क केबल लगाएँ", r_ha: "Home Assistant", haOff: "बंद", haNotConfigured: "Core > Gaming Mode में सर्वर सेट करें", haConnected: "जुड़ा · {host}", haConnecting: "जुड़ रहा है…", haRefused: "{host} ने लॉगिन ठुकराया", haUnreachable: "{host} तक नहीं पहुँच पा रहे",
+    },
+};
+for (const [language, table] of Object.entries(batchTwoCopy$1))
+    Object.assign(copy$i[language] ?? {}, table);
+// Jarvis (JARVIS.md): connected, not set up, Home Assistant unreachable, and how it answers.
+const jarvisCopy$1 = {
+    en: { r_jarvis: "Jarvis", jvOff: "Off", jvNotSetUp: "Not set up", jvConnected: "Connected", jvReady: "Ready", jvHaDown: "Home Assistant unreachable", jvClaudeDown: "Claude API unreachable", jvToken: "Token refused", jvKey: "Key refused", jvAgent: "Agent not found", jvViaHa: "Through Home Assistant · {host}", jvViaClaude: "Through the Claude API", jvNoHelper: "Screen helper: needs the Anthropic key" },
+    it: { r_jarvis: "Jarvis", jvOff: "Spento", jvNotSetUp: "Non configurato", jvConnected: "Collegato", jvReady: "Pronto", jvHaDown: "Home Assistant non raggiungibile", jvClaudeDown: "API di Claude non raggiungibile", jvToken: "Token rifiutato", jvKey: "Chiave rifiutata", jvAgent: "Agente non trovato", jvViaHa: "Tramite Home Assistant · {host}", jvViaClaude: "Tramite l'API di Claude", jvNoHelper: "Aiuto sullo schermo: serve la chiave di Anthropic" },
+    es: { r_jarvis: "Jarvis", jvOff: "Desactivado", jvNotSetUp: "Sin configurar", jvConnected: "Conectado", jvReady: "Listo", jvHaDown: "Home Assistant no responde", jvClaudeDown: "La API de Claude no responde", jvToken: "Token rechazado", jvKey: "Clave rechazada", jvAgent: "Agente no encontrado", jvViaHa: "Mediante Home Assistant · {host}", jvViaClaude: "Mediante la API de Claude", jvNoHelper: "Ayuda en pantalla: necesita la clave de Anthropic" },
+    fr: { r_jarvis: "Jarvis", jvOff: "Désactivé", jvNotSetUp: "Non configuré", jvConnected: "Connecté", jvReady: "Prêt", jvHaDown: "Home Assistant injoignable", jvClaudeDown: "API Claude injoignable", jvToken: "Jeton refusé", jvKey: "Clé refusée", jvAgent: "Agent introuvable", jvViaHa: "Via Home Assistant · {host}", jvViaClaude: "Via l'API Claude", jvNoHelper: "Aide à l'écran : il faut la clé Anthropic" },
+    de: { r_jarvis: "Jarvis", jvOff: "Aus", jvNotSetUp: "Nicht eingerichtet", jvConnected: "Verbunden", jvReady: "Bereit", jvHaDown: "Home Assistant nicht erreichbar", jvClaudeDown: "Claude-API nicht erreichbar", jvToken: "Token abgelehnt", jvKey: "Schlüssel abgelehnt", jvAgent: "Agent nicht gefunden", jvViaHa: "Über Home Assistant · {host}", jvViaClaude: "Über die Claude-API", jvNoHelper: "Bildschirmhilfe: braucht den Anthropic-Schlüssel" },
+    pt: { r_jarvis: "Jarvis", jvOff: "Desligado", jvNotSetUp: "Não configurado", jvConnected: "Conectado", jvReady: "Pronto", jvHaDown: "Home Assistant inacessível", jvClaudeDown: "API do Claude inacessível", jvToken: "Token recusado", jvKey: "Chave recusada", jvAgent: "Agente não encontrado", jvViaHa: "Pelo Home Assistant · {host}", jvViaClaude: "Pela API do Claude", jvNoHelper: "Ajuda na tela: precisa da chave da Anthropic" },
+    uk: { r_jarvis: "Jarvis", jvOff: "Вимкнено", jvNotSetUp: "Не налаштовано", jvConnected: "Під’єднано", jvReady: "Готово", jvHaDown: "Home Assistant недоступний", jvClaudeDown: "API Claude недоступне", jvToken: "Токен відхилено", jvKey: "Ключ відхилено", jvAgent: "Агента не знайдено", jvViaHa: "Через Home Assistant · {host}", jvViaClaude: "Через API Claude", jvNoHelper: "Допомога з екраном: потрібен ключ Anthropic" },
+    zh: { r_jarvis: "Jarvis", jvOff: "已关闭", jvNotSetUp: "未设置", jvConnected: "已连接", jvReady: "就绪", jvHaDown: "无法连接 Home Assistant", jvClaudeDown: "无法连接 Claude API", jvToken: "令牌被拒绝", jvKey: "密钥被拒绝", jvAgent: "找不到代理", jvViaHa: "通过 Home Assistant · {host}", jvViaClaude: "通过 Claude API", jvNoHelper: "屏幕助手：需要 Anthropic 密钥" },
+    ja: { r_jarvis: "Jarvis", jvOff: "オフ", jvNotSetUp: "未設定", jvConnected: "接続済み", jvReady: "準備完了", jvHaDown: "Home Assistant に接続できません", jvClaudeDown: "Claude API に接続できません", jvToken: "トークンが拒否されました", jvKey: "キーが拒否されました", jvAgent: "エージェントが見つかりません", jvViaHa: "Home Assistant 経由 · {host}", jvViaClaude: "Claude API 経由", jvNoHelper: "画面ヘルパー：Anthropic のキーが必要です" },
+    ko: { r_jarvis: "Jarvis", jvOff: "꺼짐", jvNotSetUp: "설정 안 됨", jvConnected: "연결됨", jvReady: "준비됨", jvHaDown: "Home Assistant에 연결할 수 없음", jvClaudeDown: "Claude API에 연결할 수 없음", jvToken: "토큰 거부됨", jvKey: "키 거부됨", jvAgent: "에이전트를 찾을 수 없음", jvViaHa: "Home Assistant 경유 · {host}", jvViaClaude: "Claude API 경유", jvNoHelper: "화면 도우미: Anthropic 키가 필요해요" },
+    hi: { r_jarvis: "Jarvis", jvOff: "बंद", jvNotSetUp: "सेट नहीं है", jvConnected: "जुड़ा", jvReady: "तैयार", jvHaDown: "Home Assistant तक नहीं पहुँच पा रहे", jvClaudeDown: "Claude API तक नहीं पहुँच पा रहे", jvToken: "टोकन ठुकराया गया", jvKey: "कुंजी ठुकराई गई", jvAgent: "एजेंट नहीं मिला", jvViaHa: "Home Assistant से · {host}", jvViaClaude: "Claude API से", jvNoHelper: "स्क्रीन सहायक: Anthropic कुंजी चाहिए" },
+    ru: { r_jarvis: "Jarvis", jvOff: "Выключено", jvNotSetUp: "Не настроено", jvConnected: "Подключено", jvReady: "Готово", jvHaDown: "Home Assistant недоступен", jvClaudeDown: "API Claude недоступен", jvToken: "Токен отклонён", jvKey: "Ключ отклонён", jvAgent: "Агент не найден", jvViaHa: "Через Home Assistant · {host}", jvViaClaude: "Через API Claude", jvNoHelper: "Помощь с экраном: нужен ключ Anthropic" },
+};
+for (const [language, table] of Object.entries(jarvisCopy$1))
+    Object.assign(copy$i[language] ?? {}, table);
+// 3.3.5 (CONSOLE-GUARDS.md "Exiting games", "Back paddles", "Emulators"; EMULATOR-UPDATES.md): exiting games, the back
+// paddles, emulator updates, one row per emulator and one hotkeys row per emulator. Emulator rows are titled with the
+// emulator's own name.
+const emuCopy = {
+    en: {
+        r_gameExit: "Exiting games", r_paddles: "Back paddles", r_emuUpdates: "Emulator updates", r_hotkeys: "Hotkeys · {name}",
+        geWatching: "Watching", geClean: "{title} closed cleanly", geCleaned: "{title}: Core closed {n} leftover processes", geLeft: "{title} did not exit: {n} still running", geUntracked: "Steam lost track of {title}",
+        geUntrackedDetail: "Steam no longer offers Exit Game for it. Use the Exit button below.", geNames: "Processes: {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Not set in Steam's layout", bpUnknown: "Steam's layouts not found", bpDetail: "In Steam's controller layout, set L4 to A and R4 to B (the button below opens it; use the controller).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Desktop", bpSet: "set", bpUnset: "not set",
+        euCurrent: "Up to date", euSoaking: "Waiting: {list}", euNeeds: "Needs you: {list}", euSoakItem: "{name} {version} ({n} days left)", euConfirm: "{name} {version}: confirm it once on the desktop (only GitHub's own digest vouches for this download)", euRolled: "{name}: the last update was rolled back", euNotOffered: "Updated by EmuDeck: {list}",
+        emOk: "All set · {version}", emOkNoVersion: "All set", emCheck: "Check: {what}", emSettings: "settings", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "Starts fullscreen", "k_exit-prompt": "No exit prompt", k_shaders: "Shaders prepared before starting", sYes: "yes", sNo: "no", sNoConfig: "start it once first",
+        emRaIn: "RetroAchievements: signed in", emRaOut: "RetroAchievements: not signed in", emRaOff: "RetroAchievements: off", emBiosOk: "BIOS {system}: present", emBiosMissing: "BIOS {system}: missing", emBiosNone: "No BIOS needed", emVersion: "Version {version}", emRunning: "Running now: fixes wait until it closes",
+        hkMatch: "Match the shared table", hkDrift: "Drifted: {list}", hkNoConfig: "Start it once, then Core applies them", hkUnsupported: "Can't: {reason}", hkCant: "Can't do: {list}", hkGuard: "a quit or clashing combo",
+        "hr_keyboard-only": "its hotkeys are keyboard-only", "hr_no-save-states": "it has no save states", hr_unknown: "unknown emulator",
+        fn_save: "save state", fn_load: "load state", "fn_slot-next": "next slot", "fn_slot-prev": "previous slot", "fn_fast-forward": "fast-forward", fn_rewind: "rewind", fn_pause: "pause", fn_menu: "emulator menu", fn_fps: "FPS display",
+        aEmuFix: "Fix {name} settings", aEmuHotkeys: "Re-apply hotkeys to {name}", aEmuUpdate: "Update {name} now", aGameExit: "Exit {title}", aPaddles: "Open Steam's controller layout",
+    },
+    it: {
+        r_gameExit: "Uscita dai giochi", r_paddles: "Tasti posteriori", r_emuUpdates: "Aggiornamenti emulatori", r_hotkeys: "Scorciatoie · {name}",
+        geWatching: "In osservazione", geClean: "{title} chiuso correttamente", geCleaned: "{title}: Core ha chiuso {n} processi rimasti", geLeft: "{title} non si è chiuso: {n} ancora attivi", geUntracked: "Steam ha perso traccia di {title}",
+        geUntrackedDetail: "Steam non offre più Esci dal gioco. Usa il pulsante Esci qui sotto.", geNames: "Processi: {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Non impostati nel layout di Steam", bpUnknown: "Layout di Steam non trovati", bpDetail: "Nel layout del controller di Steam imposta L4 su A e R4 su B (il pulsante qui sotto lo apre; usa il controller).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Desktop", bpSet: "impostati", bpUnset: "non impostati",
+        euCurrent: "Aggiornati", euSoaking: "In attesa: {list}", euNeeds: "Serve te: {list}", euSoakItem: "{name} {version} (mancano {n} giorni)", euConfirm: "{name} {version}: confermalo una volta sul desktop (lo garantisce solo l'impronta di GitHub)", euRolled: "{name}: l'ultimo aggiornamento è stato annullato", euNotOffered: "Aggiornati da EmuDeck: {list}",
+        emOk: "Tutto a posto · {version}", emOkNoVersion: "Tutto a posto", emCheck: "Da controllare: {what}", emSettings: "impostazioni", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "Si avvia a schermo intero", "k_exit-prompt": "Nessuna conferma all'uscita", k_shaders: "Shader preparati prima di avviare", sYes: "sì", sNo: "no", sNoConfig: "avvialo prima una volta",
+        emRaIn: "RetroAchievements: accesso eseguito", emRaOut: "RetroAchievements: accesso non eseguito", emRaOff: "RetroAchievements: spento", emBiosOk: "BIOS {system}: presente", emBiosMissing: "BIOS {system}: mancante", emBiosNone: "Nessun BIOS necessario", emVersion: "Versione {version}", emRunning: "In esecuzione: le correzioni aspettano che si chiuda",
+        hkMatch: "Uguali alla tabella comune", hkDrift: "Diverse: {list}", hkNoConfig: "Avvialo una volta, poi Core le applica", hkUnsupported: "Non possibile: {reason}", hkCant: "Non può: {list}", hkGuard: "una combinazione di uscita o in conflitto",
+        "hr_keyboard-only": "le sue scorciatoie sono solo da tastiera", "hr_no-save-states": "non ha salvataggi rapidi", hr_unknown: "emulatore sconosciuto",
+        fn_save: "salva stato", fn_load: "carica stato", "fn_slot-next": "slot successivo", "fn_slot-prev": "slot precedente", "fn_fast-forward": "avanti veloce", fn_rewind: "riavvolgi", fn_pause: "pausa", fn_menu: "menu dell'emulatore", fn_fps: "indicatore FPS",
+        aEmuFix: "Correggi le impostazioni di {name}", aEmuHotkeys: "Riapplica le scorciatoie a {name}", aEmuUpdate: "Aggiorna {name} ora", aGameExit: "Esci da {title}", aPaddles: "Apri il layout del controller di Steam",
+    },
+    es: {
+        r_gameExit: "Salir de los juegos", r_paddles: "Botones traseros", r_emuUpdates: "Actualizaciones de emuladores", r_hotkeys: "Atajos · {name}",
+        geWatching: "Vigilando", geClean: "{title} se cerró bien", geCleaned: "{title}: Core cerró {n} procesos sobrantes", geLeft: "{title} no se cerró: {n} siguen abiertos", geUntracked: "Steam perdió el rastro de {title}",
+        geUntrackedDetail: "Steam ya no ofrece Salir del juego. Usa el botón Salir de abajo.", geNames: "Procesos: {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Sin asignar en el diseño de Steam", bpUnknown: "No se encontraron los diseños de Steam", bpDetail: "En el diseño del mando de Steam asigna A a L4 y B a R4 (el botón de abajo lo abre; usa el mando).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Escritorio", bpSet: "asignados", bpUnset: "sin asignar",
+        euCurrent: "Al día", euSoaking: "En espera: {list}", euNeeds: "Te necesita: {list}", euSoakItem: "{name} {version} (faltan {n} días)", euConfirm: "{name} {version}: confírmalo una vez en el escritorio (solo lo avala el resumen de GitHub)", euRolled: "{name}: la última actualización se deshizo", euNotOffered: "Los actualiza EmuDeck: {list}",
+        emOk: "Todo listo · {version}", emOkNoVersion: "Todo listo", emCheck: "Revisar: {what}", emSettings: "ajustes", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "Arranca en pantalla completa", "k_exit-prompt": "Sin confirmación al salir", k_shaders: "Sombreadores preparados antes de empezar", sYes: "sí", sNo: "no", sNoConfig: "ábrelo antes una vez",
+        emRaIn: "RetroAchievements: sesión iniciada", emRaOut: "RetroAchievements: sin sesión", emRaOff: "RetroAchievements: desactivado", emBiosOk: "BIOS {system}: presente", emBiosMissing: "BIOS {system}: falta", emBiosNone: "No necesita BIOS", emVersion: "Versión {version}", emRunning: "En marcha: los arreglos esperan a que se cierre",
+        hkMatch: "Iguales a la tabla común", hkDrift: "Diferentes: {list}", hkNoConfig: "Ábrelo una vez y Core los aplica", hkUnsupported: "No puede: {reason}", hkCant: "No puede: {list}", hkGuard: "una combinación de salida o en conflicto",
+        "hr_keyboard-only": "sus atajos son solo de teclado", "hr_no-save-states": "no tiene guardados rápidos", hr_unknown: "emulador desconocido",
+        fn_save: "guardar estado", fn_load: "cargar estado", "fn_slot-next": "ranura siguiente", "fn_slot-prev": "ranura anterior", "fn_fast-forward": "avance rápido", fn_rewind: "rebobinar", fn_pause: "pausa", fn_menu: "menú del emulador", fn_fps: "indicador de FPS",
+        aEmuFix: "Corregir ajustes de {name}", aEmuHotkeys: "Volver a aplicar atajos a {name}", aEmuUpdate: "Actualizar {name} ahora", aGameExit: "Salir de {title}", aPaddles: "Abrir el diseño del mando de Steam",
+    },
+    fr: {
+        r_gameExit: "Quitter les jeux", r_paddles: "Palettes arrière", r_emuUpdates: "Mises à jour des émulateurs", r_hotkeys: "Raccourcis · {name}",
+        geWatching: "Surveillance", geClean: "{title} s'est bien fermé", geCleaned: "{title} : Core a fermé {n} processus restants", geLeft: "{title} ne s'est pas fermé : {n} encore actifs", geUntracked: "Steam a perdu la trace de {title}",
+        geUntrackedDetail: "Steam ne propose plus Quitter le jeu. Utilisez le bouton Quitter ci-dessous.", geNames: "Processus : {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Non réglées dans la configuration Steam", bpUnknown: "Configurations Steam introuvables", bpDetail: "Dans la configuration de manette Steam, réglez L4 sur A et R4 sur B (le bouton ci-dessous l'ouvre ; utilisez la manette).", bpLayout: "{layout} : {state}", bpBig: "Big Picture", bpDesktop: "Bureau", bpSet: "réglées", bpUnset: "non réglées",
+        euCurrent: "À jour", euSoaking: "En attente : {list}", euNeeds: "Votre avis : {list}", euSoakItem: "{name} {version} (encore {n} jours)", euConfirm: "{name} {version} : confirmez une fois sur le bureau (seule l'empreinte de GitHub garantit ce téléchargement)", euRolled: "{name} : la dernière mise à jour a été annulée", euNotOffered: "Mis à jour par EmuDeck : {list}",
+        emOk: "Tout est prêt · {version}", emOkNoVersion: "Tout est prêt", emCheck: "À vérifier : {what}", emSettings: "réglages", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "Démarre en plein écran", "k_exit-prompt": "Pas de confirmation pour quitter", k_shaders: "Shaders préparés avant le lancement", sYes: "oui", sNo: "non", sNoConfig: "lancez-le d'abord une fois",
+        emRaIn: "RetroAchievements : connecté", emRaOut: "RetroAchievements : non connecté", emRaOff: "RetroAchievements : désactivé", emBiosOk: "BIOS {system} : présent", emBiosMissing: "BIOS {system} : manquant", emBiosNone: "Aucun BIOS nécessaire", emVersion: "Version {version}", emRunning: "En cours : les corrections attendent sa fermeture",
+        hkMatch: "Conformes au tableau commun", hkDrift: "Différents : {list}", hkNoConfig: "Lancez-le une fois, puis Core les applique", hkUnsupported: "Impossible : {reason}", hkCant: "Ne peut pas : {list}", hkGuard: "une combinaison pour quitter ou en conflit",
+        "hr_keyboard-only": "ses raccourcis sont au clavier uniquement", "hr_no-save-states": "il n'a pas de sauvegardes instantanées", hr_unknown: "émulateur inconnu",
+        fn_save: "sauvegarde d'état", fn_load: "chargement d'état", "fn_slot-next": "emplacement suivant", "fn_slot-prev": "emplacement précédent", "fn_fast-forward": "avance rapide", fn_rewind: "retour arrière", fn_pause: "pause", fn_menu: "menu de l'émulateur", fn_fps: "affichage des FPS",
+        aEmuFix: "Corriger les réglages de {name}", aEmuHotkeys: "Réappliquer les raccourcis à {name}", aEmuUpdate: "Mettre à jour {name} maintenant", aGameExit: "Quitter {title}", aPaddles: "Ouvrir la configuration de manette Steam",
+    },
+    de: {
+        r_gameExit: "Spiele beenden", r_paddles: "Rücktasten", r_emuUpdates: "Emulator-Updates", r_hotkeys: "Tastenkürzel · {name}",
+        geWatching: "Wird beobachtet", geClean: "{title} sauber beendet", geCleaned: "{title}: Core hat {n} übrige Prozesse beendet", geLeft: "{title} wurde nicht beendet: {n} laufen noch", geUntracked: "Steam hat {title} aus den Augen verloren",
+        geUntrackedDetail: "Steam bietet „Spiel beenden“ dafür nicht mehr an. Nutze die Beenden-Taste unten.", geNames: "Prozesse: {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Im Steam-Layout nicht belegt", bpUnknown: "Steam-Layouts nicht gefunden", bpDetail: "Belege im Controller-Layout von Steam L4 mit A und R4 mit B (die Taste unten öffnet es; mit dem Controller).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Desktop", bpSet: "belegt", bpUnset: "nicht belegt",
+        euCurrent: "Aktuell", euSoaking: "Wartet: {list}", euNeeds: "Braucht dich: {list}", euSoakItem: "{name} {version} (noch {n} Tage)", euConfirm: "{name} {version}: einmal am Desktop bestätigen (nur GitHubs eigener Hash bürgt für diesen Download)", euRolled: "{name}: das letzte Update wurde zurückgenommen", euNotOffered: "Aktualisiert EmuDeck: {list}",
+        emOk: "Alles bereit · {version}", emOkNoVersion: "Alles bereit", emCheck: "Prüfen: {what}", emSettings: "Einstellungen", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "Startet im Vollbild", "k_exit-prompt": "Keine Rückfrage beim Beenden", k_shaders: "Shader vor dem Start vorbereitet", sYes: "ja", sNo: "nein", sNoConfig: "erst einmal starten",
+        emRaIn: "RetroAchievements: angemeldet", emRaOut: "RetroAchievements: nicht angemeldet", emRaOff: "RetroAchievements: aus", emBiosOk: "BIOS {system}: vorhanden", emBiosMissing: "BIOS {system}: fehlt", emBiosNone: "Kein BIOS nötig", emVersion: "Version {version}", emRunning: "Läuft gerade: Korrekturen warten, bis es geschlossen ist",
+        hkMatch: "Wie in der gemeinsamen Tabelle", hkDrift: "Abweichend: {list}", hkNoConfig: "Einmal starten, dann setzt Core sie", hkUnsupported: "Geht nicht: {reason}", hkCant: "Kann nicht: {list}", hkGuard: "eine Beenden- oder doppelte Kombination",
+        "hr_keyboard-only": "seine Tastenkürzel gehen nur mit der Tastatur", "hr_no-save-states": "es hat keine Speicherstände", hr_unknown: "unbekannter Emulator",
+        fn_save: "Zustand speichern", fn_load: "Zustand laden", "fn_slot-next": "nächster Platz", "fn_slot-prev": "vorheriger Platz", "fn_fast-forward": "Vorspulen", fn_rewind: "Zurückspulen", fn_pause: "Pause", fn_menu: "Emulatormenü", fn_fps: "FPS-Anzeige",
+        aEmuFix: "Einstellungen von {name} korrigieren", aEmuHotkeys: "Tastenkürzel für {name} neu setzen", aEmuUpdate: "{name} jetzt aktualisieren", aGameExit: "{title} beenden", aPaddles: "Steam-Controller-Layout öffnen",
+    },
+    pt: {
+        r_gameExit: "Sair dos jogos", r_paddles: "Botões traseiros", r_emuUpdates: "Atualizações de emuladores", r_hotkeys: "Atalhos · {name}",
+        geWatching: "Observando", geClean: "{title} fechou corretamente", geCleaned: "{title}: o Core fechou {n} processos restantes", geLeft: "{title} não fechou: {n} ainda abertos", geUntracked: "O Steam perdeu o rastro de {title}",
+        geUntrackedDetail: "O Steam não oferece mais Sair do jogo. Use o botão Sair abaixo.", geNames: "Processos: {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Não definidos no layout do Steam", bpUnknown: "Layouts do Steam não encontrados", bpDetail: "No layout do controle no Steam, defina L4 como A e R4 como B (o botão abaixo abre; use o controle).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Área de trabalho", bpSet: "definidos", bpUnset: "não definidos",
+        euCurrent: "Atualizados", euSoaking: "Aguardando: {list}", euNeeds: "Precisa de você: {list}", euSoakItem: "{name} {version} (faltam {n} dias)", euConfirm: "{name} {version}: confirme uma vez na área de trabalho (só o resumo do próprio GitHub garante este download)", euRolled: "{name}: a última atualização foi desfeita", euNotOffered: "Atualizados pelo EmuDeck: {list}",
+        emOk: "Tudo pronto · {version}", emOkNoVersion: "Tudo pronto", emCheck: "Verificar: {what}", emSettings: "configurações", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "Abre em tela cheia", "k_exit-prompt": "Sem confirmação ao sair", k_shaders: "Shaders preparados antes de iniciar", sYes: "sim", sNo: "não", sNoConfig: "abra-o uma vez antes",
+        emRaIn: "RetroAchievements: conectado", emRaOut: "RetroAchievements: não conectado", emRaOff: "RetroAchievements: desligado", emBiosOk: "BIOS {system}: presente", emBiosMissing: "BIOS {system}: faltando", emBiosNone: "Não precisa de BIOS", emVersion: "Versão {version}", emRunning: "Em execução: as correções esperam ele fechar",
+        hkMatch: "Iguais à tabela comum", hkDrift: "Diferentes: {list}", hkNoConfig: "Abra-o uma vez e o Core os aplica", hkUnsupported: "Não dá: {reason}", hkCant: "Não faz: {list}", hkGuard: "uma combinação de saída ou em conflito",
+        "hr_keyboard-only": "os atalhos dele são só de teclado", "hr_no-save-states": "ele não tem save states", hr_unknown: "emulador desconhecido",
+        fn_save: "salvar estado", fn_load: "carregar estado", "fn_slot-next": "próximo slot", "fn_slot-prev": "slot anterior", "fn_fast-forward": "avanço rápido", fn_rewind: "rebobinar", fn_pause: "pausa", fn_menu: "menu do emulador", fn_fps: "indicador de FPS",
+        aEmuFix: "Corrigir configurações do {name}", aEmuHotkeys: "Reaplicar atalhos no {name}", aEmuUpdate: "Atualizar {name} agora", aGameExit: "Sair de {title}", aPaddles: "Abrir o layout do controle no Steam",
+    },
+    uk: {
+        r_gameExit: "Вихід з ігор", r_paddles: "Задні кнопки", r_emuUpdates: "Оновлення емуляторів", r_hotkeys: "Гарячі клавіші · {name}",
+        geWatching: "Спостереження", geClean: "{title} закрито коректно", geCleaned: "{title}: Core закрив {n} залишкових процесів", geLeft: "{title} не закрився: ще працює {n}", geUntracked: "Steam втратив стеження за {title}",
+        geUntrackedDetail: "Steam більше не пропонує «Вийти з гри». Скористайтеся кнопкою «Вийти» нижче.", geNames: "Процеси: {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Не призначено в розкладці Steam", bpUnknown: "Розкладки Steam не знайдено", bpDetail: "У розкладці контролера Steam призначте L4 на A і R4 на B (кнопка нижче відкриває її; використовуйте контролер).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Робочий стіл", bpSet: "призначено", bpUnset: "не призначено",
+        euCurrent: "Актуальні", euSoaking: "Очікують: {list}", euNeeds: "Потрібні ви: {list}", euSoakItem: "{name} {version} (залишилось днів: {n})", euConfirm: "{name} {version}: підтвердьте один раз на робочому столі (за це завантаження ручається лише відбиток GitHub)", euRolled: "{name}: останнє оновлення скасовано", euNotOffered: "Оновлює EmuDeck: {list}",
+        emOk: "Усе готово · {version}", emOkNoVersion: "Усе готово", emCheck: "Перевірити: {what}", emSettings: "налаштування", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "Запуск на весь екран", "k_exit-prompt": "Без підтвердження виходу", k_shaders: "Шейдери готуються перед запуском", sYes: "так", sNo: "ні", sNoConfig: "спершу запустіть один раз",
+        emRaIn: "RetroAchievements: вхід виконано", emRaOut: "RetroAchievements: вхід не виконано", emRaOff: "RetroAchievements: вимкнено", emBiosOk: "BIOS {system}: є", emBiosMissing: "BIOS {system}: немає", emBiosNone: "BIOS не потрібен", emVersion: "Версія {version}", emRunning: "Зараз працює: виправлення чекають, доки він закриється",
+        hkMatch: "Збігаються зі спільною таблицею", hkDrift: "Відрізняються: {list}", hkNoConfig: "Запустіть один раз, потім Core їх застосує", hkUnsupported: "Неможливо: {reason}", hkCant: "Не вміє: {list}", hkGuard: "комбінація виходу або конфлікт",
+        "hr_keyboard-only": "його гарячі клавіші лише для клавіатури", "hr_no-save-states": "у нього немає збережень стану", hr_unknown: "невідомий емулятор",
+        fn_save: "зберегти стан", fn_load: "завантажити стан", "fn_slot-next": "наступний слот", "fn_slot-prev": "попередній слот", "fn_fast-forward": "прискорення", fn_rewind: "перемотування", fn_pause: "пауза", fn_menu: "меню емулятора", fn_fps: "показ FPS",
+        aEmuFix: "Виправити налаштування {name}", aEmuHotkeys: "Знову застосувати гарячі клавіші до {name}", aEmuUpdate: "Оновити {name} зараз", aGameExit: "Вийти з {title}", aPaddles: "Відкрити розкладку контролера Steam",
+    },
+    ru: {
+        r_gameExit: "Выход из игр", r_paddles: "Задние кнопки", r_emuUpdates: "Обновления эмуляторов", r_hotkeys: "Горячие клавиши · {name}",
+        geWatching: "Наблюдение", geClean: "{title} закрыта корректно", geCleaned: "{title}: Core закрыл {n} оставшихся процессов", geLeft: "{title} не закрылась: ещё работает {n}", geUntracked: "Steam потерял {title} из виду",
+        geUntrackedDetail: "Steam больше не предлагает «Выйти из игры». Используйте кнопку «Выйти» ниже.", geNames: "Процессы: {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Не назначены в раскладке Steam", bpUnknown: "Раскладки Steam не найдены", bpDetail: "В раскладке контроллера Steam назначьте L4 на A и R4 на B (кнопка ниже открывает её; используйте контроллер).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Рабочий стол", bpSet: "назначены", bpUnset: "не назначены",
+        euCurrent: "Актуальны", euSoaking: "Ожидают: {list}", euNeeds: "Нужны вы: {list}", euSoakItem: "{name} {version} (осталось дней: {n})", euConfirm: "{name} {version}: подтвердите один раз на рабочем столе (за эту загрузку ручается только отпечаток GitHub)", euRolled: "{name}: последнее обновление отменено", euNotOffered: "Обновляет EmuDeck: {list}",
+        emOk: "Всё готово · {version}", emOkNoVersion: "Всё готово", emCheck: "Проверить: {what}", emSettings: "настройки", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "Запуск во весь экран", "k_exit-prompt": "Без подтверждения выхода", k_shaders: "Шейдеры готовятся перед запуском", sYes: "да", sNo: "нет", sNoConfig: "сначала запустите один раз",
+        emRaIn: "RetroAchievements: вход выполнен", emRaOut: "RetroAchievements: вход не выполнен", emRaOff: "RetroAchievements: выключено", emBiosOk: "BIOS {system}: есть", emBiosMissing: "BIOS {system}: нет", emBiosNone: "BIOS не нужен", emVersion: "Версия {version}", emRunning: "Сейчас работает: исправления ждут, пока он закроется",
+        hkMatch: "Совпадают с общей таблицей", hkDrift: "Отличаются: {list}", hkNoConfig: "Запустите один раз, затем Core их применит", hkUnsupported: "Невозможно: {reason}", hkCant: "Не умеет: {list}", hkGuard: "комбинация выхода или конфликт",
+        "hr_keyboard-only": "его горячие клавиши только для клавиатуры", "hr_no-save-states": "у него нет сохранений состояния", hr_unknown: "неизвестный эмулятор",
+        fn_save: "сохранить состояние", fn_load: "загрузить состояние", "fn_slot-next": "следующий слот", "fn_slot-prev": "предыдущий слот", "fn_fast-forward": "ускорение", fn_rewind: "перемотка", fn_pause: "пауза", fn_menu: "меню эмулятора", fn_fps: "показ FPS",
+        aEmuFix: "Исправить настройки {name}", aEmuHotkeys: "Снова применить горячие клавиши к {name}", aEmuUpdate: "Обновить {name} сейчас", aGameExit: "Выйти из {title}", aPaddles: "Открыть раскладку контроллера Steam",
+    },
+    zh: {
+        r_gameExit: "退出游戏", r_paddles: "背键", r_emuUpdates: "模拟器更新", r_hotkeys: "快捷键 · {name}",
+        geWatching: "监视中", geClean: "{title} 已正常关闭", geCleaned: "{title}：Core 关闭了 {n} 个残留进程", geLeft: "{title} 没有退出：仍有 {n} 个在运行", geUntracked: "Steam 已失去对 {title} 的跟踪",
+        geUntrackedDetail: "Steam 不再为它提供“退出游戏”。请使用下方的退出按钮。", geNames: "进程：{list}",
+        bpIn: "L4 = A，R4 = B", bpNot: "Steam 布局中未设置", bpUnknown: "未找到 Steam 布局", bpDetail: "在 Steam 的控制器布局中把 L4 设为 A、R4 设为 B（下方按钮可打开；用手柄操作）。", bpLayout: "{layout}：{state}", bpBig: "Big Picture", bpDesktop: "桌面", bpSet: "已设置", bpUnset: "未设置",
+        euCurrent: "已是最新", euSoaking: "等待中：{list}", euNeeds: "需要你处理：{list}", euSoakItem: "{name} {version}（还剩 {n} 天）", euConfirm: "{name} {version}：请在桌面确认一次（此下载仅有 GitHub 自身的摘要作保证）", euRolled: "{name}：上次更新已回滚", euNotOffered: "由 EmuDeck 更新：{list}",
+        emOk: "一切就绪 · {version}", emOkNoVersion: "一切就绪", emCheck: "需检查：{what}", emSettings: "设置", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "以全屏启动", "k_exit-prompt": "退出时不确认", k_shaders: "启动前预编译着色器", sYes: "是", sNo: "否", sNoConfig: "请先启动一次",
+        emRaIn: "RetroAchievements：已登录", emRaOut: "RetroAchievements：未登录", emRaOff: "RetroAchievements：已关闭", emBiosOk: "BIOS {system}：已有", emBiosMissing: "BIOS {system}：缺失", emBiosNone: "无需 BIOS", emVersion: "版本 {version}", emRunning: "正在运行：修复会等它关闭后进行",
+        hkMatch: "与通用表一致", hkDrift: "不一致：{list}", hkNoConfig: "先启动一次，之后 Core 会应用", hkUnsupported: "无法：{reason}", hkCant: "不支持：{list}", hkGuard: "退出或冲突的组合键",
+        "hr_keyboard-only": "它的快捷键只能用键盘", "hr_no-save-states": "它没有即时存档", hr_unknown: "未知模拟器",
+        fn_save: "即时存档", fn_load: "读取存档", "fn_slot-next": "下一个存档位", "fn_slot-prev": "上一个存档位", "fn_fast-forward": "快进", fn_rewind: "倒带", fn_pause: "暂停", fn_menu: "模拟器菜单", fn_fps: "FPS 显示",
+        aEmuFix: "修复 {name} 的设置", aEmuHotkeys: "重新为 {name} 应用快捷键", aEmuUpdate: "立即更新 {name}", aGameExit: "退出 {title}", aPaddles: "打开 Steam 控制器布局",
+    },
+    ja: {
+        r_gameExit: "ゲームの終了", r_paddles: "背面ボタン", r_emuUpdates: "エミュレーターの更新", r_hotkeys: "ホットキー · {name}",
+        geWatching: "監視中", geClean: "{title} は正常に閉じました", geCleaned: "{title}：Core が残ったプロセスを {n} 個閉じました", geLeft: "{title} が終了していません：{n} 個が実行中", geUntracked: "Steam が {title} を見失いました",
+        geUntrackedDetail: "Steam はこのゲームの「ゲームを終了」を出さなくなりました。下の終了ボタンを使ってください。", geNames: "プロセス：{list}",
+        bpIn: "L4 = A、R4 = B", bpNot: "Steam のレイアウトで未設定", bpUnknown: "Steam のレイアウトが見つかりません", bpDetail: "Steam のコントローラーレイアウトで L4 を A、R4 を B に設定してください（下のボタンで開きます。コントローラーで操作）。", bpLayout: "{layout}：{state}", bpBig: "Big Picture", bpDesktop: "デスクトップ", bpSet: "設定済み", bpUnset: "未設定",
+        euCurrent: "最新", euSoaking: "待機中：{list}", euNeeds: "確認が必要：{list}", euSoakItem: "{name} {version}（残り {n} 日）", euConfirm: "{name} {version}：デスクトップで一度確認してください（このダウンロードを保証するのは GitHub 自身のダイジェストだけです）", euRolled: "{name}：前回の更新は元に戻されました", euNotOffered: "EmuDeck が更新：{list}",
+        emOk: "準備完了 · {version}", emOkNoVersion: "準備完了", emCheck: "確認：{what}", emSettings: "設定", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "全画面で起動", "k_exit-prompt": "終了時の確認なし", k_shaders: "起動前にシェーダーを準備", sYes: "はい", sNo: "いいえ", sNoConfig: "先に一度起動してください",
+        emRaIn: "RetroAchievements：サインイン済み", emRaOut: "RetroAchievements：未サインイン", emRaOff: "RetroAchievements：オフ", emBiosOk: "BIOS {system}：あり", emBiosMissing: "BIOS {system}：なし", emBiosNone: "BIOS は不要", emVersion: "バージョン {version}", emRunning: "実行中：修正は終了するまで待ちます",
+        hkMatch: "共通の表どおり", hkDrift: "異なる：{list}", hkNoConfig: "一度起動すると Core が適用します", hkUnsupported: "不可：{reason}", hkCant: "できないこと：{list}", hkGuard: "終了または重複する組み合わせ",
+        "hr_keyboard-only": "ホットキーがキーボード専用です", "hr_no-save-states": "ステートセーブがありません", hr_unknown: "不明なエミュレーター",
+        fn_save: "ステートセーブ", fn_load: "ステートロード", "fn_slot-next": "次のスロット", "fn_slot-prev": "前のスロット", "fn_fast-forward": "早送り", fn_rewind: "巻き戻し", fn_pause: "一時停止", fn_menu: "エミュレーターのメニュー", fn_fps: "FPS 表示",
+        aEmuFix: "{name} の設定を修正", aEmuHotkeys: "{name} にホットキーを再適用", aEmuUpdate: "{name} を今すぐ更新", aGameExit: "{title} を終了", aPaddles: "Steam のコントローラーレイアウトを開く",
+    },
+    ko: {
+        r_gameExit: "게임 종료", r_paddles: "후면 버튼", r_emuUpdates: "에뮬레이터 업데이트", r_hotkeys: "단축키 · {name}",
+        geWatching: "지켜보는 중", geClean: "{title}이(가) 깔끔하게 닫혔어요", geCleaned: "{title}: Core가 남은 프로세스 {n}개를 닫았어요", geLeft: "{title}이(가) 종료되지 않았어요: {n}개 실행 중", geUntracked: "Steam이 {title}을(를) 놓쳤어요",
+        geUntrackedDetail: "Steam이 더 이상 게임 종료를 제공하지 않아요. 아래 종료 버튼을 쓰세요.", geNames: "프로세스: {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Steam 레이아웃에 설정 안 됨", bpUnknown: "Steam 레이아웃을 찾을 수 없음", bpDetail: "Steam 컨트롤러 레이아웃에서 L4를 A, R4를 B로 설정하세요(아래 버튼으로 열기, 컨트롤러로 조작).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "데스크톱", bpSet: "설정됨", bpUnset: "설정 안 됨",
+        euCurrent: "최신", euSoaking: "대기 중: {list}", euNeeds: "확인 필요: {list}", euSoakItem: "{name} {version}({n}일 남음)", euConfirm: "{name} {version}: 데스크톱에서 한 번 확인하세요(이 다운로드는 GitHub 자체 다이제스트만 보증해요)", euRolled: "{name}: 지난 업데이트를 되돌렸어요", euNotOffered: "EmuDeck이 업데이트: {list}",
+        emOk: "모두 준비됨 · {version}", emOkNoVersion: "모두 준비됨", emCheck: "확인: {what}", emSettings: "설정", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "전체 화면으로 시작", "k_exit-prompt": "종료 확인 없음", k_shaders: "시작 전에 셰이더 준비", sYes: "예", sNo: "아니요", sNoConfig: "먼저 한 번 실행하세요",
+        emRaIn: "RetroAchievements: 로그인됨", emRaOut: "RetroAchievements: 로그인 안 됨", emRaOff: "RetroAchievements: 꺼짐", emBiosOk: "BIOS {system}: 있음", emBiosMissing: "BIOS {system}: 없음", emBiosNone: "BIOS 필요 없음", emVersion: "버전 {version}", emRunning: "실행 중: 수정은 닫힌 뒤에 해요",
+        hkMatch: "공통 표와 같음", hkDrift: "다름: {list}", hkNoConfig: "한 번 실행하면 Core가 적용해요", hkUnsupported: "불가: {reason}", hkCant: "못 하는 것: {list}", hkGuard: "종료 또는 겹치는 조합",
+        "hr_keyboard-only": "단축키가 키보드 전용이에요", "hr_no-save-states": "세이브 스테이트가 없어요", hr_unknown: "알 수 없는 에뮬레이터",
+        fn_save: "상태 저장", fn_load: "상태 불러오기", "fn_slot-next": "다음 슬롯", "fn_slot-prev": "이전 슬롯", "fn_fast-forward": "빨리 감기", fn_rewind: "되감기", fn_pause: "일시 정지", fn_menu: "에뮬레이터 메뉴", fn_fps: "FPS 표시",
+        aEmuFix: "{name} 설정 고치기", aEmuHotkeys: "{name}에 단축키 다시 적용", aEmuUpdate: "지금 {name} 업데이트", aGameExit: "{title} 종료", aPaddles: "Steam 컨트롤러 레이아웃 열기",
+    },
+    hi: {
+        r_gameExit: "गेम से बाहर निकलना", r_paddles: "पीछे के बटन", r_emuUpdates: "एम्युलेटर अपडेट", r_hotkeys: "हॉटकी · {name}",
+        geWatching: "नज़र रखी जा रही है", geClean: "{title} ठीक से बंद हुआ", geCleaned: "{title}: Core ने बचे हुए {n} प्रोसेस बंद किए", geLeft: "{title} बंद नहीं हुआ: {n} अब भी चल रहे हैं", geUntracked: "Steam ने {title} का ट्रैक खो दिया",
+        geUntrackedDetail: "Steam अब इसके लिए गेम से बाहर निकलें नहीं देता। नीचे का बाहर निकलें बटन इस्तेमाल करें।", geNames: "प्रोसेस: {list}",
+        bpIn: "L4 = A, R4 = B", bpNot: "Steam लेआउट में सेट नहीं", bpUnknown: "Steam लेआउट नहीं मिले", bpDetail: "Steam के कंट्रोलर लेआउट में L4 को A और R4 को B पर सेट करें (नीचे का बटन इसे खोलता है; कंट्रोलर से चलाएँ)।", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "डेस्कटॉप", bpSet: "सेट", bpUnset: "सेट नहीं",
+        euCurrent: "अप टू डेट", euSoaking: "इंतज़ार में: {list}", euNeeds: "आपकी ज़रूरत: {list}", euSoakItem: "{name} {version} ({n} दिन बाकी)", euConfirm: "{name} {version}: डेस्कटॉप पर एक बार पुष्टि करें (इस डाउनलोड की गारंटी सिर्फ़ GitHub का अपना डाइजेस्ट देता है)", euRolled: "{name}: पिछला अपडेट वापस लिया गया", euNotOffered: "EmuDeck अपडेट करता है: {list}",
+        emOk: "सब तैयार · {version}", emOkNoVersion: "सब तैयार", emCheck: "जाँचें: {what}", emSettings: "सेटिंग्स", emRa: "RetroAchievements", emBios: "BIOS",
+        k_fullscreen: "फ़ुलस्क्रीन में शुरू होता है", "k_exit-prompt": "बाहर निकलने पर पुष्टि नहीं", k_shaders: "शुरू होने से पहले शेडर तैयार", sYes: "हाँ", sNo: "नहीं", sNoConfig: "पहले एक बार चलाएँ",
+        emRaIn: "RetroAchievements: साइन इन", emRaOut: "RetroAchievements: साइन इन नहीं", emRaOff: "RetroAchievements: बंद", emBiosOk: "BIOS {system}: मौजूद", emBiosMissing: "BIOS {system}: नहीं है", emBiosNone: "BIOS की ज़रूरत नहीं", emVersion: "वर्ज़न {version}", emRunning: "अभी चल रहा है: सुधार इसके बंद होने तक रुकेंगे",
+        hkMatch: "साझा टेबल जैसी", hkDrift: "अलग: {list}", hkNoConfig: "एक बार चलाएँ, फिर Core इन्हें लगाएगा", hkUnsupported: "संभव नहीं: {reason}", hkCant: "नहीं कर सकता: {list}", hkGuard: "बाहर निकलने वाला या टकराता कॉम्बो",
+        "hr_keyboard-only": "इसकी हॉटकी सिर्फ़ कीबोर्ड से चलती हैं", "hr_no-save-states": "इसमें सेव स्टेट नहीं हैं", hr_unknown: "अनजान एम्युलेटर",
+        fn_save: "स्टेट सेव", fn_load: "स्टेट लोड", "fn_slot-next": "अगला स्लॉट", "fn_slot-prev": "पिछला स्लॉट", "fn_fast-forward": "फ़ास्ट-फ़ॉरवर्ड", fn_rewind: "रिवाइंड", fn_pause: "रोकें", fn_menu: "एम्युलेटर मेन्यू", fn_fps: "FPS दिखाएँ",
+        aEmuFix: "{name} की सेटिंग्स ठीक करें", aEmuHotkeys: "{name} पर हॉटकी फिर से लगाएँ", aEmuUpdate: "{name} अभी अपडेट करें", aGameExit: "{title} से बाहर निकलें", aPaddles: "Steam का कंट्रोलर लेआउट खोलें",
+    },
+};
+for (const [language, table] of Object.entries(emuCopy))
+    Object.assign(copy$i[language] ?? {}, table);
+// 3.3.5: the Launcher pop-ups row also counts the store launchers Core closed after a game.
+const launcherClosedCopy = {
+    en: "Closed after games today: {n} (last: {name})",
+    it: "Chiusi dopo i giochi oggi: {n} (l'ultimo: {name})",
+    es: "Cerrados tras los juegos hoy: {n} (el último: {name})",
+    fr: "Fermés après les jeux aujourd'hui : {n} (dernier : {name})",
+    de: "Heute nach Spielen geschlossen: {n} (zuletzt: {name})",
+    pt: "Fechados após jogos hoje: {n} (último: {name})",
+    uk: "Закрито після ігор сьогодні: {n} (останній: {name})",
+    ru: "Закрыто после игр сегодня: {n} (последний: {name})",
+    zh: "今天游戏后关闭：{n} 个（最近：{name}）",
+    ja: "今日ゲーム後に閉じた数：{n}（最後：{name}）",
+    ko: "오늘 게임 후 닫음: {n}개(마지막: {name})",
+    hi: "आज गेम के बाद बंद किए: {n} (आख़िरी: {name})",
+};
+for (const [language, value] of Object.entries(launcherClosedCopy))
+    if (copy$i[language])
+        copy$i[language].lfClosed = value;
+// 3.3.12: stale or duplicate plugins in homebrew\plugins (agent PluginTidy.cs), and the confirmation before moving them.
+const tidyCopy = {
+    en: { r_tidy: "Plugin folders", tdNone: "No stale or duplicate plugins", tdFound: "Stale or duplicate: {n}", tdCopy: "{folder}: a copy of {kept}", tdOlder: "{folder}: an older folder of {kept}", tdReplaced: "{folder}: replaced by {kept}", aTidy: "Move stale plugins away", tdConfirmTitle: "Move stale plugins?", tdConfirm: "These folders move to homebrew\\plugins-removed. Nothing is deleted: you can move them back. Restart Gaming Mode afterwards.", tdMove: "Move", tdCancel: "Cancel", tdOrphan: "{folder}: not a plugin (no plugin.json)", tdSkipped: "Not moved while Decky runs them: {names}. Turn them off in Decky's settings, then try again." },
+    it: { r_tidy: "Cartelle dei plugin", tdNone: "Nessun plugin vecchio o doppio", tdFound: "Vecchi o doppi: {n}", tdCopy: "{folder}: una copia di {kept}", tdOlder: "{folder}: una cartella vecchia di {kept}", tdReplaced: "{folder}: sostituito da {kept}", aTidy: "Sposta via i plugin vecchi", tdConfirmTitle: "Spostare i plugin vecchi?", tdConfirm: "Queste cartelle vanno in homebrew\\plugins-removed. Non si cancella niente: puoi rimetterle a posto. Dopo riavvia Gaming Mode.", tdMove: "Sposta", tdCancel: "Annulla", tdOrphan: "{folder}: non è un plugin (manca plugin.json)", tdSkipped: "Non spostati finché Decky li usa: {names}. Disattivali nelle impostazioni di Decky, poi riprova." },
+    es: { r_tidy: "Carpetas de plugins", tdNone: "Ningún plugin antiguo o duplicado", tdFound: "Antiguos o duplicados: {n}", tdCopy: "{folder}: una copia de {kept}", tdOlder: "{folder}: una carpeta antigua de {kept}", tdReplaced: "{folder}: sustituido por {kept}", aTidy: "Apartar los plugins antiguos", tdConfirmTitle: "¿Apartar los plugins antiguos?", tdConfirm: "Estas carpetas se mueven a homebrew\\plugins-removed. No se borra nada: puedes devolverlas. Después reinicia Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar", tdOrphan: "{folder}: no es un plugin (sin plugin.json)", tdSkipped: "No se mueven mientras Decky los ejecuta: {names}. Desactívalos en los ajustes de Decky y vuelve a intentarlo." },
+    fr: { r_tidy: "Dossiers des plugins", tdNone: "Aucun plugin ancien ou en double", tdFound: "Anciens ou en double : {n}", tdCopy: "{folder} : une copie de {kept}", tdOlder: "{folder} : un ancien dossier de {kept}", tdReplaced: "{folder} : remplacé par {kept}", aTidy: "Écarter les anciens plugins", tdConfirmTitle: "Écarter les anciens plugins ?", tdConfirm: "Ces dossiers vont dans homebrew\\plugins-removed. Rien n'est supprimé : tu peux les remettre. Redémarre ensuite le Gaming Mode.", tdMove: "Déplacer", tdCancel: "Annuler", tdOrphan: "{folder} : pas un plugin (pas de plugin.json)", tdSkipped: "Non déplacés tant que Decky les exécute : {names}. Désactive-les dans les réglages de Decky, puis réessaie." },
+    de: { r_tidy: "Plugin-Ordner", tdNone: "Keine alten oder doppelten Plugins", tdFound: "Alt oder doppelt: {n}", tdCopy: "{folder}: eine Kopie von {kept}", tdOlder: "{folder}: ein älterer Ordner von {kept}", tdReplaced: "{folder}: ersetzt durch {kept}", aTidy: "Alte Plugins wegräumen", tdConfirmTitle: "Alte Plugins wegräumen?", tdConfirm: "Diese Ordner kommen nach homebrew\\plugins-removed. Nichts wird gelöscht: Du kannst sie zurückschieben. Starte danach den Gaming Mode neu.", tdMove: "Verschieben", tdCancel: "Abbrechen", tdOrphan: "{folder}: kein Plugin (keine plugin.json)", tdSkipped: "Nicht verschoben, solange Decky sie ausführt: {names}. Schalte sie in Deckys Einstellungen aus und versuche es erneut." },
+    pt: { r_tidy: "Pastas de plugins", tdNone: "Nenhum plugin antigo ou duplicado", tdFound: "Antigos ou duplicados: {n}", tdCopy: "{folder}: uma cópia de {kept}", tdOlder: "{folder}: uma pasta antiga de {kept}", tdReplaced: "{folder}: substituído por {kept}", aTidy: "Afastar os plugins antigos", tdConfirmTitle: "Afastar os plugins antigos?", tdConfirm: "Estas pastas vão para homebrew\\plugins-removed. Nada é apagado: você pode trazê-las de volta. Depois reinicie o Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar", tdOrphan: "{folder}: não é um plugin (sem plugin.json)", tdSkipped: "Não movidos enquanto o Decky os executa: {names}. Desative-os nas configurações do Decky e tente de novo." },
+    uk: { r_tidy: "Папки плагінів", tdNone: "Немає старих чи дубльованих плагінів", tdFound: "Старі чи дублі: {n}", tdCopy: "{folder}: копія {kept}", tdOlder: "{folder}: стара папка {kept}", tdReplaced: "{folder}: замінено на {kept}", aTidy: "Прибрати старі плагіни", tdConfirmTitle: "Прибрати старі плагіни?", tdConfirm: "Ці папки буде перенесено в homebrew\\plugins-removed. Нічого не видаляється: їх можна повернути. Потім перезапустіть Gaming Mode.", tdMove: "Перенести", tdCancel: "Скасувати", tdOrphan: "{folder}: не плагін (немає plugin.json)", tdSkipped: "Не перенесено, доки Decky їх запускає: {names}. Вимкніть їх у налаштуваннях Decky і спробуйте ще раз." },
+    ru: { r_tidy: "Папки плагинов", tdNone: "Нет старых или повторяющихся плагинов", tdFound: "Старые или дубли: {n}", tdCopy: "{folder}: копия {kept}", tdOlder: "{folder}: старая папка {kept}", tdReplaced: "{folder}: заменён на {kept}", aTidy: "Убрать старые плагины", tdConfirmTitle: "Убрать старые плагины?", tdConfirm: "Эти папки будут перемещены в homebrew\\plugins-removed. Ничего не удаляется: их можно вернуть. Затем перезапустите Gaming Mode.", tdMove: "Переместить", tdCancel: "Отмена", tdOrphan: "{folder}: не плагин (нет plugin.json)", tdSkipped: "Не перемещены, пока Decky их запускает: {names}. Отключите их в настройках Decky и попробуйте снова." },
+    zh: { r_tidy: "插件文件夹", tdNone: "没有过时或重复的插件", tdFound: "过时或重复：{n}", tdCopy: "{folder}：{kept} 的副本", tdOlder: "{folder}：{kept} 的旧文件夹", tdReplaced: "{folder}：已被 {kept} 取代", aTidy: "移走过时的插件", tdConfirmTitle: "移走过时的插件？", tdConfirm: "这些文件夹将移到 homebrew\\plugins-removed。不会删除任何内容：你可以把它们移回来。之后请重启 Gaming Mode。", tdMove: "移动", tdCancel: "取消", tdOrphan: "{folder}：不是插件（没有 plugin.json）", tdSkipped: "Decky 正在运行，未移动：{names}。请在 Decky 设置中关闭它们后重试。" },
+    ja: { r_tidy: "プラグインフォルダー", tdNone: "古いプラグインや重複はありません", tdFound: "古い・重複: {n}", tdCopy: "{folder}: {kept} のコピー", tdOlder: "{folder}: {kept} の古いフォルダー", tdReplaced: "{folder}: {kept} に置き換え済み", aTidy: "古いプラグインを移動", tdConfirmTitle: "古いプラグインを移動しますか？", tdConfirm: "これらのフォルダーは homebrew\\plugins-removed に移動します。何も削除されないので、元に戻せます。その後 Gaming Mode を再起動してください。", tdMove: "移動", tdCancel: "キャンセル", tdOrphan: "{folder}: プラグインではありません（plugin.json なし）", tdSkipped: "Decky が実行中のため移動しませんでした: {names}。Decky の設定でオフにしてから、もう一度お試しください。" },
+    ko: { r_tidy: "플러그인 폴더", tdNone: "오래되거나 중복된 플러그인 없음", tdFound: "오래됨 또는 중복: {n}", tdCopy: "{folder}: {kept}의 복사본", tdOlder: "{folder}: {kept}의 이전 폴더", tdReplaced: "{folder}: {kept}(으)로 대체됨", aTidy: "오래된 플러그인 치우기", tdConfirmTitle: "오래된 플러그인을 치울까요?", tdConfirm: "이 폴더들은 homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으니 다시 옮길 수 있습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", tdMove: "옮기기", tdCancel: "취소", tdOrphan: "{folder}: 플러그인이 아님 (plugin.json 없음)", tdSkipped: "Decky가 실행 중이라 옮기지 않음: {names}. Decky 설정에서 끈 다음 다시 시도하세요." },
+    hi: { r_tidy: "प्लगइन फ़ोल्डर", tdNone: "कोई पुराना या दोहरा प्लगइन नहीं", tdFound: "पुराने या दोहरे: {n}", tdCopy: "{folder}: {kept} की कॉपी", tdOlder: "{folder}: {kept} का पुराना फ़ोल्डर", tdReplaced: "{folder}: {kept} ने बदला", aTidy: "पुराने प्लगइन हटाकर रखें", tdConfirmTitle: "पुराने प्लगइन हटाकर रखें?", tdConfirm: "ये फ़ोल्डर homebrew\\plugins-removed में चले जाएँगे। कुछ भी मिटाया नहीं जाता: आप इन्हें वापस ला सकते हैं। इसके बाद Gaming Mode रीस्टार्ट करें।", tdMove: "हटाएँ", tdCancel: "रद्द करें", tdOrphan: "{folder}: प्लगइन नहीं (plugin.json नहीं)", tdSkipped: "Decky इन्हें चला रहा है, इसलिए नहीं हटाए: {names}। Decky की सेटिंग्स में इन्हें बंद करके फिर कोशिश करें।" },
+};
+for (const [language, table] of Object.entries(tidyCopy))
+    Object.assign(copy$i[language] ?? {}, table);
+// Mark IV (docs/eternal/STEAM-ONLY.md): the Steam shortcuts Core made for store games (agent StoreShortcutCleanup.cs) and the
+// confirmation before removing them (src/storeShortcutCleanup.ts).
+const storeShortcutCopy = {
+    en: { r_storeShortcuts: "Store shortcuts", scFound: "Not working: {n}", scWhy: "Core made these Steam shortcuts for Epic, GOG, Amazon and Xbox games. Core is Steam only now, so they no longer start.", aStoreShortcuts: "Remove store shortcuts", scConfirmTitle: "Remove store shortcuts?", scConfirm: "These Steam shortcuts no longer start. Only shortcuts Core made, still as Core made them, are removed; a copy of Core's list is kept. The games stay installed.", scRemove: "Remove", scCancel: "Cancel", scDone: "Removed: {n}", scKept: "Left alone (changed since Core made them): {names}", scChanged: "The list changed. Open Health again, then try again." },
+    it: { r_storeShortcuts: "Collegamenti dei negozi", scFound: "Non funzionano: {n}", scWhy: "Core ha creato questi collegamenti Steam per giochi Epic, GOG, Amazon e Xbox. Ora Core è solo Steam, quindi non si avviano più.", aStoreShortcuts: "Rimuovi i collegamenti dei negozi", scConfirmTitle: "Rimuovere i collegamenti dei negozi?", scConfirm: "Questi collegamenti Steam non si avviano più. Si rimuovono solo quelli creati da Core, ancora come Core li ha creati; una copia dell'elenco di Core viene conservata. I giochi restano installati.", scRemove: "Rimuovi", scCancel: "Annulla", scDone: "Rimossi: {n}", scKept: "Lasciati stare (modificati dopo che Core li ha creati): {names}", scChanged: "L'elenco è cambiato. Riapri Salute, poi riprova." },
+    es: { r_storeShortcuts: "Accesos de tiendas", scFound: "No funcionan: {n}", scWhy: "Core creó estos accesos directos de Steam para juegos de Epic, GOG, Amazon y Xbox. Ahora Core es solo Steam, así que ya no se inician.", aStoreShortcuts: "Quitar los accesos de tiendas", scConfirmTitle: "¿Quitar los accesos de tiendas?", scConfirm: "Estos accesos directos de Steam ya no se inician. Solo se quitan los que creó Core, tal como los creó; se guarda una copia de la lista de Core. Los juegos siguen instalados.", scRemove: "Quitar", scCancel: "Cancelar", scDone: "Quitados: {n}", scKept: "Sin tocar (cambiados después de que Core los creara): {names}", scChanged: "La lista cambió. Vuelve a abrir Salud y reinténtalo." },
+    fr: { r_storeShortcuts: "Raccourcis des boutiques", scFound: "Ne fonctionnent plus : {n}", scWhy: "Core a créé ces raccourcis Steam pour des jeux Epic, GOG, Amazon et Xbox. Core est désormais Steam uniquement : ils ne se lancent plus.", aStoreShortcuts: "Retirer les raccourcis des boutiques", scConfirmTitle: "Retirer les raccourcis des boutiques ?", scConfirm: "Ces raccourcis Steam ne se lancent plus. Seuls ceux créés par Core, encore tels que Core les a créés, sont retirés ; une copie de la liste de Core est conservée. Les jeux restent installés.", scRemove: "Retirer", scCancel: "Annuler", scDone: "Retirés : {n}", scKept: "Laissés tels quels (modifiés depuis leur création par Core) : {names}", scChanged: "La liste a changé. Rouvre Santé, puis réessaie." },
+    de: { r_storeShortcuts: "Shop-Verknüpfungen", scFound: "Funktionieren nicht: {n}", scWhy: "Core hat diese Steam-Verknüpfungen für Epic-, GOG-, Amazon- und Xbox-Spiele angelegt. Core ist jetzt nur noch Steam, deshalb starten sie nicht mehr.", aStoreShortcuts: "Shop-Verknüpfungen entfernen", scConfirmTitle: "Shop-Verknüpfungen entfernen?", scConfirm: "Diese Steam-Verknüpfungen starten nicht mehr. Entfernt werden nur Verknüpfungen, die Core angelegt hat und die noch so sind, wie Core sie angelegt hat; eine Kopie von Cores Liste bleibt erhalten. Die Spiele bleiben installiert.", scRemove: "Entfernen", scCancel: "Abbrechen", scDone: "Entfernt: {n}", scKept: "Nicht angetastet (seit Core sie angelegt hat geändert): {names}", scChanged: "Die Liste hat sich geändert. Öffne Zustand erneut und versuche es noch einmal." },
+    pt: { r_storeShortcuts: "Atalhos das lojas", scFound: "Não funcionam: {n}", scWhy: "O Core criou estes atalhos do Steam para jogos da Epic, GOG, Amazon e Xbox. Agora o Core é só Steam, por isso eles já não iniciam.", aStoreShortcuts: "Remover os atalhos das lojas", scConfirmTitle: "Remover os atalhos das lojas?", scConfirm: "Estes atalhos do Steam já não iniciam. Só são removidos os que o Core criou, ainda como o Core os criou; uma cópia da lista do Core é guardada. Os jogos continuam instalados.", scRemove: "Remover", scCancel: "Cancelar", scDone: "Removidos: {n}", scKept: "Deixados como estão (alterados depois de o Core os criar): {names}", scChanged: "A lista mudou. Abra a Saúde de novo e tente outra vez." },
+    uk: { r_storeShortcuts: "Ярлики магазинів", scFound: "Не працюють: {n}", scWhy: "Core створив ці ярлики Steam для ігор Epic, GOG, Amazon і Xbox. Тепер Core лише для Steam, тож вони більше не запускаються.", aStoreShortcuts: "Видалити ярлики магазинів", scConfirmTitle: "Видалити ярлики магазинів?", scConfirm: "Ці ярлики Steam більше не запускаються. Видаляються лише ярлики, які створив Core, і лише якщо вони не змінені; копія списку Core зберігається. Ігри залишаються встановленими.", scRemove: "Видалити", scCancel: "Скасувати", scDone: "Видалено: {n}", scKept: "Не чіпали (змінені після створення Core): {names}", scChanged: "Список змінився. Відкрийте Стан ще раз і спробуйте знову." },
+    ru: { r_storeShortcuts: "Ярлыки магазинов", scFound: "Не работают: {n}", scWhy: "Core создал эти ярлыки Steam для игр Epic, GOG, Amazon и Xbox. Теперь Core только для Steam, поэтому они больше не запускаются.", aStoreShortcuts: "Удалить ярлыки магазинов", scConfirmTitle: "Удалить ярлыки магазинов?", scConfirm: "Эти ярлыки Steam больше не запускаются. Удаляются только ярлыки, созданные Core, и только если они не изменены; копия списка Core сохраняется. Игры остаются установленными.", scRemove: "Удалить", scCancel: "Отмена", scDone: "Удалено: {n}", scKept: "Оставлены (изменены после создания Core): {names}", scChanged: "Список изменился. Откройте Состояние ещё раз и повторите." },
+    zh: { r_storeShortcuts: "商店快捷方式", scFound: "已失效：{n}", scWhy: "这些 Steam 快捷方式是 Core 为 Epic、GOG、Amazon 和 Xbox 游戏创建的。Core 现在只支持 Steam，它们已无法启动。", aStoreShortcuts: "移除商店快捷方式", scConfirmTitle: "移除商店快捷方式？", scConfirm: "这些 Steam 快捷方式已无法启动。只移除 Core 创建且未被修改的快捷方式；Core 的列表会保留一份副本。游戏仍保持安装。", scRemove: "移除", scCancel: "取消", scDone: "已移除：{n}", scKept: "未处理（Core 创建后已被修改）：{names}", scChanged: "列表已变化。请重新打开“健康”后再试。" },
+    ja: { r_storeShortcuts: "ストアのショートカット", scFound: "動作しないもの: {n}", scWhy: "これらの Steam ショートカットは Core が Epic、GOG、Amazon、Xbox のゲーム用に作成したものです。Core は Steam 専用になったため、起動できなくなりました。", aStoreShortcuts: "ストアのショートカットを削除", scConfirmTitle: "ストアのショートカットを削除しますか？", scConfirm: "これらの Steam ショートカットはもう起動できません。Core が作成し、変更されていないものだけを削除します。Core のリストのコピーは残ります。ゲームはインストールされたままです。", scRemove: "削除", scCancel: "キャンセル", scDone: "削除済み: {n}", scKept: "そのまま（Core の作成後に変更あり）: {names}", scChanged: "リストが変わりました。ヘルスを開き直してから、もう一度お試しください。" },
+    ko: { r_storeShortcuts: "스토어 바로가기", scFound: "작동 안 함: {n}", scWhy: "Core가 Epic, GOG, Amazon, Xbox 게임용으로 만든 Steam 바로가기입니다. 이제 Core는 Steam 전용이라 더 이상 실행되지 않습니다.", aStoreShortcuts: "스토어 바로가기 제거", scConfirmTitle: "스토어 바로가기를 제거할까요?", scConfirm: "이 Steam 바로가기들은 더 이상 실행되지 않습니다. Core가 만들었고 바뀌지 않은 바로가기만 제거하며, Core 목록의 사본은 보관됩니다. 게임은 설치된 채로 남습니다.", scRemove: "제거", scCancel: "취소", scDone: "제거함: {n}", scKept: "그대로 둠 (Core가 만든 뒤 변경됨): {names}", scChanged: "목록이 바뀌었습니다. 상태를 다시 연 다음 다시 시도하세요." },
+    hi: { r_storeShortcuts: "स्टोर शॉर्टकट", scFound: "काम नहीं करते: {n}", scWhy: "ये Steam शॉर्टकट Core ने Epic, GOG, Amazon और Xbox गेम के लिए बनाए थे। Core अब सिर्फ़ Steam के लिए है, इसलिए ये अब नहीं खुलते।", aStoreShortcuts: "स्टोर शॉर्टकट हटाएँ", scConfirmTitle: "स्टोर शॉर्टकट हटाएँ?", scConfirm: "ये Steam शॉर्टकट अब नहीं खुलते। सिर्फ़ वही हटाए जाते हैं जो Core ने बनाए और जो बदले नहीं गए; Core की सूची की एक कॉपी रखी जाती है। गेम इंस्टॉल रहते हैं।", scRemove: "हटाएँ", scCancel: "रद्द करें", scDone: "हटाए गए: {n}", scKept: "छोड़ दिए (Core के बनाने के बाद बदले गए): {names}", scChanged: "सूची बदल गई। Health फिर से खोलें, फिर दोबारा कोशिश करें।" },
+};
+for (const [language, table] of Object.entries(storeShortcutCopy))
+    Object.assign(copy$i[language] ?? {}, table);
+// Mark IV (docs/eternal/GAUNTLET.md): the plugin failures the loader records, and the old Playhub Artworks beside Armory
+// (named "Core Artworks", as coreLabels.ts shows it: no "Playhub" in what the user reads).
+const foundationCopy = {
+    en: { r_pfail: "Plugin problems", pfNone: "None recorded", pfFound: "Not working: {names}", pfMore: "+{n} more", pfUnread: "Could not be read this time; checked again next time.", st_scan: "{name}: not a plugin (no plugin.json)", st_load: "{name}: could not load", st_start: "{name}: its background part did not start", st_frontend: "{name}: its screen did not load", st_install: "{name}: install failed", st_uninstall: "{name}: uninstall failed", r_armory: "Armory", arOld: "Old Core Artworks still installed", arLeft: "Old Core Artworks files left", arPlugin: "{folder}: the old plugin (Armory replaces it)", arSettings: "{folder}: its settings", arData: "{folder}: its data (shortcut icons stay)", arLogs: "{folder}: its logs", arWait: "Its settings, data and logs stay until Armory has finished copying them.", aArmory: "Put the old Core Artworks away", arConfirmTitle: "Put the old Core Artworks away?", arConfirm: "These move to homebrew\\plugins-removed. Nothing is deleted, and the shortcut icons stay where Steam expects them. Restart Gaming Mode afterwards.", arMove: "Move", arCancel: "Cancel" },
+    it: { r_pfail: "Problemi dei plugin", pfNone: "Nessuno registrato", pfFound: "Non funzionano: {names}", pfMore: "+{n} altri", pfUnread: "Non leggibile questa volta; riprovo alla prossima.", st_scan: "{name}: non è un plugin (manca plugin.json)", st_load: "{name}: non si carica", st_start: "{name}: la sua parte in background non parte", st_frontend: "{name}: la sua schermata non si carica", st_install: "{name}: installazione non riuscita", st_uninstall: "{name}: rimozione non riuscita", r_armory: "Armory", arOld: "Il vecchio Core Artworks è ancora installato", arLeft: "Restano file del vecchio Core Artworks", arPlugin: "{folder}: il vecchio plugin (lo sostituisce Armory)", arSettings: "{folder}: le sue impostazioni", arData: "{folder}: i suoi dati (le icone dei collegamenti restano)", arLogs: "{folder}: i suoi log", arWait: "Impostazioni, dati e log restano finché Armory non ha finito di copiarli.", aArmory: "Metti via il vecchio Core Artworks", arConfirmTitle: "Mettere via il vecchio Core Artworks?", arConfirm: "Vanno in homebrew\\plugins-removed. Non si cancella niente e le icone dei collegamenti restano dove Steam le cerca. Dopo riavvia Gaming Mode.", arMove: "Sposta", arCancel: "Annulla" },
+    es: { r_pfail: "Problemas de plugins", pfNone: "Ninguno registrado", pfFound: "No funcionan: {names}", pfMore: "+{n} más", pfUnread: "No se pudo leer esta vez; se revisa la próxima.", st_scan: "{name}: no es un plugin (sin plugin.json)", st_load: "{name}: no se carga", st_start: "{name}: su parte en segundo plano no arrancó", st_frontend: "{name}: su pantalla no se cargó", st_install: "{name}: la instalación falló", st_uninstall: "{name}: la desinstalación falló", r_armory: "Armory", arOld: "El antiguo Core Artworks sigue instalado", arLeft: "Quedan archivos del antiguo Core Artworks", arPlugin: "{folder}: el plugin antiguo (lo sustituye Armory)", arSettings: "{folder}: sus ajustes", arData: "{folder}: sus datos (los iconos de accesos se quedan)", arLogs: "{folder}: sus registros", arWait: "Sus ajustes, datos y registros se quedan hasta que Armory termine de copiarlos.", aArmory: "Apartar el antiguo Core Artworks", arConfirmTitle: "¿Apartar el antiguo Core Artworks?", arConfirm: "Se mueven a homebrew\\plugins-removed. No se borra nada y los iconos de los accesos se quedan donde Steam los busca. Después reinicia Gaming Mode.", arMove: "Mover", arCancel: "Cancelar" },
+    fr: { r_pfail: "Problèmes des plugins", pfNone: "Aucun enregistré", pfFound: "Ne fonctionnent pas : {names}", pfMore: "+{n} autres", pfUnread: "Illisible cette fois ; nouvel essai la prochaine fois.", st_scan: "{name} : pas un plugin (pas de plugin.json)", st_load: "{name} : ne se charge pas", st_start: "{name} : sa partie en arrière-plan n'a pas démarré", st_frontend: "{name} : son écran ne s'est pas chargé", st_install: "{name} : échec de l'installation", st_uninstall: "{name} : échec de la désinstallation", r_armory: "Armory", arOld: "L'ancien Core Artworks est encore installé", arLeft: "Des fichiers de l'ancien Core Artworks restent", arPlugin: "{folder} : l'ancien plugin (Armory le remplace)", arSettings: "{folder} : ses réglages", arData: "{folder} : ses données (les icônes des raccourcis restent)", arLogs: "{folder} : ses journaux", arWait: "Ses réglages, données et journaux restent jusqu'à ce qu'Armory ait fini de les copier.", aArmory: "Écarter l'ancien Core Artworks", arConfirmTitle: "Écarter l'ancien Core Artworks ?", arConfirm: "Ils vont dans homebrew\\plugins-removed. Rien n'est supprimé et les icônes des raccourcis restent là où Steam les attend. Redémarre ensuite le Gaming Mode.", arMove: "Déplacer", arCancel: "Annuler" },
+    de: { r_pfail: "Plugin-Probleme", pfNone: "Keine erfasst", pfFound: "Funktionieren nicht: {names}", pfMore: "+{n} weitere", pfUnread: "Diesmal nicht lesbar; wird beim nächsten Mal geprüft.", st_scan: "{name}: kein Plugin (keine plugin.json)", st_load: "{name}: lädt nicht", st_start: "{name}: sein Hintergrundteil ist nicht gestartet", st_frontend: "{name}: seine Ansicht hat nicht geladen", st_install: "{name}: Installation fehlgeschlagen", st_uninstall: "{name}: Entfernen fehlgeschlagen", r_armory: "Armory", arOld: "Altes Core Artworks noch installiert", arLeft: "Dateien des alten Core Artworks übrig", arPlugin: "{folder}: das alte Plugin (Armory ersetzt es)", arSettings: "{folder}: seine Einstellungen", arData: "{folder}: seine Daten (Verknüpfungssymbole bleiben)", arLogs: "{folder}: seine Protokolle", arWait: "Einstellungen, Daten und Protokolle bleiben, bis Armory sie fertig kopiert hat.", aArmory: "Altes Core Artworks wegräumen", arConfirmTitle: "Altes Core Artworks wegräumen?", arConfirm: "Sie kommen nach homebrew\\plugins-removed. Nichts wird gelöscht, und die Verknüpfungssymbole bleiben, wo Steam sie erwartet. Starte danach den Gaming Mode neu.", arMove: "Verschieben", arCancel: "Abbrechen" },
+    pt: { r_pfail: "Problemas dos plugins", pfNone: "Nenhum registrado", pfFound: "Não funcionam: {names}", pfMore: "+{n} outros", pfUnread: "Não foi possível ler desta vez; verifica de novo na próxima.", st_scan: "{name}: não é um plugin (sem plugin.json)", st_load: "{name}: não carrega", st_start: "{name}: a parte em segundo plano não iniciou", st_frontend: "{name}: a tela não carregou", st_install: "{name}: a instalação falhou", st_uninstall: "{name}: a remoção falhou", r_armory: "Armory", arOld: "O antigo Core Artworks ainda está instalado", arLeft: "Restam arquivos do antigo Core Artworks", arPlugin: "{folder}: o plugin antigo (o Armory o substitui)", arSettings: "{folder}: as configurações", arData: "{folder}: os dados (os ícones dos atalhos ficam)", arLogs: "{folder}: os registros", arWait: "As configurações, os dados e os registros ficam até o Armory terminar de copiá-los.", aArmory: "Afastar o antigo Core Artworks", arConfirmTitle: "Afastar o antigo Core Artworks?", arConfirm: "Vão para homebrew\\plugins-removed. Nada é apagado e os ícones dos atalhos ficam onde o Steam os procura. Depois reinicie o Gaming Mode.", arMove: "Mover", arCancel: "Cancelar" },
+    uk: { r_pfail: "Проблеми плагінів", pfNone: "Не зафіксовано", pfFound: "Не працюють: {names}", pfMore: "+{n} ще", pfUnread: "Цього разу не вдалося прочитати; перевірка наступного разу.", st_scan: "{name}: не плагін (немає plugin.json)", st_load: "{name}: не завантажується", st_start: "{name}: фонова частина не запустилася", st_frontend: "{name}: його екран не завантажився", st_install: "{name}: не вдалося встановити", st_uninstall: "{name}: не вдалося видалити", r_armory: "Armory", arOld: "Старий Core Artworks досі встановлено", arLeft: "Залишилися файли старого Core Artworks", arPlugin: "{folder}: старий плагін (його замінює Armory)", arSettings: "{folder}: його налаштування", arData: "{folder}: його дані (значки ярликів лишаються)", arLogs: "{folder}: його журнали", arWait: "Налаштування, дані та журнали лишаються, доки Armory не завершить їх копіювання.", aArmory: "Прибрати старий Core Artworks", arConfirmTitle: "Прибрати старий Core Artworks?", arConfirm: "Їх буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а значки ярликів лишаються там, де їх шукає Steam. Потім перезапустіть Gaming Mode.", arMove: "Перенести", arCancel: "Скасувати" },
+    ru: { r_pfail: "Проблемы плагинов", pfNone: "Не зафиксировано", pfFound: "Не работают: {names}", pfMore: "+{n} ещё", pfUnread: "В этот раз не удалось прочитать; проверка в следующий раз.", st_scan: "{name}: не плагин (нет plugin.json)", st_load: "{name}: не загружается", st_start: "{name}: фоновая часть не запустилась", st_frontend: "{name}: его экран не загрузился", st_install: "{name}: не удалось установить", st_uninstall: "{name}: не удалось удалить", r_armory: "Armory", arOld: "Старый Core Artworks всё ещё установлен", arLeft: "Остались файлы старого Core Artworks", arPlugin: "{folder}: старый плагин (его заменяет Armory)", arSettings: "{folder}: его настройки", arData: "{folder}: его данные (значки ярлыков остаются)", arLogs: "{folder}: его журналы", arWait: "Настройки, данные и журналы остаются, пока Armory не закончит их копировать.", aArmory: "Убрать старый Core Artworks", arConfirmTitle: "Убрать старый Core Artworks?", arConfirm: "Они будут перемещены в homebrew\\plugins-removed. Ничего не удаляется, а значки ярлыков остаются там, где их ищет Steam. Затем перезапустите Gaming Mode.", arMove: "Переместить", arCancel: "Отмена" },
+    zh: { r_pfail: "插件问题", pfNone: "没有记录", pfFound: "无法运行：{names}", pfMore: "还有 {n} 个", pfUnread: "这次无法读取；下次再检查。", st_scan: "{name}：不是插件（没有 plugin.json）", st_load: "{name}：无法加载", st_start: "{name}：后台部分没有启动", st_frontend: "{name}：界面没有加载", st_install: "{name}：安装失败", st_uninstall: "{name}：卸载失败", r_armory: "Armory", arOld: "旧的 Core Artworks 仍已安装", arLeft: "旧的 Core Artworks 还留有文件", arPlugin: "{folder}：旧插件（已由 Armory 取代）", arSettings: "{folder}：它的设置", arData: "{folder}：它的数据（快捷方式图标保留）", arLogs: "{folder}：它的日志", arWait: "在 Armory 复制完成之前，设置、数据和日志会保留。", aArmory: "移走旧的 Core Artworks", arConfirmTitle: "移走旧的 Core Artworks？", arConfirm: "它们将移到 homebrew\\plugins-removed。不会删除任何内容，快捷方式图标仍留在 Steam 查找的位置。之后请重启 Gaming Mode。", arMove: "移动", arCancel: "取消" },
+    ja: { r_pfail: "プラグインの問題", pfNone: "記録なし", pfFound: "動作しないもの: {names}", pfMore: "ほか {n} 件", pfUnread: "今回は読み取れませんでした。次回もう一度確認します。", st_scan: "{name}: プラグインではありません（plugin.json なし）", st_load: "{name}: 読み込めません", st_start: "{name}: バックグラウンド部分が起動しませんでした", st_frontend: "{name}: 画面が読み込まれませんでした", st_install: "{name}: インストールに失敗しました", st_uninstall: "{name}: アンインストールに失敗しました", r_armory: "Armory", arOld: "古い Core Artworks がまだインストールされています", arLeft: "古い Core Artworks のファイルが残っています", arPlugin: "{folder}: 古いプラグイン（Armory が置き換えます）", arSettings: "{folder}: 設定", arData: "{folder}: データ（ショートカットのアイコンは残ります）", arLogs: "{folder}: ログ", arWait: "Armory がコピーを終えるまで、設定・データ・ログは残ります。", aArmory: "古い Core Artworks を片付ける", arConfirmTitle: "古い Core Artworks を片付けますか？", arConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、ショートカットのアイコンは Steam が探す場所に残ります。その後 Gaming Mode を再起動してください。", arMove: "移動", arCancel: "キャンセル" },
+    ko: { r_pfail: "플러그인 문제", pfNone: "기록 없음", pfFound: "작동 안 함: {names}", pfMore: "외 {n}개", pfUnread: "이번에는 읽지 못했습니다. 다음에 다시 확인합니다.", st_scan: "{name}: 플러그인이 아님 (plugin.json 없음)", st_load: "{name}: 로드되지 않음", st_start: "{name}: 백그라운드 부분이 시작되지 않음", st_frontend: "{name}: 화면이 로드되지 않음", st_install: "{name}: 설치 실패", st_uninstall: "{name}: 제거 실패", r_armory: "Armory", arOld: "이전 Core Artworks가 아직 설치되어 있음", arLeft: "이전 Core Artworks 파일이 남아 있음", arPlugin: "{folder}: 이전 플러그인 (Armory가 대체)", arSettings: "{folder}: 설정", arData: "{folder}: 데이터 (바로가기 아이콘은 유지)", arLogs: "{folder}: 로그", arWait: "Armory가 복사를 마칠 때까지 설정, 데이터, 로그는 그대로 둡니다.", aArmory: "이전 Core Artworks 치우기", arConfirmTitle: "이전 Core Artworks를 치울까요?", arConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 바로가기 아이콘은 Steam이 찾는 위치에 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", arMove: "옮기기", arCancel: "취소" },
+    hi: { r_pfail: "प्लगइन समस्याएँ", pfNone: "कोई दर्ज नहीं", pfFound: "काम नहीं कर रहे: {names}", pfMore: "+{n} और", pfUnread: "इस बार पढ़ा नहीं जा सका; अगली बार फिर जाँचा जाएगा।", st_scan: "{name}: प्लगइन नहीं (plugin.json नहीं)", st_load: "{name}: लोड नहीं हुआ", st_start: "{name}: इसका बैकग्राउंड हिस्सा शुरू नहीं हुआ", st_frontend: "{name}: इसकी स्क्रीन लोड नहीं हुई", st_install: "{name}: इंस्टॉल विफल", st_uninstall: "{name}: हटाना विफल", r_armory: "Armory", arOld: "पुराना Core Artworks अभी भी इंस्टॉल है", arLeft: "पुराने Core Artworks की फ़ाइलें बची हैं", arPlugin: "{folder}: पुराना प्लगइन (Armory इसकी जगह लेता है)", arSettings: "{folder}: इसकी सेटिंग्स", arData: "{folder}: इसका डेटा (शॉर्टकट आइकन बने रहते हैं)", arLogs: "{folder}: इसके लॉग", arWait: "जब तक Armory इन्हें कॉपी नहीं कर लेता, सेटिंग्स, डेटा और लॉग बने रहते हैं।", aArmory: "पुराना Core Artworks हटाकर रखें", arConfirmTitle: "पुराना Core Artworks हटाकर रखें?", arConfirm: "ये homebrew\\plugins-removed में चले जाते हैं। कुछ भी मिटाया नहीं जाता, और शॉर्टकट आइकन वहीं रहते हैं जहाँ Steam उन्हें ढूँढता है। इसके बाद Gaming Mode फिर से शुरू करें।", arMove: "ले जाएँ", arCancel: "रद्द करें" },
+};
+for (const [language, table] of Object.entries(foundationCopy))
+    Object.assign(copy$i[language] ?? {}, table);
+// 3.4.2 (docs/eternal/CORE-HEALTH.md): a renamed fork's old folders (fork-renames) and the retired Playhub Metadata
+// (metadata-retire, named "Core Metadata" as coreLabels.ts would show it).
+const retireCopy = {
+    en: { r_renames: "Renamed plugins", rnReady: "Old folders to put away: {n}", rnWaiting: "Waiting for {names} to copy their settings", rnItemReady: "{folder}: the old {name} (the new {name} replaces it)", rnItemWait: "{folder}: the old {name}, kept until the new {name} has copied its settings", aRenames: "Put the old plugin folders away", rnConfirmTitle: "Put the old plugin folders away?", rnConfirm: "They move to homebrew\\plugins-removed. Nothing is deleted, and their settings stay where they are. Restart Gaming Mode afterwards.", rnMove: "Move", rnCancel: "Cancel",
+        r_metadata: "Core Metadata", mdInstalled: "Retired, still installed", mdItem: "{folder}: the retired plugin", mdWhy: "Core Metadata is retired and nothing replaces it.", aMetadata: "Put Core Metadata away", mdConfirmTitle: "Put Core Metadata away?", mdConfirm: "It moves to homebrew\\plugins-removed. Nothing is deleted, and its settings stay. Restart Gaming Mode afterwards." },
+    it: { r_renames: "Plugin rinominati", rnReady: "Vecchie cartelle da mettere via: {n}", rnWaiting: "In attesa che {names} copi le impostazioni", rnItemReady: "{folder}: il vecchio {name} (lo sostituisce il nuovo {name})", rnItemWait: "{folder}: il vecchio {name}, tenuto finché il nuovo {name} non ha copiato le impostazioni", aRenames: "Metti via le vecchie cartelle dei plugin", rnConfirmTitle: "Mettere via le vecchie cartelle dei plugin?", rnConfirm: "Vanno in homebrew\\plugins-removed. Non si cancella niente e le loro impostazioni restano dove sono. Dopo riavvia Gaming Mode.", rnMove: "Sposta", rnCancel: "Annulla",
+        r_metadata: "Core Metadata", mdInstalled: "Dismesso, ancora installato", mdItem: "{folder}: il plugin dismesso", mdWhy: "Core Metadata è dismesso e nulla lo sostituisce.", aMetadata: "Metti via Core Metadata", mdConfirmTitle: "Mettere via Core Metadata?", mdConfirm: "Va in homebrew\\plugins-removed. Non si cancella niente e le sue impostazioni restano. Dopo riavvia Gaming Mode." },
+    es: { r_renames: "Plugins renombrados", rnReady: "Carpetas antiguas por apartar: {n}", rnWaiting: "Esperando a que {names} copie sus ajustes", rnItemReady: "{folder}: el antiguo {name} (lo sustituye el nuevo {name})", rnItemWait: "{folder}: el antiguo {name}, se queda hasta que el nuevo {name} haya copiado sus ajustes", aRenames: "Apartar las carpetas antiguas de plugins", rnConfirmTitle: "¿Apartar las carpetas antiguas de plugins?", rnConfirm: "Se mueven a homebrew\\plugins-removed. No se borra nada y sus ajustes se quedan donde están. Después reinicia Gaming Mode.", rnMove: "Mover", rnCancel: "Cancelar",
+        r_metadata: "Core Metadata", mdInstalled: "Retirado, aún instalado", mdItem: "{folder}: el plugin retirado", mdWhy: "Core Metadata está retirado y nada lo sustituye.", aMetadata: "Apartar Core Metadata", mdConfirmTitle: "¿Apartar Core Metadata?", mdConfirm: "Se mueve a homebrew\\plugins-removed. No se borra nada y sus ajustes se quedan. Después reinicia Gaming Mode." },
+    fr: { r_renames: "Plugins renommés", rnReady: "Anciens dossiers à écarter : {n}", rnWaiting: "En attente que {names} copie ses réglages", rnItemReady: "{folder} : l'ancien {name} (le nouveau {name} le remplace)", rnItemWait: "{folder} : l'ancien {name}, gardé jusqu'à ce que le nouveau {name} ait copié ses réglages", aRenames: "Écarter les anciens dossiers de plugins", rnConfirmTitle: "Écarter les anciens dossiers de plugins ?", rnConfirm: "Ils vont dans homebrew\\plugins-removed. Rien n'est supprimé et leurs réglages restent où ils sont. Redémarre ensuite le Gaming Mode.", rnMove: "Déplacer", rnCancel: "Annuler",
+        r_metadata: "Core Metadata", mdInstalled: "Retiré, encore installé", mdItem: "{folder} : le plugin retiré", mdWhy: "Core Metadata est retiré et rien ne le remplace.", aMetadata: "Écarter Core Metadata", mdConfirmTitle: "Écarter Core Metadata ?", mdConfirm: "Il va dans homebrew\\plugins-removed. Rien n'est supprimé et ses réglages restent. Redémarre ensuite le Gaming Mode." },
+    de: { r_renames: "Umbenannte Plugins", rnReady: "Alte Ordner zum Wegräumen: {n}", rnWaiting: "Wartet, bis {names} seine Einstellungen kopiert hat", rnItemReady: "{folder}: das alte {name} (das neue {name} ersetzt es)", rnItemWait: "{folder}: das alte {name}, bleibt, bis das neue {name} seine Einstellungen kopiert hat", aRenames: "Alte Plugin-Ordner wegräumen", rnConfirmTitle: "Alte Plugin-Ordner wegräumen?", rnConfirm: "Sie kommen nach homebrew\\plugins-removed. Nichts wird gelöscht, und ihre Einstellungen bleiben, wo sie sind. Starte danach den Gaming Mode neu.", rnMove: "Verschieben", rnCancel: "Abbrechen",
+        r_metadata: "Core Metadata", mdInstalled: "Eingestellt, noch installiert", mdItem: "{folder}: das eingestellte Plugin", mdWhy: "Core Metadata wird nicht mehr weitergeführt, und nichts ersetzt es.", aMetadata: "Core Metadata wegräumen", mdConfirmTitle: "Core Metadata wegräumen?", mdConfirm: "Es kommt nach homebrew\\plugins-removed. Nichts wird gelöscht, und seine Einstellungen bleiben. Starte danach den Gaming Mode neu." },
+    pt: { r_renames: "Plugins renomeados", rnReady: "Pastas antigas para afastar: {n}", rnWaiting: "Aguardando {names} copiar as configurações", rnItemReady: "{folder}: o antigo {name} (o novo {name} o substitui)", rnItemWait: "{folder}: o antigo {name}, mantido até o novo {name} copiar as configurações", aRenames: "Afastar as pastas antigas dos plugins", rnConfirmTitle: "Afastar as pastas antigas dos plugins?", rnConfirm: "Vão para homebrew\\plugins-removed. Nada é apagado e as configurações ficam onde estão. Depois reinicie o Gaming Mode.", rnMove: "Mover", rnCancel: "Cancelar",
+        r_metadata: "Core Metadata", mdInstalled: "Descontinuado, ainda instalado", mdItem: "{folder}: o plugin descontinuado", mdWhy: "O Core Metadata foi descontinuado e nada o substitui.", aMetadata: "Afastar o Core Metadata", mdConfirmTitle: "Afastar o Core Metadata?", mdConfirm: "Vai para homebrew\\plugins-removed. Nada é apagado e as configurações ficam. Depois reinicie o Gaming Mode." },
+    uk: { r_renames: "Перейменовані плагіни", rnReady: "Старі папки, які можна прибрати: {n}", rnWaiting: "Очікування, поки {names} скопіює налаштування", rnItemReady: "{folder}: старий {name} (його замінює новий {name})", rnItemWait: "{folder}: старий {name}, лишається, доки новий {name} не скопіює налаштування", aRenames: "Прибрати старі папки плагінів", rnConfirmTitle: "Прибрати старі папки плагінів?", rnConfirm: "Їх буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а їхні налаштування лишаються на місці. Потім перезапустіть Gaming Mode.", rnMove: "Перенести", rnCancel: "Скасувати",
+        r_metadata: "Core Metadata", mdInstalled: "Виведено з ужитку, досі встановлено", mdItem: "{folder}: виведений з ужитку плагін", mdWhy: "Core Metadata виведено з ужитку, і ніщо його не замінює.", aMetadata: "Прибрати Core Metadata", mdConfirmTitle: "Прибрати Core Metadata?", mdConfirm: "Його буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а налаштування лишаються. Потім перезапустіть Gaming Mode." },
+    ru: { r_renames: "Переименованные плагины", rnReady: "Старые папки, которые можно убрать: {n}", rnWaiting: "Ожидание, пока {names} скопирует настройки", rnItemReady: "{folder}: старый {name} (его заменяет новый {name})", rnItemWait: "{folder}: старый {name}, остаётся, пока новый {name} не скопирует настройки", aRenames: "Убрать старые папки плагинов", rnConfirmTitle: "Убрать старые папки плагинов?", rnConfirm: "Они будут перемещены в homebrew\\plugins-removed. Ничего не удаляется, а их настройки остаются на месте. Затем перезапустите Gaming Mode.", rnMove: "Переместить", rnCancel: "Отмена",
+        r_metadata: "Core Metadata", mdInstalled: "Выведен из обращения, ещё установлен", mdItem: "{folder}: выведенный из обращения плагин", mdWhy: "Core Metadata выведен из обращения, и ничто его не заменяет.", aMetadata: "Убрать Core Metadata", mdConfirmTitle: "Убрать Core Metadata?", mdConfirm: "Он будет перемещён в homebrew\\plugins-removed. Ничего не удаляется, а настройки остаются. Затем перезапустите Gaming Mode." },
+    zh: { r_renames: "已改名的插件", rnReady: "可移走的旧文件夹：{n}", rnWaiting: "正在等待 {names} 复制其设置", rnItemReady: "{folder}：旧的 {name}（已由新的 {name} 取代）", rnItemWait: "{folder}：旧的 {name}，在新的 {name} 复制完设置之前保留", aRenames: "移走旧的插件文件夹", rnConfirmTitle: "移走旧的插件文件夹？", rnConfirm: "它们将移到 homebrew\\plugins-removed。不会删除任何内容，它们的设置保留在原处。之后请重启 Gaming Mode。", rnMove: "移动", rnCancel: "取消",
+        r_metadata: "Core Metadata", mdInstalled: "已停用，仍已安装", mdItem: "{folder}：已停用的插件", mdWhy: "Core Metadata 已停用，没有替代插件。", aMetadata: "移走 Core Metadata", mdConfirmTitle: "移走 Core Metadata？", mdConfirm: "它将移到 homebrew\\plugins-removed。不会删除任何内容，其设置会保留。之后请重启 Gaming Mode。" },
+    ja: { r_renames: "名前が変わったプラグイン", rnReady: "片付けられる古いフォルダー: {n}", rnWaiting: "{names} が設定をコピーし終えるのを待っています", rnItemReady: "{folder}: 古い {name}（新しい {name} が置き換えます）", rnItemWait: "{folder}: 古い {name}。新しい {name} が設定をコピーし終えるまで残します", aRenames: "古いプラグインフォルダーを片付ける", rnConfirmTitle: "古いプラグインフォルダーを片付けますか？", rnConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、設定はそのまま残ります。その後 Gaming Mode を再起動してください。", rnMove: "移動", rnCancel: "キャンセル",
+        r_metadata: "Core Metadata", mdInstalled: "提供終了、まだインストールされています", mdItem: "{folder}: 提供終了したプラグイン", mdWhy: "Core Metadata は提供を終了し、代わりはありません。", aMetadata: "Core Metadata を片付ける", mdConfirmTitle: "Core Metadata を片付けますか？", mdConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、設定は残ります。その後 Gaming Mode を再起動してください。" },
+    ko: { r_renames: "이름이 바뀐 플러그인", rnReady: "치울 수 있는 이전 폴더: {n}개", rnWaiting: "{names}이(가) 설정을 복사하기를 기다리는 중", rnItemReady: "{folder}: 이전 {name} (새 {name}이(가) 대체)", rnItemWait: "{folder}: 이전 {name}, 새 {name}이(가) 설정을 복사할 때까지 유지", aRenames: "이전 플러그인 폴더 치우기", rnConfirmTitle: "이전 플러그인 폴더를 치울까요?", rnConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 설정은 그대로 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", rnMove: "옮기기", rnCancel: "취소",
+        r_metadata: "Core Metadata", mdInstalled: "지원 종료, 아직 설치됨", mdItem: "{folder}: 지원이 종료된 플러그인", mdWhy: "Core Metadata는 지원이 종료되었고 대체하는 플러그인이 없습니다.", aMetadata: "Core Metadata 치우기", mdConfirmTitle: "Core Metadata를 치울까요?", mdConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 설정은 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요." },
+    hi: { r_renames: "नाम बदले प्लगइन", rnReady: "हटाकर रखने लायक पुराने फ़ोल्डर: {n}", rnWaiting: "{names} के अपनी सेटिंग्स कॉपी करने का इंतज़ार", rnItemReady: "{folder}: पुराना {name} (नया {name} इसकी जगह लेता है)", rnItemWait: "{folder}: पुराना {name}, जब तक नया {name} सेटिंग्स कॉपी नहीं कर लेता, तब तक रखा गया", aRenames: "पुराने प्लगइन फ़ोल्डर हटाकर रखें", rnConfirmTitle: "पुराने प्लगइन फ़ोल्डर हटाकर रखें?", rnConfirm: "ये homebrew\\plugins-removed में चले जाते हैं। कुछ भी मिटाया नहीं जाता, और इनकी सेटिंग्स वहीं रहती हैं। इसके बाद Gaming Mode फिर से शुरू करें।", rnMove: "ले जाएँ", rnCancel: "रद्द करें",
+        r_metadata: "Core Metadata", mdInstalled: "बंद किया गया, अभी भी इंस्टॉल है", mdItem: "{folder}: बंद किया गया प्लगइन", mdWhy: "Core Metadata बंद कर दिया गया है और इसकी जगह कोई नहीं लेता।", aMetadata: "Core Metadata हटाकर रखें", mdConfirmTitle: "Core Metadata हटाकर रखें?", mdConfirm: "यह homebrew\\plugins-removed में चला जाता है। कुछ भी मिटाया नहीं जाता, और इसकी सेटिंग्स बनी रहती हैं। इसके बाद Gaming Mode फिर से शुरू करें।" },
+};
+for (const [language, table] of Object.entries(retireCopy))
+    Object.assign(copy$i[language] ?? {}, table);
+// 3.4.5: the "Decky" row is "Plugins" (no plumbing in the words); rows that sent the user to the desktop now say what is
+// missing and offer a TV fix (fxServer: the server address with the on-screen keyboard; fxHa: Settings > Home
+// Assistant); a renamed fork's old folder is a duplicate plugin, put away with one press while Core's plugins restart.
+const copy345 = {
+    en: { r_wuPerm: "Windows updates", wpReady: "Ready for drivers and single updates", wpNeeded: "One-time permission needed", wpDetail: "To install drivers and single updates from here, Core needs a one-time permission: on the PC, open Core > Gaming Mode > Quiet Windows and press Apply.", stUnsupported: "the new Steam doesn't work with Core's plugins yet", stUnknown: "Core can't tell yet if the new Steam works with its plugins", stCantCheck: "Core can't check if the new Steam works with its plugins", tdSkipped: "Not moved while they run: {names}. Restart Core's plugins, then try again.", r_decky: "Plugins", notConfigured: "No server set", haNotConfigured: "Not set up", tdRenamed: "Duplicate plugins: {n}", rnAttempt: "The last try did not finish. Try again.",
+        rnRestarting: "Putting the old folders away. Core's plugins restart in a moment.", fxServer: "Set the server address", fxHa: "Set up Home Assistant", needsYou: "Needs attention",
+        srvTitle: "Home server", srvHint: "Its name or address, for example serverv3 or 192.168.1.109.", srvSave: "Save", srvCancel: "Cancel", srvBad: "That doesn't look like a server address.", srvSaved: "Saved. Checking the server…", srvClear: "Clear" },
+    it: { r_wuPerm: "Aggiornamenti di Windows", wpReady: "Pronto per driver e singoli aggiornamenti", wpNeeded: "Serve un permesso una tantum", wpDetail: "Per installare da qui driver e singoli aggiornamenti, Core ha bisogno di un permesso una tantum: sul PC apri Core > Gaming Mode > Windows tranquillo e premi Applica.", stUnsupported: "il nuovo Steam non funziona ancora con i plugin di Core", stUnknown: "Core non sa ancora se il nuovo Steam funziona con i suoi plugin", stCantCheck: "Core non riesce a verificare se il nuovo Steam funziona con i suoi plugin", tdSkipped: "Non spostati mentre sono in uso: {names}. Riavvia i plugin di Core, poi riprova.", r_decky: "Plugin", notConfigured: "Nessun server impostato", haNotConfigured: "Non configurato", tdRenamed: "Plugin doppi: {n}", rnAttempt: "L'ultimo tentativo non è finito. Riprova.",
+        rnRestarting: "Metto via le vecchie cartelle. I plugin di Core si riavviano tra un attimo.", fxServer: "Imposta l'indirizzo del server", fxHa: "Configura Home Assistant", needsYou: "Da sistemare",
+        srvTitle: "Server di casa", srvHint: "Il nome o l'indirizzo, per esempio serverv3 o 192.168.1.109.", srvSave: "Salva", srvCancel: "Annulla", srvBad: "Non sembra l'indirizzo di un server.", srvSaved: "Salvato. Controllo il server…", srvClear: "Cancella" },
+    es: { r_wuPerm: "Actualizaciones de Windows", wpReady: "Listo para controladores y actualizaciones sueltas", wpNeeded: "Hace falta un permiso una sola vez", wpDetail: "Para instalar desde aquí controladores y actualizaciones sueltas, Core necesita un permiso una sola vez: en el PC, abre Core > Gaming Mode > Windows tranquilo y pulsa Aplicar.", stUnsupported: "el nuevo Steam aún no funciona con los plugins de Core", stUnknown: "Core aún no sabe si el nuevo Steam funciona con sus plugins", stCantCheck: "Core no puede comprobar si el nuevo Steam funciona con sus plugins", tdSkipped: "No se mueven mientras se usan: {names}. Reinicia los plugins de Core y vuelve a intentarlo.", r_decky: "Plugins", notConfigured: "Ningún servidor", haNotConfigured: "Sin configurar", tdRenamed: "Plugins duplicados: {n}", rnAttempt: "El último intento no terminó. Vuelve a intentarlo.",
+        rnRestarting: "Apartando las carpetas antiguas. Los plugins de Core se reinician en un momento.", fxServer: "Indicar la dirección del servidor", fxHa: "Configurar Home Assistant", needsYou: "Requiere atención",
+        srvTitle: "Servidor de casa", srvHint: "Su nombre o dirección, por ejemplo serverv3 o 192.168.1.109.", srvSave: "Guardar", srvCancel: "Cancelar", srvBad: "Eso no parece la dirección de un servidor.", srvSaved: "Guardado. Comprobando el servidor…", srvClear: "Borrar" },
+    fr: { r_wuPerm: "Mises à jour de Windows", wpReady: "Prêt pour les pilotes et les mises à jour à l'unité", wpNeeded: "Autorisation unique nécessaire", wpDetail: "Pour installer d'ici les pilotes et les mises à jour à l'unité, Core a besoin d'une autorisation unique : sur le PC, ouvre Core > Gaming Mode > Windows tranquille et appuie sur Appliquer.", stUnsupported: "le nouveau Steam ne fonctionne pas encore avec les plugins de Core", stUnknown: "Core ne sait pas encore si le nouveau Steam fonctionne avec ses plugins", stCantCheck: "Core ne parvient pas à vérifier si le nouveau Steam fonctionne avec ses plugins", tdSkipped: "Non déplacés tant qu'ils tournent : {names}. Redémarre les plugins de Core, puis réessaie.", r_decky: "Plugins", notConfigured: "Aucun serveur", haNotConfigured: "Pas configuré", tdRenamed: "Plugins en double : {n}", rnAttempt: "Le dernier essai n'a pas abouti. Réessaie.",
+        rnRestarting: "Les anciens dossiers sont écartés. Les plugins de Core redémarrent dans un instant.", fxServer: "Indiquer l'adresse du serveur", fxHa: "Configurer Home Assistant", needsYou: "À régler",
+        srvTitle: "Serveur de la maison", srvHint: "Son nom ou son adresse, par exemple serverv3 ou 192.168.1.109.", srvSave: "Enregistrer", srvCancel: "Annuler", srvBad: "Ce n'est pas une adresse de serveur.", srvSaved: "Enregistré. Vérification du serveur…", srvClear: "Effacer" },
+    de: { r_wuPerm: "Windows-Updates", wpReady: "Bereit für Treiber und einzelne Updates", wpNeeded: "Einmalige Erlaubnis nötig", wpDetail: "Damit Core Treiber und einzelne Updates von hier installieren kann, braucht es einmalig eine Erlaubnis: Öffne am PC Core > Gaming Mode > Ruhiges Windows und drücke Übernehmen.", stUnsupported: "das neue Steam funktioniert noch nicht mit den Plugins von Core", stUnknown: "Core weiß noch nicht, ob das neue Steam mit seinen Plugins funktioniert", stCantCheck: "Core kann nicht prüfen, ob das neue Steam mit seinen Plugins funktioniert", tdSkipped: "Nicht verschoben, solange sie laufen: {names}. Starte die Core-Plugins neu und versuche es erneut.", r_decky: "Plugins", notConfigured: "Kein Server eingestellt", haNotConfigured: "Nicht eingerichtet", tdRenamed: "Doppelte Plugins: {n}", rnAttempt: "Der letzte Versuch wurde nicht fertig. Versuche es erneut.",
+        rnRestarting: "Die alten Ordner werden weggeräumt. Core-Plugins starten gleich neu.", fxServer: "Serveradresse festlegen", fxHa: "Home Assistant einrichten", needsYou: "Braucht Aufmerksamkeit",
+        srvTitle: "Heimserver", srvHint: "Name oder Adresse, zum Beispiel serverv3 oder 192.168.1.109.", srvSave: "Speichern", srvCancel: "Abbrechen", srvBad: "Das sieht nicht nach einer Serveradresse aus.", srvSaved: "Gespeichert. Server wird geprüft…", srvClear: "Löschen" },
+    pt: { r_wuPerm: "Atualizações do Windows", wpReady: "Pronto para drivers e atualizações avulsas", wpNeeded: "Precisa de uma autorização única", wpDetail: "Para instalar daqui drivers e atualizações avulsas, o Core precisa de uma autorização única: no PC, abra Core > Gaming Mode > Windows tranquilo e prima Aplicar.", stUnsupported: "o novo Steam ainda não funciona com os plugins do Core", stUnknown: "o Core ainda não sabe se o novo Steam funciona com os seus plugins", stCantCheck: "o Core não consegue verificar se o novo Steam funciona com os seus plugins", tdSkipped: "Não movidos enquanto estão em uso: {names}. Reinicie os plugins do Core e tente de novo.", r_decky: "Plugins", notConfigured: "Nenhum servidor", haNotConfigured: "Não configurado", tdRenamed: "Plugins duplicados: {n}", rnAttempt: "A última tentativa não terminou. Tente de novo.",
+        rnRestarting: "A afastar as pastas antigas. Os plugins do Core reiniciam daqui a pouco.", fxServer: "Definir o endereço do servidor", fxHa: "Configurar o Home Assistant", needsYou: "Requer atenção",
+        srvTitle: "Servidor de casa", srvHint: "O nome ou o endereço, por exemplo serverv3 ou 192.168.1.109.", srvSave: "Guardar", srvCancel: "Cancelar", srvBad: "Isso não parece o endereço de um servidor.", srvSaved: "Guardado. A verificar o servidor…", srvClear: "Limpar" },
+    uk: { r_wuPerm: "Оновлення Windows", wpReady: "Готово для драйверів і окремих оновлень", wpNeeded: "Потрібен одноразовий дозвіл", wpDetail: "Щоб установлювати звідси драйвери й окремі оновлення, Core потрібен одноразовий дозвіл: на ПК відкрийте Core > Gaming Mode > Тихий Windows і натисніть «Застосувати».", stUnsupported: "новий Steam поки не працює з плагінами Core", stUnknown: "Core ще не знає, чи працює новий Steam з його плагінами", stCantCheck: "Core не може перевірити, чи працює новий Steam з його плагінами", tdSkipped: "Не перенесено, доки вони працюють: {names}. Перезапустіть плагіни Core і спробуйте ще раз.", r_decky: "Плагіни", notConfigured: "Сервер не вказано", haNotConfigured: "Не налаштовано", tdRenamed: "Дублікати плагінів: {n}", rnAttempt: "Остання спроба не завершилася. Спробуйте ще раз.",
+        rnRestarting: "Старі папки прибираються. Плагіни Core перезапустяться за мить.", fxServer: "Вказати адресу сервера", fxHa: "Налаштувати Home Assistant", needsYou: "Потребує уваги",
+        srvTitle: "Домашній сервер", srvHint: "Його ім'я або адреса, наприклад serverv3 або 192.168.1.109.", srvSave: "Зберегти", srvCancel: "Скасувати", srvBad: "Це не схоже на адресу сервера.", srvSaved: "Збережено. Перевіряємо сервер…", srvClear: "Очистити" },
+    ru: { r_wuPerm: "Обновления Windows", wpReady: "Готово для драйверов и отдельных обновлений", wpNeeded: "Нужно одноразовое разрешение", wpDetail: "Чтобы устанавливать отсюда драйверы и отдельные обновления, Core нужно одноразовое разрешение: на ПК откройте Core > Gaming Mode > Тихий Windows и нажмите «Применить».", stUnsupported: "новый Steam пока не работает с плагинами Core", stUnknown: "Core пока не знает, работает ли новый Steam с его плагинами", stCantCheck: "Core не может проверить, работает ли новый Steam с его плагинами", tdSkipped: "Не перемещены, пока они работают: {names}. Перезапустите плагины Core и попробуйте снова.", r_decky: "Плагины", notConfigured: "Сервер не указан", haNotConfigured: "Не настроено", tdRenamed: "Дубликаты плагинов: {n}", rnAttempt: "Последняя попытка не завершилась. Попробуйте ещё раз.",
+        rnRestarting: "Старые папки убираются. Плагины Core перезапустятся через мгновение.", fxServer: "Указать адрес сервера", fxHa: "Настроить Home Assistant", needsYou: "Требует внимания",
+        srvTitle: "Домашний сервер", srvHint: "Его имя или адрес, например serverv3 или 192.168.1.109.", srvSave: "Сохранить", srvCancel: "Отмена", srvBad: "Это не похоже на адрес сервера.", srvSaved: "Сохранено. Проверяем сервер…", srvClear: "Очистить" },
+    zh: { r_wuPerm: "Windows 更新", wpReady: "可以安装驱动程序和单个更新", wpNeeded: "需要一次性授权", wpDetail: "要在这里安装驱动程序和单个更新，Core 需要一次性授权：在电脑上打开 Core > Gaming Mode > 安静的 Windows，然后按“应用”。", stUnsupported: "新版 Steam 暂时无法与 Core 的插件配合使用", stUnknown: "Core 还无法判断新版 Steam 是否能与它的插件配合使用", stCantCheck: "Core 无法检查新版 Steam 是否能与它的插件配合使用", tdSkipped: "正在运行，未移动：{names}。请重新启动 Core 的插件后重试。", r_decky: "插件", notConfigured: "未设置服务器", haNotConfigured: "未设置", tdRenamed: "重复的插件：{n}", rnAttempt: "上次未完成。请重试。",
+        rnRestarting: "正在移走旧文件夹。Core 的插件马上重新启动。", fxServer: "设置服务器地址", fxHa: "设置 Home Assistant", needsYou: "需要处理",
+        srvTitle: "家庭服务器", srvHint: "名称或地址，例如 serverv3 或 192.168.1.109。", srvSave: "保存", srvCancel: "取消", srvBad: "这看起来不像服务器地址。", srvSaved: "已保存。正在检查服务器…", srvClear: "清除" },
+    ja: { r_wuPerm: "Windows の更新", wpReady: "ドライバーと個別の更新に対応済み", wpNeeded: "一度だけ許可が必要", wpDetail: "ここからドライバーと個別の更新をインストールするには、Core に一度だけ許可が必要です: PC で Core > Gaming Mode > 静かな Windows を開き、「適用」を押してください。", stUnsupported: "新しい Steam は Core のプラグインでまだ動作しません", stUnknown: "新しい Steam が Core のプラグインで動くかまだわかりません", stCantCheck: "新しい Steam が Core のプラグインで動くか確認できません", tdSkipped: "実行中のため移動しませんでした: {names}。Core のプラグインを再起動してから、もう一度お試しください。", r_decky: "プラグイン", notConfigured: "サーバー未設定", haNotConfigured: "未設定", tdRenamed: "重複したプラグイン: {n}", rnAttempt: "前回は完了しませんでした。もう一度お試しください。",
+        rnRestarting: "古いフォルダーを片付けています。Core のプラグインはまもなく再起動します。", fxServer: "サーバーのアドレスを設定", fxHa: "Home Assistant を設定", needsYou: "対応が必要",
+        srvTitle: "ホームサーバー", srvHint: "名前またはアドレス（例: serverv3、192.168.1.109）。", srvSave: "保存", srvCancel: "キャンセル", srvBad: "サーバーのアドレスではないようです。", srvSaved: "保存しました。サーバーを確認しています…", srvClear: "消去" },
+    ko: { r_wuPerm: "Windows 업데이트", wpReady: "드라이버와 개별 업데이트 준비됨", wpNeeded: "한 번만 권한이 필요함", wpDetail: "여기서 드라이버와 개별 업데이트를 설치하려면 Core에 한 번만 권한이 필요합니다: PC에서 Core > Gaming Mode > 조용한 Windows를 열고 적용을 누르세요.", stUnsupported: "새 Steam은 아직 Core 플러그인과 작동하지 않습니다", stUnknown: "Core는 새 Steam이 플러그인과 작동하는지 아직 알 수 없습니다", stCantCheck: "Core가 새 Steam이 플러그인과 작동하는지 확인할 수 없습니다", tdSkipped: "실행 중이라 옮기지 않음: {names}. Core 플러그인을 다시 시작한 다음 다시 시도하세요.", r_decky: "플러그인", notConfigured: "서버가 설정되지 않음", haNotConfigured: "설정되지 않음", tdRenamed: "중복 플러그인: {n}개", rnAttempt: "지난번 시도가 끝나지 않았습니다. 다시 시도하세요.",
+        rnRestarting: "이전 폴더를 치우는 중입니다. Core 플러그인이 곧 다시 시작됩니다.", fxServer: "서버 주소 설정", fxHa: "Home Assistant 설정", needsYou: "확인 필요",
+        srvTitle: "홈 서버", srvHint: "이름 또는 주소 (예: serverv3, 192.168.1.109).", srvSave: "저장", srvCancel: "취소", srvBad: "서버 주소가 아닌 것 같습니다.", srvSaved: "저장했습니다. 서버를 확인하는 중…", srvClear: "지우기" },
+    hi: { r_wuPerm: "Windows अपडेट", wpReady: "ड्राइवर और अलग-अलग अपडेट के लिए तैयार", wpNeeded: "एक बार की अनुमति चाहिए", wpDetail: "यहाँ से ड्राइवर और अलग-अलग अपडेट इंस्टॉल करने के लिए Core को एक बार की अनुमति चाहिए: PC पर Core > Gaming Mode > शांत Windows खोलें और लागू करें दबाएँ।", stUnsupported: "नया Steam अभी Core के प्लगइन के साथ काम नहीं करता", stUnknown: "Core अभी नहीं बता सकता कि नया Steam उसके प्लगइन के साथ काम करता है या नहीं", stCantCheck: "Core नहीं जाँच पा रहा कि नया Steam उसके प्लगइन के साथ काम करता है या नहीं", tdSkipped: "चल रहे हैं, इसलिए नहीं हटाए: {names}। Core के प्लगइन फिर शुरू करें, फिर कोशिश करें।", r_decky: "प्लगइन", notConfigured: "कोई सर्वर सेट नहीं", haNotConfigured: "सेट नहीं है", tdRenamed: "दोहरे प्लगइन: {n}", rnAttempt: "पिछली कोशिश पूरी नहीं हुई। फिर कोशिश करें।",
+        rnRestarting: "पुराने फ़ोल्डर हटाकर रखे जा रहे हैं। Core के प्लगइन अभी फिर शुरू होंगे।", fxServer: "सर्वर का पता सेट करें", fxHa: "Home Assistant सेट करें", needsYou: "ध्यान चाहिए",
+        srvTitle: "घर का सर्वर", srvHint: "इसका नाम या पता, जैसे serverv3 या 192.168.1.109।", srvSave: "सहेजें", srvCancel: "रद्द करें", srvBad: "यह सर्वर का पता नहीं लगता।", srvSaved: "सहेजा गया। सर्वर जाँचा जा रहा है…", srvClear: "साफ़ करें" },
+};
+const WAKE_WORDS = {
+    en: {
+        title: "Wake the PC with a controller", hint: "Press the controller's Steam or Guide button to wake the PC from sleep, through its receiver or cable.", health: "Controller wake",
+        armedOne: "On · 1 device can wake the PC", armedMany: "On · {n} devices can wake the PC", checking: "Checking…", failed: "Core couldn't turn wake on. Try again.", off: "Off",
+        noSleep: "This PC has no sleep to wake from", permission: "Core needs its one-time permission first (Health: Windows updates)", outdated: "Arrives with Core's next update",
+        noDevices: "No controller receiver or USB controller connected", notArmed: "Wake is off for a connected controller. Try again.", bios: "Turn on USB wake in the PC's BIOS",
+        modern: "This PC uses Modern Standby: Windows decides what wakes it", btOnly: "Bluetooth controllers can't wake this PC from sleep; a USB receiver can",
+        pathArmed: "{name} ({how}): can wake the PC", pathNotArmed: "{name} ({how}): wake is off", pathNoWake: "{name} ({how}): Windows offers no wake for it",
+        btNote: "Over Bluetooth ({names}): this PC's Bluetooth can't wake it. Use the controller's USB receiver or a cable.",
+        biosHint: "If the controller still doesn't wake the PC, check the BIOS once: turn on USB wake (Resume by USB device) and turn off ErP.",
+        lastWake: "Last woke from: {source}", tryAgain: "Try again", usb: "USB", receiver: "receiver", bluetooth: "Bluetooth",
+    },
+    it: {
+        title: "Risveglia il PC con un controller", hint: "Premi il tasto Steam o Guide del controller per risvegliare il PC, tramite il suo ricevitore o il cavo.", health: "Risveglio con il controller",
+        armedOne: "Attivo · 1 dispositivo può risvegliare il PC", armedMany: "Attivo · {n} dispositivi possono risvegliare il PC", checking: "Controllo…", failed: "Core non è riuscito ad attivare il risveglio. Riprova.", off: "Spento",
+        noSleep: "Questo PC non ha una sospensione da cui risvegliarsi", permission: "Prima serve il permesso una tantum di Core (Salute: Aggiornamenti di Windows)", outdated: "Arriva con il prossimo aggiornamento di Core",
+        noDevices: "Nessun ricevitore o controller USB collegato", notArmed: "Il risveglio è spento per un controller collegato. Riprova.", bios: "Attiva il risveglio USB nel BIOS del PC",
+        modern: "Questo PC usa Modern Standby: è Windows a decidere cosa lo risveglia", btOnly: "I controller Bluetooth non possono risvegliare questo PC; un ricevitore USB sì",
+        pathArmed: "{name} ({how}): può risvegliare il PC", pathNotArmed: "{name} ({how}): risveglio spento", pathNoWake: "{name} ({how}): Windows non offre il risveglio",
+        btNote: "Via Bluetooth ({names}): il Bluetooth di questo PC non può risvegliarlo. Usa il ricevitore USB del controller o un cavo.",
+        biosHint: "Se il controller ancora non risveglia il PC, controlla una volta il BIOS: attiva il risveglio USB (Resume by USB device) e disattiva ErP.",
+        lastWake: "Ultimo risveglio da: {source}", tryAgain: "Riprova", usb: "USB", receiver: "ricevitore", bluetooth: "Bluetooth",
+    },
+    es: {
+        title: "Activar el PC con un mando", hint: "Pulsa el botón Steam o Guía del mando para sacar el PC de la suspensión, por su receptor o por cable.", health: "Activar con el mando",
+        armedOne: "Activado · 1 dispositivo puede activar el PC", armedMany: "Activado · {n} dispositivos pueden activar el PC", checking: "Comprobando…", failed: "Core no pudo activar el despertar. Vuelve a intentarlo.", off: "Desactivado",
+        noSleep: "Este PC no tiene suspensión de la que despertar", permission: "Core necesita antes su permiso único (Salud: Actualizaciones de Windows)", outdated: "Llega con la próxima actualización de Core",
+        noDevices: "No hay ningún receptor ni mando USB conectado", notArmed: "El despertar está desactivado para un mando conectado. Vuelve a intentarlo.", bios: "Activa el despertar por USB en la BIOS del PC",
+        modern: "Este PC usa Modern Standby: Windows decide qué lo despierta", btOnly: "Los mandos Bluetooth no pueden despertar este PC; un receptor USB sí",
+        pathArmed: "{name} ({how}): puede activar el PC", pathNotArmed: "{name} ({how}): despertar desactivado", pathNoWake: "{name} ({how}): Windows no ofrece despertar",
+        btNote: "Por Bluetooth ({names}): el Bluetooth de este PC no puede despertarlo. Usa el receptor USB del mando o un cable.",
+        biosHint: "Si el mando sigue sin despertar el PC, revisa la BIOS una vez: activa el despertar por USB (Resume by USB device) y desactiva ErP.",
+        lastWake: "Se despertó por última vez por: {source}", tryAgain: "Reintentar", usb: "USB", receiver: "receptor", bluetooth: "Bluetooth",
+    },
+    fr: {
+        title: "Réveiller le PC avec une manette", hint: "Appuie sur le bouton Steam ou Guide de la manette pour sortir le PC de veille, par son récepteur ou un câble.", health: "Réveil par la manette",
+        armedOne: "Activé · 1 appareil peut réveiller le PC", armedMany: "Activé · {n} appareils peuvent réveiller le PC", checking: "Vérification…", failed: "Core n'a pas pu activer le réveil. Réessaie.", off: "Désactivé",
+        noSleep: "Ce PC n'a pas de veille dont se réveiller", permission: "Core a d'abord besoin de son autorisation unique (Santé : Mises à jour de Windows)", outdated: "Arrive avec la prochaine mise à jour de Core",
+        noDevices: "Aucun récepteur ni manette USB branché", notArmed: "Le réveil est désactivé pour une manette branchée. Réessaie.", bios: "Active le réveil par USB dans le BIOS du PC",
+        modern: "Ce PC utilise Modern Standby : Windows décide de ce qui le réveille", btOnly: "Les manettes Bluetooth ne peuvent pas réveiller ce PC ; un récepteur USB, si",
+        pathArmed: "{name} ({how}) : peut réveiller le PC", pathNotArmed: "{name} ({how}) : réveil désactivé", pathNoWake: "{name} ({how}) : Windows ne propose pas le réveil",
+        btNote: "En Bluetooth ({names}) : le Bluetooth de ce PC ne peut pas le réveiller. Utilise le récepteur USB de la manette ou un câble.",
+        biosHint: "Si la manette ne réveille toujours pas le PC, vérifie une fois le BIOS : active le réveil par USB (Resume by USB device) et désactive ErP.",
+        lastWake: "Dernier réveil par : {source}", tryAgain: "Réessayer", usb: "USB", receiver: "récepteur", bluetooth: "Bluetooth",
+    },
+    de: {
+        title: "PC mit einem Controller aufwecken", hint: "Drücke die Steam- oder Guide-Taste des Controllers, um den PC über seinen Empfänger oder per Kabel aus dem Standby zu holen.", health: "Wecken per Controller",
+        armedOne: "An · 1 Gerät kann den PC wecken", armedMany: "An · {n} Geräte können den PC wecken", checking: "Prüfe…", failed: "Core konnte das Wecken nicht einschalten. Versuche es erneut.", off: "Aus",
+        noSleep: "Dieser PC hat keinen Standby, aus dem er geweckt werden kann", permission: "Core braucht zuerst seine einmalige Erlaubnis (Zustand: Windows-Updates)", outdated: "Kommt mit dem nächsten Core-Update",
+        noDevices: "Kein Empfänger und kein USB-Controller angeschlossen", notArmed: "Das Wecken ist für einen angeschlossenen Controller aus. Versuche es erneut.", bios: "USB-Wecken im BIOS des PCs einschalten",
+        modern: "Dieser PC nutzt Modern Standby: Windows entscheidet, was ihn weckt", btOnly: "Bluetooth-Controller können diesen PC nicht wecken; ein USB-Empfänger schon",
+        pathArmed: "{name} ({how}): kann den PC wecken", pathNotArmed: "{name} ({how}): Wecken aus", pathNoWake: "{name} ({how}): Windows bietet kein Wecken an",
+        btNote: "Über Bluetooth ({names}): Das Bluetooth dieses PCs kann ihn nicht wecken. Nimm den USB-Empfänger des Controllers oder ein Kabel.",
+        biosHint: "Weckt der Controller den PC immer noch nicht, prüfe einmal das BIOS: USB-Wecken (Resume by USB device) einschalten und ErP ausschalten.",
+        lastWake: "Zuletzt geweckt von: {source}", tryAgain: "Erneut versuchen", usb: "USB", receiver: "Empfänger", bluetooth: "Bluetooth",
+    },
+    pt: {
+        title: "Ativar o PC com um controle", hint: "Prima o botão Steam ou Guide do controle para tirar o PC da suspensão, pelo receptor ou pelo cabo.", health: "Ativar pelo controle",
+        armedOne: "Ligado · 1 dispositivo pode ativar o PC", armedMany: "Ligado · {n} dispositivos podem ativar o PC", checking: "Verificando…", failed: "O Core não conseguiu ligar a ativação. Tente de novo.", off: "Desligado",
+        noSleep: "Este PC não tem suspensão da qual acordar", permission: "O Core precisa antes da sua autorização única (Saúde: Atualizações do Windows)", outdated: "Chega com a próxima atualização do Core",
+        noDevices: "Nenhum receptor ou controle USB conectado", notArmed: "A ativação está desligada para um controle conectado. Tente de novo.", bios: "Ligue a ativação por USB na BIOS do PC",
+        modern: "Este PC usa Modern Standby: o Windows decide o que o acorda", btOnly: "Controles Bluetooth não podem acordar este PC; um receptor USB pode",
+        pathArmed: "{name} ({how}): pode ativar o PC", pathNotArmed: "{name} ({how}): ativação desligada", pathNoWake: "{name} ({how}): o Windows não oferece ativação",
+        btNote: "Por Bluetooth ({names}): o Bluetooth deste PC não consegue acordá-lo. Use o receptor USB do controle ou um cabo.",
+        biosHint: "Se o controle ainda não acordar o PC, verifique a BIOS uma vez: ligue a ativação por USB (Resume by USB device) e desligue o ErP.",
+        lastWake: "Acordou pela última vez por: {source}", tryAgain: "Tentar de novo", usb: "USB", receiver: "receptor", bluetooth: "Bluetooth",
+    },
+    uk: {
+        title: "Будити ПК контролером", hint: "Натисніть кнопку Steam або Guide на контролері, щоб розбудити ПК через його приймач або кабель.", health: "Пробудження контролером",
+        armedOne: "Увімкнено · 1 пристрій може будити ПК", armedMany: "Увімкнено · пристроїв, що можуть будити ПК: {n}", checking: "Перевірка…", failed: "Core не вдалося ввімкнути пробудження. Спробуйте ще раз.", off: "Вимкнено",
+        noSleep: "Цей ПК не має сну, з якого його можна розбудити", permission: "Спершу Core потрібен одноразовий дозвіл (Стан: Оновлення Windows)", outdated: "З’явиться з наступним оновленням Core",
+        noDevices: "Не підключено ні приймача, ні USB-контролера", notArmed: "Пробудження вимкнене для підключеного контролера. Спробуйте ще раз.", bios: "Увімкніть пробудження через USB у BIOS ПК",
+        modern: "Цей ПК використовує Modern Standby: Windows сам вирішує, що його будить", btOnly: "Контролери Bluetooth не можуть будити цей ПК; USB-приймач може",
+        pathArmed: "{name} ({how}): може будити ПК", pathNotArmed: "{name} ({how}): пробудження вимкнене", pathNoWake: "{name} ({how}): Windows не пропонує пробудження",
+        btNote: "Через Bluetooth ({names}): Bluetooth цього ПК не може його розбудити. Використовуйте USB-приймач контролера або кабель.",
+        biosHint: "Якщо контролер і далі не будить ПК, один раз перевірте BIOS: увімкніть пробудження через USB (Resume by USB device) і вимкніть ErP.",
+        lastWake: "Востаннє розбудив: {source}", tryAgain: "Спробувати ще раз", usb: "USB", receiver: "приймач", bluetooth: "Bluetooth",
+    },
+    ru: {
+        title: "Будить ПК контроллером", hint: "Нажмите кнопку Steam или Guide на контроллере, чтобы разбудить ПК через его приёмник или кабель.", health: "Пробуждение контроллером",
+        armedOne: "Включено · 1 устройство может будить ПК", armedMany: "Включено · устройств, которые могут будить ПК: {n}", checking: "Проверка…", failed: "Core не удалось включить пробуждение. Попробуйте ещё раз.", off: "Выключено",
+        noSleep: "У этого ПК нет сна, из которого его можно разбудить", permission: "Сначала Core нужно одноразовое разрешение (Состояние: Обновления Windows)", outdated: "Появится со следующим обновлением Core",
+        noDevices: "Не подключены ни приёмник, ни USB-контроллер", notArmed: "Пробуждение выключено для подключённого контроллера. Попробуйте ещё раз.", bios: "Включите пробуждение по USB в BIOS ПК",
+        modern: "Этот ПК использует Modern Standby: Windows сама решает, что его будит", btOnly: "Контроллеры Bluetooth не могут будить этот ПК; USB-приёмник может",
+        pathArmed: "{name} ({how}): может будить ПК", pathNotArmed: "{name} ({how}): пробуждение выключено", pathNoWake: "{name} ({how}): Windows не предлагает пробуждение",
+        btNote: "По Bluetooth ({names}): Bluetooth этого ПК не может его разбудить. Используйте USB-приёмник контроллера или кабель.",
+        biosHint: "Если контроллер всё ещё не будит ПК, один раз проверьте BIOS: включите пробуждение по USB (Resume by USB device) и выключите ErP.",
+        lastWake: "Последний раз разбудил: {source}", tryAgain: "Попробовать ещё раз", usb: "USB", receiver: "приёмник", bluetooth: "Bluetooth",
+    },
+    zh: {
+        title: "用控制器唤醒电脑", hint: "按控制器的 Steam 或 Guide 键，即可通过接收器或数据线将电脑从睡眠中唤醒。", health: "控制器唤醒",
+        armedOne: "已开启 · 1 个设备可以唤醒电脑", armedMany: "已开启 · {n} 个设备可以唤醒电脑", checking: "正在检查…", failed: "Core 无法开启唤醒。请重试。", off: "已关闭",
+        noSleep: "这台电脑没有可以唤醒的睡眠状态", permission: "Core 需要先获得一次性授权（健康：Windows 更新）", outdated: "将随 Core 的下一次更新提供",
+        noDevices: "未连接接收器或 USB 控制器", notArmed: "已连接的控制器的唤醒已关闭。请重试。", bios: "请在电脑的 BIOS 中开启 USB 唤醒",
+        modern: "这台电脑使用新式待机：由 Windows 决定什么可以唤醒它", btOnly: "蓝牙控制器无法将这台电脑从睡眠中唤醒；USB 接收器可以",
+        pathArmed: "{name}（{how}）：可以唤醒电脑", pathNotArmed: "{name}（{how}）：唤醒已关闭", pathNoWake: "{name}（{how}）：Windows 不提供唤醒",
+        btNote: "通过蓝牙连接（{names}）：这台电脑的蓝牙无法唤醒它。请使用控制器的 USB 接收器或数据线。",
+        biosHint: "如果控制器仍然无法唤醒电脑，请检查一次 BIOS：开启 USB 唤醒（Resume by USB device）并关闭 ErP。",
+        lastWake: "上次唤醒来源：{source}", tryAgain: "重试", usb: "USB", receiver: "接收器", bluetooth: "蓝牙",
+    },
+    ja: {
+        title: "コントローラーで PC を起こす", hint: "コントローラーの Steam ボタンまたはガイドボタンを押すと、レシーバーやケーブル経由で PC がスリープから復帰します。", health: "コントローラーで復帰",
+        armedOne: "オン · 1 台のデバイスで PC を起こせます", armedMany: "オン · {n} 台のデバイスで PC を起こせます", checking: "確認しています…", failed: "Core は復帰をオンにできませんでした。もう一度お試しください。", off: "オフ",
+        noSleep: "この PC には復帰するスリープがありません", permission: "先に Core の一度だけの許可が必要です（ヘルス: Windows の更新）", outdated: "Core の次の更新で使えるようになります",
+        noDevices: "レシーバーも USB コントローラーも接続されていません", notArmed: "接続中のコントローラーの復帰がオフです。もう一度お試しください。", bios: "PC の BIOS で USB からの復帰をオンにしてください",
+        modern: "この PC はモダンスタンバイを使います。何で復帰するかは Windows が決めます", btOnly: "Bluetooth コントローラーではこの PC をスリープから起こせません。USB レシーバーなら起こせます",
+        pathArmed: "{name}（{how}）: PC を起こせます", pathNotArmed: "{name}（{how}）: 復帰がオフ", pathNoWake: "{name}（{how}）: Windows が復帰に対応していません",
+        btNote: "Bluetooth 接続（{names}）: この PC の Bluetooth では起こせません。コントローラーの USB レシーバーかケーブルを使ってください。",
+        biosHint: "それでもコントローラーで PC が起きない場合は、一度 BIOS を確認してください: USB からの復帰（Resume by USB device）をオンにし、ErP をオフにします。",
+        lastWake: "前回の復帰元: {source}", tryAgain: "もう一度", usb: "USB", receiver: "レシーバー", bluetooth: "Bluetooth",
+    },
+    ko: {
+        title: "컨트롤러로 PC 깨우기", hint: "컨트롤러의 Steam 또는 가이드 버튼을 누르면 수신기나 케이블을 통해 PC가 절전에서 깨어납니다.", health: "컨트롤러로 깨우기",
+        armedOne: "켜짐 · 장치 1개로 PC를 깨울 수 있음", armedMany: "켜짐 · 장치 {n}개로 PC를 깨울 수 있음", checking: "확인하는 중…", failed: "Core가 깨우기를 켜지 못했습니다. 다시 시도하세요.", off: "꺼짐",
+        noSleep: "이 PC에는 깨울 절전 상태가 없습니다", permission: "먼저 Core에 한 번만 권한이 필요합니다(상태: Windows 업데이트)", outdated: "Core의 다음 업데이트와 함께 제공됩니다",
+        noDevices: "연결된 수신기나 USB 컨트롤러가 없음", notArmed: "연결된 컨트롤러의 깨우기가 꺼져 있습니다. 다시 시도하세요.", bios: "PC의 BIOS에서 USB 깨우기를 켜세요",
+        modern: "이 PC는 모던 대기를 사용합니다. 무엇으로 깨울지는 Windows가 정합니다", btOnly: "블루투스 컨트롤러로는 이 PC를 절전에서 깨울 수 없습니다. USB 수신기는 가능합니다",
+        pathArmed: "{name}({how}): PC를 깨울 수 있음", pathNotArmed: "{name}({how}): 깨우기 꺼짐", pathNoWake: "{name}({how}): Windows가 깨우기를 제공하지 않음",
+        btNote: "블루투스 연결({names}): 이 PC의 블루투스로는 깨울 수 없습니다. 컨트롤러의 USB 수신기나 케이블을 쓰세요.",
+        biosHint: "그래도 컨트롤러로 PC가 깨어나지 않으면 BIOS를 한 번 확인하세요: USB 깨우기(Resume by USB device)를 켜고 ErP를 끄세요.",
+        lastWake: "마지막으로 깨운 장치: {source}", tryAgain: "다시 시도", usb: "USB", receiver: "수신기", bluetooth: "블루투스",
+    },
+    hi: {
+        title: "कंट्रोलर से PC जगाएँ", hint: "कंट्रोलर का Steam या Guide बटन दबाएँ, उसके रिसीवर या केबल से PC स्लीप से जाग जाएगा।", health: "कंट्रोलर से जगाना",
+        armedOne: "चालू · 1 डिवाइस PC जगा सकता है", armedMany: "चालू · {n} डिवाइस PC जगा सकते हैं", checking: "जाँच हो रही है…", failed: "Core जगाना चालू नहीं कर सका। फिर कोशिश करें।", off: "बंद",
+        noSleep: "इस PC में जगाने लायक स्लीप नहीं है", permission: "पहले Core को एक बार की अनुमति चाहिए (हेल्थ: Windows अपडेट)", outdated: "Core के अगले अपडेट के साथ आएगा",
+        noDevices: "कोई रिसीवर या USB कंट्रोलर जुड़ा नहीं है", notArmed: "जुड़े कंट्रोलर के लिए जगाना बंद है। फिर कोशिश करें।", bios: "PC के BIOS में USB से जगाना चालू करें",
+        modern: "यह PC Modern Standby इस्तेमाल करता है: इसे क्या जगाएगा, Windows तय करता है", btOnly: "Bluetooth कंट्रोलर इस PC को स्लीप से नहीं जगा सकते; USB रिसीवर जगा सकता है",
+        pathArmed: "{name} ({how}): PC जगा सकता है", pathNotArmed: "{name} ({how}): जगाना बंद", pathNoWake: "{name} ({how}): Windows इसके लिए जगाना नहीं देता",
+        btNote: "Bluetooth से ({names}): इस PC का Bluetooth इसे नहीं जगा सकता। कंट्रोलर का USB रिसीवर या केबल इस्तेमाल करें।",
+        biosHint: "अगर कंट्रोलर फिर भी PC नहीं जगाता, तो एक बार BIOS जाँचें: USB से जगाना (Resume by USB device) चालू करें और ErP बंद करें।",
+        lastWake: "पिछली बार जगाया: {source}", tryAgain: "फिर कोशिश करें", usb: "USB", receiver: "रिसीवर", bluetooth: "Bluetooth",
+    },
+};
+const controllerWakeLanguages = Object.keys(WAKE_WORDS);
+function controllerWakeWords(locale) {
+    const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", ua: "uk", schinese: "zh", tchinese: "zh", japanese: "ja", koreana: "ko", hindi: "hi" };
+    const key = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return WAKE_WORDS[aliases[key] ?? key] ?? WAKE_WORDS.en;
+}
+const WAKE_STATES = ["armed", "checking", "failed", "off", "no-sleep", "permission", "helper-outdated", "no-devices", "not-armed", "bios", "modern-standby", "bluetooth-only"];
+function parseControllerWake(answer) {
+    if (!answer || typeof answer !== "object")
+        return undefined;
+    const data = answer;
+    const state = WAKE_STATES.includes(data.state) ? data.state : undefined;
+    if (!state)
+        return undefined;
+    const paths = (Array.isArray(data.paths) ? data.paths : []).slice(0, 16).flatMap((item) => {
+        if (!item || typeof item !== "object")
+            return [];
+        const path = item;
+        const name = clean$3(path.name);
+        const connection = path.connection === "usb" || path.connection === "receiver" || path.connection === "bluetooth" ? path.connection : undefined;
+        return name && connection ? [{ name, connection, armed: path.armed === true, programmable: path.programmable === true }] : [];
+    });
+    return {
+        enabled: data.enabled !== false, state, armed: Math.max(0, Math.floor(Number(data.armed) || 0)), sleep: clean$3(data.sleep, 20), running: data.running === true,
+        fix: data.fix === "controller-wake-arm", paths, bluetooth: (Array.isArray(data.bluetooth) ? data.bluetooth : []).map(name => clean$3(name)).filter(Boolean).slice(0, 6),
+        lastWake: clean$3(data.lastWake, 80) || undefined, lastWakeAt: typeof data.lastWakeAt === "string" ? data.lastWakeAt : undefined,
+    };
+}
+// The one-line status under the setting, and the Health row's value.
+function controllerWakeLine(view, locale) {
+    const w = controllerWakeWords(locale);
+    if (!view)
+        return w.checking;
+    switch (view.state) {
+        case "armed": return view.armed === 1 ? w.armedOne : fill$7(w.armedMany, { n: view.armed });
+        case "checking": return w.checking;
+        case "failed": return w.failed;
+        case "off": return w.off;
+        case "no-sleep": return w.noSleep;
+        case "permission": return w.permission;
+        case "helper-outdated": return w.outdated;
+        case "no-devices": return w.noDevices;
+        case "not-armed": return w.notArmed;
+        case "bios": return w.bios;
+        case "modern-standby": return w.modern;
+        case "bluetooth-only": return w.btOnly;
+    }
+}
+// Health's detail lines: each way a controller can wake the PC, the Bluetooth note, the BIOS check, the last wake.
+function controllerWakeDetails(view, locale) {
+    if (!view || view.state === "off")
+        return [];
+    const w = controllerWakeWords(locale);
+    const how = (connection) => connection === "usb" ? w.usb : connection === "receiver" ? w.receiver : w.bluetooth;
+    const lines = view.paths.filter(path => path.connection !== "bluetooth" || path.armed)
+        .map(path => fill$7(path.armed ? w.pathArmed : path.programmable ? w.pathNotArmed : w.pathNoWake, { name: path.name, how: how(path.connection) }));
+    const bluetooth = view.paths.filter(path => path.connection === "bluetooth" && !path.armed).map(path => path.name);
+    if (bluetooth.length && view.state !== "bluetooth-only")
+        lines.push(fill$7(w.btNote, { names: [...new Set(bluetooth)].join(", ") }));
+    // Core can't read the BIOS: whenever Windows says a path is armed on a PC that sleeps in S3, the one check left is there.
+    if ((view.state === "armed" && view.sleep === "s3") || view.state === "bios")
+        lines.push(w.biosHint);
+    if (view.lastWake)
+        lines.push(fill$7(w.lastWake, { source: view.lastWake }));
+    return lines;
+}
+const CLOCK_WORDS = {
+    en: { title: "PC clock", ok: "On time", behind: "{amount} behind", ahead: "{amount} ahead", unknown: "Couldn't reach a time server", checking: "Checking…", syncFailed: "Windows didn't take the new time. Try Sync now again.", permission: "Core needs its one-time permission to set the clock (see Windows updates).", syncing: "Syncing…", checked: "Checked against {source} {when}", server: "time.windows.com", internet: "the internet", syncNow: "Sync now" },
+    it: { title: "Orologio del PC", ok: "In orario", behind: "Indietro di {amount}", ahead: "Avanti di {amount}", unknown: "Nessun server dell'ora raggiungibile", checking: "Controllo…", syncFailed: "Windows non ha accettato l'ora nuova. Riprova con Sincronizza ora.", permission: "Core ha bisogno del permesso una tantum per regolare l'orologio (vedi Aggiornamenti di Windows).", syncing: "Sincronizzazione…", checked: "Confrontato con {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Sincronizza ora" },
+    es: { title: "Reloj del PC", ok: "En hora", behind: "{amount} de retraso", ahead: "{amount} de adelanto", unknown: "No se pudo contactar con un servidor de hora", checking: "Comprobando…", syncFailed: "Windows no aceptó la hora nueva. Vuelve a probar Sincronizar ahora.", permission: "Core necesita su permiso único para ajustar el reloj (ver Actualizaciones de Windows).", syncing: "Sincronizando…", checked: "Comparado con {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Sincronizar ahora" },
+    fr: { title: "Horloge du PC", ok: "À l'heure", behind: "{amount} de retard", ahead: "{amount} d'avance", unknown: "Aucun serveur de temps joignable", checking: "Vérification…", syncFailed: "Windows n'a pas pris la nouvelle heure. Réessaie Synchroniser.", permission: "Core a besoin de son autorisation unique pour régler l'horloge (voir Mises à jour de Windows).", syncing: "Synchronisation…", checked: "Comparée à {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Synchroniser" },
+    de: { title: "PC-Uhr", ok: "Pünktlich", behind: "{amount} nach", ahead: "{amount} vor", unknown: "Kein Zeitserver erreichbar", checking: "Prüfe…", syncFailed: "Windows hat die neue Zeit nicht übernommen. Versuche Jetzt synchronisieren erneut.", permission: "Core braucht seine einmalige Erlaubnis, um die Uhr zu stellen (siehe Windows-Updates).", syncing: "Synchronisiere…", checked: "Verglichen mit {source} {when}", server: "time.windows.com", internet: "dem Internet", syncNow: "Jetzt synchronisieren" },
+    pt: { title: "Relógio do PC", ok: "Na hora certa", behind: "{amount} atrasado", ahead: "{amount} adiantado", unknown: "Nenhum servidor de hora acessível", checking: "Verificando…", syncFailed: "O Windows não aceitou a nova hora. Tente Sincronizar agora de novo.", permission: "O Core precisa da sua autorização única para acertar o relógio (veja Atualizações do Windows).", syncing: "Sincronizando…", checked: "Comparado com {source} {when}", server: "time.windows.com", internet: "a internet", syncNow: "Sincronizar agora" },
+    uk: { title: "Годинник ПК", ok: "Точний час", behind: "Відстає на {amount}", ahead: "Поспішає на {amount}", unknown: "Не вдалося зв’язатися з сервером часу", checking: "Перевірка…", syncFailed: "Windows не прийняв новий час. Спробуйте «Синхронізувати» ще раз.", permission: "Core потрібен одноразовий дозвіл, щоб налаштувати годинник (див. Оновлення Windows).", syncing: "Синхронізація…", checked: "Звірено з {source} {when}", server: "time.windows.com", internet: "інтернетом", syncNow: "Синхронізувати" },
+    ru: { title: "Часы ПК", ok: "Точное время", behind: "Отстают на {amount}", ahead: "Спешат на {amount}", unknown: "Не удалось связаться с сервером времени", checking: "Проверка…", syncFailed: "Windows не принял новое время. Попробуйте «Синхронизировать» ещё раз.", permission: "Core нужно одноразовое разрешение, чтобы настроить часы (см. Обновления Windows).", syncing: "Синхронизация…", checked: "Сверено с {source} {when}", server: "time.windows.com", internet: "интернетом", syncNow: "Синхронизировать" },
+    zh: { title: "电脑时钟", ok: "时间准确", behind: "慢了 {amount}", ahead: "快了 {amount}", unknown: "无法连接时间服务器", checking: "正在检查…", syncFailed: "Windows 没有接受新时间。请再按一次“立即同步”。", permission: "Core 需要一次性授权才能校准时钟（见 Windows 更新）。", syncing: "正在同步…", checked: "{when}与 {source} 核对", server: "time.windows.com", internet: "互联网", syncNow: "立即同步" },
+    ja: { title: "PC の時計", ok: "正確です", behind: "{amount}遅れています", ahead: "{amount}進んでいます", unknown: "時刻サーバーに接続できません", checking: "確認しています…", syncFailed: "Windows が新しい時刻を受け付けませんでした。もう一度「今すぐ同期」を押してください。", permission: "時計を合わせるには Core の一度だけの許可が必要です（Windows の更新を参照）。", syncing: "同期しています…", checked: "{when} {source} と照合", server: "time.windows.com", internet: "インターネット", syncNow: "今すぐ同期" },
+    ko: { title: "PC 시계", ok: "정확함", behind: "{amount} 느림", ahead: "{amount} 빠름", unknown: "시간 서버에 연결할 수 없음", checking: "확인하는 중…", syncFailed: "Windows가 새 시간을 받아들이지 않았습니다. 지금 동기화를 다시 누르세요.", permission: "시계를 맞추려면 Core에 한 번만 권한이 필요합니다(Windows 업데이트 참조).", syncing: "동기화하는 중…", checked: "{when} {source}와 비교", server: "time.windows.com", internet: "인터넷", syncNow: "지금 동기화" },
+    hi: { title: "PC की घड़ी", ok: "समय सही है", behind: "{amount} पीछे", ahead: "{amount} आगे", unknown: "किसी टाइम सर्वर तक नहीं पहुँच पाए", checking: "जाँच हो रही है…", syncFailed: "Windows ने नया समय नहीं लिया। फिर से अभी सिंक करें दबाएँ।", permission: "घड़ी सेट करने के लिए Core को एक बार की अनुमति चाहिए (Windows अपडेट देखें)।", syncing: "सिंक हो रहा है…", checked: "{source} से {when} मिलाया गया", server: "time.windows.com", internet: "इंटरनेट", syncNow: "अभी सिंक करें" },
+};
+const clockLanguages = Object.keys(CLOCK_WORDS);
+function clockWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return CLOCK_WORDS[language === "ua" ? "uk" : language] ?? CLOCK_WORDS.en;
+}
+// 45 → "45 seconds", 120 → "2 minutes", 5400 → "2 hours": seconds under 90, minutes under 90, hours under 36, then days.
+function clockAmount(seconds, locale) {
+    const s = Math.abs(Math.round(seconds));
+    const [value, unit] = s < 90 ? [s, "second"] : s < 5400 ? [Math.round(s / 60), "minute"] : s < 129600 ? [Math.round(s / 3600), "hour"] : [Math.round(s / 86400), "day"];
+    const language = clockLanguages.includes(String(locale || "en").toLowerCase().split(/[-_]/)[0]) ? String(locale).toLowerCase().split(/[-_]/)[0] : "en";
+    try {
+        return new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "long" }).format(value);
+    }
+    catch {
+        return `${value} ${unit}${value === 1 ? "" : "s"}`;
+    }
+}
+const SAFETY_WORDS = {
+    en: { title: "Safety net", ready: "Ready to go back", noRollback: "No earlier Core kept yet", noBackup: "No copy of your settings yet", pending: "Core check waits for a quiet moment",
+        failedOne: "Last Core check: 1 problem", failedMany: "Last Core check: {n} problems", damaged: "The copy of your settings is damaged",
+        kept: "Core {version} kept for going back", saved: "Settings copied {when}", checked: "Core check passed {when}", failedSteps: "Didn't work: {steps}",
+        steps: { agent: "Core's service", heartbeat: "Core in Big Picture", home: "Home", "quick-access": "Quick Access", "core-tab": "Core's Quick Access tab", "game-launch": "Starting a game", "game-return": "Coming back from a game", restore: "Putting everything back" } },
+    it: { title: "Rete di sicurezza", ready: "Pronto per tornare indietro", noRollback: "Nessun Core precedente conservato", noBackup: "Ancora nessuna copia delle impostazioni", pending: "Il controllo di Core aspetta un momento tranquillo",
+        failedOne: "Ultimo controllo di Core: 1 problema", failedMany: "Ultimo controllo di Core: {n} problemi", damaged: "La copia delle impostazioni è danneggiata",
+        kept: "Core {version} conservato per tornare indietro", saved: "Impostazioni copiate {when}", checked: "Controllo di Core superato {when}", failedSteps: "Non ha funzionato: {steps}",
+        steps: { agent: "Servizio di Core", heartbeat: "Core in Big Picture", home: "Home", "quick-access": "Accesso rapido", "core-tab": "Scheda Core dell'Accesso rapido", "game-launch": "Avvio di un gioco", "game-return": "Ritorno da un gioco", restore: "Rimettere tutto a posto" } },
+    es: { title: "Red de seguridad", ready: "Listo para volver atrás", noRollback: "Aún no se guarda un Core anterior", noBackup: "Aún no hay copia de tus ajustes", pending: "La comprobación de Core espera un momento tranquilo",
+        failedOne: "Última comprobación de Core: 1 problema", failedMany: "Última comprobación de Core: {n} problemas", damaged: "La copia de tus ajustes está dañada",
+        kept: "Core {version} guardado para volver", saved: "Ajustes copiados {when}", checked: "Comprobación de Core superada {when}", failedSteps: "No funcionó: {steps}",
+        steps: { agent: "Servicio de Core", heartbeat: "Core en Big Picture", home: "Inicio", "quick-access": "Acceso rápido", "core-tab": "Pestaña de Core en Acceso rápido", "game-launch": "Iniciar un juego", "game-return": "Volver de un juego", restore: "Dejarlo todo como estaba" } },
+    fr: { title: "Filet de sécurité", ready: "Prêt à revenir en arrière", noRollback: "Aucun Core précédent conservé", noBackup: "Pas encore de copie de vos réglages", pending: "La vérification de Core attend un moment calme",
+        failedOne: "Dernière vérification de Core : 1 problème", failedMany: "Dernière vérification de Core : {n} problèmes", damaged: "La copie de vos réglages est endommagée",
+        kept: "Core {version} conservé pour revenir", saved: "Réglages copiés {when}", checked: "Vérification de Core réussie {when}", failedSteps: "N'a pas marché : {steps}",
+        steps: { agent: "Service de Core", heartbeat: "Core dans Big Picture", home: "Accueil", "quick-access": "Accès rapide", "core-tab": "Onglet Core de l'Accès rapide", "game-launch": "Lancer un jeu", "game-return": "Revenir d'un jeu", restore: "Tout remettre en place" } },
+    de: { title: "Sicherheitsnetz", ready: "Bereit zum Zurückgehen", noRollback: "Noch kein früherer Core gespeichert", noBackup: "Noch keine Kopie deiner Einstellungen", pending: "Die Core-Prüfung wartet auf einen ruhigen Moment",
+        failedOne: "Letzte Core-Prüfung: 1 Problem", failedMany: "Letzte Core-Prüfung: {n} Probleme", damaged: "Die Kopie deiner Einstellungen ist beschädigt",
+        kept: "Core {version} zum Zurückgehen gespeichert", saved: "Einstellungen kopiert {when}", checked: "Core-Prüfung bestanden {when}", failedSteps: "Hat nicht geklappt: {steps}",
+        steps: { agent: "Core-Dienst", heartbeat: "Core in Big Picture", home: "Startseite", "quick-access": "Schnellzugriff", "core-tab": "Core-Tab im Schnellzugriff", "game-launch": "Ein Spiel starten", "game-return": "Aus einem Spiel zurückkehren", restore: "Alles zurückstellen" } },
+    pt: { title: "Rede de segurança", ready: "Pronto para voltar", noRollback: "Ainda não há um Core anterior guardado", noBackup: "Ainda não há cópia das suas configurações", pending: "A verificação do Core espera um momento tranquilo",
+        failedOne: "Última verificação do Core: 1 problema", failedMany: "Última verificação do Core: {n} problemas", damaged: "A cópia das suas configurações está danificada",
+        kept: "Core {version} guardado para voltar", saved: "Configurações copiadas {when}", checked: "Verificação do Core aprovada {when}", failedSteps: "Não funcionou: {steps}",
+        steps: { agent: "Serviço do Core", heartbeat: "Core no Big Picture", home: "Início", "quick-access": "Acesso rápido", "core-tab": "Aba do Core no Acesso rápido", "game-launch": "Abrir um jogo", "game-return": "Voltar de um jogo", restore: "Deixar tudo como estava" } },
+    uk: { title: "Страховка", ready: "Можна повернутися", noRollback: "Попередній Core ще не збережено", noBackup: "Копії налаштувань ще немає", pending: "Перевірка Core чекає на тиху хвилину",
+        failedOne: "Остання перевірка Core: 1 проблема", failedMany: "Остання перевірка Core: проблем — {n}", damaged: "Копія налаштувань пошкоджена",
+        kept: "Core {version} збережено для повернення", saved: "Налаштування скопійовано {when}", checked: "Перевірку Core пройдено {when}", failedSteps: "Не спрацювало: {steps}",
+        steps: { agent: "Служба Core", heartbeat: "Core у Big Picture", home: "Головна", "quick-access": "Швидкий доступ", "core-tab": "Вкладка Core у швидкому доступі", "game-launch": "Запуск гри", "game-return": "Повернення з гри", restore: "Повернення всього на місце" } },
+    ru: { title: "Страховка", ready: "Можно вернуться", noRollback: "Предыдущий Core ещё не сохранён", noBackup: "Копии настроек ещё нет", pending: "Проверка Core ждёт спокойной минуты",
+        failedOne: "Последняя проверка Core: 1 проблема", failedMany: "Последняя проверка Core: проблем — {n}", damaged: "Копия настроек повреждена",
+        kept: "Core {version} сохранён для возврата", saved: "Настройки скопированы {when}", checked: "Проверка Core пройдена {when}", failedSteps: "Не сработало: {steps}",
+        steps: { agent: "Служба Core", heartbeat: "Core в Big Picture", home: "Главная", "quick-access": "Быстрый доступ", "core-tab": "Вкладка Core в быстром доступе", "game-launch": "Запуск игры", "game-return": "Возврат из игры", restore: "Возврат всего на место" } },
+    zh: { title: "安全网", ready: "可以随时退回", noRollback: "还没有保留旧版 Core", noBackup: "还没有设置的副本", pending: "Core 检查在等一个空闲时刻",
+        failedOne: "上次 Core 检查：1 个问题", failedMany: "上次 Core 检查：{n} 个问题", damaged: "设置的副本已损坏",
+        kept: "已保留 Core {version} 以便退回", saved: "设置已复制（{when}）", checked: "Core 检查已通过（{when}）", failedSteps: "未成功：{steps}",
+        steps: { agent: "Core 服务", heartbeat: "Big Picture 中的 Core", home: "主页", "quick-access": "快速访问", "core-tab": "快速访问中的 Core 标签", "game-launch": "启动游戏", "game-return": "从游戏返回", restore: "一切复原" } },
+    ja: { title: "セーフティネット", ready: "いつでも戻せます", noRollback: "以前の Core はまだ保存されていません", noBackup: "設定のコピーはまだありません", pending: "Core チェックは静かなときを待っています",
+        failedOne: "前回の Core チェック: 問題 1 件", failedMany: "前回の Core チェック: 問題 {n} 件", damaged: "設定のコピーが破損しています",
+        kept: "戻すために Core {version} を保存済み", saved: "設定をコピーしました（{when}）", checked: "Core チェックに合格（{when}）", failedSteps: "うまくいかなかった項目: {steps}",
+        steps: { agent: "Core のサービス", heartbeat: "Big Picture の Core", home: "ホーム", "quick-access": "クイックアクセス", "core-tab": "クイックアクセスの Core タブ", "game-launch": "ゲームの起動", "game-return": "ゲームからの復帰", restore: "すべてを元に戻す" } },
+    ko: { title: "안전망", ready: "언제든 되돌릴 수 있음", noRollback: "아직 보관된 이전 Core가 없음", noBackup: "아직 설정 사본이 없음", pending: "Core 점검이 한가한 때를 기다리는 중",
+        failedOne: "마지막 Core 점검: 문제 1개", failedMany: "마지막 Core 점검: 문제 {n}개", damaged: "설정 사본이 손상됨",
+        kept: "되돌리기용 Core {version} 보관됨", saved: "설정 복사됨 {when}", checked: "Core 점검 통과 {when}", failedSteps: "작동하지 않음: {steps}",
+        steps: { agent: "Core 서비스", heartbeat: "Big Picture의 Core", home: "홈", "quick-access": "빠른 실행", "core-tab": "빠른 실행의 Core 탭", "game-launch": "게임 시작", "game-return": "게임에서 돌아오기", restore: "모두 원래대로" } },
+    hi: { title: "सुरक्षा जाल", ready: "वापस जाने के लिए तैयार", noRollback: "अभी कोई पिछला Core नहीं रखा गया", noBackup: "अभी सेटिंग्स की कोई कॉपी नहीं", pending: "Core जाँच एक शांत पल का इंतज़ार कर रही है",
+        failedOne: "पिछली Core जाँच: 1 समस्या", failedMany: "पिछली Core जाँच: {n} समस्याएँ", damaged: "सेटिंग्स की कॉपी खराब है",
+        kept: "वापस जाने के लिए Core {version} रखा गया", saved: "सेटिंग्स कॉपी हुईं {when}", checked: "Core जाँच पास हुई {when}", failedSteps: "काम नहीं किया: {steps}",
+        steps: { agent: "Core सेवा", heartbeat: "Big Picture में Core", home: "होम", "quick-access": "क्विक एक्सेस", "core-tab": "क्विक एक्सेस का Core टैब", "game-launch": "गेम शुरू करना", "game-return": "गेम से लौटना", restore: "सब कुछ वापस रखना" } },
+};
+const safetyLanguages = Object.keys(SAFETY_WORDS);
+function safetyWords(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return SAFETY_WORDS[language === "ua" ? "uk" : language] ?? SAFETY_WORDS.en;
+}
+// The row's value and details from the agent's data (CoreSafetyGate.Health).
+function safetyLine(state, data, locale, when) {
+    const w = safetyWords(locale);
+    const details = [];
+    const failed = Array.isArray(data.checkSteps) ? data.checkSteps.filter((key) => typeof key === "string" && key in w.steps) : [];
+    if (typeof data.kept === "string" && /^\d+\.\d+\.\d+$/.test(data.kept))
+        details.push(w.kept.replace("{version}", data.kept));
+    if (typeof data.backupAt === "string")
+        details.push(w.saved.replace("{when}", when(data.backupAt)));
+    if (state === "check-failed" && failed.length)
+        details.push(w.failedSteps.replace("{steps}", failed.map(key => w.steps[key]).join(", ")));
+    else if (state !== "check-failed" && typeof data.checkAt === "string" && data.checkVersion !== undefined && state !== "check-pending")
+        details.push(w.checked.replace("{when}", when(data.checkAt)));
+    const n = Math.max(1, failed.length || Number(data.checkFailed) || 1);
+    const value = state === "ready" ? w.ready : state === "no-rollback" ? w.noRollback : state === "no-backup" ? w.noBackup : state === "check-pending" ? w.pending
+        : state === "check-failed" ? (n === 1 ? w.failedOne : w.failedMany.replace("{n}", String(n))) : state === "backup-damaged" ? w.damaged : "";
+    return { value, details };
+}
+function clockLine(state, offsetSeconds, locale) {
+    const w = clockWords(locale);
+    const offset = typeof offsetSeconds === "number" && Number.isFinite(offsetSeconds) ? offsetSeconds : undefined;
+    if ((state === "off" || state === "sync-failed" || state === "off-permission") && offset !== undefined)
+        return (offset > 0 ? w.behind : w.ahead).replace("{amount}", clockAmount(offset, locale));
+    return state === "ok" ? w.ok : state === "unknown" ? w.unknown : w.checking;
+}
+for (const [language, table] of Object.entries(copy345))
+    Object.assign(copy$i[language] ?? {}, table);
+// 3.4.11 (3.4.10 tour 66: "Pair the TV on the PC"): the TV row's fix runs from the TV (CoreTvPair.tsx, the same words as
+// coreTvPairing.ts's "pair").
+const tvPairHealthCopy = {
+    en: { fxTv: "Pair the TV" }, it: { fxTv: "Abbina la TV" }, es: { fxTv: "Vincular la TV" }, fr: { fxTv: "Associer la TV" }, de: { fxTv: "Fernseher koppeln" },
+    pt: { fxTv: "Emparelhar a TV" }, uk: { fxTv: "Підключити ТВ" }, ru: { fxTv: "Подключить ТВ" }, zh: { fxTv: "配对电视" }, ja: { fxTv: "テレビをペアリング" },
+    ko: { fxTv: "TV 페어링" }, hi: { fxTv: "TV पेयर करें" },
+};
+for (const [language, table] of Object.entries(tvPairHealthCopy))
+    Object.assign(copy$i[language] ?? {}, table);
+// 3.4.10: the controller-wake row's title (its words are WAKE_WORDS above).
+for (const language of controllerWakeLanguages)
+    Object.assign(copy$i[language] ?? {}, { r_cwake: controllerWakeWords(language).health, aCwake: controllerWakeWords(language).tryAgain });
+// 3.4.10: the PC clock row's title and its Sync now button (CLOCK_WORDS above).
+for (const language of clockLanguages)
+    Object.assign(copy$i[language] ?? {}, { r_clock: clockWords(language).title, aClockSync: clockWords(language).syncNow });
+// Mark IV safety net: the row's title (SAFETY_WORDS above).
+for (const language of safetyLanguages)
+    Object.assign(copy$i[language] ?? {}, { r_safety: safetyWords(language).title });
+function healthCopy(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    const table = copy$i[language === "ua" ? "uk" : language] ?? en$a;
+    return new Proxy(table, { get: (target, key) => target[key] ?? en$a[key] ?? key });
+}
+function fill$7(template, values) {
+    return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
+}
+function formatBytes(bytes, locale = "en") {
+    const value = Number(bytes);
+    if (!Number.isFinite(value) || value < 0)
+        return "?";
+    const [amount, unit] = value >= 1e12 ? [value / 1e12, "TB"] : value >= 1e9 ? [value / 1e9, "GB"] : [value / 1e6, "MB"];
+    const digits = amount >= 100 ? 0 : 1;
+    try {
+        return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(amount)} ${unit}`;
+    }
+    catch {
+        return `${amount.toFixed(digits)} ${unit}`;
+    }
+}
+// "3 hours ago", "yesterday", in the user's language.
+function formatWhen(value, locale = "en", now = new Date()) {
+    const when = typeof value === "string" ? new Date(value) : undefined;
+    if (!when || Number.isNaN(when.getTime()))
+        return "?";
+    const seconds = (when.getTime() - now.getTime()) / 1000;
+    const sign = seconds < 0 ? -1 : 1, size = Math.abs(seconds);
+    const [amount, unit] = size < 3600 ? [sign * Math.round(size / 60), "minute"]
+        : size < 48 * 3600 ? [sign * Math.round(size / 3600), "hour"] : [sign * Math.round(size / 86400), "day"];
+    try {
+        return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(amount, unit);
+    }
+    catch {
+        return `${Math.abs(amount)} ${unit}${Math.abs(amount) === 1 ? "" : "s"}`;
+    }
+}
+function formatTime(value, locale, hour) {
+    let when = typeof value === "string" ? new Date(value) : undefined;
+    if (!when || Number.isNaN(when.getTime())) {
+        when = new Date();
+        when.setHours(Number(hour) || 5, 0, 0, 0);
+    }
+    try {
+        return when.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+    }
+    catch {
+        return `${when.getHours()}:${String(when.getMinutes()).padStart(2, "0")}`;
+    }
+}
+const titles = {
+    "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
+    "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core", "core-safety": "r_safety",
+    // Console guards (ConsoleGuards.cs).
+    display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
+    "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
+};
+// The console guards' actions the agent accepts, and their labels.
+const actionLabels = {
+    "display-restore": "aDisplayRestore", "display-save": "aDisplaySave", "sound-restore": "aSoundRestore", "sound-save": "aSoundSave",
+    "controllers-expect": "aControllersExpect", "prompts-off": "aPromptsOff", "bitlocker-suspend": "aBitlockerSuspend", "wake-check-now": "aWakeNow", "controller-wake-arm": "aCwake", "clock-sync-now": "aClockSync",
+};
+// Short, single-line text from the PC (device and monitor names): no control characters, at most 64 characters.
+function clean$3(value, max = 64) {
+    return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
+}
+const serverStates = { "not-configured": "notConfigured", unreachable: "unreachable", missing: "missing", unreadable: "unreadable" };
+function rowValue(row, text, locale, now) {
+    const data = row.data ?? {};
+    const details = [];
+    const when = (key) => formatWhen(data[key], locale, now);
+    const sourceState = serverStates[row.state];
+    if (sourceState && ["server-backup", "restore-check", "server-drive", "romm"].includes(row.id)) {
+        if (row.id === "server-backup" && typeof data.server === "string" && data.server)
+            details.push(`${data.server} · Home Assistant`);
+        return { value: row.id === "server-backup" ? text[sourceState] : text.unknown, details };
+    }
+    if (row.state === "stale")
+        return { value: fill$7(text.stale, { when: when("writtenAt") }), details };
+    switch (row.id) {
+        case "server-backup": {
+            const failures = Number(data.consecutiveFailures) || 0;
+            const skipped = Array.isArray(data.skippedPlatforms) ? data.skippedPlatforms.filter(item => typeof item === "string") : [];
+            if (row.state !== "ok" && data.lastSuccessAt)
+                details.push(fill$7(text.lastSuccess, { when: when("lastSuccessAt") }));
+            if (failures > 0)
+                details.push(fill$7(text.failures, { n: failures }));
+            if (skipped.length)
+                details.push(fill$7(text.skipped, { list: skipped.join(", ") }));
+            if (row.state !== "ok" && typeof data.message === "string" && data.message)
+                details.push(data.message);
+            const value = row.state === "ok" ? fill$7(text.bOk, { when: when("lastSuccessAt") })
+                : row.state === "partial" ? text.bPartial : row.state === "failed" ? text.bFailed : row.state === "never" ? text.bNever : text.unknown;
+            return { value, details };
+        }
+        case "restore-check": {
+            if (typeof data.message === "string" && data.message && row.state !== "ok")
+                details.push(data.message);
+            const value = row.state === "ok" ? fill$7(text.rOk, { when: when("at") }) : row.state === "failed" ? text.rFailed
+                : row.state === "overdue" ? fill$7(text.rOverdue, { when: when("at") }) : row.state === "never" ? text.rNever : text.unknown;
+            return { value, details };
+        }
+        case "server-drive": {
+            if (typeof data.label === "string" && data.label)
+                details.push(data.label);
+            if (row.state !== "healthy" && typeof data.message === "string" && data.message)
+                details.push(data.message);
+            const value = row.state === "healthy" ? fill$7(text.dHealthy, { free: formatBytes(data.freeBytes, locale) })
+                : row.state === "warning" ? text.dWarning : row.state === "unhealthy" ? text.dUnhealthy : text.unknown;
+            return { value, details };
+        }
+        case "romm":
+            if (row.state !== "reachable" && typeof data.message === "string" && data.message)
+                details.push(data.message);
+            return { value: row.state === "reachable" ? text.mUp : row.state === "unreachable" ? text.mDown : text.unknown, details };
+        case "windows-restart":
+            return { value: row.state === "pending" ? text.pending : text.notNeeded, details };
+        case "update-night":
+            return { value: row.state === "scheduled" ? fill$7(text.nScheduled, { time: formatTime(data.scheduledFor, locale, data.hour) })
+                    : row.state === "waiting" ? text.nWaiting : text.nNothing, details };
+        case "tv":
+            return { value: { off: text.tOff, "not-paired": text.tNotPaired, reachable: text.tOk, unreachable: text.tDown, "stream-mode": text.tHeld }[row.state] ?? text.unknown, details };
+        case "streaming": {
+            // Stream mode (CORE-STREAM-MODE.md): information only; the TV is left alone while it is on.
+            const sources = { steam: "Steam Remote Play", steamvr: "SteamVR", sunshine: "Sunshine", apollo: "Apollo" };
+            const source = typeof data.source === "string" ? sources[data.source] ?? "" : "";
+            const device = typeof data.device === "string" ? data.device.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 64) : "";
+            if (source)
+                details.push(fill$7(text.sThrough, { source }));
+            if (data.virtualDisplay === true)
+                details.push(text.sVd);
+            if (row.state === "streaming")
+                return { value: device ? fill$7(text.sTo, { device }) : source ? fill$7(text.sVia, { source }) : text.sKept, details };
+            if (row.state === "kept-out")
+                return { value: text.sKept, details };
+            return { value: row.state === "idle" ? text.sIdle : text.unknown, details };
+        }
+        case "microphone": {
+            // The calls mic rides along as information: its name, or "not connected" (calm, never an alert;
+            // calls then use Windows' default). No battery: Windows exposes none for a USB audio receiver.
+            const state = { muted: text.micMuted, live: text.micLive, partial: text.micPartial, none: text.micNone }[row.state] ?? text.unknown;
+            const status = typeof data.callsMicStatus === "string" ? data.callsMicStatus : "none";
+            const name = typeof data.callsMic === "string" && data.callsMic.trim() ? data.callsMic.trim().slice(0, 80) : "";
+            if (status === "none" || !["active", "absent", "changed", "failed"].includes(status))
+                return { value: state, details };
+            if (name)
+                details.push(fill$7(text.micCalls, { name }));
+            details.push({ active: text.micActiveDetail, absent: text.micAwayDetail, changed: text.micChangedDetail, failed: text.micFailedDetail }[status]);
+            return { value: `${state} · ${status === "absent" ? text.micAway : name || text.micActiveDetail}`, details };
+        }
+        case "pc-disk": {
+            if (typeof data.drive === "string" && data.drive)
+                details.push(data.drive);
+            const free = formatBytes(data.freeBytes, locale);
+            return { value: row.state === "ok" ? fill$7(text.pcOk, { free }) : row.state === "low" ? fill$7(text.pcLow, { free }) : text.unknown, details };
+        }
+        case "steam-update": {
+            // Steam updates (STEAM-UPDATES.md): a row only while an automatic update is postponed.
+            const reasons = { "pending-unsupported": text.stUnsupported, "pending-unknown": text.stUnknown, "rolled-back": text.stFailed };
+            const reason = reasons[String(data.reason ?? "")] ?? text.stCantCheck;
+            if (typeof data.pending === "string" && /^\d{1,20}$/.test(data.pending))
+                details.push(fill$7(text.stPending, { version: data.pending }));
+            if (typeof data.failedCheck === "string" && /^[a-z-]{1,20}$/.test(data.failedCheck))
+                details.push(data.failedCheck);
+            return { value: fill$7(text.stPostponed, { reason }), details };
+        }
+        case "save-backup": {
+            // Batch 1: Ludusavi before update night. One reason line, never Ludusavi's output.
+            const recent = data.recent === true, games = Number(data.games) || 0;
+            const reason = String(data.reason ?? "");
+            const exit = /^exit-(-?\d{1,6})$/.exec(reason);
+            if (row.state === "ok" && games > 0)
+                details.push(fill$7(text.svGames, { n: games }));
+            if (row.state === "failed") {
+                const why = reason === "time-limit" ? text.svLimit : reason === "some-games-failed" ? text.svSome : reason === "no-answer" ? text.svNoAnswer
+                    : reason === "not-started" ? text.svNotStarted : exit ? fill$7(text.svExit, { code: exit[1] }) : "";
+                if (why)
+                    details.push(why);
+            }
+            if (row.state === "not-installed")
+                details.push(text.svInstall);
+            const value = row.state === "ok" ? (recent ? text.svOkNight : fill$7(text.svOkWhen, { when: when("at") }))
+                : row.state === "failed" ? (recent ? text.svFailedNight : fill$7(text.svFailedWhen, { when: when("at") }))
+                    : row.state === "not-installed" ? text.svNone : row.state === "off" ? text.svOff : row.state === "never" ? text.svNever : text.unknown;
+            return { value, details };
+        }
+        case "pc-clock": {
+            // 3.4.10 (docs/eternal/CLOCK.md): "2 minutes behind"; what it was checked against; a failed resync or the permission.
+            const w = clockWords(locale);
+            if (data.syncing === true)
+                details.push(w.syncing);
+            if (row.state === "sync-failed")
+                details.push(w.syncFailed);
+            if (row.state === "off-permission")
+                details.push(w.permission);
+            if (data.source === "sntp" || data.source === "https")
+                details.push(fill$7(w.checked, { source: data.source === "sntp" ? w.server : w.internet, when: formatWhen(data.measuredAt, locale, now) }).trim());
+            return { value: clockLine(row.state, data.offsetSeconds, locale), details };
+        }
+        case "controller-wake": {
+            // 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): the setting's status line; each way to wake, the BIOS check, the last wake.
+            const view = parseControllerWake({ ...data, state: row.state });
+            return { value: controllerWakeLine(view, locale), details: controllerWakeDetails(view, locale) };
+        }
+        case "windows-updates-permission":
+            // 3.4.5: the one sanctioned desktop step (Vonn): shown only while the permission is missing, in the details.
+            if (row.state === "needed")
+                details.push(text.wpDetail);
+            return { value: row.state === "ready" ? text.wpReady : text.wpNeeded, details };
+        case "decky-plugins": {
+            // Batch 1 (B11): the heartbeat's verdict and the plugins whose logs report errors. The agent masks the one line.
+            const names = (Array.isArray(data.plugins) ? data.plugins : []).map(item => clean$3(item, 40)).filter(Boolean).slice(0, 6);
+            const line = clean$3(data.line, 120), errors = Number(data.errors) || 0;
+            if (row.state === "errors" || row.state === "not-loaded") {
+                if (row.state === "not-loaded" && names.length)
+                    details.push(fill$7(text.dkFrom, { names: names.join(", ") }));
+                if (errors > 0 && names.length)
+                    details.push(fill$7(text.dkCount, { n: errors }));
+                if (line && names.length)
+                    details.push(fill$7(text.dkLast, { line }));
+            }
+            if (row.state === "errors" && names.length)
+                return { value: names.length === 1 ? fill$7(text.dkErrOne, { name: names[0] }) : fill$7(text.dkErrMany, { names: names.join(", ") }), details };
+            const states = { healthy: text.dkOk, waiting: text.dkWaiting, "not-applicable": text.dkNa, "not-loaded": text.dkNotLoaded };
+            return { value: states[row.state] ?? text.unknown, details };
+        }
+        case "store-shortcuts": {
+            details.push(text.scWhy);
+            for (const line of storeShortcutItems(data))
+                details.push(line);
+            return { value: fill$7(text.scFound, { n: Math.max(0, Number(data.count) || 0) }), details };
+        }
+        case "plugin-failures": {
+            // Mark IV: what the loader recorded (gauntlet-failures.json): each plugin with the stage it failed at, one masked line.
+            if (data.read === "unreadable")
+                details.push(text.pfUnread);
+            const items = failureItems(data, text);
+            for (const item of items)
+                details.push(item.line);
+            if (row.state !== "found" || items.length === 0)
+                return { value: text.pfNone, details };
+            const names = Array.from(new Set(items.map(item => item.name))).slice(0, 4);
+            const more = Math.max(0, (Number(data.count) || items.length) - items.length);
+            return { value: fill$7(text.pfFound, { names: names.join(", ") }) + (more > 0 ? ` · ${fill$7(text.pfMore, { n: more })}` : ""), details };
+        }
+        case "armory-tidy": {
+            for (const line of armoryItems(data, text))
+                details.push(line);
+            if (Array.isArray(data.keptUntilMigrated) && data.keptUntilMigrated.length)
+                details.push(text.arWait);
+            return { value: row.state === "old-plugin" ? text.arOld : text.arLeft, details };
+        }
+        case "fork-renames": {
+            // 3.4.2: a renamed fork's old folders; each waits for the new one's migration before it can go.
+            const items = renameItems(data);
+            for (const item of items)
+                details.push(fill$7(item.ready ? text.rnItemReady : text.rnItemWait, { folder: item.folder, name: item.name }));
+            if (typeof data.attempt === "string" && data.attempt !== "moved")
+                details.push(text.rnAttempt);
+            const ready = items.filter(item => item.ready).length;
+            const waiting = Array.from(new Set(items.filter(item => !item.ready).map(item => item.name)));
+            return { value: ready > 0 ? fill$7(text.rnReady, { n: ready }) : fill$7(text.rnWaiting, { names: waiting.join(", ") }), details };
+        }
+        case "metadata-retire": {
+            details.push(text.mdWhy);
+            for (const line of metadataItems(data, text))
+                details.push(line);
+            return { value: text.mdInstalled, details };
+        }
+        case "plugin-tidy": {
+            for (const line of tidyItems(data, text, locale))
+                details.push(line);
+            if (row.state === "renamed")
+                return { value: fill$7(text.tdRenamed, { n: Math.max(1, Number(data.renamed) || tidyItems(data, text, locale).length) }), details };
+            return { value: row.state === "found" ? fill$7(text.tdFound, { n: tidyItems(data, text, locale).length }) : text.tdNone, details };
+        }
+        case "stream-sleep": {
+            // Batch 2 (B13): information only. The countdown names the time; the last sleep rides along.
+            if (typeof data.last === "string")
+                details.push(fill$7(text.ssLast, { when: when("last") }));
+            const minutes = Number(data.minutes);
+            const value = row.state === "counting" ? fill$7(text.ssCounting, { time: formatTime(data.at, locale, 0) })
+                : row.state === "ready" ? fill$7(text.ssReady, { n: Number.isInteger(minutes) && minutes >= 1 && minutes <= 120 ? minutes : 10 }) : text.ssOff;
+            return { value, details };
+        }
+        case "wake-on-lan": {
+            // Batch 2 (B13): what to change on the desktop so a handheld can wake the PC. Never attention.
+            const problems = Array.isArray(data.problems) ? data.problems : [];
+            const hints = { cable: text.wolCable, "magic-packet": text.wolMagic, "power-management": text.wolPower, "wake-armed": text.wolArmed };
+            for (const problem of problems)
+                if (typeof problem === "string" && hints[problem])
+                    details.push(hints[problem]);
+            if (row.state === "wifi-only")
+                details.push(text.wolCableHint);
+            const mac = clean$3(data.mac, 17);
+            if (/^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/.test(mac))
+                details.push(fill$7(text.wolMac, { mac }));
+            if (data.fastStartup === true)
+                details.push(text.wolFast);
+            const states = { ready: text.wolReady, check: text.wolCheck, "wifi-only": text.wolWifi, "no-adapter": text.wolNone };
+            return { value: states[row.state] ?? text.wolUnknown, details };
+        }
+        case "home-assistant": {
+            // Batch 2 (B8): the MQTT bridge. The host is the user's own setting; never a password.
+            const host = clean$3(data.host, 64) || "serverv3";
+            const states = { off: text.haOff, "not-configured": text.haNotConfigured, connecting: text.haConnecting,
+                connected: fill$7(text.haConnected, { host }), refused: fill$7(text.haRefused, { host }), unreachable: fill$7(text.haUnreachable, { host }) };
+            return { value: states[row.state] ?? text.unknown, details };
+        }
+        case "jarvis": {
+            // Jarvis: information only. How it answers rides along; the screen helper needs the Anthropic key.
+            const host = clean$3(data.host, 64) || "serverv3";
+            if (row.state !== "off")
+                details.push(data.backend === "claude" ? text.jvViaClaude : fill$7(text.jvViaHa, { host }));
+            if (row.state !== "off" && data.screenHelper === false)
+                details.push(text.jvNoHelper);
+            const states = { off: text.jvOff, "not-set-up": text.jvNotSetUp, connected: text.jvConnected, ready: text.jvReady,
+                "ha-unreachable": text.jvHaDown, "claude-unreachable": text.jvClaudeDown, "token-refused": text.jvToken, "key-refused": text.jvKey, "agent-missing": text.jvAgent };
+            return { value: states[row.state] ?? text.unknown, details };
+        }
+        case "core-safety": {
+            // Mark IV safety net (docs/eternal/SAFETY-NET.md): the previous Core kept, the settings' copy, the last Core check.
+            const line = safetyLine(row.state, data, locale, value => formatWhen(value, locale, now));
+            return { value: line.value || text.unknown, details: line.details };
+        }
+        case "core-update":
+            return { value: row.state === "available" ? fill$7(text.cAvail, { latest: String(data.latest ?? "?") })
+                    : row.state === "current" ? fill$7(text.cCurrent, { current: String(data.current ?? "?") }) : text.unknown, details };
+        default:
+            if (isEmulatorRow(row.id))
+                return emulatorValue(row, text);
+            return consoleValue(row, text, locale, now);
+    }
+}
+// Console guards (CONSOLE-GUARDS.md): what each row says, and its one-line instruction where Windows offers no
+// one-button fix at the TV.
+function consoleValue(row, text, locale, now) {
+    const data = row.data ?? {};
+    const details = [];
+    const when = (key) => formatWhen(data[key], locale, now);
+    switch (row.id) {
+        case "display": {
+            const saved = clean$3(data.saved), current = clean$3(data.current), monitor = clean$3(data.monitor);
+            if (monitor)
+                details.push(monitor);
+            if (row.state === "changed") {
+                const names = { resolution: text.dpResolution, refresh: text.dpRefresh, hdr: text.dpHdr, primary: text.dpPrimary, vrr: text.dpVrr };
+                const what = (Array.isArray(data.differences) ? data.differences : []).map(item => names[String(item)]).filter(Boolean).join(", ");
+                if (saved)
+                    details.push(fill$7(text.dpSaved, { mode: saved }));
+                if (current)
+                    details.push(fill$7(text.dpNow, { mode: current }));
+                if (data.vrrReadable !== true)
+                    details.push(text.dpVrrNote);
+                return { value: fill$7(text.dpChanged, { what: what || "?" }), details };
+            }
+            if (data.vrrReadable !== true && row.state !== "unknown")
+                details.push(text.dpVrrNote);
+            if (row.state === "normal")
+                return { value: fill$7(text.dpNormal, { mode: current || saved || "?" }), details };
+            if (row.state === "not-saved") {
+                if (current)
+                    details.push(fill$7(text.dpNow, { mode: current }));
+                return { value: text.dpNotSaved, details };
+            }
+            if (row.state === "missing") {
+                if (saved)
+                    details.push(fill$7(text.dpSaved, { mode: saved }));
+                return { value: text.dpMissing, details };
+            }
+            return { value: text.unknown, details };
+        }
+        case "sound-output": {
+            const saved = clean$3(data.saved, 80) || "?", current = clean$3(data.current, 80) || "?";
+            if (row.state === "normal")
+                return { value: fill$7(text.soNormal, { name: current }), details };
+            if (row.state === "changed") {
+                details.push(fill$7(text.soSaved, { name: saved }));
+                return { value: fill$7(text.soChanged, { name: current }), details };
+            }
+            if (row.state === "missing") {
+                details.push(fill$7(text.soChanged, { name: current }));
+                return { value: fill$7(text.soMissing, { name: saved }), details };
+            }
+            if (row.state === "stream-mode")
+                return { value: text.soStream, details };
+            if (row.state === "not-saved")
+                return { value: text.soNotSaved, details };
+            return { value: text.unknown, details };
+        }
+        case "controllers": {
+            const list = Array.isArray(data.controllers) ? data.controllers : [];
+            for (const controller of list.slice(0, 12)) {
+                const name = clean$3(controller?.name), key = clean$3(controller?.key, 9);
+                if (name)
+                    details.push(key ? `${name} (${key})` : name);
+            }
+            const missing = Array.isArray(data.missing) ? data.missing.length : 0;
+            if (row.state === "expected-missing")
+                return { value: fill$7(text.coMissing, { n: missing }), details };
+            if (row.state === "seen")
+                return { value: fill$7(text.coSeen, { n: list.length }), details };
+            if (row.state === "none")
+                return { value: text.coNone, details };
+            return { value: text.unknown, details };
+        }
+        case "steam-sign-in": {
+            const name = clean$3(data.persona) || "Steam";
+            if (row.state === "signed-in")
+                return { value: fill$7(text.siSigned, { name }), details };
+            if (row.state === "offline")
+                return { value: fill$7(text.siOffline, { name }), details };
+            if (row.state === "signed-out") {
+                details.push(text.siOutDetail);
+                return { value: text.siOut, details };
+            }
+            if (row.state === "no-remember") {
+                details.push(text.siNoRememberDetail);
+                return { value: text.siNoRemember, details };
+            }
+            if (row.state === "not-running")
+                return { value: text.siNotRunning, details };
+            return { value: text.unknown, details };
+        }
+        case "auto-sign-in": {
+            const user = clean$3(data.user) || "?";
+            if (data.plainTextPassword === true)
+                details.push(text.asPlain);
+            if (row.state === "on")
+                return { value: fill$7(text.asOn, { user }), details };
+            details.push(text.asGuide);
+            if (row.state === "off")
+                return { value: text.asOff, details };
+            if (row.state === "expires")
+                return { value: fill$7(text.asExpires, { n: Number(data.count) || 0 }), details };
+            if (row.state === "passwordless")
+                return { value: text.asHello, details };
+            return { value: text.unknown, details: [] };
+        }
+        case "bitlocker": {
+            const url = clean$3(data.confirmAt) || "account.microsoft.com/devices/recoverykey";
+            const states = { off: text.blOff, on: text.blOn, encrypting: text.blEncrypting, unchecked: text.blUnchecked, "no-recovery-key": text.blNoKey,
+                "firmware-pending": text.blFw, "firmware-no-guard": text.blFwNoGuard, suspended: text.blSuspended, "suspended-for-update": text.blSuspendedUpd, waiting: text.blWaiting };
+            if (row.state === "unchecked")
+                details.push(text.blCheckDesktop);
+            if (row.state === "no-recovery-key")
+                details.push(text.blNoKeyDetail);
+            if (row.state === "firmware-no-guard")
+                details.push(text.blGuardHint);
+            if (row.state === "suspended")
+                details.push(text.blSuspendedDetail);
+            if (["on", "encrypting", "unchecked", "no-recovery-key", "firmware-pending", "firmware-no-guard", "waiting"].includes(row.state)) {
+                if (data.backupSeenAt)
+                    details.push(fill$7(text.blBackup, { when: when("backupSeenAt") }));
+                details.push(fill$7(text.blConfirm, { url }));
+            }
+            return { value: states[row.state] ?? text.unknown, details };
+        }
+        case "windows-prompts":
+            if (row.state === "on" || row.state === "off")
+                details.push(text.prDetail);
+            return { value: row.state === "off" ? text.prOff : row.state === "on" ? text.prOn : text.unknown, details };
+        case "update-policy": {
+            if (row.state === "applied")
+                return { value: fill$7(text.upApplied, { version: clean$3(data.pinnedVersion, 8) || "?" }), details };
+            if (row.state === "applied-home") {
+                details.push(text.upHomeDetail);
+                return { value: text.upHome, details };
+            }
+            if (row.state === "not-applied") {
+                details.push(text.upNotDetail);
+                if (data.home === true)
+                    details.push(text.upHomeDetail);
+                return { value: text.upNot, details };
+            }
+            return { value: text.unknown, details };
+        }
+        case "launcher-updates": {
+            const list = (Array.isArray(data.pending) ? data.pending : []).map(item => clean$3(item, 40)).filter(Boolean);
+            if (row.state === "pending") {
+                details.push(text.luDetail);
+                return { value: fill$7(text.luPending, { list: list.join(", ") || "?" }), details };
+            }
+            return { value: row.state === "none" ? text.luNone : text.unknown, details };
+        }
+        case "launcher-focus": {
+            const last = clean$3(data.last, 40);
+            if (last)
+                details.push(fill$7(text.lfLast, { name: last }));
+            if (Number(data.closedToday) > 0)
+                details.push(fill$7(text.lfClosed, { n: Number(data.closedToday) || 0, name: clean$3(data.lastClosed, 40) || "?" }));
+            return { value: row.state === "watching" ? fill$7(text.lfOn, { n: Number(data.pushedToday) || 0 }) : row.state === "off" ? text.lfOff : text.unknown, details };
+        }
+        case "wake-check": {
+            if (data.focusRetaken === true)
+                details.push(text.wkFocus);
+            if (data.inputResent === true)
+                details.push(text.wkInput);
+            if (data.bigPicture === false)
+                details.push(text.wkNoBp);
+            if (data.tvOnCore === false)
+                details.push(text.wkTvNo);
+            if (clean$3(data.adapter))
+                details.push(fill$7(text.wkAdapter, { name: clean$3(data.adapter) }));
+            details.push(text.wkTemps);
+            const states = { ok: text.wkOk, fixed: text.wkFixed, problem: text.wkProblem };
+            if (states[row.state])
+                return { value: fill$7(states[row.state], { when: when("at") }), details };
+            if (row.state === "network-down")
+                return { value: text.wkNet, details };
+            return { value: row.state === "none-yet" ? text.wkNone : row.state === "off" ? text.wkOff : text.unknown, details };
+        }
+    }
+    return { value: text.unknown, details };
+}
+// 3.3.5 rows: exiting games, back paddles, emulator updates, "emulator-<id>" and "hotkeys-<id>" (titled with the emulator's name).
+const emulatorRowIds = ["game-exit", "back-paddles", "emulator-updates"];
+function isEmulatorRow(id) {
+    return emulatorRowIds.includes(id) || /^(emulator|hotkeys)-[a-z0-9]{2,20}$/.test(id) && id !== "emulator-updates";
+}
+function rowTitle(row, text) {
+    if (titles[row.id])
+        return text[titles[row.id]];
+    const name = clean$3(row.data?.name, 40) || "?";
+    if (row.id === "game-exit")
+        return text.r_gameExit;
+    if (row.id === "back-paddles")
+        return text.r_paddles;
+    if (row.id === "emulator-updates")
+        return text.r_emuUpdates;
+    if (row.id.startsWith("hotkeys-"))
+        return fill$7(text.r_hotkeys, { name });
+    return name;
+}
+function emulatorActionLabel(id, data, text) {
+    const name = clean$3(data.name, 40) || "?";
+    if (id === "game-exit-now")
+        return fill$7(text.aGameExit, { title: clean$3(data.untracked, 60) || clean$3(data.title, 60) || "?" });
+    if (id === "paddles-setup")
+        return text.aPaddles;
+    if (/^emu-fix-[a-z0-9]{2,20}$/.test(id))
+        return fill$7(text.aEmuFix, { name });
+    if (/^emu-hotkeys-[a-z0-9]{2,20}$/.test(id))
+        return fill$7(text.aEmuHotkeys, { name });
+    if (/^emu-update-[a-z0-9]{2,20}$/.test(id))
+        return fill$7(text.aEmuUpdate, { name });
+    return undefined;
+}
+function emulatorValue(row, text, locale, now) {
+    const data = row.data ?? {};
+    const details = [];
+    const list = (value, max = 12) => (Array.isArray(value) ? value : []).map(item => clean$3(item, 40)).filter(Boolean).slice(0, max);
+    const fn = (name) => text["fn_" + name] && !/^fn_/.test(text["fn_" + name]) ? text["fn_" + name] : name;
+    if (row.id === "game-exit") {
+        const title = clean$3(data.title, 60) || "?";
+        if (row.state === "untracked") {
+            details.push(text.geUntrackedDetail);
+            return { value: fill$7(text.geUntracked, { title: clean$3(data.untracked, 60) || "?" }), details };
+        }
+        if (row.state === "did-not-exit")
+            return { value: fill$7(text.geLeft, { title, n: Number(data.left) || 0 }), details };
+        if (row.state === "cleaned")
+            return { value: fill$7(text.geCleaned, { title, n: Number(data.closed) || 0 }), details };
+        if (row.state === "clean")
+            return { value: fill$7(text.geClean, { title }), details };
+        return { value: text.geWatching, details };
+    }
+    if (row.id === "back-paddles") {
+        const layouts = Array.isArray(data.layouts) ? data.layouts : [];
+        for (const layout of layouts.slice(0, 4))
+            details.push(fill$7(text.bpLayout, { layout: layout?.layout === "desktop" ? text.bpDesktop : text.bpBig, state: layout?.verdict === "a-b" ? text.bpSet : text.bpUnset }));
+        if (row.state !== "in-place")
+            details.push(text.bpDetail);
+        return { value: row.state === "in-place" ? text.bpIn : row.state === "not-set" ? text.bpNot : text.bpUnknown, details };
+    }
+    if (row.id === "emulator-updates") {
+        const items = Array.isArray(data.emulators) ? data.emulators : [];
+        const soaking = [], needs = [];
+        for (const item of items.slice(0, 16)) {
+            const name = clean$3(item?.name, 30) || "?", version = clean$3(item?.pending, 30) || "?";
+            if (item?.phase === "NeedsConfirmation") {
+                needs.push(name);
+                details.push(fill$7(text.euConfirm, { name, version }));
+            }
+            else if (item?.phase === "WaitingForChange") {
+                needs.push(name);
+                details.push(fill$7(text.euRolled, { name }));
+            }
+            else if (item?.phase === "Soaking" || item?.phase === "Due")
+                soaking.push(fill$7(text.euSoakItem, { name, version, n: Number(item?.daysLeft) || 0 }));
+        }
+        const notOffered = list(data.notOffered);
+        if (notOffered.length)
+            details.push(fill$7(text.euNotOffered, { list: notOffered.join(", ") }));
+        if (row.state === "needs-you")
+            return { value: fill$7(text.euNeeds, { list: needs.join(", ") || "?" }), details };
+        if (row.state === "soaking")
+            return { value: fill$7(text.euSoaking, { list: soaking.join(", ") || "?" }), details };
+        return { value: text.euCurrent, details };
+    }
+    if (row.id.startsWith("hotkeys-")) {
+        const cant = list(data.cantDo).map(fn);
+        if (row.state === "unsupported") {
+            const reason = clean$3(data.unsupported, 30);
+            return { value: fill$7(text.hkUnsupported, { reason: text["hr_" + reason] && !/^hr_/.test(text["hr_" + reason]) ? text["hr_" + reason] : reason || "?" }), details };
+        }
+        if (cant.length)
+            details.push(fill$7(text.hkCant, { list: cant.join(", ") }));
+        if (data.running === true)
+            details.push(text.emRunning);
+        if (row.state === "matches")
+            return { value: text.hkMatch, details };
+        if (row.state === "no-config")
+            return { value: text.hkNoConfig, details };
+        const drifted = list(data.drifted).map(item => item.startsWith("guard:") ? text.hkGuard : fn(item));
+        return { value: fill$7(text.hkDrift, { list: Array.from(new Set(drifted)).join(", ") || "?" }), details };
+    }
+    // emulator-<id>
+    const version = clean$3(data.version, 40);
+    const settings = Array.isArray(data.settings) ? data.settings : [];
+    for (const setting of settings) {
+        const label = text["k_" + String(setting?.kind)];
+        if (!label || /^k_/.test(label))
+            continue;
+        details.push(`${label}: ${setting?.state === "ok" ? text.sYes : setting?.state === "no-config" ? text.sNoConfig : text.sNo}`);
+    }
+    const ra = String(data.ra ?? "");
+    if (ra === "signed-in")
+        details.push(text.emRaIn);
+    else if (ra === "signed-out")
+        details.push(text.emRaOut);
+    else if (ra === "off")
+        details.push(text.emRaOff);
+    const bios = Array.isArray(data.bios) ? data.bios : [];
+    if (bios.length === 0 && data.biosNote === "none-needed")
+        details.push(text.emBiosNone);
+    for (const entry of bios.slice(0, 8)) {
+        const system = clean$3(entry?.system, 20).toUpperCase() || "?";
+        if (entry?.state === "ok")
+            details.push(fill$7(text.emBiosOk, { system }));
+        else if (entry?.state === "missing")
+            details.push(fill$7(text.emBiosMissing, { system }));
+    }
+    if (version)
+        details.push(fill$7(text.emVersion, { version }));
+    if (data.running === true)
+        details.push(text.emRunning);
+    if (row.state === "ok")
+        return { value: version ? fill$7(text.emOk, { version }) : text.emOkNoVersion, details };
+    const issues = list(data.issues).map(item => item === "settings" ? text.emSettings : item === "ra" ? text.emRa : item === "bios" ? text.emBios : item);
+    return { value: fill$7(text.emCheck, { what: issues.join(", ") || "?" }), details };
+}
+// 3.3.12: "Now Playing: replaced by Awesome Mix", one line per folder the agent flagged (at most 12).
+// 3.3.18: orphans ("yes: not a plugin (no plugin.json)") and each folder's size ("· 22 MB").
+function tidyItems(data, text, locale = "en") {
+    const items = Array.isArray(data.items) ? data.items : [];
+    const templates = { copy: text.tdCopy, "older-fork": text.tdOlder, replaced: text.tdReplaced, orphan: text.tdOrphan };
+    return items.slice(0, 12).map(item => {
+        const kind = String(item?.kind), folder = clean$3(item?.folder, 60), kept = clean$3(item?.kept, 60), template = templates[kind];
+        if (!folder || !template || (kind !== "orphan" && !kept))
+            return "";
+        const bytes = Number(item?.bytes);
+        return fill$7(template, { folder, kept }) + (Number.isFinite(bytes) && bytes >= 0 ? ` · ${formatBytes(bytes, locale)}` : "");
+    }).filter(Boolean);
+}
+// Mark IV: "Awesome Mix: its background part did not start · ModuleNotFoundError: ... · ×2", at most 12.
+const failureStages = { scan: "st_scan", load: "st_load", start: "st_start", frontend: "st_frontend", install: "st_install", uninstall: "st_uninstall" };
+function failureItems(data, text) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 12).map(item => {
+        const name = clean$3(item?.plugin, 60), stage = failureStages[String(item?.stage)];
+        if (!name || !stage)
+            return undefined;
+        const error = clean$3(item?.error, 160), count = Number(item?.count) || 1;
+        return { name, line: [fill$7(text[stage], { name }), error, count > 1 ? `×${count}` : ""].filter(Boolean).join(" · ") };
+    }).filter((item) => !!item);
+}
+// Mark IV: "Playhub-Artworks: the old plugin (Armory replaces it)", one line per folder the agent will put away.
+const armoryKinds = { plugin: "arPlugin", settings: "arSettings", data: "arData", logs: "arLogs" };
+function armoryItems(data, text) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 12).map(item => {
+        const folder = clean$3(item?.folder, 60), kind = armoryKinds[String(item?.kind)];
+        return folder && kind ? fill$7(text[kind], { folder }) : "";
+    }).filter(Boolean);
+}
+// 3.4.2: a renamed fork's old folders (agent PluginRetirement.cs): folder, the fork's name, ready once migrated.
+function renameItems(data) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 12).map(item => ({ folder: clean$3(item?.folder, 60), name: clean$3(item?.name, 40), ready: item?.ready === true }))
+        .filter(item => item.folder && item.name);
+}
+function metadataItems(data, text) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 8).map(item => clean$3(item?.folder, 60)).filter(Boolean).map(folder => fill$7(text.mdItem, { folder }));
+}
+// Mark IV: "Witcher 3 · GOG", one line per store shortcut (at most 12 shown; the count says how many in all).
+const storeNames = { epic: "Epic Games", gog: "GOG", amazon: "Amazon Games", xbox: "Xbox" };
+function storeShortcutItems(data) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    return items.slice(0, 12).map(item => {
+        const title = clean$3(item?.title, 60), store = storeNames[String(item?.store)] ?? "";
+        return title ? (store ? `${title} · ${store}` : title) : "";
+    }).filter(Boolean);
+}
+// 3.3.18: the agent's answer when it left folders where they are because Decky has their plugin loaded
+// ("skipped-loaded:<a>|<b>" or "partial:<a>"): the folders, for the line that says why.
+// The plugins Decky has loaded right now (their plugin.json names), sent with the move so their folders stay.
+function loadedPluginNames(state) {
+    const plugins = Array.isArray(state?.plugins) ? state.plugins : [];
+    return plugins.map((plugin) => typeof plugin?.name === "string" ? plugin.name.trim() : "").filter(Boolean).slice(0, 100);
+}
+function tidySkipped(result) {
+    const text = typeof result === "string" ? result : "";
+    const at = text.indexOf(":");
+    if (at < 0 || !/^(skipped-loaded|partial|failed|moved)$/.test(text.slice(0, at)))
+        return [];
+    return text.slice(at + 1).split("|").map(name => clean$3(name, 60)).filter(Boolean).slice(0, 12);
+}
+// A row's buttons: its fix (from data.fix) first, then the others it offers (data.actions).
+function rowActions(row, text, locale = "en") {
+    const data = row.data ?? {};
+    const actions = [];
+    if (row.id === "store-shortcuts") {
+        const items = storeShortcutItems(data);
+        const count = Math.max(0, Number(data.count) || 0);
+        if (count > items.length)
+            items.push(`+${count - items.length}`);
+        if (typeof data.fix === "string" && /^store-shortcuts-[0-9a-f]{8}$/.test(data.fix) && count > 0)
+            actions.push({ id: data.fix, label: text.aStoreShortcuts, fix: true, confirm: { title: text.scConfirmTitle, text: text.scConfirm, items, ok: text.scRemove, cancel: text.scCancel } });
+        return actions;
+    }
+    if (row.id === "armory-tidy") {
+        const items = armoryItems(data, text);
+        if (typeof data.fix === "string" && /^armory-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
+            actions.push({ id: data.fix, label: text.aArmory, fix: true, confirm: { title: text.arConfirmTitle, text: text.arConfirm, items, ok: text.arMove, cancel: text.arCancel } });
+        return actions;
+    }
+    if (row.id === "fork-renames") {
+        const items = renameItems(data).filter(item => item.ready).map(item => fill$7(text.rnItemReady, { folder: item.folder, name: item.name }));
+        // 3.4.5: one press. Nothing is deleted and the settings were already copied; Core restarts its plugins to do it.
+        if (typeof data.fix === "string" && /^fork-renames-[0-9a-f]{8}$/.test(data.fix) && items.length)
+            actions.push({ id: data.fix, label: text.aRenames, fix: true });
+        return actions;
+    }
+    if (row.id === "metadata-retire") {
+        const items = metadataItems(data, text);
+        if (typeof data.fix === "string" && /^metadata-retire-[0-9a-f]{8}$/.test(data.fix) && items.length)
+            actions.push({ id: data.fix, label: text.aMetadata, fix: true, confirm: { title: text.mdConfirmTitle, text: text.mdConfirm, items, ok: text.rnMove, cancel: text.rnCancel } });
+        return actions;
+    }
+    if (row.id === "plugin-tidy") {
+        const items = tidyItems(data, text, locale);
+        // 3.4.5: only renamed forks' old folders: the Renamed plugins row's one-press fix.
+        if (row.state === "renamed") {
+            if (typeof data.fix === "string" && /^fork-renames-[0-9a-f]{8}$/.test(data.fix))
+                actions.push({ id: data.fix, label: text.aRenames, fix: true });
+            return actions;
+        }
+        if (typeof data.fix === "string" && /^plugins-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
+            actions.push({ id: data.fix, label: text.aTidy, fix: true, confirm: { title: text.tdConfirmTitle, text: text.tdConfirm, items, ok: text.tdMove, cancel: text.tdCancel } });
+        return actions;
+    }
+    // 3.4.5: set from the TV (HealthSection opens the on-screen keyboard or Settings > Home Assistant; nothing in the agent).
+    if (row.id === "server-backup" && row.state === "not-configured") {
+        actions.push({ id: "tv:server", label: text.fxServer, fix: true });
+        return actions;
+    }
+    if (row.id === "home-assistant" && ["not-configured", "refused", "unreachable"].includes(row.state)) {
+        actions.push({ id: "tv:home-assistant", label: text.fxHa, fix: true });
+        return actions;
+    }
+    if (row.id === "tv" && row.state === "not-paired") {
+        actions.push({ id: "tv:pair", label: text.fxTv, fix: true });
+        return actions;
+    }
+    const dynamic = typeof data.fix === "string" ? emulatorActionLabel(data.fix, data, text) : undefined;
+    if (dynamic && typeof data.fix === "string") {
+        actions.push({ id: data.fix, label: dynamic, fix: true });
+    }
+    const fix = typeof data.fix === "string" && actionLabels[data.fix] ? data.fix : undefined;
+    if (fix)
+        actions.push({ id: fix, label: text[actionLabels[fix]], fix: true });
+    for (const id of Array.isArray(data.actions) ? data.actions : [])
+        if (typeof id === "string" && id !== data.fix && (actionLabels[id] || emulatorActionLabel(id, data, text)) && id !== fix)
+            actions.push({ id, label: actionLabels[id] ? text[actionLabels[id]] : emulatorActionLabel(id, data, text), fix: false });
+    return actions;
+}
+// 3.4.5: rows that need attention first, each as a card with its fix (HealthSection), then the rest in their order.
+function attentionFirst(lines) {
+    const attention = lines.filter(line => line.level === "attention" || line.tone === "crimson");
+    return { attention, rest: lines.filter(line => !attention.includes(line)) };
+}
+// The answer to a Health action, as the line under the rows. "restarting": Core's plugins restart to finish the fix.
+function actionResultKind(result) {
+    return result === "restarting" ? "restarting" : "other";
+}
+// 3.5 (3.4.9 tour 52 vs 64: Quick Access's badge said 2 while Health said "Needs attention: 3"): one count for every
+// surface, the cards Health actually shows (attentionFirst over healthLines), never the agent's own attention field,
+// which can disagree with the rows the plugin draws as needing attention.
+function healthAttentionCount(answer, locale) {
+    if (!answer)
+        return 0;
+    try {
+        return attentionFirst(healthLines(answer, locale)).attention.length;
+    }
+    catch {
+        return Math.max(0, Number(answer.attention) || 0);
+    }
+}
+function healthSummary(answer, locale) {
+    const text = healthCopy(locale);
+    const attention = healthAttentionCount(answer, locale);
+    return { line: attention === 0 ? text.allGood : fill$7(text.attention, { n: attention }), attention };
+}
+// 3.4.8 (queue 70): the row's suggested fix (see HealthFixData). A known action id reuses that action (its words and its
+// confirmation); a new id needs its own label. Text is plain: no control characters, at most 240 characters.
+const plainText = (value, max) => typeof value === "string"
+    ? Array.from(value).filter(character => character >= " " && character !== "\u007f").join("").replace(/\s+/g, " ").trim().slice(0, max) : "";
+function rowFix(row, actions = []) {
+    const source = row?.fix ?? row?.suggestion ?? (row?.data && typeof row.data === "object" ? row.data.suggestion : undefined);
+    if (source === undefined || source === null)
+        return undefined;
+    if (typeof source === "string") {
+        const step = plainText(source, 240);
+        return step ? { step } : undefined;
+    }
+    if (typeof source !== "object")
+        return undefined;
+    const step = plainText(source.step ?? source.text, 240);
+    const id = typeof (source.action ?? source.actionId) === "string" ? String(source.action ?? source.actionId) : "";
+    let action;
+    if (id && /^[a-z0-9][a-z0-9:_-]{0,63}$/i.test(id)) {
+        const known = actions.find(item => item.id === id);
+        const label = plainText(source.label, 60);
+        action = known ? { ...known, fix: true } : label ? { id, label, fix: true } : undefined;
+    }
+    return action || step ? { ...(action ? { action } : {}), ...(step ? { step } : {}) } : undefined;
+}
+function healthLines(answer, locale, now = new Date()) {
+    const text = healthCopy(locale);
+    const alerts = Array.isArray(answer?.alerts) ? answer.alerts : [];
+    return (Array.isArray(answer?.rows) ? answer.rows : []).filter(row => row && typeof row.id === "string" && (titles[row.id] || isEmulatorRow(row.id))).map(row => {
+        const { value, details } = rowValue(row, text, locale, now);
+        const alert = alerts.find(item => item?.rowId === row.id && !item.dismissed);
+        const level = ["ok", "attention", "info", "unknown"].includes(row.level) ? row.level : "unknown";
+        const line = { id: row.id, level, title: rowTitle(row, text), value, details, alertId: answer?.alertsEnabled !== false ? alert?.id : undefined };
+        if (row.id === "microphone" && (row.state === "muted" || row.state === "partial"))
+            line.tone = "crimson";
+        const actions = rowActions(row, text, locale);
+        if (actions.length)
+            line.actions = actions;
+        const fix = rowFix(row, actions);
+        if (fix)
+            line.fix = fix;
+        return line;
+    });
+}
+
+// Eternal Core, Mark IV safety net (docs/eternal/SAFETY-NET.md): the Core check's words (its notification, its details,
+// its row in Core Dashboard > System > Advanced) and going back with the settings on the Updates page, in Core's 12
+// languages. The step names are the Health row's (healthReport.ts safetyWords). No sentence sends anyone to the desktop.
+const en$9 = {
+    problemOne: "Core checked itself after the update: 1 problem", problemMany: "Core checked itself after the update: {n} problems",
+    passed: "Core check passed.", title: "Core check", run: "Run Core check",
+    runHint: "Core checks Home, Quick Access and starting a game on its own, then puts everything back. Press any button to stop it.",
+    running: "Core check is running. Press any button to stop it.", stopped: "Core check stopped. Everything is as it was.",
+    lastPassed: "Last check passed on Core {version}.", lastFailed: "Last check on Core {version}: {steps}", never: "Not checked yet on this version.",
+    details: "Details", close: "Close", ok: "Worked", failed: "Didn't work", notRun: "Not checked", screenshots: "Screenshots are kept in Core's diagnostics: {folder}",
+    backWithData: "Go back to Core {version} with settings from {date}",
+    backWithDataConfirm: "Press again to go back to Core {version} and your settings from {date}. Your settings now are copied first; Core restarts by itself.",
+    backWithDataStarting: "Putting back your settings from {date}, then going back to Core {version}. Core restarts by itself.",
+    errorNoBackup: "No settings were saved with that version, so only Core itself can go back.",
+    errorBackupDamaged: "The saved copy of your settings is damaged, so nothing was changed.",
+    restoreDone: "Your settings from {date} are back.", restoreFailed: "Your settings couldn't be put back, so Core stayed as it was.",
+};
+const copy$h = {
+    en: en$9,
+    it: {
+        problemOne: "Core si è controllato dopo l'aggiornamento: 1 problema", problemMany: "Core si è controllato dopo l'aggiornamento: {n} problemi",
+        passed: "Controllo di Core superato.", title: "Controllo di Core", run: "Avvia il controllo di Core",
+        runHint: "Core controlla da solo Home, l'Accesso rapido e l'avvio di un gioco, poi rimette tutto a posto. Premi un tasto qualsiasi per fermarlo.",
+        running: "Controllo di Core in corso. Premi un tasto qualsiasi per fermarlo.", stopped: "Controllo di Core fermato. È tutto com'era.",
+        lastPassed: "Ultimo controllo superato su Core {version}.", lastFailed: "Ultimo controllo su Core {version}: {steps}", never: "Non ancora controllato su questa versione.",
+        details: "Dettagli", close: "Chiudi", ok: "Funziona", failed: "Non ha funzionato", notRun: "Non controllato", screenshots: "Le schermate restano nella diagnostica di Core: {folder}",
+        backWithData: "Torna a Core {version} con le impostazioni del {date}",
+        backWithDataConfirm: "Premi di nuovo per tornare a Core {version} e alle impostazioni del {date}. Le impostazioni di adesso vengono copiate prima; Core si riavvia da solo.",
+        backWithDataStarting: "Rimetto le impostazioni del {date}, poi torno a Core {version}. Core si riavvia da solo.",
+        errorNoBackup: "Con quella versione non sono state salvate impostazioni: può tornare indietro solo Core.",
+        errorBackupDamaged: "La copia salvata delle impostazioni è danneggiata: non è stato cambiato nulla.",
+        restoreDone: "Le impostazioni del {date} sono tornate.", restoreFailed: "Non è stato possibile rimettere le impostazioni: Core è rimasto com'era.",
+    },
+    es: {
+        problemOne: "Core se comprobó tras la actualización: 1 problema", problemMany: "Core se comprobó tras la actualización: {n} problemas",
+        passed: "Comprobación de Core superada.", title: "Comprobación de Core", run: "Comprobar Core",
+        runHint: "Core comprueba solo el Inicio, el Acceso rápido y el inicio de un juego, y luego lo deja todo como estaba. Pulsa cualquier botón para pararlo.",
+        running: "Comprobando Core. Pulsa cualquier botón para pararlo.", stopped: "Comprobación de Core detenida. Todo está como estaba.",
+        lastPassed: "Última comprobación superada en Core {version}.", lastFailed: "Última comprobación en Core {version}: {steps}", never: "Aún no se ha comprobado esta versión.",
+        details: "Detalles", close: "Cerrar", ok: "Funciona", failed: "No funcionó", notRun: "Sin comprobar", screenshots: "Las capturas quedan en el diagnóstico de Core: {folder}",
+        backWithData: "Volver a Core {version} con los ajustes del {date}",
+        backWithDataConfirm: "Pulsa otra vez para volver a Core {version} y a tus ajustes del {date}. Tus ajustes actuales se copian antes; Core se reinicia solo.",
+        backWithDataStarting: "Recuperando tus ajustes del {date} y volviendo a Core {version}. Core se reinicia solo.",
+        errorNoBackup: "Con esa versión no se guardaron ajustes, así que solo Core puede volver.",
+        errorBackupDamaged: "La copia guardada de tus ajustes está dañada, así que no se ha cambiado nada.",
+        restoreDone: "Tus ajustes del {date} han vuelto.", restoreFailed: "No se pudieron recuperar tus ajustes, así que Core sigue como estaba.",
+    },
+    fr: {
+        problemOne: "Core s'est vérifié après la mise à jour : 1 problème", problemMany: "Core s'est vérifié après la mise à jour : {n} problèmes",
+        passed: "Vérification de Core réussie.", title: "Vérification de Core", run: "Vérifier Core",
+        runHint: "Core vérifie seul l'Accueil, l'Accès rapide et le lancement d'un jeu, puis remet tout en place. Appuyez sur n'importe quel bouton pour l'arrêter.",
+        running: "Vérification de Core en cours. Appuyez sur n'importe quel bouton pour l'arrêter.", stopped: "Vérification de Core arrêtée. Tout est comme avant.",
+        lastPassed: "Dernière vérification réussie sur Core {version}.", lastFailed: "Dernière vérification sur Core {version} : {steps}", never: "Pas encore vérifié sur cette version.",
+        details: "Détails", close: "Fermer", ok: "Marche", failed: "N'a pas marché", notRun: "Non vérifié", screenshots: "Les captures restent dans les diagnostics de Core : {folder}",
+        backWithData: "Revenir à Core {version} avec les réglages du {date}",
+        backWithDataConfirm: "Appuyez de nouveau pour revenir à Core {version} et à vos réglages du {date}. Vos réglages actuels sont copiés d'abord ; Core redémarre seul.",
+        backWithDataStarting: "Remise en place de vos réglages du {date}, puis retour à Core {version}. Core redémarre seul.",
+        errorNoBackup: "Aucun réglage n'a été enregistré avec cette version : seul Core peut revenir en arrière.",
+        errorBackupDamaged: "La copie enregistrée de vos réglages est endommagée : rien n'a été modifié.",
+        restoreDone: "Vos réglages du {date} sont de retour.", restoreFailed: "Vos réglages n'ont pas pu être remis en place : Core est resté tel quel.",
+    },
+    de: {
+        problemOne: "Core hat sich nach dem Update geprüft: 1 Problem", problemMany: "Core hat sich nach dem Update geprüft: {n} Probleme",
+        passed: "Core-Prüfung bestanden.", title: "Core-Prüfung", run: "Core prüfen",
+        runHint: "Core prüft selbst Startseite, Schnellzugriff und den Start eines Spiels und stellt danach alles zurück. Drücke eine beliebige Taste, um abzubrechen.",
+        running: "Core-Prüfung läuft. Drücke eine beliebige Taste, um abzubrechen.", stopped: "Core-Prüfung abgebrochen. Alles ist wie vorher.",
+        lastPassed: "Letzte Prüfung auf Core {version} bestanden.", lastFailed: "Letzte Prüfung auf Core {version}: {steps}", never: "Diese Version wurde noch nicht geprüft.",
+        details: "Details", close: "Schließen", ok: "Klappt", failed: "Hat nicht geklappt", notRun: "Nicht geprüft", screenshots: "Die Bildschirmfotos liegen in Cores Diagnose: {folder}",
+        backWithData: "Zu Core {version} mit den Einstellungen vom {date} zurückkehren",
+        backWithDataConfirm: "Drücke erneut, um zu Core {version} und deinen Einstellungen vom {date} zurückzukehren. Deine jetzigen Einstellungen werden vorher kopiert; Core startet von selbst neu.",
+        backWithDataStarting: "Deine Einstellungen vom {date} kommen zurück, danach geht es zu Core {version}. Core startet von selbst neu.",
+        errorNoBackup: "Mit dieser Version wurden keine Einstellungen gesichert, daher kann nur Core selbst zurück.",
+        errorBackupDamaged: "Die gesicherte Kopie deiner Einstellungen ist beschädigt, daher wurde nichts geändert.",
+        restoreDone: "Deine Einstellungen vom {date} sind zurück.", restoreFailed: "Deine Einstellungen konnten nicht zurückgeholt werden, Core bleibt wie es war.",
+    },
+    pt: {
+        problemOne: "O Core se verificou após a atualização: 1 problema", problemMany: "O Core se verificou após a atualização: {n} problemas",
+        passed: "Verificação do Core aprovada.", title: "Verificação do Core", run: "Verificar o Core",
+        runHint: "O Core verifica sozinho o Início, o Acesso rápido e a abertura de um jogo, e depois deixa tudo como estava. Pressione qualquer botão para parar.",
+        running: "Verificando o Core. Pressione qualquer botão para parar.", stopped: "Verificação do Core parada. Está tudo como estava.",
+        lastPassed: "Última verificação aprovada no Core {version}.", lastFailed: "Última verificação no Core {version}: {steps}", never: "Esta versão ainda não foi verificada.",
+        details: "Detalhes", close: "Fechar", ok: "Funcionou", failed: "Não funcionou", notRun: "Não verificado", screenshots: "As capturas ficam no diagnóstico do Core: {folder}",
+        backWithData: "Voltar ao Core {version} com as configurações de {date}",
+        backWithDataConfirm: "Pressione de novo para voltar ao Core {version} e às suas configurações de {date}. As configurações atuais são copiadas antes; o Core reinicia sozinho.",
+        backWithDataStarting: "Recolocando suas configurações de {date} e voltando ao Core {version}. O Core reinicia sozinho.",
+        errorNoBackup: "Nenhuma configuração foi salva com essa versão, então só o Core pode voltar.",
+        errorBackupDamaged: "A cópia salva das suas configurações está danificada, então nada foi alterado.",
+        restoreDone: "Suas configurações de {date} voltaram.", restoreFailed: "Não foi possível recolocar suas configurações, então o Core ficou como estava.",
+    },
+    uk: {
+        problemOne: "Core перевірив себе після оновлення: 1 проблема", problemMany: "Core перевірив себе після оновлення: проблем — {n}",
+        passed: "Перевірку Core пройдено.", title: "Перевірка Core", run: "Перевірити Core",
+        runHint: "Core сам перевіряє головну сторінку, швидкий доступ і запуск гри, а потім повертає все як було. Натисни будь-яку кнопку, щоб зупинити.",
+        running: "Триває перевірка Core. Натисни будь-яку кнопку, щоб зупинити.", stopped: "Перевірку Core зупинено. Усе як було.",
+        lastPassed: "Остання перевірка на Core {version} пройдена.", lastFailed: "Остання перевірка на Core {version}: {steps}", never: "Цю версію ще не перевірено.",
+        details: "Докладно", close: "Закрити", ok: "Працює", failed: "Не спрацювало", notRun: "Не перевірено", screenshots: "Знімки екрана збережено в діагностиці Core: {folder}",
+        backWithData: "Повернутися до Core {version} з налаштуваннями від {date}",
+        backWithDataConfirm: "Натисни ще раз, щоб повернутися до Core {version} і налаштувань від {date}. Поточні налаштування спершу буде скопійовано; Core перезапуститься сам.",
+        backWithDataStarting: "Повертаємо налаштування від {date}, потім — Core {version}. Core перезапуститься сам.",
+        errorNoBackup: "З цією версією налаштування не збережено, тож повернутися може лише Core.",
+        errorBackupDamaged: "Збережена копія налаштувань пошкоджена, тому нічого не змінено.",
+        restoreDone: "Налаштування від {date} повернено.", restoreFailed: "Не вдалося повернути налаштування, тож Core залишився як був.",
+    },
+    ru: {
+        problemOne: "Core проверил себя после обновления: 1 проблема", problemMany: "Core проверил себя после обновления: проблем — {n}",
+        passed: "Проверка Core пройдена.", title: "Проверка Core", run: "Проверить Core",
+        runHint: "Core сам проверяет главную страницу, быстрый доступ и запуск игры, а потом возвращает всё как было. Нажми любую кнопку, чтобы остановить.",
+        running: "Идёт проверка Core. Нажми любую кнопку, чтобы остановить.", stopped: "Проверка Core остановлена. Всё как было.",
+        lastPassed: "Последняя проверка на Core {version} пройдена.", lastFailed: "Последняя проверка на Core {version}: {steps}", never: "Эта версия ещё не проверялась.",
+        details: "Подробнее", close: "Закрыть", ok: "Работает", failed: "Не сработало", notRun: "Не проверено", screenshots: "Снимки экрана сохранены в диагностике Core: {folder}",
+        backWithData: "Вернуться к Core {version} с настройками от {date}",
+        backWithDataConfirm: "Нажми ещё раз, чтобы вернуться к Core {version} и настройкам от {date}. Текущие настройки сначала будут скопированы; Core перезапустится сам.",
+        backWithDataStarting: "Возвращаем настройки от {date}, затем Core {version}. Core перезапустится сам.",
+        errorNoBackup: "С этой версией настройки не сохранялись, поэтому вернуться может только Core.",
+        errorBackupDamaged: "Сохранённая копия настроек повреждена, поэтому ничего не изменено.",
+        restoreDone: "Настройки от {date} возвращены.", restoreFailed: "Не удалось вернуть настройки, поэтому Core остался как был.",
+    },
+    zh: {
+        problemOne: "Core 在更新后自检：1 个问题", problemMany: "Core 在更新后自检：{n} 个问题",
+        passed: "Core 检查已通过。", title: "Core 检查", run: "运行 Core 检查",
+        runHint: "Core 会自行检查主页、快速访问和启动游戏，然后把一切复原。按任意键即可停止。",
+        running: "正在进行 Core 检查。按任意键即可停止。", stopped: "Core 检查已停止。一切保持原样。",
+        lastPassed: "上次检查在 Core {version} 上通过。", lastFailed: "上次在 Core {version} 上的检查：{steps}", never: "此版本尚未检查。",
+        details: "详情", close: "关闭", ok: "正常", failed: "未成功", notRun: "未检查", screenshots: "截图保存在 Core 的诊断文件夹中：{folder}",
+        backWithData: "回到 Core {version}，并恢复 {date} 的设置",
+        backWithDataConfirm: "再按一次回到 Core {version} 并恢复 {date} 的设置。当前设置会先被复制；Core 会自动重新启动。",
+        backWithDataStarting: "正在恢复 {date} 的设置，然后回到 Core {version}。Core 会自动重新启动。",
+        errorNoBackup: "该版本没有保存设置，因此只能退回 Core 本身。",
+        errorBackupDamaged: "保存的设置副本已损坏，因此没有做任何更改。",
+        restoreDone: "{date} 的设置已恢复。", restoreFailed: "无法恢复设置，因此 Core 保持原样。",
+    },
+    ja: {
+        problemOne: "アップデート後に Core が自己チェックしました: 問題 1 件", problemMany: "アップデート後に Core が自己チェックしました: 問題 {n} 件",
+        passed: "Core チェックに合格しました。", title: "Core チェック", run: "Core チェックを実行",
+        runHint: "Core がホーム、クイックアクセス、ゲームの起動を自分で確認し、そのあとすべて元に戻します。いずれかのボタンで止められます。",
+        running: "Core チェックを実行中です。いずれかのボタンで止められます。", stopped: "Core チェックを止めました。すべて元のままです。",
+        lastPassed: "前回のチェックは Core {version} で合格しました。", lastFailed: "Core {version} での前回のチェック: {steps}", never: "このバージョンはまだチェックしていません。",
+        details: "詳細", close: "閉じる", ok: "問題なし", failed: "うまくいかなかった", notRun: "未チェック", screenshots: "スクリーンショットは Core の診断フォルダーに保存されています: {folder}",
+        backWithData: "Core {version} と {date} の設定に戻す",
+        backWithDataConfirm: "もう一度押すと Core {version} と {date} の設定に戻ります。今の設定は先にコピーされます。Core は自動で再起動します。",
+        backWithDataStarting: "{date} の設定を戻してから Core {version} に戻します。Core は自動で再起動します。",
+        errorNoBackup: "そのバージョンでは設定が保存されていないため、戻せるのは Core 本体だけです。",
+        errorBackupDamaged: "保存された設定のコピーが破損しているため、何も変更していません。",
+        restoreDone: "{date} の設定に戻りました。", restoreFailed: "設定を戻せなかったため、Core はそのままです。",
+    },
+    ko: {
+        problemOne: "업데이트 후 Core가 스스로 점검함: 문제 1개", problemMany: "업데이트 후 Core가 스스로 점검함: 문제 {n}개",
+        passed: "Core 점검을 통과했습니다.", title: "Core 점검", run: "Core 점검 실행",
+        runHint: "Core가 홈, 빠른 실행, 게임 시작을 스스로 점검한 뒤 모두 원래대로 돌려놓습니다. 아무 버튼이나 누르면 멈춥니다.",
+        running: "Core 점검 중입니다. 아무 버튼이나 누르면 멈춥니다.", stopped: "Core 점검을 멈췄습니다. 모두 그대로입니다.",
+        lastPassed: "Core {version}에서 마지막 점검을 통과했습니다.", lastFailed: "Core {version}의 마지막 점검: {steps}", never: "이 버전은 아직 점검하지 않았습니다.",
+        details: "자세히", close: "닫기", ok: "정상", failed: "작동하지 않음", notRun: "점검 안 함", screenshots: "스크린샷은 Core 진단 폴더에 보관됩니다: {folder}",
+        backWithData: "Core {version}과(와) {date}의 설정으로 되돌리기",
+        backWithDataConfirm: "한 번 더 누르면 Core {version}과(와) {date}의 설정으로 돌아갑니다. 현재 설정은 먼저 복사되며 Core는 스스로 다시 시작합니다.",
+        backWithDataStarting: "{date}의 설정을 되돌린 다음 Core {version}(으)로 돌아갑니다. Core는 스스로 다시 시작합니다.",
+        errorNoBackup: "그 버전에서는 설정이 저장되지 않아 Core만 되돌릴 수 있습니다.",
+        errorBackupDamaged: "저장된 설정 사본이 손상되어 아무것도 변경하지 않았습니다.",
+        restoreDone: "{date}의 설정이 돌아왔습니다.", restoreFailed: "설정을 되돌리지 못해 Core는 그대로입니다.",
+    },
+    hi: {
+        problemOne: "अपडेट के बाद Core ने खुद को जाँचा: 1 समस्या", problemMany: "अपडेट के बाद Core ने खुद को जाँचा: {n} समस्याएँ",
+        passed: "Core जाँच पास हुई।", title: "Core जाँच", run: "Core जाँच चलाएँ",
+        runHint: "Core खुद होम, क्विक एक्सेस और गेम शुरू करना जाँचता है, फिर सब कुछ वापस रख देता है। रोकने के लिए कोई भी बटन दबाएँ।",
+        running: "Core जाँच चल रही है। रोकने के लिए कोई भी बटन दबाएँ।", stopped: "Core जाँच रोकी गई। सब कुछ पहले जैसा है।",
+        lastPassed: "Core {version} पर पिछली जाँच पास हुई।", lastFailed: "Core {version} पर पिछली जाँच: {steps}", never: "इस संस्करण की अभी जाँच नहीं हुई।",
+        details: "विवरण", close: "बंद करें", ok: "ठीक है", failed: "काम नहीं किया", notRun: "जाँचा नहीं गया", screenshots: "स्क्रीनशॉट Core के डायग्नॉस्टिक्स में रखे गए हैं: {folder}",
+        backWithData: "Core {version} और {date} की सेटिंग्स पर लौटें",
+        backWithDataConfirm: "Core {version} और {date} की सेटिंग्स पर लौटने के लिए फिर दबाएँ। आपकी मौजूदा सेटिंग्स पहले कॉपी होंगी; Core खुद फिर शुरू होगा।",
+        backWithDataStarting: "{date} की सेटिंग्स वापस रखी जा रही हैं, फिर Core {version} पर लौट रहे हैं। Core खुद फिर शुरू होगा।",
+        errorNoBackup: "उस संस्करण के साथ कोई सेटिंग्स सहेजी नहीं गईं, इसलिए सिर्फ़ Core ही लौट सकता है।",
+        errorBackupDamaged: "सहेजी गई सेटिंग्स की कॉपी खराब है, इसलिए कुछ नहीं बदला गया।",
+        restoreDone: "{date} की आपकी सेटिंग्स वापस आ गईं।", restoreFailed: "सेटिंग्स वापस नहीं रखी जा सकीं, इसलिए Core पहले जैसा ही रहा।",
+    },
+};
+const language$2 = (locale) => { const value = String(locale || "en").toLowerCase().split(/[-_]/)[0]; return value === "ua" ? "uk" : value; };
+function coreCheckCopy(locale) { return copy$h[language$2(locale)] ?? en$9; }
+function fillCheck(template, values) {
+    return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
+}
+function stepName(key, locale) {
+    const steps = safetyWords(locale).steps;
+    return steps[key] ?? steps.restore;
+}
+// "Core checked itself after the update: 2 problems".
+function problemLine(count, locale) {
+    const text = coreCheckCopy(locale);
+    return count === 1 ? text.problemOne : fillCheck(text.problemMany, { n: Math.max(2, Math.floor(count)) });
+}
+function stepsLine(keys, locale) {
+    return keys.filter(key => typeof key === "string").map(key => stepName(key, locale)).join(", ");
+}
+// A date for the Updates page ("5 Dec, 04:15"), in the TV's language.
+function backupDate(value, locale) {
+    const when = typeof value === "string" ? new Date(value) : undefined;
+    if (!when || Number.isNaN(when.getTime()))
+        return "?";
+    try {
+        return when.toLocaleString(language$2(locale), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    }
+    catch {
+        return when.toISOString().slice(0, 16).replace("T", " ");
+    }
+}
+
 // Eternal Core 3.4.3 (docs/eternal/UPDATES.md): the Core Dashboard's Updates page. What is waiting (Core and the owner's
 // plugins, with Core's release notes), Install (the agent downloads, checks and runs the setup unattended; the page
 // follows the download and says when Core restarts), Install all (the plugins first, each through Decky's own install
 // route and its confirmation, then Core), Check again, Go back to the previous Core (two presses), and every failure in
 // plain words with Try again. Never during a game: the install buttons say why they wait instead.
-const { Focusable: Focusable$m, DialogButton: DialogButton$g, GamepadButton: GamepadButton$2 } = CompatUI;
+const { Focusable: Focusable$n, DialogButton: DialogButton$h, GamepadButton: GamepadButton$2 } = CompatUI;
 // 3.4.6 (queue 7): release notes the controller scrolls (coreUpdates.ts notesScrollTarget): up and down move the text
 // while there is more of it that way, then the focus moves on as usual. The whole text is always there to read.
 function NotesBox({ children }) {
     const box = _global_SP_REACT.useRef(null);
     const last = _global_SP_REACT.useRef(undefined);
     const up = GamepadButton$2?.DIR_UP ?? 9, down = GamepadButton$2?.DIR_DOWN ?? 10;
-    return SP_JSX.jsx(Focusable$m, { className: "core-updates-notes", focusable: true, noFocusRing: true, "data-core-notes": "true", ref: (element) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }, onGamepadDirection: (event) => {
+    return SP_JSX.jsx(Focusable$n, { className: "core-updates-notes", focusable: true, noFocusRing: true, "data-core-notes": "true", ref: (element) => { box.current = element instanceof HTMLElement ? element : element?.ref ?? null; }, onGamepadDirection: (event) => {
             const button = Number(event?.detail?.button);
             if (button !== up && button !== down)
                 return;
@@ -29592,6 +31961,8 @@ function CoreUpdatesPanel({ locale }) {
     const [busy, setBusy] = _global_SP_REACT.useState(false);
     const [line, setLine] = _global_SP_REACT.useState(undefined);
     const [confirmBack, setConfirmBack] = _global_SP_REACT.useState(false);
+    const [confirmBackData, setConfirmBackData] = _global_SP_REACT.useState(false);
+    const safety = coreCheckCopy(locale);
     const [lostAgent, setLostAgent] = _global_SP_REACT.useState(false);
     const readCore = _global_SP_REACT.useCallback(async () => {
         try {
@@ -29743,14 +32114,44 @@ function CoreUpdatesPanel({ locale }) {
             setLine({ text: text[key], problem: true, ...(key === "error_startFailed" ? { retry: () => void goBack() } : {}) });
         }
     };
+    // Mark IV safety net: going back together with the settings saved while that Core was installed. Two presses; the agent
+    // verifies the kept setup and the copy of the settings, then Core's own setup puts the settings back and runs the
+    // previous Core (PlayhubSetup/DataRestore.cs).
+    const goBackWithData = async () => {
+        if (!core?.previous || !core.previousData)
+            return;
+        if (!confirmBackData) {
+            setConfirmBackData(true);
+            return;
+        }
+        setConfirmBackData(false);
+        const date = backupDate(core.previousData.at, locale);
+        let answer;
+        try {
+            answer = await call("core_update_rollback", 1, true);
+        }
+        catch {
+            answer = undefined;
+        }
+        if (answer?.ok === true)
+            setLine({ text: fillCheck(safety.backWithDataStarting, { version: core.previous, date }), problem: false });
+        else {
+            const reason = typeof answer?.reason === "string" ? answer.reason : "start-failed";
+            const message = reason === "no-backup" ? safety.errorNoBackup : reason === "backup-damaged" ? safety.errorBackupDamaged : reason === "none" ? text.error_none
+                : reason === "damaged" ? text.error_damaged : reason === "game-running" ? text.error_gameRunning : text.error_startFailed;
+            setLine({ text: message, problem: true, ...(reason === "start-failed" ? { retry: () => void goBackWithData() } : {}) });
+        }
+    };
+    const restoreLine = core?.dataRestore ? (core.dataRestore.ok && core.dataRestore.code !== "rollback-failed"
+        ? fillCheck(safety.restoreDone, { date: backupDate(core.dataRestore.at, locale) }) : safety.restoreFailed) : undefined;
     const status = coreStatus(core);
     const statusText = status ? fillCopy(text[status.key] ?? text.error_unexpected, status.values) : undefined;
     const pending = installPlan(core, forks);
     const working = busy || coreBusy(core);
-    return SP_JSX.jsxs(Focusable$m, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), upToDateFolded(core, checking, status) ? null : SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
-                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$m, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$g, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$m, { className: "core-updates-plugins-grid", "flow-children": "grid", "data-core-updates-grid": "true", children: forks.map(row => row.state === "update" && row.latestVersion
-                            ? SP_JSX.jsxs(DialogButton$g, { ...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, "core-updates-plugin core-updates-plugin-update"), "data-core-updates-plugin": row.id, "aria-label": fill$8(forkText.update, { name: row.name, version: row.latestVersion }), children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: fill$8(forkText.available, { version: row.latestVersion }) })] }, row.id)
-                            : SP_JSX.jsxs("div", { className: "core-updates-plugin", "data-core-updates-plugin": row.id, children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: forkStatusLine(row, forkText) })] }, row.id)) }), forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { children: row.notes })] }, `notes-${row.id}`))] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$g, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$m, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
+    return SP_JSX.jsxs(Focusable$n, { className: "core-updates", "flow-children": "column", "data-core-updates": "true", children: [SP_JSX.jsx("style", { children: css$7 }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-core": "true", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx("span", { children: text.core }), SP_JSX.jsx("small", { children: core ? fillCopy(text.current, { version: core.current }) : "" })] }), upToDateFolded(core, checking, status) ? null : SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: checking ? text.checking : !core ? text.notChecked : core.available && core.version ? fillCopy(text.available, { version: core.version })
+                            + (core.size > 0 ? ` · ${fillCopy(text.size, { size: Math.max(1, Math.round(core.size / 1048576)) })}` : "") : text.upToDate }), statusText ? SP_JSX.jsx("div", { className: `core-updates-line${status.problem ? " problem" : ""}`, role: "status", children: statusText }) : null, coreBusy(core) ? SP_JSX.jsx("div", { className: "core-updates-ring", "data-core-updates-ring": core.stage, children: SP_JSX.jsx(OrbitProgress, { progress: core.stage === "downloading" ? core.progress : undefined, size: 240, label: statusText ?? text.core }) }) : null, core?.available && core.blocked && !core.installable ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: fillCopy(text[`error_${core.blocked.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}`] ?? text.error_unexpected, {}) }) : null, inGame && core?.available ? SP_JSX.jsx("div", { className: "core-updates-line problem", children: text.gameRunning }) : null, core?.available && core.version ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: core.version }) }) }), SP_JSX.jsx(NotesBox, { children: core.notes || text.noNotes })] }) : null, SP_JSX.jsxs(Focusable$n, { className: "core-updates-actions", "flow-children": "row", children: [core?.available && core.version ? SP_JSX.jsx(DialogButton$h, { ...inertButtonProps(working || inGame || !core.installable, () => void installCore(), "core-primary"), children: fillCopy(text.installCore, { version: core.version }) }) : null, status?.retry && !working ? SP_JSX.jsx(DialogButton$h, { onClick: () => void installCore(), children: text.retry }) : null, SP_JSX.jsx(DialogButton$h, { ...inertButtonProps(checking || working, () => void checkAgain()), children: text.checkAgain }), core?.previous ? SP_JSX.jsx(DialogButton$h, { ...inertButtonProps(working || inGame, () => void goBack()), onBlur: () => setConfirmBack(false), children: fillCopy(text.previous, { version: core.previous }) }) : null, core?.previous && core.previousData ? SP_JSX.jsx(DialogButton$h, { ...inertButtonProps(working || inGame, () => void goBackWithData()), onBlur: () => setConfirmBackData(false), "data-core-updates-back-data": "true", children: fillCheck(safety.backWithData, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null] }), confirmBack && core?.previous ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCopy(text.previousConfirm, { version: core.previous }) }) : null, confirmBackData && core?.previous && core.previousData ? SP_JSX.jsx("div", { className: "core-updates-line", role: "status", children: fillCheck(safety.backWithDataConfirm, { version: core.previous, date: backupDate(core.previousData.at, locale) }) }) : null, restoreLine ? SP_JSX.jsx("div", { className: `core-updates-line${core?.dataRestore?.ok ? "" : " problem"}`, role: "status", children: restoreLine }) : null] }), SP_JSX.jsxs("section", { className: "core-updates-card", "data-core-updates-plugins": "true", children: [SP_JSX.jsx("h3", { children: SP_JSX.jsx("span", { children: text.plugins }) }), SP_JSX.jsx("div", { className: "core-updates-line", children: text.pluginsLine }), forks.length === 0 ? SP_JSX.jsx("div", { className: "core-updates-line", children: forkText.none }) : null, SP_JSX.jsx(Focusable$n, { className: "core-updates-plugins-grid", "flow-children": "grid", "data-core-updates-grid": "true", children: forks.map(row => row.state === "update" && row.latestVersion
+                            ? SP_JSX.jsxs(DialogButton$h, { ...inertButtonProps(working || inGame, () => { setBusy(true); void installFork(row).finally(() => { setBusy(false); void readForks(false); }); }, "core-updates-plugin core-updates-plugin-update"), "data-core-updates-plugin": row.id, "aria-label": fill$8(forkText.update, { name: row.name, version: row.latestVersion }), children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: fill$8(forkText.available, { version: row.latestVersion }) })] }, row.id)
+                            : SP_JSX.jsxs("div", { className: "core-updates-plugin", "data-core-updates-plugin": row.id, children: [SP_JSX.jsx("b", { children: row.name }), SP_JSX.jsx("span", { className: "core-updates-plugin-state", children: forkStatusLine(row, forkText) })] }, row.id)) }), forks.filter(row => row.state === "update" && row.latestVersion && row.notes).map(row => SP_JSX.jsxs("div", { className: "core-updates-plugin-notes", "data-core-updates-notes": row.id, children: [SP_JSX.jsx("div", { className: "core-updates-line", children: SP_JSX.jsx("b", { children: fillCopy(text.whatsNew, { version: `${row.name} ${row.latestVersion}` }) }) }), SP_JSX.jsx(NotesBox, { children: row.notes })] }, `notes-${row.id}`))] }), line ? SP_JSX.jsxs("div", { className: `core-updates-line${line.problem ? " problem" : ""}`, role: "status", children: [line.text, line.retry && !working ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [" ", SP_JSX.jsx(DialogButton$h, { onClick: () => { const retry = line.retry; setLine(undefined); retry?.(); }, children: text.retry })] }) : null] }) : null, pending.length > 1 ? SP_JSX.jsx(Focusable$n, { className: "core-updates-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$h, { ...inertButtonProps(working || inGame, () => void installAll(), "core-primary"), children: text.installAll }) }) : null] });
 }
 
 // Eternal Core 3.4.8 (queue 17, design spec §5): one clock and date format everywhere. Steam's top bar shows the time;
@@ -29929,7 +32330,7 @@ function fill348(template, values) {
 // chosen, one at a time (the graphics driver after a restore point, with a way back); progress; Restart now (never
 // during a game: it waits for the game to end) or tonight at 5:00 (update night). Nothing here opens anything on the
 // desktop; failures are one sentence with Try again.
-const { Focusable: Focusable$l, DialogButton: DialogButton$f } = CompatUI;
+const { Focusable: Focusable$m, DialogButton: DialogButton$g } = CompatUI;
 const css$6 = `
 .core-wu{display:flex;flex-direction:column;gap:18px;max-width:1100px;margin-top:18px;color:${CORE.steel}}
 .core-wu-card{background:${CORE.gunmetal}!important;background-image:none!important;border:1px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII$1.panel}px;padding:20px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:none!important;color:${CORE.steel}}
@@ -30090,8 +32491,8 @@ function WindowsUpdatesSection({ locale }) {
     const statusAtTop = status && !(refusal && !line?.at && state.job.stage === "failed") ? status : undefined;
     const shown = lineAtTop ?? (statusAtTop ? { text: statusAtTop.text, problem: statusAtTop.problem, retry: statusAtTop.retry ? () => void check() : undefined } : undefined);
     const rowRetry = refusal && line?.at === refusal.id ? line.retry : undefined;
-    const row = (item) => (SP_JSX.jsxs(Focusable$l, { className: "core-wu-item", "flow-children": "row", "data-core-wu-item": item.kind, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("b", { children: headline(item, locale) }), SP_JSX.jsx("span", { children: subline(item, locale) }), refusal?.id === item.id && SP_JSX.jsx("span", { className: "core-wu-refusal", role: "status", "data-core-wu-refusal": "true", children: refusal.text })] }), SP_JSX.jsxs("div", { className: "core-wu-row-actions", children: [item.installable && SP_JSX.jsx(DialogButton$f, { ...inertButtonProps(disabled, () => void install(item.id)), children: text.install }), refusal?.id === item.id && refusal.restart && state.restartChoice !== "now" && SP_JSX.jsx(DialogButton$f, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), refusal?.id === item.id && rowRetry && !working && SP_JSX.jsx(DialogButton$f, { ...inertButtonProps(busy, rowRetry), children: text.tryAgain })] })] }, item.id));
-    return (SP_JSX.jsxs(Focusable$l, { className: "core-wu", "flow-children": "vertical", "data-core-windows-updates": "true", children: [SP_JSX.jsx("style", { children: css$6 }), SP_JSX.jsxs("div", { className: "core-wu-card", children: [SP_JSX.jsxs("h3", { children: [text.title, SP_JSX.jsx("small", { children: state.checking ? text.checking : state.checkedAt ? fill$a(text.checked, { when: whenText(state.checkedAt, locale) }) : "" })] }), working && SP_JSX.jsx("div", { className: "core-wu-ring", children: SP_JSX.jsx(OrbitProgress, { progress: state.job.progress }) }), shown && SP_JSX.jsx("div", { className: `core-wu-line${shown.problem ? " problem" : ""}`, role: "status", children: shown.text }), !state.items.length && !state.checking && !state.checkError && SP_JSX.jsx("div", { className: "core-wu-line", children: text.upToDate }), state.items.length > 0 && SP_JSX.jsx("div", { className: "core-wu-line", children: fill$a(text.waiting, { n: state.items.length }) }), blocked && SP_JSX.jsx("div", { className: "core-wu-hint", children: blocked }), state.access === "windows" && (graphics.length > 0 || drivers.length > 0 || windows.some(item => !item.installable)) && SP_JSX.jsx("div", { className: "core-wu-hint", children: text.limited }), state.restartNeeded && !working && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-wu-line", children: state.restartChoice === "now" ? text.restartWaits : state.tonight ? fill$a(text.tonightSet, { time: timeText(state.tonight, locale) }) : text.restart }), state.restartChoice !== "now" && (SP_JSX.jsxs(Focusable$l, { className: "core-wu-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$f, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), !state.tonight && SP_JSX.jsx(DialogButton$f, { ...inertButtonProps(busy, () => void restart("tonight")), children: text.restartTonight })] }))] })), SP_JSX.jsxs(Focusable$l, { className: "core-wu-actions", "flow-children": "row", children: [all.length > 0 && SP_JSX.jsx(DialogButton$f, { ...inertButtonProps(disabled, () => void install("all"), "core-primary"), children: allBytes ? `${text.installAll} · ${formatSize(allBytes, locale)}` : text.installAll }), shown?.retry && !working && SP_JSX.jsx(DialogButton$f, { ...inertButtonProps(busy, shown.retry), children: text.tryAgain }), SP_JSX.jsx(DialogButton$f, { ...inertButtonProps(busy || working || state.checking, () => void check()), children: text.checkAgain })] }), windows.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secWindows }), windows.map(row)] }), (graphics.length > 0 || state.rollback) && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secGraphics }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.graphicsHint }), graphics.map(row)] }), state.rollback && state.access !== "windows" && (SP_JSX.jsx(Focusable$l, { className: "core-wu-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$f, { ...inertButtonProps(disabled, () => void rollback()), onBlur: () => setConfirmBack(false), children: confirmBack ? fill$a(text.rollbackConfirm, { name: [state.rollback.provider, state.rollback.version].filter(Boolean).join(" ") || state.rollback.title }) : text.rollback }) })), drivers.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secDrivers }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.driverHint }), drivers.map(row)] })] })] }));
+    const row = (item) => (SP_JSX.jsxs(Focusable$m, { className: "core-wu-item", "flow-children": "row", "data-core-wu-item": item.kind, children: [SP_JSX.jsxs("div", { children: [SP_JSX.jsx("b", { children: headline(item, locale) }), SP_JSX.jsx("span", { children: subline(item, locale) }), refusal?.id === item.id && SP_JSX.jsx("span", { className: "core-wu-refusal", role: "status", "data-core-wu-refusal": "true", children: refusal.text })] }), SP_JSX.jsxs("div", { className: "core-wu-row-actions", children: [item.installable && SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(disabled, () => void install(item.id)), children: text.install }), refusal?.id === item.id && refusal.restart && state.restartChoice !== "now" && SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), refusal?.id === item.id && rowRetry && !working && SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(busy, rowRetry), children: text.tryAgain })] })] }, item.id));
+    return (SP_JSX.jsxs(Focusable$m, { className: "core-wu", "flow-children": "vertical", "data-core-windows-updates": "true", children: [SP_JSX.jsx("style", { children: css$6 }), SP_JSX.jsxs("div", { className: "core-wu-card", children: [SP_JSX.jsxs("h3", { children: [text.title, SP_JSX.jsx("small", { children: state.checking ? text.checking : state.checkedAt ? fill$a(text.checked, { when: whenText(state.checkedAt, locale) }) : "" })] }), working && SP_JSX.jsx("div", { className: "core-wu-ring", children: SP_JSX.jsx(OrbitProgress, { progress: state.job.progress }) }), shown && SP_JSX.jsx("div", { className: `core-wu-line${shown.problem ? " problem" : ""}`, role: "status", children: shown.text }), !state.items.length && !state.checking && !state.checkError && SP_JSX.jsx("div", { className: "core-wu-line", children: text.upToDate }), state.items.length > 0 && SP_JSX.jsx("div", { className: "core-wu-line", children: fill$a(text.waiting, { n: state.items.length }) }), blocked && SP_JSX.jsx("div", { className: "core-wu-hint", children: blocked }), state.access === "windows" && (graphics.length > 0 || drivers.length > 0 || windows.some(item => !item.installable)) && SP_JSX.jsx("div", { className: "core-wu-hint", children: text.limited }), state.restartNeeded && !working && (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "core-wu-line", children: state.restartChoice === "now" ? text.restartWaits : state.tonight ? fill$a(text.tonightSet, { time: timeText(state.tonight, locale) }) : text.restart }), state.restartChoice !== "now" && (SP_JSX.jsxs(Focusable$m, { className: "core-wu-actions", "flow-children": "row", children: [SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(busy, () => void restart("now"), "core-primary"), children: text.restartNow }), !state.tonight && SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(busy, () => void restart("tonight")), children: text.restartTonight })] }))] })), SP_JSX.jsxs(Focusable$m, { className: "core-wu-actions", "flow-children": "row", children: [all.length > 0 && SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(disabled, () => void install("all"), "core-primary"), children: allBytes ? `${text.installAll} · ${formatSize(allBytes, locale)}` : text.installAll }), shown?.retry && !working && SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(busy, shown.retry), children: text.tryAgain }), SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(busy || working || state.checking, () => void check()), children: text.checkAgain })] }), windows.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secWindows }), windows.map(row)] }), (graphics.length > 0 || state.rollback) && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secGraphics }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.graphicsHint }), graphics.map(row)] }), state.rollback && state.access !== "windows" && (SP_JSX.jsx(Focusable$m, { className: "core-wu-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$g, { ...inertButtonProps(disabled, () => void rollback()), onBlur: () => setConfirmBack(false), children: confirmBack ? fill$a(text.rollbackConfirm, { name: [state.rollback.provider, state.rollback.version].filter(Boolean).join(" ") || state.rollback.title }) : text.rollback }) })), drivers.length > 0 && SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("h4", { children: text.secDrivers }), SP_JSX.jsx("div", { className: "core-wu-hint", children: text.driverHint }), drivers.map(row)] })] })] }));
 }
 
 // Eternal Core 3.4.6 (queue 21 and 8): the Core Dashboard steps aside for Steam's own layers. The Dashboard is a fixed
@@ -52783,7 +55184,7 @@ function pluginListRows(installed, forks, catalog) {
 // plugin (corePluginsList.ts), each with its version and state; Update where Core can (the owner's forks from their
 // releases, store plugins from the store), Remove through the plugin loader's own uninstall and its confirmation. The
 // page's one sentence is said once. Never during a game: installs wait, as on the Updates page.
-const { Focusable: Focusable$k, DialogButton: DialogButton$e } = CompatUI;
+const { Focusable: Focusable$l, DialogButton: DialogButton$f } = CompatUI;
 const css$5 = `
 .ph-plugins{display:flex;flex-direction:column;gap:14px;max-width:1100px}
 .ph-plugins-card{border-radius:${CORE_RADII$1.panel}px;padding:18px 22px;display:flex;flex-direction:column;gap:6px}
@@ -52902,7 +55303,7 @@ function CorePluginsSection({ locale }) {
     const inGame = gameRunningNow();
     const stateLine = (row) => row.fork ? forkStatusLine(row.fork, forkText)
         : [row.version ? fill$8(forkText.installed, { version: row.version }) : "", row.update ? fill$8(forkText.available, { version: row.update.version }) : "", row.disabled ? words.off : ""].filter(Boolean).join(" · ");
-    return SP_JSX.jsxs(Focusable$k, { className: "ph-plugins", "flow-children": "column", "data-core-plugins": "all", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsxs("section", { className: "ph-plugins-card", "data-core-plugins-list": "true", children: [SP_JSX.jsx("h3", { children: words.installed }), SP_JSX.jsx("p", { className: "ph-plugins-line", children: forkText.hint }), rows.length === 0 ? SP_JSX.jsx("p", { className: "ph-plugins-line", children: words.none }) : null, SP_JSX.jsx(Focusable$k, { "flow-children": "column", children: rows.map(row => SP_JSX.jsxs(Focusable$k, { className: "ph-plugins-row", "flow-children": "row", "data-core-plugin": row.key, "data-core-plugin-kind": row.kind, children: [SP_JSX.jsxs("span", { className: "ph-plugins-name", children: [row.name, row.kind === "fork" ? SP_JSX.jsx("span", { className: "ph-plugins-tag", children: words.yours }) : null] }), SP_JSX.jsx("span", { className: `ph-plugins-state${row.update ? " update" : ""}`, children: stateLine(row) }), SP_JSX.jsxs(Focusable$k, { className: "ph-plugins-actions", "flow-children": "row", children: [row.update ? SP_JSX.jsx(DialogButton$e, { className: "core-primary", disabled: busy !== undefined || inGame, onClick: () => void update(row), children: words.update }) : null, row.removable ? SP_JSX.jsx(DialogButton$e, { disabled: busy !== undefined, onClick: () => remove(row), children: words.remove }) : null] })] }, row.key)) }), line ? SP_JSX.jsx("p", { className: `ph-plugins-line${line.problem ? " problem" : ""}`, role: "status", children: line.text }) : null, SP_JSX.jsx(Focusable$k, { className: "ph-plugins-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$e, { disabled: busy !== undefined, onClick: () => void check(), children: forkText.checkNow }) })] })] });
+    return SP_JSX.jsxs(Focusable$l, { className: "ph-plugins", "flow-children": "column", "data-core-plugins": "all", children: [SP_JSX.jsx("style", { children: css$5 }), SP_JSX.jsxs("section", { className: "ph-plugins-card", "data-core-plugins-list": "true", children: [SP_JSX.jsx("h3", { children: words.installed }), SP_JSX.jsx("p", { className: "ph-plugins-line", children: forkText.hint }), rows.length === 0 ? SP_JSX.jsx("p", { className: "ph-plugins-line", children: words.none }) : null, SP_JSX.jsx(Focusable$l, { "flow-children": "column", children: rows.map(row => SP_JSX.jsxs(Focusable$l, { className: "ph-plugins-row", "flow-children": "row", "data-core-plugin": row.key, "data-core-plugin-kind": row.kind, children: [SP_JSX.jsxs("span", { className: "ph-plugins-name", children: [row.name, row.kind === "fork" ? SP_JSX.jsx("span", { className: "ph-plugins-tag", children: words.yours }) : null] }), SP_JSX.jsx("span", { className: `ph-plugins-state${row.update ? " update" : ""}`, children: stateLine(row) }), SP_JSX.jsxs(Focusable$l, { className: "ph-plugins-actions", "flow-children": "row", children: [row.update ? SP_JSX.jsx(DialogButton$f, { className: "core-primary", disabled: busy !== undefined || inGame, onClick: () => void update(row), children: words.update }) : null, row.removable ? SP_JSX.jsx(DialogButton$f, { disabled: busy !== undefined, onClick: () => remove(row), children: words.remove }) : null] })] }, row.key)) }), line ? SP_JSX.jsx("p", { className: `ph-plugins-line${line.problem ? " problem" : ""}`, role: "status", children: line.text }) : null, SP_JSX.jsx(Focusable$l, { className: "ph-plugins-actions", "flow-children": "row", children: SP_JSX.jsx(DialogButton$f, { disabled: busy !== undefined, onClick: () => void check(), children: forkText.checkNow }) })] })] });
 }
 
 // Eternal Core 3.4.5 (folded in from Playhub Notifications 1.3.1, src/notificationTypes.ts): which Steam notification
@@ -56303,10 +58704,10 @@ function coreDownloadsWords(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
     return WORDS$3[language] ?? WORDS$3.en;
 }
-const clean$3 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+const clean$2 = (text) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
 // The line's text: the idle words, then the next item when there is one ("Next: <name>, <when>").
 function downloadsLine(words, name, when) {
-    const title = clean$3(name), at = clean$3(when);
+    const title = clean$2(name), at = clean$2(when);
     return title ? `${words.idle} · ${words.next}: ${title}${at ? `, ${at}` : ""}` : words.idle;
 }
 // 3.4.6 (queue 4: no Core empty screen with nothing downloading): with a queue, an unscheduled list or finished
@@ -60504,7 +62905,7 @@ function installConfiguratorReturn(host, note, every = 400) {
 // Eternal Core: the UI Tour's text in Core's 12 languages (Quick Access > Core > System > Run UI Tour; coreUiTour.ts).
 // "UI Tour" is the feature's name and stays in English, like "Core UI". Self-contained: tests/coreUiTour.test.mjs
 // loads it alone.
-const en$9 = {
+const en$8 = {
     run: "Run UI Tour",
     runHint: "Core opens each of its pages on its own, saves a screenshot and a snapshot of each, and compares them with the last tour. Nothing is launched, installed or bought. B cancels.",
     running: "UI Tour", progress: "{done} saved · {title}", cancelHint: "B Cancel",
@@ -60516,8 +62917,8 @@ const en$9 = {
     reloaded: "UI Tour stopped: Steam's interface reloaded on {title}.", resume: "Resume tour (skips that page)",
     pages: { home: "Home", consoles: "Consoles", library: "Library", media: "Media", downloads: "Downloads", settings: "Settings", search: "Search", searchFocused: "Search (focused)", store: "Store", storeApp: "Store: app page", steamMenu: "Steam menu", powerMenu: "Power menu", quickAccess: "Quick Access", look: "Look", toastPage: "Toast", dashboard: "Core Dashboard" },
 };
-const copy$h = {
-    en: en$9,
+const copy$g = {
+    en: en$8,
     it: { run: "Avvia UI Tour", runHint: "Core apre da solo ognuna delle sue pagine, salva di ciascuna uno screenshot e un'istantanea e le confronta con l'ultimo tour. Nulla viene avviato, installato o acquistato. B annulla.",
         running: "UI Tour", progress: "{done} salvate · {title}", cancelHint: "B Annulla", title: "UI Tour", unchanged: "Invariata", changed: "Cambiata", added: "Nuova", failed: "Non riuscita",
         finished: "UI Tour finito: {changed} cambiate, {failed} non riuscite", cancelled: "UI Tour annullato: {count} pagine salvate", openFolder: "Apri cartella", close: "Chiudi",
@@ -60594,28 +62995,28 @@ const SKIPPED_BY_FAILED = {
 function tourSkippedWord(text) { return SKIPPED_BY_FAILED[text.failed] ?? "Skipped"; }
 function coreUiTourCopy(locale) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return copy$h[language === "ua" ? "uk" : language] ?? en$9;
+    return copy$g[language === "ua" ? "uk" : language] ?? en$8;
 }
-function fill$7(template, values) {
+function fill$6(template, values) {
     return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
 }
 
 const PLAYHUB_TAB_ID = 0x50484B;
 const NATIVE_DECKY_KEY = "999";
 const host$1 = (typeof window === "undefined" ? globalThis : window);
-const listeners$6 = new Set();
+const listeners$7 = new Set();
 let hidden = false;
 const isNativeDeckyHidden = () => hidden;
 function subscribeNativeDeckyHidden(listener) {
-    listeners$6.add(listener);
-    return () => { listeners$6.delete(listener); };
+    listeners$7.add(listener);
+    return () => { listeners$7.delete(listener); };
 }
 function setNativeDeckyHidden(next) {
     const value = next === true;
     if (value === hidden)
         return false;
     hidden = value;
-    listeners$6.forEach(listener => { try {
+    listeners$7.forEach(listener => { try {
         listener();
     }
     catch { /* One consumer cannot block the rest. */ } });
@@ -60663,7 +63064,7 @@ function filterNativeDeckyTabs(tabs) {
 //
 // Pure apart from the deps passed in: tests/coreUpdatePrompt.test.mjs.
 const UPDATE_PROMPT_DELAY_MS = 14000;
-const copy$g = {
+const copy$f = {
     en: "Core updated to {version}. Run the UI Tour?",
     it: "Core è stato aggiornato alla {version}. Avviare l'UI Tour?",
     es: "Core se actualizó a la {version}. ¿Ejecutar el UI Tour?",
@@ -60679,7 +63080,7 @@ const copy$g = {
 };
 function coreUpdatePromptBody(locale, version) {
     const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return (copy$g[language === "ua" ? "uk" : language] ?? copy$g.en).replace("{version}", version);
+    return (copy$f[language === "ua" ? "uk" : language] ?? copy$f.en).replace("{version}", version);
 }
 function installCoreUpdatePrompt(deps) {
     let alive = true;
@@ -61326,9 +63727,9 @@ async function runTour(deps) {
     const resumeAfter = Math.max(0, Math.floor(Number(deps.resume?.after) || 0));
     // Steps are numbered in the order they come; a page's number is its step's, so a resumed run numbers on.
     let stepNo = 0;
-    const startRoute = safe(() => deps.steam.route(), "");
-    const startHome = safe(() => deps.steam.homePage?.(), undefined);
-    const startPlugin = safe(() => deps.steam.deckyActive?.(), undefined);
+    const startRoute = safe$1(() => deps.steam.route(), "");
+    const startHome = safe$1(() => deps.steam.homePage?.(), undefined);
+    const startPlugin = safe$1(() => deps.steam.deckyActive?.(), undefined);
     let index = resumeAfter;
     // The Steam game's tabs (ids and titles), the ROM page's fallback.
     let steamGameTabs = [];
@@ -61362,7 +63763,7 @@ async function runTour(deps) {
         }
     };
     const record = async (wanted, title, failure, capture, warning = null) => {
-        const key = typeof wanted === "function" ? safe(wanted, "page") : wanted;
+        const key = typeof wanted === "function" ? safe$1(wanted, "page") : wanted;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
         index = stepNo;
         let snapshot = "";
@@ -61376,7 +63777,7 @@ async function runTour(deps) {
                     failure = failure ?? `snapshot: ${String(error?.message ?? error).slice(0, 80)}`;
                 }
             }
-            const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
+            const answer = await deps.backend.page(run, index, finalKey, title, safe$1(() => deps.steam.route(), ""), snapshot, failure, failure ? null : warning).catch(() => undefined);
             if (!answer?.ok)
                 log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
         }
@@ -61416,7 +63817,7 @@ async function runTour(deps) {
         }
         const settled = await waitForSettle(stepSample(step), step.settle ?? SETTLE_DEFAULT, deps, deps.cancelled);
         if (settled.cancelled) {
-            safe(() => step.after?.(), undefined);
+            safe$1(() => step.after?.(), undefined);
             return;
         }
         // A page that never arrived is Failed without a capture; one that arrived but never settled is Failed with its
@@ -61424,7 +63825,7 @@ async function runTour(deps) {
         // still loading as the only thing missing, is captured with a note and keeps its status (3.3.18 TV).
         const arrived = reached(step.expect);
         const notes = [...(retried.has(step) ? ["tab switched a second time"] : [])];
-        const softly = !settled.ok && !arrived && step.soft ? safe(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
+        const softly = !settled.ok && !arrived && step.soft ? safe$1(() => step.soft(String(settled.reason ?? "timeout")), null) : null;
         if (!settled.ok && arrived && settled.imagesOnly) {
             notes.unshift(`arrived; ${String(settled.reason ?? "").replace(/^timeout: /, "")} after ${Math.round(settled.waitedMs / 100) / 10} s`);
             await record(step.key, step.title, null, true, notes.join("; "));
@@ -61435,7 +63836,7 @@ async function runTour(deps) {
         }
         else
             await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
-        safe(() => step.after?.(), undefined);
+        safe$1(() => step.after?.(), undefined);
     };
     // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
     const retried = new WeakSet();
@@ -61451,7 +63852,7 @@ async function runTour(deps) {
                 }
                 catch { /* The settle decides. */ }
             }
-            const roots = step.surface ? safe(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
+            const roots = step.surface ? safe$1(() => deps.dom.surface?.(step.surface), undefined) ?? [] : [];
             return domSample(deps.dom.docs(), now, roots, step.surface === "toast" ? TOAST_ENTRANCE_MAX_MS : undefined);
         };
     };
@@ -61463,7 +63864,7 @@ async function runTour(deps) {
             return;
         const finalKey = uniqueKey(validKey(key) ? key : tourKey(key), taken);
         index = stepNo;
-        const answer = await deps.backend.page(run, index, finalKey, title, safe(() => deps.steam.route(), ""), "", null, null, why).catch(() => undefined);
+        const answer = await deps.backend.page(run, index, finalKey, title, safe$1(() => deps.steam.route(), ""), "", null, null, why).catch(() => undefined);
         if (!answer?.ok)
             log(`page ${finalKey} not saved: ${answer?.error ?? "no answer"}`);
         log(`${finalKey}: skipped (${why})`);
@@ -61480,35 +63881,35 @@ async function runTour(deps) {
         catch {
             return;
         }
-        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
+        await waitForSettle(() => domSample(deps.dom.docs(), reached(expect), surface ? safe$1(() => deps.dom.surface?.(surface), undefined) ?? [] : []), settle, deps, deps.cancelled);
     };
     const navigate = (route) => () => { deps.steam.navigate(route); return { ok: true }; };
     // Polls `test` until it holds or `ms` passed (or the tour is cancelled).
     const until = async (test, ms) => {
         const started = deps.now();
-        while (!deps.cancelled() && !safe(test, false) && deps.now() - started < ms)
+        while (!deps.cancelled() && !safe$1(test, false) && deps.now() - started < ms)
             await deps.wait(150);
     };
     const tabSteps = async (scope, prefix, fallback, expectBase, settle) => {
         // 3.4.3 (3.4.2 TV: the ROM page's Activity, Your stuff, Community and Game info were no longer captured): a game
         // page's tab row may be drawn only once screen two is in view; it is revealed and waited for before the plan.
         if (scope === "game") {
-            safe(() => deps.dom.revealTabs?.("game"), undefined);
+            safe$1(() => deps.dom.revealTabs?.("game"), undefined);
             // 3.4.6 (queue 6): revealed again on every look until a row is read (a ROM page draws screen two once in view).
             await until(() => {
-                const found = (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
+                const found = (safe$1(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).length > 0;
                 if (!found)
-                    safe(() => deps.dom.revealTabs?.("game"), undefined);
+                    safe$1(() => deps.dom.revealTabs?.("game"), undefined);
                 return found;
             }, GAME_TABS_WAIT_MS);
         }
-        const plan = planTabs(prefix, safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
+        const plan = planTabs(prefix, safe$1(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [], fallback);
         for (const tab of plan) {
             if (deps.cancelled())
                 return;
             // A tab planned from the fallback list: looked for again in the model (by id, else by its key), for up to
             // TAB_RETRY_MS, before it is Failed.
-            const lookUp = () => (safe(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
+            const lookUp = () => (safe$1(() => deps.dom.tabModel(scope)?.tabs, undefined) ?? [])
                 .find((live, index) => (tab.id !== undefined && live.id === tab.id) || prefixed(prefix, tabTitle(live.title, live.id) || live.id, index) === tab.key);
             if (tab.missing)
                 await until(() => !!lookUp(), TAB_RETRY_MS);
@@ -61523,12 +63924,12 @@ async function runTour(deps) {
             // 3.4.0: a game page's tab is captured on screen two (its row and content in view), never on the hero.
             // 3.4.3 (3.4.2 TV: Home's tab captures showed screen one): Home's and the Consoles page's tabs too.
             const revealScope = scope === "game" || scope === "home" ? scope : undefined;
-            const reveal = revealScope && deps.dom.revealTabs ? () => safe(() => deps.dom.revealTabs(revealScope), undefined) : undefined;
-            const inView = revealScope && deps.dom.tabsInView ? () => safe(() => deps.dom.tabsInView(revealScope), false) : () => true;
+            const reveal = revealScope && deps.dom.revealTabs ? () => safe$1(() => deps.dom.revealTabs(revealScope), undefined) : undefined;
+            const inView = revealScope && deps.dom.tabsInView ? () => safe$1(() => deps.dom.tabsInView(revealScope), false) : () => true;
             await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS,
                 enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok)
                     reveal?.(); return verdict; },
-                expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
+                expect: { ...expectBase, selected: () => String(safe$1(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
         }
     };
     try {
@@ -61537,8 +63938,8 @@ async function runTour(deps) {
         // 3.3.18 TV: Home's tab model is recorded by Core Home when its tab row renders, which can come after the route: the
         // tour read none, planned the fallback list and failed Club ("tab not found on screen") without visiting Favorites or
         // Achievements. The model is waited for (bounded) before the tabs are planned.
-        await until(() => (safe(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
-        const pageFallback = (page) => (safe(() => deps.steam.homeTabs?.(page), undefined) ?? [])
+        await until(() => (safe$1(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).length > 0, HOME_TABS_WAIT_MS);
+        const pageFallback = (page) => (safe$1(() => deps.steam.homeTabs?.(page), undefined) ?? [])
             .map(tab => ({ key: prefixed(page, tab.key || tab.title, 0), title: tab.title, ...(tab.id !== undefined ? { id: tab.id } : {}) }));
         const homeFallback = pageFallback("home");
         await tabSteps("home", "home", homeFallback.length ? homeFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("home-") && key !== "home-consoles").map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "home" });
@@ -61547,11 +63948,11 @@ async function runTour(deps) {
             await runStep({ key: "home-consoles", title: t.consoles, enter: () => { deps.steam.setHomePage("consoles"); deps.steam.navigate("/library/home"); }, expect: { route: /^\/library\/home/, homePage: "consoles" } });
             // A resumed run may have skipped that step: the Consoles page is on screen before its tabs are planned.
             if (!deps.cancelled())
-                safe(() => deps.steam.setHomePage("consoles"), undefined);
-            await until(() => (safe(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).some(tab => (deps.steam.homeTabs?.("consoles") ?? []).some(own => own.id === tab.id)), HOME_TABS_WAIT_MS);
+                safe$1(() => deps.steam.setHomePage("consoles"), undefined);
+            await until(() => (safe$1(() => deps.dom.tabModel("home")?.tabs, undefined) ?? []).some(tab => (deps.steam.homeTabs?.("consoles") ?? []).some(own => own.id === tab.id)), HOME_TABS_WAIT_MS);
             const consolesFallback = pageFallback("consoles");
             await tabSteps("home", "consoles", consolesFallback.length ? consolesFallback : FALLBACK_PAGES.home.filter(key => key.startsWith("consoles-")).map(key => ({ key, title: key })), { route: /^\/library\/home/, homePage: "consoles" });
-            safe(() => deps.steam.setHomePage("home"), undefined);
+            safe$1(() => deps.steam.setHomePage("home"), undefined);
         }
         // The Library: every tab of its tab row (collections and console tabs included).
         await runStep({ key: "library", title: t.library, enter: navigate("/library"), expect: { route: /^\/library(?!\/home|\/app)/ } });
@@ -61561,14 +63962,14 @@ async function runTour(deps) {
         // switch (the snapshot's diagnostics.tabRows holds what the runtime did on each pass).
         await libraryToggleStep(deps, runStep, missing, t);
         // A Steam game's page and a ROM's (non-Steam) page, each tab.
-        const steamGame = safe(() => deps.steam.steamGame?.(), undefined);
+        const steamGame = safe$1(() => deps.steam.steamGame?.(), undefined);
         if (steamGame) {
             const route = new RegExp(`^/library/app/${steamGame}(?:/|$)`);
             await runStep({ key: "game-steam", title: deps.words.steamGame, settle: SETTLE_SLOW, enter: navigate(`/library/app/${steamGame}`), expect: { route } });
             await tabSteps("game", "game-steam", [], { route }, SETTLE_SLOW);
-            steamGameTabs = (safe(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
+            steamGameTabs = (safe$1(() => deps.dom.tabModel("game")?.tabs, undefined) ?? []).map(tab => ({ title: tabTitle(tab.title, tab.id), id: tab.id }));
         }
-        const romGame = safe(() => deps.steam.romGame?.(), undefined);
+        const romGame = safe$1(() => deps.steam.romGame?.(), undefined);
         // 3.4.5 (the 3.4.4 tour opened Nuvio, an app): the ROM steps need a ROM from The Collector; without one they are
         // Skipped with the reason, never captured on some other non-Steam shortcut.
         if (!romGame && deps.steam.romGame)
@@ -61583,7 +63984,7 @@ async function runTour(deps) {
             await tabSteps("game", "game-rom", romFallback, { route }, SETTLE_SLOW);
         }
         // 3.4.3 (3.4.2 TV: both saved blank): captured once their content, or their empty state, is drawn.
-        const ready = (page) => () => !deps.dom.pageReady || safe(() => deps.dom.pageReady(page), false);
+        const ready = (page) => () => !deps.dom.pageReady || safe$1(() => deps.dom.pageReady(page), false);
         await runStep({ key: "media", title: t.media, settle: SETTLE_CONTENT, enter: navigate("/media"), expect: { route: /^\/media/, selected: ready("media") } });
         // 3.4.10 (queue 18, Vonn: "No screenshots yet" drew over the Steam menu): the Steam menu opened on Media itself.
         if (deps.steam.openSteamMenu)
@@ -61610,7 +64011,7 @@ async function runTour(deps) {
         if (deps.steam.steamWeb) {
             // The store is a web view of its own: Big Picture's route leaves the page it was on, and stays on the web route
             // from one store page to the next, so both steps compare with the route before the store.
-            const before = safe(() => deps.steam.route(), "");
+            const before = safe$1(() => deps.steam.route(), "");
             const storeStep = (key, title, url) => {
                 return runStep({ key, title, settle: SETTLE_STORE, enter: () => { if (!storeUrlAllowed(url))
                         return { ok: false, reason: "store page not on the allowlist" }; deps.steam.steamWeb(url); return { ok: true }; },
@@ -61653,15 +64054,15 @@ async function runTour(deps) {
             // 3.4.9 (N5): when Core draws toasts (its own window, which the screenshot sees but no document holds), the page is
             // captured CORE_TOAST_CAPTURE_MS after the toast is sent, inside its shortest time on screen. 3.4.8 waited the whole
             // 6 s settle for a Steam card that never came, and Core's toast (5 s by default) was gone by then.
-            if (safe(() => deps.dom.toastDrawnByCore?.() === true, false)) {
+            if (safe$1(() => deps.dom.toastDrawnByCore?.() === true, false)) {
                 let sentAt = 0;
                 await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_CORE_TOAST, enter: () => { deps.steam.closeMenus(); sentAt = deps.now(); deps.steam.toast(deps.words.toast); },
                     expect: { selected: () => sentAt > 0 && deps.now() - sentAt >= CORE_TOAST_CAPTURE_MS } });
             }
             else
                 await runStep({ key: "toast", title: t.toastPage, settle: SETTLE_TOAST, surface: "toast", enter: () => { deps.steam.closeMenus(); deps.steam.toast(deps.words.toast); },
-                    expect: { visible: ["toast"], ...(shown ? { selected: () => safe(() => shown(deps.words.toast), false) } : {}) },
-                    soft: () => toastNotObservable(safe(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
+                    expect: { visible: ["toast"], ...(shown ? { selected: () => safe$1(() => shown(deps.words.toast), false) } : {}) },
+                    soft: () => toastNotObservable(safe$1(() => deps.dom.toastState?.(deps.words.toast), undefined)) });
         }
     }
     catch (error) {
@@ -61669,13 +64070,13 @@ async function runTour(deps) {
     }
     finally {
         // Back where the user was.
-        safe(() => deps.steam.closeDeckyPlugin?.(), undefined);
+        safe$1(() => deps.steam.closeDeckyPlugin?.(), undefined);
         if (startPlugin)
-            safe(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
-        safe(() => deps.steam.closeMenus(), undefined);
+            safe$1(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
+        safe$1(() => deps.steam.closeMenus(), undefined);
         if (startHome && deps.steam.setHomePage)
-            safe(() => deps.steam.setHomePage(startHome), undefined);
-        safe(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+            safe$1(() => deps.steam.setHomePage(startHome), undefined);
+        safe$1(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
     }
     const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
     return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
@@ -61688,7 +64089,7 @@ const LIBRARY_TOGGLE_KEY = "library-tabs-toggle";
 async function libraryToggleStep(deps, runStep, missing, t) {
     if (deps.cancelled())
         return;
-    const tabs = safe(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
+    const tabs = safe$1(() => deps.dom.tabModel("library")?.tabs, undefined) ?? [];
     const title = `${t.library}: ${tabs.length >= 2 ? `${tabTitle(tabs[tabs.length - 2].title, tabs[tabs.length - 2].id)} / ${tabTitle(tabs[tabs.length - 1].title, tabs[tabs.length - 1].id)}` : "last two tabs"}`;
     if (tabs.length < 2) {
         await missing(LIBRARY_TOGGLE_KEY, title, "fewer than two Library tabs");
@@ -61696,11 +64097,11 @@ async function libraryToggleStep(deps, runStep, missing, t) {
     }
     const before = tabs[tabs.length - 2].id, last = tabs[tabs.length - 1].id;
     for (let i = 0; i < LIBRARY_TOGGLES && !deps.cancelled(); i++) {
-        safe(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
+        safe$1(() => switchTab(deps.dom.tabModel("library"), i % 2 === 0 ? before : last), undefined);
         await deps.wait(LIBRARY_TOGGLE_GAP_MS);
     }
     await runStep({ key: LIBRARY_TOGGLE_KEY, title, settle: SETTLE_MENU, enter: () => switchTab(deps.dom.tabModel("library"), last),
-        expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
+        expect: { route: /^\/library(?!\/home|\/app)/, selected: () => String(safe$1(() => deps.dom.tabModel("library")?.active(), undefined)) === last } });
 }
 // 3.4.2: the warning a toast that was not seen leaves on its page.
 function toastNotObservable(state) {
@@ -61733,10 +64134,10 @@ async function dashboardSteps(deps, runStep, missing, t) {
             break;
         const label = deps.words.dashboard?.[entry.category ?? entry.section] ?? readableName(entry.category ?? entry.section);
         await runStep({ key: dashboardKey(entry), title: `${t.dashboard}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000,
-            enter: () => { safe(() => deps.steam.closeMenus(), undefined); deps.steam.openDashboard(entry.section, entry.category); },
-            expect: { selected: () => !deps.dom.dashboardShows || safe(() => deps.dom.dashboardShows(entry.section, entry.category), false) } });
+            enter: () => { safe$1(() => deps.steam.closeMenus(), undefined); deps.steam.openDashboard(entry.section, entry.category); },
+            expect: { selected: () => !deps.dom.dashboardShows || safe$1(() => deps.dom.dashboardShows(entry.section, entry.category), false) } });
     }
-    safe(() => deps.steam.closeDashboard?.(), undefined);
+    safe$1(() => deps.steam.closeDashboard?.(), undefined);
 }
 async function qamSteps(deps, runStep, missing, skip, move, t) {
     if (!deps.steam.openQam) {
@@ -61744,17 +64145,17 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
         return;
     }
     // Core's and Jarvis's tab ids as they are now (the Shortcuts bridge gives them its own), named like Core's own.
-    const own = safe(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
+    const own = safe$1(() => deps.steam.ownQamTabs?.(), undefined) ?? {};
     const coreId = Number.isSafeInteger(own.core) ? own.core : CORE_QAM_TAB;
     const jarvisId = Number.isSafeInteger(own.jarvis) ? own.jarvis : JARVIS_QAM_TAB;
     const names = { ...QAM_TAB_NAMES, [coreId]: "core", [jarvisId]: "jarvis" };
     // 3.4.3 (3.4.2 TV: Friends, Settings, Performance, Help and Music were each saved as the Jarvis page): a tab that is
     // not on Core's trimmed rail is Skipped ("not on the rail"); one that is must land on its own page (qamPageIs), else it
     // never counts as reached and nothing wrong is saved.
-    const onRail = (id) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe(() => deps.steam.qamTabShown?.(id), undefined) !== false;
-    const isPage = (id) => safe(() => deps.dom.qamPageIs?.(id), undefined) !== false;
+    const onRail = (id) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe$1(() => deps.steam.qamTabShown?.(id), undefined) !== false;
+    const isPage = (id) => safe$1(() => deps.dom.qamPageIs?.(id), undefined) !== false;
     const decky = async () => {
-        const plugins = (safe(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
+        const plugins = (safe$1(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
         if (!deps.steam.openDeckyPlugin)
             return;
         const taken = new Set();
@@ -61769,7 +64170,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
     // Open Quick Access, then read its rail: each tab in the rail's order, named by Steam's tab id where it is a known one
     // (a rail tab is often an icon without a label), else by its label.
     await move(() => { deps.steam.closeMenus(); deps.steam.openQam(0); }, { sideMenu: 2 }, SETTLE_MENU, "qam");
-    const rail = safe(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
+    const rail = safe$1(() => deps.dom.tabModel("qam")?.tabs, undefined) ?? [];
     if (rail.length) {
         for (let i = 0; i < rail.length && i < 24; i++) {
             if (deps.cancelled())
@@ -61807,7 +64208,7 @@ async function qamSteps(deps, runStep, missing, skip, move, t) {
                 await decky();
         }
     }
-    safe(() => deps.steam.closeMenus(), undefined);
+    safe$1(() => deps.steam.closeMenus(), undefined);
 }
 // A tab switch not seen by the tab model after this long is made once more.
 const TAB_RETRY_MS = 2000;
@@ -61859,7 +64260,7 @@ function switchTab(model, id) {
         return { ok: false, reason: `tab not switched: ${String(error?.message ?? error).slice(0, 60)}` };
     }
 }
-function safe(run, fallback) { try {
+function safe$1(run, fallback) { try {
     const value = run();
     return value === undefined ? fallback : value;
 }
@@ -61873,16 +64274,16 @@ catch {
 //   (the PNG never shows it, as the snapshot toast never shows in its PNG).
 // - Input: while a tour runs every controller button is swallowed; B (and Escape on a keyboard) cancels.
 // - The results page: counts per status and every page with its status chip, Open folder, Close; plus one toast.
-const { ButtonItem: ButtonItem$b, PanelSectionRow: PanelSectionRow$d, Navigation: Navigation$8, showModal: showModal$6, ModalRoot: ModalRoot$1, Focusable: Focusable$j, DialogButton: DialogButton$d } = CompatUI;
+const { ButtonItem: ButtonItem$c, PanelSectionRow: PanelSectionRow$e, Navigation: Navigation$9, showModal: showModal$7, ModalRoot: ModalRoot$2, Focusable: Focusable$k, DialogButton: DialogButton$e } = CompatUI;
 const BUTTON_CANCEL = 2;
 const OVERLAY_ATTRIBUTE = "data-core-ui-tour";
-let running$1 = false;
+let running$2 = false;
 function UiTourRow({ locale }) {
     const text = coreUiTourCopy(locale);
     const pending = _global_SP_REACT.useSyncExternalStore(subscribePending, () => pendingTour, () => pendingTour);
     if (!coreUiSnapshotControl.available())
         return null;
-    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$b, { bottomSeparator: "none", layout: "below", description: fill$7(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$b, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [pending ? SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { bottomSeparator: "none", layout: "below", description: fill$6(text.reloaded, { title: pending.title || pending.key }), onClick: () => void resumeUiTour(locale), children: text.resume }) }) : null, SP_JSX.jsx(PanelSectionRow$e, { children: SP_JSX.jsx(ButtonItem$c, { bottomSeparator: "none", layout: "below", description: text.runHint, onClick: () => void startUiTour(locale), children: text.run }) })] }));
 }
 // Quick Access > Core > Look through Core's own section state (ControlCenter.tsx hands it over; no import cycle).
 let lookSection;
@@ -61910,7 +64311,7 @@ function installUiTourRecovery(getLocale) {
         if (!answer.fresh)
             return;
         const text = coreUiTourCopy(getLocale());
-        toaster?.toast?.({ title: "Core", body: `${fill$7(text.reloaded, { title: pending.title || pending.key })} ${text.resume}`,
+        toaster?.toast?.({ title: "Core", body: `${fill$6(text.reloaded, { title: pending.title || pending.key })} ${text.resume}`,
             onClick: () => void resumeUiTour(getLocale()) });
     }, RECOVERY_DELAY_MS);
     // 3.4.2: after Core updated itself, once per version, a notification offers the tour (coreUpdatePrompt.ts).
@@ -61927,7 +64328,7 @@ function installUiTourRecovery(getLocale) {
 function installUiTourUpdatePrompt(getLocale) {
     return installCoreUpdatePrompt({
         ask: () => call("ui_tour_update_prompt"),
-        busy: () => running$1 || pendingTour !== undefined,
+        busy: () => running$2 || pendingTour !== undefined,
         notify: (body, onClick) => { toaster?.toast?.({ title: "Core", body, onClick }); },
         startTour: () => { void startUiTour(getLocale()); },
         locale: getLocale,
@@ -61937,7 +64338,7 @@ function installUiTourUpdatePrompt(getLocale) {
 }
 async function resumeUiTour(locale) {
     const pending = pendingTour;
-    if (!pending || running$1)
+    if (!pending || running$2)
         return undefined;
     setPending(undefined);
     return startUiTour(locale, pending.run);
@@ -62525,7 +64926,7 @@ function createOverlay(text) {
         resolve();
     } });
     return {
-        progress: (done, current) => { line.textContent = fill$7(text.progress, { done, title: current }); },
+        progress: (done, current) => { line.textContent = fill$6(text.progress, { done, title: current }); },
         // Hidden, then two frames and a little more so the compositor has drawn the screen without it.
         hide: async () => { panel.style.visibility = "hidden"; await frame(); await frame(); await new Promise(resolve => window.setTimeout(resolve, 120)); },
         show: () => { panel.style.visibility = "visible"; },
@@ -62587,17 +64988,17 @@ function installCancel(onCancel) {
 // ---- The run ----
 async function startUiTour(locale, resumeRun) {
     const text = coreUiTourCopy(locale);
-    if (running$1) {
+    if (running$2) {
         toaster?.toast?.({ title: "Core", body: text.busy });
         return undefined;
     }
-    running$1 = true;
+    running$2 = true;
     let cancelled = false;
     let overlay;
     let stopCancel;
     try {
         try {
-            Navigation$8?.CloseSideMenus?.();
+            Navigation$9?.CloseSideMenus?.();
         }
         catch { /* Already closed. */ }
         await new Promise(resolve => window.setTimeout(resolve, 700));
@@ -62618,21 +65019,21 @@ async function startUiTour(locale, resumeRun) {
         stopCancel = installCancel(() => { cancelled = true; });
         const steam = {
             route: () => mainPath(window),
-            navigate: route => Navigation$8.Navigate(route),
-            steamWeb: typeof Navigation$8?.NavigateToSteamWeb === "function" ? url => Navigation$8.NavigateToSteamWeb(url) : undefined,
+            navigate: route => Navigation$9.Navigate(route),
+            steamWeb: typeof Navigation$9?.NavigateToSteamWeb === "function" ? url => Navigation$9.NavigateToSteamWeb(url) : undefined,
             sideMenu: () => Number(menuStore()?.GetOpenSideMenu?.() ?? 0),
             qamTab: () => { const tab = menuStore()?.GetQuickAccessTab?.(); return Number.isFinite(Number(tab)) ? Number(tab) : undefined; },
             openSteamMenu: () => { const store = menuStore(); if (typeof store?.OpenMainMenu === "function")
                 store.OpenMainMenu();
             else
-                Navigation$8.OpenMainMenu(); },
-            openPowerMenu: typeof Navigation$8?.OpenPowerMenu === "function" ? () => Navigation$8.OpenPowerMenu() : undefined,
+                Navigation$9.OpenMainMenu(); },
+            openPowerMenu: typeof Navigation$9?.OpenPowerMenu === "function" ? () => Navigation$9.OpenPowerMenu() : undefined,
             openQam: tab => { const store = menuStore(); if (typeof store?.OpenQuickAccessMenu === "function")
                 store.OpenQuickAccessMenu(tab);
             else
-                Navigation$8.OpenQuickAccessMenu(tab); },
+                Navigation$9.OpenQuickAccessMenu(tab); },
             closeMenus: () => { try {
-                Navigation$8?.CloseSideMenus?.();
+                Navigation$9?.CloseSideMenus?.();
             }
             catch { /* Closed. */ } },
             escape: escapeMenus,
@@ -62644,7 +65045,7 @@ async function startUiTour(locale, resumeRun) {
             openDashboard: (section, category) => { if (isDashboardSection(section))
                 openDashboardAt(section, isSettingsCategory(category) ? category : undefined); },
             closeDashboard: () => { try {
-                Navigation$8.Navigate("/library/home");
+                Navigation$9.Navigate("/library/home");
             }
             catch { /* Stays. */ } },
             ownQamTabs,
@@ -62712,16 +65113,17 @@ async function startUiTour(locale, resumeRun) {
     finally {
         overlay?.remove();
         stopCancel?.();
-        running$1 = false;
+        running$2 = false;
     }
 }
+const uiTourRunning = () => running$2;
 function announce(summary, text) {
     if (!summary.ok) {
         toaster?.toast?.({ title: "Core", body: text.failedStart });
         return;
     }
     const counts = summary.counts ?? { changed: 0, failed: 0};
-    const body = summary.cancelled ? fill$7(text.cancelled, { count: summary.pages?.length ?? 0 }) : fill$7(text.finished, { changed: counts.changed, failed: counts.failed });
+    const body = summary.cancelled ? fill$6(text.cancelled, { count: summary.pages?.length ?? 0 }) : fill$6(text.finished, { changed: counts.changed, failed: counts.failed });
     // The time in the title: the toast filter would drop a second tour's identical line within six hours.
     toaster?.toast?.({ title: `Core · ${new Date().toTimeString().slice(0, 5)}`, body });
 }
@@ -62775,14 +65177,14 @@ function TourResults({ summary, text, closeModal, close }) {
         if (!answer?.ok)
             setFolderLine(text.folderFailed);
     };
-    const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$7(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
+    const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill$6(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
     return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
-    SP_JSX.jsxs(ModalRoot$1, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$7(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$j, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$j, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$j, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$d, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$d, { onClick: done, children: text.close })] })] })] }));
+    SP_JSX.jsxs(ModalRoot$2, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: resultsCss }), SP_JSX.jsxs("div", { className: "core-tour", children: [SP_JSX.jsx(CoreStars, {}), SP_JSX.jsxs("h1", { children: [text.title, summary.cancelled ? ` · ${fill$6(text.cancelled, { count: pages.length })}` : ""] }), SP_JSX.jsx("div", { className: "core-tour-sub", children: sub }), SP_JSX.jsx("div", { className: "core-tour-counts", children: ["unchanged", "changed", "new", "failed", "skipped"].filter(status => status !== "skipped" || (counts.skipped ?? 0) > 0).map(status => SP_JSX.jsx(Chip, { status: status, text: text, count: counts[status] ?? 0 }, status)) }), SP_JSX.jsx(Focusable$k, { className: "core-tour-list", "flow-children": "column", onCancelButton: done, children: pages.map(page => (SP_JSX.jsxs(Focusable$k, { className: "core-tour-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsx(Chip, { status: page.status, text: text }), SP_JSX.jsx("span", { className: "core-tour-name", children: page.title || page.key }), page.failure ? SP_JSX.jsx("span", { className: "core-tour-why", children: page.failure }) : page.skipped ? SP_JSX.jsx("span", { className: "core-tour-note", children: `${tourSkippedWord(text)}: ${page.skipped}` }) : page.warning ? SP_JSX.jsx("span", { className: "core-tour-note", children: page.warning }) : null, SP_JSX.jsx("span", { className: "core-tour-score", children: typeof page.diffScore === "number" ? `${Math.round(page.diffScore * 1000) / 10}%` : "" })] }, page.key))) }), folderLine ? SP_JSX.jsx("div", { className: "core-tour-sub", children: folderLine }) : null, SP_JSX.jsxs(Focusable$k, { className: "core-tour-actions", "flow-children": "column", onCancelButton: done, children: [summary.run ? SP_JSX.jsx(DialogButton$e, { onClick: () => void openFolder(), children: text.openFolder }) : null, SP_JSX.jsx(DialogButton$e, { onClick: done, children: text.close })] })] })] }));
 }
 function showResults(summary, text) {
-    if (!summary.ok || typeof showModal$6 !== "function" || !ModalRoot$1)
+    if (!summary.ok || typeof showModal$7 !== "function" || !ModalRoot$2)
         return;
     try {
         let handle;
@@ -62790,11 +65192,612 @@ function showResults(summary, text) {
             handle?.Close?.();
         }
         catch { /* Already closed. */ } };
-        handle = showModal$6(SP_JSX.jsx(TourResults, { summary: summary, text: text, close: close }));
+        handle = showModal$7(SP_JSX.jsx(TourResults, { summary: summary, text: text, close: close }));
     }
     catch (error) {
         console.warn("[Core UI Tour] results not shown", error);
     }
+}
+// Mark IV safety net: the Core check (CoreCheckPanel.tsx) reads Big Picture the same way the tour does.
+const uiTourSteam = { docs, lookupDocs, menuStore, homeTabRow, qamPageIs, ownQamTabs, overviews };
+
+// Eternal Core, Mark IV safety net (docs/eternal/SAFETY-NET.md): the Core check, an automated smoke test on Vonn's PC.
+//
+// After every Core update, at an idle moment (nobody at the controller, keyboard or mouse for IDLE_SECONDS, no game,
+// Big Picture on screen), and on demand from Core Dashboard > System > Advanced, Core checks itself:
+//   agent        the Gaming Mode agent answers (GET /core/smoke/conditions)
+//   heartbeat    the plugin's heartbeat reaches it (Decky's verdict Healthy, a beat in the last 90 s)
+//   home         Big Picture's Home renders (Core Home's tab row drawn)
+//   quick-access Quick Access opens on Core's tab
+//   core-tab     Core's tab draws its page
+//   game-launch  Core's own no-op "game" starts from Big Picture: a temporary non-Steam shortcut "Core check" to
+//                GamingMode.exe smoke-noop, which opens no window and exits by itself after a few seconds, so no real
+//                game's saves, playtime or settings change
+//   game-return  the game ends and Big Picture is back on a library page
+//   restore      the shortcut is gone again and Big Picture is back where it was (page, Home page, menus closed)
+// Each step's screenshot is kept like the UI Tour's (quick_settings/core_check.py). The outcome goes to the agent
+// (core-smoke-result.json), which the migrations' gate reads (CoreSafetyGate); only a failure raises a notification.
+//
+// Never in the way: the check stops at once, puts everything back and records nothing (it tries again at the next idle
+// moment) when a button is pressed, a key is typed or a game starts. It only navigates, as the UI Tour does: Steam's
+// Navigation calls, the Quick Access menu store, Core's own Home page state; it never clicks anything. The engine reuses
+// the UI Tour's settle logic (waitForSettle, domSample).
+//
+// Pure apart from CheckDeps: tests/coreCheck.test.mjs drives whole runs and the scheduler against a fake Steam. The Steam
+// wiring is CoreCheckPanel.tsx.
+const CHECK_STEPS = ["agent", "heartbeat", "home", "quick-access", "core-tab", "game-launch", "game-return", "restore"];
+const SHORTCUT_NAME = "Core check";
+const SHORTCUT_OPTIONS = "smoke-noop";
+const HEARTBEAT_MAX_SECONDS = 90;
+const LAUNCH_TIMEOUT_MS = 30000;
+const EXIT_TIMEOUT_MS = 45000;
+const RETURN_TIMEOUT_MS = 15000;
+const SETTLE_HOME = { timeoutMs: 15000, quietMs: 900, minMs: 1200, pollMs: 200 };
+const safe = (run, fallback) => { try {
+    return run();
+}
+catch {
+    return fallback;
+} };
+// Runs one check. Never throws; the end (shortcut removed, Big Picture back where it was, the report) always runs.
+async function runCoreCheck(deps) {
+    const steps = [];
+    const report = (extra = {}) => {
+        const interrupted = extra.interrupted ?? false;
+        const failed = CHECK_STEPS.filter(key => { const step = steps.find(item => item.key === key); return step ? !step.ok : !interrupted; });
+        return { ok: !interrupted && failed.length === 0, trigger: deps.trigger, steps: [...steps], failed, interrupted, ...extra };
+    };
+    const started = await deps.backend.start().catch(() => undefined);
+    if (!started?.ok || !started.run)
+        return { ...report(), ok: false, error: started?.error ?? "start_failed" };
+    const run = started.run;
+    const log = (line) => { try {
+        deps.log?.(`[Core check] ${line}`);
+    }
+    catch { /* Quiet. */ } };
+    const startRoute = safe(() => deps.steam.route(), "");
+    const startHome = safe(() => deps.steam.homePage?.(), undefined);
+    let shots = 0;
+    // Where the check last left Big Picture: an interruption puts things back only while the user has not moved since.
+    let placed = startRoute;
+    let stopped;
+    let ours;
+    // Input (the panel's own watch) or a game that is not the check's own.
+    const gameNotOurs = () => { const app = safe(() => deps.steam.runningApp(), 0); return app !== 0 && app !== ours ? "game" : undefined; };
+    const why = () => stopped ?? (stopped = safe(() => deps.interrupted(), undefined) ?? gameNotOurs());
+    const cancelled = () => why() !== undefined;
+    const record = async (key, ok, began, reason, capture = true) => {
+        let png;
+        if (capture && !cancelled()) {
+            const shot = await deps.backend.capture(run, ++shots, key).catch(() => undefined);
+            if (shot?.ok && typeof shot.png === "string")
+                png = shot.png;
+        }
+        steps.push({ key, ok, ms: Math.max(0, deps.now() - began), ...(reason ? { reason: reason.slice(0, 160) } : {}), ...(png ? { png } : {}) });
+        log(`${key}: ${ok ? "ok" : `failed (${reason ?? "?"})`}`);
+    };
+    const until = async (test, ms) => {
+        const began = deps.now();
+        while (!cancelled() && !safe(test, false) && deps.now() - began < ms)
+            await deps.wait(250);
+        return safe(test, false);
+    };
+    const settle = (reached, options) => waitForSettle(() => domSample(safe(() => deps.dom.docs(), []), safe(reached, false), []), options, deps, cancelled);
+    try {
+        // 1. The agent, and 2. the heartbeat.
+        let began = deps.now();
+        const conditions = await deps.agent.conditions().catch(() => undefined);
+        await record("agent", conditions?.ok === true, began, conditions?.ok === true ? undefined : "the agent did not answer", false);
+        began = deps.now();
+        const beat = Number(conditions?.heartbeatAgoSeconds);
+        const healthy = conditions?.decky === "Healthy" && Number.isFinite(beat) && beat <= HEARTBEAT_MAX_SECONDS;
+        await record("heartbeat", healthy, began, healthy ? undefined : `heartbeat ${conditions?.decky ?? "unknown"}${Number.isFinite(beat) ? `, last ${Math.round(beat)} s ago` : ""}`, false);
+        if (cancelled())
+            return await finish();
+        // 3. Home.
+        began = deps.now();
+        const atHome = () => /^\/library\/home/.test(deps.steam.route()) && deps.dom.homeDrawn();
+        safe(() => { deps.steam.closeMenus(); deps.steam.setHomePage?.("home"); deps.steam.navigate("/library/home"); }, undefined);
+        let settled = await settle(atHome, SETTLE_HOME);
+        if (cancelled())
+            return await finish();
+        placed = safe(() => deps.steam.route(), placed);
+        await record("home", safe(atHome, false), began, safe(atHome, false) ? undefined : settled.reason ?? "Home did not draw");
+        // 4. Quick Access on Core's tab, and 5. the tab's page.
+        began = deps.now();
+        const coreTab = safe(() => deps.steam.coreTab(), undefined);
+        if (coreTab === undefined) {
+            await record("quick-access", false, began, "Core's Quick Access tab is not known", false);
+            await record("core-tab", false, began, "Core's Quick Access tab is not known", false);
+        }
+        else {
+            const open = () => deps.steam.qamTab() === coreTab && deps.steam.sideMenu() !== 0;
+            safe(() => deps.steam.openQam(coreTab), undefined);
+            settled = await settle(open, SETTLE_MENU);
+            if (cancelled())
+                return await finish();
+            await record("quick-access", safe(open, false), began, safe(open, false) ? undefined : settled.reason ?? "Quick Access did not open on Core's tab");
+            began = deps.now();
+            const drawn = () => open() && deps.dom.qamPageIs(coreTab) !== false && deps.dom.coreTabDrawn();
+            settled = await settle(drawn, SETTLE_MENU);
+            if (cancelled())
+                return await finish();
+            await record("core-tab", safe(drawn, false), began, safe(drawn, false) ? undefined : settled.reason ?? "Core's tab did not draw");
+            safe(() => deps.steam.closeMenus(), undefined);
+            await until(() => deps.steam.sideMenu() === 0, 3000);
+        }
+        if (cancelled())
+            return await finish();
+        // 6. A launch of Core's no-op game, and 7. the way back.
+        began = deps.now();
+        const info = await deps.agent.shortcut().catch(() => undefined);
+        const exe = typeof info?.exe === "string" && /^[A-Za-z]:\\.+\.exe$/i.test(info.exe) ? info.exe : undefined;
+        const startDir = typeof info?.startDir === "string" ? info.startDir : "";
+        if (!exe || info?.name !== SHORTCUT_NAME || info?.launchOptions !== SHORTCUT_OPTIONS) {
+            await record("game-launch", false, began, "the agent did not hand over the check's shortcut", false);
+            await record("game-return", false, began, "not run (no launch)", false);
+        }
+        else if (safe(() => deps.steam.runningApp(), 0) !== 0) {
+            stopped = "game";
+            return await finish();
+        }
+        else {
+            ours = safe(() => deps.steam.findShortcut(SHORTCUT_NAME, exe), undefined);
+            if (ours === undefined)
+                ours = await deps.steam.addShortcut({ name: SHORTCUT_NAME, exe, startDir, launchOptions: SHORTCUT_OPTIONS }).catch(() => undefined);
+            if (ours === undefined) {
+                await record("game-launch", false, began, "the shortcut could not be added", false);
+                await record("game-return", false, began, "not run (no launch)", false);
+            }
+            else {
+                const appId = ours;
+                safe(() => deps.steam.launch(appId), undefined);
+                // The check's own game running is not an interruption; any other game is.
+                const runningOurs = () => deps.steam.runningApp() === appId;
+                const launched = await until(runningOurs, LAUNCH_TIMEOUT_MS);
+                if (cancelled())
+                    return await finish();
+                await record("game-launch", launched, began, launched ? undefined : "Steam did not start the check's game");
+                began = deps.now();
+                if (!launched)
+                    await record("game-return", false, began, "not run (no launch)", false);
+                else {
+                    const ended = await until(() => deps.steam.runningApp() === 0, EXIT_TIMEOUT_MS);
+                    const back = () => deps.steam.runningApp() === 0 && /^\/library/.test(deps.steam.route());
+                    const returned = ended && (await until(back, RETURN_TIMEOUT_MS));
+                    if (cancelled())
+                        return await finish();
+                    placed = safe(() => deps.steam.route(), placed);
+                    await record("game-return", returned, began, returned ? undefined : ended ? `Big Picture stayed on ${safe(() => deps.steam.route(), "?") || "?"}` : "the check's game did not end");
+                }
+            }
+        }
+        return await finish();
+    }
+    catch (error) {
+        log(`stopped: ${String(error?.message ?? error).slice(0, 120)}`);
+        return await finish();
+    }
+    // 8. Back where it was: the shortcut gone, the page, Home's page, menus closed. Runs on every way out.
+    async function finish() {
+        const began = deps.now();
+        const problems = [];
+        const interruptedBy = stopped;
+        // After an interruption the user is in charge: menus stay as they are, and the page and Home's page go back only if
+        // Big Picture is still where the check left it.
+        const userMoved = interruptedBy !== undefined && safe(() => deps.steam.route(), "") !== placed;
+        if (!interruptedBy)
+            safe(() => deps.steam.closeMenus(), undefined);
+        if (ours !== undefined) {
+            const appId = ours;
+            // A game that is still running is never pulled from under Steam: its shortcut goes once it has ended.
+            for (const began2 = deps.now(); safe(() => deps.steam.runningApp(), 0) === appId && deps.now() - began2 < EXIT_TIMEOUT_MS;)
+                await deps.wait(250);
+            safe(() => deps.steam.removeShortcut(appId), undefined);
+            for (let i = 0; i < 20 && safe(() => deps.steam.shortcutExists(appId), false); i++)
+                await deps.wait(250);
+            if (safe(() => deps.steam.shortcutExists(appId), false))
+                problems.push("the check's shortcut is still in the library");
+        }
+        if (!userMoved) {
+            if (startHome && deps.steam.setHomePage)
+                safe(() => deps.steam.setHomePage(startHome), undefined);
+            if (startRoute && safe(() => deps.steam.route(), "") !== startRoute)
+                safe(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+        }
+        if (!interruptedBy) {
+            await settle(() => deps.steam.sideMenu() === 0, SETTLE_DEFAULT);
+            if (safe(() => deps.steam.sideMenu(), 0) !== 0)
+                problems.push("a menu stayed open");
+            const home = restoreRoute(startRoute);
+            if (startRoute && !(await until(() => deps.steam.route() === home, 3000)))
+                problems.push(`Big Picture did not go back to ${home}`);
+            steps.push({ key: "restore", ok: problems.length === 0, ms: Math.max(0, deps.now() - began), ...(problems.length ? { reason: problems.join("; ") } : {}) });
+        }
+        const out = report({ run, version: started.version, interrupted: interruptedBy !== undefined, ...(interruptedBy ? { interruptedBy } : {}) });
+        await deps.backend.finish(run, out).catch(() => undefined);
+        return out;
+    }
+}
+// ---- When an automatic check runs ----
+const IDLE_SECONDS = 300;
+const FIRST_LOOK_MS = 90000;
+const LOOK_EVERY_MS = 60000;
+const AFTER_INTERRUPT_MS = 10 * 60000;
+const MAX_INTERRUPTS = 6;
+// The check this Core still owes: none yet on this version (after an update, or the first start of a Core that has the
+// check at all). A failed check is not repeated by itself; Dashboard > System > Advanced runs it again.
+function checkOwed(state) {
+    const current = state?.current;
+    if (typeof current !== "string" || !/^\d+\.\d+\.\d+$/.test(current))
+        return false;
+    return state?.check?.version !== current;
+}
+// Idle enough to borrow the screen for a minute: no game, Big Picture on screen, no Core UI Tour, and nobody at the
+// controller (Core's own count) or the keyboard and mouse (the agent's) for IDLE_SECONDS.
+function idleNow(conditions, facts) {
+    if (!conditions?.ok || conditions.gameRunning === true || facts.runningApp !== 0 || !facts.visible || facts.busy)
+        return false;
+    const input = Number(conditions.inputIdleSeconds);
+    return facts.controllerIdleSeconds >= IDLE_SECONDS && (!Number.isFinite(input) || input >= IDLE_SECONDS);
+}
+// Looks once FIRST_LOOK_MS after Core's plugin starts, then every LOOK_EVERY_MS, until this Core's check has run. An
+// interrupted check waits AFTER_INTERRUPT_MS before the next try, and gives up for this session after MAX_INTERRUPTS.
+function installCoreCheckScheduler(deps) {
+    let alive = true, timer, interrupts = 0, notBefore = 0, running = false;
+    const next = (ms) => { if (alive)
+        timer = deps.schedule(look, ms); };
+    async function look() {
+        if (!alive || running)
+            return;
+        try {
+            if (deps.now() < notBefore)
+                return next(LOOK_EVERY_MS);
+            if (!checkOwed(await deps.state().catch(() => undefined)))
+                return;
+            if (!idleNow(await deps.conditions().catch(() => undefined), deps.facts()))
+                return next(LOOK_EVERY_MS);
+            running = true;
+            const report = await deps.run().catch(() => undefined);
+            running = false;
+            if (!report)
+                return next(LOOK_EVERY_MS);
+            if (report.interrupted) {
+                if (++interrupts >= MAX_INTERRUPTS)
+                    return;
+                notBefore = deps.now() + AFTER_INTERRUPT_MS;
+                return next(LOOK_EVERY_MS);
+            }
+            if (!report.ok && !report.error)
+                deps.notify(report);
+            // A check that could not even start (no folder, no agent) is tried again later.
+            if (report.error)
+                return next(AFTER_INTERRUPT_MS);
+        }
+        catch {
+            running = false;
+            next(LOOK_EVERY_MS);
+        }
+    }
+    next(FIRST_LOOK_MS);
+    return () => { alive = false; deps.cancel(timer); };
+}
+
+// Eternal Core, Mark IV safety net (docs/eternal/SAFETY-NET.md): the Core check's Steam half (coreCheck.ts holds the
+// logic). The scheduler runs it after every update at an idle moment; Core Dashboard > System > Advanced runs it on demand
+// (CoreCheckRow). While it runs every button press and key stops it (and is swallowed, so a press meant for the screen
+// the user expected never lands on the one the check put up). Only a failure raises a notification; pressing it opens
+// the details.
+const { ButtonItem: ButtonItem$b, PanelSectionRow: PanelSectionRow$d, Navigation: Navigation$8, showModal: showModal$6, ModalRoot: ModalRoot$1, Focusable: Focusable$j, DialogButton: DialogButton$d } = CompatUI;
+const SHORTCUT_TYPE$1 = 1073741824;
+const MANUAL_GRACE_MS = 1500;
+let running$1 = false;
+let lastReport;
+let lastFolder;
+const listeners$6 = new Set();
+const publish$3 = () => { for (const listener of [...listeners$6]) {
+    try {
+        listener();
+    }
+    catch { /* Gone. */ }
+} };
+// ---- Steam ----
+const apps = () => window.SteamClient?.Apps;
+const overview = (appId) => { try {
+    return window.appStore?.GetAppOverviewByAppID?.(appId);
+}
+catch {
+    return undefined;
+} };
+const sleep = (ms) => new Promise(resolve => window.setTimeout(resolve, ms));
+const runningApp = () => { try {
+    return Number(window.SteamUIStore?.MainRunningAppID ?? CompatUI.Router?.MainRunningAppID ?? 0) || 0;
+}
+catch {
+    return 0;
+} };
+const unquote = (value) => String(value ?? "").trim().replace(/^"|"$/g, "");
+function findShortcut(name, exe) {
+    const details = window.appDetailsStore;
+    for (const app of uiTourSteam.overviews().slice(0, 20000)) {
+        if (app?.app_type !== SHORTCUT_TYPE$1 || app?.display_name !== name)
+            continue;
+        const appid = Number(app.appid);
+        let target;
+        try {
+            target = details?.GetAppDetails?.(appid)?.strShortcutExe;
+        }
+        catch {
+            target = undefined;
+        }
+        if (target === undefined || unquote(target).toLowerCase() === exe.toLowerCase())
+            return appid;
+    }
+    return undefined;
+}
+async function addShortcut(info) {
+    const api = apps();
+    if (typeof api?.AddShortcut !== "function")
+        return undefined;
+    const created = await Promise.resolve(api.AddShortcut(info.name, info.exe, info.startDir, info.launchOptions));
+    if (!Number.isInteger(created) || created <= 0)
+        return undefined;
+    // Steam ignores most AddShortcut arguments until the overview exists; then each is set (coreHealth.ts does the same).
+    for (let attempt = 0; attempt < 40 && !overview(created); attempt++)
+        await sleep(250);
+    const values = { SetShortcutName: info.name, SetShortcutExe: info.exe, SetShortcutStartDir: info.startDir, SetShortcutLaunchOptions: info.launchOptions };
+    for (const [method, value] of Object.entries(values)) {
+        if (typeof api[method] === "function") {
+            await Promise.resolve(api[method](created, value));
+            await sleep(50);
+        }
+    }
+    return created;
+}
+function launch(appId) {
+    const item = overview(appId);
+    const gameId = item?.m_gameid ?? item?.gameid;
+    if (gameId === undefined)
+        throw new Error("no game id");
+    apps()?.RunGame?.(String(gameId), "", -1, 100);
+}
+function coreTab() {
+    const own = uiTourSteam.ownQamTabs().core;
+    return Number.isSafeInteger(own) ? own : CORE_QAM_TAB;
+}
+// ---- Input: any trusted press stops the check ----
+function watchInput(onInput, graceMs) {
+    const since = Date.now() + graceMs;
+    const removers = [];
+    const seen = new Set();
+    const attach = (doc) => {
+        const stop = (event) => {
+            if (!event.isTrusted || Date.now() < since)
+                return;
+            event.preventDefault();
+            event.stopPropagation();
+            onInput();
+        };
+        doc.addEventListener("vgp_onbuttondown", stop, true);
+        doc.addEventListener("keydown", stop, true);
+        removers.push(() => { doc.removeEventListener("vgp_onbuttondown", stop, true); doc.removeEventListener("keydown", stop, true); });
+    };
+    const sweep = () => { for (const doc of uiTourSteam.lookupDocs())
+        if (!seen.has(doc)) {
+            seen.add(doc);
+            try {
+                attach(doc);
+            }
+            catch { /* Closed. */ }
+        } };
+    sweep();
+    // Quick Access is a window of its own that appears during the check.
+    const timer = window.setInterval(sweep, 250);
+    return () => { window.clearInterval(timer); for (const remove of removers) {
+        try {
+            remove();
+        }
+        catch { /* Closed. */ }
+    } };
+}
+// How long nobody has touched the controller or a key in Big Picture (counted all the time, never swallowed).
+let lastInputAt = Date.now();
+function installIdleWatch() {
+    const seen = new Set();
+    const removers = [];
+    const note = (event) => { if (event.isTrusted)
+        lastInputAt = Date.now(); };
+    const sweep = () => {
+        for (const doc of uiTourSteam.lookupDocs()) {
+            if (seen.has(doc))
+                continue;
+            seen.add(doc);
+            try {
+                doc.addEventListener("vgp_onbuttondown", note, true);
+                doc.addEventListener("keydown", note, true);
+                removers.push(() => { doc.removeEventListener("vgp_onbuttondown", note, true); doc.removeEventListener("keydown", note, true); });
+            }
+            catch { /* Closed. */ }
+        }
+    };
+    sweep();
+    const timer = window.setInterval(sweep, 5000);
+    return () => { window.clearInterval(timer); for (const remove of removers) {
+        try {
+            remove();
+        }
+        catch { /* Closed. */ }
+    } };
+}
+// ---- The run ----
+async function startCoreCheck(locale, trigger) {
+    const text = coreCheckCopy(locale);
+    if (running$1 || uiTourRunning())
+        return undefined;
+    running$1 = true;
+    publish$3();
+    let interrupted;
+    const stopWatch = watchInput(() => { interrupted = interrupted ?? "input"; }, trigger === "manual" ? MANUAL_GRACE_MS : 0);
+    try {
+        if (trigger === "manual")
+            toaster?.toast?.({ title: "Core", body: text.running });
+        const deps = {
+            now: () => Date.now(),
+            wait: ms => sleep(ms),
+            trigger,
+            agent: {
+                conditions: () => call("core_smoke_conditions"),
+                shortcut: () => call("core_smoke_shortcut"),
+            },
+            backend: {
+                start: () => call("core_check_start"),
+                capture: (run, index, key) => call("core_check_capture", run, index, key),
+                finish: async (run, report) => { const answer = await call("core_check_finish", run, report, trigger); if (typeof answer?.folder === "string")
+                    lastFolder = answer.folder; return answer; },
+            },
+            steam: {
+                route: () => mainPath(window),
+                navigate: route => Navigation$8.Navigate(route),
+                homePage: () => homePage(),
+                setHomePage: page => setHomePage(page),
+                closeMenus: () => { try {
+                    Navigation$8?.CloseSideMenus?.();
+                }
+                catch { /* Closed. */ } },
+                sideMenu: () => Number(uiTourSteam.menuStore()?.GetOpenSideMenu?.() ?? 0),
+                qamTab: () => { const tab = uiTourSteam.menuStore()?.GetQuickAccessTab?.(); return Number.isFinite(Number(tab)) ? Number(tab) : undefined; },
+                openQam: tab => { const store = uiTourSteam.menuStore(); if (typeof store?.OpenQuickAccessMenu === "function")
+                    store.OpenQuickAccessMenu(tab);
+                else
+                    Navigation$8.OpenQuickAccessMenu(tab); },
+                coreTab,
+                runningApp,
+                findShortcut,
+                addShortcut,
+                removeShortcut: appId => { apps()?.RemoveShortcut?.(appId); },
+                shortcutExists: appId => !!overview(appId),
+                launch,
+            },
+            dom: {
+                docs: uiTourSteam.docs,
+                homeDrawn: () => !!uiTourSteam.homeTabRow() || !!homeTabModel(),
+                qamPageIs: id => uiTourSteam.qamPageIs(id),
+                coreTabDrawn: () => uiTourSteam.qamPageIs(coreTab()) === true,
+            },
+            interrupted: () => interrupted,
+            log: line => console.info(line),
+        };
+        const report = await runCoreCheck(deps);
+        lastReport = report;
+        if (trigger === "manual") {
+            if (report.interrupted)
+                toaster?.toast?.({ title: "Core", body: text.stopped });
+            else if (report.ok)
+                toaster?.toast?.({ title: "Core", body: text.passed });
+            else if (!report.error)
+                notifyProblems(report, locale);
+        }
+        return report;
+    }
+    catch (error) {
+        console.warn("[Core check] failed", error);
+        return undefined;
+    }
+    finally {
+        stopWatch();
+        running$1 = false;
+        publish$3();
+    }
+}
+function notifyProblems(report, locale) {
+    const count = report.failed.length;
+    // The time in the title: Core's toast filter drops the same title and body within six hours.
+    toaster?.toast?.({ title: `Core · ${new Date().toTimeString().slice(0, 5)}`, body: problemLine(count, locale), onClick: () => showCheckDetails(report, locale) });
+}
+// After every update (and the first start of a Core that has the check), at an idle moment (coreCheck.ts).
+function installCoreCheck(getLocale) {
+    const stopIdle = installIdleWatch();
+    const stopScheduler = installCoreCheckScheduler({
+        state: () => call("core_safety_state"),
+        conditions: () => call("core_smoke_conditions"),
+        facts: () => {
+            let visible = true;
+            try {
+                const doc = uiTourSteam.docs()[0];
+                visible = !doc?.hidden;
+            }
+            catch {
+                visible = true;
+            }
+            return { runningApp: runningApp(), controllerIdleSeconds: (Date.now() - lastInputAt) / 1000, visible, busy: running$1 || uiTourRunning() };
+        },
+        run: () => startCoreCheck(getLocale(), "update"),
+        notify: report => notifyProblems(report, getLocale()),
+        now: () => Date.now(),
+        schedule: (callback, ms) => window.setTimeout(callback, ms),
+        cancel: timer => window.clearTimeout(timer),
+    });
+    return () => { stopScheduler(); stopIdle(); };
+}
+// ---- The details ----
+const detailsCss = `
+.core-check{display:flex;flex-direction:column;gap:12px;padding:28px 32px;color:${CORE.steel};min-width:0}
+.core-check h1{margin:0;font-size:26px;font-weight:650;color:${CORE.white}}
+.core-check-row{display:flex;justify-content:space-between;gap:16px;padding:8px 12px;border-radius:8px;background:${CORE.gunmetal};font-size:16px}
+.core-check-row b{color:${CORE.white};font-weight:600}
+.core-check-row .bad{color:${CORE.crimsonText}}
+.core-check-why{font-size:13px;color:${CORE.hint}}
+.core-check-sub{font-size:13px;color:${CORE.hint};word-break:break-all}
+`;
+function CheckDetails({ report, locale, close, closeModal }) {
+    const text = coreCheckCopy(locale);
+    const done = () => { if (closeModal)
+        closeModal();
+    else
+        close?.(); };
+    return (SP_JSX.jsxs(ModalRoot$1, { closeModal: done, onCancel: done, style: { width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: CORE.black, borderRadius: 10 }, children: [SP_JSX.jsx("style", { children: detailsCss }), SP_JSX.jsxs("div", { className: "core-check", children: [SP_JSX.jsx("h1", { children: report.ok ? text.passed : report.failed.length ? problemLine(report.failed.length, locale) : text.title }), SP_JSX.jsx(Focusable$j, { "flow-children": "column", onCancelButton: done, children: CHECK_STEPS.map(key => {
+                            const step = report.steps.find(item => item.key === key);
+                            return SP_JSX.jsxs(Focusable$j, { className: "core-check-row", onActivate: () => undefined, noFocusRing: true, children: [SP_JSX.jsxs("span", { children: [SP_JSX.jsx("b", { children: stepName(key, locale) }), step && !step.ok && step.reason ? SP_JSX.jsx("div", { className: "core-check-why", children: step.reason }) : null] }), SP_JSX.jsx("span", { className: step && !step.ok ? "bad" : "", children: !step ? text.notRun : step.ok ? text.ok : text.failed })] }, key);
+                        }) }), lastFolder ? SP_JSX.jsx("div", { className: "core-check-sub", children: fillCheck(text.screenshots, { folder: lastFolder }) }) : null, SP_JSX.jsx(Focusable$j, { "flow-children": "column", onCancelButton: done, children: SP_JSX.jsx(DialogButton$d, { onClick: done, children: text.close }) })] })] }));
+}
+function showCheckDetails(report, locale) {
+    if (typeof showModal$6 !== "function" || !ModalRoot$1)
+        return;
+    try {
+        let handle;
+        const close = () => { try {
+            handle?.Close?.();
+        }
+        catch { /* Already closed. */ } };
+        handle = showModal$6(SP_JSX.jsx(CheckDetails, { report: report, locale: locale, close: close }));
+    }
+    catch (error) {
+        console.warn("[Core check] details not shown", error);
+    }
+}
+function CoreCheckRow({ locale }) {
+    const text = coreCheckCopy(locale);
+    const [, setTick] = _global_SP_REACT.useState(0);
+    const [check, setCheck] = _global_SP_REACT.useState(undefined);
+    const [current, setCurrent] = _global_SP_REACT.useState("");
+    const read = _global_SP_REACT.useCallback(async () => {
+        const state = await call("core_safety_state").catch(() => undefined);
+        if (state && typeof state === "object") {
+            setCheck(state.check ?? null);
+            setCurrent(typeof state.current === "string" ? state.current : "");
+        }
+    }, []);
+    _global_SP_REACT.useEffect(() => {
+        void read();
+        const listener = () => { setTick(n => n + 1); if (!running$1)
+            void read(); };
+        listeners$6.add(listener);
+        return () => { listeners$6.delete(listener); };
+    }, [read]);
+    const line = !check || check.version !== current ? text.never
+        : check.ok ? fillCheck(text.lastPassed, { version: check.version ?? "" })
+            : fillCheck(text.lastFailed, { version: check.version ?? "", steps: stepsLine(check.failed ?? [], locale) });
+    return (SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$b, { bottomSeparator: "none", layout: "below", description: `${text.runHint} ${line}`, disabled: running$1, onClick: () => void startCoreCheck(locale, "manual"), children: running$1 ? text.running : text.run }) }), lastReport && !lastReport.interrupted ? SP_JSX.jsx(PanelSectionRow$d, { children: SP_JSX.jsx(ButtonItem$b, { bottomSeparator: "none", layout: "below", onClick: () => showCheckDetails(lastReport, locale), children: text.details }) }) : null] }));
 }
 
 const LOCALES = ["en", "it", "es", "fr", "de", "pt", "uk", "zh", "ja", "ko", "hi", "ru"];
@@ -62891,7 +65894,7 @@ function localizePluginCategory(category, locale) {
     return categoryRows[category]?.[index] ?? category;
 }
 
-const copy$f = {
+const copy$e = {
     en: ["Discover the new Core experience", "Open Quick Access to discover Core.", "Everything is here: your Core, in Quick Access.", "Decky is available here. You can restore its Quick Access tab in Core settings.", "Decky integration is optional. You can enable it in Core settings and restore its Quick Access tab at any time.", "Continue", "Pause guide", "Finish"],
     it: ["Scopri la nuova esperienza Core", "Apri l'accesso rapido per scoprire Core.", "Trovi tutto qui: il tuo Core, nell'accesso rapido.", "Decky è accessibile qui. Puoi ripristinare la sua scheda nell'accesso rapido dalle impostazioni di Core.", "L'integrazione di Decky è facoltativa. Puoi attivarla nelle impostazioni di Core e ripristinare la sua scheda nell'accesso rapido in qualsiasi momento.", "Continua", "Sospendi la guida", "Concludi"],
     es: ["Descubre la nueva experiencia Core", "Abre el acceso rápido para descubrir Core.", "Todo está aquí: tu Core, en el acceso rápido.", "Decky está disponible aquí. Puedes restaurar su pestaña de acceso rápido en los ajustes de Core.", "La integración de Decky es opcional. Puedes activarla en los ajustes de Core y restaurar su pestaña de acceso rápido cuando quieras.", "Continuar", "Pausar la guía", "Finalizar"],
@@ -62906,7 +65909,7 @@ const copy$f = {
     ru: ["Откройте новый Core", "Откройте быстрый доступ, чтобы познакомиться с Core.", "Всё здесь: ваш Core в быстром доступе.", "Decky доступен здесь. Его вкладку быстрого доступа можно восстановить в настройках Core.", "Интеграция Decky необязательна. Её можно включить в настройках Core и в любой момент восстановить вкладку быстрого доступа.", "Продолжить", "Приостановить руководство", "Завершить"],
 };
 function getOnboardingCopy(locale) {
-    const [, open, , decky, , next, pause, finish] = copy$f[normalizeStoreLocale(locale)];
+    const [, open, , decky, , next, pause, finish] = copy$e[normalizeStoreLocale(locale)];
     nativeDeckyCopy[normalizeStoreLocale(locale)];
     const [title] = welcome[normalizeStoreLocale(locale)];
     const text = presentation[normalizeStoreLocale(locale)];
@@ -64573,15 +67576,15 @@ function temperature(value) {
     const n = Number(value);
     return value !== null && value !== undefined && value !== "" && Number.isFinite(n) && n >= 5 && n <= 125 ? Math.round(n) : undefined;
 }
-const fill$6 = (template, values) => template.replace(/\{(\w+)\}/g, (m, k) => values[k] === undefined ? m : String(values[k]));
+const fill$5 = (template, values) => template.replace(/\{(\w+)\}/g, (m, k) => values[k] === undefined ? m : String(values[k]));
 // The tiles' second lines: never the tile's own title again. CPU: its name (or its core count) and temperature; GPU: its
 // name and VRAM and temperature; a rate (network, a disk): the highest reading of the history; nothing when nothing is known.
 function usageDetails(info, words, history, temps, rate) {
     const join = (...parts) => parts.filter(Boolean).join(" · ");
-    const peak = (key) => { const values = history[key] ?? []; const top = values.length >= 2 ? Math.max(...values) : 0; return top > 0 ? fill$6(words.peak, { value: rate(top) }) : ""; };
+    const peak = (key) => { const values = history[key] ?? []; const top = values.length >= 2 ? Math.max(...values) : 0; return top > 0 ? fill$5(words.peak, { value: rate(top) }) : ""; };
     const out = {
-        cpu: join(info.cpuName ?? (info.cores ? fill$6(words.cores, { n: info.cores }) : undefined), temps.cpu !== undefined ? `${temps.cpu} °C` : undefined),
-        gpu: join(info.gpuName, info.vramMb ? fill$6(words.vram, { n: Math.round(info.vramMb / 1024) || 1 }) : undefined, temps.gpu !== undefined ? `${temps.gpu} °C` : undefined),
+        cpu: join(info.cpuName ?? (info.cores ? fill$5(words.cores, { n: info.cores }) : undefined), temps.cpu !== undefined ? `${temps.cpu} °C` : undefined),
+        gpu: join(info.gpuName, info.vramMb ? fill$5(words.vram, { n: Math.round(info.vramMb / 1024) || 1 }) : undefined, temps.gpu !== undefined ? `${temps.gpu} °C` : undefined),
         network: peak("network"),
     };
     for (const key of Object.keys(history))
@@ -66048,7 +69051,7 @@ function AppsTab({ copy, extra, onOptions, onLaunch, library, setLibrary }) {
         window.requestAnimationFrame(() => focusShortcutTile(shortcutId));
     };
     if (library) {
-        return (SP_JSX.jsxs("div", { className: "ph-page ph-app-library", children: [SP_JSX.jsx("div", { className: "ph-toolbar", children: SP_JSX.jsxs("div", { className: "ph-back", children: [SP_JSX.jsx(FiGrid, {}), SP_JSX.jsx("span", { children: copy.appLibrary })] }) }), loading ? SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "ph-spinner" }), SP_JSX.jsx("div", { children: copy.loadingApps })] }) }) : programs.length === 0 ? (SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { className: "ph-empty-inner", children: [SP_JSX.jsx(FiSearch, {}), SP_JSX.jsx("div", { className: "ph-empty-title", children: copy.noApps })] }) })) : (SP_JSX.jsx("div", { className: "ph-app-grid-viewport", ref: pickerViewport, children: SP_JSX.jsx(FocusGrid, { className: "ph-grid", children: programs.map((program, index) => (SP_JSX.jsx(AppTile, { title: program.name, icon: iconSource$1(program.iconBase64), copy: copy, index: index, onPress: () => void addShortcut(program.target, program.name, program.kind).then(() => { void refresh(); setLibrary(false); }) }, `${program.kind}-${program.target}`))) }) }))] }));
+        return (SP_JSX.jsxs("div", { className: "ph-page ph-app-library", children: [SP_JSX.jsx("div", { className: "ph-toolbar", children: SP_JSX.jsxs("div", { className: "ph-back", children: [SP_JSX.jsx(FiGrid, {}), SP_JSX.jsx("span", { children: copy.appLibrary })] }) }), loading ? SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { children: [SP_JSX.jsx("div", { className: "ph-spinner" }), SP_JSX.jsx("div", { children: copy.loadingApps })] }) }) : programs.length === 0 ? (SP_JSX.jsx("div", { className: "ph-empty", children: SP_JSX.jsxs("div", { className: "ph-empty-inner", children: [SP_JSX.jsx(FiSearch, {}), SP_JSX.jsx("div", { className: "ph-empty-title", children: copy.noApps })] }) })) : (SP_JSX.jsx("div", { className: "ph-app-grid-viewport", ref: pickerViewport, children: SP_JSX.jsx(FocusGrid, { className: "ph-grid", children: programs.map((program, index) => (SP_JSX.jsx(AppTile, { title: program.name, icon: iconSource$1(program.iconBase64), copy: copy, index: index, onPress: () => void addShortcut$1(program.target, program.name, program.kind).then(() => { void refresh(); setLibrary(false); }) }, `${program.kind}-${program.target}`))) }) }))] }));
     }
     // 3.4.5: with no app added yet, a Core empty screen under Add app (which stays the first tile).
     const words = core345Copy(detectSteamLocale$1());
@@ -66732,7 +69735,7 @@ function SystemPane({ locale, onConfirm }) {
     // stores, Quick Access shortcuts, the service controls, the UI Tour and Core Repair). Nothing was removed.
     const [advancedOpen, setAdvancedOpen] = useState$2(false);
     const more = dash348Copy(locale);
-    return (SP_JSX.jsxs(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "settings", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "system", onCategory: () => { }, locale }) ?? null) }) }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action ph-system-advanced", "data-ph-system": "advanced", "aria-expanded": advancedOpen, onPress: () => setAdvancedOpen(open => !open), onOKActionDescription: advancedOpen ? copy.close : copy.open, children: [SP_JSX.jsx(TbAdjustments, {}), SP_JSX.jsxs("span", { className: "ph-system-advanced-copy", children: [SP_JSX.jsx("span", { children: more.advanced }), SP_JSX.jsx("small", { children: more.advancedHint })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-system-chevron${advancedOpen ? " open" : ""}` })] }), advancedOpen ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "advanced-settings", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "system-advanced", onCategory: () => { }, locale }) ?? null) }) }), SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "tour", children: SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(UiTourRow, { locale: locale }) }) }), SP_JSX.jsxs("div", { className: "ph-system-block", "data-ph-system": "repair", children: [SP_JSX.jsx("h3", { children: words.repair }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action", onPress: () => onConfirm(copy.confirmAction, words.restartPlugins, () => {
+    return (SP_JSX.jsxs(Focusable$i, { className: "ph-pane ph-pane-narrow", "flow-children": "vertical", children: [SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "settings", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "system", onCategory: () => { }, locale }) ?? null) }) }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action ph-system-advanced", "data-ph-system": "advanced", "aria-expanded": advancedOpen, onPress: () => setAdvancedOpen(open => !open), onOKActionDescription: advancedOpen ? copy.close : copy.open, children: [SP_JSX.jsx(TbAdjustments, {}), SP_JSX.jsxs("span", { className: "ph-system-advanced-copy", children: [SP_JSX.jsx("span", { children: more.advanced }), SP_JSX.jsx("small", { children: more.advancedHint })] }), SP_JSX.jsx(TbChevronRight, { className: `ph-system-chevron${advancedOpen ? " open" : ""}` })] }), advancedOpen ? SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "advanced-settings", children: SP_JSX.jsx(PaneBoundary, { children: (dashboardPanes().settings?.({ category: "system-advanced", onCategory: () => { }, locale }) ?? null) }) }), SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "tour", children: SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(UiTourRow, { locale: locale }) }) }), SP_JSX.jsx("div", { className: "ph-system-block", "data-ph-system": "core-check", children: SP_JSX.jsx(PaneBoundary, { children: SP_JSX.jsx(CoreCheckRow, { locale: locale }) }) }), SP_JSX.jsxs("div", { className: "ph-system-block", "data-ph-system": "repair", children: [SP_JSX.jsx("h3", { children: words.repair }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action", onPress: () => onConfirm(copy.confirmAction, words.restartPlugins, () => {
                                     void call("core_repair_restart_plugins").then((answer) => setNote(answer?.ok === false ? "" : words.restartPluginsHint)).catch(() => { });
                                 }), children: [SP_JSX.jsx(FiRefreshCw, {}), SP_JSX.jsx("span", { children: words.restartPlugins })] }), SP_JSX.jsx("p", { children: note || words.restartPluginsHint }), SP_JSX.jsxs(FocusItem, { className: "ph-system-action", onPress: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), SP_JSX.jsx("span", { children: getOnboardingExtraCopy(locale).replay })] })] })] }) : null, SP_JSX.jsxs("div", { className: "ph-system-block", "data-ph-system": "about", children: [SP_JSX.jsxs("h3", { children: [SP_JSX.jsx(TbInfoCircle, {}), " ", words.about] }), version ? SP_JSX.jsx("p", { children: words.version.replace("{version}", version) }) : null, SP_JSX.jsx("p", { children: words.credit }), SP_JSX.jsx("p", { "data-core-fold-credit": "", children: foldCredit(locale) })] })] }));
 }
@@ -70803,7 +73806,7 @@ function normalizeControlPreferences(value) {
 // Testi della sezione "Barra superiore" nelle impostazioni del plugin.
 // Ordine: titolo, data accanto all'ora, descrizione, sposta a sinistra,
 // descrizione, formato della data, automatico.
-const copy$e = {
+const copy$d = {
     en: ["Top bar", "Date next to the time", "Shows the date in Steam's top bar, before the weather and the current track.", "Move time and date to the left", "Moves the clock group, together with weather and music when shown.", "Date format", "Automatic"],
     it: ["Barra superiore", "Data accanto all'ora", "Mostra la data nella barra superiore di Steam, prima di meteo e brano corrente.", "Sposta ora e data a sinistra", "Sposta il gruppo dell’orologio, insieme a meteo e musica se presenti.", "Formato della data", "Automatico"],
     de: ["Obere Leiste", "Datum neben der Uhrzeit", "Zeigt das Datum in der oberen Leiste von Steam, vor Wetter und aktuellem Titel.", "Uhrzeit und Datum nach links", "Verschiebt die Uhrgruppe, zusammen mit Wetter und Musik, falls vorhanden.", "Datumsformat", "Automatisch"],
@@ -70822,10 +73825,10 @@ const tags = { en: "en-US", it: "it-IT", de: "de-DE", es: "es-ES", fr: "fr-FR", 
 function key(locale) {
     const lower = String(locale || "").toLowerCase();
     const k = aliases[lower] ?? lower.split(/[-_]/)[0];
-    return copy$e[k] ? k : "en";
+    return copy$d[k] ? k : "en";
 }
 function topbarDateCopy(locale) {
-    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$e[key(locale)];
+    const [title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic] = copy$d[key(locale)];
     return { title, dateLabel, dateDescription, leftLabel, leftDescription, formatLabel, automatic };
 }
 // Esempi calcolati come li scrive la barra superiore: stesse opzioni Intl e
@@ -70873,7 +73876,7 @@ function topbarDateOptions(locale, sample = new Date(2026, 8, 19)) {
         }
         // 3.4.8: automatic is the short weekday, month and day ("Mon, Nov 30"), as main.py's date script writes it.
         if (data === "auto")
-            label = `${copy$e[k][6]} (${autoLabel(tag, sample)})`;
+            label = `${copy$d[k][6]} (${autoLabel(tag, sample)})`;
         return { data, label };
     });
 }
@@ -72006,2083 +75009,6 @@ function MsiChargeLimit({ locale }) {
         }
     };
     return SP_JSX.jsxs("div", { className: "qsCardBody qsDropdownFullWidth", "aria-busy": busy, children: [SP_JSX.jsx(DFL.DropdownItem, { label: copy[0], description: `${copy[1]} · ${deviceInfoLocale(locale).experimental}`, bottomSeparator: "none", layout: "below", selectedOption: state.chargeLimit, disabled: busy, rgOptions: choices.map(percent => ({ data: percent, label: `${percent}%` })), onChange: ({ data }) => void choose(data) }), failed && SP_JSX.jsx("div", { className: "qsMeta", role: "status", children: controlLocale(locale).saveError })] });
-}
-
-// Eternal Core: Core Health in Quick Access. Turns the agent's GET /health answer
-// (GamingMode.Services/CoreHealth.cs) into the lines HealthSection.tsx shows, in Core's 12
-// languages, including the console guards' rows and buttons (CONSOLE-GUARDS.md). Self-contained on purpose:
-// tests/coreHealthSection.test.mjs and tests/consoleGuards.test.mjs load this file alone.
-const en$8 = {
-    title: "Health", allGood: "All good", attention: "Needs attention: {n}", checking: "Checking…", agentDown: "Core's service is not answering.", dismiss: "Dismiss alert",
-    r_backup: "Server backup", r_restore: "Restore check", r_drive: "Server drive", r_romm: "RomM", r_restart: "Windows restart", r_night: "Update night", r_tv: "TV", r_pc: "PC disk space", r_core: "Core update",
-    notConfigured: "Set the server in Core > Gaming Mode", unreachable: "Server not reachable", missing: "No status file on the server", unreadable: "Status file unreadable", stale: "Last news {when}", unknown: "Unknown",
-    bOk: "OK · {when}", bPartial: "Partly failed", bFailed: "Failed", bNever: "No backup yet", lastSuccess: "Last success {when}", failures: "{n} runs in a row not OK", skipped: "ROMs skipped: {list}",
-    rOk: "Passed {when}", rFailed: "Failed", rOverdue: "Overdue (last {when})", rNever: "Not run yet",
-    dHealthy: "Healthy · {free} free", dWarning: "Warning", dUnhealthy: "Failing",
-    mUp: "Running", mDown: "Not answering", pending: "Pending", notNeeded: "Not needed",
-    nScheduled: "Restart at {time}", nWaiting: "Updates waiting", nNothing: "Nothing waiting",
-    tOff: "TV control off", tNotPaired: "Not paired", tOk: "Paired, answering", tDown: "Not answering",
-    pcOk: "{free} free", pcLow: "Only {free} free", cAvail: "Core {latest} available", cCurrent: "Up to date · {current}",
-    r_mic: "Microphone", micMuted: "Muted", micLive: "Live", micNone: "No microphone", micPartial: "Partly muted",
-    micCalls: "Calls mic: {name}", micAway: "calls mic not connected", micAwayDetail: "Not connected. Calls use Windows' default microphone.", micActiveDetail: "Connected and used for calls.", micChangedDetail: "Connected; Windows uses another microphone for calls.", micFailedDetail: "Windows did not let Core make it the default.",
-    r_stream: "Streaming", sIdle: "Idle", sTo: "Streaming to {device}", sVia: "Streaming · {source}", sKept: "TV kept out by you", tHeld: "Left alone (Stream mode)", sThrough: "Through {source}", sVd: "Apollo's virtual display is active",
-    r_steam: "Steam update", stPostponed: "Postponed: {reason}", stUnsupported: "the new Steam doesn't work with the installed Decky", stUnknown: "Core can't tell yet if the new Steam works with Decky", stCantCheck: "Core can't check compatibility with Decky", stFailed: "the last try failed its check and was undone", stPending: "Waiting version: {version}",
-};
-const copy$d = {
-    en: en$8,
-    it: {
-        title: "Salute", allGood: "Tutto a posto", attention: "Da controllare: {n}", checking: "Controllo…", agentDown: "Il servizio di Core non risponde.", dismiss: "Ignora l'avviso",
-        r_backup: "Backup del server", r_restore: "Prova di ripristino", r_drive: "Disco del server", r_romm: "RomM", r_restart: "Riavvio di Windows", r_night: "Notte degli aggiornamenti", r_tv: "TV", r_pc: "Spazio sul PC", r_core: "Aggiornamento di Core",
-        notConfigured: "Imposta il server in Core > Gaming Mode", unreachable: "Server non raggiungibile", missing: "Nessun file di stato sul server", unreadable: "File di stato illeggibile", stale: "Ultime notizie {when}", unknown: "Sconosciuto",
-        bOk: "OK · {when}", bPartial: "In parte fallito", bFailed: "Fallito", bNever: "Ancora nessun backup", lastSuccess: "Ultimo riuscito {when}", failures: "{n} esecuzioni di fila non OK", skipped: "ROM saltate: {list}",
-        rOk: "Superata {when}", rFailed: "Fallita", rOverdue: "In ritardo (l'ultima {when})", rNever: "Mai eseguita",
-        dHealthy: "In salute · {free} liberi", dWarning: "Attenzione", dUnhealthy: "Si sta guastando",
-        mUp: "Attivo", mDown: "Non risponde", pending: "In attesa", notNeeded: "Non serve",
-        nScheduled: "Riavvio alle {time}", nWaiting: "Aggiornamenti in attesa", nNothing: "Niente in attesa",
-        tOff: "Controllo TV spento", tNotPaired: "Non abbinata", tOk: "Abbinata, risponde", tDown: "Non risponde",
-        pcOk: "{free} liberi", pcLow: "Solo {free} liberi", cAvail: "Core {latest} disponibile", cCurrent: "Aggiornato · {current}",
-        r_mic: "Microfono", micMuted: "Silenziato", micLive: "Attivo", micNone: "Nessun microfono", micPartial: "Silenziato in parte",
-        micCalls: "Microfono per le chiamate: {name}", micAway: "microfono per le chiamate non collegato", micAwayDetail: "Non collegato. Le chiamate usano il microfono predefinito di Windows.", micActiveDetail: "Collegato e usato per le chiamate.", micChangedDetail: "Collegato; Windows usa un altro microfono per le chiamate.", micFailedDetail: "Windows non ha permesso a Core di impostarlo come predefinito.",
-        r_stream: "Streaming", sIdle: "Inattivo", sTo: "Streaming verso {device}", sVia: "Streaming · {source}", sKept: "TV lasciata stare da te", tHeld: "Lasciata stare (modalità streaming)", sThrough: "Tramite {source}", sVd: "Lo schermo virtuale di Apollo è attivo",
-        r_steam: "Aggiornamento di Steam", stPostponed: "Rimandato: {reason}", stUnsupported: "il nuovo Steam non funziona con il Decky installato", stUnknown: "Core non sa ancora se il nuovo Steam funziona con Decky", stCantCheck: "Core non riesce a verificare la compatibilità con Decky", stFailed: "l'ultimo tentativo non ha superato il controllo ed è stato annullato", stPending: "Versione in attesa: {version}",
-    },
-    es: {
-        title: "Estado", allGood: "Todo bien", attention: "Necesita atención: {n}", checking: "Comprobando…", agentDown: "El servicio de Core no responde.", dismiss: "Descartar aviso",
-        r_backup: "Copia del servidor", r_restore: "Prueba de restauración", r_drive: "Disco del servidor", r_romm: "RomM", r_restart: "Reinicio de Windows", r_night: "Noche de actualizaciones", r_tv: "TV", r_pc: "Espacio en el PC", r_core: "Actualización de Core",
-        notConfigured: "Configura el servidor en Core > Gaming Mode", unreachable: "Servidor inaccesible", missing: "No hay archivo de estado en el servidor", unreadable: "Archivo de estado ilegible", stale: "Últimas noticias {when}", unknown: "Desconocido",
-        bOk: "OK · {when}", bPartial: "Falló en parte", bFailed: "Falló", bNever: "Aún no hay copia", lastSuccess: "Último correcto {when}", failures: "{n} ejecuciones seguidas sin OK", skipped: "ROM omitidas: {list}",
-        rOk: "Superada {when}", rFailed: "Falló", rOverdue: "Atrasada (la última {when})", rNever: "Aún no se ha hecho",
-        dHealthy: "Sano · {free} libres", dWarning: "Advertencia", dUnhealthy: "Fallando",
-        mUp: "En marcha", mDown: "No responde", pending: "Pendiente", notNeeded: "No hace falta",
-        nScheduled: "Reinicio a las {time}", nWaiting: "Actualizaciones pendientes", nNothing: "Nada pendiente",
-        tOff: "Control de TV desactivado", tNotPaired: "Sin vincular", tOk: "Vinculada, responde", tDown: "No responde",
-        pcOk: "{free} libres", pcLow: "Solo {free} libres", cAvail: "Core {latest} disponible", cCurrent: "Actualizado · {current}",
-        r_mic: "Micrófono", micMuted: "Silenciado", micLive: "Activo", micNone: "No hay micrófono", micPartial: "Silenciado en parte",
-        micCalls: "Micrófono de llamadas: {name}", micAway: "micrófono de llamadas no conectado", micAwayDetail: "No conectado. Las llamadas usan el micrófono predeterminado de Windows.", micActiveDetail: "Conectado y usado para llamadas.", micChangedDetail: "Conectado; Windows usa otro micrófono para llamadas.", micFailedDetail: "Windows no dejó que Core lo pusiera como predeterminado.",
-        r_stream: "Streaming", sIdle: "Inactivo", sTo: "Transmitiendo a {device}", sVia: "Transmitiendo · {source}", sKept: "TV apartada por ti", tHeld: "Sin tocar (modo streaming)", sThrough: "Mediante {source}", sVd: "La pantalla virtual de Apollo está activa",
-        r_steam: "Actualización de Steam", stPostponed: "Aplazada: {reason}", stUnsupported: "el nuevo Steam no funciona con el Decky instalado", stUnknown: "Core aún no sabe si el nuevo Steam funciona con Decky", stCantCheck: "Core no puede comprobar la compatibilidad con Decky", stFailed: "el último intento no pasó la comprobación y se deshizo", stPending: "Versión en espera: {version}",
-    },
-    fr: {
-        title: "Santé", allGood: "Tout va bien", attention: "À vérifier : {n}", checking: "Vérification…", agentDown: "Le service de Core ne répond pas.", dismiss: "Ignorer l'alerte",
-        r_backup: "Sauvegarde du serveur", r_restore: "Test de restauration", r_drive: "Disque du serveur", r_romm: "RomM", r_restart: "Redémarrage de Windows", r_night: "Nuit des mises à jour", r_tv: "TV", r_pc: "Espace sur le PC", r_core: "Mise à jour de Core",
-        notConfigured: "Indiquez le serveur dans Core > Gaming Mode", unreachable: "Serveur injoignable", missing: "Aucun fichier d'état sur le serveur", unreadable: "Fichier d'état illisible", stale: "Dernières nouvelles {when}", unknown: "Inconnu",
-        bOk: "OK · {when}", bPartial: "Échec partiel", bFailed: "Échec", bNever: "Pas encore de sauvegarde", lastSuccess: "Dernière réussite {when}", failures: "{n} exécutions de suite non OK", skipped: "ROM ignorées : {list}",
-        rOk: "Réussi {when}", rFailed: "Échec", rOverdue: "En retard (dernier {when})", rNever: "Jamais lancé",
-        dHealthy: "Sain · {free} libres", dWarning: "Avertissement", dUnhealthy: "Défaillant",
-        mUp: "En marche", mDown: "Ne répond pas", pending: "En attente", notNeeded: "Inutile",
-        nScheduled: "Redémarrage à {time}", nWaiting: "Mises à jour en attente", nNothing: "Rien en attente",
-        tOff: "Contrôle de la TV désactivé", tNotPaired: "Non appairée", tOk: "Appairée, répond", tDown: "Ne répond pas",
-        pcOk: "{free} libres", pcLow: "Seulement {free} libres", cAvail: "Core {latest} disponible", cCurrent: "À jour · {current}",
-        r_mic: "Micro", micMuted: "Coupé", micLive: "Actif", micNone: "Aucun micro", micPartial: "Coupé en partie",
-        micCalls: "Micro des appels : {name}", micAway: "micro des appels non connecté", micAwayDetail: "Non connecté. Les appels utilisent le micro par défaut de Windows.", micActiveDetail: "Connecté et utilisé pour les appels.", micChangedDetail: "Connecté ; Windows utilise un autre micro pour les appels.", micFailedDetail: "Windows n'a pas laissé Core le définir par défaut.",
-        r_stream: "Streaming", sIdle: "Inactif", sTo: "Streaming vers {device}", sVia: "Streaming · {source}", sKept: "TV tenue à l'écart par vous", tHeld: "Laissée tranquille (mode streaming)", sThrough: "Via {source}", sVd: "L'écran virtuel d'Apollo est actif",
-        r_steam: "Mise à jour de Steam", stPostponed: "Reportée : {reason}", stUnsupported: "le nouveau Steam ne fonctionne pas avec le Decky installé", stUnknown: "Core ne sait pas encore si le nouveau Steam fonctionne avec Decky", stCantCheck: "Core ne parvient pas à vérifier la compatibilité avec Decky", stFailed: "la dernière tentative n'a pas passé la vérification et a été annulée", stPending: "Version en attente : {version}",
-    },
-    de: {
-        title: "Status", allGood: "Alles in Ordnung", attention: "Zu prüfen: {n}", checking: "Wird geprüft…", agentDown: "Der Core-Dienst antwortet nicht.", dismiss: "Warnung ausblenden",
-        r_backup: "Server-Backup", r_restore: "Wiederherstellungstest", r_drive: "Server-Laufwerk", r_romm: "RomM", r_restart: "Windows-Neustart", r_night: "Update-Nacht", r_tv: "TV", r_pc: "Speicher am PC", r_core: "Core-Update",
-        notConfigured: "Server unter Core > Gaming Mode eintragen", unreachable: "Server nicht erreichbar", missing: "Keine Statusdatei auf dem Server", unreadable: "Statusdatei unlesbar", stale: "Letzte Meldung {when}", unknown: "Unbekannt",
-        bOk: "OK · {when}", bPartial: "Teilweise fehlgeschlagen", bFailed: "Fehlgeschlagen", bNever: "Noch kein Backup", lastSuccess: "Zuletzt erfolgreich {when}", failures: "{n} Läufe in Folge nicht OK", skipped: "ROMs übersprungen: {list}",
-        rOk: "Bestanden {when}", rFailed: "Fehlgeschlagen", rOverdue: "Überfällig (zuletzt {when})", rNever: "Noch nie ausgeführt",
-        dHealthy: "Gesund · {free} frei", dWarning: "Warnung", dUnhealthy: "Fällt aus",
-        mUp: "Läuft", mDown: "Antwortet nicht", pending: "Ausstehend", notNeeded: "Nicht nötig",
-        nScheduled: "Neustart um {time}", nWaiting: "Updates warten", nNothing: "Nichts ausstehend",
-        tOff: "TV-Steuerung aus", tNotPaired: "Nicht gekoppelt", tOk: "Gekoppelt, antwortet", tDown: "Antwortet nicht",
-        pcOk: "{free} frei", pcLow: "Nur {free} frei", cAvail: "Core {latest} verfügbar", cCurrent: "Aktuell · {current}",
-        r_mic: "Mikrofon", micMuted: "Stumm", micLive: "An", micNone: "Kein Mikrofon", micPartial: "Teilweise stumm",
-        micCalls: "Anruf-Mikrofon: {name}", micAway: "Anruf-Mikrofon nicht verbunden", micAwayDetail: "Nicht verbunden. Anrufe nutzen das Standardmikrofon von Windows.", micActiveDetail: "Verbunden und für Anrufe genutzt.", micChangedDetail: "Verbunden; Windows nutzt ein anderes Mikrofon für Anrufe.", micFailedDetail: "Windows hat Core nicht erlaubt, es als Standard festzulegen.",
-        r_stream: "Streaming", sIdle: "Inaktiv", sTo: "Streamt an {device}", sVia: "Streamt · {source}", sKept: "Fernseher von dir ausgenommen", tHeld: "In Ruhe gelassen (Streaming-Modus)", sThrough: "Über {source}", sVd: "Der virtuelle Bildschirm von Apollo ist aktiv",
-        r_steam: "Steam-Update", stPostponed: "Verschoben: {reason}", stUnsupported: "das neue Steam funktioniert nicht mit dem installierten Decky", stUnknown: "Core weiß noch nicht, ob das neue Steam mit Decky funktioniert", stCantCheck: "Core kann die Kompatibilität mit Decky nicht prüfen", stFailed: "der letzte Versuch hat die Prüfung nicht bestanden und wurde rückgängig gemacht", stPending: "Wartende Version: {version}",
-    },
-    pt: {
-        title: "Saúde", allGood: "Tudo certo", attention: "Precisa de atenção: {n}", checking: "Verificando…", agentDown: "O serviço do Core não responde.", dismiss: "Dispensar alerta",
-        r_backup: "Backup do servidor", r_restore: "Teste de restauração", r_drive: "Disco do servidor", r_romm: "RomM", r_restart: "Reinício do Windows", r_night: "Noite de atualizações", r_tv: "TV", r_pc: "Espaço no PC", r_core: "Atualização do Core",
-        notConfigured: "Defina o servidor em Core > Gaming Mode", unreachable: "Servidor inacessível", missing: "Nenhum arquivo de estado no servidor", unreadable: "Arquivo de estado ilegível", stale: "Últimas notícias {when}", unknown: "Desconhecido",
-        bOk: "OK · {when}", bPartial: "Falhou em parte", bFailed: "Falhou", bNever: "Ainda sem backup", lastSuccess: "Último sucesso {when}", failures: "{n} execuções seguidas sem OK", skipped: "ROMs ignoradas: {list}",
-        rOk: "Aprovado {when}", rFailed: "Falhou", rOverdue: "Atrasado (último {when})", rNever: "Ainda não feito",
-        dHealthy: "Saudável · {free} livres", dWarning: "Aviso", dUnhealthy: "Falhando",
-        mUp: "Funcionando", mDown: "Não responde", pending: "Pendente", notNeeded: "Não é preciso",
-        nScheduled: "Reinício às {time}", nWaiting: "Atualizações pendentes", nNothing: "Nada pendente",
-        tOff: "Controle da TV desligado", tNotPaired: "Não pareada", tOk: "Pareada, responde", tDown: "Não responde",
-        pcOk: "{free} livres", pcLow: "Só {free} livres", cAvail: "Core {latest} disponível", cCurrent: "Atualizado · {current}",
-        r_mic: "Microfone", micMuted: "Silenciado", micLive: "Ativo", micNone: "Sem microfone", micPartial: "Silenciado em parte",
-        micCalls: "Microfone das chamadas: {name}", micAway: "microfone das chamadas não conectado", micAwayDetail: "Não conectado. As chamadas usam o microfone padrão do Windows.", micActiveDetail: "Conectado e usado nas chamadas.", micChangedDetail: "Conectado; o Windows usa outro microfone nas chamadas.", micFailedDetail: "O Windows não deixou o Core defini-lo como padrão.",
-        r_stream: "Streaming", sIdle: "Inativo", sTo: "Transmitindo para {device}", sVia: "Transmitindo · {source}", sKept: "TV deixada de fora por você", tHeld: "Deixada em paz (modo streaming)", sThrough: "Via {source}", sVd: "A tela virtual do Apollo está ativa",
-        r_steam: "Atualização do Steam", stPostponed: "Adiada: {reason}", stUnsupported: "o novo Steam não funciona com o Decky instalado", stUnknown: "o Core ainda não sabe se o novo Steam funciona com o Decky", stCantCheck: "o Core não consegue verificar a compatibilidade com o Decky", stFailed: "a última tentativa não passou na verificação e foi desfeita", stPending: "Versão em espera: {version}",
-    },
-    uk: {
-        title: "Стан", allGood: "Усе гаразд", attention: "Потребує уваги: {n}", checking: "Перевірка…", agentDown: "Служба Core не відповідає.", dismiss: "Приховати сповіщення",
-        r_backup: "Резервна копія сервера", r_restore: "Перевірка відновлення", r_drive: "Диск сервера", r_romm: "RomM", r_restart: "Перезапуск Windows", r_night: "Ніч оновлень", r_tv: "Телевізор", r_pc: "Місце на ПК", r_core: "Оновлення Core",
-        notConfigured: "Укажіть сервер у Core > Gaming Mode", unreachable: "Сервер недоступний", missing: "На сервері немає файлу стану", unreadable: "Файл стану не читається", stale: "Останні вісті {when}", unknown: "Невідомо",
-        bOk: "OK · {when}", bPartial: "Частково не вдалося", bFailed: "Не вдалося", bNever: "Ще немає копії", lastSuccess: "Остання вдала {when}", failures: "{n} запусків поспіль не OK", skipped: "Пропущені ROM: {list}",
-        rOk: "Пройдено {when}", rFailed: "Не вдалося", rOverdue: "Прострочено (остання {when})", rNever: "Ще не запускалася",
-        dHealthy: "Справний · вільно {free}", dWarning: "Попередження", dUnhealthy: "Виходить з ладу",
-        mUp: "Працює", mDown: "Не відповідає", pending: "Очікує", notNeeded: "Не потрібен",
-        nScheduled: "Перезапуск о {time}", nWaiting: "Оновлення очікують", nNothing: "Нічого не очікує",
-        tOff: "Керування ТВ вимкнено", tNotPaired: "Не з'єднано", tOk: "З'єднано, відповідає", tDown: "Не відповідає",
-        pcOk: "Вільно {free}", pcLow: "Вільно лише {free}", cAvail: "Доступний Core {latest}", cCurrent: "Актуальний · {current}",
-        r_mic: "Мікрофон", micMuted: "Вимкнено", micLive: "Увімкнено", micNone: "Немає мікрофона", micPartial: "Вимкнено частково",
-        micCalls: "Мікрофон для дзвінків: {name}", micAway: "мікрофон для дзвінків не підключено", micAwayDetail: "Не підключено. Дзвінки використовують мікрофон Windows за замовчуванням.", micActiveDetail: "Підключено й використовується для дзвінків.", micChangedDetail: "Підключено; Windows використовує інший мікрофон для дзвінків.", micFailedDetail: "Windows не дозволила Core зробити його мікрофоном за замовчуванням.",
-        r_stream: "Трансляція", sIdle: "Немає", sTo: "Трансляція на {device}", sVia: "Трансляція · {source}", sKept: "Телевізор не чіпати (вами)", tHeld: "Не чіпаємо (режим трансляції)", sThrough: "Через {source}", sVd: "Віртуальний екран Apollo активний",
-        r_steam: "Оновлення Steam", stPostponed: "Відкладено: {reason}", stUnsupported: "новий Steam не працює з установленим Decky", stUnknown: "Core ще не знає, чи працює новий Steam з Decky", stCantCheck: "Core не може перевірити сумісність із Decky", stFailed: "остання спроба не пройшла перевірку й була скасована", stPending: "Версія в очікуванні: {version}",
-    },
-    ru: {
-        title: "Состояние", allGood: "Всё в порядке", attention: "Требует внимания: {n}", checking: "Проверка…", agentDown: "Служба Core не отвечает.", dismiss: "Скрыть оповещение",
-        r_backup: "Резервная копия сервера", r_restore: "Проверка восстановления", r_drive: "Диск сервера", r_romm: "RomM", r_restart: "Перезагрузка Windows", r_night: "Ночь обновлений", r_tv: "Телевизор", r_pc: "Место на ПК", r_core: "Обновление Core",
-        notConfigured: "Укажите сервер в Core > Gaming Mode", unreachable: "Сервер недоступен", missing: "На сервере нет файла состояния", unreadable: "Файл состояния не читается", stale: "Последние вести {when}", unknown: "Неизвестно",
-        bOk: "OK · {when}", bPartial: "Частично не удалось", bFailed: "Не удалось", bNever: "Копий ещё нет", lastSuccess: "Последняя удачная {when}", failures: "{n} запусков подряд не OK", skipped: "Пропущены ROM: {list}",
-        rOk: "Пройдена {when}", rFailed: "Не удалась", rOverdue: "Просрочена (последняя {when})", rNever: "Ещё не запускалась",
-        dHealthy: "Исправен · свободно {free}", dWarning: "Предупреждение", dUnhealthy: "Выходит из строя",
-        mUp: "Работает", mDown: "Не отвечает", pending: "Ожидает", notNeeded: "Не нужна",
-        nScheduled: "Перезагрузка в {time}", nWaiting: "Обновления ждут", nNothing: "Ничего не ждёт",
-        tOff: "Управление ТВ выключено", tNotPaired: "Не сопряжён", tOk: "Сопряжён, отвечает", tDown: "Не отвечает",
-        pcOk: "Свободно {free}", pcLow: "Свободно всего {free}", cAvail: "Доступен Core {latest}", cCurrent: "Актуален · {current}",
-        r_mic: "Микрофон", micMuted: "Выключен", micLive: "Включён", micNone: "Нет микрофона", micPartial: "Выключен частично",
-        micCalls: "Микрофон для звонков: {name}", micAway: "микрофон для звонков не подключён", micAwayDetail: "Не подключён. Звонки используют микрофон Windows по умолчанию.", micActiveDetail: "Подключён и используется для звонков.", micChangedDetail: "Подключён; Windows использует другой микрофон для звонков.", micFailedDetail: "Windows не позволила Core сделать его микрофоном по умолчанию.",
-        r_stream: "Трансляция", sIdle: "Нет", sTo: "Трансляция на {device}", sVia: "Трансляция · {source}", sKept: "Телевизор не трогать (вами)", tHeld: "Не трогаем (режим трансляции)", sThrough: "Через {source}", sVd: "Виртуальный экран Apollo активен",
-        r_steam: "Обновление Steam", stPostponed: "Отложено: {reason}", stUnsupported: "новый Steam не работает с установленным Decky", stUnknown: "Core пока не знает, работает ли новый Steam с Decky", stCantCheck: "Core не может проверить совместимость с Decky", stFailed: "последняя попытка не прошла проверку и была отменена", stPending: "Ожидающая версия: {version}",
-    },
-    zh: {
-        title: "健康", allGood: "一切正常", attention: "需要注意：{n}", checking: "正在检查…", agentDown: "Core 服务没有响应。", dismiss: "忽略提醒",
-        r_backup: "服务器备份", r_restore: "恢复测试", r_drive: "服务器硬盘", r_romm: "RomM", r_restart: "Windows 重启", r_night: "更新之夜", r_tv: "电视", r_pc: "电脑磁盘空间", r_core: "Core 更新",
-        notConfigured: "请在 Core > Gaming Mode 中设置服务器", unreachable: "无法连接服务器", missing: "服务器上没有状态文件", unreadable: "状态文件无法读取", stale: "最后消息 {when}", unknown: "未知",
-        bOk: "正常 · {when}", bPartial: "部分失败", bFailed: "失败", bNever: "尚无备份", lastSuccess: "上次成功 {when}", failures: "连续 {n} 次未成功", skipped: "已跳过的 ROM：{list}",
-        rOk: "已通过 {when}", rFailed: "失败", rOverdue: "已逾期（上次 {when}）", rNever: "尚未运行",
-        dHealthy: "健康 · 剩余 {free}", dWarning: "警告", dUnhealthy: "正在损坏",
-        mUp: "运行中", mDown: "没有响应", pending: "待处理", notNeeded: "不需要",
-        nScheduled: "{time} 重启", nWaiting: "有更新等待中", nNothing: "没有等待项",
-        tOff: "电视控制已关闭", tNotPaired: "未配对", tOk: "已配对，有响应", tDown: "没有响应",
-        pcOk: "剩余 {free}", pcLow: "仅剩 {free}", cAvail: "Core {latest} 可用", cCurrent: "已是最新 · {current}",
-        r_mic: "麦克风", micMuted: "已静音", micLive: "已开启", micNone: "没有麦克风", micPartial: "部分静音",
-        micCalls: "通话麦克风：{name}", micAway: "通话麦克风未连接", micAwayDetail: "未连接。通话使用 Windows 的默认麦克风。", micActiveDetail: "已连接，用于通话。", micChangedDetail: "已连接；Windows 正在用另一个麦克风通话。", micFailedDetail: "Windows 不允许 Core 将其设为默认。",
-        r_stream: "串流", sIdle: "空闲", sTo: "正在串流到 {device}", sVia: "正在串流 · {source}", sKept: "你已设置不动电视", tHeld: "不动电视（串流模式）", sThrough: "通过 {source}", sVd: "Apollo 虚拟显示器已启用",
-        r_steam: "Steam 更新", stPostponed: "已推迟：{reason}", stUnsupported: "新版 Steam 无法与已安装的 Decky 配合使用", stUnknown: "Core 还无法判断新版 Steam 是否能与 Decky 配合使用", stCantCheck: "Core 无法检查与 Decky 的兼容性", stFailed: "上次尝试未通过检查，已被撤销", stPending: "等待中的版本：{version}",
-    },
-    ja: {
-        title: "状態", allGood: "問題なし", attention: "要確認: {n}", checking: "確認中…", agentDown: "Core のサービスが応答しません。", dismiss: "お知らせを閉じる",
-        r_backup: "サーバーのバックアップ", r_restore: "復元テスト", r_drive: "サーバーのドライブ", r_romm: "RomM", r_restart: "Windows の再起動", r_night: "更新の夜", r_tv: "テレビ", r_pc: "PC の空き容量", r_core: "Core の更新",
-        notConfigured: "Core > Gaming Mode でサーバーを設定してください", unreachable: "サーバーに接続できません", missing: "サーバーに状態ファイルがありません", unreadable: "状態ファイルを読めません", stale: "最後の連絡 {when}", unknown: "不明",
-        bOk: "OK · {when}", bPartial: "一部失敗", bFailed: "失敗", bNever: "まだバックアップなし", lastSuccess: "最後の成功 {when}", failures: "{n} 回続けて OK でない", skipped: "スキップした ROM: {list}",
-        rOk: "合格 {when}", rFailed: "失敗", rOverdue: "期限切れ（前回 {when}）", rNever: "未実行",
-        dHealthy: "正常 · 空き {free}", dWarning: "警告", dUnhealthy: "故障しかけています",
-        mUp: "動作中", mDown: "応答なし", pending: "保留中", notNeeded: "不要",
-        nScheduled: "{time} に再起動", nWaiting: "更新が待機中", nNothing: "待機中のものなし",
-        tOff: "テレビ操作はオフ", tNotPaired: "未ペアリング", tOk: "ペアリング済み・応答あり", tDown: "応答なし",
-        pcOk: "空き {free}", pcLow: "空きは {free} のみ", cAvail: "Core {latest} を利用可能", cCurrent: "最新 · {current}",
-        r_mic: "マイク", micMuted: "ミュート中", micLive: "オン", micNone: "マイクなし", micPartial: "一部ミュート中",
-        micCalls: "通話用マイク：{name}", micAway: "通話用マイク未接続", micAwayDetail: "未接続です。通話には Windows の既定のマイクが使われます。", micActiveDetail: "接続済みで、通話に使われています。", micChangedDetail: "接続済み。Windows は通話に別のマイクを使っています。", micFailedDetail: "Windows が Core による既定の設定を許可しませんでした。",
-        r_stream: "ストリーミング", sIdle: "待機中", sTo: "{device} にストリーミング中", sVia: "ストリーミング中 · {source}", sKept: "手動でテレビに触れない設定", tHeld: "触れていません（ストリーミングモード）", sThrough: "{source} 経由", sVd: "Apollo の仮想ディスプレイが有効です",
-        r_steam: "Steam の更新", stPostponed: "延期：{reason}", stUnsupported: "新しい Steam はインストール済みの Decky では動作しません", stUnknown: "新しい Steam が Decky で動くか Core にはまだわかりません", stCantCheck: "Core は Decky との互換性を確認できません", stFailed: "前回の試行はチェックに通らず、元に戻されました", stPending: "待機中のバージョン：{version}",
-    },
-    ko: {
-        title: "상태", allGood: "모두 정상", attention: "확인 필요: {n}", checking: "확인 중…", agentDown: "Core 서비스가 응답하지 않습니다.", dismiss: "알림 닫기",
-        r_backup: "서버 백업", r_restore: "복원 테스트", r_drive: "서버 드라이브", r_romm: "RomM", r_restart: "Windows 다시 시작", r_night: "업데이트의 밤", r_tv: "TV", r_pc: "PC 디스크 공간", r_core: "Core 업데이트",
-        notConfigured: "Core > Gaming Mode에서 서버를 설정하세요", unreachable: "서버에 연결할 수 없음", missing: "서버에 상태 파일이 없음", unreadable: "상태 파일을 읽을 수 없음", stale: "마지막 소식 {when}", unknown: "알 수 없음",
-        bOk: "정상 · {when}", bPartial: "일부 실패", bFailed: "실패", bNever: "아직 백업 없음", lastSuccess: "마지막 성공 {when}", failures: "{n}회 연속 정상 아님", skipped: "건너뛴 ROM: {list}",
-        rOk: "통과 {when}", rFailed: "실패", rOverdue: "기한 지남(마지막 {when})", rNever: "아직 실행 안 함",
-        dHealthy: "정상 · {free} 남음", dWarning: "경고", dUnhealthy: "고장 중",
-        mUp: "실행 중", mDown: "응답 없음", pending: "대기 중", notNeeded: "필요 없음",
-        nScheduled: "{time}에 다시 시작", nWaiting: "업데이트 대기 중", nNothing: "대기 중인 항목 없음",
-        tOff: "TV 제어 꺼짐", tNotPaired: "페어링 안 됨", tOk: "페어링됨, 응답함", tDown: "응답 없음",
-        pcOk: "{free} 남음", pcLow: "{free}만 남음", cAvail: "Core {latest} 사용 가능", cCurrent: "최신 · {current}",
-        r_mic: "마이크", micMuted: "음소거됨", micLive: "켜짐", micNone: "마이크 없음", micPartial: "일부 음소거됨",
-        micCalls: "통화용 마이크: {name}", micAway: "통화용 마이크 연결 안 됨", micAwayDetail: "연결되지 않았습니다. 통화에는 Windows 기본 마이크가 쓰입니다.", micActiveDetail: "연결되어 통화에 쓰이고 있습니다.", micChangedDetail: "연결됨. Windows가 통화에 다른 마이크를 쓰고 있습니다.", micFailedDetail: "Windows가 Core의 기본값 설정을 허용하지 않았습니다.",
-        r_stream: "스트리밍", sIdle: "대기 중", sTo: "{device}(으)로 스트리밍 중", sVia: "스트리밍 중 · {source}", sKept: "직접 TV 건드리지 않기 켬", tHeld: "건드리지 않음 (스트리밍 모드)", sThrough: "{source} 통해", sVd: "Apollo 가상 디스플레이 사용 중",
-        r_steam: "Steam 업데이트", stPostponed: "연기됨: {reason}", stUnsupported: "새 Steam은 설치된 Decky와 작동하지 않습니다", stUnknown: "Core는 새 Steam이 Decky와 작동하는지 아직 알 수 없습니다", stCantCheck: "Core가 Decky와의 호환성을 확인할 수 없습니다", stFailed: "마지막 시도가 확인을 통과하지 못해 취소되었습니다", stPending: "대기 중인 버전: {version}",
-    },
-    hi: {
-        title: "हेल्थ", allGood: "सब ठीक है", attention: "ध्यान चाहिए: {n}", checking: "जाँच हो रही है…", agentDown: "Core की सेवा जवाब नहीं दे रही।", dismiss: "अलर्ट हटाएँ",
-        r_backup: "सर्वर बैकअप", r_restore: "रीस्टोर जाँच", r_drive: "सर्वर ड्राइव", r_romm: "RomM", r_restart: "Windows रीस्टार्ट", r_night: "अपडेट की रात", r_tv: "टीवी", r_pc: "पीसी डिस्क स्पेस", r_core: "Core अपडेट",
-        notConfigured: "Core > Gaming Mode में सर्वर सेट करें", unreachable: "सर्वर तक नहीं पहुँच सके", missing: "सर्वर पर स्टेटस फ़ाइल नहीं है", unreadable: "स्टेटस फ़ाइल पढ़ी नहीं जा सकी", stale: "आख़िरी खबर {when}", unknown: "अज्ञात",
-        bOk: "ठीक · {when}", bPartial: "आंशिक रूप से विफल", bFailed: "विफल", bNever: "अभी कोई बैकअप नहीं", lastSuccess: "आख़िरी सफलता {when}", failures: "लगातार {n} बार ठीक नहीं", skipped: "छोड़े गए ROM: {list}",
-        rOk: "पास {when}", rFailed: "विफल", rOverdue: "देर हो गई (पिछली {when})", rNever: "अभी नहीं चली",
-        dHealthy: "स्वस्थ · {free} खाली", dWarning: "चेतावनी", dUnhealthy: "ख़राब हो रही है",
-        mUp: "चल रहा है", mDown: "जवाब नहीं", pending: "बाकी है", notNeeded: "ज़रूरत नहीं",
-        nScheduled: "{time} बजे रीस्टार्ट", nWaiting: "अपडेट इंतज़ार में", nNothing: "कुछ बाकी नहीं",
-        tOff: "टीवी कंट्रोल बंद", tNotPaired: "पेयर नहीं है", tOk: "पेयर है, जवाब दे रहा है", tDown: "जवाब नहीं",
-        pcOk: "{free} खाली", pcLow: "सिर्फ़ {free} खाली", cAvail: "Core {latest} उपलब्ध", cCurrent: "अप टू डेट · {current}",
-        r_mic: "माइक्रोफ़ोन", micMuted: "म्यूट", micLive: "चालू", micNone: "कोई माइक्रोफ़ोन नहीं", micPartial: "आंशिक रूप से म्यूट",
-        micCalls: "कॉल माइक: {name}", micAway: "कॉल माइक कनेक्ट नहीं", micAwayDetail: "कनेक्ट नहीं है। कॉल Windows का डिफ़ॉल्ट माइक्रोफ़ोन इस्तेमाल करती हैं।", micActiveDetail: "कनेक्ट है और कॉल के लिए इस्तेमाल हो रहा है।", micChangedDetail: "कनेक्ट है; Windows कॉल के लिए दूसरा माइक्रोफ़ोन इस्तेमाल कर रहा है।", micFailedDetail: "Windows ने Core को इसे डिफ़ॉल्ट बनाने नहीं दिया।",
-        r_stream: "स्ट्रीमिंग", sIdle: "निष्क्रिय", sTo: "{device} पर स्ट्रीमिंग", sVia: "स्ट्रीमिंग · {source}", sKept: "आपने टीवी को अलग रखा", tHeld: "नहीं छुआ गया (स्ट्रीम मोड)", sThrough: "{source} के ज़रिए", sVd: "Apollo का वर्चुअल डिस्प्ले चालू है",
-        r_steam: "Steam अपडेट", stPostponed: "टाला गया: {reason}", stUnsupported: "नया Steam इंस्टॉल किए गए Decky के साथ काम नहीं करता", stUnknown: "Core अभी नहीं बता सकता कि नया Steam Decky के साथ काम करता है या नहीं", stCantCheck: "Core Decky के साथ संगतता नहीं जाँच पा रहा", stFailed: "पिछली कोशिश जाँच में पास नहीं हुई और वापस ले ली गई", stPending: "इंतज़ार में संस्करण: {version}",
-    },
-};
-// Console guards (CONSOLE-GUARDS.md): the rows that keep the PC a console, merged into each language below.
-const consoleCopy = {
-    en: {
-        r_display: "Display", r_sound: "Sound output", r_controllers: "Controllers", r_steamSign: "Steam sign-in", r_autoSign: "Automatic sign-in", r_bitlocker: "BitLocker",
-        r_prompts: "Windows setup screens", r_updPolicy: "Update policy", r_launchUpd: "Launcher updates", r_launchFocus: "Launcher pop-ups", r_wake: "After waking",
-        dpNormal: "Normal · {mode}", dpChanged: "Changed: {what}", dpNotSaved: "Not saved yet", dpMissing: "TV not connected", dpSaved: "Normal: {mode}", dpNow: "Now: {mode}",
-        dpResolution: "resolution", dpRefresh: "refresh rate", dpHdr: "HDR", dpPrimary: "main display", dpVrr: "variable refresh",
-        dpVrrNote: "G-Sync and FreeSync can't be read from Windows; only Windows' variable refresh switch is compared.",
-        soNormal: "{name}", soChanged: "Now: {name}", soNotSaved: "Not saved yet", soMissing: "{name} not connected", soStream: "Left to Stream mode", soSaved: "Normal: {name}",
-        coSeen: "{n} connected", coNone: "None connected", coMissing: "Expected, not seen: {n}",
-        siSigned: "Signed in · {name}", siOffline: "Offline mode · {name}", siOut: "Not signed in", siOutDetail: "A sign-in or Steam Guard screen is probably on the TV: sign in there with the controller.",
-        siNoRemember: "Signed in; the next start will ask for the password", siNoRememberDetail: "Sign out and back in with Remember me ticked.", siNotRunning: "Steam not running",
-        asOn: "On · {user}", asOff: "Off: Windows will ask for the password", asExpires: "Ends after {n} more sign-ins", asHello: "Blocked by Windows Hello-only sign-in",
-        asGuide: "Set it up again on the desktop: Core > Gaming Mode > Stays a console.", asPlain: "Windows keeps this password in plain text; Sysinternals Autologon keeps it encrypted.",
-        blOff: "Off", blOn: "On · recovery key protector", blEncrypting: "Encrypting · recovery key protector", blUnchecked: "On · check it on the desktop", blNoKey: "On · no recovery key",
-        blFw: "Firmware update waiting", blFwNoGuard: "Firmware update waiting: may ask for the key", blSuspended: "Suspended", blSuspendedUpd: "Suspended for one restart", blWaiting: "Waiting for activation",
-        blConfirm: "Confirm the key backup at {url}", blBackup: "Windows logged a backup {when}", blCheckDesktop: "Check it on the desktop: Core > Gaming Mode > Stays a console.",
-        blGuardHint: "Turn on BitLocker protection on the desktop so Core can suspend it for one restart.", blNoKeyDetail: "Add a recovery key on the desktop, then back it up to your Microsoft account.",
-        blSuspendedDetail: "Resume it on the desktop: Control Panel > BitLocker > Resume protection.",
-        prOff: "Off", prOn: "On", prDetail: "Undo it any time from Core > Gaming Mode > Quiet Windows.",
-        upApplied: "Drivers held · feature updates stay on {version}", upHome: "Drivers held · Home can't hold feature updates", upNot: "Not applied",
-        upNotDetail: "Apply it on the desktop: Core > Gaming Mode > Quiet Windows.", upHomeDetail: "Windows Home ignores the feature-update pin.",
-        luNone: "Nothing waiting", luPending: "Waiting: {list}", luDetail: "These may ask for administrator rights: let them finish on the desktop.",
-        lfOn: "Watching · {n} today", lfOff: "Off", lfLast: "Last pushed back: {name}",
-        wkNone: "No wake checked yet", wkOk: "OK · {when}", wkFixed: "Fixed by Core · {when}", wkProblem: "Needs a look · {when}", wkNet: "Network cable unplugged", wkOff: "Off",
-        wkFocus: "Big Picture was brought back to the front.", wkInput: "The TV input switch was sent again.", wkNoBp: "Big Picture was not visible.", wkTvNo: "The TV was not on Core's input.",
-        wkTemps: "Temperatures: not shown (Windows has no driver-free reading).", wkAdapter: "Adapter: {name}",
-        aDisplayRestore: "Restore display settings", aDisplaySave: "Save current display as normal", aSoundRestore: "Switch sound back", aSoundSave: "Save current sound output as normal",
-        aControllersExpect: "Mark these controllers as expected", aPromptsOff: "Turn off setup screens", aBitlockerSuspend: "Suspend BitLocker for one restart", aWakeNow: "Run the wake check now",
-        aDone: "Done", aFailed: "That didn't work", aNotWhilePlaying: "Not while a game runs",
-    },
-    it: {
-        r_display: "Schermo", r_sound: "Uscita audio", r_controllers: "Controller", r_steamSign: "Accesso a Steam", r_autoSign: "Accesso automatico", r_bitlocker: "BitLocker",
-        r_prompts: "Schermate di configurazione", r_updPolicy: "Criteri di aggiornamento", r_launchUpd: "Aggiornamenti dei launcher", r_launchFocus: "Finestre dei launcher", r_wake: "Dopo il risveglio",
-        dpNormal: "Normale · {mode}", dpChanged: "Cambiato: {what}", dpNotSaved: "Non ancora salvato", dpMissing: "TV non collegata", dpSaved: "Normale: {mode}", dpNow: "Ora: {mode}",
-        dpResolution: "risoluzione", dpRefresh: "frequenza", dpHdr: "HDR", dpPrimary: "schermo principale", dpVrr: "frequenza variabile",
-        dpVrrNote: "G-Sync e FreeSync non si leggono da Windows; si confronta solo l'interruttore della frequenza variabile di Windows.",
-        soNormal: "{name}", soChanged: "Ora: {name}", soNotSaved: "Non ancora salvata", soMissing: "{name} non collegato", soStream: "Lasciata alla modalità streaming", soSaved: "Normale: {name}",
-        coSeen: "{n} collegati", coNone: "Nessuno collegato", coMissing: "Attesi, non visti: {n}",
-        siSigned: "Connesso · {name}", siOffline: "Modalità offline · {name}", siOut: "Non connesso", siOutDetail: "Sulla TV c'è probabilmente l'accesso o Steam Guard: accedi lì con il controller.",
-        siNoRemember: "Connesso; al prossimo avvio chiederà la password", siNoRememberDetail: "Esci e rientra con Ricordami selezionato.", siNotRunning: "Steam non è avviato",
-        asOn: "Attivo · {user}", asOff: "Spento: Windows chiederà la password", asExpires: "Finisce tra {n} accessi", asHello: "Bloccato dall'accesso solo con Windows Hello",
-        asGuide: "Configuralo di nuovo dal desktop: Core > Gaming Mode > Resta una console.", asPlain: "Windows conserva questa password in chiaro; Autologon di Sysinternals la conserva cifrata.",
-        blOff: "Spento", blOn: "Attivo · chiave di ripristino presente", blEncrypting: "Crittografia in corso · chiave di ripristino presente", blUnchecked: "Attivo · controllalo dal desktop", blNoKey: "Attivo · nessuna chiave di ripristino",
-        blFw: "Aggiornamento del firmware in attesa", blFwNoGuard: "Firmware in attesa: potrebbe chiedere la chiave", blSuspended: "Sospeso", blSuspendedUpd: "Sospeso per un riavvio", blWaiting: "In attesa di attivazione",
-        blConfirm: "Conferma il backup della chiave su {url}", blBackup: "Windows ha registrato un backup {when}", blCheckDesktop: "Controllalo dal desktop: Core > Gaming Mode > Resta una console.",
-        blGuardHint: "Attiva la protezione BitLocker dal desktop così Core può sospenderlo per un riavvio.", blNoKeyDetail: "Aggiungi una chiave di ripristino dal desktop e salvala nel tuo account Microsoft.",
-        blSuspendedDetail: "Riattivalo dal desktop: Pannello di controllo > BitLocker > Riprendi la protezione.",
-        prOff: "Spente", prOn: "Attive", prDetail: "Puoi annullare quando vuoi da Core > Gaming Mode > Windows tranquillo.",
-        upApplied: "Driver bloccati · funzionalità ferme alla {version}", upHome: "Driver bloccati · Home non può fermare le funzionalità", upNot: "Non applicati",
-        upNotDetail: "Applicali dal desktop: Core > Gaming Mode > Windows tranquillo.", upHomeDetail: "Windows Home ignora il blocco della versione.",
-        luNone: "Niente in attesa", luPending: "In attesa: {list}", luDetail: "Potrebbero chiedere i permessi di amministratore: lasciali finire sul desktop.",
-        lfOn: "Attivo · {n} oggi", lfOff: "Spento", lfLast: "Ultima rimandata dietro: {name}",
-        wkNone: "Nessun risveglio controllato", wkOk: "OK · {when}", wkFixed: "Sistemato da Core · {when}", wkProblem: "Da controllare · {when}", wkNet: "Cavo di rete scollegato", wkOff: "Spento",
-        wkFocus: "La Big Picture è stata riportata in primo piano.", wkInput: "Il cambio di ingresso della TV è stato ripetuto.", wkNoBp: "La Big Picture non era visibile.", wkTvNo: "La TV non era sull'ingresso di Core.",
-        wkTemps: "Temperature: non mostrate (Windows non le legge senza driver).", wkAdapter: "Scheda: {name}",
-        aDisplayRestore: "Ripristina le impostazioni dello schermo", aDisplaySave: "Salva lo schermo attuale come normale", aSoundRestore: "Riporta indietro l'audio", aSoundSave: "Salva l'uscita audio attuale come normale",
-        aControllersExpect: "Segna questi controller come attesi", aPromptsOff: "Spegni le schermate di configurazione", aBitlockerSuspend: "Sospendi BitLocker per un riavvio", aWakeNow: "Controlla ora il risveglio",
-        aDone: "Fatto", aFailed: "Non ha funzionato", aNotWhilePlaying: "Non durante un gioco",
-    },
-    es: {
-        r_display: "Pantalla", r_sound: "Salida de sonido", r_controllers: "Mandos", r_steamSign: "Sesión de Steam", r_autoSign: "Inicio de sesión automático", r_bitlocker: "BitLocker",
-        r_prompts: "Pantallas de configuración", r_updPolicy: "Directiva de actualizaciones", r_launchUpd: "Actualizaciones de launchers", r_launchFocus: "Ventanas de launchers", r_wake: "Al despertar",
-        dpNormal: "Normal · {mode}", dpChanged: "Cambiado: {what}", dpNotSaved: "Aún sin guardar", dpMissing: "TV no conectada", dpSaved: "Normal: {mode}", dpNow: "Ahora: {mode}",
-        dpResolution: "resolución", dpRefresh: "frecuencia", dpHdr: "HDR", dpPrimary: "pantalla principal", dpVrr: "frecuencia variable",
-        dpVrrNote: "G-Sync y FreeSync no se pueden leer desde Windows; solo se compara el interruptor de frecuencia variable de Windows.",
-        soNormal: "{name}", soChanged: "Ahora: {name}", soNotSaved: "Aún sin guardar", soMissing: "{name} no conectado", soStream: "En manos del modo streaming", soSaved: "Normal: {name}",
-        coSeen: "{n} conectados", coNone: "Ninguno conectado", coMissing: "Esperados, no vistos: {n}",
-        siSigned: "Sesión iniciada · {name}", siOffline: "Modo sin conexión · {name}", siOut: "Sin sesión", siOutDetail: "Probablemente hay una pantalla de inicio de sesión o Steam Guard en la TV: inicia sesión allí con el mando.",
-        siNoRemember: "Sesión iniciada; el próximo arranque pedirá la contraseña", siNoRememberDetail: "Cierra sesión y vuelve a entrar con Recordarme marcado.", siNotRunning: "Steam no está abierto",
-        asOn: "Activado · {user}", asOff: "Desactivado: Windows pedirá la contraseña", asExpires: "Termina tras {n} inicios más", asHello: "Bloqueado por el inicio solo con Windows Hello",
-        asGuide: "Vuelve a configurarlo en el escritorio: Core > Gaming Mode > Sigue siendo una consola.", asPlain: "Windows guarda esta contraseña en texto plano; Autologon de Sysinternals la guarda cifrada.",
-        blOff: "Desactivado", blOn: "Activado · con clave de recuperación", blEncrypting: "Cifrando · con clave de recuperación", blUnchecked: "Activado · compruébalo en el escritorio", blNoKey: "Activado · sin clave de recuperación",
-        blFw: "Actualización de firmware pendiente", blFwNoGuard: "Firmware pendiente: puede pedir la clave", blSuspended: "Suspendido", blSuspendedUpd: "Suspendido durante un reinicio", blWaiting: "Esperando activación",
-        blConfirm: "Confirma la copia de la clave en {url}", blBackup: "Windows registró una copia {when}", blCheckDesktop: "Compruébalo en el escritorio: Core > Gaming Mode > Sigue siendo una consola.",
-        blGuardHint: "Activa la protección de BitLocker en el escritorio para que Core pueda suspenderlo durante un reinicio.", blNoKeyDetail: "Añade una clave de recuperación en el escritorio y guárdala en tu cuenta Microsoft.",
-        blSuspendedDetail: "Reanúdalo en el escritorio: Panel de control > BitLocker > Reanudar protección.",
-        prOff: "Desactivadas", prOn: "Activadas", prDetail: "Puedes deshacerlo cuando quieras en Core > Gaming Mode > Windows tranquilo.",
-        upApplied: "Controladores retenidos · características en {version}", upHome: "Controladores retenidos · Home no puede retener características", upNot: "No aplicada",
-        upNotDetail: "Aplícala en el escritorio: Core > Gaming Mode > Windows tranquilo.", upHomeDetail: "Windows Home ignora la fijación de versión.",
-        luNone: "Nada pendiente", luPending: "Pendiente: {list}", luDetail: "Pueden pedir permisos de administrador: deja que terminen en el escritorio.",
-        lfOn: "Vigilando · {n} hoy", lfOff: "Desactivado", lfLast: "Última enviada detrás: {name}",
-        wkNone: "Ningún despertar comprobado", wkOk: "OK · {when}", wkFixed: "Arreglado por Core · {when}", wkProblem: "Revisar · {when}", wkNet: "Cable de red desconectado", wkOff: "Desactivado",
-        wkFocus: "Big Picture volvió al frente.", wkInput: "Se repitió el cambio de entrada de la TV.", wkNoBp: "Big Picture no estaba visible.", wkTvNo: "La TV no estaba en la entrada de Core.",
-        wkTemps: "Temperaturas: no se muestran (Windows no las lee sin controladores).", wkAdapter: "Adaptador: {name}",
-        aDisplayRestore: "Restaurar la configuración de pantalla", aDisplaySave: "Guardar la pantalla actual como normal", aSoundRestore: "Volver al sonido anterior", aSoundSave: "Guardar la salida de sonido actual como normal",
-        aControllersExpect: "Marcar estos mandos como esperados", aPromptsOff: "Desactivar las pantallas de configuración", aBitlockerSuspend: "Suspender BitLocker durante un reinicio", aWakeNow: "Comprobar el despertar ahora",
-        aDone: "Hecho", aFailed: "No funcionó", aNotWhilePlaying: "No durante una partida",
-    },
-    fr: {
-        r_display: "Affichage", r_sound: "Sortie audio", r_controllers: "Manettes", r_steamSign: "Connexion Steam", r_autoSign: "Connexion automatique", r_bitlocker: "BitLocker",
-        r_prompts: "Écrans de configuration", r_updPolicy: "Stratégie de mise à jour", r_launchUpd: "Mises à jour des launchers", r_launchFocus: "Fenêtres des launchers", r_wake: "Au réveil",
-        dpNormal: "Normal · {mode}", dpChanged: "Modifié : {what}", dpNotSaved: "Pas encore enregistré", dpMissing: "TV non connectée", dpSaved: "Normal : {mode}", dpNow: "Actuel : {mode}",
-        dpResolution: "résolution", dpRefresh: "fréquence", dpHdr: "HDR", dpPrimary: "écran principal", dpVrr: "fréquence variable",
-        dpVrrNote: "G-Sync et FreeSync ne sont pas lisibles depuis Windows ; seul l'interrupteur de fréquence variable de Windows est comparé.",
-        soNormal: "{name}", soChanged: "Actuel : {name}", soNotSaved: "Pas encore enregistrée", soMissing: "{name} non connecté", soStream: "Laissée au mode streaming", soSaved: "Normal : {name}",
-        coSeen: "{n} connectées", coNone: "Aucune connectée", coMissing: "Attendues, non vues : {n}",
-        siSigned: "Connecté · {name}", siOffline: "Mode hors ligne · {name}", siOut: "Non connecté", siOutDetail: "Un écran de connexion ou Steam Guard est sans doute sur la TV : connectez-vous là avec la manette.",
-        siNoRemember: "Connecté ; le prochain démarrage demandera le mot de passe", siNoRememberDetail: "Déconnectez-vous puis reconnectez-vous en cochant Se souvenir de moi.", siNotRunning: "Steam n'est pas lancé",
-        asOn: "Active · {user}", asOff: "Désactivée : Windows demandera le mot de passe", asExpires: "S'arrête après {n} connexions", asHello: "Bloquée par la connexion Windows Hello uniquement",
-        asGuide: "Reconfigurez-la depuis le bureau : Core > Gaming Mode > Reste une console.", asPlain: "Windows garde ce mot de passe en clair ; Autologon de Sysinternals le garde chiffré.",
-        blOff: "Désactivé", blOn: "Actif · clé de récupération présente", blEncrypting: "Chiffrement en cours · clé de récupération présente", blUnchecked: "Actif · vérifiez-le depuis le bureau", blNoKey: "Actif · aucune clé de récupération",
-        blFw: "Mise à jour du firmware en attente", blFwNoGuard: "Firmware en attente : la clé pourrait être demandée", blSuspended: "Suspendu", blSuspendedUpd: "Suspendu pour un redémarrage", blWaiting: "En attente d'activation",
-        blConfirm: "Vérifiez la sauvegarde de la clé sur {url}", blBackup: "Windows a noté une sauvegarde {when}", blCheckDesktop: "Vérifiez-le depuis le bureau : Core > Gaming Mode > Reste une console.",
-        blGuardHint: "Activez la protection BitLocker depuis le bureau pour que Core puisse le suspendre pour un redémarrage.", blNoKeyDetail: "Ajoutez une clé de récupération depuis le bureau, puis sauvegardez-la dans votre compte Microsoft.",
-        blSuspendedDetail: "Reprenez-le depuis le bureau : Panneau de configuration > BitLocker > Reprendre la protection.",
-        prOff: "Désactivés", prOn: "Actifs", prDetail: "Annulable à tout moment dans Core > Gaming Mode > Windows tranquille.",
-        upApplied: "Pilotes bloqués · fonctionnalités en {version}", upHome: "Pilotes bloqués · Famille ne peut pas bloquer les fonctionnalités", upNot: "Non appliquée",
-        upNotDetail: "Appliquez-la depuis le bureau : Core > Gaming Mode > Windows tranquille.", upHomeDetail: "Windows Famille ignore le blocage de version.",
-        luNone: "Rien en attente", luPending: "En attente : {list}", luDetail: "Elles peuvent demander les droits d'administrateur : laissez-les finir sur le bureau.",
-        lfOn: "Surveillance · {n} aujourd'hui", lfOff: "Désactivé", lfLast: "Dernière renvoyée derrière : {name}",
-        wkNone: "Aucun réveil vérifié", wkOk: "OK · {when}", wkFixed: "Corrigé par Core · {when}", wkProblem: "À vérifier · {when}", wkNet: "Câble réseau débranché", wkOff: "Désactivé",
-        wkFocus: "Big Picture a été ramené au premier plan.", wkInput: "Le changement d'entrée de la TV a été renvoyé.", wkNoBp: "Big Picture n'était pas visible.", wkTvNo: "La TV n'était pas sur l'entrée de Core.",
-        wkTemps: "Températures : non affichées (Windows ne les lit pas sans pilote).", wkAdapter: "Carte : {name}",
-        aDisplayRestore: "Restaurer les réglages d'affichage", aDisplaySave: "Enregistrer l'affichage actuel comme normal", aSoundRestore: "Revenir à la sortie audio", aSoundSave: "Enregistrer la sortie audio actuelle comme normale",
-        aControllersExpect: "Marquer ces manettes comme attendues", aPromptsOff: "Désactiver les écrans de configuration", aBitlockerSuspend: "Suspendre BitLocker pour un redémarrage", aWakeNow: "Vérifier le réveil maintenant",
-        aDone: "Fait", aFailed: "Cela n'a pas marché", aNotWhilePlaying: "Pas pendant une partie",
-    },
-    de: {
-        r_display: "Anzeige", r_sound: "Tonausgabe", r_controllers: "Controller", r_steamSign: "Steam-Anmeldung", r_autoSign: "Automatische Anmeldung", r_bitlocker: "BitLocker",
-        r_prompts: "Windows-Einrichtungsseiten", r_updPolicy: "Update-Richtlinie", r_launchUpd: "Launcher-Updates", r_launchFocus: "Launcher-Fenster", r_wake: "Nach dem Aufwachen",
-        dpNormal: "Normal · {mode}", dpChanged: "Geändert: {what}", dpNotSaved: "Noch nicht gespeichert", dpMissing: "TV nicht verbunden", dpSaved: "Normal: {mode}", dpNow: "Jetzt: {mode}",
-        dpResolution: "Auflösung", dpRefresh: "Bildwiederholrate", dpHdr: "HDR", dpPrimary: "Hauptanzeige", dpVrr: "variable Bildwiederholrate",
-        dpVrrNote: "G-Sync und FreeSync sind unter Windows nicht lesbar; verglichen wird nur der Windows-Schalter für variable Bildwiederholrate.",
-        soNormal: "{name}", soChanged: "Jetzt: {name}", soNotSaved: "Noch nicht gespeichert", soMissing: "{name} nicht verbunden", soStream: "Dem Streaming-Modus überlassen", soSaved: "Normal: {name}",
-        coSeen: "{n} verbunden", coNone: "Keiner verbunden", coMissing: "Erwartet, nicht gesehen: {n}",
-        siSigned: "Angemeldet · {name}", siOffline: "Offlinemodus · {name}", siOut: "Nicht angemeldet", siOutDetail: "Auf dem Fernseher ist wohl eine Anmeldung oder Steam Guard zu sehen: melde dich dort mit dem Controller an.",
-        siNoRemember: "Angemeldet; der nächste Start fragt nach dem Passwort", siNoRememberDetail: "Ab- und wieder anmelden, dabei Angemeldet bleiben ankreuzen.", siNotRunning: "Steam läuft nicht",
-        asOn: "An · {user}", asOff: "Aus: Windows fragt nach dem Passwort", asExpires: "Endet nach {n} weiteren Anmeldungen", asHello: "Blockiert durch Anmeldung nur mit Windows Hello",
-        asGuide: "Am Desktop neu einrichten: Core > Gaming Mode > Bleibt eine Konsole.", asPlain: "Windows speichert dieses Passwort im Klartext; Sysinternals Autologon speichert es verschlüsselt.",
-        blOff: "Aus", blOn: "An · Wiederherstellungsschlüssel vorhanden", blEncrypting: "Verschlüsselt gerade · Wiederherstellungsschlüssel vorhanden", blUnchecked: "An · am Desktop prüfen", blNoKey: "An · kein Wiederherstellungsschlüssel",
-        blFw: "Firmware-Update wartet", blFwNoGuard: "Firmware wartet: fragt evtl. nach dem Schlüssel", blSuspended: "Ausgesetzt", blSuspendedUpd: "Für einen Neustart ausgesetzt", blWaiting: "Wartet auf Aktivierung",
-        blConfirm: "Prüfe die Schlüsselsicherung unter {url}", blBackup: "Windows hat {when} eine Sicherung vermerkt", blCheckDesktop: "Am Desktop prüfen: Core > Gaming Mode > Bleibt eine Konsole.",
-        blGuardHint: "Schalte am Desktop den BitLocker-Schutz ein, damit Core BitLocker für einen Neustart aussetzen kann.", blNoKeyDetail: "Füge am Desktop einen Wiederherstellungsschlüssel hinzu und sichere ihn in deinem Microsoft-Konto.",
-        blSuspendedDetail: "Am Desktop fortsetzen: Systemsteuerung > BitLocker > Schutz fortsetzen.",
-        prOff: "Aus", prOn: "An", prDetail: "Jederzeit rückgängig unter Core > Gaming Mode > Ruhiges Windows.",
-        upApplied: "Treiber gesperrt · Funktionsupdates bleiben bei {version}", upHome: "Treiber gesperrt · Home kann Funktionsupdates nicht halten", upNot: "Nicht angewendet",
-        upNotDetail: "Am Desktop anwenden: Core > Gaming Mode > Ruhiges Windows.", upHomeDetail: "Windows Home ignoriert die Versionsfixierung.",
-        luNone: "Nichts wartet", luPending: "Wartet: {list}", luDetail: "Diese fragen evtl. nach Administratorrechten: lass sie am Desktop fertig werden.",
-        lfOn: "Wacht · {n} heute", lfOff: "Aus", lfLast: "Zuletzt nach hinten geschoben: {name}",
-        wkNone: "Noch kein Aufwachen geprüft", wkOk: "OK · {when}", wkFixed: "Von Core behoben · {when}", wkProblem: "Bitte prüfen · {when}", wkNet: "Netzwerkkabel getrennt", wkOff: "Aus",
-        wkFocus: "Big Picture wurde wieder nach vorn geholt.", wkInput: "Der Eingangswechsel des Fernsehers wurde erneut gesendet.", wkNoBp: "Big Picture war nicht sichtbar.", wkTvNo: "Der Fernseher war nicht auf dem Eingang von Core.",
-        wkTemps: "Temperaturen: nicht angezeigt (Windows liest sie nicht ohne Treiber).", wkAdapter: "Adapter: {name}",
-        aDisplayRestore: "Anzeigeeinstellungen wiederherstellen", aDisplaySave: "Aktuelle Anzeige als normal speichern", aSoundRestore: "Ton zurückwechseln", aSoundSave: "Aktuelle Tonausgabe als normal speichern",
-        aControllersExpect: "Diese Controller als erwartet markieren", aPromptsOff: "Einrichtungsseiten ausschalten", aBitlockerSuspend: "BitLocker für einen Neustart aussetzen", aWakeNow: "Aufwach-Prüfung jetzt ausführen",
-        aDone: "Erledigt", aFailed: "Hat nicht geklappt", aNotWhilePlaying: "Nicht während eines Spiels",
-    },
-    pt: {
-        r_display: "Tela", r_sound: "Saída de som", r_controllers: "Controles", r_steamSign: "Login no Steam", r_autoSign: "Login automático", r_bitlocker: "BitLocker",
-        r_prompts: "Telas de configuração", r_updPolicy: "Política de atualizações", r_launchUpd: "Atualizações de launchers", r_launchFocus: "Janelas de launchers", r_wake: "Ao despertar",
-        dpNormal: "Normal · {mode}", dpChanged: "Alterada: {what}", dpNotSaved: "Ainda não salva", dpMissing: "TV não conectada", dpSaved: "Normal: {mode}", dpNow: "Agora: {mode}",
-        dpResolution: "resolução", dpRefresh: "taxa de atualização", dpHdr: "HDR", dpPrimary: "tela principal", dpVrr: "taxa variável",
-        dpVrrNote: "G-Sync e FreeSync não podem ser lidos pelo Windows; só o botão de taxa variável do Windows é comparado.",
-        soNormal: "{name}", soChanged: "Agora: {name}", soNotSaved: "Ainda não salva", soMissing: "{name} não conectado", soStream: "Deixada ao modo streaming", soSaved: "Normal: {name}",
-        coSeen: "{n} conectados", coNone: "Nenhum conectado", coMissing: "Esperados, não vistos: {n}",
-        siSigned: "Conectado · {name}", siOffline: "Modo offline · {name}", siOut: "Não conectado", siOutDetail: "Provavelmente há uma tela de login ou do Steam Guard na TV: entre lá com o controle.",
-        siNoRemember: "Conectado; a próxima inicialização pedirá a senha", siNoRememberDetail: "Saia e entre de novo com Lembrar de mim marcado.", siNotRunning: "Steam não está aberto",
-        asOn: "Ativo · {user}", asOff: "Desativado: o Windows pedirá a senha", asExpires: "Termina após mais {n} logins", asHello: "Bloqueado pela entrada somente com Windows Hello",
-        asGuide: "Configure de novo na área de trabalho: Core > Gaming Mode > Continua sendo um console.", asPlain: "O Windows guarda esta senha em texto simples; o Autologon do Sysinternals a guarda criptografada.",
-        blOff: "Desativado", blOn: "Ativo · com chave de recuperação", blEncrypting: "Criptografando · com chave de recuperação", blUnchecked: "Ativo · verifique na área de trabalho", blNoKey: "Ativo · sem chave de recuperação",
-        blFw: "Atualização de firmware aguardando", blFwNoGuard: "Firmware aguardando: pode pedir a chave", blSuspended: "Suspenso", blSuspendedUpd: "Suspenso por um reinício", blWaiting: "Aguardando ativação",
-        blConfirm: "Confirme o backup da chave em {url}", blBackup: "O Windows registrou um backup {when}", blCheckDesktop: "Verifique na área de trabalho: Core > Gaming Mode > Continua sendo um console.",
-        blGuardHint: "Ative a proteção do BitLocker na área de trabalho para o Core poder suspendê-lo por um reinício.", blNoKeyDetail: "Adicione uma chave de recuperação na área de trabalho e salve-a na sua conta Microsoft.",
-        blSuspendedDetail: "Retome na área de trabalho: Painel de Controle > BitLocker > Retomar proteção.",
-        prOff: "Desativadas", prOn: "Ativas", prDetail: "Desfaça quando quiser em Core > Gaming Mode > Windows tranquilo.",
-        upApplied: "Drivers retidos · recursos ficam na {version}", upHome: "Drivers retidos · o Home não retém recursos", upNot: "Não aplicada",
-        upNotDetail: "Aplique na área de trabalho: Core > Gaming Mode > Windows tranquilo.", upHomeDetail: "O Windows Home ignora a fixação de versão.",
-        luNone: "Nada aguardando", luPending: "Aguardando: {list}", luDetail: "Podem pedir permissão de administrador: deixe terminar na área de trabalho.",
-        lfOn: "Vigiando · {n} hoje", lfOff: "Desativado", lfLast: "Última mandada para trás: {name}",
-        wkNone: "Nenhum despertar verificado", wkOk: "OK · {when}", wkFixed: "Corrigido pelo Core · {when}", wkProblem: "Verificar · {when}", wkNet: "Cabo de rede desconectado", wkOff: "Desativado",
-        wkFocus: "O Big Picture voltou para a frente.", wkInput: "A troca de entrada da TV foi enviada de novo.", wkNoBp: "O Big Picture não estava visível.", wkTvNo: "A TV não estava na entrada do Core.",
-        wkTemps: "Temperaturas: não mostradas (o Windows não as lê sem driver).", wkAdapter: "Adaptador: {name}",
-        aDisplayRestore: "Restaurar as configurações de tela", aDisplaySave: "Salvar a tela atual como normal", aSoundRestore: "Voltar o som", aSoundSave: "Salvar a saída de som atual como normal",
-        aControllersExpect: "Marcar estes controles como esperados", aPromptsOff: "Desativar as telas de configuração", aBitlockerSuspend: "Suspender o BitLocker por um reinício", aWakeNow: "Verificar o despertar agora",
-        aDone: "Feito", aFailed: "Não funcionou", aNotWhilePlaying: "Não durante um jogo",
-    },
-    uk: {
-        r_display: "Екран", r_sound: "Виведення звуку", r_controllers: "Контролери", r_steamSign: "Вхід у Steam", r_autoSign: "Автоматичний вхід", r_bitlocker: "BitLocker",
-        r_prompts: "Екрани налаштування Windows", r_updPolicy: "Політика оновлень", r_launchUpd: "Оновлення лаунчерів", r_launchFocus: "Вікна лаунчерів", r_wake: "Після пробудження",
-        dpNormal: "Звичайно · {mode}", dpChanged: "Змінено: {what}", dpNotSaved: "Ще не збережено", dpMissing: "Телевізор не підключено", dpSaved: "Звичайно: {mode}", dpNow: "Зараз: {mode}",
-        dpResolution: "роздільна здатність", dpRefresh: "частота оновлення", dpHdr: "HDR", dpPrimary: "основний екран", dpVrr: "змінна частота",
-        dpVrrNote: "G-Sync і FreeSync не читаються з Windows; порівнюється лише перемикач змінної частоти Windows.",
-        soNormal: "{name}", soChanged: "Зараз: {name}", soNotSaved: "Ще не збережено", soMissing: "{name} не підключено", soStream: "Залишено режиму трансляції", soSaved: "Звичайно: {name}",
-        coSeen: "Підключено: {n}", coNone: "Немає підключених", coMissing: "Очікувані, не видно: {n}",
-        siSigned: "Вхід виконано · {name}", siOffline: "Офлайн-режим · {name}", siOut: "Вхід не виконано", siOutDetail: "На телевізорі, мабуть, екран входу або Steam Guard: увійдіть там контролером.",
-        siNoRemember: "Вхід виконано; наступний запуск попросить пароль", siNoRememberDetail: "Вийдіть і увійдіть знову з позначкою Запам'ятати мене.", siNotRunning: "Steam не запущено",
-        asOn: "Увімкнено · {user}", asOff: "Вимкнено: Windows попросить пароль", asExpires: "Закінчиться через {n} входів", asHello: "Заблоковано входом лише через Windows Hello",
-        asGuide: "Налаштуйте знову на робочому столі: Core > Gaming Mode > Лишається консоллю.", asPlain: "Windows зберігає цей пароль відкритим текстом; Autologon від Sysinternals зберігає його зашифрованим.",
-        blOff: "Вимкнено", blOn: "Увімкнено · є ключ відновлення", blEncrypting: "Шифрування · є ключ відновлення", blUnchecked: "Увімкнено · перевірте на робочому столі", blNoKey: "Увімкнено · немає ключа відновлення",
-        blFw: "Оновлення прошивки чекає", blFwNoGuard: "Прошивка чекає: може знадобитися ключ", blSuspended: "Призупинено", blSuspendedUpd: "Призупинено на один перезапуск", blWaiting: "Чекає активації",
-        blConfirm: "Перевірте резервну копію ключа на {url}", blBackup: "Windows записала резервну копію {when}", blCheckDesktop: "Перевірте на робочому столі: Core > Gaming Mode > Лишається консоллю.",
-        blGuardHint: "Увімкніть захист BitLocker на робочому столі, щоб Core міг призупинити його на один перезапуск.", blNoKeyDetail: "Додайте ключ відновлення на робочому столі й збережіть його в обліковому записі Microsoft.",
-        blSuspendedDetail: "Відновіть на робочому столі: Панель керування > BitLocker > Відновити захист.",
-        prOff: "Вимкнено", prOn: "Увімкнено", prDetail: "Скасувати можна будь-коли в Core > Gaming Mode > Тихий Windows.",
-        upApplied: "Драйвери затримано · функції лишаються на {version}", upHome: "Драйвери затримано · Home не може затримати функції", upNot: "Не застосовано",
-        upNotDetail: "Застосуйте на робочому столі: Core > Gaming Mode > Тихий Windows.", upHomeDetail: "Windows Home ігнорує фіксацію версії.",
-        luNone: "Нічого не чекає", luPending: "Чекають: {list}", luDetail: "Вони можуть попросити права адміністратора: дайте їм завершитися на робочому столі.",
-        lfOn: "Стежить · {n} сьогодні", lfOff: "Вимкнено", lfLast: "Останнє відсунуте: {name}",
-        wkNone: "Пробудження ще не перевірялося", wkOk: "OK · {when}", wkFixed: "Виправлено Core · {when}", wkProblem: "Варто глянути · {when}", wkNet: "Мережевий кабель від'єднано", wkOff: "Вимкнено",
-        wkFocus: "Big Picture повернуто наперед.", wkInput: "Перемикання входу телевізора надіслано знову.", wkNoBp: "Big Picture не було видно.", wkTvNo: "Телевізор був не на вході Core.",
-        wkTemps: "Температури: не показано (Windows не читає їх без драйвера).", wkAdapter: "Адаптер: {name}",
-        aDisplayRestore: "Відновити налаштування екрана", aDisplaySave: "Зберегти поточний екран як звичайний", aSoundRestore: "Повернути звук", aSoundSave: "Зберегти поточне виведення звуку як звичайне",
-        aControllersExpect: "Позначити ці контролери як очікувані", aPromptsOff: "Вимкнути екрани налаштування", aBitlockerSuspend: "Призупинити BitLocker на один перезапуск", aWakeNow: "Перевірити пробудження зараз",
-        aDone: "Готово", aFailed: "Не вдалося", aNotWhilePlaying: "Не під час гри",
-    },
-    ru: {
-        r_display: "Экран", r_sound: "Вывод звука", r_controllers: "Контроллеры", r_steamSign: "Вход в Steam", r_autoSign: "Автоматический вход", r_bitlocker: "BitLocker",
-        r_prompts: "Экраны настройки Windows", r_updPolicy: "Политика обновлений", r_launchUpd: "Обновления лаунчеров", r_launchFocus: "Окна лаунчеров", r_wake: "После пробуждения",
-        dpNormal: "Обычно · {mode}", dpChanged: "Изменено: {what}", dpNotSaved: "Ещё не сохранено", dpMissing: "Телевизор не подключён", dpSaved: "Обычно: {mode}", dpNow: "Сейчас: {mode}",
-        dpResolution: "разрешение", dpRefresh: "частота обновления", dpHdr: "HDR", dpPrimary: "основной экран", dpVrr: "переменная частота",
-        dpVrrNote: "G-Sync и FreeSync не читаются из Windows; сравнивается только переключатель переменной частоты Windows.",
-        soNormal: "{name}", soChanged: "Сейчас: {name}", soNotSaved: "Ещё не сохранено", soMissing: "{name} не подключено", soStream: "Оставлено режиму трансляции", soSaved: "Обычно: {name}",
-        coSeen: "Подключено: {n}", coNone: "Нет подключённых", coMissing: "Ожидаемые, не видны: {n}",
-        siSigned: "Вход выполнен · {name}", siOffline: "Автономный режим · {name}", siOut: "Вход не выполнен", siOutDetail: "На телевизоре, вероятно, экран входа или Steam Guard: войдите там с контроллера.",
-        siNoRemember: "Вход выполнен; следующий запуск спросит пароль", siNoRememberDetail: "Выйдите и войдите снова с отметкой Запомнить меня.", siNotRunning: "Steam не запущен",
-        asOn: "Включён · {user}", asOff: "Выключен: Windows спросит пароль", asExpires: "Закончится через {n} входов", asHello: "Заблокирован входом только через Windows Hello",
-        asGuide: "Настройте снова на рабочем столе: Core > Gaming Mode > Остаётся консолью.", asPlain: "Windows хранит этот пароль открытым текстом; Autologon от Sysinternals хранит его зашифрованным.",
-        blOff: "Выключен", blOn: "Включён · есть ключ восстановления", blEncrypting: "Шифрование · есть ключ восстановления", blUnchecked: "Включён · проверьте на рабочем столе", blNoKey: "Включён · нет ключа восстановления",
-        blFw: "Обновление прошивки ждёт", blFwNoGuard: "Прошивка ждёт: может понадобиться ключ", blSuspended: "Приостановлен", blSuspendedUpd: "Приостановлен на одну перезагрузку", blWaiting: "Ждёт активации",
-        blConfirm: "Проверьте резервную копию ключа на {url}", blBackup: "Windows записала резервную копию {when}", blCheckDesktop: "Проверьте на рабочем столе: Core > Gaming Mode > Остаётся консолью.",
-        blGuardHint: "Включите защиту BitLocker на рабочем столе, чтобы Core мог приостановить его на одну перезагрузку.", blNoKeyDetail: "Добавьте ключ восстановления на рабочем столе и сохраните его в учётной записи Microsoft.",
-        blSuspendedDetail: "Возобновите на рабочем столе: Панель управления > BitLocker > Возобновить защиту.",
-        prOff: "Выключены", prOn: "Включены", prDetail: "Отменить можно в любой момент в Core > Gaming Mode > Тихий Windows.",
-        upApplied: "Драйверы задержаны · компоненты остаются на {version}", upHome: "Драйверы задержаны · Home не может задержать компоненты", upNot: "Не применена",
-        upNotDetail: "Примените на рабочем столе: Core > Gaming Mode > Тихий Windows.", upHomeDetail: "Windows Home игнорирует фиксацию версии.",
-        luNone: "Ничего не ждёт", luPending: "Ждут: {list}", luDetail: "Они могут запросить права администратора: дайте им завершиться на рабочем столе.",
-        lfOn: "Следит · {n} сегодня", lfOff: "Выключено", lfLast: "Последнее отодвинутое: {name}",
-        wkNone: "Пробуждение ещё не проверялось", wkOk: "OK · {when}", wkFixed: "Исправлено Core · {when}", wkProblem: "Стоит взглянуть · {when}", wkNet: "Сетевой кабель отключён", wkOff: "Выключено",
-        wkFocus: "Big Picture возвращён вперёд.", wkInput: "Переключение входа телевизора отправлено снова.", wkNoBp: "Big Picture не был виден.", wkTvNo: "Телевизор был не на входе Core.",
-        wkTemps: "Температуры: не показаны (Windows не читает их без драйвера).", wkAdapter: "Адаптер: {name}",
-        aDisplayRestore: "Восстановить настройки экрана", aDisplaySave: "Сохранить текущий экран как обычный", aSoundRestore: "Вернуть звук", aSoundSave: "Сохранить текущий вывод звука как обычный",
-        aControllersExpect: "Отметить эти контроллеры как ожидаемые", aPromptsOff: "Выключить экраны настройки", aBitlockerSuspend: "Приостановить BitLocker на одну перезагрузку", aWakeNow: "Проверить пробуждение сейчас",
-        aDone: "Готово", aFailed: "Не получилось", aNotWhilePlaying: "Не во время игры",
-    },
-    zh: {
-        r_display: "显示", r_sound: "声音输出", r_controllers: "控制器", r_steamSign: "Steam 登录", r_autoSign: "自动登录", r_bitlocker: "BitLocker",
-        r_prompts: "Windows 设置页面", r_updPolicy: "更新策略", r_launchUpd: "启动器更新", r_launchFocus: "启动器弹窗", r_wake: "唤醒后",
-        dpNormal: "常用 · {mode}", dpChanged: "已更改：{what}", dpNotSaved: "尚未保存", dpMissing: "电视未连接", dpSaved: "常用：{mode}", dpNow: "当前：{mode}",
-        dpResolution: "分辨率", dpRefresh: "刷新率", dpHdr: "HDR", dpPrimary: "主显示器", dpVrr: "可变刷新率",
-        dpVrrNote: "Windows 无法读取 G-Sync 和 FreeSync；只比较 Windows 的可变刷新率开关。",
-        soNormal: "{name}", soChanged: "当前：{name}", soNotSaved: "尚未保存", soMissing: "{name} 未连接", soStream: "交给串流模式", soSaved: "常用：{name}",
-        coSeen: "已连接 {n} 个", coNone: "未连接", coMissing: "预期但未见：{n}",
-        siSigned: "已登录 · {name}", siOffline: "离线模式 · {name}", siOut: "未登录", siOutDetail: "电视上可能是登录或 Steam 令牌页面：请用控制器在那里登录。",
-        siNoRemember: "已登录；下次启动会要求密码", siNoRememberDetail: "退出后勾选“记住我”重新登录。", siNotRunning: "Steam 未运行",
-        asOn: "已开启 · {user}", asOff: "已关闭：Windows 会要求密码", asExpires: "再登录 {n} 次后结束", asHello: "被“仅允许 Windows Hello 登录”阻止",
-        asGuide: "请在桌面上重新设置：Core > Gaming Mode > 保持主机体验。", asPlain: "Windows 以明文保存此密码；Sysinternals Autologon 会加密保存。",
-        blOff: "已关闭", blOn: "已开启 · 有恢复密钥", blEncrypting: "正在加密 · 有恢复密钥", blUnchecked: "已开启 · 请在桌面上检查", blNoKey: "已开启 · 没有恢复密钥",
-        blFw: "固件更新等待中", blFwNoGuard: "固件等待中：可能要求输入密钥", blSuspended: "已暂停", blSuspendedUpd: "暂停一次重启", blWaiting: "等待激活",
-        blConfirm: "请在 {url} 确认密钥备份", blBackup: "Windows 于 {when} 记录了备份", blCheckDesktop: "请在桌面上检查：Core > Gaming Mode > 保持主机体验。",
-        blGuardHint: "请在桌面上开启 BitLocker 保护，以便 Core 暂停它一次重启。", blNoKeyDetail: "请在桌面上添加恢复密钥，并备份到你的 Microsoft 帐户。",
-        blSuspendedDetail: "请在桌面上恢复：控制面板 > BitLocker > 恢复保护。",
-        prOff: "已关闭", prOn: "已开启", prDetail: "可随时在 Core > Gaming Mode > 安静的 Windows 中撤销。",
-        upApplied: "驱动已暂缓 · 功能更新保持在 {version}", upHome: "驱动已暂缓 · 家庭版无法暂缓功能更新", upNot: "未应用",
-        upNotDetail: "请在桌面上应用：Core > Gaming Mode > 安静的 Windows。", upHomeDetail: "Windows 家庭版会忽略版本固定。",
-        luNone: "没有等待中的更新", luPending: "等待中：{list}", luDetail: "它们可能会要求管理员权限：请在桌面上让它们完成。",
-        lfOn: "监视中 · 今天 {n} 次", lfOff: "已关闭", lfLast: "上次移到后面：{name}",
-        wkNone: "尚未检查唤醒", wkOk: "正常 · {when}", wkFixed: "已由 Core 修复 · {when}", wkProblem: "需要查看 · {when}", wkNet: "网线已断开", wkOff: "已关闭",
-        wkFocus: "Big Picture 已调回前台。", wkInput: "已重新发送电视输入切换。", wkNoBp: "Big Picture 不可见。", wkTvNo: "电视不在 Core 的输入源。",
-        wkTemps: "温度：不显示（Windows 无驱动时无法读取）。", wkAdapter: "网卡：{name}",
-        aDisplayRestore: "恢复显示设置", aDisplaySave: "将当前显示保存为常用", aSoundRestore: "切换回声音设备", aSoundSave: "将当前声音输出保存为常用",
-        aControllersExpect: "将这些控制器标为预期", aPromptsOff: "关闭设置页面", aBitlockerSuspend: "暂停 BitLocker 一次重启", aWakeNow: "立即检查唤醒",
-        aDone: "完成", aFailed: "没有成功", aNotWhilePlaying: "游戏运行时不可用",
-    },
-    ja: {
-        r_display: "画面", r_sound: "サウンド出力", r_controllers: "コントローラー", r_steamSign: "Steam のサインイン", r_autoSign: "自動サインイン", r_bitlocker: "BitLocker",
-        r_prompts: "Windows の設定画面", r_updPolicy: "更新ポリシー", r_launchUpd: "ランチャーの更新", r_launchFocus: "ランチャーのポップアップ", r_wake: "スリープ解除後",
-        dpNormal: "通常 · {mode}", dpChanged: "変更あり：{what}", dpNotSaved: "まだ保存していません", dpMissing: "テレビ未接続", dpSaved: "通常：{mode}", dpNow: "現在：{mode}",
-        dpResolution: "解像度", dpRefresh: "リフレッシュレート", dpHdr: "HDR", dpPrimary: "メイン ディスプレイ", dpVrr: "可変リフレッシュレート",
-        dpVrrNote: "G-Sync と FreeSync は Windows から読めません。Windows の可変リフレッシュレートの設定だけを比べます。",
-        soNormal: "{name}", soChanged: "現在：{name}", soNotSaved: "まだ保存していません", soMissing: "{name} は未接続", soStream: "ストリーミング モードに任せています", soSaved: "通常：{name}",
-        coSeen: "{n} 台接続", coNone: "接続なし", coMissing: "見当たらない予定のもの：{n}",
-        siSigned: "サインイン中 · {name}", siOffline: "オフライン モード · {name}", siOut: "サインインしていません", siOutDetail: "テレビにサインインか Steam Guard の画面が出ているはずです。コントローラーでサインインしてください。",
-        siNoRemember: "サインイン中。次回起動時にパスワードを求められます", siNoRememberDetail: "「ログイン情報を保存」にチェックして入り直してください。", siNotRunning: "Steam は起動していません",
-        asOn: "オン · {user}", asOff: "オフ：Windows がパスワードを求めます", asExpires: "あと {n} 回のサインインで終了", asHello: "Windows Hello のみのサインインでブロック",
-        asGuide: "デスクトップで設定し直してください：Core > Gaming Mode > ゲーム機のまま。", asPlain: "Windows はこのパスワードを平文で保管しています。Sysinternals Autologon なら暗号化されます。",
-        blOff: "オフ", blOn: "オン · 回復キーあり", blEncrypting: "暗号化中 · 回復キーあり", blUnchecked: "オン · デスクトップで確認してください", blNoKey: "オン · 回復キーなし",
-        blFw: "ファームウェア更新が待機中", blFwNoGuard: "ファームウェア待機中：キーを求められる可能性", blSuspended: "一時停止中", blSuspendedUpd: "再起動 1 回分だけ一時停止", blWaiting: "アクティブ化待ち",
-        blConfirm: "キーのバックアップを {url} で確認してください", blBackup: "Windows が {when} にバックアップを記録", blCheckDesktop: "デスクトップで確認してください：Core > Gaming Mode > ゲーム機のまま。",
-        blGuardHint: "デスクトップで BitLocker 保護をオンにすると、Core が再起動 1 回分だけ一時停止できます。", blNoKeyDetail: "デスクトップで回復キーを追加し、Microsoft アカウントにバックアップしてください。",
-        blSuspendedDetail: "デスクトップで再開してください：コントロール パネル > BitLocker > 保護の再開。",
-        prOff: "オフ", prOn: "オン", prDetail: "Core > Gaming Mode > 静かな Windows からいつでも元に戻せます。",
-        upApplied: "ドライバーを保留 · 機能更新は {version} のまま", upHome: "ドライバーを保留 · Home は機能更新を保留できません", upNot: "未適用",
-        upNotDetail: "デスクトップで適用してください：Core > Gaming Mode > 静かな Windows。", upHomeDetail: "Windows Home はバージョンの固定を無視します。",
-        luNone: "待機中のものはありません", luPending: "待機中：{list}", luDetail: "管理者権限を求められる場合があります。デスクトップで完了させてください。",
-        lfOn: "監視中 · 今日 {n} 回", lfOff: "オフ", lfLast: "最後に後ろへ回したもの：{name}",
-        wkNone: "まだスリープ解除を確認していません", wkOk: "OK · {when}", wkFixed: "Core が修正 · {when}", wkProblem: "確認が必要 · {when}", wkNet: "LAN ケーブルが抜けています", wkOff: "オフ",
-        wkFocus: "Big Picture を前面に戻しました。", wkInput: "テレビの入力切り替えをもう一度送りました。", wkNoBp: "Big Picture が見えていませんでした。", wkTvNo: "テレビが Core の入力になっていませんでした。",
-        wkTemps: "温度：表示しません（Windows はドライバーなしで読めません）。", wkAdapter: "アダプター：{name}",
-        aDisplayRestore: "画面の設定を元に戻す", aDisplaySave: "今の画面を通常として保存", aSoundRestore: "音を元に戻す", aSoundSave: "今のサウンド出力を通常として保存",
-        aControllersExpect: "これらのコントローラーを予定として登録", aPromptsOff: "設定画面をオフにする", aBitlockerSuspend: "BitLocker を再起動 1 回分だけ一時停止", aWakeNow: "今すぐスリープ解除チェック",
-        aDone: "完了", aFailed: "うまくいきませんでした", aNotWhilePlaying: "ゲーム中はできません",
-    },
-    ko: {
-        r_display: "디스플레이", r_sound: "소리 출력", r_controllers: "컨트롤러", r_steamSign: "Steam 로그인", r_autoSign: "자동 로그인", r_bitlocker: "BitLocker",
-        r_prompts: "Windows 설정 화면", r_updPolicy: "업데이트 정책", r_launchUpd: "런처 업데이트", r_launchFocus: "런처 팝업", r_wake: "절전 해제 후",
-        dpNormal: "기본 · {mode}", dpChanged: "변경됨: {what}", dpNotSaved: "아직 저장 안 함", dpMissing: "TV 연결 안 됨", dpSaved: "기본: {mode}", dpNow: "현재: {mode}",
-        dpResolution: "해상도", dpRefresh: "주사율", dpHdr: "HDR", dpPrimary: "주 디스플레이", dpVrr: "가변 주사율",
-        dpVrrNote: "G-Sync와 FreeSync는 Windows에서 읽을 수 없습니다. Windows의 가변 주사율 스위치만 비교합니다.",
-        soNormal: "{name}", soChanged: "현재: {name}", soNotSaved: "아직 저장 안 함", soMissing: "{name} 연결 안 됨", soStream: "스트리밍 모드에 맡김", soSaved: "기본: {name}",
-        coSeen: "{n}개 연결됨", coNone: "연결된 컨트롤러 없음", coMissing: "예상했지만 안 보임: {n}",
-        siSigned: "로그인됨 · {name}", siOffline: "오프라인 모드 · {name}", siOut: "로그인 안 됨", siOutDetail: "TV에 로그인 또는 Steam Guard 화면이 떠 있을 것입니다. 컨트롤러로 로그인하세요.",
-        siNoRemember: "로그인됨. 다음 시작 때 암호를 묻습니다", siNoRememberDetail: "로그아웃한 뒤 '로그인 정보 기억'을 체크하고 다시 로그인하세요.", siNotRunning: "Steam 실행 안 됨",
-        asOn: "켜짐 · {user}", asOff: "꺼짐: Windows가 암호를 묻습니다", asExpires: "로그인 {n}번 후 종료", asHello: "Windows Hello 전용 로그인으로 차단됨",
-        asGuide: "데스크톱에서 다시 설정하세요: Core > Gaming Mode > 콘솔처럼 유지.", asPlain: "Windows가 이 암호를 일반 텍스트로 보관합니다. Sysinternals Autologon은 암호화해 보관합니다.",
-        blOff: "꺼짐", blOn: "켜짐 · 복구 키 있음", blEncrypting: "암호화 중 · 복구 키 있음", blUnchecked: "켜짐 · 데스크톱에서 확인하세요", blNoKey: "켜짐 · 복구 키 없음",
-        blFw: "펌웨어 업데이트 대기 중", blFwNoGuard: "펌웨어 대기 중: 키를 물을 수 있음", blSuspended: "일시 중단됨", blSuspendedUpd: "재시작 한 번 동안 일시 중단", blWaiting: "활성화 대기 중",
-        blConfirm: "{url}에서 키 백업을 확인하세요", blBackup: "Windows가 {when} 백업을 기록함", blCheckDesktop: "데스크톱에서 확인하세요: Core > Gaming Mode > 콘솔처럼 유지.",
-        blGuardHint: "데스크톱에서 BitLocker 보호를 켜면 Core가 재시작 한 번 동안 일시 중단할 수 있습니다.", blNoKeyDetail: "데스크톱에서 복구 키를 추가하고 Microsoft 계정에 백업하세요.",
-        blSuspendedDetail: "데스크톱에서 다시 시작하세요: 제어판 > BitLocker > 보호 다시 시작.",
-        prOff: "꺼짐", prOn: "켜짐", prDetail: "Core > Gaming Mode > 조용한 Windows에서 언제든 되돌릴 수 있습니다.",
-        upApplied: "드라이버 보류 · 기능 업데이트는 {version} 유지", upHome: "드라이버 보류 · Home은 기능 업데이트를 보류할 수 없음", upNot: "적용 안 됨",
-        upNotDetail: "데스크톱에서 적용하세요: Core > Gaming Mode > 조용한 Windows.", upHomeDetail: "Windows Home은 버전 고정을 무시합니다.",
-        luNone: "대기 중인 항목 없음", luPending: "대기 중: {list}", luDetail: "관리자 권한을 요구할 수 있습니다. 데스크톱에서 마치게 하세요.",
-        lfOn: "감시 중 · 오늘 {n}회", lfOff: "꺼짐", lfLast: "마지막으로 뒤로 보냄: {name}",
-        wkNone: "아직 확인한 절전 해제 없음", wkOk: "정상 · {when}", wkFixed: "Core가 해결 · {when}", wkProblem: "확인 필요 · {when}", wkNet: "네트워크 케이블 빠짐", wkOff: "꺼짐",
-        wkFocus: "Big Picture를 다시 앞으로 가져왔습니다.", wkInput: "TV 입력 전환을 다시 보냈습니다.", wkNoBp: "Big Picture가 보이지 않았습니다.", wkTvNo: "TV가 Core의 입력에 있지 않았습니다.",
-        wkTemps: "온도: 표시 안 함(Windows는 드라이버 없이 읽을 수 없음).", wkAdapter: "어댑터: {name}",
-        aDisplayRestore: "디스플레이 설정 복원", aDisplaySave: "현재 디스플레이를 기본으로 저장", aSoundRestore: "소리 되돌리기", aSoundSave: "현재 소리 출력을 기본으로 저장",
-        aControllersExpect: "이 컨트롤러를 예상 목록에 추가", aPromptsOff: "설정 화면 끄기", aBitlockerSuspend: "재시작 한 번 동안 BitLocker 일시 중단", aWakeNow: "지금 절전 해제 확인",
-        aDone: "완료", aFailed: "실패했습니다", aNotWhilePlaying: "게임 중에는 안 됨",
-    },
-    hi: {
-        r_display: "डिस्प्ले", r_sound: "आवाज़ आउटपुट", r_controllers: "कंट्रोलर", r_steamSign: "Steam साइन-इन", r_autoSign: "अपने-आप साइन-इन", r_bitlocker: "BitLocker",
-        r_prompts: "Windows सेटअप स्क्रीन", r_updPolicy: "अपडेट नीति", r_launchUpd: "लॉन्चर अपडेट", r_launchFocus: "लॉन्चर पॉप-अप", r_wake: "जागने के बाद",
-        dpNormal: "सामान्य · {mode}", dpChanged: "बदला: {what}", dpNotSaved: "अभी सेव नहीं", dpMissing: "TV जुड़ा नहीं", dpSaved: "सामान्य: {mode}", dpNow: "अभी: {mode}",
-        dpResolution: "रिज़ॉल्यूशन", dpRefresh: "रिफ़्रेश रेट", dpHdr: "HDR", dpPrimary: "मुख्य डिस्प्ले", dpVrr: "वेरिएबल रिफ़्रेश",
-        dpVrrNote: "G-Sync और FreeSync को Windows से पढ़ा नहीं जा सकता; सिर्फ़ Windows का वेरिएबल रिफ़्रेश स्विच मिलाया जाता है।",
-        soNormal: "{name}", soChanged: "अभी: {name}", soNotSaved: "अभी सेव नहीं", soMissing: "{name} जुड़ा नहीं", soStream: "स्ट्रीम मोड पर छोड़ा", soSaved: "सामान्य: {name}",
-        coSeen: "{n} जुड़े", coNone: "कोई नहीं जुड़ा", coMissing: "अपेक्षित, नहीं दिखे: {n}",
-        siSigned: "साइन-इन · {name}", siOffline: "ऑफ़लाइन मोड · {name}", siOut: "साइन-इन नहीं", siOutDetail: "TV पर शायद साइन-इन या Steam Guard स्क्रीन है: कंट्रोलर से वहीं साइन-इन करें।",
-        siNoRemember: "साइन-इन है; अगली बार शुरू होने पर पासवर्ड माँगेगा", siNoRememberDetail: "साइन-आउट करके 'मुझे याद रखें' चुनकर फिर साइन-इन करें।", siNotRunning: "Steam नहीं चल रहा",
-        asOn: "चालू · {user}", asOff: "बंद: Windows पासवर्ड माँगेगा", asExpires: "{n} और साइन-इन के बाद खत्म", asHello: "सिर्फ़ Windows Hello साइन-इन ने रोका",
-        asGuide: "डेस्कटॉप पर फिर से सेट करें: Core > Gaming Mode > कंसोल बना रहे।", asPlain: "Windows यह पासवर्ड सादे टेक्स्ट में रखता है; Sysinternals Autologon इसे एन्क्रिप्ट करके रखता है।",
-        blOff: "बंद", blOn: "चालू · रिकवरी कुंजी मौजूद", blEncrypting: "एन्क्रिप्ट हो रहा · रिकवरी कुंजी मौजूद", blUnchecked: "चालू · डेस्कटॉप पर जाँचें", blNoKey: "चालू · कोई रिकवरी कुंजी नहीं",
-        blFw: "फ़र्मवेयर अपडेट इंतज़ार में", blFwNoGuard: "फ़र्मवेयर इंतज़ार में: कुंजी माँग सकता है", blSuspended: "रुका हुआ", blSuspendedUpd: "एक रीस्टार्ट के लिए रुका", blWaiting: "सक्रिय होने का इंतज़ार",
-        blConfirm: "कुंजी का बैकअप {url} पर पक्का करें", blBackup: "Windows ने {when} बैकअप दर्ज किया", blCheckDesktop: "डेस्कटॉप पर जाँचें: Core > Gaming Mode > कंसोल बना रहे।",
-        blGuardHint: "डेस्कटॉप पर BitLocker सुरक्षा चालू करें ताकि Core इसे एक रीस्टार्ट के लिए रोक सके।", blNoKeyDetail: "डेस्कटॉप पर रिकवरी कुंजी जोड़ें और उसे अपने Microsoft खाते में बैकअप करें।",
-        blSuspendedDetail: "डेस्कटॉप पर फिर शुरू करें: कंट्रोल पैनल > BitLocker > सुरक्षा फिर शुरू करें।",
-        prOff: "बंद", prOn: "चालू", prDetail: "Core > Gaming Mode > शांत Windows से कभी भी वापस लें।",
-        upApplied: "ड्राइवर रोके · फ़ीचर अपडेट {version} पर", upHome: "ड्राइवर रोके · Home फ़ीचर अपडेट नहीं रोक सकता", upNot: "लागू नहीं",
-        upNotDetail: "डेस्कटॉप पर लागू करें: Core > Gaming Mode > शांत Windows।", upHomeDetail: "Windows Home वर्ज़न पिन को नहीं मानता।",
-        luNone: "कुछ इंतज़ार में नहीं", luPending: "इंतज़ार में: {list}", luDetail: "ये एडमिनिस्ट्रेटर अनुमति माँग सकते हैं: इन्हें डेस्कटॉप पर पूरा होने दें।",
-        lfOn: "निगरानी · आज {n}", lfOff: "बंद", lfLast: "आख़िरी बार पीछे भेजा: {name}",
-        wkNone: "अभी कोई जागना नहीं जाँचा", wkOk: "ठीक · {when}", wkFixed: "Core ने ठीक किया · {when}", wkProblem: "देखना चाहिए · {when}", wkNet: "नेटवर्क केबल निकला है", wkOff: "बंद",
-        wkFocus: "Big Picture को फिर सामने लाया गया।", wkInput: "TV का इनपुट बदलना फिर भेजा गया।", wkNoBp: "Big Picture दिख नहीं रहा था।", wkTvNo: "TV, Core के इनपुट पर नहीं था।",
-        wkTemps: "तापमान: नहीं दिखाया (Windows बिना ड्राइवर के इसे नहीं पढ़ता)।", wkAdapter: "अडैप्टर: {name}",
-        aDisplayRestore: "डिस्प्ले सेटिंग्स वापस लाएँ", aDisplaySave: "मौजूदा डिस्प्ले को सामान्य के रूप में सेव करें", aSoundRestore: "आवाज़ वापस बदलें", aSoundSave: "मौजूदा आवाज़ आउटपुट को सामान्य के रूप में सेव करें",
-        aControllersExpect: "इन कंट्रोलरों को अपेक्षित चिह्नित करें", aPromptsOff: "सेटअप स्क्रीन बंद करें", aBitlockerSuspend: "BitLocker को एक रीस्टार्ट के लिए रोकें", aWakeNow: "अभी जागने की जाँच करें",
-        aDone: "हो गया", aFailed: "काम नहीं हुआ", aNotWhilePlaying: "गेम चलते समय नहीं",
-    },
-};
-for (const [language, table] of Object.entries(consoleCopy))
-    Object.assign(copy$d[language] ?? {}, table);
-// Batch 1 (BATCH-1.md): the save backup before update night and Decky with the plugins that report errors.
-const batchCopy = {
-    en: {
-        r_saves: "Save backup", svOkNight: "Last night OK", svOkWhen: "OK {when}", svFailedNight: "Last night failed", svFailedWhen: "Failed {when}", svNone: "Ludusavi not installed", svOff: "Off", svNever: "Not run yet", svGames: "{n} games backed up", svLimit: "Took longer than 10 minutes and was stopped", svSome: "Some games' saves could not be copied", svNoAnswer: "Ludusavi gave no answer", svExit: "Ludusavi stopped with code {code}", svNotStarted: "Ludusavi could not start", svInstall: "Install it on the desktop: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins loaded", dkWaiting: "Waiting for plugins", dkNa: "Not in Gaming Mode", dkNotLoaded: "Plugins not loaded", dkErrOne: "{name} is reporting errors", dkErrMany: "{names} are reporting errors", dkLast: "Last error: {line}", dkCount: "{n} errors in the last 6 hours", dkFrom: "Errors from: {names}",
-    },
-    it: {
-        r_saves: "Backup dei salvataggi", svOkNight: "Stanotte OK", svOkWhen: "OK {when}", svFailedNight: "Stanotte non riuscito", svFailedWhen: "Non riuscito {when}", svNone: "Ludusavi non installato", svOff: "Spento", svNever: "Non ancora eseguito", svGames: "Backup di {n} giochi", svLimit: "Ci ha messo più di 10 minuti ed è stato fermato", svSome: "Non è stato possibile copiare i salvataggi di alcuni giochi", svNoAnswer: "Ludusavi non ha risposto", svExit: "Ludusavi si è fermato con il codice {code}", svNotStarted: "Ludusavi non è partito", svInstall: "Installalo sul desktop: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugin caricati", dkWaiting: "In attesa dei plugin", dkNa: "Non in Gaming Mode", dkNotLoaded: "Plugin non caricati", dkErrOne: "{name} segnala errori", dkErrMany: "{names} segnalano errori", dkLast: "Ultimo errore: {line}", dkCount: "{n} errori nelle ultime 6 ore", dkFrom: "Errori da: {names}",
-    },
-    es: {
-        r_saves: "Copia de partidas", svOkNight: "Anoche OK", svOkWhen: "OK {when}", svFailedNight: "Anoche falló", svFailedWhen: "Falló {when}", svNone: "Ludusavi no está instalado", svOff: "Desactivado", svNever: "Aún no se ha hecho", svGames: "Copia de {n} juegos", svLimit: "Tardó más de 10 minutos y se detuvo", svSome: "No se pudieron copiar las partidas de algunos juegos", svNoAnswer: "Ludusavi no respondió", svExit: "Ludusavi se detuvo con el código {code}", svNotStarted: "Ludusavi no pudo iniciarse", svInstall: "Instálalo en el escritorio: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins cargados", dkWaiting: "Esperando a los plugins", dkNa: "Fuera de Gaming Mode", dkNotLoaded: "Plugins no cargados", dkErrOne: "{name} informa de errores", dkErrMany: "{names} informan de errores", dkLast: "Último error: {line}", dkCount: "{n} errores en las últimas 6 horas", dkFrom: "Errores de: {names}",
-    },
-    fr: {
-        r_saves: "Sauvegarde des parties", svOkNight: "Cette nuit OK", svOkWhen: "OK {when}", svFailedNight: "Échec cette nuit", svFailedWhen: "Échec {when}", svNone: "Ludusavi n'est pas installé", svOff: "Désactivé", svNever: "Pas encore lancé", svGames: "{n} jeux sauvegardés", svLimit: "A duré plus de 10 minutes et a été arrêté", svSome: "Les parties de certains jeux n'ont pas pu être copiées", svNoAnswer: "Ludusavi n'a pas répondu", svExit: "Ludusavi s'est arrêté avec le code {code}", svNotStarted: "Ludusavi n'a pas pu démarrer", svInstall: "Installe-le sur le bureau : winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins chargés", dkWaiting: "En attente des plugins", dkNa: "Hors Gaming Mode", dkNotLoaded: "Plugins non chargés", dkErrOne: "{name} signale des erreurs", dkErrMany: "{names} signalent des erreurs", dkLast: "Dernière erreur : {line}", dkCount: "{n} erreurs ces 6 dernières heures", dkFrom: "Erreurs de : {names}",
-    },
-    de: {
-        r_saves: "Spielstand-Backup", svOkNight: "Letzte Nacht OK", svOkWhen: "OK {when}", svFailedNight: "Letzte Nacht fehlgeschlagen", svFailedWhen: "Fehlgeschlagen {when}", svNone: "Ludusavi nicht installiert", svOff: "Aus", svNever: "Noch nicht gelaufen", svGames: "{n} Spiele gesichert", svLimit: "Dauerte länger als 10 Minuten und wurde gestoppt", svSome: "Die Spielstände einiger Spiele konnten nicht kopiert werden", svNoAnswer: "Ludusavi hat nicht geantwortet", svExit: "Ludusavi wurde mit Code {code} beendet", svNotStarted: "Ludusavi konnte nicht starten", svInstall: "Auf dem Desktop installieren: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins geladen", dkWaiting: "Warte auf Plugins", dkNa: "Nicht im Gaming Mode", dkNotLoaded: "Plugins nicht geladen", dkErrOne: "{name} meldet Fehler", dkErrMany: "{names} melden Fehler", dkLast: "Letzter Fehler: {line}", dkCount: "{n} Fehler in den letzten 6 Stunden", dkFrom: "Fehler von: {names}",
-    },
-    pt: {
-        r_saves: "Backup dos jogos salvos", svOkNight: "Ontem à noite OK", svOkWhen: "OK {when}", svFailedNight: "Falhou ontem à noite", svFailedWhen: "Falhou {when}", svNone: "Ludusavi não instalado", svOff: "Desligado", svNever: "Ainda não executado", svGames: "Backup de {n} jogos", svLimit: "Demorou mais de 10 minutos e foi parado", svSome: "Não foi possível copiar os jogos salvos de alguns jogos", svNoAnswer: "O Ludusavi não respondeu", svExit: "O Ludusavi parou com o código {code}", svNotStarted: "O Ludusavi não conseguiu iniciar", svInstall: "Instale-o na área de trabalho: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Plugins carregados", dkWaiting: "Aguardando os plugins", dkNa: "Fora do Gaming Mode", dkNotLoaded: "Plugins não carregados", dkErrOne: "{name} está relatando erros", dkErrMany: "{names} estão relatando erros", dkLast: "Último erro: {line}", dkCount: "{n} erros nas últimas 6 horas", dkFrom: "Erros de: {names}",
-    },
-    uk: {
-        r_saves: "Резервна копія збережень", svOkNight: "Минулої ночі OK", svOkWhen: "OK {when}", svFailedNight: "Минулої ночі не вдалося", svFailedWhen: "Не вдалося {when}", svNone: "Ludusavi не встановлено", svOff: "Вимкнено", svNever: "Ще не запускалося", svGames: "Збережено {n} ігор", svLimit: "Тривало понад 10 хвилин і було зупинено", svSome: "Збереження деяких ігор не вдалося скопіювати", svNoAnswer: "Ludusavi не відповів", svExit: "Ludusavi зупинився з кодом {code}", svNotStarted: "Ludusavi не запустився", svInstall: "Установіть його на робочому столі: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Плагіни завантажено", dkWaiting: "Очікування плагінів", dkNa: "Не в Gaming Mode", dkNotLoaded: "Плагіни не завантажено", dkErrOne: "{name} повідомляє про помилки", dkErrMany: "{names} повідомляють про помилки", dkLast: "Остання помилка: {line}", dkCount: "{n} помилок за останні 6 годин", dkFrom: "Помилки від: {names}",
-    },
-    ru: {
-        r_saves: "Резервная копия сохранений", svOkNight: "Прошлой ночью OK", svOkWhen: "OK {when}", svFailedNight: "Прошлой ночью не удалось", svFailedWhen: "Не удалось {when}", svNone: "Ludusavi не установлен", svOff: "Выключено", svNever: "Ещё не запускалось", svGames: "Сохранено игр: {n}", svLimit: "Длилось больше 10 минут и было остановлено", svSome: "Сохранения некоторых игр не удалось скопировать", svNoAnswer: "Ludusavi не ответил", svExit: "Ludusavi остановился с кодом {code}", svNotStarted: "Ludusavi не запустился", svInstall: "Установите его на рабочем столе: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "Плагины загружены", dkWaiting: "Ожидание плагинов", dkNa: "Не в Gaming Mode", dkNotLoaded: "Плагины не загружены", dkErrOne: "{name} сообщает об ошибках", dkErrMany: "{names} сообщают об ошибках", dkLast: "Последняя ошибка: {line}", dkCount: "Ошибок за последние 6 часов: {n}", dkFrom: "Ошибки от: {names}",
-    },
-    zh: {
-        r_saves: "存档备份", svOkNight: "昨晚成功", svOkWhen: "成功 {when}", svFailedNight: "昨晚失败", svFailedWhen: "失败 {when}", svNone: "未安装 Ludusavi", svOff: "已关闭", svNever: "尚未运行", svGames: "已备份 {n} 个游戏", svLimit: "超过 10 分钟，已停止", svSome: "部分游戏的存档无法复制", svNoAnswer: "Ludusavi 没有响应", svExit: "Ludusavi 以代码 {code} 退出", svNotStarted: "Ludusavi 无法启动", svInstall: "请在桌面安装：winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "插件已加载", dkWaiting: "正在等待插件", dkNa: "不在 Gaming Mode", dkNotLoaded: "插件未加载", dkErrOne: "{name} 正在报告错误", dkErrMany: "{names} 正在报告错误", dkLast: "最近的错误：{line}", dkCount: "过去 6 小时 {n} 个错误", dkFrom: "错误来自：{names}",
-    },
-    ja: {
-        r_saves: "セーブのバックアップ", svOkNight: "昨夜 OK", svOkWhen: "OK {when}", svFailedNight: "昨夜は失敗", svFailedWhen: "失敗 {when}", svNone: "Ludusavi 未インストール", svOff: "オフ", svNever: "まだ実行していません", svGames: "{n} 本のゲームをバックアップ", svLimit: "10 分を超えたため停止しました", svSome: "一部のゲームのセーブをコピーできませんでした", svNoAnswer: "Ludusavi が応答しませんでした", svExit: "Ludusavi がコード {code} で終了しました", svNotStarted: "Ludusavi を起動できませんでした", svInstall: "デスクトップでインストール: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "プラグイン読み込み済み", dkWaiting: "プラグインを待っています", dkNa: "Gaming Mode ではありません", dkNotLoaded: "プラグイン未読み込み", dkErrOne: "{name} がエラーを報告しています", dkErrMany: "{names} がエラーを報告しています", dkLast: "最新のエラー: {line}", dkCount: "過去 6 時間のエラー: {n}", dkFrom: "エラーの発生元: {names}",
-    },
-    ko: {
-        r_saves: "세이브 백업", svOkNight: "어젯밤 정상", svOkWhen: "정상 {when}", svFailedNight: "어젯밤 실패", svFailedWhen: "실패 {when}", svNone: "Ludusavi 미설치", svOff: "꺼짐", svNever: "아직 실행 안 함", svGames: "게임 {n}개 백업", svLimit: "10분이 넘게 걸려 중지됨", svSome: "일부 게임의 세이브를 복사하지 못함", svNoAnswer: "Ludusavi가 응답하지 않음", svExit: "Ludusavi가 코드 {code}로 종료됨", svNotStarted: "Ludusavi를 시작하지 못함", svInstall: "데스크톱에서 설치: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "플러그인 로드됨", dkWaiting: "플러그인 기다리는 중", dkNa: "Gaming Mode 아님", dkNotLoaded: "플러그인 로드 안 됨", dkErrOne: "{name}에서 오류 보고 중", dkErrMany: "{names}에서 오류 보고 중", dkLast: "마지막 오류: {line}", dkCount: "최근 6시간 오류 {n}개", dkFrom: "오류 출처: {names}",
-    },
-    hi: {
-        r_saves: "सेव बैकअप", svOkNight: "कल रात ठीक", svOkWhen: "ठीक {when}", svFailedNight: "कल रात विफल", svFailedWhen: "विफल {when}", svNone: "Ludusavi इंस्टॉल नहीं है", svOff: "बंद", svNever: "अभी तक नहीं चला", svGames: "{n} गेम का बैकअप", svLimit: "10 मिनट से ज़्यादा लगा और रोक दिया गया", svSome: "कुछ गेम के सेव कॉपी नहीं हो सके", svNoAnswer: "Ludusavi ने जवाब नहीं दिया", svExit: "Ludusavi कोड {code} के साथ रुका", svNotStarted: "Ludusavi शुरू नहीं हो सका", svInstall: "डेस्कटॉप पर इंस्टॉल करें: winget install -e --id mtkennerly.ludusavi", r_decky: "Decky", dkOk: "प्लगइन लोड हैं", dkWaiting: "प्लगइन का इंतज़ार", dkNa: "Gaming Mode में नहीं", dkNotLoaded: "प्लगइन लोड नहीं हुए", dkErrOne: "{name} त्रुटियाँ बता रहा है", dkErrMany: "{names} त्रुटियाँ बता रहे हैं", dkLast: "आख़िरी त्रुटि: {line}", dkCount: "पिछले 6 घंटों में {n} त्रुटियाँ", dkFrom: "त्रुटियाँ इनसे: {names}",
-    },
-};
-for (const [language, table] of Object.entries(batchCopy))
-    Object.assign(copy$d[language] ?? {}, table);
-// Batch 2 (BATCH-2.md): sleep after streaming, Wake-on-LAN readiness and the Home Assistant bridge.
-const batchTwoCopy$1 = {
-    en: {
-        r_streamSleep: "Sleep after streaming", ssOff: "Off", ssReady: "On · after {n} min", ssCounting: "Sleeping at {time} unless someone plays here", ssLast: "Last slept {when}", r_wol: "Wake-on-LAN", wolReady: "Ready", wolCheck: "Check the network adapter", wolWifi: "Wi-Fi only", wolNone: "No network adapter", wolUnknown: "Unknown", wolMac: "Wake address (MAC): {mac}", wolMagic: "Turn on \"Wake on Magic Packet\" in the adapter's Advanced settings (Device Manager)", wolPower: "Let the adapter wake the PC: Device Manager > adapter > Power Management", wolArmed: "Windows does not let the adapter wake the PC (Power Management)", wolCable: "Network cable unplugged", wolFast: "Fast startup is on: waking from shutdown may fail; waking from sleep works", wolCableHint: "Use a network cable to wake the PC from a handheld", r_ha: "Home Assistant", haOff: "Off", haNotConfigured: "Set the server in Core > Gaming Mode", haConnected: "Connected · {host}", haConnecting: "Connecting…", haRefused: "Login refused by {host}", haUnreachable: "Can't reach {host}",
-    },
-    it: {
-        r_streamSleep: "Sospensione dopo lo streaming", ssOff: "Spenta", ssReady: "Attiva · dopo {n} min", ssCounting: "Sospensione alle {time}, a meno che qualcuno giochi qui", ssLast: "Ultima sospensione {when}", r_wol: "Wake-on-LAN", wolReady: "Pronto", wolCheck: "Controlla la scheda di rete", wolWifi: "Solo Wi-Fi", wolNone: "Nessuna scheda di rete", wolUnknown: "Sconosciuto", wolMac: "Indirizzo di risveglio (MAC): {mac}", wolMagic: "Attiva \"Wake on Magic Packet\" nelle impostazioni avanzate della scheda (Gestione dispositivi)", wolPower: "Lascia che la scheda risvegli il PC: Gestione dispositivi > scheda > Risparmio energia", wolArmed: "Windows non permette alla scheda di risvegliare il PC (Risparmio energia)", wolCable: "Cavo di rete scollegato", wolFast: "Avvio rapido attivo: il risveglio da spento può non riuscire; da sospensione funziona", wolCableHint: "Usa un cavo di rete per risvegliare il PC da una console portatile", r_ha: "Home Assistant", haOff: "Spento", haNotConfigured: "Imposta il server in Core > Gaming Mode", haConnected: "Collegato · {host}", haConnecting: "Collegamento…", haRefused: "Accesso rifiutato da {host}", haUnreachable: "{host} non raggiungibile",
-    },
-    es: {
-        r_streamSleep: "Suspensión tras la transmisión", ssOff: "Desactivada", ssReady: "Activa · tras {n} min", ssCounting: "Suspensión a las {time} salvo que alguien juegue aquí", ssLast: "Última suspensión {when}", r_wol: "Wake-on-LAN", wolReady: "Listo", wolCheck: "Revisa el adaptador de red", wolWifi: "Solo Wi-Fi", wolNone: "Sin adaptador de red", wolUnknown: "Desconocido", wolMac: "Dirección de activación (MAC): {mac}", wolMagic: "Activa \"Wake on Magic Packet\" en las opciones avanzadas del adaptador (Administrador de dispositivos)", wolPower: "Deja que el adaptador active el PC: Administrador de dispositivos > adaptador > Administración de energía", wolArmed: "Windows no deja que el adaptador active el PC (Administración de energía)", wolCable: "Cable de red desconectado", wolFast: "El inicio rápido está activado: activar desde apagado puede fallar; desde suspensión funciona", wolCableHint: "Usa un cable de red para activar el PC desde una portátil", r_ha: "Home Assistant", haOff: "Desactivado", haNotConfigured: "Configura el servidor en Core > Gaming Mode", haConnected: "Conectado · {host}", haConnecting: "Conectando…", haRefused: "{host} rechazó el inicio de sesión", haUnreachable: "No se puede contactar con {host}",
-    },
-    fr: {
-        r_streamSleep: "Veille après le streaming", ssOff: "Désactivée", ssReady: "Active · après {n} min", ssCounting: "Veille à {time} sauf si quelqu'un joue ici", ssLast: "Dernière veille {when}", r_wol: "Wake-on-LAN", wolReady: "Prêt", wolCheck: "Vérifie la carte réseau", wolWifi: "Wi-Fi uniquement", wolNone: "Aucune carte réseau", wolUnknown: "Inconnu", wolMac: "Adresse de réveil (MAC) : {mac}", wolMagic: "Active « Wake on Magic Packet » dans les paramètres avancés de la carte (Gestionnaire de périphériques)", wolPower: "Autorise la carte à réveiller le PC : Gestionnaire de périphériques > carte > Gestion de l'alimentation", wolArmed: "Windows n'autorise pas la carte à réveiller le PC (Gestion de l'alimentation)", wolCable: "Câble réseau débranché", wolFast: "Le démarrage rapide est activé : réveiller depuis l'arrêt peut échouer ; depuis la veille, ça marche", wolCableHint: "Utilise un câble réseau pour réveiller le PC depuis une console portable", r_ha: "Home Assistant", haOff: "Désactivé", haNotConfigured: "Configure le serveur dans Core > Gaming Mode", haConnected: "Connecté · {host}", haConnecting: "Connexion…", haRefused: "Connexion refusée par {host}", haUnreachable: "{host} injoignable",
-    },
-    de: {
-        r_streamSleep: "Standby nach dem Streamen", ssOff: "Aus", ssReady: "An · nach {n} Min.", ssCounting: "Standby um {time}, außer jemand spielt hier", ssLast: "Zuletzt im Standby {when}", r_wol: "Wake-on-LAN", wolReady: "Bereit", wolCheck: "Netzwerkadapter prüfen", wolWifi: "Nur WLAN", wolNone: "Kein Netzwerkadapter", wolUnknown: "Unbekannt", wolMac: "Weckadresse (MAC): {mac}", wolMagic: "„Wake on Magic Packet“ in den erweiterten Adaptereinstellungen einschalten (Geräte-Manager)", wolPower: "Adapter darf den PC wecken: Geräte-Manager > Adapter > Energieverwaltung", wolArmed: "Windows lässt den Adapter den PC nicht wecken (Energieverwaltung)", wolCable: "Netzwerkkabel getrennt", wolFast: "Schnellstart ist an: Wecken aus dem ausgeschalteten Zustand kann fehlschlagen; aus dem Standby klappt es", wolCableHint: "Nimm ein Netzwerkkabel, um den PC vom Handheld aus zu wecken", r_ha: "Home Assistant", haOff: "Aus", haNotConfigured: "Server in Core > Gaming Mode festlegen", haConnected: "Verbunden · {host}", haConnecting: "Verbinde…", haRefused: "Anmeldung von {host} abgelehnt", haUnreachable: "{host} nicht erreichbar",
-    },
-    pt: {
-        r_streamSleep: "Suspensão após a transmissão", ssOff: "Desligada", ssReady: "Ligada · após {n} min", ssCounting: "Suspensão às {time}, a menos que alguém jogue aqui", ssLast: "Última suspensão {when}", r_wol: "Wake-on-LAN", wolReady: "Pronto", wolCheck: "Verifique o adaptador de rede", wolWifi: "Só Wi-Fi", wolNone: "Nenhum adaptador de rede", wolUnknown: "Desconhecido", wolMac: "Endereço de ativação (MAC): {mac}", wolMagic: "Ative \"Wake on Magic Packet\" nas configurações avançadas do adaptador (Gerenciador de Dispositivos)", wolPower: "Deixe o adaptador ativar o PC: Gerenciador de Dispositivos > adaptador > Gerenciamento de Energia", wolArmed: "O Windows não deixa o adaptador ativar o PC (Gerenciamento de Energia)", wolCable: "Cabo de rede desconectado", wolFast: "A inicialização rápida está ligada: ativar a partir de desligado pode falhar; da suspensão funciona", wolCableHint: "Use um cabo de rede para ativar o PC a partir de um portátil", r_ha: "Home Assistant", haOff: "Desligado", haNotConfigured: "Defina o servidor em Core > Gaming Mode", haConnected: "Conectado · {host}", haConnecting: "Conectando…", haRefused: "Login recusado por {host}", haUnreachable: "Não foi possível alcançar {host}",
-    },
-    uk: {
-        r_streamSleep: "Сон після трансляції", ssOff: "Вимкнено", ssReady: "Увімкнено · через {n} хв", ssCounting: "Сон о {time}, якщо тут ніхто не грає", ssLast: "Востаннє засинав {when}", r_wol: "Wake-on-LAN", wolReady: "Готово", wolCheck: "Перевірте мережевий адаптер", wolWifi: "Лише Wi-Fi", wolNone: "Немає мережевого адаптера", wolUnknown: "Невідомо", wolMac: "Адреса пробудження (MAC): {mac}", wolMagic: "Увімкніть «Wake on Magic Packet» у додаткових параметрах адаптера (Диспетчер пристроїв)", wolPower: "Дозвольте адаптеру будити ПК: Диспетчер пристроїв > адаптер > Керування живленням", wolArmed: "Windows не дозволяє адаптеру будити ПК (Керування живленням)", wolCable: "Мережевий кабель від’єднано", wolFast: "Швидкий запуск увімкнено: пробудження з вимкненого стану може не спрацювати; зі сну працює", wolCableHint: "Щоб будити ПК з портативної консолі, використовуйте мережевий кабель", r_ha: "Home Assistant", haOff: "Вимкнено", haNotConfigured: "Вкажіть сервер у Core > Gaming Mode", haConnected: "Підключено · {host}", haConnecting: "Підключення…", haRefused: "{host} відхилив вхід", haUnreachable: "{host} недоступний",
-    },
-    ru: {
-        r_streamSleep: "Сон после трансляции", ssOff: "Выключено", ssReady: "Включено · через {n} мин", ssCounting: "Сон в {time}, если здесь никто не играет", ssLast: "Последний сон {when}", r_wol: "Wake-on-LAN", wolReady: "Готово", wolCheck: "Проверьте сетевой адаптер", wolWifi: "Только Wi-Fi", wolNone: "Нет сетевого адаптера", wolUnknown: "Неизвестно", wolMac: "Адрес пробуждения (MAC): {mac}", wolMagic: "Включите «Wake on Magic Packet» в дополнительных параметрах адаптера (Диспетчер устройств)", wolPower: "Разрешите адаптеру будить ПК: Диспетчер устройств > адаптер > Управление электропитанием", wolArmed: "Windows не разрешает адаптеру будить ПК (Управление электропитанием)", wolCable: "Сетевой кабель отключён", wolFast: "Быстрый запуск включён: пробуждение из выключенного состояния может не сработать; из сна работает", wolCableHint: "Чтобы будить ПК с портативной консоли, используйте сетевой кабель", r_ha: "Home Assistant", haOff: "Выключено", haNotConfigured: "Укажите сервер в Core > Gaming Mode", haConnected: "Подключено · {host}", haConnecting: "Подключение…", haRefused: "{host} отклонил вход", haUnreachable: "{host} недоступен",
-    },
-    zh: {
-        r_streamSleep: "串流后睡眠", ssOff: "已关闭", ssReady: "已开启 · {n} 分钟后", ssCounting: "将在 {time} 睡眠，除非有人在这里玩", ssLast: "上次睡眠 {when}", r_wol: "网络唤醒", wolReady: "就绪", wolCheck: "请检查网络适配器", wolWifi: "仅 Wi-Fi", wolNone: "没有网络适配器", wolUnknown: "未知", wolMac: "唤醒地址（MAC）：{mac}", wolMagic: "在适配器的高级设置中打开“Wake on Magic Packet”（设备管理器）", wolPower: "允许适配器唤醒电脑：设备管理器 > 适配器 > 电源管理", wolArmed: "Windows 不允许适配器唤醒电脑（电源管理）", wolCable: "网线已拔出", wolFast: "快速启动已开启：从关机唤醒可能失败；从睡眠唤醒没问题", wolCableHint: "要从掌机唤醒电脑，请使用网线", r_ha: "Home Assistant", haOff: "已关闭", haNotConfigured: "在 Core > Gaming Mode 中设置服务器", haConnected: "已连接 · {host}", haConnecting: "正在连接…", haRefused: "{host} 拒绝登录", haUnreachable: "无法连接 {host}",
-    },
-    ja: {
-        r_streamSleep: "ストリーミング後にスリープ", ssOff: "オフ", ssReady: "オン · {n} 分後", ssCounting: "{time} にスリープ（ここで誰かが遊ばない限り）", ssLast: "前回のスリープ {when}", r_wol: "Wake-on-LAN", wolReady: "準備完了", wolCheck: "ネットワークアダプターを確認してください", wolWifi: "Wi-Fi のみ", wolNone: "ネットワークアダプターがありません", wolUnknown: "不明", wolMac: "復帰用アドレス（MAC）：{mac}", wolMagic: "アダプターの詳細設定で「Wake on Magic Packet」をオンにします（デバイス マネージャー）", wolPower: "アダプターで PC を復帰できるようにします：デバイス マネージャー > アダプター > 電源の管理", wolArmed: "Windows がアダプターによる復帰を許可していません（電源の管理）", wolCable: "ネットワークケーブルが抜けています", wolFast: "高速スタートアップがオン：シャットダウンからの起動は失敗することがあります。スリープからの復帰は問題ありません", wolCableHint: "携帯機から PC を起こすにはネットワークケーブルを使ってください", r_ha: "Home Assistant", haOff: "オフ", haNotConfigured: "Core > Gaming Mode でサーバーを設定してください", haConnected: "接続済み · {host}", haConnecting: "接続しています…", haRefused: "{host} にログインを拒否されました", haUnreachable: "{host} に接続できません",
-    },
-    ko: {
-        r_streamSleep: "스트리밍 후 절전", ssOff: "꺼짐", ssReady: "켜짐 · {n}분 후", ssCounting: "여기서 누가 플레이하지 않으면 {time}에 절전", ssLast: "마지막 절전 {when}", r_wol: "Wake-on-LAN", wolReady: "준비됨", wolCheck: "네트워크 어댑터를 확인하세요", wolWifi: "Wi-Fi만 있음", wolNone: "네트워크 어댑터 없음", wolUnknown: "알 수 없음", wolMac: "깨우기 주소(MAC): {mac}", wolMagic: "어댑터의 고급 설정에서 \"Wake on Magic Packet\"을 켜세요(장치 관리자)", wolPower: "어댑터가 PC를 깨울 수 있게 하세요: 장치 관리자 > 어댑터 > 전원 관리", wolArmed: "Windows가 어댑터의 PC 깨우기를 허용하지 않음(전원 관리)", wolCable: "네트워크 케이블 분리됨", wolFast: "빠른 시작이 켜져 있음: 종료 상태에서 깨우기는 실패할 수 있고, 절전에서는 됩니다", wolCableHint: "휴대용 기기에서 PC를 깨우려면 네트워크 케이블을 쓰세요", r_ha: "Home Assistant", haOff: "꺼짐", haNotConfigured: "Core > Gaming Mode에서 서버를 설정하세요", haConnected: "연결됨 · {host}", haConnecting: "연결하는 중…", haRefused: "{host}에서 로그인 거부", haUnreachable: "{host}에 연결할 수 없음",
-    },
-    hi: {
-        r_streamSleep: "स्ट्रीमिंग के बाद स्लीप", ssOff: "बंद", ssReady: "चालू · {n} मिनट बाद", ssCounting: "{time} पर स्लीप, जब तक कोई यहाँ न खेले", ssLast: "पिछली बार स्लीप {when}", r_wol: "Wake-on-LAN", wolReady: "तैयार", wolCheck: "नेटवर्क एडैप्टर जाँचें", wolWifi: "सिर्फ़ Wi-Fi", wolNone: "कोई नेटवर्क एडैप्टर नहीं", wolUnknown: "अज्ञात", wolMac: "जगाने का पता (MAC): {mac}", wolMagic: "एडैप्टर की Advanced सेटिंग में \"Wake on Magic Packet\" चालू करें (Device Manager)", wolPower: "एडैप्टर को PC जगाने दें: Device Manager > एडैप्टर > Power Management", wolArmed: "Windows एडैप्टर को PC जगाने नहीं देता (Power Management)", wolCable: "नेटवर्क केबल निकली हुई है", wolFast: "फ़ास्ट स्टार्टअप चालू है: बंद PC को जगाना विफल हो सकता है; स्लीप से जगाना ठीक है", wolCableHint: "हैंडहेल्ड से PC जगाने के लिए नेटवर्क केबल लगाएँ", r_ha: "Home Assistant", haOff: "बंद", haNotConfigured: "Core > Gaming Mode में सर्वर सेट करें", haConnected: "जुड़ा · {host}", haConnecting: "जुड़ रहा है…", haRefused: "{host} ने लॉगिन ठुकराया", haUnreachable: "{host} तक नहीं पहुँच पा रहे",
-    },
-};
-for (const [language, table] of Object.entries(batchTwoCopy$1))
-    Object.assign(copy$d[language] ?? {}, table);
-// Jarvis (JARVIS.md): connected, not set up, Home Assistant unreachable, and how it answers.
-const jarvisCopy$1 = {
-    en: { r_jarvis: "Jarvis", jvOff: "Off", jvNotSetUp: "Not set up", jvConnected: "Connected", jvReady: "Ready", jvHaDown: "Home Assistant unreachable", jvClaudeDown: "Claude API unreachable", jvToken: "Token refused", jvKey: "Key refused", jvAgent: "Agent not found", jvViaHa: "Through Home Assistant · {host}", jvViaClaude: "Through the Claude API", jvNoHelper: "Screen helper: needs the Anthropic key" },
-    it: { r_jarvis: "Jarvis", jvOff: "Spento", jvNotSetUp: "Non configurato", jvConnected: "Collegato", jvReady: "Pronto", jvHaDown: "Home Assistant non raggiungibile", jvClaudeDown: "API di Claude non raggiungibile", jvToken: "Token rifiutato", jvKey: "Chiave rifiutata", jvAgent: "Agente non trovato", jvViaHa: "Tramite Home Assistant · {host}", jvViaClaude: "Tramite l'API di Claude", jvNoHelper: "Aiuto sullo schermo: serve la chiave di Anthropic" },
-    es: { r_jarvis: "Jarvis", jvOff: "Desactivado", jvNotSetUp: "Sin configurar", jvConnected: "Conectado", jvReady: "Listo", jvHaDown: "Home Assistant no responde", jvClaudeDown: "La API de Claude no responde", jvToken: "Token rechazado", jvKey: "Clave rechazada", jvAgent: "Agente no encontrado", jvViaHa: "Mediante Home Assistant · {host}", jvViaClaude: "Mediante la API de Claude", jvNoHelper: "Ayuda en pantalla: necesita la clave de Anthropic" },
-    fr: { r_jarvis: "Jarvis", jvOff: "Désactivé", jvNotSetUp: "Non configuré", jvConnected: "Connecté", jvReady: "Prêt", jvHaDown: "Home Assistant injoignable", jvClaudeDown: "API Claude injoignable", jvToken: "Jeton refusé", jvKey: "Clé refusée", jvAgent: "Agent introuvable", jvViaHa: "Via Home Assistant · {host}", jvViaClaude: "Via l'API Claude", jvNoHelper: "Aide à l'écran : il faut la clé Anthropic" },
-    de: { r_jarvis: "Jarvis", jvOff: "Aus", jvNotSetUp: "Nicht eingerichtet", jvConnected: "Verbunden", jvReady: "Bereit", jvHaDown: "Home Assistant nicht erreichbar", jvClaudeDown: "Claude-API nicht erreichbar", jvToken: "Token abgelehnt", jvKey: "Schlüssel abgelehnt", jvAgent: "Agent nicht gefunden", jvViaHa: "Über Home Assistant · {host}", jvViaClaude: "Über die Claude-API", jvNoHelper: "Bildschirmhilfe: braucht den Anthropic-Schlüssel" },
-    pt: { r_jarvis: "Jarvis", jvOff: "Desligado", jvNotSetUp: "Não configurado", jvConnected: "Conectado", jvReady: "Pronto", jvHaDown: "Home Assistant inacessível", jvClaudeDown: "API do Claude inacessível", jvToken: "Token recusado", jvKey: "Chave recusada", jvAgent: "Agente não encontrado", jvViaHa: "Pelo Home Assistant · {host}", jvViaClaude: "Pela API do Claude", jvNoHelper: "Ajuda na tela: precisa da chave da Anthropic" },
-    uk: { r_jarvis: "Jarvis", jvOff: "Вимкнено", jvNotSetUp: "Не налаштовано", jvConnected: "Під’єднано", jvReady: "Готово", jvHaDown: "Home Assistant недоступний", jvClaudeDown: "API Claude недоступне", jvToken: "Токен відхилено", jvKey: "Ключ відхилено", jvAgent: "Агента не знайдено", jvViaHa: "Через Home Assistant · {host}", jvViaClaude: "Через API Claude", jvNoHelper: "Допомога з екраном: потрібен ключ Anthropic" },
-    zh: { r_jarvis: "Jarvis", jvOff: "已关闭", jvNotSetUp: "未设置", jvConnected: "已连接", jvReady: "就绪", jvHaDown: "无法连接 Home Assistant", jvClaudeDown: "无法连接 Claude API", jvToken: "令牌被拒绝", jvKey: "密钥被拒绝", jvAgent: "找不到代理", jvViaHa: "通过 Home Assistant · {host}", jvViaClaude: "通过 Claude API", jvNoHelper: "屏幕助手：需要 Anthropic 密钥" },
-    ja: { r_jarvis: "Jarvis", jvOff: "オフ", jvNotSetUp: "未設定", jvConnected: "接続済み", jvReady: "準備完了", jvHaDown: "Home Assistant に接続できません", jvClaudeDown: "Claude API に接続できません", jvToken: "トークンが拒否されました", jvKey: "キーが拒否されました", jvAgent: "エージェントが見つかりません", jvViaHa: "Home Assistant 経由 · {host}", jvViaClaude: "Claude API 経由", jvNoHelper: "画面ヘルパー：Anthropic のキーが必要です" },
-    ko: { r_jarvis: "Jarvis", jvOff: "꺼짐", jvNotSetUp: "설정 안 됨", jvConnected: "연결됨", jvReady: "준비됨", jvHaDown: "Home Assistant에 연결할 수 없음", jvClaudeDown: "Claude API에 연결할 수 없음", jvToken: "토큰 거부됨", jvKey: "키 거부됨", jvAgent: "에이전트를 찾을 수 없음", jvViaHa: "Home Assistant 경유 · {host}", jvViaClaude: "Claude API 경유", jvNoHelper: "화면 도우미: Anthropic 키가 필요해요" },
-    hi: { r_jarvis: "Jarvis", jvOff: "बंद", jvNotSetUp: "सेट नहीं है", jvConnected: "जुड़ा", jvReady: "तैयार", jvHaDown: "Home Assistant तक नहीं पहुँच पा रहे", jvClaudeDown: "Claude API तक नहीं पहुँच पा रहे", jvToken: "टोकन ठुकराया गया", jvKey: "कुंजी ठुकराई गई", jvAgent: "एजेंट नहीं मिला", jvViaHa: "Home Assistant से · {host}", jvViaClaude: "Claude API से", jvNoHelper: "स्क्रीन सहायक: Anthropic कुंजी चाहिए" },
-    ru: { r_jarvis: "Jarvis", jvOff: "Выключено", jvNotSetUp: "Не настроено", jvConnected: "Подключено", jvReady: "Готово", jvHaDown: "Home Assistant недоступен", jvClaudeDown: "API Claude недоступен", jvToken: "Токен отклонён", jvKey: "Ключ отклонён", jvAgent: "Агент не найден", jvViaHa: "Через Home Assistant · {host}", jvViaClaude: "Через API Claude", jvNoHelper: "Помощь с экраном: нужен ключ Anthropic" },
-};
-for (const [language, table] of Object.entries(jarvisCopy$1))
-    Object.assign(copy$d[language] ?? {}, table);
-// 3.3.5 (CONSOLE-GUARDS.md "Exiting games", "Back paddles", "Emulators"; EMULATOR-UPDATES.md): exiting games, the back
-// paddles, emulator updates, one row per emulator and one hotkeys row per emulator. Emulator rows are titled with the
-// emulator's own name.
-const emuCopy = {
-    en: {
-        r_gameExit: "Exiting games", r_paddles: "Back paddles", r_emuUpdates: "Emulator updates", r_hotkeys: "Hotkeys · {name}",
-        geWatching: "Watching", geClean: "{title} closed cleanly", geCleaned: "{title}: Core closed {n} leftover processes", geLeft: "{title} did not exit: {n} still running", geUntracked: "Steam lost track of {title}",
-        geUntrackedDetail: "Steam no longer offers Exit Game for it. Use the Exit button below.", geNames: "Processes: {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Not set in Steam's layout", bpUnknown: "Steam's layouts not found", bpDetail: "In Steam's controller layout, set L4 to A and R4 to B (the button below opens it; use the controller).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Desktop", bpSet: "set", bpUnset: "not set",
-        euCurrent: "Up to date", euSoaking: "Waiting: {list}", euNeeds: "Needs you: {list}", euSoakItem: "{name} {version} ({n} days left)", euConfirm: "{name} {version}: confirm it once on the desktop (only GitHub's own digest vouches for this download)", euRolled: "{name}: the last update was rolled back", euNotOffered: "Updated by EmuDeck: {list}",
-        emOk: "All set · {version}", emOkNoVersion: "All set", emCheck: "Check: {what}", emSettings: "settings", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "Starts fullscreen", "k_exit-prompt": "No exit prompt", k_shaders: "Shaders prepared before starting", sYes: "yes", sNo: "no", sNoConfig: "start it once first",
-        emRaIn: "RetroAchievements: signed in", emRaOut: "RetroAchievements: not signed in", emRaOff: "RetroAchievements: off", emBiosOk: "BIOS {system}: present", emBiosMissing: "BIOS {system}: missing", emBiosNone: "No BIOS needed", emVersion: "Version {version}", emRunning: "Running now: fixes wait until it closes",
-        hkMatch: "Match the shared table", hkDrift: "Drifted: {list}", hkNoConfig: "Start it once, then Core applies them", hkUnsupported: "Can't: {reason}", hkCant: "Can't do: {list}", hkGuard: "a quit or clashing combo",
-        "hr_keyboard-only": "its hotkeys are keyboard-only", "hr_no-save-states": "it has no save states", hr_unknown: "unknown emulator",
-        fn_save: "save state", fn_load: "load state", "fn_slot-next": "next slot", "fn_slot-prev": "previous slot", "fn_fast-forward": "fast-forward", fn_rewind: "rewind", fn_pause: "pause", fn_menu: "emulator menu", fn_fps: "FPS display",
-        aEmuFix: "Fix {name} settings", aEmuHotkeys: "Re-apply hotkeys to {name}", aEmuUpdate: "Update {name} now", aGameExit: "Exit {title}", aPaddles: "Open Steam's controller layout",
-    },
-    it: {
-        r_gameExit: "Uscita dai giochi", r_paddles: "Tasti posteriori", r_emuUpdates: "Aggiornamenti emulatori", r_hotkeys: "Scorciatoie · {name}",
-        geWatching: "In osservazione", geClean: "{title} chiuso correttamente", geCleaned: "{title}: Core ha chiuso {n} processi rimasti", geLeft: "{title} non si è chiuso: {n} ancora attivi", geUntracked: "Steam ha perso traccia di {title}",
-        geUntrackedDetail: "Steam non offre più Esci dal gioco. Usa il pulsante Esci qui sotto.", geNames: "Processi: {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Non impostati nel layout di Steam", bpUnknown: "Layout di Steam non trovati", bpDetail: "Nel layout del controller di Steam imposta L4 su A e R4 su B (il pulsante qui sotto lo apre; usa il controller).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Desktop", bpSet: "impostati", bpUnset: "non impostati",
-        euCurrent: "Aggiornati", euSoaking: "In attesa: {list}", euNeeds: "Serve te: {list}", euSoakItem: "{name} {version} (mancano {n} giorni)", euConfirm: "{name} {version}: confermalo una volta sul desktop (lo garantisce solo l'impronta di GitHub)", euRolled: "{name}: l'ultimo aggiornamento è stato annullato", euNotOffered: "Aggiornati da EmuDeck: {list}",
-        emOk: "Tutto a posto · {version}", emOkNoVersion: "Tutto a posto", emCheck: "Da controllare: {what}", emSettings: "impostazioni", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "Si avvia a schermo intero", "k_exit-prompt": "Nessuna conferma all'uscita", k_shaders: "Shader preparati prima di avviare", sYes: "sì", sNo: "no", sNoConfig: "avvialo prima una volta",
-        emRaIn: "RetroAchievements: accesso eseguito", emRaOut: "RetroAchievements: accesso non eseguito", emRaOff: "RetroAchievements: spento", emBiosOk: "BIOS {system}: presente", emBiosMissing: "BIOS {system}: mancante", emBiosNone: "Nessun BIOS necessario", emVersion: "Versione {version}", emRunning: "In esecuzione: le correzioni aspettano che si chiuda",
-        hkMatch: "Uguali alla tabella comune", hkDrift: "Diverse: {list}", hkNoConfig: "Avvialo una volta, poi Core le applica", hkUnsupported: "Non possibile: {reason}", hkCant: "Non può: {list}", hkGuard: "una combinazione di uscita o in conflitto",
-        "hr_keyboard-only": "le sue scorciatoie sono solo da tastiera", "hr_no-save-states": "non ha salvataggi rapidi", hr_unknown: "emulatore sconosciuto",
-        fn_save: "salva stato", fn_load: "carica stato", "fn_slot-next": "slot successivo", "fn_slot-prev": "slot precedente", "fn_fast-forward": "avanti veloce", fn_rewind: "riavvolgi", fn_pause: "pausa", fn_menu: "menu dell'emulatore", fn_fps: "indicatore FPS",
-        aEmuFix: "Correggi le impostazioni di {name}", aEmuHotkeys: "Riapplica le scorciatoie a {name}", aEmuUpdate: "Aggiorna {name} ora", aGameExit: "Esci da {title}", aPaddles: "Apri il layout del controller di Steam",
-    },
-    es: {
-        r_gameExit: "Salir de los juegos", r_paddles: "Botones traseros", r_emuUpdates: "Actualizaciones de emuladores", r_hotkeys: "Atajos · {name}",
-        geWatching: "Vigilando", geClean: "{title} se cerró bien", geCleaned: "{title}: Core cerró {n} procesos sobrantes", geLeft: "{title} no se cerró: {n} siguen abiertos", geUntracked: "Steam perdió el rastro de {title}",
-        geUntrackedDetail: "Steam ya no ofrece Salir del juego. Usa el botón Salir de abajo.", geNames: "Procesos: {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Sin asignar en el diseño de Steam", bpUnknown: "No se encontraron los diseños de Steam", bpDetail: "En el diseño del mando de Steam asigna A a L4 y B a R4 (el botón de abajo lo abre; usa el mando).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Escritorio", bpSet: "asignados", bpUnset: "sin asignar",
-        euCurrent: "Al día", euSoaking: "En espera: {list}", euNeeds: "Te necesita: {list}", euSoakItem: "{name} {version} (faltan {n} días)", euConfirm: "{name} {version}: confírmalo una vez en el escritorio (solo lo avala el resumen de GitHub)", euRolled: "{name}: la última actualización se deshizo", euNotOffered: "Los actualiza EmuDeck: {list}",
-        emOk: "Todo listo · {version}", emOkNoVersion: "Todo listo", emCheck: "Revisar: {what}", emSettings: "ajustes", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "Arranca en pantalla completa", "k_exit-prompt": "Sin confirmación al salir", k_shaders: "Sombreadores preparados antes de empezar", sYes: "sí", sNo: "no", sNoConfig: "ábrelo antes una vez",
-        emRaIn: "RetroAchievements: sesión iniciada", emRaOut: "RetroAchievements: sin sesión", emRaOff: "RetroAchievements: desactivado", emBiosOk: "BIOS {system}: presente", emBiosMissing: "BIOS {system}: falta", emBiosNone: "No necesita BIOS", emVersion: "Versión {version}", emRunning: "En marcha: los arreglos esperan a que se cierre",
-        hkMatch: "Iguales a la tabla común", hkDrift: "Diferentes: {list}", hkNoConfig: "Ábrelo una vez y Core los aplica", hkUnsupported: "No puede: {reason}", hkCant: "No puede: {list}", hkGuard: "una combinación de salida o en conflicto",
-        "hr_keyboard-only": "sus atajos son solo de teclado", "hr_no-save-states": "no tiene guardados rápidos", hr_unknown: "emulador desconocido",
-        fn_save: "guardar estado", fn_load: "cargar estado", "fn_slot-next": "ranura siguiente", "fn_slot-prev": "ranura anterior", "fn_fast-forward": "avance rápido", fn_rewind: "rebobinar", fn_pause: "pausa", fn_menu: "menú del emulador", fn_fps: "indicador de FPS",
-        aEmuFix: "Corregir ajustes de {name}", aEmuHotkeys: "Volver a aplicar atajos a {name}", aEmuUpdate: "Actualizar {name} ahora", aGameExit: "Salir de {title}", aPaddles: "Abrir el diseño del mando de Steam",
-    },
-    fr: {
-        r_gameExit: "Quitter les jeux", r_paddles: "Palettes arrière", r_emuUpdates: "Mises à jour des émulateurs", r_hotkeys: "Raccourcis · {name}",
-        geWatching: "Surveillance", geClean: "{title} s'est bien fermé", geCleaned: "{title} : Core a fermé {n} processus restants", geLeft: "{title} ne s'est pas fermé : {n} encore actifs", geUntracked: "Steam a perdu la trace de {title}",
-        geUntrackedDetail: "Steam ne propose plus Quitter le jeu. Utilisez le bouton Quitter ci-dessous.", geNames: "Processus : {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Non réglées dans la configuration Steam", bpUnknown: "Configurations Steam introuvables", bpDetail: "Dans la configuration de manette Steam, réglez L4 sur A et R4 sur B (le bouton ci-dessous l'ouvre ; utilisez la manette).", bpLayout: "{layout} : {state}", bpBig: "Big Picture", bpDesktop: "Bureau", bpSet: "réglées", bpUnset: "non réglées",
-        euCurrent: "À jour", euSoaking: "En attente : {list}", euNeeds: "Votre avis : {list}", euSoakItem: "{name} {version} (encore {n} jours)", euConfirm: "{name} {version} : confirmez une fois sur le bureau (seule l'empreinte de GitHub garantit ce téléchargement)", euRolled: "{name} : la dernière mise à jour a été annulée", euNotOffered: "Mis à jour par EmuDeck : {list}",
-        emOk: "Tout est prêt · {version}", emOkNoVersion: "Tout est prêt", emCheck: "À vérifier : {what}", emSettings: "réglages", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "Démarre en plein écran", "k_exit-prompt": "Pas de confirmation pour quitter", k_shaders: "Shaders préparés avant le lancement", sYes: "oui", sNo: "non", sNoConfig: "lancez-le d'abord une fois",
-        emRaIn: "RetroAchievements : connecté", emRaOut: "RetroAchievements : non connecté", emRaOff: "RetroAchievements : désactivé", emBiosOk: "BIOS {system} : présent", emBiosMissing: "BIOS {system} : manquant", emBiosNone: "Aucun BIOS nécessaire", emVersion: "Version {version}", emRunning: "En cours : les corrections attendent sa fermeture",
-        hkMatch: "Conformes au tableau commun", hkDrift: "Différents : {list}", hkNoConfig: "Lancez-le une fois, puis Core les applique", hkUnsupported: "Impossible : {reason}", hkCant: "Ne peut pas : {list}", hkGuard: "une combinaison pour quitter ou en conflit",
-        "hr_keyboard-only": "ses raccourcis sont au clavier uniquement", "hr_no-save-states": "il n'a pas de sauvegardes instantanées", hr_unknown: "émulateur inconnu",
-        fn_save: "sauvegarde d'état", fn_load: "chargement d'état", "fn_slot-next": "emplacement suivant", "fn_slot-prev": "emplacement précédent", "fn_fast-forward": "avance rapide", fn_rewind: "retour arrière", fn_pause: "pause", fn_menu: "menu de l'émulateur", fn_fps: "affichage des FPS",
-        aEmuFix: "Corriger les réglages de {name}", aEmuHotkeys: "Réappliquer les raccourcis à {name}", aEmuUpdate: "Mettre à jour {name} maintenant", aGameExit: "Quitter {title}", aPaddles: "Ouvrir la configuration de manette Steam",
-    },
-    de: {
-        r_gameExit: "Spiele beenden", r_paddles: "Rücktasten", r_emuUpdates: "Emulator-Updates", r_hotkeys: "Tastenkürzel · {name}",
-        geWatching: "Wird beobachtet", geClean: "{title} sauber beendet", geCleaned: "{title}: Core hat {n} übrige Prozesse beendet", geLeft: "{title} wurde nicht beendet: {n} laufen noch", geUntracked: "Steam hat {title} aus den Augen verloren",
-        geUntrackedDetail: "Steam bietet „Spiel beenden“ dafür nicht mehr an. Nutze die Beenden-Taste unten.", geNames: "Prozesse: {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Im Steam-Layout nicht belegt", bpUnknown: "Steam-Layouts nicht gefunden", bpDetail: "Belege im Controller-Layout von Steam L4 mit A und R4 mit B (die Taste unten öffnet es; mit dem Controller).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Desktop", bpSet: "belegt", bpUnset: "nicht belegt",
-        euCurrent: "Aktuell", euSoaking: "Wartet: {list}", euNeeds: "Braucht dich: {list}", euSoakItem: "{name} {version} (noch {n} Tage)", euConfirm: "{name} {version}: einmal am Desktop bestätigen (nur GitHubs eigener Hash bürgt für diesen Download)", euRolled: "{name}: das letzte Update wurde zurückgenommen", euNotOffered: "Aktualisiert EmuDeck: {list}",
-        emOk: "Alles bereit · {version}", emOkNoVersion: "Alles bereit", emCheck: "Prüfen: {what}", emSettings: "Einstellungen", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "Startet im Vollbild", "k_exit-prompt": "Keine Rückfrage beim Beenden", k_shaders: "Shader vor dem Start vorbereitet", sYes: "ja", sNo: "nein", sNoConfig: "erst einmal starten",
-        emRaIn: "RetroAchievements: angemeldet", emRaOut: "RetroAchievements: nicht angemeldet", emRaOff: "RetroAchievements: aus", emBiosOk: "BIOS {system}: vorhanden", emBiosMissing: "BIOS {system}: fehlt", emBiosNone: "Kein BIOS nötig", emVersion: "Version {version}", emRunning: "Läuft gerade: Korrekturen warten, bis es geschlossen ist",
-        hkMatch: "Wie in der gemeinsamen Tabelle", hkDrift: "Abweichend: {list}", hkNoConfig: "Einmal starten, dann setzt Core sie", hkUnsupported: "Geht nicht: {reason}", hkCant: "Kann nicht: {list}", hkGuard: "eine Beenden- oder doppelte Kombination",
-        "hr_keyboard-only": "seine Tastenkürzel gehen nur mit der Tastatur", "hr_no-save-states": "es hat keine Speicherstände", hr_unknown: "unbekannter Emulator",
-        fn_save: "Zustand speichern", fn_load: "Zustand laden", "fn_slot-next": "nächster Platz", "fn_slot-prev": "vorheriger Platz", "fn_fast-forward": "Vorspulen", fn_rewind: "Zurückspulen", fn_pause: "Pause", fn_menu: "Emulatormenü", fn_fps: "FPS-Anzeige",
-        aEmuFix: "Einstellungen von {name} korrigieren", aEmuHotkeys: "Tastenkürzel für {name} neu setzen", aEmuUpdate: "{name} jetzt aktualisieren", aGameExit: "{title} beenden", aPaddles: "Steam-Controller-Layout öffnen",
-    },
-    pt: {
-        r_gameExit: "Sair dos jogos", r_paddles: "Botões traseiros", r_emuUpdates: "Atualizações de emuladores", r_hotkeys: "Atalhos · {name}",
-        geWatching: "Observando", geClean: "{title} fechou corretamente", geCleaned: "{title}: o Core fechou {n} processos restantes", geLeft: "{title} não fechou: {n} ainda abertos", geUntracked: "O Steam perdeu o rastro de {title}",
-        geUntrackedDetail: "O Steam não oferece mais Sair do jogo. Use o botão Sair abaixo.", geNames: "Processos: {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Não definidos no layout do Steam", bpUnknown: "Layouts do Steam não encontrados", bpDetail: "No layout do controle no Steam, defina L4 como A e R4 como B (o botão abaixo abre; use o controle).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Área de trabalho", bpSet: "definidos", bpUnset: "não definidos",
-        euCurrent: "Atualizados", euSoaking: "Aguardando: {list}", euNeeds: "Precisa de você: {list}", euSoakItem: "{name} {version} (faltam {n} dias)", euConfirm: "{name} {version}: confirme uma vez na área de trabalho (só o resumo do próprio GitHub garante este download)", euRolled: "{name}: a última atualização foi desfeita", euNotOffered: "Atualizados pelo EmuDeck: {list}",
-        emOk: "Tudo pronto · {version}", emOkNoVersion: "Tudo pronto", emCheck: "Verificar: {what}", emSettings: "configurações", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "Abre em tela cheia", "k_exit-prompt": "Sem confirmação ao sair", k_shaders: "Shaders preparados antes de iniciar", sYes: "sim", sNo: "não", sNoConfig: "abra-o uma vez antes",
-        emRaIn: "RetroAchievements: conectado", emRaOut: "RetroAchievements: não conectado", emRaOff: "RetroAchievements: desligado", emBiosOk: "BIOS {system}: presente", emBiosMissing: "BIOS {system}: faltando", emBiosNone: "Não precisa de BIOS", emVersion: "Versão {version}", emRunning: "Em execução: as correções esperam ele fechar",
-        hkMatch: "Iguais à tabela comum", hkDrift: "Diferentes: {list}", hkNoConfig: "Abra-o uma vez e o Core os aplica", hkUnsupported: "Não dá: {reason}", hkCant: "Não faz: {list}", hkGuard: "uma combinação de saída ou em conflito",
-        "hr_keyboard-only": "os atalhos dele são só de teclado", "hr_no-save-states": "ele não tem save states", hr_unknown: "emulador desconhecido",
-        fn_save: "salvar estado", fn_load: "carregar estado", "fn_slot-next": "próximo slot", "fn_slot-prev": "slot anterior", "fn_fast-forward": "avanço rápido", fn_rewind: "rebobinar", fn_pause: "pausa", fn_menu: "menu do emulador", fn_fps: "indicador de FPS",
-        aEmuFix: "Corrigir configurações do {name}", aEmuHotkeys: "Reaplicar atalhos no {name}", aEmuUpdate: "Atualizar {name} agora", aGameExit: "Sair de {title}", aPaddles: "Abrir o layout do controle no Steam",
-    },
-    uk: {
-        r_gameExit: "Вихід з ігор", r_paddles: "Задні кнопки", r_emuUpdates: "Оновлення емуляторів", r_hotkeys: "Гарячі клавіші · {name}",
-        geWatching: "Спостереження", geClean: "{title} закрито коректно", geCleaned: "{title}: Core закрив {n} залишкових процесів", geLeft: "{title} не закрився: ще працює {n}", geUntracked: "Steam втратив стеження за {title}",
-        geUntrackedDetail: "Steam більше не пропонує «Вийти з гри». Скористайтеся кнопкою «Вийти» нижче.", geNames: "Процеси: {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Не призначено в розкладці Steam", bpUnknown: "Розкладки Steam не знайдено", bpDetail: "У розкладці контролера Steam призначте L4 на A і R4 на B (кнопка нижче відкриває її; використовуйте контролер).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Робочий стіл", bpSet: "призначено", bpUnset: "не призначено",
-        euCurrent: "Актуальні", euSoaking: "Очікують: {list}", euNeeds: "Потрібні ви: {list}", euSoakItem: "{name} {version} (залишилось днів: {n})", euConfirm: "{name} {version}: підтвердьте один раз на робочому столі (за це завантаження ручається лише відбиток GitHub)", euRolled: "{name}: останнє оновлення скасовано", euNotOffered: "Оновлює EmuDeck: {list}",
-        emOk: "Усе готово · {version}", emOkNoVersion: "Усе готово", emCheck: "Перевірити: {what}", emSettings: "налаштування", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "Запуск на весь екран", "k_exit-prompt": "Без підтвердження виходу", k_shaders: "Шейдери готуються перед запуском", sYes: "так", sNo: "ні", sNoConfig: "спершу запустіть один раз",
-        emRaIn: "RetroAchievements: вхід виконано", emRaOut: "RetroAchievements: вхід не виконано", emRaOff: "RetroAchievements: вимкнено", emBiosOk: "BIOS {system}: є", emBiosMissing: "BIOS {system}: немає", emBiosNone: "BIOS не потрібен", emVersion: "Версія {version}", emRunning: "Зараз працює: виправлення чекають, доки він закриється",
-        hkMatch: "Збігаються зі спільною таблицею", hkDrift: "Відрізняються: {list}", hkNoConfig: "Запустіть один раз, потім Core їх застосує", hkUnsupported: "Неможливо: {reason}", hkCant: "Не вміє: {list}", hkGuard: "комбінація виходу або конфлікт",
-        "hr_keyboard-only": "його гарячі клавіші лише для клавіатури", "hr_no-save-states": "у нього немає збережень стану", hr_unknown: "невідомий емулятор",
-        fn_save: "зберегти стан", fn_load: "завантажити стан", "fn_slot-next": "наступний слот", "fn_slot-prev": "попередній слот", "fn_fast-forward": "прискорення", fn_rewind: "перемотування", fn_pause: "пауза", fn_menu: "меню емулятора", fn_fps: "показ FPS",
-        aEmuFix: "Виправити налаштування {name}", aEmuHotkeys: "Знову застосувати гарячі клавіші до {name}", aEmuUpdate: "Оновити {name} зараз", aGameExit: "Вийти з {title}", aPaddles: "Відкрити розкладку контролера Steam",
-    },
-    ru: {
-        r_gameExit: "Выход из игр", r_paddles: "Задние кнопки", r_emuUpdates: "Обновления эмуляторов", r_hotkeys: "Горячие клавиши · {name}",
-        geWatching: "Наблюдение", geClean: "{title} закрыта корректно", geCleaned: "{title}: Core закрыл {n} оставшихся процессов", geLeft: "{title} не закрылась: ещё работает {n}", geUntracked: "Steam потерял {title} из виду",
-        geUntrackedDetail: "Steam больше не предлагает «Выйти из игры». Используйте кнопку «Выйти» ниже.", geNames: "Процессы: {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Не назначены в раскладке Steam", bpUnknown: "Раскладки Steam не найдены", bpDetail: "В раскладке контроллера Steam назначьте L4 на A и R4 на B (кнопка ниже открывает её; используйте контроллер).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "Рабочий стол", bpSet: "назначены", bpUnset: "не назначены",
-        euCurrent: "Актуальны", euSoaking: "Ожидают: {list}", euNeeds: "Нужны вы: {list}", euSoakItem: "{name} {version} (осталось дней: {n})", euConfirm: "{name} {version}: подтвердите один раз на рабочем столе (за эту загрузку ручается только отпечаток GitHub)", euRolled: "{name}: последнее обновление отменено", euNotOffered: "Обновляет EmuDeck: {list}",
-        emOk: "Всё готово · {version}", emOkNoVersion: "Всё готово", emCheck: "Проверить: {what}", emSettings: "настройки", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "Запуск во весь экран", "k_exit-prompt": "Без подтверждения выхода", k_shaders: "Шейдеры готовятся перед запуском", sYes: "да", sNo: "нет", sNoConfig: "сначала запустите один раз",
-        emRaIn: "RetroAchievements: вход выполнен", emRaOut: "RetroAchievements: вход не выполнен", emRaOff: "RetroAchievements: выключено", emBiosOk: "BIOS {system}: есть", emBiosMissing: "BIOS {system}: нет", emBiosNone: "BIOS не нужен", emVersion: "Версия {version}", emRunning: "Сейчас работает: исправления ждут, пока он закроется",
-        hkMatch: "Совпадают с общей таблицей", hkDrift: "Отличаются: {list}", hkNoConfig: "Запустите один раз, затем Core их применит", hkUnsupported: "Невозможно: {reason}", hkCant: "Не умеет: {list}", hkGuard: "комбинация выхода или конфликт",
-        "hr_keyboard-only": "его горячие клавиши только для клавиатуры", "hr_no-save-states": "у него нет сохранений состояния", hr_unknown: "неизвестный эмулятор",
-        fn_save: "сохранить состояние", fn_load: "загрузить состояние", "fn_slot-next": "следующий слот", "fn_slot-prev": "предыдущий слот", "fn_fast-forward": "ускорение", fn_rewind: "перемотка", fn_pause: "пауза", fn_menu: "меню эмулятора", fn_fps: "показ FPS",
-        aEmuFix: "Исправить настройки {name}", aEmuHotkeys: "Снова применить горячие клавиши к {name}", aEmuUpdate: "Обновить {name} сейчас", aGameExit: "Выйти из {title}", aPaddles: "Открыть раскладку контроллера Steam",
-    },
-    zh: {
-        r_gameExit: "退出游戏", r_paddles: "背键", r_emuUpdates: "模拟器更新", r_hotkeys: "快捷键 · {name}",
-        geWatching: "监视中", geClean: "{title} 已正常关闭", geCleaned: "{title}：Core 关闭了 {n} 个残留进程", geLeft: "{title} 没有退出：仍有 {n} 个在运行", geUntracked: "Steam 已失去对 {title} 的跟踪",
-        geUntrackedDetail: "Steam 不再为它提供“退出游戏”。请使用下方的退出按钮。", geNames: "进程：{list}",
-        bpIn: "L4 = A，R4 = B", bpNot: "Steam 布局中未设置", bpUnknown: "未找到 Steam 布局", bpDetail: "在 Steam 的控制器布局中把 L4 设为 A、R4 设为 B（下方按钮可打开；用手柄操作）。", bpLayout: "{layout}：{state}", bpBig: "Big Picture", bpDesktop: "桌面", bpSet: "已设置", bpUnset: "未设置",
-        euCurrent: "已是最新", euSoaking: "等待中：{list}", euNeeds: "需要你处理：{list}", euSoakItem: "{name} {version}（还剩 {n} 天）", euConfirm: "{name} {version}：请在桌面确认一次（此下载仅有 GitHub 自身的摘要作保证）", euRolled: "{name}：上次更新已回滚", euNotOffered: "由 EmuDeck 更新：{list}",
-        emOk: "一切就绪 · {version}", emOkNoVersion: "一切就绪", emCheck: "需检查：{what}", emSettings: "设置", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "以全屏启动", "k_exit-prompt": "退出时不确认", k_shaders: "启动前预编译着色器", sYes: "是", sNo: "否", sNoConfig: "请先启动一次",
-        emRaIn: "RetroAchievements：已登录", emRaOut: "RetroAchievements：未登录", emRaOff: "RetroAchievements：已关闭", emBiosOk: "BIOS {system}：已有", emBiosMissing: "BIOS {system}：缺失", emBiosNone: "无需 BIOS", emVersion: "版本 {version}", emRunning: "正在运行：修复会等它关闭后进行",
-        hkMatch: "与通用表一致", hkDrift: "不一致：{list}", hkNoConfig: "先启动一次，之后 Core 会应用", hkUnsupported: "无法：{reason}", hkCant: "不支持：{list}", hkGuard: "退出或冲突的组合键",
-        "hr_keyboard-only": "它的快捷键只能用键盘", "hr_no-save-states": "它没有即时存档", hr_unknown: "未知模拟器",
-        fn_save: "即时存档", fn_load: "读取存档", "fn_slot-next": "下一个存档位", "fn_slot-prev": "上一个存档位", "fn_fast-forward": "快进", fn_rewind: "倒带", fn_pause: "暂停", fn_menu: "模拟器菜单", fn_fps: "FPS 显示",
-        aEmuFix: "修复 {name} 的设置", aEmuHotkeys: "重新为 {name} 应用快捷键", aEmuUpdate: "立即更新 {name}", aGameExit: "退出 {title}", aPaddles: "打开 Steam 控制器布局",
-    },
-    ja: {
-        r_gameExit: "ゲームの終了", r_paddles: "背面ボタン", r_emuUpdates: "エミュレーターの更新", r_hotkeys: "ホットキー · {name}",
-        geWatching: "監視中", geClean: "{title} は正常に閉じました", geCleaned: "{title}：Core が残ったプロセスを {n} 個閉じました", geLeft: "{title} が終了していません：{n} 個が実行中", geUntracked: "Steam が {title} を見失いました",
-        geUntrackedDetail: "Steam はこのゲームの「ゲームを終了」を出さなくなりました。下の終了ボタンを使ってください。", geNames: "プロセス：{list}",
-        bpIn: "L4 = A、R4 = B", bpNot: "Steam のレイアウトで未設定", bpUnknown: "Steam のレイアウトが見つかりません", bpDetail: "Steam のコントローラーレイアウトで L4 を A、R4 を B に設定してください（下のボタンで開きます。コントローラーで操作）。", bpLayout: "{layout}：{state}", bpBig: "Big Picture", bpDesktop: "デスクトップ", bpSet: "設定済み", bpUnset: "未設定",
-        euCurrent: "最新", euSoaking: "待機中：{list}", euNeeds: "確認が必要：{list}", euSoakItem: "{name} {version}（残り {n} 日）", euConfirm: "{name} {version}：デスクトップで一度確認してください（このダウンロードを保証するのは GitHub 自身のダイジェストだけです）", euRolled: "{name}：前回の更新は元に戻されました", euNotOffered: "EmuDeck が更新：{list}",
-        emOk: "準備完了 · {version}", emOkNoVersion: "準備完了", emCheck: "確認：{what}", emSettings: "設定", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "全画面で起動", "k_exit-prompt": "終了時の確認なし", k_shaders: "起動前にシェーダーを準備", sYes: "はい", sNo: "いいえ", sNoConfig: "先に一度起動してください",
-        emRaIn: "RetroAchievements：サインイン済み", emRaOut: "RetroAchievements：未サインイン", emRaOff: "RetroAchievements：オフ", emBiosOk: "BIOS {system}：あり", emBiosMissing: "BIOS {system}：なし", emBiosNone: "BIOS は不要", emVersion: "バージョン {version}", emRunning: "実行中：修正は終了するまで待ちます",
-        hkMatch: "共通の表どおり", hkDrift: "異なる：{list}", hkNoConfig: "一度起動すると Core が適用します", hkUnsupported: "不可：{reason}", hkCant: "できないこと：{list}", hkGuard: "終了または重複する組み合わせ",
-        "hr_keyboard-only": "ホットキーがキーボード専用です", "hr_no-save-states": "ステートセーブがありません", hr_unknown: "不明なエミュレーター",
-        fn_save: "ステートセーブ", fn_load: "ステートロード", "fn_slot-next": "次のスロット", "fn_slot-prev": "前のスロット", "fn_fast-forward": "早送り", fn_rewind: "巻き戻し", fn_pause: "一時停止", fn_menu: "エミュレーターのメニュー", fn_fps: "FPS 表示",
-        aEmuFix: "{name} の設定を修正", aEmuHotkeys: "{name} にホットキーを再適用", aEmuUpdate: "{name} を今すぐ更新", aGameExit: "{title} を終了", aPaddles: "Steam のコントローラーレイアウトを開く",
-    },
-    ko: {
-        r_gameExit: "게임 종료", r_paddles: "후면 버튼", r_emuUpdates: "에뮬레이터 업데이트", r_hotkeys: "단축키 · {name}",
-        geWatching: "지켜보는 중", geClean: "{title}이(가) 깔끔하게 닫혔어요", geCleaned: "{title}: Core가 남은 프로세스 {n}개를 닫았어요", geLeft: "{title}이(가) 종료되지 않았어요: {n}개 실행 중", geUntracked: "Steam이 {title}을(를) 놓쳤어요",
-        geUntrackedDetail: "Steam이 더 이상 게임 종료를 제공하지 않아요. 아래 종료 버튼을 쓰세요.", geNames: "프로세스: {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Steam 레이아웃에 설정 안 됨", bpUnknown: "Steam 레이아웃을 찾을 수 없음", bpDetail: "Steam 컨트롤러 레이아웃에서 L4를 A, R4를 B로 설정하세요(아래 버튼으로 열기, 컨트롤러로 조작).", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "데스크톱", bpSet: "설정됨", bpUnset: "설정 안 됨",
-        euCurrent: "최신", euSoaking: "대기 중: {list}", euNeeds: "확인 필요: {list}", euSoakItem: "{name} {version}({n}일 남음)", euConfirm: "{name} {version}: 데스크톱에서 한 번 확인하세요(이 다운로드는 GitHub 자체 다이제스트만 보증해요)", euRolled: "{name}: 지난 업데이트를 되돌렸어요", euNotOffered: "EmuDeck이 업데이트: {list}",
-        emOk: "모두 준비됨 · {version}", emOkNoVersion: "모두 준비됨", emCheck: "확인: {what}", emSettings: "설정", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "전체 화면으로 시작", "k_exit-prompt": "종료 확인 없음", k_shaders: "시작 전에 셰이더 준비", sYes: "예", sNo: "아니요", sNoConfig: "먼저 한 번 실행하세요",
-        emRaIn: "RetroAchievements: 로그인됨", emRaOut: "RetroAchievements: 로그인 안 됨", emRaOff: "RetroAchievements: 꺼짐", emBiosOk: "BIOS {system}: 있음", emBiosMissing: "BIOS {system}: 없음", emBiosNone: "BIOS 필요 없음", emVersion: "버전 {version}", emRunning: "실행 중: 수정은 닫힌 뒤에 해요",
-        hkMatch: "공통 표와 같음", hkDrift: "다름: {list}", hkNoConfig: "한 번 실행하면 Core가 적용해요", hkUnsupported: "불가: {reason}", hkCant: "못 하는 것: {list}", hkGuard: "종료 또는 겹치는 조합",
-        "hr_keyboard-only": "단축키가 키보드 전용이에요", "hr_no-save-states": "세이브 스테이트가 없어요", hr_unknown: "알 수 없는 에뮬레이터",
-        fn_save: "상태 저장", fn_load: "상태 불러오기", "fn_slot-next": "다음 슬롯", "fn_slot-prev": "이전 슬롯", "fn_fast-forward": "빨리 감기", fn_rewind: "되감기", fn_pause: "일시 정지", fn_menu: "에뮬레이터 메뉴", fn_fps: "FPS 표시",
-        aEmuFix: "{name} 설정 고치기", aEmuHotkeys: "{name}에 단축키 다시 적용", aEmuUpdate: "지금 {name} 업데이트", aGameExit: "{title} 종료", aPaddles: "Steam 컨트롤러 레이아웃 열기",
-    },
-    hi: {
-        r_gameExit: "गेम से बाहर निकलना", r_paddles: "पीछे के बटन", r_emuUpdates: "एम्युलेटर अपडेट", r_hotkeys: "हॉटकी · {name}",
-        geWatching: "नज़र रखी जा रही है", geClean: "{title} ठीक से बंद हुआ", geCleaned: "{title}: Core ने बचे हुए {n} प्रोसेस बंद किए", geLeft: "{title} बंद नहीं हुआ: {n} अब भी चल रहे हैं", geUntracked: "Steam ने {title} का ट्रैक खो दिया",
-        geUntrackedDetail: "Steam अब इसके लिए गेम से बाहर निकलें नहीं देता। नीचे का बाहर निकलें बटन इस्तेमाल करें।", geNames: "प्रोसेस: {list}",
-        bpIn: "L4 = A, R4 = B", bpNot: "Steam लेआउट में सेट नहीं", bpUnknown: "Steam लेआउट नहीं मिले", bpDetail: "Steam के कंट्रोलर लेआउट में L4 को A और R4 को B पर सेट करें (नीचे का बटन इसे खोलता है; कंट्रोलर से चलाएँ)।", bpLayout: "{layout}: {state}", bpBig: "Big Picture", bpDesktop: "डेस्कटॉप", bpSet: "सेट", bpUnset: "सेट नहीं",
-        euCurrent: "अप टू डेट", euSoaking: "इंतज़ार में: {list}", euNeeds: "आपकी ज़रूरत: {list}", euSoakItem: "{name} {version} ({n} दिन बाकी)", euConfirm: "{name} {version}: डेस्कटॉप पर एक बार पुष्टि करें (इस डाउनलोड की गारंटी सिर्फ़ GitHub का अपना डाइजेस्ट देता है)", euRolled: "{name}: पिछला अपडेट वापस लिया गया", euNotOffered: "EmuDeck अपडेट करता है: {list}",
-        emOk: "सब तैयार · {version}", emOkNoVersion: "सब तैयार", emCheck: "जाँचें: {what}", emSettings: "सेटिंग्स", emRa: "RetroAchievements", emBios: "BIOS",
-        k_fullscreen: "फ़ुलस्क्रीन में शुरू होता है", "k_exit-prompt": "बाहर निकलने पर पुष्टि नहीं", k_shaders: "शुरू होने से पहले शेडर तैयार", sYes: "हाँ", sNo: "नहीं", sNoConfig: "पहले एक बार चलाएँ",
-        emRaIn: "RetroAchievements: साइन इन", emRaOut: "RetroAchievements: साइन इन नहीं", emRaOff: "RetroAchievements: बंद", emBiosOk: "BIOS {system}: मौजूद", emBiosMissing: "BIOS {system}: नहीं है", emBiosNone: "BIOS की ज़रूरत नहीं", emVersion: "वर्ज़न {version}", emRunning: "अभी चल रहा है: सुधार इसके बंद होने तक रुकेंगे",
-        hkMatch: "साझा टेबल जैसी", hkDrift: "अलग: {list}", hkNoConfig: "एक बार चलाएँ, फिर Core इन्हें लगाएगा", hkUnsupported: "संभव नहीं: {reason}", hkCant: "नहीं कर सकता: {list}", hkGuard: "बाहर निकलने वाला या टकराता कॉम्बो",
-        "hr_keyboard-only": "इसकी हॉटकी सिर्फ़ कीबोर्ड से चलती हैं", "hr_no-save-states": "इसमें सेव स्टेट नहीं हैं", hr_unknown: "अनजान एम्युलेटर",
-        fn_save: "स्टेट सेव", fn_load: "स्टेट लोड", "fn_slot-next": "अगला स्लॉट", "fn_slot-prev": "पिछला स्लॉट", "fn_fast-forward": "फ़ास्ट-फ़ॉरवर्ड", fn_rewind: "रिवाइंड", fn_pause: "रोकें", fn_menu: "एम्युलेटर मेन्यू", fn_fps: "FPS दिखाएँ",
-        aEmuFix: "{name} की सेटिंग्स ठीक करें", aEmuHotkeys: "{name} पर हॉटकी फिर से लगाएँ", aEmuUpdate: "{name} अभी अपडेट करें", aGameExit: "{title} से बाहर निकलें", aPaddles: "Steam का कंट्रोलर लेआउट खोलें",
-    },
-};
-for (const [language, table] of Object.entries(emuCopy))
-    Object.assign(copy$d[language] ?? {}, table);
-// 3.3.5: the Launcher pop-ups row also counts the store launchers Core closed after a game.
-const launcherClosedCopy = {
-    en: "Closed after games today: {n} (last: {name})",
-    it: "Chiusi dopo i giochi oggi: {n} (l'ultimo: {name})",
-    es: "Cerrados tras los juegos hoy: {n} (el último: {name})",
-    fr: "Fermés après les jeux aujourd'hui : {n} (dernier : {name})",
-    de: "Heute nach Spielen geschlossen: {n} (zuletzt: {name})",
-    pt: "Fechados após jogos hoje: {n} (último: {name})",
-    uk: "Закрито після ігор сьогодні: {n} (останній: {name})",
-    ru: "Закрыто после игр сегодня: {n} (последний: {name})",
-    zh: "今天游戏后关闭：{n} 个（最近：{name}）",
-    ja: "今日ゲーム後に閉じた数：{n}（最後：{name}）",
-    ko: "오늘 게임 후 닫음: {n}개(마지막: {name})",
-    hi: "आज गेम के बाद बंद किए: {n} (आख़िरी: {name})",
-};
-for (const [language, value] of Object.entries(launcherClosedCopy))
-    if (copy$d[language])
-        copy$d[language].lfClosed = value;
-// 3.3.12: stale or duplicate plugins in homebrew\plugins (agent PluginTidy.cs), and the confirmation before moving them.
-const tidyCopy = {
-    en: { r_tidy: "Plugin folders", tdNone: "No stale or duplicate plugins", tdFound: "Stale or duplicate: {n}", tdCopy: "{folder}: a copy of {kept}", tdOlder: "{folder}: an older folder of {kept}", tdReplaced: "{folder}: replaced by {kept}", aTidy: "Move stale plugins away", tdConfirmTitle: "Move stale plugins?", tdConfirm: "These folders move to homebrew\\plugins-removed. Nothing is deleted: you can move them back. Restart Gaming Mode afterwards.", tdMove: "Move", tdCancel: "Cancel", tdOrphan: "{folder}: not a plugin (no plugin.json)", tdSkipped: "Not moved while Decky runs them: {names}. Turn them off in Decky's settings, then try again." },
-    it: { r_tidy: "Cartelle dei plugin", tdNone: "Nessun plugin vecchio o doppio", tdFound: "Vecchi o doppi: {n}", tdCopy: "{folder}: una copia di {kept}", tdOlder: "{folder}: una cartella vecchia di {kept}", tdReplaced: "{folder}: sostituito da {kept}", aTidy: "Sposta via i plugin vecchi", tdConfirmTitle: "Spostare i plugin vecchi?", tdConfirm: "Queste cartelle vanno in homebrew\\plugins-removed. Non si cancella niente: puoi rimetterle a posto. Dopo riavvia Gaming Mode.", tdMove: "Sposta", tdCancel: "Annulla", tdOrphan: "{folder}: non è un plugin (manca plugin.json)", tdSkipped: "Non spostati finché Decky li usa: {names}. Disattivali nelle impostazioni di Decky, poi riprova." },
-    es: { r_tidy: "Carpetas de plugins", tdNone: "Ningún plugin antiguo o duplicado", tdFound: "Antiguos o duplicados: {n}", tdCopy: "{folder}: una copia de {kept}", tdOlder: "{folder}: una carpeta antigua de {kept}", tdReplaced: "{folder}: sustituido por {kept}", aTidy: "Apartar los plugins antiguos", tdConfirmTitle: "¿Apartar los plugins antiguos?", tdConfirm: "Estas carpetas se mueven a homebrew\\plugins-removed. No se borra nada: puedes devolverlas. Después reinicia Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar", tdOrphan: "{folder}: no es un plugin (sin plugin.json)", tdSkipped: "No se mueven mientras Decky los ejecuta: {names}. Desactívalos en los ajustes de Decky y vuelve a intentarlo." },
-    fr: { r_tidy: "Dossiers des plugins", tdNone: "Aucun plugin ancien ou en double", tdFound: "Anciens ou en double : {n}", tdCopy: "{folder} : une copie de {kept}", tdOlder: "{folder} : un ancien dossier de {kept}", tdReplaced: "{folder} : remplacé par {kept}", aTidy: "Écarter les anciens plugins", tdConfirmTitle: "Écarter les anciens plugins ?", tdConfirm: "Ces dossiers vont dans homebrew\\plugins-removed. Rien n'est supprimé : tu peux les remettre. Redémarre ensuite le Gaming Mode.", tdMove: "Déplacer", tdCancel: "Annuler", tdOrphan: "{folder} : pas un plugin (pas de plugin.json)", tdSkipped: "Non déplacés tant que Decky les exécute : {names}. Désactive-les dans les réglages de Decky, puis réessaie." },
-    de: { r_tidy: "Plugin-Ordner", tdNone: "Keine alten oder doppelten Plugins", tdFound: "Alt oder doppelt: {n}", tdCopy: "{folder}: eine Kopie von {kept}", tdOlder: "{folder}: ein älterer Ordner von {kept}", tdReplaced: "{folder}: ersetzt durch {kept}", aTidy: "Alte Plugins wegräumen", tdConfirmTitle: "Alte Plugins wegräumen?", tdConfirm: "Diese Ordner kommen nach homebrew\\plugins-removed. Nichts wird gelöscht: Du kannst sie zurückschieben. Starte danach den Gaming Mode neu.", tdMove: "Verschieben", tdCancel: "Abbrechen", tdOrphan: "{folder}: kein Plugin (keine plugin.json)", tdSkipped: "Nicht verschoben, solange Decky sie ausführt: {names}. Schalte sie in Deckys Einstellungen aus und versuche es erneut." },
-    pt: { r_tidy: "Pastas de plugins", tdNone: "Nenhum plugin antigo ou duplicado", tdFound: "Antigos ou duplicados: {n}", tdCopy: "{folder}: uma cópia de {kept}", tdOlder: "{folder}: uma pasta antiga de {kept}", tdReplaced: "{folder}: substituído por {kept}", aTidy: "Afastar os plugins antigos", tdConfirmTitle: "Afastar os plugins antigos?", tdConfirm: "Estas pastas vão para homebrew\\plugins-removed. Nada é apagado: você pode trazê-las de volta. Depois reinicie o Gaming Mode.", tdMove: "Mover", tdCancel: "Cancelar", tdOrphan: "{folder}: não é um plugin (sem plugin.json)", tdSkipped: "Não movidos enquanto o Decky os executa: {names}. Desative-os nas configurações do Decky e tente de novo." },
-    uk: { r_tidy: "Папки плагінів", tdNone: "Немає старих чи дубльованих плагінів", tdFound: "Старі чи дублі: {n}", tdCopy: "{folder}: копія {kept}", tdOlder: "{folder}: стара папка {kept}", tdReplaced: "{folder}: замінено на {kept}", aTidy: "Прибрати старі плагіни", tdConfirmTitle: "Прибрати старі плагіни?", tdConfirm: "Ці папки буде перенесено в homebrew\\plugins-removed. Нічого не видаляється: їх можна повернути. Потім перезапустіть Gaming Mode.", tdMove: "Перенести", tdCancel: "Скасувати", tdOrphan: "{folder}: не плагін (немає plugin.json)", tdSkipped: "Не перенесено, доки Decky їх запускає: {names}. Вимкніть їх у налаштуваннях Decky і спробуйте ще раз." },
-    ru: { r_tidy: "Папки плагинов", tdNone: "Нет старых или повторяющихся плагинов", tdFound: "Старые или дубли: {n}", tdCopy: "{folder}: копия {kept}", tdOlder: "{folder}: старая папка {kept}", tdReplaced: "{folder}: заменён на {kept}", aTidy: "Убрать старые плагины", tdConfirmTitle: "Убрать старые плагины?", tdConfirm: "Эти папки будут перемещены в homebrew\\plugins-removed. Ничего не удаляется: их можно вернуть. Затем перезапустите Gaming Mode.", tdMove: "Переместить", tdCancel: "Отмена", tdOrphan: "{folder}: не плагин (нет plugin.json)", tdSkipped: "Не перемещены, пока Decky их запускает: {names}. Отключите их в настройках Decky и попробуйте снова." },
-    zh: { r_tidy: "插件文件夹", tdNone: "没有过时或重复的插件", tdFound: "过时或重复：{n}", tdCopy: "{folder}：{kept} 的副本", tdOlder: "{folder}：{kept} 的旧文件夹", tdReplaced: "{folder}：已被 {kept} 取代", aTidy: "移走过时的插件", tdConfirmTitle: "移走过时的插件？", tdConfirm: "这些文件夹将移到 homebrew\\plugins-removed。不会删除任何内容：你可以把它们移回来。之后请重启 Gaming Mode。", tdMove: "移动", tdCancel: "取消", tdOrphan: "{folder}：不是插件（没有 plugin.json）", tdSkipped: "Decky 正在运行，未移动：{names}。请在 Decky 设置中关闭它们后重试。" },
-    ja: { r_tidy: "プラグインフォルダー", tdNone: "古いプラグインや重複はありません", tdFound: "古い・重複: {n}", tdCopy: "{folder}: {kept} のコピー", tdOlder: "{folder}: {kept} の古いフォルダー", tdReplaced: "{folder}: {kept} に置き換え済み", aTidy: "古いプラグインを移動", tdConfirmTitle: "古いプラグインを移動しますか？", tdConfirm: "これらのフォルダーは homebrew\\plugins-removed に移動します。何も削除されないので、元に戻せます。その後 Gaming Mode を再起動してください。", tdMove: "移動", tdCancel: "キャンセル", tdOrphan: "{folder}: プラグインではありません（plugin.json なし）", tdSkipped: "Decky が実行中のため移動しませんでした: {names}。Decky の設定でオフにしてから、もう一度お試しください。" },
-    ko: { r_tidy: "플러그인 폴더", tdNone: "오래되거나 중복된 플러그인 없음", tdFound: "오래됨 또는 중복: {n}", tdCopy: "{folder}: {kept}의 복사본", tdOlder: "{folder}: {kept}의 이전 폴더", tdReplaced: "{folder}: {kept}(으)로 대체됨", aTidy: "오래된 플러그인 치우기", tdConfirmTitle: "오래된 플러그인을 치울까요?", tdConfirm: "이 폴더들은 homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으니 다시 옮길 수 있습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", tdMove: "옮기기", tdCancel: "취소", tdOrphan: "{folder}: 플러그인이 아님 (plugin.json 없음)", tdSkipped: "Decky가 실행 중이라 옮기지 않음: {names}. Decky 설정에서 끈 다음 다시 시도하세요." },
-    hi: { r_tidy: "प्लगइन फ़ोल्डर", tdNone: "कोई पुराना या दोहरा प्लगइन नहीं", tdFound: "पुराने या दोहरे: {n}", tdCopy: "{folder}: {kept} की कॉपी", tdOlder: "{folder}: {kept} का पुराना फ़ोल्डर", tdReplaced: "{folder}: {kept} ने बदला", aTidy: "पुराने प्लगइन हटाकर रखें", tdConfirmTitle: "पुराने प्लगइन हटाकर रखें?", tdConfirm: "ये फ़ोल्डर homebrew\\plugins-removed में चले जाएँगे। कुछ भी मिटाया नहीं जाता: आप इन्हें वापस ला सकते हैं। इसके बाद Gaming Mode रीस्टार्ट करें।", tdMove: "हटाएँ", tdCancel: "रद्द करें", tdOrphan: "{folder}: प्लगइन नहीं (plugin.json नहीं)", tdSkipped: "Decky इन्हें चला रहा है, इसलिए नहीं हटाए: {names}। Decky की सेटिंग्स में इन्हें बंद करके फिर कोशिश करें।" },
-};
-for (const [language, table] of Object.entries(tidyCopy))
-    Object.assign(copy$d[language] ?? {}, table);
-// Mark IV (docs/eternal/STEAM-ONLY.md): the Steam shortcuts Core made for store games (agent StoreShortcutCleanup.cs) and the
-// confirmation before removing them (src/storeShortcutCleanup.ts).
-const storeShortcutCopy = {
-    en: { r_storeShortcuts: "Store shortcuts", scFound: "Not working: {n}", scWhy: "Core made these Steam shortcuts for Epic, GOG, Amazon and Xbox games. Core is Steam only now, so they no longer start.", aStoreShortcuts: "Remove store shortcuts", scConfirmTitle: "Remove store shortcuts?", scConfirm: "These Steam shortcuts no longer start. Only shortcuts Core made, still as Core made them, are removed; a copy of Core's list is kept. The games stay installed.", scRemove: "Remove", scCancel: "Cancel", scDone: "Removed: {n}", scKept: "Left alone (changed since Core made them): {names}", scChanged: "The list changed. Open Health again, then try again." },
-    it: { r_storeShortcuts: "Collegamenti dei negozi", scFound: "Non funzionano: {n}", scWhy: "Core ha creato questi collegamenti Steam per giochi Epic, GOG, Amazon e Xbox. Ora Core è solo Steam, quindi non si avviano più.", aStoreShortcuts: "Rimuovi i collegamenti dei negozi", scConfirmTitle: "Rimuovere i collegamenti dei negozi?", scConfirm: "Questi collegamenti Steam non si avviano più. Si rimuovono solo quelli creati da Core, ancora come Core li ha creati; una copia dell'elenco di Core viene conservata. I giochi restano installati.", scRemove: "Rimuovi", scCancel: "Annulla", scDone: "Rimossi: {n}", scKept: "Lasciati stare (modificati dopo che Core li ha creati): {names}", scChanged: "L'elenco è cambiato. Riapri Salute, poi riprova." },
-    es: { r_storeShortcuts: "Accesos de tiendas", scFound: "No funcionan: {n}", scWhy: "Core creó estos accesos directos de Steam para juegos de Epic, GOG, Amazon y Xbox. Ahora Core es solo Steam, así que ya no se inician.", aStoreShortcuts: "Quitar los accesos de tiendas", scConfirmTitle: "¿Quitar los accesos de tiendas?", scConfirm: "Estos accesos directos de Steam ya no se inician. Solo se quitan los que creó Core, tal como los creó; se guarda una copia de la lista de Core. Los juegos siguen instalados.", scRemove: "Quitar", scCancel: "Cancelar", scDone: "Quitados: {n}", scKept: "Sin tocar (cambiados después de que Core los creara): {names}", scChanged: "La lista cambió. Vuelve a abrir Salud y reinténtalo." },
-    fr: { r_storeShortcuts: "Raccourcis des boutiques", scFound: "Ne fonctionnent plus : {n}", scWhy: "Core a créé ces raccourcis Steam pour des jeux Epic, GOG, Amazon et Xbox. Core est désormais Steam uniquement : ils ne se lancent plus.", aStoreShortcuts: "Retirer les raccourcis des boutiques", scConfirmTitle: "Retirer les raccourcis des boutiques ?", scConfirm: "Ces raccourcis Steam ne se lancent plus. Seuls ceux créés par Core, encore tels que Core les a créés, sont retirés ; une copie de la liste de Core est conservée. Les jeux restent installés.", scRemove: "Retirer", scCancel: "Annuler", scDone: "Retirés : {n}", scKept: "Laissés tels quels (modifiés depuis leur création par Core) : {names}", scChanged: "La liste a changé. Rouvre Santé, puis réessaie." },
-    de: { r_storeShortcuts: "Shop-Verknüpfungen", scFound: "Funktionieren nicht: {n}", scWhy: "Core hat diese Steam-Verknüpfungen für Epic-, GOG-, Amazon- und Xbox-Spiele angelegt. Core ist jetzt nur noch Steam, deshalb starten sie nicht mehr.", aStoreShortcuts: "Shop-Verknüpfungen entfernen", scConfirmTitle: "Shop-Verknüpfungen entfernen?", scConfirm: "Diese Steam-Verknüpfungen starten nicht mehr. Entfernt werden nur Verknüpfungen, die Core angelegt hat und die noch so sind, wie Core sie angelegt hat; eine Kopie von Cores Liste bleibt erhalten. Die Spiele bleiben installiert.", scRemove: "Entfernen", scCancel: "Abbrechen", scDone: "Entfernt: {n}", scKept: "Nicht angetastet (seit Core sie angelegt hat geändert): {names}", scChanged: "Die Liste hat sich geändert. Öffne Zustand erneut und versuche es noch einmal." },
-    pt: { r_storeShortcuts: "Atalhos das lojas", scFound: "Não funcionam: {n}", scWhy: "O Core criou estes atalhos do Steam para jogos da Epic, GOG, Amazon e Xbox. Agora o Core é só Steam, por isso eles já não iniciam.", aStoreShortcuts: "Remover os atalhos das lojas", scConfirmTitle: "Remover os atalhos das lojas?", scConfirm: "Estes atalhos do Steam já não iniciam. Só são removidos os que o Core criou, ainda como o Core os criou; uma cópia da lista do Core é guardada. Os jogos continuam instalados.", scRemove: "Remover", scCancel: "Cancelar", scDone: "Removidos: {n}", scKept: "Deixados como estão (alterados depois de o Core os criar): {names}", scChanged: "A lista mudou. Abra a Saúde de novo e tente outra vez." },
-    uk: { r_storeShortcuts: "Ярлики магазинів", scFound: "Не працюють: {n}", scWhy: "Core створив ці ярлики Steam для ігор Epic, GOG, Amazon і Xbox. Тепер Core лише для Steam, тож вони більше не запускаються.", aStoreShortcuts: "Видалити ярлики магазинів", scConfirmTitle: "Видалити ярлики магазинів?", scConfirm: "Ці ярлики Steam більше не запускаються. Видаляються лише ярлики, які створив Core, і лише якщо вони не змінені; копія списку Core зберігається. Ігри залишаються встановленими.", scRemove: "Видалити", scCancel: "Скасувати", scDone: "Видалено: {n}", scKept: "Не чіпали (змінені після створення Core): {names}", scChanged: "Список змінився. Відкрийте Стан ще раз і спробуйте знову." },
-    ru: { r_storeShortcuts: "Ярлыки магазинов", scFound: "Не работают: {n}", scWhy: "Core создал эти ярлыки Steam для игр Epic, GOG, Amazon и Xbox. Теперь Core только для Steam, поэтому они больше не запускаются.", aStoreShortcuts: "Удалить ярлыки магазинов", scConfirmTitle: "Удалить ярлыки магазинов?", scConfirm: "Эти ярлыки Steam больше не запускаются. Удаляются только ярлыки, созданные Core, и только если они не изменены; копия списка Core сохраняется. Игры остаются установленными.", scRemove: "Удалить", scCancel: "Отмена", scDone: "Удалено: {n}", scKept: "Оставлены (изменены после создания Core): {names}", scChanged: "Список изменился. Откройте Состояние ещё раз и повторите." },
-    zh: { r_storeShortcuts: "商店快捷方式", scFound: "已失效：{n}", scWhy: "这些 Steam 快捷方式是 Core 为 Epic、GOG、Amazon 和 Xbox 游戏创建的。Core 现在只支持 Steam，它们已无法启动。", aStoreShortcuts: "移除商店快捷方式", scConfirmTitle: "移除商店快捷方式？", scConfirm: "这些 Steam 快捷方式已无法启动。只移除 Core 创建且未被修改的快捷方式；Core 的列表会保留一份副本。游戏仍保持安装。", scRemove: "移除", scCancel: "取消", scDone: "已移除：{n}", scKept: "未处理（Core 创建后已被修改）：{names}", scChanged: "列表已变化。请重新打开“健康”后再试。" },
-    ja: { r_storeShortcuts: "ストアのショートカット", scFound: "動作しないもの: {n}", scWhy: "これらの Steam ショートカットは Core が Epic、GOG、Amazon、Xbox のゲーム用に作成したものです。Core は Steam 専用になったため、起動できなくなりました。", aStoreShortcuts: "ストアのショートカットを削除", scConfirmTitle: "ストアのショートカットを削除しますか？", scConfirm: "これらの Steam ショートカットはもう起動できません。Core が作成し、変更されていないものだけを削除します。Core のリストのコピーは残ります。ゲームはインストールされたままです。", scRemove: "削除", scCancel: "キャンセル", scDone: "削除済み: {n}", scKept: "そのまま（Core の作成後に変更あり）: {names}", scChanged: "リストが変わりました。ヘルスを開き直してから、もう一度お試しください。" },
-    ko: { r_storeShortcuts: "스토어 바로가기", scFound: "작동 안 함: {n}", scWhy: "Core가 Epic, GOG, Amazon, Xbox 게임용으로 만든 Steam 바로가기입니다. 이제 Core는 Steam 전용이라 더 이상 실행되지 않습니다.", aStoreShortcuts: "스토어 바로가기 제거", scConfirmTitle: "스토어 바로가기를 제거할까요?", scConfirm: "이 Steam 바로가기들은 더 이상 실행되지 않습니다. Core가 만들었고 바뀌지 않은 바로가기만 제거하며, Core 목록의 사본은 보관됩니다. 게임은 설치된 채로 남습니다.", scRemove: "제거", scCancel: "취소", scDone: "제거함: {n}", scKept: "그대로 둠 (Core가 만든 뒤 변경됨): {names}", scChanged: "목록이 바뀌었습니다. 상태를 다시 연 다음 다시 시도하세요." },
-    hi: { r_storeShortcuts: "स्टोर शॉर्टकट", scFound: "काम नहीं करते: {n}", scWhy: "ये Steam शॉर्टकट Core ने Epic, GOG, Amazon और Xbox गेम के लिए बनाए थे। Core अब सिर्फ़ Steam के लिए है, इसलिए ये अब नहीं खुलते।", aStoreShortcuts: "स्टोर शॉर्टकट हटाएँ", scConfirmTitle: "स्टोर शॉर्टकट हटाएँ?", scConfirm: "ये Steam शॉर्टकट अब नहीं खुलते। सिर्फ़ वही हटाए जाते हैं जो Core ने बनाए और जो बदले नहीं गए; Core की सूची की एक कॉपी रखी जाती है। गेम इंस्टॉल रहते हैं।", scRemove: "हटाएँ", scCancel: "रद्द करें", scDone: "हटाए गए: {n}", scKept: "छोड़ दिए (Core के बनाने के बाद बदले गए): {names}", scChanged: "सूची बदल गई। Health फिर से खोलें, फिर दोबारा कोशिश करें।" },
-};
-for (const [language, table] of Object.entries(storeShortcutCopy))
-    Object.assign(copy$d[language] ?? {}, table);
-// Mark IV (docs/eternal/GAUNTLET.md): the plugin failures the loader records, and the old Playhub Artworks beside Armory
-// (named "Core Artworks", as coreLabels.ts shows it: no "Playhub" in what the user reads).
-const foundationCopy = {
-    en: { r_pfail: "Plugin problems", pfNone: "None recorded", pfFound: "Not working: {names}", pfMore: "+{n} more", pfUnread: "Could not be read this time; checked again next time.", st_scan: "{name}: not a plugin (no plugin.json)", st_load: "{name}: could not load", st_start: "{name}: its background part did not start", st_frontend: "{name}: its screen did not load", st_install: "{name}: install failed", st_uninstall: "{name}: uninstall failed", r_armory: "Armory", arOld: "Old Core Artworks still installed", arLeft: "Old Core Artworks files left", arPlugin: "{folder}: the old plugin (Armory replaces it)", arSettings: "{folder}: its settings", arData: "{folder}: its data (shortcut icons stay)", arLogs: "{folder}: its logs", arWait: "Its settings, data and logs stay until Armory has finished copying them.", aArmory: "Put the old Core Artworks away", arConfirmTitle: "Put the old Core Artworks away?", arConfirm: "These move to homebrew\\plugins-removed. Nothing is deleted, and the shortcut icons stay where Steam expects them. Restart Gaming Mode afterwards.", arMove: "Move", arCancel: "Cancel" },
-    it: { r_pfail: "Problemi dei plugin", pfNone: "Nessuno registrato", pfFound: "Non funzionano: {names}", pfMore: "+{n} altri", pfUnread: "Non leggibile questa volta; riprovo alla prossima.", st_scan: "{name}: non è un plugin (manca plugin.json)", st_load: "{name}: non si carica", st_start: "{name}: la sua parte in background non parte", st_frontend: "{name}: la sua schermata non si carica", st_install: "{name}: installazione non riuscita", st_uninstall: "{name}: rimozione non riuscita", r_armory: "Armory", arOld: "Il vecchio Core Artworks è ancora installato", arLeft: "Restano file del vecchio Core Artworks", arPlugin: "{folder}: il vecchio plugin (lo sostituisce Armory)", arSettings: "{folder}: le sue impostazioni", arData: "{folder}: i suoi dati (le icone dei collegamenti restano)", arLogs: "{folder}: i suoi log", arWait: "Impostazioni, dati e log restano finché Armory non ha finito di copiarli.", aArmory: "Metti via il vecchio Core Artworks", arConfirmTitle: "Mettere via il vecchio Core Artworks?", arConfirm: "Vanno in homebrew\\plugins-removed. Non si cancella niente e le icone dei collegamenti restano dove Steam le cerca. Dopo riavvia Gaming Mode.", arMove: "Sposta", arCancel: "Annulla" },
-    es: { r_pfail: "Problemas de plugins", pfNone: "Ninguno registrado", pfFound: "No funcionan: {names}", pfMore: "+{n} más", pfUnread: "No se pudo leer esta vez; se revisa la próxima.", st_scan: "{name}: no es un plugin (sin plugin.json)", st_load: "{name}: no se carga", st_start: "{name}: su parte en segundo plano no arrancó", st_frontend: "{name}: su pantalla no se cargó", st_install: "{name}: la instalación falló", st_uninstall: "{name}: la desinstalación falló", r_armory: "Armory", arOld: "El antiguo Core Artworks sigue instalado", arLeft: "Quedan archivos del antiguo Core Artworks", arPlugin: "{folder}: el plugin antiguo (lo sustituye Armory)", arSettings: "{folder}: sus ajustes", arData: "{folder}: sus datos (los iconos de accesos se quedan)", arLogs: "{folder}: sus registros", arWait: "Sus ajustes, datos y registros se quedan hasta que Armory termine de copiarlos.", aArmory: "Apartar el antiguo Core Artworks", arConfirmTitle: "¿Apartar el antiguo Core Artworks?", arConfirm: "Se mueven a homebrew\\plugins-removed. No se borra nada y los iconos de los accesos se quedan donde Steam los busca. Después reinicia Gaming Mode.", arMove: "Mover", arCancel: "Cancelar" },
-    fr: { r_pfail: "Problèmes des plugins", pfNone: "Aucun enregistré", pfFound: "Ne fonctionnent pas : {names}", pfMore: "+{n} autres", pfUnread: "Illisible cette fois ; nouvel essai la prochaine fois.", st_scan: "{name} : pas un plugin (pas de plugin.json)", st_load: "{name} : ne se charge pas", st_start: "{name} : sa partie en arrière-plan n'a pas démarré", st_frontend: "{name} : son écran ne s'est pas chargé", st_install: "{name} : échec de l'installation", st_uninstall: "{name} : échec de la désinstallation", r_armory: "Armory", arOld: "L'ancien Core Artworks est encore installé", arLeft: "Des fichiers de l'ancien Core Artworks restent", arPlugin: "{folder} : l'ancien plugin (Armory le remplace)", arSettings: "{folder} : ses réglages", arData: "{folder} : ses données (les icônes des raccourcis restent)", arLogs: "{folder} : ses journaux", arWait: "Ses réglages, données et journaux restent jusqu'à ce qu'Armory ait fini de les copier.", aArmory: "Écarter l'ancien Core Artworks", arConfirmTitle: "Écarter l'ancien Core Artworks ?", arConfirm: "Ils vont dans homebrew\\plugins-removed. Rien n'est supprimé et les icônes des raccourcis restent là où Steam les attend. Redémarre ensuite le Gaming Mode.", arMove: "Déplacer", arCancel: "Annuler" },
-    de: { r_pfail: "Plugin-Probleme", pfNone: "Keine erfasst", pfFound: "Funktionieren nicht: {names}", pfMore: "+{n} weitere", pfUnread: "Diesmal nicht lesbar; wird beim nächsten Mal geprüft.", st_scan: "{name}: kein Plugin (keine plugin.json)", st_load: "{name}: lädt nicht", st_start: "{name}: sein Hintergrundteil ist nicht gestartet", st_frontend: "{name}: seine Ansicht hat nicht geladen", st_install: "{name}: Installation fehlgeschlagen", st_uninstall: "{name}: Entfernen fehlgeschlagen", r_armory: "Armory", arOld: "Altes Core Artworks noch installiert", arLeft: "Dateien des alten Core Artworks übrig", arPlugin: "{folder}: das alte Plugin (Armory ersetzt es)", arSettings: "{folder}: seine Einstellungen", arData: "{folder}: seine Daten (Verknüpfungssymbole bleiben)", arLogs: "{folder}: seine Protokolle", arWait: "Einstellungen, Daten und Protokolle bleiben, bis Armory sie fertig kopiert hat.", aArmory: "Altes Core Artworks wegräumen", arConfirmTitle: "Altes Core Artworks wegräumen?", arConfirm: "Sie kommen nach homebrew\\plugins-removed. Nichts wird gelöscht, und die Verknüpfungssymbole bleiben, wo Steam sie erwartet. Starte danach den Gaming Mode neu.", arMove: "Verschieben", arCancel: "Abbrechen" },
-    pt: { r_pfail: "Problemas dos plugins", pfNone: "Nenhum registrado", pfFound: "Não funcionam: {names}", pfMore: "+{n} outros", pfUnread: "Não foi possível ler desta vez; verifica de novo na próxima.", st_scan: "{name}: não é um plugin (sem plugin.json)", st_load: "{name}: não carrega", st_start: "{name}: a parte em segundo plano não iniciou", st_frontend: "{name}: a tela não carregou", st_install: "{name}: a instalação falhou", st_uninstall: "{name}: a remoção falhou", r_armory: "Armory", arOld: "O antigo Core Artworks ainda está instalado", arLeft: "Restam arquivos do antigo Core Artworks", arPlugin: "{folder}: o plugin antigo (o Armory o substitui)", arSettings: "{folder}: as configurações", arData: "{folder}: os dados (os ícones dos atalhos ficam)", arLogs: "{folder}: os registros", arWait: "As configurações, os dados e os registros ficam até o Armory terminar de copiá-los.", aArmory: "Afastar o antigo Core Artworks", arConfirmTitle: "Afastar o antigo Core Artworks?", arConfirm: "Vão para homebrew\\plugins-removed. Nada é apagado e os ícones dos atalhos ficam onde o Steam os procura. Depois reinicie o Gaming Mode.", arMove: "Mover", arCancel: "Cancelar" },
-    uk: { r_pfail: "Проблеми плагінів", pfNone: "Не зафіксовано", pfFound: "Не працюють: {names}", pfMore: "+{n} ще", pfUnread: "Цього разу не вдалося прочитати; перевірка наступного разу.", st_scan: "{name}: не плагін (немає plugin.json)", st_load: "{name}: не завантажується", st_start: "{name}: фонова частина не запустилася", st_frontend: "{name}: його екран не завантажився", st_install: "{name}: не вдалося встановити", st_uninstall: "{name}: не вдалося видалити", r_armory: "Armory", arOld: "Старий Core Artworks досі встановлено", arLeft: "Залишилися файли старого Core Artworks", arPlugin: "{folder}: старий плагін (його замінює Armory)", arSettings: "{folder}: його налаштування", arData: "{folder}: його дані (значки ярликів лишаються)", arLogs: "{folder}: його журнали", arWait: "Налаштування, дані та журнали лишаються, доки Armory не завершить їх копіювання.", aArmory: "Прибрати старий Core Artworks", arConfirmTitle: "Прибрати старий Core Artworks?", arConfirm: "Їх буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а значки ярликів лишаються там, де їх шукає Steam. Потім перезапустіть Gaming Mode.", arMove: "Перенести", arCancel: "Скасувати" },
-    ru: { r_pfail: "Проблемы плагинов", pfNone: "Не зафиксировано", pfFound: "Не работают: {names}", pfMore: "+{n} ещё", pfUnread: "В этот раз не удалось прочитать; проверка в следующий раз.", st_scan: "{name}: не плагин (нет plugin.json)", st_load: "{name}: не загружается", st_start: "{name}: фоновая часть не запустилась", st_frontend: "{name}: его экран не загрузился", st_install: "{name}: не удалось установить", st_uninstall: "{name}: не удалось удалить", r_armory: "Armory", arOld: "Старый Core Artworks всё ещё установлен", arLeft: "Остались файлы старого Core Artworks", arPlugin: "{folder}: старый плагин (его заменяет Armory)", arSettings: "{folder}: его настройки", arData: "{folder}: его данные (значки ярлыков остаются)", arLogs: "{folder}: его журналы", arWait: "Настройки, данные и журналы остаются, пока Armory не закончит их копировать.", aArmory: "Убрать старый Core Artworks", arConfirmTitle: "Убрать старый Core Artworks?", arConfirm: "Они будут перемещены в homebrew\\plugins-removed. Ничего не удаляется, а значки ярлыков остаются там, где их ищет Steam. Затем перезапустите Gaming Mode.", arMove: "Переместить", arCancel: "Отмена" },
-    zh: { r_pfail: "插件问题", pfNone: "没有记录", pfFound: "无法运行：{names}", pfMore: "还有 {n} 个", pfUnread: "这次无法读取；下次再检查。", st_scan: "{name}：不是插件（没有 plugin.json）", st_load: "{name}：无法加载", st_start: "{name}：后台部分没有启动", st_frontend: "{name}：界面没有加载", st_install: "{name}：安装失败", st_uninstall: "{name}：卸载失败", r_armory: "Armory", arOld: "旧的 Core Artworks 仍已安装", arLeft: "旧的 Core Artworks 还留有文件", arPlugin: "{folder}：旧插件（已由 Armory 取代）", arSettings: "{folder}：它的设置", arData: "{folder}：它的数据（快捷方式图标保留）", arLogs: "{folder}：它的日志", arWait: "在 Armory 复制完成之前，设置、数据和日志会保留。", aArmory: "移走旧的 Core Artworks", arConfirmTitle: "移走旧的 Core Artworks？", arConfirm: "它们将移到 homebrew\\plugins-removed。不会删除任何内容，快捷方式图标仍留在 Steam 查找的位置。之后请重启 Gaming Mode。", arMove: "移动", arCancel: "取消" },
-    ja: { r_pfail: "プラグインの問題", pfNone: "記録なし", pfFound: "動作しないもの: {names}", pfMore: "ほか {n} 件", pfUnread: "今回は読み取れませんでした。次回もう一度確認します。", st_scan: "{name}: プラグインではありません（plugin.json なし）", st_load: "{name}: 読み込めません", st_start: "{name}: バックグラウンド部分が起動しませんでした", st_frontend: "{name}: 画面が読み込まれませんでした", st_install: "{name}: インストールに失敗しました", st_uninstall: "{name}: アンインストールに失敗しました", r_armory: "Armory", arOld: "古い Core Artworks がまだインストールされています", arLeft: "古い Core Artworks のファイルが残っています", arPlugin: "{folder}: 古いプラグイン（Armory が置き換えます）", arSettings: "{folder}: 設定", arData: "{folder}: データ（ショートカットのアイコンは残ります）", arLogs: "{folder}: ログ", arWait: "Armory がコピーを終えるまで、設定・データ・ログは残ります。", aArmory: "古い Core Artworks を片付ける", arConfirmTitle: "古い Core Artworks を片付けますか？", arConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、ショートカットのアイコンは Steam が探す場所に残ります。その後 Gaming Mode を再起動してください。", arMove: "移動", arCancel: "キャンセル" },
-    ko: { r_pfail: "플러그인 문제", pfNone: "기록 없음", pfFound: "작동 안 함: {names}", pfMore: "외 {n}개", pfUnread: "이번에는 읽지 못했습니다. 다음에 다시 확인합니다.", st_scan: "{name}: 플러그인이 아님 (plugin.json 없음)", st_load: "{name}: 로드되지 않음", st_start: "{name}: 백그라운드 부분이 시작되지 않음", st_frontend: "{name}: 화면이 로드되지 않음", st_install: "{name}: 설치 실패", st_uninstall: "{name}: 제거 실패", r_armory: "Armory", arOld: "이전 Core Artworks가 아직 설치되어 있음", arLeft: "이전 Core Artworks 파일이 남아 있음", arPlugin: "{folder}: 이전 플러그인 (Armory가 대체)", arSettings: "{folder}: 설정", arData: "{folder}: 데이터 (바로가기 아이콘은 유지)", arLogs: "{folder}: 로그", arWait: "Armory가 복사를 마칠 때까지 설정, 데이터, 로그는 그대로 둡니다.", aArmory: "이전 Core Artworks 치우기", arConfirmTitle: "이전 Core Artworks를 치울까요?", arConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 바로가기 아이콘은 Steam이 찾는 위치에 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", arMove: "옮기기", arCancel: "취소" },
-    hi: { r_pfail: "प्लगइन समस्याएँ", pfNone: "कोई दर्ज नहीं", pfFound: "काम नहीं कर रहे: {names}", pfMore: "+{n} और", pfUnread: "इस बार पढ़ा नहीं जा सका; अगली बार फिर जाँचा जाएगा।", st_scan: "{name}: प्लगइन नहीं (plugin.json नहीं)", st_load: "{name}: लोड नहीं हुआ", st_start: "{name}: इसका बैकग्राउंड हिस्सा शुरू नहीं हुआ", st_frontend: "{name}: इसकी स्क्रीन लोड नहीं हुई", st_install: "{name}: इंस्टॉल विफल", st_uninstall: "{name}: हटाना विफल", r_armory: "Armory", arOld: "पुराना Core Artworks अभी भी इंस्टॉल है", arLeft: "पुराने Core Artworks की फ़ाइलें बची हैं", arPlugin: "{folder}: पुराना प्लगइन (Armory इसकी जगह लेता है)", arSettings: "{folder}: इसकी सेटिंग्स", arData: "{folder}: इसका डेटा (शॉर्टकट आइकन बने रहते हैं)", arLogs: "{folder}: इसके लॉग", arWait: "जब तक Armory इन्हें कॉपी नहीं कर लेता, सेटिंग्स, डेटा और लॉग बने रहते हैं।", aArmory: "पुराना Core Artworks हटाकर रखें", arConfirmTitle: "पुराना Core Artworks हटाकर रखें?", arConfirm: "ये homebrew\\plugins-removed में चले जाते हैं। कुछ भी मिटाया नहीं जाता, और शॉर्टकट आइकन वहीं रहते हैं जहाँ Steam उन्हें ढूँढता है। इसके बाद Gaming Mode फिर से शुरू करें।", arMove: "ले जाएँ", arCancel: "रद्द करें" },
-};
-for (const [language, table] of Object.entries(foundationCopy))
-    Object.assign(copy$d[language] ?? {}, table);
-// 3.4.2 (docs/eternal/CORE-HEALTH.md): a renamed fork's old folders (fork-renames) and the retired Playhub Metadata
-// (metadata-retire, named "Core Metadata" as coreLabels.ts would show it).
-const retireCopy = {
-    en: { r_renames: "Renamed plugins", rnReady: "Old folders to put away: {n}", rnWaiting: "Waiting for {names} to copy their settings", rnItemReady: "{folder}: the old {name} (the new {name} replaces it)", rnItemWait: "{folder}: the old {name}, kept until the new {name} has copied its settings", aRenames: "Put the old plugin folders away", rnConfirmTitle: "Put the old plugin folders away?", rnConfirm: "They move to homebrew\\plugins-removed. Nothing is deleted, and their settings stay where they are. Restart Gaming Mode afterwards.", rnMove: "Move", rnCancel: "Cancel",
-        r_metadata: "Core Metadata", mdInstalled: "Retired, still installed", mdItem: "{folder}: the retired plugin", mdWhy: "Core Metadata is retired and nothing replaces it.", aMetadata: "Put Core Metadata away", mdConfirmTitle: "Put Core Metadata away?", mdConfirm: "It moves to homebrew\\plugins-removed. Nothing is deleted, and its settings stay. Restart Gaming Mode afterwards." },
-    it: { r_renames: "Plugin rinominati", rnReady: "Vecchie cartelle da mettere via: {n}", rnWaiting: "In attesa che {names} copi le impostazioni", rnItemReady: "{folder}: il vecchio {name} (lo sostituisce il nuovo {name})", rnItemWait: "{folder}: il vecchio {name}, tenuto finché il nuovo {name} non ha copiato le impostazioni", aRenames: "Metti via le vecchie cartelle dei plugin", rnConfirmTitle: "Mettere via le vecchie cartelle dei plugin?", rnConfirm: "Vanno in homebrew\\plugins-removed. Non si cancella niente e le loro impostazioni restano dove sono. Dopo riavvia Gaming Mode.", rnMove: "Sposta", rnCancel: "Annulla",
-        r_metadata: "Core Metadata", mdInstalled: "Dismesso, ancora installato", mdItem: "{folder}: il plugin dismesso", mdWhy: "Core Metadata è dismesso e nulla lo sostituisce.", aMetadata: "Metti via Core Metadata", mdConfirmTitle: "Mettere via Core Metadata?", mdConfirm: "Va in homebrew\\plugins-removed. Non si cancella niente e le sue impostazioni restano. Dopo riavvia Gaming Mode." },
-    es: { r_renames: "Plugins renombrados", rnReady: "Carpetas antiguas por apartar: {n}", rnWaiting: "Esperando a que {names} copie sus ajustes", rnItemReady: "{folder}: el antiguo {name} (lo sustituye el nuevo {name})", rnItemWait: "{folder}: el antiguo {name}, se queda hasta que el nuevo {name} haya copiado sus ajustes", aRenames: "Apartar las carpetas antiguas de plugins", rnConfirmTitle: "¿Apartar las carpetas antiguas de plugins?", rnConfirm: "Se mueven a homebrew\\plugins-removed. No se borra nada y sus ajustes se quedan donde están. Después reinicia Gaming Mode.", rnMove: "Mover", rnCancel: "Cancelar",
-        r_metadata: "Core Metadata", mdInstalled: "Retirado, aún instalado", mdItem: "{folder}: el plugin retirado", mdWhy: "Core Metadata está retirado y nada lo sustituye.", aMetadata: "Apartar Core Metadata", mdConfirmTitle: "¿Apartar Core Metadata?", mdConfirm: "Se mueve a homebrew\\plugins-removed. No se borra nada y sus ajustes se quedan. Después reinicia Gaming Mode." },
-    fr: { r_renames: "Plugins renommés", rnReady: "Anciens dossiers à écarter : {n}", rnWaiting: "En attente que {names} copie ses réglages", rnItemReady: "{folder} : l'ancien {name} (le nouveau {name} le remplace)", rnItemWait: "{folder} : l'ancien {name}, gardé jusqu'à ce que le nouveau {name} ait copié ses réglages", aRenames: "Écarter les anciens dossiers de plugins", rnConfirmTitle: "Écarter les anciens dossiers de plugins ?", rnConfirm: "Ils vont dans homebrew\\plugins-removed. Rien n'est supprimé et leurs réglages restent où ils sont. Redémarre ensuite le Gaming Mode.", rnMove: "Déplacer", rnCancel: "Annuler",
-        r_metadata: "Core Metadata", mdInstalled: "Retiré, encore installé", mdItem: "{folder} : le plugin retiré", mdWhy: "Core Metadata est retiré et rien ne le remplace.", aMetadata: "Écarter Core Metadata", mdConfirmTitle: "Écarter Core Metadata ?", mdConfirm: "Il va dans homebrew\\plugins-removed. Rien n'est supprimé et ses réglages restent. Redémarre ensuite le Gaming Mode." },
-    de: { r_renames: "Umbenannte Plugins", rnReady: "Alte Ordner zum Wegräumen: {n}", rnWaiting: "Wartet, bis {names} seine Einstellungen kopiert hat", rnItemReady: "{folder}: das alte {name} (das neue {name} ersetzt es)", rnItemWait: "{folder}: das alte {name}, bleibt, bis das neue {name} seine Einstellungen kopiert hat", aRenames: "Alte Plugin-Ordner wegräumen", rnConfirmTitle: "Alte Plugin-Ordner wegräumen?", rnConfirm: "Sie kommen nach homebrew\\plugins-removed. Nichts wird gelöscht, und ihre Einstellungen bleiben, wo sie sind. Starte danach den Gaming Mode neu.", rnMove: "Verschieben", rnCancel: "Abbrechen",
-        r_metadata: "Core Metadata", mdInstalled: "Eingestellt, noch installiert", mdItem: "{folder}: das eingestellte Plugin", mdWhy: "Core Metadata wird nicht mehr weitergeführt, und nichts ersetzt es.", aMetadata: "Core Metadata wegräumen", mdConfirmTitle: "Core Metadata wegräumen?", mdConfirm: "Es kommt nach homebrew\\plugins-removed. Nichts wird gelöscht, und seine Einstellungen bleiben. Starte danach den Gaming Mode neu." },
-    pt: { r_renames: "Plugins renomeados", rnReady: "Pastas antigas para afastar: {n}", rnWaiting: "Aguardando {names} copiar as configurações", rnItemReady: "{folder}: o antigo {name} (o novo {name} o substitui)", rnItemWait: "{folder}: o antigo {name}, mantido até o novo {name} copiar as configurações", aRenames: "Afastar as pastas antigas dos plugins", rnConfirmTitle: "Afastar as pastas antigas dos plugins?", rnConfirm: "Vão para homebrew\\plugins-removed. Nada é apagado e as configurações ficam onde estão. Depois reinicie o Gaming Mode.", rnMove: "Mover", rnCancel: "Cancelar",
-        r_metadata: "Core Metadata", mdInstalled: "Descontinuado, ainda instalado", mdItem: "{folder}: o plugin descontinuado", mdWhy: "O Core Metadata foi descontinuado e nada o substitui.", aMetadata: "Afastar o Core Metadata", mdConfirmTitle: "Afastar o Core Metadata?", mdConfirm: "Vai para homebrew\\plugins-removed. Nada é apagado e as configurações ficam. Depois reinicie o Gaming Mode." },
-    uk: { r_renames: "Перейменовані плагіни", rnReady: "Старі папки, які можна прибрати: {n}", rnWaiting: "Очікування, поки {names} скопіює налаштування", rnItemReady: "{folder}: старий {name} (його замінює новий {name})", rnItemWait: "{folder}: старий {name}, лишається, доки новий {name} не скопіює налаштування", aRenames: "Прибрати старі папки плагінів", rnConfirmTitle: "Прибрати старі папки плагінів?", rnConfirm: "Їх буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а їхні налаштування лишаються на місці. Потім перезапустіть Gaming Mode.", rnMove: "Перенести", rnCancel: "Скасувати",
-        r_metadata: "Core Metadata", mdInstalled: "Виведено з ужитку, досі встановлено", mdItem: "{folder}: виведений з ужитку плагін", mdWhy: "Core Metadata виведено з ужитку, і ніщо його не замінює.", aMetadata: "Прибрати Core Metadata", mdConfirmTitle: "Прибрати Core Metadata?", mdConfirm: "Його буде перенесено в homebrew\\plugins-removed. Нічого не видаляється, а налаштування лишаються. Потім перезапустіть Gaming Mode." },
-    ru: { r_renames: "Переименованные плагины", rnReady: "Старые папки, которые можно убрать: {n}", rnWaiting: "Ожидание, пока {names} скопирует настройки", rnItemReady: "{folder}: старый {name} (его заменяет новый {name})", rnItemWait: "{folder}: старый {name}, остаётся, пока новый {name} не скопирует настройки", aRenames: "Убрать старые папки плагинов", rnConfirmTitle: "Убрать старые папки плагинов?", rnConfirm: "Они будут перемещены в homebrew\\plugins-removed. Ничего не удаляется, а их настройки остаются на месте. Затем перезапустите Gaming Mode.", rnMove: "Переместить", rnCancel: "Отмена",
-        r_metadata: "Core Metadata", mdInstalled: "Выведен из обращения, ещё установлен", mdItem: "{folder}: выведенный из обращения плагин", mdWhy: "Core Metadata выведен из обращения, и ничто его не заменяет.", aMetadata: "Убрать Core Metadata", mdConfirmTitle: "Убрать Core Metadata?", mdConfirm: "Он будет перемещён в homebrew\\plugins-removed. Ничего не удаляется, а настройки остаются. Затем перезапустите Gaming Mode." },
-    zh: { r_renames: "已改名的插件", rnReady: "可移走的旧文件夹：{n}", rnWaiting: "正在等待 {names} 复制其设置", rnItemReady: "{folder}：旧的 {name}（已由新的 {name} 取代）", rnItemWait: "{folder}：旧的 {name}，在新的 {name} 复制完设置之前保留", aRenames: "移走旧的插件文件夹", rnConfirmTitle: "移走旧的插件文件夹？", rnConfirm: "它们将移到 homebrew\\plugins-removed。不会删除任何内容，它们的设置保留在原处。之后请重启 Gaming Mode。", rnMove: "移动", rnCancel: "取消",
-        r_metadata: "Core Metadata", mdInstalled: "已停用，仍已安装", mdItem: "{folder}：已停用的插件", mdWhy: "Core Metadata 已停用，没有替代插件。", aMetadata: "移走 Core Metadata", mdConfirmTitle: "移走 Core Metadata？", mdConfirm: "它将移到 homebrew\\plugins-removed。不会删除任何内容，其设置会保留。之后请重启 Gaming Mode。" },
-    ja: { r_renames: "名前が変わったプラグイン", rnReady: "片付けられる古いフォルダー: {n}", rnWaiting: "{names} が設定をコピーし終えるのを待っています", rnItemReady: "{folder}: 古い {name}（新しい {name} が置き換えます）", rnItemWait: "{folder}: 古い {name}。新しい {name} が設定をコピーし終えるまで残します", aRenames: "古いプラグインフォルダーを片付ける", rnConfirmTitle: "古いプラグインフォルダーを片付けますか？", rnConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、設定はそのまま残ります。その後 Gaming Mode を再起動してください。", rnMove: "移動", rnCancel: "キャンセル",
-        r_metadata: "Core Metadata", mdInstalled: "提供終了、まだインストールされています", mdItem: "{folder}: 提供終了したプラグイン", mdWhy: "Core Metadata は提供を終了し、代わりはありません。", aMetadata: "Core Metadata を片付ける", mdConfirmTitle: "Core Metadata を片付けますか？", mdConfirm: "homebrew\\plugins-removed に移動します。何も削除されず、設定は残ります。その後 Gaming Mode を再起動してください。" },
-    ko: { r_renames: "이름이 바뀐 플러그인", rnReady: "치울 수 있는 이전 폴더: {n}개", rnWaiting: "{names}이(가) 설정을 복사하기를 기다리는 중", rnItemReady: "{folder}: 이전 {name} (새 {name}이(가) 대체)", rnItemWait: "{folder}: 이전 {name}, 새 {name}이(가) 설정을 복사할 때까지 유지", aRenames: "이전 플러그인 폴더 치우기", rnConfirmTitle: "이전 플러그인 폴더를 치울까요?", rnConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 설정은 그대로 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요.", rnMove: "옮기기", rnCancel: "취소",
-        r_metadata: "Core Metadata", mdInstalled: "지원 종료, 아직 설치됨", mdItem: "{folder}: 지원이 종료된 플러그인", mdWhy: "Core Metadata는 지원이 종료되었고 대체하는 플러그인이 없습니다.", aMetadata: "Core Metadata 치우기", mdConfirmTitle: "Core Metadata를 치울까요?", mdConfirm: "homebrew\\plugins-removed로 옮겨집니다. 아무것도 삭제되지 않으며 설정은 남습니다. 그런 다음 Gaming Mode를 다시 시작하세요." },
-    hi: { r_renames: "नाम बदले प्लगइन", rnReady: "हटाकर रखने लायक पुराने फ़ोल्डर: {n}", rnWaiting: "{names} के अपनी सेटिंग्स कॉपी करने का इंतज़ार", rnItemReady: "{folder}: पुराना {name} (नया {name} इसकी जगह लेता है)", rnItemWait: "{folder}: पुराना {name}, जब तक नया {name} सेटिंग्स कॉपी नहीं कर लेता, तब तक रखा गया", aRenames: "पुराने प्लगइन फ़ोल्डर हटाकर रखें", rnConfirmTitle: "पुराने प्लगइन फ़ोल्डर हटाकर रखें?", rnConfirm: "ये homebrew\\plugins-removed में चले जाते हैं। कुछ भी मिटाया नहीं जाता, और इनकी सेटिंग्स वहीं रहती हैं। इसके बाद Gaming Mode फिर से शुरू करें।", rnMove: "ले जाएँ", rnCancel: "रद्द करें",
-        r_metadata: "Core Metadata", mdInstalled: "बंद किया गया, अभी भी इंस्टॉल है", mdItem: "{folder}: बंद किया गया प्लगइन", mdWhy: "Core Metadata बंद कर दिया गया है और इसकी जगह कोई नहीं लेता।", aMetadata: "Core Metadata हटाकर रखें", mdConfirmTitle: "Core Metadata हटाकर रखें?", mdConfirm: "यह homebrew\\plugins-removed में चला जाता है। कुछ भी मिटाया नहीं जाता, और इसकी सेटिंग्स बनी रहती हैं। इसके बाद Gaming Mode फिर से शुरू करें।" },
-};
-for (const [language, table] of Object.entries(retireCopy))
-    Object.assign(copy$d[language] ?? {}, table);
-// 3.4.5: the "Decky" row is "Plugins" (no plumbing in the words); rows that sent the user to the desktop now say what is
-// missing and offer a TV fix (fxServer: the server address with the on-screen keyboard; fxHa: Settings > Home
-// Assistant); a renamed fork's old folder is a duplicate plugin, put away with one press while Core's plugins restart.
-const copy345 = {
-    en: { r_wuPerm: "Windows updates", wpReady: "Ready for drivers and single updates", wpNeeded: "One-time permission needed", wpDetail: "To install drivers and single updates from here, Core needs a one-time permission: on the PC, open Core > Gaming Mode > Quiet Windows and press Apply.", stUnsupported: "the new Steam doesn't work with Core's plugins yet", stUnknown: "Core can't tell yet if the new Steam works with its plugins", stCantCheck: "Core can't check if the new Steam works with its plugins", tdSkipped: "Not moved while they run: {names}. Restart Core's plugins, then try again.", r_decky: "Plugins", notConfigured: "No server set", haNotConfigured: "Not set up", tdRenamed: "Duplicate plugins: {n}", rnAttempt: "The last try did not finish. Try again.",
-        rnRestarting: "Putting the old folders away. Core's plugins restart in a moment.", fxServer: "Set the server address", fxHa: "Set up Home Assistant", needsYou: "Needs attention",
-        srvTitle: "Home server", srvHint: "Its name or address, for example serverv3 or 192.168.1.109.", srvSave: "Save", srvCancel: "Cancel", srvBad: "That doesn't look like a server address.", srvSaved: "Saved. Checking the server…", srvClear: "Clear" },
-    it: { r_wuPerm: "Aggiornamenti di Windows", wpReady: "Pronto per driver e singoli aggiornamenti", wpNeeded: "Serve un permesso una tantum", wpDetail: "Per installare da qui driver e singoli aggiornamenti, Core ha bisogno di un permesso una tantum: sul PC apri Core > Gaming Mode > Windows tranquillo e premi Applica.", stUnsupported: "il nuovo Steam non funziona ancora con i plugin di Core", stUnknown: "Core non sa ancora se il nuovo Steam funziona con i suoi plugin", stCantCheck: "Core non riesce a verificare se il nuovo Steam funziona con i suoi plugin", tdSkipped: "Non spostati mentre sono in uso: {names}. Riavvia i plugin di Core, poi riprova.", r_decky: "Plugin", notConfigured: "Nessun server impostato", haNotConfigured: "Non configurato", tdRenamed: "Plugin doppi: {n}", rnAttempt: "L'ultimo tentativo non è finito. Riprova.",
-        rnRestarting: "Metto via le vecchie cartelle. I plugin di Core si riavviano tra un attimo.", fxServer: "Imposta l'indirizzo del server", fxHa: "Configura Home Assistant", needsYou: "Da sistemare",
-        srvTitle: "Server di casa", srvHint: "Il nome o l'indirizzo, per esempio serverv3 o 192.168.1.109.", srvSave: "Salva", srvCancel: "Annulla", srvBad: "Non sembra l'indirizzo di un server.", srvSaved: "Salvato. Controllo il server…", srvClear: "Cancella" },
-    es: { r_wuPerm: "Actualizaciones de Windows", wpReady: "Listo para controladores y actualizaciones sueltas", wpNeeded: "Hace falta un permiso una sola vez", wpDetail: "Para instalar desde aquí controladores y actualizaciones sueltas, Core necesita un permiso una sola vez: en el PC, abre Core > Gaming Mode > Windows tranquilo y pulsa Aplicar.", stUnsupported: "el nuevo Steam aún no funciona con los plugins de Core", stUnknown: "Core aún no sabe si el nuevo Steam funciona con sus plugins", stCantCheck: "Core no puede comprobar si el nuevo Steam funciona con sus plugins", tdSkipped: "No se mueven mientras se usan: {names}. Reinicia los plugins de Core y vuelve a intentarlo.", r_decky: "Plugins", notConfigured: "Ningún servidor", haNotConfigured: "Sin configurar", tdRenamed: "Plugins duplicados: {n}", rnAttempt: "El último intento no terminó. Vuelve a intentarlo.",
-        rnRestarting: "Apartando las carpetas antiguas. Los plugins de Core se reinician en un momento.", fxServer: "Indicar la dirección del servidor", fxHa: "Configurar Home Assistant", needsYou: "Requiere atención",
-        srvTitle: "Servidor de casa", srvHint: "Su nombre o dirección, por ejemplo serverv3 o 192.168.1.109.", srvSave: "Guardar", srvCancel: "Cancelar", srvBad: "Eso no parece la dirección de un servidor.", srvSaved: "Guardado. Comprobando el servidor…", srvClear: "Borrar" },
-    fr: { r_wuPerm: "Mises à jour de Windows", wpReady: "Prêt pour les pilotes et les mises à jour à l'unité", wpNeeded: "Autorisation unique nécessaire", wpDetail: "Pour installer d'ici les pilotes et les mises à jour à l'unité, Core a besoin d'une autorisation unique : sur le PC, ouvre Core > Gaming Mode > Windows tranquille et appuie sur Appliquer.", stUnsupported: "le nouveau Steam ne fonctionne pas encore avec les plugins de Core", stUnknown: "Core ne sait pas encore si le nouveau Steam fonctionne avec ses plugins", stCantCheck: "Core ne parvient pas à vérifier si le nouveau Steam fonctionne avec ses plugins", tdSkipped: "Non déplacés tant qu'ils tournent : {names}. Redémarre les plugins de Core, puis réessaie.", r_decky: "Plugins", notConfigured: "Aucun serveur", haNotConfigured: "Pas configuré", tdRenamed: "Plugins en double : {n}", rnAttempt: "Le dernier essai n'a pas abouti. Réessaie.",
-        rnRestarting: "Les anciens dossiers sont écartés. Les plugins de Core redémarrent dans un instant.", fxServer: "Indiquer l'adresse du serveur", fxHa: "Configurer Home Assistant", needsYou: "À régler",
-        srvTitle: "Serveur de la maison", srvHint: "Son nom ou son adresse, par exemple serverv3 ou 192.168.1.109.", srvSave: "Enregistrer", srvCancel: "Annuler", srvBad: "Ce n'est pas une adresse de serveur.", srvSaved: "Enregistré. Vérification du serveur…", srvClear: "Effacer" },
-    de: { r_wuPerm: "Windows-Updates", wpReady: "Bereit für Treiber und einzelne Updates", wpNeeded: "Einmalige Erlaubnis nötig", wpDetail: "Damit Core Treiber und einzelne Updates von hier installieren kann, braucht es einmalig eine Erlaubnis: Öffne am PC Core > Gaming Mode > Ruhiges Windows und drücke Übernehmen.", stUnsupported: "das neue Steam funktioniert noch nicht mit den Plugins von Core", stUnknown: "Core weiß noch nicht, ob das neue Steam mit seinen Plugins funktioniert", stCantCheck: "Core kann nicht prüfen, ob das neue Steam mit seinen Plugins funktioniert", tdSkipped: "Nicht verschoben, solange sie laufen: {names}. Starte die Core-Plugins neu und versuche es erneut.", r_decky: "Plugins", notConfigured: "Kein Server eingestellt", haNotConfigured: "Nicht eingerichtet", tdRenamed: "Doppelte Plugins: {n}", rnAttempt: "Der letzte Versuch wurde nicht fertig. Versuche es erneut.",
-        rnRestarting: "Die alten Ordner werden weggeräumt. Core-Plugins starten gleich neu.", fxServer: "Serveradresse festlegen", fxHa: "Home Assistant einrichten", needsYou: "Braucht Aufmerksamkeit",
-        srvTitle: "Heimserver", srvHint: "Name oder Adresse, zum Beispiel serverv3 oder 192.168.1.109.", srvSave: "Speichern", srvCancel: "Abbrechen", srvBad: "Das sieht nicht nach einer Serveradresse aus.", srvSaved: "Gespeichert. Server wird geprüft…", srvClear: "Löschen" },
-    pt: { r_wuPerm: "Atualizações do Windows", wpReady: "Pronto para drivers e atualizações avulsas", wpNeeded: "Precisa de uma autorização única", wpDetail: "Para instalar daqui drivers e atualizações avulsas, o Core precisa de uma autorização única: no PC, abra Core > Gaming Mode > Windows tranquilo e prima Aplicar.", stUnsupported: "o novo Steam ainda não funciona com os plugins do Core", stUnknown: "o Core ainda não sabe se o novo Steam funciona com os seus plugins", stCantCheck: "o Core não consegue verificar se o novo Steam funciona com os seus plugins", tdSkipped: "Não movidos enquanto estão em uso: {names}. Reinicie os plugins do Core e tente de novo.", r_decky: "Plugins", notConfigured: "Nenhum servidor", haNotConfigured: "Não configurado", tdRenamed: "Plugins duplicados: {n}", rnAttempt: "A última tentativa não terminou. Tente de novo.",
-        rnRestarting: "A afastar as pastas antigas. Os plugins do Core reiniciam daqui a pouco.", fxServer: "Definir o endereço do servidor", fxHa: "Configurar o Home Assistant", needsYou: "Requer atenção",
-        srvTitle: "Servidor de casa", srvHint: "O nome ou o endereço, por exemplo serverv3 ou 192.168.1.109.", srvSave: "Guardar", srvCancel: "Cancelar", srvBad: "Isso não parece o endereço de um servidor.", srvSaved: "Guardado. A verificar o servidor…", srvClear: "Limpar" },
-    uk: { r_wuPerm: "Оновлення Windows", wpReady: "Готово для драйверів і окремих оновлень", wpNeeded: "Потрібен одноразовий дозвіл", wpDetail: "Щоб установлювати звідси драйвери й окремі оновлення, Core потрібен одноразовий дозвіл: на ПК відкрийте Core > Gaming Mode > Тихий Windows і натисніть «Застосувати».", stUnsupported: "новий Steam поки не працює з плагінами Core", stUnknown: "Core ще не знає, чи працює новий Steam з його плагінами", stCantCheck: "Core не може перевірити, чи працює новий Steam з його плагінами", tdSkipped: "Не перенесено, доки вони працюють: {names}. Перезапустіть плагіни Core і спробуйте ще раз.", r_decky: "Плагіни", notConfigured: "Сервер не вказано", haNotConfigured: "Не налаштовано", tdRenamed: "Дублікати плагінів: {n}", rnAttempt: "Остання спроба не завершилася. Спробуйте ще раз.",
-        rnRestarting: "Старі папки прибираються. Плагіни Core перезапустяться за мить.", fxServer: "Вказати адресу сервера", fxHa: "Налаштувати Home Assistant", needsYou: "Потребує уваги",
-        srvTitle: "Домашній сервер", srvHint: "Його ім'я або адреса, наприклад serverv3 або 192.168.1.109.", srvSave: "Зберегти", srvCancel: "Скасувати", srvBad: "Це не схоже на адресу сервера.", srvSaved: "Збережено. Перевіряємо сервер…", srvClear: "Очистити" },
-    ru: { r_wuPerm: "Обновления Windows", wpReady: "Готово для драйверов и отдельных обновлений", wpNeeded: "Нужно одноразовое разрешение", wpDetail: "Чтобы устанавливать отсюда драйверы и отдельные обновления, Core нужно одноразовое разрешение: на ПК откройте Core > Gaming Mode > Тихий Windows и нажмите «Применить».", stUnsupported: "новый Steam пока не работает с плагинами Core", stUnknown: "Core пока не знает, работает ли новый Steam с его плагинами", stCantCheck: "Core не может проверить, работает ли новый Steam с его плагинами", tdSkipped: "Не перемещены, пока они работают: {names}. Перезапустите плагины Core и попробуйте снова.", r_decky: "Плагины", notConfigured: "Сервер не указан", haNotConfigured: "Не настроено", tdRenamed: "Дубликаты плагинов: {n}", rnAttempt: "Последняя попытка не завершилась. Попробуйте ещё раз.",
-        rnRestarting: "Старые папки убираются. Плагины Core перезапустятся через мгновение.", fxServer: "Указать адрес сервера", fxHa: "Настроить Home Assistant", needsYou: "Требует внимания",
-        srvTitle: "Домашний сервер", srvHint: "Его имя или адрес, например serverv3 или 192.168.1.109.", srvSave: "Сохранить", srvCancel: "Отмена", srvBad: "Это не похоже на адрес сервера.", srvSaved: "Сохранено. Проверяем сервер…", srvClear: "Очистить" },
-    zh: { r_wuPerm: "Windows 更新", wpReady: "可以安装驱动程序和单个更新", wpNeeded: "需要一次性授权", wpDetail: "要在这里安装驱动程序和单个更新，Core 需要一次性授权：在电脑上打开 Core > Gaming Mode > 安静的 Windows，然后按“应用”。", stUnsupported: "新版 Steam 暂时无法与 Core 的插件配合使用", stUnknown: "Core 还无法判断新版 Steam 是否能与它的插件配合使用", stCantCheck: "Core 无法检查新版 Steam 是否能与它的插件配合使用", tdSkipped: "正在运行，未移动：{names}。请重新启动 Core 的插件后重试。", r_decky: "插件", notConfigured: "未设置服务器", haNotConfigured: "未设置", tdRenamed: "重复的插件：{n}", rnAttempt: "上次未完成。请重试。",
-        rnRestarting: "正在移走旧文件夹。Core 的插件马上重新启动。", fxServer: "设置服务器地址", fxHa: "设置 Home Assistant", needsYou: "需要处理",
-        srvTitle: "家庭服务器", srvHint: "名称或地址，例如 serverv3 或 192.168.1.109。", srvSave: "保存", srvCancel: "取消", srvBad: "这看起来不像服务器地址。", srvSaved: "已保存。正在检查服务器…", srvClear: "清除" },
-    ja: { r_wuPerm: "Windows の更新", wpReady: "ドライバーと個別の更新に対応済み", wpNeeded: "一度だけ許可が必要", wpDetail: "ここからドライバーと個別の更新をインストールするには、Core に一度だけ許可が必要です: PC で Core > Gaming Mode > 静かな Windows を開き、「適用」を押してください。", stUnsupported: "新しい Steam は Core のプラグインでまだ動作しません", stUnknown: "新しい Steam が Core のプラグインで動くかまだわかりません", stCantCheck: "新しい Steam が Core のプラグインで動くか確認できません", tdSkipped: "実行中のため移動しませんでした: {names}。Core のプラグインを再起動してから、もう一度お試しください。", r_decky: "プラグイン", notConfigured: "サーバー未設定", haNotConfigured: "未設定", tdRenamed: "重複したプラグイン: {n}", rnAttempt: "前回は完了しませんでした。もう一度お試しください。",
-        rnRestarting: "古いフォルダーを片付けています。Core のプラグインはまもなく再起動します。", fxServer: "サーバーのアドレスを設定", fxHa: "Home Assistant を設定", needsYou: "対応が必要",
-        srvTitle: "ホームサーバー", srvHint: "名前またはアドレス（例: serverv3、192.168.1.109）。", srvSave: "保存", srvCancel: "キャンセル", srvBad: "サーバーのアドレスではないようです。", srvSaved: "保存しました。サーバーを確認しています…", srvClear: "消去" },
-    ko: { r_wuPerm: "Windows 업데이트", wpReady: "드라이버와 개별 업데이트 준비됨", wpNeeded: "한 번만 권한이 필요함", wpDetail: "여기서 드라이버와 개별 업데이트를 설치하려면 Core에 한 번만 권한이 필요합니다: PC에서 Core > Gaming Mode > 조용한 Windows를 열고 적용을 누르세요.", stUnsupported: "새 Steam은 아직 Core 플러그인과 작동하지 않습니다", stUnknown: "Core는 새 Steam이 플러그인과 작동하는지 아직 알 수 없습니다", stCantCheck: "Core가 새 Steam이 플러그인과 작동하는지 확인할 수 없습니다", tdSkipped: "실행 중이라 옮기지 않음: {names}. Core 플러그인을 다시 시작한 다음 다시 시도하세요.", r_decky: "플러그인", notConfigured: "서버가 설정되지 않음", haNotConfigured: "설정되지 않음", tdRenamed: "중복 플러그인: {n}개", rnAttempt: "지난번 시도가 끝나지 않았습니다. 다시 시도하세요.",
-        rnRestarting: "이전 폴더를 치우는 중입니다. Core 플러그인이 곧 다시 시작됩니다.", fxServer: "서버 주소 설정", fxHa: "Home Assistant 설정", needsYou: "확인 필요",
-        srvTitle: "홈 서버", srvHint: "이름 또는 주소 (예: serverv3, 192.168.1.109).", srvSave: "저장", srvCancel: "취소", srvBad: "서버 주소가 아닌 것 같습니다.", srvSaved: "저장했습니다. 서버를 확인하는 중…", srvClear: "지우기" },
-    hi: { r_wuPerm: "Windows अपडेट", wpReady: "ड्राइवर और अलग-अलग अपडेट के लिए तैयार", wpNeeded: "एक बार की अनुमति चाहिए", wpDetail: "यहाँ से ड्राइवर और अलग-अलग अपडेट इंस्टॉल करने के लिए Core को एक बार की अनुमति चाहिए: PC पर Core > Gaming Mode > शांत Windows खोलें और लागू करें दबाएँ।", stUnsupported: "नया Steam अभी Core के प्लगइन के साथ काम नहीं करता", stUnknown: "Core अभी नहीं बता सकता कि नया Steam उसके प्लगइन के साथ काम करता है या नहीं", stCantCheck: "Core नहीं जाँच पा रहा कि नया Steam उसके प्लगइन के साथ काम करता है या नहीं", tdSkipped: "चल रहे हैं, इसलिए नहीं हटाए: {names}। Core के प्लगइन फिर शुरू करें, फिर कोशिश करें।", r_decky: "प्लगइन", notConfigured: "कोई सर्वर सेट नहीं", haNotConfigured: "सेट नहीं है", tdRenamed: "दोहरे प्लगइन: {n}", rnAttempt: "पिछली कोशिश पूरी नहीं हुई। फिर कोशिश करें।",
-        rnRestarting: "पुराने फ़ोल्डर हटाकर रखे जा रहे हैं। Core के प्लगइन अभी फिर शुरू होंगे।", fxServer: "सर्वर का पता सेट करें", fxHa: "Home Assistant सेट करें", needsYou: "ध्यान चाहिए",
-        srvTitle: "घर का सर्वर", srvHint: "इसका नाम या पता, जैसे serverv3 या 192.168.1.109।", srvSave: "सहेजें", srvCancel: "रद्द करें", srvBad: "यह सर्वर का पता नहीं लगता।", srvSaved: "सहेजा गया। सर्वर जाँचा जा रहा है…", srvClear: "साफ़ करें" },
-};
-const WAKE_WORDS = {
-    en: {
-        title: "Wake the PC with a controller", hint: "Press the controller's Steam or Guide button to wake the PC from sleep, through its receiver or cable.", health: "Controller wake",
-        armedOne: "On · 1 device can wake the PC", armedMany: "On · {n} devices can wake the PC", checking: "Checking…", failed: "Core couldn't turn wake on. Try again.", off: "Off",
-        noSleep: "This PC has no sleep to wake from", permission: "Core needs its one-time permission first (Health: Windows updates)", outdated: "Arrives with Core's next update",
-        noDevices: "No controller receiver or USB controller connected", notArmed: "Wake is off for a connected controller. Try again.", bios: "Turn on USB wake in the PC's BIOS",
-        modern: "This PC uses Modern Standby: Windows decides what wakes it", btOnly: "Bluetooth controllers can't wake this PC from sleep; a USB receiver can",
-        pathArmed: "{name} ({how}): can wake the PC", pathNotArmed: "{name} ({how}): wake is off", pathNoWake: "{name} ({how}): Windows offers no wake for it",
-        btNote: "Over Bluetooth ({names}): this PC's Bluetooth can't wake it. Use the controller's USB receiver or a cable.",
-        biosHint: "If the controller still doesn't wake the PC, check the BIOS once: turn on USB wake (Resume by USB device) and turn off ErP.",
-        lastWake: "Last woke from: {source}", tryAgain: "Try again", usb: "USB", receiver: "receiver", bluetooth: "Bluetooth",
-    },
-    it: {
-        title: "Risveglia il PC con un controller", hint: "Premi il tasto Steam o Guide del controller per risvegliare il PC, tramite il suo ricevitore o il cavo.", health: "Risveglio con il controller",
-        armedOne: "Attivo · 1 dispositivo può risvegliare il PC", armedMany: "Attivo · {n} dispositivi possono risvegliare il PC", checking: "Controllo…", failed: "Core non è riuscito ad attivare il risveglio. Riprova.", off: "Spento",
-        noSleep: "Questo PC non ha una sospensione da cui risvegliarsi", permission: "Prima serve il permesso una tantum di Core (Salute: Aggiornamenti di Windows)", outdated: "Arriva con il prossimo aggiornamento di Core",
-        noDevices: "Nessun ricevitore o controller USB collegato", notArmed: "Il risveglio è spento per un controller collegato. Riprova.", bios: "Attiva il risveglio USB nel BIOS del PC",
-        modern: "Questo PC usa Modern Standby: è Windows a decidere cosa lo risveglia", btOnly: "I controller Bluetooth non possono risvegliare questo PC; un ricevitore USB sì",
-        pathArmed: "{name} ({how}): può risvegliare il PC", pathNotArmed: "{name} ({how}): risveglio spento", pathNoWake: "{name} ({how}): Windows non offre il risveglio",
-        btNote: "Via Bluetooth ({names}): il Bluetooth di questo PC non può risvegliarlo. Usa il ricevitore USB del controller o un cavo.",
-        biosHint: "Se il controller ancora non risveglia il PC, controlla una volta il BIOS: attiva il risveglio USB (Resume by USB device) e disattiva ErP.",
-        lastWake: "Ultimo risveglio da: {source}", tryAgain: "Riprova", usb: "USB", receiver: "ricevitore", bluetooth: "Bluetooth",
-    },
-    es: {
-        title: "Activar el PC con un mando", hint: "Pulsa el botón Steam o Guía del mando para sacar el PC de la suspensión, por su receptor o por cable.", health: "Activar con el mando",
-        armedOne: "Activado · 1 dispositivo puede activar el PC", armedMany: "Activado · {n} dispositivos pueden activar el PC", checking: "Comprobando…", failed: "Core no pudo activar el despertar. Vuelve a intentarlo.", off: "Desactivado",
-        noSleep: "Este PC no tiene suspensión de la que despertar", permission: "Core necesita antes su permiso único (Salud: Actualizaciones de Windows)", outdated: "Llega con la próxima actualización de Core",
-        noDevices: "No hay ningún receptor ni mando USB conectado", notArmed: "El despertar está desactivado para un mando conectado. Vuelve a intentarlo.", bios: "Activa el despertar por USB en la BIOS del PC",
-        modern: "Este PC usa Modern Standby: Windows decide qué lo despierta", btOnly: "Los mandos Bluetooth no pueden despertar este PC; un receptor USB sí",
-        pathArmed: "{name} ({how}): puede activar el PC", pathNotArmed: "{name} ({how}): despertar desactivado", pathNoWake: "{name} ({how}): Windows no ofrece despertar",
-        btNote: "Por Bluetooth ({names}): el Bluetooth de este PC no puede despertarlo. Usa el receptor USB del mando o un cable.",
-        biosHint: "Si el mando sigue sin despertar el PC, revisa la BIOS una vez: activa el despertar por USB (Resume by USB device) y desactiva ErP.",
-        lastWake: "Se despertó por última vez por: {source}", tryAgain: "Reintentar", usb: "USB", receiver: "receptor", bluetooth: "Bluetooth",
-    },
-    fr: {
-        title: "Réveiller le PC avec une manette", hint: "Appuie sur le bouton Steam ou Guide de la manette pour sortir le PC de veille, par son récepteur ou un câble.", health: "Réveil par la manette",
-        armedOne: "Activé · 1 appareil peut réveiller le PC", armedMany: "Activé · {n} appareils peuvent réveiller le PC", checking: "Vérification…", failed: "Core n'a pas pu activer le réveil. Réessaie.", off: "Désactivé",
-        noSleep: "Ce PC n'a pas de veille dont se réveiller", permission: "Core a d'abord besoin de son autorisation unique (Santé : Mises à jour de Windows)", outdated: "Arrive avec la prochaine mise à jour de Core",
-        noDevices: "Aucun récepteur ni manette USB branché", notArmed: "Le réveil est désactivé pour une manette branchée. Réessaie.", bios: "Active le réveil par USB dans le BIOS du PC",
-        modern: "Ce PC utilise Modern Standby : Windows décide de ce qui le réveille", btOnly: "Les manettes Bluetooth ne peuvent pas réveiller ce PC ; un récepteur USB, si",
-        pathArmed: "{name} ({how}) : peut réveiller le PC", pathNotArmed: "{name} ({how}) : réveil désactivé", pathNoWake: "{name} ({how}) : Windows ne propose pas le réveil",
-        btNote: "En Bluetooth ({names}) : le Bluetooth de ce PC ne peut pas le réveiller. Utilise le récepteur USB de la manette ou un câble.",
-        biosHint: "Si la manette ne réveille toujours pas le PC, vérifie une fois le BIOS : active le réveil par USB (Resume by USB device) et désactive ErP.",
-        lastWake: "Dernier réveil par : {source}", tryAgain: "Réessayer", usb: "USB", receiver: "récepteur", bluetooth: "Bluetooth",
-    },
-    de: {
-        title: "PC mit einem Controller aufwecken", hint: "Drücke die Steam- oder Guide-Taste des Controllers, um den PC über seinen Empfänger oder per Kabel aus dem Standby zu holen.", health: "Wecken per Controller",
-        armedOne: "An · 1 Gerät kann den PC wecken", armedMany: "An · {n} Geräte können den PC wecken", checking: "Prüfe…", failed: "Core konnte das Wecken nicht einschalten. Versuche es erneut.", off: "Aus",
-        noSleep: "Dieser PC hat keinen Standby, aus dem er geweckt werden kann", permission: "Core braucht zuerst seine einmalige Erlaubnis (Zustand: Windows-Updates)", outdated: "Kommt mit dem nächsten Core-Update",
-        noDevices: "Kein Empfänger und kein USB-Controller angeschlossen", notArmed: "Das Wecken ist für einen angeschlossenen Controller aus. Versuche es erneut.", bios: "USB-Wecken im BIOS des PCs einschalten",
-        modern: "Dieser PC nutzt Modern Standby: Windows entscheidet, was ihn weckt", btOnly: "Bluetooth-Controller können diesen PC nicht wecken; ein USB-Empfänger schon",
-        pathArmed: "{name} ({how}): kann den PC wecken", pathNotArmed: "{name} ({how}): Wecken aus", pathNoWake: "{name} ({how}): Windows bietet kein Wecken an",
-        btNote: "Über Bluetooth ({names}): Das Bluetooth dieses PCs kann ihn nicht wecken. Nimm den USB-Empfänger des Controllers oder ein Kabel.",
-        biosHint: "Weckt der Controller den PC immer noch nicht, prüfe einmal das BIOS: USB-Wecken (Resume by USB device) einschalten und ErP ausschalten.",
-        lastWake: "Zuletzt geweckt von: {source}", tryAgain: "Erneut versuchen", usb: "USB", receiver: "Empfänger", bluetooth: "Bluetooth",
-    },
-    pt: {
-        title: "Ativar o PC com um controle", hint: "Prima o botão Steam ou Guide do controle para tirar o PC da suspensão, pelo receptor ou pelo cabo.", health: "Ativar pelo controle",
-        armedOne: "Ligado · 1 dispositivo pode ativar o PC", armedMany: "Ligado · {n} dispositivos podem ativar o PC", checking: "Verificando…", failed: "O Core não conseguiu ligar a ativação. Tente de novo.", off: "Desligado",
-        noSleep: "Este PC não tem suspensão da qual acordar", permission: "O Core precisa antes da sua autorização única (Saúde: Atualizações do Windows)", outdated: "Chega com a próxima atualização do Core",
-        noDevices: "Nenhum receptor ou controle USB conectado", notArmed: "A ativação está desligada para um controle conectado. Tente de novo.", bios: "Ligue a ativação por USB na BIOS do PC",
-        modern: "Este PC usa Modern Standby: o Windows decide o que o acorda", btOnly: "Controles Bluetooth não podem acordar este PC; um receptor USB pode",
-        pathArmed: "{name} ({how}): pode ativar o PC", pathNotArmed: "{name} ({how}): ativação desligada", pathNoWake: "{name} ({how}): o Windows não oferece ativação",
-        btNote: "Por Bluetooth ({names}): o Bluetooth deste PC não consegue acordá-lo. Use o receptor USB do controle ou um cabo.",
-        biosHint: "Se o controle ainda não acordar o PC, verifique a BIOS uma vez: ligue a ativação por USB (Resume by USB device) e desligue o ErP.",
-        lastWake: "Acordou pela última vez por: {source}", tryAgain: "Tentar de novo", usb: "USB", receiver: "receptor", bluetooth: "Bluetooth",
-    },
-    uk: {
-        title: "Будити ПК контролером", hint: "Натисніть кнопку Steam або Guide на контролері, щоб розбудити ПК через його приймач або кабель.", health: "Пробудження контролером",
-        armedOne: "Увімкнено · 1 пристрій може будити ПК", armedMany: "Увімкнено · пристроїв, що можуть будити ПК: {n}", checking: "Перевірка…", failed: "Core не вдалося ввімкнути пробудження. Спробуйте ще раз.", off: "Вимкнено",
-        noSleep: "Цей ПК не має сну, з якого його можна розбудити", permission: "Спершу Core потрібен одноразовий дозвіл (Стан: Оновлення Windows)", outdated: "З’явиться з наступним оновленням Core",
-        noDevices: "Не підключено ні приймача, ні USB-контролера", notArmed: "Пробудження вимкнене для підключеного контролера. Спробуйте ще раз.", bios: "Увімкніть пробудження через USB у BIOS ПК",
-        modern: "Цей ПК використовує Modern Standby: Windows сам вирішує, що його будить", btOnly: "Контролери Bluetooth не можуть будити цей ПК; USB-приймач може",
-        pathArmed: "{name} ({how}): може будити ПК", pathNotArmed: "{name} ({how}): пробудження вимкнене", pathNoWake: "{name} ({how}): Windows не пропонує пробудження",
-        btNote: "Через Bluetooth ({names}): Bluetooth цього ПК не може його розбудити. Використовуйте USB-приймач контролера або кабель.",
-        biosHint: "Якщо контролер і далі не будить ПК, один раз перевірте BIOS: увімкніть пробудження через USB (Resume by USB device) і вимкніть ErP.",
-        lastWake: "Востаннє розбудив: {source}", tryAgain: "Спробувати ще раз", usb: "USB", receiver: "приймач", bluetooth: "Bluetooth",
-    },
-    ru: {
-        title: "Будить ПК контроллером", hint: "Нажмите кнопку Steam или Guide на контроллере, чтобы разбудить ПК через его приёмник или кабель.", health: "Пробуждение контроллером",
-        armedOne: "Включено · 1 устройство может будить ПК", armedMany: "Включено · устройств, которые могут будить ПК: {n}", checking: "Проверка…", failed: "Core не удалось включить пробуждение. Попробуйте ещё раз.", off: "Выключено",
-        noSleep: "У этого ПК нет сна, из которого его можно разбудить", permission: "Сначала Core нужно одноразовое разрешение (Состояние: Обновления Windows)", outdated: "Появится со следующим обновлением Core",
-        noDevices: "Не подключены ни приёмник, ни USB-контроллер", notArmed: "Пробуждение выключено для подключённого контроллера. Попробуйте ещё раз.", bios: "Включите пробуждение по USB в BIOS ПК",
-        modern: "Этот ПК использует Modern Standby: Windows сама решает, что его будит", btOnly: "Контроллеры Bluetooth не могут будить этот ПК; USB-приёмник может",
-        pathArmed: "{name} ({how}): может будить ПК", pathNotArmed: "{name} ({how}): пробуждение выключено", pathNoWake: "{name} ({how}): Windows не предлагает пробуждение",
-        btNote: "По Bluetooth ({names}): Bluetooth этого ПК не может его разбудить. Используйте USB-приёмник контроллера или кабель.",
-        biosHint: "Если контроллер всё ещё не будит ПК, один раз проверьте BIOS: включите пробуждение по USB (Resume by USB device) и выключите ErP.",
-        lastWake: "Последний раз разбудил: {source}", tryAgain: "Попробовать ещё раз", usb: "USB", receiver: "приёмник", bluetooth: "Bluetooth",
-    },
-    zh: {
-        title: "用控制器唤醒电脑", hint: "按控制器的 Steam 或 Guide 键，即可通过接收器或数据线将电脑从睡眠中唤醒。", health: "控制器唤醒",
-        armedOne: "已开启 · 1 个设备可以唤醒电脑", armedMany: "已开启 · {n} 个设备可以唤醒电脑", checking: "正在检查…", failed: "Core 无法开启唤醒。请重试。", off: "已关闭",
-        noSleep: "这台电脑没有可以唤醒的睡眠状态", permission: "Core 需要先获得一次性授权（健康：Windows 更新）", outdated: "将随 Core 的下一次更新提供",
-        noDevices: "未连接接收器或 USB 控制器", notArmed: "已连接的控制器的唤醒已关闭。请重试。", bios: "请在电脑的 BIOS 中开启 USB 唤醒",
-        modern: "这台电脑使用新式待机：由 Windows 决定什么可以唤醒它", btOnly: "蓝牙控制器无法将这台电脑从睡眠中唤醒；USB 接收器可以",
-        pathArmed: "{name}（{how}）：可以唤醒电脑", pathNotArmed: "{name}（{how}）：唤醒已关闭", pathNoWake: "{name}（{how}）：Windows 不提供唤醒",
-        btNote: "通过蓝牙连接（{names}）：这台电脑的蓝牙无法唤醒它。请使用控制器的 USB 接收器或数据线。",
-        biosHint: "如果控制器仍然无法唤醒电脑，请检查一次 BIOS：开启 USB 唤醒（Resume by USB device）并关闭 ErP。",
-        lastWake: "上次唤醒来源：{source}", tryAgain: "重试", usb: "USB", receiver: "接收器", bluetooth: "蓝牙",
-    },
-    ja: {
-        title: "コントローラーで PC を起こす", hint: "コントローラーの Steam ボタンまたはガイドボタンを押すと、レシーバーやケーブル経由で PC がスリープから復帰します。", health: "コントローラーで復帰",
-        armedOne: "オン · 1 台のデバイスで PC を起こせます", armedMany: "オン · {n} 台のデバイスで PC を起こせます", checking: "確認しています…", failed: "Core は復帰をオンにできませんでした。もう一度お試しください。", off: "オフ",
-        noSleep: "この PC には復帰するスリープがありません", permission: "先に Core の一度だけの許可が必要です（ヘルス: Windows の更新）", outdated: "Core の次の更新で使えるようになります",
-        noDevices: "レシーバーも USB コントローラーも接続されていません", notArmed: "接続中のコントローラーの復帰がオフです。もう一度お試しください。", bios: "PC の BIOS で USB からの復帰をオンにしてください",
-        modern: "この PC はモダンスタンバイを使います。何で復帰するかは Windows が決めます", btOnly: "Bluetooth コントローラーではこの PC をスリープから起こせません。USB レシーバーなら起こせます",
-        pathArmed: "{name}（{how}）: PC を起こせます", pathNotArmed: "{name}（{how}）: 復帰がオフ", pathNoWake: "{name}（{how}）: Windows が復帰に対応していません",
-        btNote: "Bluetooth 接続（{names}）: この PC の Bluetooth では起こせません。コントローラーの USB レシーバーかケーブルを使ってください。",
-        biosHint: "それでもコントローラーで PC が起きない場合は、一度 BIOS を確認してください: USB からの復帰（Resume by USB device）をオンにし、ErP をオフにします。",
-        lastWake: "前回の復帰元: {source}", tryAgain: "もう一度", usb: "USB", receiver: "レシーバー", bluetooth: "Bluetooth",
-    },
-    ko: {
-        title: "컨트롤러로 PC 깨우기", hint: "컨트롤러의 Steam 또는 가이드 버튼을 누르면 수신기나 케이블을 통해 PC가 절전에서 깨어납니다.", health: "컨트롤러로 깨우기",
-        armedOne: "켜짐 · 장치 1개로 PC를 깨울 수 있음", armedMany: "켜짐 · 장치 {n}개로 PC를 깨울 수 있음", checking: "확인하는 중…", failed: "Core가 깨우기를 켜지 못했습니다. 다시 시도하세요.", off: "꺼짐",
-        noSleep: "이 PC에는 깨울 절전 상태가 없습니다", permission: "먼저 Core에 한 번만 권한이 필요합니다(상태: Windows 업데이트)", outdated: "Core의 다음 업데이트와 함께 제공됩니다",
-        noDevices: "연결된 수신기나 USB 컨트롤러가 없음", notArmed: "연결된 컨트롤러의 깨우기가 꺼져 있습니다. 다시 시도하세요.", bios: "PC의 BIOS에서 USB 깨우기를 켜세요",
-        modern: "이 PC는 모던 대기를 사용합니다. 무엇으로 깨울지는 Windows가 정합니다", btOnly: "블루투스 컨트롤러로는 이 PC를 절전에서 깨울 수 없습니다. USB 수신기는 가능합니다",
-        pathArmed: "{name}({how}): PC를 깨울 수 있음", pathNotArmed: "{name}({how}): 깨우기 꺼짐", pathNoWake: "{name}({how}): Windows가 깨우기를 제공하지 않음",
-        btNote: "블루투스 연결({names}): 이 PC의 블루투스로는 깨울 수 없습니다. 컨트롤러의 USB 수신기나 케이블을 쓰세요.",
-        biosHint: "그래도 컨트롤러로 PC가 깨어나지 않으면 BIOS를 한 번 확인하세요: USB 깨우기(Resume by USB device)를 켜고 ErP를 끄세요.",
-        lastWake: "마지막으로 깨운 장치: {source}", tryAgain: "다시 시도", usb: "USB", receiver: "수신기", bluetooth: "블루투스",
-    },
-    hi: {
-        title: "कंट्रोलर से PC जगाएँ", hint: "कंट्रोलर का Steam या Guide बटन दबाएँ, उसके रिसीवर या केबल से PC स्लीप से जाग जाएगा।", health: "कंट्रोलर से जगाना",
-        armedOne: "चालू · 1 डिवाइस PC जगा सकता है", armedMany: "चालू · {n} डिवाइस PC जगा सकते हैं", checking: "जाँच हो रही है…", failed: "Core जगाना चालू नहीं कर सका। फिर कोशिश करें।", off: "बंद",
-        noSleep: "इस PC में जगाने लायक स्लीप नहीं है", permission: "पहले Core को एक बार की अनुमति चाहिए (हेल्थ: Windows अपडेट)", outdated: "Core के अगले अपडेट के साथ आएगा",
-        noDevices: "कोई रिसीवर या USB कंट्रोलर जुड़ा नहीं है", notArmed: "जुड़े कंट्रोलर के लिए जगाना बंद है। फिर कोशिश करें।", bios: "PC के BIOS में USB से जगाना चालू करें",
-        modern: "यह PC Modern Standby इस्तेमाल करता है: इसे क्या जगाएगा, Windows तय करता है", btOnly: "Bluetooth कंट्रोलर इस PC को स्लीप से नहीं जगा सकते; USB रिसीवर जगा सकता है",
-        pathArmed: "{name} ({how}): PC जगा सकता है", pathNotArmed: "{name} ({how}): जगाना बंद", pathNoWake: "{name} ({how}): Windows इसके लिए जगाना नहीं देता",
-        btNote: "Bluetooth से ({names}): इस PC का Bluetooth इसे नहीं जगा सकता। कंट्रोलर का USB रिसीवर या केबल इस्तेमाल करें।",
-        biosHint: "अगर कंट्रोलर फिर भी PC नहीं जगाता, तो एक बार BIOS जाँचें: USB से जगाना (Resume by USB device) चालू करें और ErP बंद करें।",
-        lastWake: "पिछली बार जगाया: {source}", tryAgain: "फिर कोशिश करें", usb: "USB", receiver: "रिसीवर", bluetooth: "Bluetooth",
-    },
-};
-const controllerWakeLanguages = Object.keys(WAKE_WORDS);
-function controllerWakeWords(locale) {
-    const aliases = { english: "en", italian: "it", german: "de", spanish: "es", latam: "es", french: "fr", brazilian: "pt", portuguese: "pt", russian: "ru", ukrainian: "uk", ua: "uk", schinese: "zh", tchinese: "zh", japanese: "ja", koreana: "ko", hindi: "hi" };
-    const key = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return WAKE_WORDS[aliases[key] ?? key] ?? WAKE_WORDS.en;
-}
-const WAKE_STATES = ["armed", "checking", "failed", "off", "no-sleep", "permission", "helper-outdated", "no-devices", "not-armed", "bios", "modern-standby", "bluetooth-only"];
-function parseControllerWake(answer) {
-    if (!answer || typeof answer !== "object")
-        return undefined;
-    const data = answer;
-    const state = WAKE_STATES.includes(data.state) ? data.state : undefined;
-    if (!state)
-        return undefined;
-    const paths = (Array.isArray(data.paths) ? data.paths : []).slice(0, 16).flatMap((item) => {
-        if (!item || typeof item !== "object")
-            return [];
-        const path = item;
-        const name = clean$2(path.name);
-        const connection = path.connection === "usb" || path.connection === "receiver" || path.connection === "bluetooth" ? path.connection : undefined;
-        return name && connection ? [{ name, connection, armed: path.armed === true, programmable: path.programmable === true }] : [];
-    });
-    return {
-        enabled: data.enabled !== false, state, armed: Math.max(0, Math.floor(Number(data.armed) || 0)), sleep: clean$2(data.sleep, 20), running: data.running === true,
-        fix: data.fix === "controller-wake-arm", paths, bluetooth: (Array.isArray(data.bluetooth) ? data.bluetooth : []).map(name => clean$2(name)).filter(Boolean).slice(0, 6),
-        lastWake: clean$2(data.lastWake, 80) || undefined, lastWakeAt: typeof data.lastWakeAt === "string" ? data.lastWakeAt : undefined,
-    };
-}
-// The one-line status under the setting, and the Health row's value.
-function controllerWakeLine(view, locale) {
-    const w = controllerWakeWords(locale);
-    if (!view)
-        return w.checking;
-    switch (view.state) {
-        case "armed": return view.armed === 1 ? w.armedOne : fill$5(w.armedMany, { n: view.armed });
-        case "checking": return w.checking;
-        case "failed": return w.failed;
-        case "off": return w.off;
-        case "no-sleep": return w.noSleep;
-        case "permission": return w.permission;
-        case "helper-outdated": return w.outdated;
-        case "no-devices": return w.noDevices;
-        case "not-armed": return w.notArmed;
-        case "bios": return w.bios;
-        case "modern-standby": return w.modern;
-        case "bluetooth-only": return w.btOnly;
-    }
-}
-// Health's detail lines: each way a controller can wake the PC, the Bluetooth note, the BIOS check, the last wake.
-function controllerWakeDetails(view, locale) {
-    if (!view || view.state === "off")
-        return [];
-    const w = controllerWakeWords(locale);
-    const how = (connection) => connection === "usb" ? w.usb : connection === "receiver" ? w.receiver : w.bluetooth;
-    const lines = view.paths.filter(path => path.connection !== "bluetooth" || path.armed)
-        .map(path => fill$5(path.armed ? w.pathArmed : path.programmable ? w.pathNotArmed : w.pathNoWake, { name: path.name, how: how(path.connection) }));
-    const bluetooth = view.paths.filter(path => path.connection === "bluetooth" && !path.armed).map(path => path.name);
-    if (bluetooth.length && view.state !== "bluetooth-only")
-        lines.push(fill$5(w.btNote, { names: [...new Set(bluetooth)].join(", ") }));
-    // Core can't read the BIOS: whenever Windows says a path is armed on a PC that sleeps in S3, the one check left is there.
-    if ((view.state === "armed" && view.sleep === "s3") || view.state === "bios")
-        lines.push(w.biosHint);
-    if (view.lastWake)
-        lines.push(fill$5(w.lastWake, { source: view.lastWake }));
-    return lines;
-}
-const CLOCK_WORDS = {
-    en: { title: "PC clock", ok: "On time", behind: "{amount} behind", ahead: "{amount} ahead", unknown: "Couldn't reach a time server", checking: "Checking…", syncFailed: "Windows didn't take the new time. Try Sync now again.", permission: "Core needs its one-time permission to set the clock (see Windows updates).", syncing: "Syncing…", checked: "Checked against {source} {when}", server: "time.windows.com", internet: "the internet", syncNow: "Sync now" },
-    it: { title: "Orologio del PC", ok: "In orario", behind: "Indietro di {amount}", ahead: "Avanti di {amount}", unknown: "Nessun server dell'ora raggiungibile", checking: "Controllo…", syncFailed: "Windows non ha accettato l'ora nuova. Riprova con Sincronizza ora.", permission: "Core ha bisogno del permesso una tantum per regolare l'orologio (vedi Aggiornamenti di Windows).", syncing: "Sincronizzazione…", checked: "Confrontato con {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Sincronizza ora" },
-    es: { title: "Reloj del PC", ok: "En hora", behind: "{amount} de retraso", ahead: "{amount} de adelanto", unknown: "No se pudo contactar con un servidor de hora", checking: "Comprobando…", syncFailed: "Windows no aceptó la hora nueva. Vuelve a probar Sincronizar ahora.", permission: "Core necesita su permiso único para ajustar el reloj (ver Actualizaciones de Windows).", syncing: "Sincronizando…", checked: "Comparado con {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Sincronizar ahora" },
-    fr: { title: "Horloge du PC", ok: "À l'heure", behind: "{amount} de retard", ahead: "{amount} d'avance", unknown: "Aucun serveur de temps joignable", checking: "Vérification…", syncFailed: "Windows n'a pas pris la nouvelle heure. Réessaie Synchroniser.", permission: "Core a besoin de son autorisation unique pour régler l'horloge (voir Mises à jour de Windows).", syncing: "Synchronisation…", checked: "Comparée à {source} {when}", server: "time.windows.com", internet: "internet", syncNow: "Synchroniser" },
-    de: { title: "PC-Uhr", ok: "Pünktlich", behind: "{amount} nach", ahead: "{amount} vor", unknown: "Kein Zeitserver erreichbar", checking: "Prüfe…", syncFailed: "Windows hat die neue Zeit nicht übernommen. Versuche Jetzt synchronisieren erneut.", permission: "Core braucht seine einmalige Erlaubnis, um die Uhr zu stellen (siehe Windows-Updates).", syncing: "Synchronisiere…", checked: "Verglichen mit {source} {when}", server: "time.windows.com", internet: "dem Internet", syncNow: "Jetzt synchronisieren" },
-    pt: { title: "Relógio do PC", ok: "Na hora certa", behind: "{amount} atrasado", ahead: "{amount} adiantado", unknown: "Nenhum servidor de hora acessível", checking: "Verificando…", syncFailed: "O Windows não aceitou a nova hora. Tente Sincronizar agora de novo.", permission: "O Core precisa da sua autorização única para acertar o relógio (veja Atualizações do Windows).", syncing: "Sincronizando…", checked: "Comparado com {source} {when}", server: "time.windows.com", internet: "a internet", syncNow: "Sincronizar agora" },
-    uk: { title: "Годинник ПК", ok: "Точний час", behind: "Відстає на {amount}", ahead: "Поспішає на {amount}", unknown: "Не вдалося зв’язатися з сервером часу", checking: "Перевірка…", syncFailed: "Windows не прийняв новий час. Спробуйте «Синхронізувати» ще раз.", permission: "Core потрібен одноразовий дозвіл, щоб налаштувати годинник (див. Оновлення Windows).", syncing: "Синхронізація…", checked: "Звірено з {source} {when}", server: "time.windows.com", internet: "інтернетом", syncNow: "Синхронізувати" },
-    ru: { title: "Часы ПК", ok: "Точное время", behind: "Отстают на {amount}", ahead: "Спешат на {amount}", unknown: "Не удалось связаться с сервером времени", checking: "Проверка…", syncFailed: "Windows не принял новое время. Попробуйте «Синхронизировать» ещё раз.", permission: "Core нужно одноразовое разрешение, чтобы настроить часы (см. Обновления Windows).", syncing: "Синхронизация…", checked: "Сверено с {source} {when}", server: "time.windows.com", internet: "интернетом", syncNow: "Синхронизировать" },
-    zh: { title: "电脑时钟", ok: "时间准确", behind: "慢了 {amount}", ahead: "快了 {amount}", unknown: "无法连接时间服务器", checking: "正在检查…", syncFailed: "Windows 没有接受新时间。请再按一次“立即同步”。", permission: "Core 需要一次性授权才能校准时钟（见 Windows 更新）。", syncing: "正在同步…", checked: "{when}与 {source} 核对", server: "time.windows.com", internet: "互联网", syncNow: "立即同步" },
-    ja: { title: "PC の時計", ok: "正確です", behind: "{amount}遅れています", ahead: "{amount}進んでいます", unknown: "時刻サーバーに接続できません", checking: "確認しています…", syncFailed: "Windows が新しい時刻を受け付けませんでした。もう一度「今すぐ同期」を押してください。", permission: "時計を合わせるには Core の一度だけの許可が必要です（Windows の更新を参照）。", syncing: "同期しています…", checked: "{when} {source} と照合", server: "time.windows.com", internet: "インターネット", syncNow: "今すぐ同期" },
-    ko: { title: "PC 시계", ok: "정확함", behind: "{amount} 느림", ahead: "{amount} 빠름", unknown: "시간 서버에 연결할 수 없음", checking: "확인하는 중…", syncFailed: "Windows가 새 시간을 받아들이지 않았습니다. 지금 동기화를 다시 누르세요.", permission: "시계를 맞추려면 Core에 한 번만 권한이 필요합니다(Windows 업데이트 참조).", syncing: "동기화하는 중…", checked: "{when} {source}와 비교", server: "time.windows.com", internet: "인터넷", syncNow: "지금 동기화" },
-    hi: { title: "PC की घड़ी", ok: "समय सही है", behind: "{amount} पीछे", ahead: "{amount} आगे", unknown: "किसी टाइम सर्वर तक नहीं पहुँच पाए", checking: "जाँच हो रही है…", syncFailed: "Windows ने नया समय नहीं लिया। फिर से अभी सिंक करें दबाएँ।", permission: "घड़ी सेट करने के लिए Core को एक बार की अनुमति चाहिए (Windows अपडेट देखें)।", syncing: "सिंक हो रहा है…", checked: "{source} से {when} मिलाया गया", server: "time.windows.com", internet: "इंटरनेट", syncNow: "अभी सिंक करें" },
-};
-const clockLanguages = Object.keys(CLOCK_WORDS);
-function clockWords(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    return CLOCK_WORDS[language === "ua" ? "uk" : language] ?? CLOCK_WORDS.en;
-}
-// 45 → "45 seconds", 120 → "2 minutes", 5400 → "2 hours": seconds under 90, minutes under 90, hours under 36, then days.
-function clockAmount(seconds, locale) {
-    const s = Math.abs(Math.round(seconds));
-    const [value, unit] = s < 90 ? [s, "second"] : s < 5400 ? [Math.round(s / 60), "minute"] : s < 129600 ? [Math.round(s / 3600), "hour"] : [Math.round(s / 86400), "day"];
-    const language = clockLanguages.includes(String(locale || "en").toLowerCase().split(/[-_]/)[0]) ? String(locale).toLowerCase().split(/[-_]/)[0] : "en";
-    try {
-        return new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "long" }).format(value);
-    }
-    catch {
-        return `${value} ${unit}${value === 1 ? "" : "s"}`;
-    }
-}
-function clockLine(state, offsetSeconds, locale) {
-    const w = clockWords(locale);
-    const offset = typeof offsetSeconds === "number" && Number.isFinite(offsetSeconds) ? offsetSeconds : undefined;
-    if ((state === "off" || state === "sync-failed" || state === "off-permission") && offset !== undefined)
-        return (offset > 0 ? w.behind : w.ahead).replace("{amount}", clockAmount(offset, locale));
-    return state === "ok" ? w.ok : state === "unknown" ? w.unknown : w.checking;
-}
-for (const [language, table] of Object.entries(copy345))
-    Object.assign(copy$d[language] ?? {}, table);
-// 3.4.11 (3.4.10 tour 66: "Pair the TV on the PC"): the TV row's fix runs from the TV (CoreTvPair.tsx, the same words as
-// coreTvPairing.ts's "pair").
-const tvPairHealthCopy = {
-    en: { fxTv: "Pair the TV" }, it: { fxTv: "Abbina la TV" }, es: { fxTv: "Vincular la TV" }, fr: { fxTv: "Associer la TV" }, de: { fxTv: "Fernseher koppeln" },
-    pt: { fxTv: "Emparelhar a TV" }, uk: { fxTv: "Підключити ТВ" }, ru: { fxTv: "Подключить ТВ" }, zh: { fxTv: "配对电视" }, ja: { fxTv: "テレビをペアリング" },
-    ko: { fxTv: "TV 페어링" }, hi: { fxTv: "TV पेयर करें" },
-};
-for (const [language, table] of Object.entries(tvPairHealthCopy))
-    Object.assign(copy$d[language] ?? {}, table);
-// 3.4.10: the controller-wake row's title (its words are WAKE_WORDS above).
-for (const language of controllerWakeLanguages)
-    Object.assign(copy$d[language] ?? {}, { r_cwake: controllerWakeWords(language).health, aCwake: controllerWakeWords(language).tryAgain });
-// 3.4.10: the PC clock row's title and its Sync now button (CLOCK_WORDS above).
-for (const language of clockLanguages)
-    Object.assign(copy$d[language] ?? {}, { r_clock: clockWords(language).title, aClockSync: clockWords(language).syncNow });
-function healthCopy(locale) {
-    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
-    const table = copy$d[language === "ua" ? "uk" : language] ?? en$8;
-    return new Proxy(table, { get: (target, key) => target[key] ?? en$8[key] ?? key });
-}
-function fill$5(template, values) {
-    return template.replace(/\{(\w+)\}/g, (all, name) => (name in values ? String(values[name]) : all));
-}
-function formatBytes(bytes, locale = "en") {
-    const value = Number(bytes);
-    if (!Number.isFinite(value) || value < 0)
-        return "?";
-    const [amount, unit] = value >= 1e12 ? [value / 1e12, "TB"] : value >= 1e9 ? [value / 1e9, "GB"] : [value / 1e6, "MB"];
-    const digits = amount >= 100 ? 0 : 1;
-    try {
-        return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(amount)} ${unit}`;
-    }
-    catch {
-        return `${amount.toFixed(digits)} ${unit}`;
-    }
-}
-// "3 hours ago", "yesterday", in the user's language.
-function formatWhen(value, locale = "en", now = new Date()) {
-    const when = typeof value === "string" ? new Date(value) : undefined;
-    if (!when || Number.isNaN(when.getTime()))
-        return "?";
-    const seconds = (when.getTime() - now.getTime()) / 1000;
-    const sign = seconds < 0 ? -1 : 1, size = Math.abs(seconds);
-    const [amount, unit] = size < 3600 ? [sign * Math.round(size / 60), "minute"]
-        : size < 48 * 3600 ? [sign * Math.round(size / 3600), "hour"] : [sign * Math.round(size / 86400), "day"];
-    try {
-        return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(amount, unit);
-    }
-    catch {
-        return `${Math.abs(amount)} ${unit}${Math.abs(amount) === 1 ? "" : "s"}`;
-    }
-}
-function formatTime(value, locale, hour) {
-    let when = typeof value === "string" ? new Date(value) : undefined;
-    if (!when || Number.isNaN(when.getTime())) {
-        when = new Date();
-        when.setHours(Number(hour) || 5, 0, 0, 0);
-    }
-    try {
-        return when.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
-    }
-    catch {
-        return `${when.getHours()}:${String(when.getMinutes()).padStart(2, "0")}`;
-    }
-}
-const titles = {
-    "server-backup": "r_backup", "restore-check": "r_restore", "server-drive": "r_drive", romm: "r_romm",
-    "windows-restart": "r_restart", "update-night": "r_night", "save-backup": "r_saves", "steam-update": "r_steam", "decky-plugins": "r_decky", "plugin-tidy": "r_tidy", "store-shortcuts": "r_storeShortcuts", "plugin-failures": "r_pfail", "windows-updates-permission": "r_wuPerm", "controller-wake": "r_cwake", "pc-clock": "r_clock", "armory-tidy": "r_armory", "fork-renames": "r_renames", "metadata-retire": "r_metadata", tv: "r_tv", streaming: "r_stream", "stream-sleep": "r_streamSleep", "wake-on-lan": "r_wol", "home-assistant": "r_ha", jarvis: "r_jarvis", microphone: "r_mic", "pc-disk": "r_pc", "core-update": "r_core",
-    // Console guards (ConsoleGuards.cs).
-    display: "r_display", "sound-output": "r_sound", controllers: "r_controllers", "steam-sign-in": "r_steamSign", "auto-sign-in": "r_autoSign", bitlocker: "r_bitlocker",
-    "windows-prompts": "r_prompts", "update-policy": "r_updPolicy", "launcher-updates": "r_launchUpd", "launcher-focus": "r_launchFocus", "wake-check": "r_wake",
-};
-// The console guards' actions the agent accepts, and their labels.
-const actionLabels = {
-    "display-restore": "aDisplayRestore", "display-save": "aDisplaySave", "sound-restore": "aSoundRestore", "sound-save": "aSoundSave",
-    "controllers-expect": "aControllersExpect", "prompts-off": "aPromptsOff", "bitlocker-suspend": "aBitlockerSuspend", "wake-check-now": "aWakeNow", "controller-wake-arm": "aCwake", "clock-sync-now": "aClockSync",
-};
-// Short, single-line text from the PC (device and monitor names): no control characters, at most 64 characters.
-function clean$2(value, max = 64) {
-    return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
-}
-const serverStates = { "not-configured": "notConfigured", unreachable: "unreachable", missing: "missing", unreadable: "unreadable" };
-function rowValue(row, text, locale, now) {
-    const data = row.data ?? {};
-    const details = [];
-    const when = (key) => formatWhen(data[key], locale, now);
-    const sourceState = serverStates[row.state];
-    if (sourceState && ["server-backup", "restore-check", "server-drive", "romm"].includes(row.id)) {
-        if (row.id === "server-backup" && typeof data.server === "string" && data.server)
-            details.push(`${data.server} · Home Assistant`);
-        return { value: row.id === "server-backup" ? text[sourceState] : text.unknown, details };
-    }
-    if (row.state === "stale")
-        return { value: fill$5(text.stale, { when: when("writtenAt") }), details };
-    switch (row.id) {
-        case "server-backup": {
-            const failures = Number(data.consecutiveFailures) || 0;
-            const skipped = Array.isArray(data.skippedPlatforms) ? data.skippedPlatforms.filter(item => typeof item === "string") : [];
-            if (row.state !== "ok" && data.lastSuccessAt)
-                details.push(fill$5(text.lastSuccess, { when: when("lastSuccessAt") }));
-            if (failures > 0)
-                details.push(fill$5(text.failures, { n: failures }));
-            if (skipped.length)
-                details.push(fill$5(text.skipped, { list: skipped.join(", ") }));
-            if (row.state !== "ok" && typeof data.message === "string" && data.message)
-                details.push(data.message);
-            const value = row.state === "ok" ? fill$5(text.bOk, { when: when("lastSuccessAt") })
-                : row.state === "partial" ? text.bPartial : row.state === "failed" ? text.bFailed : row.state === "never" ? text.bNever : text.unknown;
-            return { value, details };
-        }
-        case "restore-check": {
-            if (typeof data.message === "string" && data.message && row.state !== "ok")
-                details.push(data.message);
-            const value = row.state === "ok" ? fill$5(text.rOk, { when: when("at") }) : row.state === "failed" ? text.rFailed
-                : row.state === "overdue" ? fill$5(text.rOverdue, { when: when("at") }) : row.state === "never" ? text.rNever : text.unknown;
-            return { value, details };
-        }
-        case "server-drive": {
-            if (typeof data.label === "string" && data.label)
-                details.push(data.label);
-            if (row.state !== "healthy" && typeof data.message === "string" && data.message)
-                details.push(data.message);
-            const value = row.state === "healthy" ? fill$5(text.dHealthy, { free: formatBytes(data.freeBytes, locale) })
-                : row.state === "warning" ? text.dWarning : row.state === "unhealthy" ? text.dUnhealthy : text.unknown;
-            return { value, details };
-        }
-        case "romm":
-            if (row.state !== "reachable" && typeof data.message === "string" && data.message)
-                details.push(data.message);
-            return { value: row.state === "reachable" ? text.mUp : row.state === "unreachable" ? text.mDown : text.unknown, details };
-        case "windows-restart":
-            return { value: row.state === "pending" ? text.pending : text.notNeeded, details };
-        case "update-night":
-            return { value: row.state === "scheduled" ? fill$5(text.nScheduled, { time: formatTime(data.scheduledFor, locale, data.hour) })
-                    : row.state === "waiting" ? text.nWaiting : text.nNothing, details };
-        case "tv":
-            return { value: { off: text.tOff, "not-paired": text.tNotPaired, reachable: text.tOk, unreachable: text.tDown, "stream-mode": text.tHeld }[row.state] ?? text.unknown, details };
-        case "streaming": {
-            // Stream mode (CORE-STREAM-MODE.md): information only; the TV is left alone while it is on.
-            const sources = { steam: "Steam Remote Play", steamvr: "SteamVR", sunshine: "Sunshine", apollo: "Apollo" };
-            const source = typeof data.source === "string" ? sources[data.source] ?? "" : "";
-            const device = typeof data.device === "string" ? data.device.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 64) : "";
-            if (source)
-                details.push(fill$5(text.sThrough, { source }));
-            if (data.virtualDisplay === true)
-                details.push(text.sVd);
-            if (row.state === "streaming")
-                return { value: device ? fill$5(text.sTo, { device }) : source ? fill$5(text.sVia, { source }) : text.sKept, details };
-            if (row.state === "kept-out")
-                return { value: text.sKept, details };
-            return { value: row.state === "idle" ? text.sIdle : text.unknown, details };
-        }
-        case "microphone": {
-            // The calls mic rides along as information: its name, or "not connected" (calm, never an alert;
-            // calls then use Windows' default). No battery: Windows exposes none for a USB audio receiver.
-            const state = { muted: text.micMuted, live: text.micLive, partial: text.micPartial, none: text.micNone }[row.state] ?? text.unknown;
-            const status = typeof data.callsMicStatus === "string" ? data.callsMicStatus : "none";
-            const name = typeof data.callsMic === "string" && data.callsMic.trim() ? data.callsMic.trim().slice(0, 80) : "";
-            if (status === "none" || !["active", "absent", "changed", "failed"].includes(status))
-                return { value: state, details };
-            if (name)
-                details.push(fill$5(text.micCalls, { name }));
-            details.push({ active: text.micActiveDetail, absent: text.micAwayDetail, changed: text.micChangedDetail, failed: text.micFailedDetail }[status]);
-            return { value: `${state} · ${status === "absent" ? text.micAway : name || text.micActiveDetail}`, details };
-        }
-        case "pc-disk": {
-            if (typeof data.drive === "string" && data.drive)
-                details.push(data.drive);
-            const free = formatBytes(data.freeBytes, locale);
-            return { value: row.state === "ok" ? fill$5(text.pcOk, { free }) : row.state === "low" ? fill$5(text.pcLow, { free }) : text.unknown, details };
-        }
-        case "steam-update": {
-            // Steam updates (STEAM-UPDATES.md): a row only while an automatic update is postponed.
-            const reasons = { "pending-unsupported": text.stUnsupported, "pending-unknown": text.stUnknown, "rolled-back": text.stFailed };
-            const reason = reasons[String(data.reason ?? "")] ?? text.stCantCheck;
-            if (typeof data.pending === "string" && /^\d{1,20}$/.test(data.pending))
-                details.push(fill$5(text.stPending, { version: data.pending }));
-            if (typeof data.failedCheck === "string" && /^[a-z-]{1,20}$/.test(data.failedCheck))
-                details.push(data.failedCheck);
-            return { value: fill$5(text.stPostponed, { reason }), details };
-        }
-        case "save-backup": {
-            // Batch 1: Ludusavi before update night. One reason line, never Ludusavi's output.
-            const recent = data.recent === true, games = Number(data.games) || 0;
-            const reason = String(data.reason ?? "");
-            const exit = /^exit-(-?\d{1,6})$/.exec(reason);
-            if (row.state === "ok" && games > 0)
-                details.push(fill$5(text.svGames, { n: games }));
-            if (row.state === "failed") {
-                const why = reason === "time-limit" ? text.svLimit : reason === "some-games-failed" ? text.svSome : reason === "no-answer" ? text.svNoAnswer
-                    : reason === "not-started" ? text.svNotStarted : exit ? fill$5(text.svExit, { code: exit[1] }) : "";
-                if (why)
-                    details.push(why);
-            }
-            if (row.state === "not-installed")
-                details.push(text.svInstall);
-            const value = row.state === "ok" ? (recent ? text.svOkNight : fill$5(text.svOkWhen, { when: when("at") }))
-                : row.state === "failed" ? (recent ? text.svFailedNight : fill$5(text.svFailedWhen, { when: when("at") }))
-                    : row.state === "not-installed" ? text.svNone : row.state === "off" ? text.svOff : row.state === "never" ? text.svNever : text.unknown;
-            return { value, details };
-        }
-        case "pc-clock": {
-            // 3.4.10 (docs/eternal/CLOCK.md): "2 minutes behind"; what it was checked against; a failed resync or the permission.
-            const w = clockWords(locale);
-            if (data.syncing === true)
-                details.push(w.syncing);
-            if (row.state === "sync-failed")
-                details.push(w.syncFailed);
-            if (row.state === "off-permission")
-                details.push(w.permission);
-            if (data.source === "sntp" || data.source === "https")
-                details.push(fill$5(w.checked, { source: data.source === "sntp" ? w.server : w.internet, when: formatWhen(data.measuredAt, locale, now) }).trim());
-            return { value: clockLine(row.state, data.offsetSeconds, locale), details };
-        }
-        case "controller-wake": {
-            // 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): the setting's status line; each way to wake, the BIOS check, the last wake.
-            const view = parseControllerWake({ ...data, state: row.state });
-            return { value: controllerWakeLine(view, locale), details: controllerWakeDetails(view, locale) };
-        }
-        case "windows-updates-permission":
-            // 3.4.5: the one sanctioned desktop step (Vonn): shown only while the permission is missing, in the details.
-            if (row.state === "needed")
-                details.push(text.wpDetail);
-            return { value: row.state === "ready" ? text.wpReady : text.wpNeeded, details };
-        case "decky-plugins": {
-            // Batch 1 (B11): the heartbeat's verdict and the plugins whose logs report errors. The agent masks the one line.
-            const names = (Array.isArray(data.plugins) ? data.plugins : []).map(item => clean$2(item, 40)).filter(Boolean).slice(0, 6);
-            const line = clean$2(data.line, 120), errors = Number(data.errors) || 0;
-            if (row.state === "errors" || row.state === "not-loaded") {
-                if (row.state === "not-loaded" && names.length)
-                    details.push(fill$5(text.dkFrom, { names: names.join(", ") }));
-                if (errors > 0 && names.length)
-                    details.push(fill$5(text.dkCount, { n: errors }));
-                if (line && names.length)
-                    details.push(fill$5(text.dkLast, { line }));
-            }
-            if (row.state === "errors" && names.length)
-                return { value: names.length === 1 ? fill$5(text.dkErrOne, { name: names[0] }) : fill$5(text.dkErrMany, { names: names.join(", ") }), details };
-            const states = { healthy: text.dkOk, waiting: text.dkWaiting, "not-applicable": text.dkNa, "not-loaded": text.dkNotLoaded };
-            return { value: states[row.state] ?? text.unknown, details };
-        }
-        case "store-shortcuts": {
-            details.push(text.scWhy);
-            for (const line of storeShortcutItems(data))
-                details.push(line);
-            return { value: fill$5(text.scFound, { n: Math.max(0, Number(data.count) || 0) }), details };
-        }
-        case "plugin-failures": {
-            // Mark IV: what the loader recorded (gauntlet-failures.json): each plugin with the stage it failed at, one masked line.
-            if (data.read === "unreadable")
-                details.push(text.pfUnread);
-            const items = failureItems(data, text);
-            for (const item of items)
-                details.push(item.line);
-            if (row.state !== "found" || items.length === 0)
-                return { value: text.pfNone, details };
-            const names = Array.from(new Set(items.map(item => item.name))).slice(0, 4);
-            const more = Math.max(0, (Number(data.count) || items.length) - items.length);
-            return { value: fill$5(text.pfFound, { names: names.join(", ") }) + (more > 0 ? ` · ${fill$5(text.pfMore, { n: more })}` : ""), details };
-        }
-        case "armory-tidy": {
-            for (const line of armoryItems(data, text))
-                details.push(line);
-            if (Array.isArray(data.keptUntilMigrated) && data.keptUntilMigrated.length)
-                details.push(text.arWait);
-            return { value: row.state === "old-plugin" ? text.arOld : text.arLeft, details };
-        }
-        case "fork-renames": {
-            // 3.4.2: a renamed fork's old folders; each waits for the new one's migration before it can go.
-            const items = renameItems(data);
-            for (const item of items)
-                details.push(fill$5(item.ready ? text.rnItemReady : text.rnItemWait, { folder: item.folder, name: item.name }));
-            if (typeof data.attempt === "string" && data.attempt !== "moved")
-                details.push(text.rnAttempt);
-            const ready = items.filter(item => item.ready).length;
-            const waiting = Array.from(new Set(items.filter(item => !item.ready).map(item => item.name)));
-            return { value: ready > 0 ? fill$5(text.rnReady, { n: ready }) : fill$5(text.rnWaiting, { names: waiting.join(", ") }), details };
-        }
-        case "metadata-retire": {
-            details.push(text.mdWhy);
-            for (const line of metadataItems(data, text))
-                details.push(line);
-            return { value: text.mdInstalled, details };
-        }
-        case "plugin-tidy": {
-            for (const line of tidyItems(data, text, locale))
-                details.push(line);
-            if (row.state === "renamed")
-                return { value: fill$5(text.tdRenamed, { n: Math.max(1, Number(data.renamed) || tidyItems(data, text, locale).length) }), details };
-            return { value: row.state === "found" ? fill$5(text.tdFound, { n: tidyItems(data, text, locale).length }) : text.tdNone, details };
-        }
-        case "stream-sleep": {
-            // Batch 2 (B13): information only. The countdown names the time; the last sleep rides along.
-            if (typeof data.last === "string")
-                details.push(fill$5(text.ssLast, { when: when("last") }));
-            const minutes = Number(data.minutes);
-            const value = row.state === "counting" ? fill$5(text.ssCounting, { time: formatTime(data.at, locale, 0) })
-                : row.state === "ready" ? fill$5(text.ssReady, { n: Number.isInteger(minutes) && minutes >= 1 && minutes <= 120 ? minutes : 10 }) : text.ssOff;
-            return { value, details };
-        }
-        case "wake-on-lan": {
-            // Batch 2 (B13): what to change on the desktop so a handheld can wake the PC. Never attention.
-            const problems = Array.isArray(data.problems) ? data.problems : [];
-            const hints = { cable: text.wolCable, "magic-packet": text.wolMagic, "power-management": text.wolPower, "wake-armed": text.wolArmed };
-            for (const problem of problems)
-                if (typeof problem === "string" && hints[problem])
-                    details.push(hints[problem]);
-            if (row.state === "wifi-only")
-                details.push(text.wolCableHint);
-            const mac = clean$2(data.mac, 17);
-            if (/^[0-9A-F]{2}(:[0-9A-F]{2}){5}$/.test(mac))
-                details.push(fill$5(text.wolMac, { mac }));
-            if (data.fastStartup === true)
-                details.push(text.wolFast);
-            const states = { ready: text.wolReady, check: text.wolCheck, "wifi-only": text.wolWifi, "no-adapter": text.wolNone };
-            return { value: states[row.state] ?? text.wolUnknown, details };
-        }
-        case "home-assistant": {
-            // Batch 2 (B8): the MQTT bridge. The host is the user's own setting; never a password.
-            const host = clean$2(data.host, 64) || "serverv3";
-            const states = { off: text.haOff, "not-configured": text.haNotConfigured, connecting: text.haConnecting,
-                connected: fill$5(text.haConnected, { host }), refused: fill$5(text.haRefused, { host }), unreachable: fill$5(text.haUnreachable, { host }) };
-            return { value: states[row.state] ?? text.unknown, details };
-        }
-        case "jarvis": {
-            // Jarvis: information only. How it answers rides along; the screen helper needs the Anthropic key.
-            const host = clean$2(data.host, 64) || "serverv3";
-            if (row.state !== "off")
-                details.push(data.backend === "claude" ? text.jvViaClaude : fill$5(text.jvViaHa, { host }));
-            if (row.state !== "off" && data.screenHelper === false)
-                details.push(text.jvNoHelper);
-            const states = { off: text.jvOff, "not-set-up": text.jvNotSetUp, connected: text.jvConnected, ready: text.jvReady,
-                "ha-unreachable": text.jvHaDown, "claude-unreachable": text.jvClaudeDown, "token-refused": text.jvToken, "key-refused": text.jvKey, "agent-missing": text.jvAgent };
-            return { value: states[row.state] ?? text.unknown, details };
-        }
-        case "core-update":
-            return { value: row.state === "available" ? fill$5(text.cAvail, { latest: String(data.latest ?? "?") })
-                    : row.state === "current" ? fill$5(text.cCurrent, { current: String(data.current ?? "?") }) : text.unknown, details };
-        default:
-            if (isEmulatorRow(row.id))
-                return emulatorValue(row, text);
-            return consoleValue(row, text, locale, now);
-    }
-}
-// Console guards (CONSOLE-GUARDS.md): what each row says, and its one-line instruction where Windows offers no
-// one-button fix at the TV.
-function consoleValue(row, text, locale, now) {
-    const data = row.data ?? {};
-    const details = [];
-    const when = (key) => formatWhen(data[key], locale, now);
-    switch (row.id) {
-        case "display": {
-            const saved = clean$2(data.saved), current = clean$2(data.current), monitor = clean$2(data.monitor);
-            if (monitor)
-                details.push(monitor);
-            if (row.state === "changed") {
-                const names = { resolution: text.dpResolution, refresh: text.dpRefresh, hdr: text.dpHdr, primary: text.dpPrimary, vrr: text.dpVrr };
-                const what = (Array.isArray(data.differences) ? data.differences : []).map(item => names[String(item)]).filter(Boolean).join(", ");
-                if (saved)
-                    details.push(fill$5(text.dpSaved, { mode: saved }));
-                if (current)
-                    details.push(fill$5(text.dpNow, { mode: current }));
-                if (data.vrrReadable !== true)
-                    details.push(text.dpVrrNote);
-                return { value: fill$5(text.dpChanged, { what: what || "?" }), details };
-            }
-            if (data.vrrReadable !== true && row.state !== "unknown")
-                details.push(text.dpVrrNote);
-            if (row.state === "normal")
-                return { value: fill$5(text.dpNormal, { mode: current || saved || "?" }), details };
-            if (row.state === "not-saved") {
-                if (current)
-                    details.push(fill$5(text.dpNow, { mode: current }));
-                return { value: text.dpNotSaved, details };
-            }
-            if (row.state === "missing") {
-                if (saved)
-                    details.push(fill$5(text.dpSaved, { mode: saved }));
-                return { value: text.dpMissing, details };
-            }
-            return { value: text.unknown, details };
-        }
-        case "sound-output": {
-            const saved = clean$2(data.saved, 80) || "?", current = clean$2(data.current, 80) || "?";
-            if (row.state === "normal")
-                return { value: fill$5(text.soNormal, { name: current }), details };
-            if (row.state === "changed") {
-                details.push(fill$5(text.soSaved, { name: saved }));
-                return { value: fill$5(text.soChanged, { name: current }), details };
-            }
-            if (row.state === "missing") {
-                details.push(fill$5(text.soChanged, { name: current }));
-                return { value: fill$5(text.soMissing, { name: saved }), details };
-            }
-            if (row.state === "stream-mode")
-                return { value: text.soStream, details };
-            if (row.state === "not-saved")
-                return { value: text.soNotSaved, details };
-            return { value: text.unknown, details };
-        }
-        case "controllers": {
-            const list = Array.isArray(data.controllers) ? data.controllers : [];
-            for (const controller of list.slice(0, 12)) {
-                const name = clean$2(controller?.name), key = clean$2(controller?.key, 9);
-                if (name)
-                    details.push(key ? `${name} (${key})` : name);
-            }
-            const missing = Array.isArray(data.missing) ? data.missing.length : 0;
-            if (row.state === "expected-missing")
-                return { value: fill$5(text.coMissing, { n: missing }), details };
-            if (row.state === "seen")
-                return { value: fill$5(text.coSeen, { n: list.length }), details };
-            if (row.state === "none")
-                return { value: text.coNone, details };
-            return { value: text.unknown, details };
-        }
-        case "steam-sign-in": {
-            const name = clean$2(data.persona) || "Steam";
-            if (row.state === "signed-in")
-                return { value: fill$5(text.siSigned, { name }), details };
-            if (row.state === "offline")
-                return { value: fill$5(text.siOffline, { name }), details };
-            if (row.state === "signed-out") {
-                details.push(text.siOutDetail);
-                return { value: text.siOut, details };
-            }
-            if (row.state === "no-remember") {
-                details.push(text.siNoRememberDetail);
-                return { value: text.siNoRemember, details };
-            }
-            if (row.state === "not-running")
-                return { value: text.siNotRunning, details };
-            return { value: text.unknown, details };
-        }
-        case "auto-sign-in": {
-            const user = clean$2(data.user) || "?";
-            if (data.plainTextPassword === true)
-                details.push(text.asPlain);
-            if (row.state === "on")
-                return { value: fill$5(text.asOn, { user }), details };
-            details.push(text.asGuide);
-            if (row.state === "off")
-                return { value: text.asOff, details };
-            if (row.state === "expires")
-                return { value: fill$5(text.asExpires, { n: Number(data.count) || 0 }), details };
-            if (row.state === "passwordless")
-                return { value: text.asHello, details };
-            return { value: text.unknown, details: [] };
-        }
-        case "bitlocker": {
-            const url = clean$2(data.confirmAt) || "account.microsoft.com/devices/recoverykey";
-            const states = { off: text.blOff, on: text.blOn, encrypting: text.blEncrypting, unchecked: text.blUnchecked, "no-recovery-key": text.blNoKey,
-                "firmware-pending": text.blFw, "firmware-no-guard": text.blFwNoGuard, suspended: text.blSuspended, "suspended-for-update": text.blSuspendedUpd, waiting: text.blWaiting };
-            if (row.state === "unchecked")
-                details.push(text.blCheckDesktop);
-            if (row.state === "no-recovery-key")
-                details.push(text.blNoKeyDetail);
-            if (row.state === "firmware-no-guard")
-                details.push(text.blGuardHint);
-            if (row.state === "suspended")
-                details.push(text.blSuspendedDetail);
-            if (["on", "encrypting", "unchecked", "no-recovery-key", "firmware-pending", "firmware-no-guard", "waiting"].includes(row.state)) {
-                if (data.backupSeenAt)
-                    details.push(fill$5(text.blBackup, { when: when("backupSeenAt") }));
-                details.push(fill$5(text.blConfirm, { url }));
-            }
-            return { value: states[row.state] ?? text.unknown, details };
-        }
-        case "windows-prompts":
-            if (row.state === "on" || row.state === "off")
-                details.push(text.prDetail);
-            return { value: row.state === "off" ? text.prOff : row.state === "on" ? text.prOn : text.unknown, details };
-        case "update-policy": {
-            if (row.state === "applied")
-                return { value: fill$5(text.upApplied, { version: clean$2(data.pinnedVersion, 8) || "?" }), details };
-            if (row.state === "applied-home") {
-                details.push(text.upHomeDetail);
-                return { value: text.upHome, details };
-            }
-            if (row.state === "not-applied") {
-                details.push(text.upNotDetail);
-                if (data.home === true)
-                    details.push(text.upHomeDetail);
-                return { value: text.upNot, details };
-            }
-            return { value: text.unknown, details };
-        }
-        case "launcher-updates": {
-            const list = (Array.isArray(data.pending) ? data.pending : []).map(item => clean$2(item, 40)).filter(Boolean);
-            if (row.state === "pending") {
-                details.push(text.luDetail);
-                return { value: fill$5(text.luPending, { list: list.join(", ") || "?" }), details };
-            }
-            return { value: row.state === "none" ? text.luNone : text.unknown, details };
-        }
-        case "launcher-focus": {
-            const last = clean$2(data.last, 40);
-            if (last)
-                details.push(fill$5(text.lfLast, { name: last }));
-            if (Number(data.closedToday) > 0)
-                details.push(fill$5(text.lfClosed, { n: Number(data.closedToday) || 0, name: clean$2(data.lastClosed, 40) || "?" }));
-            return { value: row.state === "watching" ? fill$5(text.lfOn, { n: Number(data.pushedToday) || 0 }) : row.state === "off" ? text.lfOff : text.unknown, details };
-        }
-        case "wake-check": {
-            if (data.focusRetaken === true)
-                details.push(text.wkFocus);
-            if (data.inputResent === true)
-                details.push(text.wkInput);
-            if (data.bigPicture === false)
-                details.push(text.wkNoBp);
-            if (data.tvOnCore === false)
-                details.push(text.wkTvNo);
-            if (clean$2(data.adapter))
-                details.push(fill$5(text.wkAdapter, { name: clean$2(data.adapter) }));
-            details.push(text.wkTemps);
-            const states = { ok: text.wkOk, fixed: text.wkFixed, problem: text.wkProblem };
-            if (states[row.state])
-                return { value: fill$5(states[row.state], { when: when("at") }), details };
-            if (row.state === "network-down")
-                return { value: text.wkNet, details };
-            return { value: row.state === "none-yet" ? text.wkNone : row.state === "off" ? text.wkOff : text.unknown, details };
-        }
-    }
-    return { value: text.unknown, details };
-}
-// 3.3.5 rows: exiting games, back paddles, emulator updates, "emulator-<id>" and "hotkeys-<id>" (titled with the emulator's name).
-const emulatorRowIds = ["game-exit", "back-paddles", "emulator-updates"];
-function isEmulatorRow(id) {
-    return emulatorRowIds.includes(id) || /^(emulator|hotkeys)-[a-z0-9]{2,20}$/.test(id) && id !== "emulator-updates";
-}
-function rowTitle(row, text) {
-    if (titles[row.id])
-        return text[titles[row.id]];
-    const name = clean$2(row.data?.name, 40) || "?";
-    if (row.id === "game-exit")
-        return text.r_gameExit;
-    if (row.id === "back-paddles")
-        return text.r_paddles;
-    if (row.id === "emulator-updates")
-        return text.r_emuUpdates;
-    if (row.id.startsWith("hotkeys-"))
-        return fill$5(text.r_hotkeys, { name });
-    return name;
-}
-function emulatorActionLabel(id, data, text) {
-    const name = clean$2(data.name, 40) || "?";
-    if (id === "game-exit-now")
-        return fill$5(text.aGameExit, { title: clean$2(data.untracked, 60) || clean$2(data.title, 60) || "?" });
-    if (id === "paddles-setup")
-        return text.aPaddles;
-    if (/^emu-fix-[a-z0-9]{2,20}$/.test(id))
-        return fill$5(text.aEmuFix, { name });
-    if (/^emu-hotkeys-[a-z0-9]{2,20}$/.test(id))
-        return fill$5(text.aEmuHotkeys, { name });
-    if (/^emu-update-[a-z0-9]{2,20}$/.test(id))
-        return fill$5(text.aEmuUpdate, { name });
-    return undefined;
-}
-function emulatorValue(row, text, locale, now) {
-    const data = row.data ?? {};
-    const details = [];
-    const list = (value, max = 12) => (Array.isArray(value) ? value : []).map(item => clean$2(item, 40)).filter(Boolean).slice(0, max);
-    const fn = (name) => text["fn_" + name] && !/^fn_/.test(text["fn_" + name]) ? text["fn_" + name] : name;
-    if (row.id === "game-exit") {
-        const title = clean$2(data.title, 60) || "?";
-        if (row.state === "untracked") {
-            details.push(text.geUntrackedDetail);
-            return { value: fill$5(text.geUntracked, { title: clean$2(data.untracked, 60) || "?" }), details };
-        }
-        if (row.state === "did-not-exit")
-            return { value: fill$5(text.geLeft, { title, n: Number(data.left) || 0 }), details };
-        if (row.state === "cleaned")
-            return { value: fill$5(text.geCleaned, { title, n: Number(data.closed) || 0 }), details };
-        if (row.state === "clean")
-            return { value: fill$5(text.geClean, { title }), details };
-        return { value: text.geWatching, details };
-    }
-    if (row.id === "back-paddles") {
-        const layouts = Array.isArray(data.layouts) ? data.layouts : [];
-        for (const layout of layouts.slice(0, 4))
-            details.push(fill$5(text.bpLayout, { layout: layout?.layout === "desktop" ? text.bpDesktop : text.bpBig, state: layout?.verdict === "a-b" ? text.bpSet : text.bpUnset }));
-        if (row.state !== "in-place")
-            details.push(text.bpDetail);
-        return { value: row.state === "in-place" ? text.bpIn : row.state === "not-set" ? text.bpNot : text.bpUnknown, details };
-    }
-    if (row.id === "emulator-updates") {
-        const items = Array.isArray(data.emulators) ? data.emulators : [];
-        const soaking = [], needs = [];
-        for (const item of items.slice(0, 16)) {
-            const name = clean$2(item?.name, 30) || "?", version = clean$2(item?.pending, 30) || "?";
-            if (item?.phase === "NeedsConfirmation") {
-                needs.push(name);
-                details.push(fill$5(text.euConfirm, { name, version }));
-            }
-            else if (item?.phase === "WaitingForChange") {
-                needs.push(name);
-                details.push(fill$5(text.euRolled, { name }));
-            }
-            else if (item?.phase === "Soaking" || item?.phase === "Due")
-                soaking.push(fill$5(text.euSoakItem, { name, version, n: Number(item?.daysLeft) || 0 }));
-        }
-        const notOffered = list(data.notOffered);
-        if (notOffered.length)
-            details.push(fill$5(text.euNotOffered, { list: notOffered.join(", ") }));
-        if (row.state === "needs-you")
-            return { value: fill$5(text.euNeeds, { list: needs.join(", ") || "?" }), details };
-        if (row.state === "soaking")
-            return { value: fill$5(text.euSoaking, { list: soaking.join(", ") || "?" }), details };
-        return { value: text.euCurrent, details };
-    }
-    if (row.id.startsWith("hotkeys-")) {
-        const cant = list(data.cantDo).map(fn);
-        if (row.state === "unsupported") {
-            const reason = clean$2(data.unsupported, 30);
-            return { value: fill$5(text.hkUnsupported, { reason: text["hr_" + reason] && !/^hr_/.test(text["hr_" + reason]) ? text["hr_" + reason] : reason || "?" }), details };
-        }
-        if (cant.length)
-            details.push(fill$5(text.hkCant, { list: cant.join(", ") }));
-        if (data.running === true)
-            details.push(text.emRunning);
-        if (row.state === "matches")
-            return { value: text.hkMatch, details };
-        if (row.state === "no-config")
-            return { value: text.hkNoConfig, details };
-        const drifted = list(data.drifted).map(item => item.startsWith("guard:") ? text.hkGuard : fn(item));
-        return { value: fill$5(text.hkDrift, { list: Array.from(new Set(drifted)).join(", ") || "?" }), details };
-    }
-    // emulator-<id>
-    const version = clean$2(data.version, 40);
-    const settings = Array.isArray(data.settings) ? data.settings : [];
-    for (const setting of settings) {
-        const label = text["k_" + String(setting?.kind)];
-        if (!label || /^k_/.test(label))
-            continue;
-        details.push(`${label}: ${setting?.state === "ok" ? text.sYes : setting?.state === "no-config" ? text.sNoConfig : text.sNo}`);
-    }
-    const ra = String(data.ra ?? "");
-    if (ra === "signed-in")
-        details.push(text.emRaIn);
-    else if (ra === "signed-out")
-        details.push(text.emRaOut);
-    else if (ra === "off")
-        details.push(text.emRaOff);
-    const bios = Array.isArray(data.bios) ? data.bios : [];
-    if (bios.length === 0 && data.biosNote === "none-needed")
-        details.push(text.emBiosNone);
-    for (const entry of bios.slice(0, 8)) {
-        const system = clean$2(entry?.system, 20).toUpperCase() || "?";
-        if (entry?.state === "ok")
-            details.push(fill$5(text.emBiosOk, { system }));
-        else if (entry?.state === "missing")
-            details.push(fill$5(text.emBiosMissing, { system }));
-    }
-    if (version)
-        details.push(fill$5(text.emVersion, { version }));
-    if (data.running === true)
-        details.push(text.emRunning);
-    if (row.state === "ok")
-        return { value: version ? fill$5(text.emOk, { version }) : text.emOkNoVersion, details };
-    const issues = list(data.issues).map(item => item === "settings" ? text.emSettings : item === "ra" ? text.emRa : item === "bios" ? text.emBios : item);
-    return { value: fill$5(text.emCheck, { what: issues.join(", ") || "?" }), details };
-}
-// 3.3.12: "Now Playing: replaced by Awesome Mix", one line per folder the agent flagged (at most 12).
-// 3.3.18: orphans ("yes: not a plugin (no plugin.json)") and each folder's size ("· 22 MB").
-function tidyItems(data, text, locale = "en") {
-    const items = Array.isArray(data.items) ? data.items : [];
-    const templates = { copy: text.tdCopy, "older-fork": text.tdOlder, replaced: text.tdReplaced, orphan: text.tdOrphan };
-    return items.slice(0, 12).map(item => {
-        const kind = String(item?.kind), folder = clean$2(item?.folder, 60), kept = clean$2(item?.kept, 60), template = templates[kind];
-        if (!folder || !template || (kind !== "orphan" && !kept))
-            return "";
-        const bytes = Number(item?.bytes);
-        return fill$5(template, { folder, kept }) + (Number.isFinite(bytes) && bytes >= 0 ? ` · ${formatBytes(bytes, locale)}` : "");
-    }).filter(Boolean);
-}
-// Mark IV: "Awesome Mix: its background part did not start · ModuleNotFoundError: ... · ×2", at most 12.
-const failureStages = { scan: "st_scan", load: "st_load", start: "st_start", frontend: "st_frontend", install: "st_install", uninstall: "st_uninstall" };
-function failureItems(data, text) {
-    const items = Array.isArray(data.items) ? data.items : [];
-    return items.slice(0, 12).map(item => {
-        const name = clean$2(item?.plugin, 60), stage = failureStages[String(item?.stage)];
-        if (!name || !stage)
-            return undefined;
-        const error = clean$2(item?.error, 160), count = Number(item?.count) || 1;
-        return { name, line: [fill$5(text[stage], { name }), error, count > 1 ? `×${count}` : ""].filter(Boolean).join(" · ") };
-    }).filter((item) => !!item);
-}
-// Mark IV: "Playhub-Artworks: the old plugin (Armory replaces it)", one line per folder the agent will put away.
-const armoryKinds = { plugin: "arPlugin", settings: "arSettings", data: "arData", logs: "arLogs" };
-function armoryItems(data, text) {
-    const items = Array.isArray(data.items) ? data.items : [];
-    return items.slice(0, 12).map(item => {
-        const folder = clean$2(item?.folder, 60), kind = armoryKinds[String(item?.kind)];
-        return folder && kind ? fill$5(text[kind], { folder }) : "";
-    }).filter(Boolean);
-}
-// 3.4.2: a renamed fork's old folders (agent PluginRetirement.cs): folder, the fork's name, ready once migrated.
-function renameItems(data) {
-    const items = Array.isArray(data.items) ? data.items : [];
-    return items.slice(0, 12).map(item => ({ folder: clean$2(item?.folder, 60), name: clean$2(item?.name, 40), ready: item?.ready === true }))
-        .filter(item => item.folder && item.name);
-}
-function metadataItems(data, text) {
-    const items = Array.isArray(data.items) ? data.items : [];
-    return items.slice(0, 8).map(item => clean$2(item?.folder, 60)).filter(Boolean).map(folder => fill$5(text.mdItem, { folder }));
-}
-// Mark IV: "Witcher 3 · GOG", one line per store shortcut (at most 12 shown; the count says how many in all).
-const storeNames = { epic: "Epic Games", gog: "GOG", amazon: "Amazon Games", xbox: "Xbox" };
-function storeShortcutItems(data) {
-    const items = Array.isArray(data.items) ? data.items : [];
-    return items.slice(0, 12).map(item => {
-        const title = clean$2(item?.title, 60), store = storeNames[String(item?.store)] ?? "";
-        return title ? (store ? `${title} · ${store}` : title) : "";
-    }).filter(Boolean);
-}
-// 3.3.18: the agent's answer when it left folders where they are because Decky has their plugin loaded
-// ("skipped-loaded:<a>|<b>" or "partial:<a>"): the folders, for the line that says why.
-// The plugins Decky has loaded right now (their plugin.json names), sent with the move so their folders stay.
-function loadedPluginNames(state) {
-    const plugins = Array.isArray(state?.plugins) ? state.plugins : [];
-    return plugins.map((plugin) => typeof plugin?.name === "string" ? plugin.name.trim() : "").filter(Boolean).slice(0, 100);
-}
-function tidySkipped(result) {
-    const text = typeof result === "string" ? result : "";
-    const at = text.indexOf(":");
-    if (at < 0 || !/^(skipped-loaded|partial|failed|moved)$/.test(text.slice(0, at)))
-        return [];
-    return text.slice(at + 1).split("|").map(name => clean$2(name, 60)).filter(Boolean).slice(0, 12);
-}
-// A row's buttons: its fix (from data.fix) first, then the others it offers (data.actions).
-function rowActions(row, text, locale = "en") {
-    const data = row.data ?? {};
-    const actions = [];
-    if (row.id === "store-shortcuts") {
-        const items = storeShortcutItems(data);
-        const count = Math.max(0, Number(data.count) || 0);
-        if (count > items.length)
-            items.push(`+${count - items.length}`);
-        if (typeof data.fix === "string" && /^store-shortcuts-[0-9a-f]{8}$/.test(data.fix) && count > 0)
-            actions.push({ id: data.fix, label: text.aStoreShortcuts, fix: true, confirm: { title: text.scConfirmTitle, text: text.scConfirm, items, ok: text.scRemove, cancel: text.scCancel } });
-        return actions;
-    }
-    if (row.id === "armory-tidy") {
-        const items = armoryItems(data, text);
-        if (typeof data.fix === "string" && /^armory-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
-            actions.push({ id: data.fix, label: text.aArmory, fix: true, confirm: { title: text.arConfirmTitle, text: text.arConfirm, items, ok: text.arMove, cancel: text.arCancel } });
-        return actions;
-    }
-    if (row.id === "fork-renames") {
-        const items = renameItems(data).filter(item => item.ready).map(item => fill$5(text.rnItemReady, { folder: item.folder, name: item.name }));
-        // 3.4.5: one press. Nothing is deleted and the settings were already copied; Core restarts its plugins to do it.
-        if (typeof data.fix === "string" && /^fork-renames-[0-9a-f]{8}$/.test(data.fix) && items.length)
-            actions.push({ id: data.fix, label: text.aRenames, fix: true });
-        return actions;
-    }
-    if (row.id === "metadata-retire") {
-        const items = metadataItems(data, text);
-        if (typeof data.fix === "string" && /^metadata-retire-[0-9a-f]{8}$/.test(data.fix) && items.length)
-            actions.push({ id: data.fix, label: text.aMetadata, fix: true, confirm: { title: text.mdConfirmTitle, text: text.mdConfirm, items, ok: text.rnMove, cancel: text.rnCancel } });
-        return actions;
-    }
-    if (row.id === "plugin-tidy") {
-        const items = tidyItems(data, text, locale);
-        // 3.4.5: only renamed forks' old folders: the Renamed plugins row's one-press fix.
-        if (row.state === "renamed") {
-            if (typeof data.fix === "string" && /^fork-renames-[0-9a-f]{8}$/.test(data.fix))
-                actions.push({ id: data.fix, label: text.aRenames, fix: true });
-            return actions;
-        }
-        if (typeof data.fix === "string" && /^plugins-tidy-[0-9a-f]{8}$/.test(data.fix) && items.length)
-            actions.push({ id: data.fix, label: text.aTidy, fix: true, confirm: { title: text.tdConfirmTitle, text: text.tdConfirm, items, ok: text.tdMove, cancel: text.tdCancel } });
-        return actions;
-    }
-    // 3.4.5: set from the TV (HealthSection opens the on-screen keyboard or Settings > Home Assistant; nothing in the agent).
-    if (row.id === "server-backup" && row.state === "not-configured") {
-        actions.push({ id: "tv:server", label: text.fxServer, fix: true });
-        return actions;
-    }
-    if (row.id === "home-assistant" && ["not-configured", "refused", "unreachable"].includes(row.state)) {
-        actions.push({ id: "tv:home-assistant", label: text.fxHa, fix: true });
-        return actions;
-    }
-    if (row.id === "tv" && row.state === "not-paired") {
-        actions.push({ id: "tv:pair", label: text.fxTv, fix: true });
-        return actions;
-    }
-    const dynamic = typeof data.fix === "string" ? emulatorActionLabel(data.fix, data, text) : undefined;
-    if (dynamic && typeof data.fix === "string") {
-        actions.push({ id: data.fix, label: dynamic, fix: true });
-    }
-    const fix = typeof data.fix === "string" && actionLabels[data.fix] ? data.fix : undefined;
-    if (fix)
-        actions.push({ id: fix, label: text[actionLabels[fix]], fix: true });
-    for (const id of Array.isArray(data.actions) ? data.actions : [])
-        if (typeof id === "string" && id !== data.fix && (actionLabels[id] || emulatorActionLabel(id, data, text)) && id !== fix)
-            actions.push({ id, label: actionLabels[id] ? text[actionLabels[id]] : emulatorActionLabel(id, data, text), fix: false });
-    return actions;
-}
-// 3.4.5: rows that need attention first, each as a card with its fix (HealthSection), then the rest in their order.
-function attentionFirst(lines) {
-    const attention = lines.filter(line => line.level === "attention" || line.tone === "crimson");
-    return { attention, rest: lines.filter(line => !attention.includes(line)) };
-}
-// The answer to a Health action, as the line under the rows. "restarting": Core's plugins restart to finish the fix.
-function actionResultKind(result) {
-    return result === "restarting" ? "restarting" : "other";
-}
-// 3.5 (3.4.9 tour 52 vs 64: Quick Access's badge said 2 while Health said "Needs attention: 3"): one count for every
-// surface, the cards Health actually shows (attentionFirst over healthLines), never the agent's own attention field,
-// which can disagree with the rows the plugin draws as needing attention.
-function healthAttentionCount(answer, locale) {
-    if (!answer)
-        return 0;
-    try {
-        return attentionFirst(healthLines(answer, locale)).attention.length;
-    }
-    catch {
-        return Math.max(0, Number(answer.attention) || 0);
-    }
-}
-function healthSummary(answer, locale) {
-    const text = healthCopy(locale);
-    const attention = healthAttentionCount(answer, locale);
-    return { line: attention === 0 ? text.allGood : fill$5(text.attention, { n: attention }), attention };
-}
-// 3.4.8 (queue 70): the row's suggested fix (see HealthFixData). A known action id reuses that action (its words and its
-// confirmation); a new id needs its own label. Text is plain: no control characters, at most 240 characters.
-const plainText = (value, max) => typeof value === "string"
-    ? Array.from(value).filter(character => character >= " " && character !== "\u007f").join("").replace(/\s+/g, " ").trim().slice(0, max) : "";
-function rowFix(row, actions = []) {
-    const source = row?.fix ?? row?.suggestion ?? (row?.data && typeof row.data === "object" ? row.data.suggestion : undefined);
-    if (source === undefined || source === null)
-        return undefined;
-    if (typeof source === "string") {
-        const step = plainText(source, 240);
-        return step ? { step } : undefined;
-    }
-    if (typeof source !== "object")
-        return undefined;
-    const step = plainText(source.step ?? source.text, 240);
-    const id = typeof (source.action ?? source.actionId) === "string" ? String(source.action ?? source.actionId) : "";
-    let action;
-    if (id && /^[a-z0-9][a-z0-9:_-]{0,63}$/i.test(id)) {
-        const known = actions.find(item => item.id === id);
-        const label = plainText(source.label, 60);
-        action = known ? { ...known, fix: true } : label ? { id, label, fix: true } : undefined;
-    }
-    return action || step ? { ...(action ? { action } : {}), ...(step ? { step } : {}) } : undefined;
-}
-function healthLines(answer, locale, now = new Date()) {
-    const text = healthCopy(locale);
-    const alerts = Array.isArray(answer?.alerts) ? answer.alerts : [];
-    return (Array.isArray(answer?.rows) ? answer.rows : []).filter(row => row && typeof row.id === "string" && (titles[row.id] || isEmulatorRow(row.id))).map(row => {
-        const { value, details } = rowValue(row, text, locale, now);
-        const alert = alerts.find(item => item?.rowId === row.id && !item.dismissed);
-        const level = ["ok", "attention", "info", "unknown"].includes(row.level) ? row.level : "unknown";
-        const line = { id: row.id, level, title: rowTitle(row, text), value, details, alertId: answer?.alertsEnabled !== false ? alert?.id : undefined };
-        if (row.id === "microphone" && (row.state === "muted" || row.state === "partial"))
-            line.tone = "crimson";
-        const actions = rowActions(row, text, locale);
-        if (actions.length)
-            line.actions = actions;
-        const fix = rowFix(row, actions);
-        if (fix)
-            line.fix = fix;
-        return line;
-    });
 }
 
 // Eternal Core 3.4.10 (docs/eternal/CONTROLLER-WAKE.md): Settings > Controller (Dashboard, Quick Access and Steam
@@ -81566,9 +82492,9 @@ function HealthSection({ locale, page = false }) {
         else if (outcome.result === "failed" && outcome.gone === 0)
             parts.push(`${action.label}: ${text.aFailed}`);
         else
-            parts.push(fill$5(text.scDone, { n: outcome.removed }));
+            parts.push(fill$7(text.scDone, { n: outcome.removed }));
         if (outcome.kept.length)
-            parts.push(fill$5(text.scKept, { names: outcome.kept.slice(0, 8).join(", ") }));
+            parts.push(fill$7(text.scKept, { names: outcome.kept.slice(0, 8).join(", ") }));
         setResult({ text: parts.join(" "), problem: !outcome.ok });
     };
     const act = async (action) => {
@@ -81589,7 +82515,7 @@ function HealthSection({ locale, page = false }) {
                 setAnswer(value.health);
             const ok = value?.ok === true;
             const skipped = tidy ? tidySkipped(value?.result) : [];
-            setResult({ text: skipped.length ? fill$5(text.tdSkipped, { names: skipped.join(", ") })
+            setResult({ text: skipped.length ? fill$7(text.tdSkipped, { names: skipped.join(", ") })
                     : ok && actionResultKind(value?.result) === "restarting" ? text.rnRestarting
                         : ok ? `${action.label}: ${text.aDone}` : value?.result === "not-while-playing" ? text.aNotWhilePlaying : `${action.label}: ${text.aFailed}`, problem: !ok });
         }
@@ -84833,6 +85759,8 @@ var index = definePlugin(() => {
     // UI Tour: a tour Steam's interface reloaded on is closed and offered to resume (CoreUiTourPanel.tsx); 3.4.2: the same
     // hook offers the tour once after Core updated itself (coreUpdatePrompt.ts).
     const stopUiTourRecovery = installOptionalHook("UI Tour recovery", () => installUiTourRecovery(() => currentLocale));
+    // Mark IV safety net (docs/eternal/SAFETY-NET.md): the Core check after every update, at an idle moment.
+    const stopCoreCheck = installOptionalHook("Core check", () => installCoreCheck(() => currentLocale));
     // 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again (coreConfiguratorReturn.ts).
     const stopConfiguratorReturn = installOptionalHook("Configurator return", () => installConfiguratorReturn(window, line => coreNote("configurator-return", line)));
     // 3.3.13 (item 11): the avatar ring: download arc, Jarvis listening, low controller battery (coreAvatarRing.ts).
@@ -85278,7 +86206,7 @@ var index = definePlugin(() => {
         icon: SP_JSX.jsx(PlayhubIcon, {}),
         onDismount() {
             const cleanups = [
-                stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopClassSelectors, stopUiTourRecovery,
+                stopCoreSteamMenu, stopCoreGamePage, stopConfiguratorReturn, stopAvatarRing, stopClassSelectors, stopUiTourRecovery, stopCoreCheck,
                 stopUpdateNotice, stopUpdateReturn, stopDashboardHub,
                 stopCoreHeartbeat, stopLocalInput, stopMenuInput, stopUpdateLine, stopToastFilter, stopCoreFold, stopToastPosition, stopGuidesWalkthrough, stopSettingsMerge, stopWalkthroughMenu, stopStoreTheme, stopSwipeTyping, stopJarvis, stopAutoCompleted, () => window.clearTimeout(coreRepairTileTimer), stopSteamStreamWatch, stopGameExitWatch,
                 stopDeckyIpcRecovery,

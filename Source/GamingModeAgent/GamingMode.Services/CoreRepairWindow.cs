@@ -91,6 +91,8 @@ internal static class CoreRepairWindow
 				new Item("rollback-steam", "repair.rollbackSteam"),
 				new Item("update-steam", "repair.updateSteam"),
 				new Item("rollback-core", "repair.rollbackCore"),
+				// Mark IV safety net: going back together with the settings saved before the update (PlayhubSetup/DataRestore.cs).
+				new Item("rollback-core-restore", "repair.rollbackCoreRestore"),
 				new Item("continue", "repair.continue"),
 				new Item("close", "repair.close"),
 			})
@@ -202,11 +204,14 @@ internal static class CoreRepairWindow
 				{
 					"update-steam" => "&confirm=" + _steamConfirmations.ToString(System.Globalization.CultureInfo.InvariantCulture),
 					"rollback-core" => "&confirm=" + _coreConfirmations.ToString(System.Globalization.CultureInfo.InvariantCulture),
+					"rollback-core-restore" => "&restore=1&confirm=" + _coreConfirmations.ToString(System.Globalization.CultureInfo.InvariantCulture),
 					_ => "",
 				};
-				using var start = await _http.PostAsync($"{_baseUrl}/core/repair/run?action={Uri.EscapeDataString(item.Action)}{confirm}", null);
+				// Both ways back are the agent's "rollback-core" action; restore=1 asks for the settings too.
+				string action = item.Action == "rollback-core-restore" ? "rollback-core" : item.Action;
+				using var start = await _http.PostAsync($"{_baseUrl}/core/repair/run?action={Uri.EscapeDataString(action)}{confirm}", null);
 				if (!start.IsSuccessStatusCode) { _status.Text = CoreText.Format(_language, "repair.failed", "HTTP " + (int)start.StatusCode); return; }
-				if (item.Action == "rollback-core")
+				if (item.Action is "rollback-core" or "rollback-core-restore")
 				{
 					if (await GoBackAsync(start)) Close();
 					return;
@@ -283,7 +288,7 @@ internal static class CoreRepairWindow
 			if (confirm is not null)
 			{
 				_coreConfirmations = 1;
-				_status.Text = CoreText.Format(_language, "repair.confirmRollbackCore", version ?? "");
+				_status.Text = CoreText.Format(_language, confirm == "rollback-core-restore" ? "repair.confirmRollbackCoreRestore" : "repair.confirmRollbackCore", version ?? "");
 				return false;
 			}
 			_coreConfirmations = 0;
@@ -297,6 +302,8 @@ internal static class CoreRepairWindow
 			{
 				"none" => CoreText.Get(_language, "repair.noRollbackCore"),
 				"damaged" => CoreText.Format(_language, "repair.rollbackCoreDamaged", version ?? ""),
+				"no-backup" => CoreText.Format(_language, "repair.noRollbackData", version ?? ""),
+				"backup-damaged" => CoreText.Format(_language, "repair.rollbackDataDamaged", version ?? ""),
 				_ => CoreText.Format(_language, "repair.failed", reason ?? "?"),
 			};
 			return false;

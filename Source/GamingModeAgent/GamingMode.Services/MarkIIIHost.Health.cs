@@ -177,6 +177,8 @@ internal sealed partial class MarkIIIHost
 		if (HealthInput("controller-wake", ControllerWakeRow, null) is { } controllerWake) batchTwo.Add(controllerWake);
 		// 3.4.10: the PC clock against network time (docs/eternal/CLOCK.md).
 		if (HealthInput("pc-clock", PcClockRow, null) is { } clock) batchTwo.Add(clock);
+		// Mark IV safety net (docs/eternal/SAFETY-NET.md): the previous Core kept, the data backup, the last Core check.
+		if (HealthInput("core-safety", SafetyNetRow, null) is { } safety) batchTwo.Add(safety);
 		HealthReport report = CoreHealthPolicy.Evaluate(new CoreHealthInputs
 		{
 			Now = now, ServerName = gaming.CoreHealthServer, ServerRead = read, Server = status,

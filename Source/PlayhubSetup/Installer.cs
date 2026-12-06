@@ -111,9 +111,13 @@ public static class Installer
                 KeepPreviousInstaller(installed!, options.InstallDir);
             using var storeMaintenance = RetiredStoreLibrary.Quiesce(options.InstallDir);
             bool agentStopped = StopRunningGamingModeForPayload(options.InstallDir);
+            // Mark IV safety net (docs/eternal/SAFETY-NET.md): a dated, verified copy of Core's user data before every update,
+            // with Core and its agent stopped, so the state files are quiet. A failure never stops the update; it only keeps
+            // the migrations below from running (CoreSafetyGate).
+            var dataBackup = BackUpDataBeforeUpdate(installed, options.Rollback);
             // Mark IV door: Programs\Playhub moves to Core's folder here, all or nothing, with everything stopped and the
             // rollback copy kept; the old path becomes a junction to the new one. The rest is an update in place there.
-            var move = MoveLegacyInstall(options, installed);
+            var move = MoveLegacyInstall(options, installed, dataBackup);
             if (move is not null) options = options with { InstallDir = move.To };
             ExtractPayload(options.InstallDir, progress);
             RetiredStoreLibrary.RemovePayload(options.InstallDir, message => Debug.WriteLine(message));
@@ -220,6 +224,27 @@ public static class Installer
         catch (Exception error)
         {
             Debug.WriteLine("Rollback: the previous installer could not be kept: " + error.Message);
+        }
+    }
+
+    // A copy of Core's user data (CoreDataBackup) before this setup replaces an installed Core of another version: reason
+    // "update", or "rollback" for Core Repair's going back; the data is labelled with the installed version, so going back
+    // to that version can offer it. Null for a fresh install, a repair of the same version, or a backup that was refused.
+    private static Playhub.Shared.CoreDataBackupInfo? BackUpDataBeforeUpdate(string? installedVersion, bool rollback)
+    {
+        string? installed = Playhub.Shared.CoreRollback.Normalize(installedVersion);
+        if (installed is null || Playhub.Shared.CoreRollback.Compare(installed, AppVersion) == 0) return null;
+        try
+        {
+            var made = Playhub.Shared.CoreDataBackup.Create(Playhub.Shared.CoreDataBackup.UserBackupRoot(), Playhub.Shared.CoreDataBackup.UserRoots(),
+                DateTimeOffset.Now, rollback ? "rollback" : "update", coreVersion: installed);
+            Debug.WriteLine(made.Ok ? $"Data backup: {made.Backup!.Name} ({made.Backup.Files} files, verified)." : $"Data backup: not made ({made.Code} {made.Detail}).");
+            return made.Ok ? made.Backup : null;
+        }
+        catch (Exception error)
+        {
+            Debug.WriteLine("Data backup: failed: " + error.Message);
+            return null;
         }
     }
 
@@ -559,7 +584,7 @@ public static class Installer
 
     // The folder move (Shared/CoreInstallMove.cs, docs/eternal/IDENTITY.md). Null when nothing moved: the update then
     // goes into options.InstallDir as before. Called with Core and its agent stopped and the rollback copy kept.
-    private static Playhub.Shared.CoreInstallMoveRecord? MoveLegacyInstall(InstallOptions options, string? installedVersion)
+    private static Playhub.Shared.CoreInstallMoveRecord? MoveLegacyInstall(InstallOptions options, string? installedVersion, Playhub.Shared.CoreDataBackupInfo? dataBackup)
     {
         try
         {
@@ -570,6 +595,17 @@ public static class Installer
             bool targetHasEntries;
             try { targetHasEntries = Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any(); }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException) { targetHasEntries = true; }
+            // Mark IV safety net: the move is a migration, so it runs only through CoreSafetyGate: this run's verified data
+            // backup, the rollback copy kept above, and the last automated check passed on the installed Core.
+            string? kept = Playhub.Shared.CoreRollback.Read(Playhub.Shared.CoreRollback.Root(local))?.Version;
+            var safety = Playhub.Shared.CoreSafetyGate.Check(new Playhub.Shared.CoreSafetyFacts(
+                InstalledVersion: Playhub.Shared.CoreRollback.Normalize(installedVersion),
+                Now: DateTimeOffset.Now,
+                BackupAt: dataBackup?.CreatedAt,
+                BackupVerified: dataBackup?.Hashed == true,
+                KeptVersion: kept,
+                Smoke: Playhub.Shared.CoreSafetyGate.ReadSmoke(GamingModeConfigDirectory())));
+            if (safety.Count > 0) Debug.WriteLine("Safety net: " + Playhub.Shared.CoreSafetyGate.Describe(safety) + ".");
             var facts = new Playhub.Shared.CoreInstallMoveFacts(
                 Enabled: RelocateLegacyInstall || options.MoveInstall,
                 Rollback: options.Rollback,
@@ -578,7 +614,8 @@ public static class Installer
                 InstalledIsLink: root is not null && Playhub.Shared.CoreInstallMove.IsLink(root),
                 TargetHasEntries: targetHasEntries,
                 InstalledVersion: installedVersion,
-                KeptVersion: Playhub.Shared.CoreRollback.Read(Playhub.Shared.CoreRollback.Root(local))?.Version);
+                KeptVersion: kept,
+                SafetyBlockers: safety);
             var plan = Playhub.Shared.CoreInstallMove.Plan(facts);
             if (plan.From is null) return null;
             if (!plan.Move)
@@ -859,7 +896,7 @@ public static class Installer
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or System.Security.SecurityException or NotSupportedException) { }
     }
 
-    private static void StopRunningPlayhub()
+    internal static void StopRunningPlayhub()
     {
         var currentId = Environment.ProcessId;
         foreach (var process in Process.GetProcessesByName("Playhub"))
@@ -881,7 +918,7 @@ public static class Installer
         }
     }
 
-    private static bool StopRunningGamingModeForPayload(string installDir)
+    internal static bool StopRunningGamingModeForPayload(string installDir)
     {
         string installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GamingMode");
         string bundled = Path.Combine(installDir, "Plugins", "Gaming Mode", "gaming-mode-win-x64");

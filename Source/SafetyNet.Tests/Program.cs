@@ -109,7 +109,7 @@ void DataBackup(string work)
 {
 	DateTimeOffset now = new(2026, 12, 3, 4, 29, 0, TimeSpan.FromHours(-5));
 	// ---------- what is copied ----------
-	foreach (string secret in new[] { "xbox-shell-token", "tv-pairing.json", "home-assistant-secret.json", "jarvis-secrets.json", "sub/My-Api-Token.txt", "certs/core.pem", "nexus.key", "credentials.json", "password.txt" })
+	foreach (string secret in new[] { "xbox-shell-token", "sub/tv-pairing.json", "home-assistant-secret.json", "jarvis-secrets.json", "sub/My-Api-Token.txt", "certs/core.pem", "nexus.key", "credentials.json", "password.txt" })
 		Check(!CoreDataBackup.Include("appdata-gamingmode", secret), $"data: never copies the secret {secret}");
 	Check(CoreDataBackup.SecretNames.Contains(CoreSecretStore.FileName) && CoreDataBackup.SecretNames.Contains(JarvisSecretStore.FileName), "data: the secret stores' own file names are on the list");
 	foreach (string skipped in new[] { "Cache/x.bin", "artwork-cache/a.png", "EBWebView/Default/Preferences", "logs/agent.log", "agent.log", "temp/a.json", "x.tmp" })
@@ -122,9 +122,12 @@ void DataBackup(string work)
 	Check(CoreDataBackup.FolderName(now, "identity") == now.ToLocalTime().ToString("yyyyMMdd-HHmmss") + "-identity" && CoreDataBackup.FolderName(now, "Identity") is null
 		&& CoreDataBackup.FolderName(now, "a b") is null && CoreDataBackup.FolderName(now, "") is null, "data: dated folder <yyyyMMdd-HHmmss>-<reason>, reason a short lowercase code");
 	Check(CoreDataBackup.Expired(new[] { "20261201-000000-a", "20261203-000000-c", "20261202-000000-b", "notes" }, 2).SequenceEqual(new[] { "20261201-000000-a" }), "data: the newest two are kept");
+	Check(CoreDataBackup.Keep == 3 && CoreDataBackup.Expired(new[] { "20261201-000000-a" }, 0).Count == 0, "data: three are kept, and never fewer than one");
 	Check(CoreDataBackup.Expired(new[] { "20261201-000000-a", "20261203-000000-c", "20261202-000000-b" }, 2, new[] { "20261201-000000-a" }).Count == 0, "data: a protected backup is never pruned");
 	CoreDataRestorePlan plan = CoreDataBackup.RestorePlan("appdata-gamingmode", new[] { "config.json", "new.json", "xbox-shell-token", "logs/agent.log" }, new[] { "config.json", "old.json" });
 	Check(plan.Delete.SequenceEqual(new[] { "new.json" }) && plan.Copy.SequenceEqual(new[] { "config.json", "old.json" }), "data: restore deletes what came after, copies the backup back, never touches secrets or logs");
+
+	SafetyNetData(Path.Combine(work, "v2"), now);
 
 	// ---------- on disk ----------
 	string appData = Path.Combine(work, "Roaming"), local = Path.Combine(work, "Local");
@@ -141,7 +144,7 @@ void DataBackup(string work)
 	Write(Path.Combine(lph, "image-cache", "1.png"), "png");
 	Write(Path.Combine(lph, "library.db"), "db");
 
-	CoreDataBackupResult made = CoreDataBackup.Create(backups, roots, now, "identity", freeBytes: Plenty);
+	CoreDataBackupResult made = CoreDataBackup.Create(backups, roots, now, "identity", freeBytes: Plenty, coreVersion: "3.4.11");
 	Check(made is { Ok: true, Backup.Files: 4 } && Directory.Exists(made.Backup!.Folder), "data: a backup of the three roots (4 files)");
 	string folder = made.Backup!.Folder;
 	Check(File.ReadAllText(Path.Combine(folder, "appdata-gamingmode", "config.json")) == "{\"v\":1}" && File.Exists(Path.Combine(folder, "localappdata-playhub", "library.db"))
@@ -170,10 +173,11 @@ void DataBackup(string work)
 	Check(CoreDataBackup.List(backups).Select(info => info.Name).SequenceEqual(new[] { safety.Name, made.Backup.Name }), "restore: the backup restored from and the safety copy are both kept");
 	Check(CoreDataBackup.Restore(backups, "../x", roots, now) is { Ok: false, Code: "unknown-backup" } && CoreDataBackup.Restore(backups, "20200101-000000-none", roots, now) is { Ok: false, Code: "unknown-backup" },
 		"restore: only a complete backup by its exact name");
-	Check(CoreDataBackup.Create(backups, roots, now.AddHours(1), "identity", freeBytes: Plenty).Ok && CoreDataBackup.Create(backups, roots, now.AddHours(2), "identity", freeBytes: Plenty).Ok && CoreDataBackup.List(backups).Count == 2
-		&& CoreDataBackup.List(backups)[0].CreatedAt == now.AddHours(2), "data: the last two are kept");
+	Check(CoreDataBackup.Create(backups, roots, now.AddHours(1), "identity", freeBytes: Plenty).Ok && CoreDataBackup.Create(backups, roots, now.AddHours(2), "identity", freeBytes: Plenty).Ok
+		&& CoreDataBackup.Create(backups, roots, now.AddHours(3), "identity", freeBytes: Plenty).Ok && CoreDataBackup.List(backups).Count == 3
+		&& CoreDataBackup.List(backups)[0].CreatedAt == now.AddHours(3), "data: the last three are kept");
 	Directory.CreateDirectory(Path.Combine(backups, CoreDataBackup.IncomingPrefix + "x"));
-	Check(CoreDataBackup.List(backups).Count == 2, "data: an interrupted copy is not a backup");
+	Check(CoreDataBackup.List(backups).Count == 3, "data: an interrupted copy is not a backup");
 }
 
 // Mark IV door: the folder move's decision (pure, Windows paths), its all-or-nothing execution (temporary folders, with a
@@ -183,7 +187,7 @@ void InstallMove(string work)
 	const string local = @"C:\Users\v\AppData\Local";
 	const string legacy = @"C:\Users\v\AppData\Local\Programs\Playhub", core = @"C:\Users\v\AppData\Local\Programs\Eternal\Core";
 	CoreInstallMoveFacts Facts(string? root = legacy) => new(Enabled: true, Rollback: false, LocalAppData: local, InstalledRoot: root,
-		InstalledIsLink: false, TargetHasEntries: false, InstalledVersion: "3.4.0", KeptVersion: "3.4.0");
+		InstalledIsLink: false, TargetHasEntries: false, InstalledVersion: "3.4.0", KeptVersion: "3.4.0", SafetyBlockers: Array.Empty<CoreSafetyBlocker>());
 	bool Only(CoreInstallMovePlan plan, CoreInstallMoveBlocker blocker) => !plan.Move && plan.Blockers.SequenceEqual(new[] { blocker });
 
 	CoreInstallMovePlan ready = CoreInstallMove.Plan(Facts());
@@ -205,6 +209,15 @@ void InstallMove(string work)
 		&& Only(CoreInstallMove.Plan(Facts() with { InstalledVersion = null }), CoreInstallMoveBlocker.NoRollbackCopy),
 		"move: never without a kept copy Core Repair would offer afterwards (none, unreadable, or newer than the installed Core)");
 	Check(CoreInstallMove.Plan(Facts() with { KeptVersion = "3.3.20" }).Move, "move: a repair over 3.4.0 with 3.3.20 kept may move (Core Repair still goes back to 3.3.20)");
+	// Mark IV safety net: the move is a migration, gated by CoreSafetyGate.
+	Check(Only(CoreInstallMove.Plan(Facts() with { SafetyBlockers = new[] { CoreSafetyBlocker.DataBackupStale } }), CoreInstallMoveBlocker.NoDataBackup)
+		&& Only(CoreInstallMove.Plan(Facts() with { SafetyBlockers = new[] { CoreSafetyBlocker.NoDataBackup } }), CoreInstallMoveBlocker.NoDataBackup)
+		&& Only(CoreInstallMove.Plan(Facts() with { SafetyBlockers = new[] { CoreSafetyBlocker.DataBackupDamaged } }), CoreInstallMoveBlocker.NoDataBackup),
+		"move: never without a fresh, verified data backup");
+	Check(Only(CoreInstallMove.Plan(Facts() with { SafetyBlockers = new[] { CoreSafetyBlocker.SmokeTestFailed } }), CoreInstallMoveBlocker.SmokeTestNotPassed)
+		&& Only(CoreInstallMove.Plan(Facts() with { SafetyBlockers = new[] { CoreSafetyBlocker.NoSmokeTest } }), CoreInstallMoveBlocker.SmokeTestNotPassed)
+		&& Only(CoreInstallMove.Plan(Facts() with { SafetyBlockers = new[] { CoreSafetyBlocker.SmokeTestOtherVersion } }), CoreInstallMoveBlocker.SmokeTestNotPassed),
+		"move: never unless the last automated check passed on the installed Core");
 	Check(CoreInstallMove.MoveFlag == "--move-install" && CoreRollback.HasFlag(new[] { "--update", "/move-install" }, CoreInstallMove.MoveFlag), "move: --move-install or /move-install");
 
 	// ---------- execution ----------
@@ -275,7 +288,7 @@ void Wiring()
 	Check(System.Text.RegularExpressions.Regex.Matches(csproj, "Shared/CoreRollback.cs").Count == 2, "wiring: the setup and the agent compile the same store");
 
 	// Mark IV door: the folder move and the hidden pre-Mark IV uninstall key.
-	int moveAt = installer.IndexOf("MoveLegacyInstall(options, installed)", StringComparison.Ordinal), agent = installer.IndexOf("StopRunningGamingModeForPayload(options.InstallDir);", StringComparison.Ordinal);
+	int moveAt = installer.IndexOf("MoveLegacyInstall(options, installed, dataBackup)", StringComparison.Ordinal), agent = installer.IndexOf("StopRunningGamingModeForPayload(options.InstallDir);", StringComparison.Ordinal);
 	Check(moveAt > keep && moveAt > stop && moveAt > agent && moveAt < extract, "wiring: the folder moves after Core is stopped and the rollback copy is kept, before the payload is written");
 	Check(installer.Contains("CoreInstallMove.Execute(plan.From, plan.To, Playhub.Shared.CoreInstallMove.CreateJunction", StringComparison.Ordinal)
 		&& installer.Contains("RetargetLegacyLaunchers(move)", StringComparison.Ordinal) && installer.Contains("WriteMoveRecord(move)", StringComparison.Ordinal),
@@ -288,6 +301,7 @@ void Wiring()
 		&& installer.IndexOf("DeleteSubKeyTree(LegacyUninstallKey", uninstall, StringComparison.Ordinal) > 0, "wiring: uninstall removes the forwarding junction and both keys");
 	Check(app.Contains("CoreRollback.HasFlag(e.Args, CoreInstallMove.MoveFlag)", StringComparison.Ordinal) && csproj.Contains("Shared/CoreInstallMove.cs", StringComparison.Ordinal),
 		"wiring: the setup reads --move-install and compiles the move");
+	SafetyNetWiring(source, app, installer, csproj, keep, agent, moveAt, extract);
 }
 
 
@@ -392,4 +406,146 @@ static string SourceRoot()
 	for (DirectoryInfo? folder = new(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
 		if (Directory.Exists(Path.Combine(folder.FullName, "PlayhubSetup")) && Directory.Exists(Path.Combine(folder.FullName, "Shared"))) return folder.FullName;
 	throw new DirectoryNotFoundException("Source/ not found");
+}
+
+// Mark IV safety net, "Safe to change": the data backup's hashes and verification, what it copies now (the plugin's
+// settings, the sealed TV pairing file) and skips (media, large files, Core's outcome files), the restore's pairing rule,
+// retention that never removes the last copy, the backup offered with a rollback, and the migration gate.
+void SafetyNetData(string work, DateTimeOffset now)
+{
+	void Write(string path, string text) { Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.WriteAllText(path, text); }
+	byte[] header = { 0x01, 0x00, 0x00, 0x00, 0xD0, 0x8C, 0x9D, 0xDF, 0x01, 0x15, 0xD1, 0x11, 0x8C, 0x7A, 0x00, 0xC0, 0x4F, 0xC2, 0x97, 0xEB };
+	string Sealed(int seed) { var blob = new byte[header.Length + 40]; new Random(seed).NextBytes(blob); header.CopyTo(blob, 0); return "{\"key\":\"" + Convert.ToBase64String(blob) + "\",\"certificate\":\"ab\"}"; }
+
+	// ---------- pure ----------
+	Check(CoreDataBackup.Include("appdata-gamingmode", "tv-pairing.json") && !CoreDataBackup.Include("appdata-gamingmode", "sub/tv-pairing.json")
+		&& !CoreDataBackup.Include("appdata-playhub", "tv-pairing.json"), "data v2: the TV pairing file only in its own place");
+	Check(CoreDataBackup.SealedPairing(System.Text.Encoding.UTF8.GetBytes(Sealed(1))) && !CoreDataBackup.SealedPairing(System.Text.Encoding.UTF8.GetBytes("{\"key\":\"" + Convert.ToBase64String(new byte[64]) + "\"}"))
+		&& !CoreDataBackup.SealedPairing(System.Text.Encoding.UTF8.GetBytes("{\"key\":\"plain-key\"}")) && !CoreDataBackup.SealedPairing(Array.Empty<byte>()),
+		"data v2: a pairing file counts as sealed only when its key is a DPAPI blob (never decrypted)");
+	foreach (string skipped in new[] { "core-update-result.json", "core-smoke-result.json", "core-data-restore-result.json", "boot.mp4", "music/a.flac", "Clips/x.webm" })
+		Check(!CoreDataBackup.Include("appdata-gamingmode", skipped), $"data v2: skips {skipped}");
+	Check(CoreDataBackup.Include("appdata-gamingmode", "sub/core-update-result.json") && CoreDataBackup.Include("plugin-settings", "playhub-panel.json"), "data v2: outcome files only at the top; the plugin's settings are copied");
+	CoreDataRestorePlan pairing = CoreDataBackup.RestorePlan("appdata-gamingmode", new[] { "tv-pairing.json", "config.json" }, new[] { "config.json" });
+	Check(pairing.Delete.Count == 0, "data v2: a restore never deletes the pairing made after the backup");
+	pairing = CoreDataBackup.RestorePlan("appdata-gamingmode", new[] { "tv-pairing.json" }, new[] { "tv-pairing.json" });
+	Check(!pairing.Copy.Contains("tv-pairing.json"), "data v2: a restore keeps the current pairing over the backed-up one");
+	pairing = CoreDataBackup.RestorePlan("appdata-gamingmode", Array.Empty<string>(), new[] { "tv-pairing.json" });
+	Check(pairing.Copy.Contains("tv-pairing.json"), "data v2: a lost pairing comes back");
+
+	// ---------- on disk ----------
+	string appData = Path.Combine(work, "Roaming"), local = Path.Combine(work, "Local"), profile = Path.Combine(work, "User");
+	IReadOnlyList<CoreDataRoot> roots = CoreDataBackup.Roots(appData, local, profile);
+	Check(roots.Count == 4 && roots[3].Path == Path.Combine(profile, "homebrew", "settings", "gaming-mode"), "data v2: four roots with the plugin's settings");
+	string backups = CoreDataBackup.BackupRoot(local);
+	string gm = Path.Combine(appData, "GamingMode"), plugin = roots[3].Path;
+	Write(Path.Combine(gm, "config.json"), "{\"v\":1}");
+	Write(Path.Combine(gm, "tv-pairing.json"), Sealed(2));
+	Write(Path.Combine(gm, "core-update-result.json"), "{}");
+	Write(Path.Combine(gm, "boot.mp4"), "video");
+	Write(Path.Combine(plugin, "playhub-panel.json"), "{\"p\":1}");
+	using (var big = File.Create(Path.Combine(gm, "huge.db"))) big.SetLength(CoreDataBackup.MaxFileBytes + 1);
+	CoreDataBackupResult made = CoreDataBackup.Create(backups, roots, now, "update", freeBytes: Plenty, coreVersion: "3.4.11");
+	Check(made is { Ok: true, Backup: { Hashed: true, CoreVersion: "3.4.11", Files: 3 } }, "data v2: config, the sealed pairing and the plugin's settings; hashed; labelled with the Core version");
+	string folder = made.Backup!.Folder;
+	Check(File.ReadAllText(Path.Combine(folder, "appdata-gamingmode", "tv-pairing.json")) == Sealed(2), "data v2: the pairing file is copied byte for byte, still encrypted");
+	Check(!File.Exists(Path.Combine(folder, "appdata-gamingmode", "huge.db")) && !File.Exists(Path.Combine(folder, "appdata-gamingmode", "boot.mp4"))
+		&& !File.Exists(Path.Combine(folder, "appdata-gamingmode", "core-update-result.json")), "data v2: large files, media and outcome files are not copied");
+	using (JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, CoreDataBackup.ManifestName))))
+		Check(manifest.RootElement.GetProperty("schema").GetInt32() == 2 && manifest.RootElement.GetProperty("files").GetArrayLength() == 3
+			&& manifest.RootElement.GetProperty("skipped").EnumerateArray().Any(item => item.GetProperty("reason").GetString() == "large"), "data v2: the manifest lists every file's hash and what was skipped");
+	Check(CoreDataBackup.Verify(backups, made.Backup.Name).Ok, "data v2: the backup verifies");
+
+	// A plain-text pairing file is never copied.
+	Write(Path.Combine(gm, "tv-pairing.json"), "{\"key\":\"plain\"}");
+	CoreDataBackupResult plain = CoreDataBackup.Create(backups, roots, now.AddMinutes(1), "update", freeBytes: Plenty, coreVersion: "3.4.11");
+	Check(plain.Ok && !File.Exists(Path.Combine(plain.Backup!.Folder, "appdata-gamingmode", "tv-pairing.json")), "data v2: a pairing file that is not sealed is skipped");
+
+	// Damage is found, and nothing restores from it.
+	string damagedName = plain.Backup!.Name;
+	File.WriteAllText(Path.Combine(plain.Backup!.Folder, "appdata-gamingmode", "config.json"), "{\"v\":9}");
+	Check(CoreDataBackup.Verify(backups, damagedName) is { Ok: false, Code: "changed" }, "data v2: a changed copy does not verify");
+	Write(Path.Combine(gm, "config.json"), "{\"v\":2}");
+	Check(CoreDataBackup.Restore(backups, damagedName, roots, now.AddMinutes(2), freeBytes: Plenty) is { Ok: false, Code: "damaged" }
+		&& File.ReadAllText(Path.Combine(gm, "config.json")) == "{\"v\":2}", "data v2: a damaged backup is never restored; nothing changes");
+
+	// Restore: the pairing file is missing now and comes back as it was; the rest goes back too.
+	File.Delete(Path.Combine(gm, "tv-pairing.json"));
+	Write(Path.Combine(plugin, "playhub-panel.json"), "{\"p\":2}");
+	CoreDataRestoreResult restored = CoreDataBackup.Restore(backups, made.Backup.Name, roots, now.AddMinutes(3), freeBytes: Plenty, coreVersion: "3.4.12");
+	Check(restored is { Ok: true } && File.ReadAllText(Path.Combine(gm, "tv-pairing.json")) == Sealed(2) && File.ReadAllText(Path.Combine(gm, "config.json")) == "{\"v\":1}"
+		&& File.ReadAllText(Path.Combine(plugin, "playhub-panel.json")) == "{\"p\":1}", "data v2: restore puts back the settings, the plugin's settings and a lost pairing");
+	Check(File.Exists(Path.Combine(gm, "core-update-result.json")) && File.Exists(Path.Combine(gm, "huge.db")), "data v2: restore leaves outcome files and skipped files alone");
+	Check(restored.SafetyBackup is { Hashed: true, CoreVersion: "3.4.12" } && !Directory.EnumerateFiles(gm, "*.core-restore-*", SearchOption.AllDirectories).Any(),
+		"data v2: the state it replaced is a verified backup, and no temporary file is left behind");
+
+	// Retention and the offer.
+	var list = CoreDataBackup.List(backups);
+	Check(list.Count == CoreDataBackup.Keep && list.Any(info => info.Name == made.Backup.Name), "data v2: three kept; the one restored from survives");
+	Check(CoreDataBackup.ForVersion(list, "3.4.11")?.Reason == "update" && CoreDataBackup.ForVersion(list, "3.4.12") is null && CoreDataBackup.ForVersion(list, null) is null,
+		"data v2: going back to a version offers the backup taken while it was installed (never a restore's safety copy)");
+	string lonely = Path.Combine(work, "lonely");
+	Directory.CreateDirectory(lonely);
+	Directory.CreateDirectory(Path.Combine(lonely, "20261201-000000-update"));
+	CoreDataBackup.Prune(lonely, 0);
+	Check(Directory.Exists(Path.Combine(lonely, "20261201-000000-update")), "data v2: pruning never removes a folder when no complete backup exists (nothing to fall back on)");
+
+	// Restore outcome file.
+	CoreDataBackup.WriteRestoreResult(Path.Combine(work, "cfg"), new CoreDataRestoreRecord(made.Backup.Name, true, "restored", now, null, true));
+	Check(CoreDataBackup.ReadRestoreResult(Path.Combine(work, "cfg")) is { Ok: true, Rollback: true, Code: "restored" }, "data v2: the restore's outcome is written for the Updates page");
+
+	SafetyGate(Path.Combine(work, "gate"), now);
+}
+
+void SafetyGate(string work, DateTimeOffset now)
+{
+	var pass = new CoreSmokeResult("3.4.11", true, now, "update", Array.Empty<string>(), "core-check-3.4.11-20261205-041500");
+	CoreSafetyFacts Facts() => new("3.4.11", now, now.AddMinutes(-1), true, "3.4.10", pass);
+	Check(CoreSafetyGate.Check(Facts()).Count == 0, "gate: a fresh verified backup, a rollback copy and a passed check: go");
+	Check(CoreSafetyGate.Check(Facts() with { BackupAt = null }).SequenceEqual(new[] { CoreSafetyBlocker.NoDataBackup })
+		&& CoreSafetyGate.Check(Facts() with { BackupAt = now.AddHours(-3) }).SequenceEqual(new[] { CoreSafetyBlocker.DataBackupStale })
+		&& CoreSafetyGate.Check(Facts() with { BackupVerified = false }).SequenceEqual(new[] { CoreSafetyBlocker.DataBackupDamaged }), "gate: no, stale or unverified backup refused");
+	Check(CoreSafetyGate.Check(Facts() with { KeptVersion = null }).SequenceEqual(new[] { CoreSafetyBlocker.NoRollbackCopy })
+		&& CoreSafetyGate.Check(Facts() with { KeptVersion = "3.4.12" }).SequenceEqual(new[] { CoreSafetyBlocker.NoRollbackCopy })
+		&& CoreSafetyGate.Check(Facts() with { KeptVersion = "3.4.11" }).Count == 0, "gate: a rollback copy Core Repair would offer afterwards");
+	Check(CoreSafetyGate.Check(Facts() with { Smoke = null }).SequenceEqual(new[] { CoreSafetyBlocker.NoSmokeTest })
+		&& CoreSafetyGate.Check(Facts() with { Smoke = pass with { Version = "3.4.10" } }).SequenceEqual(new[] { CoreSafetyBlocker.SmokeTestOtherVersion })
+		&& CoreSafetyGate.Check(Facts() with { Smoke = pass with { Ok = false } }).SequenceEqual(new[] { CoreSafetyBlocker.SmokeTestFailed }), "gate: the last check must have passed on the installed Core");
+	Check(CoreSafetyGate.Health(Facts()).State == "ready" && CoreSafetyGate.Health(Facts() with { Smoke = pass with { Ok = false } }) is { Level: "attention", State: "check-failed" }
+		&& CoreSafetyGate.Health(Facts() with { KeptVersion = null }) is { Level: "info", State: "no-rollback" } && CoreSafetyGate.Health(Facts() with { Smoke = null }).State == "check-pending"
+		&& CoreSafetyGate.Health(Facts() with { BackupAt = now.AddDays(-20) }).State == "ready", "gate: the Health row (a stale backup is fine for Health, not for a migration)");
+	CoreSafetyGate.WriteSmoke(work, pass with { Failed = new[] { "home", "nonsense" } });
+	CoreSmokeResult? read = CoreSafetyGate.ReadSmoke(work);
+	Check(read is { Ok: false, Version: "3.4.11", Trigger: "update" } && read.Failed.SequenceEqual(new[] { "home" }) && read.Run == pass.Run, "gate: the check's outcome round-trips; unknown steps are dropped; a failed step is never a pass");
+	Check(CoreSafetyGate.ParseSmoke("{\"version\":\"x\",\"ok\":true,\"at\":\"2026-12-05T04:00:00Z\"}") is null && CoreSafetyGate.ParseSmoke("not json") is null
+		&& CoreSafetyGate.ParseSmoke("{\"version\":\"3.4.11\",\"ok\":true,\"at\":\"2026-12-05T04:00:00Z\",\"run\":\"../x\"}") is { Ok: true, Run: null }, "gate: a damaged outcome file is no outcome");
+	Check(CoreDataBackup.CoreStateNames.Contains(CoreSafetyGate.SmokeFileName), "gate: a restore never brings back an older check result");
+}
+
+// The setup and agent wiring of the safety net, by its shape (both build only on Windows).
+void SafetyNetWiring(string source, string app, string installer, string csproj, int keep, int agent, int moveAt, int extract)
+{
+	int backup = installer.IndexOf("BackUpDataBeforeUpdate(installed, options.Rollback)", StringComparison.Ordinal);
+	Check(backup > keep && backup > agent && backup < moveAt && backup < extract, "safety wiring: the data backup is taken with Core stopped, after the rollback copy, before the move and the payload");
+	Check(installer.Contains("CoreSafetyGate.Check(new Playhub.Shared.CoreSafetyFacts(", StringComparison.Ordinal) && installer.Contains("SafetyBlockers: safety", StringComparison.Ordinal),
+		"safety wiring: the folder move asks the gate");
+	Check(System.Text.RegularExpressions.Regex.Matches(csproj, "Shared/CoreSafetyGate.cs").Count == 2 && System.Text.RegularExpressions.Regex.Matches(csproj, "Shared/CoreDataBackup.cs").Count == 2,
+		"safety wiring: the setup and the agent compile the backup and the gate");
+	string restore = File.ReadAllText(Path.Combine(source, "PlayhubSetup", "DataRestore.cs"));
+	int stop = restore.IndexOf("StopRunningGamingModeForPayload(", StringComparison.Ordinal), put = restore.IndexOf("CoreDataBackup.Restore(", StringComparison.Ordinal),
+		verify = restore.IndexOf("CoreRollback.Verify(entry)", StringComparison.Ordinal), back = restore.IndexOf("CoreRollback.RollbackArguments", StringComparison.Ordinal);
+	Check(stop > 0 && put > stop && verify > put && back > verify && restore.Contains("if (result.Ok && rollbackAfter)", StringComparison.Ordinal),
+		"safety wiring: --restore-data stops Core, restores, and only then (and only if it worked) runs the verified previous Core");
+	Check(app.Contains("DataRestore.BackupName(e.Args)", StringComparison.Ordinal), "safety wiring: the setup reads --restore-data");
+	string services = Path.Combine(source, "GamingModeAgent", "GamingMode.Services");
+	string rollback = File.ReadAllText(Path.Combine(services, "MarkIIIHost.Rollback.cs")), host = File.ReadAllText(Path.Combine(services, "MarkIIIHost.SafetyNet.cs"));
+	int dataVerify = rollback.IndexOf("CoreDataBackup.Verify(", StringComparison.Ordinal), start = rollback.IndexOf("StartDataRestore(", StringComparison.Ordinal);
+	Check(dataVerify > rollback.IndexOf("CoreRollback.Verify(", StringComparison.Ordinal) && start > dataVerify, "safety wiring: going back with the data verifies the kept setup and the backup before anything runs");
+	Check(host.Contains("LeadingVersion(FileVersionInfo.GetVersionInfo(setup).ProductVersion) != EternalRelease.Version", StringComparison.Ordinal) && host.Contains("Path.GetTempPath()", StringComparison.Ordinal),
+		"safety wiring: the restore runs only the running Core's own setup, from a temporary copy");
+	string program = File.ReadAllText(Path.Combine(source, "GamingModeAgent", "GamingMode", "Program.cs"));
+	Check(program.IndexOf("SmokeNoop.Run()", StringComparison.Ordinal) is > 0 and var noop && noop < program.IndexOf("MainAsync(args)", StringComparison.Ordinal),
+		"safety wiring: the check's no-op game runs before anything of the agent starts");
+	string repair = File.ReadAllText(Path.Combine(services, "CoreRepairWindow.cs"));
+	Check(repair.Contains("\"rollback-core-restore\" => \"&restore=1&confirm=\"", StringComparison.Ordinal), "safety wiring: Core Repair offers going back with the settings");
 }

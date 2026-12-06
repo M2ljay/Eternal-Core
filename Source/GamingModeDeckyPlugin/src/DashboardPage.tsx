@@ -71,6 +71,7 @@ import { WindowsUpdatesSection } from "./WindowsUpdatesSection";
 import { DASHBOARD_Z, dashboardYieldCss, steamLayerSelector, watchSteamLayers } from "./dashboardLayers";
 import { CorePluginsSection } from "./CorePluginsSection";
 import { UiTourRow } from "./CoreUiTourPanel";
+import { CoreCheckRow } from "./CoreCheckPanel";
 import { call as backendCall } from "./controlBackend";
 import { getOnboardingExtraCopy } from "./onboardingLocale";
 import { replayPlayhubOnboarding } from "./onboardingIntegration";
@@ -2540,6 +2541,8 @@ function SystemPane({ locale, onConfirm }: { locale: string; onConfirm: (title: 
       {advancedOpen ? <>
         <div className="ph-system-block" data-ph-system="advanced-settings"><PaneBoundary>{(dashboardPanes().settings?.({ category: "system-advanced", onCategory: () => {}, locale }) ?? null) as any}</PaneBoundary></div>
         <div className="ph-system-block" data-ph-system="tour"><PaneBoundary><UiTourRow locale={locale} /></PaneBoundary></div>
+        {/* Mark IV safety net: the Core check on demand (CoreCheckPanel.tsx, docs/eternal/SAFETY-NET.md). */}
+        <div className="ph-system-block" data-ph-system="core-check"><PaneBoundary><CoreCheckRow locale={locale} /></PaneBoundary></div>
         <div className="ph-system-block" data-ph-system="repair">
           <h3>{words.repair}</h3>
           <FocusItem className="ph-system-action" onPress={() => onConfirm(copy.confirmAction, words.restartPlugins, () => {

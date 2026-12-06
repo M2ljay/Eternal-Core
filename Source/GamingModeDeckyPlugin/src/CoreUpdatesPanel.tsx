@@ -8,6 +8,7 @@ import { forkUpdatesCopy } from "./forkUpdatesLocale";
 import { inertButtonProps } from "./coreButtons";
 import { forkStatusLine, installForkUpdate, installResultLine, parseForkRows, fill, type ForkRow } from "./forkUpdates";
 import { readInstalledPlugins } from "./pluginStoreDecky";
+import { coreCheckCopy, fillCheck, backupDate } from "./coreCheckLocale";
 
 // Eternal Core 3.4.3 (docs/eternal/UPDATES.md): the Core Dashboard's Updates page. What is waiting (Core and the owner's
 // plugins, with Core's release notes), Install (the agent downloads, checks and runs the setup unattended; the page
@@ -80,6 +81,8 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
   const [busy, setBusy] = React.useState(false);
   const [line, setLine] = React.useState<{ text: string; problem: boolean; retry?: () => void } | undefined>(undefined);
   const [confirmBack, setConfirmBack] = React.useState(false);
+  const [confirmBackData, setConfirmBackData] = React.useState(false);
+  const safety = coreCheckCopy(locale);
   const [lostAgent, setLostAgent] = React.useState(false);
   const readCore = React.useCallback(async () => {
     try {
@@ -174,6 +177,27 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
     }
   };
 
+  // Mark IV safety net: going back together with the settings saved while that Core was installed. Two presses; the agent
+  // verifies the kept setup and the copy of the settings, then Core's own setup puts the settings back and runs the
+  // previous Core (PlayhubSetup/DataRestore.cs).
+  const goBackWithData = async () => {
+    if (!core?.previous || !core.previousData) return;
+    if (!confirmBackData) { setConfirmBackData(true); return; }
+    setConfirmBackData(false);
+    const date = backupDate(core.previousData.at, locale);
+    let answer: any;
+    try { answer = await call<[number, boolean], unknown>("core_update_rollback", 1, true); } catch { answer = undefined; }
+    if (answer?.ok === true) setLine({ text: fillCheck(safety.backWithDataStarting, { version: core.previous, date }), problem: false });
+    else {
+      const reason = typeof answer?.reason === "string" ? answer.reason : "start-failed";
+      const message = reason === "no-backup" ? safety.errorNoBackup : reason === "backup-damaged" ? safety.errorBackupDamaged : reason === "none" ? text.error_none
+        : reason === "damaged" ? text.error_damaged : reason === "game-running" ? text.error_gameRunning : text.error_startFailed;
+      setLine({ text: message, problem: true, ...(reason === "start-failed" ? { retry: () => void goBackWithData() } : {}) });
+    }
+  };
+  const restoreLine = core?.dataRestore ? (core.dataRestore.ok && core.dataRestore.code !== "rollback-failed"
+    ? fillCheck(safety.restoreDone, { date: backupDate(core.dataRestore.at, locale) }) : safety.restoreFailed) : undefined;
+
   const status = coreStatus(core);
   const statusText = status ? fillCopy((text as any)[status.key] ?? text.error_unexpected, status.values) : undefined;
   const pending = installPlan(core, forks);
@@ -205,8 +229,12 @@ export function CoreUpdatesPanel({ locale }: { locale: string }) {
         <DialogButton {...inertButtonProps(checking || working, () => void checkAgain())}>{text.checkAgain}</DialogButton>
         {core?.previous ? <DialogButton {...inertButtonProps(working || inGame, () => void goBack())} onBlur={() => setConfirmBack(false)}>
           {fillCopy(text.previous, { version: core.previous })}</DialogButton> : null}
+        {core?.previous && core.previousData ? <DialogButton {...inertButtonProps(working || inGame, () => void goBackWithData())} onBlur={() => setConfirmBackData(false)} data-core-updates-back-data="true">
+          {fillCheck(safety.backWithData, { version: core.previous, date: backupDate(core.previousData.at, locale) })}</DialogButton> : null}
       </Focusable>
       {confirmBack && core?.previous ? <div className="core-updates-line" role="status">{fillCopy(text.previousConfirm, { version: core.previous })}</div> : null}
+      {confirmBackData && core?.previous && core.previousData ? <div className="core-updates-line" role="status">{fillCheck(safety.backWithDataConfirm, { version: core.previous, date: backupDate(core.previousData.at, locale) })}</div> : null}
+      {restoreLine ? <div className={`core-updates-line${core?.dataRestore?.ok ? "" : " problem"}`} role="status">{restoreLine}</div> : null}
     </section>
     <section className="core-updates-card" data-core-updates-plugins="true">
       <h3><span>{text.plugins}</span></h3>

@@ -40,6 +40,9 @@
     <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../Shared/CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />
     <Compile Include="../Shared/CoreInstallMove.cs" Link="CoreInstallMove.cs" />
+    <!-- Mark IV safety net: the data backup before every update, its restore (--restore-data) and the migration gate. -->
+    <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />
+    <Compile Include="../Shared/CoreSafetyGate.cs" Link="CoreSafetyGate.cs" />
     <Compile Include="../Playhub/Services/DeckyPluginService.cs" Link="BundledPlugins/DeckyPluginService.cs" />
     <Compile Include="../Shared/PluginForkProtection.cs" Link="BundledPlugins/PluginForkProtection.cs" />
     <Compile Include="../Shared/PluginForkUpdates.cs" Link="BundledPlugins/PluginForkUpdates.cs" />

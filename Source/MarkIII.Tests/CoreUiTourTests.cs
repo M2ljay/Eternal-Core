@@ -18,6 +18,10 @@ static class CoreUiTourTests
 	{
 		Check(DiagnosticScreenshotName.ValidTourFolder("ui-tour-3.3.16-20261202-101500"), "tour: a run folder is accepted");
 		Check(DiagnosticScreenshotName.ValidTourFolder("ui-tour-3.3.16-20261202-101500-2"), "tour: a second run in the same second too");
+		// Mark IV safety net: the Core check keeps its screenshots the same way.
+		Check(DiagnosticScreenshotName.ValidTourFolder("core-check-3.4.12-20261205-041500"), "core check: its run folder is accepted");
+		Check(!DiagnosticScreenshotName.ValidTourFolder("core-check-3.4.12") && !DiagnosticScreenshotName.ValidTourFolder("core-check-x-20261205-041500")
+			&& !DiagnosticScreenshotName.ValidTourFolder("other-3.4.12-20261205-041500"), "core check: nothing else is");
 		foreach (string bad in new[] { "", "ui-tour-3.3.16", "../ui-tour-3.3.16-20261202-101500", "ui-tour-3.3.16-20261202-101500\\x", "ui-tour-3.3.16-20261202-101500/x",
 			"ui-tour-x.y.z-20261202-101500", "core-ui-snapshot-20261129-192630", "ui-tour-3.3.16-20261202-101500." })
 			Check(!DiagnosticScreenshotName.ValidTourFolder(bad), $"tour: refused folder '{bad}'");

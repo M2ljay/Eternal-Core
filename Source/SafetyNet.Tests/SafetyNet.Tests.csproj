@@ -13,6 +13,7 @@
     <Compile Include="../Shared/CoreUpdateFlow.cs" Link="CoreUpdateFlow.cs" />
     <Compile Include="../Shared/AtomicFile.cs" Link="AtomicFile.cs" />
     <Compile Include="../Shared/CoreDataBackup.cs" Link="CoreDataBackup.cs" />
+    <Compile Include="../Shared/CoreSafetyGate.cs" Link="CoreSafetyGate.cs" />
     <!-- Mark IV door: moving Programs\Playhub to Core's folder (docs/eternal/IDENTITY.md). -->
     <Compile Include="../Shared/CoreInstallLocation.cs" Link="CoreInstallLocation.cs" />
     <Compile Include="../Shared/CoreInstallMove.cs" Link="CoreInstallMove.cs" />

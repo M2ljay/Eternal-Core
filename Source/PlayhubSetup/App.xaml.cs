@@ -26,6 +26,15 @@ public partial class App : Application
         // Mark IV door (docs/eternal/IDENTITY.md): asks for the folder move while it is off by default.
         var moveInstall = CoreRollback.HasFlag(e.Args, CoreInstallMove.MoveFlag);
 
+        // Mark IV safety net (docs/eternal/SAFETY-NET.md): the agent's "restore Core's settings" (alone, or before going back
+        // with --rollback-after). No window; the outcome goes to core-data-restore-result.json.
+        if (!uninstall && CoreRollback.HasFlag(e.Args, CoreUpdateFlow.UnattendedFlag) && DataRestore.BackupName(e.Args) is { } restore)
+        {
+            int code = DataRestore.Run(restore, CoreRollback.HasFlag(e.Args, DataRestore.RollbackAfterFlag));
+            Shutdown(code);
+            return;
+        }
+
         // Disinstallazione silenziosa (QuietUninstallString da "App installate").
         if (uninstall && silent)
         {
