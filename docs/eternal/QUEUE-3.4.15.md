@@ -85,4 +85,4 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - G2. PLAY / primary buttons — DECISION (Vonn, 6 Dec 01:02): gunmetal by default, crimson only when focused; the short white line underneath on focus stays. No gradient, no outer ring (Gemini's platinum-ring idea not adopted). Install and Play share this. Apply the same to every primary button: Armory (Download and apply, Apply filters), Awesome Mix's play button, The Collector's Play/Install.
 - G3. QAM Core: Performance overlay falls below the fold after the new rows. Tighten row padding / compact the toggles so the whole tab fits on one screen at 1080p.
 - G4. Dashboard rail still lists Settings: make it open Steam Settings > Core directly (or remove it). Verify.
-- G5. Footer glyphs reverted to Steam's four-dot diamonds; 3.4.13 had crisp A/B/X/Y face-button glyphs. Restore (find what regressed).
+- G5. Footer glyphs: NOT a regression — Vonn chose the four-dot diamond glyphs and likes them (6 Dec 01:06). Keep them; do not bring back A/B/X/Y.
