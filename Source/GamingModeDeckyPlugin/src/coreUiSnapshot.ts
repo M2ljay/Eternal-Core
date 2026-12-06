@@ -18,7 +18,7 @@
 // Pure apart from what it is handed (documents, a view, the stylesheet's facts): tests drive it with fake DOMs.
 
 import { targetSelectors, resolvedTargetTable, resolveTemplate, CORE_FOCUS_RING, CORE_TOGGLE, type CoreUiMaps } from "./coreUiStyles";
-import { checkNavRow, checkCoverUnderTabs, checkCoverClip, checkFocused, pageChecks, type CheckResult } from "./coreUiChecks";
+import { checkNavRow, checkCoverUnderTabs, checkCoverClip, checkCoverOnScreen, checkFocused, pageChecks, type CheckResult } from "./coreUiChecks";
 
 // 3.3.14: deeper and wider, so text on game pages and settings (8-10 levels down) is reached.
 export const SNAPSHOT_DEPTH = 10;
@@ -560,7 +560,7 @@ export function captureProbes(docs: any[], maps: CoreUiMaps, rules: Record<strin
           const had = (() => { try { return !!pick.classList?.contains?.("gpfocus"); } catch { return false; } })();
           try {
             if (!had) pick.classList?.add?.("gpfocus");
-            record.checks = [...(record.checks ?? []), checkCoverClip(pick, view), checkCoverUnderTabs(pick, row)];
+            record.checks = [...(record.checks ?? []), checkCoverClip(pick, view), checkCoverUnderTabs(pick, row), checkCoverOnScreen(pick, docs[index])];
           } catch { /* Recorded without. */ }
           finally { try { if (!had) pick.classList?.remove?.("gpfocus"); } catch { /* Same. */ } }
         }

@@ -1,18 +1,21 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { coreDrawsToasts } from "./coreFoldRuntime";
 import { call } from "./controlBackend";
-import { CORE, CORE_RADII, coreAlpha, coreFocus } from "./corePalette";
+import { CORE, CORE_FOCUS, CORE_RADII, coreAlpha, coreFocus, corePrimaryCss } from "./corePalette";
+import { RESULTS_LAYOUT, RESULTS_MARGIN_PX, nextResultsMaxHeight, resultsFits } from "./coreUiTourFit";
 import { CoreStars } from "./CoreStars";
 import { coreUiSnapshotControl } from "./coreUiSnapshot";
 import { steamUiDocuments, popupDocuments, CORE_UI_CLASS_MAPS_KEY, scrollParent, screenTwoGoal } from "./coreUi";
 import { targetSelectors, CORE_OWN_DIALOG_ATTRIBUTE, type CoreUiMaps } from "./coreUiStyles";
 import { mainPath } from "./coreConfiguratorReturn";
+import { screensaverSettingsStore } from "./circlesScreensaver";
+import { holdScreensaver, releaseScreensaver, releaseStaleHold, type ScreensaverHold } from "./coreTourAwake";
 import { homePage, setHomePage, type HomePage } from "./coreHomePages";
 import { availableHomeTabs, homeTabModel, APPS_ID, FAVORITES_ID, ACHIEVEMENTS_ID, RECENTS_ID, CLUB_TAB_ID, CONSOLE_PAGE_TABS } from "./coreHomeTabs";
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
-import { hubCopy, openSettingsLink } from "./dashboardSections";
+import { hubCopy, openSettingsLink, settingsPageShownLink } from "./dashboardSections";
 import { requestQuickPane } from "./coreQuickPanel";
-import type { FocusWalker } from "./coreUiTour";
+import { belowLastCapture, type FocusWalker, type WalkMode } from "./coreUiTour";
 import { followOpenTab } from "./coreTabFollow";
 import { tourSkippedWord } from "./coreUiTourLocale";
 import { currentCoreQamTabId, currentJarvisTabId } from "./deckyNativeTabPreference";
@@ -67,6 +70,8 @@ export const RECOVERY_DELAY_MS = 8000;
 export function installUiTourRecovery(getLocale: () => string): () => void {
   let alive = true;
   const timer = window.setTimeout(async () => {
+    // 3.4.19 (W3): a screensaver hold a reloaded tour left behind goes back to the user's delay.
+    try { if (!running) releaseStaleHold(screensaverSettingsStore(), window.localStorage); } catch { /* Next start. */ }
     const answer = await call<[], any>("ui_tour_recover").catch(() => undefined);
     if (!alive || !answer?.pending || typeof answer.run !== "string") return;
     const pending: PendingTour = { run: answer.run, index: Number(answer.index) || 0, key: String(answer.key ?? ""), title: String(answer.title ?? ""), pages: Number(answer.pages) || 0 };
@@ -115,7 +120,12 @@ const tourPopups = popupDocuments(undefined, undefined, undefined, 1000);
 // 3.4.18 (V13: the steam-menu capture showed no focused entry): once the Steam menu is open, the focus goes onto its open
 // page's entry (else its first), the way the controller puts it there, so the capture shows the focused row's look.
 export const MENU_FOCUS_DELAY_MS = 350;
-function focusMenuEntrySoon() {
+// 3.4.19 (W3: the 3.4.18 capture still had no focused entry): the DOM focus alone does not give an entry Steam's focus
+// class when the menu's window is not the active one. Each pass checks for a focused entry first; the first pass focuses
+// the open page's entry (else the first), a later pass sends Steam's own gamepad Down to the menu (its navigation then
+// takes the focus, as a controller press would). MENU_FOCUS_PASSES passes, MENU_FOCUS_DELAY_MS apart.
+export const MENU_FOCUS_PASSES = 4;
+function focusMenuEntrySoon(pass = 0) {
   window.setTimeout(() => {
     try {
       const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
@@ -123,13 +133,18 @@ function focusMenuEntrySoon() {
       const item = cls("Item");
       if (!item) return;
       for (const doc of lookupDocs()) {
-        const menu = cls("Menu") ? doc.querySelector(cls("Menu")!) : doc;
-        if (!menu || menu.querySelector(`${item}.gpfocus, ${item} .gpfocus`)) continue;
+        const menu = cls("Menu") ? doc.querySelector(cls("Menu")!) : null;
+        if (!menu || !visibleElement(menu)) continue;
+        if (menu.querySelector(`${item}.gpfocus, ${item} .gpfocus, ${item}:has(.gpfocus)`)) return;
         const active = cls("Active") ? menu.querySelector(`${item}${cls("Active")}`) : null;
         const target = (active ?? menu.querySelector(item)) as HTMLElement | null;
-        if (target && typeof target.focus === "function") { target.focus(); return; }
+        if (!target) continue;
+        if (pass === 0 && typeof target.focus === "function") target.focus();
+        else pressDown(doc.activeElement && menu.contains(doc.activeElement) ? doc.activeElement : target);
+        break;
       }
     } catch { /* The menu as it opened. */ }
+    if (pass + 1 < MENU_FOCUS_PASSES) focusMenuEntrySoon(pass + 1);
   }, MENU_FOCUS_DELAY_MS);
 }
 const lookupDocs = () => { try { return steamUiDocuments(window, (DFL as any).Router, tourPopups); } catch { return docs(); } };
@@ -401,6 +416,8 @@ function coreSettingsShows(category?: string): boolean {
   for (const doc of lookupDocs()) {
     try { for (const selector of wanted) { const found = doc.querySelector(selector); if (found && visibleElement(found)) return true; } } catch { /* Next. */ }
   }
+  // 3.4.19 (W3): Steam's Controller page carries no Core card: shown when the sidebar's open row names it.
+  if (category) { try { if (settingsPageShownLink(category)) return true; } catch { /* Not shown. */ } }
   return false;
 }
 
@@ -435,14 +452,61 @@ function pressDown(target: any) {
 function itemLabel(element: any): string {
   try { return String(element.getAttribute?.("aria-label") || element.textContent || element.className || "item").replace(/\s+/g, " ").trim().slice(0, 40); } catch { return "item"; }
 }
-function focusWalker(): FocusWalker | undefined {
-  const start = focusedElement();
+// 3.4.19 (W2): Settings' content pane (Core's merged cards and Steam's own page), where a "content" walk starts.
+function settingsContent(): any {
+  const classes = (key: string) => { const value = (maps() as any)?.settings?.[key]; return typeof value === "string" && value ? ["." + value.trim().split(/\s+/).join(".")] : []; };
+  const pane = first([...classes("PagedSettingDialog_ContentColumn"), ...classes("PagedSettingsDialog_PageContent")]);
+  if (pane) return pane;
+  const card = first(["[data-core-settings-merged]", "[data-core-settings-link]", ...selectors("settingsRow")]);
+  return card ? scrollingBox(card) ?? card.parentElement : undefined;
+}
+const FOCUSABLES = ".Focusable, .DialogButton, button, [tabindex]";
+function firstFocusableIn(root: any): any {
+  try { return Array.from(root.querySelectorAll(FOCUSABLES)).find((element: any) => visibleElement(element) && !element.querySelector?.(".Focusable, .DialogButton, button")); } catch { return undefined; }
+}
+// 3.4.19 (W2: "focus left the screen" and "scroll jumps" on the Library were measured while Steam's smooth scroll was
+// still running): a step is measured once the scroller has held still for two frames (at most WALK_SETTLE_MS).
+export const WALK_SETTLE_MS = 450;
+async function scrollSettled(scroller: any): Promise<void> {
+  const began = performance.now();
+  let last = Number(scroller.scrollTop) || 0, still = 0;
+  while (performance.now() - began < WALK_SETTLE_MS && still < 2) {
+    await sleep(16);
+    const now = Number(scroller.scrollTop) || 0;
+    still = Math.abs(now - last) < 0.5 ? still + 1 : 0;
+    last = now;
+  }
+}
+async function focusWalker(mode: WalkMode = "page"): Promise<FocusWalker | undefined> {
+  let start = focusedElement();
+  // 3.4.19 (W2: Settings' walk drove Steam's sidebar, page after page, down to Interface): a "content" walk starts on the
+  // content pane's first item; with no content pane found there is no walk (never the sidebar).
+  if (mode === "content") {
+    const pane = settingsContent();
+    if (!pane) return undefined;
+    if (!start || !pane.contains(start)) {
+      const target = firstFocusableIn(pane);
+      if (!target || typeof target.focus !== "function") return undefined;
+      try { target.focus(); } catch { return undefined; }
+      for (let i = 0; i < 20 && !(focusedElement() && pane.contains(focusedElement())); i++) await sleep(16);
+      start = focusedElement();
+      if (!start || !pane.contains(start)) return undefined;
+    }
+  }
   const scroller = start ? scrollingBox(start) : undefined;
   if (!start || !scroller) return undefined;
   const view = scroller.ownerDocument.defaultView;
   const viewport = Number(view?.innerHeight) || 0;
   const visited = new Set<any>([start]);
   let current = start;
+  // What the last capture showed reaches down to the scroller's visible bottom (clipped to the window).
+  const visibleBottom = () => { try { return Math.min(scroller.getBoundingClientRect().bottom, viewport || Infinity); } catch { return viewport; } };
+  const innermost = (): any[] => {
+    let all: any[] = [];
+    try { all = Array.from(scroller.querySelectorAll(FOCUSABLES)).slice(0, 400); } catch { all = []; }
+    return all.filter(element => !visited.has(element) && !element.querySelector?.(".Focusable, .DialogButton, button")
+      && !Array.from(visited).some((seen: any) => seen?.contains?.(element) || element.contains?.(seen)));
+  };
   return {
     viewport,
     top: () => Number(scroller.scrollTop) || 0,
@@ -456,8 +520,10 @@ function focusWalker(): FocusWalker | undefined {
         if (now && now !== current) { next = now; break; }
       }
       const ms = performance.now() - began;
-      // A few more frames for the scroll that follows the focus.
-      await sleep(48);
+      // The scroll that follows the focus, until it holds still.
+      await scrollSettled(scroller);
+      // A focus that left the scroller (a sidebar, the top bar) ends the walk: it is not followed.
+      if (next !== current && !scroller.contains(next)) return { moved: false, ms: 0, inView: true, delta: 0, top: Number(scroller.scrollTop) || 0, atEnd: true };
       const moved = next !== current;
       if (moved) { visited.add(next); current = next; }
       const r = current.getBoundingClientRect?.();
@@ -465,13 +531,18 @@ function focusWalker(): FocusWalker | undefined {
       return { moved, ms: moved ? ms : 0, inView: !!r && r.top >= -1 && r.bottom <= viewport + 1, delta: top - before, top,
         atEnd: top >= scroller.scrollHeight - scroller.clientHeight - 1 && !moved };
     },
+    // 3.4.19 (W2): only items never focused AND below the last capture (an item already passed, or one beside the focus
+    // in a grid, was on screen and is not unreachable). Items above where the walk began are not counted.
     unreached: () => {
-      let all: any[] = [];
-      try { all = Array.from(scroller.querySelectorAll(".Focusable, .DialogButton, button, [tabindex]")).slice(0, 400); } catch { all = []; }
-      // Only innermost focusables count (a row holding a button is the button's container), and only drawn ones.
-      // Items above where the walk began are not counted (the walk only goes down).
-      return all.filter(element => visibleElement(element) && !visited.has(element) && !!(start.compareDocumentPosition?.(element) & 4) && !element.querySelector?.(".Focusable, .DialogButton, button")
-        && !Array.from(visited).some((seen: any) => seen?.contains?.(element) || element.contains?.(seen))).map(itemLabel).slice(0, 12);
+      const bottom = visibleBottom();
+      return innermost().filter(element => visibleElement(element) && !!(start.compareDocumentPosition?.(element) & 4)
+        && (() => { try { return belowLastCapture(element.getBoundingClientRect().top, bottom); } catch { return false; } })()).map(itemLabel).slice(0, 12);
+    },
+    // 3.4.19 (W13): focusable items below the row the walk stopped on (their top past the focused item's bottom).
+    lower: () => {
+      let floor = Infinity;
+      try { const r = current.getBoundingClientRect(); floor = r.bottom; } catch { return 0; }
+      return innermost().filter(element => { try { const r = element.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= floor - 1; } catch { return false; } }).length;
     },
   };
 }
@@ -620,6 +691,9 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
   let cancelled = false;
   let overlay: ReturnType<typeof createOverlay> | undefined;
   let stopCancel: (() => void) | undefined;
+  // 3.4.19 (W3): Steam's screensaver is held off while the tour runs (coreTourAwake.ts).
+  let saver: ScreensaverHold | undefined;
+  const storage = (() => { try { return window.localStorage; } catch { return undefined; } })();
   try {
     try { Navigation?.CloseSideMenus?.(); } catch { /* Already closed. */ }
     await new Promise(resolve => window.setTimeout(resolve, 700));
@@ -633,6 +707,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
     } else setPending(undefined);
     overlay = createOverlay(text);
     stopCancel = installCancel(() => { cancelled = true; });
+    try { saver = holdScreensaver(screensaverSettingsStore(), storage); } catch { saver = undefined; }
     const steam: TourDeps["steam"] = {
       route: () => mainPath(window),
       navigate: route => Navigation.Navigate(route),
@@ -715,6 +790,7 @@ export async function startUiTour(locale: string, resumeRun?: string): Promise<T
   } finally {
     overlay?.remove();
     stopCancel?.();
+    try { releaseScreensaver(screensaverSettingsStore(), storage, saver); } catch { /* Released at the next start. */ }
     running = false;
   }
 }
@@ -730,13 +806,17 @@ function announce(summary: TourSummary, text: TourCopy) {
 
 // ---- The results page ----
 
-// 3.4.13 polish (Vonn's photo of the results on the TV: Steam's blue-grey frame, blue rows, blue chips and buttons, the
-// one Core screen not in Core's look): the results are a Core dialog of their own. Steam's frame around the box is
-// cleared (coreUiStyles.ts steam-dialogs, CORE_OWN_DIALOG_ATTRIBUTE); the box is black with the Starfield and a gunmetal
-// edge, Core's type; status chips in Core's status colours (green unchanged, amber changed, steel new, crimson failed,
-// hint skipped), tinted and outlined, a zero count dimmed so "Failed 0" never reads as an alarm; rows are list rows at
-// rest (gunmetal, 9 px corners) and take the focus standard's row form; the buttons are Core's (raised, the line
-// underneath on focus). The box never runs past the window: the list takes what is left and scrolls.
+// 3.4.13 polish: the results are a Core dialog of their own (Steam's frame cleared, coreUiStyles.ts steam-dialogs,
+// CORE_OWN_DIALOG_ATTRIBUTE): black with the Starfield and a gunmetal edge, Core's type, status chips in Core's status
+// colours (green unchanged, amber changed, platinum new, crimson failed, hint skipped), a zero count dimmed.
+// 3.4.19 (W1, Vonn's photo of the 3.4.18 results: the header and the first rows ran off the top, the buttons crowded the
+// bottom, and every row was a big blue-grey box): the dialog fits the 1348 x 758 safe area (coreUiTourFit.ts): the
+// header and the chips at the top, the list scrolling inside, Open folder and Close always on screen at the bottom.
+// The dialog is measured once drawn and its max-height set so it stays RESULTS_MARGIN_PX clear of both edges, whatever
+// Steam's modal does around it. Rows sit on the Starfield (no box at rest); the focused row is the standard's row form
+// (the grey plate, the crimson bar in its gutter). The buttons are Core's primary buttons: gunmetal at rest, crimson
+// with the short white line only while focused. Every row is a focusable item in one column, and Down from the last row
+// reaches the buttons.
 const STATUS_TONE: Record<PageStatus, string> = {
   unchanged: CORE.ok,
   changed: CORE.warning,
@@ -748,16 +828,18 @@ export function chipStyle(status: PageStatus, count?: number): { background: str
   const tone = count === 0 ? CORE.hint : STATUS_TONE[status];
   return { background: coreAlpha(tone, count === 0 ? 0.08 : 0.16), color: tone, boxShadow: `inset 0 0 0 1px ${coreAlpha(tone, count === 0 ? 0.3 : 0.55)}` };
 }
+const L = RESULTS_LAYOUT;
 export const resultsCss = `
-.core-tour{position:relative;isolation:isolate;display:flex;flex-direction:column;background:${CORE.black};color:${CORE.steel};padding:28px 36px 26px;width:100%;max-width:100%;min-width:0;max-height:calc(100vh - 96px);box-sizing:border-box;overflow:hidden;border:1px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII.panel}px;font-family:"Motiva Sans","Segoe UI",sans-serif;font-size:15px}
+.core-tour{position:relative;isolation:isolate;display:flex;flex-direction:column;background:${CORE.black};color:${CORE.steel};padding:${L.padTopPx}px ${L.padSidePx}px ${L.padBottomPx}px;width:100%;max-width:100%;min-width:0;max-height:calc(100vh - ${2 * RESULTS_MARGIN_PX}px);box-sizing:border-box;overflow:hidden;border:${L.borderPx}px solid ${CORE.gunmetalRaised};border-radius:${CORE_RADII.panel}px;font-family:"Motiva Sans","Segoe UI",sans-serif;font-size:15px}
 .core-tour>canvas{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.core-tour h1{margin:0 0 6px;font-family:var(--core-font-display, inherit);font-size:22px;font-weight:600;line-height:1.2;color:${CORE.white};text-transform:uppercase;letter-spacing:.14em}
-.core-tour .core-tour-sub{font-size:13px;line-height:1.45;color:${CORE.hint};margin-bottom:16px;overflow-wrap:anywhere}
-.core-tour .core-tour-counts{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.core-tour .core-tour-chip{display:inline-flex;flex-shrink:0;align-items:center;height:24px;padding:0 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:${CORE_RADII.small}px;white-space:nowrap}
+.core-tour h1{flex:none;margin:0 0 ${L.titleGapPx}px;font-family:var(--core-font-display, inherit);font-size:${L.titlePx}px;font-weight:600;line-height:${L.titleLine};color:${CORE.white};text-transform:uppercase;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.core-tour .core-tour-sub{flex:none;font-size:${L.subPx}px;line-height:${L.subLine};max-height:${L.subPx * L.subLine * L.subLines}px;color:${CORE.hint};margin-bottom:${L.subGapPx}px;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:${L.subLines};-webkit-box-orient:vertical}
+.core-tour .core-tour-counts{flex:none;display:flex;gap:8px;margin-bottom:${L.chipGapPx}px;flex-wrap:nowrap;overflow:hidden}
+.core-tour .core-tour-chip{display:inline-flex;flex-shrink:0;align-items:center;height:${L.chipPx}px;padding:0 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:${CORE_RADII.small}px;white-space:nowrap}
 .core-tour .core-tour-row .core-tour-chip{height:22px;min-width:96px;justify-content:center;box-sizing:border-box}
-.core-tour .core-tour-list{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;width:100%;max-width:100%;min-width:0;min-height:0;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;margin-bottom:18px;padding:2px 0}
-.core-tour .core-tour-row{display:flex;align-items:center;gap:14px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;min-height:44px;padding:0 16px 0 18px;background:${coreAlpha(CORE.gunmetal, 0.9)};border-radius:${CORE_RADII.control}px;color:${CORE.steel}}
+.core-tour .core-tour-list{display:flex;flex-direction:column;gap:${L.rowGapPx}px;flex:1 1 auto;width:100%;max-width:100%;min-width:0;min-height:0;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;margin-bottom:${L.listGapPx}px;padding:0;scroll-padding:${L.rowPx}px 0;scrollbar-width:none}
+.core-tour .core-tour-list::-webkit-scrollbar{display:none}
+.core-tour .core-tour-row{display:flex;align-items:center;gap:14px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-shrink:0;min-height:${L.rowPx}px;padding:0 16px 0 ${CORE_FOCUS.gutterPx + 7}px;background:transparent;background-image:none;box-shadow:none;border-radius:${CORE_RADII.control}px;color:${CORE.steel}}
 .core-tour .core-tour-row.gpfocus,.core-tour .core-tour-row:focus{${coreFocus("row", { important: true })}}
 .core-tour .core-tour-row .core-tour-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .core-tour .core-tour-row .core-tour-why{flex:0 1 auto;min-width:0;font-size:13px;color:${CORE.crimsonText};max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -765,9 +847,9 @@ export const resultsCss = `
 .core-tour .core-tour-row .core-tour-score{flex-shrink:0;font-size:13px;font-variant-numeric:tabular-nums;color:${CORE.hint};min-width:52px;text-align:right}
 /* 3.4.2 (3.4.1 TV: the two buttons stood one above the other while focus moved sideways, so Down never reached Close):
    one column, laid out and navigated the same way. */
-.core-tour .core-tour-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:360px;flex-shrink:0}
-.core-tour .core-tour-actions .DialogButton{width:100%!important;min-width:0!important;height:46px!important;margin:0!important;border:0!important;border-radius:${CORE_RADII.control}px!important;background:${CORE.gunmetalRaised}!important;background-image:none!important;color:${CORE.steel}!important;box-shadow:none!important;outline:none!important;filter:none!important;font-size:16px!important;font-weight:600!important;transform:none}
-.core-tour .core-tour-actions .DialogButton.gpfocus,.core-tour .core-tour-actions .DialogButton:focus{${coreFocus("under", { important: true })}}
+.core-tour .core-tour-actions{display:flex;flex-direction:column;flex:none;align-items:stretch;gap:${L.buttonGapPx}px;max-width:360px}
+.core-tour .core-tour-actions .DialogButton{width:100%!important;min-width:0!important;height:${L.buttonPx}px!important;min-height:0!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:${CORE_RADII.control}px!important;outline:none!important;filter:none!important;font-size:16px!important;font-weight:600!important;transform:none}
+${corePrimaryCss(".core-tour .core-tour-actions .DialogButton", [".core-tour .core-tour-actions .DialogButton.gpfocus", ".core-tour .core-tour-actions .DialogButton:focus"])}
 `;
 
 function statusWord(status: PageStatus, text: TourCopy) {
@@ -790,12 +872,15 @@ function TourResults({ summary, text, closeModal, close }: { summary: TourSummar
     if (!answer?.ok) setFolderLine(text.folderFailed);
   };
   const sub = [summary.folder ?? summary.run ?? "", summary.previous ? fill(text.compared, { run: summary.previous }) : text.firstTour].filter(Boolean).join(" · ");
+  // 3.4.19 (W1): measured once drawn (and on every resize): the max-height that keeps the dialog inside the window.
+  const box = React.useRef<HTMLDivElement | null>(null);
+  React.useEffect(() => fitResultsDialog(box.current), []);
   return (
     // 3.4.0 TV (3840x2160): a width in vw sized the content past Steam's dialog frame (the frame ended near 69% of the
     // screen, the rows ran to its edge). The content takes the frame's width, never the viewport's.
     <ModalRoot closeModal={done} onCancel={done} style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box", padding: 0, background: "transparent", boxShadow: "none" }}>
       <style>{resultsCss}</style>
-      <div className="core-tour" {...{ [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour" }}>
+      <div className="core-tour" ref={box} {...{ [CORE_OWN_DIALOG_ATTRIBUTE]: "ui-tour" }}>
         <CoreStars />
         <h1>{text.title}{summary.cancelled ? ` · ${fill(text.cancelled, { count: pages.length })}` : ""}</h1>
         <div className="core-tour-sub">{sub}</div>
@@ -820,6 +905,31 @@ function TourResults({ summary, text, closeModal, close }: { summary: TourSummar
       </div>
     </ModalRoot>
   );
+}
+
+// 3.4.19 (W1): the fit, run a few times while Steam's modal settles (its open animation scales it) and on every resize.
+// The probe: a dialog that still does not fit after the last pass is logged.
+export const RESULTS_FIT_PASSES_MS = [0, 16, 60, 180, 400];
+function fitResultsDialog(element: HTMLDivElement | null): () => void {
+  if (!element) return () => {};
+  const view: any = element.ownerDocument?.defaultView ?? window;
+  let current: number | undefined;
+  const timers: number[] = [];
+  const measure = () => {
+    try {
+      const r = element.getBoundingClientRect();
+      const scale = element.offsetHeight > 0 ? r.height / element.offsetHeight : 1;
+      const next = nextResultsMaxHeight(current, { top: r.top, bottom: r.bottom, viewportHeight: Number(view.innerHeight) || 0, scale });
+      if (next !== current) { current = next; element.style.maxHeight = `${next}px`; }
+    } catch { /* The sheet's own max-height stands. */ }
+  };
+  for (const ms of RESULTS_FIT_PASSES_MS) timers.push(view.setTimeout(measure, ms));
+  timers.push(view.setTimeout(() => {
+    try { const r = element.getBoundingClientRect(); if (!resultsFits({ top: r.top, bottom: r.bottom, viewportHeight: Number(view.innerHeight) || 0 })) console.warn("[Core UI Tour] results dialog does not fit", Math.round(r.top), Math.round(r.bottom)); } catch { /* No probe. */ }
+  }, 600));
+  const resized = () => { current = undefined; measure(); };
+  try { view.addEventListener("resize", resized); } catch { /* No resize. */ }
+  return () => { for (const timer of timers) { try { view.clearTimeout(timer); } catch { /* Gone. */ } } try { view.removeEventListener("resize", resized); } catch { /* Gone. */ } };
 }
 
 function showResults(summary: TourSummary, text: TourCopy) {

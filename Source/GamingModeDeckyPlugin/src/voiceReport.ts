@@ -167,8 +167,9 @@ export function micView(answer: VoiceAnswer | undefined | null, locale: string):
   // button goes the way the agent's toggle does: the Communications default (the call mic) decides.
   const muted = state === "muted" || state === "partial";
   const unmutes = state === "muted" || (state === "partial" && mic?.communications === "muted");
-  const hotkey = typeof mic?.hotkey === "string" && mic.hotkey.trim() && mic.hotkey.length <= 40 ? fill(text.hotkey, { keys: mic.hotkey.trim() }) : "";
-  const detail = state === "partial" ? text.partialDetail : muted && mic?.coreMuted === false ? text.mutedElsewhere : hotkey;
+  // 3.4.19 (W11, Gemini: "Shortcut Ctrl+Alt+M: bind it to a controller chord in Steam" was plumbing on a controller
+  // screen): the keyboard shortcut is not shown; the row's own button mutes. (text.hotkey stays for other callers.)
+  const detail = state === "partial" ? text.partialDetail : muted && mic?.coreMuted === false ? text.mutedElsewhere : "";
   return { state, muted, line: text[state], button: unmutes ? text.unmute : text.mute, detail };
 }
 

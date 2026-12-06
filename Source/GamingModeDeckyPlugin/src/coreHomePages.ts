@@ -50,7 +50,8 @@ export function pageForButton(current: HomePage, button: unknown): HomePage | un
 // middle on the footer band's middle, so the Favorites / Achievements / Club names show inside the footer band instead
 // of being cut off.
 export const HOME_ROW = {
-  gameFocusedVh: 28.9, gameVh: 25.2, consoleFocusedVh: 20.8, consoleVh: 17.7,
+  // 3.4.19 (W12): a focused tile keeps its size (the shared cover-focus rule lifts and scales it).
+  gameFocusedVh: 25.2, gameVh: 25.2, consoleFocusedVh: 17.7, consoleVh: 17.7,
   gapVw: 1.15, insetVw: 3.33, aboveFooterVh: 2.6, footerPx: 42, tabsPx: 58, liftPx: 7, dim: 0.82,
   // 3.3.15 (Home review P9): the focused tile also draws a 4 px crimson bar along its bottom edge (the board's focus,
   // HomeAchievementsV2 / HomeClubV2). P7: the Consoles page's recently played tiles are one size, 34% of the height.

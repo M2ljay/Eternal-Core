@@ -58,6 +58,13 @@ export function registerSettingsLink(open: (category?: string) => void) { settin
 // The pages of Steam Settings > Core a link may name: a Settings category or a section page (3.4.16; Task manager 3.4.17).
 export const SETTINGS_PAGES = ["updates", "plugins", "health", "system", "task-manager"] as const;
 export const isSettingsPage = (value: unknown) => isSettingsCategory(value) || (SETTINGS_PAGES as readonly unknown[]).includes(value);
+// 3.4.19 (W3): whether Steam Settings shows a category's page (coreSettingsMerge.tsx settingsPageShown, registered by
+// index.tsx beside the link, so the UI Tour can ask without importing the merge).
+let settingsShown: ((category: string) => boolean) | undefined;
+export function registerSettingsPageShown(shown: (category: string) => boolean) { settingsShown = shown; return () => { if (settingsShown === shown) settingsShown = undefined; }; }
+export function settingsPageShownLink(category: string): boolean {
+  try { return settingsShown?.(category) === true; } catch { return false; }
+}
 export function openSettingsLink(category?: unknown): boolean {
   if (!settingsLink) return false;
   try { settingsLink(isSettingsPage(category) ? String(category) : undefined); return true; } catch { return false; }

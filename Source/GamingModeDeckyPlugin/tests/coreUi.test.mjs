@@ -107,7 +107,7 @@ function checkSheet(sheet) {
   assert.ok(!/mainmenu_|quickaccessmenu_|_23IDiI-F_FxXotrgpY71r8/.test(css), "no readable or hard-coded hashed Steam class names");
   assert.ok(!css.includes("_wrongDd") && !css.includes("_otherItem") && !css.includes("_desk"), "lookalike maps are not used");
   // The orb's pulse keyframes and its reduced-motion override are the only at-rules.
-  const flat = css.replace(/@keyframes core-jarvis-pulse\{0%,100%\{opacity:0\.4\}50%\{opacity:1\}\}/, "").replace(/@media \(prefers-reduced-motion: reduce\)\{([^{}]*\{[^}]*\})\}/g, "$1");
+  const flat = css.replace(/@keyframes core-jarvis-pulse\{0%,100%\{opacity:0\.4\}50%\{opacity:1\}\}/, "").replace(/@keyframes coreCoverSheen\{(?:[^{}]*\{[^}]*\})+\}/g, "").replace(/@media \(prefers-reduced-motion: reduce\)\{((?:[^{}]*\{[^}]*\})+)\}/g, "$1");
   assert.doesNotMatch(flat, /@/);
   for (const rule of flat.split("}").filter(part => part.includes("{"))) {
     const [selectors, body] = rule.split("{");
@@ -123,9 +123,11 @@ function checkSheet(sheet) {
   // 3.4.10: the focus standard's line underneath (coreFocus.ts focusLineLayers) is the edge bar turned on its side.
   // 3.4.15: the line is short and centred (its caps at 50% minus and plus half its length).
   const lineBar = /background-image:radial-gradient\(circle at calc\(50% - [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), radial-gradient\(circle at calc\(50% \+ [\d.]+px\) calc\(100% - [\d.]+px\), #(?:E0314A|FFFFFF) [\d.]+px, transparent [\d.]+px\), linear-gradient\(#(?:E0314A|FFFFFF), #(?:E0314A|FFFFFF)\) !important/g;
-  assert.doesNotMatch(css.replace(edgeBar, "").replace(lineBar, "").replace(/(-webkit-)?mask-image:linear-gradient\(180deg, #000000 \d+%, transparent 100%\) !important/g, "").replace(/text-shadow:0 1px 3px rgba\(0,0,0,0\.65\) !important/g, ""), /gradient|#1a9fff|#FFD700|#D4AF37|gold|drop-shadow|text-shadow:(?!none)/i);
+  // 3.4.19 (W12, Vonn's locked decision): the cover sheen (coreFocus.ts coverFocusCss) is a white glint, not a colour ramp.
+  const sheen = /background:linear-gradient\(115deg, rgba\(255, 255, 255, 0\) 35%, rgba\(255, 255, 255, 0\.22\) 48%, rgba\(255, 255, 255, 0\.06\) 54%, rgba\(255, 255, 255, 0\) 64%\) !important/g;
+  assert.doesNotMatch(css.replace(sheen, "").replace(edgeBar, "").replace(lineBar, "").replace(/(-webkit-)?mask-image:linear-gradient\(180deg, #000000 \d+%, transparent 100%\) !important/g, "").replace(/text-shadow:0 1px 3px rgba\(0,0,0,0\.65\) !important/g, ""), /gradient|#1a9fff|#FFD700|#D4AF37|gold|drop-shadow|text-shadow:(?!none)/i);
   // No glow: an inset edge, or a focus ring drawn with spread only (no blur).
-  for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) assert.match(value, /^(none|inset [^,]*(, inset [^,]*)*|0 0 0 \d+px #[0-9A-F]{6}(, 0 0 0 \d+px #[0-9A-F]{6})*|0 0 0 1px rgba\(0, 0, 0, 0\.55\)) !important$/, `no glow (3.4.18: the tile mark's dark keyline, spread only): ${value}`);
+  for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) assert.match(value, /^(none|inset [^,]*(, inset [^,]*)*|0 0 0 \d+px #[0-9A-F]{6}(, 0 0 0 \d+px #[0-9A-F]{6})*|0 0 0 1px rgba\(0, 0, 0, 0\.55\)|0 16px 26px -6px rgba\(0, 0, 0, 0\.9\)|0 2px 10px 4px rgba\(0, 0, 0, 0\.65\)) !important$/, `no glow (3.4.18: the tile mark's dark keyline, spread only; 3.4.19 W12: the focused cover's black drop shadow and its bar's dark scrim): ${value}`);
   for (const [, value] of css.matchAll(/box-shadow:([^;}]*)/g)) for (const part of value.replace(" !important", "").split(",")) assert.doesNotMatch(part.trim(), /^inset \S+ \S+ [1-9]/, `no blur: ${value}`);
   assert.match(css, /_2w9TpItem\._2w9TpItem:is\(\.gpfocus,:focus-visible\)[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at 7\.5px 9\.5px, #E0314A/, "focused Steam menu row: the focus standard (grey, crimson left bar)");
   assert.match(css, /_23IDiIFxX\._23IDiIFxX \._2w9TpItem\._2w9TpItem:is\(\.gpfocus/, "focus targets the menu's rows");

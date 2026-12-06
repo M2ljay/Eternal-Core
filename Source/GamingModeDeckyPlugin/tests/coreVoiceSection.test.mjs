@@ -17,7 +17,8 @@ test("microphone button follows the actual state", () => {
   assert.equal(live.button, "Mute microphone");
   assert.equal(live.line, "Microphone live");
   assert.equal(live.muted, false);
-  assert.equal(live.detail, "Shortcut Ctrl+Alt+M: bind it to a controller chord in Steam");
+  // 3.4.19 (W11): the keyboard shortcut is plumbing on a controller screen: no line for it.
+  assert.equal(live.detail, "");
   const muted = micView({ mic: { state: "muted", coreMuted: true, hotkey: "" } }, "en");
   assert.equal(muted.button, "Unmute microphone");
   assert.equal(muted.muted, true);

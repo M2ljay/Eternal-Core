@@ -58,7 +58,7 @@ function fixture(failing, runtime = {}) {
     './coreSleepPlayer':{bigPictureDoc:()=>undefined,triggerCoreSleep:noop,stopCoreSleep:noop},
     './deckyIpcRecovery':{installDeckyIpcRecovery:install('ipc recovery')},
     './coreUpdates':{installUpdateNotice:install('update notice'),itemList:()=>'',parseCoreUpdate:()=>undefined},
-    './dashboardSections':{openDashboardAt:noop,openSettingsLink:()=>true,hubCopy:()=>({switcher:'Task manager'}),registerSectionOpener:()=>noop,registerDashboardPanes:()=>noop,registerSettingsLink:()=>noop},
+    './dashboardSections':{openDashboardAt:noop,openSettingsLink:()=>true,hubCopy:()=>({switcher:'Task manager'}),registerSectionOpener:()=>noop,registerDashboardPanes:()=>noop,registerSettingsLink:()=>noop,registerSettingsPageShown:()=>noop},
     './coreHealth':{installCoreHeartbeat:install('core heartbeat'),ensureCoreRepairTile:()=>Promise.resolve('present')},
     './streamMode':{installSteamStreamWatch:install('stream watch')},
     './autoCompleted':{installAutoCompleted:install('auto completed')},
@@ -120,6 +120,8 @@ function fixture(failing, runtime = {}) {
     // 3.3.13: back from Steam's controller configurator (coreConfiguratorReturn.ts).
     './coreConfiguratorReturn':{installConfiguratorReturn:()=>install('configurator return')()},
     './coreAvatarRing':{installAvatarRing:()=>install('avatar ring')()},
+    // 3.4.19 (W12): the cover edge guard is set up inside the Core UI hook.
+    './coreCoverEdge':{installCoverEdgeGuard:()=>noop},
     './steamOwnedLaunchDispatcher':steamOwnedLaunch,
     './api':{readSettings:()=>Promise.resolve({}),writeSettings:()=>Promise.resolve(),
       acknowledgeSteamModeCommand:runtime.acknowledgeSteamModeCommand??(async()=>true),

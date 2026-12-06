@@ -8,7 +8,7 @@
 
 import { SP_REACT as React, DFL } from "./decky";
 import { coreFocus, coreFocusMark } from "./corePalette";
-import { coverFocusCss, coverGrowthBelow, coverGrowthBeside } from "./coreFocus";
+import { coverFocusCss, coverGrowthBelow, coverGrowthBeside, CORE_COVER_FOCUS } from "./coreFocus";
 import { coreUiSetting } from "./coreUiSetting";
 import { coreHomeCopy, recentsLabel } from "./coreHomeLocale";
 import {
@@ -25,6 +25,9 @@ import { homePage, setHomeIconSource, subscribeHomePage } from "./coreHomePages"
 // 3.3.9: Favorites as big portrait art. 3.3.10 (the approved board): eight across, 20px apart at 1920 px (206 x 309), so
 // about 145 x 217 px at the TV's 1348 px.
 export const FAVORITE_TILE = { across: 8, gap: 20 } as const;
+// 3.4.19 (W13): the least gap between Favorites' rows, past the farthest a focused cover reaches up (coverFocusReach:
+// about 12 px for a 217 px cover at the TV's 1348 x 758) plus a margin: Steam's spatial navigation reads the moved box.
+export const FAVORITE_ROW_GAP_MIN_PX = 22;
 import { clubHomeTab } from "./club";
 import { favoriteArt, favoriteLayers } from "./coreFavoriteArt";
 import { gameMenuProps } from "./coreGameMenu";
@@ -74,9 +77,10 @@ ${coverFocusCss(".core-home .core-home-tile", [".core-home .core-home-tile.gpfoc
 .core-home .core-favorite .core-favorite-logo{inset:auto 10% 0 10%;top:0;bottom:0;margin:auto;width:80%;height:40%;object-fit:contain}
 .core-home .core-favorite span{position:relative;padding:12px;font-size:17px;font-weight:700;line-height:1.25;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 .core-home .core-favorite.gpfocus,.core-home .core-favorite:focus-visible{${coreFocus("tile", { important: true })}}
-/* 3.4.18 (V18): the shared cover-focus rule: the focused cover grows from its top edge, its line drawn over the art. */
+/* 3.4.19 (W12, W13): the shared cover-focus rule (Kinetic Dock). The rows stay further apart than a focused cover
+   reaches (coverFocusReach), so Steam's navigation always finds the next row. */
 ${coverFocusCss(".core-home .core-favorite", [".core-home .core-favorite.gpfocus", ".core-home .core-favorite:focus-visible"])}
-.core-home .core-favorites{padding-bottom:calc(12px + ${coverGrowthBelow("17vw")})}
+.core-home .core-favorites{padding-bottom:calc(12px + ${coverGrowthBelow("17vw")});padding-top:${CORE_COVER_FOCUS.liftPx + 4}px;row-gap:max(calc(${FAVORITE_TILE.gap} / 1920 * 100vw), ${FAVORITE_ROW_GAP_MIN_PX}px)}
 .core-home .core-home-empty{font-size:15px;color:#9AA4AE;padding:8px 2px;text-align:left;outline:none;background:transparent}
 .core-home .core-home-prompt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:2px solid #D6DCE4;border-radius:50%;font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){.core-home .core-home-tile,.core-home .core-favorite{transition:none}.core-home .core-home-tile.gpfocus{translate:none}}

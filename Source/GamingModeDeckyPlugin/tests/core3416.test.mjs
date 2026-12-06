@@ -101,7 +101,8 @@ test("T3, T4, T5: no family-tone dashes and no focus growth in the Library; badg
   assert.match(tabs, /_TT\._TT::after\{[^}]*background-color:#E0314A/, "the one marker is crimson");
   const capsule = part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_C" } }), "capsule-focus");
   // 3.4.18 (V17): the focused cover grows again, by the shared cover-focus amount, from its top edge (never over the tabs).
-  assert.match(capsule, new RegExp(`_C\\._C:is\\(\\.gpfocus[^{]*\\{scale:${String(styles.LIBRARY_FOCUS_SCALE).replace(".", "\\.")} !important;transform-origin:50% 0% !important`), "the focused cover grows from its top edge");
+  // 3.4.19 (W12): the shared Kinetic Dock rule: one transform (lift and scale), Steam's own scale cleared.
+  assert.match(capsule, /_C\._C:is\(\.gpfocus[^{]*\{z-index:20 !important;scale:none !important;translate:none !important;transform:translate3d\(0, -8px, 0\) scale\(1\.022\) !important/, "the focused cover lifts and scales, once");
   const dom = loadTs("coreUiDom.ts", {}, cache);
   const cover = { left: 0, top: 0, width: 200, height: 300 };
   assert.equal(dom.isCoverBadgeRect(cover, { left: 160, top: 10, width: 30, height: 30 }), true, "top right");

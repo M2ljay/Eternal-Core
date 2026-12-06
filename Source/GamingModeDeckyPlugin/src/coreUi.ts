@@ -1097,8 +1097,10 @@ export function createCoreUi(deps: CoreUiDeps) {
     place(surface);
     setLive(surface, true);
     const canvas = surface.canvas;
-    const width = Math.max(0, Math.round(surface.element.clientWidth));
-    const height = surface.host.page ? surface.pageHeight : Math.max(0, Math.round(surface.element.clientHeight)) + surface.top + surface.bottom;
+    // 3.4.19 (W9): a cover host's canvas is the window's size (coreUiStyles.ts CoreUiHostSpec.cover).
+    const coverView: any = surface.host.cover ? (surface.element as any).ownerDocument?.defaultView : undefined;
+    const width = coverView ? Math.max(0, Math.round(Number(coverView.innerWidth) || 0)) : Math.max(0, Math.round(surface.element.clientWidth));
+    const height = coverView ? Math.max(0, Math.round(Number(coverView.innerHeight) || 0)) : surface.host.page ? surface.pageHeight : Math.max(0, Math.round(surface.element.clientHeight)) + surface.top + surface.bottom;
     // 3.4.16: backed at the window's devicePixelRatio (coreStarfield.ts prepareSurface), drawn in CSS pixels.
     let dpr = 1;
     try { dpr = Number((canvas as any).ownerDocument?.defaultView?.devicePixelRatio) || 1; } catch { dpr = 1; }

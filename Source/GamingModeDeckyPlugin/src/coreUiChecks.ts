@@ -225,6 +225,24 @@ export function checkCoverUnderTabs(cover: any, tabRow: any): CheckResult {
   const a = rect(cover), b = tabRow ? rect(tabRow) : undefined;
   return a ? coverUnderTabs(a, b) : { id: "coverClip", ok: true };
 }
+// 3.4.19 (W12, W4: the focused cover in the Library's last visible row ran under the footer and hid its line): the whole
+// focused cover, its bar inside it, is on screen and above the footer. Pure: `footerTop` undefined means no footer.
+export function coverOnScreen(cover: Rect, viewport: { width: number; height: number }, footerTop?: number, slack = 0.5): CheckResult {
+  const floor = Number.isFinite(footerTop) && footerTop! > 0 ? Math.min(footerTop!, viewport.height || Infinity) : viewport.height || Infinity;
+  if (cover.bottom <= 0 || cover.top >= floor && cover.top >= (viewport.height || Infinity)) return { id: "coverClip", ok: true, where: "scrolled out of view" };
+  if (cover.bottom > floor + slack) return { id: "coverClip", ok: false, why: `the focused cover runs ${Math.round(cover.bottom - floor)} px under the footer` };
+  if (cover.top < -slack) return { id: "coverClip", ok: false, why: `the focused cover is cut ${Math.round(-cover.top)} px at the top of the screen` };
+  if (viewport.width > 0 && (cover.left < -slack || cover.right > viewport.width + slack)) return { id: "coverClip", ok: false, why: "the focused cover runs off the side of the screen" };
+  return { id: "coverClip", ok: true, where: "on screen" };
+}
+export function checkCoverOnScreen(cover: any, doc: any): CheckResult {
+  const box = rect(cover);
+  const view = doc?.defaultView;
+  if (!box || !view) return { id: "coverClip", ok: true };
+  let footerTop: number | undefined;
+  try { const footer = (Array.from(doc.querySelectorAll(FOOTER_SELECTOR)) as any[]).find(item => { const r = rect(item); return !!r && r.bottom - r.top > 0; }); footerTop = footer ? rect(footer)?.top : undefined; } catch { footerTop = undefined; }
+  return coverOnScreen(box, { width: Number(view.innerWidth) || 0, height: Number(view.innerHeight) || 0 }, footerTop);
+}
 // A focused cover is fully visible: no ancestor clips it.
 export function checkCoverClip(cover: any, view: any): CheckResult {
   const box = rect(cover);
@@ -439,7 +457,7 @@ export function pageChecks(doc: any, dom: { tabRow?: string; tab?: string; tabTi
   if (focused && view) {
     out.push(...checkFocused(focused, view));
     const cover = dom.capsule ? (focused.matches?.(dom.capsule) ? focused : focused.querySelector?.(dom.capsule)) : undefined;
-    if (cover || focused.matches?.(".core-tile,.core-favorite,.core-ctile")) out.push(checkCoverClip(cover ?? focused, view));
+    if (cover || focused.matches?.(".core-tile,.core-favorite,.core-ctile,.core-home-tile")) out.push(checkCoverClip(cover ?? focused, view), checkCoverOnScreen(cover ?? focused, doc));
   }
   return out;
 }

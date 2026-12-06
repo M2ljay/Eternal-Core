@@ -54,7 +54,7 @@ import { installUpdateNotice, itemList, parseCoreUpdate, settleForks, type Waiti
 import { readInstalledPlugins } from "./pluginStoreDecky";
 import { coreUpdatesCopy, fillCopy } from "./coreUpdatesLocale";
 import { parseForkRows } from "./forkUpdates";
-import { hubCopy, openDashboardAt, openSettingsLink, registerDashboardPanes, registerSectionOpener, registerSettingsLink, settingsUpdateSentence } from "./dashboardSections";
+import { hubCopy, openDashboardAt, openSettingsLink, registerDashboardPanes, registerSectionOpener, registerSettingsLink, registerSettingsPageShown, settingsUpdateSentence } from "./dashboardSections";
 import { installCoreHeartbeat, ensureCoreRepairTile, heartbeatToast, type CoreRepairShortcut } from "./coreHealth";
 import { installAutoCompleted, isComplete, progressFrom, recentGames, settingsFrom, type CompletedOutcome, type CompletedSettings } from "./autoCompleted";
 import { findModule, findExport, findClassModule, steamClientKind } from "./steamModules";
@@ -64,7 +64,7 @@ import { setCoreUpdateLine, setSteamSettingsSelectorRewriter } from "./coreSteam
 import { checkedClassSelectors } from "./classSelectors";
 import { installToastFilter } from "./coreToastFilter";
 import { installGuidesWalkthrough, installWalkthroughMenu } from "./coreGuides";
-import { installSettingsMerge, openCoreSettings, settingsMergeStatus } from "./coreSettingsMerge";
+import { installSettingsMerge, openCoreSettings, settingsMergeStatus, settingsPageShown } from "./coreSettingsMerge";
 import { doNotDisturb } from "./coreDoNotDisturb";
 import { SteamChannelCard } from "./SteamChannelCard";
 import { HealthSection } from "./HealthSection";
@@ -89,6 +89,7 @@ import { CORE_COLLECTION_ROUTE } from "./coreConsoles";
 import { coreNote, coreNotes } from "./coreNotes";
 import { installConfiguratorReturn } from "./coreConfiguratorReturn";
 import { installAvatarRing } from "./coreAvatarRing";
+import { installCoverEdgeGuard } from "./coreCoverEdge";
 import { STEAM_MENU_ITEMS_KEY } from "./steamMenuRegistry";
 import { humanToastBody } from "./coreToasts";
 import { CORE_UI_STYLE_ID, targetSelectors } from "./coreUiStyles";
@@ -1291,7 +1292,16 @@ export default definePlugin(() => {
     setGameMenuDocuments(() => steamUiDocuments(window, (DFL as any).Router));
     setGameMenuWords(appid => { const text = coreHomeCopy(currentLocale); let title = ""; try { title = String((window as any).appStore?.GetAppOverviewByAppID?.(appid)?.display_name ?? ""); } catch { title = ""; } return { title, play: text.play, openGame: text.openGame }; });
     const stopRailIcons = coreUiSetting.subscribe(() => { setQamPluginIconFallback(railIcon); void coreIcons.refresh(true); });
-    return () => { stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
+    // 3.4.19 (W12): the cover-focus edge guard and neighbour-dim scope (coreCoverEdge.ts), part of Core UI.
+    let stopCoverEdge: () => void = () => {};
+    try {
+      stopCoverEdge = installCoverEdgeGuard({
+        docs: () => steamUiDocuments(window, (DFL as any).Router),
+        steamCovers: () => { const maps = (window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}; const box = maps?.portrait?.LibraryItemBox; return typeof box === "string" && box ? ["." + box.trim().split(/\s+/)[0]] : []; },
+        footer: () => { try { return targetSelectors((window as any)[CORE_UI_CLASS_MAPS_KEY]?.() ?? {}, "footer", true); } catch { return []; } },
+      });
+    } catch (error) { console.warn("[Core] cover edge guard not installed", error); }
+    return () => { stopCoverEdge(); stopRailIcons(); stopLegacy(); window.clearTimeout(legacyTimer); setCoreUiSnapshotControl(undefined); setQamPluginIconFallback(undefined); stopLook(); };
   });
   // 3.3.12: Core's parts of the game view: How long to beat, the Favorite star, the ROM page's card (coreGamePage.tsx).
   const stopCoreGamePage = installOptionalHook("Core game view", installCoreGamePage);
@@ -1372,11 +1382,12 @@ export default definePlugin(() => {
     const stopOpener = () => { stopApps(); stopUsage(); };
     // 3.4.15 (item 20): "Settings" anywhere in Core opens Steam Settings > Core, the one settings menu.
     const stopLink = registerSettingsLink(category => openCoreSettings(category));
+    const stopShown = registerSettingsPageShown(category => settingsPageShown(category));
     const stopPanes = registerDashboardPanes({
       settings: ({ category }) => <Content origin="decky" view="page" category={category} />,
       health: ({ locale }) => <HealthSection locale={locale} page={true} />,
     });
-    return () => { stopOpener(); stopLink(); stopPanes(); };
+    return () => { stopOpener(); stopLink(); stopShown(); stopPanes(); };
   });
   // Mark III: prove to the agent that Decky's UI loaded, and keep a Core Repair tile in the library.
   // Batch 1: the beat's answer may carry a bedtime reminder, shown once with Steam's toaster (it appears over games).

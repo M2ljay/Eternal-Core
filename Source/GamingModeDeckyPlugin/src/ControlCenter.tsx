@@ -33,7 +33,7 @@ import { TvPowerSettings } from "./CoreTvPair";
 import { toastPositionSetting, TOAST_POSITIONS, TOAST_POSITION_READY, type ToastPosition } from "./coreToastPosition";
 import { toastPlaceCopy } from "./coreToastPlaceLocale";
 import { quickCopy, quickTileWords, quickTileCaption, QUICK_TILE_PX, QUICK_TILE_CAPTION_PX, quickRows, quickFeatures, frameLimitValue, FRAME_LIMIT, QUICK_TOGGLE_CELL_PX, subscribeQuickPane, takeQuickPane, type CoreQuickGame, type CoreQuickState, type OverlayLevel, type QuickPane } from "./coreQuickPanel";
-import { PICTURE_MODES, TV_AUDIO_POLL_MS, displayValue, isPairedTvOutput, parseQuickDisplay, parseTvAudio, parseTvPicture, quickTvCopy, windowsHoldLevel,
+import { PICTURE_MODES, TV_AUDIO_POLL_MS, TV_SLIDER_GLIDE, createTvVolumeWriter, displayValue, isPairedTvOutput, parseQuickDisplay, parseTvAudio, parseTvPicture, quickTvCopy, windowsHoldLevel,
   type DisplayModeId, type PictureModeId, type QuickDisplay, type TvAudio, type TvPicture } from "./coreQuickTv";
 import { doNotDisturb } from "./coreDoNotDisturb";
 import { readCoreQuick, setCoreQuick, setCoreQuickGame } from "./api";
@@ -49,7 +49,8 @@ import { itemList, parseCoreUpdate, settleForks, waitingItems, type WaitingItem 
 import { readInstalledPlugins, subscribeInstalledPlugins, subscribePluginProgress } from "./pluginStoreDecky";
 import { parseForkRows } from "./forkUpdates";
 import { healthSummary, type HealthAnswer } from "./healthReport";
-import { hubCopy, openDashboardAt } from "./dashboardSections";
+import { hubCopy, openDashboardAt, openSettingsLink } from "./dashboardSections";
+import { controllerLayoutRoute } from "./controllerNative";
 import { UsagePane } from "./CoreUsage";
 import { jarvisRuntime } from "./JarvisSection";
 import { CoreAppMixer } from "./CoreAppMixer";
@@ -306,6 +307,9 @@ html .ph-controls .ph-segmented .ph-segment.DialogButton{flex:1 1 auto!important
 html .ph-controls .ph-segmented .ph-segment.DialogButton.on{background-color:${CORE.gunmetalRaised}!important;${coreFocusLine()};color:${CORE.white}!important}
 html .ph-controls .ph-segmented .ph-segment.DialogButton:is(.gpfocus,:focus-visible){${coreFocus("under", { important: true })}}
 .ph-quick-slider{padding:0 6px}
+/* 3.4.19 (W18): the TV volume slider's fill and thumb glide to each value (90 ms), so coalesced ticks read as one motion. */
+.ph-quick-slider[data-core-quick-toggle="tv-volume"] :is([class*="SliderTrack"],[class*="SliderHandle"],[class*="SliderFill"],[class*="SliderNotch"]){transition:left ${TV_SLIDER_GLIDE},right ${TV_SLIDER_GLIDE},width ${TV_SLIDER_GLIDE},transform ${TV_SLIDER_GLIDE},background-size ${TV_SLIDER_GLIDE}!important}
+@media (prefers-reduced-motion: reduce){.ph-quick-slider[data-core-quick-toggle="tv-volume"] *{transition:none!important}}
 .ph-quick-off .ph-quick-slider{opacity:.45}
 /* 3.4.6 (queue 20): no padding under the Quick panel: the column is exactly the panel, so it never outgrows Steam's
    scroller by the padding alone (coreQamScroll.ts holdTopWhileFits holds it at its top). */
@@ -472,6 +476,12 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
   const [display, setDisplay] = React.useState<QuickDisplay | null>(null);
   const [tvPaired, setTvPaired] = React.useState(false);
   const [tvAudio, setTvAudio] = React.useState<TvAudio | null>(null);
+  // 3.4.19 (W18): the TV's volume written coalesced, its echoes held off while the slider moves (coreQuickTv.ts).
+  const tvVolumeWriter = React.useRef(createTvVolumeWriter({
+    send: level => call<[number], unknown>("core_tv_volume", level).then(value => { const next = parseTvAudio(value); if (next && !next.ok) setTvAudio(next); }).catch(() => {}),
+    now: () => Date.now(), schedule: (run, ms) => window.setTimeout(run, ms), cancel: timer => window.clearTimeout(timer as number),
+  }));
+  React.useEffect(() => () => tvVolumeWriter.current.dispose(), []);
   const tvOutput = isPairedTvOutput(parts.quick.soundLabel, { paired: tvPaired });
   React.useEffect(() => {
     let alive = true;
@@ -486,14 +496,15 @@ function QuickPanel({ locale, parts, text, gameAppId }: { locale: string; parts:
     const hold = windowsHoldLevel(parts.quick.windowsVolume?.level);
     if (hold !== undefined && parts.quick.windowsVolume?.available) { try { parts.quick.windowsVolume.set(hold); } catch { /* Windows keeps its level. */ } }
     let alive = true;
-    const read = () => void call<[], unknown>("core_tv_audio").then(value => { if (alive) setTvAudio(parseTvAudio(value)); }).catch(() => {});
+    // 3.4.19 (W18): a report older than the slider (the user moving it, a write in flight) is not taken.
+    const read = () => void call<[], unknown>("core_tv_audio").then(value => { if (alive && tvVolumeWriter.current.accepts()) setTvAudio(parseTvAudio(value)); }).catch(() => {});
     read();
     const timer = window.setInterval(read, TV_AUDIO_POLL_MS);
     return () => { alive = false; window.clearInterval(timer); };
   }, [tvOutput]);
   const setTvVolume = (level: number) => {
     setTvAudio(current => current ? { ...current, volume: level } : current);
-    void call<[number], unknown>("core_tv_volume", level).then(value => { const next = parseTvAudio(value); if (next?.ok) setTvAudio(next); }).catch(() => {});
+    tvVolumeWriter.current.input(level);
   };
   const [powerRow, setPowerRow] = React.useState(false);
   const jarvis = jarvisRuntime();
@@ -733,13 +744,19 @@ function openPowerMenu(): boolean {
 }
 const noSubscribe = () => () => {};
 
-// The controller layout: the running game's (Steam's own configurator), else Steam's controller settings.
+// The controller layout: the running game's (Steam's own configurator route, as Steam's Quick Access opens it), else
+// Steam Settings > Controller. 3.4.19 (W15): "/settings/controller" alone matches no page (Steam showed its first
+// Settings page); the concrete route is the connected controller's (controllerNative.ts controllerLayoutRoute), and with
+// no controller connected Core's settings opener picks Steam's Controller row.
 function openControllerLayout(appId: number) {
-  const apps = (window as any).SteamClient?.Apps;
-  try {
-    if (appId > 0 && typeof apps?.ShowControllerConfigurator === "function") { apps.ShowControllerConfigurator(appId); return; }
-  } catch { /* Steam's settings below. */ }
-  try { (DFL as any).Navigation?.Navigate?.("/settings/controller"); (DFL as any).Navigation?.CloseSideMenus?.(); } catch { /* Stay. */ }
+  const navigation = (DFL as any).Navigation;
+  const route = controllerLayoutRoute(appId, (window as any).ControllerStore);
+  try { navigation?.CloseSideMenus?.(); } catch { /* Already closed. */ }
+  if (route) { try { navigation?.Navigate?.(route); return; } catch { /* The settings opener below. */ } }
+  if (appId > 0) {
+    try { const apps = (window as any).SteamClient?.Apps; if (typeof apps?.ShowControllerConfigurator === "function") { apps.ShowControllerConfigurator(appId); return; } } catch { /* Settings below. */ }
+  }
+  openSettingsLink("controller");
 }
 
 // 3.3.12: a switch for one experimental Core UI piece (coreUiSetting.ts).

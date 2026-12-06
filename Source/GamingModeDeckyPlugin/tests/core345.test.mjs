@@ -203,7 +203,8 @@ test("4, 23. the Club fits: shorter cards while the name is asked, field and Sav
   assert.match(club, /<Focusable className="ph-club-name-row" flow-children="row">\s*<TextField[\s\S]*?<DialogButton disabled=\{busy \|\| !value\.trim\(\)\}/);
   assert.match(club, /onFocusCapture=\{\(event: any\) => \{ try \{ event\?\.target\?\.scrollIntoView\?\.\(\{ block: "nearest"/);
   assert.match(club, /className=\{`ph-club\$\{snapshot && !name \? " ph-club-asks" : ""\}`\}/);
-  assert.match(club, /\.ph-club-box\{border:1px solid \$\{CORE\.gunmetalRaised\}/);
+  // 3.4.19 (W7): the three are no boxes any more (no fill, no edge): their text sits on the Starfield.
+  assert.match(club, /\.ph-club-box\{border:0;background:transparent;box-shadow:none/);
   assert.match(club, /\.ph-club-name input:focus,[^{]*\{\$\{coreFocus\("under", \{ important: true \}\)\}\}/, "3.4.10: the field takes the line underneath");
 });
 

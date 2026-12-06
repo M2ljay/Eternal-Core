@@ -26,16 +26,18 @@ function loadCoreUi() {
 
 test("1. the UI Tour's results are a Core dialog: Steam's frame cleared, black + Starfield, Core chips, rows and buttons", () => {
   const panel = source("CoreUiTourPanel.tsx");
-  assert.match(panel, /<div className="core-tour" \{\.\.\.\{ \[CORE_OWN_DIALOG_ATTRIBUTE\]: "ui-tour" \}\}>/);
+  assert.match(panel, /<div className="core-tour" ref=\{box\} \{\.\.\.\{ \[CORE_OWN_DIALOG_ATTRIBUTE\]: "ui-tour" \}\}>/);
   assert.match(panel, /background: "transparent", boxShadow: "none" \}\}>/, "the ModalRoot paints nothing of its own");
   assert.match(source("CoreRestartPrompt.tsx"), /\[CORE_OWN_DIALOG_ATTRIBUTE\]: "restart"/, "the restart prompt is one of Core's own dialogs too");
   const css = panel.slice(panel.indexOf("export const resultsCss"), panel.indexOf("function statusWord"));
-  assert.match(css, /^\.core-tour\{[^\n]*background:\$\{CORE\.black\}[^\n]*max-height:calc\(100vh - 96px\)[^\n]*border:1px solid \$\{CORE\.gunmetalRaised\}/m, "black, never past the window, a gunmetal edge");
+  // 3.4.19 (W1): never past the window (the margin from coreUiTourFit.ts; the dialog is also measured once drawn).
+  assert.match(css, /^\.core-tour\{[^\n]*background:\$\{CORE\.black\}[^\n]*max-height:calc\(100vh - \$\{2 \* RESULTS_MARGIN_PX\}px\)[^\n]*border:\$\{L\.borderPx\}px solid \$\{CORE\.gunmetalRaised\}/m, "black, never past the window, a gunmetal edge");
   assert.match(css, /^\.core-tour \.core-tour-list\{[^\n]*flex:1 1 auto[^\n]*min-height:0/m, "the list takes what is left and scrolls");
   assert.doesNotMatch(css, /52vh/, "no fixed list height that pushed the buttons out of the frame");
   assert.match(css, /^\.core-tour \.core-tour-row\{[^\n]*border-radius:\$\{CORE_RADII\.control\}px/m);
   assert.match(css, /core-tour-row\.gpfocus,\.core-tour \.core-tour-row:focus\{\$\{coreFocus\("row"/);
-  assert.match(css, /DialogButton\.gpfocus,\.core-tour \.core-tour-actions \.DialogButton:focus\{\$\{coreFocus\("under"/);
+  // 3.4.19 (W1): Core's primary buttons: gunmetal at rest, crimson with the short white line only on focus.
+  assert.match(css, /\$\{corePrimaryCss\("\.core-tour \.core-tour-actions \.DialogButton", \["\.core-tour \.core-tour-actions \.DialogButton\.gpfocus"/);
   // The sheet: Steam's dialog plate never paints around a Core dialog, and its frame is cleared.
   const sheet = part(styles.buildCoreUiCss({ toasttemplates: { ShortTemplate: "_ST", StandardTemplate: "_STD", Title: "_TI" } }, {}).css, "steam-dialogs");
   assert.match(sheet, /\.ModalPosition_Content:not\(:has\(\[data-core-own-dialog\]\)\) \.DialogContent:not\(#core-ui-boost\)\{background-color:#1A1D21/);
@@ -53,7 +55,9 @@ test("1. status chips: Core's status colours, tinted and outlined; a zero count 
 test("2. tab plates are focus only: no :hover on any tab row; the probe leaves no transition behind", () => {
   const css = styles.libraryTabCss({ scopes: ["html[data-core-ui] ._L"], tab: ["._T"], selected: ["._T._S"], title: ["._Ti"], row: ["._R"] });
   assert.ok(!css.includes(":hover"), "no hover state at all in the tab rows' rule");
-  assert.match(css, /._T:is\(.gpfocus\) ._Ti\{background-color:#4B545D/);
+  // 3.4.19 (W14a): a tab row's marker is drawn from the open tab alone: the focus adds no plate.
+  assert.doesNotMatch(css, /._T:is\(.gpfocus\) ._Ti\{background-color:#4B545D/);
+  assert.match(css, /._T:is\(.gpfocus\) ._Ti\{background-color:transparent/);
   assert.match(css, /._T._S ._Ti::after\{opacity:1 !important;background-color:#E0314A/, "the open tab keeps its crimson line");
   const snap = source("coreUiSnapshot.ts");
   const fin = snap.slice(snap.indexOf("export function probeFocus"), snap.indexOf("export function settleProbe"));

@@ -22,7 +22,7 @@ import { collectionDestination, collectionRoute, consoleCards, looksLikeCollecti
 import { coreNote } from "./coreNotes";
 import { collectionIcon, matchCollection } from "./coreLibraryIcons";
 import { CoreStars } from "./CoreStars";
-import { CORE_FOCUS, coreFocusMark } from "./corePalette";
+import { CORE_FOCUS } from "./corePalette";
 import { coverFocusCss, coverGrowthBelow, coverGrowthBeside } from "./coreFocus";
 import { FULL_BLEED_CSS, watchFullBleed } from "./coreBackdrop";
 import { CORE_FOCUS_RING, CORE_HOME_ONE_OFF_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_RADII, CORE_RING_MARK, focusRingShadow } from "./coreUiStyles";
@@ -120,7 +120,7 @@ html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidd
 .core-row{transition:opacity 150ms ease-out}
 html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-row{opacity:0!important;pointer-events:none}
 .core-row::-webkit-scrollbar{display:none}
-.core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:10px;overflow:hidden;opacity:${R.dim};outline:none;
+.core-tile{position:relative;flex:0 0 auto;height:${R.gameVh}vh;aspect-ratio:2/3;border-radius:10px;overflow:hidden;opacity:1;outline:none;
   background:linear-gradient(160deg,#2A2F36 0%,#15181C 100%);box-shadow:0 10px 24px rgba(0,0,0,.6);transition:height .15s ease-out,translate .15s ease-out,opacity .15s ease-out}
 .core-tile.core-console{aspect-ratio:16/9;height:${R.consoleVh}vh}
 /* 3.4.8 (queue 41): the L1 / R1 keys above are one shape, the small radius of the tab rows' keys (coreUiStyles.ts
@@ -129,10 +129,11 @@ html[${CORE_HOME_ONE_OFF_ATTRIBUTE}] [data-core-home-one] .core-row{opacity:0!im
    focus marker for covers (Home's rows and the Library); the crimson bar inside the art is gone. */
 /* 3.4.15 (items 3, 29; Vonn: "we never agreed on the red border. A short red line underneath will suffice."): no ring and
    no lift; the focused tile grows (as before) and carries the short crimson line inside the bottom of its art. */
-.core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;translate:none;outline:none;box-shadow:0 14px 30px rgba(0,0,0,.75)}
-.core-tile::before{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
-.core-row .core-tile::after,.core-two-row .core-tile::after{content:none !important;display:none !important;box-shadow:none !important;outline:none !important}
-${coreFocusMark([".core-row .core-tile.gpfocus", ".core-row .core-tile:focus-visible", ".core-row .core-tile:focus", ".core-two-row .core-tile.gpfocus", ".core-two-row .core-tile:focus-visible", ".core-two-row .core-tile:focus"])}
+/* 3.4.19 (W12, Vonn's locked decision): the shelf takes the shared cover-focus rule (Kinetic Dock: the lift, the sheen,
+   the bar scaling in, the neighbour dim, the edge guard's origin) instead of growing its height. */
+.core-tile.gpfocus,.core-tile:focus-visible,.core-tile:focus{opacity:1;height:${R.gameFocusedVh}vh;outline:none}
+.core-tile::before{content:none;display:none}
+${coverFocusCss(".core-row .core-tile", [".core-row .core-tile.gpfocus", ".core-row .core-tile:focus-visible", ".core-row .core-tile:focus"])}
 .core-tile.core-console.gpfocus,.core-tile.core-console:focus-visible,.core-tile.core-console:focus{height:${R.consoleFocusedVh}vh}
 .core-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .core-tile .core-tile-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}

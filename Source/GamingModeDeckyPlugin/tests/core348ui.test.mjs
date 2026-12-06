@@ -190,13 +190,15 @@ test("57. Media's and Downloads' empty states sit just above the page and hide w
 test("21, 44. Home's tiles and Library covers: the rounded crimson ring with the lift, no bar inside the art", () => {
   const screen = source("coreHomeScreen.tsx");
   assert.match(screen, /export const HOME_TILE_RING = focusRingShadow\(\);/);
-  assert.match(screen, /\.core-row \.core-tile::after,\.core-two-row \.core-tile::after\{content:none !important/);
+  // 3.4.19 (W12): the shelf and screen two take the shared cover-focus rule, its bar the ::after.
+  assert.match(screen, /\$\{coverFocusCss\("\.core-row \.core-tile"/);
   assert.match(screen, /\.core-row\{[^\n]*padding:\$\{R\.liftPx \+ HOME_RING_PX \+ 4\}px \$\{R\.insetVw\}vw \$\{HOME_RING_PX\}px;/, "the row's scroller leaves room for the ring");
   assert.match(screen, /\.core-two \.core-two-row\{[^\n]*padding:\$\{R\.liftPx \+ HOME_RING_PX \+ 4\}px \$\{HOME_RING_PX \+ 1\}px 14px;/);
   const css = part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "capsule-focus");
   // 3.4.15 (items 3, 7): no ring and no lift; the short crimson line inside the bottom of the cover (its ::after).
   assert.match(css, /:focus-within\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:none !important;translate:none !important\}/);
-  assert.match(css, /:focus-within\)::after\{content:"" !important;display:block !important;position:absolute !important;left:50% !important;right:auto !important;top:auto !important;bottom:4px !important;width:28px !important;height:3px !important;margin-left:-14px !important/);
+  // 3.4.19 (W12): the Kinetic Dock bar: 28 x 3, 4 px up, scaling in.
+  assert.match(css, /::after\{content:"" !important;display:block !important;position:absolute !important;left:50% !important;right:auto !important;top:auto !important;bottom:4px !important;width:28px !important;height:3px !important/);
   assert.doesNotMatch(css, /0 0 0 5px #E0314A/, "no ring");
   assert.match(part(sheet({ library: { GamepadLibrary: "_L" }, portrait: { LibraryItemBox: "_B" } }).css, "polish-343"), /\._B\._B\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:none !important;translate:none !important\}/, "a wrapped capsule too");
 });
@@ -240,8 +242,9 @@ test("39. tab rows: the hovered or focused tab's name sits on the focus standard
   const css = part(sheet({ gamepadui: { BasicHome: "_BH" }, tabbedpage: { GamepadTabbedPage: "_GTP", Tab: "_T", TabTitle: "_TT", TabRow: "_TR" } }).css, "home-tabs");
   assert.match(css, /_T\._T \._TT\._TT[^{]*\{padding:4px 10px !important;margin:-4px -10px !important;border-radius:var\(--core-r-control, 9px\)/);
   // 3.4.13 polish (tour 04, 07): focus only; a parked mouse pointer's :hover never plates a tab.
-  assert.match(css, /_T\._T:is\(\.gpfocus\) \._TT\._TT[^{]*\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\) calc\(100% - 5\.5px\), #E0314A 1\.5px/);
-  assert.match(css, /_T\._T:is\(\.gpfocus\)(,[^{]*)?\{background-color:transparent !important;color:#FFFFFF/);
+  // 3.4.19 (W14a): no plate from the focus; the marker is the open tab's line alone.
+  assert.match(css, /_T\._T:is\(\.gpfocus\) \._TT\._TT[^{]*\{background-color:transparent !important;background-image:none/);
+  assert.match(css, /_T\._T:is\(\.gpfocus\)(,[^{]*)?\{background-color:transparent !important;background-image:none/);
   assert.doesNotMatch(css, /_T\._T:[^{]*:hover/, "no hover plate");
 });
 
@@ -284,7 +287,8 @@ test("25, 45-50, 52. game pages: the band behind Play, Play in Core's look, noth
   const rom = part(built, "rom-screen-two");
   // 3.4.15 (items 10, 12): one marker, Core's short line inside the tab's box; The Collector's bar under the label is not drawn.
   assert.match(rom, /\.romm-tab\.romm-tab\.romm-tab-active\{background-color:transparent !important;color:#FFFFFF !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\)/, "52: one marker");
-  assert.match(rom, /\.romm-tab\.romm-tab:is\(\.gpfocus,:focus-visible\)\{background-color:#4B545D !important;background-image:radial-gradient\(circle at calc\(50% - 12\.5px\)/);
+  // 3.4.19 (W14a): a focused ROM tab takes no plate; the open tab keeps the one line.
+  assert.match(rom, /\.romm-tab\.romm-tab:is\(\.gpfocus,:focus-visible\):not\(\.romm-tab-active\)\{background-color:transparent !important;background-image:none/);
   assert.match(rom, /\.romm-tab\.romm-tab \.romm-tab-label::after\{content:none !important;display:none !important/);
   assert.doesNotMatch(rom, /romm-tab[^{]*\{[^}]*box-shadow:inset 0 -3px/, "no underline drawn as a shadow on the rounded tab");
   assert.doesNotMatch(rom, /:focus-visible\)\{background-color:#1A1D21/, "no gunmetal focus fill on a ROM tab");

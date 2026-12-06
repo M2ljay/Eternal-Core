@@ -30,7 +30,8 @@ test("V1: a tab's plate and its line come and go together: no fill or colour tra
   // 3.4.17's rule: `transition:background-color 120ms ease-out, color 120ms ease-out` on the label. The line is a
   // background image, which never transitions, so a fading fill was a plate without its line: the second marker.
   assert.doesNotMatch(tabs, /transition:background-color/, "no fade between the plate and rest");
-  assert.match(tabs, /_T\._T:is\(\.gpfocus\) \._TT\._TT(,[^{]*)?\{background-color:#4B545D/, "the plate follows Steam's gamepad focus alone");
+  // 3.4.19 (W14a): no plate from the focus at all; the one marker is the open tab's line.
+  assert.doesNotMatch(tabs, /_T\._T:is\(\.gpfocus\) \._TT\._TT(,[^{]*)?\{background-color:#4B545D/, "no plate from Steam's gamepad focus");
 });
 
 test("V1: the tour's focus probe keeps transitions off until a later task, so it can never leave a plate behind", () => {
@@ -132,7 +133,8 @@ test("V6: a merged Steam page is opened by its sidebar row, found by its words o
   assert.equal(model.sidebarRowMatches("  Controller ", "controller"), true);
   assert.equal(model.sidebarRowMatches("Controller 2", "controller"), true);
   assert.equal(model.sidebarRowMatches("Controllers", "controller"), false);
-  assert.match(source("coreSettingsMerge.tsx"), /if \(doc\.querySelector\(`\[data-core-settings-merged="\$\{category\}"\]`\)\) return;/, "nothing is picked once the page is there");
+  // 3.4.19 (W3): "there" is Core's card or the sidebar's open row naming the page (Steam's Controller page has no card).
+  assert.match(source("coreSettingsMerge.tsx"), /if \(settingsPageShown\(category, doc\)\) return;/, "nothing is picked once the page is there");
 });
 
 // ---- V7: Home's L1 / R1 ----
@@ -144,8 +146,8 @@ test("V7: Home's names always show; its L1 / R1 fade in only on screen two with 
   assert.match(home, /html\[data-core-ui\] body:not\(:is\(\[data-core-home-tabs="hidden"\] \*\)\) \._GTP\._GTP:has\(\[data-core-home-tab\]\):is\(\.gpfocuswithin,:focus-within\) [^{]*::before[^{]*\{opacity:1 !important\}/);
   assert.doesNotMatch(home, /_BH\._BH:has\(\[data-core-home-tab\]\):is\(\.gpfocuswithin,:focus-within\) :has/, "never BasicHome's focus (it holds the shelf: 3.4.17's bug)");
   assert.match(home, /@media \(prefers-reduced-motion: reduce\)/);
-  // Library and a game page keep theirs as they were.
-  assert.match(part(sheet(TABS), "library-tabs"), /::before\{content:"L1"/);
+  // 3.4.19 (W14b, Vonn): the Library's row draws no L1 / R1 glyphs (the bumpers still switch tabs).
+  assert.doesNotMatch(part(sheet(TABS), "library-tabs"), /::before\{content:"L1"/);
 });
 
 // ---- V8, V11: no band over a game page's bottom ----
@@ -252,13 +254,10 @@ test("V16, V17, V18: the cover line is drawn over the art; covers grow by one sh
   assert.equal(mark["box-shadow"], "0 0 0 1px rgba(0, 0, 0, 0.55)");
   assert.equal(mark["mix-blend-mode"], "normal");
   assert.deepEqual([mark.width, mark.height, mark.bottom], ["28px", "3px", "4px"]);
+  // 3.4.19 (W12): superseded by the Kinetic Dock (tests/core3419.test.mjs): one shared amount, one rule.
   assert.equal(styles.LIBRARY_FOCUS_SCALE, focus.COVER_FOCUS_SCALE);
-  const pages = loadTs("coreHomePages.ts", {}, new Map());
-  assert.ok(Math.abs(pages.HOME_ROW.gameFocusedVh / pages.HOME_ROW.gameVh - focus.COVER_FOCUS_SCALE) < 0.01, "Home's shelf grows by the same amount");
-  assert.equal(plain(focus.coverFocusDeclarations()).focused["transform-origin"], "50% 0%", "from the top edge: never over a tab row");
   const css = focus.coverFocusCss(".tile", ".tile.gpfocus");
-  assert.match(css, /\.tile\.gpfocus\{scale:1\.15 !important;transform-origin:50% 0% !important/);
-  assert.match(css, /\.tile\.gpfocus::after\{content:""/);
+  assert.match(css, /\.tile\.gpfocus::after\{transform:translateX\(-50%\) scaleX\(1\) !important;opacity:1/);
   for (const file of ["coreHome.tsx", "coreHomeScreen.tsx"]) assert.match(source(file), /\$\{coverFocusCss\(/, file);
   assert.deepEqual(plain(checks.coverUnderTabs({ left: 0, right: 100, top: 90, bottom: 300 }, { left: 0, right: 1348, top: 60, bottom: 100 })).ok, false);
   assert.deepEqual(plain(checks.coverUnderTabs({ left: 0, right: 100, top: 110, bottom: 300 }, { left: 0, right: 1348, top: 60, bottom: 100 })).ok, true);
@@ -313,8 +312,9 @@ test("V23: the tour walks a scrollable page down with the controller and capture
   assert.match(tour.walkWarning(summary), /^scroll: 1 slow steps \(max 400 ms\); focus left the screen 1x; 1 scroll jumps; 1 unreachable: Save$/);
   assert.equal(tour.walkWarning(plain(tour.walkSummary([steps[0], steps[2]], 758, [], 2))), null);
   const engine = source("coreUiTour.ts");
-  assert.match(engine, /scroll: true,\r?\n\s+enter: \(\) => \{ safe\(\(\) => deps\.steam\.closeMenus\(\), undefined\); deps\.steam\.openCoreSettings!\(category\); \}/, "every Settings > Core page");
-  assert.match(engine, /scroll: scope !== "qam",/, "Home's grids, the Library and the game page's tabs");
+  // 3.4.19 (W2, W13): Settings walks its content pane; Home's and the Library's grids fail on an unreachable row.
+  assert.match(engine, /scroll: "content",\r?\n\s+enter: \(\) => \{ safe\(\(\) => deps\.steam\.closeMenus\(\), undefined\); deps\.steam\.openCoreSettings!\(category\); \}/, "every Settings > Core page");
+  assert.match(engine, /scroll: scope === "qam" \? false : scope === "game" \? true : "grid",/, "Home's grids, the Library and the game page's tabs");
   const panel = source("CoreUiTourPanel.tsx");
   assert.match(panel, /new view\.CustomEvent\(type, \{ bubbles: true, cancelable: true, detail: \{ button: DIR_DOWN/, "the controller's own event, never a scrollTop");
   const python = readFileSync(join(here, "..", "quick_settings", "ui_tour.py"), "utf8");

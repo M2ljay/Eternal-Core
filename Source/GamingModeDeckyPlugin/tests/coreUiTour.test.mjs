@@ -508,8 +508,10 @@ test("a whole run: every group in order, tabs switched through their models, the
     "game-steam", "game-steam-activity", "game-steam-your-stuff", "game-steam-game-info",
     "game-rom", "game-rom-activity", "game-rom-your-stuff", "game-rom-game-info",
     "media", "media-steam-menu", "downloads", "settings", ...tour.CORE_SETTINGS_TOUR.map(tour.coreSettingsKey), "search", "search-focused", "store-front", "store-app", "steam-menu", "power-menu",
-    "qam-notifications", "qam-friends", "qam-core", tour.QAM_USAGE_KEY, "qam-decky", "qam-decky-awesome-mix", "qam-decky-the-collector",
+    "qam-notifications", "qam-friends", "qam-core", tour.QAM_USAGE_KEY, "qam-decky-awesome-mix", "qam-decky-the-collector",
     tour.DASHBOARD_REDIRECT_KEY, "toast"]);
+  // 3.4.19 (W3): the retired Plugins tab is no step of its own; its plugins' panels still are.
+  assert.ok(!keys.includes("qam-decky"));
   assert.deepEqual([tour.DASHBOARD_REDIRECT_KEY], [...tour.FALLBACK_PAGES.dashboard], "the retired Dashboard: only its redirect");
   // Numbered in order, from 1.
   assert.deepEqual(pages.map(page => page.index), keys.map((_, i) => i + 1));
@@ -563,7 +565,7 @@ test("3.3.18 TV: artwork behind a menu no longer fails it; an arrived page with 
   // With the surface known, the menus settle on their own content: no failure, no note.
   const { deps, pages } = fakeSteam({ behind: [stuckImage(100)], surfaces: true, brokenRoutes: ["/media"] });
   await tour.runTour(deps);
-  for (const key of ["steam-menu", "power-menu", "qam-notifications", "qam-friends", "qam-core", "qam-decky", "qam-decky-awesome-mix", "toast"]) {
+  for (const key of ["steam-menu", "power-menu", "qam-notifications", "qam-friends", "qam-core", "qam-decky-awesome-mix", "toast"]) {
     const page = pages.find(item => item.key === key);
     assert.deepEqual([page.failure, page.warning], [null, null], key);
   }
@@ -796,7 +798,7 @@ test("3.4.1 TV: Quick Access pages are titled by the tab's name, never its lower
   const { deps, pages } = fakeSteam({ qamRail: [0, 0x50484B, 0x4A5256, 999] });
   await tour.runTour(deps);
   const titles = pages.filter(page => /^qam-(notifications|core|jarvis|decky)$/.test(page.key)).map(page => page.title);
-  assert.deepEqual(titles, ["Quick Access: Notifications", "Quick Access: Core", "Quick Access: Jarvis", "Quick Access: Decky"]);
+  assert.deepEqual(titles, ["Quick Access: Notifications", "Quick Access: Core", "Quick Access: Jarvis"], "3.4.19 (W3): no step for the retired Plugins tab");
   // No rail read: the fixed list is titled the same way.
   const fixed = fakeSteam({ noRail: true });
   await tour.runTour(fixed.deps);

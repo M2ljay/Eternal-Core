@@ -149,29 +149,107 @@ export function primaryCss(rest: string | string[], focused: string | string[], 
   return `${list(rest)}{${text(primaryRestDeclarations())}}${list(focused)}{${text(primaryFocusDeclarations())}}`;
 }
 
-// 3.4.18 (V16, V17, V18, Vonn: the focused game grows a little everywhere, as on Home's shelf, and its line is drawn on top
-// of the art): one cover-focus rule for every cover grid (the Library, Home's Favorites / Achievements / Apps, the
-// Consoles page's Recents). The focused cover grows by COVER_FOCUS_SCALE (Home's shelf grows its tiles by the same amount
-// through their height, coreHomePages.ts HOME_ROW; a test keeps the two equal) from its top edge, so it grows down and
-// to the sides and never above its own top: never over a tab row, never cut by a scroller's top edge. Its line is the
-// tile mark (focusMarkDeclarations), above every layer of the art.
-export const COVER_FOCUS_SCALE = 1.15;
-export const COVER_FOCUS_MS = 150;
+// 3.4.18 (V16, V17, V18): one cover-focus rule for every cover grid. 3.4.19 (W12, Vonn's locked decision 6 Dec: Gemini's
+// "Kinetic Dock · Smooth" with Neighbor Dim, Glass Sheen and Edge Guard; it replaces 3.4.18's 1.15x growth from the top
+// edge and W4's anchor-by-position): the focused cover lifts CORE_COVER_FOCUS.liftPx and scales by CORE_COVER_FOCUS.scale
+// (one transform: Steam's own scale and translate on the same element are cleared, so only one scale ever applies),
+// brightens a touch and drops a shadow; a one-shot glass sheen crosses it (its ::before); the 28 x 3 crimson bar scales in
+// 4 px up inside the art over a dark scrim (its ::after). The other covers of the grid or row holding the focus dim
+// (the grid is marked by the edge guard, coreCoverEdge.ts: no :has() across a long Library, which brought back item
+// 33's scroll lag). The origin follows the cover's place on screen (COVER_EDGE_ATTRIBUTE, written by the edge guard on
+// focus, since Steam's grids are virtualized): a cover in the bottom row grows up and away from the footer, one at the
+// left or right edge grows inwards. Reduced motion: no motion and no sheen.
+// One deviation from the spec, from Vonn's guide (no rings on art): the focused shadow has no 1 px white ring.
+export const CORE_COVER_FOCUS = {
+  liftPx: 8,
+  scale: 1.022,
+  durInMs: 222,
+  durOutMs: 190,
+  easeIn: "cubic-bezier(0.2, 1.15, 0.35, 1)",
+  easeOut: "cubic-bezier(0.25, 0.9, 0.3, 1)",
+  neighborFilter: "brightness(0.78) saturate(0.88)",
+  focusedFilter: "brightness(1.07) contrast(1.04)",
+  focusedShadow: "0 16px 26px -6px rgba(0, 0, 0, 0.9)",
+  sheenDurMs: 420,
+  sheenEase: "cubic-bezier(0.22, 0.85, 0.32, 1)",
+  barWidthPx: 28,
+  barHeightPx: 3,
+  barBottomPx: 4,
+  barScrim: "0 2px 10px 4px rgba(0, 0, 0, 0.65)",
+} as const;
+export const COVER_FOCUS_SCALE = CORE_COVER_FOCUS.scale;
+export const COVER_FOCUS_MS = CORE_COVER_FOCUS.durInMs;
+// The edge guard's marks: on a cover, the edges of the screen it sits at ("bottom", "left", "right", space separated); on
+// the grid or row holding the focused cover, COVER_GRID_ATTRIBUTE (the neighbour dim's scope).
+export const COVER_EDGE_ATTRIBUTE = "data-core-edge";
+export const COVER_GRID_ATTRIBUTE = "data-core-cover-grid";
+export const COVER_EDGE_ORIGINS: Record<string, string> = { "": "50% 50%", bottom: "50% 88%", left: "24% 50%", right: "76% 50%", "bottom left": "24% 88%", "bottom right": "76% 88%" };
+// How near an edge counts: a cover within EDGE_SIDE_PX of the left or right side, or whose bottom is within EDGE_BOTTOM_PX
+// of the footer's top (or the window's bottom when there is no footer).
+export const COVER_EDGE_SIDE_PX = 64;
+export const COVER_EDGE_BOTTOM_PX = 28;
+export const COVER_EDGE_FOOTER_PX = 64;
+export type EdgeRect = { left: number; right: number; top: number; bottom: number };
+// The edges a cover at `rect` sits at, in the window (`width` x `height`), with the footer's top at `footerTop`. Pure.
+export function coverEdges(rect: EdgeRect, view: { width: number; height: number }, footerTop?: number): string[] {
+  const height = Number(view.height) || 1080, width = Number(view.width) || 1920;
+  const floor = Number.isFinite(footerTop) && footerTop! > 0 && footerTop! <= height ? footerTop! : height - COVER_EDGE_FOOTER_PX;
+  const edges: string[] = [];
+  if (rect.bottom >= floor - COVER_EDGE_BOTTOM_PX) edges.push("bottom");
+  if (rect.left <= COVER_EDGE_SIDE_PX) edges.push("left");
+  else if (rect.right >= width - COVER_EDGE_SIDE_PX) edges.push("right");
+  return edges;
+}
+const COVER_FOCUSED = ":is(.gpfocus,.gpfocuswithin,:focus,:focus-visible,:focus-within)";
 export function coverFocusDeclarations(): { rest: Record<string, string>; focused: Record<string, string> } {
+  const k = CORE_COVER_FOCUS;
   return {
-    rest: { "transform-origin": "50% 0%", transition: `scale ${COVER_FOCUS_MS}ms ease-out` },
-    focused: { scale: String(COVER_FOCUS_SCALE), "transform-origin": "50% 0%", translate: "none", transform: "none", "z-index": "2" },
+    rest: { position: "relative", overflow: "hidden", "transform-origin": COVER_EDGE_ORIGINS[""], "will-change": "transform, filter, box-shadow", outline: "none", "box-shadow": "none",
+      scale: "none", translate: "none", transform: "none", filter: "none",
+      transition: `transform ${k.durOutMs}ms ${k.easeOut}, filter ${k.durOutMs}ms ease-out, box-shadow ${k.durOutMs}ms ease-out` },
+    focused: { "z-index": "20", scale: "none", translate: "none", transform: `translate3d(0, -${k.liftPx}px, 0) scale(${k.scale})`, filter: k.focusedFilter, "box-shadow": k.focusedShadow, outline: "none",
+      transition: `transform ${k.durInMs}ms ${k.easeIn}, filter 120ms ease-out, box-shadow 140ms ease-out` },
   };
 }
-// The room a scroller of covers keeps under and beside them so a grown cover is never cut: the growth below a cover of
-// `heightCss` and beside one of `widthCss` (CSS lengths).
-export const coverGrowthBelow = (heightCss: string) => `calc(${heightCss} * ${(COVER_FOCUS_SCALE - 1).toFixed(3)})`;
+export const COVER_SHEEN_KEYFRAMES = "coreCoverSheen";
+// The room a scroller of covers keeps under and beside them: the lift above, the growth below and beside a cover of
+// `heightCss` / `widthCss` (CSS lengths).
+export const coverGrowthBelow = (heightCss: string) => `calc(${heightCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
 export const coverGrowthBeside = (widthCss: string) => `calc(${widthCss} * ${((COVER_FOCUS_SCALE - 1) / 2).toFixed(3)})`;
+// The whole rule for the covers `rest` (and `focused`: the same covers with the focus): see CORE_COVER_FOCUS.
 export function coverFocusCss(rest: string | string[], focused: string | string[], important = true): string {
   const bang = important ? " !important" : "";
+  const k = CORE_COVER_FOCUS;
   const text = (declarations: Record<string, string>) => Object.entries(declarations).map(([key, value]) => `${key}:${value}${bang}`).join(";");
   const list = (value: string | string[]) => (Array.isArray(value) ? value : [value]).filter(Boolean);
-  const { rest: at, focused: on } = coverFocusDeclarations();
-  return `${list(rest).join(",")}{${text(at)}}${list(focused).join(",")}{${text(on)}}` + focusMarkRule(list(focused), { important }) +
-    `@media (prefers-reduced-motion: reduce){${list(rest).join(",")}{transition:none${bang}}}`;
+  const tiles = list(rest), on = list(focused);
+  if (!tiles.length) return "";
+  const { rest: at, focused: lifted } = coverFocusDeclarations();
+  const join = (tail: string, from: string[] = tiles) => from.map(sel => `${sel}${tail}`).join(",");
+  const origins = Object.entries(COVER_EDGE_ORIGINS).filter(([edges]) => edges).map(([edges, origin]) =>
+    `${join(edges.split(" ").map(edge => `[${COVER_EDGE_ATTRIBUTE}~="${edge}"]`).join(""))}{transform-origin:${origin}${bang}}`).join("");
+  const dim = `${join(`:is([${COVER_GRID_ATTRIBUTE}] *):not(${COVER_FOCUSED})`)}{filter:${k.neighborFilter}${bang}}`;
+  const sheen = `${join("::before")}{${text({ content: '""', display: "block", position: "absolute", inset: "-20%",
+    background: "linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0.06) 54%, rgba(255, 255, 255, 0) 64%)",
+    transform: "translateX(-110%) skewX(-12deg)", opacity: "0", "pointer-events": "none", "z-index": "4", "box-shadow": "none", outline: "none" })}}` +
+    (on.length ? `${join("::before", on)}{animation:${COVER_SHEEN_KEYFRAMES} ${k.sheenDurMs}ms ${k.sheenEase} forwards${bang}}` : "") +
+    `@keyframes ${COVER_SHEEN_KEYFRAMES}{0%{transform:translateX(-110%) skewX(-12deg);opacity:0}18%{opacity:1}100%{transform:translateX(115%) skewX(-12deg);opacity:0}}`;
+  const bar = `${join("::after")}{${text({ content: '""', display: "block", position: "absolute", left: "50%", right: "auto", top: "auto", bottom: `${k.barBottomPx}px`,
+    width: `${k.barWidthPx}px`, height: `${k.barHeightPx}px`, margin: "0", "border-radius": `${k.barHeightPx / 2}px`, background: CORE_FOCUS.bar, "box-shadow": k.barScrim,
+    transform: "translateX(-50%) scaleX(0.25)", opacity: "0", "pointer-events": "none", "z-index": "5", outline: "none", filter: "none",
+    transition: "transform 180ms cubic-bezier(0.22, 1.3, 0.36, 1), opacity 130ms ease-out" })}}` +
+    (on.length ? `${join("::after", on)}{${text({ transform: "translateX(-50%) scaleX(1)", opacity: "1" })}}` : "");
+  return `${tiles.join(",")}{${text(at)}}` + origins + dim + (on.length ? `${on.join(",")}{${text(lifted)}}` : "") + sheen + bar +
+    `@media (prefers-reduced-motion: reduce){${tiles.join(",")},${join("::after")}{transition:none${bang}}${join("::before")}{animation:none${bang};display:none${bang}}}`;
 }
+// 3.4.19 (W13: Home > Favorites' second row could not be reached): how far a focused cover's box moves past its resting
+// box, up and down, for a cover `heightPx` tall with its transform origin `originY` (0 top .. 1 bottom). Steam's spatial
+// navigation reads the moved box: a focused cover that reaches into the next row leaves nothing "below" it (3.4.18:
+// 1.15x from the top edge, 0.15 x 217 = 33 px into a 14 px gap). Positive `down` is past the bottom, positive `up` past
+// the top. Pure.
+export function coverFocusReach(heightPx: number, originY: number, focus: { liftPx: number; scale: number } = CORE_COVER_FOCUS): { up: number; down: number } {
+  const grow = (focus.scale - 1) * heightPx;
+  return { up: grow * originY + focus.liftPx, down: grow * (1 - originY) - focus.liftPx };
+}
+// The vertical origin shares the edge guard can set (COVER_EDGE_ORIGINS).
+export const COVER_ORIGIN_Y_SHARES = [0.5, 0.88] as const;

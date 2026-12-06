@@ -83,7 +83,9 @@ export const TAB_DENSITY: Array<{ from: number; padPx: number; gapPx: number }> 
   { from: 1, padPx: 16, gapPx: 8 },
   { from: 6, padPx: 12, gapPx: 8 },
   { from: 8, padPx: 9, gapPx: 6 },
-  { from: 10, padPx: 6, gapPx: 6 },
+  // 3.4.19 (W14b): nine tabs on one line at 1348 px.
+  { from: 9, padPx: 7, gapPx: 5 },
+  { from: 10, padPx: 6, gapPx: 5 },
 ];
 export function tabDensity(count: number): { padPx: number; gapPx: number } {
   let pick = TAB_DENSITY[0];

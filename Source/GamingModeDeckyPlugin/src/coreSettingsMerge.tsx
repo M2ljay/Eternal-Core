@@ -1,3 +1,4 @@
+import { controllerSettingsRoute } from "./controllerNative";
 import { DFL, SP_REACT as React, routerHook } from "./decky";
 import { CORE, CORE_RADII, coreAlpha, coreEdgeBarCss, coreFocus } from "./corePalette";
 import { dashboardPanes, hubCopy, openDashboardAt } from "./dashboardSections";
@@ -276,6 +277,13 @@ export function openCoreSettings(category?: unknown, options: { replace?: boolea
     if (wanted && index !== undefined) pickSidebarRow(sidebarTitleFor(settingsMergeStatus, wanted) ?? settingsMergeStatus.pages?.find(page => page.merged === wanted)?.title, index, wanted);
   };
   try { Navigation?.CloseSideMenus?.(); } catch { /* Already closed. */ }
+  // 3.4.19 (W3): the page already on screen is left as it is (a second open used to navigate to the Controller page's
+  // bare route, which Steam answers with Core's first page, undoing the pick).
+  if (wanted && settingsMergeStatus.active && settingsPageShown(wanted)) return;
+  // 3.4.19 (W3, W15): Steam's Controller page by its concrete route, the connected controller's (controllerNative.ts);
+  // with none connected, its sidebar row as before.
+  const concrete = wanted === "controller" ? controllerSettingsRoute((window as any).ControllerStore) : undefined;
+  if (concrete) { go(concrete); return; }
   if (settingsMergeStatus.active) { go(coreSettingsRoute(settingsMergeStatus, wanted)); return; }
   go("/settings");
   // The merge draws with Steam's page; then Core's group (or the named page) opens.
@@ -290,7 +298,7 @@ export function openCoreSettings(category?: unknown, options: { replace?: boolea
 // 3.4.17 (tour 3.4.16 U7): Steam's Controller page has only a parameterised route, so it is opened the way Steam opens it,
 // by its own sidebar row (the row's click: Steam's handler), found by its title in Big Picture's document once Settings
 // is drawn. Tried for a second and a half; nothing found leaves Settings where it is.
-export const SIDEBAR_PICK_TRIES = 12;
+export const SIDEBAR_PICK_TRIES = 18;
 const settingsDocument = () => ((DFL as any)?.Router?.WindowStore?.GamepadUIMainWindowInstance?.m_BrowserWindow?.document ?? document) as Document;
 // Activates a sidebar row the way Steam's own handler does: its React onClick / onActivate when they can be read, else a
 // DOM click.
@@ -305,19 +313,44 @@ function activateRow(row: HTMLElement) {
   } catch { /* A DOM click below. */ }
   row.click();
 }
+// 3.4.19 (W3: settings-core-controller still "page not reached"): Steam's Controller page draws no Core card (it is a
+// routed page of Steam's own), so "already there" is also the sidebar's open row naming the page; and a pick is checked
+// after it lands: a row Steam did not take (the route still settling, a click that went nowhere) is picked again, by its
+// title and then by its place, until SIDEBAR_PICK_TRIES runs out.
+export const SIDEBAR_REPICK_EVERY = 3;
+function sidebarRows(doc: Document): HTMLElement[] {
+  const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
+  const item = maps?.settings?.PagedSettingsDialog_PageListItem ?? maps?.settings?.PageListItem;
+  const selector = typeof item === "string" && item ? "." + item.trim().split(/\s+/).join(".") : '[class*="PageListItem"]';
+  return Array.from(doc.querySelectorAll(selector)) as HTMLElement[];
+}
+function activeSidebarRow(doc: Document): HTMLElement | undefined {
+  const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
+  const active = typeof maps?.settings?.Active === "string" && maps.settings.Active ? "." + maps.settings.Active.trim().split(/\s+/).join(".") : undefined;
+  return sidebarRows(doc).find(row => (active && row.matches(active)) || row.getAttribute("aria-selected") === "true" || row.getAttribute("aria-current") === "page");
+}
+// Whether Steam Settings shows `category`'s page: Core's card for it, or the sidebar's open row carrying its title.
+export function settingsPageShown(category: string, doc: Document = settingsDocument()): boolean {
+  try {
+    if (doc.querySelector(`[data-core-settings-merged="${category}"], [data-core-settings-link="${category}"]`)) return true;
+    const title = sidebarTitleFor(settingsMergeStatus, category) ?? settingsMergeStatus.pages?.find(page => page.merged === category)?.title;
+    const row = title ? activeSidebarRow(doc) : undefined;
+    return !!row && sidebarRowMatches(String(row.textContent ?? ""), title!);
+  } catch { return false; }
+}
 function pickSidebarRow(title: string | undefined, index: number, category: string) {
-  let tries = 0;
+  let tries = 0, picks = 0;
   const attempt = () => {
     try {
       const doc = settingsDocument();
-      // Already there: Core's card for the category is drawn.
-      if (doc.querySelector(`[data-core-settings-merged="${category}"]`)) return;
-      const maps = (() => { try { const value = (window as any)[Symbol.for("core.ui.classMaps")]; return typeof value === "function" ? value() : value; } catch { return undefined; } })();
-      const item = maps?.settings?.PagedSettingsDialog_PageListItem ?? maps?.settings?.PageListItem;
-      const selector = typeof item === "string" && item ? "." + item.trim().split(/\s+/).join(".") : '[class*="PageListItem"]';
-      const rows = Array.from(doc.querySelectorAll(selector)) as HTMLElement[];
-      const row = (title ? rows.find(element => sidebarRowMatches(String(element.textContent ?? ""), title)) : undefined) ?? (rows.length > index ? rows[index] : undefined);
-      if (row) { activateRow(row); return; }
+      if (settingsPageShown(category, doc)) return;
+      if (tries % SIDEBAR_REPICK_EVERY === 0) {
+        const rows = sidebarRows(doc);
+        const byTitle = title ? rows.find(element => sidebarRowMatches(String(element.textContent ?? ""), title)) : undefined;
+        const byPlace = rows.length > index ? rows[index] : undefined;
+        const row = picks % 2 === 0 ? byTitle ?? byPlace : byPlace ?? byTitle;
+        if (row) { activateRow(row); picks++; }
+      }
     } catch { /* Next try. */ }
     if (++tries < SIDEBAR_PICK_TRIES) setTimeout(attempt, 120);
   };

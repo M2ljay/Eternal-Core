@@ -21,6 +21,7 @@ export function screensaverDateText(badge:Element|null|undefined):string|undefin
 // Eternal Core: the Look section's "Use Core Starfield as screensaver" switch (coreScreensaverDefault.ts).
 let currentSettingsStore:any;
 export const coreScreensaverControl=createScreensaverControl(()=>currentSettingsStore);
+export const screensaverSettingsStore=()=>currentSettingsStore;
 function documents():Document[]{
  const docs=[document];
  const add=(value:any)=>{try{if(value?.document&&!docs.includes(value.document))docs.push(value.document);}catch{}};

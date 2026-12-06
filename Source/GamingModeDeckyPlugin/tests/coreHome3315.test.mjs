@@ -163,6 +163,8 @@ test("I2/P3/N4, L3/L6: both tab rows: the open name white, Core's L1 / R1 keys b
     const rule = part(css, id);
     assert.match(rule, /_S[^{]*_TT[^{]*\{color:#FFFFFF !important\}/, `${id}: the open tab's name white`);
     assert.match(rule, /> :has\(> img:only-child\)\{display:none/, `${id}: Steam's L1 / R1 pictures hidden`);
+    // 3.4.19 (W14b, Vonn): the Library's row draws no L1 / R1 keys (all nine tabs fit on one line); Home's keeps them.
+    if (id === "library-tabs") { assert.doesNotMatch(rule, /content:"L1"/, "library-tabs: no L1 key"); continue; }
     assert.match(rule, /::before\{content:"L1" !important;[^}]*border:1\.5px solid #9AA4AE/, `${id}: Core's L1 key`);
     assert.match(rule, /::after\{content:"R1"/, `${id}: Core's R1 key`);
     assert.match(rule, /margin-left:0 !important;margin-right:0/, `${id}: tabs edge to edge`);
@@ -178,8 +180,8 @@ test("P2/I6/P7/P9: screen two is a screen tall; the focused tile lifts with Core
   const screen = source("coreHomeScreen.tsx");
   assert.match(screen, /\.core-two\{position:relative;box-sizing:border-box;[\s\S]{0,80}min-height:100vh\}/);
   // 3.4.15 (items 3, 29): no ring and no lift; the short crimson line inside the art (the focused tile's ::after).
-  assert.match(screen, /\.core-row \.core-tile::after,\.core-two-row \.core-tile::after\{content:none !important/);
-  assert.match(screen, /\$\{coreFocusMark\(\["\.core-row \.core-tile\.gpfocus"/);
+  // 3.4.19 (W12): the shared cover-focus rule (its bar the tile's ::after).
+  assert.match(screen, /\$\{coverFocusCss\("\.core-row \.core-tile", \["\.core-row \.core-tile\.gpfocus"/);
   assert.doesNotMatch(screen, /box-shadow:\$\{HOME_TILE_RING\}/);
   assert.match(screen, /\.core-two \.core-tile\{flex:0 0 auto;height:\$\{R\.twoTileVh\}vh;width:auto;aspect-ratio:2\/3/);
   assert.equal(load("coreHomePages.ts").HOME_ROW.focusBarPx, 4);
@@ -191,8 +193,8 @@ test("LP1/IMPROVE 1: a Library tile lifts with Core's focus ring (3.4.8); every 
   assert.match(css, /\._B:not\(#core-ui-boost\) img\{object-fit:contain/);
   // 3.4.15 (items 3, 7): no ring, no lift; the short line inside the cover's bottom edge.
   assert.match(css, /:focus-within\)\{outline:none !important;outline-offset:0 !important;filter:none !important;animation:none !important;box-shadow:none !important;translate:none !important\}/);
-  assert.match(css, /::after\{content:none !important;display:none/);
-  assert.match(css, /:focus-within\)::after\{content:"" !important/);
+  // 3.4.19 (W12): the Kinetic Dock bar scales in on the focused cover.
+  assert.match(css, /:focus-within\)::after\{transform:translateX\(-50%\) scaleX\(1\) !important;opacity:1 !important\}/);
 });
 
 test("P8/I7/N6: the power menu as tall as its rows; every row steel", () => {

@@ -125,6 +125,19 @@ export function batteryLow(controllers: unknown): boolean {
 
 // The download arc: Core's own svg inside Steam's avatar holder (not focusable, never in Steam's navigation), a crimson
 // circle stroke whose length is the progress. Removed when nothing downloads.
+// 3.4.19 (W17): a paused download keeps its ring (steel) and its dimmed icon; the icon fades out over AVATAR_DL_FADE_MS
+// (coreUiStyles.ts) before the avatar's own picture is the only one left.
+export const AVATAR_DL_PAUSED_ATTRIBUTE = "data-core-dl-paused";
+export const AVATAR_DL_FADING_ATTRIBUTE = "data-core-dl-fading";
+export const AVATAR_DL_ICON_RELEASE_MS = 300;
+export type DownloadRingState = { percent: number; paused: boolean };
+// The ring's state: the progress (as downloadProgress reads it, a pause included) and whether Steam paused it.
+export function downloadRingState(overview: any): DownloadRingState | undefined {
+  if (!overview) return undefined;
+  const paused = overview.paused === true || overview.update_is_paused === true;
+  const percent = downloadProgress(paused ? { ...overview, paused: false, update_is_paused: false } : overview);
+  return percent === undefined ? undefined : { percent, paused };
+}
 export const AVATAR_ARC_ATTRIBUTE = "data-core-avatar-arc";
 export function arcDash(progress: number | undefined): string | undefined {
   return progress === undefined ? undefined : `${Math.max(0, Math.min(100, Math.round(progress)))} 100`;
@@ -155,12 +168,22 @@ const flag = (root: HTMLElement, name: string, on: boolean) => { if (on) { if (r
 
 // Wires the three states to Steam's documents. Each write happens only when its value changes.
 export function installAvatarRing(host: any, docs: Docs, listening: () => boolean, subscribeListening?: (listener: () => void) => () => void): () => void {
-  let progress: number | undefined, lastWrite = 0, low = false, known = false, heard = false, icon: string | undefined;
+  let progress: number | undefined, paused = false, lastWrite = 0, low = false, known = false, heard = false, icon: string | undefined;
+  let release: any;
   const paint = () => each(docs, root => {
     flag(root, AVATAR_DL_ATTRIBUTE, progress !== undefined);
+    flag(root, AVATAR_DL_PAUSED_ATTRIBUTE, progress !== undefined && paused);
     const showIcon = progress !== undefined && icon !== undefined;
+    const had = root.hasAttribute(AVATAR_DL_ICON_ATTRIBUTE);
     flag(root, AVATAR_DL_ICON_ATTRIBUTE, showIcon);
-    if (showIcon) { if (root.style.getPropertyValue(AVATAR_DL_ICON_VAR) !== icon) root.style.setProperty(AVATAR_DL_ICON_VAR, icon!); } else root.style.removeProperty(AVATAR_DL_ICON_VAR);
+    if (showIcon) { flag(root, AVATAR_DL_FADING_ATTRIBUTE, false); if (root.style.getPropertyValue(AVATAR_DL_ICON_VAR) !== icon) root.style.setProperty(AVATAR_DL_ICON_VAR, icon!); }
+    else if (had) {
+      // 3.4.19 (W17): the icon fades out first; it is let go only after the fade.
+      flag(root, AVATAR_DL_FADING_ATTRIBUTE, true);
+      try { host.clearTimeout?.(release); } catch { /* None. */ }
+      release = host.setTimeout?.(() => each(docs, later => { if (!later.hasAttribute(AVATAR_DL_ICON_ATTRIBUTE)) { later.style.removeProperty(AVATAR_DL_ICON_VAR); flag(later, AVATAR_DL_FADING_ATTRIBUTE, false); } }), AVATAR_DL_ICON_RELEASE_MS);
+      if (release === undefined) { root.style.removeProperty(AVATAR_DL_ICON_VAR); flag(root, AVATAR_DL_FADING_ATTRIBUTE, false); }
+    } else if (!root.hasAttribute(AVATAR_DL_FADING_ATTRIBUTE)) root.style.removeProperty(AVATAR_DL_ICON_VAR);
     drawArc(root, progress);
     if (progress !== undefined) root.style.setProperty(AVATAR_DL_VAR, String(progress)); else root.style.removeProperty(AVATAR_DL_VAR);
     flag(root, AVATAR_LISTENING_ATTRIBUTE, heard);
@@ -170,9 +193,11 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
   const stops: Array<() => void> = [];
   try {
     const handle = host?.SteamClient?.Downloads?.RegisterForDownloadOverview?.((overview: any) => {
-      const next = downloadProgress(overview);
+      const ring = downloadRingState(overview);
+      const next = ring?.percent;
       const nextIcon = next === undefined ? undefined : appIconUrl(host?.appStore, downloadAppId(overview));
       const now = Date.now();
+      if ((ring?.paused ?? false) !== paused) { paused = ring?.paused ?? false; if (next === progress) paint(); }
       if (nextIcon !== icon) { icon = nextIcon; if (next === progress) paint(); }
       if (next === progress || (next !== undefined && progress !== undefined && now - lastWrite < 1000)) return;
       progress = next; lastWrite = now; paint();
@@ -224,6 +249,7 @@ export function installAvatarRing(host: any, docs: Docs, listening: () => boolea
   return () => {
     for (const stop of stops) { try { stop(); } catch { /* Gone. */ } }
     try { host.clearInterval?.(timer); } catch { /* Gone. */ }
-    progress = undefined; icon = undefined; heard = false; low = false; known = false; levels.clear(); report.registered = false; paint();
+    try { host.clearTimeout?.(release); } catch { /* None. */ }
+    progress = undefined; paused = false; icon = undefined; heard = false; low = false; known = false; levels.clear(); report.registered = false; paint();
   };
 }

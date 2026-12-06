@@ -69,3 +69,19 @@ export function openControllerAction(action: ControllerAction, expected: SteamCo
     return "ready";
   } catch { return "nativeUnavailable"; }
 }
+
+// 3.4.19 (W15, Vonn: Quick Access > Core > Controller layout landed at the top of Steam Settings; W3: the tour's
+// settings-core-controller timed out): Steam's Controller page has only a route with parameters
+// ("/settings/controller/:type/:controllerIndex"), and its bare head ("/settings/controller") matches no page, so Steam
+// shows its first. The concrete route is the one Steam's own controller rows use: the first connected controller's.
+// Undefined with no controller connected (the caller then picks the sidebar row).
+export function controllerSettingsRoute(store: any): string | undefined {
+  const first = readSteamControllers(store)[0];
+  return first ? `/settings/controller/controller/${first.index}` : undefined;
+}
+// Where "Controller layout" goes: with a game running, Steam's configurator for that game (its own route, as Steam's
+// Quick Access opens it); with none, Steam Settings > Controller at the concrete route above.
+export function controllerLayoutRoute(appId: number | null | undefined, store: any): string | undefined {
+  if (integer(appId) && appId > 0 && appId <= 0xffffffff) return `/app/${appId}/controllerconfigurator/main`;
+  return controllerSettingsRoute(store);
+}

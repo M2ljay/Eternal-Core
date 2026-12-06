@@ -66,8 +66,11 @@ test("2: tab rows: L1 / R1 on the box around the scroller, the scroller shrinks 
   const css = sheet(maps).css;
   for (const id of ["library-tabs", "home-tabs"]) {
     const rule = part(css, id);
-    assert.match(rule, /:has\(> \* > \._T\)::before\{content:"L1"/, `${id}: L1 outside the scroller`);
-    assert.match(rule, /:has\(> \* > \._T\)::after\{content:"R1"/, `${id}: R1 outside the scroller`);
+    // 3.4.19 (W14b, Vonn): the Library's row draws no L1 / R1 keys.
+    if (id === "home-tabs") {
+      assert.match(rule, /:has\(> \* > \._T\)::before\{content:"L1"/, `${id}: L1 outside the scroller`);
+      assert.match(rule, /:has\(> \* > \._T\)::after\{content:"R1"/, `${id}: R1 outside the scroller`);
+    } else assert.match(rule, /:has\(> \* > \._T\)::before,[^{]*::after\{content:none !important;display:none/, `${id}: no keys`);
     assert.doesNotMatch(rule, /:has\(> \._T\)::before\{content:"L1"/, `${id}: never inside the scroller (it scrolled away)`);
     assert.match(rule, /:has\(> \._T\)\{display:flex !important;align-items:center !important;gap:0 !important;flex:0 1 auto !important;min-width:0 !important;max-width:100% !important;overflow-x:auto/);
     assert.match(rule, /:has\(> \._T\) > :not\(\._T\)\{flex:0 0 0px !important;width:0/, `${id}: Steam's 24 px spacers gone`);
@@ -84,8 +87,10 @@ test("2: tab rows: L1 / R1 on the box around the scroller, the scroller shrinks 
 
 test("2: density by count, the selected tab scrolled whole into view, cut tabs found", () => {
   assert.deepEqual(plain(empty.tabDensity(3)), { padPx: 16, gapPx: 8 });
-  assert.deepEqual(plain(empty.tabDensity(9)), { padPx: 9, gapPx: 6 });
-  assert.deepEqual(plain(empty.tabDensity(12)), { padPx: 6, gapPx: 6 });
+  // 3.4.19 (W14b): nine tabs (the Library's) on one line at 1348 px.
+  assert.deepEqual(plain(empty.tabDensity(8)), { padPx: 9, gapPx: 6 });
+  assert.deepEqual(plain(empty.tabDensity(9)), { padPx: 7, gapPx: 5 });
+  assert.deepEqual(plain(empty.tabDensity(12)), { padPx: 6, gapPx: 5 });
   // The TV's row: COMPLETED (selected) past the right edge of a 1000 px scroller: scrolled just enough, with the pad.
   const view = { left: 100, right: 1100 };
   assert.equal(empty.revealScrollLeft(0, view, { left: 1050, right: 1180 }, 24, 500), 104);

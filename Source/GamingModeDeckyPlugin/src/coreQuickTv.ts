@@ -91,3 +91,43 @@ export function displayValue(display: QuickDisplay | null, words: QuickTvCopy): 
   if (display.mode) return words.modes[display.mode];
   return display.width && display.height ? `${display.width} × ${display.height}${display.refreshHz ? ` · ${display.refreshHz} Hz` : ""}` : "";
 }
+
+// 3.4.19 (W18, Vonn's video: holding the D-pad on the TV volume slider rubber-banded: the slider ran ahead, webOS lagged
+// behind, and a stale status echo pulled the slider back before it jumped on again). The slider moves at once on every
+// tick; the TV is written at most once per TV_VOLUME_WRITE_MS, leading and trailing, one write in flight at a time (the
+// backend runs each call on its own thread, so two at once could land out of order), and the last value is always sent
+// once input stops. While the user is moving the slider or a write is in flight, and for TV_VOLUME_LOCKOUT_MS after the
+// last move, the TV's own reports (the poll and each write's echo) are not taken: they are older than the slider.
+export const TV_VOLUME_WRITE_MS = 120;
+export const TV_SLIDER_GLIDE = "90ms cubic-bezier(0.22,0.9,0.3,1)";
+export const TV_VOLUME_LOCKOUT_MS = 600;
+export type TvVolumeWriterDeps = { send: (level: number) => Promise<unknown>; now: () => number; schedule: (run: () => void, ms: number) => unknown; cancel: (timer: unknown) => void };
+export function createTvVolumeWriter(deps: TvVolumeWriterDeps) {
+  let lastInput = -Infinity, lastSend = -Infinity, inFlight = false, pending: number | undefined, timer: unknown;
+  const flush = () => {
+    timer = undefined;
+    if (inFlight || pending === undefined) return;
+    const wait = lastSend + TV_VOLUME_WRITE_MS - deps.now();
+    if (wait > 0) { timer = deps.schedule(flush, wait); return; }
+    const level = pending;
+    pending = undefined;
+    inFlight = true;
+    lastSend = deps.now();
+    let done = false;
+    const finish = () => { if (done) return; done = true; inFlight = false; if (pending !== undefined && timer === undefined) timer = deps.schedule(flush, Math.max(0, lastSend + TV_VOLUME_WRITE_MS - deps.now())); };
+    try { Promise.resolve(deps.send(level)).then(finish, finish); } catch { finish(); }
+  };
+  return {
+    // A slider tick: the value to reach.
+    input(level: number) {
+      lastInput = deps.now();
+      pending = level;
+      if (timer === undefined) flush();
+    },
+    // Whether a report from the TV may be shown now.
+    accepts(): boolean {
+      return !inFlight && pending === undefined && deps.now() - lastInput >= TV_VOLUME_LOCKOUT_MS;
+    },
+    dispose() { if (timer !== undefined) deps.cancel(timer); timer = undefined; pending = undefined; },
+  };
+}

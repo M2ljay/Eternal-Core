@@ -265,7 +265,8 @@ test("6. Home: the row back at 3.3.10's place and size; screen one ends so the t
   assert.equal(pages.HOME_SCREEN_CUT_PX, 50);
   assert.equal(styles.CORE_HOME_SCREEN_CUT_PX, pages.HOME_SCREEN_CUT_PX, "Steam's fallback row the same");
   const R = pages.HOME_ROW;
-  assert.deepEqual([R.gameFocusedVh, R.gameVh, R.consoleFocusedVh, R.consoleVh, R.aboveFooterVh], [28.9, 25.2, 20.8, 17.7, 2.6], "3.3.10's row");
+  // 3.4.19 (W12): a focused tile keeps its size; the shared cover-focus rule lifts and scales it.
+  assert.deepEqual([R.gameFocusedVh, R.gameVh, R.consoleFocusedVh, R.consoleVh, R.aboveFooterVh], [25.2, 25.2, 17.7, 17.7, 2.6], "3.3.10's row");
   // The tab row (58 px) is centred on the footer band (42 px): its middle 29 px above the cut, the band's 21 px above the bottom.
   assert.equal(758 - pages.HOME_SCREEN_CUT_PX + R.tabsPx / 2, 758 - R.footerPx / 2);
   // 3.3.13: the cut is measured on the TV (--core-home-cut); the row's distance from the bottom does not depend on it.

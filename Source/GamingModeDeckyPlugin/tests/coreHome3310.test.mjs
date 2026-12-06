@@ -42,14 +42,15 @@ test("pages: L1 and R1 switch Home and Consoles without wrapping; nothing else d
 
 test("3.3.12: screen one's row at the TV (1348 x 758) is back where 3.3.10 had it: 29% tall, just above the footer", () => {
   const tv = plain(pages.rowSizes(1348, 758));
-  assert.deepEqual(tv.gameFocused, { width: 146, height: 219 });
+  // 3.4.19 (W12): a focused tile keeps its size (the shared cover-focus rule lifts and scales it).
+  assert.deepEqual(tv.gameFocused, tv.game);
   assert.deepEqual(tv.game, { width: 127, height: 191 });
-  assert.deepEqual(tv.consoleFocused, { width: 281, height: 158 });
+  assert.deepEqual(tv.consoleFocused, tv.console);
   assert.deepEqual(tv.console, { width: 238, height: 134 });
   assert.equal(tv.bottom, 62, "just above the 42 px footer, from the bottom of the screen");
   assert.equal(pages.HOME_SCREEN_CUT_PX, 50, "screen two's tab names inside the footer band");
   const board = plain(pages.rowSizes(1920, 1080));
-  assert.deepEqual(board.gameFocused, { width: 208, height: 312 }); assert.deepEqual(board.game, { width: 181, height: 272 });
+  assert.deepEqual(board.gameFocused, board.game); assert.deepEqual(board.game, { width: 181, height: 272 });
   assert.ok(tv.gameFocused.height + tv.bottom + pages.HOME_ROW.liftPx < 758, "the lifted tile stays on screen");
 });
 
@@ -101,7 +102,9 @@ test("screen one shows no name, count or status line; consoles without art fall 
   assert.match(screen, /\{!top\?\.sources\.length \? <CoreStars \/> : null\}/, "no art: black with the Starfield");
   assert.match(screen, /\.core-tile\.core-plain\{background:#1A1D21\}/);
   // 3.4.15 (items 3, 7): larger, never lifted, no outline; the short line inside the art (coreFocusMark).
-  assert.match(screen, /\.core-tile\.gpfocus,[^{]*\{opacity:1;height:\$\{R\.gameFocusedVh\}vh;translate:none;outline:none/, "larger, no lift, no outline");
+  // 3.4.19 (W12): the shared cover-focus rule (Kinetic Dock) on the shelf, no outline.
+  assert.match(screen, /\.core-tile\.gpfocus,[^{]*\{opacity:1;height:\$\{R\.gameFocusedVh\}vh;outline:none/, "no outline");
+  assert.match(screen, /\$\{coverFocusCss\("\.core-row \.core-tile"/, "the shared rule");
   assert.match(screen, /<span className="core-key">L1<\/span>[\s\S]*<span className="core-key">R1<\/span>/, "L1 HOME CONSOLES R1");
 });
 

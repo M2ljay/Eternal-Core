@@ -83,7 +83,7 @@ export const FALLBACK_PAGES: Record<PageGroup, string[]> = {
   "power-menu": ["power-menu"],
   // 3.4.3: Quick Access > Core is the Quick panel (no Look section there any more); tabs not on Core's rail are skipped.
   // 3.4.17 (G8): Quick Access > Core's Usage pane after the Core tab.
-  qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-decky", "qam-core", QAM_USAGE_KEY, "qam-jarvis"],
+  qam: ["qam-notifications", "qam-friends", "qam-settings", "qam-performance", "qam-help", "qam-music", "qam-core", QAM_USAGE_KEY, "qam-jarvis"],
   // 3.4.17 (G8): the Core Dashboard is retired: Apps is a Home tab (home-apps), Task manager a page of Steam Settings >
   // Core (settings-core-task-manager), Usage a Quick Access pane (qam-core-usage). What is left is its old route, checked
   // to land in Steam Settings > Core.
@@ -589,7 +589,8 @@ export type TourDeps = Clock & {
     // them in Core's toast window, outside every document the tour reads; the screenshot (the whole screen) shows it.
     toastDrawnByCore?: () => boolean;
     // 3.4.18 (V23): the page's controller walk (CoreUiTourPanel.tsx focusWalker); undefined when nothing scrolls.
-    focusWalker?: () => FocusWalker | undefined;
+    // 3.4.19 (W2): `mode` "content" walks the page's content pane (Settings), never its sidebar.
+    focusWalker?: (mode?: WalkMode) => FocusWalker | undefined | Promise<FocusWalker | undefined>;
   };
   capture: (reason: string) => string;
   overlay: { progress: (done: number, title: string) => void; hide: () => Promise<void>; show: () => void };
@@ -621,7 +622,9 @@ export type SurfaceKind = "menu" | "context" | "qam" | "toast";
 // timeout it answers the warning to record instead of a failure (null: a failure as usual); the screen is captured.
 type Step = { key: string | (() => string); title: string; enter: () => GuardVerdict | void; expect: Expect; settle?: SettleOptions; after?: () => void; surface?: SurfaceKind; retryMs?: number; soft?: (reason: string) => string | null;
   // 3.4.18 (V23): a page that scrolls is walked down with the controller after its first capture (scrollWalk).
-  scroll?: boolean };
+  // 3.4.19 (W2): "content", the walk runs in the page's content pane, never a sidebar (Settings); (W13) "grid", a grid of
+  // covers or cards: a walk that cannot reach the next row while rows lie below is a failure, not a warning.
+  scroll?: boolean | WalkMode };
 
 // ---- 3.4.18 (V23, Vonn: "the tour must scroll"): a scrollable page walked down with the controller ----
 // After a page's first capture the tour presses Down (Steam's own gamepad event, through the page's focus) one item at a
@@ -637,7 +640,23 @@ export const SCROLL_SCREEN_SHARE = 0.8;
 export const SCROLL_JUMP_SHARE = 0.95;
 export const WALK_SLOW_MS = 250;
 export type WalkStep = { moved: boolean; ms: number; inView: boolean; delta: number; top: number; atEnd: boolean };
-export type FocusWalker = { viewport: number; top: () => number; step: () => Promise<WalkStep>; unreached: () => string[] };
+// unreached(): the items the walk never focused that sit below what the last capture showed (3.4.19 W2: items already
+// passed, or beside the focus in a grid, were reported as "unreachable" and buried the real ones). lower(): how many
+// focusable items lie below the row the walk stopped on (3.4.19 W13: Favorites' second row, never reached).
+export type FocusWalker = { viewport: number; top: () => number; step: () => Promise<WalkStep>; unreached: () => string[]; lower?: () => number };
+export type WalkMode = "page" | "content" | "grid";
+// 3.4.19 (W2): an item the walk never focused counts as unreachable only when it sits below the last capture: its top at
+// or past the bottom of what was on screen (`bottom`, the scroller's visible bottom clipped to the window).
+export function belowLastCapture(top: number, bottom: number): boolean {
+  return Number.isFinite(top) && Number.isFinite(bottom) && top >= bottom - 1;
+}
+// 3.4.19 (W13, Vonn: on Home > Favorites the second row could not be selected; 3.4.18's 1.15x growth from the top edge
+// made the focused cover reach into the next row, so Steam's spatial navigation found nothing below it): on a grid, a
+// walk that ended with focusable items still below the row it stopped on is a failure. Null when the walk was fine.
+export function gridWalkFailure(mode: WalkMode | boolean | undefined, ended: boolean, lower: number): string | null {
+  if (mode !== "grid" || !ended || !(lower > 0)) return null;
+  return `scroll: next row not reachable (${lower} items below the focus)`;
+}
 export type WalkSummary = { steps: number; avgMs: number; maxMs: number; slow: number; outOfView: number; jumps: number; unreached: number; unreachedLabels: string[]; captures: number; reachedEnd: boolean };
 export function shouldCaptureScreen(top: number, lastCaptured: number, viewport: number): boolean {
   return viewport > 0 && top - lastCaptured >= viewport * SCROLL_SCREEN_SHARE;
@@ -744,20 +763,24 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       await record(step.key, step.title, null, true, notes.join("; "));
     } else {
       const saved = await record(step.key, step.title, settled.ok ? null : settled.reason ?? "timeout", arrived, notes.length ? notes.join("; ") : null);
-      if (settled.ok && arrived && step.scroll) await scrollWalk(saved, step.title);
+      if (settled.ok && arrived && step.scroll) await scrollWalk(saved, step.title, step.scroll === true ? "page" : step.scroll);
     }
     safe(() => step.after?.(), undefined);
   };
   // 3.4.18 (V23): walks the page down (see SCROLL_MAX_CAPTURES) and captures it screenful by screenful.
-  const scrollWalk = async (key: string, title: string) => {
-    const walker = safe(() => deps.dom.focusWalker?.(), undefined);
+  const scrollWalk = async (key: string, title: string, mode: WalkMode = "page") => {
+    let walker: FocusWalker | undefined;
+    try { walker = await deps.dom.focusWalker?.(mode); } catch { walker = undefined; }
     if (!walker) return;
+    // 3.4.19 (W2: the Settings walk went down Steam's sidebar, page by page, to Interface): a walk never changes the page.
+    const route = safe(() => deps.steam.route(), "");
     const steps: WalkStep[] = [];
     let last = safe(() => walker.top(), 0), captures = 1, n = 1;
     for (let i = 0; i < SCROLL_MAX_STEPS && !deps.cancelled(); i++) {
       let step: WalkStep;
       try { step = await walker.step(); } catch { break; }
       steps.push(step);
+      if (safe(() => deps.steam.route(), route) !== route) { log(`${key}: the walk left the page, stopped`); break; }
       if (!step.moved || step.atEnd) break;
       if (captures < SCROLL_MAX_CAPTURES - 1 && shouldCaptureScreen(step.top, last, walker.viewport)) {
         n++; captures++; last = step.top;
@@ -769,12 +792,14 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     // The last screenful is always captured, with the whole walk's numbers and what it never reached.
     // What the walk never reached is read only when it reached the page's end (a walk cut at SCROLL_MAX_STEPS names nothing).
     const ended = steps.some(step => step.atEnd) || (steps.length > 0 && !steps[steps.length - 1].moved);
-    const unreached = ended ? safe(() => walker.unreached(), [] as string[]) : [];
+    const unreached = ended ? safe(() => walker!.unreached(), [] as string[]) : [];
+    const lower = ended ? safe(() => walker!.lower?.() ?? 0, 0) : 0;
+    const failure = gridWalkFailure(mode, ended, lower);
     const moved = steps.some(step => step.moved);
-    if (!moved && !unreached.length) return;
+    if (!moved && !unreached.length && !failure) return;
     n++; captures++;
     const summary = walkSummary(steps, walker.viewport, unreached, captures);
-    await record(`${key}-${n}`, `${title} (${n})`, null, true, walkWarning(summary), summary);
+    await record(`${key}-${n}`, `${title} (${n})`, failure, true, failure ? null : walkWarning(summary), summary);
   };
   // A step's sample: the step's own test, the DOM of its surface (or of every document), and the one retry of `enter`.
   const retried = new WeakSet<Step>();
@@ -846,7 +871,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
       const revealScope = scope === "game" || scope === "home" ? scope : undefined;
       const reveal = revealScope && deps.dom.revealTabs ? () => safe(() => deps.dom.revealTabs!(revealScope), undefined) : undefined;
       const inView = revealScope && deps.dom.tabsInView ? () => safe(() => deps.dom.tabsInView!(revealScope), false) : () => true;
-      await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, scroll: scope !== "qam",
+      await runStep({ key: tab.key, title: tab.title, settle, retryMs: TAB_RETRY_MS, scroll: scope === "qam" ? false : scope === "game" ? true : "grid",
         enter: () => { const verdict = switchTab(deps.dom.tabModel(scope), id); if (verdict.ok) reveal?.(); return verdict; },
         expect: { ...expectBase, selected: () => String(safe(() => deps.dom.tabModel(scope)?.active(), undefined)) === id && (inView() || (reveal?.(), inView())) } });
     }
@@ -911,7 +936,7 @@ export async function runTour(deps: TourDeps): Promise<TourSummary> {
     if (deps.steam.openSteamMenu) await runStep({ key: "media-steam-menu", title: `${t.media}: ${t.steamMenu}`, settle: SETTLE_MENU, surface: "menu",
       enter: () => { deps.steam.openSteamMenu!(); }, expect: { route: /^\/media/, sideMenu: 1 }, after: () => deps.steam.closeMenus() });
     await runStep({ key: "downloads", title: t.downloads, settle: SETTLE_CONTENT, enter: navigate("/downloads"), expect: { route: /^\/downloads/, selected: ready("downloads") }, scroll: true });
-    await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ }, scroll: true });
+    await runStep({ key: "settings", title: t.settings, enter: navigate("/settings"), expect: { route: /settings/ }, scroll: "content" });
     await coreSettingsSteps(deps, runStep, missing, t);
 
     // Search, idle and with its field focused (focus only: nothing is typed or submitted).
@@ -1036,7 +1061,7 @@ async function coreSettingsSteps(deps: TourDeps, runStep: (step: Step) => Promis
   for (const category of CORE_SETTINGS_TOUR) {
     if (deps.cancelled()) break;
     const label = deps.words.dashboard?.[category] ?? readableName(category);
-    await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000, scroll: true,
+    await runStep({ key: coreSettingsKey(category), title: `${t.settingsCore}: ${label}`, settle: SETTLE_SLOW, retryMs: 3000, scroll: "content",
       enter: () => { safe(() => deps.steam.closeMenus(), undefined); deps.steam.openCoreSettings!(category); },
       expect: { route: /settings/, selected: () => !deps.dom.coreSettingsShows || safe(() => deps.dom.coreSettingsShows!(category), false) } });
   }
@@ -1056,14 +1081,17 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
   // never counts as reached and nothing wrong is saved.
   const onRail = (id: number) => id === coreId || id === jarvisId || id === DECKY_QAM_TAB || safe(() => deps.steam.qamTabShown?.(id), undefined) !== false;
   const isPage = (id: number) => safe(() => deps.dom.qamPageIs?.(id), undefined) !== false;
+  let deckyDone = false;
   const decky = async () => {
+    if (deckyDone) return;
+    deckyDone = true;
     const plugins = (safe(() => deps.steam.deckyPlugins?.(), undefined) ?? []).slice(0, 40);
     if (!deps.steam.openDeckyPlugin) return;
     const taken = new Set<string>();
     for (const name of plugins) {
       if (deps.cancelled()) return;
       const key = uniqueKey(prefixed("qam-decky", name, 0), taken);
-      await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openDeckyPlugin!(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
+      await runStep({ key, title: `Plugin: ${name}`, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam?.(DECKY_QAM_TAB); deps.steam.openDeckyPlugin!(name); }, expect: { qamTab: DECKY_QAM_TAB, deckyPlugin: name },
         after: () => deps.steam.closeDeckyPlugin?.() });
     }
   };
@@ -1090,10 +1118,12 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       const known = names[id];
       const key = known ? `qam-${known}` : prefixed("qam", tab.title, i);
       const title = `${t.quickAccess}: ${(tab.title && tab.title.toLowerCase() !== known ? tab.title : qamTabLabel(known, deps.words.qamTabs)) || tab.title || i + 1}`;
+      // 3.4.19 (W3): the Plugins tab is retired (no page of its own): each plugin's panel is still captured, through
+      // its own route (decky()), but the tab itself is no step.
+      if (id === DECKY_QAM_TAB) { await decky(); continue; }
       if (!onRail(id)) { await skip(key, title, QAM_NOT_ON_RAIL); continue; }
       await runStep({ key, title, settle: SETTLE_MENU, surface: "qam",
         enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
-      if (id === DECKY_QAM_TAB) await decky();
       if (id === coreId) await usage();
     }
   } else {
@@ -1102,9 +1132,9 @@ async function qamSteps(deps: TourDeps, runStep: (step: Step) => Promise<void>, 
       const id = fixed === CORE_QAM_TAB ? coreId : fixed === JARVIS_QAM_TAB ? jarvisId : fixed;
       const name = names[id] ?? `tab-${id}`;
       const title = `${t.quickAccess}: ${qamTabLabel(names[id], deps.words.qamTabs) || name}`;
+      if (id === DECKY_QAM_TAB) { await decky(); continue; }
       if (!onRail(id)) { await skip(`qam-${name}`, title, QAM_NOT_ON_RAIL); continue; }
       await runStep({ key: `qam-${name}`, title, settle: SETTLE_MENU, surface: "qam", enter: () => { deps.steam.openQam!(id); }, expect: { sideMenu: 2, qamTab: id, selected: () => isPage(id) } });
-      if (id === DECKY_QAM_TAB) await decky();
       if (id === coreId) await usage();
     }
   }

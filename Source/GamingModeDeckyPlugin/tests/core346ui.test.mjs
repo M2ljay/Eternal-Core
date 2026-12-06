@@ -260,7 +260,8 @@ test("14b. the Dashboard, Quick Access and Home take the tokens: panels 8, rows 
   assert.match(source("coreHomeScreen.tsx"), /aspect-ratio:2\/3;border-radius:10px;overflow:hidden;/);
   // 3.4.8 (queue 21): the focus bar became the ring (core348ui).
   // 3.4.15 (item 3): the ring is gone; the short line inside the art (coreFocusMark).
-  assert.match(source("coreHomeScreen.tsx"), /translate:none;outline:none;box-shadow:0 14px 30px rgba\(0,0,0,\.75\)\}/);
+  // 3.4.19 (W12): the shelf takes the shared cover-focus rule.
+  assert.match(source("coreHomeScreen.tsx"), /\$\{coverFocusCss\("\.core-row \.core-tile"/);
   assert.match(source("coreLaunchScreen.ts"), /\.core-ls-line\{[^}]*border-radius:999px;/);
   const gameView = plain(load("coreGameView.ts").CORE_GAME_VIEW_STYLE);
   assert.equal(plain(load("coreGameView.ts").CORE_PLAYBAR_LAYOUT).play.radiusPx, 9);
@@ -279,7 +280,8 @@ test("14c. Library covers fill their slots (about 19% larger), on the tile radiu
   // 3.4.10: the ring is the focus standard's tile form (FOCUS_TILE).
   // 3.4.15 (items 3, 7): no lift (it was cut by the scroller), the short line inside the art (tileMarkCss).
   assert.match(css, /\$\{libFocused\.join\(","\)\}\{\$\{imp\(\{ \.\.\.FOCUS_TILE, translate: "none" \}\)\}\}/);
-  assert.match(css, /tileMarkCss\(libFocused\)/);
+  // 3.4.19 (W12): the line is the shared cover-focus rule's bar (coverFocusCss).
+  assert.match(css, /coverFocusCss\(\[\.\.\.lib, \.\.\.searchCovers\]/);
 });
 
 // ---- 15: the stepper ----

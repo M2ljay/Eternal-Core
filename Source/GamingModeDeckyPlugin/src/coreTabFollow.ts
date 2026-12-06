@@ -32,6 +32,10 @@ export function tabToOpen(model: TourTabModel | undefined, index: number, count:
 export const BUMPER_LEFT = 5, BUMPER_RIGHT = 6;
 // After L1 / R1 Steam opens the next tab; the focus follows it after this long (the row has re-rendered by then).
 export const OPEN_TAB_FOCUS_DELAY_MS = 120;
+// 3.4.19 (W14a: with L1 / R1 the open tab and the focused tab traded places a step behind): for this long after a bumper
+// the focus landing on a tab never opens it. L1 / R1 have already opened the tab Steam marks; the focus only follows it.
+// Before, the focus still on the old tab re-opened it, and the open tab and the focus chased each other.
+export const BUMPER_QUIET_MS = 450;
 
 type TabDom = { tabRow?: string; tab?: string; tabSelected?: string; qamRail?: string };
 const selectedTab = (tab: Element, dom: TabDom) => tab.getAttribute("aria-selected") === "true" || (!!dom.tabSelected && tab.matches(`${dom.tab}${dom.tabSelected}`));
@@ -66,9 +70,12 @@ export function installTabFollow(doc: Document, dom: TabDom): () => void {
   const view = doc.defaultView;
   let timer: number | undefined;
   let bumperTimer: number | undefined;
+  let bumperAt = -Infinity;
+  const now = () => { try { return Number(view?.performance?.now?.() ?? Date.now()); } catch { return Date.now(); } };
   const bumper = (event: any) => {
     const button = event?.detail?.button;
     if (button !== BUMPER_LEFT && button !== BUMPER_RIGHT) return;
+    bumperAt = now();
     if (bumperTimer !== undefined) view?.clearTimeout(bumperTimer);
     bumperTimer = view?.setTimeout(() => { bumperTimer = undefined; focusOpenTab(doc, dom); }, OPEN_TAB_FOCUS_DELAY_MS) as unknown as number;
   };
@@ -82,6 +89,7 @@ export function installTabFollow(doc: Document, dom: TabDom): () => void {
       const tab = target?.closest?.(dom.tab!) as Element | null;
       const row = tab?.closest?.(dom.tabRow!) as Element | null;
       if (!tab || !row) return;
+      if (now() - bumperAt < BUMPER_QUIET_MS) return;
       if (dom.qamRail && tab.closest(dom.qamRail)) return;
       if (row.closest(".romm-core-page")) return;
       if (timer !== undefined) view?.clearTimeout(timer);

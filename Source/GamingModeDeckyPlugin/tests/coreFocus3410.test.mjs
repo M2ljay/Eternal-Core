@@ -107,8 +107,18 @@ test("Steam's sheet: every focus or hover rule is the standard (no inset-shadow 
   const rules = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
   const focused = rules.filter(rule => rule.selector.split(",").some(part => STATE.test(part.replace(/:not\([^)]*\)/g, "")) && !/\s(?!\))[^,]*$/.test(part.slice(part.search(STATE)).replace(/\([^)]*\)/g, ""))));
   assert.ok(focused.length > 40, `found the focus rules (${focused.length})`);
+  // 3.4.19 (W12, Vonn's locked decision): the one exception is the shared cover-focus rule (Kinetic Dock) on a cover:
+  // its lift, scale, brightening, drop shadow, sheen and bar come only from coreFocus.ts CORE_COVER_FOCUS.
+  const K = focus.CORE_COVER_FOCUS;
+  const kinetic = ({ selector, body }) => /LibraryItemBox/.test(selector) && (
+    body.includes(`transform:translate3d(0, -${K.liftPx}px, 0) scale(${K.scale})`) || body.includes(`filter:${K.neighborFilter}`) ||
+    body.includes("translateX(-50%) scaleX(1)") || body.includes("animation:coreCoverSheen"));
   for (const { selector, body } of focused) {
     const where = selector.slice(0, 160);
+    if (kinetic({ selector, body })) {
+      assert.doesNotMatch(body, /rgba\(255, 255, 255, 0\.14\)/, `no white ring on art (Vonn's guide): ${where}`);
+      continue;
+    }
     assert.doesNotMatch(body, /box-shadow:inset/, `no inset-shadow edge or underline: ${where}`);
     assert.doesNotMatch(body, /outline:(?!none)/, `no outline ring: ${where}`);
     assert.doesNotMatch(body, /transform:(?!none)/, `no lift: ${where}`);

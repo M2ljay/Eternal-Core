@@ -105,7 +105,9 @@ const css = `
 /* 3.4.5 (approved): Your standing, Coming up and Nominations as one family of quiet Core cards (gunmetal on the stars, a
    hairline raised edge, the same padding), and the club name field in Core's own look: a square dark field with a raised
    underline that turns crimson with the focus, its Save beside it. */
-.ph-club-box{border:1px solid ${CORE.gunmetalRaised};background:${coreAlpha(CORE.gunmetal, 0.94)}}
+/* 3.4.19 (W7, Gemini on capture 07, Vonn's rule: no large gunmetal boxes): the three are no boxes any more: their text sits
+   on the Starfield under its heading, in the same columns. */
+.ph-club-box{border:0;background:transparent;box-shadow:none;padding-left:2px;padding-right:2px}
 .ph-club-box h3{color:${CORE.hint}}
 .ph-club-name [class*="Field"]{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .ph-club-name [class*="FieldLabel"]{font-size:12px!important;color:${CORE.hint}!important;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px!important}
