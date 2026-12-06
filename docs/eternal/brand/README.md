@@ -40,6 +40,14 @@ degrees and its world) for boot, the update screen and the app icon; the **emble
 platinum bezel with the hero orbit, or the heart alone below 48 px) for the Quick Access tab, the top bar, glyphs and
 the screensaver.
 
+Jarvis at small sizes (3.4.14): below 32 px (`GLYPH_BELOW_PX`) Jarvis is drawn as its **glyph**, not the emblem alone:
+the voice core's five bars from the heart's flat drawing, unchanged, scaled to fill 88% of the box (`GLYPH_FILL`), the
+centre bar brightest (`#A8EBFF`, the others `#39D0FF`), no bezel. At 24 to 28 px the bezelled emblem read as a sparkle
+orb on the TV (3.4.13 tour 55). The generator builds it from the same heart (`glyphSvg`), exports
+`marks/2.5d/jarvis-glyph.svg` and `FAMILY_GLYPHS.jarvis`; `SmallFamilyMark` (coreMarks.tsx) picks it, and the Quick
+Access rail tab (24 px) and the Jarvis panel header (28 px) use it. At 32 px and up, Jarvis keeps the emblem alone.
+Only Jarvis has a glyph; the other branches keep the emblem alone at every small size.
+
 Colours (locked): Eternal `#FF4FB4`, Core `#E0314A`, Aincrad `#3E8BFF`, Log Pose `#FF8A1F`, Netrunner `#D9F23A`,
 Jarvis `#39D0FF`; platinum bevels `#FFFFFF` / `#C8D3E2` / `#69768A`, satin face `#FFFFFF` / `#E5ECF5` / `#BFCAD9` /
 `#8795AA`. Eternal's diamond has no world. The folders below are the 3.4.3 family, kept for reference.

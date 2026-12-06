@@ -6,7 +6,7 @@ import type { JarvisRuntime } from "./jarvisRuntime";
 import { jarvisTabCopy, jarvisTapLine } from "./jarvisTabLocale";
 import { subscribeJarvisFocus, takeJarvisFocus, type Presence } from "./jarvisPresence";
 import { CoreStars } from "./CoreStars";
-import { CoreEmblem } from "./coreMarks";
+import { SmallFamilyMark } from "./coreMarks";
 
 // Eternal Core: Jarvis in Quick Access > Core and on its own full page (docs/eternal/JARVIS.md). Type with Steam's
 // keyboard (swipe typing applies), dictate into the field, talk to Jarvis, or ask about the screen. The agent does the
@@ -322,14 +322,15 @@ export function JarvisTab({ locale }: { locale: () => string }) {
   return <div style={{ padding: "8px 12px 16px", boxSizing: "border-box" }}><JarvisPanel locale={locale()} tab={true} /></div>;
 }
 
-// The tab's icon and the panel's header mark. 3.4.8 (queue 60, design spec 3): Jarvis's locked family logo, the emblem
-// alone (the #39D0FF five-bar voice core in its bezel, FAMILY_EMBLEMS.jarvis.alone from the brand masters), never a
-// hand-drawn orb.
+// The tab's icon and the panel's header mark. 3.4.8 (queue 60, design spec 3): Jarvis's locked family logo, never a
+// hand-drawn orb. 3.4.14 (3.4.13 tour 55: at 24 to 28 px the emblem alone, the voice core in its bezel, read as a
+// sparkle orb on the TV): below GLYPH_BELOW_PX (32) both draw the voice core's glyph, its five cyan bars filling the box
+// with the centre bar brightest and no bezel (FAMILY_GLYPHS.jarvis, generated from the same heart); larger, the emblem.
 export function JarvisOrbIcon() {
-  return <CoreEmblem branch="jarvis" variant="alone" size={24} style={{ width: "1em", height: "1em" }} />;
+  return <SmallFamilyMark branch="jarvis" size={24} style={{ width: "1em", height: "1em" }} />;
 }
 export function JarvisMark({ size = 28 }: { size?: number }) {
-  return <CoreEmblem branch="jarvis" variant="alone" size={size} />;
+  return <SmallFamilyMark branch="jarvis" size={size} />;
 }
 
 // The full page (Decky route): the same panel with the whole session, on AMOLED black.

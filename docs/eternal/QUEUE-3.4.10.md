@@ -102,3 +102,13 @@ Details: CORE-UI.md "3.4.13 polish". Pinned by `tests/core3413polish.test.mjs`.
 | Core check: no agent.log line after the update | Explained (5 idle minutes; console only) and fixed (agent.log lines; null input idle) |
 | Awesome Mix (50, plugin repo) | Open: "Speed ..." tab label truncated, "YouT..." subtitle truncated, Music volume slider without crimson fill |
 
+## 3.4.14 (Gemini's review of the 3.4.13 tour)
+
+Details: CORE-UI.md "3.4.14". Pinned by `tests/core3414.test.mjs`.
+
+| What | Status |
+| --- | --- |
+| Toast bottom right covers the footer hints (71) | Fixed: clears the footer band (toast window, physical px). TV check |
+| Health: Plugins card with errors vs "Plugin problems: None recorded" (66) | Fixed: one voice for plugins; the loader's row only with failures |
+| Jarvis icon reads as a sparkle at 24-28 px (55) | Fixed: the voice core's glyph below 32 px (generated). TV check |
+

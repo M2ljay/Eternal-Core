@@ -37,16 +37,17 @@ test("six places; bottom right (Steam's own) is the default; anything unknown re
 
 test("bounds: each place clear of the top bar and the footer's hints, bottom right where Steam puts it", () => {
   const at = position => ({ ...place.toastBounds(position, view, size, insets) });
-  assert.deepEqual(at("bottom-right"), { x: 1028, y: 637, width: 320, height: 80 });
-  assert.deepEqual(at("bottom-left"), { x: 0, y: 637, width: 320, height: 80 });
-  assert.deepEqual(at("bottom-center"), { x: 514, y: 637, width: 320, height: 80 });
+  // 3.4.14: EDGE_GAP (8 px) of air above the footer band (758 - 41 - 8 - 80).
+  assert.deepEqual(at("bottom-right"), { x: 1028, y: 629, width: 320, height: 80 });
+  assert.deepEqual(at("bottom-left"), { x: 0, y: 629, width: 320, height: 80 });
+  assert.deepEqual(at("bottom-center"), { x: 514, y: 629, width: 320, height: 80 });
   assert.deepEqual(at("top-right"), { x: 1028, y: 64, width: 320, height: 80 });
   assert.deepEqual(at("top-left"), { x: 0, y: 64, width: 320, height: 80 });
   assert.deepEqual(at("top-center"), { x: 514, y: 64, width: 320, height: 80 });
   for (const position of place.TOAST_POSITIONS) {
     const box = at(position);
     assert.ok(box.y >= insets.top || box.y + box.height <= view.height - insets.bottom, position);
-    if (position.startsWith("bottom")) assert.ok(box.y + box.height <= view.height - insets.bottom, `${position} above the hints`);
+    if (position.startsWith("bottom")) assert.ok(box.y + box.height <= view.height - insets.bottom - place.EDGE_GAP, `${position} above the hints, with air`);
     if (position.startsWith("top")) assert.ok(box.y >= insets.top, `${position} under the top bar`);
   }
   // Never closer to the bottom than Steam's own 30 px, even with no footer measured.

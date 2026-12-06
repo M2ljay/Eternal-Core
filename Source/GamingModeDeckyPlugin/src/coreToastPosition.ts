@@ -64,7 +64,8 @@ export function toastBounds(position: ToastPosition, view: { width: number; heig
   const W = Math.max(0, Number(view.width) || 0), H = Math.max(0, Number(view.height) || 0);
   const w = Math.max(1, Math.min(Number(size.width) || 0, W || Number(size.width) || 1)), h = Math.max(1, Math.min(Number(size.height) || 0, H || Number(size.height) || 1));
   const top = Math.max(0, Number(insets.top) || 0) + EDGE_GAP;
-  const bottom = Math.max(STEAM_BOTTOM_GAP, Math.max(0, Number(insets.bottom) || 0));
+  // 3.4.14 (3.4.13 tour 71: a toast over the footer's hints): a bottom place keeps EDGE_GAP of air above the footer band.
+  const bottom = Math.max(STEAM_BOTTOM_GAP, Math.max(0, Number(insets.bottom) || 0) + (Number(insets.bottom) > 0 ? EDGE_GAP : 0));
   let x = position.endsWith("left") ? 0 : position.endsWith("center") ? Math.round((W - w) / 2) : W - w;
   let y = position.startsWith("top") ? top : H - bottom - h;
   const clamp = (value: number, max: number) => Math.round(Math.min(Math.max(0, value), Math.max(0, max)));

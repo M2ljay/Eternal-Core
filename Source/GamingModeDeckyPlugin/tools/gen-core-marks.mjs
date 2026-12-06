@@ -26,6 +26,12 @@ const BOOT = "gemini-boot-sequence-2026-12-04.html";
 // Core's ids (the code's) for the sheets' ids.
 const IDS = { eternal: "eternal", core: "core", aincrad: "aincrad", logpose: "log-pose", netrunner: "netrunner", jarvis: "jarvis" };
 export const ALONE_BELOW_PX = 48;
+// 3.4.14 (3.4.13 tour 55: at 24 to 28 px Jarvis's Alone emblem, the voice core in its bezel, read as a sparkle orb on
+// the TV): below GLYPH_BELOW_PX a branch with a glyph draws its heart's own bars large, filling GLYPH_FILL of the box,
+// with no bezel. Only Jarvis has one (its heart is bars; the other hearts keep Alone).
+export const GLYPH_BELOW_PX = 32;
+export const GLYPH_FILL = 0.88;
+const GLYPH_BRANCHES = ["jarvis"];
 // Ids carry the branch and the variant (eRing-core-hero, dPlatHead-core-lock), so several marks in one DOM never collide;
 // coreMarkGeometry.prefixIds adds a per-instance prefix on top where one mark is shown more than once.
 export const uid = (branch, variant) => `${branch}-${variant}`;
@@ -90,6 +96,18 @@ export function topLevel(body) {
   return out;
 }
 
+// The glyph: the heart's flat drawing (the sheets' heartMarkup, "flat"), unchanged, scaled about its centre so its bars'
+// box fills GLYPH_FILL of a 180-unit square. The box is read from the drawing's own rects, so it follows the master.
+export function glyphSvg(flatHeart) {
+  const rects = [...flatHeart.matchAll(/<rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => m.slice(1, 5).map(Number));
+  if (rects.length < 3) throw new Error("glyph: the heart has no bars");
+  const left = Math.min(...rects.map(([x]) => x)), right = Math.max(...rects.map(([x, , w]) => x + w));
+  const top = Math.min(...rects.map(([, y]) => y)), bottom = Math.max(...rects.map(([, y, , h]) => y + h));
+  const k = Math.round((180 * GLYPH_FILL / Math.max(right - left, bottom - top)) * 1000) / 1000;
+  const cx = Math.round(((left + right) / 2) * 1000) / 1000, cy = Math.round(((top + bottom) / 2) * 1000) / 1000;
+  return standalone(`<svg viewBox="0 0 180 180"><g transform="translate(90 90) scale(${k}) translate(${-cx} ${-cy})">${flatHeart}</g></svg>`, 180, 180);
+}
+
 const svgParts = (svg) => {
   const open = /^<svg[^>]*>/.exec(svg)[0], defs = /<defs>.*?<\/defs>/s.exec(svg)?.[0] ?? "";
   return { open, defs, body: topLevel(svg.slice(open.length, svg.lastIndexOf("</svg>")).replace(defs, "")) };
@@ -97,11 +115,12 @@ const svgParts = (svg) => {
 
 export function familyArt() {
   const { BRANCHES, heartMarkup, buildEmblemSVG, buildDepthLockSVG } = loadSheets();
-  const info = {}, hearts = {}, emblems = {}, locks = {}, lockParts = {};
+  const info = {}, hearts = {}, emblems = {}, locks = {}, lockParts = {}, glyphs = {};
   for (const b of BRANCHES) {
     const id = IDS[b.id];
     info[id] = { name: b.name, role: b.role, heart: b.heartName, alone: b.aloneTitle, source: b.source, colour: b.color, light: b.light, dark: b.dark, world: b.hasWorld };
     hearts[id] = { hero: tidy(heartMarkup(b, "hero", false)), onDark: tidy(heartMarkup(b, "hero", true)), flat: tidy(heartMarkup(b, "flat", true)), mono: tidy(heartMarkup(b, "mono", true)) };
+    if (GLYPH_BRANCHES.includes(id)) glyphs[id] = glyphSvg(hearts[id].flat);
     emblems[id] = Object.fromEntries(["hero", "flat", "mono", "alone"].map((style) => {
       const svg = standalone(pruneDefs(tidy(buildEmblemSVG(b, style, uid(id, style)))), 180, 180);
       if (style !== "flat" && style !== "mono") return [style, svg];
@@ -127,7 +146,7 @@ export function familyArt() {
   // Fixed-size renders (128, 64, 32, 16): the sheets switch to Alone below 48 px.
   const sizes = {};
   for (const b of BRANCHES) sizes[IDS[b.id]] = Object.fromEntries([128, 64, 32, 16].map((px) => [px, standalone(pruneDefs(tidy(buildEmblemSVG(b, "hero", uid(IDS[b.id], px < ALONE_BELOW_PX ? `alone-${px}` : `hero-${px}`), px))), px, px)]));
-  return { info, hearts, emblems, locks, lockParts, template, sizes, order: BRANCHES.map((b) => IDS[b.id]) };
+  return { info, hearts, emblems, locks, lockParts, glyphs, template, sizes, order: BRANCHES.map((b) => IDS[b.id]) };
 }
 
 // The boot master's stage: its defs and its boot scene, as written, plus the worlds' starting angles.
@@ -177,6 +196,9 @@ export function build() {
     "// The emblem alone (viewBox 0 0 180 180): Hero (2.5D), Flat, One colour (white on black), Alone (no orbit).\n" +
     "export type FamilyEmblems = { hero: string; flat: string; mono: string; alone: string };\n" +
     `export const FAMILY_EMBLEMS: Record<FamilyBranch, FamilyEmblems> = ${j(fam.emblems, 1)};\n` +
+    "// The glyph (viewBox 0 0 180 180), below GLYPH_BELOW_PX: the heart's flat bars filling the box, no bezel (Jarvis only).\n" +
+    `export const GLYPH_BELOW_PX = ${GLYPH_BELOW_PX};\n` +
+    `export const FAMILY_GLYPHS: Partial<Record<FamilyBranch, string>> = ${j(fam.glyphs, 1)};\n` +
     "// The family mark (viewBox 0 0 320 230), whole and in layers: back (orbit's far half), lock (platinum keyhole),\n" +
     "// heart (its setting), front (orbit's near half), world.\n" +
     `export const FAMILY_LOCKS: Record<FamilyBranch, string> = ${j(fam.locks, 1)};\n` +
@@ -222,6 +244,7 @@ export function build() {
   for (const b of fam.order) {
     for (const style of ["hero", "flat", "mono", "alone"]) svgs[`${b}-${style}.svg`] = doc(fam.emblems[b][style]);
     svgs[`${b}-family.svg`] = doc(fam.locks[b]);
+    if (fam.glyphs[b]) svgs[`${b}-glyph.svg`] = doc(fam.glyphs[b]);
     for (const px of [128, 64, 32, 16]) svgs[`${b}-${px}.svg`] = doc(fam.sizes[b][px]);
   }
   return { ts, js, cs, svgs };

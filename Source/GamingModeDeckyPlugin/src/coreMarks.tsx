@@ -1,5 +1,5 @@
 import { SP_REACT as React } from "./decky";
-import { ALONE_BELOW_PX, FAMILY_BRANCHES, type FamilyBranch } from "./coreMarkArt";
+import { ALONE_BELOW_PX, FAMILY_BRANCHES, FAMILY_GLYPHS, GLYPH_BELOW_PX, type FamilyBranch } from "./coreMarkArt";
 import { CRIMSON, FAMILY_NAMES, PLATINUM, coreEmblemSvg, emblemSvg, familyMarkSvg, markOf, type EmblemStyle } from "./coreMarkGeometry";
 import { buildFamilyWordmarkSvg, type WordmarkFinish } from "./coreWordmarks";
 
@@ -34,6 +34,17 @@ export function CoreEmblem({ size = 32, world, branch = "core", variant = "hero"
   return <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-core-emblem={alone ? "alone" : variant === "hero" ? "orbit" : variant}
     style={{ display: "inline-block", width: svgBox(size), height: svgBox(size), lineHeight: 0, flex: "none", ...style }}
     dangerouslySetInnerHTML={{ __html: fill(emblemMarkup(size, id, world, branch, variant)) }} />;
+}
+
+// 3.4.14 (brand README, "Jarvis at small sizes"): below GLYPH_BELOW_PX a branch with a glyph (Jarvis) draws its heart's
+// bars large with no bezel (FAMILY_GLYPHS, generated from the same heart); at or above it, or without a glyph, the emblem
+// alone. The glyph has no ids, so it needs no per-instance prefix.
+export function SmallFamilyMark({ branch, size, label, style }: { branch: FamilyBranch; size: number; label?: string; style?: any }) {
+  const glyph = size < GLYPH_BELOW_PX ? FAMILY_GLYPHS[branch] : undefined;
+  if (!glyph) return <CoreEmblem branch={branch} variant="alone" size={size} label={label} style={style} />;
+  return <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} data-core-emblem="glyph"
+    style={{ display: "inline-block", width: svgBox(size), height: svgBox(size), lineHeight: 0, flex: "none", ...style }}
+    dangerouslySetInnerHTML={{ __html: fill(glyph) }} />;
 }
 
 export function familyMarkMarkup(branch: FamilyBranch, id: string, options: { progress?: number; progressOffset?: number } = {}): string {

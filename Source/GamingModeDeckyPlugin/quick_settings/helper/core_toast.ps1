@@ -108,13 +108,17 @@ if ($avoid -eq "right" -and $position -like "*right") { $inset = 0.26 } elseif (
 
 # 3.5 (tour 69): tighter to the corner (24 px from the edges, was 40) and a slimmer card.
 $W = 520; $H = 104; $margin = 24
+# 3.4.14 (3.4.13 tour 71: bottom right, the card sat over the footer's hints, OPTIONS / SELECT / BACK): a bottom toast
+# clears Big Picture's footer band, 44 of the TV's 758 CSS px (the hints' 41 px and a little air), as a share of the
+# screen's height so it holds at any resolution; the right and left margins stay $margin.
+$footerShare = 44 / 758
 $window = [System.Windows.Window]::new()
 $window.WindowStyle = "None"; $window.ResizeMode = "NoResize"; $window.ShowInTaskbar = $false; $window.ShowActivated = $false
 $window.Topmost = $true; $window.AllowsTransparency = $true; $window.Background = [System.Windows.Media.Brushes]::Transparent
 $window.Focusable = $false; $window.IsHitTestVisible = $false; $window.Width = $W; $window.Height = $H; $window.WindowStartupLocation = "Manual"
 $sw = [System.Windows.SystemParameters]::PrimaryScreenWidth; $sh = [System.Windows.SystemParameters]::PrimaryScreenHeight
 $window.Left = if ($position -like "*left") { $margin + $inset * $sw } elseif ($position -like "*center") { ($sw - $W) / 2 } else { $sw - $W - $margin - $inset * $sw }
-$window.Top = if ($position -like "top*") { $margin } else { $sh - $H - $margin }
+$window.Top = if ($position -like "top*") { $margin } else { $sh - $H - $margin - [Math]::Round($footerShare * $sh) }
 
 $card = [System.Windows.Controls.Border]::new()
 $card.Margin = [System.Windows.Thickness]::new(8); $card.Background = Brush "#EB1A1D21"; $card.BorderBrush = Brush "#FF2A2F36"
@@ -188,7 +192,8 @@ function Place-Toast {
         if ($w -gt $workW - 2 * $gap) { return }
         $step = [int][Math]::Round($inset * $workW)
         $x = if ($position -like "*left") { $work.Left + $gap + $step } elseif ($position -like "*center") { $work.Left + [int](($workW - $w) / 2) } else { $work.Right - $w - $gap - $step }
-        $y = if ($position -like "top*") { $work.Top + $gap } else { $work.Bottom - $h - $gap }
+        $footer = [int][Math]::Round($footerShare * $workH)
+        $y = if ($position -like "top*") { $work.Top + $gap } else { $work.Bottom - $h - $gap - $footer }
         [void][CoreToastWin32]::SetWindowPos($hwnd, [CoreToastWin32]::HWND_TOPMOST, $x, $y, 0, 0, [CoreToastWin32]::SWP_NOSIZE -bor [CoreToastWin32]::SWP_NOACTIVATE)
     } catch {}
 }

@@ -2008,10 +2008,22 @@ export function rowFix(row: HealthRowData, actions: HealthAction[] = []): Health
   return action || step ? { ...(action ? { action } : {}), ...(step ? { step } : {}) } : undefined;
 }
 
+// 3.4.14 (3.4.13 tour 66: a crimson "Plugins: TabMaster is reporting errors (8 in 6 h)" card above a "Plugin problems:
+// None recorded" row): two agent rows speak about plugins, the log errors (decky-plugins) and the loader's failures
+// (plugin-failures, gauntlet-failures.json). Health has one voice for plugins: the Plugins row. The loader's row is
+// shown only when it has failures to name (then it is a different fact: a plugin that did not load); with nothing
+// recorded it is not drawn beside a Plugins row, so "None recorded" can never sit under a plugin reporting errors.
+export function pluginRowShown(row: HealthRowData, rows: HealthRowData[]): boolean {
+  if (row?.id !== "plugin-failures") return true;
+  const found = row.state === "found" && failureItems((row.data && typeof row.data === "object" ? row.data : {}) as Record<string, unknown>, healthCopy("en")).length > 0;
+  return found || !rows.some(other => other?.id === "decky-plugins");
+}
+
 export function healthLines(answer: HealthAnswer | undefined, locale: string, now = new Date()): HealthLine[] {
   const text = healthCopy(locale);
   const alerts = Array.isArray(answer?.alerts) ? answer!.alerts : [];
-  return (Array.isArray(answer?.rows) ? answer!.rows : []).filter(row => row && typeof row.id === "string" && (titles[row.id] || isEmulatorRow(row.id))).map(row => {
+  const rows = Array.isArray(answer?.rows) ? answer!.rows : [];
+  return rows.filter(row => row && typeof row.id === "string" && (titles[row.id] || isEmulatorRow(row.id)) && pluginRowShown(row, rows)).map(row => {
     const { value, details } = rowValue(row, text, locale, now);
     const alert = alerts.find(item => item?.rowId === row.id && !item.dismissed);
     const level: HealthLevel = ["ok", "attention", "info", "unknown"].includes(row.level) ? row.level : "unknown";

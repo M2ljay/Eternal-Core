@@ -1211,6 +1211,11 @@ const FAMILY_EMBLEMS = {
         "alone": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><defs><linearGradient id=\"eRing-jarvis-alone\" x1=\"18%\" y1=\"4%\" x2=\"82%\" y2=\"96%\"><stop offset=\"0%\" stop-color=\"#FFFFFF\"/><stop offset=\"45%\" stop-color=\"#D7E0EC\"/><stop offset=\"100%\" stop-color=\"#8B98AC\"/></linearGradient><radialGradient id=\"eGlow-jarvis-alone\" cx=\"50%\" cy=\"50%\" r=\"50%\"><stop offset=\"0%\" stop-color=\"#39D0FF\" stop-opacity=\"0.34\"/><stop offset=\"68%\" stop-color=\"#39D0FF\" stop-opacity=\"0.08\"/><stop offset=\"100%\" stop-color=\"#39D0FF\" stop-opacity=\"0\"/></radialGradient></defs><circle cx=\"90\" cy=\"90\" r=\"66\" fill=\"#08090E\" stroke=\"url(#eRing-jarvis-alone)\" stroke-width=\"9.5\"/><circle cx=\"90\" cy=\"90\" r=\"60\" fill=\"url(#eGlow-jarvis-alone)\"/><circle cx=\"90\" cy=\"90\" r=\"61\" fill=\"none\" stroke=\"#39D0FF\" stroke-opacity=\"0.38\" stroke-width=\"1.2\"/><g transform=\"translate(90, 90) scale(1.92)\"><g><circle cx=\"0\" cy=\"0\" r=\"21.5\" fill=\"#06141D\" stroke=\"none\" stroke-width=\"0\"/><circle cx=\"0\" cy=\"0\" r=\"19.2\" fill=\"none\" stroke=\"#39D0FF\" stroke-opacity=\"0.45\" stroke-width=\"1.2\" stroke-dasharray=\"22 8\" transform=\"rotate(-25)\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#39D0FF\" fill-opacity=\"0.16\"/><line x1=\"-18\" y1=\"0\" x2=\"18\" y2=\"0\" stroke=\"#39D0FF\" stroke-opacity=\"0.28\" stroke-width=\"0.9\"/><rect x=\"-16.5\" y=\"-5.5\" width=\"4.6\" height=\"11\" rx=\"2.3\" fill=\"#137EA8\" stroke=\"#39D0FF\" stroke-width=\"0.9\"/><rect x=\"-9.4\" y=\"-10.5\" width=\"4.6\" height=\"21\" rx=\"2.3\" fill=\"#1CA8D9\" stroke=\"#7CE2FF\" stroke-width=\"0.9\"/><rect x=\"-2.3\" y=\"-15.5\" width=\"4.6\" height=\"31\" rx=\"2.3\" fill=\"#39D0FF\" stroke=\"#E6FAFF\" stroke-width=\"0.9\"/><rect x=\"-1.1\" y=\"-11.5\" width=\"2.2\" height=\"23\" rx=\"1.1\" fill=\"#F2FDFF\"/><rect x=\"4.8\" y=\"-10.5\" width=\"4.6\" height=\"21\" rx=\"2.3\" fill=\"#1CA8D9\" stroke=\"#7CE2FF\" stroke-width=\"0.9\"/><rect x=\"11.9\" y=\"-5.5\" width=\"4.6\" height=\"11\" rx=\"2.3\" fill=\"#137EA8\" stroke=\"#39D0FF\" stroke-width=\"0.9\"/></g></g></svg>"
     }
 };
+// The glyph (viewBox 0 0 180 180), below GLYPH_BELOW_PX: the heart's flat bars filling the box, no bezel (Jarvis only).
+const GLYPH_BELOW_PX = 32;
+const FAMILY_GLYPHS = {
+    "jarvis": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"180\" height=\"180\" viewBox=\"0 0 180 180\"><g transform=\"translate(90 90) scale(4.771) translate(0 0)\"><g><rect x=\"-16.6\" y=\"-5.5\" width=\"4.8\" height=\"11\" rx=\"2.4\" fill=\"#39D0FF\"/><rect x=\"-9.5\" y=\"-10.5\" width=\"4.8\" height=\"21\" rx=\"2.4\" fill=\"#39D0FF\"/><rect x=\"-2.4\" y=\"-15.5\" width=\"4.8\" height=\"31\" rx=\"2.4\" fill=\"#A8EBFF\"/><rect x=\"4.7\" y=\"-10.5\" width=\"4.8\" height=\"21\" rx=\"2.4\" fill=\"#39D0FF\"/><rect x=\"11.8\" y=\"-5.5\" width=\"4.8\" height=\"11\" rx=\"2.4\" fill=\"#39D0FF\"/></g></g></svg>"
+};
 const FAMILY_LOCK_PARTS = {
     "eternal": {
         "open": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"320\" height=\"230\" viewBox=\"0 0 320 230\">",
@@ -27862,6 +27867,15 @@ function CoreEmblem({ size = 32, world, branch = "core", variant = "hero", label
     const alone = variant === "alone" || (variant === "hero" && size < PLAIN_BELOW_PX);
     return SP_JSX.jsx("span", { role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, "data-core-emblem": alone ? "alone" : variant === "hero" ? "orbit" : variant, style: { display: "inline-block", width: svgBox(size), height: svgBox(size), lineHeight: 0, flex: "none", ...style }, dangerouslySetInnerHTML: { __html: fill$9(emblemMarkup(size, id, world, branch, variant)) } });
 }
+// 3.4.14 (brand README, "Jarvis at small sizes"): below GLYPH_BELOW_PX a branch with a glyph (Jarvis) draws its heart's
+// bars large with no bezel (FAMILY_GLYPHS, generated from the same heart); at or above it, or without a glyph, the emblem
+// alone. The glyph has no ids, so it needs no per-instance prefix.
+function SmallFamilyMark({ branch, size, label, style }) {
+    const glyph = size < GLYPH_BELOW_PX ? FAMILY_GLYPHS[branch] : undefined;
+    if (!glyph)
+        return SP_JSX.jsx(CoreEmblem, { branch: branch, variant: "alone", size: size, label: label, style: style });
+    return SP_JSX.jsx("span", { role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true, "data-core-emblem": "glyph", style: { display: "inline-block", width: svgBox(size), height: svgBox(size), lineHeight: 0, flex: "none", ...style }, dangerouslySetInnerHTML: { __html: fill$9(glyph) } });
+}
 function familyMarkMarkup(branch, id, options = {}) {
     return fill$9(familyMarkSvg(branch, { id, progress: options.progress, progressOffset: options.progressOffset }));
 }
@@ -31685,10 +31699,22 @@ function rowFix(row, actions = []) {
     }
     return action || step ? { ...(action ? { action } : {}), ...(step ? { step } : {}) } : undefined;
 }
+// 3.4.14 (3.4.13 tour 66: a crimson "Plugins: TabMaster is reporting errors (8 in 6 h)" card above a "Plugin problems:
+// None recorded" row): two agent rows speak about plugins, the log errors (decky-plugins) and the loader's failures
+// (plugin-failures, gauntlet-failures.json). Health has one voice for plugins: the Plugins row. The loader's row is
+// shown only when it has failures to name (then it is a different fact: a plugin that did not load); with nothing
+// recorded it is not drawn beside a Plugins row, so "None recorded" can never sit under a plugin reporting errors.
+function pluginRowShown(row, rows) {
+    if (row?.id !== "plugin-failures")
+        return true;
+    const found = row.state === "found" && failureItems((row.data && typeof row.data === "object" ? row.data : {}), healthCopy("en")).length > 0;
+    return found || !rows.some(other => other?.id === "decky-plugins");
+}
 function healthLines(answer, locale, now = new Date()) {
     const text = healthCopy(locale);
     const alerts = Array.isArray(answer?.alerts) ? answer.alerts : [];
-    return (Array.isArray(answer?.rows) ? answer.rows : []).filter(row => row && typeof row.id === "string" && (titles[row.id] || isEmulatorRow(row.id))).map(row => {
+    const rows = Array.isArray(answer?.rows) ? answer.rows : [];
+    return rows.filter(row => row && typeof row.id === "string" && (titles[row.id] || isEmulatorRow(row.id)) && pluginRowShown(row, rows)).map(row => {
         const { value, details } = rowValue(row, text, locale, now);
         const alert = alerts.find(item => item?.rowId === row.id && !item.dismissed);
         const level = ["ok", "attention", "info", "unknown"].includes(row.level) ? row.level : "unknown";
@@ -77528,14 +77554,15 @@ function JarvisSection({ locale }) {
 function JarvisTab({ locale }) {
     return SP_JSX.jsx("div", { style: { padding: "8px 12px 16px", boxSizing: "border-box" }, children: SP_JSX.jsx(JarvisPanel, { locale: locale(), tab: true }) });
 }
-// The tab's icon and the panel's header mark. 3.4.8 (queue 60, design spec 3): Jarvis's locked family logo, the emblem
-// alone (the #39D0FF five-bar voice core in its bezel, FAMILY_EMBLEMS.jarvis.alone from the brand masters), never a
-// hand-drawn orb.
+// The tab's icon and the panel's header mark. 3.4.8 (queue 60, design spec 3): Jarvis's locked family logo, never a
+// hand-drawn orb. 3.4.14 (3.4.13 tour 55: at 24 to 28 px the emblem alone, the voice core in its bezel, read as a
+// sparkle orb on the TV): below GLYPH_BELOW_PX (32) both draw the voice core's glyph, its five cyan bars filling the box
+// with the centre bar brightest and no bezel (FAMILY_GLYPHS.jarvis, generated from the same heart); larger, the emblem.
 function JarvisOrbIcon() {
-    return SP_JSX.jsx(CoreEmblem, { branch: "jarvis", variant: "alone", size: 24, style: { width: "1em", height: "1em" } });
+    return SP_JSX.jsx(SmallFamilyMark, { branch: "jarvis", size: 24, style: { width: "1em", height: "1em" } });
 }
 function JarvisMark({ size = 28 }) {
-    return SP_JSX.jsx(CoreEmblem, { branch: "jarvis", variant: "alone", size: size });
+    return SP_JSX.jsx(SmallFamilyMark, { branch: "jarvis", size: size });
 }
 // The full page (Decky route): the same panel with the whole session, on AMOLED black.
 function JarvisPage({ locale }) {

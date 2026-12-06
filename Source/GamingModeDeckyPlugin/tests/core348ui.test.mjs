@@ -64,7 +64,8 @@ test("59. Quick Access rail: no divider line, the open and focused tab's rounded
 // Items 60 and 32 / spec 3: Jarvis's family mark in the rail and the header; "Full page".
 test("60, 32. Jarvis: the family logo in the rail and the panel header; Full page keeps three buttons on one line", () => {
   const jarvis = source("JarvisSection.tsx");
-  assert.match(jarvis, /export function JarvisOrbIcon\(\) \{\n  return <CoreEmblem branch="jarvis" variant="alone"/);
+  // 3.4.14: below 32 px the voice core's glyph (tests/core3414.test.mjs), the emblem alone above.
+  assert.match(jarvis, /export function JarvisOrbIcon\(\) \{\n  return <SmallFamilyMark branch="jarvis" size=\{24\}/);
   assert.match(jarvis, /export function JarvisMark\(/);
   assert.doesNotMatch(jarvis, /stroke=\{CRIMSON\}/, "no hand-drawn crimson orb");
   assert.match(jarvis, /\.core-jarvis-buttons \.DialogButton,[^}]*white-space:nowrap/);
