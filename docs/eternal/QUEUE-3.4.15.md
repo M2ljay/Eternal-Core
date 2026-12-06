@@ -72,3 +72,12 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 | 31 Weather | Done: temperature and icon only |
 | 32 Row focus | Done: gutter, standard fill, no child ring (shared row rule) |
 | 33 Settings lag | Partial: the per-move edge check was O(n^2) over the whole list; now a few nodes once a frame. Not profiled on the TV |
+
+## Tour 3.4.15 (6 Dec 00:46) — findings for 3.4.16
+
+- T1. The tour still visits the removed Dashboard Settings pages (56–63: "timeout: page not reached", 8 failures). Retarget those steps to Steam Settings > Core and its sub-pages.
+- T2. Home screen two (Favorites / Achievements / Consoles / Recents): screen one's tiles peek in cut off at the top (coverClip 41–197 px), and the backdrop probe reads a scrolled rect. Either scroll screen one fully away or fade it; then make the backdrop probe measure the fixed layer.
+- T3. Library: the first cover still renders larger than its neighbours with no short crimson line visible, and small dashes sit under several tab icons (PlayStation, Nintendo, Sega, Xbox, Retro). Verify on the TV; check whether the dashes are TabMaster's.
+- T4. Favorites: a small ring badge in the top-right corner of a cover (Cyberpunk) — another badge item 8 missed.
+- T5. Steam game Activity: page content scrolls under the footer (MENU overlapped by a news row and "Scroll to top").
+- Good: Activity has no boxes; Play/Install centred with a short line; ROM page tint; Power menu starfield behind; QAM Core shows Steam toggles, TV volume, Do not disturb, Display, TV picture; rail uses the short line; weather is temperature only.
