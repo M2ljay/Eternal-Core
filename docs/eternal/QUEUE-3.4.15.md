@@ -174,3 +174,4 @@ NOTE (Vonn): phone photos make gunmetal look blue; every surface that looks blue
 - V20. (Vonn 13:06) Rename "Keep TV out" → "Stream mode" everywhere user-visible (12 languages); cast/stream icon on the Quick Access tile.
 - V21. (Vonn 13:06, photo work/feedback-3418/V21-mix-header.jpg) Awesome Mix is the only Quick Access panel with its header centred — left-align title and source line like Core's and every other panel (Awesome Mix repo, 1.3.5).
 - V22. (Vonn 13:06) Jarvis Quick Access panel: header text is grey, must be white like Core's; one shared header style for Core-owned panels.
+- V23. (Vonn 13:09) The UI Tour must scroll: drive focus down every scrollable page, capture each screenful (+ the last), run all probes on each, record focus-step timing / jumps / unreachable items. Settings especially.
