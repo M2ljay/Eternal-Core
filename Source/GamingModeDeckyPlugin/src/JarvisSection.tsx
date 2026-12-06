@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React, toaster } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_STATUS, coreFocus } from "./corePalette";
+import { CORE, CORE_RADII, CORE_STATUS, coreFocus } from "./corePalette";
 import { combosLine, errorLine, historyLines, jarvisCopy, statusLine, statusTone, type JarvisState } from "./jarvisReport";
 import type { JarvisRuntime } from "./jarvisRuntime";
 import { jarvisTabCopy, jarvisTapLine } from "./jarvisTabLocale";
@@ -25,7 +25,9 @@ export function setJarvisPresence(value: Presence | undefined) { presence = valu
 
 const style = `
 .core-jarvis-setup-drawer{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-.core-jarvis-setup-row{min-height:36px!important;padding:6px 12px!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;border-radius:0!important}
+/* 3.4.12 (3.4.11 tour 55): the Setup button is set like every other button (sentence case, Core's control radius), not in
+   spaced capitals. */
+.core-jarvis-setup-row{min-height:36px!important;padding:6px 12px!important;font-size:14px!important;letter-spacing:0;text-transform:none;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;border-radius:${CORE_RADII.control}px!important}
 .core-jarvis{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:8px;width:100%}
 /* 3.4.11 (3.4.10 tour 55: three left edges, 12 px status and hints, 2 px label, 0 px buttons): one edge. */
 .core-jarvis-status{padding:0 2px;font-size:12px;line-height:1.4}

@@ -320,10 +320,18 @@ function qamPageIs(id: number): boolean | undefined {
 }
 // 3.4.3 (3.4.2 TV: Downloads and Media saved blank, though both work when opened): their own content, or their empty
 // state, is drawn: enough text and boxes in the page's area under the top bar, no loading throbber.
+const MEDIA_READY_TILE = 'html[data-core-page="media"] [data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img)):not([data-core-ui-chrome] *)';
 function pageReady(page: "media" | "downloads"): boolean {
   for (const doc of docs()) {
     try {
       if (doc.querySelector(`[data-core-${page}-empty]`)) return true;
+      // 3.4.12 (3.4.11 tour 30: Media saved blank, image 31 a moment later had the empty state): the text test below
+      // fell back to the whole body, where the top bar's clock and the footer's hints alone pass it. Media is ready only
+      // with a tile drawn (or its empty state, above).
+      if (page === "media") {
+        if (Array.from(doc.querySelectorAll(MEDIA_READY_TILE)).some(visibleElement)) return true;
+        continue;
+      }
       const throbber = Array.from(doc.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"], [class*="throbber"]')).some(visibleElement);
       if (throbber) continue;
       const area = doc.querySelector('[class*="ContentFrame"], [class*="MainContent"], [class*="gamepaddialog_ScrollPanel"]') ?? doc.body;

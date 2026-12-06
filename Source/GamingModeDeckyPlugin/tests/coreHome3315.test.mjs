@@ -116,7 +116,7 @@ test("P1/L8: black bands that fade, drawn with the one allowed mask: behind the 
   const maps = { header, footer: { BasicFooter: "_F" }, library: { GamepadLibrary: "_L" }, tabbedpage: { TabRow: "_TR", Tab: "_T" }, mainmenu: { Menu: "_MM" } };
   const css = part(sheet(maps).css, "chrome-backing");
   const B = styles.CORE_BACKING;
-  assert.match(css, /\[data-core-ui-header="backed"\]::before\{[^}]*background-color:#000000 !important;[^}]*height:72px !important;-webkit-mask-image:linear-gradient\(180deg, #000000 56%, transparent 100%\)/);
+  assert.match(css, /\[data-core-ui-header="backed"\]::before[^{]*\{[^}]*background-color:#000000 !important;[^}]*height:72px !important;-webkit-mask-image:linear-gradient\(180deg, #000000 56%, transparent 100%\)/);
   assert.match(css, /body:has\(\._L\._L:not\(#core-ui-boost\)\) \._F\._F:not\(#core-ui-boost\)::before[,{][^}]*bottom:0 !important;height:calc\(100% \+ 48px\) !important;transform:rotate\(180deg\)/, "the Library's footer band fades upward");
   assert.match(css, /\._TR\._TR:not\(#core-ui-boost\)::after\{[^}]*top:100% !important;height:16px/, "a soft edge under the Library's tab row");
   assert.match(css, /\[data-core-library-scroller\]\{padding-bottom:72px !important;scroll-padding-bottom:72px/, "the last row clears the hints");
@@ -387,7 +387,7 @@ test("G8/G14/G15: Steam's own palette on a game page's sections is read and mark
   const ui = source("coreUi.ts");
   // 3.3.15 game pages photos: read from the app container (the tab row and the play bar skipped); coreGamePages3315.test.mjs.
   assert.match(ui, /if \(page\.closest\?\.\("\.romm-core-page"\) \|\| page\.querySelector\?\.\("\.romm-core-page, \.romm-game-view"\)\) continue;/, "never The Collector's ROM page");
-  assert.match(ui, /markGamePalette\(page, doc\.defaultView as any, GAME_PALETTE_PER_PASS, skip\)/);
+  assert.match(ui, /markGamePalette\(page, doc\.defaultView as any, GAME_PALETTE_PER_PASS, skip, \{ textButtons: true \}\)/);
 });
 
 test("G13/G18: Core's sections and info cards square, focus without a ring; the logo at the page's left margin", () => {

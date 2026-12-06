@@ -1,6 +1,6 @@
 import { DFL, SP_REACT as React } from "./decky";
 import { call } from "./controlBackend";
-import { CORE, CORE_STATUS, coreFocus } from "./corePalette";
+import { CORE, CORE_STATUS, coreAlpha, coreFocus } from "./corePalette";
 import { cleanUpStoreShortcuts, steamShortcutAccess, STORE_SHORTCUTS_ACTION } from "./storeShortcutCleanup";
 import { actionResultKind, attentionFirst, fill, healthCopy, healthLines, healthSummary, loadedPluginNames, tidySkipped, type HealthAction, type HealthAnswer, type HealthLine } from "./healthReport";
 import { openDashboardAt } from "./dashboardSections";
@@ -36,7 +36,9 @@ const { black: BLACK, crimson: CRIMSON, crimsonText: CRIMSON_TEXT, steel: STEEL,
 const style = `
 .core-health-page{width:100%;max-width:980px;margin:0 auto 0 0;box-sizing:border-box}
 .core-health{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
-.core-health-card{background:${GUNMETAL};border-left:4px solid ${CRIMSON};border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
+/* 3.4.12 (Vonn: a crimson left bar means focus, and only focus): an attention card says so by its crimson label and value
+   and a faint crimson tint over its gunmetal, never by a bar at its left edge. */
+.core-health-card{background:${GUNMETAL};background-image:linear-gradient(${coreAlpha(CRIMSON, 0.08)}, ${coreAlpha(CRIMSON, 0.08)});border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
 .core-health-card.gpfocus,.core-health-card:focus-within{${coreFocus("row", { important: true })}}
 .core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
 .core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT}}
@@ -95,7 +97,7 @@ function Row({ line, open, onToggle }: { line: HealthLine; open: boolean; onTogg
   );
 }
 
-export function HealthSection({ locale }: { locale: string }) {
+export function HealthSection({ locale, page = false }: { locale: string; page?: boolean }) {
   const [answer, setAnswer] = React.useState<HealthAnswer | null | undefined>(undefined);
   const [open, setOpen] = React.useState<Record<string, boolean>>({});
   const [busy, setBusy] = React.useState(false);
@@ -206,7 +208,8 @@ export function HealthSection({ locale }: { locale: string }) {
     .filter(({ action }) => { if (shown.has(action.id)) return false; shown.add(action.id); return true; });
   const summary = answer ? healthSummary(answer, locale) : undefined;
   return (
-    <div className="core-health-page"><PanelSection title={text.title}>
+    // 3.4.12 (3.4.11 tour 66): on the Dashboard's Health page the page's own title says Health; no "HEALTH" under it.
+    <div className="core-health-page"><PanelSection title={page ? undefined : text.title}>
       <style>{style}</style>
       <PanelSectionRow>
         <Focusable className="core-health" flow-children="column">

@@ -203,7 +203,7 @@ const SEEN_PALETTE = "data-core-pal-seen";
 // box positioned over the page: raised, never crimson); white text steel (Steam's headings and names; the open tab's
 // white is Core's and the tab row is never read); an SVG icon drawn white or blue (Game Info's feature list) steel.
 export type PaletteMarks = { pal?: "accent" | "panel" | "track" | "button" | "sliver"; flat?: boolean; ink?: "steel" | "hint"; rule?: boolean };
-export type PaletteHint = { tag?: string; classes?: string; role?: string | null };
+export type PaletteHint = { tag?: string; classes?: string; role?: string | null; textOnly?: boolean };
 const steamBlue = (c: { r: number; g: number; b: number }) => c.b >= 200 && c.r <= 120 && c.g >= 120 && c.b - c.r >= 100;
 const greyish = (c: { r: number; g: number; b: number }) => Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) <= 40;
 const whiteish = (c: { r: number; g: number; b: number }) => Math.min(c.r, c.g, c.b) >= 235;
@@ -216,7 +216,7 @@ export function isButtonLike(hint: PaletteHint | undefined): boolean {
   return tag === "BUTTON" || hint.role === "button" || /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? ""));
 }
 // 3.3.15 (QAM review Q1): `whiteInk` false keeps white text as it is (Quick Access: a plugin's own white on its crimson).
-export type PaletteOptions = { whiteInk?: boolean };
+export type PaletteOptions = { whiteInk?: boolean; textButtons?: boolean };
 export function paletteMarks(computed: any, hint?: PaletteHint, options: PaletteOptions = {}): PaletteMarks {
   const out: PaletteMarks = {};
   if (!computed) return out;
@@ -247,6 +247,10 @@ export function paletteMarks(computed: any, hint?: PaletteHint, options: Palette
     else if (steamBlue(bg)) out.pal = floating && height > 12 && height <= PILL_MAX_HEIGHT_PX ? "button" : "accent";
     else if (greyish(bg) || bg.b >= bg.r) out.pal = isButtonLike(hint) ? "button" : height > 0 && height <= 12 ? "track" : "panel";
   } else if (isButtonLike(hint) && /gradient/i.test(image) && !/url\(/i.test(image)) out.pal = "button";
+  // 3.4.12 (3.4.11 tour 22: Game Info's Store Page, Community Hub, ... row showed as bare words 80 px apart): Steam now
+  // draws these text buttons with no fill at all. A Steam DialogButton that holds only words (no icon) and no fill of its
+  // own is a button too: Core's raised plate, so it reads as one and its focus is the line underneath.
+  else if (options.textButtons && hint?.textOnly && /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? "")) && (!bg || bg.a <= 0.02) && image === "none") out.pal = "button";
   // 3.4.3 (E5: plugin sliders still Steam's blue): a fill drawn as a gradient of Steam's blue (a slider's track fill,
   // a progress bar) is the accent; a knob keeps its own.
   else if (!knob && /gradient/i.test(image) && !/url\(/i.test(image) && gradientColors(image).some(steamBlue)) out.pal = height > 0 && height <= 12 ? "accent" : isButtonLike(hint) ? "button" : "accent";
@@ -299,7 +303,9 @@ export function markGamePalette(root: any, view: View, limit = 400, skip?: strin
       looked++;
       let role: string | null = null;
       try { role = element.getAttribute?.("role") ?? null; } catch { role = null; }
-      const marks = paletteMarks(style(view, element), { tag, classes, role }, options);
+      let textOnly = false;
+      try { textOnly = /\S/.test(String(element.textContent ?? "")) && !element.querySelector?.("svg,img"); } catch { textOnly = false; }
+      const marks = paletteMarks(style(view, element), { tag, classes, role, textOnly }, options);
       try {
         element.setAttribute(SEEN_PALETTE, "");
         element.setAttribute(PALETTE_KEY_ATTRIBUTE, key);

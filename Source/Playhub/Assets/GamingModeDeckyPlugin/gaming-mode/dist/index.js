@@ -22235,7 +22235,15 @@ function searchIdleCss(field, fill = C.gunmetal) {
         `${field}::before{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}`;
 }
 function searchFocusIconCss(field) {
-    return `${SEARCH_FOCUSED(field).map(sel => `${sel} svg,${sel} svg *`).join(",")}{${imp({ color: C.white, fill: C.white })}}`;
+    return `${SEARCH_FOCUSED(field).map(sel => `${sel} svg,${sel} svg *`).join(",")}{${imp({ color: C.white, fill: C.white })}}` + searchIdleIconCss(field);
+}
+// 3.4.12 (3.4.11 tour 07, 34: the magnifier 60 px left of where Home draws it): with the field closed, Steam shows its
+// left magnifier on most pages (at the start of the 84 px field) and its right one on Home (at its end, beside the
+// globe). Closed, the field always shows the right one, so the magnifier sits in one place on every page.
+function searchIdleIconCss(field) {
+    const idle = `${field}:not(:focus-within):not(.gpfocuswithin):not(:has(input:focus))`;
+    return `${idle} > svg:first-of-type{${imp({ opacity: "0" })}}` +
+        `${idle} > svg:last-of-type{${imp({ opacity: "1", transform: "none", translate: "none" })}}`;
 }
 const SEARCH_FOCUSED = (field) => [`${field}:focus-within`, `${field}:is(.gpfocuswithin)`, `${field}:has(input:focus)`, `${field}:has(input:is(.gpfocus))`];
 // 3.4.10: the short crimson strip under the field's start (3.3.14) is gone: the focused field is a FOCUS_UNDER item, whose
@@ -22401,11 +22409,15 @@ function rules(mark) {
                 const onLibrary = fadeScopes.length ? "x" : "";
                 const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
                 const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
-                return `${header}[${CORE_UI_HEADER_ATTRIBUTE}="backed"]::before{${imp({ ...band, top: "0", height: `${b.barPx + b.fadePx}px`, ...mask(Math.round(b.barPx / (b.barPx + b.fadePx) * 100)) })}}` +
+                // 3.4.12 (3.4.11 tour 19-23: a faint strip under the top bar's right half): a game page scrolled to its tabs showed
+                // the bottom edge of its hero art there; the bar gets Home's backing band while the page is scrolled.
+                const gameScrolled = `${ROOT} body:is([${CORE_PAGE_SCROLLED_ATTRIBUTE}][data-core-page="game"] *) ${s("header", "Header")}`;
+                return `${header}[${CORE_UI_HEADER_ATTRIBUTE}="backed"]::before,${gameScrolled}::before{${imp({ ...band, top: "0", height: `${b.barPx + b.fadePx}px`, ...mask(Math.round(b.barPx / (b.barPx + b.fadePx) * 100)) })}}` +
                     (onLibrary && footer ? `${atFooter()}{${imp({ isolation: "isolate" })}}` +
                         `${atFooter("::before")}{${imp({ ...band, top: "auto", bottom: "0", height: `calc(100% + ${b.footerFadePx}px)`, transform: "rotate(180deg)", ...mask(Math.round(b.footerPx / (b.footerPx + b.footerFadePx) * 100)) })}}` : "") +
                     (rows ? `${rows}{${imp({ position: "relative" })}}${rows}::after{${imp({ ...band, top: "100%", height: `${b.tabFadePx}px`, "z-index": "0", ...mask(0) })}}` : "") +
                     `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "padding-bottom": `${b.gridClearPx}px`, "scroll-padding-bottom": `${b.gridClearPx}px`, "box-sizing": "border-box" })}}` +
+                    `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}][style*="${CORE_LIBRARY_TOP_VAR}"]{${imp({ "padding-top": `var(${CORE_LIBRARY_TOP_VAR})`, "scroll-padding-top": `var(${CORE_LIBRARY_TOP_VAR})` })}}` +
                     // 3.3.15 (Home review I1): on Home's screen one (the page at its top, the bar not backed) the footer's own stars are
                     // not drawn over the hero's fade; on screen two the footer is black with its stars again.
                     (footer ? `${ROOT} body:has([data-core-home-one]):not(:has([${CORE_UI_HEADER_ATTRIBUTE}="backed"])) ${footer}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ visibility: "hidden" })}}` : "");
@@ -23148,6 +23160,7 @@ function rules(mark) {
                 const separators = pick("PageListSeparator");
                 const disabled = pick("DisabledItem");
                 const items = pick("PagedSettingsDialog_PageListItem", "PageListItem");
+                const column = pick("PagedSettingsDialog_PageListColumn", "PageListColumn");
                 // 3.4.8 (queue 29, 31-settings.jpg: the active row, System, plain grey without Core's bar): every way Steam may mark
                 // the page you are on carries the bar, and Steam's own fill behind the row (its pseudo-elements, its children) goes.
                 const active = items.flatMap(item => [s("settings", "Active") ? `${item}${s("settings", "Active")}` : "", `${item}[aria-selected="true"]`, `${item}[aria-current="page"]`,
@@ -23162,7 +23175,11 @@ function rules(mark) {
                     (focus.length ? `${focus.join(",")}{${imp(FOCUS_ROW)}}` : "") +
                     (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
                     (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
-                    (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "");
+                    (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "") +
+                    // 3.4.12 (3.4.11 tour 33: the list's first row sat right under the top bar, the page's title 17 px lower): the
+                    // list starts on the title's line (the 3.4.11 capture: the list's scroller starts its first row at 40 px, the
+                    // page title is centred at 78 px). The row after a separator keeps its place.
+                    (column.length ? `${column.map(col => `${col} > div > ${s("settings", "PagedSettingsDialog_PageListItem") || s("settings", "PageListItem") || "div"}:first-child`).join(",")}{${imp({ "margin-top": `${SETTINGS_LIST_TOP_PX}px` })}}` : "");
             } },
         // 3.3.13 (TV: Settings still Steam's blue on client 1794536281, no Settings surface in any snapshot): while Steam's
         // route is Settings (coreUi.ts, data-core-route), Steam's unhashed dialog layers are black and its focused fields get
@@ -23796,6 +23813,12 @@ const CORE_LIBRARY_CAPSULE_SCALE = 1;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
 const CORE_TILE_FOCUS = { liftPx: 7};
+// 3.4.12: set by coreUi.ts on the Library's scroller (its own top padding plus LIBRARY_TOP_CLEAR_PX: the lift, the ring's
+// 5 px and the tab row's fade), applied by chrome-backing only while it is set.
+const CORE_LIBRARY_TOP_VAR = "--core-library-top";
+// 3.4.12: how much lower Steam Settings' page list starts (its first row on the page title's line).
+const SETTINGS_LIST_TOP_PX = 17;
+const LIBRARY_TOP_CLEAR_PX = 16;
 // Home's capsules (3.3.8): smaller at the TV's 1348 x 758 viewport, so Steam's focus growth stays inside the row.
 const CORE_HOME_CAPSULE_SCALE = 0.8;
 const CORE_TAB_ICON_PX = 24;
@@ -25116,6 +25139,9 @@ html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidd
 /* 3.4.3: as the Consoles page's Recents tab, it sits under the tab row like Favorites' grid (Steam's tab content
    already has the page's padding and height). */
 .core-two.core-two-tab{padding:8px 2px 12px;min-height:0}
+/* 3.4.12 (3.4.11 tour 04/05: the Recents row ended in a hard cut at the page's right margin, Home's row runs to the
+   screen's edge): the row reaches past the tab content's right padding to the edge, and scrolls back inside it. */
+.core-two.core-two-tab .core-two-row{margin-right:calc(-1 * min(var(--core-edge, ${R.insetVw}vw), 15vw));padding-right:min(var(--core-edge, ${R.insetVw}vw), 15vw);scroll-padding-inline-end:min(var(--core-edge, ${R.insetVw}vw), 15vw)}
 ${nameTileCss(".core-tile", CORE_RING_MARK)}
 @media (prefers-reduced-motion: reduce){.core-tile{transition:none}.core-screen-layer.core-fade-in{animation:none}}
 `;
@@ -54813,7 +54839,13 @@ function selectedQamTab(doc, maps) {
 // its ancestors and the first ancestor that clips it, then everything is put back before the browser paints. Nothing
 // is focused, clicked or navigated, and Steam's focus never moves. Ancestors do not get Steam's gpfocuswithin.
 const PROBE_ATTRIBUTE = "data-core-probe";
-const PROBE_CSS = `[${PROBE_ATTRIBUTE}],[${PROBE_ATTRIBUTE}] *,[${PROBE_ATTRIBUTE}]::before,[${PROBE_ATTRIBUTE}]::after,[${PROBE_ATTRIBUTE}] *::before,[${PROBE_ATTRIBUTE}] *::after{transition:none !important;animation:none !important}`;
+// 3.4.12 (3.4.11 captures: the Home and Library tab probes read the label's resting fill and colour under the focus
+// line): Core's tab label rule carries `transition` at id-level specificity (the sheet's boost), which outranked this
+// sheet's plain attribute selectors, so the probe read a transition's first frame. Four id-level :not()s outrank any
+// rule of Core's sheet (its boost is one id).
+const PROBE_BOOST = ":not(#core-probe-a):not(#core-probe-b):not(#core-probe-c):not(#core-probe-d)";
+const PROBE_CSS = ["", " *"].flatMap(tail => ["", "::before", "::after"].map(pseudo => `html [${PROBE_ATTRIBUTE}]${PROBE_BOOST}${tail}${tail ? PROBE_BOOST : ""}${pseudo}`)).join(",") +
+    "{transition:none !important;animation:none !important}";
 const NOT_SELECTED = ["{tabbedpage.Selected}", '[aria-selected="true"]'];
 const FOCUS_PROBES = [
     // Queue 2: a Home tab's name on its plate.
@@ -54905,8 +54937,16 @@ function captureProbes(docs, maps, rules, probes = FOCUS_PROBES) {
                 continue;
             for (let index = 0; index < docs.length && !done; index++) {
                 let list = [];
+                // 3.4.12 (3.4.11 capture 01: the Home tab probed while Home's tab row was hidden at the page's top): an element
+                // drawn hidden is not probed.
+                const shown = (element) => { try {
+                    return docs[index]?.defaultView?.getComputedStyle?.(element)?.visibility !== "hidden";
+                }
+                catch {
+                    return true;
+                } };
                 try {
-                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 40).filter(visible$1);
+                    list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 40).filter(visible$1).filter(shown);
                 }
                 catch {
                     list = [];
@@ -55058,9 +55098,19 @@ function utf8Length(text) {
     }
     return bytes;
 }
+// 3.4.12 (3.4.11 captures 53, 54: the Home tab probed on Quick Access pages): with the Steam menu or Quick Access open,
+// the page under it is not what the tour page shows; no page probe runs then.
+function sideMenuOpen(docs) {
+    return docs.some(doc => { try {
+        return !!doc?.documentElement?.getAttribute?.("data-core-side-open");
+    }
+    catch {
+        return false;
+    } });
+}
 function safeProbes(docs, sheet) {
     try {
-        return captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {});
+        return sideMenuOpen(docs) ? [] : captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {});
     }
     catch {
         return [];
@@ -55508,6 +55558,11 @@ function paletteMarks(computed, hint, options = {}) {
     }
     else if (isButtonLike(hint) && /gradient/i.test(image) && !/url\(/i.test(image))
         out.pal = "button";
+    // 3.4.12 (3.4.11 tour 22: Game Info's Store Page, Community Hub, ... row showed as bare words 80 px apart): Steam now
+    // draws these text buttons with no fill at all. A Steam DialogButton that holds only words (no icon) and no fill of its
+    // own is a button too: Core's raised plate, so it reads as one and its focus is the line underneath.
+    else if (options.textButtons && hint?.textOnly && /(^|\s)DialogButton(\s|$)/.test(String(hint.classes ?? "")) && (!bg || bg.a <= 0.02) && image === "none")
+        out.pal = "button";
     // 3.4.3 (E5: plugin sliders still Steam's blue): a fill drawn as a gradient of Steam's blue (a slider's track fill,
     // a progress bar) is the accent; a knob keeps its own.
     else if (!knob && /gradient/i.test(image) && !/url\(/i.test(image) && gradientColors(image).some(steamBlue))
@@ -55609,7 +55664,14 @@ function markGamePalette(root, view, limit = 400, skip, options = {}) {
             catch {
                 role = null;
             }
-            const marks = paletteMarks(style$a(view, element), { tag, classes, role }, options);
+            let textOnly = false;
+            try {
+                textOnly = /\S/.test(String(element.textContent ?? "")) && !element.querySelector?.("svg,img");
+            }
+            catch {
+                textOnly = false;
+            }
+            const marks = paletteMarks(style$a(view, element), { tag, classes, role, textOnly }, options);
             try {
                 element.setAttribute(SEEN_PALETTE, "");
                 element.setAttribute(PALETTE_KEY_ATTRIBUTE, key);
@@ -58374,6 +58436,7 @@ function createCoreUi(deps) {
             if (old !== scroller && old.ownerDocument === doc) {
                 try {
                     old.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE);
+                    old.style?.removeProperty?.(CORE_LIBRARY_TOP_VAR);
                 }
                 catch { }
                 libraryScrollers.delete(old);
@@ -58385,6 +58448,17 @@ function createCoreUi(deps) {
             }
             catch { /* Steam's padding stays. */ }
         }
+        // 3.4.12 (3.4.11 tour 07-17: the focused first-row cover's ring sat under the tab row's fade): the grid starts
+        // LIBRARY_TOP_CLEAR_PX lower than Steam put it (Steam's own top padding, read once before Core changes it, plus the
+        // clearance), so a lifted, ringed cover in the first row clears the fade.
+        try {
+            const el = scroller;
+            if (el?.style && !el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR)) {
+                const own = parseFloat(String(doc.defaultView?.getComputedStyle?.(el)?.paddingTop ?? "0")) || 0;
+                el.style.setProperty(CORE_LIBRARY_TOP_VAR, `${Math.round(own + LIBRARY_TOP_CLEAR_PX)}px`);
+            }
+        }
+        catch { /* Steam's padding stays. */ }
     }
     // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
     // screen two of a Steam game page (never The Collector's ROM page), at most GAME_PALETTE_PER_PASS elements read a pass.
@@ -58401,7 +58475,7 @@ function createCoreUi(deps) {
                     continue;
                 if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page, .romm-game-view"))
                     continue;
-                markGamePalette(page, doc.defaultView, GAME_PALETTE_PER_PASS, skip);
+                markGamePalette(page, doc.defaultView, GAME_PALETTE_PER_PASS, skip, { textButtons: true });
             }
         }
         catch { /* Steam's colours stay. */ }
@@ -58463,7 +58537,7 @@ function createCoreUi(deps) {
             if (page === "game") {
                 if (root.querySelector?.(".romm-core-page, .romm-game-view"))
                     return;
-                markGamePalette(root, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.header, dom.footer, dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined);
+                markGamePalette(root, doc.defaultView, GAME_PALETTE_PER_PASS, [dom.header, dom.footer, dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined, { textButtons: true });
                 return;
             }
             // 3.3.17 (K5): a Media tile's glow and badge appear with its focus, after it was read: read it again then.
@@ -59994,6 +60068,7 @@ function createCoreUi(deps) {
         for (const element of libraryScrollers) {
             try {
                 element.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE);
+                element.style?.removeProperty?.(CORE_LIBRARY_TOP_VAR);
             }
             catch { }
         }
@@ -62181,11 +62256,20 @@ function qamPageIs(id) {
 }
 // 3.4.3 (3.4.2 TV: Downloads and Media saved blank, though both work when opened): their own content, or their empty
 // state, is drawn: enough text and boxes in the page's area under the top bar, no loading throbber.
+const MEDIA_READY_TILE = 'html[data-core-page="media"] [data-react-nav-root] .Focusable:has(img):not(:has(.Focusable img)):not([data-core-ui-chrome] *)';
 function pageReady(page) {
     for (const doc of docs()) {
         try {
             if (doc.querySelector(`[data-core-${page}-empty]`))
                 return true;
+            // 3.4.12 (3.4.11 tour 30: Media saved blank, image 31 a moment later had the empty state): the text test below
+            // fell back to the whole body, where the top bar's clock and the footer's hints alone pass it. Media is ready only
+            // with a tile drawn (or its empty state, above).
+            if (page === "media") {
+                if (Array.from(doc.querySelectorAll(MEDIA_READY_TILE)).some(visibleElement))
+                    return true;
+                continue;
+            }
             const throbber = Array.from(doc.querySelectorAll('[class*="Throbber"], [class*="LoadingSpinner"], [class*="throbber"]')).some(visibleElement);
             if (throbber)
                 continue;
@@ -65123,8 +65207,14 @@ const STYLE = `
   /* 3.4.5 (TV: the third card cut at the right edge): in Task manager the cards are sized by the rail, not the screen,
      so three fit beside the section column; more scroll, and the focused one is always brought whole into view. */
   .ph-taskman .ph-window-rail { padding-inline: 22px 54px; scroll-padding-inline: 22px 54px; gap: 18px; }
-  .ph-taskman .ph-window-card { flex-basis: clamp(200px, 22%, 340px); }
-  .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(380px, 40%, 680px); }
+  /* 3.4.12 (3.4.11 tour 68: the fourth card's title, "Flix status", cut at the screen's edge): the focused card and three
+     others fit the rail's width (38% + 3 x 16%, with the rail's paddings and gaps); a fifth scrolls in. */
+  .ph-taskman .ph-window-card { flex-basis: clamp(180px, 16%, 300px); }
+  .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(360px, 38%, 640px); }
+  /* 3.4.12 (3.4.11 tour 68: "Running now" mostly empty with one app): the list is as tall as its rows (at most 44% of
+     the page, then it scrolls); the windows above take the rest. */
+  .ph-taskman > .ph-system-page { flex: 0 1 auto; max-height: 44%; }
+  .ph-taskman > .ph-system-page .ph-process-panel { height: auto; max-height: 100%; }
   /* 3.4.6 (queue 2: the disk tile cut off at the right edge): on Usage, the page is the tiles alone, so they fit: a
      grid of equal columns that wraps to a second row when more disks than fit share the width. Task manager keeps its
      one scrolling row. */
@@ -65223,7 +65313,8 @@ const STYLE = `
   .ph-history-value.ph-high { color: ${CORE.warning}; }
   .ph-history-card.ph-focus .ph-history-chart polyline, .ph-history-card:focus .ph-history-chart polyline { stroke: ${CORE.crimson}; }
   .ph-history-card.ph-focus .ph-spark-fill, .ph-history-card:focus .ph-spark-fill { opacity: 1; }
-  .ph-telemetry { margin: 4px 7px 0; padding: 14px 20px; border-radius: ${CORE_RADII$1.panel}px; display: flex; align-items: baseline; gap: 18px; min-height: 52px; ${coreEdgeBarCss()}; padding-left: 22px; }
+  /* 3.4.12 (Vonn: a crimson left bar means focus, and only focus): the strip has no bar at rest. */
+  .ph-telemetry { margin: 4px 7px 0; padding: 14px 20px; border-radius: ${CORE_RADII$1.panel}px; display: flex; align-items: baseline; gap: 18px; min-height: 52px; background-image: none; }
   .ph-telemetry-title { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: ${CORE.hint}; white-space: nowrap; }
   .ph-telemetry-value { font-size: 20px; font-weight: 700; color: ${CORE.white}; white-space: nowrap; }
   .ph-telemetry-detail { min-width: 0; font-size: 15px; color: ${CORE.steel}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -74290,7 +74381,11 @@ const { PanelSection: PanelSection$c, PanelSectionRow: PanelSectionRow$c, Toggle
 function CoreUiSection({ locale, bare }) {
     const on = _global_SP_REACT.useSyncExternalStore(coreUiSetting.subscribe, coreUiSetting.get, coreUiSetting.get);
     const text = coreUiCopy(locale);
-    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SaverStyleRow, { locale: locale }), SP_JSX.jsx(BootPreviewRow, { locale: locale }), SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] }));
+    return (SP_JSX.jsxs(PanelSection$c, { title: bare ? undefined : text.section, children: [SP_JSX.jsx(PanelSectionRow$c, { children: SP_JSX.jsx(ToggleField$a, { bottomSeparator: "none", label: text.label, description: text.hint, checked: on, onChange: (value) => coreUiSetting.set(value) }) }), SP_JSX.jsx(ScreensaverRow, { locale: locale }), SP_JSX.jsx(SaverStyleRow, { locale: locale }), SP_JSX.jsx(BootPreviewRow, { locale: locale }), bare ? null : SP_JSX.jsxs(SP_JSX.Fragment, { children: [SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] })] }));
+}
+// 3.4.12: Save Core UI snapshot and Re-import icon pack, on System's Advanced (rarely needed, for diagnosis).
+function CoreDiagnosticsSection({ locale }) {
+    return SP_JSX.jsxs(PanelSection$c, { children: [SP_JSX.jsx(SnapshotRow, { locale: locale }), SP_JSX.jsx(IconPackRow, { locale: locale })] });
 }
 // 3.3.4: a rail icon at Steam's own size while Core UI is on (coreRailIcons.ts), 1em off.
 function CoreRailIcon({ children, glyph }) {
@@ -75934,7 +76029,9 @@ let presence;
 function setJarvisPresence(value) { presence = value; }
 const style$7 = `
 .core-jarvis-setup-drawer{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-.core-jarvis-setup-row{min-height:36px!important;padding:6px 12px!important;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;border-radius:0!important}
+/* 3.4.12 (3.4.11 tour 55): the Setup button is set like every other button (sentence case, Core's control radius), not in
+   spaced capitals. */
+.core-jarvis-setup-row{min-height:36px!important;padding:6px 12px!important;font-size:14px!important;letter-spacing:0;text-transform:none;background:${CORE.gunmetalRaised}!important;color:${CORE.steel}!important;border-radius:${CORE_RADII$1.control}px!important}
 .core-jarvis{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:8px;width:100%}
 /* 3.4.11 (3.4.10 tour 55: three left edges, 12 px status and hints, 2 px label, 0 px buttons): one edge. */
 .core-jarvis-status{padding:0 2px;font-size:12px;line-height:1.4}
@@ -76540,6 +76637,13 @@ function update(next, locale) {
 // 3.4.0: Core tab's top fade while scrolled (watchTopFade, below).
 const TOP_FADE_PX = 20;
 const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
+// 3.4.12: the heading over the diagnostics on System > Advanced, in Core's 12 languages.
+const DIAGNOSTICS_WORD = { en: "Diagnostics", it: "Diagnostica", es: "Diagnóstico", fr: "Diagnostic", de: "Diagnose", pt: "Diagnóstico",
+    uk: "Діагностика", ru: "Диагностика", zh: "诊断", ja: "診断", ko: "진단", hi: "निदान" };
+function lookDiagnosticsWord(locale) {
+    const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+    return DIAGNOSTICS_WORD[language === "ua" ? "uk" : language] ?? DIAGNOSTICS_WORD.en;
+}
 // 3.4.12: the selected mark of the Startup tiles: a crimson tick (an image, so it never reads as the focus line).
 const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
 const css$1 = `
@@ -76654,6 +76758,14 @@ const css$1 = `
 .ph-controls .ph-quick-toggle[aria-disabled="true"]{opacity:.45}
 .ph-quick-toggle-label{display:flex;flex-direction:column;min-width:0}
 .ph-quick-toggle-label small{font-size:12px;color:${CORE.hint};white-space:normal}
+/* 3.4.12 (3.4.11 tour 54): a toggle with a second line ("Keep TV out" / Stream mode) is a taller row with the same space
+   above and below as its neighbours, not a 44 px row its two lines crowd to the top. */
+.ph-controls .ph-quick-toggle:has(.ph-quick-toggle-label small){min-height:56px!important;padding-block:6px!important}
+.ph-quick-toggle-label small{margin-top:2px;line-height:16px}
+/* 3.4.12 (3.4.11 tour 54: the audio output picker drew no box, only "3 - LG TV" and its arrow floating in the card): the
+   picker inside the Quick panel's audio card is Core's raised control (Core's Quick Access row rule painted it the
+   card's own gunmetal). Focus stays the standard's line underneath. */
+html .ph-controls.ph-controls [data-core-quick-panel] [data-core-quick="audio"] .DialogButton.DialogButton:not(#ph-audio-picker):not([class~="gpfocus"]){background:${CORE.gunmetalRaised}!important;background-color:${CORE.gunmetalRaised}!important;background-image:none!important;border-radius:${CORE_RADII$1.control}px!important}
 .ph-pill{flex:none;width:44px;height:24px;padding:3px;border-radius:12px;background:${CORE.gunmetalRaised};transition:background 140ms ease}
 .ph-pill span{display:block;width:18px;height:18px;border-radius:50%;background:${CORE.steel};transition:transform 160ms cubic-bezier(.2,.8,.2,1)}
 .ph-pill.on{background:${CORE.crimson}}.ph-pill.on span{transform:translateX(20px);background:${CORE.white}}
@@ -77058,7 +77170,7 @@ function ControlCenter({ locale, origin, session, store, controller, settings, g
                                         // still shows everything in one list.
                                         system: view === "page" ? SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }) : SP_JSX.jsxs(SP_JSX.Fragment, { children: [parts.sections.agent, SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "home" : undefined, children: session }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), SP_JSX.jsx("div", { "data-playhub-onboarding-content": origin === "qam" ? "store" : undefined, children: store }), SP_JSX.jsx("div", { className: "ph-core-subhead", "data-playhub-onboarding": origin === "qam" ? "customize" : undefined, children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), SP_JSX.jsxs(DialogButton$4, { className: "ph-settings-action", onClick: () => replayPlayhubOnboarding(), children: [SP_JSX.jsx(TbRestore, {}), " ", getOnboardingExtraCopy(locale).replay] })] }),
                                         "system-advanced": SP_JSX.jsxs(SP_JSX.Fragment, { children: [advanced, SP_JSX.jsxs(ControlSection, { id: "device", title: copy.device, locale: locale, icon: SP_JSX.jsx(TbDeviceGamepad2, {}), collapsed: !expanded.includes('device'), onToggle: toggleSection, children: [SP_JSX.jsx(DeviceSettings, { locale: locale, openVideo: () => openGroup("group/display"), openPerformance: () => { openGroup("group/display"); if (!expanded.includes("performance-profile"))
-                                                                toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), store, SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), parts.sections.agent] }),
+                                                                toggleSection("performance-profile"); }, detailsOpen: expanded.includes("device/details"), onDetailsToggle: () => toggleSection("device/details") }), SP_JSX.jsx(MsiChargeLimit, { locale: locale })] }), SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.stores }), store, SP_JSX.jsx("div", { className: "ph-core-subhead", children: text.shortcuts }), SP_JSX.jsx(QamSettings, { locale: locale, children: settings }), parts.sections.agent, SP_JSX.jsx("div", { className: "ph-core-subhead", "data-core-diagnostics-head": "", children: lookDiagnosticsWord(locale) }), SP_JSX.jsx(CoreDiagnosticsSection, { locale: locale })] }),
                                         // 3.4.8 (queue 67): Steam's update card and channel, shown on the Dashboard's Updates page.
                                         "steam-updates": steamUpdates ?? null,
                                     };
@@ -81238,7 +81350,9 @@ const { crimson: CRIMSON$2, crimsonText: CRIMSON_TEXT$3, steel: STEEL$5, gunmeta
 const style$5 = `
 .core-health-page{width:100%;max-width:980px;margin:0 auto 0 0;box-sizing:border-box}
 .core-health{background:transparent;border-radius:8px;padding:6px 0;display:flex;flex-direction:column;gap:6px;width:100%}
-.core-health-card{background:${GUNMETAL$5};border-left:4px solid ${CRIMSON$2};border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
+/* 3.4.12 (Vonn: a crimson left bar means focus, and only focus): an attention card says so by its crimson label and value
+   and a faint crimson tint over its gunmetal, never by a bar at its left edge. */
+.core-health-card{background:${GUNMETAL$5};background-image:linear-gradient(${coreAlpha(CRIMSON$2, 0.08)}, ${coreAlpha(CRIMSON$2, 0.08)});border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;outline:none}
 .core-health-card.gpfocus,.core-health-card:focus-within{${coreFocus("row", { important: true })}}
 .core-health-card .core-health-value{color:${CORE_STATUS.error};font-weight:600}
 .core-health-card-label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${CRIMSON_TEXT$3}}
@@ -81271,7 +81385,7 @@ function Card({ line, label, busy, onAction, tryThis }) {
 function Row({ line, open, onToggle }) {
     return (SP_JSX.jsxs(Focusable$7, { className: `core-health-row ${line.level}${line.tone ? " " + line.tone : ""}`, onActivate: onToggle, "aria-expanded": open, noFocusRing: true, children: [SP_JSX.jsxs("div", { className: "core-health-head", children: [SP_JSX.jsx("span", { className: "core-health-title", children: line.title }), SP_JSX.jsx("span", { className: "core-health-value", children: line.value })] }), open && line.details.length > 0 && SP_JSX.jsx("div", { className: "core-health-detail", children: line.details.map((detail, index) => SP_JSX.jsx("div", { children: detail }, index)) })] }));
 }
-function HealthSection({ locale }) {
+function HealthSection({ locale, page = false }) {
     const [answer, setAnswer] = _global_SP_REACT.useState(undefined);
     const [open, setOpen] = _global_SP_REACT.useState({});
     const [busy, setBusy] = _global_SP_REACT.useState(false);
@@ -81420,7 +81534,9 @@ function HealthSection({ locale }) {
         .filter(({ action }) => { if (shown.has(action.id))
         return false; shown.add(action.id); return true; });
     const summary = answer ? healthSummary(answer, locale) : undefined;
-    return (SP_JSX.jsx("div", { className: "core-health-page", children: SP_JSX.jsxs(PanelSection$6, { title: text.title, children: [SP_JSX.jsx("style", { children: style$5 }), SP_JSX.jsx(PanelSectionRow$6, { children: SP_JSX.jsxs(Focusable$7, { className: "core-health", "flow-children": "column", children: [SP_JSX.jsx("div", { className: `core-health-summary${summary && summary.attention > 0 ? " problem" : ""}`, role: "status", children: answer === undefined ? text.checking : answer === null ? text.agentDown : summary.line }), attention.map(line => SP_JSX.jsx(Card, { line: line, label: text.needsYou, busy: busy, onAction: ask, tryThis: dash348Copy(locale).tryThis }, `card-${line.id}`)), rest.map(line => (SP_JSX.jsx(Row, { line: line, open: !!open[line.id], onToggle: () => setOpen(state => ({ ...state, [line.id]: !state[line.id] })) }, line.id))), result && SP_JSX.jsx("div", { className: `core-health-result${result.problem ? " problem" : ""}`, role: "status", children: result.text })] }) }), buttons.map(({ line, action }) => (SP_JSX.jsx(PanelSectionRow$6, { children: SP_JSX.jsx(ButtonItem$3, { layout: "below", disabled: busy, onClick: () => ask(action), children: action.label }) }, `action-${line.id}-${action.id}`))), lines.filter(line => line.alertId).map(line => (SP_JSX.jsx(PanelSectionRow$6, { children: SP_JSX.jsx(ButtonItem$3, { layout: "below", disabled: busy, onClick: () => dismiss(line.alertId), children: `${text.dismiss}: ${line.title}` }) }, `dismiss-${line.alertId}`)))] }) }));
+    return (
+    // 3.4.12 (3.4.11 tour 66): on the Dashboard's Health page the page's own title says Health; no "HEALTH" under it.
+    SP_JSX.jsx("div", { className: "core-health-page", children: SP_JSX.jsxs(PanelSection$6, { title: page ? undefined : text.title, children: [SP_JSX.jsx("style", { children: style$5 }), SP_JSX.jsx(PanelSectionRow$6, { children: SP_JSX.jsxs(Focusable$7, { className: "core-health", "flow-children": "column", children: [SP_JSX.jsx("div", { className: `core-health-summary${summary && summary.attention > 0 ? " problem" : ""}`, role: "status", children: answer === undefined ? text.checking : answer === null ? text.agentDown : summary.line }), attention.map(line => SP_JSX.jsx(Card, { line: line, label: text.needsYou, busy: busy, onAction: ask, tryThis: dash348Copy(locale).tryThis }, `card-${line.id}`)), rest.map(line => (SP_JSX.jsx(Row, { line: line, open: !!open[line.id], onToggle: () => setOpen(state => ({ ...state, [line.id]: !state[line.id] })) }, line.id))), result && SP_JSX.jsx("div", { className: `core-health-result${result.problem ? " problem" : ""}`, role: "status", children: result.text })] }) }), buttons.map(({ line, action }) => (SP_JSX.jsx(PanelSectionRow$6, { children: SP_JSX.jsx(ButtonItem$3, { layout: "below", disabled: busy, onClick: () => ask(action), children: action.label }) }, `action-${line.id}-${action.id}`))), lines.filter(line => line.alertId).map(line => (SP_JSX.jsx(PanelSectionRow$6, { children: SP_JSX.jsx(ButtonItem$3, { layout: "below", disabled: busy, onClick: () => dismiss(line.alertId), children: `${text.dismiss}: ${line.title}` }) }, `dismiss-${line.alertId}`)))] }) }));
 }
 
 // Eternal Core: the Voice section of Quick Access > Core. A big microphone button (Core mutes the
@@ -84730,7 +84846,7 @@ var index = definePlugin(() => {
         const stopOpener = registerDashboardOpener(section => { void openDashboard("hub"); });
         const stopPanes = registerDashboardPanes({
             settings: ({ category }) => SP_JSX.jsx(Content, { origin: "decky", view: "page", category: category }),
-            health: ({ locale }) => SP_JSX.jsx(HealthSection, { locale: locale }),
+            health: ({ locale }) => SP_JSX.jsx(HealthSection, { locale: locale, page: true }),
         });
         return () => { stopOpener(); stopPanes(); };
     });

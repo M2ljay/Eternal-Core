@@ -24,7 +24,7 @@ import { coreQamCopy } from "./coreQamLocale";
 import { menuInputSetting } from "./coreMenuInput";
 import { coreUiSetting, fullPanelsSetting, storeThemeSetting } from "./coreUiSetting";
 import { bigPictureDoc, triggerCoreSleep } from "./coreSleepPlayer";
-import { CoreUiSection } from "./CoreUiSection";
+import { CoreDiagnosticsSection, CoreUiSection } from "./CoreUiSection";
 import { setUiTourLookSection } from "./CoreUiTourPanel";
 import { holdTopWhileFits, pinScrollLeft } from "./coreQamScroll";
 import { bootSoundSetting, bootSoundWords } from "./coreBootSoundSetting";
@@ -131,6 +131,13 @@ function update(next: ControlPreferences, locale: string) {
 // 3.4.0: Core tab's top fade while scrolled (watchTopFade, below).
 export const TOP_FADE_PX = 20;
 export const SCROLLED_ATTRIBUTE = "data-ph-scrolled";
+// 3.4.12: the heading over the diagnostics on System > Advanced, in Core's 12 languages.
+const DIAGNOSTICS_WORD: Record<string, string> = { en: "Diagnostics", it: "Diagnostica", es: "Diagnóstico", fr: "Diagnostic", de: "Diagnose", pt: "Diagnóstico",
+  uk: "Діагностика", ru: "Диагностика", zh: "诊断", ja: "診断", ko: "진단", hi: "निदान" };
+export function lookDiagnosticsWord(locale: string): string {
+  const language = String(locale || "en").toLowerCase().split(/[-_]/)[0];
+  return DIAGNOSTICS_WORD[language === "ua" ? "uk" : language] ?? DIAGNOSTICS_WORD.en;
+}
 // 3.4.12: the selected mark of the Startup tiles: a crimson tick (an image, so it never reads as the focus line).
 const MODE_TICK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="${CORE.crimson}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}")`;
 const css = `
@@ -245,6 +252,14 @@ const css = `
 .ph-controls .ph-quick-toggle[aria-disabled="true"]{opacity:.45}
 .ph-quick-toggle-label{display:flex;flex-direction:column;min-width:0}
 .ph-quick-toggle-label small{font-size:12px;color:${CORE.hint};white-space:normal}
+/* 3.4.12 (3.4.11 tour 54): a toggle with a second line ("Keep TV out" / Stream mode) is a taller row with the same space
+   above and below as its neighbours, not a 44 px row its two lines crowd to the top. */
+.ph-controls .ph-quick-toggle:has(.ph-quick-toggle-label small){min-height:56px!important;padding-block:6px!important}
+.ph-quick-toggle-label small{margin-top:2px;line-height:16px}
+/* 3.4.12 (3.4.11 tour 54: the audio output picker drew no box, only "3 - LG TV" and its arrow floating in the card): the
+   picker inside the Quick panel's audio card is Core's raised control (Core's Quick Access row rule painted it the
+   card's own gunmetal). Focus stays the standard's line underneath. */
+html .ph-controls.ph-controls [data-core-quick-panel] [data-core-quick="audio"] .DialogButton.DialogButton:not(#ph-audio-picker):not([class~="gpfocus"]){background:${CORE.gunmetalRaised}!important;background-color:${CORE.gunmetalRaised}!important;background-image:none!important;border-radius:${CORE_RADII.control}px!important}
 .ph-pill{flex:none;width:44px;height:24px;padding:3px;border-radius:12px;background:${CORE.gunmetalRaised};transition:background 140ms ease}
 .ph-pill span{display:block;width:18px;height:18px;border-radius:50%;background:${CORE.steel};transition:transform 160ms cubic-bezier(.2,.8,.2,1)}
 .ph-pill.on{background:${CORE.crimson}}.ph-pill.on span{transform:translateX(20px);background:${CORE.white}}
@@ -782,6 +797,9 @@ export function ControlCenter({ locale, origin, session, store, controller, sett
               <div className="ph-core-subhead">{text.shortcuts}</div>
               <QamSettings locale={locale}>{settings}</QamSettings>
               {parts.sections.agent}
+              {/* 3.4.12: the snapshot and the icon pack, moved here from Look. */}
+              <div className="ph-core-subhead" data-core-diagnostics-head="">{lookDiagnosticsWord(locale)}</div>
+              <CoreDiagnosticsSection locale={locale} />
             </>,
             // 3.4.8 (queue 67): Steam's update card and channel, shown on the Dashboard's Updates page.
             "steam-updates": steamUpdates ?? null,

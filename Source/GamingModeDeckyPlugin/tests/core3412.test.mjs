@@ -80,3 +80,65 @@ test("tour 19: a game page scrolled to its tabs backs the footer like the Librar
   assert.match(css, /body:is\(\[data-core-page-scrolled\]\[data-core-page="game"\] \*\) \._BF[^{,]*::before\{content:""/);
   assert.match(source("coreUi.ts"), /toggleAttribute\(CORE_PAGE_SCROLLED_ATTRIBUTE, past\)/);
 });
+
+// ---- Vonn's decisions and the rest of the 3.4.11 review list ----
+
+test("a crimson left bar means focus only: Health attention cards are tinted, Usage's strip has no bar", () => {
+  const health = source("HealthSection.tsx"), dash = source("DashboardPage.tsx");
+  assert.ok(health.includes(".core-health-card{background:${GUNMETAL};background-image:linear-gradient(${coreAlpha(CRIMSON, 0.08)}, ${coreAlpha(CRIMSON, 0.08)});border-radius:6px;"));
+  assert.doesNotMatch(health, /\.core-health-card\{background:\$\{GUNMETAL\};[^\n]*border-left/);
+  assert.match(dash, /\.ph-telemetry \{ margin: 4px 7px 0;[^\n]*min-height: 52px; background-image: none; \}/);
+  assert.doesNotMatch(dash, /\.ph-telemetry \{[^\n]*coreEdgeBarCss/);
+});
+
+test("Library: the grid starts below the tab row's fade (Steam's own top padding plus the clearance)", () => {
+  assert.equal(styles.LIBRARY_TOP_CLEAR_PX, 16);
+  const css = part(styles.buildCoreUiCss({ header: { Header: "_HH" }, footer: { BasicFooter: "_BF" } }, {}).css, "chrome-backing");
+  assert.match(css, /\[data-core-library-scroller\]\[style\*="--core-library-top"\]\{padding-top:var\(--core-library-top\) !important;scroll-padding-top:var\(--core-library-top\) !important\}/);
+  assert.match(source("coreUi.ts"), /el\.style\.setProperty\(CORE_LIBRARY_TOP_VAR, `\$\{Math\.round\(own \+ LIBRARY_TOP_CLEAR_PX\)\}px`\)/);
+});
+
+test("top bar: the closed search field shows its magnifier at its end on every page; a scrolled game page backs the bar", () => {
+  const idle = styles.searchIdleIconCss("F");
+  assert.match(idle, /F:not\(:focus-within\):not\(\.gpfocuswithin\):not\(:has\(input:focus\)\) > svg:first-of-type\{opacity:0 !important\}/);
+  assert.match(idle, /> svg:last-of-type\{opacity:1 !important;transform:none !important;translate:none !important\}/);
+  const css = part(styles.buildCoreUiCss({ header: { Header: "_HH" }, footer: { BasicFooter: "_BF" } }, {}).css, "chrome-backing");
+  assert.match(css, /body:is\(\[data-core-page-scrolled\]\[data-core-page="game"\] \*\) \._HH[^{,]*::before[,{]/);
+});
+
+test("game pages: Steam's fill-less text buttons get Core's raised plate (game pages only)", () => {
+  const dom = loadTs("coreUiDom.ts");
+  const clear = { backgroundColor: "rgba(0, 0, 0, 0)", backgroundImage: "none", borderTopLeftRadius: "0px", boxShadow: "none", height: "40px", width: "120px", color: "rgb(214, 220, 228)" };
+  assert.equal(dom.paletteMarks(clear, { tag: "DIV", classes: "DialogButton Focusable", textOnly: true }, { textButtons: true }).pal, "button");
+  assert.equal(dom.paletteMarks(clear, { tag: "DIV", classes: "DialogButton Focusable", textOnly: true }, {}).pal, undefined, "only where asked (the game page)");
+  assert.equal(dom.paletteMarks(clear, { tag: "DIV", classes: "DialogButton Focusable", textOnly: false }, { textButtons: true }).pal, undefined, "an icon button keeps its look");
+});
+
+test("Settings list on the title's line; diagnostics on Advanced; no HEALTH under Health; Task manager fits", () => {
+  const css = part(styles.buildCoreUiCss({ settings: { PagedSettingsDialog_PageListColumn: "_PLC", PagedSettingsDialog_PageListItem: "_PLI" } }, {}).css, "settings-pages");
+  assert.match(css, /_PLC[^{,]* > div > \._PLI[^{,]*:first-child\{margin-top:17px !important\}/);
+  const section = source("CoreUiSection.tsx"), control = source("ControlCenter.tsx");
+  assert.match(section, /\{bare \? null : <><SnapshotRow locale=\{locale\} \/><IconPackRow locale=\{locale\} \/><\/>\}/);
+  assert.match(control, /<CoreDiagnosticsSection locale=\{locale\} \/>/);
+  assert.match(source("HealthSection.tsx"), /<PanelSection title=\{page \? undefined : text\.title\}>/);
+  assert.match(source("index.tsx"), /health: \(\{ locale \}\) => <HealthSection locale=\{locale\} page=\{true\} \/>/);
+  const dash = source("DashboardPage.tsx");
+  assert.match(dash, /\.ph-taskman > \.ph-system-page \{ flex: 0 1 auto; max-height: 44%; \}/);
+});
+
+test("Quick Access > Core: the audio picker is a raised box; a two-line toggle is a taller row; Jarvis Setup in sentence case", () => {
+  const control = source("ControlCenter.tsx");
+  assert.match(control, /\[data-core-quick="audio"\] \.DialogButton\.DialogButton:not\(#ph-audio-picker\):not\(\[class~="gpfocus"\]\)\{background:\$\{CORE\.gunmetalRaised\}!important/);
+  assert.match(control, /\.ph-quick-toggle:has\(\.ph-quick-toggle-label small\)\{min-height:56px!important/);
+  assert.match(source("JarvisSection.tsx"), /\.core-jarvis-setup-row\{[^}]*letter-spacing:0;text-transform:none/);
+});
+
+test("tour: Media waits for a tile or its empty state; probes outrank Core's transitions and skip pages under a side menu", () => {
+  assert.match(source("CoreUiTourPanel.tsx"), /if \(page === "media"\) \{\n\s+if \(Array\.from\(doc\.querySelectorAll\(MEDIA_READY_TILE\)\)\.some\(visibleElement\)\) return true;\n\s+continue;/);
+  const snap = loadTs("coreUiSnapshot.ts");
+  assert.match(snap.PROBE_CSS, /^html \[data-core-probe\]:not\(#core-probe-a\):not\(#core-probe-b\):not\(#core-probe-c\):not\(#core-probe-d\),/);
+  assert.match(snap.PROBE_CSS, /transition:none !important;animation:none !important\}$/);
+  const doc = (open) => ({ documentElement: { getAttribute: name => name === "data-core-side-open" ? open : null } });
+  assert.equal(snap.sideMenuOpen([doc(""), doc(null)]), false);
+  assert.equal(snap.sideMenuOpen([doc(null), doc("qam")]), true);
+});

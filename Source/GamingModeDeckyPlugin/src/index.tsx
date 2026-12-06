@@ -1386,7 +1386,7 @@ export default definePlugin(() => {
     const stopOpener = registerDashboardOpener(section => { void openDashboard("hub", section); });
     const stopPanes = registerDashboardPanes({
       settings: ({ category }) => <Content origin="decky" view="page" category={category} />,
-      health: ({ locale }) => <HealthSection locale={locale} />,
+      health: ({ locale }) => <HealthSection locale={locale} page={true} />,
     });
     return () => { stopOpener(); stopPanes(); };
   });

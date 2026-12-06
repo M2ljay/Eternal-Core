@@ -3990,6 +3990,21 @@ Judged from the 3.4.11 tour images and DOM captures (`tour3411`). Pinned by `tes
   `brand/marks/2.5d/jarvis-alone.svg` rendered at the same size (white bezel, five cyan bars, the centre one brightest);
   at 24-28 px the bars blur into what reads as a "sparkle".
 
+- **Second pass (Vonn's decisions and the rest of the review).** A crimson left bar means focus only: Health's attention
+  cards are tinted crimson (no bar), Usage's detail strip has none. Library: the grid starts 16 px lower (`--core-library-top`,
+  Steam's own top padding read once plus `LIBRARY_TOP_CLEAR_PX`), so a lifted, ringed first-row cover clears the tab row's
+  fade. Consoles Recents runs to the screen's edge. The closed search field shows its end magnifier on every page (Steam
+  showed the start one off Home). A scrolled game page backs the top bar (the hero's bottom edge showed as a strip) and the
+  footer. Steam's fill-less text buttons on game pages (Game Info's Store Page row) take the raised plate. Steam Settings'
+  list starts on the page title's line. Save Core UI snapshot and Re-import icon pack moved from Look to System > Advanced
+  (Diagnostics). Health's page has no HEALTH heading. Task manager's list is as tall as its rows and four cards fit. Quick
+  Access > Core's audio picker is a raised box; a two-line toggle row is taller. Jarvis's Setup button is in sentence case.
+  The tour waits for a Media tile or the empty state. The focus probes outrank Core's transitions (they had read a
+  transition's first frame), skip pages under the Steam menu or Quick Access, and skip hidden elements.
+- **Not done.** Store pages keep Steam's white focus outline: Core reaches the store only through the Store theme's DevTools
+  injector (off until its TV checklist), and its own CSS still uses the pre-3.4.10 focus (inset underline, lift). The
+  "Scroll to top" pill: no capture of it yet. Consoles' GTA cover: the art itself carries its border (the tile is 2:3).
+
 TV checks: Search shows capsules with no box under them, a focused result has the crimson ring and lifts (no grey
 fill); the snapshot's `search-result` entries show what Steam puts under the capsule. System ends right under Default
 startup, Advanced and About move up; the current mode's tile carries a crimson tick and is not grey; a focused tile is

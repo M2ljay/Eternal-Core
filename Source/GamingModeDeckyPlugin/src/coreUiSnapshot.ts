@@ -418,7 +418,13 @@ export function selectedQamTab(doc: any, maps: CoreUiMaps): string {
 // its ancestors and the first ancestor that clips it, then everything is put back before the browser paints. Nothing
 // is focused, clicked or navigated, and Steam's focus never moves. Ancestors do not get Steam's gpfocuswithin.
 export const PROBE_ATTRIBUTE = "data-core-probe";
-export const PROBE_CSS = `[${PROBE_ATTRIBUTE}],[${PROBE_ATTRIBUTE}] *,[${PROBE_ATTRIBUTE}]::before,[${PROBE_ATTRIBUTE}]::after,[${PROBE_ATTRIBUTE}] *::before,[${PROBE_ATTRIBUTE}] *::after{transition:none !important;animation:none !important}`;
+// 3.4.12 (3.4.11 captures: the Home and Library tab probes read the label's resting fill and colour under the focus
+// line): Core's tab label rule carries `transition` at id-level specificity (the sheet's boost), which outranked this
+// sheet's plain attribute selectors, so the probe read a transition's first frame. Four id-level :not()s outrank any
+// rule of Core's sheet (its boost is one id).
+const PROBE_BOOST = ":not(#core-probe-a):not(#core-probe-b):not(#core-probe-c):not(#core-probe-d)";
+export const PROBE_CSS = ["", " *"].flatMap(tail => ["", "::before", "::after"].map(pseudo => `html [${PROBE_ATTRIBUTE}]${PROBE_BOOST}${tail}${tail ? PROBE_BOOST : ""}${pseudo}`)).join(",") +
+  "{transition:none !important;animation:none !important}";
 const NOT_SELECTED = ["{tabbedpage.Selected}", '[aria-selected="true"]'];
 export const FOCUS_PROBES: Array<{ id: string; templates: string[]; avoid?: string[]; labels?: boolean }> = [
   // Queue 2: a Home tab's name on its plate.
@@ -484,7 +490,10 @@ export function captureProbes(docs: any[], maps: CoreUiMaps, rules: Record<strin
       if (!selector) continue;
       for (let index = 0; index < docs.length && !done; index++) {
         let list: any[] = [];
-        try { list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 40).filter(visible); } catch { list = []; }
+        // 3.4.12 (3.4.11 capture 01: the Home tab probed while Home's tab row was hidden at the page's top): an element
+        // drawn hidden is not probed.
+        const shown = (element: any) => { try { return docs[index]?.defaultView?.getComputedStyle?.(element)?.visibility !== "hidden"; } catch { return true; } };
+        try { list = Array.from(docs[index].querySelectorAll(selector)).slice(0, 40).filter(visible).filter(shown); } catch { list = []; }
         if (!list.length) continue;
         const pick = list.find(element => !avoid.some(sel => { try { return element.matches?.(sel) === true; } catch { return false; } })) ?? list[0];
         const record = probeFocus(pick, docs[index]?.defaultView ?? {}, rules, probe.labels === true);
@@ -637,8 +646,13 @@ export type ProbeDeps = {
   log?: (message: string) => void;
 };
 
+// 3.4.12 (3.4.11 captures 53, 54: the Home tab probed on Quick Access pages): with the Steam menu or Quick Access open,
+// the page under it is not what the tour page shows; no page probe runs then.
+export function sideMenuOpen(docs: any[]): boolean {
+  return docs.some(doc => { try { return !!doc?.documentElement?.getAttribute?.("data-core-side-open"); } catch { return false; } });
+}
 function safeProbes(docs: any[], sheet: SnapshotInput["sheet"]): ProbeRecord[] {
-  try { return captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {}); } catch { return []; }
+  try { return sideMenuOpen(docs) ? [] : captureProbes(docs, sheet?.maps ?? {}, sheet?.ruleTargets ?? {}); } catch { return []; }
 }
 
 export function createSnapshotProbe(deps: ProbeDeps) {

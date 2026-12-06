@@ -5,44 +5,44 @@ he asked to keep until every point is addressed) plus later requests. An item cl
 live Core UI snapshot shows it fixed. Evidence: 3.4.9 tour (05 Dec 14:55) images `tour349/*.jpg` and DOM captures
 `tour349/dom/*.json`.
 
-## Status of Vonn's 05:29 list after 3.4.9
+## Status of Vonn's 05:29 list (final, 3.4.12 polish)
 
-| # | Item | Status after 3.4.9 | Owner |
+| # | Item | Final status (3.4.12 polish) | Evidence |
 | --- | --- | --- | --- |
-| 1 | Home: L1/R1 hidden until scrolled | Done (tour 01) | — |
-| 2 | Home: tab names highlight on hover | 3.4.10: rule reaches the real tab (`._3eEbSkt…` > `._1nq0ibcu…`, tour 03 capture: plate radius already applied); focus state captured by the new focus probe `home-tab` | open-items job |
-| 3 | Home: achievements bar square | Done (tour 03) | — |
-| 4 | Home: L1/R1 glyph boxes half square | Done (tour 03) | — |
-| 5 | Home: Club text box cut off | Done (tour 06: chips whole); 3.4.10: a title cut at two lines ends in an ellipsis | open-items job |
-| 6 | Library: tabs squeeze and disturb the footer when scrolling past All Games | 3.4.10: overflow read from the tabs' boxes (the last tab's name plate made a fitting row "overflow", so picking Completed scrolled it and hid All Games); a fitting row is put back at 0; no smooth scroll. Proof: tour page `library-tabs-toggle` (Retro/Completed x5) + `diagnostics.tabRows` | open-items job |
-| 7 | Library: red bar at top of cover | Done (ring) | — |
-| 8 | Steam game page: Play/Install could be prettier | 3.4.10: label had Steam's 16 px/500 (button's 18/700 never reached it), Install's glyph 50% opacity: both fixed. Probe `game-play` | open-items job |
-| 9 | Steam game page: controller icons cut off at bottom | Not cut in tour 17/23 (26 px glyphs in 48 px boxes, 8 px above the footer, no clipping ancestor); focused state: probe `game-icon` (clip report) | open-items job |
-| 10 | Steam game page: tab cards squished, text to the edge | Judged done (tour 18/19/21: 22 px inside the cards); probe `game-card` | open-items job |
-| 11 | Steam game page: boxes half square, half round | 3.4.10: selectable boxes inside cards (Activity's update entries) take the control radius; Forge 1.22.2 panes/buttons rounded (tour 22 Mods tab was square) | open-items job / hover standard |
-| 12 | ROM page: Play/Install clipped at top on hover | Done (tour 23: Play focused, lifted 2 px, ring whole; row padding 7 px, no clipping ancestor); probe `game-play` reports any clip | open-items job |
-| 13 | ROM page: Mods card square box on the rounded one | Fixed: Forge 1.22.2 (card fills The Collector's slot; Collector's generic button rule had made it raised, 9 px, unshifted) + Core clears the slot. Needs Forge 1.22.2 released | open-items job (Forge repo) |
-| 14 | ROM page: Game info list icons | Done (Collector 0.34.1) | — |
-| 15 | ROM page: tab marker differs stick vs trigger | Trigger state verified (tour 24/27/28: white name, one crimson bar); stick state captured by probe `rom-tab-active` | open-items job |
-| 16 | Awesome Mix: homemade, small boxes, toggles, rounded era | Judged on tour 47 (list in the open-items report: text sizes 8-10 px, dead gap in the player, dim secondary controls); not edited here | wordmarks job (1.3.1) + open-items judgement |
-| 17 | Awesome Mix: Settings a peer tab; search shows recent | Done (1.3.0) | — |
-| 18 | Media: "No screenshots yet" covers the Steam menu | Mechanism in place since 3.4.8 (hidden while side menu open); proof: new tour page `media-steam-menu` + `media-empty` surface | open-items job |
-| 19 | Power menu: spacing, starfield | Done (tour 37) | — |
-| 20 | QAM: tabs cut off, white divider | Done (tour 52) | — |
-| 21 | QAM Jarvis: family logo | Header still the old orb (tour 53) | wordmarks job |
-| 22 | QAM notifications: Steam's look | Done (tour 38) | — |
-| 23 | QAM Assemble: missing | Done (rail icon back; menu label in Assemble 1.1.1) | — |
-| 24 | QAM Awesome Mix: homemade, speed dial size, no Big Picture setting/full-screen icon | Done in 1.3.0 except polish (16) | as 16 |
-| 25 | QAM plugins: hide unneeded | Done (tour 44) | — |
-| 26 | QAM Core: logo, font, slider, power mode, Settings/Power icons | Done; audio-card gap: 3.4.11 (3.4.10 tour 54 still ~100 px: 3.5's `[class*="Field"]` padding landed on every part of the field and stacked; now only the field rows pad). TV check pending | 3.4.11 job |
-| 27 | Core settings: hard to find, merge with Steam Settings | Merge done. 3.4.10 tour 33: Controller still twice and Voice card-in-card. 3.4.11: Steam's page found by any route/link part or its exact title, the list recorded in the snapshot (`settingsMerge`); settings pages one surface (no field boxes). TV check pending | 3.4.11 job |
-| 28 | Steam updates in Updates | Done | — |
-| 29 | Dashboard left list doesn't scroll back to the top | 3.4.10: a left-column row resets the Dashboard and Steam's boxes above it to 0 (fixed inside a transformed route = scrolled with it); proof: `dashboard` surface with scroll metrics on every Dashboard page | open-items job |
-| 30 | AMD Adrenalin | Done (installed 5 Dec 15:04) | — |
-| 31 | Plugins lists ALL plugins | Done | — |
-| 32 | Health suggests fixes | Done. 3.4.11: TV "Not paired" fix is Pair the TV from the TV (no desktop step); TabMaster's settings error: Core's boundary now carries the pages where TabMaster reads them. TV check pending | 3.4.11 job |
-| 33 | System tab cluttered | 3.4.11 (judged on tour 70 + its `dashboard` capture): one row style in Stream mode, Startup tiles are one-line buttons, no field boxes, the card's ~70 px of trailing padding removed so Advanced moves up into view. TV check pending | 3.4.11 job |
-| 34 | Tab highlight left AND underneath | One standard in progress | hover-standard job |
+| 1 | Home: L1/R1 hidden until scrolled | Done | tour3411 01 (keys hidden at the top; capture 01 `home-tabs: hidden`) |
+| 2 | Home: tab names highlight on hover | Done in code; fill to confirm | capture 03 probe `home-tab`: the label `_1nq0ibcu…` takes the focus line layers and the 9 px radius (the rule reaches the real tab). Its fill and white read as resting because the probe's transitions-off sheet lost to the label's id-boosted `transition` (a probe bug, fixed in 3.4.12 polish); the next tour's probe reads the end state |
+| 3 | Home: achievements bar square | Done | tour 03 |
+| 4 | Home: L1/R1 glyph boxes half square | Done | tour 03 |
+| 5 | Home: Club text box cut off | Done | tour 06 (titles whole or ellipsis) |
+| 6 | Library: tabs squeeze/disturb footer past All Games | Done | tour 17 + capture 17 (`tabRows`: overflow false, scroll 0, All Games visible) |
+| 7 | Library: red bar at top of cover | Done; ring clearance fixed | tour 07-17 ring; 3.4.12 polish: the first row moved 16 px below the tab fade (the ring was under it). TV check |
+| 8 | Steam game page: Play/Install prettier | Done | capture 18 probe `game-play`: crimson fill, white line underneath, 9 px radius; capture 25: label 18 px / 700 |
+| 9 | Steam game page: controller icons cut off | Done | capture 18 probe `game-icon`: 48 x 48, no clipping ancestor |
+| 10 | Steam game page: tab cards squished | Done | tour 19-22 (22 px inside the cards); capture 18 probe `game-card` |
+| 11 | Steam game page: boxes half square, half round | Done | tour 19 (Activity entries rounded), 23 (Forge 1.22.2 rounded) |
+| 12 | ROM page: Play/Install clipped on hover | Done | capture 24 probe `game-play`: no clipping ancestor |
+| 13 | ROM page: Mods card square box | Done | tour 25 (one rounded card, Forge 1.22.2) |
+| 14 | ROM page: Game info list icons | Done | tour 28 |
+| 15 | ROM page: tab marker stick vs trigger | Done | captures 24/25 probe `rom-tab-active`: focused open tab = the grey plate (#4B545D), white 12 px name, one marker |
+| 16 | Awesome Mix: homemade, small boxes | Open (plugin repo) | tour 53: 8-10 px text, pink accent, title on two lines, dead gap (list in the 3.4.12 report) |
+| 17 | Awesome Mix: Settings a peer tab; search recent | Done | tour 53 |
+| 18 | Media: "No screenshots yet" covers the Steam menu | Done | capture 31: the empty state `visibility: hidden` while the menu is open |
+| 19 | Power menu: spacing, starfield | Done | tour 39 |
+| 20 | QAM: tabs cut off, white divider | Done | tour 46-55 |
+| 21 | QAM Jarvis: family logo | Done | tour 55: header and rail draw `FAMILY_EMBLEMS.jarvis.alone`; pixels match `jarvis-alone.svg` |
+| 22 | QAM notifications: Steam's look | Done | tour 40 |
+| 23 | QAM Assemble: missing | Done | tour 46, 51 |
+| 24 | QAM Awesome Mix: speed dial, Big Picture | Done except polish (16) | tour 53 |
+| 25 | QAM plugins: hide unneeded | Done | tour 46 (six plugins) |
+| 26 | QAM Core: logo, font, slider, power, icons; audio card gap | Done; picker box fixed | tour 54 (card compact); 3.4.12 polish: the audio picker a raised box, two-line toggle row taller. TV check |
+| 27 | Core settings: merge with Steam Settings | Done | tour 33 (one Controller row); capture 33 `settingsMerge.pages`: Steam's controller route `/settings/controller/:type/:controllerIndex` joined by route |
+| 28 | Steam updates in Updates | Done | tour 64 |
+| 29 | Dashboard left list doesn't scroll back to top | Done | capture 64 `dashboard`: pane at scroll 0, the list does not scroll |
+| 30 | AMD Adrenalin | Done | installed 5 Dec |
+| 31 | Plugins lists ALL plugins | Done | tour 65 |
+| 32 | Health suggests fixes | Done; TabMaster error still counted | tour 66 (Pair the TV); TabMaster's "Couldn't find home element" still logged after 3.4.11 (tour 49, 66): needs a log line from after the update |
+| 33 | System tab cluttered | Fixed in 3.4.12 polish | tour 70: 3.4.11's trailing-space rule never matched (hashed classes); now through the class map; Startup tiles raised, current mode ticked. TV check |
+| 34 | Tab highlight left AND underneath | Done | one standard (3.4.10); tabs: plate + line underneath (capture 03/17 probes) |
 
 ## Later requests (5 Dec afternoon)
 

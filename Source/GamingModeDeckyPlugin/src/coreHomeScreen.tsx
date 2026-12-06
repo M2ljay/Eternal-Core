@@ -138,6 +138,9 @@ html[${CORE_HOME_TABS_ATTRIBUTE}="hidden"] .core-pages .core-key{visibility:hidd
 /* 3.4.3: as the Consoles page's Recents tab, it sits under the tab row like Favorites' grid (Steam's tab content
    already has the page's padding and height). */
 .core-two.core-two-tab{padding:8px 2px 12px;min-height:0}
+/* 3.4.12 (3.4.11 tour 04/05: the Recents row ended in a hard cut at the page's right margin, Home's row runs to the
+   screen's edge): the row reaches past the tab content's right padding to the edge, and scrolls back inside it. */
+.core-two.core-two-tab .core-two-row{margin-right:calc(-1 * min(var(--core-edge, ${R.insetVw}vw), 15vw));padding-right:min(var(--core-edge, ${R.insetVw}vw), 15vw);scroll-padding-inline-end:min(var(--core-edge, ${R.insetVw}vw), 15vw)}
 ${nameTileCss(".core-tile", CORE_RING_MARK)}
 @media (prefers-reduced-motion: reduce){.core-tile{transition:none}.core-screen-layer.core-fade-in{animation:none}}
 `;

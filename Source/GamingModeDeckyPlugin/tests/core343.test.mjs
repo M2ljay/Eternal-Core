@@ -217,7 +217,7 @@ test("G. the Dashboard page: a left column of sections, every old Dashboard func
   const index = source("index.tsx");
   assert.match(index, /registerDashboardOpener\(section => \{ void openDashboard\("hub", section\); \}\)/);
   assert.match(index, /settings: \(\{ category \}\) => <Content origin="decky" view="page" category=\{category\} \/>/);
-  assert.match(index, /health: \(\{ locale \}\) => <HealthSection locale=\{locale\} \/>/);
+  assert.match(index, /health: \(\{ locale \}\) => <HealthSection locale=\{locale\} page=\{true\} \/>/);
 });
 
 test("G. every setting the Quick Access accordions held is in a Settings category (or the System page), unchanged", () => {

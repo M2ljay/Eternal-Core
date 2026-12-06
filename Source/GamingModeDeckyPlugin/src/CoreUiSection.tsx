@@ -28,10 +28,16 @@ export function CoreUiSection({ locale, bare }: { locale: string; bare?: boolean
       <ScreensaverRow locale={locale} />
       <SaverStyleRow locale={locale} />
       <BootPreviewRow locale={locale} />
-      <SnapshotRow locale={locale} />
-      <IconPackRow locale={locale} />
+      {/* 3.4.12 (3.4.11 tour 63, Vonn): the diagnostics are not Look: on the settings page (bare) they live under
+          System > Advanced (CoreDiagnosticsSection). */}
+      {bare ? null : <><SnapshotRow locale={locale} /><IconPackRow locale={locale} /></>}
     </PanelSection>
   );
+}
+
+// 3.4.12: Save Core UI snapshot and Re-import icon pack, on System's Advanced (rarely needed, for diagnosis).
+export function CoreDiagnosticsSection({ locale }: { locale: string }) {
+  return <PanelSection><SnapshotRow locale={locale} /><IconPackRow locale={locale} /></PanelSection>;
 }
 
 // 3.3.4: a rail icon at Steam's own size while Core UI is on (coreRailIcons.ts), 1em off.

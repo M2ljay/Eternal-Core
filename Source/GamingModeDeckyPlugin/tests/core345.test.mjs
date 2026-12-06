@@ -236,7 +236,8 @@ test("5, 27. the task cards fit the rail beside the section column; the rail fad
   assert.equal(tasks.railOverflowsRight(400, 1000, 1400), false, "at the end: no fade");
   assert.equal(tasks.railOverflowsRight(0, 1000, 1000), false, "fits: no fade");
   const page = source("DashboardPage.tsx");
-  assert.match(page, /\.ph-taskman \.ph-window-card \{ flex-basis: clamp\(200px, 22%, 340px\); \}/);
+  // 3.4.12 (3.4.11 tour 68): four cards fit (the focused one and three).
+  assert.match(page, /\.ph-taskman \.ph-window-card \{ flex-basis: clamp\(180px, 16%, 300px\); \}/);
   assert.match(page, /\.ph-window-rail\[data-ph-overflow-right\] \{ -webkit-mask-image: linear-gradient\(90deg,/);
   assert.match(page, /element\.toggleAttribute\("data-ph-overflow-right", railOverflowsRight\(/);
 });

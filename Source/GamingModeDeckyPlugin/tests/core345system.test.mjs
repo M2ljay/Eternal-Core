@@ -46,7 +46,9 @@ test("B3: rows needing attention come first, as cards with their fix", () => {
   assert.deepEqual(plain(rest.map(item => item.id)), ["pc-disk", "server-backup"]);
   const section = source("HealthSection.tsx");
   assert.match(section, /attention\.map\(line => <Card /);
-  assert.match(section, /core-health-card\{background:\$\{GUNMETAL\};border-left:4px solid \$\{CRIMSON\}/);
+  // 3.4.12 (Vonn: a crimson left bar means focus only): an attention card is tinted crimson, with no bar at rest.
+  assert.match(section, /core-health-card\{background:\$\{GUNMETAL\};background-image:linear-gradient\(\$\{coreAlpha\(CRIMSON, 0\.08\)\}/);
+  assert.doesNotMatch(section, /core-health-card\{[^}]*border-left/);
   assert.match(section, /\.core-health-page\{width:100%;max-width:980px;margin:0 auto 0 0/, "as wide as the Updates and Plugins pages, aligned left");
   assert.match(section, /fork-renames-\|metadata-retire-/);
 });

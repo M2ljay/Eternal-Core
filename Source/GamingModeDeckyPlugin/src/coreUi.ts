@@ -12,7 +12,7 @@
 // Nothing here throws into Steam: a lookup that fails leaves that part of Steam as it was.
 
 import {
-  CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_PAGE_SCROLLED_ATTRIBUTE, pageScrolledPast, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
+  CORE_UI_LIVE_ATTRIBUTE, CORE_HOME_TABS_ATTRIBUTE, CORE_PAGE_SCROLLED_ATTRIBUTE, pageScrolledPast, CORE_LIBRARY_TOP_VAR, LIBRARY_TOP_CLEAR_PX, buildCoreUiCss, findCoreUiMapsDetailed, CORE_UI_ATTRIBUTE, CORE_UI_HOST_ATTRIBUTE, CORE_UI_ORB_ID, CORE_UI_STARS_ATTRIBUTE, CORE_UI_STYLE_ID,
   CORE_UI_CHROME_ATTRIBUTE, CORE_UI_CLEAR_ATTRIBUTE, CORE_MENU_LOGO_BAND, CORE_UI_HEADER_ATTRIBUTE, headerHidden, CORE_QAM_VISIBLE_ATTRIBUTE, CORE_QAM_VISIBLE_VAR, CORE_QAM_FULL_ATTRIBUTE, CORE_FULL_PANELS_ATTRIBUTE,
   CORE_STEAM_UPDATER_ATTRIBUTE, CORE_HOME_SCREEN_CUT_PX, CORE_WIDE_ATTRIBUTE, isWideWrapper, type CoreUiHost, type CoreUiSheet,
   CORE_MAIN_WINDOW_ATTRIBUTE, isMainWindow, CORE_IN_GAME_HEADER_ATTRIBUTE, CORE_GAME_RUNNING_ATTRIBUTE, QAM_OVERLAY_HOSTS, isQamOverlayWrapper, CORE_OVERLAY_ATTRIBUTE, OVERLAY_TITLE, IN_GAME_HEADER_TITLE, headerBatteryParts, headerButtonSelector, headerNetworkCss, CORE_NET_OK_ATTRIBUTE, CORE_LIBRARY_SCROLLER_ATTRIBUTE, CORE_EDGE_VAR,
@@ -323,8 +323,18 @@ export function createCoreUi(deps: CoreUiDeps) {
     if (edge !== undefined) { if (root.style.getPropertyValue(CORE_EDGE_VAR) !== `${edge}px`) root.style.setProperty(CORE_EDGE_VAR, `${edge}px`); }
     else if (root.style.getPropertyValue(CORE_EDGE_VAR)) root.style.removeProperty(CORE_EDGE_VAR);
     const scroller = tiles.length ? scrollParent(tiles[0], doc) : undefined;
-    for (const old of [...libraryScrollers]) if (old !== scroller && (old as any).ownerDocument === doc) { try { old.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); } catch {} libraryScrollers.delete(old); }
+    for (const old of [...libraryScrollers]) if (old !== scroller && (old as any).ownerDocument === doc) { try { old.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); (old as any).style?.removeProperty?.(CORE_LIBRARY_TOP_VAR); } catch {} libraryScrollers.delete(old); }
     if (scroller && !scroller.hasAttribute?.(CORE_LIBRARY_SCROLLER_ATTRIBUTE)) { try { scroller.setAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE, ""); libraryScrollers.add(scroller); } catch { /* Steam's padding stays. */ } }
+    // 3.4.12 (3.4.11 tour 07-17: the focused first-row cover's ring sat under the tab row's fade): the grid starts
+    // LIBRARY_TOP_CLEAR_PX lower than Steam put it (Steam's own top padding, read once before Core changes it, plus the
+    // clearance), so a lifted, ringed cover in the first row clears the fade.
+    try {
+      const el = scroller as any;
+      if (el?.style && !el.style.getPropertyValue(CORE_LIBRARY_TOP_VAR)) {
+        const own = parseFloat(String(doc.defaultView?.getComputedStyle?.(el)?.paddingTop ?? "0")) || 0;
+        el.style.setProperty(CORE_LIBRARY_TOP_VAR, `${Math.round(own + LIBRARY_TOP_CLEAR_PX)}px`);
+      }
+    } catch { /* Steam's padding stays. */ }
   }
 
   // 3.3.15 (game pages review G8, G14, G15): Steam's game page sections in Core's palette (coreUiDom.ts, markGamePalette):
@@ -339,7 +349,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       for (const page of Array.from(doc.querySelectorAll(dom.appContainer)).slice(0, 2)) {
         if (!page.querySelector?.(dom.tabbedPage)) continue;
         if (page.closest?.(".romm-core-page") || page.querySelector?.(".romm-core-page, .romm-game-view")) continue;
-        markGamePalette(page, doc.defaultView as any, GAME_PALETTE_PER_PASS, skip);
+        markGamePalette(page, doc.defaultView as any, GAME_PALETTE_PER_PASS, skip, { textButtons: true });
       }
     } catch { /* Steam's colours stay. */ }
   }
@@ -382,7 +392,7 @@ export function createCoreUi(deps: CoreUiDeps) {
       // A game page: Core draws its tab row and play bar; The Collector's ROM page is its own (never read).
       if (page === "game") {
         if (root.querySelector?.(".romm-core-page, .romm-game-view")) return;
-        markGamePalette(root, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.header, dom.footer, dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined);
+        markGamePalette(root, doc.defaultView as any, GAME_PALETTE_PER_PASS, [dom.header, dom.footer, dom.tabRow, dom.playSection].filter(Boolean).join(",") || undefined, { textButtons: true });
         return;
       }
       // 3.3.17 (K5): a Media tile's glow and badge appear with its focus, after it was read: read it again then.
@@ -1351,7 +1361,7 @@ export function createCoreUi(deps: CoreUiDeps) {
     qamWidenTried = new WeakSet<object>();
     sideOpen = "";
     for (const element of chromes) { try { element.removeAttribute(CORE_UI_CHROME_ATTRIBUTE); element.removeAttribute(CORE_UI_HEADER_ATTRIBUTE); } catch {} }
-    for (const element of libraryScrollers) { try { element.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); } catch {} }
+    for (const element of libraryScrollers) { try { element.removeAttribute(CORE_LIBRARY_SCROLLER_ATTRIBUTE); (element as any).style?.removeProperty?.(CORE_LIBRARY_TOP_VAR); } catch {} }
     libraryScrollers.clear();
     chromes.clear();
     for (const [doc, style] of styles) {

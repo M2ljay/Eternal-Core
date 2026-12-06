@@ -603,7 +603,15 @@ function searchIdleCss(field: string, fill: string = C.gunmetal): string {
     `${field}::before{${imp({ "background-color": "transparent", "background-image": "none", "box-shadow": "none", opacity: "0" })}}`;
 }
 function searchFocusIconCss(field: string): string {
-  return `${SEARCH_FOCUSED(field).map(sel => `${sel} svg,${sel} svg *`).join(",")}{${imp({ color: C.white, fill: C.white })}}`;
+  return `${SEARCH_FOCUSED(field).map(sel => `${sel} svg,${sel} svg *`).join(",")}{${imp({ color: C.white, fill: C.white })}}` + searchIdleIconCss(field);
+}
+// 3.4.12 (3.4.11 tour 07, 34: the magnifier 60 px left of where Home draws it): with the field closed, Steam shows its
+// left magnifier on most pages (at the start of the 84 px field) and its right one on Home (at its end, beside the
+// globe). Closed, the field always shows the right one, so the magnifier sits in one place on every page.
+export function searchIdleIconCss(field: string): string {
+  const idle = `${field}:not(:focus-within):not(.gpfocuswithin):not(:has(input:focus))`;
+  return `${idle} > svg:first-of-type{${imp({ opacity: "0" })}}` +
+    `${idle} > svg:last-of-type{${imp({ opacity: "1", transform: "none", translate: "none" })}}`;
 }
 const SEARCH_FOCUSED = (field: string) => [`${field}:focus-within`, `${field}:is(.gpfocuswithin)`, `${field}:has(input:focus)`, `${field}:has(input:is(.gpfocus))`];
 // 3.4.10: the short crimson strip under the field's start (3.3.14) is gone: the focused field is a FOCUS_UNDER item, whose
@@ -777,11 +785,15 @@ function rules(mark: string | undefined): Rule[] {
       const onLibrary = fadeScopes.length ? "x" : "";
       const atFooter = (tail = "") => fadeScopes.map(scope => `${scope} ${footer}${tail}`).join(",");
       const rows = library && s("tabbedpage", "TabRow") ? `${ROOT} ${library} ${s("tabbedpage", "TabRow")}` : "";
-      return `${header}[${CORE_UI_HEADER_ATTRIBUTE}="backed"]::before{${imp({ ...band, top: "0", height: `${b.barPx + b.fadePx}px`, ...mask(Math.round(b.barPx / (b.barPx + b.fadePx) * 100)) })}}` +
+      // 3.4.12 (3.4.11 tour 19-23: a faint strip under the top bar's right half): a game page scrolled to its tabs showed
+      // the bottom edge of its hero art there; the bar gets Home's backing band while the page is scrolled.
+      const gameScrolled = `${ROOT} body:is([${CORE_PAGE_SCROLLED_ATTRIBUTE}][data-core-page="game"] *) ${s("header", "Header")}`;
+      return `${header}[${CORE_UI_HEADER_ATTRIBUTE}="backed"]::before,${gameScrolled}::before{${imp({ ...band, top: "0", height: `${b.barPx + b.fadePx}px`, ...mask(Math.round(b.barPx / (b.barPx + b.fadePx) * 100)) })}}` +
         (onLibrary && footer ? `${atFooter()}{${imp({ isolation: "isolate" })}}` +
           `${atFooter("::before")}{${imp({ ...band, top: "auto", bottom: "0", height: `calc(100% + ${b.footerFadePx}px)`, transform: "rotate(180deg)", ...mask(Math.round(b.footerPx / (b.footerPx + b.footerFadePx) * 100)) })}}` : "") +
         (rows ? `${rows}{${imp({ position: "relative" })}}${rows}::after{${imp({ ...band, top: "100%", height: `${b.tabFadePx}px`, "z-index": "0", ...mask(0) })}}` : "") +
         `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}]{${imp({ "padding-bottom": `${b.gridClearPx}px`, "scroll-padding-bottom": `${b.gridClearPx}px`, "box-sizing": "border-box" })}}` +
+        `${ROOT} [${CORE_LIBRARY_SCROLLER_ATTRIBUTE}][style*="${CORE_LIBRARY_TOP_VAR}"]{${imp({ "padding-top": `var(${CORE_LIBRARY_TOP_VAR})`, "scroll-padding-top": `var(${CORE_LIBRARY_TOP_VAR})` })}}` +
         // 3.3.15 (Home review I1): on Home's screen one (the page at its top, the bar not backed) the footer's own stars are
         // not drawn over the hero's fade; on screen two the footer is black with its stars again.
         (footer ? `${ROOT} body:has([data-core-home-one]):not(:has([${CORE_UI_HEADER_ATTRIBUTE}="backed"])) ${footer}[${CORE_UI_HOST_ATTRIBUTE}] > canvas[${CORE_UI_STARS_ATTRIBUTE}]{${imp({ visibility: "hidden" })}}` : "");
@@ -1544,6 +1556,7 @@ function rules(mark: string | undefined): Rule[] {
       const separators = pick("PageListSeparator");
       const disabled = pick("DisabledItem");
       const items = pick("PagedSettingsDialog_PageListItem", "PageListItem");
+      const column = pick("PagedSettingsDialog_PageListColumn", "PageListColumn");
       // 3.4.8 (queue 29, 31-settings.jpg: the active row, System, plain grey without Core's bar): every way Steam may mark
       // the page you are on carries the bar, and Steam's own fill behind the row (its pseudo-elements, its children) goes.
       const active = items.flatMap(item => [s("settings", "Active") ? `${item}${s("settings", "Active")}` : "", `${item}[aria-selected="true"]`, `${item}[aria-current="page"]`,
@@ -1558,7 +1571,11 @@ function rules(mark: string | undefined): Rule[] {
         (focus.length ? `${focus.join(",")}{${imp(FOCUS_ROW)}}` : "") +
         (title.length ? `${title.join(",")}{${imp({ color: C.white, "background-color": "transparent", "background-image": "none" })}}` : "") +
         (separators.length ? `${separators.join(",")}{${imp({ "background-color": C.gunmetal, "background-image": "none", "border-color": C.gunmetal })}}` : "") +
-        (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "");
+        (disabled.length ? `${disabled.join(",")}{${imp({ color: C.hint, opacity: "1" })}}` : "") +
+        // 3.4.12 (3.4.11 tour 33: the list's first row sat right under the top bar, the page's title 17 px lower): the
+        // list starts on the title's line (the 3.4.11 capture: the list's scroller starts its first row at 40 px, the
+        // page title is centred at 78 px). The row after a separator keeps its place.
+        (column.length ? `${column.map(col => `${col} > div > ${s("settings", "PagedSettingsDialog_PageListItem") || s("settings", "PageListItem") || "div"}:first-child`).join(",")}{${imp({ "margin-top": `${SETTINGS_LIST_TOP_PX}px` })}}` : "");
     } },
     // 3.3.13 (TV: Settings still Steam's blue on client 1794536281, no Settings surface in any snapshot): while Steam's
     // route is Settings (coreUi.ts, data-core-route), Steam's unhashed dialog layers are black and its focused fields get
@@ -2194,6 +2211,12 @@ export const CORE_LIBRARY_CAPSULE_SCALE = 1;
 // 3.3.15: a focused tile (Home's row, the Library) lifts this far and draws this crimson bar along its bottom edge
 // (equal to coreHomePages.ts HOME_ROW.liftPx / focusBarPx; a test keeps them equal).
 export const CORE_TILE_FOCUS = { liftPx: 7, barPx: 4 } as const;
+// 3.4.12: set by coreUi.ts on the Library's scroller (its own top padding plus LIBRARY_TOP_CLEAR_PX: the lift, the ring's
+// 5 px and the tab row's fade), applied by chrome-backing only while it is set.
+export const CORE_LIBRARY_TOP_VAR = "--core-library-top";
+// 3.4.12: how much lower Steam Settings' page list starts (its first row on the page title's line).
+export const SETTINGS_LIST_TOP_PX = 17;
+export const LIBRARY_TOP_CLEAR_PX = 16;
 // Home's capsules (3.3.8): smaller at the TV's 1348 x 758 viewport, so Steam's focus growth stays inside the row.
 export const CORE_HOME_CAPSULE_SCALE = 0.8;
 export const CORE_TAB_ICON_PX = 24;

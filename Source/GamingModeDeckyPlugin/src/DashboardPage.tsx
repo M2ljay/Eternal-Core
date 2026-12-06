@@ -778,8 +778,14 @@ const STYLE = `
   /* 3.4.5 (TV: the third card cut at the right edge): in Task manager the cards are sized by the rail, not the screen,
      so three fit beside the section column; more scroll, and the focused one is always brought whole into view. */
   .ph-taskman .ph-window-rail { padding-inline: 22px 54px; scroll-padding-inline: 22px 54px; gap: 18px; }
-  .ph-taskman .ph-window-card { flex-basis: clamp(200px, 22%, 340px); }
-  .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(380px, 40%, 680px); }
+  /* 3.4.12 (3.4.11 tour 68: the fourth card's title, "Flix status", cut at the screen's edge): the focused card and three
+     others fit the rail's width (38% + 3 x 16%, with the rail's paddings and gaps); a fifth scrolls in. */
+  .ph-taskman .ph-window-card { flex-basis: clamp(180px, 16%, 300px); }
+  .ph-taskman .ph-window-card.ph-focus, .ph-taskman .ph-window-card:focus { flex-basis: clamp(360px, 38%, 640px); }
+  /* 3.4.12 (3.4.11 tour 68: "Running now" mostly empty with one app): the list is as tall as its rows (at most 44% of
+     the page, then it scrolls); the windows above take the rest. */
+  .ph-taskman > .ph-system-page { flex: 0 1 auto; max-height: 44%; }
+  .ph-taskman > .ph-system-page .ph-process-panel { height: auto; max-height: 100%; }
   /* 3.4.6 (queue 2: the disk tile cut off at the right edge): on Usage, the page is the tiles alone, so they fit: a
      grid of equal columns that wraps to a second row when more disks than fit share the width. Task manager keeps its
      one scrolling row. */
@@ -878,7 +884,8 @@ const STYLE = `
   .ph-history-value.ph-high { color: ${CORE.warning}; }
   .ph-history-card.ph-focus .ph-history-chart polyline, .ph-history-card:focus .ph-history-chart polyline { stroke: ${CORE.crimson}; }
   .ph-history-card.ph-focus .ph-spark-fill, .ph-history-card:focus .ph-spark-fill { opacity: 1; }
-  .ph-telemetry { margin: 4px 7px 0; padding: 14px 20px; border-radius: ${CORE_RADII.panel}px; display: flex; align-items: baseline; gap: 18px; min-height: 52px; ${coreEdgeBarCss()}; padding-left: 22px; }
+  /* 3.4.12 (Vonn: a crimson left bar means focus, and only focus): the strip has no bar at rest. */
+  .ph-telemetry { margin: 4px 7px 0; padding: 14px 20px; border-radius: ${CORE_RADII.panel}px; display: flex; align-items: baseline; gap: 18px; min-height: 52px; background-image: none; }
   .ph-telemetry-title { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: ${CORE.hint}; white-space: nowrap; }
   .ph-telemetry-value { font-size: 20px; font-weight: 700; color: ${CORE.white}; white-space: nowrap; }
   .ph-telemetry-detail { min-width: 0; font-size: 15px; color: ${CORE.steel}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
